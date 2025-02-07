@@ -95,8 +95,9 @@ class TestOrmDiscussion(models.Model):
     moderator = fields.Many2one('res.users')
     categories = fields.Many2many('test_orm.category',
         'test_orm_discussion_category', 'discussion', 'category')
-    participants = fields.Many2many('res.users', context={'active_test': False})
+    participants = fields.Many2many('res.users')
     messages = fields.One2many('test_orm.message', 'discussion', copy=True)
+    active_messages = fields.One2many('test_orm.message', 'discussion', domain=[('active', '=', True)])
     message_concat = fields.Text(string='Message concatenate')
     important_messages = fields.One2many('test_orm.message', 'discussion',
                                          domain=[('important', '=', True)])
@@ -152,7 +153,7 @@ class TestOrmMessage(models.Model):
     @api.depends('discussion.messages.important')
     def _compute_has_important_sibling(self):
         for record in self:
-            siblings = record.discussion.with_context(active_test=False).messages - record
+            siblings = record.discussion.messages - record
             record.has_important_sibling = any(siblings.mapped('important'))
 
     def _search_has_important_sibling(self, operator, value):
@@ -1298,19 +1299,18 @@ class TestOrmModel_Active_Field(models.Model):
     name = fields.Char()
     active = fields.Boolean(default=True)
     parent_id = fields.Many2one('test_orm.model_active_field')
-    children_ids = fields.One2many('test_orm.model_active_field', 'parent_id')
-    all_children_ids = fields.One2many('test_orm.model_active_field', 'parent_id',
-                                       context={'active_test': False})
-    active_children_ids = fields.One2many('test_orm.model_active_field', 'parent_id',
-                                          context={'active_test': True})
+    children_ids = fields.One2many('test_orm.model_active_field', 'parent_id', domain=[('active', '=', True)])
+    all_children_ids = fields.One2many('test_orm.model_active_field', 'parent_id', domain=[])
+    active_children_ids = fields.One2many('test_orm.model_active_field', 'parent_id', domain=[('active', '=', True)])
     relatives_ids = fields.Many2many(
         'test_orm.model_active_field',
         'model_active_field_relatives_rel', 'source_id', 'dest_id',
+        domain=[('active', '=', True)],
     )
     all_relatives_ids = fields.Many2many(
         'test_orm.model_active_field',
         'model_active_field_relatives_rel', 'source_id', 'dest_id',
-        context={'active_test': False},
+        domain=[],
     )
     a_relatives_ids = fields.Many2many(
         'test_orm.model_active_field',

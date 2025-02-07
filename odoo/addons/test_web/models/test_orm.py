@@ -26,6 +26,10 @@ class TestOrmDiscussion(models.Model):
     def _onchange_messages(self):
         self.message_concat = "\n".join(["%s:%s" % (m.name, m.body) for m in self.messages])
 
+    @api.onchange('active_messages')
+    def _onchange_active_messages(self):
+        self.message_concat = "\n".join(["%s:%s" % (m.name, m.body) for m in self.active_messages])
+
 
 class TestOrmMulti(models.Model):
     _inherit = 'test_orm.multi'

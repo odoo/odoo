@@ -1374,32 +1374,34 @@ class TestComputeOnchange2(TransactionCase):
         })
 
         with Form(discussion, 'test_base.discussion_form_2') as discussion_form:
-            self.assertEqual(len(discussion_form.messages), 1)
-            with discussion_form.messages.new() as message_form:
+            self.assertEqual(len(discussion_form.active_messages), 1)
+            with discussion_form.active_messages.new() as message_form:
                 # this actually checks that during the onchange, the new message
                 # has access to its sibling messages through the discussion
                 self.assertEqual(message_form.has_important_sibling, True)
                 message_form.body = 'Required Body'
-            self.assertEqual(len(discussion_form.messages), 2)
+            self.assertEqual(len(discussion_form.active_messages), 2)
 
         # Test the same flow but when the important message is archived.
         # The _compute_has_important_sibling should take in account archived siblings.
         discussion = self.env['test_orm.discussion'].create({
             'messages': [
-                Command.create({'body': 'Archived Important sibling', 'important': True, 'active': False}),
+                Command.create({'body': 'Archived Important sibling', 'important': True}),
             ],
             'name': 'Required field',
             'participants': [Command.set(self.env.user.ids)],
         })
+        discussion.messages.active = False
+        discussion.invalidate_recordset()
 
         with Form(discussion, 'test_base.discussion_form_2') as discussion_form:
-            self.assertEqual(len(discussion_form.messages), 0)
-            with discussion_form.messages.new() as message_form:
+            self.assertEqual(len(discussion_form.active_messages), 0)
+            with discussion_form.active_messages.new() as message_form:
                 # this actually checks that during the onchange, the new message
                 # has access to its archived sibling messages through the discussion
                 self.assertEqual(message_form.has_important_sibling, True)
                 message_form.body = 'Required Body'
-            self.assertEqual(len(discussion_form.messages), 1)
+            self.assertEqual(len(discussion_form.active_messages), 1)
 
     def test_protection_shared_compute(self):
         model = self.env['test_orm.shared.compute']
@@ -1425,14 +1427,14 @@ class TestComputeOnchange2(TransactionCase):
         })
 
         with Form(discussion, 'test_base.discussion_form_2') as discussion_form:
-            self.assertEqual(len(discussion_form.messages), 1)
-            with discussion_form.messages.new() as message_form:
+            self.assertEqual(len(discussion_form.active_messages), 1)
+            with discussion_form.active_messages.new() as message_form:
                 # check that Msg1 is visible in the one2many during onchange()
                 self.assertEqual(message_form.has_important_sibling, True)
                 message_form.body = 'Msg2: New'
 
-            self.assertEqual(len(discussion_form.messages), 2)
-            with discussion_form.messages.new() as message_form:
+            self.assertEqual(len(discussion_form.active_messages), 2)
+            with discussion_form.active_messages.new() as message_form:
                 # check that Msg1 is visible in the one2many during onchange()
                 self.assertEqual(message_form.has_important_sibling, True)
                 message_form.body = 'Msg3: New'

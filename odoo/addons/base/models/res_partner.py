@@ -547,7 +547,8 @@ class ResPartner(models.Model):
         if super_partner in self:
             super_partner.partner_share = False
         for partner in self - super_partner:
-            partner.partner_share = not partner.user_ids or not any(not user.share for user in partner.user_ids)
+            users = partner.user_ids.filtered('active')
+            partner.partner_share = not users or not any(not user.share for user in users)
 
     @api.depends('vat', 'company_id', 'country_id')
     def _compute_same_vat_partner_id(self):

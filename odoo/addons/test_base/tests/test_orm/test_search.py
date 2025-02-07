@@ -725,7 +725,7 @@ class TestSearchRelated(TransactionCase):
                     AND "test_orm_related_foo__bar_ids"."test_orm_related_bar_id" IN (
                         SELECT "test_orm_related_bar"."id"
                         FROM "test_orm_related_bar"
-                        WHERE ("test_orm_related_bar"."active" IS TRUE AND "test_orm_related_bar"."name" IN %s)
+                        WHERE "test_orm_related_bar"."name" IN %s
                         AND "test_orm_related_bar"."id" < %s
                     )
                 )
@@ -768,7 +768,7 @@ class TestSearchRelated(TransactionCase):
                 AND "test_orm_related__foo_id__bar_ids"."test_orm_related_bar_id" IN (
                     SELECT "test_orm_related_bar"."id"
                     FROM "test_orm_related_bar"
-                    WHERE ("test_orm_related_bar"."active" IS TRUE AND "test_orm_related_bar"."name" IN %s)
+                    WHERE "test_orm_related_bar"."name" IN %s
                     AND "test_orm_related_bar"."id" < %s
                 )
             ))
@@ -1167,7 +1167,7 @@ class TestSearchRelated(TransactionCase):
                 AND "test_orm_related_foo__bar_ids"."test_orm_related_bar_id" IN (
                     SELECT "test_orm_related_bar"."id"
                     FROM "test_orm_related_bar"
-                    WHERE ("test_orm_related_bar"."active" IS TRUE AND "test_orm_related_bar"."name" IN %s)
+                    WHERE "test_orm_related_bar"."name" IN %s
                     AND "test_orm_related_bar"."id" < %s
                 )
             ) AND "test_orm_related_foo"."id" < %s
@@ -1185,7 +1185,7 @@ class TestSearchRelated(TransactionCase):
                 AND "test_orm_related_foo__bar_ids"."test_orm_related_bar_id" IN (
                     SELECT "test_orm_related_bar"."id"
                     FROM "test_orm_related_bar"
-                    WHERE ("test_orm_related_bar"."active" IS TRUE AND "test_orm_related_bar"."name" IN %s)
+                    WHERE "test_orm_related_bar"."name" IN %s
                 )
             ) AND "test_orm_related_foo"."id" < %s
             ORDER BY "test_orm_related_foo"."id"
@@ -1558,7 +1558,7 @@ class TestSearchAccessOperator(TransactionCase):
             FROM "test_orm_discussion"
             WHERE EXISTS(SELECT FROM (
                 SELECT "test_orm_message"."discussion" AS __inverse FROM "test_orm_message"
-                WHERE ("test_orm_message"."active" IS TRUE AND "test_orm_message"."discussion" IS NOT NULL AND "test_orm_message"."name" ILIKE %s)
+                WHERE ("test_orm_message"."discussion" IS NOT NULL AND "test_orm_message"."name" ILIKE %s)
             ) AS __sub WHERE __inverse = "test_orm_discussion"."id")
             AND "test_orm_discussion"."id" < %s
             ORDER BY ...
@@ -1844,34 +1844,6 @@ class TestSearchAny(TransactionCase):
             ORDER BY "test_orm_related"."id"
         """]):
             model.search(Domain('foo_ids', 'any!', Domain('id', 'any!', foo_query)))
-
-        # the comodel has an active field: comodel._search() must filter on it
-        model = self.env['test_orm.related_foo'].with_user(self.env.ref('base.user_admin'))
-        bar_query = model.env['test_orm.related_bar']._search(Domain('name', '=', 'a'), active_test=False, bypass_access=True)
-        model.search(Domain('bar_ids', 'any!', Domain('id', 'any!', bar_query)))
-        with self.assertQueries(["""
-            SELECT "test_orm_related_foo"."id"
-            FROM "test_orm_related_foo"
-            WHERE EXISTS (
-                SELECT 1
-                FROM "test_orm_related_bar_test_orm_related_foo_rel" AS "test_orm_related_foo__bar_ids"
-                WHERE "test_orm_related_foo__bar_ids"."test_orm_related_foo_id" = "test_orm_related_foo"."id"
-                AND "test_orm_related_foo__bar_ids"."test_orm_related_bar_id" IN (
-                    SELECT "test_orm_related_bar"."id"
-                    FROM "test_orm_related_bar"
-                    WHERE (
-                        "test_orm_related_bar"."active" IS TRUE
-                        AND "test_orm_related_bar"."id" IN (
-                            SELECT "test_orm_related_bar"."id"
-                            FROM "test_orm_related_bar"
-                            WHERE "test_orm_related_bar"."name" IN %s
-                        )
-                    )
-                )
-            ) AND "test_orm_related_foo"."id" < %s
-            ORDER BY "test_orm_related_foo"."id"
-        """]):
-            model.search(Domain('bar_ids', 'any!', Domain('id', 'any!', bar_query)))
 
         # the comodel overrides _search(): comodel._search() must be called
         model = self.env['test_orm.related'].with_user(self.env.ref('base.user_admin'))

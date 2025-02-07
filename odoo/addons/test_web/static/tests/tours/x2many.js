@@ -407,11 +407,11 @@ import { registry } from "@web/core/registry";
         run: "click",
     },
     {
-        trigger: '.o_field_widget[name=messages]:contains(test_trigger2)',
+        trigger: '.o_field_widget[name=active_messages]:contains(test_trigger2)',
     },
     {
         content: "click on a field of the editable list to edit content",
-        trigger: '.o_field_widget[name=messages] .o_data_row:eq(1) td:eq(1)',
+        trigger: '.o_field_widget[name=active_messages] .o_data_row:eq(1) td:eq(1)',
         run: "click",
     }, {
         content: "change text value",
@@ -419,14 +419,14 @@ import { registry } from "@web/core/registry";
         run: "edit ccc && click .o_selected_row",
     }, {
         content: "click on other field (trigger the line onchange)",
-        trigger: '.o_field_widget[name=messages] .o_field_many2one[name="author"] input',
+        trigger: '.o_field_widget[name=active_messages] .o_field_many2one[name="author"] input',
         run: 'click'
     }, {
         content: "test one2many's line onchange",
-        trigger: '.o_field_widget[name=messages] .o_selected_row td:eq(3):contains(3)',
+        trigger: '.o_field_widget[name=active_messages] .o_selected_row td:eq(3):contains(3)',
     }, {
         content: "open the many2one to select an other user",
-        trigger: '.o_field_widget[name=messages] .o_field_many2one[name="author"] input',
+        trigger: '.o_field_widget[name=active_messages] .o_field_many2one[name="author"] input',
         run: "edit Marc",
     }, {
         content: "select an other user",
@@ -434,7 +434,7 @@ import { registry } from "@web/core/registry";
         run: "click",
     }, {
         content: "test one2many's line onchange after many2one",
-        trigger: '.o_field_widget[name=messages] td:contains([test_trigger2] Marc Demo)',
+        trigger: '.o_field_widget[name=active_messages] td:contains([test_trigger2] Marc Demo)',
     }, {
         content: "change text value",
         trigger: '.o_field_widget[name="body"] textarea',
@@ -456,7 +456,7 @@ import { registry } from "@web/core/registry";
         run: "click",
     }, { // remove record
         content: "delete the last item in the editable list",
-        trigger: '.o_field_widget[name=messages] .o_data_row td.o_list_record_remove button:visible:last',
+        trigger: '.o_field_widget[name=active_messages] .o_data_row td.o_list_record_remove button:visible:last',
         run: "click",
     }, {
         content: "test one2many onchange after delete",
@@ -471,18 +471,18 @@ import { registry } from "@web/core/registry";
         trigger: '.o_field_widget[name=message_concat] textarea:value([test_trigger2] Mitchell Admin:aaa\n[test_trigger2] Marc Demo:ccccc)',
     },
     {
-        trigger: 'body:not(:has(.o_field_widget[name=messages] tbody .o_data_row:eq(2)))',
+        trigger: 'body:not(:has(.o_field_widget[name=active_messages] tbody .o_data_row:eq(2)))',
     },
     {
         content: "check data 11",
-        trigger: '.o_field_widget[name=messages] tbody .o_data_row:eq(1)',
+        trigger: '.o_field_widget[name=active_messages] tbody .o_data_row:eq(1)',
     },
     {
         trigger: '.o_form_editable .nav-link.active:contains(Messages)',
     },
     { // add message eee
         content: "create new message eee",
-        trigger: '.o_field_widget[name=messages] .o_field_x2many_list_row_add button',
+        trigger: '.o_field_widget[name=active_messages] .o_field_x2many_list_row_add button',
         run: "click",
     }, {
         content: "change text value",
@@ -498,11 +498,11 @@ import { registry } from "@web/core/registry";
         trigger: '.o_field_widget[name="message_concat"] textarea:value([test_trigger2] Mitchell Admin:aaa\n[test_trigger2] Marc Demo:ccccc\n[test_trigger2] Mitchell Admin:eee)',
     },
     {
-        trigger: 'body:not(:has(.o_field_widget[name=messages] .o_data_row:eq(3)))',
+        trigger: 'body:not(:has(.o_field_widget[name=active_messages] .o_data_row:eq(3)))',
     },
     {
         content: "check data 13",
-        trigger: '.o_field_widget[name=messages] .o_data_row:eq(2)',
+        trigger: '.o_field_widget[name=active_messages] .o_data_row:eq(2)',
     },
 
     /////////////////////////////////////////////////////////////////////////////////////////////
