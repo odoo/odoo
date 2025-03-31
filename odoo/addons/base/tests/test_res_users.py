@@ -792,7 +792,7 @@ class TestUsers2(UsersCommonCase):
 
         # Allow to write a field in the user_writeable_fields for internal users
         # only
-        if self.env.user._has_group('base.group_user'):
+        if self.env.user.has_group('base.group_user'):
             me.email = "foo@bar.com"
             self.assertEqual(me.email, "foo@bar.com")
         else:

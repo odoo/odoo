@@ -2754,7 +2754,7 @@ class BaseModel(metaclass=MetaModel):
             operation=operation,
         )
 
-        if self.env.user._has_group('base.group_no_one'):
+        if self.env.user._has_group('base.group_no_one'):  # check debug without request
             if field.groups == NO_ACCESS:
                 allowed_groups_msg = _("always forbidden")
             elif not field.groups:

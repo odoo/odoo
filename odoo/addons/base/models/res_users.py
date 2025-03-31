@@ -1176,7 +1176,7 @@ class ResUsers(models.Model):
             external IDs, optionally preceded by ``!``.
             Example:``"base.group_user,base.group_portal,!base.group_system"``.
         """
-        if group_spec == '.':
+        if group_spec == fields.NO_ACCESS:
             return False
 
         positives = []
@@ -1196,7 +1196,7 @@ class ResUsers(models.Model):
         return not positives
 
     @api.readonly
-    def has_group(self, group_ext_id: str) -> bool:
+    def has_group(self, group_ext_id: str | int) -> bool:
         """ Return whether user ``self`` belongs to the given group (given by its
         fully-qualified external ID).
 
@@ -1205,36 +1205,43 @@ class ResUsers(models.Model):
         the current request is in debug mode.
         """
         self.ensure_one()
-        if not (self.env.su or self == self.env.user or self.env.user._has_group('base.group_user')):
+        if not (self.env.su or self.id == self.env.uid or self.env.user.has_group('base.group_user')):
             # this prevents RPC calls from non-internal users to retrieve
             # information about other users
             raise AccessError(_("You can ony call user.has_group() with your current user."))
+        if group_ext_id == 'base.group_no_one' and not (request and request.session.debug):
+            return False
+        return self._has_group(group_ext_id)
 
-        result = self._has_group(group_ext_id)
-        if group_ext_id == 'base.group_no_one':
-            result = result and bool(request and request.session.debug)
-        return result
-
-    def _has_group(self, group_ext_id: str) -> bool:
+    def _has_group(self, group: str | int) -> bool:
         """ Return whether user ``self`` belongs to the given group.
 
-        :param str group_ext_id: external ID (XML ID) of the group.
+        :param group: external ID (XML ID) or id of the group.
            Must be provided in fully-qualified form (``module.ext_id``), as there
-           is no implicit module to use..
-        :return: True if user ``self`` is a member of the group with the
-           given external ID (XML ID), else False.
+           is no implicit module to use.
+        :return: Whether the user ``self`` is a member of the group.
         """
-        group_id = self.env['res.groups']._get_group_definitions().get_id(group_ext_id)
-        # for new record don't fill the ormcache
-        return group_id in (self._get_group_ids() if self.id else self.all_group_ids._origin._ids)
+        if isinstance(group, str):
+            group_id = self.env['res.groups']._get_group_definitions().get_id(group)
+        else:
+            group_id = group
+        if self.id:
+            if self.id == self.env.uid:
+                groups = self.env.groups._ids
+            else:
+                groups = self._get_group_ids()
+        else:
+            # for new record don't fill the ormcache
+            groups = self.all_group_ids._origin._ids
+        return group_id in groups
 
     @api.ormcache('self.id')
-    def _get_group_ids(self):
+    def _get_group_ids(self) -> tuple[int, ...]:
         """ Return ``self``'s group ids (as a tuple)."""
         self.ensure_one()
-        # `with_context({})` because this method is decorated with `@ormcache('self._ids')`,
+        # `with_context({})` because this method is decorated with `@ormcache('self.id')`,
         # it cannot depend on the context (e.g. `active_test`, `lang`, ...)
-        return self.with_context({}).all_group_ids._ids
+        return self.with_env(api.Environment(self.env.cr, api.SUPERUSER_ID, {})).all_group_ids._ids
 
     def _action_show(self):
         """Directly access the form view"""
