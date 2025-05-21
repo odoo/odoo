@@ -95,4 +95,10 @@
     .o_portal_chatter_avatar {
         margin-right: var(--o-bs-spacer-2);
     }
+
+    /* The modal can be rendered in a dark section, such as the cover of a course header, which makes its close button
+     white (see the .o_ccX rules of html_editor.common.scss): keep it dark, as the modal background is always white. */
+    .modal .btn-close {
+        filter: none;
+    }
 }
