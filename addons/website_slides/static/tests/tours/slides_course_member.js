@@ -1,5 +1,6 @@
 import { delay } from "@web/core/utils/concurrency";
 import { registry } from "@web/core/registry";
+import slidesTourTools from "@website_slides/../tests/tours/slides_tour_tools";
 
 function checkSidebarListItemIsCompleted(contains) {
     return {
@@ -159,49 +160,46 @@ registry.category("web_tour.tours").add("course_member", {
             expectUnloadPage: true,
         },
         {
-            trigger: 'button[data-bs-target="#ratingpopupcomposer"]:contains("Add Review")',
-            run: "click",
-        },
-        {
-            trigger: ".modal.modal_shown .modal-body i[data-icon='star'].oi-filled:eq(2)",
-            run: "click",
-        },
-        {
-            trigger: ".modal.modal_shown .modal-body textarea",
-            run: "edit This is a great course. Top!",
-        },
-        {
-            trigger: ".modal.modal_shown button:contains(review)",
-            run: "click",
-        },
-        {
-            content: "Wait the first review is closed before send the second",
-            trigger: "body:not(:has(.modal:visible))",
-        },
-        // eLearning: edit the review
-        {
-            trigger: 'button[data-bs-target="#ratingpopupcomposer"]:contains("Edit Review")',
-            run: "click",
-        },
-        {
-            trigger: ".modal.modal_shown .modal-body i[data-icon='star']:eq(1)",
-            run: "click",
-        },
-        {
-            trigger: ".modal.modal_shown .modal-body textarea",
-            run: "edit This is a great course. I highly recommend it!",
-        },
-        {
-            trigger: ".modal.modal_shown button:contains(review)",
-            run: "click",
-        },
-        {
-            trigger: 'a[id="review-tab"]',
-            run: "click",
-        },
-        {
             trigger:
-                "#chatterRoot:shadow .o-mail-Message:contains('This is a great course. I highly recommend it!')",
+                'button[data-bs-target="#ratingpopupcomposer"].btn-link:contains("Add your review")',
+            run: "click",
+        },
+        ...slidesTourTools.writeReview({
+            text: "This is a great course. Top!",
+            stars: 3,
+            submit: "Post review",
+        }),
+        {
+            content: "The header button has shown the review tab",
+            trigger: "a[id=review-tab].active",
+        },
+        {
+            content: "Check the review in the chatter",
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message:contains('This is a great course. Top!') .o_website_rating_static[title='3 stars on 5']",
+        },
+        {
+            content: "The review buttons are hidden: the review is edited from the chatter",
+            trigger: ".o_rating_popup_composer:has(.o_wslides_review_btn.d-none)",
+        },
+        ...slidesTourTools.openMessageAction("This is a great course. Top!", "edit"),
+        {
+            content: "Ensure there are at least 3 full stars",
+            trigger: ".modal.modal_shown .modal-body i[data-icon='star'].oi-filled:eq(2)",
+        },
+        {
+            content: "Ensure there are at least 2 empty stars",
+            trigger: ".modal.modal_shown .modal-body i[data-icon='star']:not(.oi-filled):eq(1)",
+        },
+        ...slidesTourTools.writeReview({
+            text: "This is a great course. I highly recommend it!",
+            stars: 4,
+            submit: "Update review",
+        }),
+        {
+            content: "Check the review in the chatter",
+            trigger:
+                "#chatterRoot:shadow .o-mail-Message:contains('This is a great course. I highly recommend it!') .o_website_rating_static[title='4 stars on 5']",
         },
     ],
 });

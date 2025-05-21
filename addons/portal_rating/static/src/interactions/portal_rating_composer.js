@@ -14,6 +14,10 @@ import { useListener } from "@odoo/owl";
 export class RatingPopupComposer extends Interaction {
     static selector = ".o_rating_popup_composer";
 
+    dynamicContent = {
+        ".o_rating_popup_composer_text": { "t-out": () => this.btnLabel },
+    };
+
     setup() {
         const options = this.el.dataset;
         this.rating_avg = Math.round(options["rating_avg"] * 100) / 100 || 0.0;
@@ -89,13 +93,14 @@ export class RatingPopupComposer extends Interaction {
         )[0];
         delete this.env.portalComposerOptions;
         locationEl.remove();
-        // Change the text of the button
-        this.el.querySelector(".o_rating_popup_composer_text").textContent =
-            options.is_fullscreen
-                ? _t("Review")
-                : options.default_message_id
-                    ? _t("Edit Review")
-                    : _t("Add Review");
+        this.updateContent();
+    }
+
+    get btnLabel() {
+        if (this.options.is_fullscreen) {
+            return _t("Review");
+        }
+        return this.options.default_message_id ? _t("Edit Review") : _t("Add your review");
     }
 
     /**

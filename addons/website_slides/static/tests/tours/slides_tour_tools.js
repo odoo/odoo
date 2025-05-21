@@ -388,6 +388,68 @@ var addNewCourseTag = function (courseTagName, backend) {
     ];
 };
 
+/**
+ * @param messageContent content of the message for which the action is to be open
+ * @param action action to open (edit, delete, ...)
+ * @returns the steps to open the given action menu on a message with the given content.
+ */
+const openMessageAction = function (messageContent, action) {
+    return [
+        {
+            content: `Display button to open action menu of the message: ${messageContent}`,
+            trigger: `#chatterRoot:shadow .o-mail-Message:has(.o-mail-Message-content:contains('${messageContent}'))`,
+            run: "click",
+        },
+        {
+            content: `Display contextual menu of the rating message: ${messageContent}`,
+            trigger: `#chatterRoot:shadow .o-mail-Message:has(.o-mail-Message-content:contains('${messageContent}')) [title='Expand']`,
+            run: "click",
+        },
+        {
+            content: `Click on "${action}" of the rating message: ${messageContent}`,
+            trigger: `#chatterRoot:shadow .o-mail-ActionList button[name='${action}']`,
+            run: "click",
+        },
+    ];
+};
+
+/**
+ * @param {Object} params
+ * @param {string} [params.text] text of the review ("" to empty it, undefined to keep it)
+ * @param {number} [params.stars] number of stars to give (undefined to keep them)
+ * @param {string} params.submit label of the submit button ("Post review" or "Update review")
+ * @returns the steps to fill and submit the opened rating popup, until it is closed.
+ */
+const writeReview = function ({ text, stars, submit }) {
+    const steps = [];
+    if (text !== undefined) {
+        steps.push({
+            content: text ? `Write the review: ${text}` : "Empty the text of the review",
+            trigger: ".modal.modal_shown.show .o_portal_chatter_composer textarea",
+            run: text ? `edit ${text}` : "clear",
+        });
+    }
+    if (stars) {
+        steps.push({
+            content: `Give ${stars} stars`,
+            trigger: `.modal.modal_shown .o-mail-Composer-stars i:eq(${stars - 1})`,
+            run: "click",
+        });
+    }
+    steps.push(
+        {
+            content: `Click on "${submit}"`,
+            trigger: `.modal.modal_shown.show button.o_portal_chatter_composer_btn:contains(${submit})`,
+            run: "click",
+        },
+        {
+            content: "Wait for the rating popup to be closed",
+            trigger: "body:not(:has(.modal.show))",
+        }
+    );
+    return steps;
+};
+
 export default {
     addSection: addSection,
     addImageToSection: addImageToSection,
@@ -396,4 +458,6 @@ export default {
     addArticleToSection: addArticleToSection,
     addExistingCourseTag: addExistingCourseTag,
     addNewCourseTag: addNewCourseTag,
+    openMessageAction,
+    writeReview,
 };
