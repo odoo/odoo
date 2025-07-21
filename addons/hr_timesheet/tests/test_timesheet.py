@@ -256,6 +256,11 @@ class TestTimesheet(TestCommonTimesheet):
 
         # since both projects linked to the same analytic account are empty (no task), it can be removed
         tracked_project.account_id.unlink()
+        self.assertFalse((tracked_project | analytic_project).filtered('allow_timesheets'), "Deleting the analytic account should disable timesheets on its projects")
+
+    def test_remove_analytic_account_disables_timesheets(self):
+        self.project_customer.account_id = False
+        self.assertFalse(self.project_customer.allow_timesheets, "Removing the analytic account should disable timesheets")
 
     def test_transfert_project(self):
         """ Transfert task with timesheet to another project. """
