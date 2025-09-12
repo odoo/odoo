@@ -2,11 +2,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from freezegun import freeze_time
+from lxml import html
 from requests import Session, PreparedRequest, Response
 
 import datetime
 import json
 import base64
+
+from urllib.parse import urlencode
 
 from odoo import tools
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -175,9 +178,6 @@ class TestMailingControllers(TestMailingControllersCommon):
         mailing lists or contacts). Primary effect is to automatically exclude
         the email (see tour).
 
-        Two tests are performed (with and without existing list subscriptions)
-        as it triggers the display of the mailing list part of the UI.
-
         Tour effects
           * unsubscribe from mailing based on a document = blocklist;
           * add feedback (block list): Other reason, with 'My feedback' feedback;
@@ -189,15 +189,13 @@ class TestMailingControllers(TestMailingControllersCommon):
         test_mailing = self.test_mailing_on_documents.with_env(self.env)
         test_feedback = "My feedback"
 
-        for test_email, tour_name in [
-            ('"Not Déboulonneur" <not.fleurus@example.com>', 'mailing_portal_unsubscribe_from_document'),
-            (self.test_email, 'mailing_portal_unsubscribe_from_document_with_lists'),
-        ]:
-            with self.subTest(test_email=test_email, tour_name=tour_name):
-                test_partner = self.env['res.partner'].create({
-                    'email': test_email,
-                    'name': 'Test Déboulonneur'
-                })
+        partner_not_debou, partner_debou = self.env['res.partner'].create([
+            {'email': email, 'name': 'Test Déboulonneur'}
+            for email in ('"Not Déboulonneur" <not.fleurus@example.com>', self.test_email)
+        ])
+        for test_partner in [partner_debou, partner_not_debou]:
+            with self.subTest(test_email=test_partner.email):
+                test_email = test_partner.email
                 self.assertFalse(test_partner.is_blacklisted)
                 previous_messages = test_partner.message_ids
                 test_email_normalized = tools.email_normalize(test_email)
@@ -206,8 +204,8 @@ class TestMailingControllers(TestMailingControllersCommon):
                 hash_token = test_mailing._generate_mailing_recipient_token(test_partner.id, test_partner.email_normalized)
                 with freeze_time(self._reference_now):
                     self.start_tour(
-                        f"/mailing/{test_mailing.id}/unsubscribe?email={test_partner.email_normalized}&document_id={test_partner.id}&hash_token={hash_token}",
-                        tour_name,
+                        f'/mailing/{test_mailing.id}/confirm_unsubscribe?email={test_partner.email_normalized}&document_id={test_partner.id}&hash_token={hash_token}',
+                        'mailing_portal_unsubscribe_from_document',
                         login=None,
                     )
 
@@ -275,9 +273,24 @@ class TestMailingControllers(TestMailingControllersCommon):
                     }
                 )
 
+        # as a document recipient, attempt to join a list
+        test_email_normalized = tools.email_normalize(partner_not_debou.email)
+        self.assertFalse(self.env['mailing.contact'].search([('email_normalized', '=', test_email_normalized)]),
+            'Document email should not have a mailing contact yet')
+        self.make_jsonrpc_request('/mailing/list/update', {
+            'document_id': partner_not_debou.id,
+            'email': test_email_normalized,
+            'hash_token': test_mailing._generate_mailing_recipient_token(partner_not_debou.id, partner_not_debou.email_normalized),
+            'lists_optin_ids': (self.mailing_list_1 + self.mailing_list_4).ids,
+            'mailing_id': test_mailing.id,
+        })
+        contacts = self.env['mailing.contact'].search([('email_normalized', '=', test_email_normalized)])
+        self.assertEqual(contacts.subscription_ids.filtered(lambda s: not s.opt_out).list_id, self.mailing_list_1)
+
+    @mute_logger('odoo.http', 'odoo.addons.website.models.ir_ui_view')
     def test_mailing_unsubscribe_from_document_tour_mailing_user(self):
         """ Test portal unsubscribe on mailings performed on documents (not
-        mailing lists or contacts) using a generic '/unsubscribe' link allowing
+        mailing lists or contacts) using a generic /confirm_unsubscribe link allowing
         mailing users to see and edit unsubcribe page.
 
         Tour effects
@@ -292,29 +305,120 @@ class TestMailingControllers(TestMailingControllersCommon):
             'email': tools.formataddr(("Déboulonneur", "fleurus@example.com")),
             'group_ids': [(3, self.env.ref('mass_mailing.group_mass_mailing_user').id)],
         })
-        test_mailing = self.test_mailing_on_documents.with_env(self.env)
+        test_partner = self.user_marketing.partner_id
+        test_mailing = self.test_mailing_on_documents
         self.authenticate('user_marketing', 'user_marketing')
 
-        # no group -> no direct access to /unsubscribe
-        res = self.url_open(
-            tools.urls.urljoin(
-                test_mailing.get_base_url(),
-                f'mailing/{test_mailing.id}/unsubscribe',
-            )
-        )
-        self.assertEqual(res.status_code, 400)
+        for page in ('confirm_unsubscribe', 'unsubscribe'):
+            res = self.url_open(f'/mailing/{test_mailing.id}/{page}')
+            self.assertEqual(res.status_code, 400, 'Without a token, only mailing users have access')
 
-        # group -> direct access to /unsubscribe should wokr
+        # Marketing users may access the page of a mailing without a valid hash token
         self.user_marketing.write({
             'group_ids': [(4, self.env.ref('mass_mailing.group_mass_mailing_user').id)],
         })
+        self.assertEqual(self.url_open(f'/mailing/{test_mailing.id}/unsubscribe').status_code, 200)
+        self.assertFalse(test_partner.is_blacklisted, 'Opening the page (GET) should not unsubscribe)')
+
         # launch unsubscription tour
         with freeze_time(self._reference_now):
             self.start_tour(
-                f"/mailing/{test_mailing.id}/unsubscribe",
-                "mailing_portal_unsubscribe_from_document_with_lists",
+                f'/mailing/{test_mailing.id}/confirm_unsubscribe',
+                'mailing_portal_unsubscribe_from_document',
                 login=self.user_marketing.login,
             )
+        self.assertTrue(test_partner.is_blacklisted)
+        bl_user = self.env['mail.blacklist'].search([('email', '=', test_partner.email_normalized)])
+        self.assertIn(
+            f'<p>Feedback from {self.user_marketing.name} ({test_partner.email_normalized})<br>My feedback</p>',
+            ''.join(bl_user.message_ids.mapped('body')),
+        )
+
+        # without token: feedback is linked to the logged user
+        bl_other = self.env['mail.blacklist'].create({'email': 'other@example.com'})
+        reason = self.env['mailing.subscription.optout'].search([], limit=1)
+        result = self.make_jsonrpc_request('/mailing/feedback', {
+            'email': bl_other.email,
+            'last_action': 'blocklist_add',
+            'opt_out_reason_id': reason.id,
+        })
+        self.assertIs(result, True)
+        self.assertFalse(bl_other.opt_out_reason_id)
+        self.assertEqual(bl_user.opt_out_reason_id, reason)
+
+    def test_mailing_unsubscribe_flow(self):
+        """ Test mailing list unsubscribe flow.
+        - Only POST requests update subscriptions
+        - Undo restores last made changes
+        - Only public lists the recipient is member of are named on the unsubscribed page
+        """
+        test_mailing = self.test_mailing_on_lists.with_env(self.env)
+        (self.mailing_list_3 + self.mailing_list_4).write({'mailing_ids': [(4, test_mailing.id)]})
+        contact_l1 = self.mailing_list_1.contact_ids.filtered(lambda c: c.email == self.test_email_normalized)
+        contacts = self.env['mailing.contact'].search([('email_normalized', '=', self.test_email_normalized)])
+        subscription_l1 = self.mailing_list_1.subscription_ids.filtered(lambda s: s.contact_id in contacts)
+        subscription_l3 = self.mailing_list_3.subscription_ids.filtered(lambda s: s.contact_id in contacts)
+        subscription_l3.opt_out_datetime = datetime.datetime(2021, 1, 1, 12, 0, 0)  # has already left
+        self.mailing_list_1.description = 'News About Product'
+        params = {
+            'document_id': contact_l1.id,
+            'email': self.test_email_normalized,
+            'hash_token': test_mailing._generate_mailing_recipient_token(contact_l1.id, self.test_email_normalized),
+        }
+        self.authenticate(None, None)  # ensure we're logged out
+
+        def _open(action, method='GET'):
+            data = {'csrf_token': self.csrf_token()} if method == 'POST' else None
+            return self.url_open(f'/mailing/{test_mailing.id}/{action}?{urlencode(params)}', data=data, method=method)
+
+        for action, expected_xpath in [
+            ('confirm_unsubscribe', '//*[@id="button_confirm_unsubscribe"]'),
+            ('unsubscribe', '//*[@id="o_mailing_subscription_form"]'),
+            ('unsubscribed', '//section[contains(@class, "o_mailing_portal_unsubscribed")]'),
+            ('resubscribed', '//section[contains(@class, "o_mailing_portal_resubscribed")]'),
+            ('blocklisted', '//section[contains(@class, "o_mailing_portal_blocklisted")]'),
+        ]:
+            with self.subTest(action=action):
+                res = _open(action)
+                self.assertEqual(res.status_code, 200)
+                self.assertTrue(html.fromstring(res.text).xpath(expected_xpath))
+                self.assertFalse(subscription_l1.opt_out)
+                self.assertFalse(contact_l1.is_blacklisted)
+        for action in ('resubscribe', 'blocklist/add', 'blocklist/remove'):
+            with self.subTest(action=action):
+                self.assertEqual(_open(action).status_code, 405)
+
+        content = _open('confirm_unsubscribe').text
+        self.assertIn(self.mailing_list_1.name, content)
+        self.assertNotIn(self.mailing_list_2.name, content)
+        self.assertIn('News About Product', _open('unsubscribe').text)
+
+        res = _open('unsubscribe', method='POST')
+        self.assertIn(f'/mailing/{test_mailing.id}/unsubscribed', res.url)
+        self.assertIn(self.mailing_list_1.name, res.text)
+        self.assertTrue(subscription_l1.opt_out)
+
+        res = _open('resubscribe', method='POST')
+        self.assertIn(f'/mailing/{test_mailing.id}/resubscribed', res.url)
+        self.assertIn(self.mailing_list_1.name, res.text)
+        self.assertFalse(subscription_l1.opt_out)
+        self.assertTrue(subscription_l3.opt_out,
+            'Should not rejoin lists that were unsubscribed before this present unsub')
+        self.assertEqual(
+            contacts.subscription_ids.list_id, self.mailing_list_1 + self.mailing_list_3,
+            'Should not join never-joined lists')
+
+        # don't name private lists
+        (self.mailing_list_1 + self.mailing_list_3).is_public = False
+        for screen in ('confirm_unsubscribe', 'unsubscribed', 'resubscribed'):
+            with self.subTest(screen=screen):
+                content = _open(screen).text
+                self.assertNotIn('o_mailing_portal_dynamic', content)
+                self.assertNotIn(self.mailing_list_1.name, content)
+
+        # blocklist: offer undo option
+        self.env['mail.blacklist']._add(self.test_email_normalized)
+        self.assertIn(f'/mailing/{test_mailing.id}/blocklisted', _open('unsubscribe').url)
 
     def test_mailing_unsubscribe_from_list_tour(self):
         """ Test portal unsubscribe on mailings performed on mailing lists. Their
@@ -341,7 +445,7 @@ class TestMailingControllers(TestMailingControllersCommon):
         hash_token = test_mailing._generate_mailing_recipient_token(contact_l1.id, contact_l1.email)
         with freeze_time(self._reference_now):
             self.start_tour(
-                f"/mailing/{test_mailing.id}/unsubscribe?email={self.test_email_normalized}&document_id={contact_l1.id}&hash_token={hash_token}",
+                f"/mailing/{test_mailing.id}/confirm_unsubscribe?email={self.test_email_normalized}&document_id={contact_l1.id}&hash_token={hash_token}",
                 "mailing_portal_unsubscribe_from_list",
                 login=None,
             )
@@ -421,7 +525,7 @@ class TestMailingControllers(TestMailingControllersCommon):
         hash_token = test_mailing._generate_mailing_recipient_token(contact_l1.id, contact_l1.email)
         with freeze_time(self._reference_now):
             self.start_tour(
-                f"/mailing/{test_mailing.id}/unsubscribe?email={contact_l1.email}&document_id={contact_l1.id}&hash_token={hash_token}",
+                f"/mailing/{test_mailing.id}/confirm_unsubscribe?email={contact_l1.email}&document_id={contact_l1.id}&hash_token={hash_token}",
                 "mailing_portal_unsubscribe_from_list_with_update",
                 login=None,
             )
@@ -527,12 +631,10 @@ class TestMailingControllers(TestMailingControllersCommon):
 
         Tour effects
           * opt-in List3 from opt-out, opt-in List2, opt-out List1;
-          * add feedback (as new opt-out): Other reason, with 'My feedback' feedback;
           * add email in block list;
           * add feedback (as block list addition): First reason (hence no feedback);
         """
         self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
-        test_feedback = "My feedback"
         portal_user = mail_new_test_user(
             self.env,
             email=tools.formataddr(("Déboulonneur", "fleurus@example.com")),
@@ -596,7 +698,8 @@ class TestMailingControllers(TestMailingControllersCommon):
         self.assertTrue(subscription_l1.opt_out)
         self.assertEqual(subscription_l1.opt_out_datetime, self._reference_now,
                          'Subscription: opt-outed during test, datetime should have been set')
-        self.assertEqual(subscription_l1.opt_out_reason_id, opt_out_reasons[-1])
+        # No feedback when going to mailing/my to unsubscribe
+        self.assertFalse(subscription_l1.opt_out_reason_id)
         self.assertFalse(subscription_l2.opt_out)
         self.assertFalse(subscription_l2.opt_out_datetime)
         self.assertFalse(subscription_l2.opt_out_reason_id)
@@ -605,11 +708,7 @@ class TestMailingControllers(TestMailingControllersCommon):
                          'Subscription: opt-in during test, datetime should have been reset')
         self.assertFalse(subscription_l3.opt_out_reason_id)
         # message on contact for list 1: opt-out L1, join L2
-        msg_fb, msg_sub, msg_uns, _create_log = contact_l1.message_ids
-        self.assertEqual(
-            msg_fb.body,
-            f'<p>Feedback from {portal_user.name} ({test_email_normalized})<br>{test_feedback}</p>'
-        )
+        msg_sub, msg_uns, _create_log = contact_l1.message_ids
         self.assertEqual(
             msg_sub.body,
             f'<p>{contact_l1.name} subscribed to the following mailing list(s)</p>'
@@ -621,11 +720,7 @@ class TestMailingControllers(TestMailingControllersCommon):
             f'<ul><li>{self.mailing_list_1.name}</li></ul>'
         )
         # message on contact for list 2: opt-in L3 and L2
-        msg_fb, msg_sub, _create_log = contact_l3.message_ids
-        self.assertEqual(
-            msg_fb.body,
-            f'<p>Feedback from {portal_user.name} ({test_email_normalized})<br>{test_feedback}</p>'
-        )
+        msg_sub, _create_log = contact_l3.message_ids
         self.assertEqual(
             msg_sub.body,
             f'<p>{contact_l3.name} subscribed to the following mailing list(s)</p>'
@@ -698,7 +793,7 @@ class TestMailingControllers(TestMailingControllersCommon):
 
     def test_modify_image_non_admin(self):
         """ Test that a non-admin user can modify an image on a non-view model """
-        self.authenticate(self.user_marketing.login, self.user_marketing.login)
+        self.authenticate('user_marketing', 'user_marketing')
 
         # 1x1 transparent PNG base64
         pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='

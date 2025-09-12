@@ -1,0 +1,15 @@
+<templates xml:space="preserve">
+    <t t-name="website_mass_mailing.mailingPageEditorSwitcher">
+        <nav contenteditable="false"
+            class="o_mailing_page_switcher o_not_editable d-flex flex-wrap align-items-center gap-2 border-bottom px-3 py-2 bg-white text-black small"
+            aria-label="Unsubscribe page screens">
+            <span>Edit other subscription pages: </span>
+            <t t-foreach="this.pages" t-as="page" t-key="page.name">
+                <a t-attf-href="/mailing/preview/{{ page.name }}"
+                    t-attf-class="btn btn-sm rounded-pill {{ this.currentPageName == page.name ? 'btn-dark' : 'btn-light'}}"
+                    t-on-click="this.onPageClick"
+                    t-out="page.label"/>
+            </t>
+        </nav>
+    </t>
+</templates>

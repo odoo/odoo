@@ -30,6 +30,8 @@ class MailingList(models.Model):
     contact_ids = fields.Many2many(
         'mailing.contact', 'mailing_subscription', 'list_id', 'contact_id',
         string='Mailing Lists', copy=False)
+    description = fields.Text('Description', translate=True,
+        help="Summary of Mailing List contents. This will appear on the subscription management page.")
     mailing_count = fields.Integer(compute="_compute_mailing_count", string="Number of Mailing")
     mailing_ids = fields.Many2many(
         'mailing.mailing', 'mail_mass_mailing_list_rel',
@@ -161,7 +163,7 @@ class MailingList(models.Model):
                 'default_model_id': self.env['ir.model']._get_id('mailing.list'),
             },
             'target': 'current',
-            'view_type': 'form',
+            'views': [[False, 'form']],
         })
 
         return action

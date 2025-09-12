@@ -1,6 +1,7 @@
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
 from odoo.addons.website_mass_mailing.tests.common import WebsiteMassMailingMultiCompanyCommon
 from odoo.tests.common import HttpCase, tagged, users
+from odoo.tools import mute_logger
 
 
 @tagged('mass_mailing')
@@ -97,3 +98,16 @@ class TestWebsiteMassMailingControllers(WebsiteMassMailingMultiCompanyCommon, Ma
             f'http://website-b.test/mailing/{self.test_mailing.id}/confirm_unsubscribe',
             res.text,
         )
+
+    @mute_logger('odoo.http', 'odoo.addons.website.models.ir_ui_view')
+    def test_mailing_preview_access(self):
+        """ Check that previews are limited to users able to edit them """
+        self.authenticate('user_marketing', 'user_marketing')
+        self.assertEqual(self.url_open('/mailing/preview/confirm').status_code, 404,
+            'without designer group: page is unreachable')
+
+        self.user_marketing.group_ids += self.env.ref('website.group_website_designer')
+        for screen in ('confirm', 'unsubscribed', 'resubscribed', 'preferences', 'blocklisted'):
+            with self.subTest(screen=screen):
+                self.assertEqual(self.url_open(f'/mailing/preview/{screen}').status_code, 200,
+                    'with designer group: page can be opened')

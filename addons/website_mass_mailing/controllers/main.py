@@ -11,6 +11,35 @@ from odoo.addons.mass_mailing.controllers import main
 
 class MassMailController(main.MassMailController):
 
+    @route('/mailing/preview/<string:action>', type='http', website=True, auth='user', methods=['GET', 'POST'])
+    def mailing_preview_screen(self, action):
+        """ Display pages of the unsubscribe flow with sample values for customization purposes. """
+        template = {
+            'confirm': 'mass_mailing.page_mailing_confirm_unsubscribe',
+            'unsubscribed': 'mass_mailing.page_mailing_unsubscribed',
+            'resubscribed': 'mass_mailing.page_mailing_resubscribed',
+            'preferences': 'mass_mailing.page_mailing_preferences',
+            'blocklisted': 'mass_mailing.page_mailing_blocklisted',
+        }.get(action)
+        if not template or not request.env.user.has_group('website.group_website_designer'):
+            raise werkzeug.exceptions.NotFound()
+
+        email = request.env.user.email_normalized
+        render_values = self._prepare_mailing_subscription_values(request.env['mailing.mailing'].sudo(), None, email, None)
+        mailing_lists = render_values['lists_optin_public'] + render_values['lists_optout_public'] + render_values['lists_public']
+        list_names = mailing_lists[:1].name     # only keep the first name for previews
+        return request.render(template, {
+            **render_values,
+            'blocklist_add_url': '/mailing/preview/blocklisted',
+            'blocklist_remove_url': '/mailing/preview/preferences',
+            'form_target': '/mailing/preview/unsubscribed',
+            'list_names': list_names,
+            'mailing_preview': True,
+            'preferences_url': '/mailing/preview/preferences',
+            'resubscribe_url': '/mailing/preview/resubscribed',
+            'unsubscribed_lists': list_names,
+        })
+
     @route('/website_mass_mailing/is_subscriber', type='jsonrpc', website=True, auth='public')
     def is_subscriber(self, list_id, subscription_type, **post):
         """Tell whether the visitor is already subscribed to a mailing list.
