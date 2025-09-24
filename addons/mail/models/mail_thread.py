@@ -1616,6 +1616,13 @@ class MailThread(models.AbstractModel):
                     node.set('data-filename', related_attachment[0][0])
                     postprocessed = True
 
+                    # Images present in quotes (replies and signatures) will be marked as quoted
+                    # during attachment creation unless they are also present in the main message body.
+                    # This prevents such images from appearing in the chatter.
+                    in_quote = bool(node.xpath('ancestor-or-self::*[@data-o-mail-quote]'))
+                    info = related_attachment[0].info
+                    info['quoted'] = in_quote and info.get('quoted', True)
+
         for node in to_remove:
             node.getparent().remove(node)
         if postprocessed:
@@ -2532,6 +2539,8 @@ class MailThread(models.AbstractModel):
                 if (cid and cid in body_cids) or (name and name in body_filenames):
                     token = self.env['ir.attachment']._generate_access_token()
                     attachement_values['access_token'] = token
+                if info and info.get('quoted'):
+                    attachement_values['is_quoted'] = True
                 attachement_values_list.append(attachement_values)
 
                 # keep cid, name list and token synced with attachement_values_list length to match ids latter
@@ -5243,7 +5252,11 @@ class MailThread(models.AbstractModel):
 
     def _get_mail_thread_data_attachments(self):
         self.ensure_one()
-        res = self.env['ir.attachment'].search([('res_id', '=', self.id), ('res_model', '=', self._name)], order='id desc')
+        res = self.env['ir.attachment'].search([
+            ('res_id', '=', self.id),
+            ('res_model', '=', self._name),
+            ('is_quoted', '=', False),
+        ], order='id desc')
         if 'original_id' in self.env['ir.attachment']._fields:
             # If the image is SVG: We take the png version if exist otherwise we take the svg
             # If the image is not SVG: We take the original one if exist otherwise we take it
