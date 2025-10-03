@@ -1,22 +1,75 @@
 import { usePlugin } from "@odoo/owl";
-import { Plugin, shared } from "@html_editor/plugin";
-import { selectElements } from "@html_editor/utils/dom_traversal";
+import { Plugin } from "@html_editor/plugin";
 import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
 import { registry } from "@web/core/registry";
 import { patch } from "@web/core/utils/patch";
+import { withSequence } from "@html_editor/utils/resource";
+import { debounce } from "@web/core/utils/timing";
+
+// NOTES:
+// - The BS Modal instance associated with an element keeps its own state
+//   whether the modal is shown or not, and assumes it is initially hidden.
+//   This assumption may be incorrect when we add a new modal. To fix that,
+//   this plugin calls `show` on new modals.
+// - The BS Modal hides the scrollbar of the body when it is shown, and resets
+//   it when hidden. To avoid any issue with the scrollbar, all popups must be
+//   hidden when removing them, or showing another popup
 
 export class PopupVisibilityPlugin extends Plugin {
     static id = "popupVisibilityPlugin";
-    static dependencies = ["visibility", "domObserver", "domReferenceMap"];
-    static shared = shared(["onTargetShow", "onTargetHide"]);
+    static dependencies = ["visibility", "history", "domObserver", "domReferenceMap"];
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        on_target_shown_handlers: this.onTargetShow.bind(this),
-        on_target_hidden_handlers: this.onTargetHide.bind(this),
+        invisible_items: {
+            selector: ".s_popup",
+            target: ".modal",
+            toggle: this.toggleModal.bind(this),
+            showAfterClone: false,
+        },
+        on_snippet_dropped_handlers: ({ snippetEl }) => {
+            const modalEl = snippetEl.querySelector(".s_popup:scope > .modal");
+            if (modalEl) {
+                const modal = this.bootstrap.getOrCreateInstance(this.window.Modal, modalEl);
+                modal.show();
+                this.dependencies.history.stageCustomOperation({
+                    revert: () => modal.transitionEndWithoutAnimate(() => modal.hide()),
+                });
+            }
+        },
+        on_cloned_handlers: ({ originalEl, cloneEl }) => {
+            const clonedModalEl = cloneEl.querySelector(".s_popup:scope > .modal");
+            if (clonedModalEl) {
+                const originalModalEl = originalEl.querySelector(".s_popup:scope > .modal");
+                const Modal = this.window.Modal;
+                const originalModal = this.bootstrap.getOrCreateInstance(Modal, originalModalEl);
+                const cloneModal = this.bootstrap.getOrCreateInstance(Modal, clonedModalEl);
+                originalModal.transitionEndWithoutAnimate(() => {
+                    cloneModal.transitionEndWithoutAnimate(() => {
+                        originalModal.hide();
+                        cloneModal.show();
+                        cloneModal.hide();
+                        originalModal.show();
+                    });
+                });
+                this.dependencies.history.stageCustomOperation({
+                    revert: () => cloneModal.transitionEndWithoutAnimate(() => cloneModal.hide()),
+                });
+            }
+        },
+        on_will_remove_handlers: (el) => {
+            const modalEl = el.querySelector(".s_popup:scope > .modal");
+            if (modalEl) {
+                const modal = this.bootstrap.getOrCreateInstance(this.window.Modal, modalEl);
+                this.dependencies.history.stageCustomOperation({
+                    apply: () => modal.transitionEndWithoutAnimate(() => modal.hide()),
+                });
+            }
+        },
+        scroll_destination_processors: (targetEl) =>
+            targetEl.querySelector(".s_popup:scope > .modal") ?? targetEl,
         clean_for_save_processors: this.cleanForSave.bind(this),
-        on_will_restore_containers_handlers: this.hidePopupsWithoutTarget.bind(this),
-        on_target_revealed_handlers: this.hidePopupsWithoutTarget.bind(this),
+        on_target_revealed_handlers: withSequence(0, this.hidePopupsWithoutTarget.bind(this)),
         attributes_mutation_value_processors: (value, { mutation }) => {
             const { nodeId, attributeName } = mutation;
             // On hide/show of the popup, the `style` attribute of the modal in
@@ -38,13 +91,6 @@ export class PopupVisibilityPlugin extends Plugin {
             }
             return value;
         },
-        on_cloned_handlers: ({ cloneEl }) => {
-            // The clone of an open popup is displayed but has no Bootstrap
-            // instance backing it: create one in the shown state.
-            if (cloneEl.matches(".s_popup") && cloneEl.querySelector(".modal.show")) {
-                this.onTargetShow(cloneEl);
-            }
-        },
         ignored_sibling_selectors: ".s_popup",
     };
 
@@ -55,10 +101,12 @@ export class PopupVisibilityPlugin extends Plugin {
             // not close the popup as we want to allow edition of those buttons.
             if (ev.target.matches(".s_popup .js_close_popup:not(a, .btn)")) {
                 ev.stopPropagation();
-                const popupEl = ev.target.closest(".s_popup");
-                this.dependencies.visibility.hideElement(popupEl);
+                this.toggleModal(ev.target.closest(".s_popup"), false);
             }
         });
+        this.invalidateVisibility = debounce(this.dependencies.visibility.invalidateVisibility, 0);
+        this.addDomListener(this.editable, "shown.bs.modal", this.invalidateVisibility);
+        this.addDomListener(this.editable, "hidden.bs.modal", this.invalidateVisibility);
         const domObserver = this.dependencies.domObserver;
         this.unpatchModal = this.window.Modal // null in tests without loadAssetsFrontendJS
             ? patch(this.window.Modal.prototype, {
@@ -71,6 +119,14 @@ export class PopupVisibilityPlugin extends Plugin {
                   hide() {
                       return domObserver.ignore(() => super.hide());
                   },
+                  transitionEndWithoutAnimate(callback = () => {}) {
+                      const prevHasFade = this._element.classList.contains("fade");
+                      domObserver.ignore(() => this._element.classList.remove("fade"));
+                      this._element.dispatchEvent(new Event("transitionend"));
+                      this._dialog.dispatchEvent(new Event("transitionend"));
+                      callback();
+                      domObserver.ignore(() => this._element.classList.toggle("fade", prevHasFade));
+                  },
               })
             : () => {};
     }
@@ -78,32 +134,13 @@ export class PopupVisibilityPlugin extends Plugin {
     destroy() {
         super.destroy();
         this.unpatchModal();
-    }
-
-    onTargetShow(targetEl) {
-        // Check if the popup is within the editable, because it is cloned on
-        // save (see save plugin) and Bootstrap moves it if it is not within the
-        // document (see Bootstrap Modal's _showElement).
-        if (targetEl.matches(".s_popup") && this.editable.contains(targetEl)) {
-            this.toggleModal(targetEl, true);
-        }
-    }
-
-    onTargetHide(targetEl, isCleaning) {
-        // Do not use Bootstrap to close the popup, as we are cleaning a
-        // clone of it. Instead, hide it manually (see `cleanForSave`).
-        if (targetEl.matches(".s_popup") && !isCleaning) {
-            this.toggleModal(targetEl, false);
-        }
+        this.invalidateVisibility.cancel();
     }
 
     toggleModal(targetEl, show) {
         const modalEl = targetEl.querySelector(".modal");
         const modalInstance = this.bootstrap.getOrCreateInstance(this.window.Modal, modalEl);
-        modalEl.dispatchEvent(new Event("transitionend"));
-        // Ensures Bootstrap events are triggered even if the popup is
-        // still transitioning.
-        modalInstance._isTransitioning = false;
+        modalInstance.transitionEndWithoutAnimate();
         if (show) {
             modalInstance.show();
         } else {
@@ -112,23 +149,19 @@ export class PopupVisibilityPlugin extends Plugin {
     }
 
     cleanForSave(rootEl, { saveSnippet } = {}) {
-        // Hide the popups manually, as we cannot rely on the `onTargetHide`
-        // flow since the cleaned popup is a clone and is not in the DOM.
-        for (const modalEl of rootEl.querySelectorAll(".s_popup .modal.show")) {
-            if (saveSnippet && rootEl === modalEl.closest(".s_popup")) {
+        for (const modalEl of rootEl.querySelectorAll(".s_popup .modal")) {
+            const popupEl = modalEl.closest(".s_popup");
+            if (saveSnippet && rootEl === popupEl) {
                 continue;
             }
-            modalEl.parentElement.dataset.invisible = "1";
-            // Do not call `.hide()`, because it is queued (parts of its effects
-            // happens asynchronously and delayed).
-            modalEl.classList.remove("show");
-            this.bootstrap.getOrCreateInstance(this.window.Modal, modalEl)._hideModal();
-        }
+            const modal = this.bootstrap.getOrCreateInstance(this.window.Modal, modalEl);
+            // Cannot call `show` on the modal (created just for save), because
+            // BS will move it to the document; set `_isShown` so `hide` works
+            modal._isShown = true;
+            modal.transitionEndWithoutAnimate(() => modal.hide());
 
-        // Delete all empty popups upon save
-        for (const popupEl of selectElements(rootEl, ".s_popup")) {
-            const isPopupEmpty = !popupEl.querySelector(".oe_structure > *:not(.s_popup_close)");
-            if (isPopupEmpty) {
+            // Delete empty popups upon save
+            if (!modalEl.querySelector(".modal-content > *:not(.s_popup_close)")) {
                 popupEl.remove();
             }
         }
@@ -142,17 +175,12 @@ export class PopupVisibilityPlugin extends Plugin {
      * @param {HTMLElement} targetEl the element
      */
     hidePopupsWithoutTarget(targetEl) {
-        const openPopupEls = this.editable.querySelectorAll(".s_popup:not([data-invisible='1'])");
-        if (!openPopupEls.length) {
-            return;
-        }
-
-        for (const popupEl of openPopupEls) {
-            if (!popupEl.contains(targetEl)) {
-                this.dependencies.visibility.toggleTargetVisibility(popupEl, false);
+        for (const modalEl of this.editable.querySelectorAll(".s_popup > .modal")) {
+            if (!modalEl.closest(".s_popup").contains(targetEl)) {
+                const modal = this.bootstrap.getOrCreateInstance(this.window.Modal, modalEl);
+                modal.transitionEndWithoutAnimate(() => modal.hide());
             }
         }
-        this.config.updateInvisibleElementsPanel();
     }
 }
 
