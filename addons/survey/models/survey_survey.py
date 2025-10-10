@@ -837,13 +837,71 @@ class SurveySurvey(models.Model):
         inactive_questions = user_input._get_inactive_conditional_questions()
         if self.questions_layout == 'page_per_question':
             return not (
-                any(next_question not in inactive_questions for next_question in next_page_or_question_candidates)
+                any(next_question not in inactive_questions for next_question in next_page_or_question_candidates
+                    if not next_question.is_page or not next_question.question_ids)
             )
         elif self.questions_layout == 'page_per_section':
             for section in next_page_or_question_candidates:
                 if any(next_question not in inactive_questions for next_question in section.question_ids):
                     return False
         return True
+
+    def _get_survey_last_triggering_answers(self, user_input, page_or_question, triggering_answers_by_question, triggered_questions_by_answer):
+        """Get IDs of answers on a potentially final page that trigger conditional questions.
+
+        Used by the frontend to switch the submit button between "Submit" and
+        "Continue" depending on the selected answers.
+
+        A page is "potentially last" when every following question is conditional
+        and none of its triggering answers were selected on a previous page. As a
+        question can only be triggered by an earlier one, only answers of previous
+        pages are final: those recorded on the current page and the following ones
+        can still change (typically after navigating back), which is exactly the
+        case this data lets the frontend handle.
+
+        Not computed during the skipped questions flow, as conditional questions
+        are not handled there.
+
+        :return: list of suggested answer ids of the current page that trigger a
+            following question, or an empty list when the feature does not apply.
+        """
+        if (
+            not triggered_questions_by_answer
+            or user_input.survey_first_submitted
+            or self.questions_layout == "one_page"
+        ):
+            return []
+
+        pages_or_questions = self._get_pages_or_questions(user_input)
+        current_index = pages_or_questions.ids.index(page_or_question.id)
+        previous_questions = pages_or_questions[:current_index]
+        following_questions = pages_or_questions[current_index + 1:]
+        current_page_questions = page_or_question
+        if self.questions_layout == 'page_per_section':
+            previous_questions = previous_questions.question_ids
+            following_questions = following_questions.question_ids
+            current_page_questions = page_or_question.question_ids
+        else:
+            # A section with questions is only displayed along with one of them, which are also following questions
+            following_questions = following_questions.filtered(lambda q: not q.is_page or not q.question_ids)
+        if not following_questions:
+            return []
+
+        previous_selected_answers = user_input.user_input_line_ids.filtered(
+            lambda line: line.question_id in previous_questions
+        ).suggested_answer_id
+        if any(
+            not triggering_answers_by_question.get(question)  # Normal, non-conditional question
+            or triggering_answers_by_question[question] & previous_selected_answers  # Conditional already triggered
+            for question in following_questions
+        ):
+            return []
+
+        return [
+            answer.id for answer in current_page_questions.suggested_answer_ids
+            if answer in triggered_questions_by_answer
+            and any(question in following_questions for question in triggered_questions_by_answer[answer])
+        ]
 
     def _get_survey_questions(self, answer=None, page_id=None, question_id=None):
         """ Returns a tuple containing: the survey question and the passed question_id / page_id

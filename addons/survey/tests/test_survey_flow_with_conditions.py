@@ -145,3 +145,40 @@ class TestSurveyFlowWithConditions(common.TestSurveyCommon, HttpCase):
         user_inputs.invalidate_recordset()
         self.assertEqual(round(user_inputs.scoring_percentage), 67, "Four right answers out of six questions asked.")
         self.assertFalse(user_inputs.scoring_success)
+
+    def test_conditional_flow_potentially_last_question(self):
+        """Check the triggering answers of a potentially last question are sent whichever way it is reached."""
+        survey = self.env['survey.survey'].create({
+            'title': 'Survey',
+            'access_mode': 'public',
+            'users_can_go_back': True,
+            'questions_layout': 'page_per_question',
+        })
+        q1, q2, q3 = [
+            self._add_question(
+                None, f'Q{i}', 'simple_choice', survey_id=survey.id, sequence=i,
+                labels=[{'value': 'Answer 1'}, {'value': 'Answer 2'}],
+            ) for i in range(1, 4)
+        ]
+        q1_a1, q2_a1 = q1.suggested_answer_ids[0], q2.suggested_answer_ids[0]
+        q3.triggering_answer_ids = q2_a1
+        triggering_answers_attribute = f'data-survey-last-triggering-answers="[{q2_a1.id}]"'
+
+        self._access_start(survey)
+        answer_token = self.env['survey.user_input'].search([('survey_id', '=', survey.id)]).access_token
+        csrf_token = self._find_csrf_token(self._access_page(survey, answer_token).text)
+        self._access_begin(survey, answer_token)
+
+        def submit(question, answer=None, **post):
+            post_data = {'csrf_token': csrf_token, 'token': answer_token, 'question_id': question.id, **post}
+            if answer:
+                post_data[question.id] = answer.id
+            response = self._access_submit(survey, answer_token, post_data)
+            self.assertResponse(response, 200)
+            return response.json()['result'][1]['survey_content']
+
+        self.assertIn(triggering_answers_attribute, submit(q1, q1_a1), "Forward on Q2.")
+        submit(q2, q2_a1)
+        self.assertIn(triggering_answers_attribute, submit(q3, previous_page_id=q2.id), "Back on Q2: 'survey_last' is not computed.")
+        submit(q2, q2_a1, previous_page_id=q1.id)
+        self.assertIn(triggering_answers_attribute, submit(q1, q1_a1), "Forward on Q2 with its trigger recorded: 'survey_last' is False.")
