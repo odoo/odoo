@@ -5,7 +5,6 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 
 export class WebsitePageConfigOptionPlugin extends Plugin {
     static id = "websitePageConfigOptionPlugin";
-    static dependencies = ["builderActions"];
     static shared = shared([
         "setDirty",
         "setFooterVisible",
@@ -22,37 +21,6 @@ export class WebsitePageConfigOptionPlugin extends Plugin {
             SetPageWebsiteDirtyAction,
             SetWebsiteBreadcrumbVisibilityAction,
         },
-        invisible_items: [
-            {
-                selector: "#wrapwrap > header.o_snippet_invisible",
-                toggle: (el, show) =>
-                    show &&
-                    this.dependencies.builderActions.applyAction("setWebsiteHeaderVisibility", {
-                        editingElement: el,
-                        value: "regular",
-                        isPreviewing: false,
-                    }),
-            },
-            {
-                selector: ".o_page_breadcrumb.o_snippet_invisible",
-                toggle: (el, show) =>
-                    show &&
-                    this.dependencies.builderActions.applyAction("setWebsiteBreadcrumbVisibility", {
-                        editingElement: el,
-                        value: "regular",
-                        isPreviewing: false,
-                    }),
-            },
-            {
-                selector: "#wrapwrap > footer.o_snippet_invisible",
-                toggle: (el, show) =>
-                    show &&
-                    this.dependencies.builderActions.applyAction("setWebsiteFooterVisible", {
-                        editingElement: el,
-                        isPreviewing: false,
-                    }),
-            },
-        ],
         on_ready_to_save_document_handlers: this.onSave.bind(this),
     };
 
