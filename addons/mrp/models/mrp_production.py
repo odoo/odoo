@@ -2713,7 +2713,11 @@ class MrpProduction(models.Model):
             order_exceptions = {}
             for exception in rendering_context:
                 order_exception, visited = exception
-                order_exceptions.update(order_exception)
+                valid_visited = [moves for moves in visited if moves]
+                if valid_visited:
+                    order_exceptions.update({moves[0]: order_exception[moves[0]] for moves in valid_visited})
+                else:
+                    order_exceptions.update(order_exception)
                 visited_objects += visited
             visited_objects = [sm for sm in visited_objects if sm._name == 'stock.move']
             impacted_object = []
@@ -2725,7 +2729,8 @@ class MrpProduction(models.Model):
                 'production_order': self,
                 'order_exceptions': order_exceptions,
                 'impacted_object': impacted_object,
-                'cancel': cancel
+                'cancel': cancel,
+                'is_child_mo_unlink': self.env.context.get('is_child_mo_unlink'),
             }
             return self.env['ir.qweb']._render('mrp.exception_on_mo', values)
 
