@@ -48,6 +48,10 @@ class DiscussChannel(models.Model):
             "Live chat conversation closed automatically: the visitor started a new conversation with another agent.",
         )
 
+    def _get_customer_country(self):
+        # sudo - website.visitor: the visitor's country is needed to fill customer values
+        return self.livechat_visitor_id.sudo().country_id or super()._get_customer_country()
+
     def _store_livechat_extra_fields(self, res: Store.FieldList):
         super()._store_livechat_extra_fields(res)
         res.one(

@@ -840,6 +840,10 @@ class DiscussChannel(models.Model):
 
         return values
 
+    def _get_customer_country(self):
+        self.ensure_one()
+        return self.country_id
+
     def _chatbot_post_message(self, chatbot_script, body):
         """ Small helper to post a message as the chatbot operator
 
