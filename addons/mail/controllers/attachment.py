@@ -144,7 +144,7 @@ class AttachmentController(ThreadController):
                 )
                 or attachment.has_access("read")
                 or any(
-                    self._get_message_with_access(message.id)
+                    message.sudo(False).has_access("read")
                     for message in messages
                     if attachment in message.attachment_ids
                 ),
@@ -173,7 +173,8 @@ class AttachmentController(ThreadController):
                                 exc_info=True,
                             )
 
-            raise NotFound()
+                raise NotFound()
+            raise AccessError(self.env._("You are not allowed to delete this attachment."))
         attachments_by_message = {message: attachments & message.attachment_ids for message in messages}
         posted = attachments & messages.attachment_ids
         orphans = attachments - posted
