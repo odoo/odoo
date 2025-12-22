@@ -113,6 +113,7 @@ class AttachmentController(ThreadController):
         return request.make_json_response(res)
 
     @mail_route("/mail/attachment/delete", methods=["POST"], type="jsonrpc", auth="public")
+<<<<<<< 0fc5ddb5f1fa39a067408d7db01376098d45c3a0
     def mail_attachment_delete(self, access_token_by_attachment_id, keep_on_messages=False):
         """ Delete the given attachments at once, so that removing several of
             them, such as the copies of a same file, takes a single query.
@@ -154,6 +155,26 @@ class AttachmentController(ThreadController):
                 for attachment_id in access_token_by_attachment_id
                 if attachment_id not in visible.ids
             ]:
+||||||| c561eefe9076642fd5b201cc7924c204f04a0682
+    def mail_attachment_delete(self, attachment_id, access_token=None):
+        attachment = request.env["ir.attachment"].browse(int(attachment_id)).exists()
+        message = request.env["mail.message"].sudo().search(
+            [("attachment_ids", "in", attachment.ids)], limit=1)
+        if not attachment or not attachment._has_attachments_ownership([access_token]):
+            if not attachment or not (
+                attachment.has_access("read") or self._get_message_with_access(message.id)
+            ):
+=======
+    def mail_attachment_delete(self, attachment_id, access_token=None):
+        attachment = request.env["ir.attachment"].browse(int(attachment_id)).exists()
+        message = request.env["mail.message"].sudo().search(
+            [("attachment_ids", "in", attachment.ids)], limit=1)
+        if not attachment or not attachment._has_attachments_ownership([access_token]):
+            if not attachment or not (
+                attachment.has_access("read")
+                or (message and message.sudo(False).has_access("read"))
+            ):
+>>>>>>> 211c2c3fbf0d7e373a47d54654bba7e967931219
                 user, guest = request.env["res.users"]._get_current_persona()
                 if target := user or guest:
                     # Notify from a new cursor, as NotFound rolls the request back.
@@ -173,6 +194,7 @@ class AttachmentController(ThreadController):
                                 exc_info=True,
                             )
 
+<<<<<<< 0fc5ddb5f1fa39a067408d7db01376098d45c3a0
             raise NotFound()
         attachments_by_message = {message: attachments & message.attachment_ids for message in messages}
         posted = attachments & messages.attachment_ids
@@ -182,6 +204,14 @@ class AttachmentController(ThreadController):
                 # sudo: ir.attachment: access is validated with _has_attachments_ownership
                 message_attachments.sudo()._unlink_from_thread_and_notify(message)
                 continue
+||||||| c561eefe9076642fd5b201cc7924c204f04a0682
+            raise NotFound()
+        if message:
+=======
+                raise NotFound()
+            raise AccessError(self.env._("You are not allowed to delete this attachment."))
+        if message:
+>>>>>>> 211c2c3fbf0d7e373a47d54654bba7e967931219
             thread = request.env[message.model].browse(message.res_id)
             thread._message_update_content(message, body=message.body, strict=False)  # marks the message edited
             # sudo: ir.attachment: access is validated with _has_attachments_ownership
