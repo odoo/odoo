@@ -9,7 +9,7 @@ import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { _t } from "@web/core/l10n/translation";
-import { rpc } from "@web/core/network/rpc";
+import { rpc, RPCError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { Mutex } from "@web/core/utils/concurrency";
@@ -770,13 +770,32 @@ export class Store extends BaseStore {
         const stored = attachments.filter(({ id }) => id > 0);
         let keptIds = [];
         if (stored.length) {
-            const { kept_attachment_ids } = await rpc("/mail/attachment/delete", {
-                access_token_by_attachment_id: Object.fromEntries(
-                    stored.map(({ id, ownership_token }) => [id, ownership_token ?? null])
-                ),
-                keep_on_messages: keepOnMessages,
-            });
-            keptIds = kept_attachment_ids;
+            try {
+                const { kept_attachment_ids } = await rpc("/mail/attachment/delete", {
+                    access_token_by_attachment_id: Object.fromEntries(
+                        stored.map(({ id, ownership_token }) => [id, ownership_token ?? null])
+                    ),
+                    keep_on_messages: keepOnMessages,
+                });
+                keptIds = kept_attachment_ids;
+            } catch (error) {
+                if (
+                    error instanceof RPCError &&
+                    error.exceptionName === "werkzeug.exceptions.NotFound"
+                ) {
+                    this.env.services.notification.add(_t("Attachment not found"), {
+                        type: "danger",
+                    });
+                    // The server notifies the missing ones on the bus, which pages like portal
+                    // don't start, so a single attachment (the missing one) is removed here.
+                    // With several, the client can't tell which are missing: the bus removes them.
+                    if (stored.length > 1) {
+                        return;
+                    }
+                } else {
+                    throw error;
+                }
+            }
         }
         for (const attachment of attachments) {
             if (keptIds.includes(attachment.id)) {
