@@ -13,7 +13,14 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockTimeZone } from "@odoo/hoot-mock";
-import { contains, onRpc, pagerNext, pagerPrevious } from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    makeServerError,
+    onRpc,
+    pagerNext,
+    pagerPrevious,
+    serverState,
+} from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -305,6 +312,37 @@ test("removing a group of copies asks confirmation and removes all of them at on
     await waitFor(".o-mail-AttachmentContainer[aria-label='contract.png']:count(1)");
     // both copies are removed by a single query
     await expect.waitForSteps(["delete 2"]);
+});
+
+test("removing a group of copies keeps those still there when some are not found", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    const resData = { mimetype: "image/png", res_id: partnerId, res_model: "res.partner" };
+    const [goneId] = pyEnv["ir.attachment"].create([
+        { checksum: "sign", create_date: "2026-07-25 10:00:00", name: "signature.png", ...resData },
+        { checksum: "sign", create_date: "2026-07-26 10:00:00", name: "signature.png", ...resData },
+    ]);
+    onRpc("/mail/attachment/delete", () => {
+        const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+        pyEnv["bus.bus"]._sendone(partner, "ir.attachment/delete", { id: goneId });
+        throw makeServerError({ errorName: "werkzeug.exceptions.NotFound" });
+    });
+    await start();
+    await openFormView("res.partner", partnerId, {
+        arch: `
+            <form>
+                <sheet></sheet>
+                <chatter open_attachments="True"/>
+            </form>`,
+    });
+    await waitFor(".o-mail-Attachment-duplicateCounter:text('2'):count(1)");
+    await contains(".o-mail-Attachment-unlink:count(1)").click();
+    await contains(".o-mail-AttachmentDeleteDialog-deleteAll:count(1)").click();
+    await waitFor(
+        ".o_notification:has(.o_notification_bar.bg-danger):text('Attachment not found'):count(1)"
+    );
+    await waitForNone(".o-mail-Attachment-duplicateCounter");
+    expect(".o-mail-AttachmentContainer[aria-label='signature.png']").toHaveCount(1);
 });
 
 test("removing a group of copies can spare the attachment it stands for", async () => {
