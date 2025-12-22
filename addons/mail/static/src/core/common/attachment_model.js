@@ -4,7 +4,7 @@ import { generatePdfThumbnail } from "@web/core/utils/pdfjs";
 
 import { FileModelMixin } from "@web/core/file_viewer/file_model";
 import { _t } from "@web/core/l10n/translation";
-import { rpc } from "@web/core/network/rpc";
+import { rpc, RPCError } from "@web/core/network/rpc";
 import { imageUrl, url } from "@web/core/utils/urls";
 
 export class Attachment extends FileModelMixin(Record) {
@@ -72,6 +72,9 @@ export class Attachment extends FileModelMixin(Record) {
         if (this.message && this.store.self_user?.share !== false) {
             return this.message.editable;
         }
+        if (this.thread?.hasWriteAccess === false) {
+            return Boolean(this.ownership_token);
+        }
         return true;
     }
 
@@ -100,10 +103,26 @@ export class Attachment extends FileModelMixin(Record) {
      */
     async remove() {
         if (this.id > 0) {
-            await rpc(
-                "/mail/attachment/delete",
-                assignDefined({ attachment_id: this.id }, { access_token: this.ownership_token })
-            );
+            try {
+                await rpc(
+                    "/mail/attachment/delete",
+                    assignDefined(
+                        { attachment_id: this.id },
+                        { access_token: this.ownership_token }
+                    )
+                );
+            } catch (error) {
+                if (
+                    error instanceof RPCError &&
+                    error.exceptionName === "werkzeug.exceptions.NotFound"
+                ) {
+                    this.store.env.services.notification.add(_t("Attachment not found"), {
+                        type: "danger",
+                    });
+                } else {
+                    throw error;
+                }
+            }
         }
         this.delete();
     }
