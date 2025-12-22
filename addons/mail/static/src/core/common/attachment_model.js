@@ -126,6 +126,9 @@ export class Attachment extends FileModelMixin(Record) {
         if (this.message_ids.length && this.store.self_user?.share !== false) {
             return this.message_ids.some((m) => m.editable);
         }
+        if (this.thread?.hasWriteAccess === false) {
+            return Boolean(this.ownership_token);
+        }
         return true;
     }
 

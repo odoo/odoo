@@ -173,7 +173,8 @@ class AttachmentController(ThreadController):
                                 exc_info=True,
                             )
 
-            raise NotFound()
+                raise NotFound()
+            raise AccessError(self.env._("You are not allowed to delete this attachment."))
         attachments_by_message = {message: attachments & message.attachment_ids for message in messages}
         posted = attachments & messages.attachment_ids
         orphans = attachments - posted
