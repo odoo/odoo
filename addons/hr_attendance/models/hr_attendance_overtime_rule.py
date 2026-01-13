@@ -140,6 +140,28 @@ class HrAttendanceOvertimeRule(models.Model):
             ):
                 raise ValidationError(self.env._("Rule '%(name)s' is based off timing, but the work schedule is not specified", name=rule.name))
 
+    def _get_flexible_expected_hours(self, version, period_start, period_end):
+        # Leaves inside the virtual attendance are already deducted, the ones outside of it reduce their day down to 0
+        employee = version.employee_id
+        expected_work_time = employee._get_expected_attendances(period_start, period_end)
+        calendar = version.resource_calendar_id or version.company_id.resource_calendar_id
+        resources_per_tz = version._get_resources_per_tz()
+        leave_intervals = calendar._leave_intervals_batch(
+            period_start,
+            period_end,
+            resources_per_tz=resources_per_tz,
+            domain=[('company_id', 'in', [False, employee.company_id.id]), ('count_as', '=', 'absence')])[employee.resource_id.id]
+        virtual_attendance_intervals = calendar._attendance_intervals_batch(
+            period_start, period_end, resources_per_tz=resources_per_tz)[employee.resource_id.id]
+        leaves_outside = leave_intervals - virtual_attendance_intervals
+        expected_hours = 0.0
+        for day in rrule(freq=DAILY, dtstart=period_start.date(), until=period_end.date()):
+            day_start = day.replace(tzinfo=period_start.tzinfo)
+            day_interval = Intervals([(day_start, day_start + timedelta(days=1), self.env['resource.calendar'])])
+            day_expected_hours = sum_intervals(expected_work_time & day_interval)
+            expected_hours += max(0.0, day_expected_hours - sum_intervals(leaves_outside & day_interval))
+        return expected_hours
+
     def _get_daterange_overtime_undertime_intervals_for_quantity_rule(self, start, stop, attendance_intervals, schedule):
         self.ensure_one()
         context_expected_duration = 'hr_attendance_expected_duration' in self.env.context
@@ -165,11 +187,7 @@ class HrAttendanceOvertimeRule(models.Model):
                 tz = ZoneInfo(employee._get_tz(date_start))
                 period_start = datetime.combine(date_start, datetime.min.time(), tzinfo=tz)
                 period_end = datetime.combine(date_end, datetime.max.time(), tzinfo=tz)
-
-                expected_work_time = employee._get_expected_attendances(period_start, period_end)
-                expected_duration = sum(
-                    (end - begin).total_seconds() for begin, end, *_ in expected_work_time
-                ) / 3600.0
+                expected_duration = self._get_flexible_expected_hours(version, period_start, period_end)
             else:
                 period_schedule = schedule & Intervals([(start, stop, self.env['resource.calendar'])])
                 expected_duration = sum_intervals(period_schedule)
@@ -250,14 +268,12 @@ class HrAttendanceOvertimeRule(models.Model):
                                 day_date - timedelta(days=day_date.weekday()), datetime.min.time(), tzinfo=tz
                             )
                             week_end = datetime.combine(week_key, datetime.max.time(), tzinfo=tz)
-                            weekly_expected_duration_limit[duration_key] = sum_intervals(
-                                version.employee_id._get_expected_attendances(week_start, week_end)
+                            weekly_expected_duration_limit[duration_key] = rule._get_flexible_expected_hours(
+                                version, week_start, week_end
                             )
                         day_start = datetime.combine(day_date, datetime.min.time(), tzinfo=tz)
                         day_end = datetime.combine(day_date, datetime.max.time(), tzinfo=tz)
-                        daily_expected_duration = sum_intervals(
-                            version.employee_id._get_expected_attendances(day_start, day_end)
-                        )
+                        daily_expected_duration = rule._get_flexible_expected_hours(version, day_start, day_end)
                         expected_duration = min(
                             daily_expected_duration,
                             max(0.0, weekly_expected_duration_limit[duration_key] - weekly_expected_duration[duration_key]),
