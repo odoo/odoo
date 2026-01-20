@@ -1797,6 +1797,16 @@ describe(parseUrl(import.meta.url), () => {
 
         expect("input").toHaveProperty("selectionStart", 0);
         expect("input").toHaveProperty("selectionEnd", 0);
+
+        await press("down");
+
+        expect("input").toHaveProperty("selectionStart", 5);
+        expect("input").toHaveProperty("selectionEnd", 5);
+
+        await press("up");
+
+        expect("input").toHaveProperty("selectionStart", 0);
+        expect("input").toHaveProperty("selectionEnd", 0);
     });
 
     test("insert character updates selection", async () => {
