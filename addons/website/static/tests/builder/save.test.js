@@ -440,11 +440,9 @@ test("Drag and drop from the page should only mark the concerned elements as dir
     expect(":iframe .o_dirty").toHaveCount(0);
 });
 
-test("empty links with o_translate_inline are removed on save", async () => {
+test("empty links are removed on save", async () => {
     setupSaveAndReloadIframe();
-    await setupWebsiteBuilder(
-        `<section><a href="http://test.test" class="o_translate_inline">x</a></section>`
-    );
+    await setupWebsiteBuilder(`<section><a href="http://test.test">x</a></section>`);
     const link = queryOne(":iframe a");
     link.replaceChildren("");
     expect(":iframe a").toHaveCount(1);
