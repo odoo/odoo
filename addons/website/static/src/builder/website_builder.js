@@ -226,7 +226,10 @@ export class WebsiteBuilder extends Component {
                 type: editableEl.dataset["oeType"],
             };
         };
-        builderProps.config.translatedElements = this.translatedElements;
+        builderProps.config.translatedElementsSelector = [
+            this.translatedElements,
+            "a:not([type]):not([role])", // see is_translatable_link
+        ].join(",");
         builderProps.config.allowVideoFile = true;
         builderProps.config.allowedRootAttrs = this.allowedRootAttrs;
         builderProps.getThemeTab = () => this.websiteService.isDesigner && ThemeTab;
