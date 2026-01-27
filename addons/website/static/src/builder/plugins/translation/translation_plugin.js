@@ -116,8 +116,7 @@ export class TranslationPlugin extends Plugin {
     };
 
     setup() {
-        this.nonTranslatedSelector =
-            `:not(${this.config.translatedElementsSelector})` + `:not(.o_translate_inline)`;
+        this.nonTranslatedSelector = `:not(${this.config.translatedElementsSelector})`;
     }
 
     prepareTranslation() {
