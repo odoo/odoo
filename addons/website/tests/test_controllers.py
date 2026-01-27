@@ -353,11 +353,11 @@ class TestControllers(tests.HttpCase):
             'name': 'Broken Link Test View',
             'type': 'qweb',
             'website_id': self.env.ref('base.default_website').id,
-            'arch': '<div><a href="/broken">Link</a></div>',
+            'arch': '<div><a role="menuitem" href="/broken">Link</a></div>',
         })
         view.update_field_translations('arch_db', {'fr_FR': {'Link': 'Lien'}})
         # Edit the default language with a delayed translation in French.
-        view.with_context(delay_translations=True).arch = '<div><a href="/broken">New link</a></div>'
+        view.with_context(delay_translations=True).arch = '<div><a role="menuitem" href="/broken">New link</a></div>'
         self.assertIn('_fr_FR', view._get_stored_translations('arch_db'))
 
         self._update_broken_links(res_id=view.id, oldLink='/broken', newLink='/fixed')
