@@ -787,6 +787,112 @@
                     card_id="%(project.view_task_card)d"
                 >
                     <progressbar field="state" colors='{"1_done": "success-done", "1_canceled": "danger", "03_approved": "success", "02_changes_requested": "warning", "04_waiting_normal": "info", "01_in_progress": "300" }'/>
+<<<<<<< a84a2d9daaf3868925109f26e160dea1ded8e71d
+||||||| 00a9eb56fa384ab326a206d3f4569061a3aa5ca7
+                    <templates>
+                        <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
+                            <a t-if="widget.editable" role="menuitem" type="set_cover" class="dropdown-item" data-field="displayed_image_id">Set Cover Image</a>
+                            <a t-if="['portal', 'invited_users'].includes(record.project_privacy_visibility.raw_value) and !record.is_template.raw_value" name="%(project.portal_share_action)d" role="menuitem" type="action" class="dropdown-item">Share Task</a>
+                            <a class="dropdown-item" role="menuitem" type="object" name="copy">Duplicate</a>
+                            <div role="separator" class="dropdown-divider"></div>
+                            <field name="color" widget="kanban_color_picker"/>
+                        </t>
+                        <t t-name="card">
+                            <main t-att-class="['1_done', '1_canceled'].includes(record.state.raw_value) ? 'opacity-50' : ''">
+                                <a t-if="record.parent_id.raw_value" class="o_kanban_parent mw-100 me-auto pe-3 btn-link o_small-fs text-dark text-truncate" title="See Parent Task" name="action_open_parent_task" type="object" role="button">
+                                    <i class="fa fa-level-down me-1"/>
+                                    <field name="parent_id"/>
+                                </a>
+                                <field name="name" class="fw-bold fs-5"/>
+                                <div class="text-muted d-flex flex-column">
+                                    <field invisible="context.get('default_project_id', False)" name="project_id" options="{'no_open': True}"/>
+                                    <field name="partner_id" invisible="context.get('template_project')"/>
+                                    <field t-if="record.allow_milestones.raw_value and record.milestone_id.raw_value" t-att-class="record.has_late_and_unreached_milestone.raw_value and !record.state.raw_value.startsWith('1_') ? 'text-danger' : ''" name="milestone_id" options="{'no_open': True}"/>
+                                </div>
+                                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
+                                <field t-if="record.date_deadline.raw_value" invisible="state in ['1_done', '1_canceled']" name="date_deadline" widget="remaining_days"/>
+                                <field name="task_properties" widget="properties"/>
+                                <field name="displayed_image_id" widget="attachment_image"/>
+                                <footer t-if="!selection_mode" class="pt-1">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <field name="activity_ids" widget="kanban_activity" style="margin-right: 2px"/>
+                                        <b t-if="record.rating_active.raw_value and record.rating_count.raw_value &gt; 0">
+                                            <span class="fa fa-fw fa-smile-o text-success rating_face" t-if="record.rating_avg.raw_value &gt;= 3.66" title="Average Rating: Happy" role="img" aria-label="Happy face"/>
+                                            <span class="fa fa-fw fa-meh-o text-warning rating_face" t-elif="record.rating_avg.raw_value &gt;= 2.33" title="Average Rating: Neutral" role="img" aria-label="Neutral face"/>
+                                            <span class="fa fa-fw fa-frown-o text-danger rating_face" t-else="" title="Average Rating: Unhappy" role="img" aria-label="Unhappy face"/>
+                                        </b>
+                                        <a t-if="!record.project_id.raw_value" class="text-muted" style="font-size: 17px; margin-left: 1.5px">
+                                            <i title="Private Task" class="fa fa-lock"/>
+                                        </a>
+                                        <t t-if="record.project_id.raw_value and record.subtask_count.raw_value">
+                                            <widget name="subtask_counter" class="me-1"/>
+                                        </t>
+                                        <field name="priority" class="lh-1" widget="priority"/>
+                                        <field name="is_rotting" invisible="1"/>
+                                        <field name="rotting_days" widget="rotting" class="ms-1 d-flex"/>
+                                    </div>
+                                    <div class="d-flex ms-auto">
+                                        <field name="user_ids" widget="many2many_avatar_user"/>
+                                        <field name="state" class="ms-1" widget="project_task_state_selection" options="{'is_toggle_mode': false}"/>
+                                    </div>
+                                </footer>
+                            </main>
+                            <widget name="subtask_kanban_list"/>
+                        </t>
+                    </templates>
+=======
+                    <templates>
+                        <t t-name="menu" t-if="!selection_mode" groups="base.group_user">
+                            <a t-if="widget.editable" role="menuitem" type="set_cover" class="dropdown-item" data-field="displayed_image_id">Set Cover Image</a>
+                            <a t-if="['portal', 'invited_users'].includes(record.project_privacy_visibility.raw_value) and !record.is_template.raw_value" name="%(project.portal_share_action)d" role="menuitem" type="action" class="dropdown-item">Share Task</a>
+                            <a class="dropdown-item" role="menuitem" type="object" name="copy">Duplicate</a>
+                            <div role="separator" class="dropdown-divider"></div>
+                            <field name="color" widget="kanban_color_picker"/>
+                        </t>
+                        <t t-name="card">
+                            <main t-att-class="['1_done', '1_canceled'].includes(record.state.raw_value) ? 'opacity-50' : ''">
+                                <a t-if="record.parent_id.raw_value" class="o_kanban_parent mw-100 me-auto pe-3 btn-link o_small-fs text-dark text-truncate" title="See Parent Task" name="action_open_parent_task" type="object" role="button">
+                                    <i class="fa fa-level-down me-1"/>
+                                    <field name="parent_id"/>
+                                </a>
+                                <field name="name" class="fw-bold fs-5"/>
+                                <div class="text-muted d-flex flex-column">
+                                    <field invisible="context.get('default_project_id', False)" name="project_id" options="{'no_open': True}"/>
+                                    <field name="partner_id" invisible="context.get('template_project')"/>
+                                    <field t-if="record.allow_milestones.raw_value and record.milestone_id.raw_value" t-att-class="record.has_late_and_unreached_milestone.raw_value and !record.state.raw_value.startsWith('1_') ? 'text-danger' : ''" name="milestone_id" options="{'no_open': True}"/>
+                                </div>
+                                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
+                                <field t-if="record.date_deadline.raw_value" invisible="state in ['1_done', '1_canceled']" name="date_deadline" widget="remaining_days"/>
+                                <field name="task_properties" widget="properties"/>
+                                <field name="displayed_image_id" widget="attachment_image"/>
+                                <footer class="pt-1">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <field name="activity_ids" widget="kanban_activity" t-if="!selection_mode" style="margin-right: 2px"/>
+                                        <b t-if="record.rating_active.raw_value and record.rating_count.raw_value &gt; 0">
+                                            <span class="fa fa-fw fa-smile-o text-success rating_face" t-if="record.rating_avg.raw_value &gt;= 3.66" title="Average Rating: Happy" role="img" aria-label="Happy face"/>
+                                            <span class="fa fa-fw fa-meh-o text-warning rating_face" t-elif="record.rating_avg.raw_value &gt;= 2.33" title="Average Rating: Neutral" role="img" aria-label="Neutral face"/>
+                                            <span class="fa fa-fw fa-frown-o text-danger rating_face" t-else="" title="Average Rating: Unhappy" role="img" aria-label="Unhappy face"/>
+                                        </b>
+                                        <a t-if="!record.project_id.raw_value" class="text-muted" style="font-size: 17px; margin-left: 1.5px">
+                                            <i title="Private Task" class="fa fa-lock"/>
+                                        </a>
+                                        <t t-if="record.project_id.raw_value and record.subtask_count.raw_value">
+                                            <widget name="subtask_counter" class="me-1" t-if="!selection_mode"/>
+                                        </t>
+                                        <field name="priority" class="lh-1" widget="priority"/>
+                                        <field name="is_rotting" invisible="1"/>
+                                        <field name="rotting_days" widget="rotting" class="ms-1 d-flex"/>
+                                    </div>
+                                    <div class="d-flex ms-auto">
+                                        <field name="user_ids" widget="many2many_avatar_user"/>
+                                        <field name="state" class="ms-1" widget="project_task_state_selection" options="{'is_toggle_mode': false}"/>
+                                    </div>
+                                </footer>
+                            </main>
+                            <widget name="subtask_kanban_list"/>
+                        </t>
+                    </templates>
+>>>>>>> e66dfb46227499357d18b7e0bb1db40bffa4d85f
                 </kanban>
             </field>
         </record>
