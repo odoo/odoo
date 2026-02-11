@@ -751,10 +751,10 @@
                                     </div>
                                 </div>
                                 <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" invisible="not tag_ids"/>
-                                <footer t-if="!selection_mode" class="mt-1 p-0">
-                                    <field name="activity_ids" widget="kanban_activity" class="me-1"/>
+                                <footer class="mt-1 p-0">
+                                    <field name="activity_ids" widget="kanban_activity" class="me-1" t-if="!selection_mode"/>
                                     <t t-if="record.project_id.raw_value and record.subtask_count.raw_value">
-                                        <widget name="subtask_counter" class="me-1"/>
+                                        <widget name="subtask_counter" class="me-1" t-if="!selection_mode"/>
                                     </t>
                                     <field name="priority" widget="priority"/>
                                     <field name="is_rotting" invisible="1"/>
