@@ -727,9 +727,9 @@
                                 <field t-if="record.date_deadline.raw_value" invisible="state in ['1_done', '1_canceled']" name="date_deadline" widget="remaining_days"/>
                                 <field name="task_properties" widget="properties"/>
                                 <field name="displayed_image_id" widget="attachment_image"/>
-                                <footer t-if="!selection_mode" class="pt-1">
+                                <footer class="pt-1">
                                     <div class="d-flex align-items-center gap-1">
-                                        <field name="activity_ids" widget="kanban_activity" style="margin-right: 2px"/>
+                                        <field name="activity_ids" widget="kanban_activity" t-if="!selection_mode" style="margin-right: 2px"/>
                                         <b t-if="record.rating_active.raw_value and record.rating_count.raw_value &gt; 0">
                                             <span class="fa fa-fw fa-smile-o text-success rating_face" t-if="record.rating_avg.raw_value &gt;= 3.66" title="Average Rating: Happy" role="img" aria-label="Happy face"/>
                                             <span class="fa fa-fw fa-meh-o text-warning rating_face" t-elif="record.rating_avg.raw_value &gt;= 2.33" title="Average Rating: Neutral" role="img" aria-label="Neutral face"/>
@@ -739,7 +739,7 @@
                                             <i title="Private Task" class="fa fa-lock"/>
                                         </a>
                                         <t t-if="record.project_id.raw_value and record.subtask_count.raw_value">
-                                            <widget name="subtask_counter" class="me-1"/>
+                                            <widget name="subtask_counter" class="me-1" t-if="!selection_mode"/>
                                         </t>
                                         <field name="priority" class="lh-1" widget="priority"/>
                                         <field name="is_rotting" invisible="1"/>
