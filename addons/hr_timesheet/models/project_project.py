@@ -83,9 +83,10 @@ class ProjectProject(models.Model):
 
     @api.depends('allow_timesheets', 'total_timesheet_time', 'allocated_hours', 'timesheet_encode_uom_id')
     def _compute_timesheet_stat_values(self):
+        uom_hour = self.env.ref('uom.product_uom_hour')
         for project in self:
             encode_uom = project.timesheet_encode_uom_id
-            uom_ratio = self.env.ref('uom.product_uom_hour').factor / encode_uom.factor
+            uom_ratio = uom_hour.factor / encode_uom.factor
 
             stat_timesheet_value = False
             stat_extra_time_value = False
@@ -237,11 +238,6 @@ class ProjectProject(models.Model):
     @api.model
     def get_create_edit_project_ids(self):
         return []
-
-    def _convert_project_uom_to_timesheet_encode_uom(self, time):
-        uom_from = self.company_id.project_time_mode_id
-        uom_to = self.env.company.timesheet_encode_uom_id
-        return round(uom_from._compute_quantity(time, uom_to, raise_if_failure=False), 2)
 
     def action_project_timesheets(self):
         action = self.env['ir.actions.act_window']._for_xml_id('hr_timesheet.act_hr_timesheet_line_by_project')
