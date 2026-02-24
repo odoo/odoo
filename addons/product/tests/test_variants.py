@@ -10,14 +10,14 @@ from PIL import Image
 
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import Form, TransactionCase, tagged
+from odoo.tests import Form, tagged
 from odoo.tools import BinaryBytes, mute_logger
 
-from odoo.addons.product.tests.common import ProductVariantsCommon
+from odoo.addons.product.tests.common import ProductCommon, ProductVariantsCommon
 
 
 @tagged('post_install', '-at_install')
-class TestVariantsSearch(ProductVariantsCommon):
+class TestVariantsSearchWrite(ProductVariantsCommon):
 
     _test_user_groups = (
         'product.group_product_manager',
@@ -81,6 +81,74 @@ class TestVariantsSearch(ProductVariantsCommon):
         )
         self.assertFalse(templates, "Should not return template.")
 
+    def test_write_inherited_field(self):
+        product = self.env['product.product'].create({'name': 'Foo', 'sequence': 1})
+        self.assertEqual(product.name, 'Foo')
+        self.assertEqual(product.sequence, 1)
+
+        self.env['product.pricelist'].create({
+            'name': 'Foo',
+            'item_ids': [Command.create({'product_id': product.id, 'fixed_price': 1})],
+        })
+
+        # patch template.write to modify pricelist items, which causes some
+        # cache invalidation
+        Template = self.registry['product.template']
+        Template_write = Template.write
+
+        def write(self, vals):
+            result = Template_write(self, vals)
+            items = self.env['product.pricelist.item'].search([('product_id', '=', product.id)])
+            items.fixed_price = 2
+            return result
+
+        with unittest.mock.patch.object(Template, 'write', write):
+            # change both 'name' and 'sequence': due to some programmed cache
+            # invalidation, the second field may not be properly assigned
+            product.write({'name': 'Bar', 'sequence': 2})
+            self.assertEqual(product.name, 'Bar')
+            self.assertEqual(product.sequence, 2)
+
+    def test_weight_volume_multi_variant(self):
+        """Make sure that weight and volumes are correctly set & computed.
+
+        Those two fields are stored and expected to behave differently from
+        the other template fields based on variant values.
+
+        * they can be used to update the value on all the variants.
+        * their value is not restricted to their unique variant (if only one),
+        but also holds the value shared by all the variants (if identical).
+        """
+        template = self.env['product.template'].create({
+            'name': 'Multi Variant Product',
+            'attribute_line_ids': [
+                Command.create({
+                    'attribute_id': self.color_attribute.id,
+                    'value_ids': [
+                        Command.link(self.color_attribute_red.id),
+                        Command.link(self.color_attribute_blue.id),
+                    ],
+                })
+            ],
+        })
+        self.assertEqual(len(template.product_variant_ids), 2)
+        v1, v2 = template.product_variant_ids
+
+        v1.weight = 5.0
+        v2.weight = 5.0
+        self.assertEqual(template.weight, 5.0)
+
+        v1.volume = 2.0
+        v2.volume = 2.0
+        self.assertEqual(template.volume, 2.0)
+
+        v1.weight = 3.0
+        self.assertEqual(template.weight, 5.0)
+
+        v1.volume = 1.0
+        self.assertEqual(template.volume, 2.0)
+
+
 @tagged('post_install', '-at_install')
 class TestVariants(ProductVariantsCommon):
 
@@ -109,7 +177,7 @@ class TestVariants(ProductVariantsCommon):
                          'Product variants are variants')
 
     def test_variants_pricelist_code(self):
-        vendor = self.env['res.partner'].create({'name': 'Bidou', 'email': 'bidou@odoo.com'})
+        vendor = self.partner
         codes = ['bidou-red', 'bidou-green', 'bidou-blue']
         self.env['product.supplierinfo'].create([{
             'partner_id': vendor.id,
@@ -275,16 +343,12 @@ class TestVariants(ProductVariantsCommon):
         self.assertEqual(variant_copy.name, 'Test Copy Variant (copy)')
 
     def test_dynamic_variants_copy(self):
-        self.color_attr = self.env['product.attribute'].create({'name': 'Color', 'create_variant': 'dynamic'})
-        self.color_attr_value_r = self.env['product.attribute.value'].create({'name': 'Red', 'attribute_id': self.color_attr.id})
-        self.color_attr_value_b = self.env['product.attribute.value'].create({'name': 'Blue', 'attribute_id': self.color_attr.id})
-
         # test copy of variant with dynamic attribute
         template_dyn = self.env['product.template'].create({
             'name': 'Test Dynamical',
             'attribute_line_ids': [(0, 0, {
-                'attribute_id': self.color_attr.id,
-                'value_ids': [(4, self.color_attr_value_r.id), (4, self.color_attr_value_b.id)],
+                'attribute_id': self.dynamic_attribute.id,
+                'value_ids': [Command.set(self.dynamic_attribute.value_ids.ids)],
             })]
         })
 
@@ -304,7 +368,7 @@ class TestVariants(ProductVariantsCommon):
         one_variant_product = self.product
         self.assertEqual(one_variant_product.product_variant_count, 1)
 
-        company_a = self.env.company
+        company_a = self.company
         company_b = self.env['res.company'].sudo().create({'name': 'CB', 'currency_id': self.env.ref('base.VEF').id})
         self.env.user.company_ids += company_b
 
@@ -527,13 +591,12 @@ class TestVariants(ProductVariantsCommon):
 
     def test_open_product_form_with_default_uom_id_is_false(self):
         """ Test default UoM is False when creating a product. """
-        uom_unit = self.env.ref('uom.product_uom_unit')
         product_form = Form(self.env['product.product'].with_context(
             default_uom_id=False,
         ))
         product_form.name = 'Test Product'
         product = product_form.save()
-        self.assertEqual(uom_unit, product.uom_id)
+        self.assertEqual(self.uom_unit, product.uom_id)
 
     def test_open_product_form_with_default_uom_id_is_false_and_ir_default(self):
         """ Test default UoM is used when a ir.default record defines a specific value,
@@ -903,7 +966,7 @@ class TestVariantsNoCreate(ProductVariantsCommon):
         self.assertTrue(second_product.product_variant_ids)
 
 @tagged('post_install', '-at_install')
-class TestVariantsManyAttributes(TransactionCase):
+class TestVariantsManyAttributes(ProductCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -1111,14 +1174,10 @@ class TestVariantsImages(ProductVariantsCommon):
     def test_batch_create_variants_with_image(self):
         """Creating several variants with an image in one batch keeps the image."""
         template = self.env['product.template'].create({'name': 'batch template'})
-        size = self.env['product.attribute'].create({
-            'name': 'Size', 'create_variant': 'dynamic',
-            'value_ids': [Command.create({'name': 'S'}), Command.create({'name': 'M'})],
-        })
         ptal = self.env['product.template.attribute.line'].create({
-            'attribute_id': size.id,
+            'attribute_id': self.dynamic_attribute.id,
             'product_tmpl_id': template.id,
-            'value_ids': [Command.set(size.value_ids.ids)],
+            'value_ids': [Command.set(self.dynamic_attribute.value_ids.ids)],
         })
         template.product_variant_ids.unlink()
         variants = self.env['product.product'].create([{
@@ -1442,18 +1501,11 @@ class TestVariantsArchive(ProductVariantsCommon):
         self.assertEqual(recreated.mapped('price_extra'), [7.5, 7.5])
 
     def test_name_search_dynamic_attributes(self):
-        # To be able to test dynamic variant "variants" feature must be set up
-        self._enable_variants()
-        dynamic_attr = self.env['product.attribute'].create({
-            'name': 'Dynamic',
-            'create_variant': 'dynamic',
-            'value_ids': [Command.create({'name': 'ValueDynamic'})],
-        })
         template = self.env['product.template'].create({
             'name': 'cimanyd',
             'attribute_line_ids': [Command.create({
-                'attribute_id': dynamic_attr.id,
-                'value_ids': [Command.link(dynamic_attr.value_ids[0].id)],
+                'attribute_id': self.dynamic_attribute.id,
+                'value_ids': [Command.link(self.dynamic_attribute.value_ids[0].id)],
             })]
         })
         self.assertEqual(len(template.product_variant_ids), 0)
@@ -1816,82 +1868,6 @@ class TestVariantsArchive(ProductVariantsCommon):
         variant1.active = False
         self.assertEqual(template.product_variant_ids, variant2 + other)
 
-
-@tagged('post_install', '-at_install')
-class TestVariantWrite(ProductVariantsCommon):
-
-    _test_user_groups = (
-        'product.group_product_manager',
-    )
-
-    _test_user_name = 'Test Product Manager'
-
-    def test_write_inherited_field(self):
-        product = self.env['product.product'].create({'name': 'Foo', 'sequence': 1})
-        self.assertEqual(product.name, 'Foo')
-        self.assertEqual(product.sequence, 1)
-
-        self.env['product.pricelist'].create({
-            'name': 'Foo',
-            'item_ids': [Command.create({'product_id': product.id, 'fixed_price': 1})],
-        })
-
-        # patch template.write to modify pricelist items, which causes some
-        # cache invalidation
-        Template = self.registry['product.template']
-        Template_write = Template.write
-
-        def write(self, vals):
-            result = Template_write(self, vals)
-            items = self.env['product.pricelist.item'].search([('product_id', '=', product.id)])
-            items.fixed_price = 2
-            return result
-
-        with unittest.mock.patch.object(Template, 'write', write):
-            # change both 'name' and 'sequence': due to some programmed cache
-            # invalidation, the second field may not be properly assigned
-            product.write({'name': 'Bar', 'sequence': 2})
-            self.assertEqual(product.name, 'Bar')
-            self.assertEqual(product.sequence, 2)
-
-    def test_weight_volume_multi_variant(self):
-        """Make sure that weight and volumes are correctly set & computed.
-
-        Those two fields are stored and expected to behave differently from
-        the other template fields based on variant values.
-
-        * they can be used to update the value on all the variants.
-        * their value is not restricted to their unique variant (if only one),
-        but also holds the value shared by all the variants (if identical).
-        """
-        template = self.env['product.template'].create({
-            'name': 'Multi Variant Product',
-            'attribute_line_ids': [
-                Command.create({
-                    'attribute_id': self.color_attribute.id,
-                    'value_ids': [
-                        Command.link(self.color_attribute_red.id),
-                        Command.link(self.color_attribute_blue.id),
-                    ],
-                })
-            ],
-        })
-        self.assertEqual(len(template.product_variant_ids), 2)
-        v1, v2 = template.product_variant_ids
-
-        v1.weight = 5.0
-        v2.weight = 5.0
-        self.assertEqual(template.weight, 5.0)
-
-        v1.volume = 2.0
-        v2.volume = 2.0
-        self.assertEqual(template.volume, 2.0)
-
-        v1.weight = 3.0
-        self.assertEqual(template.weight, 5.0)
-
-        v1.volume = 1.0
-        self.assertEqual(template.volume, 2.0)
 
 @tagged('post_install', '-at_install')
 class TestVariantsExclusion(ProductVariantsCommon):

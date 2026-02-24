@@ -2,21 +2,20 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.fields import Command
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import tagged
+
+from odoo.addons.product.tests.common import ProductVariantsCommon
 
 
 @tagged('post_install', '-at_install')
-class TestName(TransactionCase):
+class TestName(ProductVariantsCommon):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.product_name = 'Product Test Name'
+        cls.product_name = cls.product.name
         cls.product_code = 'PTN'
-        cls.product = cls.env['product.product'].create({
-            'name': cls.product_name,
-            'default_code': cls.product_code,
-        })
+        cls.product.default_code = cls.product_code
 
     def test_10_product_name(self):
         display_name = self.product.display_name
@@ -32,16 +31,11 @@ class TestName(TransactionCase):
         self.assertNotIn(self.product.id, res_ids)
 
     def test_product_template_search_name_no_product_product(self):
-        # To be able to test dynamic variant "variants" feature must be set up
-        self.env.user.write({'group_ids': [(4, self.env.ref('product.group_product_variant').id)]})
-        color_attr = self.env['product.attribute'].create({'name': 'Color', 'create_variant': 'dynamic'})
-        color_attr_value_r = self.env['product.attribute.value'].create({'name': 'Red', 'attribute_id': color_attr.id})
-        color_attr_value_b = self.env['product.attribute.value'].create({'name': 'Blue', 'attribute_id': color_attr.id})
         template_dyn = self.env['product.template'].create({
             'name': 'Test Dynamical',
-            'attribute_line_ids': [(0, 0, {
-                'attribute_id': color_attr.id,
-                'value_ids': [(4, color_attr_value_r.id), (4, color_attr_value_b.id)],
+            'attribute_line_ids': [Command.create({
+                'attribute_id': self.dynamic_attribute.id,
+                'value_ids': [Command.set(self.dynamic_attribute.value_ids.ids)],
             })]
         })
         product = self.env['product.product'].create({
@@ -115,19 +109,12 @@ class TestName(TransactionCase):
         self.assertEqual(res_ids, [product_exact.id])
 
     def test_product_product_name_search(self):
-        attribute = self.env['product.attribute'].create({
-            'name': 'Attribute',
-            'value_ids': [
-                Command.create({'name': f'value {i}'})
-                for i in range(3)
-            ]
-        })
         template = self.env['product.template'].create({
             'name': 'Whatever',
             'attribute_line_ids': [
                 Command.create({
-                    'attribute_id': attribute.id,
-                    'value_ids': [Command.set(attribute.value_ids.ids)]
+                    'attribute_id': self.color_attribute.id,
+                    'value_ids': [Command.set(self.color_attribute.value_ids.ids)]
                 })
             ]
         })
@@ -139,13 +126,9 @@ class TestName(TransactionCase):
         self.assertEqual(variant1, product_search)
 
     def test_custom_attribute_value_name_follows_lang(self):
-        self.env['res.lang']._activate_lang('fr_FR')
-        attribute = self.env['product.attribute'].create({
-            'name': 'Size',
-            'create_variant': 'no_variant',
-            'value_ids': [Command.create({'name': 'Custom', 'is_custom': True})],
-        })
-        attribute.with_context(lang='fr_FR').name = 'Taille'
+        self.env['res.lang'].sudo()._activate_lang('fr_FR')
+        attribute = self.custom_attribute
+        attribute.with_context(lang='fr_FR').name = 'Personnalisé'
         template = self.env['product.template'].create({
             'name': 'Rug',
             'attribute_line_ids': [Command.create({
@@ -157,8 +140,8 @@ class TestName(TransactionCase):
             'custom_product_template_attribute_value_id': template.attribute_line_ids.product_template_value_ids.id,
             'custom_value': '3 x 4 m',
         })
-        self.assertEqual(custom_value.with_context(lang='fr_FR').display_name, 'Taille: Custom: 3 x 4 m')
-        self.assertEqual(custom_value.with_context(lang='en_US').display_name, 'Size: Custom: 3 x 4 m')
+        self.assertEqual(custom_value.with_context(lang='fr_FR').display_name, 'Personnalisé: Custom: 3 x 4 m')
+        self.assertEqual(custom_value.with_context(lang='en_US').display_name, 'Custom: Custom: 3 x 4 m')
 
     def test_product_product_name_search_favorite_first(self):
         # `is_favorite` was removed from product.product's `_order` for name_search

@@ -4496,8 +4496,6 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         """
         Test updating an MO from BoM when the finished product has a kit with variants as a component.
         """
-        # Enable variants
-        self._enable_variants()
         # Create an attribute for variants
         color_attribute = self.env['product.attribute'].create({
             'name': 'Variant Color',

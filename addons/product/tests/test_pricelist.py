@@ -177,7 +177,7 @@ class TestPricelist(ProductVariantsCommon):
         # Verify the order of pricelists after creation
 
         ProductPricelist = self.env['product.pricelist']
-        res_partner = self.env['res.partner'].create({'name': 'Ready Corner'})
+        res_partner = self.partner
 
         ProductPricelist.search([]).active = False
 

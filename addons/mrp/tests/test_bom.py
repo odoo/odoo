@@ -23,11 +23,6 @@ class TestBoM(TestMrpCommon):
     _test_user_name = 'Test Product Manager'
 
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls._enable_variants()
-
-    @classmethod
     def make_prods(cls, n):
         return cls.env['product.product'].create([
             {'name': f"p{k + 1}", 'is_storable': True}

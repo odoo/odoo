@@ -65,7 +65,7 @@ class TestMrpAccount(TestBomPriceCommon, TestMrpCommon):
 
     def test_mrp_manager_without_account_permissions_can_duplicate_mo(self):
         mrp_manager = new_test_user(
-            self.env['res.users'].sudo().env, 'temp_mrp_manager', 'mrp.group_mrp_manager,product.group_product_variant',  # setup master-data: user creation
+            self.env['res.users'].sudo().env, 'temp_mrp_manager', 'mrp.group_mrp_manager',  # setup master-data: user creation
         )
         self.assertTrue(self._create_mo(self.bom_1, 1).with_user(mrp_manager).copy())
 
