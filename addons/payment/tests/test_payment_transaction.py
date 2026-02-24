@@ -7,6 +7,7 @@ from psycopg2 import OperationalError
 
 from odoo import fields
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
+from odoo.fields import Command
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -19,8 +20,17 @@ class TestPaymentTransaction(PaymentCommon):
     def setUpClass(cls):
         super().setUpClass()
 
+        cls.internal_user = cls._create_new_internal_user()
         cls.IrCron = cls.registry["ir.cron"]
         cls.PaymentTransaction = cls.registry["payment.transaction"]
+
+    @classmethod
+    def _prepare_user(cls, user, group_xmlid):
+        user.group_ids = [Command.link(cls.env.ref(group_xmlid).id)]
+        # Flush and invalidate the cache to allow checking access rights.
+        user.flush_recordset()
+        user.invalidate_recordset()
+        return user
 
     def test_is_live_when_created_by_live_provider(self):
         self.provider.is_live = True

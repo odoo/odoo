@@ -36,6 +36,8 @@ class TestShopLoyaltyPayment(PaymentHttpCommon, TestSaleCouponCommon):
     def test_expired_reward_validation(self):
         """Ensure payments don't process if any applied reward is no longer valid."""
         program = self.program_gift_card
+        portal_user = self._create_new_portal_user()
+        portal_partner = portal_user.partner_id
 
         program.date_to = date.today() + timedelta(days=1)  # set program to expire after tomorrow
 
@@ -45,23 +47,23 @@ class TestShopLoyaltyPayment(PaymentHttpCommon, TestSaleCouponCommon):
         }).generate_coupons()
 
         order = self._create_so(
-            partner_id=self.portal_partner.id,
+            partner_id=portal_partner.id,
             website_id=self.website.id,
-            message_partner_ids=self.portal_partner.ids,
+            message_partner_ids=portal_partner.ids,
             order_line=[Command.create({"product_id": self.service_product.id, "tax_ids": None})],
         )
-        self.portal_partner.write({
+        portal_partner.write({
             "street": "215 Vine St",
             "city": "Scranton",
             "zip": "18503",
-            "country_id": self.country_belgium.id,
+            "country_id": self.env.ref("base.be").id,
             "phone": "+1 555-555-5555",
             "email": "admin@yourcompany.example.com",
         })
         self._apply_promo_code(order, program.coupon_ids.code)
 
         with freeze_time(program.date_to + timedelta(days=2)):
-            self.authenticate(self.portal_user.login, self.portal_user.login)
+            self.authenticate(portal_user.login, portal_user.login)
             result = self.make_jsonrpc_request(
                 self._build_url(f"/shop/payment/transaction/{order.id}"),
                 {

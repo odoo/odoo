@@ -30,6 +30,8 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         })
         cls.cart.write({"transaction_ids": [Command.set([cls.tx.id])]})
 
+        cls.portal_user = cls._create_new_portal_user()
+
     def test_unpaid_orders_can_be_retrieved(self):
         """Test that fetching sales orders linked to a payment transaction in the states 'draft',
         'cancel', or 'error' returns the orders.

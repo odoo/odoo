@@ -14,6 +14,18 @@ from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 
 @tagged("post_install", "-at_install")
 class TestFlows(PaymentHttpCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls.internal_user = cls._create_new_internal_user()
+        cls.portal_user = cls._create_new_portal_user()
+        cls.public_user = cls.env.ref("base.public_user")
+
+        cls.internal_partner = cls.internal_user.partner_id
+        cls.portal_partner = cls.portal_user.partner_id
+
     def _test_flow(self, flow):
         """Simulate the given online payment flow and tests the tx values at each step.
 

@@ -16,6 +16,13 @@ from odoo.addons.payment.tests.common import PaymentCommon
 
 @tagged("-at_install", "post_install")
 class TestPaymentProvider(PaymentCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        cls.portal_user = cls._create_new_portal_user()
+        cls.public_user = cls.env.ref("base.public_user")
+
     def test_toggling_live_mode_archives_tokens(self):
         """Test that toggling live mode of a provider archives all its active tokens."""
         for is_live in (True, False):
