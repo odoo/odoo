@@ -371,7 +371,7 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
 
     def _setup_6l_water_pack(self):
         self._enable_uom()
-        uom_litre = self.env.ref("uom.product_uom_pack_6")
+        uom_litre = self.uom_pack_6
         base_unit_litre = self.env["product.base.unit"].create({"name": "L"})
         six_pack = self.env["product.product"].create([
             {

@@ -21,24 +21,14 @@ class TestSaleOrder(WebsiteSaleCommon):
         company_1 = self.env["res.company"].sudo().create({"name": "Test Company 1"})
         company_2 = self.env["res.company"].sudo().create({"name": "Test Company 2"})
         self.env.user.sudo().company_ids |= company_1 | company_2
-        product_delivery_1, product_delivery_2 = self.env["product.product"].create([
-            {"name": "Delivery Product 1", "type": "service", "company_id": company_1.id},
-            {"name": "Delivery Product 2", "type": "service", "company_id": company_2.id},
-        ])
-        delivery_1, delivery_2 = self.env["delivery.carrier"].create([
-            {
-                "name": "Delivery 1",
-                "delivery_type": "in_house",
-                "product_id": product_delivery_1.id,
-                "is_published": True,
-            },
-            {
-                "name": "Delivery 2",
-                "delivery_type": "in_house",
-                "product_id": product_delivery_2.id,
-                "is_published": True,
-            },
-        ])
+        product_delivery_1 = self._prepare_carrier_product(
+            name="Delivery Product 1", company_id=company_1.id
+        )
+        product_delivery_2 = self._prepare_carrier_product(
+            name="Delivery Product 2", company_id=company_2.id
+        )
+        delivery_1 = self._prepare_carrier(product_delivery_1, name="Delivery 1")
+        delivery_2 = self._prepare_carrier(product_delivery_2, name="Delivery 2")
         sale_order = self.env["sale.order"].create({
             "partner_id": self.partner.id,
             "company_id": company_1.id,

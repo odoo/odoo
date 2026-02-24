@@ -7,17 +7,17 @@ registry
     .add('website_sale.product_configurator_strikethrough_price_uom_change', {
         steps: () => [
             {
-                trigger: '.oe_product_cart:contains("Packaged product")',
-                run: `hover && click .oe_product_cart:contains("Packaged product") button[name="add_to_cart"]`,
+                trigger: '.oe_product_cart:contains("Test Product")',
+                run: `hover && click .oe_product_cart:contains("Test Product") button[name="add_to_cart"]`,
             },
-            configuratorTourUtils.assertProductPrice("Packaged product", '100.00'),
+            configuratorTourUtils.assertProductPrice("Test Product", '100.00'),
             websiteConfiguratorTourUtils.assertProductStrikethroughPrice(
-                "Packaged product", '200.00'
+                "Test Product", '200.00'
             ),
-            configuratorTourUtils.setProductUoM("Packaged product", "Pack of 6"),
-            configuratorTourUtils.assertProductPrice("Packaged product", '600.00'),
+            configuratorTourUtils.setProductUoM("Test Product", "Pack of 6"),
+            configuratorTourUtils.assertProductPrice("Test Product", '600.00'),
             websiteConfiguratorTourUtils.assertProductStrikethroughPrice(
-                "Packaged product", '1,200.00'
+                "Test Product", '1,200.00'
             ),
         ],
     });

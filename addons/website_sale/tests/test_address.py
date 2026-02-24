@@ -150,6 +150,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
     def test_03_public_user_address_and_company(self):
         """Same as test_02 but with public user."""
         self._set_up_multicompany_env()
+        # The website public user depends on the website company, changed above
         so = self._create_so(partner_id=self.website.user_id.partner_id.id)
 
         with self.mock_request(sale_order_id=so.id) as req:
@@ -244,7 +245,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             "website_id": self.website.id,
             "code": "EUR_test",
         })
-        self.website.user_id.partner_id.property_product_pricelist = self.pricelist
+        self.public_partner.property_product_pricelist = self.pricelist
         test_user.partner_id.property_product_pricelist = pl_with_code
 
         so = self._create_so(partner_id=self.public_partner.id)
@@ -345,7 +346,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             "login": "b2b_company",
             "password": "b2b_company_pwd",
             "partner_id": company.id,
-            "group_ids": [Command.link(self.env.ref("base.group_portal").id)],
+            "group_ids": [Command.link(self.group_portal.id)],
         })
 
         # The customer selected a branch and a billing contact that differ from the defaults
@@ -387,7 +388,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
                 "phone": "+333333333333333",
                 "city": "test",
                 "zip": "3000",
-                "country_id": self.env.ref("base.be").id,
+                "country_id": self.country_be.id,
                 "submitted": 1,
                 "partner_id": self.partner.id,
                 "callback": "/shop/checkout",
@@ -412,7 +413,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
                 "sequence": 1,
                 "name": "BE",
                 "auto_apply": True,
-                "country_id": self.env.ref("base.be").id,
+                "country_id": self.country_be.id,
             },
             {
                 "sequence": 2,
@@ -439,18 +440,8 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         ])
         (tax_20_excl | tax_15_incl).original_tax_ids = tax_10_incl
 
-        product = self.env["product.product"].create({
-            "name": "Product test",
-            "list_price": 100,
-            "website_published": True,
-            "sale_ok": True,
-            "taxes_id": [tax_10_incl.id],
-        })
-        so = self.env["sale.order"].create({
-            "partner_id": self.partner.id,
-            "website_id": self.website.id,
-            "order_line": [Command.create({"product_id": product.id, "name": "Product test"})],
-        })
+        product = self._create_product(taxes_id=[tax_10_incl.id])
+        so = self._create_so(order_line=[Command.create({"product_id": product.id})])
 
         self.assertEqual([so.amount_untaxed, so.amount_tax, so.amount_total], [90.91, 9.09, 100.0])
 
@@ -553,37 +544,21 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
         invoicing, shipping, bad_invoicing, bad_shipping = self.env["res.partner"].create([
             {
+                **self.dummy_partner_address_values,
                 "name": "Invoicing",
-                "street": "215 Vine St",
-                "city": "Scranton",
-                "zip": "18503",
-                "country_id": self.country_us.id,
-                "state_id": self.country_us_state_id,
-                "phone": "+1 555-555-5555",
-                "email": "admin@yourcompany.example.com",
                 "type": "invoice",
                 "parent_id": user_partner.id,
             },
             {
+                **self.dummy_partner_address_values,
                 "name": "Shipping",
-                "street": "215 Vine St",
-                "city": "Scranton",
-                "zip": "18503",
-                "country_id": self.country_us.id,
-                "state_id": self.country_us_state_id,
-                "phone": "+1 555-555-5555",
-                "email": "admin@yourcompany.example.com",
                 "type": "delivery",
                 "parent_id": user_partner.id,
             },
             {
-                "name": "Invalid billing",  # missing email
-                "street": "215 Vine St",
-                "city": "Scranton",
-                "zip": "18503",
-                "country_id": self.country_us.id,
-                "state_id": self.country_us_state_id,
-                "phone": "+1 555-555-5555",
+                **self.dummy_partner_address_values,
+                "name": "Invalid billing",
+                "email": False,  # missing email
                 "type": "invoice",
                 "parent_id": user_partner.id,
             },
@@ -680,12 +655,11 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         self.assertTrue(all(not p._is_main_contact() for p in partner_company.child_ids))
         self.assertTrue(all(p._can_edit_country() for p in partner_company.child_ids))
 
-        dumb_product = self.env["product.product"].create({"name": "test"})
         # SETUP: a posted invoice is needed to lock partner VAT/country editability.
         invoice = self.env["account.move"].sudo().create({
             "move_type": "out_invoice",
             "partner_id": partner_company.id,
-            "invoice_line_ids": [Command.create({"product_id": dumb_product.id})],
+            "invoice_line_ids": [Command.create({"product_id": self.product.id})],
         })
         invoice.action_post()
 
@@ -696,7 +670,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
         invoice = self.env["account.move"].sudo().create({
             "move_type": "out_invoice",
             "partner_id": partner_1.id,
-            "invoice_line_ids": [Command.create({"product_id": dumb_product.id})],
+            "invoice_line_ids": [Command.create({"product_id": self.product.id})],
         })
         invoice.action_post()
         self.assertFalse(partner_1._can_edit_country())
@@ -729,7 +703,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             )
 
     def test_12_recompute_taxes_on_address_change(self):
-        self.env.company.sudo().country_id = self.env.ref("base.us")
+        self.env.company.sudo().country_id = self.country_us
         fpos_be = self.env["account.fiscal.position"].sudo().create({
             "name": "Fiscal Position BE",
             "auto_apply": True,
@@ -775,14 +749,8 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
         user_address = self.env["res.partner"].create([
             {
+                **self.dummy_partner_address_values,
                 "name": "Test Address",
-                "street": "215 Vine St",
-                "city": "Scranton",
-                "zip": "18503",
-                "country_id": self.country_us.id,
-                "state_id": self.country_us_state_id,
-                "phone": "+1 555-555-5555",
-                "email": "admin@yourcompany.example.com",
                 "parent_id": user_partner.id,
                 "type": "other",
             }
@@ -845,12 +813,11 @@ class TestCheckoutAddress(WebsiteSaleCommon):
             "parent_id": partner_portal.id,
             "country_id": self.env.ref("base.de").id,
         })
-        self.env["sale.order"].create({
-            "partner_id": partner_portal.id,
-            "partner_invoice_id": partner_portal.id,
-            "partner_shipping_id": shipping_partner.id,
-            "website_id": self.website.id,
-        }).action_confirm()
+        self._create_so(
+            partner_id=partner_portal.id,
+            partner_shipping_id=shipping_partner.id,
+            order_line=[],
+        ).action_confirm()
 
         website = self.website.with_user(self.user_portal)
         with MockRequest(self.env(user=self.user_portal), website=website):

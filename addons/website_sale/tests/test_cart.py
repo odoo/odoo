@@ -36,7 +36,6 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
         cls.user_portal = cls._create_new_portal_user()
         cls.WebsiteSaleController = WebsiteSale()
         cls.WebsiteSaleCartController = Cart()
-        cls.public_user = cls.env.ref("base.public_user")
         cls.product = cls.env["product.product"].create({
             "name": "Test Product",
             "sale_ok": True,
@@ -99,18 +98,10 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
         by mocking that function to return the "service" product type.
         """
         self.website.prevent_sale = True
-        product_consu = self.env["product.product"].create({
-            "name": "Cannot be zero price",
-            "type": "consu",
-            "list_price": 0,
-            "website_published": True,
-        })
-        product_service = self.env["product.product"].create({
-            "name": "Can be zero price",
-            "type": "service",
-            "list_price": 0,
-            "website_published": True,
-        })
+        product_consu = self._create_product(name="Cannot be zero price", list_price=0)
+        product_service = self._create_product(
+            name="Can be zero price", type="service", list_price=0
+        )
 
         with (
             self.assertRaises(
@@ -314,11 +305,10 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
     def test_add_to_cart_fractional_linked_product_qty(self):
         """Check that adding linked products to the cart rounds their quantity like the main
         product's, so that a linked product can't be bought for a fraction of its price."""
-        optional_product_1, optional_product_2 = self.env["product.product"].create([{
-            "name": name,
-            "list_price": 500.0,
-            "website_published": True,
-        } for name in ("Optional Product 1", "Optional Product 2")])
+        optional_product_1, optional_product_2 = (
+            self._create_product(name=name, list_price=500.0)
+            for name in ("Optional Product 1", "Optional Product 2")
+        )
         self.product.optional_product_ids = [
             Command.link(optional_product_1.product_tmpl_id.id),
             Command.link(optional_product_2.product_tmpl_id.id),
@@ -431,11 +421,7 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
         ])
         tax6.sudo().original_tax_ids = tax10
 
-        test_product = self.env["product.product"].create({
-            "name": "Test Product",
-            "list_price": 110,
-            "taxes_id": [Command.set([tax10.id])],
-        })
+        test_product = self._create_product(list_price=110, taxes_id=[Command.set([tax10.id])])
 
         # Add discount of 50% for pricelist
         pricelist.write({
@@ -733,7 +719,7 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
         portal_user = self.user_portal
         # sudo: configuring another (portal) user's address is fixture setup.
         portal_user.sudo().write(self.dummy_partner_address_values)
-        self.carrier.country_ids = [Command.set(self.env.ref("base.be").ids)]
+        self.carrier.country_ids = [Command.set(self.country_be.ids)]
         self.product.type = "consu"
         with (
             self.mock_request(user=portal_user, path="/shop/checkout") as request,

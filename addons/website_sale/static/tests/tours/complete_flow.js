@@ -9,7 +9,7 @@ registry.category("web_tour.tours").add('website_sale.complete_flow_1', {
         // Testing b2c with Tax-Excluded Prices
         {
             content: "Open product page",
-            trigger: '.oe_product_cart a:contains("Storage Box Test")',
+            trigger: '.oe_product_cart a:contains("Test Product")',
             run: "click",
             expectUnloadPage: true,
         },
@@ -18,7 +18,7 @@ registry.category("web_tour.tours").add('website_sale.complete_flow_1', {
         ...tourUtils.addToCartFromProductPage(),
         tourUtils.goToCart({ quantity: 2 }),
         ...tourUtils.assertCartContains({
-            productName: "Storage Box Test",
+            productName: "Test Product",
             quantity: '2',
         }),
         ...tourUtils.assertCartAmounts({
@@ -195,13 +195,13 @@ registry.category("web_tour.tours").add('website_sale.complete_flow_1', {
             expectUnloadPage: true,
         },
         // Testing b2b with Tax-Included Prices
-        ...tourUtils.goToProductPage({ productName: 'Storage Box Test' }),
+        ...tourUtils.goToProductPage({ productName: 'Test Product' }),
         tourUtils.increaseProductPageQuantity(),
         tourUtils.assertProductPagePrice('90.85'),
         ...tourUtils.addToCartFromProductPage(),
         tourUtils.goToCart({ quantity: 2 }),
         ...tourUtils.assertCartContains({
-            productName: "Storage Box Test",
+            productName: "Test Product",
             quantity: '2',
         }),
         ...tourUtils.assertCartAmounts({
@@ -335,11 +335,11 @@ registry.category("web_tour.tours").add('website_sale.complete_flow_2', {
         ...tourUtils.login({
             login: 'abc@odoo.com',
             password: '1admin@admin',
-            redirectUrl: '/shop?search=Storage Box Test',
+            redirectUrl: '/shop?search=Test Product',
         }),
         {
             content: "Open product page",
-            trigger: '.oe_product_cart a:contains("Storage Box Test")',
+            trigger: '.oe_product_cart a:contains("Test Product")',
             run: "click",
             expectUnloadPage: true,
         },

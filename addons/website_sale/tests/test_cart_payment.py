@@ -128,12 +128,7 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         self.assertNotIn("url", line_items[service_line])
 
     def _create_abandoned_order_with_transaction(self, tx_state):
-        order = self.env["sale.order"].create({
-            "partner_id": self.portal_user.partner_id.id,
-            "website_id": self.website.id,
-            "state": "draft",
-            "order_line": [Command.create({"product_id": self.product.id, "product_uom_qty": 1})],
-        })
+        order = self._create_so(partner_id=self.portal_user.partner_id.id)
         tx = self._create_transaction(
             flow="redirect",
             state=tx_state,
@@ -163,11 +158,7 @@ class WebsiteSaleCartPayment(PaymentHttpCommon, WebsiteSaleCommon):
         abandoned_order = self._create_abandoned_order_with_transaction("done")
         access_token = abandoned_order._portal_ensure_token()
         # A different order is already the active session cart.
-        active_order = self.env["sale.order"].create({
-            "partner_id": self.portal_user.partner_id.id,
-            "website_id": self.website.id,
-            "state": "draft",
-        })
+        active_order = self._create_so(partner_id=self.portal_user.partner_id.id, order_line=[])
         with self.mock_request(
             user=self.portal_user, path="/shop/cart", sale_order_id=active_order.id
         ):

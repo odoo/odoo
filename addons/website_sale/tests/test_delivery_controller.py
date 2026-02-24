@@ -47,45 +47,19 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
 
     def test_available_methods(self):
         self.env["delivery.carrier"].search([]).action_archive()
-        self.product_delivery_poste = self.env["product.product"].create({
-            "name": "The Poste",
-            "type": "service",
-            "categ_id": self.env.ref("delivery.product_category_deliveries").id,
-            "sale_ok": False,
-            "purchase_ok": False,
-            "list_price": 20.0,
-        })
-        self.env["delivery.carrier"].create([
-            {
-                "name": "Over 300",
-                "delivery_type": "in_house",
-                "product_id": self.product_delivery_poste.id,
-                "website_published": True,
-                "price_rule_ids": [
-                    Command.create({"operator": ">=", "max_value": 300, "variable": "price"})
+        self.product_delivery_poste = self._prepare_carrier_product(
+            name="The Poste", list_price=20.0
+        )
+        for name, operator in (("Over 300", ">="), ("Under 300", "<")):
+            self._prepare_carrier(
+                self.product_delivery_poste,
+                name=name,
+                price_rule_ids=[
+                    Command.create({"operator": operator, "max_value": 300, "variable": "price"})
                 ],
-            },
-            {
-                "name": "Under 300",
-                "delivery_type": "in_house",
-                "product_id": self.product_delivery_poste.id,
-                "website_published": True,
-                "price_rule_ids": [
-                    Command.create({"operator": "<", "max_value": 300, "variable": "price"})
-                ],
-            },
-            {
-                "name": "No rules",
-                "delivery_type": "in_house",
-                "product_id": self.product_delivery_poste.id,
-                "website_published": True,
-            },
-            {
-                "name": "Fixed",
-                "product_id": self.product_delivery_poste.id,
-                "website_published": True,
-            },
-        ])
+            )
+        self._prepare_carrier(self.product_delivery_poste, name="No rules")
+        self._prepare_carrier(self.product_delivery_poste, name="Fixed")
 
         self.assertEqual(
             self.empty_cart._get_delivery_methods().mapped("name"),
@@ -94,18 +68,11 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
         )
 
     def test_recompute_cart_recomputes_delivery_rate(self):
-        delivery_product = self.env["product.product"].create({
-            "name": "Delivery Fee",
-            "type": "service",
-            "sale_ok": False,
-            "purchase_ok": False,
-        })
-        carrier = self.env["delivery.carrier"].create({
-            "name": "Free over 15",
-            "delivery_type": "in_house",
-            "product_id": delivery_product.id,
-            "website_published": True,
-            "price_rule_ids": [
+        delivery_product = self._prepare_carrier_product(name="Delivery Fee")
+        carrier = self._prepare_carrier(
+            delivery_product,
+            name="Free over 15",
+            price_rule_ids=[
                 Command.create({
                     "operator": ">=",
                     "max_value": 15,
@@ -119,7 +86,7 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
                     "list_base_price": 10,
                 }),
             ],
-        })
+        )
         order = self.empty_cart
         order.order_line = [Command.create({"product_id": self.product.id, "product_uom_qty": 1.0})]
         order.partner_id.write(self.dummy_partner_address_values)

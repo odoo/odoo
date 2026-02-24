@@ -438,19 +438,15 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
 
     def test_product_configurator_strikethrough_price_uom_change(self):
         """Test that the strikethrough price is updated when changing the packaging."""
-        self.env["res.config.settings"].sudo().create({
-            "group_product_price_comparison": True,
-            "group_uom": True,
-        }).execute()
-        self.env["product.template"].create({
-            "name": "Packaged product",
-            "website_published": True,
+        self._enable_feature_group(self.env.ref("website_sale.group_product_price_comparison"))
+        self._enable_uom()
+        self.product.write({
             "list_price": 100,
             "compare_list_price": 200,
-            "uom_ids": [Command.set(self.env.ref("uom.product_uom_pack_6").ids)],
+            "uom_ids": [Command.set(self.uom_pack_6.ids)],
         })
         self.start_tour(
-            "/shop?search=Packaged product",
+            "/shop?search=Test Product",
             "website_sale.product_configurator_strikethrough_price_uom_change",
         )
 

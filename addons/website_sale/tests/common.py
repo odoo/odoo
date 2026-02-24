@@ -69,8 +69,11 @@ class WebsiteSaleCommon(DeliveryCommon):
         if "enforce_cities" in cls.env["res.country"]._fields:
             cls.env.company.country_id.enforce_cities = False
 
-        # Publish tests products
+        # Publish tests products (ProductCommon)
         (cls.product + cls.service_product).website_published = True
+
+        # Publish free delivery carrier (DeliveryCommon)
+        cls.free_delivery.is_published = True
 
         cls.public_user = cls.website.user_id
         cls.public_partner = cls.public_user.partner_id
