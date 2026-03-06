@@ -18,7 +18,7 @@
         <field name="inherit_id" ref="point_of_sale.view_pos_order_filter"/>
         <field name="arch" type="xml">
             <filter name="status" position="after">
-                <filter string="FBR State" name="l10n_pk_edi_pos_state" domain="[]" context="{'group_by': 'l10n_pk_edi_pos_state'}"/>
+                <filter string="FBR Status" name="l10n_pk_edi_pos_state" domain="[]" context="{'group_by': 'l10n_pk_edi_pos_state'}"/>
             </filter>
         </field>
     </record>
@@ -49,7 +49,7 @@
                 <group string="FBR" name="l10n_pk_edi_pos_fbr"
                        invisible="country_code != 'PK' or not l10n_pk_edi_pos_enabled">
                     <field name="l10n_pk_edi_pos_invoice_number" string="Invoice Number"/>
-                    <field name="l10n_pk_edi_pos_state" string="State"/>
+                    <field name="l10n_pk_edi_pos_state" string="Status"/>
                 </group>
             </xpath>
         </field>

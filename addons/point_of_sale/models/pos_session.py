@@ -307,7 +307,7 @@ class PosSession(models.Model):
                 'status': 'success',
             }
         if self.state != 'opening_control' or len(self.order_ids) > 0:
-            raise UserError(_("You can only cancel a session that is in opening control state and has no orders."))
+            raise UserError(_('You can only cancel a session with the status "Opening Control" and no orders.'))
         self._delete_session()
         return {
             'status': 'success',

@@ -146,7 +146,7 @@ class HrExpense(models.Model):
         default='draft',
         tracking=True,
     )
-    approval_state = fields.Selection(selection=EXPENSE_APPROVAL_STATE, copy=False, readonly=True)
+    approval_state = fields.Selection(selection=EXPENSE_APPROVAL_STATE, string="Approval Status", copy=False, readonly=True)
     marked_as_paid = fields.Boolean(string="Marked as Paid", copy=False)
     approval_date = fields.Datetime(string="Approval Date", readonly=True)
     duplicate_expense_ids = fields.Many2many(comodel_name='hr.expense', compute='_compute_duplicate_expense_ids')  # Used to trigger warnings
@@ -1053,7 +1053,7 @@ class HrExpense(models.Model):
             if user.employee_id != expense.employee_id and not expense.can_approve:
                 raise UserError(self.env._("You do not have the required permission to submit this expense."))
             if expense.state != 'draft':
-                raise UserError(self.env._("You can not submit an expense that's not in 'draft' state."))
+                raise UserError(self.env._('You can only submit expenses with the status "Draft".'))
             if not expense.manager_id or expense.manager_id == expense.employee_id.user_id:
                 # An employee does not approve their own expense, unless nobody else does
                 expense.sudo().manager_id = expense._get_default_responsible_for_approval() or expense.manager_id
@@ -1084,7 +1084,7 @@ class HrExpense(models.Model):
         """ Refuse an expense with a reason """
         self._check_can_refuse()
         if any(expense.state not in ['submitted', 'approved'] for expense in self):
-            raise UserError(self.env._("All expenses must be in Submitted or Approved state to perform this action."))
+            raise UserError(self.env._('All expenses must have the status "Submitted" or "Approved" to perform this action.'))
         refuse_wizard = self.env["ir.actions.act_window"]._for_xml_id('hr_expense.hr_expense_refuse_wizard_action')
         refuse_wizard['context'] = dict(ast.literal_eval(refuse_wizard['context']), default_expense_ids=self.ids)
         return refuse_wizard

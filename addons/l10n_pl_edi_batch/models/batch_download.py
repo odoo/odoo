@@ -113,7 +113,7 @@ class BatchDownload(models.Model):
         help="The parts of the encrypted ZIP, as KSeF lists them once the export is ready.",
     )
 
-    state = fields.Selection(selection=STATES, compute='_compute_state', search='_search_state')
+    state = fields.Selection(selection=STATES, string="Status", compute='_compute_state', search='_search_state')
     date_expiry = fields.Datetime(compute='_compute_date_expiry')
     is_expired = fields.Boolean(compute='_compute_is_expired')
     error = fields.Char("KSeF batch download error", compute='_compute_error')
