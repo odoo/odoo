@@ -1,12 +1,52 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import api, models
+from odoo import api, fields, models
 from odoo.tools import html2plaintext
 
 
 class ProjectTask(models.Model):
     _inherit = 'project.task'
+
+    todo_conversion_user_ids = fields.Many2many(
+        'res.users', string='Conversion Assignees',
+        compute='_compute_todo_conversion_user_ids',
+        inverse='_inverse_todo_conversion_user_ids',
+        ui_domain=lambda self: f"""[
+            '|',
+                '&',
+                    ('share', '=', False),
+                    ('all_group_ids', 'in', [{self.env.ref('project.group_project_user').id}]),
+                ('id', 'in', project_sharing_portal_user_ids),
+            ('active', '=', True),
+            '|',
+                ('company_id', '=?', company_id),
+                ('company_ids', 'in', company_id),
+        ]""",
+    )
+
+    def _get_todo_conversion_assignees(self, users):
+        self.ensure_one()
+        return users.filtered_domain([
+            '|',
+                '&',
+                    ('share', '=', False),
+                    ('all_group_ids', 'in', [self.env.ref('project.group_project_user').id]),
+                ('id', 'in', self.project_sharing_portal_user_ids.ids),
+            ('active', '=', True),
+            '|',
+                ('company_id', '=?', self.company_id.id),
+                ('company_ids', 'in', self.company_id.id),
+        ])
+
+    @api.depends('user_ids', 'company_id', 'project_sharing_portal_user_ids')
+    def _compute_todo_conversion_user_ids(self):
+        for task in self:
+            task.todo_conversion_user_ids = task._get_todo_conversion_assignees(task.user_ids)
+
+    def _inverse_todo_conversion_user_ids(self):
+        for task in self:
+            task.user_ids = task.todo_conversion_user_ids
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -24,6 +64,9 @@ class ProjectTask(models.Model):
     def action_convert_to_task(self):
         self.ensure_one()
         self.company_id = self.project_id.company_id
+        users = self._get_todo_conversion_assignees(self.user_ids)
+        if self.user_ids != users:
+            self.user_ids = users
         return {
             'view_mode': 'form',
             'res_model': 'project.task',
