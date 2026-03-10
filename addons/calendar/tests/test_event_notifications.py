@@ -817,9 +817,9 @@ class TestEventNotifications(CalendarMailCommon):
             wizard.action_send_mail_and_unlink()
         self.assertEqual(len(self._new_mails), 1)
         # Check that the mail has been generated from the edition of the default cancellation email template.
-        self.assertIn('Event canceled', self._new_mails.body)
+        self.assertIn('Event cancelled', self._new_mails.body)
         self.assertIn('(edited)', self._new_mails.body)
-        self.assertEqual(self._new_mails.subject, 'Canceled event: Test Event Delete Notification (edited)')
+        self.assertEqual(self._new_mails.subject, 'Cancelled event: Test Event Delete Notification (edited)')
         # Check that the mail is sent only to the recipients set in the wizard.
         self.assertMailMail(
             self.user_admin.partner_id, 'outgoing',

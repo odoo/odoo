@@ -309,7 +309,7 @@ class AccountMove(models.Model):
         # EXTENDS l10n_pl_edi
         if any(move.l10n_pl_edi_status in ('offline_pending', 'offline_failed') for move in self):
             raise UserError(self.env._(
-                "An invoice issued in Offline24 cannot be reset to draft or canceled. "
+                "An invoice issued in Offline24 cannot be reset to draft or cancelled. "
                 "Issue a credit note (correction invoice) to correct it."
             ))
         return super().button_draft()
