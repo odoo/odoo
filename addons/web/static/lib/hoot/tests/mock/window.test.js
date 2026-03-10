@@ -1,6 +1,14 @@
 /** @odoo-module */
 
-import { after, describe, expect, microTick, test, watchListeners } from "@odoo/hoot";
+import {
+    after,
+    describe,
+    expect,
+    microTick,
+    test,
+    watchAddedNodes,
+    watchListeners,
+} from "@odoo/hoot";
 import { queryOne } from "@odoo/hoot-dom";
 import { EventBus } from "@odoo/owl";
 import { mountForTest, parseUrl } from "../local_helpers";
@@ -30,6 +38,7 @@ describe(parseUrl(import.meta.url), () => {
         }
     }
 
+    let headNodes;
     let observedNode;
     let testBus;
 
@@ -104,6 +113,26 @@ describe(parseUrl(import.meta.url), () => {
         window.dispatchEvent(new Event("hoot-event"));
 
         expect.verifySteps([]);
+    });
+
+    // ! WARNING: the following 2 tests need to be run sequentially to work, as they
+    // ! attempt to test the in-between-tests <head> cleanup.
+    test("only external assets are left in the head: setup", async () => {
+        after(watchAddedNodes());
+
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "data:text/css,";
+        headNodes = [link, document.createElement("style")];
+        document.head.append(...headNodes);
+        await microTick();
+
+        expect(headNodes.map((node) => node.isConnected)).toEqual([true, true]);
+    });
+    test("only external assets are left in the head: check", async () => {
+        after(() => headNodes[0].remove());
+
+        expect(headNodes.map((node) => node.isConnected)).toEqual([true, false]);
     });
 
     // ! WARNING: the following 2 tests need to be run sequentially to work, as they
