@@ -24,6 +24,7 @@ from odoo import api, fields, models, modules, tools, release
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website.tools import (
     adapt_dark_palette_content,
+    is_draft_active,
     similarity_score,
     text_from_html,
 )
@@ -1501,7 +1502,7 @@ class Website(models.CachedModel):
         return Model.search(domain).filter_duplicate()
 
     def _toggle_customize_data(
-        self, enable=None, disable=None, is_view_data=True, reset_view_arch=False,
+        self, enable=None, disable=None, is_view_data=True, reset_view_arch=False, draft=False,
     ):
         """Enable and/or disable views/assets on this website, as the builder options do.
 
@@ -1509,16 +1510,24 @@ class Website(models.CachedModel):
         :param disable: list of views/assets keys to disable
         :param is_view_data: True = "ir.ui.view", False = "ir.asset"
         :param reset_view_arch: restore the default template after disabling
+        :param draft: if True, defer toggling to active_draft instead of active
         """
         if disable:
-            records = self._get_customize_data(disable, is_view_data).filtered('active')
-            if reset_view_arch:
-                records.reset_arch(mode='hard')
-            records.write({'active': False})
+            records = self._get_customize_data(disable, is_view_data)
+            if draft:
+                records.filtered(is_draft_active).write({'active_draft': 0})
+            else:
+                records = records.filtered('active')
+                if reset_view_arch:
+                    records.reset_arch(mode='hard')
+                records.write({'active': False})
 
         if enable:
             records = self._get_customize_data(enable, is_view_data)
-            records.filtered(lambda x: not x.active).write({'active': True})
+            if draft:
+                records.filtered(lambda r: not is_draft_active(r)).write({'active_draft': 1})
+            else:
+                records.filtered(lambda x: not x.active).write({'active': True})
 
     @api.model
     def new_page(self, name=False, add_menu=False, template='website.default_page', ispage=True, namespace=None, page_values=None, menu_values=None, sections_arch=None, page_title=None):
@@ -2892,3 +2901,21 @@ class Website(models.CachedModel):
     def _get_settings_to_copy_onto_new_default_website(self):
         # This list is extended by other modules
         return []
+
+    @api.model
+    def publish_draft(self, website_id):
+        """ Publish all views and assets related to the website."""
+        if not website_id:
+            return
+        View = self.env['ir.ui.view'].with_context(active_test=False)
+        View.search(View._draft_views_domain(website_id)).publish_draft()
+        self.env['website.assets'].publish_draft(website_id)
+
+    @api.model
+    def delete_draft(self, website_id):
+        """ Delete all views and assets related to the website."""
+        if not website_id:
+            return
+        View = self.env['ir.ui.view'].with_context(active_test=False)
+        View.search(View._draft_views_domain(website_id)).delete_draft()
+        self.env['website.assets'].delete_draft(website_id)

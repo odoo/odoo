@@ -17,6 +17,8 @@ import {
     localStorageNoDialogKey,
     TranslatorInfoDialog,
 } from "./translation_components/translatorInfoDialog";
+import { deleteQueryParam } from "@website/utils/misc";
+import { confirmDraftAction } from "@website/components/dialog/draft_dialog";
 
 // Other Plugins depend on those 2 plugins, but they are not used in translation
 // mode.
@@ -41,6 +43,7 @@ export class WebsiteBuilder extends Component {
         this.dialog = useService("dialog");
         this.websiteEditService =
             this.websiteService.websiteRootInstance?.env.services["website_edit"];
+        this.orm = useService("orm");
         useSetupAction({
             beforeUnload: (ev) => this.onBeforeUnload(ev),
             beforeLeave: () => this.onBeforeLeave(),
@@ -141,8 +144,12 @@ export class WebsiteBuilder extends Component {
      * @param {boolean} [options.reloadIframe=true] - If `true`, the iframe will
      *   be reloaded after the save operation; if `false`, the iframe remains as
      *   is.
+     * @param {boolean} [options.shouldClose=true] - If `true`, the builder will
+     *   be closed after the save operation; if `false`, the builder remains
+     *   open.
+     * @returns {Promise<boolean>} whether the changes were saved
      */
-    async save({ reloadIframe = true }) {
+    async save({ reloadIframe = true, shouldClose = true }) {
         if (this.editor.shared.operation.hasTimedOut()) {
             const shouldContinue = await new Promise((resolve) => {
                 this.dialog.add(ConfirmationDialog, {
@@ -158,7 +165,7 @@ export class WebsiteBuilder extends Component {
                 });
             });
             if (!shouldContinue) {
-                return;
+                return false;
             }
         }
 
@@ -166,11 +173,45 @@ export class WebsiteBuilder extends Component {
         await this.editor.shared.operation.next(
             async () => {
                 await this.editor.shared.savePlugin.save();
-                this.props.builderProps.closeEditor(reloadIframe);
+                if (shouldClose) {
+                    this.props.builderProps.closeEditor(reloadIframe);
+                }
             },
             { withLoadingEffect: false, canTimeout: false }
         );
         this.reloadAfterTimeout();
+        return true;
+    }
+
+    async publishDraft() {
+        if (
+            !(await confirmDraftAction(this.dialog, true, true)) ||
+            !(await this.save({ shouldClose: false }))
+        ) {
+            return;
+        }
+        await this.exitDraft("publish_draft");
+    }
+
+    async deleteDraft() {
+        if (await confirmDraftAction(this.dialog, false, true)) {
+            await this.exitDraft("delete_draft");
+        }
+    }
+
+    exitDraft(method) {
+        const { pathname } = new URL(window.location.href);
+        return this.editor.shared.operation.next(
+            async () => {
+                await this.orm.call("website.page", method, [
+                    pathname,
+                    this.websiteService.currentWebsiteId,
+                ]);
+                deleteQueryParam("draft_preview", this.websiteService.contentWindow, true);
+                this.props.builderProps.closeEditor();
+            },
+            { withLoadingEffect: true, canTimeout: false }
+        );
     }
 
     get builderProps() {
