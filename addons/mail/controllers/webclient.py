@@ -6,7 +6,6 @@ from odoo.fields import Domain
 from odoo.http import request
 
 from odoo.addons.mail.controllers.thread import ThreadController
-from odoo.addons.mail.models.mail_message import SHARE_DOMAIN
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.mail.tools.store_handler import store_handler
 
@@ -206,6 +205,8 @@ class WebclientController(ThreadController):
         thread_id,
         fetch_params=None,
         access_params=None,
+        share_only=False,
+        **params,
     ):
         request.update_context(add_chatter_fields=True)
         # chatter of mail.thread documents only, other models (e.g. channels) use their own routes
@@ -220,20 +221,19 @@ class WebclientController(ThreadController):
             mode="read",
             **(access_params or {}),
         ):
+            self._prepare_fetch_context(thread, access_params)
             domain = Domain.TRUE
-            if not request.env.user._is_internal() or not thread.sudo(False).has_access("read"):
-                domain = (
-                    SHARE_DOMAIN
-                    & Domain("message_type", "in", thread._get_customer_portal_message_types())
-                    & ~request.env["mail.message"]._get_empty_domain()
-                )
+            is_share = share_only or not request.env.user._is_internal() or not thread.sudo(False).has_access("read")
+            if is_share:
+                domain = self._get_fetch_share_domain(thread, params)
+            # sudo: mail.message - share context (e.g. public has no access on messages):
+            # thread access is checked and domain restricted to shared messages
             messages = self._resolve_messages(
                 store,
                 domain=domain,
                 thread=thread,
                 fetch_params=fetch_params,
-                # sudo: public has no access on messages, thread access is checked and domain restricted to shared messages
-                sudo=thread.env.su or request.env.user._is_public(),
+                sudo=is_share,
             )
             if not request.env.user._is_public():
                 messages.set_message_done()
@@ -296,7 +296,7 @@ class WebclientController(ThreadController):
         )
         messages = fetch_res.pop("messages")
         if add_to_store:
-            request.update_context(messages=request.env.context["messages"] | messages)
+            request.update_context(messages=messages | request.env.context["messages"])
         store.resolve_data_request(
             lambda res: (
                 [res.attr(k, v, version=False) for k, v in fetch_res.items()],
@@ -304,3 +304,19 @@ class WebclientController(ThreadController):
             ),
         )
         return messages
+
+    @classmethod
+    def _prepare_fetch_context(cls, thread, access_params=None):
+        """To override to update the context before fetching thread messages if needed."""
+
+    @classmethod
+    def _get_fetch_share_domain(cls, records, params=None):
+        """Return the domain to fetch messages in a shared context like portal.
+        In this context, internal users have the same visibility as non-internal users.
+        Message types are further filtered per model via `_get_customer_portal_message_types`."""
+        return (
+            Domain([("model", "=", records._name), ("res_id", "in", records.ids)])
+            & records._get_share_message_domain()
+            & Domain("message_type", "in", records._get_customer_portal_message_types())
+            & ~records.env["mail.message"]._get_empty_domain()
+        )

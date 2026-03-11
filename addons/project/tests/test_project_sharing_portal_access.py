@@ -11,6 +11,7 @@ from odoo.tools import mute_logger, config
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
 from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tools.discuss import Store
 
 from .test_project_sharing import TestProjectSharingCommon
 
@@ -160,11 +161,11 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             'partner_id': self.user_projectuser.partner_id.id,
         })
         message = message.with_user(self.user_portal)
-        [values] = message._portal_message_format(message._portal_get_default_format_properties_names())
-        self.assertEqual(
-            values['reactions'][0]['partners'],
-            [{'id': self.user_projectuser.partner_id.id, 'name': self.user_projectuser.partner_id.name}],
-        )
+        partner = self.user_projectuser.partner_id
+        data = Store().add(message, "_store_message_fields")._build_result()
+        self.assertEqual(data["mail.message"][0]["reactions"][0]["partners"], [partner.id])
+        [partner_data] = [values for values in data["res.partner"] if values["id"] == partner.id]
+        self.assertEqual(partner_data["name"], partner.name)
 
     def test_write_task_with_portal_user(self):
         task = self.task_portal.with_user(self.user_portal)
