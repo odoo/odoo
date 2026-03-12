@@ -2,6 +2,7 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_is_zero
 
 
 class SaleOrderLine(models.Model):
@@ -146,16 +147,20 @@ class SaleOrderLine(models.Model):
                 )
             )
 
-    def _should_show_strikethrough_price(self):
+    def _should_show_strikethrough_price(self) -> bool:
         """Compute whether the strikethrough price should be shown.
 
         The strikethrough price should be shown if there is a discount on a sellable line for
         which a price unit is non-zero.
 
         :return: Whether the strikethrough price should be shown.
-        :rtype: bool
         """
-        return self.discount and self._is_sellable() and self._get_displayed_unit_price()
+        precision = self.env["decimal.precision"].precision_get("Product Unit")
+        return (
+            bool(self.discount)
+            and self._is_sellable()
+            and not float_is_zero(self._get_displayed_unit_price(), precision_digits=precision)
+        )
 
     def _is_sellable(self):
         """Check if a line is sellable or not, i.e the link is clickable in the cart or not.
@@ -196,18 +201,11 @@ class SaleOrderLine(models.Model):
         product in the cart.
         """
         self.ensure_one()
+        if not self.product_id.minimum_quantity:
+            return 0
+
         return self.order_id._get_remaining_minimum_qty(
             self.product_id, exclude_line=self, uom=self.product_uom_id
-        )
-
-    def _get_minimum_qty_reached_message(self):
-        """Return the message to display when the minimum quantity required to purchase the product
-        is not reached.
-        """
-        self.ensure_one()
-        return self.env._(
-            "The minimum quantity to purchase for this product is %(min_qty)s.",
-            min_qty=self.product_id.minimum_quantity,
         )
 
     def _get_max_line_qty(self):
