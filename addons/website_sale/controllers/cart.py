@@ -59,18 +59,15 @@ class Cart(PaymentPortal):
         values.update({
             "website_sale_order": order_sudo,
             "date": fields.Date.context_today(self),
-            "suggested_products": [],
         })
         if order_sudo:
             order_sudo._cleanup_cart(force_update_checks=cart_revived)
-            values["suggested_products"] = order_sudo._cart_accessories()
             values.update(self._get_express_shop_payment_values(order_sudo))
             if self.env.website.google_analytics_key:
                 values["cart_tracking_info"] = order_sudo._get_order_tracking_info()
 
         values.update(self.env.website._get_checkout_step_values("/shop/cart", order_sudo))
         values.update(self._cart_values(**post))
-        values.update(self._prepare_order_history())
         return request.render("website_sale.cart", values)
 
     def _cart_values(self, **_post):
@@ -96,6 +93,9 @@ class Cart(PaymentPortal):
         product_custom_attribute_values=None,
         no_variant_attribute_value_ids=None,
         linked_products=None,
+        skip_order_alert=False,
+        render_shorter_cart_summary=False,
+        with_cart_data=False,
         **kwargs,
     ):
         """Add a product to the shopping cart.
@@ -113,8 +113,13 @@ class Cart(PaymentPortal):
             of `product.template.attribute.value` ids.
         :param list linked_products: A list of objects representing additional products linked to
             the product added to the cart. Can be combo item or optional products.
-        :param dict kwargs: Optional data, given to `_cart_add`. If `skip_order_alert` is set, the
-            warning isn't stored on the order when no line is created.
+        :param bool skip_order_alert: Whether to not store the warning on the order when it can't
+            be attached to a line, e.g. when the customer is not redirected to the cart page.
+        :param bool render_shorter_cart_summary: Whether to render the shorter cart summary, e.g.
+            when adding a product to an empty cart from the cart page.
+        :param bool with_cart_data: Whether to return the updated cart data, as returned by
+            `/shop/cart/data`, e.g. when adding from the cart page.
+        :param dict kwargs: Optional data. This parameter is not used here.
         :return: The values
         :rtype: dict
         """
@@ -301,53 +306,35 @@ class Cart(PaymentPortal):
                 # Store the warning on the order line so the cart page can show its source to the
                 # user.
                 updated_line._add_warning_alert(warning)
-            elif not kwargs.pop("skip_order_alert", False):
+            elif not skip_order_alert:
                 # No line to attach the warning to: keep it on the order so that it is shown on the
                 # cart page for flows redirecting there.
                 order_sudo._add_warning_alert(warning)
             notifications.append({"type": "warning", "data": {"warning_message": warning}})
 
+        cart_summary_data = {}
+        if render_shorter_cart_summary and order_sudo.cart_quantity:
+            IrUiView = self.env["ir.ui.view"]
+            cart_summary_data["website_sale.shorter_cart_summary"] = IrUiView._render_template(
+                "website_sale.shorter_cart_summary",
+                {
+                    "website_sale_order": order_sudo,
+                    "show_shorter_cart_summary": True,
+                    **self._get_express_shop_payment_values(order_sudo),
+                    **self.env.website._get_checkout_step_values("/shop/cart", order_sudo),
+                },
+            )
+
         return {
-            "cart_quantity": order_sudo.cart_quantity,
+            **self._get_updated_cart_page_values(order_sudo, with_cart_data=with_cart_data),
             "notifications": notifications,
             "quantity": values.pop("quantity", 0),
             "tracking_info": tracking_info,
-            "currency": order_sudo.currency_id.name,
+            **cart_summary_data,
         }
 
     def _get_product_user_error(self, product):  # noqa: ARG002
         return self.env._("The given product does not exist therefore it cannot be added to cart.")
-
-    @route(
-        route="/shop/cart/quick_add", type="jsonrpc", auth="user", methods=["POST"], website=True
-    )
-    def quick_add(self, product_template_id, product_id, quantity=1.0, **kwargs):
-        # The customer is already on the cart page and gets the warning as a notification, don't
-        # keep it on the order to show it again on the next page load.
-        values = self.add_to_cart(
-            product_template_id, product_id, quantity=quantity, skip_order_alert=True, **kwargs
-        )
-
-        order_sudo = request.cart
-        values.update(self._get_updated_cart_page_values(order_sudo))
-        # If the cart was empty, no cart summary was rendered on the page. However, we just
-        # added a product, so render it now.
-        values["website_sale.shorter_cart_summary"] = self.env.website._render_template(
-            "website_sale.shorter_cart_summary",
-            {
-                "website_sale_order": order_sudo,
-                "show_shorter_cart_summary": True,
-                **self._get_express_shop_payment_values(order_sudo),
-                **self.env.website._get_checkout_step_values("/shop/cart", order_sudo),
-            },
-        )
-        # Products already in the cart should not appear in quick reorder suggestions.
-        # We just added one, so refresh the quick reorder view.
-        values["website_sale.quick_reorder_history"] = self.env.website._render_template(
-            "website_sale.quick_reorder_history",
-            {"website_sale_order": order_sudo, **self._prepare_order_history()},
-        )
-        return values
 
     def _get_express_shop_payment_values(self, order, **_kwargs):
         payment_form_values = CustomerPortal._get_payment_values(
@@ -394,6 +381,9 @@ class Cart(PaymentPortal):
         :param int|None product_id: product_id of the edited line, only used when line_id
             is falsy
         :params dict kwargs: additional parameters given to _cart_update_line_quantity calls.
+        :return: The update values, with the updated cart data under `cart_data`, as returned by
+            `/shop/cart/data`.
+        :rtype: dict
         """
         if order_sudo := request.cart:
             # Prevent modifying the cart if it's partially paid
@@ -419,24 +409,22 @@ class Cart(PaymentPortal):
                 }
 
         values = order_sudo._cart_update_line_quantity(line_id, quantity, **kwargs)
-        values.update(self._get_updated_cart_page_values(order_sudo))
-        # Products already in the cart should not appear in quick reorder suggestions.
-        # Since we might have cleared the line (quantity == 0), we need to refresh the view.
-        values["website_sale.quick_reorder_history"] = self.env.website._render_template(
-            "website_sale.quick_reorder_history",
-            {"website_sale_order": order_sudo, **self._prepare_order_history()},
-        )
+        values.update(self._get_updated_cart_page_values(order_sudo, with_cart_data=True))
         return values
 
-    def _get_updated_cart_page_values(self, order_sudo):
-        """Construct the values needed to update the UI after a cart update.
+    def _get_updated_cart_page_values(self, order_sudo, with_cart_data=False):
+        """Return the values needed to update the UI after the cart is modified, e.g. when a
+        product is added or a line is updated.
 
-        :param sale.order order_sudo: The current cart order.
+        :param sale.order order_sudo: The current cart.
+        :param bool with_cart_data: Whether to also return the updated cart data, so that the cart
+            components don't fetch it with another request.
+        :return: The cart's blocking alerts state, quantity, currency name, its `amount` and
+                 `minor_amount` sent with the `cart_amount_changed` event, and if requested the
+                 data of `/shop/cart/data` under `cart_data`.
         :rtype: dict
         """
-        IrUiView = self.env["ir.ui.view"]
-
-        return {
+        values = {
             "cart_has_blocking_alerts": order_sudo._has_blocking_alerts(),
             "cart_quantity": order_sudo.cart_quantity,
             "currency": order_sudo.currency_id.name,
@@ -447,109 +435,31 @@ class Cart(PaymentPortal):
                     order_sudo.amount_to_pay, order_sudo.currency_id
                 )
             ),
-            "website_sale.cart_lines": IrUiView._render_template(
-                "website_sale.cart_lines",
-                {
-                    "website_sale_order": order_sudo,
-                    "date": fields.Date.today(),
-                    "suggested_products": order_sudo._cart_accessories(),
-                },
-            ),
-            "website_sale.total": IrUiView._render_template(
-                "website_sale.total", {"website_sale_order": order_sudo, **self._total_values()}
-            ),
         }
+        if with_cart_data:
+            values["cart_data"] = order_sudo._get_cart_data()
+        return values
 
-    def _total_values(self):
-        """Pass additional values when rendering the 'website_sale.total' template."""
-        return {}
-
-    def _prepare_order_history(self):
-        """Prepare the order history of the current user.
-
-        The valid order lines of the last 10 confirmed orders are considered and grouped by date. An
-        order line is not valid if:
-
-        - Its product is already in the cart.
-        - It's a combo parent line.
-        - It has an unsellable product.
-        - Its sale is prevented (zero-priced or in a restricted category).
-        - It has an already seen product (duplicate or identical combo).
-
-        The dates are represented by labels like "Today", "Yesterday", or "X days ago".
-
-        :return: The order history, in the format
-                 {'order_history': [{'label': str, 'lines': SaleOrderLine}, ...]}.
-        :rtype: dict
-        """
-
-        def is_same_combo(line1_, line2_):
-            """Check if two combo lines have the same linked product combination."""
-            return line1_.linked_line_ids.product_id.ids == line2_.linked_line_ids.product_id.ids
-
-        # The public partner is shared by all visitors: it has no order history of its own
-        if self.env.website.is_public_user():
-            return {"order_history": []}
-
-        # Get the last 10 confirmed orders from the current website user.
-        previous_orders_lines_sudo = (
-            self
-            .env["sale.order"]
-            .sudo()
-            .search(
-                [
-                    ("partner_id", "=", self.env.user.partner_id.id),
-                    ("state", "=", "sale"),
-                    ("website_id", "=", self.env.website.id),
-                ],
-                order="date_order desc",
-                limit=10,
+    @route(route="/shop/cart/data", type="jsonrpc", auth="public", website=True)
+    def cart_data(self, from_confirmation_page=False) -> dict:
+        """Return the shared cart data used by the OWL cart components."""
+        if from_confirmation_page:
+            order_sudo = (
+                request.env["sale.order"].sudo().browse(request.session.get("sale_last_order_id"))
             )
-            .order_line
-        )
+        else:
+            order_sudo = request.cart
+        return order_sudo._get_cart_data()
 
-        # Prepare the order history.
-        SaleOrderLineSudo = self.env["sale.order.line"].sudo()
-        cart_lines_sudo = request.cart.order_line if request.cart else SaleOrderLineSudo
-        seen_lines_sudo = SaleOrderLineSudo
-        lines_per_order_date = {}
-        for line_sudo in previous_orders_lines_sudo:
-            # Ignore lines that are combo parents, unsellable, or prevented from sale.
-            product_id = line_sudo.product_id.id
-            if (
-                line_sudo.linked_line_id.product_type == "combo"
-                or not line_sudo._is_sellable()
-                or self.env.website._prevent_product_sale(line_sudo.product_id)
-            ):
-                continue
+    @route(route="/shop/cart/accessories", type="jsonrpc", auth="public", website=True)
+    def cart_accessories(self) -> list[dict]:
+        """Return the accessories suggested for the cart, loaded once the cart is shown."""
+        return request.cart._get_cart_accessories_data()
 
-            # Ignore lines that are already in the cart or have already been seen.
-            is_combo = line_sudo.product_type == "combo"
-            if any(
-                line.product_id.id == product_id
-                and (not is_combo or is_same_combo(line_sudo, line))
-                for line in cart_lines_sudo + seen_lines_sudo
-            ):
-                continue
-            seen_lines_sudo |= line_sudo
-
-            # Group lines by date.
-            days_ago = (fields.Date.context_today(self) - line_sudo.order_id.date_order.date()).days
-            if days_ago == 0:
-                line_group_label = self.env._("Today")
-            elif days_ago == 1:
-                line_group_label = self.env._("Yesterday")
-            else:
-                line_group_label = self.env._("%s days ago", days_ago)
-            lines_per_order_date.setdefault(line_group_label, SaleOrderLineSudo)
-            lines_per_order_date[line_group_label] |= line_sudo
-
-        # Flatten the line groups to get the final order history.
-        return {
-            "order_history": [
-                {"label": label, "lines": lines} for label, lines in lines_per_order_date.items()
-            ]
-        }
+    @route(route="/shop/cart/order_history", type="jsonrpc", auth="public", website=True)
+    def cart_order_history(self) -> dict:
+        """Return the order history of the customer, loaded when the quick reorder is opened."""
+        return request.cart._get_order_history_data()
 
     def _get_cart_notification_information(self, order, added_qty_per_line):
         """Get the information about the sales order lines to show in the notification.

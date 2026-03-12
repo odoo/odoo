@@ -48,3 +48,22 @@ class SaleOrderLine(models.Model):
     def _is_invalid_line(self):
         """Override of `website_sale` to keep reward lines, whose products aren't published."""
         return super()._is_invalid_line() and not self.is_reward_line
+
+    def _get_cart_line_data(self) -> dict:
+        line_data = super()._get_cart_line_data()
+
+        if self.is_reward_line:
+            line_data["reward_type"] = self.reward_id.reward_type
+
+            if (
+                (coupon := self.coupon_id)
+                and self.order_id != coupon.order_id
+                and not coupon.program_id.is_nominative
+            ):
+                line_data.update({
+                    "show_coupon_code": True,
+                    "coupon_code": coupon.code,
+                    "coupon_expiration_date": coupon.expiration_date,
+                })
+
+        return line_data

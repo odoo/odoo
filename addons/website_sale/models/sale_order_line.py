@@ -2,6 +2,8 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import float_is_zero
+from odoo.tools.image import image_data_uri
 
 
 class SaleOrderLine(models.Model):
@@ -146,16 +148,20 @@ class SaleOrderLine(models.Model):
                 )
             )
 
-    def _should_show_strikethrough_price(self):
+    def _should_show_strikethrough_price(self) -> bool:
         """Compute whether the strikethrough price should be shown.
 
         The strikethrough price should be shown if there is a discount on a sellable line for
         which a price unit is non-zero.
 
         :return: Whether the strikethrough price should be shown.
-        :rtype: bool
         """
-        return self.discount and self._is_sellable() and self._get_displayed_unit_price()
+        precision = self.env["decimal.precision"].precision_get("Product Unit")
+        return (
+            bool(self.discount)
+            and self._is_sellable()
+            and not float_is_zero(self._get_displayed_unit_price(), precision_digits=precision)
+        )
 
     def _is_sellable(self):
         """Check if a line is sellable or not, i.e the link is clickable in the cart or not.
@@ -196,6 +202,9 @@ class SaleOrderLine(models.Model):
         product in the cart.
         """
         self.ensure_one()
+        if not self.product_id.minimum_quantity:
+            return 0
+
         return self.order_id._get_remaining_minimum_qty(
             self.product_id, exclude_line=self, uom=self.product_uom_id
         )
@@ -300,3 +309,95 @@ class SaleOrderLine(models.Model):
         if self.linked_line_id:
             return self.linked_line_id._is_custom_cart_line()
         return False
+
+    def _get_cart_line_data(self) -> dict:
+        product_sudo = self.product_id
+        cart_display_price = self._get_cart_display_price()
+
+        line_data = {
+            "id": self.id,
+            "name_short": self.name_short,
+            "header_name": self._get_line_header(),
+            "displayed_quantity": self._get_displayed_quantity(),
+            "displayed_unit_price": self._get_displayed_unit_price(),
+            "product_price": cart_display_price,
+            "base_unit_price": product_sudo.base_unit_price,
+            "product_uom_qty": self.product_uom_qty,
+            "max_quantity": self._get_max_line_qty(),
+            "min_quantity": self._get_minimum_line_quantity(),
+            "is_sellable": (is_sellable := self._is_sellable()),
+            "combination_name": self._get_combination_name(),
+            "should_show_strikethrough_price": self._should_show_strikethrough_price(),
+            "description_lines": list(self.get_description_following_lines()),
+            "alert_message": self._join_alert_messages(),
+            "alert_level": self._get_max_alert_level(),
+            # Additional details shown under the product name in the cart summary, e.g. the
+            # event slot. Other modules can append to this list.
+            "short_summary": [],
+        }
+
+        if not product_sudo:  # e.g. a line added from the backend with a description only
+            line_data["image_uri"] = "/web/static/img/placeholder.png"
+            return line_data
+
+        line_data.update({
+            "product_id": product_sudo.id,
+            "website_url": product_sudo.website_url,
+            "product_base_unit_price": product_sudo._get_base_unit_price(
+                cart_display_price / self.product_uom_qty
+            )
+            if self.product_uom_qty
+            else 0.0,
+            "base_unit_name": product_sudo.base_unit_name,
+        })
+
+        if not is_sellable and product_sudo.image_128:
+            # Unsellable products can't be accessed through `/web/image` by the customer.
+            line_data["image_uri"] = image_data_uri(product_sudo.image_128)
+
+        if self.product_id._has_multiple_uoms():
+            line_data["uom_name"] = self.product_uom_id.name
+
+        if self.product_type == "combo":
+            line_data["is_combo"] = True
+            line_data["combo_item_lines"] = [
+                combo_item_line._get_combo_item_line_data()
+                for combo_item_line in self.linked_line_ids.filtered("combo_item_id")
+            ]
+
+        return line_data
+
+    def _get_combo_item_line_data(self) -> dict:
+        line_data = {
+            "id": self.id,
+            "displayed_quantity": self._get_displayed_quantity(),
+            "name_short": self.name_short,
+            "description_lines": list(self.get_description_following_lines()),
+        }
+        # Only the sellable items link to their product page.
+        if self._is_sellable():
+            line_data["website_url"] = self.product_id.website_url
+
+        return line_data
+
+    def _get_order_history_line_data(self) -> dict:
+        history_line = {
+            "id": self.id,
+            "name_short": self.name_short,
+            "product_id": self.product_id.id,
+            "product_tmpl_id": self.product_id.product_tmpl_id.id,
+            "combination_info_variant": self.product_id._get_combination_info_variant(),
+            "product_uom_qty": self.product_uom_qty,
+        }
+        if self.product_id._has_multiple_uoms():
+            history_line["uom_name"] = self.product_uom_id.name
+
+        if self.product_type == "combo":
+            history_line["is_combo"] = True
+            history_line["combo_item_lines"] = [
+                combo_item_line._get_combo_item_line_data()
+                for combo_item_line in self.linked_line_ids.filtered("combo_item_id")
+            ]
+            history_line["selected_combo_items"] = self._get_selected_combo_items()
+
+        return history_line

@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import random
 from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
@@ -10,6 +9,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.http import request
 from odoo.tools import float_round, format_amount
+from odoo.tools.image import image_data_uri
 
 from odoo.addons.website_sale.models.website import (
     FISCAL_POSITION_SESSION_CACHE_KEY,
@@ -987,7 +987,11 @@ class SaleOrder(models.Model):
             self._verify_cart_after_update()
 
     def _cart_accessories(self):
-        """Suggest accessories based on 'Accessory Products' of products in cart."""
+        """Suggest accessories based on 'Accessory Products' of products in cart.
+
+        They are ordered like the cart lines, so that the list stays stable when it is loaded
+        again after the cart changed.
+        """
         product_ids = set(self.website_order_line.product_id.ids)
         all_accessory_products = self.env["product.product"]
         for line in self.website_order_line.filtered("product_id"):
@@ -1005,7 +1009,7 @@ class SaleOrder(models.Model):
                     )
                 )
 
-        return random.sample(all_accessory_products, len(all_accessory_products))
+        return all_accessory_products
 
     def _prepare_invoice(self):
         res = super()._prepare_invoice()
@@ -1619,3 +1623,200 @@ class SaleOrder(models.Model):
         if not (lines := self.order_line):
             return True
         return not any(product._is_sold_out() for product in lines.product_id)
+
+    def _get_cart_data(self) -> dict:
+        """Return the shared cart data used by the OWL cart components.
+
+        Called on the cart, or on the last order on the confirmation page, possibly empty.
+
+        The order history isn't included, as it is only needed once the quick reorder is opened:
+        see `_get_order_history_data`.
+
+        :return: The lines, totals, currency and quantity of the order, whether the customer has
+            an order history, and the cart page options of the current website.
+        :rtype: dict
+        """
+        website = self.env.website
+        result = {
+            "lines": {},
+            "totals": {},
+            "has_order_history": self._has_order_history(),
+            "currency_id": None,
+            "cart_quantity": 0,
+            "is_quantity_view_active": website.is_view_active("website_sale.product_quantity"),
+            "is_wishlist_view_active": website.is_view_active("website_sale.wishlist_cart_lines"),
+            "is_promo_code_view_active": website.is_view_active("website_sale.promo_code"),
+            "show_product_reference_price": website.show_product_reference_price,
+        }
+
+        if not self:
+            return result
+
+        result.update({
+            "lines": self._get_cart_lines_data(),
+            "totals": self._get_cart_totals_data(),
+            "currency_id": self.currency_id.id,
+            "cart_quantity": self.cart_quantity,
+        })
+        self._clear_alerts()
+
+        return result
+
+    def _get_order_history_domain(self) -> Domain:
+        """Return the domain of the confirmed orders of the current user on the current website, from
+        which the order history is built.
+
+        :rtype: Domain
+        """
+        return Domain([
+            ("partner_id", "=", self.env.user.partner_id.id),
+            ("state", "=", "sale"),
+            ("website_id", "=", self.env.website.id),
+        ])
+
+    def _has_order_history(self) -> bool:
+        """Return whether the current user has confirmed orders to reorder from, without preparing
+        the order history.
+
+        The order history can still be empty, e.g. if all its products are already in the cart.
+
+        :rtype: bool
+        """
+        # The public partner is shared by all visitors: it has no order history of its own
+        if self.env.website.is_public_user():
+            return False
+        return bool(
+            self.env["sale.order"]
+            .sudo()
+            .search_count(self._get_order_history_domain(), limit=1),
+        )
+
+    def _get_order_history_data(self) -> dict:
+        """Prepare the order history of the current user, without the products of this cart.
+
+        The valid order lines of the last 10 confirmed orders are considered and grouped by date. An
+        order line is not valid if:
+
+        - Its product is already in the cart.
+        - It's a combo parent line.
+        - It has an unsellable product.
+        - Its sale is prevented (zero-priced or in a restricted category).
+        - It has an already seen product (duplicate or identical combo).
+
+        The dates are represented by labels like "Today", "Yesterday", or "X days ago".
+
+        :return: The order history, in the format
+                 {'is_public_user': bool,
+                  'order_history': [{'label': str, 'lines': [dict, ...]}, ...]}, where each
+                 line is prepared by `sale.order.line._get_order_history_line_data`.
+        :rtype: dict
+        """
+
+        def is_same_combo(line1_, line2_):
+            """Check if two combo lines have the same linked product combination."""
+            return line1_.linked_line_ids.product_id.ids == line2_.linked_line_ids.product_id.ids
+
+        # The public partner is shared by all visitors: it has no order history of its own
+        if self.env.website.is_public_user():
+            return {"is_public_user": True, "order_history": []}
+
+        # Get the last 10 confirmed orders from the current website user.
+        previous_orders_lines_sudo = (
+            self
+            .env["sale.order"]
+            .sudo()
+            .search(self._get_order_history_domain(), order="date_order desc", limit=10)
+            .order_line
+        )
+
+        # Prepare the order history.
+        SaleOrderLineSudo = self.env["sale.order.line"].sudo()
+        cart_lines_sudo = self.order_line
+        seen_lines_sudo = SaleOrderLineSudo
+        lines_per_order_date = {}
+        for line_sudo in previous_orders_lines_sudo:
+            # Ignore lines that are combo parents, unsellable, or prevented from sale.
+            product_id = line_sudo.product_id.id
+            if (
+                line_sudo.linked_line_id.product_type == "combo"
+                or not line_sudo._is_sellable()
+                or self.env.website._prevent_product_sale(line_sudo.product_id)
+            ):
+                continue
+
+            # Ignore lines that are already in the cart or have already been seen.
+            is_combo = line_sudo.product_type == "combo"
+            if any(
+                line.product_id.id == product_id
+                and (not is_combo or is_same_combo(line_sudo, line))
+                for line in cart_lines_sudo + seen_lines_sudo
+            ):
+                continue
+            seen_lines_sudo |= line_sudo
+
+            # Group lines by date.
+            days_ago = (fields.Date.context_today(self) - line_sudo.order_id.date_order.date()).days
+            if days_ago == 0:
+                line_group_label = self.env._("Today")
+            elif days_ago == 1:
+                line_group_label = self.env._("Yesterday")
+            else:
+                line_group_label = self.env._("%s days ago", days_ago)
+            lines_per_order_date.setdefault(line_group_label, [])
+            lines_per_order_date[line_group_label].append(line_sudo._get_order_history_line_data())
+
+        # Flatten the line groups to get the final order history.
+        return {
+            "is_public_user": self.env.website.is_public_user(),
+            "order_history": [
+                {"label": label, "lines": lines} for label, lines in lines_per_order_date.items()
+            ],
+        }
+
+    def _get_cart_lines_data(self) -> dict:
+        return {
+            "cart_lines": [line._get_cart_line_data() for line in self.website_order_line],
+        }
+
+    def _get_cart_totals_data(self) -> dict:
+        tax_included = self.website_id.tax_display == "tax_included"
+        return {
+            "has_carrier": bool(self.carrier_id),
+            "has_deliverable_products": self._has_deliverable_products(),
+            "amount_delivery": self.amount_delivery,
+            "amount_untaxed": self.amount_untaxed,
+            "tax_subtotals": (
+                self.tax_totals["subtotals"]
+                if self.tax_totals and self.tax_totals["subtotals"]
+                else False
+            ),
+            "amount_total": self.amount_total,
+            "tax_included": tax_included,
+            "is_paid": self._is_paid(),
+            "amount_paid": self.amount_paid,
+            # Which amounts of the order to show, overridable by other modules.
+            "show_untaxed_amount": not tax_included,
+            "show_tax_lines": True,
+            "show_total": True,
+        }
+
+    def _get_cart_accessories_data(self) -> list[dict]:
+        return [
+            {
+                "id": accessory.id,
+                "product_tmpl_id": accessory.product_tmpl_id.id,
+                "type": accessory.type,
+                "display_name": accessory.with_context(display_default_code=False).display_name,
+                "website_url": accessory.website_url,
+                "website_published": accessory.website_published,
+                # Unpublished products can't be accessed through `/web/image` by the customer.
+                "image_uri": (
+                    image_data_uri(accessory.image_128)
+                    if not accessory.website_published and accessory.image_128
+                    else False
+                ),
+                "description_sale": accessory.description_sale,
+                "combination_info": accessory._get_combination_info_variant(),
+            }
+            for accessory in self._cart_accessories()
+        ]
