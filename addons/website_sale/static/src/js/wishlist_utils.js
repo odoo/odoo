@@ -1,3 +1,5 @@
+import { rpc } from "@web/core/network/rpc";
+
 const WISHLIST_PRODUCT_IDS_SESSION_NAME = 'wishlist_product_ids';
 
 /**
@@ -60,6 +62,23 @@ function updateWishlistNavBar() {
     });
 }
 
+/**
+ * Add the specified product to the customer's wishlist, unless it is already in it, and update the
+ * wishlist button in the navbar.
+ *
+ * @param {number} productId
+ * @return {boolean} Whether the product was added.
+ */
+async function addToWishlist(productId) {
+    if (getWishlistProductIds().includes(productId)) {
+        return false;
+    }
+    await rpc("/shop/wishlist/add", { product_id: productId });
+    addWishlistProduct(productId);
+    updateWishlistNavBar();
+    return true;
+}
+
 function updateWishlistView() {
     const wishlistProductIDs = getWishlistProductIds();
     const wishlistEmptyEl = document.getElementById('empty-wishlist-message');
@@ -71,6 +90,7 @@ export default {
     setWishlistProductIds: setWishlistProductIds,
     addWishlistProduct: addWishlistProduct,
     removeWishlistProduct: removeWishlistProduct,
+    addToWishlist: addToWishlist,
     updateWishlistNavBar: updateWishlistNavBar,
     updateWishlistView: updateWishlistView,
 };

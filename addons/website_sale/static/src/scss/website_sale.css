@@ -849,7 +849,8 @@ body:where(:not(.oe_dropzone_active)) {
         }
     }
 
-    input.js_quantity {
+    input.js_quantity,
+    input.cart_quantity_input {
         min-width: 48px;
         text-align: center;
     }
@@ -1678,11 +1679,23 @@ a.no-decoration {
         @media (max-width: 991.98px) {
             position: static;
             border: none;
-
-            .o_checkout_cart_total {
-                border-top: var(--o-bs-border-width) solid var(--o-border-color);
-            }
         }
+    }
+
+    /* The skeletons of the cart components follow their mount point, and are displayed until
+       the component is rendered in it (and in edit mode, where it is never rendered) */
+    :has(> owl-root > *) ~ .o_wsale_edit_mode {
+        display: none !important;
+    }
+
+    &.editor_enable .o_wsale_edit_mode .placeholder {
+        animation: none;
+    }
+
+    /* Parts of the skeletons only displayed in edit mode, to edit their texts, e.g. those of the
+       accessories, which are loaded without placeholder */
+    &:not(.editor_enable) .o_wsale_edit_mode_only {
+        display: none !important;
     }
 
     .o_mobile_summary {
