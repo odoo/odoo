@@ -105,6 +105,17 @@ describe(parseUrl(import.meta.url), () => {
         expect.verifySteps(["/route"]);
     });
 
+    // ! WARNING: the following 2 tests need to be run sequentially to work, as they
+    // ! attempt to test the in-between-tests service worker cleanup.
+    test("service workers are cleared between tests: setup", async () => {
+        await navigator.serviceWorker.register("/worker.js");
+
+        expect(await navigator.serviceWorker.getRegistrations()).toHaveLength(1);
+    });
+    test("service workers are cleared between tests: check", async () => {
+        expect(await navigator.serviceWorker.getRegistrations()).toHaveLength(0);
+    });
+
     test("vibrate", () => {
         expect(() => navigator.vibrate(100)).toThrow(/vibrate/);
 
