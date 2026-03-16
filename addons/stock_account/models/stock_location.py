@@ -32,7 +32,7 @@ class StockLocation(models.Model):
         be considered when valuating the stock of a company.
         """
         self.ensure_one()
-        return bool(self.company_id) and self.company_id == self.env.company and self.usage in ['internal', 'transit']
+        return bool(self.company_id) and self.company_id in self.env.companies and self.usage in ['internal', 'transit']
 
     def _get_valuation_account(self, company=None):
         """ Return the valuation account of the location. Production locations
