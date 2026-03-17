@@ -97,6 +97,7 @@ For more specific needs, you may also assign custom-defined actions
         'data/ir_config_parameter_data.xml',
         'data/res_partner_data.xml',
         'data/mail_message_subtype_data.xml',
+        'data/mail_templates_discuss_channel.xml',
         'data/mail_templates_email_layouts.xml',
         'data/mail_templates_mailgateway.xml',
         'data/discuss_channel_data.xml',
