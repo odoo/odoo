@@ -5,7 +5,8 @@ patch(StockForecasted.prototype, {
     _getFilteredDocs() {
         const docs = super._getFilteredDocs();
         const warehouse = this.warehouseId;
-        if (!docs.is_stock_manager || !warehouse) {
+        const variant = this.variantId;
+        if (!docs.is_stock_manager || (!variant && !warehouse)) {
             return docs;
         }
         return {
@@ -14,6 +15,7 @@ patch(StockForecasted.prototype, {
                 Object.entries(docs.values_per_warehouse).filter(([key]) => {
                     const [productId, warehouseId] = key.split("_").map(Number);
                     return (
+                        (!variant || productId === variant) &&
                         (!warehouse || warehouseId === warehouse)
                     );
                 })
