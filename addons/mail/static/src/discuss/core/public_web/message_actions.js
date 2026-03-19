@@ -4,6 +4,7 @@ import { _t } from "@web/core/l10n/translation";
 registerMessageAction("create-or-view-thread", {
     condition: ({ message, store, thread }) =>
         message.thread?.eq(thread) &&
+        (message.linkedSubChannel || !message.thread.isArchived()) &&
         message.thread.hasSubChannelFeature &&
         store.self.main_user_id?.share === false,
     icon: "fa fa-comments-o",

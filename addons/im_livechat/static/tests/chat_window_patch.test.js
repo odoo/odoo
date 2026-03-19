@@ -13,7 +13,10 @@ import { test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { Command, serverState } from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
-import { defineLivechatModels } from "./livechat_test_helpers";
+import {
+    CHAT_WINDOW_HEADER_BADGE_SELECTOR,
+    defineLivechatModels,
+} from "@im_livechat/../tests/livechat_test_helpers";
 import { serializeDate, today } from "@web/core/l10n/dates";
 
 defineLivechatModels();
@@ -246,4 +249,35 @@ test("Opening ended livechat and seeing last messages automatically marks it as 
     await contains(".o-mail-Thread-banner:has(:text('2 new messages'))");
     resolve();
     await contains(".o-mail-Thread-banner", { count: 0 });
+});
+
+test.tags("desktop");
+test("operator sees the archived badge of a live chat", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: [serverState.groupLivechatId],
+    });
+    const guestId = pyEnv["mail.guest"].create({ name: "Visitor 11" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+            Command.create({ guest_id: guestId, livechat_member_type: "visitor" }),
+        ],
+        channel_type: "livechat",
+        livechat_operator_id: serverState.partnerId,
+        livechat_status: "in_progress",
+    });
+    setupChatHub({ opened: [channelId] });
+    await start();
+    await contains(".o-mail-ChatWindow-header", { text: "Visitor 11" });
+    await contains(CHAT_WINDOW_HEADER_BADGE_SELECTOR, { count: 0 });
+    await click(".o-mail-ChatWindow [title='Open Actions Menu']");
+    await contains(".o-dropdown-item[name='livechat-status']");
+    await click(".o-mail-ChatWindow [title='Open Actions Menu']");
+    await contains(".o-dropdown-item", { count: 0 });
+    pyEnv["discuss.channel"].write([channelId], { active: false });
+    await contains(CHAT_WINDOW_HEADER_BADGE_SELECTOR, { text: "Archived" });
+    await click(".o-mail-ChatWindow [title='Open Actions Menu']");
+    await contains(".o-dropdown-item", { text: "Search Messages" });
+    await contains(".o-dropdown-item[name='livechat-status']", { count: 0 });
 });

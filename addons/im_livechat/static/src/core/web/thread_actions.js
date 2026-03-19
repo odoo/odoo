@@ -34,6 +34,7 @@ registerThreadAction("livechat-status", {
         thread?.channel_type === "livechat" &&
         store.has_access_livechat &&
         !thread.livechat_end_dt &&
+        !thread.isArchived() &&
         !owner.isDiscussContent,
     dropdown: true,
     dropdownMenuClass: "p-0",
@@ -61,6 +62,7 @@ registerThreadAction("livechat-status", {
 registerThreadAction("join-livechat-needing-help", {
     condition: ({ owner, thread }) =>
         thread?.livechat_status === "need_help" &&
+        !thread.isArchived() &&
         !thread?.self_member_id &&
         !owner.isDiscussSidebarChannelActions,
     icon: "fa fa-fw fa-sign-in",

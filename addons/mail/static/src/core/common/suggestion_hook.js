@@ -126,6 +126,9 @@ export class UseSuggestion {
         this.isDismissed = true;
     }
     detect() {
+        if (this.thread?.isArchived()) {
+            return;
+        }
         let start = 0;
         let end = 0;
         let text = "";

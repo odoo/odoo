@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.http import request, route
+from odoo.addons.mail.controllers.discuss.channel import find_channel
 from odoo.addons.mail.controllers.webclient import WebclientController
 from odoo.addons.mail.tools.discuss import Store
 
@@ -32,7 +33,7 @@ class WebClient(WebclientController):
             channel_id = params.get("channel_id")
             if not channel_id:
                 return
-            channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+            channel = find_channel(channel_id)
             if not channel:
                 return
             fields_to_store = channel._get_livechat_session_fields_to_store()

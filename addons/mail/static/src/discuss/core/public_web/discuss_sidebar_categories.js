@@ -258,7 +258,7 @@ export class DiscussSidebarCategories extends Component {
     }
 
     filteredThreads(threads) {
-        return threads.filter((thread) => thread.displayInSidebar);
+        return threads.filter((thread) => !thread.isArchived() && thread.displayInSidebar);
     }
 }
 

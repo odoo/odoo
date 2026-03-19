@@ -295,10 +295,10 @@ class DiscussChannel(models.Model):
         current_partner, current_guest = self.env["res.partner"]._get_current_persona()
         if current_guest:
             # sudo: discuss.channel - sudo for performance, just checking existence
-            channels = current_guest.sudo().channel_ids
+            channels = current_guest.sudo().with_context(active_test=False).channel_ids
         elif current_partner:
             # sudo: discuss.channel - sudo for performance, just checking existence
-            channels = current_partner.sudo().channel_ids
+            channels = current_partner.sudo().with_context(active_test=False).channel_ids
         else:
             channels = self.env["discuss.channel"]
         return [('id', 'in', channels.ids)]
@@ -506,6 +506,7 @@ class DiscussChannel(models.Model):
         # keys are bus subchannel names, values are lists of field names to sync
         res = defaultdict(list)
         res[None] += [
+            "active",
             Store.Attr("avatar_cache_key", predicate=is_channel_or_group),
             "channel_type",
             "create_uid",
@@ -1268,6 +1269,7 @@ class DiscussChannel(models.Model):
         # prefetch in batch, including nested relations (member, guest, ...)
         Store(bus_channel=target.channel, bus_subchannel=target.subchannel).add(all_members)
         res = [
+            "active",
             Store.Attr("avatar_cache_key", predicate=is_channel_or_group),
             "channel_type",
             "create_uid",

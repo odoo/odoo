@@ -22,7 +22,10 @@ export class DiscussAppCategory extends Record {
         return (
             !this.hidden &&
             (!this.hideWhenEmpty ||
-                this.threads.some((thread) => thread.displayToSelf || thread.isLocallyPinned))
+                this.threads.some(
+                    (thread) =>
+                        !thread.isArchived() && (thread.displayToSelf || thread.isLocallyPinned)
+                ))
         );
     }
 
