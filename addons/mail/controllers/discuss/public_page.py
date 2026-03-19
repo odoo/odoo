@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools import consteq, email_normalize, replace_exceptions
 from odoo.tools.misc import verify_hash_signed
+from odoo.addons.mail.controllers.discuss.channel import find_channel
 from odoo.addons.mail.tools.discuss import add_guest_to_context, Store
 
 
@@ -57,7 +58,7 @@ class PublicPageController(http.Controller):
     @add_guest_to_context
     def discuss_channel(self, channel_id, *, highlight_message_id=None):
         # highlight_message_id is used JS side by parsing the query string
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = find_channel(channel_id)
         if not channel:
             raise NotFound()
         return self._response_discuss_public_template(Store(), channel)

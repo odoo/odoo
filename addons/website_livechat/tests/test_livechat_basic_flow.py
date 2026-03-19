@@ -210,6 +210,7 @@ class TestLivechatBasicFlowHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
             {
                 "discuss.channel": self._filter_channels_fields(
                     {
+                        "active": True,
                         "ai_agent_id": False,
                         "channel_type": "livechat",
                         "country_id": False,
@@ -333,6 +334,7 @@ class TestLivechatBasicFlowHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
             data["discuss.channel"],
             self._filter_channels_fields(
                 {
+                    "active": True,
                     "ai_agent_id": False,
                     "channel_type": "livechat",
                     "country_id": False,

@@ -97,6 +97,12 @@ test("basic rendering", async () => {
     await contains(".o-discuss-Call-layoutActions button", { count: 2 });
     await contains(".o-discuss-Call-layoutActions button[title='Picture in Picture']");
     await contains(".o-discuss-Call-layoutActions button[title='Fullscreen']");
+    await click(".o-discuss-CallActionList button[aria-label='Disconnect']");
+    await contains("[title='Start Call']");
+    await contains("[title='Start Video Call']");
+    pyEnv["discuss.channel"].write([channelId], { active: false });
+    await contains("[title='Start Call']", { count: 0 });
+    await contains("[title='Start Video Call']", { count: 0 });
 });
 
 test("mobile UI", async () => {

@@ -213,7 +213,7 @@ export class Message extends Record {
     }
 
     get editable() {
-        if (this.isEmpty || !this.allowsEdition) {
+        if (this.isEmpty || !this.allowsEdition || this.thread?.isArchived()) {
             return false;
         }
         return this.message_type === "comment";
@@ -506,13 +506,15 @@ export class Message extends Record {
                 !this.isPending &&
                 this.thread?.can_react &&
                 !this.thread.isTransient &&
-                this.thread.has_mail_thread
+                this.thread.has_mail_thread &&
+                !this.thread.isArchived()
         );
     }
 
     /** @param {import("models").Thread} thread the thread where the message is shown */
     canReplyTo(thread) {
         return (
+            !this.thread?.isArchived() &&
             ["discuss.channel", "mail.box"].includes(thread?.model) &&
             this.message_type !== "user_notification"
         );

@@ -1,4 +1,5 @@
 import {
+    CHAT_WINDOW_HEADER_BADGE_SELECTOR,
     defineLivechatModels,
     loadDefaultEmbedConfig,
 } from "@im_livechat/../tests/livechat_test_helpers";
@@ -344,6 +345,38 @@ test("Agent sees their own avatar on the chat bubble of their own live chat", as
         }/avatar_128?unique=${deserializeDateTime(partner.write_date).ts}']`
     );
     await contains(".o-mail-ChatBubble[name='Mitchell Admin']");
+});
+
+test("visitor does not see the archived badge", async () => {
+    const pyEnv = await startServer();
+    const livechatChannelId = await loadDefaultEmbedConfig();
+    const guestId = pyEnv["mail.guest"].create({ name: "Visitor 11" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ guest_id: guestId }),
+        ],
+        channel_type: "livechat",
+        livechat_channel_id: livechatChannelId,
+        livechat_operator_id: serverState.partnerId,
+    });
+    expirableStorage.setItem(
+        "im_livechat.saved_state",
+        JSON.stringify({
+            store: { "discuss.channel": [{ id: channelId }] },
+            persisted: true,
+            livechatUserId: serverState.publicUserId,
+        })
+    );
+    setupChatHub({ opened: [channelId] });
+    await start({
+        authenticateAs: { ...pyEnv["mail.guest"].read(guestId)[0], _name: "mail.guest" },
+    });
+    await contains(".o-mail-Composer-input");
+    pyEnv["discuss.channel"].write([channelId], { active: false });
+    await contains(".o-mail-Composer-input", { count: 0 });
+    await contains(".o-mail-ChatWindow-header", { text: serverState.partnerName });
+    await contains(CHAT_WINDOW_HEADER_BADGE_SELECTOR, { count: 0 });
 });
 
 test("thread actions are not displayed on temporary thread", async () => {

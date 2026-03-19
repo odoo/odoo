@@ -2,6 +2,7 @@ import {
     click,
     contains,
     defineMailModels,
+    hover,
     insertText,
     onRpcBefore,
     openDiscuss,
@@ -786,4 +787,35 @@ test("can reply to email message", async () => {
     await click("[title='Expand']");
     await click(".o-dropdown-item:contains('Reply')");
     await contains(".o-mail-Composer", { text: "Replying to md@oilcompany.fr" });
+});
+
+test("no reply on a message of an archived channel", async () => {
+    const pyEnv = await startServer();
+    for (const [active, body] of [
+        [true, "active channel message"],
+        [false, "archived channel message"],
+    ]) {
+        const channelId = pyEnv["discuss.channel"].create({ active, name: body });
+        const messageId = pyEnv["mail.message"].create({
+            body,
+            model: "discuss.channel",
+            needaction: true,
+            res_id: channelId,
+        });
+        pyEnv["mail.notification"].create({
+            mail_message_id: messageId,
+            notification_status: "sent",
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        });
+    }
+    await start();
+    await openDiscuss("mail.box_inbox");
+    await hover(".o-mail-Message:has(:text(active channel message))");
+    await contains(".o-mail-Message:has(:text(active channel message)) [title='Reply']");
+    await hover(".o-mail-Message:has(:text(archived channel message))");
+    await contains(".o-mail-Message:has(:text(archived channel message)) [title='Mark as Read']");
+    await contains(".o-mail-Message:has(:text(archived channel message)) [title='Reply']", {
+        count: 0,
+    });
 });

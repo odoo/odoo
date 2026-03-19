@@ -9,6 +9,11 @@ from odoo.addons.mail.controllers.webclient import WebclientController
 from odoo.addons.mail.tools.discuss import add_guest_to_context, Store
 
 
+def find_channel(channel_id):
+    """Same as a search by id, but archived channels are included."""
+    return request.env["discuss.channel"].with_context(active_test=False).search_fetch([("id", "=", channel_id)])
+
+
 class DiscussChannelWebclientController(WebclientController):
     """Override to add discuss channel specific features."""
 
@@ -44,7 +49,7 @@ class DiscussChannelWebclientController(WebclientController):
                 channels=request.env.context["channels"] | channels, add_channels_last_message=True
             )
         if name == "discuss.channel":
-            channels = request.env["discuss.channel"].search([("id", "in", params)])
+            channels = request.env["discuss.channel"].with_context(active_test=False).search([("id", "in", params)])
             request.update_context(channels=request.env.context["channels"] | channels)
         if name == "/discuss/get_or_create_chat":
             channel = request.env["discuss.channel"]._get_or_create_chat(
@@ -67,7 +72,7 @@ class ChannelController(http.Controller):
     @http.route("/discuss/channel/members", methods=["POST"], type="jsonrpc", auth="public", readonly=True)
     @add_guest_to_context
     def discuss_channel_members(self, channel_id, known_member_ids):
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = find_channel(channel_id)
         if not channel:
             raise NotFound()
         unknown_members = self.env["discuss.channel.member"].search(
@@ -87,7 +92,7 @@ class ChannelController(http.Controller):
     @http.route("/discuss/channel/messages", methods=["POST"], type="jsonrpc", auth="public")
     @add_guest_to_context
     def discuss_channel_messages(self, channel_id, fetch_params=None):
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = find_channel(channel_id)
         if not channel:
             raise NotFound()
         res = request.env["mail.message"]._message_fetch(domain=None, thread=channel, **(fetch_params or {}))
@@ -103,7 +108,7 @@ class ChannelController(http.Controller):
     @http.route("/discuss/channel/pinned_messages", methods=["POST"], type="jsonrpc", auth="public", readonly=True)
     @add_guest_to_context
     def discuss_channel_pins(self, channel_id):
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = find_channel(channel_id)
         if not channel:
             raise NotFound()
         messages = channel.pinned_message_ids.sorted(key="pinned_at", reverse=True)
@@ -160,7 +165,7 @@ class ChannelController(http.Controller):
         :param limit: maximum number of attachments to return
         :param before: id of the attachment from which to load older attachments
         """
-        channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
+        channel = find_channel(channel_id)
         if not channel:
             raise NotFound()
         domain = [
@@ -197,7 +202,7 @@ class ChannelController(http.Controller):
     @http.route("/discuss/channel/sub_channel/fetch", methods=["POST"], type="jsonrpc", auth="public")
     @add_guest_to_context
     def discuss_channel_sub_channel_fetch(self, parent_channel_id, search_term=None, before=None, limit=30):
-        channel = request.env["discuss.channel"].search([("id", "=", parent_channel_id)])
+        channel = find_channel(parent_channel_id)
         if not channel:
             raise NotFound()
         domain = [("parent_channel_id", "=", channel.id)]
