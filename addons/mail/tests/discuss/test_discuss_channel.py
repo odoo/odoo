@@ -122,6 +122,7 @@ class TestChannelInternals(MailCommon, HttpCase):
                                 ),
                                 "mail.thread": self._filter_threads_fields(
                                     {
+                                        "active": True,
                                         "id": channel.id,
                                         "model": "discuss.channel",
                                         "module_icon": "/mail/static/description/icon.png",
@@ -964,3 +965,9 @@ class TestChannelInternals(MailCommon, HttpCase):
         self.assertFalse(self.env["ir.cron.trigger"].search(trigger_domain))
         self.make_jsonrpc_request("/discuss/settings/mute", {"minutes": 60})
         self.assertEqual(len(self.env["ir.cron.trigger"].search(trigger_domain)), 1)
+
+    def test_archived_channel(self):
+        channel = self.env["discuss.channel"].create({"name": "test", "active": False})
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        res = self.make_jsonrpc_request("/discuss/channel/messages", {"channel_id": channel.id})
+        self.assertEqual(res, {"data": {}, "messages": []})
