@@ -216,7 +216,7 @@ export class Message extends Record {
     }
 
     get editable() {
-        if (!this.allowsEdition) {
+        if (!this.allowsEdition || this.thread?.isArchived()) {
             return false;
         }
         return this.message_type === "comment";
@@ -448,12 +448,13 @@ export class Message extends Record {
 
     /** @param {import("models").Thread} thread the thread where the message is shown */
     canAddReaction(thread) {
-        return Boolean(!this.is_transient && this.thread?.can_react);
+        return Boolean(!this.is_transient && this.thread?.can_react && !this.thread.isArchived());
     }
 
     /** @param {import("models").Thread} thread the thread where the message is shown */
     canReplyTo(thread) {
         return (
+            !this.thread?.isArchived() &&
             ["discuss.channel", "mail.box"].includes(thread.model) &&
             this.message_type !== "user_notification"
         );

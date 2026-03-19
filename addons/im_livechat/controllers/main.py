@@ -216,7 +216,7 @@ class LivechatController(http.Controller):
     @add_guest_to_context
     def feedback(self, channel_id, rate, reason=None, **kwargs):
         domain = get_own_livechat_channel_domain(channel_id)
-        if channel := request.env["discuss.channel"].search(domain):
+        if channel := request.env["discuss.channel"].with_context(active_test=False).search(domain):
             # limit the creation : only ONE rating per session
             values = {
                 'rating': rate,
@@ -250,7 +250,7 @@ class LivechatController(http.Controller):
     @add_guest_to_context
     def history_pages(self, pid, channel_id, page_history=None):
         domain = get_own_livechat_channel_domain(channel_id)
-        if channel := request.env["discuss.channel"].search(domain):
+        if channel := request.env["discuss.channel"].with_context(active_test=False).search(domain):
             if pid in channel.sudo().channel_member_ids.partner_id.ids:
                 request.env["res.partner"].browse(pid)._bus_send_history_message(channel, page_history)
 
@@ -263,7 +263,7 @@ class LivechatController(http.Controller):
             ("id", "=", channel_id),
             ("channel_type", "=", "livechat"),
         ]
-        if channel := request.env["discuss.channel"].search(domain):
+        if channel := request.env["discuss.channel"].with_context(active_test=False).search(domain):
             channel._email_livechat_transcript(email)
 
     @http.route("/im_livechat/visitor_leave_session", type="json", auth="public")

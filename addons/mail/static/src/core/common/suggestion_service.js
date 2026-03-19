@@ -263,6 +263,7 @@ export class SuggestionService {
         const suggestionList = Object.values(this.store.Thread.records).filter(
             (thread) =>
                 thread.channel_type === "channel" &&
+                !thread.isArchived() &&
                 thread.displayName &&
                 cleanTerm(thread.displayName).includes(cleanedSearchTerm)
         );
