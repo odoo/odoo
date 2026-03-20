@@ -42,7 +42,8 @@ SERIAL_PREFIX_FORMAT_HELP_TEXT = """
 
 
 class ProductProduct(models.Model):
-    _inherit = "product.product"
+    _name = 'product.product'
+    _inherit = ['product.product', 'barcode.uniqueness.mixin']
 
     stock_quant_ids = fields.One2many('stock.quant', 'product_id') # used to compute quantities
     stock_move_ids = fields.One2many('stock.move', 'product_id') # used to compute quantities
@@ -1069,6 +1070,10 @@ class ProductTemplate(models.Model):
             template.reordering_min_qty = res[template.id]['reordering_min_qty']
             template.reordering_max_qty = res[template.id]['reordering_max_qty']
 
+    @api.constrains('company_id')
+    def _check_barcode_cross_model_uniqueness(self):
+        self.product_variant_ids._check_barcode_cross_model_uniqueness()
+
     @api.onchange('tracking', 'store_by')
     def _onchange_tracking(self):
         return self.mapped('product_variant_ids')._onchange_tracking()
@@ -1437,3 +1442,11 @@ class UomUom(models.Model):
         else:
             computed_qty = self._compute_quantity(qty, procurement_uom, rounding_method='HALF-UP')
         return (computed_qty, procurement_uom)
+
+
+class ProductUom(models.Model):
+    _name = 'product.uom'
+    _inherit = ['product.uom', 'barcode.uniqueness.mixin']
+
+    def _group_barcodes_by_company(self):
+        return [(False, self.mapped('barcode'))]
