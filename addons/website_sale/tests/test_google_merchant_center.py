@@ -28,8 +28,7 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
         self.assertEqual(200, response.status_code)
 
     def test_gmc_xml_not_found_if_gmc_setting_disabled(self):
-        # SETUP master-data: config settings bypass the restricted test user.
-        self.env["res.config.settings"].sudo().create({"group_gmc_feed": False}).execute()
+        self._disable_feature_group(self.group_product_feed)
 
         response = self.url_open(self.gmc_feed.url)
 
@@ -371,7 +370,7 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
         self.assertEqual("in_stock", self.red_sofa_item["availability"])
 
     def _setup_6l_water_pack(self):
-        self.env.user.group_ids |= self.env.ref("uom.group_uom")
+        self._enable_uom()
         uom_litre = self.env.ref("uom.product_uom_pack_6")
         base_unit_litre = self.env["product.base.unit"].create({"name": "L"})
         six_pack = self.env["product.product"].create([

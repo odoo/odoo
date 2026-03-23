@@ -9,11 +9,8 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
     _test_user_groups = (
         'product.group_product_manager',  # FIXME: use base.group_user
         'mrp.group_mrp_manager',
-        'mrp.group_mrp_routings',  # view visibility (duration/workorder fields) granted to cls.env.user in Common
-        'mrp.group_mrp_byproducts',  # view visibility (byproducts) granted to mrp users in Common
         'stock.group_stock_manager',  # setup: warehouse/route/rule/orderpoint/location/picking_type config in test bodies
         'stock.group_adv_location',  # view visibility (manufacture_steps field on stock.warehouse)
-        'uom.group_uom',  # view visibility (uom_id) granted to cls.env.user in Common
         'product.group_product_variant',  # view visibility (mrp.bom product_id) set via Form in test bodies
         'point_of_sale.group_pos_manager',  # FIXME: remove this
     )
@@ -23,13 +20,10 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # Required for `uom_id` to be visible in the view
-        cls.env.user.group_ids += cls.env.ref('uom.group_uom')
-        cls.env.user.group_ids += cls.env.ref('product.group_product_variant')
         # Required for `manufacture_steps` to be visible in the view
-        cls.env.user.group_ids += cls.env.ref('stock.group_adv_location')
+        cls._enable_feature_group(cls.env.ref('stock.group_adv_location'))
         # Required for `product_id` to be visible in the view
-        cls.env.user.group_ids += cls.env.ref('product.group_product_variant')
+        cls._enable_variants()
 
         # Create manufactured product
         cls.finished_product, cls.raw_product = cls.env['product.product'].create([
@@ -842,7 +836,6 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
             Checks if transfers is updated when we adding a new byproduct/component
             after confirm the MO
         """
-        self.env.user.group_ids += self.env.ref('mrp.group_mrp_byproducts')
         demo = self.env['product.product'].create({
             'name': 'DEMO',
             'is_storable': True,

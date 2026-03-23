@@ -1,4 +1,4 @@
-from odoo import api, Command, fields
+from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import HttpCase, tagged
 
@@ -17,7 +17,7 @@ class TestPurchaseProductCatalog(AccountTestInvoicingCommon, HttpCase):
         When it's the same currency, the price shouldn't be changed
         """
         # Enable UoM
-        self.env['res.users'].sudo().browse(api.SUPERUSER_ID).group_ids += self.env.ref('uom.group_uom')
+        self._enable_uom()
 
         self.authenticate(self.env.user.login, self.env.user.login)
         company_currency = self.env.company.currency_id

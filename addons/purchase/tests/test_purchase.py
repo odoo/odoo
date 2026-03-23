@@ -248,10 +248,10 @@ class TestPurchase(AccountTestInvoicingCommon):
 
     def test_with_different_uom(self):
         """ This test ensures that the unit price is correctly computed"""
-        # Required for `uom_id` to be visibile in the view
-        self.env.user.group_ids += self.env.ref('uom.group_uom')
-        uom_units = self.env.ref('uom.product_uom_unit')
-        uom_dozens = self.env.ref('uom.product_uom_dozen')
+        # Required for `uom_id` to be visible in the view
+        self._enable_uom()
+        uom_units = self.uom_unit
+        uom_dozens = self.uom_dozen
         uom_pairs = self.env['uom.uom'].create({
             'name': 'Pairs',
             'relative_factor': 2,
@@ -283,7 +283,7 @@ class TestPurchase(AccountTestInvoicingCommon):
         self.assertEqual(po.order_line[1].price_unit, 0, "No vendor with matching UoM is found, so price should be 0")
 
     def test_amount_to_invoice_at_date_with_uom(self):
-        self.env.user.group_ids += self.env.ref('uom.group_uom')
+        self._enable_uom()
         uom_dozens = self.env.ref('uom.product_uom_dozen')
 
         product_data = {
@@ -1453,7 +1453,7 @@ class TestPurchase(AccountTestInvoicingCommon):
     def test_supplier_info_uom_on_variant(self):
         """Test that supplier info defined on a variant with a specific UoM is correctly applied on the purchase order line.
         Test also other variant for the same template cannot use the uom."""
-        self.env.user.group_ids += self.env.ref('uom.group_uom')
+        self._enable_uom()
 
         # Create a product template with two variants (Color: Red / Blue)
         color_attribute = self.env['product.attribute'].create({'name': 'Color'})

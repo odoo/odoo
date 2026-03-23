@@ -19,7 +19,7 @@ class TestSaleMrpKitBom(BaseCommon):
         cls.env.ref('base.user_admin').write({
             'email': 'mitchell.admin@example.com',
         })
-        cls.env.user.group_ids += cls.quick_ref('product.group_product_variant')
+        cls._enable_feature_group(cls.env.ref('product.group_product_variant'))
         cls.company_2 = cls.env['res.company'].create({'name': 'Company 2'})
         cls.customer_1 = cls.env['res.partner'].create({'name': 'Customer 1'})
 

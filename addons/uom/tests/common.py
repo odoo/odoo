@@ -26,8 +26,8 @@ class UomCommon(BaseCommon):
 
     @classmethod
     def _enable_uom(cls):
-        cls.group_user._apply_group(cls.group_uom)
+        cls._enable_feature_group(cls.group_uom)
 
     @classmethod
     def _disable_uom(cls):
-        cls.group_user._remove_group(cls.group_uom)
+        cls._disable_feature_group(cls.group_uom)

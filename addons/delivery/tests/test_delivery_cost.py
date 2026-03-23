@@ -282,8 +282,6 @@ class TestDeliveryCost(DeliveryCommon):
         self.normal_delivery.product_id.taxes_id = tax_price_include
 
         # Create sales order
-        # Required to see `pricelist_id` in the view
-        self.env.user.group_ids += self.env.ref("product.group_product_pricelist")
         order_form = Form(self.env["sale.order"])
         order_form.partner_id = self.partner
         order_form.fiscal_position_id = fiscal_position

@@ -128,7 +128,7 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
             'amount_tax': 168.0,
             'amount_total': 1128.0,
         }
-        cls.env.user.group_ids += cls.env.ref('uom.group_uom')
+        cls._enable_uom()
 
     @classmethod
     def setup_armageddon_tax(cls, tax_name, company_data, **kwargs):
@@ -2453,11 +2453,11 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         Ensure that taxes are recomputed correctly when product uom and
         price unit are changed for users without 'uom.group_uom' group
         """
-        self.env.user.group_ids -= self.env.ref('uom.group_uom')
+        self._disable_uom()
         tax = self.company_data['default_tax_purchase']
         product = self.env['product.product'].create({
             'name': 'product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'standard_price': 0.0,
             'supplier_taxes_id': [Command.set(tax.ids)],
         })
