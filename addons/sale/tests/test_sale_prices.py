@@ -409,7 +409,7 @@ class TestSalePrices(SaleCommon):
         # Make sure the company is in USD
         main_company = self.env.ref("base.main_company")
         main_curr = main_company.currency_id
-        current_curr = self.env.company.currency_id  # USD
+        current_curr = self.currency  # USD
         other_curr = self._enable_currency("EUR")
         # main_company.currency_id = other_curr # product.currency_id when no company_id set
         other_company = self.env["res.company"].sudo().create({
@@ -422,11 +422,10 @@ class TestSalePrices(SaleCommon):
             "name": "E.T",
             "login": "hohoho",
             "group_ids": (
-                self.env.ref("sales_team.group_sale_salesman")
+                self.group_sale_salesman
                 | self.env.ref("product.group_product_manager")
             ),
         })
-        user_in_other_company.group_ids += self.env.ref("product.group_product_manager")
         with mute_logger("odoo.models.unlink"):
             self.env["res.currency.rate"].sudo().search([]).unlink()
         self.env["res.currency.rate"].sudo().create({

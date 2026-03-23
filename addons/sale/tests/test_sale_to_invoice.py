@@ -1410,13 +1410,7 @@ class TestSaleToInvoice(TestSaleCommon):
     def test_salesperson_in_invoice_followers(self):
         """Test if the salesperson is in the followers list of invoice created from SO."""
         self.env = self.env(context={})
-        # create a salesperson
-        salesperson = self.env["res.users"].create({
-            "name": "Salesperson",
-            "login": "salesperson",
-            "email": "test@test.com",
-            "group_ids": [(6, 0, [self.env.ref("sales_team.group_sale_salesman").id])],
-        })
+        salesperson = self.company_data["default_user_salesman"]
 
         # create a SO and generate invoice from it
         sale_order = self.env["sale.order"].create({

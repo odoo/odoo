@@ -641,7 +641,7 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
             "login": "portal@test.com",
             "email": "portal@test.com",
             "partner_id": self.partner_a.id,
-            "group_ids": [(6, 0, [self.env.ref("base.group_portal").id])],
+            "group_ids": [Command.set(self.group_portal.ids)],
         })
         portal_user.partner_id.invoice_sending_method = "email"
 

@@ -1,10 +1,11 @@
-from odoo.tests.common import TransactionCase
-from odoo.tests import tagged
 from odoo import Command
+from odoo.tests import tagged
+
+from odoo.addons.sale.tests.common import SaleCommon
 
 
 @tagged('post_install', '-at_install')
-class TestSaleDownpaymentFiscalPosition(TransactionCase):
+class TestSaleDownpaymentFiscalPosition(SaleCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -14,7 +15,7 @@ class TestSaleDownpaymentFiscalPosition(TransactionCase):
             'code': 'TEST4600', 'name': 'Downpayment', 'account_type': 'liability_current'})
         cls.acc_down_exp = Account.create({
             'code': 'TEST4601', 'name': 'Export Downpayment', 'account_type': 'liability_current'})
-        cls.env.company.downpayment_account_id = cls.acc_down_dom
+        cls.company.downpayment_account_id = cls.acc_down_dom
         cls.fiscal_position = cls.env['account.fiscal.position'].create({
             'name': 'Export Mapping',
             'account_ids': [Command.create({
@@ -22,10 +23,7 @@ class TestSaleDownpaymentFiscalPosition(TransactionCase):
                 'account_dest_id': cls.acc_down_exp.id,
             })],
         })
-        cls.partner = cls.env['res.partner'].create({
-            'name': 'Export Customer',
-            'property_account_position_id': cls.fiscal_position.id,
-        })
+        cls.partner.property_account_position_id = cls.fiscal_position
 
     def test_downpayment_account_mapped_by_fiscal_position(self):
         """The company downpayment account is mapped by the order's fiscal position."""
