@@ -74,6 +74,11 @@ export class WebsiteVisibilityPlugin extends Plugin {
     };
 
     setup() {
+        const styleSheet = this.document.querySelector("style#conditional_visibility");
+        if (styleSheet) {
+            styleSheet.disabled = true;
+        }
+
         // `o_datetime_range_hidden` is used to hide out-of-range elements
         // outside of edit mode.
         for (const el of selectElements(this.editable, ".o_datetime_range_hidden")) {
