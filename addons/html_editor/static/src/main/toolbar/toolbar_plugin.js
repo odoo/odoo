@@ -525,10 +525,13 @@ export class ToolbarPlugin extends Plugin {
         const anchor = selectionData?.documentSelectionIsInEditable
             ? selectionData.editableSelection?.anchorNode
             : document.getSelection()?.anchorNode;
+        // Bottom sheets (e.g. a nested dropdown on mobile) are in the overlay
+        // container, outside the toolbar, but they belong to it.
         const shouldPreventClosing =
             !force &&
-            anchor?.closest?.("[data-prevent-closing-overlay]")?.dataset?.preventClosingOverlay ===
-                "true";
+            (anchor?.closest?.("[data-prevent-closing-overlay]")?.dataset?.preventClosingOverlay ===
+                "true" ||
+                !!anchor?.closest?.(".o_bottom_sheet"));
         if (!shouldPreventClosing) {
             this.overlay.close();
             this.isToolbarExpanded = false;

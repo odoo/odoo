@@ -364,6 +364,11 @@ export class SelectionPlugin extends Plugin {
                     if (preventClosing?.dataset?.preventClosingOverlay === "true") {
                         return;
                     }
+                    // Bottom sheets are outside the editor, but can belong to
+                    // its toolbar (e.g. a nested dropdown on mobile).
+                    if (ev.target?.closest?.(".o_bottom_sheet")) {
+                        return;
+                    }
                     this.focusEditableDocument = false;
                     this.trigger("on_selection_leave_handlers");
                 }

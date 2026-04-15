@@ -601,6 +601,30 @@ test("select hex color and apply it (mobile)", async () => {
     expect(getContent(el)).toBe(`<p><font style="color: rgb(1, 126, 132);">[test]</font></p>`);
 });
 
+test.tags("mobile");
+test("closing a nested bottom sheet keeps the color picker open (mobile)", async () => {
+    mockUserAgent("android");
+    await setupEditor(`<p>[test]</p>`);
+    await expandToolbar();
+    await click(".o-we-toolbar .o-select-color-foreground");
+    await animationFrame();
+    await click(".o_font_color_selector .dropdown-toggle");
+    await waitFor(".o_bottom_sheet_body .o-dropdown-item");
+    expect(".o_bottom_sheet").toHaveCount(2);
+
+    // Like a browser does on pointerdown, move the selection to the clicked
+    // backdrop of the nested bottom sheet.
+    const backdropEl = queryAll(".o_bottom_sheet_backdrop").at(-1);
+    document.getSelection().collapse(backdropEl, 0);
+    await animationFrame();
+    expect(".o_font_color_selector").toHaveCount(1);
+    await click(backdropEl);
+    await waitUntil(() => queryAll(".o_bottom_sheet").length === 1);
+    await animationFrame();
+    expect(".o_font_color_selector").toHaveCount(1);
+    expect(".o-we-toolbar").toHaveCount(1);
+});
+
 test.tags("desktop");
 test("should be able to apply hex color with opacity component", async () => {
     const { el } = await setupEditor(`<p>[test]</p>`);
