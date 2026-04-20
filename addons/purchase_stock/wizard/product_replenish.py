@@ -1,12 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 from odoo.fields import Domain
 
 
 class ProductReplenish(models.TransientModel):
     _inherit = 'product.replenish'
 
+    supplier_id = fields.Many2one('product.supplierinfo', string="Vendor")
     partner_id = fields.Many2one('res.partner', string='Supplier')
 
     @api.model
@@ -46,6 +48,14 @@ class ProductReplenish(models.TransientModel):
         if self.partner_id:
             res['procurement_partner'] = self.partner_id
         return res
+
+    def launch_replenishment(self):
+        if self.show_vendor and not self.partner_id and not self._resolve_supplier_id():
+            raise UserError(self.env._(
+                "No vendor found to replenish %(product)s. Select a supplier or add a vendor on the product.",
+                product=self.product_id.display_name,
+            ))
+        return super().launch_replenishment()
 
     def action_stock_replenishment_info(self):
         self.ensure_one()
