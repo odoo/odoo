@@ -32,6 +32,30 @@ test("add parallax keeps repeat pattern on background", async () => {
     expect("[data-action-value='repeat-pattern']").toHaveClass("active");
 });
 
+test("add parallax keeps zoom position on background", async () => {
+    await setupWebsiteAndOpenParallaxOptions({}, { loadIframeBundles: true });
+    await contains("[data-label='Position'] .dropdown-toggle").click();
+    await contains("[data-action-id='backgroundZoom']").click();
+    expect(":iframe section").toHaveClass("o_bg_img_opt_zoom");
+    expect(":iframe section").toHaveStyle({ "--o-bg-zoom": "150" }, { inline: true });
+
+    await contains("[data-label='Scroll Effect'] .dropdown-toggle").click();
+    await contains("[data-action-value='fixed']").click();
+    expect(":iframe section").not.toHaveClass("o_bg_img_opt_zoom");
+    expect(":iframe section .s_parallax_bg").toHaveClass("o_bg_img_opt_zoom");
+    expect(":iframe section .s_parallax_bg").toHaveStyle(
+        { "--o-bg-zoom": "150" },
+        { inline: true }
+    );
+    expect(":iframe section .s_parallax_bg").not.toHaveStyle("background-size", { inline: true });
+
+    await contains("[data-label='Position'] .dropdown-toggle").click();
+    expect("[data-action-id='backgroundZoom']").toHaveClass("active");
+    // Back to "Cover" removes the zoom.
+    await contains("[data-action-value='cover']").click();
+    expect(":iframe section .s_parallax_bg").not.toHaveClass("o_bg_img_opt_zoom");
+});
+
 test("add parallax changes editing element", async () => {
     await setupWebsiteAndOpenParallaxOptions({}, { loadIframeBundles: true });
     await contains("[data-action-value='fixed']").click();
