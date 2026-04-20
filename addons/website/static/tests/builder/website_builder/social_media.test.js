@@ -1,6 +1,7 @@
 import { expect, test } from "@odoo/hoot";
 import {
     defineWebsiteModels,
+    setupWebsiteBuilder,
     setupWebsiteBuilderWithSnippet,
 } from "@website/../tests/builder/website_helpers";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
@@ -72,13 +73,13 @@ async function testSocialSnippetOptions(snippetName, containerTitle, iconName) {
     await core.waitSidebarUpdated();
     await unfoldAllOptionsGroups();
     await click(
-        `[data-container-title='${containerTitle}'] [data-label='Color'] input[type='checkbox']`
+        `[data-container-title='${containerTitle}'] [data-label='Brand Color'] input[type='checkbox']`
     );
     await animationFrame();
     expect(":iframe .no_icon_color").toHaveCount(1);
     const textColor = "rgb(255, 0, 0)";
     core.getEditableContent().style.color = textColor;
-    const icon = await queryOne(`${snippetSelector} a [data-icon="oi_${iconName}"]`);
+    const icon = await queryOne(`${snippetSelector} a > [data-icon="oi_${iconName}"]`);
     if (icon) {
         const iconColor = getComputedStyle(icon).color;
         expect(iconColor).toBe(textColor);
@@ -93,6 +94,13 @@ async function testSocialSnippetOptions(snippetName, containerTitle, iconName) {
     }
     await setDropdownOption(
         containerTitle,
+        "Layout",
+        "Text",
+        snippetSelector,
+        " a > i.d-none"
+    );
+    await setDropdownOption(
+        containerTitle,
         "Link Style",
         "Underline On Hover",
         snippetSelector,
@@ -105,20 +113,27 @@ async function testSocialSnippetOptions(snippetName, containerTitle, iconName) {
         snippetSelector,
         "[data-icon-underline='always']"
     );
+    await setDropdownOption(
+        containerTitle,
+        "Layout",
+        "Icon",
+        snippetSelector,
+        " a > i:not(.d-none)"
+    );
 
     await click(
         `[data-container-title='${containerTitle}'] [data-label='Size'] input[type='range']`
     );
     await edit("70");
     await animationFrame();
-    expect(`${snippetSelector} > a > i`).toHaveStyle("--oi-icon-size: 4.375rem");
+    expect(`${snippetSelector} > a > i`).toHaveStyle("--social-media-icon-size: 4.375rem");
 
     await click(
         `[data-container-title='${containerTitle}'] [data-label='Size'] input[type='number']`
     );
     await edit("100");
     await animationFrame();
-    expect(`${snippetSelector} > a > i`).toHaveStyle("--oi-icon-size: 6.25rem");
+    expect(`${snippetSelector} > a > i`).toHaveStyle("--social-media-icon-size: 6.25rem");
 }
 
 test("add social medias", async () => {
@@ -311,4 +326,70 @@ test("Social Media snippets have title attribute", async () => {
         "title",
         "http://unsecuresite.com"
     );
+});
+
+test("Color option also colors the icons", async () => {
+    // Stands for the contrast color that `bg-o-color-*` gives the icons.
+    const { waitSidebarUpdated } = await setupSocialMediaSnippet(
+        {},
+        { styleContent: ".s_social_media a > .oi { color: rgb(0, 0, 255); }" }
+    );
+    await click(":iframe .s_social_media a > .oi");
+    await waitSidebarUpdated();
+    await contains("[data-label='Brand Color'] input[type='checkbox']").click();
+    await contains("[data-label='Color'] .o_we_color_preview").click();
+    expect(".gradient-tab").toHaveCount(0);
+    await contains(".o_color_button[data-color='#FFFF00']").click();
+    expect(":iframe .s_social_media a").toHaveStyle({ color: "rgb(255, 255, 0)" });
+    expect(":iframe .s_social_media a > .oi").toHaveStyle({ color: "rgb(255, 255, 0)" });
+
+    await setDropdownOption(
+        "Social Media",
+        "Layout",
+        "Icon & Text",
+        ":iframe .s_social_media",
+        " a > .oi.o_sm_with_text"
+    );
+    await contains("[data-label='Color'] .o_we_color_preview").click();
+    expect(".gradient-tab").toHaveCount(1);
+});
+
+test("Editing a link sets its label, not its aria-label", async () => {
+    await setupSocialMediaSnippet();
+    await click(":iframe h4");
+    await animationFrame();
+    expect(":iframe .s_social_media a[aria-label]").toHaveCount(0);
+
+    await contains("tr:nth-child(1) input[type=text]").edit("https://www.instagram.com/odoo", {
+        confirm: "blur",
+    });
+    expect(":iframe .s_social_media a:nth-of-type(1) > span").toHaveText("Instagram");
+    expect(":iframe .s_social_media a:nth-of-type(1)").not.toHaveAttribute("aria-label");
+
+    await contains("button[data-action-id='addSocialMediaLink']").click();
+    expect(":iframe a[href='https://www.example.com'] > span").toHaveText("example");
+    expect(":iframe a[href='https://www.example.com']").not.toHaveAttribute("aria-label");
+});
+
+test("Editing a link of an old block sets its aria-label, without adding a label", async () => {
+    onRpc("res.company", "read", () => [{ id: 1 }]);
+    await setupWebsiteBuilder(`
+        <div class="s_social_media o_not_editable" data-snippet="s_social_media">
+            <h4 class="s_social_media_title">Social Media</h4>
+            <a href="https://www.facebook.com/odoo" class="s_social_media_facebook" aria-label="Facebook">
+                <i class="oi rounded shadow-sm" data-icon="oi_facebook"></i>
+            </a>
+        </div>
+    `);
+    await click(":iframe h4");
+    await animationFrame();
+
+    await contains("tr:nth-child(1) input[type=text]").edit("https://www.instagram.com/odoo", {
+        confirm: "blur",
+    });
+    expect(":iframe .s_social_media a:nth-of-type(1)").toHaveAttribute("aria-label", "Instagram");
+
+    await contains("button[data-action-id='addSocialMediaLink']").click();
+    expect(":iframe a[href='https://www.example.com']").toHaveAttribute("aria-label", "example");
+    expect(":iframe .s_social_media a > span").toHaveCount(0);
 });

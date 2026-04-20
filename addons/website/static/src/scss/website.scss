@@ -3924,7 +3924,7 @@ input[value*="data-oe-translation-source-sha"] {
     }
 }
 
-.s_social_media, .s_share {
+%old_s_social_icons {
     --o-icon-shape-size: var(--o-bs-spacer-5);
     a {
         .oi, .social_media_img {
@@ -3993,6 +3993,109 @@ input[value*="data-oe-translation-source-sha"] {
             /* Unless a color is defined on the icon itself, as the icons with a
                background, it inherits the snippet’s text color. */
             color: inherit !important;
+        }
+    }
+}
+
+// Shared styles for social media icons (version 001)
+%s_social_icons {
+    // Default icon size used by the builder RangeWithNumberInput control
+    // Inherit to icons so the option panel reads 40px initially
+    --social-media-icon-size: 40px;
+    --social-media-text-size: var(--body-font-size);
+
+    user-select: none;
+
+    > * {
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    &[data-icon-underline="hover"] a:hover > span, &[data-icon-underline="always"] a > span {
+        text-decoration: underline;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: none;
+        }
+
+        & > i.oi, & > span.oi, .social_media_img {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: var(--social-media-icon-size);
+            height: var(--social-media-icon-size);
+            margin: map-get($spacers, 1) map-get($spacers, 1) map-get($spacers, 1) 0;
+            // Prevent background-color applied by default on icons with rounded class
+            // Without this, it would be impossible to remove completely the background color
+            background-color: inherit;
+            // Keep roughly the default small 16px glyph for a 40px disk (0.4 ratio)
+            font-size: calc(var(--social-media-icon-size) * 0.4);
+            line-height: var(--social-media-icon-size);
+        }
+
+        > .oi:not([class*='bg-']) {
+            color: inherit;
+        }
+
+        i.o_sm_with_text {
+            width: auto;
+            height: auto;
+            margin: 0 map-get($spacers, 1) calc(var(--social-media-text-size) * 0.25) 0;
+            border-width: 0 !important;
+            border-radius: 0;
+            font-size: var(--social-media-text-size);
+            line-height: inherit;
+            color: inherit;
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        > span {
+            display: inline-block;
+            padding: 0 calc(var(--social-media-text-size) * 0.5) calc(var(--social-media-text-size) * 0.25) 0;
+            // Responsive font-size
+            font-size: clamp(calc(var(--social-media-text-size) * 0.4), calc(var(--social-media-text-size) * 0.4 + 2vw), var(--social-media-text-size));
+        }
+
+        // In the "Icon" layout, keep the label as the link name for screen readers
+        > :is(.oi, .social_media_img):not(.d-none, .o_sm_with_text) ~ span {
+            @include visually-hidden();
+        }
+    }
+
+    &:not(.no_icon_color) {
+        .oi {
+            // Prevent bg-o-color-* classes and the color set by the "Color"
+            // option from overriding the "Brand Color" when it is checked
+            color: inherit !important;
+            border-color: currentColor !important;
+        }
+
+        $-social-networks: (
+            "facebook": "facebook",
+            "twitter": "twitter",
+            "linkedin": "linkedin",
+            "google": "google-plus",
+            "whatsapp": "whatsapp",
+            "pinterest": "pinterest",
+            "github": "github",
+            "instagram": "instagram",
+            "youtube": "youtube",
+            "tiktok": "tiktok",
+            "discord": "discord",
+        );
+
+        @each $network, $color in $-social-networks {
+            .s_social_media_#{$network}, .s_share_#{$network} {
+                &, &:hover, &:focus {
+                    @extend .text-#{$color};
+                }
+            }
         }
     }
 }
