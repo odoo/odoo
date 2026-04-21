@@ -58,11 +58,23 @@ registerWebsitePreviewTour("website_links_tour", {}, () => [
         trigger: "button.o_website_links_manage",
     },
     {
+        content: "Open the target link suggestions",
+        trigger: "div.o_field_widget[name='url'] input",
+        run: "click",
+    },
+    {
+        content: "Check that pages of the website are suggested",
+        trigger: ".o-autocomplete--dropdown-menu a:contains('/contactus')",
+    },
+    {
         content: "Add page URL",
         trigger: "div.o_field_widget[name='url'] .o_input",
         run: function () {
             const url = window.location.host + "/contactus";
-            document.querySelector("div.o_field_widget[name='url'] .o_input").value = url;
+            const urlInputEl = document.querySelector("div.o_field_widget[name='url'] .o_input");
+            urlInputEl.value = url;
+            const event = new Event("change", { bubbles: true });
+            urlInputEl.dispatchEvent(event);
         },
     },
     // First try to create a new UTM campaign from the UI
