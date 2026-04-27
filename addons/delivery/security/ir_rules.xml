@@ -7,4 +7,10 @@
         <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
     </record>
 
+    <record id="delivery_choose_carrier_rule" model="ir.rule">
+        <field name="name">Delivery Carrier Choice Wizard</field>
+        <field name="model_id" ref="model_choose_delivery_carrier"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+     </record>
+
 </odoo>
