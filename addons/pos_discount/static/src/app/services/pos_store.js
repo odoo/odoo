@@ -25,9 +25,9 @@ patch(PosStore.prototype, {
 
         this.models["pos.order.line"].addEventListener("update", (data) => {
             const line = this.models["pos.order.line"].get(data.id);
-            const order = line.order_id;
 
-            if (!line.isDiscountLine && !line.isServiceFeeLine()) {
+            if (line && !line.isDiscountLine && !line.isServiceFeeLine()) {
+                const order = line.order_id;
                 updateOrderDiscount(order);
             }
         });
@@ -42,6 +42,31 @@ patch(PosStore.prototype, {
             }
         });
     },
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
+||||||| 46e688e2cf4f03cbe459ea483dd46c46705076fa
+    selectOrderLine(order, line) {
+        super.selectOrderLine(order, line);
+        // Ensure the numpadMode should be `price` when the discount line is selected
+        if (line?.isDiscountLine) {
+            this.numpadMode = "price";
+        }
+    },
+=======
+    selectOrderLine(order, line) {
+        super.selectOrderLine(order, line);
+        // Ensure the numpadMode should be `price` when the discount line is selected
+        if (line?.isDiscountLine) {
+            this.numpadMode = "price";
+        }
+    },
+    getLinesToMerge(sourceOrder, destinationOrder) {
+        const res = super.getLinesToMerge(...arguments);
+        if (destinationOrder.globalDiscountPc.value) {
+            return res.filter((line) => !line.isDiscountLine);
+        }
+        return res;
+    },
+>>>>>>> 9d9bb9cfaa7ceaf88df357cbf60b0f77291d87e4
     async applyDiscount(value, type = "percent", order = this.getOrder()) {
         const taxKey = (taxIds) =>
             taxIds

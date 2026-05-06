@@ -23,6 +23,7 @@ export class SplitBillScreen extends Component {
         this.qtyTracker = proxy({});
         this.priceTracker = proxy({});
         this.isTransferred = false;
+        this.prepLinePairs = [];
 
         useRouterParamsChecker(this.constructor.name);
 
@@ -152,6 +153,7 @@ export class SplitBillScreen extends Component {
         }
     }
 
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
     // Used to override inside `pos_restaurant_deposit`
     linkSplitLines(_newLines) {}
 
@@ -161,6 +163,16 @@ export class SplitBillScreen extends Component {
         const originalOrderName = this._getOrderName(originalOrder);
         const newOrderName = this._getSplitOrderName(originalOrderName);
 
+||||||| 46e688e2cf4f03cbe459ea483dd46c46705076fa
+    async createSplittedOrder() {
+        const curOrderUuid = this.currentOrder.uuid;
+        const originalOrder = this.pos.models["pos.order"].find((o) => o.uuid === curOrderUuid);
+        const originalOrderName = this._getOrderName(originalOrder);
+        const newOrderName = this._getSplitOrderName(originalOrderName);
+
+=======
+    async _createNewSplitOrder(originalOrder, newOrderName, curOrderUuid) {
+>>>>>>> 9d9bb9cfaa7ceaf88df357cbf60b0f77291d87e4
         const newOrder = this.pos.createNewOrder({
             preset_id: originalOrder.preset_id,
             preset_time: originalOrder.preset_time,
@@ -268,14 +280,37 @@ export class SplitBillScreen extends Component {
         }
         await this.handleDiscountLines(originalOrder, newOrder);
         await this.handleServiceFeeLines(originalOrder, newOrder);
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
         originalOrder.setCustomerCount(originalOrder.getCustomerCount() - 1);
+||||||| 46e688e2cf4f03cbe459ea483dd46c46705076fa
+=======
+        // Stash the prep-line pairs so createSplittedOrder can reconcile them
+        // after syncAllOrders (they are built here but consumed post-sync).
+        this.prepLinePairs = prepLinePairs;
+        return newOrder;
+    }
+
+    async createSplittedOrder() {
+        const curOrderUuid = this.currentOrder.uuid;
+        const originalOrder = this.pos.models["pos.order"].find((o) => o.uuid === curOrderUuid);
+        const originalOrderName = this._getOrderName(originalOrder);
+        const newOrderName = this._getSplitOrderName(originalOrderName);
+        const newOrder = await this._createNewSplitOrder(originalOrder, newOrderName, curOrderUuid);
+>>>>>>> 9d9bb9cfaa7ceaf88df357cbf60b0f77291d87e4
         await this.pos.syncAllOrders({ orders: [originalOrder, newOrder] });
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
         await this.pos.onPrepLinesSynced(prepLinePairs);
+||||||| 46e688e2cf4f03cbe459ea483dd46c46705076fa
+        await this.pos.onPrepLinesSynced(prepLinePairs);
+        originalOrder.customer_count -= 1;
+=======
+        await this.pos.onPrepLinesSynced(this.prepLinePairs);
+        originalOrder.customer_count -= 1;
+>>>>>>> 9d9bb9cfaa7ceaf88df357cbf60b0f77291d87e4
         originalOrder.setScreenData({ name: "ProductScreen" });
         this.pos.selectedOrderUuid = null;
         this.pos.setOrder(newOrder);
         this.back();
-        return newOrder;
     }
 
     setLineQtyStr(line) {

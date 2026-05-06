@@ -23,9 +23,22 @@ following:
         'point_of_sale._assets_pos': [
             'pos_razorpay/static/src/**/*',
         ],
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
         'web.assets_unit_tests': [
             'pos_razorpay/static/tests/unit/**/*'
         ],
+||||||| 46e688e2cf4f03cbe459ea483dd46c46705076fa
+        'web.assets_tests': [
+            'pos_razorpay/static/tests/tours/**/*',
+        ],
+        'web.assets_unit_tests': [
+            'pos_razorpay/static/tests/unit/data/**/*'
+        ],
+=======
+        'web.assets_tests': [
+            'pos_razorpay/static/tests/tours/**/*',
+        ],
+>>>>>>> 9d9bb9cfaa7ceaf88df357cbf60b0f77291d87e4
     },
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
