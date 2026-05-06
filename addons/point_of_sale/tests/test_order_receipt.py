@@ -16,6 +16,9 @@ from odoo.addons.point_of_sale.tests.common import PosHttpCommon, PosReceiptComm
 class TestPosReceiptHttp(PosReceiptCommon, PosHttpCommon):
     """Compare receipt data produced by the frontend and backend."""
 
+    def start_receipt_data_tour(self):
+        self.start_pos_tour("test_receipt_data")
+
     def test_receipt_data(self):
         image = """<?xml version='1.0' encoding='UTF-8' ?>
         <svg height='180' width='180' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'>
@@ -40,12 +43,12 @@ class TestPosReceiptHttp(PosReceiptCommon, PosHttpCommon):
 
         def run_tour_and_compare():
             with patch.object(self.env.registry['pos.order'], 'get_order_frontend_receipt_data', get_order_frontend_receipt_data, create=True):
-                self.start_pos_tour("test_receipt_data")
+                self.start_receipt_data_tour()
                 self.compare_receipt_data(data['frontend_data'], data['backend_data'])
 
         self.main_pos_config.with_user(self.pos_user).open_ui()
         run_tour_and_compare()
-        self.close_pos_session()
+        self.close_pos_session(config=self.main_pos_config)
 
         self.main_pos_config.iface_tax_included = "subtotal"
         self.main_pos_config.with_user(self.pos_user).open_ui()
