@@ -975,7 +975,7 @@ class HrExpense(models.Model):
                     template='hr_expense.hr_expense_template_submitted_expenses',
                     values={
                         'manager_name': manager.name,
-                        'url': f'/odoo/{manager.id}/expenses-to-process',
+                        'url': "/odoo/action-hr_expense.hr_expense_actions_my_activities",
                         'company': company,
                         'user': self.env.user,
                         'total_amount': sum(expenses_submitted.mapped('total_amount')),
