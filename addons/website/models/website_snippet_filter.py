@@ -58,7 +58,7 @@ class WebsiteSnippetFilter(models.Model):
                 if not field_name.strip():
                     raise ValidationError(_("Empty field name in “%s”", record.field_names))
 
-    def _render(self, template_key, limit, search_domain=None, with_sample=False, res_model=None, res_id=None, **custom_template_data):
+    def _render(self, template_key, limit, offset=0, search_domain=None, with_sample=False, res_model=None, res_id=None, **custom_template_data):
         """Renders the website dynamic snippet items"""
         self and self.ensure_one()
 
@@ -73,8 +73,9 @@ class WebsiteSnippetFilter(models.Model):
         if self.model_name and self.model_name.replace('.', '_') not in template_key:
             return ''
 
-        records = self._prepare_values(limit=limit, search_domain=search_domain, res_model=res_model, res_id=res_id)
-        is_sample = with_sample and not records
+        records = self._prepare_values(limit=limit, search_domain=search_domain, res_model=res_model, res_id=res_id, offset=offset)
+        # An empty next batch is just the end of the list.
+        is_sample = with_sample and not records and not offset
         if is_sample:
             records = self._prepare_sample(limit, res_model=res_model)
         content = self.env['ir.qweb'].with_context(inherit_branding=False)._render(template_key, dict(
@@ -101,7 +102,7 @@ class WebsiteSnippetFilter(models.Model):
         res_id = options.get('res_id')
         # The "limit" field is there to prevent loading an arbitrary number of
         # records asked by the client side. This here makes sure you can always
-        # load at least 16 records as it is what the editor allows.
+        # load up to 16 records as it is the size of a carousel batch.
         max_limit = max(self.limit, 16)
         limit = limit and min(limit, max_limit) or max_limit
         single_record_filter = limit == 1 and model_name and res_id
@@ -127,8 +128,10 @@ class WebsiteSnippetFilter(models.Model):
                     lang=website.default_lang_id.code,
                 ).search(
                         domain,
-                        order=','.join(literal_eval(filter_sudo.sort)) or None,
+                        # To avoid a record being in two batches.
+                        order=(','.join(literal_eval(filter_sudo.sort)) or self.env[model_name]._order) + ', id',
                         limit=limit,
+                        offset=options.get('offset'),
                     ) if not single_record_filter else self.env[model_name].sudo(False).search([('id', '=', res_id)], limit=1)
                 return self._filter_records_to_values(records.sudo(), res_model=model_name)
             except MissingError:
@@ -140,6 +143,7 @@ class WebsiteSnippetFilter(models.Model):
                 return self.action_server_id.with_context(
                     dynamic_filter=self,
                     limit=limit,
+                    offset=options.get('offset'),
                     search_domain=search_domain,
                     lang=website.default_lang_id.code,
                 ).sudo().run() or []

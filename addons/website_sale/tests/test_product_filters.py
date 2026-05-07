@@ -410,6 +410,9 @@ class TestWebsiteSaleProductFilters(WebsiteSaleCommon, TestProductAttributeValue
             "sale_ok": False
         })
 
+        # Same publish date for all, so only the id can decide the order.
+        self.product_tmpls.publish_date = fields.Datetime.now()
+
         dyn_filter = self.env.ref("website_sale.dynamic_filter_newest_arrivals").with_context(
             website_id=self.ref("base.default_website")
         )
@@ -425,6 +428,8 @@ class TestWebsiteSaleProductFilters(WebsiteSaleCommon, TestProductAttributeValue
                 16,
                 "When displaying newest variants, some product templates should be repeating",
             )
+            variant_ids = [p["product_id"] for p in with_variants]
+            self.assertEqual(variant_ids, sorted(variant_ids), "With equal dates, the id decides")
 
             no_variants = dyn_filter._prepare_values(search_domain=["hide_variants"])
             self.assertEqual(len(no_variants), 16)
@@ -518,12 +523,18 @@ class TestWebsiteSaleProductFilters(WebsiteSaleCommon, TestProductAttributeValue
         # Unpublish products. The dynamic snippet should use sample products.
         self.env['product.product'].search([]).write({'website_published': False})
 
-        result = self.url_open("/website/snippet/filters", json={"params": {
+        params = {
             "filter_id": product_filter.id,
             "template_key": "website_sale.dynamic_filter_template_product_product_products_item",
             "limit": 16,
             "search_domain": [],
             "with_sample": True,
-        }}).json().get('result', [])
+        }
+        result = self.url_open("/website/snippet/filters", json={"params": params}).json().get('result', [])
 
         self.assertTrue(len(result))
+
+        # The next batches must not add samples after real products.
+        params["offset"] = 16
+        result = self.url_open("/website/snippet/filters", json={"params": params}).json()["result"]
+        self.assertFalse(result)

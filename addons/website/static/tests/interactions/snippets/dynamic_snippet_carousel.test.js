@@ -19,6 +19,7 @@ class TestDynamicCarouselItem extends Interaction {
 }
 
 setupInteractionWhiteList([
+    "website.carousel_slider",
     "website.dynamic_snippet_carousel",
     "website.test_dynamic_carousel_item",
 ]);
@@ -80,7 +81,8 @@ const testTemplate = /* xml */ `
         <section data-snippet="s_dynamic_snippet_carousel" class="s_dynamic_snippet_carousel s_dynamic pt32 pb32 o_colored_level" data-custom-template-data="{}" data-name="Dynamic Carousel"
                 data-filter-id="1"
                 data-template-key="website.dynamic_filter_template_test_item"
-                data-number-of-records="16"
+                data-number-of-records="24"
+                data-number-of-elements="3"
                 data-extra-classes="g-3"
                 data-column-classes="col-12 col-sm-6 col-lg-4"
                 data-carousel-interval="5000">
@@ -100,50 +102,106 @@ const testTemplate = /* xml */ `
         </section>
     </div>`;
 
+/**
+ * Answers each batch request with "Test Record 1", "Test Record 2"...
+ *
+ * @param {Function} [onRequest] Called with the parameters of each request.
+ */
+function mockRecords(onRequest = () => {}) {
+    onRpc("/website/snippet/filters", async (args) => {
+        const { params } = JSON.parse(new TextDecoder().decode(await args.arrayBuffer()));
+        await onRequest(params);
+        return Array.from({ length: params.limit }, (_, i) => {
+            const id = params.offset + i + 1;
+            return `<div class="s_test_dynamic_carousel_item" data-test-param="test${id}">Test Record ${id}</div>`;
+        });
+    });
+}
+
 test.tags("desktop");
 test("dynamic snippet carousel loads items and displays them through template (desktop)", async () => {
-    onRpc("/website/snippet/filters", async (args) => {
-        const json = JSON.parse(new TextDecoder().decode(await args.arrayBuffer()));
-        expect(json.params.filter_id).toBe(1);
-        expect(json.params.template_key).toBe("website.dynamic_filter_template_test_item");
-        expect(json.params.limit).toBe(16);
-        expect(json.params.search_domain).toEqual([]);
-        return [
-            `<div class="s_test_dynamic_carousel_item" data-test-param="test1">Test Record 1</div>`,
-            `<div class="s_test_dynamic_carousel_item" data-test-param="test2">Test Record 2</div>`,
-            `<div class="s_test_dynamic_carousel_item" data-test-param="test3">Test Record 3</div>`,
-            `<div class="s_test_dynamic_carousel_item" data-test-param="test4">Test Record 4</div>`,
-            `<div class="s_test_dynamic_carousel_item" data-test-param="test5">Test Record 5</div>`,
-        ];
+    const rpcCalls = [];
+    const secondBatch = Promise.withResolvers();
+    mockRecords((params) => {
+        rpcCalls.push(params);
+        return params.offset && secondBatch.promise;
     });
     const { core } = await startInteractions(testTemplate);
-    expect(core.interactions).toHaveLength(6);
+    expect(rpcCalls[0]).toMatchObject({
+        filter_id: 1,
+        template_key: "website.dynamic_filter_template_test_item",
+        limit: 16,
+        offset: 0,
+    });
+    // The 16th record waits for the next batch, which will fill its slide.
+    expect(core.interactions).toHaveLength(17);
     const carouselEl = queryOne(".carousel");
     // Neutralize carousel automatic sliding.
     carouselEl.dataset.bsRide = "false";
-    const itemEls = queryAll(".carousel .s_test_dynamic_carousel_item");
+    let itemEls = queryAll(".carousel .s_test_dynamic_carousel_item");
+    expect(queryAll(".carousel-item")).toHaveLength(5);
     expect(itemEls[0]).toHaveAttribute("data-test-param", "test1");
-    expect(itemEls[1]).toHaveAttribute("data-test-param", "test2");
-    expect(itemEls[2]).toHaveAttribute("data-test-param", "test3");
-    expect(itemEls[3]).toHaveAttribute("data-test-param", "test4");
-    expect(itemEls[4]).toHaveAttribute("data-test-param", "test5");
-    expect(itemEls[3].closest(".carousel-item")).toHaveClass("active");
-    expect(itemEls[4].closest(".carousel-item")).not.toHaveClass("active");
-    await animationFrame();
-    await click(".carousel-control-next .oi");
-    await animationFrame();
-    await advanceTime(1000); // Slide duration.
+    expect(itemEls[14]).toHaveAttribute("data-test-param", "test15");
+    expect(itemEls[2].closest(".carousel-item")).toHaveClass("active");
     expect(itemEls[3].closest(".carousel-item")).not.toHaveClass("active");
-    expect(itemEls[4].closest(".carousel-item")).toHaveClass("active");
+    await animationFrame();
+    expect(".carousel-control-prev").toHaveClass("invisible");
+    await click(".carousel-control-next .oi");
+    await advanceTime(1000); // Slide duration.
+    expect(".carousel-control-prev").not.toHaveClass("invisible");
+    expect(itemEls[3].closest(".carousel-item")).toHaveClass("active");
+
+    await click(".carousel-control-next .oi");
+    await advanceTime(1000); // Slide duration.
+    await click(".carousel-control-next .oi");
+    await advanceTime(1000); // Slide duration.
+    expect(rpcCalls[1]).toMatchObject({
+        filter_id: 1,
+        template_key: "website.dynamic_filter_template_test_item",
+        limit: 8,
+        offset: 16,
+    });
+    expect(".s_dynamic_content_holder").toHaveClass("d-none");
+
+    await click(".carousel-control-next .oi");
+    await advanceTime(1000); // Slide duration.
+    expect(".carousel-inner").toHaveClass("invisible");
+    expect(".s_dynamic_content_holder").not.toHaveClass("d-none");
+
     // Make sure element interactions are started.
     expect(itemEls[0]).toHaveAttribute("data-started", "*test1*");
-    expect(itemEls[1]).toHaveAttribute("data-started", "*test2*");
-    expect(itemEls[2]).toHaveAttribute("data-started", "*test3*");
-    expect(itemEls[3]).toHaveAttribute("data-started", "*test4*");
-    expect(itemEls[4]).toHaveAttribute("data-started", "*test5*");
+    expect(itemEls[14]).toHaveAttribute("data-started", "*test15*");
+
+    secondBatch.resolve();
+    await animationFrame();
+    expect(".carousel-inner").not.toHaveClass("invisible");
+    expect(".s_dynamic_content_holder").toHaveClass("d-none");
+    expect(queryAll(".carousel-item")).toHaveLength(8);
+
+    await click(".carousel-control-next .oi");
+    await advanceTime(1000); // Slide duration.
+    itemEls = queryAll(".carousel .s_test_dynamic_carousel_item");
+    expect(itemEls[14].closest(".carousel-item")).not.toHaveClass("active");
+    expect(itemEls[15].closest(".carousel-item")).toHaveClass("active");
+    expect(itemEls[17].closest(".carousel-item")).toHaveClass("active");
+    expect(itemEls[15]).toHaveAttribute("data-started", "*test16*");
+    expect(itemEls[17]).toHaveAttribute("data-started", "*test18*");
+    expect(core.interactions).toHaveLength(26);
     core.stopInteractions();
     // Make sure element interactions are stopped.
     expect(core.interactions).toHaveLength(0);
+});
+
+test.tags("desktop");
+test("dynamic snippet carousel shows the records of each batch in order (single scroll)", async () => {
+    mockRecords();
+    // 3 batches (16 + 16 + 1): the third one must land after the second one.
+    await startInteractions(singleScrollTemplate.replace('records="4"', 'records="33"'));
+    for (let id = 1; id <= 33; id++) {
+        expect(".carousel-item.active").toHaveText(`Test Record ${id}`);
+        await click(".carousel-control-next .oi");
+        await advanceTime(1000); // Slide duration.
+    }
 });
 
 test.tags("mobile");
@@ -163,7 +221,7 @@ test("dynamic snippet carousel loads items and displays them through template (m
         ];
     });
     const { core } = await startInteractions(testTemplate);
-    expect(core.interactions).toHaveLength(6);
+    expect(core.interactions).toHaveLength(7);
     const carouselEl = queryOne(".carousel");
     // Neutralize carousel automatic sliding.
     carouselEl.dataset.bsRide = "false";

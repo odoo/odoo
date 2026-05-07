@@ -80,6 +80,9 @@
     t-name="website_sale.DynamicSnippetProductsGridOption"
     t-inherit="website_sale.DynamicSnippetProductsOption"
 >
+    <xpath expr="//BuilderRow[@id='this.number_of_records_opt_row']/BuilderNumberInput" position="attributes">
+        <attribute name="max">16</attribute>
+    </xpath>
     <ProductsDesignPanel id="card_design_opt" position="after">
         <BuilderRow
             label.translate="Desktop"
