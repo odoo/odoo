@@ -23,7 +23,7 @@ class MailTemplatePreview(models.TransientModel):
 
     @api.model
     def _selection_target_model(self):
-        return [(model.model, model.name) for model in self.env['ir.model'].sudo().search([])]
+        return [(model.model, model.name) for model in self.env['ir.model'].sudo().search_fetch([], ['model', 'name'])]
 
     @api.model
     def _selection_languages(self):

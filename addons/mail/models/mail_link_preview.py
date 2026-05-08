@@ -56,7 +56,7 @@ class MailLinkPreview(models.Model):
             # don't make the query if all `mail.message.link.preview` have been found
             link_preview_by_url = {
                 link_preview.source_url: link_preview
-                for link_preview in self.env["mail.link.preview"].search(
+                for link_preview in self.env["mail.link.preview"].search_fetch(
                     [("source_url", "in", urls)]
                 )
             }

@@ -63,7 +63,7 @@ class IrMail_Server(models.Model):
             if mail_from := next((email for email in from_filter_parts if "@" in email), None):
                 return mail_from
             # the mail server is configured for a domain that matches the default email address
-            alias_domains = self.env['mail.alias.domain'].sudo().search([])
+            alias_domains = self.env['mail.alias.domain'].sudo().search_fetch([])
             matching = next(
                 (alias_domain for alias_domain in alias_domains
                  if self._match_from_filter(alias_domain.default_from_email, self.from_filter)
