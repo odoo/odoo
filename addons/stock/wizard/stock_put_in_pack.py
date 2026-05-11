@@ -34,6 +34,7 @@ class StockPutInPack(models.TransientModel):
             if len(wizard.move_line_ids) == 1:
                 move_line = wizard.move_line_ids[0]
                 wizard.package_uom = move_line.uom_id.name
+    shipping_weight = fields.Float('Shipping Weight', compute='_compute_shipping_weight', store=True, readonly=False)
 
     def _compute_origin_package_ids(self):
         for wizard in self:
@@ -41,6 +42,33 @@ class StockPutInPack(models.TransientModel):
             if wizard.move_line_ids:
                 packages |= wizard.move_line_ids.result_package_id
             wizard.origin_package_ids = packages.parent_package_id
+
+    @api.depends('package_type_id', 'result_package_id')
+    def _compute_shipping_weight(self):
+        for wizard in self:
+            # Add package weights to shipping weight, package base weight is defined in package.type
+            total_weight = wizard.package_type_id.base_weight or 0.0
+            total_weight += sum(ml.quantity_product_uom * ml.product_id.weight for ml in wizard.move_line_ids)
+            total_weight += wizard._get_packages_weight()
+            wizard.shipping_weight = total_weight
+
+    @api.onchange('package_type_id', 'result_package_id', 'shipping_weight')
+    def _onchange_package_weight(self):
+        package_type = self.package_type_id or self.result_package_id.package_type_id
+        if package_type.max_weight and (self.move_line_ids | self.package_ids.move_line_ids)._origin._should_set_package():
+            max_weight = package_type.max_weight + package_type.base_weight
+            if self.shipping_weight > max_weight:
+                if self.package_type_id:
+                    message = self.env._("The weight of your package is higher than the maximum weight authorized for this package type. Please choose another package type.")
+                else:
+                    message = self.env._("The weight of your package is higher than the maximum weight authorized for its package type. Please choose another package.")
+                return {
+                    'warning': {
+                        'type': 'dialog',
+                        'title': self.env._("Package Too Heavy!"),
+                        'message': message,
+                    },
+                }
 
     @api.depends('package_type_id')
     def _compute_result_package_id(self):
@@ -105,6 +133,11 @@ class StockPutInPack(models.TransientModel):
             package_type_id=self.package_type_id.id,
             package_capacity=self.package_capacity,
         )
+
+    def _get_packages_weight(self):
+        pickings = self.env['stock.picking'].browse(self.env.context.get('picking_ids') or self.env.context.get('active_ids'))
+        packages = self.result_package_id._origin | self.package_ids._origin
+        return sum(package._get_projected_weight(pickings) for package in packages)
 
     def _get_put_in_pack_context(self):
         return {
