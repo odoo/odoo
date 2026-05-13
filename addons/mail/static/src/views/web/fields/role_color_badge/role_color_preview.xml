@@ -1,0 +1,13 @@
+<templates>
+<t t-name="mail.RoleColorPreview">
+    <div class="o-mail-RoleColorPreview-themes d-grid gap-2" inert="inert">
+        <figure t-foreach="this.themes" t-as="theme" t-key="theme.name" class="d-flex flex-column mb-0">
+            <figcaption class="small text-muted mb-1" t-out="theme.label"/>
+            <div t-if="theme.isCurrent" class="o-mail-RoleColorPreview-message o-mail-DiscussContent border rounded px-1 py-2">
+                <RoleColorPreviewMessage hasActions="false" hexCode="this.props.hexCode" message="this.message"/>
+            </div>
+            <RoleColorPreviewIframe t-else="" bundle="theme.bundle" hexCode="this.props.hexCode" message="this.message"/>
+        </figure>
+    </div>
+</t>
+</templates>

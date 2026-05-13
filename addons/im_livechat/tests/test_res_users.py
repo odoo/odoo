@@ -42,6 +42,7 @@ class TestLiveChatResUsersSessionLogin(TestImLivechatCommon):
                     },
                 ),
                 BusResult(channel, "discuss.channel/new_message"),
+                BusResult((channel, "internal_users")),
             ],
         ):
             # Ensure allowed_company_ids containing a company disallowed for the
