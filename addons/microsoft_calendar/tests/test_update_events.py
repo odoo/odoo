@@ -1620,3 +1620,36 @@ class TestUpdateEvents(TestCommon):
         )
         self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
         mock_write_from_microsoft.assert_not_called()
+
+    @patch.object(MicrosoftSync, '_microsoft_patch')
+    @patch.object(MicrosoftCalendarService, 'get_events')
+    def test_update_recurrence_from_outlook_keeps_exception_ids(self, mock_get_events, mock_patch):
+        """
+        Events received for an existing recurrence keep their Outlook ids.
+        An exception is detached without being sent back to Outlook.
+        """
+        # the matching occurrences have no Outlook id, like the ones Odoo recreates when it
+        # reapplies the recurrence
+        occurrence = self.recurrent_events[2]
+        regular_occurrence = self.recurrent_events[1]
+        (occurrence | regular_occurrence).with_context(dont_notify=True).write({'microsoft_id': False})
+
+        organizer_exception = {
+            **self.recurrent_event_from_outlook_organizer[3],
+            'type': 'exception',
+            'subject': 'edited in Outlook',
+        }
+        mock_get_events.return_value = (
+            MicrosoftEvent([
+                self.recurrent_event_from_outlook_organizer[0],
+                self.recurrent_event_from_outlook_organizer[2],
+                organizer_exception,
+            ]), None
+        )
+        self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
+
+        self.assertEqual(regular_occurrence.microsoft_id, combine_ids('REC123_EVENT_2', 'REC456_EVENT_2'))
+        self.assertEqual(occurrence.microsoft_id, combine_ids('REC123_EVENT_3', 'REC456_EVENT_3'))
+        self.assertFalse(occurrence.follow_recurrence)
+        self.assertFalse(occurrence.need_sync_m)
+        self.assertNotIn('REC123_EVENT_3', [call.args[1] for call in mock_patch.call_args_list])
