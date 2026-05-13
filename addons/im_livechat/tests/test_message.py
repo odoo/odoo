@@ -203,6 +203,7 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                         "id": self.users[1].partner_id.id,
                         "is_company": False,
                         "main_user_id": self.users[1].id,
+                        "user_ids": [self.users[1].id],
                         "user_livechat_username": "chuck",
                         "write_date": fields.Datetime.to_string(self.users[1].write_date),
                     },
@@ -211,6 +212,7 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                     {
                         "id": self.users[1].id,
                         "partner_id": self.users[1].partner_id.id,
+                        "role_ids": [],
                         "share": False,
                     },
                 ),
@@ -244,6 +246,7 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                     channel,
                     "discuss.channel/new_message",
                     {
+                        "id": channel.id,
                         "store_data": {
                             "mail.message": self._filter_messages_fields(
                                 {
@@ -310,7 +313,16 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                                 },
                             ),
                         },
-                        "id": channel.id,
+                    },
+                ),
+                BusResult(
+                    (channel, "internal_users"),
+                    "mail.record/insert",
+                    {
+                        "res.partner": [
+                            {"id": self.env.user.partner_id.id, "user_ids": [self.env.user.id]}
+                        ],
+                        "res.users": [{"id": self.env.user.id, "role_ids": []}],
                     },
                 ),
             ]
