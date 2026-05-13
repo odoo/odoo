@@ -1225,12 +1225,13 @@ class MailMessage(models.Model):
         )
         # sudo: mail.message: access to author_guest_id is allowed
         res.one("author_guest_id", "_store_avatar_fields", sudo=True)
-        # sudo: mail.message: access to author_id is allowed
+        # sudo: mail.message: reading limited data of the author (including user roles) is acceptable
         res.one(
             "author_id",
             lambda res: (
                 res.attr("is_company"),
                 res.one("main_user_id", ["partner_id", "share"], version=False),
+                res.many("user_ids", lambda res: res.many("role_ids", ["color", "sequence"]), internal=True),
                 res.from_method("_store_avatar_fields"),
             ),
             dynamic_fields="_store_author_dynamic_fields",

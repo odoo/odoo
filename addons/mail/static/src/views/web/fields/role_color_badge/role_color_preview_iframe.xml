@@ -1,0 +1,19 @@
+<templates>
+<t t-name="mail.RoleColorPreviewIframe">
+    <div class="position-relative flex-grow-1 border rounded overflow-hidden">
+        <!--
+            empty srcdoc: an iframe with neither src nor srcdoc renders in quirks mode.
+            Adding an empty srcdoc forces it to render in standards mode.
+        -->
+        <iframe
+            class="o-mail-RoleColorPreview-message position-absolute w-100 h-100"
+            t-att-class="{ invisible: !this.isReady() }"
+            t-ref="this.iframeRef"
+            srcdoc=""
+        />
+        <div t-if="!this.isReady()" class="position-absolute o-inset-0 d-flex align-items-center justify-content-center">
+            <i class="oi oi-spin" data-icon="autorenew" role="img" title="Loading..."/>
+        </div>
+    </div>
+</t>
+</templates>

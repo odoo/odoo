@@ -1,0 +1,18 @@
+<templates>
+<t t-name="mail.RoleColorPicker">
+    <div class="o-mail-RoleColorPicker">
+        <ColorPicker
+            state="this.colorPickerState"
+            applyColor="(color) => this.applyColor(color)"
+            applyColorPreview="(color) => this.onColorPreview(color)"
+            applyColorResetPreview="() => this.onColorResetPreview()"
+            close="this.props.close"
+            noTransparency="true"
+            useDefaultThemeColors="false"
+        />
+        <div class="o-mail-RoleColorPicker-preview px-2 pb-2">
+            <RoleColorPreview hexCode="this.previewHexCode"/>
+        </div>
+    </div>
+</t>
+</templates>
