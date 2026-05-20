@@ -10,8 +10,28 @@ import { serializeDateTime } from "@web/core/l10n/dates";
 import { TimeoutPopup } from "@pos_self_order/app/components/timeout_popup/timeout_popup";
 import { NetworkConnectionLostPopup } from "@pos_self_order/app/components/network_connectionLost_popup/network_connectionLost_popup";
 import { UnavailableProductsDialog } from "@pos_self_order/app/components/unavailable_product_dialog/unavailable_product_dialog";
+<<<<<<< 70b25d83915d895dc2818372ab5cc6188b15b04a
 import { random5Chars, isValidPhone, isValidEmail, getTimeUtil } from "@point_of_sale/utils";
 import { getOrderLineValues, getBestMatchingVariant } from "./card_utils";
+||||||| dce913563c94e0394eeb04008eeb3f20c4000d63
+import {
+    random5Chars,
+    isValidPhone,
+    isValidEmail,
+    orderUsageUTCtoLocalUtil,
+    getTimeUtil,
+} from "@point_of_sale/utils";
+import { getOrderLineValues, getBestMatchingVariant } from "./card_utils";
+=======
+import {
+    random5Chars,
+    isValidPhone,
+    isValidEmail,
+    orderUsageUTCtoLocalUtil,
+    getTimeUtil,
+} from "@point_of_sale/utils";
+import { getAttributeValues, getOrderLineValues, getBestMatchingVariant } from "./card_utils";
+>>>>>>> a7da5372c9d1cbf9f16487b6034015837220a11b
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
 import { InfoPopup } from "@pos_self_order/app/components/info_popup/info_popup";
 import { ComboSuggestion } from "@point_of_sale/app/models/utils/combo_suggestion";
@@ -413,6 +433,9 @@ export class SelfOrder {
         customValues = {},
         comboValues = {}
     ) {
+        if (productTemplate.isDeletedCombination(getAttributeValues(selectedValues, this.models))) {
+            return;
+        }
         this.resetTip();
         const values = getOrderLineValues(
             this,
