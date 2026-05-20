@@ -24,7 +24,15 @@ export class PresetSlotsPopup extends Component {
         });
 
         onWillStart(async () => {
-            await this.pos.syncPresetSlotAvaibility(this.pos.getOrder().preset_id);
+            const order = this.pos.getOrder();
+            const preset = order.preset_id;
+            await this.pos.syncPresetSlotAvaibility(preset);
+            if (!preset.hasAvailableSlot(this.state.selectedDate, order)) {
+                const [firstAvailDate] = preset.getAvailableDates(order);
+                if (firstAvailDate) {
+                    this.state.selectedDate = firstAvailDate;
+                }
+            }
         });
     }
 

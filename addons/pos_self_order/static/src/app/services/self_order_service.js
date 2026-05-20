@@ -394,7 +394,7 @@ export class SelfOrder {
                 preset_id: preset.id,
             });
             const localUsage = orderUsageUTCtoLocalUtil(presetAvailabilities.usage_utc);
-            preset.computeAvailabilities(localUsage);
+            preset.computeAvailabilities(localUsage, presetAvailabilities.leaves_utc);
         } catch {
             console.info("Offline mode, cannot update the slot avaibility");
         }
