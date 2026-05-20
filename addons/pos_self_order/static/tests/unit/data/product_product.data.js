@@ -36,6 +36,7 @@ ProductProduct._records = [
         product_tmpl_id: 101,
         lst_price: 10,
         display_name: "T-Shirt (S)",
+        product_template_attribute_value_ids: [101],
         product_template_variant_value_ids: [101],
     },
     {
@@ -44,6 +45,7 @@ ProductProduct._records = [
         product_tmpl_id: 101,
         lst_price: 15,
         display_name: "T-Shirt (M)",
+        product_template_attribute_value_ids: [102],
         product_template_variant_value_ids: [102],
     },
     {
@@ -59,6 +61,7 @@ ProductProduct._records = [
         product_tmpl_id: 103,
         lst_price: 100,
         display_name: "Running Sweater (S)",
+        product_template_attribute_value_ids: [101],
         product_template_variant_value_ids: [101],
     },
     {
@@ -67,6 +70,7 @@ ProductProduct._records = [
         product_tmpl_id: 103,
         lst_price: 105,
         display_name: "Running Sweater (M)",
+        product_template_attribute_value_ids: [102],
         product_template_variant_value_ids: [102],
     },
     {
