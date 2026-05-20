@@ -11,7 +11,7 @@ import { TimeoutPopup } from "@pos_self_order/app/components/timeout_popup/timeo
 import { NetworkConnectionLostPopup } from "@pos_self_order/app/components/network_connectionLost_popup/network_connectionLost_popup";
 import { UnavailableProductsDialog } from "@pos_self_order/app/components/unavailable_product_dialog/unavailable_product_dialog";
 import { random5Chars, isValidPhone, isValidEmail, getTimeUtil } from "@point_of_sale/utils";
-import { getOrderLineValues, getBestMatchingVariant } from "./card_utils";
+import { getAttributeValues, getOrderLineValues, getBestMatchingVariant } from "./card_utils";
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
 import { InfoPopup } from "@pos_self_order/app/components/info_popup/info_popup";
 import { ComboSuggestion } from "@point_of_sale/app/models/utils/combo_suggestion";
@@ -413,6 +413,9 @@ export class SelfOrder {
         customValues = {},
         comboValues = {}
     ) {
+        if (productTemplate.isDeletedCombination(getAttributeValues(selectedValues, this.models))) {
+            return;
+        }
         this.resetTip();
         const values = getOrderLineValues(
             this,

@@ -33,24 +33,13 @@ export function computeTotalComboPrice(selfOrder, productTemplate, comboValues, 
     return selfOrder.isTaxesIncludedInPrice() ? taxDetails.total_amount : taxDetails.base_amount;
 }
 
-export function getProductVariantByAttributes(models, productTemplate, selectedAttributes) {
-    return models["product.product"].find(
-        (prd) =>
-            prd.product_tmpl_id.id === productTemplate.id &&
-            prd.product_template_variant_value_ids.length &&
-            prd.product_template_variant_value_ids.every((ptav) =>
-                Object.values(selectedAttributes).some((value) => ptav.id == value)
-            )
-    );
-}
-
 export function getBestMatchingVariant(models, productTemplate, selectedAttributes) {
-    const productVariant = getProductVariantByAttributes(
-        models,
-        productTemplate,
-        selectedAttributes
+    const selectedValues = getAttributeValues(selectedAttributes, models);
+    const productVariant = productTemplate.getVariantForCombination(selectedValues);
+    const isFullySelected = productVariant?.product_template_variant_value_ids.every((value) =>
+        selectedValues.includes(value)
     );
-    if (productVariant) {
+    if (isFullySelected) {
         return productVariant;
     }
     const hasSingleCombination = productTemplate.attribute_line_ids.every(

@@ -19,7 +19,7 @@
                 <t t-if="this.hasMissingAttributeValues() and this.shouldShowMissingDetails()" t-call="pos_self_order.MissingRequiredDetails" />
             </t>
             <t t-set-slot="footer">
-                <div  t-if="this.isArchivedCombination()" class="alert alert-warning text-center mb-3">
+                <div  t-if="this.isArchivedCombination() or this.isDeletedCombination()" class="alert alert-warning text-center mb-3">
                     This combination does not exist.
                 </div>
                 <div class="d-flex justify-content-between align-items-center gap-2 gap-md-5">
