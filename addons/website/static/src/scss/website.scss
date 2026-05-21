@@ -1210,7 +1210,14 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
 }
 
 %o_horizontal_controllers {
+    /* Allow clicks on empty space to reach the clickable slide underneath. */
     pointer-events: none;
+
+    /* Keep controls interactive, target the indicators wrapper rather than
+       individual buttons so overflowing indicators remain scrollable. */
+    .carousel-indicators, .carousel-control-prev, .carousel-control-next, .o_carousel_pause {
+        pointer-events: auto;
+    }
 
     @media (min-width: 768px) {
         .carousel-indicators {
@@ -1230,12 +1237,6 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
                 height: auto;
             }
         }
-    }
-
-    /* Allow clicks to pass through the carousel control's wrapper, while
-       keeping the control buttons/indicators clickable. */
-    .carousel-indicators > *, .carousel-control-prev, .carousel-control-next, .o_carousel_pause {
-        pointer-events: auto;
     }
 
     .o_arrows_wrapper {
@@ -1455,16 +1456,20 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
         &:not(.s_carousel_arrows_hidden), &:not(.o_carousel_pause_btn_hidden) {
             .carousel-indicators {
                 min-height: $-o-carousel-controllers-size;
+                margin: 0 var(--o-carousel-indicators-right) var(--o-bs-spacer-3) var(--o-carousel-indicators-left);
             }
         }
         &.o_carousel_pause_btn_hidden:not(.s_carousel_arrows_hidden) .carousel-indicators {
-            margin: 0 $-margin-x var(--o-bs-spacer-3);
+            --o-carousel-indicators-left: #{$-margin-x};
+            --o-carousel-indicators-right: #{$-margin-x};
         }
         &.s_carousel_arrows_hidden:not(.o_carousel_pause_btn_hidden) .carousel-indicators {
-            margin: 0 0 var(--o-bs-spacer-3) $-margin-x;
+            --o-carousel-indicators-left: #{$-margin-x};
+            --o-carousel-indicators-right: 0;
         }
         &:not(.s_carousel_arrows_hidden, .o_carousel_pause_btn_hidden) .carousel-indicators {
-            margin: 0 $-margin-x var(--o-bs-spacer-3) calc(#{$-margin-x} + var(--o-bs-spacer-5));
+            --o-carousel-indicators-left: calc(#{$-margin-x} + var(--o-bs-spacer-5));
+            --o-carousel-indicators-right: #{$-margin-x};
         }
     }
 
@@ -1473,6 +1478,16 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
     .carousel-indicators,
     .o_carousel_pause {
         position: absolute;
+    }
+
+    /* Only take the needed width so the rest of the slide stays clickable. */
+    &:not(.s_carousel_controllers_indicators_outside) {
+        > .carousel-indicators {
+            left: var(--o-carousel-indicators-left, var(--o-bs-carousel-control-width));
+            right: var(--o-carousel-indicators-right, var(--o-bs-carousel-control-width));
+            max-width: fit-content;
+            margin-inline: auto;
+        }
     }
 
     .carousel-control-prev, .carousel-control-next {
@@ -1519,15 +1534,6 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
 
         .o_carousel_pause_icon {
             align-content: center;
-        }
-    }
-
-    /* Allow clicks to pass through the carousel control's wrapper, while
-       keeping the control indicators clickable. */
-    .carousel-indicators {
-        pointer-events: none;
-        > * {
-            pointer-events: auto;
         }
     }
 
