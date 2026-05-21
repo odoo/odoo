@@ -34,7 +34,7 @@ class AccountMoveLine(models.Model):
 
     def _sale_prepare_sale_line_values(self, order, price):
         # EXTENDS sale
-        # Add expense quantity to sales order line and update the sales order price because it will be charged to the customer in the end.
+        # Force cost-based reinvoiced expenses to a quantity of 1, unit price represents the full expense amount.
         res = super()._sale_prepare_sale_line_values(order, price)
         if self.expense_id:
             res.update({
@@ -43,7 +43,19 @@ class AccountMoveLine(models.Model):
                 'expense_ids': [Command.set(self.expense_id.ids)],
                 'analytic_distribution': self.analytic_distribution,
             })
-            if self.expense_id.product_id.reinvoice_policy == 'sales_price' and self.expense_id.product_id.standard_price:
+            if self.expense_id.product_id.reinvoice_policy == 'cost':
+                price_unit = self.company_currency_id._convert(
+                    self.balance,
+                    order.currency_id,
+                    order.company_id,
+                    self.date,
+                )
+                res.update({
+                    'product_uom_qty': 1,
+                    'price_unit': price_unit,
+                    'purchase_price': price_unit,
+                })
+            elif self.expense_id.product_id.reinvoice_policy == 'sales_price' and self.expense_id.product_id.standard_price:
                 res.update({
                     'product_uom_qty': self.expense_id.quantity,
                 })
