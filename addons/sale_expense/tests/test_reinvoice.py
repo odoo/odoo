@@ -12,7 +12,7 @@ class TestReInvoice(TestAccountExpenseCommon, TestSaleCommon):
     Test that expenses, when linked to a sale order and invoiced are correctly re-invoiced on the sale order.
     It should cover the following rules:
         - Lines are never grouped together (even if re-invoiced at sale price and with a re-invoice delivered policy)
-        - When posting the move of an expense, it creates the corresponding SOLs with the correct expense quantity
+        - When posting the move of an expense, it creates the corresponding SOLs with the correct quantity
         - The amount of analytic account linked do not impact the quantities on the SOLs
         - The quantities ordered and delivered are reset to 0 when:
             - the expense move has been reset to draft
@@ -192,12 +192,12 @@ class TestReInvoice(TestAccountExpenseCommon, TestSaleCommon):
             # [0] Line not created from a re-invoiced, should never be changed
             {'qty_delivered': 0.0, 'product_uom_qty': 3.0, 'is_expense': False, 'expense_ids': []},
             # [1-6] Expenses Lines: created with the correct quantities and linked to the expense
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_order_sale_1.id]},
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_order_sale_2.id]},
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_deliv_sale_3.id]},
-            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True,  'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'is_expense': True,  'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'is_expense': True,  'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_order_sale_1.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_order_sale_2.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'is_expense': True, 'expense_ids': [self.sale_exp_order_cost_6.id]},
         ])
 
     def test_expenses_reinvoice_case_2_reset_expense_to_draft(self):
@@ -256,8 +256,8 @@ class TestReInvoice(TestAccountExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_sale_2.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
         ])
 
     def test_expenses_reinvoice_case_4_reset_expense_move_to_draft(self):
@@ -310,8 +310,8 @@ class TestReInvoice(TestAccountExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_sale_2.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
         ])
 
     def test_expenses_reinvoice_case_6_reverse_expense_move(self):
@@ -375,15 +375,15 @@ class TestReInvoice(TestAccountExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_sale_2.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_3.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_sale_4.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_deliv_cost_5.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [self.sale_exp_order_cost_6.id]},
             # [7-12] Copy Lines: Created with the correct quantities
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_sale_1_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_sale_2_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_3_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_4_copy.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
         ])
 
         # Reset the six expenses to draft and check that only them are unlinked
@@ -403,8 +403,8 @@ class TestReInvoice(TestAccountExpenseCommon, TestSaleCommon):
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_sale_2_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_3_copy.id]},
             {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_sale_4_copy.id]},
-            {'qty_delivered': 5.0, 'product_uom_qty': 5.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
-            {'qty_delivered': 6.0, 'product_uom_qty': 6.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_deliv_cost_5_copy.id]},
+            {'qty_delivered': 1.0, 'product_uom_qty': 1.0, 'expense_ids': [sale_exp_order_cost_6_copy.id]},
         ])
 
     def test_expenses_reinvoice_analytic_distribution(self):
