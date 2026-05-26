@@ -1,9 +1,10 @@
 import { useLayoutEffect } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
 import { deduceURLfromText } from "@html_editor/main/link/utils";
-import { pyToJsLocale, jsToPyLocale } from "@web/core/l10n/utils";
+import { pyToJsLocale, jsToPyLocale, normalize } from "@web/core/l10n/utils";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
 import { rpc } from "@web/core/network/rpc";
+import { unique } from "@web/core/utils/arrays";
 import { escapeRegExp } from "@web/core/utils/strings";
 import { useService, useAutofocus } from "@web/core/utils/hooks";
 import { isVisible } from "@web/core/utils/ui";
@@ -33,9 +34,20 @@ import wUtils from "@website/js/utils";
 const WORD_SEPARATORS_REGEX =
     "([\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#\\$%&\\(\\)\\*\\+,\\-\\.\\/:;<=>\\?¿¡@\\[\\]\\^_`\\{\\|\\}~\\s]+|^|$)";
 
+// The most keywords worth setting for SEO purposes.
+const MAX_KEYWORDS = 10;
+
+const normalizeKeyword = (keyword) => keyword.replaceAll(/,+\s*/g, " ").trim();
+
+const includesKeyword = (keywords, keyword) =>
+    keywords.some((kw) => normalize(kw) === normalize(keyword));
+
 export const seoContext = proxy({
     description: "",
     keywords: [],
+    // The keywords saved or generated so far, kept or removed: generating again
+    // must not bring back those the user removed.
+    generatedKeywords: [],
     title: "",
     seoName: "",
     metaImage: "",
@@ -49,6 +61,23 @@ export const seoContext = proxy({
     checkedLinks: false,
     headingIssues: [],
 });
+
+export const addGeneratedKeywords = (seoContext, candidates) => {
+    for (const candidate of candidates) {
+        if (seoContext.keywords.length >= MAX_KEYWORDS) {
+            break;
+        }
+        const keyword = normalizeKeyword(candidate);
+        if (
+            keyword &&
+            !includesKeyword(seoContext.keywords, keyword) &&
+            !includesKeyword(seoContext.generatedKeywords, keyword)
+        ) {
+            seoContext.keywords.push(keyword);
+            seoContext.generatedKeywords.push(keyword);
+        }
+    }
+};
 
 const LINK_CHECK_BASE_OPTIONS = {
     method: "GET",
@@ -114,7 +143,7 @@ const checkLinkStatus = async (url, { useNoCorsFallback = false } = {}) => {
 
 const getSeo = async (self, onlyKeywords = false) => {
     const pageTextContentEl =
-        self.website.pageDocument.documentElement.querySelector("#wrap, main, body");
+        self.website.pageDocument.querySelector("main") || self.website.pageDocument.body;
     const lang = self.state.language || "en";
     const tagWeights = {
         h1: 5,
@@ -174,7 +203,7 @@ const getSeo = async (self, onlyKeywords = false) => {
 
         const keywords = Object.entries(wordCounts)
             .sort((a, b) => b[1] - a[1])
-            .slice(0, 20);
+            .slice(0, 100);
 
         for (let i = 0; i < keywords.length; i++) {
             for (let j = 0; j < keywords.length; j++) {
@@ -190,8 +219,7 @@ const getSeo = async (self, onlyKeywords = false) => {
         const sortedKeywords = keywords
             .sort((a, b) => b[1] - a[1])
             .filter((entry) => entry[1] > 0)
-            .map((entry) => entry[0])
-            .slice(0, 7);
+            .map((entry) => entry[0]);
         return sortedKeywords;
     };
 
@@ -215,10 +243,7 @@ const getSeo = async (self, onlyKeywords = false) => {
         return self.seoContext.title || self.seoContext.description || "";
     };
 
-    const keywords = extractKeywords();
-    if (keywords.length) {
-        self.seoContext.keywords = keywords;
-    }
+    addGeneratedKeywords(self.seoContext, extractKeywords());
     if (!onlyKeywords) {
         self.seoContext.title = htmlToTextContentInline(self.seoContext.defaultTitle);
         self.seoContext.description = extractDescription();
@@ -526,7 +551,7 @@ class Keyword extends Component {
     }
 }
 
-class MetaKeywords extends Component {
+export class MetaKeywords extends Component {
     static template = "website.MetaKeywords";
     static components = {
         Keyword,
@@ -541,9 +566,8 @@ class MetaKeywords extends Component {
         this.state = proxy({
             language: "",
             keyword: "",
+            noNewKeywords: false,
         });
-
-        this.maxKeywords = 10;
 
         onWillStart(async () => {
             this.languages = await rpc("/website/get_languages");
@@ -551,8 +575,10 @@ class MetaKeywords extends Component {
         });
     }
 
-    provideKeywords() {
-        getSeo(this, true);
+    async provideKeywords() {
+        const keywordCount = this.seoContext.keywords.length;
+        await getSeo(this, true);
+        this.state.noNewKeywords = this.seoContext.keywords.length === keywordCount;
     }
 
     onKeyup(ev) {
@@ -568,13 +594,13 @@ class MetaKeywords extends Component {
         );
     }
 
-    get isFull() {
-        return this.seoContext.keywords.length >= this.maxKeywords;
+    hasTooManyKeywords() {
+        return this.seoContext.keywords.length >= MAX_KEYWORDS;
     }
 
     addKeyword(keyword) {
-        keyword = keyword.replaceAll(/,\s*/gi, " ").trim();
-        if (keyword && !this.isFull && !this.seoContext.keywords.includes(keyword)) {
+        keyword = normalizeKeyword(keyword);
+        if (keyword && !includesKeyword(this.seoContext.keywords, keyword)) {
             this.seoContext.keywords.push(keyword);
             this.state.keyword = "";
         }
@@ -582,6 +608,14 @@ class MetaKeywords extends Component {
 
     removeKeyword(keyword) {
         this.seoContext.keywords = this.seoContext.keywords.filter((kw) => kw !== keyword);
+    }
+
+    removeAllKeywords() {
+        this.seoContext.keywords = [];
+    }
+
+    hasKeyword() {
+        return includesKeyword(this.seoContext.keywords, normalizeKeyword(this.state.keyword));
     }
 }
 
@@ -1212,13 +1246,16 @@ export class OptimizeSEODialog extends Component {
 
             this.canEditKeywords = "website_meta_keywords" in this.data;
             if (this.canEditKeywords) {
-                seoContext.keywords = this.data.website_meta_keywords
+                const keywords = this.data.website_meta_keywords
                     .split(",")
                     .map((el) => el.trim())
                     .filter(Boolean);
+                // Duplicates may have been saved, but the list needs unique keys.
+                seoContext.keywords = unique(keywords);
             } else {
                 seoContext.keywords = [];
             }
+            seoContext.generatedKeywords = [...seoContext.keywords];
         });
     }
 
