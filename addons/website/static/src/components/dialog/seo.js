@@ -32,9 +32,15 @@ import wUtils from "@website/js/utils";
 const WORD_SEPARATORS_REGEX =
     "([\\u2000-\\u206F\\u2E00-\\u2E7F'!\"#\\$%&\\(\\)\\*\\+,\\-\\.\\/:;<=>\\?¿¡@\\[\\]\\^_`\\{\\|\\}~\\s]+|^|$)";
 
+// The most keywords worth setting for SEO purposes.
+const MAX_KEYWORDS = 10;
+
 export const seoContext = proxy({
     description: "",
     keywords: [],
+    // The keywords generated so far, kept or removed: generating again must not
+    // bring back those the user removed.
+    generatedKeywords: [],
     title: "",
     seoName: "",
     metaImage: "",
@@ -189,8 +195,7 @@ const getSeo = async (self, onlyKeywords = false) => {
         const sortedKeywords = keywords
             .sort((a, b) => b[1] - a[1])
             .filter((entry) => entry[1] > 0)
-            .map((entry) => entry[0])
-            .slice(0, 7);
+            .map((entry) => entry[0]);
         return sortedKeywords;
     };
 
@@ -213,10 +218,16 @@ const getSeo = async (self, onlyKeywords = false) => {
         }
         return self.seoContext.title || self.seoContext.description || "";
     };
-
-    const keywords = extractKeywords();
-    if (keywords.length) {
-        self.seoContext.keywords = keywords;
+    const maxNewKeywords = MAX_KEYWORDS - self.seoContext.keywords.length;
+    if (maxNewKeywords > 0) {
+        const candidates = extractKeywords().filter(
+            (kw) =>
+                !self.seoContext.keywords.includes(kw) &&
+                !self.seoContext.generatedKeywords.includes(kw)
+        );
+        const newKeywords = candidates.slice(0, maxNewKeywords);
+        self.seoContext.keywords.push(...newKeywords);
+        self.seoContext.generatedKeywords.push(...newKeywords);
     }
     if (!onlyKeywords) {
         self.seoContext.title = htmlToTextContentInline(self.seoContext.defaultTitle);
@@ -525,7 +536,7 @@ class Keyword extends Component {
     }
 }
 
-class MetaKeywords extends Component {
+export class MetaKeywords extends Component {
     static template = "website.MetaKeywords";
     static components = {
         Keyword,
@@ -540,9 +551,8 @@ class MetaKeywords extends Component {
         this.state = proxy({
             language: "",
             keyword: "",
+            noNewKeywords: false,
         });
-
-        this.maxKeywords = 10;
 
         onWillStart(async () => {
             this.languages = await rpc("/website/get_languages");
@@ -550,8 +560,14 @@ class MetaKeywords extends Component {
         });
     }
 
-    provideKeywords() {
-        getSeo(this, true);
+    async provideKeywords() {
+        const keywordCount = this.seoContext.keywords.length;
+        await getSeo(this, true);
+        this.state.noNewKeywords = this.seoContext.keywords.length === keywordCount;
+    }
+
+    normalizeKeyword(keyword) {
+        return keyword.replaceAll(/,+\s*/g, " ").trim();
     }
 
     onKeyup(ev) {
@@ -567,13 +583,13 @@ class MetaKeywords extends Component {
         );
     }
 
-    get isFull() {
-        return this.seoContext.keywords.length >= this.maxKeywords;
+    hasTooManyKeywords() {
+        return this.seoContext.keywords.length >= MAX_KEYWORDS;
     }
 
     addKeyword(keyword) {
-        keyword = keyword.replaceAll(/,\s*/gi, " ").trim();
-        if (keyword && !this.isFull && !this.seoContext.keywords.includes(keyword)) {
+        keyword = this.normalizeKeyword(keyword);
+        if (keyword && !this.seoContext.keywords.includes(keyword)) {
             this.seoContext.keywords.push(keyword);
             this.state.keyword = "";
         }
@@ -581,6 +597,15 @@ class MetaKeywords extends Component {
 
     removeKeyword(keyword) {
         this.seoContext.keywords = this.seoContext.keywords.filter((kw) => kw !== keyword);
+    }
+
+    removeAllKeywords() {
+        this.seoContext.keywords = [];
+    }
+
+    hasKeyword() {
+        const keyword = this.normalizeKeyword(this.state.keyword);
+        return this.seoContext.keywords.includes(keyword);
     }
 }
 
@@ -596,7 +621,9 @@ class SEOPreview extends Component {
     setup() {
         this.website = useService("website");
         this.seoContext = proxy(seoContext);
-        this.favicon = `/web/image/website/${encodeURIComponent(this.website.currentWebsite.id)}/favicon`;
+        this.favicon = `/web/image/website/${encodeURIComponent(
+            this.website.currentWebsite.id
+        )}/favicon`;
     }
 
     get urlToBreadcrumbs() {
@@ -1205,6 +1232,7 @@ export class OptimizeSEODialog extends Component {
             this.hasSocialDefaultImage = this.data.has_social_default_image;
 
             this.canEditKeywords = "website_meta_keywords" in this.data;
+            seoContext.generatedKeywords = [];
             if (this.canEditKeywords) {
                 seoContext.keywords = this.data.website_meta_keywords
                     .split(",")
