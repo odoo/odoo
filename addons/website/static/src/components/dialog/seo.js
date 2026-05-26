@@ -40,6 +40,9 @@ export const seoContext = proxy({
     defaultTitle: "",
     updatedAlts: [],
     brokenLinks: [],
+    altAttributes: [],
+    // The page has translations not applied yet: its alts must not be edited.
+    hasDelayedTranslation: false,
 });
 
 const LINK_CHECK_BASE_OPTIONS = {
@@ -835,7 +838,6 @@ export class SeoChecks extends Component {
         } = this.website.currentWebsite;
         this.object = seoObject || mainObject;
         this.state = proxy({
-            altAttributes: [],
             checkingLinks: false,
             checkedLinks: false,
             counterLinks: 0,
@@ -843,11 +845,10 @@ export class SeoChecks extends Component {
         });
         this.imgUpdated = this.imgUpdated.bind(this);
         onWillStart(async () => {
-            this.state.altAttributes = await this.getAltAttributes();
+            this.seoContext.altAttributes = await this.getAltAttributes();
             this.seoContext.updatedAlts = [];
-            if (!this.props.isDefaultLang) {
-                this.hasDelayedTranslation = await fetchDelayedTranslations(path);
-            }
+            this.seoContext.hasDelayedTranslation =
+                !this.props.isDefaultLang && (await fetchDelayedTranslations(path));
         });
         onMounted(() => {
             if (this.props.isDefaultLang) {
@@ -858,7 +859,7 @@ export class SeoChecks extends Component {
 
     imgUpdated(img) {
         img.updated = true;
-        this.seoContext.updatedAlts = this.state.altAttributes.filter((img) => img.updated);
+        this.seoContext.updatedAlts = this.seoContext.altAttributes.filter((img) => img.updated);
     }
 
     async getAltAttributes() {
