@@ -391,6 +391,12 @@ h1, h2, h3, h4, h5, h6,
         /* Adaptive focus ring */
         --o-focus-ring-inner-color: var(--o-cc#{$index}-bg);
         --o-focus-ring-outer-color: var(--o-cc#{$index}-text);
+        .btn-primary {
+            @include o-add-gradient('o-cc#{$index}-btn-primary-gradient');
+        }
+        .btn-secondary {
+             @include o-add-gradient('o-cc#{$index}-btn-secondary-gradient');
+        }
     }
 }
 
