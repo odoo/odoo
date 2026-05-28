@@ -3896,6 +3896,38 @@ input[value*="data-oe-translation-source-sha"] {
     border-left-width: 0;
 }
 
+// "Bottom Shadow" theme option: focus shadow only on the bottom side of fields
+// using the Bootstrap focus shadow (inside a form or with `o_bs_focus_ring`).
+// Search bars and fields inside `o_no_bottom_focus_shadow` keep the default.
+@mixin o-input-bottom-focus-shadow($field, $color) {
+    #{$field} {
+        box-shadow: 0 $input-btn-focus-width $color;
+    }
+    // Field with attached buttons (e.g. show password): the shadow goes under
+    // the whole group.
+    .input-group:has(#{$field}) {
+        border-radius: $input-border-radius;
+        box-shadow: 0 $input-btn-focus-width $color;
+
+        #{$field} {
+            box-shadow: none;
+        }
+    }
+}
+
+@if o-website-value('input-focus-shadow') == 'bottom' {
+    $-field: ':is(form *, .o_bs_focus_ring):is(.form-control, .form-select):focus:not(.oe_search_box, .o_no_bottom_focus_shadow *)';
+
+    @include o-input-bottom-focus-shadow($-field, $input-btn-focus-color);
+    // Validation states (e.g. invalid required field) keep their color.
+    @each $state, $color in (valid: success, invalid: danger) {
+        @include o-input-bottom-focus-shadow(
+            '#{$-field}:is(.is-#{$state}, .was-validated :#{$state})',
+            rgba(var(--#{$prefix}#{$color}-rgb), $input-btn-focus-color-opacity)
+        );
+    }
+}
+
 .form-control:not(:focus):has(~ .input-group-text-subtle),
 .form-select:not(:focus):not(:hover):has(~ .input-group-text-subtle) {
     border-right-width: 0;
