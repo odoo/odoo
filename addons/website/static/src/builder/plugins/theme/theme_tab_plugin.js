@@ -108,6 +108,7 @@ export class ThemeTabPlugin extends Plugin {
             ChangeColorPaletteAction,
             CustomizeWebsiteFontFamilyAction,
             CustomizeWebsiteFontWeightAction,
+            CustomizeInputFocusShadowAction,
             EditCustomCodeAction,
             ConfigureApiKeyAction,
         },
@@ -421,6 +422,13 @@ export class ConfigureApiKeyAction extends BuilderAction {
     async apply() {
         const apiKey = await this.services.google_maps.getGMapsAPIKey(false);
         this.dependencies.googleMapsOption.configureGMapsAPI(apiKey);
+    }
+}
+
+export class CustomizeInputFocusShadowAction extends CustomizeWebsiteVariableAction {
+    static id = "customizeInputFocusShadow";
+    async clean(context) {
+        await this.apply({ ...context, value: "null" });
     }
 }
 
