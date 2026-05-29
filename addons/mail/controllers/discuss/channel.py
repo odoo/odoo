@@ -108,9 +108,14 @@ class DiscussChannelWebclientController(WebclientController):
             channel.message_post(body=notification, subtype_xmlid="mail.mt_important_notification")
 
     @store_handler("/discuss/channel/messages", audience="everyone", readonly=False)
-    def store_get_discuss_channel_messages(self, store: Store, channel_id, fetch_params=None, is_prefetch=False):
+    def store_get_discuss_channel_messages(
+        self, store: Store, channel_id, fetch_params=None, is_prefetch=False, around_unread=False,
+    ):
         channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
         if channel:
+            # The client may not know the separator yet: it fetches the channel in a parallel request.
+            if around_unread and channel.self_member_id:
+                fetch_params = {**(fetch_params or {}), "around": channel.self_member_id.new_message_separator}
             messages = self._resolve_messages(
                 store,
                 thread=channel,

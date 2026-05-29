@@ -1128,6 +1128,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             "DataResponse": [
                 {
                     "_resolve": True,
+                    "around": channel.with_user(user_0).self_member_id.new_message_separator,
                     "id": 1,
                     "messages": [self.message_0.id, first_message.id],
                 },

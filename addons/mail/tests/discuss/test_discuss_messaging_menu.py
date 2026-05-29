@@ -65,6 +65,40 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
         self.assertEqual(set(counter_ids_by_tab["channel"]) & test_ids, set(tab_channels.ids))
 
     @users("employee")
+    def test_messaging_menu_load_more_tab_of_channel(self):
+        self.authenticate(self.env.user.login, self.env.user.login)
+        opened, unread, read, not_joined = (
+            self.env["discuss.channel"]
+            .with_user(self.user_admin)
+            .create(
+                [{"name": name, "channel_type": "channel"} for name in ("opened", "unread", "read", "not joined")],
+            )
+        )
+        (opened | unread | read)._add_members(users=self.env.user)
+        unread.message_post(body="Hey", message_type="comment")
+        params = {
+            "channel_id": opened.id,
+            "exclude_ids": opened.ids,
+            "filter_ids_by_tab_id": {"chat": [], "channel": ["channel_unread"]},
+            "limit": 20,
+        }
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/mail/messaging_menu/discuss.channel/load_more", params, 1]]},
+        )
+        [response] = data["DataResponse"]
+        self.assertEqual(response["tab_id"], "channel")
+        test_ids = set((opened | unread | read | not_joined).ids)
+        self.assertEqual(set(response["channels"]) & test_ids, set(unread.ids))
+        # No given tab contains the channel: the client loads the tab itself.
+        params["channel_id"] = not_joined.id
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/mail/messaging_menu/discuss.channel/load_more", params, 1]]},
+        )
+        self.assertEqual(data["DataResponse"], [{"_resolve": True, "id": 1}])
+
+    @users("employee")
     def test_messaging_menu_load_more_drafts_first(self):
         self.authenticate(self.env.user.login, self.env.user.login)
         draft, recent = self.env["discuss.channel"].with_user(self.user_admin).create(

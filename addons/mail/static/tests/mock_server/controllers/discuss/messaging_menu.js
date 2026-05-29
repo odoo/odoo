@@ -252,7 +252,26 @@ registerStoreHandler(
         const DiscussChannel = this.env["discuss.channel"];
         /** @type {import("mock_models").DiscussChannelMember} */
         const DiscussChannelMember = this.env["discuss.channel.member"];
-        const { tab_id, filter_ids, exclude_ids, limit, search_term, draft_ids = [] } = params;
+        const { exclude_ids, limit, search_term, draft_ids = [] } = params;
+        let { tab_id, filter_ids } = params;
+        if (tab_id === undefined) {
+            const { channel_id, filter_ids_by_tab_id = {} } = params;
+            tab_id = Object.keys(filter_ids_by_tab_id).find(
+                (tab) =>
+                    DiscussChannel.search_count([
+                        ["id", "=", channel_id],
+                        ..._resolve_self_member_domain.call(
+                            this,
+                            _get_menu_tab_full_domain(this.env, tab)
+                        ),
+                    ]) > 0
+            );
+            if (!tab_id) {
+                store.resolve_data_request();
+                return;
+            }
+            filter_ids = filter_ids_by_tab_id[tab_id];
+        }
         const channelDomain = _get_menu_tab_full_domain(this.env, tab_id, filter_ids);
         if (exclude_ids?.length) {
             channelDomain.push(["id", "not in", exclude_ids]);
@@ -290,9 +309,10 @@ registerStoreHandler(
         }
         store.add_channels_last_message = true;
         store.add_channels_last_needaction = true;
-        store.resolve_data_request((r) =>
-            r.many("channels", [], { value: DiscussChannel.browse(channelIds) })
-        );
+        store.resolve_data_request((r) => {
+            r.attr("tab_id", tab_id);
+            r.many("channels", [], { value: DiscussChannel.browse(channelIds) });
+        });
     },
     { audience: "everyone" }
 );

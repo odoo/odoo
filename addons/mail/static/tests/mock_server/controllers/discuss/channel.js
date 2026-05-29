@@ -115,8 +115,17 @@ registerStoreHandler(
         /** @type {import("mock_models").MailMessage} */
         const MailMessage = this.env["mail.message"];
         const channel = this.env["discuss.channel"].browse(params.channel_id);
+        const fetchParams = { ...params.fetch_params };
+        if (params.around_unread) {
+            const [selfMember] = this.env["discuss.channel.member"].browse(
+                channel[0]?.self_member_id
+            );
+            if (selfMember) {
+                fetchParams.around = selfMember.new_message_separator;
+            }
+        }
         const messages = _resolve_messages.call(this, store, {
-            ...params.fetch_params,
+            ...fetchParams,
             domain: [],
             thread: channel,
         });

@@ -188,8 +188,8 @@ export class Thread extends Record {
     /** @type {integer|undefined} */
     followersCount;
     messagesLoader = new ListLoader({
-        fetch: ({ routeParams, ...fetchParams }) =>
-            this.fetchMessages({ fetchParams, routeParams }),
+        fetch: (params) =>
+            this.fetchMessages({ fetchParams: params, routeParams: params.routeParams }),
         getKnownIds: () => this.persistentMessages.map(({ id }) => id),
         Plugins: [LoadAroundPlugin],
     });
@@ -458,7 +458,11 @@ export class Thread extends Record {
         const { promise, resolve } = Promise.withResolvers();
         this.fetchMessagesPromise = promise;
         try {
-            const { messages } = await this.fetchMessagesData({ fetchParams, routeParams });
+            const { around, messages } = await this.fetchMessagesData({ fetchParams, routeParams });
+            if (around !== undefined) {
+                // The server may center the page on another message, see `around_unread`.
+                fetchParams.around = around;
+            }
             this.loadingFailedError = undefined;
             this.hasLoadingFailed = false;
             return messages.reverse();

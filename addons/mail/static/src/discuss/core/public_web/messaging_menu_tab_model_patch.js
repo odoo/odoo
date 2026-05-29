@@ -7,6 +7,18 @@ import { patch } from "@web/core/utils/patch";
 /** Local storage key of `DiscussChannel.draftPreview`. */
 const DRAFT_PREVIEW_KEY = /^discuss\.channel,(\d+):draftPreview$/;
 
+/** Drafts only live in this browser: the server needs their ids to load them first. */
+export function getDraftChannelIds() {
+    const draftIds = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const id = localStorage.key(i).match(DRAFT_PREVIEW_KEY)?.[1];
+        if (id) {
+            draftIds.push(Number(id));
+        }
+    }
+    return draftIds;
+}
+
 /** @type {import("models").MessagingMenuTab} */
 const messagingMenuTabPatch = {
     setup() {
@@ -71,19 +83,19 @@ const messagingMenuTabPatch = {
     },
 
     /** @override */
-    _fetchPage(filterIds, params) {
+    async _fetchPage(filterIds, params) {
         if (this.recordType !== "discuss.channel") {
             return super._fetchPage(...arguments);
         }
-        // Drafts only live in this browser: the server needs their ids to load them first.
-        const draftIds = [];
-        for (let i = 0; i < localStorage.length; i++) {
-            const id = localStorage.key(i).match(DRAFT_PREVIEW_KEY)?.[1];
-            if (id) {
-                draftIds.push(Number(id));
+        const prefetch = this.store.messagingMenu.channelTabPrefetch;
+        if (prefetch && !params.search_term) {
+            this.store.messagingMenu.channelTabPrefetch = undefined;
+            const page = await prefetch;
+            if (page?.tab_id === this.id && String(page.filterIds) === String(filterIds)) {
+                return page.channels;
             }
         }
-        return super._fetchPage(filterIds, { ...params, draft_ids: draftIds });
+        return super._fetchPage(filterIds, { ...params, draft_ids: getDraftChannelIds() });
     },
 };
 patch(MessagingMenuTab.prototype, messagingMenuTabPatch);

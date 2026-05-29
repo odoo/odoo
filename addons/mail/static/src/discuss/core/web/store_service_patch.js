@@ -2,10 +2,25 @@ import { Store } from "@mail/core/common/store_plugin";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 import { compareDatetime } from "@mail/utils/common/misc";
 
+import { router } from "@web/core/browser/router";
 import { patch } from "@web/core/utils/patch";
 
 /** @type {import("models").Store} */
 const StorePatch = {
+    initialize() {
+        super.initialize(...arguments);
+        if (!this.discuss.isActive) {
+            return;
+        }
+        // Same fallback as `DiscussClientAction.getActiveId`.
+        const activeId =
+            router.current.active_id ?? (this.ui.isSmall() ? undefined : this.discuss.lastActiveId);
+        const channelId = /^discuss\.channel_(\d+)$/.exec(activeId)?.[1];
+        if (channelId) {
+            this["discuss.channel"].fetchForDiscussApp(parseInt(channelId));
+            this.messagingMenu.prefetchChannelTab(parseInt(channelId));
+        }
+    },
     /** @returns {import("models").DiscussChannel[]} */
     getSelfImportantChannels() {
         return this.getSelfRecentChannels().filter((channel) => channel.importantCounter > 0);

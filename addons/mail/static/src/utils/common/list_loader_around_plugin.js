@@ -15,7 +15,8 @@ import {
  *
  * @typedef {Object} ListLoaderAroundParams
  * @property {number} [after] id of the record the page is newer than
- * @property {number} [around] id of the record the page is centered on (included)
+ * @property {number} [around] id of the record the page is centered on (included). `fetch` sets
+ *  it to the record the server centered the page on, when that one differs.
  * @property {number} [before] id of the record the page is older than
  */
 
@@ -69,7 +70,7 @@ export class LoadAroundPlugin extends ListLoaderPlugin {
         if (anchor !== undefined) {
             // Records up to the anchor (included) fill one half, newer ones the other.
             const half = Math.floor(limit / 2);
-            const olderCount = records.filter(({ id }) => id <= anchor).length;
+            const olderCount = records.filter(({ id }) => id <= params.around).length;
             older = getLoadedStatus(olderCount, half);
             newer = getLoadedStatus(records.length - olderCount, half);
         }

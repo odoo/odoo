@@ -639,6 +639,69 @@ export class DiscussChannel extends Record {
             );
     }
 
+    /**
+     * Fetches what the discuss app shows for the channel before the app is mounted, in two
+     * parallel requests. The channel and its members come with the store initialization, so the
+     * header and the sidebar don't wait for the messages, which take longer to build. The
+     * messages around the unread separator come in the second request: the separator is not
+     * known yet, so the server centers the messages on it.
+     *
+     * @param {number} channelId
+     */
+    static async fetchForDiscussApp(channelId) {
+        const channelPromise = Promise.all([
+            this.getOrFetch(channelId),
+            this.store.fetchStoreData("/discuss/channel/members", { channel_id: channelId }),
+        ]);
+        // Let the other `initialize` overrides add their data, then send it and the messages in
+        // two requests.
+        await Promise.resolve();
+        const sendNow = () => {
+            this.store._fetchStoreDataDebounced.cancel();
+            this.store._flushFetchStoreData();
+        };
+        sendNow();
+        const messagesPromise = this.store.fetchStoreData(
+            "/discuss/channel/messages",
+            {
+                channel_id: channelId,
+                around_unread: true,
+                fetch_params: { limit: this.store.FETCH_LIMIT * 2 },
+            },
+            { readonly: false, requestData: true }
+        );
+        sendNow();
+        // Handled by the thread load below, unless the channel can't be loaded.
+        messagesPromise.catch(() => {});
+        let channel;
+        try {
+            [channel] = await channelPromise;
+        } catch {
+            // Silent: the app fetches its data on mount.
+            return;
+        }
+        if (!channel) {
+            return;
+        }
+        channel.fetchMembersState = "fetched";
+        // The page is split on the separator the server read, which differs from this one if the
+        // channel is read elsewhere in the meantime. The thread is loading until the messages
+        // arrive: the load done on mount waits for this one instead of fetching again. The
+        // messages are shown after the next frame, else the first render of the app could wait
+        // for them.
+        channel.thread.prefetchedMessagesData = messagesPromise.then(async (data) => {
+            await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+            return data;
+        });
+        try {
+            await channel.thread.loadAround({
+                messageId: channel.self_member_id?.new_message_separator,
+            });
+        } finally {
+            channel.thread.prefetchedMessagesData = undefined;
+        }
+    }
+
     async fetchChannelMembers() {
         if (this.fetchMembersState === "pending") {
             return;
