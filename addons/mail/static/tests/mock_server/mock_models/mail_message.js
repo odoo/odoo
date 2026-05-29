@@ -715,7 +715,7 @@ export class MailMessage extends models.ServerModel {
             const messages = messagesAfter
                 .concat(messagesBefore.reverse())
                 .sort((m1, m2) => m2.id - m1.id);
-            return { ...res, messages };
+            return { ...res, around, messages };
         }
         if (before) {
             domain.push(["id", "<", before]);
