@@ -1818,7 +1818,7 @@ class Website(Home):
                 record.with_context(delay_translations=self._get_delay_translations()).write({link['field']: new_html_content})
 
     @http.route(['/website/get_seo_data'], type='jsonrpc', auth="user", website=True, replica=True)
-    def get_seo_data(self, res_id, res_model):
+    def get_seo_data(self, res_id, res_model, main_object_id=None, main_object_model=None):
         """
         Fetch SEO metadata for a given record.
 
@@ -1831,15 +1831,21 @@ class Website(Home):
         Args:
             res_id (int): ID of the record to fetch metadata for.
             res_model (str): Model name of the record (e.g. ``website.page``).
+            main_object_id (int, optional): ID of the main object of the page,
+                which may differ from the record (e.g. an event for one of its
+                menus).
+            main_object_model (str, optional): Model name of the main object.
 
         Returns:
             dict: A mapping of SEO data including:
                 - `lang` (object): Current language (object with at least `code` and `name`).
                 - `multi_lang` (bool): Whether the website supports multiple languages.
                 - `can_edit_seo` (bool): Whether the current user can edit SEO fields.
-                - `website_is_published` (bool, optional): Page publication status (for website pages).
+                - `website_is_published` (bool, optional): Publication status of the main object,
+                  if it can be published.
                 - `website_indexed` (bool, optional): Whether the page is indexed (for website pages).
                 - `website_id` (int, optional): ID of the related website (for website pages).
+                - `visibility` (str, optional): Who can see the page (for website pages).
                 - `website_meta_title` (str): Title for SEO.
                 - `website_meta_description` (str): Description for SEO.
                 - `website_meta_keywords` (str): Keywords for SEO.
@@ -1876,8 +1882,10 @@ class Website(Home):
             'default_lang_code': self.env.website.default_lang_id.code,
             'can_edit_seo': True,
         }
-        if res_model == 'website.page':
-            res["website_is_published"] = record.website_published
+        if main_object_id and main_object_model in request.env:
+            main_object = request.env[main_object_model].browse(main_object_id)
+            if 'website_published' in main_object and main_object.has_access('read'):
+                res['website_is_published'] = main_object.website_published
 
         try:
             self.env.website._check_user_can_modify(record)
@@ -1889,7 +1897,7 @@ class Website(Home):
         # Basic field values
         base_fields = ['website_meta_og_img']
         if res_model == "website.page":
-            base_fields.extend(['website_indexed', 'website_id'])
+            base_fields.extend(['website_indexed', 'website_id', 'visibility'])
         res.update(record.read(base_fields)[0])
 
         # Translatable fields

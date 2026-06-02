@@ -1,13 +1,14 @@
 import { useLayoutEffect } from "@web/owl2/utils";
 import { _t } from "@web/core/l10n/translation";
 import { deduceURLfromText } from "@html_editor/main/link/utils";
-import { pyToJsLocale, jsToPyLocale } from "@web/core/l10n/utils";
+import { pyToJsLocale, jsToPyLocale, formatList } from "@web/core/l10n/utils";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
 import { rpc } from "@web/core/network/rpc";
 import { escapeRegExp } from "@web/core/utils/strings";
 import { useService, useAutofocus } from "@web/core/utils/hooks";
 import { isVisible } from "@web/core/utils/ui";
 import { CheckBox } from "@web/core/checkbox/checkbox";
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { MediaDialog } from "@html_editor/main/media/media_dialog/media_dialog";
 import { getMimetype } from "@html_editor/utils/image";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
@@ -702,6 +703,9 @@ export class TitleDescription extends Component {
         seoNameHelp: t.string(),
         seoNameDefault: t.string().optional(),
         isIndexed: t.boolean(),
+        isPublished: t.boolean().optional(),
+        visibility: t.string().optional(),
+        openPageProperties: t.function(),
         defaultTitle: t.string(),
         previewDescription: t.string(),
         url: t.string(),
@@ -714,6 +718,9 @@ export class TitleDescription extends Component {
     setup() {
         this.seoContext = proxy(seoContext);
         this.website = useService("website");
+        this.canOpenPageProperties = useService("website_custom_menus")
+            .get("website.menu_page_properties")
+            .isDisplayed(this.env);
         useAutofocus({ ref: this.autofocusRef });
 
         this.state = proxy({
@@ -748,6 +755,22 @@ export class TitleDescription extends Component {
     //--------------------------------------------------------------------------
     // Getters
     //--------------------------------------------------------------------------
+
+    get visibilityWarning() {
+        const reasons = [];
+        if (this.props.isPublished === false) {
+            reasons.push(_t("unpublished"));
+        }
+        if (this.props.visibility && this.props.visibility !== "public") {
+            reasons.push(_t("restricted to some visitors"));
+        }
+        if (!this.props.isIndexed) {
+            reasons.push(_t("hidden from search engines"));
+        }
+        return reasons.length
+            ? _t("This page is %(reasons)s.", { reasons: formatList(reasons) })
+            : "";
+    }
 
     get seoNameUrl() {
         return this.previousSeoName || this.props.seoNameDefault;
@@ -1156,6 +1179,7 @@ export class OptimizeSEODialog extends Component {
         this.website = useService("website");
         this.dialogs = useService("dialog");
         this.orm = useService("orm");
+        this.websiteCustomMenus = useService("website_custom_menus");
 
         this.title = _t("Search Engine Optimization");
         this.saveButton = _t("Save");
@@ -1176,6 +1200,8 @@ export class OptimizeSEODialog extends Component {
             this.data = await rpc("/website/get_seo_data", {
                 res_id: this.object.id,
                 res_model: this.object.model,
+                main_object_id: mainObject.id,
+                main_object_model: mainObject.model,
             });
 
             if (this.data.multi_lang) {
@@ -1241,6 +1267,58 @@ export class OptimizeSEODialog extends Component {
             } else {
                 seoContext.keywords = [];
             }
+            this.initialSeoState = JSON.stringify(this.getEditableSeoState());
+        });
+    }
+
+    getEditableSeoState() {
+        return {
+            title: seoContext.title,
+            description: seoContext.description,
+            seoName: seoContext.seoName,
+            metaImage: seoContext.metaImage,
+            keywords: seoContext.keywords,
+        };
+    }
+
+    /**
+     * Whether saving would write anything: the page images, videos and broken
+     * links are only written when the user changed them.
+     */
+    isDirty() {
+        return (
+            JSON.stringify(this.getEditableSeoState()) !== this.initialSeoState ||
+            seoContext.altAttributes.some((img) => img.updated) ||
+            seoContext.videoDescriptionAttributes.some((video) => video.updated) ||
+            seoContext.brokenLinks.some(
+                (link) => link.oldLink !== link.newLink || link.remove === true
+            )
+        );
+    }
+
+    openPageProperties() {
+        const openPageProperties = () =>
+            this.websiteCustomMenus.open({ xmlid: "website.menu_page_properties" });
+        if (!this.isDirty()) {
+            this.props.close();
+            openPageProperties();
+            return;
+        }
+        this.dialogs.add(ConfirmationDialog, {
+            title: _t("Unsaved changes"),
+            body: _t("You made changes to your page's SEO settings, do you want to save them?"),
+            confirmLabel: _t("Save and go to Page Properties"),
+            cancelLabel: _t("Go back"),
+            confirm: async () => {
+                await this.save();
+                // Saving reloads the page, which closes every dialog: open the
+                // properties once the page is loaded.
+                const pageLoaded = Promise.withResolvers();
+                this.website.isNavigatingToAnotherPage = pageLoaded;
+                await pageLoaded.promise;
+                await openPageProperties();
+            },
+            cancel: () => {},
         });
     }
 

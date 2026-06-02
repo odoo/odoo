@@ -265,6 +265,10 @@
 <t t-name="website.TitleDescription">
     <section>
         <div t-if="this.props.canEditSeo" class="o_seo_overview d-flex flex-wrap align-items-stretch gap-2 mb-4 border-bottom bg-100">
+            <div t-if="this.visibilityWarning" class="alert alert-warning w-100 mb-0 px-2 py-1" role="alert">
+                <span t-out="this.visibilityWarning"/>
+                <button t-if="this.canOpenPageProperties" type="button" class="btn btn-link alert-link text-decoration-underline px-1" t-on-click="() => this.props.openPageProperties()">Go to page properties</button>
+            </div>
             <div t-if="!this.seoContext.hasNoImageWarning" class="alert alert-danger d-flex align-items-center gap-2 mb-0 py-1 px-2 small">
                 <i class="oi oi-sm" data-icon="warning" role="img" aria-hidden="true"/>
                 <span>Images Descriptions</span>
@@ -384,6 +388,9 @@
             seoNameHelp="this.seoNameHelp"
             seoNameDefault="this.seoNameDefault"
             isIndexed="this.isIndexed"
+            isPublished="this.data.website_is_published"
+            visibility="this.data.visibility"
+            openPageProperties="() => this.openPageProperties()"
             defaultTitle="this.defaultTitle"
             previewDescription="this.previewDescription"
             url="this.url"/>
