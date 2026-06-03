@@ -2,7 +2,15 @@ import { describe, expect, test } from "@odoo/hoot";
 import { click, fill, press, queryFirst, queryOne, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { animationFrame, mockUserAgent, tick } from "@odoo/hoot-mock";
 import { markup } from "@odoo/owl";
-import { contains, dataURItoBlob, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    dataURItoBlob,
+    mockVisualViewport,
+    onRpc,
+    patchWithCleanup,
+    resizeVisualViewport,
+} from "@web/../tests/web_test_helpers";
+import { browser } from "@web/core/browser/browser";
 import { setupEditor } from "../_helpers/editor";
 import { cleanLinkArtifacts, unformat } from "../_helpers/format";
 import { getContent, setContent, setSelection } from "../_helpers/selection";
@@ -175,6 +183,22 @@ describe("should open a popover", () => {
         await click(".o-we-linkpopover .o_we_edit_link");
         await animationFrame();
         expect.verifySteps(["scrollTo o_bottom_sheet_rail"]);
+    });
+    test.tags("mobile");
+    test("bottom sheet goes back to its position when the viewport is resized (mobile)", async () => {
+        mockUserAgent("android");
+        const visualViewport = mockVisualViewport();
+        await setupEditor('<p>this is a <a href="http://test.test/">li[]nk</a></p>');
+        await waitFor(".o_bottom_sheet.o_bottom_sheet_snapping .o-we-linkpopover");
+        const rail = queryOne(".o_bottom_sheet_rail");
+        const scrollTop = rail.scrollTop;
+
+        // The keyboard toggle moves the sheet, and the default viewport change
+        // handler disables the snapping.
+        rail.scrollTop = scrollTop - 20;
+        await resizeVisualViewport(visualViewport, browser.innerHeight - 300);
+        expect(".o_bottom_sheet").toHaveClass("o_bottom_sheet_snapping");
+        expect(rail.scrollTop).toBe(scrollTop);
     });
 });
 
