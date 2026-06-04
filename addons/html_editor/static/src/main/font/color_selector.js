@@ -84,6 +84,7 @@ export class ColorSelector extends Component {
                 ref: colorPickerRef,
                 role: "dialog",
                 useBottomSheet: this.env.services.ui.isSmall && hasTouch(),
+                withUnfocus: true,
             }
         );
         useDropdownAutoVisibility(this.env.overlayState, colorPickerRef);
