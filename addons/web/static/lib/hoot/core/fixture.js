@@ -212,7 +212,9 @@ export class HootFixtureElement extends HTMLElement {
                 continue;
             }
             this._iframes.set(iframe, waitForIframe(iframe));
-            _setupEventActions(iframe.contentWindow);
+            if (iframe.contentDocument) {
+                _setupEventActions(iframe.contentWindow);
+            }
         }
         for (const iframe of toRemove) {
             this._iframes.delete(iframe);

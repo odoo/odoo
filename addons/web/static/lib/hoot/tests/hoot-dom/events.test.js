@@ -2243,6 +2243,12 @@ describe(parseUrl(import.meta.url), () => {
         expect.verifySteps(["click"]);
     });
 
+    test("iframes with an opaque origin can be mounted", async () => {
+        await mountForTest(/* xml */ `<iframe sandbox="" srcdoc="content"></iframe>`);
+
+        expect("iframe").toHaveCount(1);
+    });
+
     test("synthetic event handlers are not cleaned up between tests", async () => {
         await mountForTest(
             class extends Component {
