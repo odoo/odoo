@@ -13,7 +13,7 @@ from odoo import api, fields, models, _
 from odoo.addons.web.controllers.utils import clean_action
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_is_zero, SQL, format_datetime
+from odoo.tools import SQL, format_datetime
 from odoo.tools.misc import OrderedSet, format_date, groupby as tools_groupby, topological_sort
 
 from odoo.addons.stock.models.stock_move import PROCUREMENT_PRIORITIES
@@ -987,8 +987,6 @@ class MrpProduction(models.Model):
     def _change_producing(self):
         if self.state in ['draft', 'cancel'] or (self.state == 'done' and self.is_locked):
             return False
-        if self.product_tracking == 'serial' and self.lot_producing_ids and float_is_zero(self.qty_producing, precision_digits=0):
-            self.qty_producing = len(self.lot_producing_ids)
         productions_bypass_qty_producting = self.env['mrp.production']
         if not self.env.context.get('barcode_view'):
             productions_bypass_qty_producting = self.filtered(lambda p:
@@ -1023,10 +1021,9 @@ class MrpProduction(models.Model):
 
     @api.onchange('lot_producing_ids')
     def _onchange_lot_producing(self):
-        if self._change_producing():
-            res = self._can_produce_serial_numbers()
-            if res is not True:
-                return res
+        res = self._can_produce_serial_numbers()
+        if res is not True:
+            return res
 
     @api.onchange('state')
     def _onchange_date_start(self):
@@ -1517,9 +1514,6 @@ class MrpProduction(models.Model):
         self.move_byproduct_ids.picked = True
 
     def _set_qty_producing(self, mark_moves_picked=True):
-        if self.product_tracking == 'serial' and self.lot_producing_ids and float_is_zero(self.qty_producing, precision_digits=0):
-            self.qty_producing = self.product_id.uom_id._compute_quantity(len(self.lot_producing_ids), self.uom_id, rounding_method='HALF-UP')
-
         moves = self.move_finished_ids
         if not self.env.context.get('skip_raw_moves'):
             moves |= self.move_raw_ids
@@ -1649,6 +1643,9 @@ class MrpProduction(models.Model):
 
     def set_qty_producing(self):
         self.ensure_one()
+        # Assigning lots/serials alone must not start the production (nor drop the components' reservation)
+        if self.lot_producing_ids and self.uom_id.is_zero(self.qty_producing):
+            return
         self._set_qty_producing(False)
 
     def action_view_mrp_production_childs(self):
@@ -1752,8 +1749,6 @@ class MrpProduction(models.Model):
         elif self.product_tracking == 'serial':
             if self.product_qty == 1 and not self.lot_producing_ids:
                 self.lot_producing_ids = [Command.create(self._prepare_stock_lot_values())]
-                self.qty_producing = 1
-                (workorder or self).set_qty_producing()
                 if self.picking_type_id.auto_print_generated_mrp_lot:
                     return self._autoprint_generated_lots(self.lot_producing_ids)
                 return
@@ -2427,15 +2422,13 @@ class MrpProduction(models.Model):
                 production.set_qty_producing()
             if production.product_tracking not in ['lot', 'serial']:
                 continue
-            if production.lot_producing_ids:
-                if production.product_tracking == 'serial' and production.qty_producing and int(production.qty_producing) != len(production.lot_producing_ids):
-                    raise UserError(_("Please specify the produced serial numbers."))
-                if production.product_tracking == 'serial' and not production.qty_producing:
-                    production.set_qty_producing()
-                continue
             if not production.qty_producing:
                 production.qty_producing = production.product_qty - production.qty_produced
                 production.set_qty_producing()
+            if production.lot_producing_ids:
+                if production.product_tracking == 'serial' and production.qty_producing and int(production.qty_producing) != len(production.lot_producing_ids):
+                    raise UserError(_("Please specify the produced serial numbers."))
+                continue
             if production.product_tracking == 'lot':
                 production.lot_producing_ids = [Command.create(production._prepare_stock_lot_values())]
             else:
