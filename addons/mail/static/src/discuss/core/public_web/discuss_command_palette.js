@@ -164,6 +164,7 @@ export class DiscussCommandPalette {
         const channels = [...this.store["discuss.channel"].records.values()]
             .filter(
                 (channel) =>
+                    !channel.isTransient &&
                     channel.channel_type &&
                     channel.channel_type !== "chat" &&
                     channel.displayName &&
