@@ -195,6 +195,18 @@ class PaymentProvider(models.Model):
 
     # === BUSINESS METHODS === #
 
+    def _get_currency_decimals(self, currency):
+        """Override of `payment` to apply Mercado Pago's exceptions to the ISO 4217 decimals.
+
+        :param res.currency currency: The given currency.
+        :return: The number of decimals.
+        :rtype: int
+        """
+        decimals = super()._get_currency_decimals(currency)
+        if self.code == "mercado_pago":
+            decimals = const.CURRENCY_DECIMALS.get(currency.name, decimals)
+        return decimals
+
     @api.model
     def _find_available_providers(self, *args, is_validation=False, report=None, **kwargs):
         """Override of `payment` to filter out Mercado Pago providers for validation operations."""

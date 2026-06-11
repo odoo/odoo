@@ -104,7 +104,7 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
             tx = self._create_transaction(
                 "dummy",
                 operation="online_direct",
-                amount=15,
+                amount=15.55,
                 currency_id=currency.id,
                 reference=f"test_{currency_code}",
             )
@@ -115,7 +115,7 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
                 return_value={"id": "cus_1234567890ABCDE"},
             ):
                 data["payment_intent"] = tx._stripe_prepare_payment_intent_payload()
-            tx._validate_amount(data)
+            tx.with_context(payment_safe_write=True)._validate_amount(data)
             self.assertNotEqual(tx.state, "error")
 
     def test_extract_token_values_maps_fields_correctly(self):

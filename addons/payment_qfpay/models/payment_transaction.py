@@ -65,7 +65,7 @@ class PaymentTransaction(models.Model):
         if self.provider_code != "qfpay":
             return super()._get_specific_processing_values(processing_values)
 
-        txamt = str(payment_utils.to_minor_currency_units(self.amount, self.currency_id))
+        txamt = str(self.provider_id._to_minor_currency_units(self.amount, self.currency_id))
         base_return_url = urljoin(self.provider_id.get_base_url(), const.PAYMENT_RETURN_ROUTE)
         return_url = f"{base_return_url}?{urlencode({'out_trade_no': self.reference})}"
         payload = {
@@ -166,7 +166,7 @@ class PaymentTransaction(models.Model):
             return super()._extract_amount_data(payment_data)
 
         return {
-            "amount": payment_utils.to_major_currency_units(
+            "amount": self.provider_id._to_major_currency_units(
                 float(payment_data["txamt"]), self.currency_id
             ),
             "currency_code": payment_data["txcurrcd"],

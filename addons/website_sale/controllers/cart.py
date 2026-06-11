@@ -8,7 +8,6 @@ from odoo.http import request, route
 from odoo.tools import consteq
 from odoo.tools.image import image_data_uri
 
-from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.controllers.portal import PaymentPortal
 from odoo.addons.sale.controllers.portal import CustomerPortal
 from odoo.addons.website_sale.controllers.main import WebsiteSale
@@ -357,7 +356,7 @@ class Cart(PaymentPortal):
         payment_form_values.update({
             "payment_access_token": payment_form_values.pop("access_token"),  # Rename the key.
             # Do not include delivery related lines
-            "minor_amount": payment_utils.to_minor_currency_units(
+            "minor_amount": self.env["payment.provider"]._to_minor_currency_units(
                 order._get_amount_total_excluding_delivery(), order.currency_id
             ),
             "merchant_name": self.env.website.name,
@@ -444,7 +443,7 @@ class Cart(PaymentPortal):
             "amount": order_sudo.amount_to_pay,
             "minor_amount": (
                 order_sudo.amount_to_pay
-                and payment_utils.to_minor_currency_units(
+                and self.env["payment.provider"]._to_minor_currency_units(
                     order_sudo.amount_to_pay, order_sudo.currency_id
                 )
             ),

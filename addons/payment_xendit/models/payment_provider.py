@@ -88,6 +88,18 @@ class PaymentProvider(models.Model):
         """
         return super()._get_redirect_form_view(is_validation=is_validation)
 
+    def _get_currency_decimals(self, currency):
+        """Override of `payment` to apply Xendit's exceptions to the ISO 4217 decimals.
+
+        :param res.currency currency: The given currency.
+        :return: The number of decimals.
+        :rtype: int
+        """
+        decimals = super()._get_currency_decimals(currency)
+        if self.code == "xendit":
+            decimals = const.CURRENCY_DECIMALS.get(currency.name, decimals)
+        return decimals
+
     # === REQUEST HELPERS ===#
 
     def _build_request_url(self, endpoint, **kwargs):

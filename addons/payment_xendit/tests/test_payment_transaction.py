@@ -190,6 +190,14 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
         tx = self._create_transaction("redirect", amount=1000.50, currency_id=currency_idr.id)
         self.assertEqual(tx._get_rounded_amount(), 1000)
 
+    def test_amount_validation_accepts_idr_amount_rounded_to_integer(self):
+        """Test that an IDR payment rounded down to an integer amount doesn't fail the amount
+        validation, as Xendit doesn't support decimals for IDR."""
+        tx = self._create_transaction("redirect", amount=1000.50, currency_id=self.currency.id)
+        payment_data = dict(self.webhook_notification_data, amount=1000)
+        tx.with_context(payment_safe_write=True)._validate_amount(payment_data)
+        self.assertNotEqual(tx.state, "error")
+
     def test_get_pending_authentication_url_when_requires_action(self):
         """Test that the authentication URL is fetched for an already processed token payment
         stuck in REQUIRES_ACTION, as Xendit can challenge card-on-file charges with 3DS."""

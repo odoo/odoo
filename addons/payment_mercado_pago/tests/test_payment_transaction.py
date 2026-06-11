@@ -158,3 +158,12 @@ class TestPaymentTransaction(MercadoPagoCommon, PaymentHttpCommon):
             999,
             "COP payment amounts should be rounded down in the payload sent to Mercado Pago",
         )
+
+    def test_amount_validation_accepts_cop_amount_rounded_to_integer(self):
+        """Test that a COP payment rounded down to an integer amount doesn't fail the amount
+        validation, as Mercado Pago doesn't support decimals for COP."""
+        cop = self._enable_currency("COP")
+        tx = self._create_transaction("redirect", amount=999.99, currency_id=cop.id)
+        payment_data = {"additional_info": {"items": [{"unit_price": 999}]}, "currency_id": "COP"}
+        tx.with_context(payment_safe_write=True)._validate_amount(payment_data)
+        self.assertNotEqual(tx.state, "error")
