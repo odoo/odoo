@@ -173,3 +173,15 @@ class TestPaymentTransaction(NuveiCommon):
         ):
             processing_values = tx._get_specific_rendering_values(None)
         self.assertEqual(processing_values.get("url_params").get("total_amount"), 1000)
+
+    def test_amount_validation_accepts_webpay_amount_rounded_to_integer(self):
+        """Test that a Webpay payment rounded down to an integer amount doesn't fail the amount
+        validation, even for currencies with decimals."""
+        currency_usd = self.env.ref("base.USD")
+        webpay_id = self.provider._get_pm_from_code("webpay")
+        tx = self._create_transaction(
+            "redirect", amount=1000.50, currency_id=currency_usd.id, payment_method_id=webpay_id.id
+        )
+        payment_data = dict(self.payment_data, totalAmount="1000", currency="USD")
+        tx.with_context(payment_safe_write=True)._validate_amount(payment_data)
+        self.assertNotEqual(tx.state, "error")

@@ -6,10 +6,11 @@ import requests
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import float_round
 from odoo.tools.translate import mark_as_copy
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.const import REPORT_REASONS_MAPPING, SENSITIVE_KEYS
+from odoo.addons.payment.const import CURRENCY_MINOR_UNITS, REPORT_REASONS_MAPPING, SENSITIVE_KEYS
 from odoo.addons.payment.logging import get_payment_logger
 
 # Pass the possibly empty set of sensitive keys to the logger in case a provider module extends it.
@@ -1039,6 +1040,51 @@ class PaymentProvider(models.Model):
         """
         self.ensure_one()
         return ""
+
+    def _get_currency_decimals(self, currency):
+        """Return the number of decimals the provider uses for amounts in the given currency.
+
+        The number of decimals follows ISO 4217, falling back to the currency's `decimal_places`.
+        Providers that deviate from it must override this method.
+
+        :param res.currency currency: The given currency
+        :return: The number of decimals
+        :rtype: int
+        """
+        currency.ensure_one()
+        return CURRENCY_MINOR_UNITS.get(currency.name, currency.decimal_places)
+
+    def _to_major_currency_units(self, minor_amount, currency):
+        """Return the amount converted to the major units of its currency.
+
+        The conversion is done by dividing the amount by 10^k where k is the number of decimals
+        returned by `_get_currency_decimals`.
+
+        :param float minor_amount: The amount in minor units, to convert in major units
+        :param res.currency currency: The currency of the amount
+        :return: The amount in major units of its currency
+        :rtype: int
+        """
+        currency.ensure_one()
+        decimals = self._get_currency_decimals(currency)
+        return float_round(minor_amount, precision_digits=0) / (10**decimals)
+
+    def _to_minor_currency_units(self, major_amount, currency):
+        """Return the amount converted to the minor units of its currency.
+
+        The conversion is done by multiplying the amount by 10^k where k is the number of decimals
+        returned by `_get_currency_decimals`.
+
+        :param float major_amount: The amount in major units, to convert in minor units
+        :param res.currency currency: The currency of the amount
+        :return: The amount in minor units of its currency
+        :rtype: int
+        """
+        currency.ensure_one()
+        decimals = self._get_currency_decimals(currency)
+        return int(
+            float_round(major_amount * (10**decimals), precision_digits=0, rounding_method="DOWN")
+        )
 
     # === REQUEST HELPERS === #
 
