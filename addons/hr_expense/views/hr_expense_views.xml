@@ -44,15 +44,14 @@
                            options="{'product_field': 'product_id', 'business_domain': 'expense'}"/>
                     <field name="manager_id" optional="hide" readonly="not is_editable"/>
                     <field name="company_id" optional="show" groups="base.group_multi_company" readonly="True"/>
-                    <field name="price_unit" string="Unit Price" optional="hide" widget="monetary"
-                           options="{'currency_field': 'company_currency_id', 'field_digits': True}" readonly="True"/>
+                    <field name="price_unit_currency" string="Unit Price" optional="hide" widget="monetary"
+                           options="{'currency_field': 'currency_id', 'field_digits': True}"
+                           readonly="not is_editable or product_has_cost"/>
                     <field name="quantity" optional="hide" readonly="not is_editable or not product_has_cost"/>
                     <field name="nb_attachment" widget="nb_attachment" nolabel="1" readonly="True"/>
                     <field name="total_amount" sum="Total Amount" widget='monetary'
-                           readonly="not is_editable or product_has_cost"
                            options="{'currency_field': 'company_currency_id'}" decoration-bf="1"/>
                     <field name="total_amount_currency" widget='monetary'
-                           readonly="not is_editable or not is_multiple_currency or product_has_cost"
                            options="{'currency_field': 'currency_id'}" optional="hide" decoration-bf="1"
                            groups="base.group_multi_currency"/>
                     <field name="currency_id" optional="hide"
@@ -192,7 +191,7 @@
                             </div>
 
                             <!-- CASE: product has a cost defined -> user input qty (always in company currency) -->
-                            <field name="price_unit" required="1" widget="monetary"
+                            <field name="price_unit_currency" string="Unit Price" widget="monetary"
                                    options="{'currency_field': 'currency_id', 'field_digits': True}"
                                    invisible="not product_has_cost" readonly="True"/>
                             <label for="quantity" invisible="not product_has_cost"/>
@@ -208,17 +207,19 @@
                             <!-- CASE: product has no cost defined -> user input amount (in other currency if multi-currency) -->
                             <label for="total_amount_currency" string="Total"/>
                             <div class="o_row">
+                                <field name="price_unit_currency" widget="monetary" options="{'currency_field': 'currency_id', 'field_digits': True}"
+                                       invisible="product_has_cost" readonly="not is_editable" help="Taxes included"/>
                                 <field name="total_amount_currency" widget='monetary' options="{'currency_field': 'currency_id'}"
-                                       readonly="not is_editable or product_has_cost" help="Taxes included"/>
+                                       invisible="not product_has_cost" help="Taxes included"/>
                                 <field name="currency_id"
                                        options="{'no_create': True, 'no_open': True}"
                                        readonly="not is_editable" groups="base.group_multi_currency"/>
                             </div>
                             <!-- CASE: converter when currency is different than the company one -->
-                            <label name="total_amount_multicurrency_label" for="total_amount" string="" invisible="not is_multiple_currency"/>
+                            <label name="price_unit_multicurrency_label" for="price_unit" string="" invisible="not is_multiple_currency"/>
                             <div class="d-flex gap-1" invisible="not is_multiple_currency">
-                                <field name="total_amount" widget='monetary' options="{'currency_field': 'company_currency_id'}"
-                                       force_save="1" readonly="not is_editable or product_has_cost"/>
+                                <field name="price_unit" widget='monetary' options="{'currency_field': 'company_currency_id', 'field_digits': True}"
+                                       readonly="not is_editable"/>
                                 <field name="label_currency_rate"/>
                             </div>
                             <label for="employee_id" groups="hr_expense.group_hr_expense_team_approver"/>
