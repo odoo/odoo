@@ -209,6 +209,7 @@ function getWatchedEventTargets(view) {
         MockEventTarget.prototype,
         view.BaseAudioContext.prototype,
         view.MediaDevices.prototype,
+        view.MediaQueryList.prototype,
         view.MediaStreamTrack.prototype,
         view.RTCDataChannel.prototype,
         view.RTCPeerConnection.prototype,
