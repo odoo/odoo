@@ -8,8 +8,7 @@ import { registry } from "@web/core/registry";
 registry.category("web_tour.tours").add("course_reviews", {
     steps: () => [
         {
-            trigger:
-                '.card:has(a:contains("Basics of Gardening - Test")) .card-footer a:contains("Start now"), a:contains("Continue")',
+            trigger: '.card a.card-title:contains("Basics of Gardening - Test")',
             run: "click",
             expectUnloadPage: true,
         },
