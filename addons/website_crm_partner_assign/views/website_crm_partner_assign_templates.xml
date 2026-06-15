@@ -61,8 +61,8 @@
     </xpath>
 </template>
 
-<template id="countries_setting" inherit_id="website_crm_partner_assign.index_content" name="Countries">
-    <xpath expr="//div[@id='top_section_button_middle_pos']" position="after">
+<template id="countries_setting" inherit_id="website_partnership.index" name="Countries" priority="20">
+    <section id="page_top_section" position="inside">
         <div class="dropdown d-none d-lg-block">
             <button type="button" class="dropdown-toggle btn btn-light" data-bs-toggle="dropdown" title="Filter by country" aria-label="Filter by country" aria-expanded="false">
                 <t t-foreach="countries" t-as="country">
@@ -79,7 +79,7 @@
                 </t>
             </div>
         </div>
-    </xpath>
+    </section>
 </template>
 
 <template id="categories_setting" inherit_id="website_partnership.categories_setting">
@@ -140,12 +140,12 @@
     </xpath>
 </template>
 
-<template id="ref_country" inherit_id="website_crm_partner_assign.index_content" name="World Map" active="False" priority="20">
-    <xpath expr="//section[@id='page_top_section']" position="inside">
+<template id="ref_country" inherit_id="website_partnership.index" name="World Map" active="False" priority="40">
+    <section id="page_top_section" position="inside">
         <div t-att-class="'ms-2 o_not_editable partner_map_view '  + ('d-none' if not google_maps_api_key else '')">
             <div class="btn-group">
-                <button class="btn btn-light border-primary active">
-                    <i class="oi" data-icon="grid_view"/>
+                <button class="btn btn-light border-primary active" aria-label="Grid view" title="Grid view">
+                    <i class="oi" data-icon="grid_view" role="img" aria-hidden="true"/>
                 </button>
                 <button class="btn btn-light"
                         data-bs-toggle="modal" data-bs-target=".partner_map_modal">
@@ -172,19 +172,9 @@
                         </t>
                     </div>
                 </div>
-              </div>
             </div>
-            <!-- modal end -->
-            <div class="btn-group ms-2">
-                <button class="btn btn-light border-primary active" aria-label="Grid view" title="Grid view">
-                    <i class="oi" data-icon="view_module" role="img" aria-hidden="true"/>
-                </button>
-                <button class="btn btn-light" data-bs-toggle="modal" data-bs-target=".partner_map_modal">
-                    <i class="oi" data-icon="location_on" role="img" aria-label="Open map" title="Open map"/>
-                </button>
-            </div>
-        </t>
-    </xpath>
+        </div>
+    </section>
 </template>
 
 <template id="partner" inherit_id="website_partner.partner_page">
