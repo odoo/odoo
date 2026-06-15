@@ -195,4 +195,56 @@
     </button>
 </template>
 
+<template name="Courses Filters: Price" id="courses_filter_sidebar" inherit_id="website_slides.courses_filter_sidebar">
+    <xpath expr="//div[hasclass('o_wslides_filter_rating')]" position="before">
+        <t t-set="_open" t-value="_expanded or search_price"/>
+        <div class="accordion-item">
+            <h3 class="accordion-header mb-0">
+                <button t-attf-class="accordion-button px-0 bg-transparent shadow-none #{'' if _open else 'collapsed'}"
+                    type="button" data-bs-toggle="collapse" t-attf-data-bs-target="##{_id_prefix}_price"
+                    t-att-aria-expanded="'true' if _open else 'false'" t-attf-aria-controls="#{_id_prefix}_price">
+                    <b>Price</b>
+                </button>
+            </h3>
+            <div t-attf-id="#{_id_prefix}_price" t-attf-class="accordion-collapse collapse #{'show' if _open else ''}">
+                <div class="mb-3">
+                    <t t-foreach="['free', 'paid']" t-as="price_key">
+                        <t t-set="_active_price_filters" t-value="(search_price or '').split(',')"/>
+                        <t t-set="_price_is_active" t-value="price_key in _active_price_filters"/>
+                        <t t-set="_new_price_filter" t-value="','.join([f for f in _active_price_filters if f and f != price_key] + ([] if _price_is_active else [price_key]))"/>
+                        <div t-att-data-post="slide_query_url(price=_new_price_filter, tag=slugify_tags(search_tags.ids), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
+                            class="post_link form-check mb-1 cursor-pointer">
+                            <input class="form-check-input pe-none" type="checkbox"
+                                t-attf-id="#{_id_prefix}_price_#{price_key}"
+                                t-att-checked="_price_is_active"/>
+                            <label class="form-check-label w-100 cursor-pointer"
+                                t-attf-for="#{_id_prefix}_price_#{price_key}">
+                                <t t-if="price_key == 'free'">Free</t>
+                                <t t-else="">Paid</t>
+                            </label>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </xpath>
+</template>
+
+<template name="Course Card: Price" id="course_card_meta_row" inherit_id="website_slides.course_card_meta_row">
+    <xpath expr="//span[hasclass('o_wslides_course_card_price')]" position="inside">
+        <!-- no frontend request in AI previews; pricing needs it -->
+        <t t-if="request and request.is_frontend and channel.enroll == 'payment' and channel.product_id">
+            <!-- search to apply the product access rules, as the course page does -->
+            <t t-set="card_product" t-value="channel.env['product.product'].search([('id', '=', channel.product_id.id)])"/>
+            <t t-set="card_product_info" t-value="card_product.website_published and card_product._get_combination_info_variant()"/>
+            <t t-if="card_product_info">
+                <span class="text-nowrap" t-out="card_product_info['price']" t-options="{'widget': 'monetary', 'display_currency': card_product_info['currency']}"/>
+                <del t-if="card_product_info['has_discounted_price']" class="text-muted fw-normal text-nowrap"
+                    t-out="card_product_info['list_price']" t-options="{'widget': 'monetary', 'display_currency': card_product_info['currency']}"/>
+            </t>
+            <t t-else="">Course Unavailable</t>
+        </t>
+    </xpath>
+</template>
+
 </data></odoo>
