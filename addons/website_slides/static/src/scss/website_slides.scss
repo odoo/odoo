@@ -140,7 +140,7 @@ $o-wslides-fs-side-width: 300px;
         min-height: 1px;
     }
 
-    .o_wslides_home_aside, .o_avatar {
+    .o_avatar {
         --Avatar-size: 35px;
     }
 
@@ -153,21 +153,31 @@ $o-wslides-fs-side-width: 300px;
 /* New home page
    ************************************************** */
 .o_wslides_home_main {
-    .o_wslides_home_aside_loggedin {
-        background: none;
-        @media (min-width: 992px) {
-            border: none;
-        }
-    }
     .o_wslides_background_image img {
         height: 100%;
         width: 100%;
         object-fit: cover;
     }
-    .o_wprofile_progress_circle {
-        margin-left: auto;
-        margin-right: auto;
-    }
+}
+
+.o_wslides_home_main small[name="o_wslides_course_description"] p {
+    margin-bottom: 0;
+}
+
+.o_wslides_filter_sidebar .accordion-header {
+    font: inherit;
+}
+
+.progress.o_wslides_course_progress {
+    height: .5rem;
+}
+
+.o_wslides_continue_card_image .progress.o_wslides_course_progress {
+    height: .25rem;
+}
+
+.o_wslides_continue_card_image {
+    width: clamp(7rem, 40%, 11rem);
 }
 
 /* New course page

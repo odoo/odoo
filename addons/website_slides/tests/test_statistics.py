@@ -156,6 +156,22 @@ class TestChannelStatistics(common.SlidesCase):
         self.assertFalse(slide_emp.user_membership_id.completed)
 
     @mute_logger('odoo.models')
+    def test_channel_user_time_left(self):
+        self.channel._action_add_members(self.user_emp.partner_id)
+        channel_emp = self.channel.with_user(self.user_emp)
+        self.assertEqual(channel_emp.time_left, 6.5)
+
+        slides_emp = (self.slide | self.slide_2).with_user(self.user_emp)
+        slides_emp.action_set_viewed()
+        slides_emp.action_mark_completed()
+        channel_emp.invalidate_recordset()
+        self.assertEqual(channel_emp.time_left, 1.5)
+        self.assertEqual(self.channel.with_user(self.user_officer).time_left, 6.5)
+
+        self.slide_3.is_published = False
+        self.assertEqual(channel_emp.time_left, 0)
+
+    @mute_logger('odoo.models')
     def test_channel_user_statistics_complete_check_member(self):
         slides = (self.slide | self.slide_2)
         slides.write({'is_preview': True})

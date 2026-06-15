@@ -133,7 +133,7 @@ var profileSteps = [{
     expectUnloadPage: true,
 }, {
     content: 'eLearning: access user profile',
-    trigger: '.o_wslides_home_aside_loggedin a:contains("View")',
+    trigger: 'a.o_wslides_home_profile[href*="/profile/user/"]',
     run: "click",
     expectUnloadPage: true,
 }, {
