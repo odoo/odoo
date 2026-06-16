@@ -392,7 +392,7 @@ class StockRule(models.Model):
         :param product: the product of the procurement
         :type product: :class:`~odoo.addons.product.models.product.ProductProduct`
         :return: the cumulative delay and cumulative delay's description
-        :rtype: tuple[defaultdict(float), list[str, str]]
+        :rtype: tuple[defaultdict(float), list[tuple[str, str | int]]]
         """
         # FIXME : ensure one product or make the method work with multiple products
         _ = self.env._
@@ -417,7 +417,7 @@ class StockRule(models.Model):
         if global_horizon_days:
             delays['horizon_time'] += global_horizon_days
             if not bypass_delay_description:
-                delay_description.append((_('Time Horizon'), _('+ %d days', global_horizon_days)))
+                delay_description.insert(0, (_('Time Horizon'), _('+ %d days', global_horizon_days)))
         return delays, delay_description
 
     @api.model

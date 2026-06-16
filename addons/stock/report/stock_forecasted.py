@@ -99,13 +99,18 @@ class StockForecasted_Product_Product(models.AbstractModel):
         """Return a dictionary with product lead times."""
         products = self._get_products(product_template_ids, product_ids)
         location = self._get_warehouse().lot_stock_id
+        values = {}
+        if supplier_id := self.env.context.get('forecast_supplier_id'):
+            values['supplierinfo'] = self.env['product.supplierinfo'].browse(supplier_id)
         for product in products:
             rule = product._get_rules_from_location(location)
-            leadtime = rule._get_lead_days(product)
+            # without the horizon, the description ends on the expected arrival date
+            leadtime = rule.with_context(bypass_global_horizon_days=True)._get_lead_days(product, **values)
             if not leadtime:
                 leadtime = [{'total_delay': 0}, {}]
             res['product'][product.id]['leadtime'] = {
                 'total_delay': leadtime[0].get('total_delay', 0),
+                'is_production': 'manufacture_delay' in leadtime[0],
                 'details': leadtime[1]
             }
 
