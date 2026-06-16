@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <div t-name="hr_holidays.AllocationStatsComponent" class="o_leave_stats o_allocation_stats">
+        <div t-if="this.state.employee and this.state.allocations.length !== 0" id="o_allocation_stats_employee" class="sub_table p-3 mb-3">
+            <h4 class="mb-3">
+                Summary <t t-out="this.thisYear"/>
+            </h4>
+            <div class="o_allocation_stats_grid">
+                <t t-foreach="this.state.allocations" t-as="alloc" t-key="alloc.id">
+                    <div t-att-class="'o_allocation_stats_dot rounded-circle o_colorlist_color o_colorlist_color_' + (alloc.work_entry_type_id.color or 0)"/>
+                    <div class="d-flex flex-column text-break">
+                        <span class="fw-bold" t-out="alloc.work_entry_type_id.display_name"/>
+                        <small class="text-muted">
+                            <span class="text-nowrap" t-out="alloc.date_from_display"/>
+                            <i class="oi oi-fw mx-1" data-icon="east" aria-label="to" role="img"/>
+                            <span t-if="alloc.date_to_display" class="text-nowrap" t-out="alloc.date_to_display"/>
+                            <span t-else="" class="text-nowrap fst-italic">No limit</span>
+                        </small>
+                    </div>
+                    <div class="d-flex flex-column text-end text-break">
+                        <t t-if="alloc.accrual_plan_id">
+                            <span t-out="alloc.accrual_plan_id.display_name"/>
+                            <small class="text-muted">Accrual plan</small>
+                        </t>
+                        <t t-else="">
+                            <span class="text-nowrap" t-out="alloc.max_leaves_display"/>
+                            <small class="text-muted text-nowrap" t-out="alloc.remaining_display"/>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </div>
+</templates>
