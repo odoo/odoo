@@ -20,12 +20,12 @@ registerWebsitePreviewTour("course_member_youtube", {}, () => [
         run: "click",
     },
     {
-        trigger: ':iframe a:contains("Join this Course")',
+        trigger: ":iframe a.o_wslides_js_course_join_link:contains(Enroll now)",
         run: "click",
     },
     {
         // check membership
-        trigger: ':iframe .o_wslides_js_course_join:contains("You\'re enrolled")',
+        trigger: ":iframe .o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
     },
     {
         trigger: ':iframe a:contains("Comparing Hardness of Wood Species")',
