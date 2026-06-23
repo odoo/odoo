@@ -28,7 +28,7 @@ var startCertificationSurvey = [{
     expectUnloadPage: true,
 }, {
     content: 'eLearning: user should be enrolled',
-    trigger: '.o_wslides_js_course_join:contains("You\'re enrolled")',
+    trigger: ".o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
 }, {
     content: 'eLearning: start course',
     trigger: '.o_wslides_js_slides_list_slide_link',

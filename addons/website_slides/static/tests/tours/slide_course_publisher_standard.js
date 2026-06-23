@@ -202,7 +202,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
         ...clickOnSave(),
         {
             content: "eLearning: course create with current member",
-            trigger: ':iframe .o_wslides_js_course_join:contains("You\'re enrolled")',
+            trigger: ":iframe .o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
         },
         {
             content: "Wait content is loaded before continue to avoid miss click",
