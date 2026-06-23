@@ -44,12 +44,12 @@ registry.category("web_tour.tours").add("invite_check_channel_preview_as_public"
             run: "click",
         },
         {
-            trigger: 'a:contains("Join this Course")',
+            trigger: "a.o_wslides_js_course_join_link:contains(Enroll now)",
             run: "click",
             expectUnloadPage: true,
         },
         {
-            trigger: '.o_wslides_js_course_join:contains("You\'re enrolled")',
+            trigger: ".o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
             content: "Check that user is enrolled",
         },
         {

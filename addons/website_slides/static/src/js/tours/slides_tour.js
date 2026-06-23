@@ -119,6 +119,12 @@ registerWebsitePreviewTour("slides_tour", {}, () => [
         run: "click",
     },
     {
+        trigger: ":iframe .o_wslides_slides_list_slide:not(.o_not_editable) .o_wslides_slides_list_more",
+        content: markup(_t("Open the lesson's <b>Actions</b> to edit it, add a quiz or make it a free preview.")),
+        tooltipPosition: "left",
+        run: "click",
+    },
+    {
         trigger: ':iframe a[name="o_wslides_list_slide_add_quizz"]',
         content: markup(
             _t(

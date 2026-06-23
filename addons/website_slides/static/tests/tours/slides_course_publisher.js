@@ -93,7 +93,7 @@ registry.category("web_tour.tours").add("course_publisher", {
             {
                 // check membership
                 content: "eLearning: course create with current member",
-                trigger: ':iframe .o_wslides_js_course_join:contains("You\'re enrolled")',
+                trigger: ":iframe .o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
             },
         ].concat(
             slidesTourTools.addExistingCourseTag(true),
@@ -104,11 +104,11 @@ registry.category("web_tour.tours").add("course_publisher", {
                 {
                     content: "eLearning: publish newly added course",
                     trigger: ':iframe span:contains("Dschinghis Khan - Dschinghis Khan (1979)")', // wait for slide to appear
-                    // trigger: 'span.o_wslides_js_slide_toggle_is_preview:first',
+                    // trigger: 'a.o_wslides_js_slide_toggle_is_preview:first',
                     run() {
                         document
                             .querySelector(
-                                ".o_website_preview :iframe span.o_wslides_js_slide_toggle_is_preview"
+                                ".o_website_preview :iframe a.o_wslides_js_slide_toggle_is_preview"
                             )
                             .click();
                     },

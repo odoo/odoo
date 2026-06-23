@@ -99,7 +99,7 @@ registry.category("web_tour.tours").add("course_publisher_standard", {
             },
             {
                 content: "eLearning: course create with current member",
-                trigger: ':iframe .o_wslides_js_course_join:contains("You\'re enrolled")',
+                trigger: ":iframe .o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
             },
         ].concat(
             slidesTourTools.addExistingCourseTag(true),

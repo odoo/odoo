@@ -45,13 +45,13 @@ registry.category("web_tour.tours").add("course_member", {
             run: "click",
         },
         {
-            trigger: 'a:contains("Join this Course")',
+            trigger: "a.o_wslides_js_course_join_link:contains(Enroll now)",
             run: "click",
             expectUnloadPage: true,
         },
         {
             // check membership
-            trigger: '.o_wslides_js_course_join:contains("You\'re enrolled")',
+            trigger: ".o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
         },
         {
             trigger: 'a:contains("Gardening: The Know-How")',
