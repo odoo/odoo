@@ -270,13 +270,24 @@ class StockMove(models.Model):
     def _get_analytic_distribution(self):
         return {}
 
+    def _get_price_unit_batch(self):
+        """Returns the unit price to value for list of moves grouped by their products"""
+        price_unit_by_product_id = defaultdict(float)
+        valued_qty_by_move = self._get_valued_qty_batch()
+        total_value_by_product_id, total_qty_by_product_id = defaultdict(float), defaultdict(float)
+        for move in self:
+            product = move.product_id
+            total_qty_by_product_id[product.id] += valued_qty_by_move.get(move._origin.id, {}).get(False, 0)
+            total_value_by_product_id[product.id] += move.value
+        for product in self.product_id:
+            price_unit_by_product_id[product.id] = total_value_by_product_id[product.id] / total_qty_by_product_id[product.id] if total_qty_by_product_id[product.id] else 0.0
+        return price_unit_by_product_id
+
     def _get_price_unit(self):
         """ Returns the unit price to value this stock move """
         if len(self.product_id) > 1:
             return 0
-        total_value = sum(self.mapped('value'))
-        total_qty = sum(m._get_valued_qty() for m in self)
-        return total_value / total_qty if total_qty else 0
+        return self._get_price_unit_batch()[self.product_id.id]
 
     def _get_cogs_price_unit(self, quantity=0):
         """ Returns the COGS unit price to value this stock move
