@@ -152,7 +152,7 @@ class ProjectProject(models.Model):
              "• Advanced Edit: create and update tasks, change their priority, and move them between stages.\n\n"
              "Other rules\n\n"
              "• Internal users can open a task from a direct link, even if they don't have access to the project application.\n"
-             "• Project admins have access to private projects, even if they are not team members.")
+             "• System admins have access to private projects, even if they are not team members.")
     allowed_internal_user_ids = fields.Many2many(
         comodel_name='res.users',
         relation='project_allowed_internal_users_rel',
@@ -160,7 +160,7 @@ class ProjectProject(models.Model):
         compute='_compute_allowed_internal_user_ids',
         store=True,
         readonly=False,
-        ui_domain=lambda self: f"[('share', '=', False), ('group_ids', 'in', {self.env.ref('project.group_project_user').id}), ('company_ids', '=?', company_id)]"
+        ui_domain=lambda self: f"[('share', '=', False), ('all_group_ids', 'in', {self.env.ref('project.group_project_user').id}), ('company_ids', '=?', company_id)]"
     )
     access_instruction_message = fields.Char('Access Instruction Message', compute='_compute_access_instruction_message', export_string_translation=False)
     date_start = fields.Date(string='Start Date', copy=False)
@@ -254,6 +254,11 @@ class ProjectProject(models.Model):
             ).id
         if self.company_id and self.user_id and self.company_id not in self.user_id.company_ids:
             self.user_id = False
+
+    @api.onchange('privacy_visibility')
+    def _onchange_privacy_visibility(self):
+        if self.privacy_visibility in ['followers', 'invited_users']:
+            self._add_current_user_as_team_member()
 
     @api.depends('next_milestone_id')
     def _compute_next_milestone_info(self):
@@ -712,6 +717,9 @@ class ProjectProject(models.Model):
                     'partner_id': project.partner_id.id,
                     'access_mode': 'view',
                 })
+            if project.privacy_visibility in ['followers', 'invited_users']:
+                # sudo: the creator cannot access the private project until they are a team member
+                project.sudo()._add_current_user_as_team_member()
         if collaborators_to_create:
             self.env['project.collaborator'].create(collaborators_to_create)
         return projects
@@ -1188,10 +1196,14 @@ class ProjectProject(models.Model):
         Unsubscribe non-internal users from the project and tasks if the project privacy visibility
         goes from 'portal' to a different value.
         If the privacy visibility is set to 'portal', subscribe back project and tasks partners.
+        If the privacy visibility is restricted to team members, add the current user as a team member
+        so that they do not lock themselves out.
         """
         for project in self:
             if project.privacy_visibility == new_visibility:
                 continue
+            if new_visibility in ['followers', 'invited_users']:
+                project._add_current_user_as_team_member()
             if new_visibility in ['invited_users', 'portal']:
                 if project.partner_id and project.partner_id not in project.collaborator_ids.partner_id:
                     self.env['project.collaborator'].create({
@@ -1206,6 +1218,14 @@ class ProjectProject(models.Model):
                 project.collaborator_ids.unlink()
                 project.with_context(active_test=False).tasks.access_token = ''
                 project.access_token = ''
+
+    def _add_current_user_as_team_member(self):
+        """ Add the current user as a team member so that making a project private does not lock them out. """
+        if (user := self.env.user)._is_superuser() or not user._is_internal():
+            return
+        for project in self:
+            if user not in project.allowed_internal_user_ids:
+                project.allowed_internal_user_ids |= user
 
     # ---------------------------------------------------
     # Project sharing
@@ -1389,6 +1409,8 @@ class ProjectProject(models.Model):
 
     def _toggle_template_mode(self, is_template):
         self.ensure_one()
+        if not is_template and self.privacy_visibility in ['followers', 'invited_users']:
+            self._add_current_user_as_team_member()
         self.is_template = is_template
         if not is_template:
             self.task_ids.role_ids = False
