@@ -26,10 +26,20 @@ class DeliveryCarrier(models.Model):
     3. Add your methods:
        <my_provider>_rate_shipment
        <my_provider>_send_shipping
+       <my_provider>_get_return_label
        <my_provider>_get_tracking_link
        <my_provider>_cancel_shipment
        _<my_provider>_get_default_custom_package_code
-       (they are documented hereunder)
+       (they are documented hereunder, and in stock_delivery for the shipping ones)
+    4. Override _get_default_package_type to return your provider's default
+       package type when delivery_type is '<my_provider>' (stock_delivery)
+
+    With stock_delivery installed, the pickings are grouped into shipments and
+    their packages are built before reaching the provider:
+    <my_provider>_send_shipping and <my_provider>_get_return_label receive one
+    DeliveryShipment and return one dict (see send_shipping). On failure they
+    raise a UserError; problems on a shipment that was created go in the
+    result's error_messages instead.
     """
 
     name = fields.Char(string="Delivery Method", translate=True, required=True)
