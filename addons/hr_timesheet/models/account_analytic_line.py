@@ -463,8 +463,8 @@ class AccountAnalyticLine(models.Model):
         """
         result = {id_: {} for id_ in self.ids}
         sudo_self = self.sudo()  # this creates only one env for all operation that required sudo()
-        # (re)compute the amount (depending on unit_amount, employee_id for the cost, and account_id for currency)
-        if any(field_name in values for field_name in ['unit_amount', 'employee_id', 'account_id']):
+        # (re)compute the amount (depending on unit_amount, employee_id and date for the cost, and account_id for currency)
+        if any(field_name in values for field_name in ['unit_amount', 'employee_id', 'date', 'account_id']):
             for timesheet in sudo_self:
                 if not timesheet.account_id.active:
                     project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
@@ -509,7 +509,7 @@ class AccountAnalyticLine(models.Model):
 
     def _hourly_cost(self):
         self.ensure_one()
-        return self.employee_id.hourly_cost or 0.0
+        return self.employee_id._get_hourly_cost_at_date(self.date) or 0.0
 
     def _get_report_base_filename(self):
         task_ids = self.task_id

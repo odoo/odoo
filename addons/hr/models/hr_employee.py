@@ -292,7 +292,14 @@ class HrEmployee(models.Model):
     is_future = fields.Boolean(related='version_id.is_future', inherited=True, groups="hr.group_hr_user")
     is_in_contract = fields.Boolean(related='version_id.is_in_contract', inherited=True, groups="hr.group_hr_user")
     employee_type_id = fields.Many2one(readonly=False, related='version_id.employee_type_id', inherited=True, groups="hr.group_hr_manager")
-    hourly_cost = fields.Monetary('Hourly Cost', groups="hr.group_hr_user", tracking=True)
+    hourly_cost = fields.Monetary(
+        string='Hourly Cost',
+        related="version_id.hourly_cost",
+        readonly=False,
+        inherited=True,
+        groups="hr.group_hr_user",
+        tracking=True
+    )
     nationality_country_code = fields.Char(
         string='Nationality',
         related='version_id.country_id.code',
@@ -413,10 +420,6 @@ class HrEmployee(models.Model):
     _user_uniq = models.Constraint(
         'unique (user_id, company_id)',
         'A user cannot be linked to multiple employees in the same company.',
-    )
-    _check_hourly_cost_positive = models.Constraint(
-        'CHECK(hourly_cost >= 0)',
-        'The Hourly Cost must be non negative.',
     )
 
     @api.model
@@ -3787,3 +3790,43 @@ class HrEmployee(models.Model):
             )
             version_changes_to_display[field_name] = (tracking_values['old_value'], tracking_values['new_value'])
         return version_changes_to_display
+
+    def _get_hourly_cost_at_date(self, target_date):
+        """Return the hourly cost of the employee on ``target_date``.
+
+        The cost is the one of the version in effect on that date, see
+        :meth:`_get_version` (archived versions are ignored, and a date before
+        the first version uses the first version).
+        Single employee only. Keep in sync with :meth:`_get_historical_cost_sql`.
+
+        :param target_date: date or datetime (only the date part is used),
+            today (user's timezone) if falsy
+        :rtype: float
+        """
+        self.ensure_one()
+        return self._get_version(fields.Date.to_date(target_date)).hourly_cost or 0.0
+
+    @api.model
+    def _get_historical_cost_sql(self, employee_alias, date_alias):
+        """Return an SQL expression giving the hourly cost of an employee on a date.
+
+        Same rules as :meth:`_get_version`: active versions are preferred over
+        archived ones, then the latest version on or before the date, else the
+        first version.
+
+        :param SQL employee_alias: expression of the ``hr_employee`` id
+        :param SQL date_alias: expression of the date
+        :rtype: SQL
+        """
+        return SQL("""
+            COALESCE((
+                SELECT v.hourly_cost
+                  FROM hr_version v
+                 WHERE v.employee_id = %(employee)s
+              ORDER BY v.active DESC,
+                       v.date_version <= %(date)s DESC,
+                       CASE WHEN v.date_version <= %(date)s THEN v.date_version END DESC,
+                       v.date_version
+                 LIMIT 1
+            ), 0.0)
+        """, employee=employee_alias, date=date_alias)

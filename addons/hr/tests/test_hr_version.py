@@ -6,7 +6,7 @@ from psycopg2.errors import CheckViolation
 from odoo.tests import tagged
 from odoo.tests.common import freeze_time
 from odoo.exceptions import AccessError, ValidationError
-from odoo.tools import mute_logger
+from odoo.tools import SQL, mute_logger
 
 from odoo.addons.hr.models.hr_version import format_date_abbr
 from odoo.addons.hr.tests.common import TestHrCommon
@@ -426,6 +426,41 @@ class TestHrVersion(TestHrCommon):
         employee.create_version({'date_version': '2020-10-01'})
         self.assertEqual(employee._get_version(), v1)
         self.assertTrue(v1._is_in_contract())
+
+    def test_hourly_cost_at_date(self):
+        """
+        The hourly cost on a date is the one of the version in effect on that
+        date, with the same rules in Python and in SQL: archived versions are
+        ignored and a date before the first version uses the first version.
+        """
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2020-01-01',
+            'hourly_cost': 10.0,
+        })
+        employee.create_version({'date_version': '2021-01-01', 'hourly_cost': 20.0})
+        employee.create_version({'date_version': '2021-06-01', 'hourly_cost': 99.0}).active = False
+
+        expected_costs = [
+            (date(2019, 6, 1), 10.0),  # before the first version
+            (date(2020, 6, 1), 10.0),
+            (date(2021, 1, 1), 20.0),
+            (date(2021, 7, 1), 20.0),  # the archived version is ignored
+        ]
+        self.env.flush_all()
+        for target_date, expected_cost in expected_costs:
+            self.assertEqual(employee._get_hourly_cost_at_date(target_date), expected_cost)
+            self.env.cr.execute(SQL(
+                "SELECT %s",
+                self.env['hr.employee']._get_historical_cost_sql(SQL("%s", employee.id), SQL("%s::date", target_date)),
+            ))
+            self.assertEqual(self.env.cr.fetchone()[0], expected_cost, f"SQL cost on {target_date}")
+        self.assertEqual(employee._get_hourly_cost_at_date(datetime(2021, 1, 1, 8, 0)), 20.0, "Datetimes are accepted")
+        self.assertEqual(employee._get_hourly_cost_at_date(False), 20.0, "No date means today")
+
+        with self.assertRaises(CheckViolation), mute_logger('odoo.sql_db'):
+            employee.hourly_cost = -1.0
+            self.env.flush_all()
 
     def test_calendar_at_date_with_amendment(self):
         """

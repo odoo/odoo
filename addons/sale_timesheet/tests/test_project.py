@@ -135,6 +135,37 @@ class TestProject(TestCommonSaleTimesheet):
         employee_mapping.employee_id = self.employee_company_B
         self.assertEqual(employee_mapping.cost, self.employee_company_B.hourly_cost)
 
+    def test_employee_mapping_cost_with_hourly_cost_versions(self):
+        """ Unless its cost is manually changed, an employee mapping shows the current
+            cost of the employee and the timesheets use the cost of the employee on
+            their date. A manually changed cost is used for all the timesheets.
+        """
+        employee = self.employee_without_sales_access
+        employee.version_id.date_version = '2024-01-01'
+        employee.hourly_cost = 10.0
+        employee.create_version({'date_version': '2025-01-01', 'hourly_cost': 20.0})
+        self.project_global.date_start = '2024-06-01'
+        employee_mapping = self.env['project.sale.line.employee.map'].create({
+            'project_id': self.project_global.id,
+            'employee_id': employee.id,
+            'sale_line_id': self.project_global.sale_line_id.id,
+        })
+        self.assertEqual(self.project_global.pricing_type, 'employee_rate')
+        self.assertRecordValues(employee_mapping, [{'cost': 20.0, 'is_cost_changed': False}])
+
+        timesheets = self.env['account.analytic.line'].with_user(self.user_employee_without_sales_access).create([{
+            'name': '/',
+            'project_id': self.project_global.id,
+            'unit_amount': 1,
+            'date': timesheet_date,
+        } for timesheet_date in ('2024-06-01', '2025-06-01')])
+        self.assertRecordValues(timesheets, [{'amount': -10.0}, {'amount': -20.0}])
+
+        employee_mapping.cost = 50.0
+        self.assertTrue(employee_mapping.is_cost_changed)
+        timesheets.with_user(self.user_employee_without_sales_access).write({'unit_amount': 2})
+        self.assertRecordValues(timesheets, [{'amount': -100.0}, {'amount': -100.0}])
+
     def test_analytic_account_balance(self):
         """
             1) Add new billable project
