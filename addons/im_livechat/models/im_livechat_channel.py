@@ -670,9 +670,7 @@ class Im_LivechatChannel(models.Model):
             **self._get_livechat_colors(),
             'button_text': self.button_text,
             'default_message': self.default_message,
-            "channel_name": self.name,
             "channel_id": self.id,
-            "review_link": self.review_link,
         }
 
     def get_livechat_info(self, username=None):
