@@ -93,10 +93,6 @@ Help your customers with this chat, and analyse their feedback.
             ('remove', 'mail/static/src/utils/common/format.js'),
             ('remove', 'mail/static/src/utils/common/html.js'),
             'im_livechat/static/src/embed/frontend/**/*',
-            ('remove', 'im_livechat.assets_embed_composer'),
-        ],
-        'im_livechat.assets_embed_composer': [
-            'im_livechat/static/src/embed/common/composer_patch.js',
         ],
         'web.assets_backend': [
             'im_livechat/static/src/js/im_livechat_chatbot_steps_one2many.js',

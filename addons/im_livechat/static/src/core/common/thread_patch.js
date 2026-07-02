@@ -1,8 +1,11 @@
+import { LivechatTranslationNotice } from "@im_livechat/core/common/translation/translation_notice";
 import { Thread } from "@mail/core/common/thread";
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 
 const { DateTime } = luxon;
+
+Object.assign(Thread.components, { LivechatTranslationNotice });
 
 patch(Thread.prototype, {
     get showVisitorDisconnected() {
@@ -45,5 +48,11 @@ patch(Thread.prototype, {
             return _t("An error occurred while processing your answer.");
         }
         return super.errorStateText;
+    },
+    showNewMessageLine() {
+        return (
+            (!this.channel?.chatbot || this.channel.selfMemberType !== "visitor") &&
+            super.showNewMessageLine(...arguments)
+        );
     },
 });

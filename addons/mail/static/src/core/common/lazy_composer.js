@@ -16,9 +16,7 @@ export class LazyComposer extends Component {
             onWillStart(async () => {
                 // Load sequentially so each bundle's JS dependencies are already defined.
                 await loadBundle("html_editor.assets_editor_frontend");
-                if (bundles.length) {
-                    await loadBundle("mail.assets_composer_helpers");
-                }
+                await loadBundle("mail.assets_composer_helpers");
                 await Promise.all(bundles.map((bundle) => loadBundle(bundle)));
                 for (const bundle of bundles) {
                     composerBundles.remove(bundle);

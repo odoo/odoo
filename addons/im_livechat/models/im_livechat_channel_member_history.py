@@ -279,13 +279,12 @@ class ImLivechatChannelMemberHistory(models.Model):
     def _store_member_history_fields(self, res: Store.FieldList):
         res.attr("channel_id")
         res.one("guest_id", ["name"], predicate=lambda r: not r.partner_id)
-        if not res.is_for_internal_users():
-            res.attr(
-                "livechat_lang_codes",
-                lambda history: history._get_livechat_lang_codes(),
-                predicate=lambda history: history.livechat_member_type == "agent",
-                version=False,
-            )
+        res.attr(
+            "livechat_lang_codes",
+            lambda history: history._get_livechat_lang_codes(),
+            predicate=lambda history: history.livechat_member_type == "agent",
+            version=False,
+        )
         res.attr("livechat_member_type")
         res.attr("member_id")
         # sudo: res.partner - reading partner related to an accessible channel member history is considered acceptable
