@@ -10,9 +10,9 @@
                 <!-- The `fabricatedKey` is a hack. I wish I could use `item.id` for the `t-key`. But the `applyTo`s are not properly updated, and thus it does not target the correct element if the domPosition changes (for example, after a deletion of an earlier item in the list). So `fabricatedKey` is a mix of `item.id` and `item.domPosition`. This causes the inner components to be re-created as soon as one of the two changes -->
                 <tr t-foreach="items" t-as="item" t-key="item.fabricatedKey" t-att-data-id="item.id">
                     <td>
-                        <button class="btn o_drag_handle">
+                        <button type="button" class="btn o_drag_handle" t-att-data-reorder-id="item.id"
+                                aria-label="Drag or use the arrow keys to reorder">
                             <i class="oi" data-icon="drag_indicator" role="img" aria-hidden="true"/>
-                            <span class="visually-hidden">Drag Handle</span>
                         </button>
                     </td>
                     <td width="100%">

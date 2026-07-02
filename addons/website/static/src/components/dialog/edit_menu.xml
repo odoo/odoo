@@ -43,45 +43,53 @@
 </t>
 
 <t t-name="website.MenuRow">
-    <li class="mb-1" t-att-data-menu-id="this.props.menu.fields['id']" t-att-data-is-mega-menu="this.props.menu.fields['is_mega_menu'] ? 'true' : undefined">
+    <li class="mb-1" t-att-data-menu-id="menu.fields['id']" t-att-data-is-mega-menu="menu.fields['is_mega_menu'] ? 'true' : undefined">
         <div class="input-group mb-1">
-            <span class="input-group-text bg-view oi align-content-center p-2 border-end-0 text-muted"
-                data-icon="drag_indicator" role="img" aria-label="Dropdown menu" title="Dropdown menu"/>
+            <button type="button" class="btn o_drag_handle input-group-text p-0 border border-end-0 text-muted transition-none"
+                t-att-data-reorder-id="menu.fields['id']"
+                aria-label="Drag or use the arrow keys to reorder">
+                <i class="oi d-flex align-items-center p-2" data-icon="drag_indicator" aria-hidden="true"/>
+            </button>
             <span class="form-control d-flex align-items-center bg-view ms-0 border-start-0 border-end-0">
-                <span t-on-dblclick="this.edit" class="js_menu_label o_text_overflow flex-grow-1">
-                    <t t-out="this.props.menu.fields['name']"/>
+                <span t-on-dblclick="() => this.props.edit(menu.fields['id'])" class="js_menu_label o_text_overflow flex-grow-1">
+                    <t t-out="menu.fields['name']"/>
                 </span>
-                <span t-if="this.props.menu.fields['is_mega_menu']" class="badge text-bg-primary rounded-pill">Mega Menu</span>
-                <i t-if="this.props.menu.is_homepage" class="oi ms-3" data-icon="home" role="img" aria-label="Home" title="Home"/>
+                <span t-if="menu.fields['is_mega_menu']" class="badge text-bg-primary rounded-pill">Mega Menu</span>
+                <i t-if="menu.is_homepage" class="oi ms-3" data-icon="home" role="img" aria-label="Home" title="Home"/>
             </span>
             <div class="input-group-text bg-view p-0 ms-0 border-start-0">
-                <button type="button" t-if="this.props.menu.page_not_found and !this.props.menu.children.length" t-on-click="this.createPage"
+                <button type="button" t-if="menu.page_not_found and !menu.children.length" t-on-click="() => this.props.createPage(menu.fields['id'])"
                     class="btn btn-sm btn-outline-primary me-1">Create Page</button>
-                <button t-on-click="this.edit" type="button"
+                <button t-on-click="() => this.props.edit(menu.fields['id'])" type="button"
                     class="btn js_edit_menu oi oi-filled text-muted px-2 rounded-0 h-100"
                     data-icon="edit"
                     aria-label="Edit Menu Item" title="Edit Menu Item"/>
-                <button t-on-click="this.delete" type="button"
+                <button t-on-click="() => this.props.delete(menu.fields['id'])" type="button"
                     class="btn js_delete_menu oi text-danger px-2 rounded-0 h-100"
                     data-icon="delete"
                     aria-label="Delete Menu Item" title="Delete Menu Item"/>
             </div>
         </div>
-        <ul t-if="this.props.menu.children.length">
-            <t t-foreach="this.props.menu.children" t-as="submenu" t-key="submenu.fields['id']">
-                <MenuRow menu="submenu" edit="this.props.edit" delete="this.props.delete" createPage="this.props.createPage"/>
+        <ul t-if="menu.children.length">
+            <t t-foreach="menu.children" t-as="submenu" t-key="submenu.fields['id']">
+                <t t-call="website.MenuRow" menu="submenu"/>
             </t>
         </ul>
     </li>
 </t>
 
+<t t-name="website.MenuEditor">
+    <ul t-ref="this.menuEditorRef" class="oe_menu_editor list-unstyled">
+        <t t-foreach="this.props.rootMenu.children" t-as="menu" t-key="menu.fields['id']">
+            <t t-call="website.MenuRow" menu="menu"/>
+        </t>
+    </ul>
+</t>
+
 <t t-name="website.EditMenuDialog">
     <WebsiteDialog close="this.props.close" title.translate="Edit Menu" primaryTitle.translate="Save" primaryClick="() => this.onClickSave()">
-        <ul t-ref="this.menuEditor" class="oe_menu_editor list-unstyled">
-            <t t-foreach="this.state.rootMenu.children" t-as="menu" t-key="menu.fields['id']">
-                <MenuRow menu="menu" edit="(id) => this.editMenu(id)" delete="(id) => this.deleteMenu(id)" createPage="(id) => this.createPage(id)"/>
-            </t>
-        </ul>
+        <MenuEditor rootMenu="this.state.rootMenu" menus="this.map" moveMenu.bind="this.moveMenu"
+            edit.bind="this.editMenu" delete.bind="this.deleteMenu" createPage.bind="this.createPage"/>
         <div class="d-flex mt-4 justify-content-between align-items-end">
             <div class="d-flex flex-column">
                 <a href="#" t-on-click="this.addMenu">
