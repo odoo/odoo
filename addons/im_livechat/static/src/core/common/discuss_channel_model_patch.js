@@ -51,6 +51,8 @@ const discussChannelPatch = {
         /** @type {"in_progress"|"need_help"|undefined} */
         this.livechat_status = undefined;
         this.livechat_end_dt = fields.Datetime();
+        /** @type {"1"|"3"|"5"|false|undefined} */
+        this.livechat_rating = undefined;
         this.livechat_operator_id = fields.One("res.partner");
         /** @type {string|undefined} */
         this.livechat_outcome = undefined;
@@ -75,6 +77,9 @@ const discussChannelPatch = {
                 .find((member) => member.livechat_member_type === "visitor");
         });
         this.livechatWelcomeMessage = this.computed(() => this.computeLivechatWelcomeMessage());
+        this.selfMemberType = this.computed(() =>
+            this.isTransient ? "visitor" : this.self_member_id?.livechat_member_type
+        );
         this.storeAsActiveVisitorLivechats = fields.One("Store", {
             /** @this {import("models").DiscussChannel} */
             compute() {
@@ -101,6 +106,29 @@ const discussChannelPatch = {
     get allowedToLeaveChannelTypes() {
         return [...super.allowedToLeaveChannelTypes, "livechat"];
     },
+    get avatarUrl() {
+        if (this.channel_type === "livechat" && this.selfMemberType === "visitor") {
+            let bestScore = -1;
+            let bestMemberHistory;
+            // Agents are preferred over bots, current members over former members, and higher IDs over lower IDs
+            for (const memberHistory of [...this.livechat_channel_member_history_ids].sort(
+                (a, b) => b.id - a.id
+            )) {
+                if (memberHistory.livechat_member_type === "visitor") {
+                    continue;
+                }
+                const score =
+                    (memberHistory.livechat_member_type === "agent" ? 4 : 0) +
+                    (memberHistory.member_id ? 2 : 0);
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMemberHistory = memberHistory;
+                }
+            }
+            return bestMemberHistory?.partner_id?.avatarUrl || super.avatarUrl;
+        }
+        return super.avatarUrl;
+    },
     /** @override */
     _computeCanHide() {
         if (this.channel_type === "livechat") {
@@ -114,12 +142,9 @@ const discussChannelPatch = {
         if (this.channel_type !== "livechat") {
             return super.computedDisplayName;
         }
-        const selfMemberType = this.isTransient
-            ? "visitor"
-            : this.self_member_id?.livechat_member_type;
         let memberNames = this.correspondents
             .filter((m) => {
-                if (selfMemberType === "visitor") {
+                if (this.selfMemberType === "visitor") {
                     return m.livechat_member_type === "agent";
                 }
                 return m.livechat_member_type === "visitor";
@@ -127,7 +152,7 @@ const discussChannelPatch = {
             .map((m) => m.name);
         if (!memberNames.length) {
             let histories = this.livechat_customer_history_ids;
-            if (selfMemberType === "visitor") {
+            if (this.selfMemberType === "visitor") {
                 histories = this.livechat_agent_history_ids.length
                     ? this.livechat_agent_history_ids
                     : this.livechat_bot_history_ids;
@@ -148,6 +173,13 @@ const discussChannelPatch = {
         }
         return super.isHideUntilNewMessageSupported;
     },
+    isLastCommentFromVisitor() {
+        return Boolean(
+            this.newestPersistentCommentOfAllMessages?.author?.eq(
+                this.livechatVisitorMember?.persona
+            )
+        );
+    },
     get livechatShouldAskLeaveConfirmation() {
         if (
             this.isTransient ||
@@ -160,7 +192,7 @@ const discussChannelPatch = {
         const hasOtherAgent = this.channel_member_ids.some(
             (m) => m.livechat_member_type === "agent" && m.notEq(this.self_member_id)
         );
-        return this.self_member_id.livechat_member_type === "visitor" || !hasOtherAgent;
+        return this.selfMemberType === "visitor" || !hasOtherAgent;
     },
     get typesAllowingCalls() {
         return [...super.typesAllowingCalls, "livechat"];
@@ -184,7 +216,7 @@ const discussChannelPatch = {
         return super.showCorrespondentCountry;
     },
     get showImStatus() {
-        if (this.self_member_id?.livechat_member_type === "visitor") {
+        if (this.selfMemberType === "visitor") {
             return false;
         }
         return (this.channel_type === "livechat" && this.correspondent) || super.showImStatus;
@@ -193,10 +225,17 @@ const discussChannelPatch = {
         return this.channel_type === "livechat" || super.allow_invite_by_email;
     },
     get composerHidden() {
-        if (this.channel?.channel_type === "livechat") {
-            return !!this.livechat_end_dt;
+        if (this.channel_type !== "livechat") {
+            return super.composerHidden;
         }
-        return super.composerHidden;
+        if (this.selfMemberType === "visitor") {
+            return (
+                super.composerHidden ||
+                this.livechat_end_dt ||
+                (this.chatbot?.completed && !this.livechat_agent_history_ids.length)
+            );
+        }
+        return !!this.livechat_end_dt;
     },
 
     get composerHiddenText() {

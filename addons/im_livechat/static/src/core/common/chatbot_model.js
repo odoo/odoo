@@ -66,7 +66,7 @@ export class Chatbot extends Record {
         if (this.completed) {
             return;
         }
-        if (this.channel_id.isLastCommentFromVisitor) {
+        if (this.channel_id.isLastCommentFromVisitor()) {
             await this.processAnswer(this.channel_id.newestPersistentCommentOfAllMessages);
         }
         if (!this.currentStep?.expectAnswer || this.currentStep?.completed) {
