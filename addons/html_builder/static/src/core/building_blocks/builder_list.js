@@ -1,8 +1,19 @@
 import { BuilderComponent } from "@html_builder/core/building_blocks/builder_component";
 import { BuilderListDialog } from "@html_builder/core/building_blocks/builder_list_dialog";
 import { useBuilderComponent, useInputBuilderComponent } from "@html_builder/core/utils";
+import { useKeyboardReorder } from "@html_builder/utils/keyboard_reorder";
 import { isSmallInteger } from "@html_builder/utils/utils";
-import { Component, computed, onPatched, useProps, proxy, signal, t, xml } from "@odoo/owl";
+import {
+    Component,
+    computed,
+    onMounted,
+    onPatched,
+    proxy,
+    signal,
+    t,
+    useProps,
+    xml,
+} from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { useSortable } from "@web/core/utils/sortable_owl";
@@ -17,10 +28,11 @@ import { localeCompare } from "@web/core/l10n/utils";
  *  container's ref signal.
  */
 export function useAutoFocusNewItem(ref) {
+    const getRowEls = () => ref()?.querySelectorAll(".o_row_draggable") || [];
     let nbRow = 0;
     function autofocus() {
         const prevSize = nbRow;
-        const rowEls = ref()?.querySelectorAll(".o_row_draggable") || [];
+        const rowEls = getRowEls();
         nbRow = rowEls.length;
         if (nbRow <= prevSize) {
             return;
@@ -34,6 +46,11 @@ export function useAutoFocusNewItem(ref) {
             }
         }
     }
+    // Count the initial rows, otherwise the first re-render (e.g. a reorder) is
+    // mistaken for added rows and moves the focus to the last input.
+    onMounted(() => {
+        nbRow = getRowEls().length;
+    });
     onPatched(autofocus);
 }
 
@@ -128,6 +145,11 @@ export class BuilderList extends Component {
 
     setupSortable() {
         if (this.props.sortable) {
+            useKeyboardReorder({
+                ref: this.tableRef,
+                getItemsInList: () => this.cappedItems().map((item) => item._id),
+                moveItemAfter: (itemId, previousId) => this.reorderItem(itemId, previousId),
+            });
             useSortable({
                 enable: () => this.props.sortable,
                 ref: this.tableRef,
