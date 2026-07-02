@@ -1,10 +1,11 @@
 import { LinkPopover } from "@html_editor/main/link/link_popover";
 import { _t } from "@web/core/l10n/translation";
 import { AutoComplete, autoCompleteProps } from "@web/core/autocomplete/autocomplete";
-import { useProps, signal, t, onMounted } from "@odoo/owl";
+import { computed, useProps, signal, t, onMounted } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import wUtils from "@website/js/utils";
 import { location } from "@web/core/browser/browser";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { session } from "@web/session";
 
 /**
@@ -60,6 +61,11 @@ patch(LinkPopover, {
 patch(LinkPopover.prototype, {
     setup() {
         super.setup();
+        /**
+         * The URL autocomplete is not usable in the mobile bottom sheet (same
+         * condition as the link plugin): use the plain URL input there.
+         */
+        this.useUrlAutoComplete = computed(() => !(this.ui.isSmall && hasTouch()));
         this.urlRef = signal.ref();
         onMounted(() => {
             const el = this.urlRef();
