@@ -548,6 +548,10 @@ export class Message extends Record {
         );
     }
 
+    canTogglePin() {
+        return this.store.self_user && this.thread && !this.channel_id?.isReadonlyForSelf;
+    }
+
     get hasAttachments() {
         return this.attachment_ids?.length > 0;
     }
