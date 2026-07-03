@@ -1654,6 +1654,17 @@ class SaleOrder(models.Model):
 
         return True
 
+    def _action_confirm_demo(self):
+        """ Reset already-confirmed demo SOs (and remove their demo invoices) before
+        confirming so reinstallation of downstream modules cleanly regenerates demo data. """
+        orders_to_reset = self.filtered(lambda so: so.state not in ('draft', 'sent'))
+        if orders_to_reset:
+            if invoices := orders_to_reset.invoice_ids:
+                invoices.filtered(lambda m: m.state == 'posted').button_draft()
+                invoices.with_context(force_delete=True).unlink()
+            orders_to_reset.with_context(tracking_disable=True).write({'state': 'draft'})
+        return self.action_confirm()
+
     def _should_be_locked(self):
         self.ensure_one()
         # Public user can confirm SO, so we check the group on any record creator.
