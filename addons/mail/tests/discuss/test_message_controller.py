@@ -346,7 +346,6 @@ class TestMessageController(HttpCase, MailCommon):
 
 
 @tagged("mail_message")
-@tagged('at_install', '-post_install')  # LEGACY at_install
 class TestMessageLinks(MailCommon, HttpCase):
 
     @classmethod
@@ -381,7 +380,7 @@ class TestMessageLinks(MailCommon, HttpCase):
         message = self.public_channel.message_post(
             body='Public Channel Message',
             message_type='comment',
-            subtype_xmlid='mail.mt_comment'
+            subtype_xmlid='mail.mt_comment',
         )
         note = self.public_channel.message_post(
             body='Public Channel Note',
