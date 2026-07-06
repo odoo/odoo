@@ -402,9 +402,12 @@ describe("date command", () => {
             setColor("rgb(255, 0, 0)", "color")(editor);
             setFontSizeClassName("h3-fs")(editor);
             const date = el.querySelector('[data-embedded="date"]');
+            // The list item is fully selected: like the font size, the color
+            // goes on it and the date inherits it.
             expect(el.querySelector("li")).toHaveClass("h3-fs");
+            expect(el.querySelector("li").style.color).toBe("rgb(255, 0, 0)");
             expect(date.style.fontSize).toBe("");
-            expect(date.style.color).toBe("rgb(255, 0, 0)");
+            expect(date.style.color).toBe("");
             expect(date).toHaveStyle({ color: "rgb(255, 0, 0)" });
             execCommand(editor, "removeFormat");
             expect(getContent(el)).toBe(
