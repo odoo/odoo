@@ -9,7 +9,9 @@ import {
     isElement,
     isIconElement,
 } from "@html_editor/utils/dom_info";
-import { closestElement } from "@html_editor/utils/dom_traversal";
+import { findUpTo } from "@html_editor/utils/dom_traversal";
+import { closestBlock } from "@html_editor/utils/blocks";
+import { hasColor } from "@html_editor/utils/color";
 
 export class IconPlugin extends Plugin {
     static id = "icon";
@@ -54,7 +56,13 @@ export class IconPlugin extends Plugin {
                 run: this.openIconDialog.bind(this),
             },
         ],
-        properties: [{ predicate: isIconElement, toolbar: "icon" }],
+        properties: [
+            {
+                predicate: isIconElement,
+                toolbar: "icon",
+                formattable: ["color", "backgroundColor"],
+            },
+        ],
         toolbar_groups: [
             withSequence(2, { id: "icon_size", namespaces: ["icon"] }),
             withSequence(3, { id: "icon_spin", namespaces: ["icon"] }),
@@ -199,7 +207,9 @@ export class IconPlugin extends Plugin {
         if (nodes.length === 0) {
             return;
         }
-        const el = closestElement(nodes[0], "font");
+        const el = findUpTo(nodes[0].parentElement, closestBlock(nodes[0]).parentElement, (n) =>
+            hasColor(n, "backgroundColor")
+        );
         if (!el) {
             return;
         }

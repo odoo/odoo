@@ -3,37 +3,14 @@ import {
     BG_CLASSES_REGEX,
     COLOR_COMBINATION_CLASSES_REGEX,
     getColorOrClass,
-    hasAnyNodesColor,
     hasColor,
     TEXT_CLASSES_REGEX,
 } from "@html_editor/utils/color";
-import {
-    cleanTextNode,
-    fillEmpty,
-    removeClass,
-    removeStyle,
-    unwrapContents,
-} from "@html_editor/utils/dom";
-import {
-    isElement,
-    isEmptyBlock,
-    isPhrasingContent,
-    isTextNode,
-    isVisibleTextNode,
-    isWhitespace,
-    isZWS,
-} from "@html_editor/utils/dom_info";
-import {
-    closestElement,
-    descendants,
-    findUpTo,
-} from "@html_editor/utils/dom_traversal";
+import { removeClass, removeStyle } from "@html_editor/utils/dom";
+import { closestElement, findUpTo } from "@html_editor/utils/dom_traversal";
 import { isColorGradient, normalizeCSSColor } from "@web/core/utils/colors";
 import { backgroundImageCssToParts, backgroundImagePartsToCss } from "@html_editor/utils/image";
-import { closestBlock, isBlock } from "@html_editor/utils/blocks";
-import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
-import { prepareUpdate } from "@html_editor/utils/dom_state";
-import { leftPos, rightPos } from "@html_editor/utils/position";
+import { closestBlock } from "@html_editor/utils/blocks";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 
 export const COLOR_COMBINATION_CLASSES = [1, 2, 3, 4, 5].map((i) => `o_cc${i}`);
@@ -41,55 +18,68 @@ const COLOR_COMBINATION_SELECTOR = COLOR_COMBINATION_CLASSES.map((c) => `.${c}`)
 
 /**
  * @typedef {((element: HTMLElement, cssProp: string, color: string, params: Object) => boolean)[]} apply_color_style_overrides
- * @typedef {((color: string, mode: "color" | "backgroundColor") => void)[]} apply_color_overrides
- * @typedef {((color: string, mode: "color" | "backgroundColor") => string)[]} apply_background_color_processors
  * @typedef {((color: string) => string)[]} background_color_processors
  * @typedef {((element: HTMLElement) => void)[]} before_color_element_processors
- * @typedef {(() => void)[]} on_color_requested_handlers
  *
  * @typedef {((el: HTMLElement, actionParam: string) => string)[]} color_combination_providers
  */
 
 export class ColorPlugin extends Plugin {
     static id = "color";
-    static dependencies = [
-        "dom",
-        "selection",
-        "split",
-        "history",
-        "format",
-        "delete",
-        "properties",
-    ];
-    static shared = shared([
-        "colorElement",
-        "removeAllColor",
-        "getElementColors",
-        "getColorCombination",
-        "applyColor",
-        "requestColor",
-        "getActiveColorInfo",
-    ]);
+    static dependencies = ["dom", "selection", "split", "history", "format", "delete"];
+    static shared = shared(["colorElement", "getElementColors", "getColorCombination"]);
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
             {
                 id: "applyColor",
                 run: ({ color, mode }) => {
-                    this.requestColor(color, mode);
-                    this.dependencies.history.commit();
+                    this.dependencies.format.requestFormat(mode, {
+                        applyStyle: color !== "",
+                        formatProps: color ? { color } : undefined,
+                    });
                 },
                 isAvailable: this.dependencies.dom.supportsHtmlContent,
             },
         ],
-        /** Handlers */
-        on_all_formats_removed_handlers: this.removeAllColor.bind(this),
-        on_collapsed_formats_removed_handlers: this.removeAllColor.bind(this),
+        format_specs: ["color", "backgroundColor"].map((mode) => ({
+            id: mode,
+            isFormatted: (node, formatProps) => {
+                const el = closestElement(node);
+                if (formatProps) {
+                    return getColorOrClass(el, mode)?.value === formatProps.color;
+                }
+                return !!findUpTo(el, closestBlock(el).parentElement, (n) => hasColor(n, mode));
+            },
+            removeStyle: (node) => {
+                const el = closestElement(node);
+                this.colorElement(el, "", mode);
+                removeClass(el, "o_default_color");
+            },
+            hasStyle: (node) => !!getColorOrClass(closestElement(node), mode),
+            addStyle: (node, props) => {
+                this.colorElement(node, props.color, mode);
+            },
+            ...(mode === "color" && {
+                addNeutralStyle: (node) => node.classList.add("o_default_color"),
+            }),
+            getFormatProps: (node) => {
+                const el = closestElement(node);
+                const value = getColorOrClass(el, mode)?.value;
+                if (value) {
+                    return { color: value };
+                }
+            },
+        })),
+        /** Providers */
         color_combination_providers: getColorCombinationFromClass,
-        on_beforeinput_handlers: this.onBeforeInput.bind(this),
-        on_will_insert_handlers: this.onWillInsert.bind(this),
-        on_selectionchange_handlers: this.clearPendingColors.bind(this),
-        on_deleted_handlers: this.convertEmptyColorToPendingIntent.bind(this),
+
+        /** Handlers */
+        // After the format plugin's handlers, which update the pending intents.
+        on_format_requested_handlers: this.updateCaretColor.bind(this),
+        on_collapsed_formats_removed_handlers: this.updateCaretColor.bind(this),
+        on_deleted_handlers: this.updateCaretColor.bind(this),
+        on_selectionchange_handlers: this.updateCaretColor.bind(this),
 
         /** Predicates */
         can_remove_format_predicates: (editableTargetedNodes) => {
@@ -107,72 +97,60 @@ export class ColorPlugin extends Plugin {
                 return true;
             }
         },
+        is_format_splittable_predicates: (ancestor, formatName, formatProps) => {
+            // `false` keeps the ancestor whole and nests the format inside it,
+            // `undefined` abstains and lets the walk split it.
+            const newColor = formatProps?.color;
+            const isRemoving = !newColor;
+
+            // A text gradient clips its element's background to the text, so
+            // an ancestor painting one hosts it nested instead.
+            if (
+                formatName === "color" &&
+                isColorGradient(newColor) &&
+                hasColor(ancestor, "backgroundColor")
+            ) {
+                return false;
+            }
+
+            const gradientMode = isColorGradient(ancestor.style["background-image"])
+                ? ancestor.classList.contains("text-gradient")
+                    ? "color"
+                    : "backgroundColor"
+                : undefined;
+            if (!gradientMode) {
+                return;
+            }
+            // That gradient is being removed or entirely replaced.
+            if (
+                gradientMode === formatName &&
+                (isRemoving || this.dependencies.selection.areNodeContentsFullySelected(ancestor))
+            ) {
+                return;
+            }
+            if (gradientMode === "color" && formatName === "backgroundColor") {
+                // Two gradients on one element cannot render.
+                if (isColorGradient(newColor)) {
+                    return;
+                }
+                // The cleared background must expose the one painted above.
+                if (
+                    isRemoving &&
+                    findUpTo(ancestor.parentElement, closestBlock(ancestor), (n) =>
+                        hasColor(n, "backgroundColor")
+                    )
+                ) {
+                    return;
+                }
+            }
+            return false;
+        },
 
         redundant_format_selectors: "font",
-
-        /** Processors */
-        normalize_processors: this.normalize.bind(this),
     };
 
     setup() {
-        this.activeColorInfo = {};
-        this.orphanedZws = new Set();
         this.htmlStyle = getHtmlStyle(document);
-    }
-
-    normalize(root) {
-        for (const zws of this.orphanedZws) {
-            this.orphanedZws.delete(zws);
-            if (!zws.isConnected) {
-                continue;
-            }
-            const cursor = this.dependencies.selection.preserveSelection();
-            const restore = prepareUpdate(...leftPos(zws), ...rightPos(zws));
-            cleanTextNode(zws, "\u200B", cursor);
-            restore();
-            cursor.restore();
-        }
-        return root;
-    }
-
-    getActiveColorInfo() {
-        return this.activeColorInfo;
-    }
-
-    onBeforeInput(ev) {
-        if (ev.inputType === "insertText") {
-            const selection = this.dependencies.selection.getEditableSelection();
-            if (!selection.isCollapsed) {
-                return;
-            }
-            this.applyPendingColors();
-        }
-    }
-
-    onWillInsert() {
-        const selection = this.dependencies.selection.getEditableSelection();
-        if (selection.isCollapsed) {
-            this.applyPendingColors();
-        }
-    }
-
-    /**
-     * Discard pending color intents when the selection changes.
-     */
-    clearPendingColors() {
-        if (this.skipNextColorClear) {
-            this.skipNextColorClear = false;
-            return;
-        }
-        this.clearCaretColor();
-        this.activeColorInfo = {};
-    }
-
-    applyPendingColors() {
-        this.clearCaretColor();
-        for (const [mode, color] of Object.entries(this.activeColorInfo)) {
-            this.applyColor(color, mode);
-        }
     }
 
     getElementColors(el) {
@@ -197,354 +175,32 @@ export class ColorPlugin extends Plugin {
         };
     }
 
-    removeAllColor() {
-        this.activeColorInfo = {};
-        const sel = this.dependencies.selection.getEditableSelection();
-        if (sel.isCollapsed) {
-            this.clearCaretColor();
-            const el = closestElement(sel.anchorNode);
-            const block = closestBlock(sel.anchorNode);
-            for (const mode of ["color", "backgroundColor"]) {
-                const colorNode = findUpTo(el, block, (node) => getColorOrClass(node, mode));
-                if (colorNode) {
-                    this.activeColorInfo[mode] = "";
-                    if (mode === "color") {
-                        // Show the color the next typed character will inherit.
-                        this.setCaretColor(getComputedStyle(colorNode.parentElement).color);
-                    }
-                }
-            }
-            this.trigger("on_color_requested_handlers");
-            return;
-        }
-        const colorModes = ["color", "backgroundColor"];
-        const colorNodeProviders = this.getResource("color_target_providers");
-        let someColorWasRemoved = true;
-        while (someColorWasRemoved) {
-            someColorWasRemoved = false;
-            for (const mode of colorModes) {
-                let max = 40;
-                const hasAnySelectedNodeColor = (mode) => {
-                    const nodes = new Set();
-                    const editableTargetedNodes = this.dependencies.selection
-                        .getTargetedNodes()
-                        .filter(this.dependencies.selection.isNodeEditable);
-                    for (const node of editableTargetedNodes) {
-                        for (const getColorNode of colorNodeProviders) {
-                            const colorNode = getColorNode(node);
-                            if (colorNode) {
-                                nodes.add(colorNode);
-                            }
-                        }
-                        if (isTextNode(node)) {
-                            nodes.add(node);
-                        }
-                    }
-                    return hasAnyNodesColor([...nodes], mode);
-                };
-                while (hasAnySelectedNodeColor(mode) && max > 0) {
-                    this.applyColor("", mode);
-                    someColorWasRemoved = true;
-                    max--;
-                }
-                if (max === 0) {
-                    someColorWasRemoved = false;
-                    throw new Error("Infinite Loop in removeAllColor().");
-                }
-            }
-        }
-    }
-
-    requestColor(color, mode, previewMode = false) {
-        const sel = this.dependencies.selection.getEditableSelection();
-        if (sel.isCollapsed) {
-            const block = closestBlock(sel.anchorNode);
-            const colorNode = findUpTo(closestElement(sel.anchorNode), block, (node) =>
-                getColorOrClass(node, mode)
-            );
-            const current = colorNode && getColorOrClass(colorNode, mode);
-            if ((current?.value ?? "") === color) {
-                delete this.activeColorInfo[mode];
-            } else {
-                this.activeColorInfo[mode] = color;
-            }
-            this.trigger("on_color_requested_handlers");
-            return;
-        }
-        this.applyColor(color, mode, previewMode);
-    }
     /**
-     * Apply a css or class color on the current selection (wrapped in <font>).
-     *
-     * @param {string} color hexadecimal or bg-name/text-name class
-     * @param {string} mode 'color' or 'backgroundColor'
-     * @param {boolean} [previewMode=false] true - apply color in preview mode
+     * Shows, through the caret, the color the next typed character will get
+     * from the pending color intent of the format plugin.
      */
-    applyColor(color, mode, previewMode = false) {
-        if (mode === "backgroundColor") {
-            color = this.processThrough("apply_background_color_processors", color, mode);
-        }
-        const coloredNodes = new Set();
-        if (this.delegateTo("apply_color_overrides", color, mode, coloredNodes, previewMode)) {
-            return;
-        }
-        const selection = this.dependencies.selection.getEditableSelection();
-        let targetedNodes, zws;
-        // Get the <font> nodes to color
-        if (selection.isCollapsed) {
-            zws = this.dependencies.format.getOrCreateZws();
-            this.dependencies.selection.setSelection(
-                {
-                    anchorNode: zws,
-                    anchorOffset: 1,
-                },
-                { normalize: false }
+    updateCaretColor() {
+        const intent = this.dependencies.format.getPendingIntents().color;
+        let caretColor;
+        if (intent?.applyStyle) {
+            const color = intent.formatProps?.color;
+            caretColor = TEXT_CLASSES_REGEX.test(color)
+                ? getCSSVariableValue(color.replace(/^text-/, ""), this.htmlStyle)
+                : color;
+        } else if (intent) {
+            // The color is removed: show the color the next typed character
+            // will inherit.
+            const { anchorNode } = this.dependencies.selection.getEditableSelection();
+            const colorNode = findUpTo(closestElement(anchorNode), closestBlock(anchorNode), (n) =>
+                getColorOrClass(n, "color")
             );
-            targetedNodes = [zws];
+            caretColor = colorNode && getComputedStyle(colorNode.parentElement).color;
+        }
+        if (caretColor) {
+            this.editable.style.setProperty("--oe-caret-color", caretColor);
         } else {
-            this.dependencies.split.splitSelection();
-            targetedNodes = this.dependencies.selection
-                .getTargetedNodes()
-                .filter(
-                    (node) =>
-                        this.dependencies.selection.isNodeEditable(node) &&
-                        node.nodeName !== "T" &&
-                        this.dependencies.selection.areNodeContentsFullySelected(node)
-                );
-            if (isEmptyBlock(selection.endContainer)) {
-                targetedNodes.push(selection.endContainer, ...descendants(selection.endContainer));
-            }
+            this.editable.style.removeProperty("--oe-caret-color");
         }
-        const cursors = this.dependencies.selection.preserveSelection();
-
-        const findTopMostDecoration = (current) => {
-            const decoration = closestElement(current.parentNode, "s, u");
-            return decoration?.textContent === current.textContent
-                ? findTopMostDecoration(decoration)
-                : current;
-        };
-
-        const systemNodesSelector = this.getResource("system_node_selectors").join(", ");
-        const selectedNodes = targetedNodes
-            .filter(
-                (node) =>
-                    !coloredNodes.has(node) &&
-                    !(systemNodesSelector && closestElement(node, systemNodesSelector)) &&
-                    this.dependencies.properties.get(node, "formattable", true)
-            )
-            .map((node) => findTopMostDecoration(node));
-
-        const alreadyWithinFont = new Set();
-        const getFonts = (selectedNodes) =>
-            selectedNodes.flatMap((node) => {
-                // The node is already within a newly created font so we filter
-                // it out.
-                if (alreadyWithinFont.has(node)) {
-                    return [];
-                }
-                // We apply color on icon element so the background color
-                // adapts when we resize color.
-                if (isElement(node) && node?.matches(".fa")) {
-                    return node;
-                }
-                // Background gradient cannot be applied within text gradient.
-                const shouldBreakGradient = (node) =>
-                    mode === "backgroundColor" &&
-                    isColorGradient(color) &&
-                    node.classList.contains("text-gradient");
-                let font = closestElement(
-                    node,
-                    (node) =>
-                        (hasColor(node, mode) || shouldBreakGradient(node)) &&
-                        node.nodeName !== "LI"
-                );
-                if (
-                    color &&
-                    font &&
-                    !shouldBreakGradient(font) &&
-                    // Partially selected gradient font
-                    ((isColorGradient(font.style["background-image"]) &&
-                        !this.dependencies.selection.areNodeContentsFullySelected(font)) ||
-                        // Gradient found between node uptil font
-                        findUpTo(node, font, (ancestor) =>
-                            isColorGradient(ancestor.style?.["background-image"])
-                        ))
-                ) {
-                    font = null;
-                }
-                const children = font && descendants(font);
-                if (font && !this.dependencies.split.isUnsplittable(font)) {
-                    // Partially selected <font>: split it.
-                    const selectedChildren = children.filter(
-                        (child) => child.isConnected && selectedNodes.includes(child)
-                    );
-                    if (selectedChildren.length) {
-                        if (isBlock(font)) {
-                            const colorStyles = ["color", "background-color", "background-image"];
-                            const newFont = this.document.createElement("font");
-                            for (const style of colorStyles) {
-                                const styleValue = font.style[style];
-                                if (styleValue) {
-                                    this.colorElement(newFont, styleValue, style);
-                                    font.style.removeProperty(style);
-                                }
-                            }
-                            font.classList.forEach((className) => {
-                                if (TEXT_CLASSES_REGEX.test(className)) {
-                                    font.classList.remove(className);
-                                    newFont.classList.add(className);
-                                }
-                            });
-                            for (const child of [...font.childNodes]) {
-                                cursors.update(callbacksForCursorUpdate.append(newFont, child));
-                                newFont.append(child);
-                            }
-                            cursors.update(callbacksForCursorUpdate.append(font, newFont));
-                            font.append(newFont);
-                            font = newFont;
-                        }
-                        font = this.dependencies.split.splitAroundUntil(selectedChildren, font);
-                    } else {
-                        font = [];
-                    }
-                } else if (
-                    (node.nodeType === Node.TEXT_NODE &&
-                        (isVisibleTextNode(node) || isZWS(node))) ||
-                    (node.nodeName === "BR" && isEmptyBlock(node.parentNode)) ||
-                    (node.nodeType === Node.ELEMENT_NODE &&
-                        ["inline", "inline-block"].includes(getComputedStyle(node).display) &&
-                        !isWhitespace(node.textContent) &&
-                        !node.classList.contains("btn") &&
-                        !node.querySelector("font") &&
-                        node.nodeName !== "A" &&
-                        !(node.nodeName === "SPAN" && node.style["fontSize"]))
-                ) {
-                    // Node is a visible text or inline node without font nor a button:
-                    // wrap it in a <font>.
-                    const previous = node.previousSibling;
-                    const classRegex = mode === "color" ? BG_CLASSES_REGEX : TEXT_CLASSES_REGEX;
-                    if (
-                        previous &&
-                        previous.nodeName === "FONT" &&
-                        !previous.style[mode === "color" ? "backgroundColor" : "color"] &&
-                        !classRegex.test(previous.className) &&
-                        selectedNodes.includes(previous.firstChild) &&
-                        selectedNodes.includes(previous.lastChild)
-                    ) {
-                        // Directly follows a fully selected <font> that isn't
-                        // colored in the other mode: append to that.
-                        font = previous;
-                    } else {
-                        // No <font> found: insert a new one.
-                        font = this.document.createElement("font");
-                        cursors.update(callbacksForCursorUpdate.after(node, font));
-                        node.after(font);
-                    }
-                    if (node.nodeName === "BR" || node.textContent) {
-                        cursors.update(callbacksForCursorUpdate.append(font, node));
-                        font.appendChild(node);
-                        if (isTextNode(node) && isZWS(node)) {
-                            font.setAttribute("data-oe-zws-empty-inline", "");
-                        }
-                        descendants(node).forEach((n) => alreadyWithinFont.add(n));
-                    } else {
-                        fillEmpty(font);
-                    }
-                } else {
-                    font = []; // Ignore non-text or invisible text nodes.
-                }
-                return font;
-            });
-
-        let fonts = getFonts(selectedNodes);
-        // Dirty fix as the previous call could have unconnected elements
-        // because of the `splitAroundUntil`. Another call should provide he
-        // correct list of fonts.
-        if (!fonts.every((font) => font.isConnected)) {
-            fonts = getFonts(selectedNodes);
-        }
-
-        // Color the selected <font>s and remove uncolored fonts.
-        const fontsSet = new Set(fonts);
-        delete this.activeColorInfo[mode];
-        for (const font of fontsSet) {
-            this.colorElement(font, color, mode);
-            const attributeNames = font
-                .getAttributeNames()
-                .filter((name) => name !== "data-oe-zws-empty-inline");
-            if (!attributeNames.length) {
-                const parent = font.parentNode;
-                cursors.update(callbacksForCursorUpdate.unwrap(font));
-                unwrapContents(font);
-                if (zws) {
-                    this.orphanedZws.add(zws);
-                }
-                fillEmpty(parent);
-                fontsSet.delete(font);
-            }
-        }
-        cursors.restore();
-    }
-
-    setCaretColor(color) {
-        this.editable.style.setProperty("--oe-caret-color", color);
-    }
-
-    clearCaretColor() {
-        this.editable.style.removeProperty("--oe-caret-color");
-    }
-
-    convertEmptyColorToPendingIntent() {
-        const selection = this.dependencies.selection.getEditableSelection();
-        const anchorNode = selection.anchorNode;
-        let element = closestElement(anchorNode);
-        const cursor = this.dependencies.selection.preserveSelection();
-        while (
-            isZWS(element) &&
-            isPhrasingContent(element) &&
-            !this.dependencies.delete.isUnremovable(element)
-        ) {
-            const color = getColorOrClass(element, "color");
-            const bgColor = getColorOrClass(element, "backgroundColor");
-            if (!color && !bgColor) {
-                break;
-            }
-            const parent = element.parentElement;
-            if (color) {
-                this.activeColorInfo.color = color.value;
-                this.colorElement(element, "", "color");
-                const caretColor =
-                    color.type === "class"
-                        ? getCSSVariableValue(color.value.replace(/^text-/, ""), this.htmlStyle)
-                        : color.value;
-                if (caretColor) {
-                    this.setCaretColor(caretColor);
-                }
-            }
-            if (bgColor) {
-                this.activeColorInfo.backgroundColor = bgColor.value;
-                this.colorElement(element, "", "backgroundColor");
-            }
-            const nonZwsAttrs = element
-                .getAttributeNames()
-                .filter((attr) => attr !== "data-oe-zws-empty-inline");
-            if (["FONT", "SPAN"].includes(element.nodeName) && !nonZwsAttrs.length) {
-                cursor.update(callbacksForCursorUpdate.unwrap(element));
-                unwrapContents(element);
-            }
-            element = parent;
-        }
-        if (
-            Object.keys(this.activeColorInfo).length &&
-            anchorNode.isConnected &&
-            anchorNode.nodeType === Node.TEXT_NODE &&
-            anchorNode.textContent === "\u200b"
-        ) {
-            cursor.update(callbacksForCursorUpdate.remove(anchorNode));
-            anchorNode.remove();
-            this.skipNextColorClear = true;
-        }
-        cursor.restore();
     }
 
     /**
