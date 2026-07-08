@@ -166,9 +166,13 @@ class ProductProduct(models.Model):
         """
         self.ensure_one()
 
-        product_price = request.pricelist._get_product_price(
-            self, quantity=1, currency=website.currency_id
-        )
+        # Prices may have been batch-computed beforehand, cf. `product.template._to_markup_data`.
+        price_by_variant_id = self.env.context.get('variants_prices_cache') or {}
+        product_price = price_by_variant_id.get(self.id)
+        if product_price is None:
+            product_price = self.product_tmpl_id._get_contextual_pricelist()._get_product_price(
+                self, quantity=1, currency=website.currency_id,
+            )
         # Use sudo to access cross-company taxes.
         product_taxes_sudo = self.sudo().taxes_id._filter_taxes_by_company(self.env.company)
         taxes = request.fiscal_position.map_tax(product_taxes_sudo)

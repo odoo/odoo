@@ -807,7 +807,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
     def _prepare_product_values(self, product, category, **kwargs):
         ProductCategory = request.env['product.public.category']
-        product_markup_data = [product._to_markup_data(request.website)]
+        product_markup_data = [
+            product.with_context(pricelist=request.pricelist.id)._to_markup_data(request.website),
+        ]
         original_category = category
         category = category or product.public_categ_ids.filtered(
             lambda c: c.can_access_from_current_website()

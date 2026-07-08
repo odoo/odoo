@@ -1061,6 +1061,12 @@ class ProductTemplate(models.Model):
         else:
             product_variant_ids = self.product_variant_ids
 
+        price_by_variant_id = self._get_contextual_pricelist()._get_products_price(
+            product_variant_ids, quantity=1, currency=website.currency_id,
+        )
+        product_variant_ids = product_variant_ids.with_context(
+            variants_prices_cache=price_by_variant_id
+        )
         base_url = website.get_base_url()
         markup_data = {
             '@context': 'https://schema.org/',
