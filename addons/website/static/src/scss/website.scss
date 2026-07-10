@@ -3044,6 +3044,32 @@ ul.o_checklist > li.o_checked::after {
    Website Animate
    ------------------------------------------------------------------------------ */
 
+/* The theme animation is applied through selectors only, so that it also works
+   on the blocks that are already in the pages:
+   - $-theme-target-selector: the outermost columns, containers without columns,
+     images and animable elements of a block, except inside the components which
+     already control how their content appears. In a carousel, only the first
+     slide is animated.
+   - $-theme-animated-selector: the targets following the theme animation, i.e.
+     without an animation of their own and not opted out with "o_animate_none".
+   ":where()" lets any other rule override the theme animation. */
+$-theme-animation: o-website-value('theme-animation');
+$-has-theme-animation: $-theme-animation and $-theme-animation != 'none';
+$-snippet-selector: '[data-website-id] section[data-snippet]';
+$-animable-selector: ':is(section > .s_allow_columns:not(:has(> .row)), .row > div:not(.o_snippet_not_selectable), img:not([style*="transform:"]), .o_animable)';
+$-excluded-selector: '.o_not-animable, .s_col_no_resize, .s_col_no_resize > div, .social_media_img, .s_animated_number';
+$-excluded-containers-selector: ':is(.carousel-item:not(:first-child), .o_carousel_controllers, .modal, .dropdown, .tab-pane, .collapse, .s_floating_blocks, .s_website_form, .s_dynamic_snippet_content, .s_references_carousel)';
+$-theme-target-selector: ':where(#{$-snippet-selector} #{$-animable-selector}:not(#{$-excluded-selector}, #{$-snippet-selector} #{$-animable-selector} *, #{$-excluded-containers-selector} *))';
+$-theme-animated-selector: '#{$-theme-target-selector}:where(:not(.o_animate, .o_animate_on_hover, .o_animate_none))';
+
+.o_animate#{if($-has-theme-animation, ', #{$-theme-animated-selector}', '')} {
+    --wanim-intensity: 50;
+    --wanim-intensity-squared: calc(var(--wanim-intensity) * var(--wanim-intensity));
+    --wanim-zoom-out-scale: calc(1 + (var(--wanim-intensity-squared) / 8333.3));
+    --wanim-zoom-in-scale: calc(1.01 - (var(--wanim-intensity) / 100 ));
+    --wanim-zoom-in-scale-60: calc(var(--wanim-zoom-in-scale) + ((1 - var(--wanim-zoom-in-scale)) / 2));
+    --wanim-opacity-adjustment: 0;
+}
 .o_animate {
     /* Elements with an animation must always be above the elements that are
        around so that the animation is fully visible. */
@@ -3054,23 +3080,44 @@ ul.o_checklist > li.o_checked::after {
     backface-visibility: hidden; /* avoid flickering */
     text-rendering: geometricPrecision; /* take care of animated titles */
     visibility: hidden;
-    --wanim-intensity: 50;
-    --wanim-intensity-squared: calc(var(--wanim-intensity) * var(--wanim-intensity));
-    --wanim-zoom-out-scale: calc(1 + (var(--wanim-intensity-squared) / 8333.3));
-    --wanim-zoom-in-scale: calc(1.01 - (var(--wanim-intensity) / 100 ));
-    --wanim-zoom-in-scale-60: calc(var(--wanim-zoom-in-scale) + ((1 - var(--wanim-zoom-in-scale)) / 2));
-    --wanim-opacity-adjustment: 0;
 
     &:not(.o_animating):not(.o_animate_in_dropdown) {
         transform: none !important;
     }
 }
-// Measure untransformed highlights while preserving Safari's containing block.
-.o_wanim_no_transform .o_animate {
-    &.o_animating, &.o_animate_in_dropdown {
-        transform: none !important;
-        will-change: transform !important;
+@if $-has-theme-animation {
+    /* Read by the "Animation" interaction and the "Animation" option. */
+    :root {
+        --wanim-theme-target: #{$-theme-target-selector};
+        --wanim-theme-animated: #{$-theme-animated-selector};
     }
+    #{$-theme-animated-selector} {
+        /* Only use values that can be set with the "Animation" option, as it
+           copies them on the element when one of its settings is changed. The
+           delay lets the element scroll into view before it is animated. */
+        --wanim-intensity: #{map-get(('o_anim_fade_in_up': 2, 'o_anim_zoom_out': 16), $-theme-animation) or 4};
+        animation: #{$-theme-animation} 1s 0.2s both;
+        visibility: var(--wanim-theme-visibility, hidden);
+
+        &:not(.o_animating, .o_animated) {
+            transform: none !important;
+        }
+        &.o_animated {
+            animation-name: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            animation-name: o_anim_fade_in;
+        }
+        @media print, (scripting: none) {
+            animation-name: none;
+            visibility: visible;
+        }
+    }
+}
+// Measure untransformed highlights while preserving Safari's containing block.
+.o_wanim_no_transform :is(.o_animating, .o_animate_in_dropdown) {
+    transform: none !important;
+    will-change: transform !important;
 }
 .o_animate_preview {
     visibility: visible;

@@ -14,9 +14,11 @@ import { closestBlock } from "@html_editor/utils/blocks";
 import { containsAnyNonPhrasingContent, isVisibleTextNode } from "@html_editor/utils/dom_info";
 import { childNodeIndex, DIRECTIONS, nodeSize } from "@html_editor/utils/position";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { ClassAction } from "@html_builder/core/core_builder_action_plugin";
 import { EmphasizeAnimatedText } from "./emphasize_animated_text";
 import { handleImagesIfDataset } from "@html_builder/utils/image";
 import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils";
+import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 
 /**
  * @typedef {((editingElement: HTMLElement) => Promise<void>)[]} on_hover_animation_mode_cleaned_handlers
@@ -37,6 +39,10 @@ export class AnimateOptionPlugin extends Plugin {
         "hasAnimationEffect",
         "canHaveHoverEffect",
         "canHaveScrollEffect",
+        "canHaveThemeAnimation",
+        "hasThemeAnimation",
+        "getAnimationClasses",
+        "convertThemeAnimation",
     ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -68,6 +74,8 @@ export class AnimateOptionPlugin extends Plugin {
             SetAnimationModeAction,
             SetAnimateIntensityAction,
             SetAnimationEffectAction,
+            SetAnimationDirectionAction,
+            ConvertThemeAnimationAction,
         },
         normalize_processors: this.normalize.bind(this),
         clean_for_save_processors: this.cleanForSave.bind(this),
@@ -90,6 +98,63 @@ export class AnimateOptionPlugin extends Plugin {
 
     canHaveScrollEffect(el) {
         return this.dependencies.properties.get(el, "scrollEffect", true);
+    }
+
+    /**
+     * @param {HTMLElement} el
+     * @returns {boolean} True if the theme has an animation that `el` can
+     *     follow, even if `el` currently has its own animation or none.
+     */
+    canHaveThemeAnimation(el) {
+        const selector = getCSSVariableValue("wanim-theme-target", getHtmlStyle(this.document));
+        return !!selector && el.matches(selector);
+    }
+
+    /**
+     * @param {HTMLElement} el
+     * @returns {boolean} True if `el` currently follows the theme animation.
+     */
+    hasThemeAnimation(el) {
+        const selector = getCSSVariableValue("wanim-theme-animated", getHtmlStyle(this.document));
+        return !!selector && el.matches(selector);
+    }
+
+    /**
+     * Returns the classes describing the animation of the element. An element
+     * following the theme animation has none in the DOM: return the ones that
+     * would give the same animation.
+     *
+     * @param {HTMLElement} el
+     * @returns {string[]}
+     */
+    getAnimationClasses(el) {
+        if (!this.hasThemeAnimation(el)) {
+            return [...el.classList];
+        }
+        // The value is the name of a keyframe, e.g. 'o_anim_fade_in_up'.
+        return getCSSVariableValue("theme-animation", getHtmlStyle(this.document))
+            .replaceAll("'", "")
+            .replace(/_up$/, " o_anim_from_bottom")
+            .split(" ");
+    }
+
+    /**
+     * Gives the element its own animation, identical to the one of the theme it
+     * follows until now, so that it can be customized.
+     *
+     * @param {HTMLElement} el
+     */
+    convertThemeAnimation(el) {
+        if (!this.hasThemeAnimation(el)) {
+            return;
+        }
+        // Copy the style first: with "o_animate", the element does not follow
+        // the theme animation anymore.
+        const style = this.window.getComputedStyle(el);
+        el.style.animationDuration = style.animationDuration;
+        el.style.animationDelay = style.animationDelay;
+        el.style.setProperty("--wanim-intensity", style.getPropertyValue("--wanim-intensity"));
+        el.classList.add("o_animate", ...this.getAnimationClasses(el));
     }
 
     async canHaveHoverEffect(el) {
@@ -120,7 +185,8 @@ export class AnimateOptionPlugin extends Plugin {
     }
 
     getEffectsItems(isActiveItem) {
-        const isOnAppearance = () => isActiveItem("animation_on_appearance_opt");
+        const isOnAppearance = () =>
+            isActiveItem("animation_on_appearance_opt") || isActiveItem("animation_theme_opt");
         return [
             { className: "o_anim_fade_in", label: "Fade" },
             { className: "o_anim_slide_in", label: "Slide", directionClass: "o_anim_from_right" },
@@ -136,11 +202,10 @@ export class AnimateOptionPlugin extends Plugin {
             { className: "o_anim_flip_in_y", label: "Flip-In-Y", check: isOnAppearance },
         ];
     }
-    getDirectionsItems() {
-        const isNotSlideIn = (editingElement) =>
-            !editingElement.classList.contains("o_anim_slide_in");
-        const isRotate = (editingElement) => editingElement.classList.contains("o_anim_rotate_in");
-        const isNotRotate = (editingElement) => !isRotate(editingElement);
+    getDirectionsItems(animationClasses = []) {
+        const isNotSlideIn = () => !animationClasses.includes("o_anim_slide_in");
+        const isRotate = () => animationClasses.includes("o_anim_rotate_in");
+        const isNotRotate = () => !isRotate();
 
         return [
             { className: "", label: "In place", check: isNotSlideIn },
@@ -399,7 +464,9 @@ export class AnimateOptionPlugin extends Plugin {
     normalize(root) {
         // A container is only animated as long as its content is not in columns,
         // as they have their own animation.
-        for (const el of selectElements(root, "section > .s_allow_columns.o_animate:has(> .row)")) {
+        const selector =
+            "section > .s_allow_columns:is(.o_animate, .o_animate_none):has(> .row)";
+        for (const el of selectElements(root, selector)) {
             this.dependencies.builderActions.getAction("setAnimationMode").clean({
                 editingElement: el,
                 // Also remove the scroll settings. "clean" is synchronous in this
@@ -473,6 +540,7 @@ export class SetAnimationModeAction extends BuilderAction {
     }
     async clean({ editingElement, value: effectName, nextAction }) {
         editingElement.classList.remove(
+            "o_animate_none",
             "o_animate_both_scroll",
             "o_visible",
             "o_animated",
@@ -501,6 +569,9 @@ export class SetAnimationModeAction extends BuilderAction {
             editingElement.style.setProperty("--wanim-intensity", "");
             editingElement.style.animationDuration = "";
             this._setImagesLazyLoading(editingElement);
+        } else if (effectName === "theme") {
+            // Start customizing from the theme animation.
+            this.dependencies.animateOption.convertThemeAnimation(editingElement);
         }
     }
 
@@ -515,6 +586,8 @@ export class SetAnimationModeAction extends BuilderAction {
             invalidEffect && editingElement.classList.remove(invalidEffect.className);
             editingElement.dataset.scrollZoneStart = 0;
             editingElement.dataset.scrollZoneEnd = 100;
+            // The delay is set by the interaction, according to the scroll.
+            editingElement.style.animationDelay = "";
         }
         // Prevent adding fade-in when another animation class is already present.
         if (this.animationWithFadein.includes(effectName) && !hasAnimationEffect(editingElement)) {
@@ -563,6 +636,7 @@ export class SetAnimationModeAction extends BuilderAction {
 }
 export class SetAnimateIntensityAction extends BuilderAction {
     static id = "setAnimateIntensity";
+    static dependencies = ["animateOption"];
     getValue({ editingElement }) {
         const intensity = parseInt(
             this.window.getComputedStyle(editingElement).getPropertyValue("--wanim-intensity")
@@ -571,15 +645,19 @@ export class SetAnimateIntensityAction extends BuilderAction {
     }
     apply({ editingElement, value }) {
         editingElement.style.setProperty("--wanim-intensity", `${value}`);
+        this.dependencies.animateOption.convertThemeAnimation(editingElement);
     }
 }
 export class SetAnimationEffectAction extends BuilderAction {
     static id = "setAnimationEffect";
     static dependencies = ["animateOption"];
     isApplied({ editingElement, value: className }) {
-        return editingElement.classList.contains(className);
+        return this.dependencies.animateOption
+            .getAnimationClasses(editingElement)
+            .includes(className);
     }
     clean({ editingElement }) {
+        this.dependencies.animateOption.convertThemeAnimation(editingElement);
         const classNames = this.dependencies.animateOption
             .getEffectsItems()
             .map(({ className }) => className)
@@ -599,6 +677,31 @@ export class SetAnimationEffectAction extends BuilderAction {
             editingElement.classList.add(directionClassName);
         }
         editingElement.classList.add(effectClassName);
+    }
+}
+export class SetAnimationDirectionAction extends ClassAction {
+    static id = "setAnimationDirection";
+    static dependencies = ["animateOption"];
+    isApplied({ editingElement, params: { mainParam: className } }) {
+        return (
+            !className ||
+            this.dependencies.animateOption.getAnimationClasses(editingElement).includes(className)
+        );
+    }
+    clean(context) {
+        this.dependencies.animateOption.convertThemeAnimation(context.editingElement);
+        super.clean(context);
+    }
+}
+/**
+ * To combine with the action of a setting, which is applied first: customizing
+ * the theme animation on an element gives it its own animation.
+ */
+export class ConvertThemeAnimationAction extends BuilderAction {
+    static id = "convertThemeAnimation";
+    static dependencies = ["animateOption"];
+    apply({ editingElement }) {
+        this.dependencies.animateOption.convertThemeAnimation(editingElement);
     }
 }
 

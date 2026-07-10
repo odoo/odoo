@@ -514,7 +514,7 @@ export function getObservedEls(el) {
  * animation timing. Restore the transforms before the browser paints.
  */
 function withoutAnimationTransforms(el, callback) {
-    const selector = ".o_animate.o_animating, .o_animate.o_animate_in_dropdown";
+    const selector = ".o_animating, .o_animate_in_dropdown";
     if (!el.closest(selector) && !el.querySelector(selector)) {
         return callback();
     }

@@ -37,7 +37,8 @@ const AnimationEdit = (I) =>
             // interaction considers it as part of the initial state. We remove
             // it here because otherwise it is added back when exiting edit
             // mode.
-            this.el.classList.remove("o_animate_preview");
+            // The "o_visible" class is added by the interaction itself.
+            this.el.classList.remove("o_animate_preview", "o_visible");
         }
 
         getConfigurationSnapshot() {
