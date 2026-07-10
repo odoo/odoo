@@ -2,7 +2,13 @@ import { BaseAnimation } from "./base_animation";
 import { registry } from "@web/core/registry";
 
 export class Animation extends BaseAnimation {
-    static selector = ".o_animate";
+    static get selector() {
+        // Set only when the theme has an animation, see "website.scss".
+        const themeSelector = getComputedStyle(document.documentElement)
+            .getPropertyValue("--wanim-theme-animated")
+            .trim();
+        return themeSelector ? `.o_animate, ${themeSelector}` : ".o_animate";
+    }
     dynamicContent = {
         ...this.dynamicContent,
         _root: {

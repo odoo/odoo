@@ -292,6 +292,7 @@ class ThemeUtils(models.AbstractModel):
                 'color-palettes-number': 'null',
                 'color-palettes-name': 'null',
                 'btn-ripple': 'null',
+                'theme-animation': 'null',
                 'header-template': 'null',
                 'footer-template': 'null',
                 'footer-scrolltop': 'null',
