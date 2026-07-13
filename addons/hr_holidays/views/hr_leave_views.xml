@@ -534,9 +534,14 @@
             <xpath expr="//div[@name='support_document_alert']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
-            <xpath expr="//group[@name='attachments_relapse']" position="inside">
-                <div class="d-flex align-items-baseline gap-2" colspan="2" invisible="not attachment_is_visible or (state != 'confirm' and not supported_attachment_ids)">
-                    <field name="supported_attachment_ids" widget="many2many_binary" nolabel="1" class="w-auto" readonly="state != 'confirm'"/>
+            <xpath expr="//group[@name='attachments_relapse']" position="replace"/>
+            <xpath expr="//group[@name='col_left']" position="inside">
+                <div class="o_wrap_label o_hr_leave_label d-flex gap-2" invisible="not attachment_is_visible or (state != 'confirm' and not supported_attachment_ids)">
+                    <i class="oi oi-lg align-self-center" data-icon="attach_file" title="Supporting Documents"/>
+                    <label for="supported_attachment_ids" string="Supporting Documents" class="d-md-none"/>
+                </div>
+                <div class="o_hr_leave_attachments d-flex align-items-baseline gap-2 pt-1 pt-sm-0" invisible="not attachment_is_visible or (state != 'confirm' and not supported_attachment_ids)">
+                    <field name="supported_attachment_ids" widget="many2many_binary" nolabel="1" readonly="state != 'confirm'"/>
                     <span class="text-danger" invisible="not work_entry_type_support_document or supported_attachment_ids or state != 'confirm'">Required</span>
                 </div>
             </xpath>
