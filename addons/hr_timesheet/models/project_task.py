@@ -109,7 +109,10 @@ class ProjectTask(models.Model):
             task.effective_hours = timesheets_per_task.get(task.id, 0.0)
 
     def _get_domain_effective_hours(self):
-        return [('task_id', 'in', self.ids)]
+        return Domain.AND([
+            [('task_id', 'in', self.ids)],
+            self.env['account.analytic.line']._get_effective_timesheets_domain(),
+        ])
 
     @api.depends('effective_hours', 'subtask_effective_hours', 'allocated_hours')
     def _compute_progress_hours(self):
