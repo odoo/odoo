@@ -250,6 +250,28 @@ class StockMove(models.Model):
         self.ensure_one()
         return quantity
 
+    def _get_price_unit_dropshipped(self):
+        """ Value the moves linked to a purchase line at the purchase line's price. """
+        purchase_moves = self.filtered('purchase_line_id')
+        other_moves = self - purchase_moves
+        total_value = 0.0
+        total_qty = 0.0
+        for move in purchase_moves:
+            qty = move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id)
+            if not qty:
+                continue
+            price_unit = move.purchase_line_id.with_context(conversion_date=move.date)._get_stock_move_price_unit()
+            total_value += price_unit * qty
+            total_qty += qty
+        if other_moves:
+            other_qty = sum(
+                move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id)
+                for move in other_moves
+            )
+            total_value += super(StockMove, other_moves)._get_price_unit_dropshipped() * other_qty
+            total_qty += other_qty
+        return total_value / total_qty if total_qty else 0
+
     def _get_value_from_quotation(self, quantity, at_date=None):
         # TODO: Start from global value
         if not self.purchase_line_id:
