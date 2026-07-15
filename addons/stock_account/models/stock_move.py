@@ -474,6 +474,48 @@ class StockMove(models.Model):
             return self.product_uom._compute_quantity(self.quantity, self.product_id.uom_id)
         return 0
 
+    def _get_valued_qty_batch(self):
+        """Return {move.id: {False: total_valued_qty, lot: lot_valued_qty}} for each move in `self`.
+
+        The False key holds the total across all lots; lot keys hold per-lot quantities.
+        `self` is expected to only contain done in/out moves (dropshipped moves excluded):
+        meant to be called once on a batch of moves (e.g. in `_run_average_batch_lot`), not
+        per move, as it always runs its own queries regardless of how many moves are in `self`.
+        Use `_get_valued_qty` for a single move or a handful of moves.
+        """
+        valued_qty_by_move_by_lot = defaultdict(lambda: defaultdict(float))
+        in_domain = Domain([
+            ('location_id.is_valued_internal', '=', False),
+            ('location_dest_id.is_valued_internal', '=', True),
+        ])
+        out_domain = Domain([
+            ('location_id.is_valued_internal', '=', True),
+            ('location_dest_id.is_valued_internal', '=', False),
+        ])
+        for company, moves_by_company in self.grouped('company_id').items():
+            base_domain = (
+                Domain([('picked', '=', True)])
+                & (
+                    Domain([('owner_id', '=', False)])
+                    | Domain([('owner_id', '=', company.partner_id.id)])
+                )
+                & (in_domain | out_domain)
+            )
+            for lot_valuated, moves in moves_by_company.grouped(lambda m: m.product_id.lot_valuated).items():
+                groupby = ['move_id'] + (['lot_id'] if lot_valuated else [])
+                for *keys, qty in self.env['stock.move.line']._read_group(
+                    domain=Domain([('move_id', 'in', moves.ids)]) & base_domain,
+                    groupby=groupby,
+                    aggregates=['quantity_product_uom:sum'],
+                ):
+                    move = keys[0]
+                    lot = keys[1] if lot_valuated else None
+                    valued_qty_by_move_by_lot[move.id][False] += qty
+                    if lot:
+                        valued_qty_by_move_by_lot[move.id][lot] = qty
+
+        return valued_qty_by_move_by_lot
+
     def _get_manual_value(self, quantity, at_date=None):
         valuation_data = dict(VALUATION_DICT)
         domain = Domain([('move_id', '=', self.id)])
@@ -718,11 +760,17 @@ class StockMove(models.Model):
         dropship_moves = self.filtered(lambda m: m._is_dropshipped() or m._is_dropshipped_returned())
         # interco transit to interco transit is both a dropship and a dropship return
         delivered_dropship_moves = dropship_moves.filtered(lambda m: not m._is_dropshipped_returned() or (m._is_dropshipped() and not m._is_return()))
-        dropship_quantity = sum(m._get_valued_qty() for m in delivered_dropship_moves)
+        dropship_quantity = sum(
+            m.product_uom._compute_quantity(m.quantity, m.product_id.uom_id)
+            for m in delivered_dropship_moves
+        )
         dropship_value = dropship_quantity * delivered_dropship_moves._get_price_unit_dropshipped()
         # only the returns deducted from the delivered quantity
         returned_dropship_moves = (dropship_moves - delivered_dropship_moves).filtered(lambda m: m.to_refund)
-        returned_dropship_quantity = sum(m._get_valued_qty() for m in returned_dropship_moves)
+        returned_dropship_quantity = sum(
+            m.product_uom._compute_quantity(m.quantity, m.product_id.uom_id)
+            for m in returned_dropship_moves
+        )
         dropship_value -= returned_dropship_quantity * returned_dropship_moves._get_price_unit_dropshipped()
         dropship_quantity -= returned_dropship_quantity
         regular_moves = (self - dropship_moves).filtered(lambda m: m.is_out)
@@ -739,7 +787,22 @@ class StockMove(models.Model):
         return (dropship_value + regular_value) / total_quantity
 
     def _get_price_unit_dropshipped(self):
-        """ Returns the unit price to value the dropshipped moves."""
-        total_value = sum(m._get_value() for m in self)
-        total_qty = sum(m._get_valued_qty() for m in self)
+        """ Returns the unit price to value the dropshipped moves, as a weighted average of
+        each move's price: the vendor's price if there is one, the product cost otherwise. """
+        total_value = 0.0
+        total_qty = 0.0
+        for move in self:
+            qty = move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id)
+            if not qty:
+                continue
+            seller = move.product_id._select_seller(
+                partner_id=move.partner_id, quantity=move.quantity, date=move.date, uom_id=move.product_uom)
+            if seller:
+                price_unit = seller.product_uom_id._compute_price(seller.price, move.product_id.uom_id)
+                if seller.currency_id != move.company_id.currency_id:
+                    price_unit = seller.currency_id._convert(price_unit, move.company_id.currency_id, move.company_id, move.date)
+            else:
+                price_unit = move.product_id.standard_price
+            total_value += price_unit * qty
+            total_qty += qty
         return total_value / total_qty if total_qty else 0
