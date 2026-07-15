@@ -55,9 +55,9 @@ class AccountAnalyticLine(models.Model):
             raise UserError(self.env._('Timesheets related to time off cannot be created or modified. Please manage your requests in the Time Off app instead.'))
         return  super()._check_can_create()
 
-    def _get_favorite_project_id_domain(self, employee_id=False):
+    def _get_effective_timesheets_domain(self):
         return Domain.AND([
-            super()._get_favorite_project_id_domain(employee_id),
+            super()._get_effective_timesheets_domain(),
             Domain('holiday_id', '=', False),
             Domain('global_leave_id', '=', False),
         ])
