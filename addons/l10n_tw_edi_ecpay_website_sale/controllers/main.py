@@ -16,12 +16,25 @@ from odoo.addons.website_sale.controllers.main import WebsiteSale
 class WebsiteSaleL10nTW(WebsiteSale):
     def _l10n_tw_is_extra_info_needed(self):
         order_sudo = request.cart
+        ecpay_enabled = order_sudo.company_id._is_ecpay_enabled()
+        billing_partner_sudo = order_sudo.partner_invoice_id
+        is_print = ecpay_enabled and (
+            billing_partner_sudo.commercial_partner_id.is_company
+            or billing_partner_sudo.l10n_tw_edi_require_paper_format
+        )
+        if is_print != order_sudo.l10n_tw_edi_is_print:
+            order_sudo.write({
+                'l10n_tw_edi_is_print': is_print,
+                # A printed invoice can't be donated nor stored in a carrier
+                'l10n_tw_edi_love_code': False,
+                'l10n_tw_edi_carrier_type': False,
+                'l10n_tw_edi_carrier_number': False,
+                'l10n_tw_edi_carrier_number_2': False,
+            })
         invoicing_step = request.website._get_checkout_step(
             '/shop/l10n_tw_invoicing_info'
         )
-        invoicing_info_needed = invoicing_step.sudo().is_published = (
-            order_sudo.company_id._is_ecpay_enabled() and not order_sudo.partner_id.l10n_tw_edi_require_paper_format
-        )
+        invoicing_info_needed = invoicing_step.sudo().is_published = ecpay_enabled and not is_print
         return invoicing_info_needed
 
     @route()
@@ -71,6 +84,8 @@ class WebsiteSaleL10nTW(WebsiteSale):
 
     @route('/shop/l10n_tw_invoicing_info', type='http', auth='public', methods=['GET'], website=True, sitemap=False)
     def l10n_tw_invoicing_info_get(self, **kw):
+        if not self._l10n_tw_is_extra_info_needed():
+            return request.redirect('/shop/checkout?try_skip_step=true')
         order_sudo = request.cart
         default_vals = {
             'is_donate': "on" if order_sudo.l10n_tw_edi_love_code else False,
@@ -133,6 +148,8 @@ class WebsiteSaleL10nTW(WebsiteSale):
         order_sudo.write(vals_to_write)
 
         if not errors:
+            # The step may have been unpublished by the checkout of another customer
+            self._l10n_tw_is_extra_info_needed()
             request.httprequest.path = '/shop/l10n_tw_invoicing_info'
             return request.redirect(
                 request.website._get_checkout_step_values()['next_website_checkout_step_href']
@@ -187,7 +204,7 @@ class WebsiteSaleL10nTW(WebsiteSale):
             if address_values.get('company_name'):  # B2B customer
                 if not address_values.get('vat'):
                     missing_fields.add('vat')
-                if not self._is_valid_tax_id(address_values.get('vat'), request.cart):
+                if not self._is_valid_tax_id(address_values.get('vat'), request.website.sudo()):
                     invalid_fields.add('vat')
                     error_messages.append(request.env._("Please enter a valid Tax ID"))
 
@@ -213,32 +230,23 @@ class WebsiteSaleL10nTW(WebsiteSale):
             **form_data
         )
 
+        if res.get('invalid_fields'):
+            return partner_sudo, res
+
         address_values, extra_form_data = self._parse_form_data(form_data)
 
         if request.website.sudo().company_id.account_fiscal_country_id.code == 'TW' and request.website.sudo().company_id._is_ecpay_enabled():
-            order_sudo = request.cart
-            if address_values.get('company_name'):
-                l10n_tw_edi_is_print = True
-            else:
-                l10n_tw_edi_is_print = extra_form_data.get('l10n_tw_edi_require_paper_format') == "1"
             if address_values.get('company_name'):  # B2B customer
                 # Create company contact if it does not exist
-                if not partner_sudo.parent_id:
+                if not partner_sudo.parent_id and not partner_sudo.is_company:
                     company_contact = request.env['res.partner'].sudo().create({
                         'name': address_values.get('company_name'),
                         'vat': address_values.get('vat'),
                         'company_type': 'company',
-                        'l10n_tw_edi_require_paper_format': l10n_tw_edi_is_print,
+                        'l10n_tw_edi_require_paper_format': True,
                     })
                     partner_sudo.parent_id = company_contact
-                else:
-                    partner_sudo.parent_id.write({
-                        'name': address_values.get('company_name'),
-                        'vat': address_values.get('vat'),
-                        'l10n_tw_edi_require_paper_format': l10n_tw_edi_is_print,
-                    })
-            else:  # B2C customer
-                partner_sudo.l10n_tw_edi_require_paper_format = l10n_tw_edi_is_print
+            elif 'l10n_tw_edi_require_paper_format' in extra_form_data:  # B2C customer
+                partner_sudo.l10n_tw_edi_require_paper_format = extra_form_data['l10n_tw_edi_require_paper_format'] == "1"
 
-            order_sudo.l10n_tw_edi_is_print = l10n_tw_edi_is_print
         return partner_sudo, res

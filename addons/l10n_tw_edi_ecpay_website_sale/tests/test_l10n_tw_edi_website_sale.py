@@ -2,7 +2,8 @@
 
 from unittest.mock import patch
 
-from odoo.tests.common import HttpCase, tagged
+from odoo import http
+from odoo.tests.common import HttpCase, new_test_user, tagged
 from odoo.exceptions import UserError
 
 CALL_API_METHOD = 'odoo.addons.l10n_tw_edi_ecpay_website_sale.controllers.main.call_ecpay_api'
@@ -72,6 +73,62 @@ class TestUi(HttpCase):
             'l10n_tw_edi_carrier_type': "3",
             'l10n_tw_edi_carrier_number': "/1234567",
         }])
+
+    def _create_portal_customer(self, **values):
+        customer = new_test_user(self.env, login='tw_portal', groups='base.group_portal').partner_id
+        customer.write({
+            'phone': "+886 912 345 678",
+            'street': "Xinyi Road 33",
+            'city': "Taipei",
+            'zip': "10000",
+            'country_id': self.env.ref('base.tw').id,
+            **values,
+        })
+        self.authenticate('tw_portal', 'tw_portal')
+        return customer
+
+    def test_paper_copy_is_kept_for_the_next_orders(self):
+        customer = self._create_portal_customer(l10n_tw_edi_require_paper_format=True)
+        product = self.env['product.product'].search([('name', '=', 'Test Product')], limit=1)
+        self.make_jsonrpc_request('/shop/cart/add', {
+            'product_template_id': product.product_tmpl_id.id,
+            'product_id': product.id,
+            'quantity': 1,
+        })
+        self.url_open('/shop/checkout?try_skip_step=true')
+        self.assertTrue(customer.sale_order_ids.l10n_tw_edi_is_print)
+
+    def test_contact_cannot_change_the_tax_id_of_its_company(self):
+        company = self.env['res.partner'].create({
+            'name': "TW Company", 'is_company': True, 'vat': '23638777',
+        })
+        contact = self._create_portal_customer(parent_id=company.id)
+        with patch(CALL_API_METHOD, new=self._test_checkout_b2b_mock):
+            self.url_open('/my/address/submit', data={
+                'partner_id': contact.id,
+                'address_type': 'billing',
+                'name': contact.name,
+                'company_name': "TW Company",
+                'vat': '23638776',
+                'country_id': contact.country_id.id,
+                'csrf_token': http.Request.csrf_token(self),
+            })
+        self.assertEqual(company.vat, '23638777')
+
+    def test_tax_id_is_checked_with_the_website_company_without_cart(self):
+        customer = self._create_portal_customer()
+        with patch(CALL_API_METHOD, return_value={'RtnCode': 0}) as mocked_call:
+            self.url_open('/my/address/submit', data={
+                'partner_id': customer.id,
+                'address_type': 'billing',
+                'name': customer.name,
+                'company_name': "TW Company",
+                'vat': '23638777',
+                'country_id': customer.country_id.id,
+                'csrf_token': http.Request.csrf_token(self),
+            })
+        company = self.env['website'].get_current_website().company_id
+        self.assertEqual(mocked_call.call_args.args[2], company)
 
     # -------------------------------------------------------------------------
     # Patched methods
