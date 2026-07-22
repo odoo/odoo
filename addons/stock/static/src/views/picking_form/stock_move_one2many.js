@@ -75,6 +75,26 @@ export class MovesListRenderer extends ListRenderer {
         this.locationId = record.data.location_id?.id;
         return result;
     }
+
+    async onDeleteRecord(record) {
+        const picking = record.model.root.data;
+        if (!record.resId || ["draft", "cancel"].includes(picking.state)) {
+            return super.onDeleteRecord(record);
+        }
+        if (!(await record.model.root.save())) {
+            return;
+        }
+        const action = await this.orm.call("stock.move", "action_remove_demand", [[record.resId]]);
+        if (action && typeof action === "object") {
+            await this.actionPlugin.doAction(action, {
+                onClose: () => {
+                    record.model.root.load();
+                },
+            });
+        } else {
+            await record.model.root.load();
+        }
+    }
 }
 
 export class StockMoveX2ManyField extends X2ManyField {

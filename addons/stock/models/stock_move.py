@@ -5,6 +5,8 @@ from datetime import timedelta
 from operator import itemgetter
 from re import findall as regex_findall
 
+from markupsafe import Markup
+
 from odoo import _, api, Command, fields, models, SUPERUSER_ID
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
@@ -2431,7 +2433,7 @@ Please change the quantity done or the rounding precision in your settings.""",
             return moves
 
         if picking and not cancel_backorder:
-            backorder = picking._create_backorder()
+            backorder = picking._create_backorder(use_existing_backorder=True)
             if any([m.state == 'assigned' for m in backorder.move_ids]):
                 backorder._check_entire_pack()
         if moves_todo:
@@ -2442,6 +2444,55 @@ Please change the quantity done or the rounding precision in your settings.""",
 
     def _action_synch_order(self):
         return True
+
+    def action_remove_demand(self):
+        self.ensure_one()
+        backorder_policy = self.picking_id.picking_type_id.create_backorder
+        if backorder_policy == 'always':
+            self._action_remove_demand(True)
+            return True
+        if backorder_policy == 'never':
+            self._action_remove_demand(False)
+            return True
+        view = self.env.ref('stock.view_backorder_confirmation')
+        return {
+            'name': self.env._('Create Backorder?'),
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'stock.backorder.confirmation',
+            'views': [(view.id, 'form')],
+            'view_id': view.id,
+            'target': 'new',
+            'context': dict(self.env.context, default_show_transfers=False, default_move_id=self.id),
+        }
+
+    def _action_remove_demand(self, create_backorder):
+        if create_backorder:
+            remove_message = self.env._(
+                "The following demand has been removed from this transfer by %(user_name)s.",
+                user_name=self.env.user.display_name,
+            )
+        else:
+            remove_message = self.env._(
+                "The following demand has been removed from this transfer by %(user_name)s and no backorder has been created.",
+                user_name=self.env.user.display_name,
+            )
+        open_moves = self.filtered(lambda m: m.state not in ("done", "cancel") and m.picking_id)
+        for move in open_moves:
+            message = Markup("<strong>%(remove_message)s</strong><br/><ul><li>%(product_label)s: %(product_name)s</li><li>%(quantity_label)s: %(quantity)s %(uom)s</li></ul>") % {
+                "remove_message": remove_message,
+                "product_label": self.env._("Product"),
+                "product_name": move.product_id.display_name,
+                "quantity_label": self.env._("Quantity"),
+                "quantity": move.product_uom_qty,
+                "uom": move.uom_id.name,
+            }
+            move.picking_id.message_post(body=message)
+
+        if create_backorder:
+            open_moves.picking_id._create_backorder(backorder_moves=open_moves, use_existing_backorder=True)
+        else:
+            open_moves.unlink()
 
     def _create_backorder(self):
         # Split moves where necessary and move quants

@@ -1471,6 +1471,12 @@ class StockPicking(models.Model):
         self.ensure_one()
         return self.move_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
 
+    def _get_open_backorder(self):
+        self.ensure_one()
+        # Explicit order without scheduled_date: ordering on it would flush its recompute
+        # while the moves are still being moved to the backorder, storing a wrong date.
+        return self.env['stock.picking'].search([('state', 'not in', ('done', 'cancel')), ('backorder_id', '=', self.id)], order="priority desc, id desc")
+
     def _create_backorder_picking(self):
         self.ensure_one()
         return self.copy({
@@ -1481,7 +1487,7 @@ class StockPicking(models.Model):
             'return_id': self.return_id.id,
         })
 
-    def _create_backorder(self, backorder_moves=None, from_manual_backorder=False):
+    def _create_backorder(self, backorder_moves=None, from_manual_backorder=False, use_existing_backorder=False):
         """ This method is called when the user chose to create a backorder. It will create a new
         picking, the backorder, and move the stock.moves that are not `done` or `cancel` into it.
         """
@@ -1498,16 +1504,17 @@ class StockPicking(models.Model):
                 moves_to_backorder = picking._get_moves_to_backorder()
             moves_to_backorder._recompute_state()
             if moves_to_backorder:
-                backorder_picking = picking._create_backorder_picking()
+                if not use_existing_backorder or not (backorder_picking := picking._get_open_backorder()):
+                    backorder_picking = picking._create_backorder_picking()
+                    backorder_picking.user_id = False
+                    picking.message_post(
+                        body=self.env._('The backorder %(backorder_picking_link)s has been created.',
+                        backorder_picking_link=backorder_picking._get_html_link()),
+                        subtype_xmlid='stock.mt_picking_state',
+                    )
                 moves_to_backorder.write({'picking_id': backorder_picking.id, 'picked': False})
                 moves_to_backorder.mapped('move_line_ids').write({'picking_id': backorder_picking.id})
                 backorders |= backorder_picking
-                backorder_picking.user_id = False
-                picking.message_post(
-                    body=self.env._('The backorder %(backorder_picking_link)s has been created.',
-                    backorder_picking_link=backorder_picking._get_html_link()),
-                    subtype_xmlid='stock.mt_picking_state',
-                )
                 if backorder_picking.picking_type_id.reservation_method == 'at_confirm':
                     bo_to_assign |= backorder_picking
                 elif from_manual_backorder:
