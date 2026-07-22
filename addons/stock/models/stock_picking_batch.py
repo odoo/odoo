@@ -522,3 +522,18 @@ class StockPickingBatch(models.Model):
             'description': self.description,
             'scheduled_date': self.scheduled_date,
         }
+
+    @api.model
+    def _get_picking_operations(self, move_lines):
+        return [{
+            'product_name': move_line.product_id.display_name,
+            'quantity': move_line.quantity_product_uom,
+            'uom': move_line.product_id.uom_id.name,
+            'packaging_uom_qty': move_line.packaging_uom_qty,
+            'packaging_uom_name': move_line.packaging_uom_id.name,
+            'picking_name': move_line.picking_id.name,
+            'lot_name': move_line.lot_id.name or move_line.lot_name,
+            'product_barcode': move_line.product_id.barcode,
+            'package': move_line.package_id.display_name,
+            'result_package': move_line.result_package_id.display_name,
+        } for move_line in move_lines]
