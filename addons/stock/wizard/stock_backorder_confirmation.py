@@ -18,6 +18,8 @@ class StockBackorderConfirmation(models.TransientModel):
     _description = 'Backorder Confirmation'
 
     pick_ids = fields.Many2many('stock.picking', 'stock_picking_backorder_rel')
+    move_ids = fields.Many2many('stock.move')
+
     show_transfers = fields.Boolean()
     backorder_confirmation_line_ids = fields.One2many(
         'stock.backorder.confirmation.line',
@@ -47,6 +49,8 @@ class StockBackorderConfirmation(models.TransientModel):
                 pick_id._log_less_quantities_than_expected(moves_to_log)
 
     def process(self):
+        if self.move_ids:
+            return self.move_ids._action_remove_demand(create_backorder=True)
         pickings_to_do = self.env['stock.picking']
         pickings_not_to_do = self.env['stock.picking']
         for line in self.backorder_confirmation_line_ids:
@@ -65,6 +69,8 @@ class StockBackorderConfirmation(models.TransientModel):
         return True
 
     def process_cancel_backorder(self):
+        if self.move_ids:
+            return self.move_ids._action_remove_demand(create_backorder=False)
         pickings_to_validate_ids = self.env.context.get('button_validate_picking_ids')
         if pickings_to_validate_ids:
             pickings_to_validate = self.env['stock.picking'].browse(pickings_to_validate_ids)
