@@ -112,6 +112,235 @@ describe("range not collapsed", () => {
         );
     });
 
+    test("should adjust the copied table width based on the remaining columns", async () => {
+        const { el } = await setupEditor(
+            unformat(`
+                <table style="width: 500px;">
+                    <colgroup>
+                        <col style="width: 100px;">
+                        <col style="width: 150px;">
+                        <col style="width: 100px;">
+                        <col style="width: 150px;">
+                    </colgroup>
+                    <tbody>
+                        <tr>
+                            <td>[1</td>
+                            <td>2</td>
+                            <td>3</td>
+                            <td>4</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>6]</td>
+                            <td>7</td>
+                            <td>8</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `),
+            { config: { Plugins: MAIN_PLUGINS.filter((p) => p.id !== "selectionPlaceholder") } }
+        );
+        expect(getContent(el)).toBe(
+            unformat(`
+                <table style="width: 500px;" class="o_selected_table">
+                    <colgroup>
+                        <col style="width: 100px;">
+                        <col style="width: 150px;">
+                        <col style="width: 100px;">
+                        <col style="width: 150px;">
+                    </colgroup>
+                    <tbody>
+                        <tr>
+                            <td class="o_selected_td">[1</td>
+                            <td class="o_selected_td">2</td>
+                            <td>3</td>
+                            <td>4</td>
+                        </tr>
+                        <tr>
+                            <td class="o_selected_td">5</td>
+                            <td class="o_selected_td">6]</td>
+                            <td>7</td>
+                            <td>8</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `)
+        );
+        const clipboardData = new DataTransfer();
+        await press(["ctrl", "c"], { dataTransfer: clipboardData });
+        expect(clipboardData.getData("application/vnd.odoo.odoo-editor")).toBe(
+            unformat(`
+                <table style="width: 250px;" class="o_selected_table">
+                    <colgroup>
+                        <col style="width: 100px;">
+                        <col style="width: 150px;">
+                    </colgroup>
+                    <tbody>
+                        <tr>
+                            <td class="o_selected_td">1</td>
+                            <td class="o_selected_td">2</td>
+                        </tr>
+                        <tr>
+                            <td class="o_selected_td">5</td>
+                            <td class="o_selected_td">6</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `)
+        );
+    });
+
+    test("should shorten the rowspan of cells cut by the top of the copied area", async () => {
+        const { el } = await setupEditor(
+            unformat(`
+                <table>
+                    <tbody>
+                        <tr>
+                            <td rowspan="2">1</td>
+                            <td>2</td>
+                            <td rowspan="3">3</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="3">4</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td>[6</td>
+                            <td>7]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `),
+            { config: { Plugins: MAIN_PLUGINS.filter((p) => p.id !== "selectionPlaceholder") } }
+        );
+        expect(getContent(el)).toBe(
+            unformat(`
+                <table class="o_selected_table">
+                    <tbody>
+                        <tr>
+                            <td rowspan="2">1</td>
+                            <td>2</td>
+                            <td rowspan="3">3</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="3" class="o_selected_td">4</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td class="o_selected_td">[6</td>
+                            <td class="o_selected_td">7]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `)
+        );
+        const clipboardData = new DataTransfer();
+        await press(["ctrl", "c"], { dataTransfer: clipboardData });
+        // [n] selected, (n) kept empty
+        //     table            copied
+        // | 1 | 2 | 3 |
+        // | 1 |[4]| 3 |    |(1)|[4]|(3)|
+        // | 5 |[4]| 3 |    |(5)|[4]|(3)|
+        // |[6]|[4]|[7]|    |[6]|[4]|[7]|
+        expect(clipboardData.getData("application/vnd.odoo.odoo-editor")).toBe(
+            unformat(`
+                <table class="o_selected_table">
+                    <tbody>
+                        <tr>
+                            <td><p><br></p></td>
+                            <td rowspan="3" class="o_selected_td">4</td>
+                            <td rowspan="2"><p><br></p></td>
+                        </tr>
+                        <tr>
+                            <td><p><br></p></td>
+                        </tr>
+                        <tr>
+                            <td class="o_selected_td">6</td>
+                            <td class="o_selected_td">7</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `)
+        );
+    });
+
+    test("should shorten the colspan of cells cut by the copied area", async () => {
+        const { el } = await setupEditor(
+            unformat(`
+                <table>
+                    <tbody>
+                        <tr>
+                            <td colspan="2">1</td>
+                            <td>2</td>
+                            <td>[3</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td colspan="3">5</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">6</td>
+                            <td>7]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `),
+            { config: { Plugins: MAIN_PLUGINS.filter((p) => p.id !== "selectionPlaceholder") } }
+        );
+        expect(getContent(el)).toBe(
+            unformat(`
+                <table class="o_selected_table">
+                    <tbody>
+                        <tr>
+                            <td colspan="2">1</td>
+                            <td>2</td>
+                            <td class="o_selected_td">[3</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td colspan="3" class="o_selected_td">5</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">6</td>
+                            <td class="o_selected_td">7]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `)
+        );
+        const clipboardData = new DataTransfer();
+        await press(["ctrl", "c"], { dataTransfer: clipboardData });
+        // [n] selected, (n) kept empty
+        //       table              copied
+        // | 1 | 1 | 2 |[3]|    |(1)|(2)|[3]|
+        // | 4 |[5]|[5]|[5]|    |[5]|[5]|[5]|
+        // | 6 | 6 | 6 |[7]|    |(6)|(6)|[7]|
+        expect(clipboardData.getData("application/vnd.odoo.odoo-editor")).toBe(
+            unformat(`
+                <table class="o_selected_table">
+                    <tbody>
+                        <tr>
+                            <td><p><br></p></td>
+                            <td><p><br></p></td>
+                            <td class="o_selected_td">3</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="o_selected_td">5</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><p><br></p></td>
+                            <td class="o_selected_td">7</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `)
+        );
+    });
+
     test("should wrap the selected text with clones of ancestors up to a block element to keep styles (1)", async () => {
         await setupEditor(
             '<p>[<span style="font-size: 16px;">Test</span> <span style="font-size: 48px;"><font style="color: rgb(255, 0, 0);">Test</font></span>]</p>'
