@@ -14,15 +14,16 @@ import { PropertyDefinition } from "./property_definition";
 import { PropertyValue } from "./property_value";
 
 import {
+    asyncComputed,
     Component,
     onMounted,
     onPatched,
     onWillStart,
-    onWillUpdateProps,
     proxy,
     signal,
     t,
     useEffect,
+    useOnChange,
     useProps,
 } from "@odoo/owl";
 import { deepCopy } from "@web/core/utils/objects";
@@ -71,11 +72,18 @@ export class PropertiesField extends Component {
         this.definitionRecordField = field.definition_record;
 
         this.state = proxy({
-            canChangeDefinition: false,
             isInEditMode: this.env.propertiesState?.editable || false,
             isDragging: false,
             isPopoverOpen: false,
         });
+
+        const isEditable = () =>
+            !this.props.readonly && (this.state.isInEditMode || this.props.editMode);
+        // eager: only check once editable (null = not checked)
+        this.canChangeDefinition = asyncComputed(
+            async () => (isEditable() ? this.checkDefinitionWriteAccess() : null),
+            { initial: null }
+        );
 
         // Properties can be added from the cog menu of the form controller
         if (this.env.config?.viewType === "form") {
@@ -88,17 +96,14 @@ export class PropertiesField extends Component {
                 if (this.props.readonly || this.state.isInEditMode) {
                     return;
                 }
-                let canChangeDefinition = this.state.canChangeDefinition;
+                const canChangeDefinition =
+                    this.canChangeDefinition() || (await this.checkDefinitionWriteAccess());
                 if (!canChangeDefinition) {
-                    canChangeDefinition = await this.checkDefinitionWriteAccess();
-                    if (!canChangeDefinition) {
-                        this.notification.add(this._getPropertyEditWarningText(), {
-                            type: "warning",
-                        });
-                    }
+                    this.notification.add(this._getPropertyEditWarningText(), {
+                        type: "warning",
+                    });
                 }
                 const isInEditMode = canChangeDefinition && !this.props.readonly;
-                this.state.canChangeDefinition = !!canChangeDefinition;
                 this.setEditMode(isInEditMode);
                 if (isInEditMode && this.propertiesList.length === 0) {
                     this.onPropertyCreate();
@@ -110,53 +115,33 @@ export class PropertiesField extends Component {
             if (this.props.readonly || !this.props.editMode) {
                 return;
             }
-            this.checkDefinitionWriteAccess().then((canChangeDefinition) => {
-                if (canChangeDefinition) {
-                    this.state.canChangeDefinition = true;
-                    this.setEditMode(!this.props.readonly);
-                }
-            });
+            await this.canChangeDefinition.currentPromise();
+            if (this.canChangeDefinition()) {
+                this.setEditMode(!this.props.readonly);
+            }
         });
 
+        // null is stale: the check may not have re-run yet
         useEffect(() => {
-            // subscribe to the definition record changing, and to the edit mode
-            // being turned on after this setup (a subclass may force it)
-            void this.props.record.data[this.definitionRecordField];
-            const isEditable =
-                !this.props.readonly && (this.state.isInEditMode || this.props.editMode);
-            if (!isEditable) {
+            if (!isEditable() || this.canChangeDefinition.loading()) {
                 return;
             }
-            this.checkDefinitionWriteAccess().then((canChangeDefinition) => {
-                this.state.canChangeDefinition = !!canChangeDefinition;
-                const editable =
-                    canChangeDefinition &&
-                    !this.props.readonly &&
-                    (this.state.isInEditMode || this.props.editMode);
-                this.setEditMode(editable);
-            });
+            if (this.canChangeDefinition() === null) {
+                return;
+            }
+            this.setEditMode(this.canChangeDefinition());
         });
 
-        onWillUpdateProps(async (nextProps) => {
-            if (nextProps.readonly && !this.props.readonly) {
-                this.setEditMode(false);
-            }
-            if (
-                !nextProps.readonly &&
-                (this.props.readonly || (nextProps.editMode && !this.props.editMode))
-            ) {
-                let canChangeDefinition = this.state.canChangeDefinition;
-                if (!canChangeDefinition) {
-                    canChangeDefinition = await this.checkDefinitionWriteAccess();
+        // leave the edit mode when the field becomes readonly
+        useOnChange(
+            () => [this.props.readonly],
+            (readonly) => {
+                if (readonly) {
+                    this.setEditMode(false);
                 }
-                this.state.canChangeDefinition = !!canChangeDefinition;
-                const editable =
-                    canChangeDefinition &&
-                    !nextProps.readonly &&
-                    (this.state.isInEditMode || nextProps.editMode);
-                this.setEditMode(editable);
-            }
-        });
+            },
+            { initialRun: false }
+        );
 
         onMounted(() => {
             this._openPendingPropertyDefinition();
@@ -169,7 +154,7 @@ export class PropertiesField extends Component {
 
         // sort properties
         useSortable({
-            enable: () => !this.props.readonly && this.state.canChangeDefinition,
+            enable: () => !this.props.readonly && this.canChangeDefinition(),
             ref: this.propertiesRef,
             handle: ".o_field_property_label [data-icon='drag_indicator']",
             // on mono-column layout, allow to move before a separator to make the usage more fluid
@@ -239,7 +224,7 @@ export class PropertiesField extends Component {
 
         // sort group of properties
         useSortable({
-            enable: () => !this.props.readonly && this.state.canChangeDefinition,
+            enable: () => !this.props.readonly && this.canChangeDefinition(),
             ref: this.propertiesRef,
             handle: ".o_field_property_group_label [data-icon='drag_indicator']",
             elements: ".o_property_group:not([property-name=''])",
@@ -945,8 +930,8 @@ export class PropertiesField extends Component {
         this.state.isPopoverOpen = true;
         this.popover.open(target, {
             fieldName: this.props.name,
-            readonly: this.props.readonly || !this.state.canChangeDefinition,
-            canChangeDefinition: this.state.canChangeDefinition,
+            readonly: this.props.readonly || !this.canChangeDefinition(),
+            canChangeDefinition: !!this.canChangeDefinition(),
             propertyDefinition: this.propertiesList.find(
                 (property) => property.name === currentName(propertyName)
             ),

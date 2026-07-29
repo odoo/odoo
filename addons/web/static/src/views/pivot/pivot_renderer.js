@@ -1,4 +1,4 @@
-import { Component, onWillUpdateProps, signal, useEffect, useProps } from "@odoo/owl";
+import { Component, signal, useEffect, useProps } from "@odoo/owl";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownState } from "@web/core/dropdown/dropdown_hooks";
@@ -57,7 +57,6 @@ export class PivotRenderer extends Component {
         this.actionService = useService("action");
         this.uiService = useService("ui");
         this.model = this.props.model;
-        this.table = this.model.getTable();
         this.l10n = localization;
 
         this.dropdown = {
@@ -90,10 +89,6 @@ export class PivotRenderer extends Component {
             resizeObserver.observe(tableEl.querySelector("thead th"));
             return () => resizeObserver.disconnect();
         });
-        onWillUpdateProps(this.onWillUpdateProps);
-    }
-    onWillUpdateProps() {
-        this.table = this.model.getTable();
     }
     /**
      * Sets the offsets used by the sticky column headers, which can't be

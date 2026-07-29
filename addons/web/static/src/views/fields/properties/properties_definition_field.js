@@ -14,17 +14,14 @@ export class PropertiesDefinitionField extends PropertiesField {
         if (this.props.readonly || this.state.isInEditMode || !recordSaved) {
             return;
         }
-        let canChangeDefinition = this.state.canChangeDefinition;
+        const canChangeDefinition =
+            this.canChangeDefinition() || (await this.checkDefinitionWriteAccess());
         if (!canChangeDefinition) {
-            canChangeDefinition = await this.checkDefinitionWriteAccess();
-            if (!canChangeDefinition) {
-                this.notification.add(this._getPropertyEditWarningText(), {
-                    type: "warning",
-                });
-            }
+            this.notification.add(this._getPropertyEditWarningText(), {
+                type: "warning",
+            });
         }
         const isInEditMode = canChangeDefinition && !this.props.readonly;
-        this.state.canChangeDefinition = !!canChangeDefinition;
         this.setEditMode(isInEditMode);
         if (isInEditMode && this.propertiesList.length === 0) {
             const newName = this.generatePropertyName("char");
