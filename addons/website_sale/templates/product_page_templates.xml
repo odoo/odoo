@@ -48,7 +48,7 @@
                     t-att-data-view-track="view_track and '1' or '0'"
                     t-att-data-name="combination_info['display_name']"
                 >
-                    <div class="o_wsale_content_contained container d-flex flex-wrap align-items-center py-3">
+                    <div class="o_wsale_content_contained container d-flex flex-wrap align-items-center py-2 pb-md-3">
                         <div class="d-flex align-items-center flex-grow-1">
                             <ol class="o_wsale_breadcrumb breadcrumb m-0 p-0">
                                 <li class="breadcrumb-item d-none d-lg-inline-block">
@@ -817,6 +817,93 @@
                 </div>
             </div>
         </xpath>
+    </template>
+
+    <template
+        id="website_sale.product_mobile_bottom_bar"
+        inherit_id="website_sale.product"
+        name="Product Mobile Bottom Bar"
+    >
+        <!-- Add sticky bottom bar inside wrap, after all content -->
+        <div id="wrap" position="inside">
+            <div
+                t-if="is_add_to_cart_possible"
+                class="o_wsale_product_mobile_bar oe_website_sale o_not_editable sticky-bottom
+                        d-flex d-lg-none align-items-center gap-2 border-top p-3 bg-body shadow-lg"
+            >
+                <div
+                    name="product_mobile_bar_price"
+                    t-attf-class="product_price {{'d-none' if combination_info['hide_price'] else 'd-inline-block'}}"
+                >
+                    <div
+                        name="product_mobile_bar_price_container"
+                        class="d-flex align-items-baseline gap-2 flex-wrap h5 mb-0"
+                    >
+                        <span
+                            class="oe_price text-nowrap"
+                            t-out="combination_info['price']"
+                            t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
+                        />
+                        <span
+                            t-attf-class="oe_default_price text-muted text-decoration-line-through text-nowrap mb-0 h6 {{'' if combination_info['has_discounted_price'] else 'd-none'}}"
+                            t-out="combination_info['list_price']"
+                            t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
+                        />
+                        <del
+                            t-if="combination_info.get('compare_list_price') and combination_info['compare_list_price'] &gt; combination_info['price']"
+                            class="oe_compare_list_price text-muted text-nowrap mb-0 h6"
+                        >
+                            <bdi
+                                dir="inherit"
+                                t-out="combination_info['compare_list_price']"
+                                t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
+                            />
+                        </del>
+                    </div>
+                </div>
+                <t
+                    t-if="'base_unit_price' in combination_info"
+                    t-call="website_sale.base_unit_price"
+                    base_unit_price="combination_info['base_unit_price']"
+                />
+                <!-- Both buttons are always rendered: their visibility follows the main ones. -->
+                <button
+                    t-attf-class="o_wsale_mobile_bar_add_to_cart btn btn-primary ms-auto {{'d-none' if combination_info['prevent_sale'] or combination_info.get('is_sold_out') else ''}}"
+                    title="Add to Cart"
+                    aria-label="Add to Cart"
+                >
+                    <i class="oi" data-icon="shopping_cart" role="img" aria-hidden="true"/>
+                </button>
+                <div
+                    t-if="combination_info.get('is_storable')"
+                    t-attf-class="o_wsale_mobile_bar_out_of_stock ms-auto {{'d-flex' if combination_info.get('is_sold_out') and not combination_info['prevent_sale'] else 'd-none'}}"
+                >
+                    <button
+                        t-attf-class="o_wsale_mobile_bar_notify_me btn btn-primary {{'d-none' if combination_info.get('has_stock_notification') else ''}}"
+                        title="Notify me"
+                        aria-label="Notify me"
+                    >
+                        <i class="oi" data-icon="mail" role="img" aria-hidden="true"/>
+                    </button>
+                    <button
+                        t-attf-class="o_wsale_mobile_bar_subscribed btn btn-outline-primary {{'' if combination_info.get('has_stock_notification') else 'd-none'}}"
+                        title="Subscribed"
+                        aria-label="Subscribed"
+                        disabled=""
+                    >
+                        <i class="oi oi-filled" data-icon="notifications" role="img" aria-hidden="true"/>
+                    </button>
+                </div>
+                <a
+                    t-attf-class="o_wsale_mobile_bar_contact_us btn btn-primary ms-auto {{'' if combination_info['prevent_sale'] else 'd-none'}}"
+                    t-att-href="website._get_contact_us_url(combination_info.get('display_name', ''))"
+                    title="Contact Us"
+                    aria-label="Contact Us"
+                >
+                    <i class="oi" data-icon="mail" role="img" aria-hidden="true"/>
+                </a>
+            </div>
+        </div>
     </template>
 
     <template id="website_sale.product_tags" name="Product Tags" active="True">

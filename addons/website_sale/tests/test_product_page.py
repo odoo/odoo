@@ -13,13 +13,13 @@ from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 @tagged("post_install", "-at_install")
 class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCommon):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # product.public.category setup
-        'website.group_website_designer',  # website config + qweb view activation
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # product.public.category setup
+        "website.group_website_designer",  # website config + qweb view activation
     )
 
-    _test_user_name = 'Test Product Manager'
+    _test_user_name = "Test Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -40,6 +40,20 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         red_sofa.product_template_attribute_value_ids.price_extra = 20
 
         self.start_tour(red_sofa.website_url, "website_sale.contact_us_button")
+
+    def test_toggle_contact_us_button_visibility_mobile_bar(self):
+        """Check that the price and the buttons of the mobile sticky bar follow the main ones when
+        switching between a sellable and a zero-priced variant.
+        """
+        self.browser_size = "375x667"
+        self.touch_enabled = True
+        self.website.prevent_sale = True
+
+        self.product_template_sofa.list_price = 0
+        red_sofa = self.product_template_sofa.product_variant_ids[:1]
+        red_sofa.product_template_attribute_value_ids.price_extra = 20
+
+        self.start_tour(red_sofa.website_url, "website_sale.contact_us_button_mobile")
 
     def test_product_reviews_reactions_public(self):
         """Check that public users can not react to reviews."""
@@ -79,14 +93,16 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         product review once reviews are enabled for the current website.
         """
         portal_user = new_test_user(
-            self.env, login='product_review_portal', groups='base.group_portal',
-            password='product_review_portal',
+            self.env,
+            login="product_review_portal",
+            groups="base.group_portal",
+            password="product_review_portal",
         )
         self._enable_reviews()
 
         self.product_template_sofa.website_published = True
 
-        self.authenticate(portal_user.login, 'product_review_portal')
+        self.authenticate(portal_user.login, "product_review_portal")
         with file_open("addons/web/__init__.py") as file:
             response = self.url_open(
                 url="/mail/attachment/upload",
@@ -100,9 +116,9 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
 
         self.assertEqual(response.status_code, 200)
         result = response.json()
-        self.assertNotIn('error', result, result.get('error'))
-        attachment_id = result['data']['attachment_id']
-        self.assertTrue(self.env['ir.attachment'].sudo().browse(attachment_id).exists())
+        self.assertNotIn("error", result, result.get("error"))
+        attachment_id = result["data"]["attachment_id"]
+        self.assertTrue(self.env["ir.attachment"].sudo().browse(attachment_id).exists())
 
     def test_product_pricelist_qty_change(self):
         """Check that pricelist discounts based on product quantity display when applicable."""
@@ -129,7 +145,9 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
     def test_portal_user_can_post_product_review(self):
         self._enable_reviews()
         portal_user = new_test_user(
-            self.env, login="product_review_portal", groups="base.group_portal",
+            self.env,
+            login="product_review_portal",
+            groups="base.group_portal",
             password="product_review_portal",
         )
         self.authenticate(portal_user.login, "product_review_portal")
@@ -139,20 +157,26 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
 
     def _enable_reviews(self):
         self.env["ir.ui.view"].with_context(active_test=False).search([
-            ("key", "=", "website_sale.product_comment"),
+            ("key", "=", "website_sale.product_comment")
         ]).write({"active": True})
 
     def _post_review(self, product, user):
-        self.url_open("/mail/message/post", data=json.dumps({"params": {
-            "thread_model": product._name,
-            "thread_id": product.id,
-            "post_data": {
-                "body": "Review",
-                "message_type": "comment",
-                "subtype_xmlid": "mail.mt_comment",
-                "rating_value": 1,
-            },
-        }}), headers={"Content-Type": "application/json"})
+        self.url_open(
+            "/mail/message/post",
+            data=json.dumps({
+                "params": {
+                    "thread_model": product._name,
+                    "thread_id": product.id,
+                    "post_data": {
+                        "body": "Review",
+                        "message_type": "comment",
+                        "subtype_xmlid": "mail.mt_comment",
+                        "rating_value": 1,
+                    },
+                }
+            }),
+            headers={"Content-Type": "application/json"},
+        )
         return product.message_ids.filtered(lambda message: message.author_id == user.partner_id)
 
     def test_product_unpublished_without_category(self):
@@ -183,9 +207,7 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         self.assertTrue(product.website_published)
 
     def test_open_shop_on_product_with_no_variants(self):
-        self.env['res.config.settings'].sudo().create({
-            "group_show_uom_price": True,
-        }).execute()
+        self.env["res.config.settings"].sudo().create({"group_show_uom_price": True}).execute()
         self.product_template_sofa.product_variant_ids.unlink()
         response = self.url_open("/shop")
         self.assertEqual(response.status_code, 200)
