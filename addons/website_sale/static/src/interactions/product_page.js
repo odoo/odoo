@@ -53,10 +53,17 @@ export class ProductPage extends Interaction {
         "#wishlist_stock_notification_form_submit_button": {
             "t-on-click": this.onClickSubmitWishlistStockNotificationForm.bind(this),
         },
+        ".o_wsale_mobile_bar_add_to_cart": {
+            "t-on-click.prevent": this.locked(this.onClickMobileAddToCart, true),
+        },
+        ".o_wsale_mobile_bar_notify_me": {
+            "t-on-click.prevent": this.onClickMobileNotifyMe,
+        },
     };
 
     setup() {
         this.bootstrap = usePlugin(BootstrapInstance);
+        this.mobileBarEl = this.el.querySelector(".o_wsale_product_mobile_bar");
     }
 
     start() {
@@ -413,8 +420,8 @@ export class ProductPage extends Interaction {
     }
 
     /**
-     * Toggles the disabled class on the parent element and the "add to cart" and "buy now" buttons
-     * depending on whether the current combination is possible.
+     * Toggles the disabled class on the parent element and the mobile sticky bar, and the "add to
+     * cart" and "buy now" buttons depending on whether the current combination is possible.
      *
      * @param {Element} parent
      * @param {boolean} isCombinationPossible
@@ -424,6 +431,11 @@ export class ProductPage extends Interaction {
         parent.querySelectorAll('#add_to_cart_wrap button[name="add_to_cart"]').forEach(
             el => el.disabled = !isCombinationPossible
         );
+        if (this.mobileBarEl) {
+            this.mobileBarEl.classList.toggle('css_not_available', !isCombinationPossible);
+            this.mobileBarEl.querySelector('.o_wsale_mobile_bar_add_to_cart').disabled =
+                !isCombinationPossible;
+        }
     }
 
     /**
@@ -715,19 +727,6 @@ export class ProductPage extends Interaction {
         if (variantParent) {
             variantParent.dataset.name = combination.display_name;
         }
-        const pricePerUom = parent.querySelector('.o_product_price_unit')
-            ?.querySelector('.oe_currency_value');
-        if (pricePerUom) {
-            const hasPrice = this._hasUomPrice(combination);
-            pricePerUom.closest('.o_product_price_unit').classList.toggle('d-none', !hasPrice);
-            if (hasPrice) {
-                pricePerUom.textContent = this._priceToStr(combination.base_unit_price, precision);
-                const unit = parent.querySelector('.oe_custom_base_unit');
-                if (unit) {
-                    unit.textContent = combination.base_unit_name;
-                }
-            }
-        }
 
         if ("packaging_prices" in combination) {
             this._handlePackagingInfo(parent, combination);
@@ -755,8 +754,8 @@ export class ProductPage extends Interaction {
         const notifyMeButton = parent.querySelector("#stock_notification_button");
         const stockNotificationEl = parent.querySelector("#stock_notification_wrapper");
         const outOfStockWrapper = parent.querySelector("#out_of_stock_buttons_wrapper");
-        productPrice?.classList.toggle('d-inline-block', !hidePrice);
-        productPrice?.classList.toggle('d-none', hidePrice);
+        const mobileBarContactUsEl = this.mobileBarEl
+            ?.querySelector('.o_wsale_mobile_bar_contact_us');
         boxedPriceWrapper?.classList.toggle('d-flex', !hidePrice);
         boxedPriceWrapper?.classList.toggle('d-none', hidePrice);
         quantity?.classList?.toggle('d-inline-flex', !preventSale);
@@ -765,15 +764,21 @@ export class ProductPage extends Interaction {
         addToCart?.classList.toggle('d-none', preventSale);
         contactUsButton?.classList?.toggle('d-none', !preventSale);
         contactUsButton?.classList?.toggle('d-flex', preventSale);
+        this.mobileBarEl?.querySelector('.o_wsale_mobile_bar_add_to_cart')
+            ?.classList.toggle('d-none', preventSale);
+        mobileBarContactUsEl?.classList.toggle('d-none', !preventSale);
         stockNotificationEl?.classList?.replace("d-flex", "d-none")
         outOfStockWrapper?.classList.replace("d-flex", "d-none");
+        this.mobileBarEl?.querySelector(".o_wsale_mobile_bar_out_of_stock")
+            ?.classList.replace("d-flex", "d-none");
 
-        if (contactUsButton) {
-            const link = contactUsButton.querySelector('a');
-            if (link && combination.display_name) {
-                const linkUrl = new URL(link.href, window.location.origin);
-                linkUrl.searchParams.set('subject', combination.display_name);
-                link.href = linkUrl.toString();
+        if (combination.display_name) {
+            for (const link of [contactUsButton?.querySelector('a'), mobileBarContactUsEl]) {
+                if (link) {
+                    const linkUrl = new URL(link.href, window.location.origin);
+                    linkUrl.searchParams.set('subject', combination.display_name);
+                    link.href = linkUrl.toString();
+                }
             }
         }
 
@@ -781,22 +786,9 @@ export class ProductPage extends Interaction {
             notifyMeButton.disabled=false;
         }
 
-        const price = parent.querySelector('.oe_price')?.querySelector('.oe_currency_value');
-        const defaultPrice = parent.querySelector('.oe_default_price')
-            ?.querySelector('.oe_currency_value');
-        const comparePrice = parent.querySelector('.oe_compare_list_price');
-        if (price) {
-            price.textContent = this._priceToStr(combination.price, precision);
-        }
-        if (defaultPrice) {
-            defaultPrice.textContent = this._priceToStr(combination.list_price, precision);
-            defaultPrice.closest('.oe_website_sale').classList
-                .toggle('discount', combination.has_discounted_price);
-            defaultPrice.parentElement.classList
-                .toggle('d-none', !combination.has_discounted_price);
-        }
-        if (comparePrice) {
-            comparePrice.classList.toggle('d-none', combination.has_discounted_price);
+        this._updateProductPrice(parent, combination);
+        if (this.mobileBarEl) {
+            this._updateProductPrice(this.mobileBarEl, combination);
         }
 
         Object.entries(attributeValueImages || {}).forEach(([valueId, imageUrl]) => {
@@ -915,18 +907,114 @@ export class ProductPage extends Interaction {
         ));
     }
 
+    /**
+     * Update the prices displayed in the given element (the product details or the mobile sticky
+     * bar) for the selected combination.
+     *
+     * @param {Element} el
+     * @param {Object} combination
+     */
+    _updateProductPrice(el, combination) {
+        const precision = combination.currency_precision;
+        const pricePerUom = el.querySelector('.o_product_price_unit')
+            ?.querySelector('.oe_currency_value');
+        if (pricePerUom) {
+            const hasPrice = this._hasUomPrice(combination);
+            pricePerUom.closest('.o_product_price_unit').classList.toggle('d-none', !hasPrice);
+            if (hasPrice) {
+                pricePerUom.textContent = this._priceToStr(combination.base_unit_price, precision);
+                const unit = el.querySelector('.oe_custom_base_unit');
+                if (unit) {
+                    unit.textContent = combination.base_unit_name;
+                }
+            }
+        }
+
+        const productPrice = el.querySelector('.product_price');
+        productPrice?.classList.toggle('d-inline-block', !combination.hide_price);
+        productPrice?.classList.toggle('d-none', combination.hide_price);
+
+        const price = el.querySelector('.oe_price')?.querySelector('.oe_currency_value');
+        const defaultPrice = el.querySelector('.oe_default_price')
+            ?.querySelector('.oe_currency_value');
+        const comparePrice = el.querySelector('.oe_compare_list_price');
+        if (price) {
+            price.textContent = this._priceToStr(combination.price, precision);
+        }
+        if (defaultPrice) {
+            defaultPrice.textContent = this._priceToStr(combination.list_price, precision);
+            defaultPrice.closest('.oe_website_sale').classList
+                .toggle('discount', combination.has_discounted_price);
+            defaultPrice.parentElement.classList
+                .toggle('d-none', !combination.has_discounted_price);
+        }
+        if (comparePrice) {
+            comparePrice.classList.toggle('d-none', combination.has_discounted_price);
+        }
+    }
+
+    /**
+     * Click the main "Add to Cart" button and wait until it's done, so that the sticky bar button
+     * shows the same loading effect.
+     *
+     * @returns {Promise|undefined}
+     */
+    onClickMobileAddToCart() {
+        const addToCartButtonEl = this.el.querySelector(
+            '#add_to_cart_wrap button[name="add_to_cart"]'
+        );
+        if (!addToCartButtonEl || addToCartButtonEl.disabled) {
+            return;
+        }
+        addToCartButtonEl.click();
+        // The main button is locked by its loading effect while the product is being added
+        const isAddingToCart = () => addToCartButtonEl.matches('.pe-none, .o_btn_loading');
+        if (!isAddingToCart()) {
+            return;
+        }
+        return new Promise(resolve => {
+            const observer = new MutationObserver(() => {
+                if (!isAddingToCart()) {
+                    observer.disconnect();
+                    resolve();
+                }
+            });
+            observer.observe(addToCartButtonEl, { attributeFilter: ['class'] });
+            this.registerCleanup(() => observer.disconnect());
+        });
+    }
+
+    onClickMobileNotifyMe() {
+        const notifyMeButtonEl = this.el.querySelector("#stock_notification_button");
+        if (notifyMeButtonEl && !notifyMeButtonEl.disabled) {
+            notifyMeButtonEl.click();
+        }
+        this.el.querySelector("#stock_notification_wrapper:not(.d-none)")
+            ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
     _toggleOutOfStockButtons(parent, combination, in_stock) {
         const addToCartWrap = parent.querySelector("#add_to_cart_wrap");
         const outOfStockWrapper = parent.querySelector("#out_of_stock_buttons_wrapper");
         const notifyMeButton = parent.querySelector("#stock_notification_button");
         const subscribedButton = parent.querySelector("#stock_notification_subscribed_button");
+        const mobileBarOutOfStockEl = this.mobileBarEl
+            ?.querySelector(".o_wsale_mobile_bar_out_of_stock");
 
         addToCartWrap.classList.toggle("d-inline-flex", in_stock);
         addToCartWrap.classList.toggle("d-none", !in_stock);
+        this.mobileBarEl?.querySelector(".o_wsale_mobile_bar_add_to_cart")
+            ?.classList.toggle("d-none", !in_stock);
         outOfStockWrapper?.classList.toggle("d-flex", !in_stock);
         outOfStockWrapper?.classList.toggle("d-none", in_stock);
+        mobileBarOutOfStockEl?.classList.toggle("d-flex", !in_stock);
+        mobileBarOutOfStockEl?.classList.toggle("d-none", in_stock);
         notifyMeButton?.classList.toggle("d-none", combination.has_stock_notification);
         subscribedButton?.classList.toggle("d-none", !combination.has_stock_notification);
+        this.mobileBarEl?.querySelector(".o_wsale_mobile_bar_notify_me")
+            ?.classList.toggle("d-none", combination.has_stock_notification);
+        this.mobileBarEl?.querySelector(".o_wsale_mobile_bar_subscribed")
+            ?.classList.toggle("d-none", !combination.has_stock_notification);
     }
 
     async _getUnavailableQty(combination) {
@@ -1064,6 +1152,9 @@ export class ProductPage extends Interaction {
         stockNotificationEl.classList.replace("d-flex", "d-none");
         message.classList.remove("d-none");
         notifyEl.classList.add("d-none");
+        this.mobileBarEl?.querySelector(".o_wsale_mobile_bar_notify_me")?.classList.add("d-none");
+        this.mobileBarEl?.querySelector(".o_wsale_mobile_bar_subscribed")
+            ?.classList.remove("d-none");
     }
 
     _displayErrorMessage(message, stockNotificationEl) {
