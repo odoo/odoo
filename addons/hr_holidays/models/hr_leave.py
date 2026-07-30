@@ -505,6 +505,12 @@ class HrLeave(models.Model):
             holiday.date_from = self._to_utc(holiday.request_date_from, hour_from, holiday.employee_id or holiday)
             holiday.date_to = self._to_utc(holiday.request_date_to, hour_to, holiday.employee_id or holiday)
 
+    @api.onchange('work_entry_type_id')
+    def _onchange_work_entry_type_id_dates(self):
+        # not a dependency of _compute_date_from_to: writing the type of an approved time off
+        # would recompute its dates and trip _check_date_state
+        self._compute_date_from_to()
+
     def _get_employee_domain(self):
         domain = [
             ('active', '=', True),
@@ -809,7 +815,7 @@ class HrLeave(models.Model):
                 tz = leave.employee_id._get_tz(leave.date_from) or tz
             leave.tz = tz
 
-    @api.depends('number_of_hours', 'number_of_days')
+    @api.depends('number_of_hours', 'number_of_days', 'work_entry_type_id')
     def _compute_duration_display(self):
         for leave in self:
             duration = leave.number_of_days
