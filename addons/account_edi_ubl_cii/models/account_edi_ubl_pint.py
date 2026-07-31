@@ -39,9 +39,22 @@ class AccountEdiUBLPint(models.AbstractModel):
         elif self._is_document(vals, 'self_credit_note'):
             vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = 261
 
+    def _ubl_add_notes_nodes(self, vals):
+        # [ibr-sr-51]-Note (ibt-022) MUST occur maximum once
+        super()._ubl_add_notes_nodes(vals)
+
+        if self._is_document(vals, 'invoice', 'credit_note', 'self_invoice', 'self_credit_note'):
+            self._ubl_add_notes_nodes_all_invoices(vals)
+
     def _ubl_add_notes_nodes_all_invoices(self, vals):
+        notes = vals['document_node']['cbc:Note']
+        vals['document_node']['cbc:Note'] = {
+            '_text': ' '.join(note['_text'] for note in notes) if notes else None,
+        }
+
+    def _ubl_get_note_nodes(self, vals):
         invoice = vals['invoice']
-        notes = []
+        notes = super()._ubl_get_note_nodes(vals)
 
         # WithholdingTaxTotal is not allowed.
         # Instead, withholding tax amounts are reported as a PrepaidAmount.
@@ -69,34 +82,16 @@ class AccountEdiUBLPint(models.AbstractModel):
             ubl_values['tax_withholding_amount'] -= tax_amount
 
         if not currency.is_zero(ubl_values['tax_withholding_amount']):
-            notes.append(_(
+            notes.append({'_text': _(
                 "The prepaid amount of %s corresponds to the withholding tax applied.",
                 formatLang(self.env, ubl_values['tax_withholding_amount'], currency_obj=currency).replace(NON_BREAKING_SPACE, ''),
-            ))
+            )})
 
         terms_and_condition = html2plaintext(invoice.narration) if invoice.narration else None
         if terms_and_condition:
-            notes.append(terms_and_condition)
+            notes.append({'_text': terms_and_condition})
 
-        vals['document_node']['cbc:Note'] = {'_text': ' '.join(notes) if notes else None}
-
-    def _ubl_add_notes_nodes(self, vals):
-        # [ibr-sr-51]-Note (ibt-022) MUST occur maximum once
-        super()._ubl_add_notes_nodes(vals)
-
-        if self._is_document(vals, 'invoice', 'credit_note', 'self_invoice', 'self_credit_note'):
-            self._ubl_add_notes_nodes_all_invoices(vals)
-
-    def _ubl_add_invoice_delivery_nodes(self, vals):
-        # [ibr-107]-Deliver to information (ibg-13) MUST occur maximum once.
-        super()._ubl_add_invoice_delivery_nodes(vals)
-
-        if self._is_document(vals, 'invoice', 'credit_note', 'self_invoice', 'self_credit_note'):
-            document_node = vals['document_node']
-            if document_node['cac:Delivery']:
-                document_node['cac:Delivery'] = document_node['cac:Delivery'][0]
-            else:
-                document_node['cac:Delivery'] = None
+        return notes
 
     def _ubl_add_document_currency_code_node(self, vals):
         # The currency in which the invoice is issued and in which all monetary amounts are expressed.
@@ -147,6 +142,15 @@ class AccountEdiUBLPint(models.AbstractModel):
                         'cbc:ID': {'_text': preceding_invoice_name},
                     }
                 })
+
+    def _ubl_add_invoice_delivery_nodes(self, vals):
+        # [ibr-107]-Deliver to information (ibg-13) MUST occur maximum once.
+        super()._ubl_add_invoice_delivery_nodes(vals)
+
+        if self._is_document(vals, 'invoice', 'credit_note', 'self_invoice', 'self_credit_note'):
+            delivery_node = vals['document_node']['cac:Delivery']
+            if isinstance(delivery_node, list):
+                vals['document_node']['cac:Delivery'] = delivery_node[0] if delivery_node else None
 
     def _ubl_should_export_early_payment_discount_as_line(self, vals):
         # Early payment discount lines should not appear as lines but as allowances/charges.
@@ -414,33 +418,6 @@ class AccountEdiUBLPint(models.AbstractModel):
                 + vals['_ubl_values']['tax_withholding_amount'],
                 min_dp=currency.decimal_places,
             )
-
-    def _init_invoice_export_values(self, invoice):
-        vals = super()._init_invoice_export_values(invoice)
-        AccountTax = self.env['account.tax']
-        company = vals['company']
-
-        # Manage taxes for emptying.
-        vals['base_lines'] = self._ubl_turn_emptying_taxes_as_new_base_lines(
-            base_lines=vals['base_lines'],
-            company=company,
-            vals=vals,
-        )
-
-        # Sub-dictionaries to store UBL-related values along the whole process.
-        vals['_ubl_values'] = {}
-        for base_line in vals['base_lines']:
-            base_line['_ubl_values'] = {}
-
-        # Global rounding of tax_details using 6 digits.
-        AccountTax._round_raw_total_excluded(vals['base_lines'], company)
-        AccountTax._round_raw_total_excluded(vals['base_lines'], company, in_foreign_currency=False)
-        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
-        AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
-
-        return vals
 
     def _export_document_node_constraints(self, vals):
         """
