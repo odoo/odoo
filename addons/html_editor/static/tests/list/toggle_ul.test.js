@@ -367,13 +367,13 @@ describe("Range collapsed", () => {
             });
         });
 
-        test("should carry color and font size to list item while preserving background color on font and font family on nested span", async () => {
+        test("should carry color and font size to list item while preserving background color on span and font family on nested span", async () => {
             await testEditor({
                 contentBefore:
-                    '<p><font style="color: rgb(255, 0, 0); background-color: rgb(0, 255, 0);"><span style="font-size: 18px; font-family: Roboto;">[]abc</span></font></p>',
+                    '<p><span style="color: rgb(255, 0, 0); background-color: rgb(0, 255, 0);"><span style="font-size: 18px; font-family: Roboto;">[]abc</span></span></p>',
                 stepFunction: toggleUnorderedList,
                 contentAfter:
-                    '<ul><li style="color: rgb(255, 0, 0); font-size: 18px;"><font style="background-color: rgb(0, 255, 0);"><span style="font-family: Roboto;">[]abc</span></font></li></ul>',
+                    '<ul><li style="color: rgb(255, 0, 0); font-size: 18px;"><span style="background-color: rgb(0, 255, 0);"><span style="font-family: Roboto;">[]abc</span></span></li></ul>',
             });
         });
     });

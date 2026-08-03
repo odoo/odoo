@@ -197,10 +197,10 @@ test("should carry color of paragraph to list item (3)", async () => {
 test("should not carry gradient text color of paragraph to list item", async () => {
     await testEditor({
         contentBefore:
-            '<p><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">a[]</font></p>',
+            '<p><span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">a[]</span></p>',
         stepFunction: toggleUnorderedList,
         contentAfter:
-            '<ul><li><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">a[]</font></li></ul>',
+            '<ul><li><span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(214, 255, 127) 0%, rgb(0, 179, 204) 100%);">a[]</span></li></ul>',
     });
 });
 

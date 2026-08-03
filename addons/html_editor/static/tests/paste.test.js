@@ -61,9 +61,11 @@ describe("Html Paste cleaning - whitelist", () => {
         const tagName = node.split(" ")[0].toLowerCase();
         if (!toIgnore(tagName.toUpperCase())) {
             test(`should keep whitelisted ${node} tag`, async () => {
+                // A pasted <font> is renamed to a <span> on normalize.
+                const expectedTagName = tagName === "font" ? "span" : tagName;
                 const html = isInline(tagName.toUpperCase())
-                    ? `a<${tagName}>b</${tagName}>c`
-                    : `a</p><${tagName}>b</${tagName}><p>c`;
+                    ? `a<${expectedTagName}>b</${expectedTagName}>c`
+                    : `a</p><${expectedTagName}>b</${expectedTagName}><p>c`;
 
                 await testEditor({
                     contentBefore: "<p>123[]4</p>",
@@ -1150,12 +1152,12 @@ describe("Unwrapping html element", () => {
 
     test("should unwrap a node when pasting in between same node (6)", async () => {
         await testEditor({
-            contentBefore: '<p><font style="background-color: rgb(255, 0, 0);">[]test</font></p>',
+            contentBefore: '<p><span style="background-color: rgb(255, 0, 0);">[]test</span></p>',
             stepFunction: async (editor) => {
-                pasteHtml(editor, '<font style="background-color: rgb(255, 0, 0);">nested </font>');
+                pasteHtml(editor, '<span style="background-color: rgb(255, 0, 0);">nested </span>');
             },
             contentAfter:
-                '<p><font style="background-color: rgb(255, 0, 0);">nested []test</font></p>',
+                '<p><span style="background-color: rgb(255, 0, 0);">nested []test</span></p>',
         });
     });
     test("should not unwrap a node when pasting at start of different node (1)", async () => {

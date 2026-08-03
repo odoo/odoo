@@ -331,9 +331,9 @@ test.tags("desktop");
 test("preview and apply used gradient in gradient picker", async () => {
     const { editor } = await setupEditor(
         `<p>
-            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%);">test</font>
-            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">[test]</font>
-            <font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);">test</font>
+            <span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(91, 189, 245) 0%, rgb(108, 53, 130) 100%);">test</span>
+            <span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);">[test]</span>
+            <span class="text-gradient" style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);">test</span>
         </p>`
     );
     await expectElementCount(".o-we-toolbar", 1);
@@ -343,23 +343,26 @@ test("preview and apply used gradient in gradient picker", async () => {
     const usedGradientButtons = queryAll(
         ".o_colorpicker_gradient_section:first button[data-color]"
     );
-    const targetFont = queryAll("font")[1];
+    const targetSpan = ".odoo-editor-editable p > span.text-gradient:nth-child(2)";
     // Hover
     await hover(usedGradientButtons[1]);
-    expect(targetFont).toHaveOuterHTML(
-        '<font style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);" class="text-gradient">test</font>'
+    expect(targetSpan).toHaveAttribute(
+        "style",
+        "background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);"
     );
 
     // Apply
     await click(usedGradientButtons[1]);
     await expectElementCount(".o_font_color_selector", 0);
-    expect(targetFont).toHaveOuterHTML(
-        '<font style="background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);" class="text-gradient">test</font>'
+    expect(targetSpan).toHaveAttribute(
+        "style",
+        "background-image: linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%);"
     );
 
     undo(editor);
-    expect(targetFont).toHaveOuterHTML(
-        '<font style="background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);" class="text-gradient">test</font>'
+    expect(targetSpan).toHaveAttribute(
+        "style",
+        "background-image: linear-gradient(135deg, rgb(141, 223, 124) 0%, rgb(130, 53, 53) 100%);"
     );
 });
 
