@@ -817,11 +817,11 @@ pre {
         background-size: auto;
         -webkit-background-clip: text;
     }
-    s:not(:is(font, span)[style*="-webkit-text-fill-color"] s) {
+    s:not(span[style*="-webkit-text-fill-color"] s) {
         @extend %o-text-gradient-decoration;
         background-position: 0 50%;
     }
-    u:not(:is(font, span)[style*="-webkit-text-fill-color"] u) {
+    u:not(span[style*="-webkit-text-fill-color"] u) {
         @extend %o-text-gradient-decoration;
         background-position: 0 95%;
     }
@@ -873,7 +873,8 @@ code.o_inline_code {
 }
 
 /* Ensure colored wrapper is inherited by child links */
-:is(font, span):is([class*="text-o-"], [style*="color"]) a {
+span[class^="text-o-"] a,
+span[style*="color"] a {
     color: inherit !important;
 }
 

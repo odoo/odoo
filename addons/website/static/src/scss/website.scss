@@ -873,8 +873,8 @@ p {
     margin-top: $paragraph-margin-top;
 }
 
-:is(font, span)[style*='background']:not(.text-gradient),
-:is(font, span)[class*='bg-'] {
+span[style*='background']:not(.text-gradient),
+span[class*='bg-'] {
     /* Not adding any horizontal padding is important as it ensures that several
        features work:
        - Highlighting part of a word -> you don't want the word to be split
