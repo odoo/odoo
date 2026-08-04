@@ -384,7 +384,7 @@ test("test_delete_line: delete line through popup when disallowLineQuantityChang
 });
 
 test("group by category: cart, receipt and preparation ticket are sorted by category", async () => {
-    const store = await setupAndMountPosApp();
+    const store = await setupAndMountPosApp({ preparation_printer_ids: [1] });
     const order = store.getOrder();
     // Both are preparation categories; Drinks comes first despite its higher id
     const food = store.models["pos.category"].get(1);
