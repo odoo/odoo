@@ -405,7 +405,38 @@ export class GeneratePrinterData {
         let orderChange = override || order.getChanges({ cancelled: opts.cancelled });
         const reprint = opts.explicitReprint;
         if (!opts.prepOrderLines) {
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
             orderChange = [orderChange];
+||||||| 894b0767473f71a0c8a18cb39c0eacb6e41fb66b
+            if (
+                !orderChange.addedQuantity.length &&
+                !orderChange.removedQuantity.length &&
+                !orderChange.noteUpdate.length &&
+                !orderChange.internal_note &&
+                !orderChange.general_customer_note &&
+                order.lastPrints.length
+            ) {
+                orderChange = [order.lastPrints.at(-1)];
+                reprint = true;
+            } else {
+                order.pushLastPrints(orderChange);
+                orderChange = [orderChange];
+            }
+=======
+            if (
+                !orderChange.addedQuantity.length &&
+                !orderChange.removedQuantity.length &&
+                !orderChange.noteUpdate.length &&
+                !orderChange.internal_note &&
+                !orderChange.general_customer_note &&
+                order.lastPrints.length
+            ) {
+                orderChange = [order.lastPrints.at(-1)];
+                reprint = true;
+            } else {
+                orderChange = [orderChange];
+            }
+>>>>>>> a6130efe902eb912d9dca14491e5f25010f7788f
         }
 
         if (reprint && opts.orderDone) {
