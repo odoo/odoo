@@ -181,6 +181,14 @@ registry.category("web_tour.tours").add('sale_timesheet_tour', {
     trigger: "div.o_notebook_headers",
 },
 {
+    trigger: 'div[name="partner_id"] input',
+    content: markup('Add the customer for this project to select an SO and SOL for this customer <i>(e.g. Brandon Freeman)</i>.'),
+    run: "edit Brandon Freeman",
+}, {
+    trigger: 'div[name="partner_id"] ul > li:first-child > a:contains(Freeman)',
+    content: 'Select the customer in the autocomplete dropdown',
+    run: "click",
+}, {
     trigger: 'button.nav-link[name="settings"]',
     content: 'Click on Settings page to check the allow_billable checkbox',
     run: "click",
@@ -192,14 +200,6 @@ registry.category("web_tour.tours").add('sale_timesheet_tour', {
             await actions.click();
         }
     }
-}, {
-    trigger: 'div[name="partner_id"] input',
-    content: markup('Add the customer for this project to select an SO and SOL for this customer <i>(e.g. Brandon Freeman)</i>.'),
-    run: "edit Brandon Freeman",
-}, {
-    trigger: 'div[name="partner_id"] ul > li:first-child > a:contains(Freeman)',
-    content: 'Select the customer in the autocomplete dropdown',
-    run: "click",
 }, {
     trigger: 'div[name="sale_line_id"] input',
     content: 'Select a Sales Order Item as Default Sales Order Item for each task in this project.',
