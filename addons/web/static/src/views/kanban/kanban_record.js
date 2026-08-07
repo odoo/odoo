@@ -111,11 +111,12 @@ export class KanbanRecord extends CardRenderer {
         }
     }
 
-    createWidget(props) {
-        super.createWidget(props);
+    computeWidget() {
+        const widget = super.computeWidget();
         if (this.props.groupByField?.type === "many2many") {
-            this.dataState.widget.deletable = false;
+            widget.deletable = false;
         }
+        return widget;
     }
 
     getCardClasses() {
@@ -148,7 +149,11 @@ export class KanbanRecord extends CardRenderer {
         }
         if (cardColorField) {
             const value = record.data[cardColorField];
-            classes.push(`o_kanban_record_colored ${this.constructor.HIGHLIGHT_COLOR_PREFIX}${getColorIndex(value)}`);
+            classes.push(
+                `o_kanban_record_colored ${this.constructor.HIGHLIGHT_COLOR_PREFIX}${getColorIndex(
+                    value
+                )}`
+            );
         }
         if (!this.props.groupByField) {
             classes.push("flex-grow-1 flex-md-shrink-1 flex-shrink-0");

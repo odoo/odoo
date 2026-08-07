@@ -1,14 +1,4 @@
-import {
-    Component,
-    onWillUpdateProps,
-    proxy,
-    signal,
-    t,
-    untrack,
-    usePlugin,
-    useProps,
-    useScope,
-} from "@odoo/owl";
+import { Component, proxy, signal, t, useEffect, usePlugin, useProps, useScope } from "@odoo/owl";
 import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { makeContext } from "@web/core/context";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -135,9 +125,9 @@ export function useActiveActions({
     }
 
     // Compute active actions
-    const activeActions = compute(getEvalParams(props));
-    onWillUpdateProps((nextProps) => {
-        Object.assign(activeActions, compute(getEvalParams(nextProps)));
+    const activeActions = proxy({});
+    useEffect(() => {
+        Object.assign(activeActions, compute(getEvalParams(props)));
     });
 
     return activeActions;
@@ -178,14 +168,11 @@ export function useSpecialData(loadFn) {
     /** @type {{ data: Record<string, T> }} */
     const result = proxy({ data: {} });
     useRecordObserver(async () => {
-        const currentProps = untrack(() => ({ ...props }));
+        // Props are read in the tracked scope on purpose: the data is reloaded
+        // when the record values read by loadFn change, but also when any prop
+        // changes (e.g. the domain or the context).
+        const currentProps = { ...props };
         result.data = await loadFn(ormWithCache, currentProps);
-    });
-    onWillUpdateProps(async (nextProps) => {
-        // useRecordObserver callback is not called when the record doesn't change
-        if (nextProps.record.id === props.record.id) {
-            result.data = await loadFn(ormWithCache, nextProps);
-        }
     });
     return result;
 }
