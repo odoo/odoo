@@ -1,4 +1,6 @@
 .o_kanban_record {
+    --Avatar-size: 1.5rem;
+
     opacity: var(--KanbanRecord-opacity, 1);
 
     /* Scoped here rather than on the root so nested rules keep their specificity. */
@@ -61,6 +63,10 @@
         .o_kanban_menu_btn {
             --btn-bg: var(--o-view-background-color);
         }
+    }
+
+    .o_field_many2many_tags_avatar {
+        --img-text-gap-v: 0;
     }
 
     @media (pointer: fine) {
