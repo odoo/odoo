@@ -841,10 +841,13 @@ class AccountEdiUBL(models.AbstractModel):
             tax_scheme_id = 'VAT'
 
         if identifier_vals.get('scheme'):
-            normalized_value = self.env['res.partner']._validate_identifier_by_scheme(
-                identifier_vals['scheme'],
-                identifier_vals['value']
-            ).get('value')
+            if identifier_vals['scheme'] == '0245' and commercial_partner.vat:
+                normalized_value = commercial_partner.vat
+            else:
+                normalized_value = self.env['res.partner']._validate_identifier_by_scheme(
+                    identifier_vals['scheme'],
+                    identifier_vals['value']
+                ).get('value')
         else:
             normalized_value = normalize_vat_for_ubl(commercial_partner.country_code, identifier_vals['value'])
 

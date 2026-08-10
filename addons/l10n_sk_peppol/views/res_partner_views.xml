@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_inherit_l10n_sk_peppol" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.l10n.sk.peppol</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <field name="vat" position="after">
+                <field name="l10n_sk_dic" invisible="1"/> <!-- TO BE REMOVED in master -->
+            </field>
+        </field>
+    </record>
+</odoo>
