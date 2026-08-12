@@ -7,6 +7,8 @@ import {
     queryAllTexts,
     queryAttribute,
     queryFirst,
+    queryOne,
+    queryRect,
 } from "@odoo/hoot-dom";
 import { animationFrame, runAllTimers } from "@odoo/hoot-mock";
 import {
@@ -1307,6 +1309,60 @@ test("statusbar ignores sub-pixel measurement noise", async () => {
 
     expect(".o_statusbar_status button:visible:not(.dropdown-toggle)").toHaveCount(3);
     expect(".o_statusbar_status button.dropdown-toggle:visible").toHaveCount(0);
+});
+
+test.tags("desktop");
+test("the highlight lands on the current stage, after a change and after paging", async () => {
+    class Stage extends models.Model {
+        name = fields.Char();
+        _records = [
+            { id: 1, name: "New" },
+            { id: 2, name: "Qualified for a long time" },
+            { id: 3, name: "Won" },
+        ];
+    }
+    defineModels([Stage]);
+    Partner._fields.stage_id = fields.Many2one({ relation: "stage" });
+    Partner._records[0].stage_id = 1;
+    Partner._records[1].stage_id = 3;
+
+    const roundRect = ({ x, y, width, height }) => [x, y, width, height].map(Math.round);
+
+    async function expectHighlightOnStage(stageName) {
+        const highlighter = queryOne(".o_statusbar_highlighter");
+        await Promise.all(highlighter.getAnimations().map(({ finished }) => finished));
+        expect(".o_arrow_button_current").toHaveText(stageName);
+        expect(roundRect(queryRect(highlighter))).toEqual(
+            roundRect(queryRect(".o_arrow_button_current")),
+            { message: `the highlight covers "${stageName}"` }
+        );
+    }
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        resIds: [1, 2],
+        arch: /* xml */ `
+            <form>
+                <header>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': 1}" />
+                </header>
+            </form>
+        `,
+    });
+    await expectHighlightOnStage("New");
+
+    // a stage change sends the highlight onto a wider stage, further left
+    await contains(".o_statusbar_status button[data-value='2']").click();
+    await expectHighlightOnStage("Qualified for a long time");
+    await clickSave();
+
+    // the next record sits in another stage: the highlight is placed there too
+    await contains(".o_pager_next").click();
+    await expectHighlightOnStage("Won");
+    await contains(".o_pager_previous").click();
+    await expectHighlightOnStage("Qualified for a long time");
 });
 
 test("correctly rerenders when rpc comes back after a while", async () => {
