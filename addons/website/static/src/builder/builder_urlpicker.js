@@ -45,6 +45,8 @@ patch(BuilderUrlPicker.prototype, {
 
     onSelect(value) {
         this.commit(value);
+        const body = this.env.getEditingElement().ownerDocument.body;
+        wUtils.setRecentlyUsedUrl(value, body);
         // Forces the input to update its value even if the value of the
         // element in the DOM has not changed.
         this.state.value = null;
@@ -56,6 +58,8 @@ patch(BuilderUrlPicker.prototype, {
             return;
         }
         const normalizedDisplayValue = this.commit(inputValue);
+        const body = this.env.getEditingElement().ownerDocument.body;
+        wUtils.setRecentlyUsedUrl(normalizedDisplayValue, body);
         this.urlRef().value = normalizedDisplayValue;
     },
 
