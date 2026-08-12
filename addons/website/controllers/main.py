@@ -1031,43 +1031,59 @@ class Website(Home):
         ])
 
     @http.route('/website/get_suggested_links', type='jsonrpc', auth="user", website=True, replica=True)
-    def get_suggested_link(self, needle, limit=10):
-        matching_pages = []
+    def get_suggested_link(self, needle, limit=10, recent_url=None):
+        """
+            Return the internal URLs to suggest for ``needle``, each URL once,
+            in the order to display them.
+
+            When only ``/`` is typed: the recent URL, the last modified pages,
+            the other pages sorted by name, then the apps URLs. Once the user
+            types more: the recent URL, then the shortest matching URLs first.
+
+            :param str recent_url: the URL the user used last, returned first
+                when it still exists and matches ``needle``, even if it is not
+                among the other suggestions.
+        """
+        website = self.env.website
+        needle_lower = needle.lower()
         limit = None if limit == "no_limit" else int(limit)
-        for page in self.env.website.search_pages(needle, limit):
-            matching_pages.append({
-                'value': page['loc'],
-                'label': 'name' in page and '%s (%s)' % (page['loc'], page['name']) or page['loc'],
-            })
-        matching_urls = {match['value'] for match in matching_pages}
+        controllers = [(url, name) for name, url in website.get_suggested_controllers()]
+        controller_names = dict(controllers)
 
-        matching_last_modified = []
-        last_modified_pages = self.env.website._get_website_pages(order='write_date desc', limit=5)
-        for url, name in last_modified_pages.mapped(lambda p: (p.url, p.name)):
-            if needle.lower() in name.lower() or needle.lower() in url.lower() and url not in matching_urls:
-                matching_last_modified.append({
-                    'value': url,
-                    'label': '%s (%s)' % (url, name),
-                })
+        def matches(url, name):
+            return needle_lower in url.lower() or needle_lower in (name or '').lower()
 
-        suggested_controllers = []
-        for name, url, mod in self.env.website.get_suggested_controllers():
-            if needle.lower() in name.lower() or needle.lower() in url.lower():
-                module_sudo = mod and request.env.ref('base.module_%s' % mod, False).sudo()
-                icon = mod and '%s' % (module_sudo and module_sudo.icon or mod) or ''
-                suggested_controllers.append({
-                    'value': url,
-                    'icon': icon,
-                    'label': '%s (%s)' % (url, name),
-                })
+        def label(url, name):
+            return f'{url} ({name})' if name else url
 
-        return {
-            'matching_pages': sorted(matching_pages, key=lambda o: o['label']),
-            'others': [
-                dict(title=_('Last modified pages'), values=matching_last_modified),
-                dict(title=_('Apps url'), values=suggested_controllers),
-            ]
+        # url -> name of the URLs to suggest, in the order to display them.
+        suggested = {
+            page.url: page.name
+            for page in website._get_website_pages(order='write_date desc', limit=5)
+            if matches(page.url, page.name)
         }
+        # Pages served by a controller (e.g. /shop) have no name of their own.
+        pages = [
+            (page['loc'], page.get('name') or controller_names.get(page['loc']))
+            for page in website.search_pages(needle, limit)
+        ]
+        for url, name in sorted(pages, key=lambda page: label(*page)):
+            suggested.setdefault(url, name)
+
+        # The recent URL and the apps URLs are only added if they match and are served.
+        if recent_url and recent_url.startswith('/') and recent_url not in suggested:
+            page = website._get_website_pages(domain=[('url', '=', recent_url)], limit=1)
+            controllers.insert(0, (recent_url, page.name or controller_names.get(recent_url)))
+        candidates = [(url, name) for url, name in controllers if url not in suggested and matches(url, name)]
+        existing_urls = website._filter_existing_pages(url for url, _name in candidates)
+        for url, name in candidates:
+            if url in existing_urls:
+                suggested.setdefault(url, name)
+
+        # The recent URL first then, once the user types, the closest (shortest) match.
+        typed = needle.strip('/')
+        urls = sorted(suggested, key=lambda url: (url != recent_url, typed and (len(url), url)))
+        return {'links': [{'value': url, 'label': label(url, suggested[url])} for url in urls]}
 
     @http.route('/website/check_existing_link', type='jsonrpc', auth="user", website=True, replica=True)
     def check_existing_link(self, link):

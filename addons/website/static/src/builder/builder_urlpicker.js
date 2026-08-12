@@ -3,6 +3,7 @@ import { useActionInfo } from "@html_builder/core/utils";
 import { useProps, signal, t } from "@odoo/owl";
 import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import wUtils from "@website/js/utils";
 
@@ -26,6 +27,7 @@ patch(BuilderUrlPicker.prototype, {
     setup() {
         super.setup();
         this.urlRef = signal.ref();
+        this.website = useService("website");
     },
 
     get sources() {
@@ -33,7 +35,13 @@ patch(BuilderUrlPicker.prototype, {
         return [
             {
                 placeholder: _t("Loading..."),
-                options: (term) => wUtils.loadOptionsSource(term, body, this.onSelect.bind(this)),
+                options: (term) =>
+                    wUtils.loadOptionsSource(
+                        term,
+                        body,
+                        this.onSelect.bind(this),
+                        this.website.currentWebsite?.id
+                    ),
                 optionSlot: "urlOption",
             },
         ];
@@ -41,6 +49,7 @@ patch(BuilderUrlPicker.prototype, {
 
     onSelect(value) {
         this.commit(value);
+        wUtils.setRecentlyUsedUrl(value, this.website.currentWebsite?.id);
         // Forces the input to update its value even if the value of the
         // element in the DOM has not changed.
         this.state.value = null;
@@ -52,6 +61,7 @@ patch(BuilderUrlPicker.prototype, {
             return;
         }
         const normalizedDisplayValue = this.commit(inputValue);
+        wUtils.setRecentlyUsedUrl(normalizedDisplayValue, this.website.currentWebsite?.id);
         this.urlRef().value = normalizedDisplayValue;
     },
 

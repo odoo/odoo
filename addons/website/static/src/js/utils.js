@@ -3,6 +3,35 @@ import { rpc } from "@web/core/network/rpc";
 import { patch } from "@web/core/utils/patch";
 import { UrlAutoComplete } from "@website/components/autocomplete_with_pages/url_autocomplete";
 
+const RECENTLY_USED_URL = "website.recently_used_url";
+
+/**
+ * Return the website-specific localStorage key for the recently used URL.
+ * Return null outside of the website editor, where there is no website.
+ *
+ * @param {number} [websiteId]
+ * @returns {string|null}
+ */
+function getRecentlyUsedUrlKey(websiteId) {
+    return websiteId ? `${RECENTLY_USED_URL}.${websiteId}` : null;
+}
+
+/**
+ * Stores the URL that was just set on a link, a button or an image, so that it
+ * can be suggested first the next time a URL has to be chosen.
+ *
+ * @param {string} url
+ * @param {number} [websiteId]
+ */
+function setRecentlyUsedUrl(url, websiteId) {
+    const key = getRecentlyUsedUrlKey(websiteId);
+    // Only remember internal page URLs for a website, not anchors or external links.
+    if (!key || !url.startsWith("/")) {
+        return;
+    }
+    localStorage.setItem(key, url);
+}
+
 /**
  * Allows to load anchors from a page.
  *
@@ -88,7 +117,7 @@ export function mountAutocompleteComponent(app, ComponentClass, props) {
 function autocompleteWithPages(app, input, options = {}) {
     return mountAutocompleteComponent(app, UrlAutoComplete, {
         options,
-        loadAnchors,
+        loadOptionsSource,
         dropdownTarget: input,
     });
 }
@@ -100,21 +129,30 @@ function autocompleteWithPages(app, input, options = {}) {
  * - If it starts with `#`, returns anchor suggestions found in the given DOM.
  * - If it starts with `http` or is empty, returns no suggestions to avoid
  *   unnecessary RPC calls.
- * - Otherwise, fetches suggested internal links from the backend and formats
- *   them into selectable autocomplete items, including optional categories.
+ * - Otherwise, fetches suggested internal links from the backend via a single
+ *   `/website/get_suggested_links` RPC and formats them as selectable items.
+ *
+ * The backend filters each group on the term. Items are returned in this
+ * order:
+ * 1. the recently used URL of the website, when it still exists and matches
+ *    the term,
+ * 2. matching pages from the five most recently modified website pages,
+ * 3. the pages matching the term,
+ * 4. the app urls.
+ * The backend returns each URL once, with its most descriptive label.
  *
  * @param {string} term Current value of the URL input.
  * @param {HTMLElement} body Document body used to search for anchor targets.
  * @param {Function} onSelect
  *    Callback invoked when an autocomplete item is selected.
+ * @param {number} [websiteId] Website of the recently used URL to suggest.
  * @returns {Promise<Array<Object>>} Array of autocomplete options objects.
  */
-async function loadOptionsSource(term, body, onSelect) {
+async function loadOptionsSource(term, body, onSelect, websiteId) {
     const makeItem = (item) => ({
         cssClass: "ui-autocomplete-item",
         label: item.label,
         onSelect: () => onSelect(item.value),
-        data: { icon: item.icon || false, isCategory: false },
     });
 
     if (term[0] === "#") {
@@ -125,23 +163,13 @@ async function loadOptionsSource(term, body, onSelect) {
         return [];
     }
 
-    const res = await rpc("/website/get_suggested_links", {
+    const key = getRecentlyUsedUrlKey(websiteId);
+    const { links } = await rpc("/website/get_suggested_links", {
         needle: term,
         limit: 15,
+        recent_url: key ? localStorage.getItem(key) : null,
     });
-    const choices = res.matching_pages.map(makeItem);
-    for (const other of res.others) {
-        if (other.values.length) {
-            choices.push({
-                cssClass: "ui-autocomplete-category",
-                label: other.title,
-                data: { icon: false, isCategory: true },
-            });
-            choices.push(...other.values.map(makeItem));
-        }
-    }
-
-    return choices;
+    return links.map(makeItem);
 }
 
 export async function isImageFile(file) {
@@ -375,6 +403,7 @@ export default {
     loadAnchors: loadAnchors,
     autocompleteWithPages: autocompleteWithPages,
     loadOptionsSource: loadOptionsSource,
+    setRecentlyUsedUrl: setRecentlyUsedUrl,
     svgToPNG: svgToPNG,
     webpToPNG: webpToPNG,
     generateGMapLink: generateGMapLink,

@@ -4,6 +4,7 @@ import { NavbarLinkPopover } from "./navbar_link_popover/navbar_link_popover";
 import { MenuDialog, EditMenuDialog } from "@website/components/dialog/edit_menu";
 import { withSequence } from "@html_editor/utils/resource";
 import { deduceURLfromText } from "@html_editor/main/link/utils";
+import wUtils from "@website/js/utils";
 
 export class MenuDataPlugin extends Plugin {
     static id = "menuDataPlugin";
@@ -40,6 +41,7 @@ export class MenuDataPlugin extends Plugin {
                                     "save",
                                     [websiteId, { data: [data] }]
                                 );
+                                wUtils.setRecentlyUsedUrl(url, websiteId);
                                 menuEl.parentElement.attributes["href"].nodeValue = url;
                                 menuEl.textContent = name;
                                 callback();

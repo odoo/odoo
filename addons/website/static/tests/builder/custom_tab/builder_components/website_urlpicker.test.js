@@ -1,53 +1,31 @@
 import { addBuilderOption } from "@html_builder/../tests/helpers";
-import { beforeEach, expect, test } from "@odoo/hoot";
-import { advanceTime } from "@odoo/hoot-dom";
+import { beforeEach, expect, freezeTime, test } from "@odoo/hoot";
+import { advanceTime, queryAllTexts } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
-import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { contains } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
+import { mockSuggestedLinks } from "@website/../tests/helpers";
 
 defineWebsiteModels();
 
+const RECENTLY_USED_URL_KEY = "website.recently_used_url.1";
+
 function mockGetSuggestedLinks(callback = undefined) {
-    onRpc("/website/get_suggested_links", () => {
-        callback?.();
-        return {
+    mockSuggestedLinks(
+        {
             matching_pages: [
-                {
-                    value: "/page1",
-                    label: "/page1 (Page 1)",
-                },
-                {
-                    value: "/page2",
-                    label: "/page2 (Page 2)",
-                },
+                { value: "/page1", label: "/page1 (Page 1)" },
+                { value: "/page2", label: "/page2 (Page 2)" },
             ],
-            others: [
-                {
-                    title: "Last modified pages",
-                    values: [
-                        {
-                            value: "/page3",
-                            label: "/page3 (Page 3)",
-                        },
-                    ],
-                },
-                {
-                    title: "Apps url",
-                    values: [
-                        {
-                            value: "/app1",
-                            label: "/app1 (App 1)",
-                            icon: "app1_icon",
-                        },
-                    ],
-                },
-            ],
-        };
-    });
+            last_modified_pages: [{ value: "/page3", label: "/page3 (Page 3)" }],
+            app_urls: [{ value: "/app1", label: "/app1 (App 1)" }],
+        },
+        callback
+    );
 }
 
 beforeEach(() => {
@@ -94,6 +72,23 @@ test("opens dropdown when typing /", async () => {
     expect(document.querySelector(".o_website_ui_autocomplete")).toBeVisible();
 });
 
+test("does not remember an unfinished URL while typing", async () => {
+    mockGetSuggestedLinks();
+    localStorage.setItem(RECENTLY_USED_URL_KEY, "/previous");
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BuilderUrlPicker dataAttributeAction="'url'"/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-options-target">b</div>`);
+    await contains(":iframe .test-options-target").click();
+
+    await contains(".o_hb_bg_options_container input").edit("/draft", { confirm: false });
+    expect(localStorage.getItem(RECENTLY_USED_URL_KEY)).toBe("/previous");
+
+    await contains(".o_hb_bg_options_container input").edit("/draft", { confirm: "blur" });
+    expect(localStorage.getItem(RECENTLY_USED_URL_KEY)).toBe("/draft");
+});
+
 test("selects and commits value from dropdown", async () => {
     mockGetSuggestedLinks();
     addBuilderOption({
@@ -103,12 +98,86 @@ test("selects and commits value from dropdown", async () => {
     await setupWebsiteBuilder(`<div class="test-options-target">b</div>`);
     await contains(":iframe .test-options-target").click();
 
+    freezeTime();
+
     await contains(".o_hb_bg_options_container input").edit("/", { confirm: false });
     await advanceTime(250);
     await contains(document.querySelector(".o_website_ui_autocomplete li:first-child a")).click();
     expect(document.querySelector(".o_website_ui_autocomplete")).toBe(null);
-    expect(".o_hb_bg_options_container input").toHaveValue("/page1");
-    expect(":iframe .test-options-target").toHaveAttribute("data-url", "/page1");
+    // The last modified page is now the first suggestion.
+    expect(".o_hb_bg_options_container input").toHaveValue("/page3");
+    expect(":iframe .test-options-target").toHaveAttribute("data-url", "/page3");
+});
+
+test("suggests the recently used URL on top when nothing was typed yet", async () => {
+    mockGetSuggestedLinks();
+    localStorage.setItem(RECENTLY_USED_URL_KEY, "/app1");
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BuilderUrlPicker dataAttributeAction="'url'"/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-options-target">b</div>`);
+    await contains(":iframe .test-options-target").click();
+
+    freezeTime();
+
+    await contains(".o_hb_bg_options_container input").edit("/", { confirm: false });
+    await advanceTime(250);
+
+    expect(queryAllTexts(".o_website_ui_autocomplete li a")).toEqual([
+        "/app1 (App 1)",
+        "/page3 (Page 3)",
+        "/page1 (Page 1)",
+        "/page2 (Page 2)",
+    ]);
+});
+
+test("once typing, the recently used URL comes first, then the shortest URLs", async () => {
+    mockGetSuggestedLinks();
+    localStorage.setItem(RECENTLY_USED_URL_KEY, "/page1");
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BuilderUrlPicker dataAttributeAction="'url'"/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-options-target">b</div>`);
+    await contains(":iframe .test-options-target").click();
+
+    freezeTime();
+
+    await contains(".o_hb_bg_options_container input").edit("/page", { confirm: false });
+    await advanceTime(250);
+
+    expect(queryAllTexts(".o_website_ui_autocomplete li a")).toEqual([
+        "/page1 (Page 1)",
+        "/app1 (App 1)",
+        "/page2 (Page 2)",
+        "/page3 (Page 3)",
+    ]);
+});
+
+test("the recently used URL is not suggested when the server does not return it", async () => {
+    // The server only returns it if it still exists and matches the term.
+    mockGetSuggestedLinks((params) => expect.step(`recent_url: ${params.recent_url}`));
+    localStorage.setItem(RECENTLY_USED_URL_KEY, "/deleted-page");
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BuilderUrlPicker dataAttributeAction="'url'"/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-options-target">b</div>`);
+    await contains(":iframe .test-options-target").click();
+
+    freezeTime();
+
+    await contains(".o_hb_bg_options_container input").edit("/", { confirm: false });
+    await advanceTime(250);
+
+    expect.verifySteps(["recent_url: /deleted-page"]);
+    expect(queryAllTexts(".o_website_ui_autocomplete li a")).toEqual([
+        "/page3 (Page 3)",
+        "/page1 (Page 1)",
+        "/page2 (Page 2)",
+        "/app1 (App 1)",
+    ]);
 });
 
 test("collects anchors in current page and suggests them", async () => {
