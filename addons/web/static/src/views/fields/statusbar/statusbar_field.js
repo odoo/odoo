@@ -6,6 +6,7 @@ import {
     useProps,
     computed,
     untrack,
+    onMounted,
     onPatched,
     useEffect,
 } from "@odoo/owl";
@@ -133,6 +134,8 @@ export class StatusBarField extends Component {
             this.specialData.data = [];
         }
 
+        this.highlighter = useStatusBarAnimation(this.rootRef);
+
         let itemsKey = this.itemsKey();
         onPatched(() => {
             const nextItemsKey = this.itemsKey();
@@ -150,6 +153,7 @@ export class StatusBarField extends Component {
             const after = this.afterRef();
             if (root && dropdown && before && after) {
                 this.adjustedItems.set(untrack(() => this.adjustVisibleItems(this.sortedItems())));
+                untrack(() => this.highlighter.sync());
             }
         });
 
@@ -294,7 +298,7 @@ export class StatusBarField extends Component {
 
     areItemsWrapping() {
         const root = this.rootRef();
-        const firstItem = root.querySelector(":scope > :not(.d-none)");
+        const firstItem = root.querySelector(":scope > :not(.d-none, .o_statusbar_highlighter)");
         if (!firstItem) {
             return false;
         }
@@ -428,3 +432,43 @@ export const statusBarField = {
 };
 
 registry.category("fields").add("statusbar", statusBarField);
+
+/**
+ * Places the travelling highlight over the selected item. Its geometry can
+ * only be measured, never derived: items are as wide as their label, their
+ * number varies, and the bar lays them out reversed and wrapping. The
+ * highlight travels only when the selected item changes.
+ *
+ * @param {Function} rootRef ref of the status bar
+ * @returns {{ ref: Function, sync: Function }}
+ */
+export function useStatusBarAnimation(rootRef) {
+    const ref = signal.ref();
+    const sync = () => {
+        const root = rootRef();
+        const highlighter = ref();
+        const current = root.querySelector(".o_arrow_button_current:not(.d-none)");
+        highlighter.classList.toggle("d-none", !current);
+        if (current) {
+            const { left, top } = root.getBoundingClientRect();
+            const rect = current.getBoundingClientRect();
+            const x = rect.left - left - root.clientLeft;
+            const y = rect.top - top - root.clientTop;
+            const shownValue = highlighter.dataset.value;
+            if (shownValue && shownValue !== current.dataset.value) {
+                highlighter.classList.add("o-statusbar-animated");
+            }
+            highlighter.dataset.value = current.dataset.value;
+            Object.assign(highlighter.style, {
+                translate: `${x}px ${y}px`,
+                width: `${current.offsetWidth}px`,
+                height: `${current.offsetHeight}px`,
+            });
+            highlighter.classList.toggle("o_first", current.classList.contains("o_first"));
+            highlighter.classList.toggle("o_last", current.classList.contains("o_last"));
+        }
+    };
+    onMounted(sync);
+    onPatched(sync);
+    return { ref, sync };
+}
