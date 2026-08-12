@@ -2083,16 +2083,44 @@ class Website(models.CachedModel):
             Returns a boolean, whether the page is considered to exist for the
             current website. This is a heuristic and is not perfectly reliable.
         """
+        return bool(self._filter_existing_pages([page]))
+
+    def _filter_existing_pages(self, pages):
+        """
+            Return the set of urls from ``pages`` that are considered to exist
+            for the current website (see `check_existing_page`), using a single
+            query per check for all of them.
+        """
+        # Pages, redirects and routes are stored without the language prefix,
+        # so /fr/shop is checked as /shop.
+        paths = {page: self._get_url_without_lang(page) for page in pages}
+        if not paths:
+            return set()
+
         # The page is considered to exist if there is a 'website.rewrite' record
         # that does a redirect 301 or 302, for simplicity we do not check
         # further whether the redirection points to an existing url.
         redirects_domain = self.env.website.website_domain() & Domain(
-            [('url_from', '=', page), ('redirect_type', 'in', ('301', '302'))]
+            [('url_from', 'in', set(paths.values())), ('redirect_type', 'in', ('301', '302'))]
         )
-        if len(self.env['website.rewrite'].search(redirects_domain, limit=1)) > 0:
-            return True
+        existing_paths = set(self.env['website.rewrite'].search(redirects_domain).mapped('url_from'))
 
-        return page in self._get_served_urls({page})
+        existing_paths.update(self._get_served_urls(set(paths.values()) - existing_paths))
+        return {page for page, path in paths.items() if path in existing_paths}
+
+    def _get_url_without_lang(self, url):
+        """
+            Return the given url without its language prefix, if it has one of
+            the languages of the website. Other urls are returned unchanged.
+
+            :param str url: a relative url
+            :rtype: str
+        """
+        url_codes = {lang.url_code for lang in self.env['res.lang']._get_frontend().values()}
+        url_code, _, path = url[1:].partition('/')
+        if not url.startswith('/') or url_code not in url_codes:
+            return url
+        return '/' + path
 
     def _get_served_urls(self, urls, only_published=False):
         """
@@ -2157,12 +2185,14 @@ class Website(models.CachedModel):
 
     def get_suggested_controllers(self):
         """
-            Returns a tuple (name, url, icon).
-            Where icon can be a module name, or a path
+            Return a list of tuples (name, url) for internal pages that should
+            be suggested to the user when choosing a URL (e.g. in the link
+            dialog or the URL picker). Each addon can extend this list to add
+            its own controller URLs.
         """
         suggested_controllers = [
-            (_('Homepage'), self.env['ir.http']._url_for('/'), 'website'),
-            (_('Contact Us'), self.env['ir.http']._url_for('/contactus'), 'website_crm'),
+            (_('Homepage'), self.env['ir.http']._url_for('/')),
+            (_('Contact Us'), self.env['ir.http']._url_for('/contactus')),
         ]
         return suggested_controllers
 

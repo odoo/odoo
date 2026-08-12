@@ -847,6 +847,7 @@ export class BrokenLink extends Component {
             }
             const options = {
                 body: this.website.pageDocument.body,
+                websiteId: this.website.currentWebsite?.id,
                 position: "bottom-fit",
                 urlChosen: () => {
                     this.link.newLink = input.value;
@@ -1325,6 +1326,11 @@ export class OptimizeSEODialog extends Component {
         );
         if (modifiedLinks.length) {
             await rpc("/website/update_broken_links", { links: modifiedLinks });
+            // Only remember a replacement link once it is saved.
+            const lastReplacedLink = modifiedLinks.findLast((link) => !link.remove);
+            if (lastReplacedLink) {
+                wUtils.setRecentlyUsedUrl(lastReplacedLink.newLink, this.website.currentWebsite.id);
+            }
         }
         const rpcCalls = [];
         const updatedAlts = seoContext.altAttributes.filter((img) => img.updated);

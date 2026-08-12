@@ -2,6 +2,7 @@ import { LinkPopover } from "@html_editor/main/link/link_popover";
 import { _t } from "@web/core/l10n/translation";
 import { AutoComplete, autoCompleteProps } from "@web/core/autocomplete/autocomplete";
 import { useProps, signal, t, onMounted } from "@odoo/owl";
+import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import wUtils from "@website/js/utils";
 import { location } from "@web/core/browser/browser";
@@ -61,6 +62,7 @@ patch(LinkPopover.prototype, {
     setup() {
         super.setup();
         this.urlRef = signal.ref();
+        this.website = useService("website");
         onMounted(() => {
             const el = this.urlRef();
             if (el && (this.state.isImage || (!this.state.url && this.state.label))) {
@@ -77,7 +79,13 @@ patch(LinkPopover.prototype, {
         const body = this.props.linkElement.ownerDocument.body;
         return {
             placeholder: _t("Loading..."),
-            options: (term) => wUtils.loadOptionsSource(term, body, this.onSelect.bind(this)),
+            options: (term) =>
+                wUtils.loadOptionsSource(
+                    term,
+                    body,
+                    this.onSelect.bind(this),
+                    this.website.currentWebsite?.id
+                ),
             optionSlot: "urlOption",
         };
     },
@@ -87,6 +95,17 @@ patch(LinkPopover.prototype, {
         if (!this.state.isImage) {
             this.onChange();
         }
+    },
+
+    /**
+     * @override
+     * Remembers the URL that was set on the link, the button or the image, to
+     * suggest it first the next time a URL has to be chosen. It is only
+     * remembered once it is saved.
+     */
+    onClickApply() {
+        super.onClickApply();
+        wUtils.setRecentlyUsedUrl(this.state.url, this.website.currentWebsite?.id);
     },
 
     updateValue(val) {

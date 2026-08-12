@@ -51,12 +51,43 @@ class TestControllers(tests.HttpCase):
         res = self.url_open(url=suggested_links_url, json={'params': {'needle': '/', 'limit': 10}})
         resp = json.loads(res.content)
         assert 'result' in resp
-        suggested_links = resp['result']
-        last_modified_history = next(o for o in suggested_links['others'] if o["title"] == "Last modified pages")
-        last_modified_values = map(lambda o: o['value'], last_modified_history['values'])
+        urls = [o['value'] for o in resp['result']['links']]
+        self.assertEqual(set(urls[:5]), set(last_5_url_edited))
+        self.assertEqual(len(urls), len(set(urls)), "Each URL is suggested once")
 
-        matching_pages = set(map(lambda o: o['value'], suggested_links['matching_pages']))
-        self.assertEqual(set(last_modified_values), set(last_5_url_edited) - matching_pages)
+    def test_suggested_links_order_when_typing(self):
+        self.authenticate('admin', 'admin')
+        for url in ('/contactus-team', '/contactus-form'):
+            self.env['website.page'].create({
+                'name': 'Contact %s' % url,
+                'type': 'qweb',
+                'arch': '<div>content</div>',
+                'key': 'test.%s' % url[1:],
+                'url': url,
+                'is_published': True,
+            })
+
+        def get_suggested_urls(recent_url=None):
+            res = self.make_jsonrpc_request('/website/get_suggested_links', {
+                'needle': '/contactus', 'limit': 15, 'recent_url': recent_url,
+            })
+            return [link['value'] for link in res['links']]
+
+        urls = get_suggested_urls()
+        self.assertEqual(urls[0], '/contactus')
+        self.assertEqual(urls, sorted(urls, key=lambda url: (len(url), url)))
+
+        # The recently used URL that matches comes before the shortest one.
+        urls = get_suggested_urls(recent_url='/contactus-team')
+        self.assertEqual(urls[:2], ['/contactus-team', '/contactus'])
+
+    def test_suggested_links_translated(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.env.ref('base.default_website').language_ids |= self.env.ref('base.lang_fr')
+        self.authenticate('admin', 'admin')
+        self.opener.cookies.set('frontend_lang', 'fr_FR')
+        res = self.make_jsonrpc_request('/website/get_suggested_links', {'needle': '/fr/contact'})
+        self.assertIn('/fr/contactus', [link['value'] for link in res['links']])
 
     def test_02_client_action_iframe_url(self):
         urls = [
