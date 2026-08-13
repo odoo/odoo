@@ -7,6 +7,8 @@ import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { parseInteger  } from "@web/views/fields/parsers";
 import { getId } from "@web/model/relational_model/utils";
+import { roundDecimals } from "@web/core/utils/numbers";
+import { pick } from "@web/core/utils/objects";
 import { Component, useRef, onMounted } from "@odoo/owl";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
 
@@ -66,12 +68,16 @@ export class GenerateDialog extends Component {
             count,
             this.lots.el?.value,
         ]);
+        const move = this.props.move;
+        const lines = move.data.move_line_ids;
+        const keepLines = this.keepLines.el.checked;
+        const isSameUom = move_line_vals[0]?.product_uom_id.id === move.data.product_uom[0];
         const newlines = [];
-        let lines = []
-        lines = this.props.move.data.move_line_ids;
+        let quantity = keepLines ? move.data.quantity : 0;
 
         // create records directly from values to bypass onchanges
         for (const values of move_line_vals) {
+            quantity += roundDecimals(values.quantity, lines.fields.quantity.digits[1]);
             newlines.push(
                 lines._createRecordDatapoint(values, {
                     mode: 'readonly',
@@ -80,19 +86,34 @@ export class GenerateDialog extends Component {
                 })
             );
         }
-        if (!this.keepLines.el.checked) {
+        if (!keepLines) {
             await lines._applyCommands(lines._currentIds.map((currentId) => [
                 x2ManyCommands.DELETE,
                 currentId,
             ]));
         }
-        lines.records.push(...newlines);
-        lines._commands.push(...newlines.map((record) => [
-            x2ManyCommands.CREATE,
-            record._virtualId,
-        ]));
-        lines._currentIds.push(...newlines.map((record) => record._virtualId));
-        await lines._onUpdate();
+
+        const linesKept = lines._currentIds.length;
+        for (const record of newlines) {
+            lines._commands.push([x2ManyCommands.CREATE, record._virtualId]);
+            lines._currentIds.push(record._virtualId);
+        }
+        lines.count = lines._currentIds.length;
+
+        const offset = newlines.length ? linesKept - (linesKept % lines.limit) : 0;
+        await lines._load({ offset });
+
+        if (isSameUom) {
+            const changes = {
+                quantity: roundDecimals(quantity, lines.fields.quantity.digits[1]),
+                move_lines_count: lines.count,
+            };
+            if (!keepLines && move.data.picked) {
+                changes.picked = false; // new lines aren't picked
+            }
+            await move._update(pick(changes, ...move.fieldNames), { withoutOnchange: true });
+        }
+        await lines._onUpdate({ withoutOnchange: isSameUom });
         this.props.close();
     }
 }
