@@ -5,6 +5,7 @@ import {
     describe,
     expect,
     microTick,
+    mockLocation,
     test,
     watchAddedNodes,
     watchListeners,
@@ -66,6 +67,15 @@ describe(parseUrl(import.meta.url), () => {
 
         expect(document.elementFromPoint(9, 9)).toBe(document.body);
         expect(document.elementsFromPoint(9, 9)).toEqual([document.body, document.documentElement]);
+    });
+
+    test("window.open does not open actual windows", async () => {
+        expect(window.open("https://www.odoo.com/new")).toBe(null);
+        expect(window.open("https://www.odoo.com/new", "_blank")).toBe(null);
+        expect(mockLocation.href).not.toMatch("/new");
+
+        expect(window.open("https://www.odoo.com/self", "_self")).toBe(null);
+        expect(mockLocation.href).toBe("https://www.odoo.com/self");
     });
 
     // ! WARNING: the following 2 tests need to be run sequentially to work, as they
