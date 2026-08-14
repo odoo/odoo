@@ -22,6 +22,7 @@ class IrConfig_Parameter(models.Model):
     # * 'mail.mail.force.send.limit': used in
     #   - MailThread._notify_thread_by_email(): notification emails flow
     #   - MailComposer._action_send_mail_mass_mail(): mail composer in mass mail mode
+    #   - DiscussChannel.invite_by_email(): channel invitations by email
     #   to force the cron queue usage and avoid sending too much emails in a given
     #   transaction. When 0 is set flows based on it are always using the email
     #   queue, no direct send is performed. Default value is 100;
