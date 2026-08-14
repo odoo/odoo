@@ -3,21 +3,73 @@
     <template id="l10n_sa_additional_footer">
         <span t-if="report_type == 'pdf' and additional_footer_text" class="text-muted text-center" t-out="additional_footer_text"/><br/>
     </template>
+<<<<<<< 089ea3e3188ca030945a33043bb1f94867ff88dd
     <template id="l10n_sa_external_layout_standard" inherit_id="web.external_layout_standard">
         <!-- support for custom header -->
         <xpath expr="//img" position="after">
             <t t-if="custom_header_sa" t-out="custom_header_sa"/>
         </xpath>
         <xpath expr="//span[hasclass('page')]/.." position="before">
+||||||| 3aea9b0f8463621fef5543c437c96de0abe5edf4
+    <template id="l10n_sa_external_layout_striped" inherit_id="web.external_layout_striped">
+        <div class="text-center" position="inside">
+            <t t-call="l10n_sa.l10n_sa_additional_footer"/>
+        </div>
+    </template>
+    <template id="l10n_sa_external_layout_boxed" inherit_id="web.external_layout_boxed">
+        <div class="text-center" position="inside">
+            <t t-call="l10n_sa.l10n_sa_additional_footer"/>
+        </div>
+    </template>
+    <template id="l10n_sa_external_layout_bold" inherit_id="web.external_layout_bold">
+        <xpath expr="//div[hasclass('col-4')]" position="inside">
+=======
+    <template id="l10n_sa_external_layout_striped" inherit_id="web.external_layout_striped">
+        <!-- support for custom header -->
+        <xpath expr="//img/parent::div" position="after">
+            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
+        </xpath>
+        <div class="text-center" position="inside">
+            <t t-call="l10n_sa.l10n_sa_additional_footer"/>
+        </div>
+    </template>
+    <template id="l10n_sa_external_layout_boxed" inherit_id="web.external_layout_boxed">
+        <!-- support for custom header -->
+        <xpath expr="//img/parent::div" position="after">
+            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
+        </xpath>
+        <div class="text-center" position="inside">
+            <t t-call="l10n_sa.l10n_sa_additional_footer"/>
+        </div>
+    </template>
+    <template id="l10n_sa_external_layout_bold" inherit_id="web.external_layout_bold">
+        <!-- support for custom header -->
+        <xpath expr="//img/parent::div" position="after">
+            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
+        </xpath>
+        <xpath expr="//div[hasclass('col-4')]" position="inside">
+>>>>>>> ddc4d93dc4cdff2ff4b7c753302cb1ccef9de17d
             <t t-call="l10n_sa.l10n_sa_additional_footer"/>
         </xpath>
     </template>
+<<<<<<< 089ea3e3188ca030945a33043bb1f94867ff88dd
     <template id="l10n_sa_external_layout_boxed" inherit_id="web.external_layout_boxed">
         <!-- support for custom header -->
         <xpath expr="//img" position="after">
             <t t-if="custom_header_sa" t-out="custom_header_sa"/>
         </xpath>
         <xpath expr="//span[hasclass('page')]/.." position="before">
+||||||| 3aea9b0f8463621fef5543c437c96de0abe5edf4
+    <template id="l10n_sa_external_layout_standard" inherit_id="web.external_layout_standard">
+        <div class="text-center" position="inside">
+=======
+    <template id="l10n_sa_external_layout_standard" inherit_id="web.external_layout_standard">
+        <!-- support for custom header -->
+        <xpath expr="//img/parent::div" position="after">
+            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
+        </xpath>
+        <div class="text-center" position="inside">
+>>>>>>> ddc4d93dc4cdff2ff4b7c753302cb1ccef9de17d
             <t t-call="l10n_sa.l10n_sa_additional_footer"/>
         </xpath>
     </template>

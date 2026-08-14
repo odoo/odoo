@@ -308,6 +308,7 @@ class AccountMove(models.Model):
             'total_tax': invoice_vals['vals']['tax_total_vals'][-1]['tax_amount'],
         }
 
+<<<<<<< 089ea3e3188ca030945a33043bb1f94867ff88dd
     def _retry_edi_documents_error_hook(self):
         ''' Overriden to reset the attachment and allow re-submission of ZATCA invoices,
             Ensures that reciepts on POS are updated after a failed submission.
@@ -316,6 +317,21 @@ class AccountMove(models.Model):
         self.filtered(lambda m: m._get_edi_document(zatca))._detach_attachments()
         return super()._retry_edi_documents_error_hook()
 
+||||||| 3aea9b0f8463621fef5543c437c96de0abe5edf4
+=======
+    def _retry_edi_documents_error_hook(self):
+        ''' Overriden to reset the attachment and allow re-submission of ZATCA invoices,
+            Ensures that reciepts on POS are updated after a failed submission.
+        '''
+        zatca = self.env.ref('l10n_sa_edi.edi_sa_zatca')
+        moves = self.filtered(lambda m: m._get_edi_document(zatca))
+        # Unlink the existing PDF from invoice_pdf_report_file so that it is regenerated with the
+        # QR code. The old PDF stays attached to the invoice.
+        moves.invoice_pdf_report_id.sudo().write({'res_field': False})
+        moves.invalidate_recordset(fnames=['invoice_pdf_report_id', 'invoice_pdf_report_file'])
+        return super()._retry_edi_documents_error_hook()
+
+>>>>>>> ddc4d93dc4cdff2ff4b7c753302cb1ccef9de17d
 
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
