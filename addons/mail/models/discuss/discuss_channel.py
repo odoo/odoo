@@ -1130,18 +1130,16 @@ class DiscussChannel(models.Model):
         eligible_emails = OrderedSet(norm for email in emails if email and (norm := email_normalize(email)))
         # Removing emails linked to members of this channel, keeping the ones
         # whose invitation is still pending to send them the link again.
-        member_domain = Domain("channel_id", "=", self.id) & Domain.OR(
-            [
-                [(field, "=ilike", email)]
-                for email in eligible_emails
-                for field in ("guest_id.email", "partner_id.email")
-            ],
+        member_domain = Domain(
+            [("channel_id", "=", self.id), ("invitation_sent_dt", "=", False)]
+        ) & (
+            Domain("guest_id.email_normalized", "in", list(eligible_emails))
+            | Domain("partner_id.email_normalized", "in", list(eligible_emails))
         )
-        member_domain &= Domain("invitation_sent_dt", "=", False)
         eligible_emails -= set(
             self.env["discuss.channel.member"]
             .search_fetch(member_domain, ["partner_id", "guest_id"])
-            .mapped(lambda m: email_normalize(m.partner_id.email or m.guest_id.email))
+            .mapped(lambda m: m.partner_id.email_normalized or m.guest_id.email_normalized)
         )
         mail_body = Markup("<p>%s</p>") % self.env._(
             "%(user_name)s has invited you to the %(strong_start)s%(channel_name)s%(strong_end)s channel."
@@ -1181,7 +1179,17 @@ class DiscussChannel(models.Model):
             return
         try:
             # sudo - mail.mail: internal users having read access to the channel can invite others.
-            self.env["mail.mail"].sudo().create(to_create).send(raise_exception=True)
+            mails = self.env["mail.mail"].sudo().create(to_create)
+            send_limit = (
+                self.env["ir.config_parameter"]
+                .sudo()
+                .get_int("mail.mail.force.send.limit", 100)
+            )
+            # bigger batches are left to the mail queue, as in mail.thread
+            if len(mails) < send_limit:
+                mails.send(raise_exception=True)
+            else:
+                self.env.ref("mail.ir_cron_mail_scheduler_action")._trigger()
         except MailDeliveryException as mde:
             error_msg = self.env._(
                 "There was an error when trying to deliver your Email, please check your configuration."
@@ -1195,15 +1203,15 @@ class DiscussChannel(models.Model):
         found_partners = self.env["res.partner"]._find_or_create_from_emails(
             invited_emails, no_create=True
         )
-        partners = self.env["res.partner"].union(*found_partners)
+        partners = self.env["res.partner"].union(found_partners)
         guest_emails = [
             email for email, partner in zip(invited_emails, found_partners) if not partner
         ]
-        guests = self.env["mail.guest"].search_fetch([("email", "in", guest_emails)])
+        guests = self.env["mail.guest"].search_fetch([("email_normalized", "in", guest_emails)])
         if guests_to_create := [
             {"email": email, "name": email}
             for email in guest_emails
-            if email not in guests.mapped("email")
+            if email not in guests.mapped("email_normalized")
         ]:
             # sudo: mail.guest - internal users only have read access on guests, and the
             # invited addresses back no contact to invite under their own identity.

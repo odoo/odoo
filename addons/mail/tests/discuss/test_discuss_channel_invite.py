@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import timedelta
 from lxml import html
-from itertools import product
 from uuid import uuid4
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -131,14 +130,22 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
         self.assertEqual(guest.email, "john@test.com")
         self.assertEqual(guest.name, "John")
 
-    def test_05_search_for_channel_invite_selectable_email(self):
-        bob = new_test_user(self.env, "bob", groups="base.group_user", email="bob@test.com")
-        john = new_test_user(self.env, "john", groups="base.group_user", email="john@test.com")
-        alfred_guest = self.env["mail.guest"].create({"email": "alfred@test.com", "name": "Alfred"})
+    def test_05_search_for_channel_invite(self):
+        bob, bob_two, john = (
+            new_test_user(
+                self.env, login, groups="base.group_user", name=name, email=email
+            )
+            for login, name, email in [
+                ("bob", "Bob One", "Bob@Test.com"),
+                ("bob_two", "Bob Two", "bob.two@test.com"),
+                ("john", "Doe, John", "John@Test.com"),
+            ]
+        )
+        alfred_guest = self.env["mail.guest"].create(
+            {"email": "Alfred@Test.com", "name": "Alfred"}
+        )
         group_chat = (
-            self.env["discuss.channel"]
-            .with_user(bob)
-            ._create_group(users_to=john)
+            self.env["discuss.channel"].with_user(bob)._create_group(users_to=john)
         )
         group_chat._add_members(guests=alfred_guest)
         public_channel = self.env["discuss.channel"].create(
@@ -152,36 +159,85 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
                 "group_public_id": self.env.ref("base.group_user").id,
             },
         )
+        private_channel._add_members(users=john, guests=alfred_guest)
+        bob, bob_two, john = (bob | bob_two | john).partner_id
+        no_partner = self.env["res.partner"]
+        # group_chat: bob, john and alfred; public_channel: alfred; private_channel: john and alfred
+        # (channel, search term, partners, selectable emails, member emails)
         cases = [
-            *product(
-                [private_channel, group_chat, public_channel],
-                ["foo@bar"],
-                [False],
+            (public_channel, "Bob One", bob, [], []),
+            (public_channel, "Bob", bob | bob_two, [], []),
+            # without an email, a comma is part of the name rather than a list separator
+            (public_channel, "Doe, John", john, [], []),
+            (public_channel, "bob@te", bob, [], []),
+            (public_channel, "BOB@test.com", bob, [], []),
+            (public_channel, "bob@test.com,", bob, [], []),
+            (public_channel, "Bob One <bob@test.com>", bob, [], []),
+            # the email being typed is matched loosely, not the whole formatted entry
+            (public_channel, '"Doe, John" <john@test.co', john, ["john@test.co"], []),
+            (public_channel, "Not A Partner", no_partner, [], []),
+            (public_channel, "bob@test.com, bob.two@test.com", bob | bob_two, [], []),
+            (public_channel, "bob@test.com; bob.two@test.com", bob | bob_two, [], []),
+            (
+                public_channel,
+                '"One, Bob" <bob@test.com>,"Two, Bob" <bob.two@test.com>',
+                bob | bob_two,
+                [],
+                [],
             ),
-            # Channel types that do not allow inviting by email, not selectable.
-            *product(
+            (public_channel, "Bob One, Bob Two", no_partner, [], []),
+            (public_channel, "bob@test.com, Bob Two", bob, [], []),
+            # more partners than the limit: a pasted list is not limited
+            (
+                public_channel,
+                "bob@test.com, bob.two@test.com, john@test.com",
+                bob | bob_two | john,
+                [],
+                [],
+            ),
+            (
+                public_channel,
+                "alice@test.com, carol@test.com, dave@test.com, alice@test.com",
+                no_partner,
+                ["alice@test.com", "carol@test.com", "dave@test.com"],
+                [],
+            ),
+            (group_chat, "foo@bar", no_partner, [], []),
+            (public_channel, "foo@bar", no_partner, [], []),
+            (private_channel, "foo@bar", no_partner, [], []),
+            (group_chat, "jane@test.com", no_partner, ["jane@test.com"], []),
+            (public_channel, "jane@test.com", no_partner, ["jane@test.com"], []),
+            (private_channel, "jane@test.com", no_partner, [], []),
+            (
+                group_chat,
+                "new@test.com, john@test.com, bob@test.com, alfred@test.com",
+                no_partner,
+                ["new@test.com"],
+                ["john@test.com", "bob@test.com", "alfred@test.com"],
+            ),
+            (
+                public_channel,
+                "new@test.com, john@test.com, bob@test.com, alfred@test.com",
+                bob | john,
+                ["new@test.com"],
+                ["alfred@test.com"],
+            ),
+            (
                 private_channel,
-                ["bob@odoo.com", "alfred@odoo.com", "jane@odoo.com"],
-                [False],
-            ),
-            # Channel types that allow inviting by email, valid email, selectable.
-            *product(
-                [group_chat, public_channel],
-                ["bob@odoo.com", "alfred@odoo.com", "jane@odoo.com"],
-                [True],
+                "new@test.com, john@test.com, bob@test.com, alfred@test.com",
+                bob,
+                [],
+                ["john@test.com", "alfred@test.com"],
             ),
         ]
-        for channel, search_term, is_selectable in cases:
-            with self.subTest(
-                f"channel={channel.channel_type}_{channel.display_name}, search_term={search_term}, is_selectable={is_selectable}"
-            ):
+        for channel, term, partners, selectable_emails, member_emails in cases:
+            with self.subTest(channel=channel.name, term=term):
                 result = self.env["res.partner"].search_for_channel_invite(
-                    search_term, channel_id=channel.id
+                    term, channel_id=channel.id, limit=2
                 )
-                if is_selectable:
-                    self.assertEqual(result["selectable_email"], search_term)
-                    continue
-                self.assertFalse(result["selectable_email"])
+                self.assertEqual(result["partner_ids"], partners.ids)
+                self.assertEqual(result["selectable_emails"], selectable_emails)
+                self.assertCountEqual(result["member_emails"], member_emails)
 
     @users("employee")
     def test_06_invite_by_email_posts_user_notification(self):
@@ -224,8 +280,8 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
         result = self.env["res.partner"].search_for_channel_invite(
             "alfred@test.com", channel_id=group_chat.id
         )
-        self.assertEqual(result["selectable_email"], "alfred@test.com")
-        self.assertTrue(result["email_already_sent"])
+        self.assertEqual(result["selectable_emails"], ["alfred@test.com"])
+        self.assertTrue(result["emails_already_sent"])
         # Inviting again sends the link a second time, reusing the pending member.
         with self.mock_mail_gateway():
             group_chat.invite_by_email(["alfred@test.com"])
@@ -249,7 +305,7 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
         result = self.env["res.partner"].search_for_channel_invite(
             "alfred@test.com", channel_id=group_chat.id
         )
-        self.assertFalse(result["selectable_email"])
+        self.assertFalse(result["selectable_emails"])
         with self.mock_mail_gateway():
             group_chat.invite_by_email(["alfred@test.com"])
             self.assertNoMail(self.env["res.partner"], email_to="alfred@test.com")
@@ -392,3 +448,66 @@ class TestDiscussChannelInvite(HttpCase, MailCommon):
             self.assertNotEqual(channel.uuid, old_uuid)
         with self.assertRaisesRegex(AccessError, "Only channel owners or administrators"):
             channel.with_user(member).action_reset_invitation_uuid()
+
+    def test_14_invite_by_email_queues_batches_at_the_send_limit(self):
+        """As in mail.thread, a batch reaching mail.mail.force.send.limit is left to the mail
+        queue instead of being sent right away, and the queue cron is triggered. Its guests are
+        invited all the same."""
+        bob = new_test_user(
+            self.env, "bob", groups="base.group_user", email="bob@test.com"
+        )
+        group_chat = (
+            self.env["discuss.channel"].with_user(bob)._create_group(users_to=bob)
+        )
+        self.env["ir.config_parameter"].sudo().set_int("mail.mail.force.send.limit", 3)
+        with self.mock_mail_gateway():
+            group_chat.invite_by_email(["a@test.com", "b@test.com", "c@test.com"])
+        self.assertEqual(self._new_mails.mapped("state"), ["outgoing"] * 3)
+        mail_cron = self.env.ref("mail.ir_cron_mail_scheduler_action")
+        self.assertTrue(self.env["ir.cron.trigger"].search([("cron_id", "=", mail_cron.id)]))
+        with self.mock_mail_gateway():
+            group_chat.invite_by_email(["d@test.com", "e@test.com"])
+        self.assertEqual(self._new_mails.mapped("state"), ["sent"] * 2)
+        self.assertCountEqual(
+            group_chat.channel_member_ids.guest_id.mapped("email"),
+            ["a@test.com", "b@test.com", "c@test.com", "d@test.com", "e@test.com"],
+        )
+
+    def test_15_create_group_with_emails_fails_as_a_whole(self):
+        """Creating a group from a chat with emails to invite is one request, so the group is
+        not created when an invitation fails to be delivered."""
+        bob = new_test_user(
+            self.env, "bob", groups="base.group_user", email="bob@test.com"
+        )
+        groups_domain = [("channel_type", "=", "group"), ("create_uid", "=", bob.id)]
+        self.authenticate("bob", "bob")
+
+        def create_group(emails):
+            self.make_jsonrpc_request(
+                "/mail/store",
+                {
+                    "fetch_params": [
+                        [
+                            "/discuss/create_group",
+                            {"users_to": bob.ids, "emails": emails},
+                            1,
+                        ],
+                    ],
+                },
+            )
+
+        with (
+            self.assertRaises(JsonRpcException, msg="odoo.exceptions.UserError"),
+            self.mock_mail_gateway(),
+            self.mock_send_email_delivery_exception(["c@test.com"]),
+            mute_logger("odoo.http", "odoo.addons.mail.models.mail_mail"),
+        ):
+            create_group(["a@test.com", "b@test.com", "c@test.com"])
+        self.assertEqual(self.env["discuss.channel"].search_count(groups_domain), 0)
+        with self.mock_mail_gateway():
+            create_group(["a@test.com", "b@test.com"])
+        group = self.env["discuss.channel"].search(groups_domain)
+        self.assertCountEqual(
+            group.channel_member_ids.guest_id.mapped("email"),
+            ["a@test.com", "b@test.com"],
+        )
