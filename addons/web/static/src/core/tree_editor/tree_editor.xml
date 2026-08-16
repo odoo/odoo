@@ -3,7 +3,7 @@
 
     <t t-name="web.TreeEditor">
         <div class="o_tree_editor w-100" aria-atomic="true" t-att-class="this.className">
-            <div t-attf-class="o_tree_editor_node d-flex flex-column #{this.props.readonly ? (this.props.isSubTree ? 'gap-0' : 'gap-2') : 'gap-1'}">
+            <div t-attf-class="o_tree_editor_node d-flex flex-column #{this.readonly ? (this.props.isSubTree ? 'gap-0' : 'gap-2') : 'gap-1'}">
                 <t t-set="ancestors" t-value="[]"/>
                 <t t-set="node" t-value="this.tree" />
                 <div class="o_tree_editor_row o_tree_editor_connector d-flex align-items-center flex-wrap" t-att-class="{'ps-4': this.props.isSubTree}">
@@ -24,7 +24,7 @@
                     <t t-call-slot="default"/>
                 </div>
                 <t t-if="node.children.length" t-call="web.TreeEditor.connector.children" />
-                <t t-if="!this.props.readonly">
+                <t t-if="!this.readonly">
                     <div class="o_tree_editor_row d-flex align-items-center" t-att-class="{ 'ps-4': this.addPadding || this.props.isSubTree }">
                         <button class="btn btn-link btn-link-inline" t-on-click="() => this.addNewCondition(node)">New Rule</button>
                     </div>
@@ -83,7 +83,7 @@
                 <t t-else="">all</t>
             </t>
         </t>
-        <t t-if="this.props.readonly">
+        <t t-if="this.readonly">
             <div class="o_tree_editor_connector_value px-1">
                 <strong class="text-primary" t-out="title"/>
             </div>
@@ -115,7 +115,7 @@
                 <t t-call="web.TreeEditor.connector.value" />
                 <span>of:</span>
             </div>
-            <t t-if="!this.props.readonly">
+            <t t-if="!this.readonly">
                 <t t-call="web.TreeEditor.controls" />
             </t>
         </div>
@@ -124,7 +124,7 @@
 
     <t t-name="web.TreeEditor.condition">
         <div t-attf-class="o_tree_editor_row d-flex align-items-center {{ this.hasTouch ? 'flex-column w-100' : '' }}">
-            <t t-if="this.props.readonly">
+            <t t-if="this.readonly">
                 <t t-call="web.TreeEditor.condition:readonly" />
             </t>
             <t t-else="">
@@ -205,7 +205,7 @@
     <t t-name="web.TreeEditor.complex_condition">
         <div t-attf-class="o_tree_editor_row d-flex align-items-center {{ this.hasTouch ? 'flex-column w-100' : '' }}">
             <div class="o_tree_editor_complex_condition flex-grow-1">
-                <input class="o_input w-100" t-att-value="node.value" t-att-readonly="this.props.readonly or !this.isDebugMode" t-on-change="(ev) => this.updateComplexCondition(node, ev.target.value)" />
+                <input class="o_input w-100" t-att-value="node.value" t-att-readonly="this.readonly or !this.isDebugMode" t-on-change="(ev) => this.updateComplexCondition(node, ev.target.value)" />
             </div>
             <t t-call="web.TreeEditor.controls" />
         </div>
