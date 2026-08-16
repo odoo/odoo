@@ -1,4 +1,4 @@
-import { Component, onWillStart, onWillUpdateProps, t, usePlugin, useProps } from "@odoo/owl";
+import { Component, asyncComputed, onWillStart, t, usePlugin, useProps } from "@odoo/owl";
 import { hasTouch } from "@web/core/browser/feature_detection";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -12,7 +12,6 @@ import { getResModel } from "@web/core/tree_editor/utils";
 import { areEquivalentTrees } from "@web/core/tree_editor/virtual_operators";
 import { useService } from "@web/core/utils/hooks";
 import { shallowEqual } from "@web/core/utils/objects";
-import { render } from "@web/owl2/utils";
 
 export class TreeEditor extends Component {
     static template = "web.TreeEditor";
@@ -42,58 +41,81 @@ export class TreeEditor extends Component {
         this.fieldService = useService("field");
         this.treeProcessor = useService("tree_processor");
         this.hasTouch = hasTouch();
-        onWillStart(() => this.onPropsUpdated(this.props));
-        onWillUpdateProps((nextProps) => {
-            if (
-                nextProps.tree !== this.props.tree ||
-                nextProps.resModel !== this.props.resModel ||
-                nextProps.readonly !== this.props.readonly ||
-                nextProps.isDebugMode !== this.props.isDebugMode ||
-                nextProps.defaultConnector !== this.props.defaultConnector
-            ) {
-                return this.onPropsUpdated(nextProps);
-            }
+        // the tree and its derived info are loaded together, so they never get out of sync
+        this.info = asyncComputed(() => this.loadInfo());
+        onWillStart(async () => {
+            await this.info.currentPromise();
         });
     }
 
-    async onPropsUpdated(props) {
-        if (this.tree) {
-            this.previousTree = this.tree;
+    async loadInfo() {
+        // only props read before the first `await` are tracked
+        const { defaultConnector, readonly, resModel, tree: propsTree } = this.props;
+        let tree;
+        if (this.previousTree && propsTree === this.previousPropsTree) {
+            // tree prop unchanged: keep the local tree, the prop may not have the last edits yet
+            tree = this.previousTree;
+        } else {
+            tree = cloneTree(propsTree);
+            if (shallowEqual(tree, TRUE_TREE)) {
+                tree = connector(defaultConnector);
+            } else if (tree.type !== "connector") {
+                tree = connector(defaultConnector, [tree]);
+            }
+            // equivalent tree from the parent: keep the local one (e.g. its virtual operators)
+            if (this.previousTree && areEquivalentTrees(tree, this.previousTree)) {
+                tree = this.previousTree;
+            }
         }
-        this.tree = cloneTree(props.tree);
-        if (shallowEqual(this.tree, TRUE_TREE)) {
-            this.tree = connector(props.defaultConnector);
-        } else if (this.tree.type !== "connector") {
-            this.tree = connector(props.defaultConnector, [this.tree]);
-        }
+        this.previousPropsTree = propsTree;
+        this.previousTree = tree;
 
-        if (this.previousTree && areEquivalentTrees(this.tree, this.previousTree)) {
-            this.tree = this.previousTree;
-            this.previousTree = null;
-        }
-
-        await this.prepareInfo(props);
+        const [fieldDefs, getFieldInfo] = await Promise.all([
+            this.fieldService.loadFields(resModel),
+            this.treeProcessor.makeGetFieldInfo(resModel, tree),
+        ]);
+        return {
+            tree,
+            readonly,
+            getFieldInfo,
+            // read after `await` on purpose: function props are stable, no need to track them
+            defaultCondition: this.props.getDefaultCondition(fieldDefs),
+            getConditionDescription: readonly
+                ? await this.treeProcessor.makeGetConditionDescription(resModel, tree)
+                : null,
+        };
     }
 
-    async prepareInfo(props) {
-        const [fieldDefs, getFieldInfo] = await Promise.all([
-            this.fieldService.loadFields(props.resModel),
-            this.treeProcessor.makeGetFieldInfo(props.resModel, this.tree),
-        ]);
-        this.getFieldInfo = getFieldInfo;
-        this.getFieldDef = (path) => getFieldInfo(path).fieldDef;
-        this.defaultCondition = props.getDefaultCondition(fieldDefs);
+    get tree() {
+        return this.info()?.tree;
+    }
 
-        if (props.readonly) {
-            this.getConditionDescription = await this.treeProcessor.makeGetConditionDescription(
-                props.resModel,
-                this.tree
-            );
-        }
+    /**
+     * Readonly mode the info was loaded for. Use it instead of `props.readonly`,
+     * which can change before the matching info (condition descriptions) is loaded.
+     */
+    get readonly() {
+        return this.info()?.readonly;
+    }
+
+    get defaultCondition() {
+        return this.info()?.defaultCondition;
+    }
+
+    getFieldInfo(path) {
+        return this.info()?.getFieldInfo(path) || {};
+    }
+
+    getFieldDef(path) {
+        return this.getFieldInfo(path).fieldDef;
+    }
+
+    getConditionDescription(node) {
+        return this.info().getConditionDescription(node);
     }
 
     get className() {
-        return `${this.props.readonly ? "o_read_mode" : "o_edit_mode"}`;
+        return `${this.readonly ? "o_read_mode" : "o_edit_mode"}`;
     }
 
     get isDebugMode() {
@@ -235,8 +257,8 @@ export class TreeEditor extends Component {
             // no interesting changes for parent
             // this means that the parent might not render the domain selector
             // but we need to udpate editors
-            await this.prepareInfo(this.props);
-            render(this);
+            this.info.refresh();
+            await this.info.currentPromise();
         }
         this.notifyChanges();
     }
