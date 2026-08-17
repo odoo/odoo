@@ -22,6 +22,18 @@ export class WebsiteEventTrackReminder extends Interaction {
         this.reminderOn = this.el.dataset.reminderOn;
     }
 
+    start() {
+        this.addListener(this.env.bus, "WEBSITE_EVENT_TRACK:ADD_ONE_TO_WISHLIST", this.onReminderToggled);
+    }
+
+    onReminderToggled(ev) {
+        if (ev.detail.trackId === this.trackId) {
+            this.reminderOn = ev.detail.reminderOn;
+            this.el.classList.toggle("reminder_on", this.reminderOn);
+            this.el.classList.toggle("reminder_off", !this.reminderOn);
+        }
+    }
+
     async onReminderToggleClick() {
         const reminderOnValue = !this.reminderOn;
         await this._toggleReminder(reminderOnValue);
@@ -55,10 +67,10 @@ export class WebsiteEventTrackReminder extends Interaction {
                 } else {
                     this.favoriteAddedConfirmation = "";
                 }
-                this.el.classList.toggle("reminder_on", reminderOnValue);
-                this.el.classList.toggle("reminder_off", !reminderOnValue);
-
-                this.env.bus.trigger("WEBSITE_EVENT_TRACK:ADD_ONE_TO_WISHLIST", { reminderOn: reminderOnValue });
+                this.env.bus.trigger("WEBSITE_EVENT_TRACK:ADD_ONE_TO_WISHLIST", {
+                    reminderOn: reminderOnValue,
+                    trackId: this.trackId,
+                });
             }
         });
     }
