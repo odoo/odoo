@@ -11,6 +11,7 @@ import unittest
 from odoo.tests.common import new_test_user
 
 from odoo.addons.http_routing.tests.common import MockRequest
+from odoo.addons.website.tests.common import HttpCaseMobileFilters
 from odoo.addons.website_hr_recruitment.controllers.main import WebsiteHrRecruitment
 
 @odoo.tests.tagged('post_install', '-at_install')
@@ -294,3 +295,16 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
             self.assertEqual(res.status_code, 200, 'Response should be OK')
             res_data = res.json()
             self.assertIn(expected_host, res_data['result']['invite_url'])
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestWebsiteJobsMobileFilters(HttpCaseMobileFilters):
+
+    def test_mobile_filters(self):
+        self.env.ref('website_hr_recruitment.job_filter_by_departments').active = True
+        department = self.env['hr.department'].create({'name': "Mobile Filter Option"})
+        self.env['hr.job'].create([
+            {'name': "Mobile Filter Match", 'department_id': department.id, 'is_published': True},
+            {'name': "Mobile Filter Other", 'is_published': True},
+        ])
+        self._check_mobile_filter('/jobs')
