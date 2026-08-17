@@ -1,5 +1,8 @@
 import { computed, getScope, shallowEqual, signal } from "@odoo/owl";
 
+// Longest delay setTimeout supports (about 25 days): a longer one overflows and can fire at once
+const MAX_TIMEOUT_DELAY = 2 ** 31 - 1;
+
 /**
  * A computed that arms the timeout marking its own value stale, so a value
  * nobody reads schedules nothing and its scope drops the last timeout.
@@ -22,7 +25,7 @@ export function computedUntilStale(compute, msUntilStale, options) {
         const value = compute();
         const ms = msUntilStale(value);
         if (ms) {
-            timeout = window.setTimeout(markStale, Math.ceil(ms));
+            timeout = window.setTimeout(markStale, Math.min(Math.ceil(ms), MAX_TIMEOUT_DELAY));
         }
         return value;
     }, options);

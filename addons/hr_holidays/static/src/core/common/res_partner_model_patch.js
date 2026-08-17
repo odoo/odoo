@@ -11,7 +11,8 @@ const resPartnerPatch = {
 
     statusSubtitleParts() {
         const parts = super.statusSubtitleParts();
-        if (!this.outOfOfficeDateEndText) {
+        // "In a meeting" takes precedence over "Back on X"
+        if (!this.outOfOfficeDateEndText || this.inMeetingEndText) {
             return parts;
         }
         return [
