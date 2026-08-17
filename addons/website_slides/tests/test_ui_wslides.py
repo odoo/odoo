@@ -10,6 +10,7 @@ from odoo.addons.base.tests.common import HttpCaseWithUserPortal
 from odoo.addons.base.tests.files import JPG_RAW, PDF_RAW
 from odoo.addons.gamification.tests.common import HttpCaseGamification
 from odoo.addons.mail.models.mail_message import MailMessage
+from odoo.addons.website.tests.common import HttpCaseMobileFilters
 from odoo.exceptions import ValidationError
 from odoo.fields import Command, Datetime
 from odoo.tools import BinaryBytes, mute_logger
@@ -282,3 +283,16 @@ class TestUiPublisherYoutube(HttpCaseGamification):
         self.env.ref('website_slides.slide_slide_demo_3_1').url += '&start=260'
 
         self.start_tour(self.env['website'].get_client_action_url('/slides'), 'course_member_youtube', login=user_demo.login)
+
+
+@tests.common.tagged('post_install', '-at_install')
+class TestMobileFilters(HttpCaseMobileFilters):
+
+    def test_mobile_filters(self):
+        group = self.env['slide.channel.tag.group'].create({'name': "Level", 'is_published': True})
+        tag = self.env['slide.channel.tag'].create({'name': "Mobile Filter Option", 'group_id': group.id, 'color': 1})
+        self.env['slide.channel'].create([
+            {'name': "Mobile Filter Match", 'is_published': True, 'tag_ids': tag.ids},
+            {'name': "Mobile Filter Other", 'is_published': True},
+        ])
+        self._check_mobile_filter('/slides')

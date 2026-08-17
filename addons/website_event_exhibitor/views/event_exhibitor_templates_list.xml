@@ -31,7 +31,9 @@
 
 <!-- Main topbar -->
 <template id="exhibitors_topbar" name="Exhibitor Tools">
-    <div class="d-flex d-print-none justify-content-end flex-wrap gap-2 w-100 mt-3">
+    <t t-set="has_active_filters" t-value="bool(search_countries or search_sponsorships)"/>
+    <t t-set="offcanvas_id" t-value="'o_wevent_exhibitors_offcanvas'"/>
+    <div class="o_wesponsor_topbar d-flex d-print-none justify-content-end flex-wrap gap-2 w-100 mt-3">
         <h1 class="my-0 me-auto pe-sm-4 h3-fs">Exhibitors</h1>
         <form class="o_wevent_event_tags_form d-none d-lg-block" action="#" method="POST">
             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -49,26 +51,16 @@
                         t-att-name="item" t-att-value="item_value"/>
                 </t>
             </t>
-            <button class="btn btn-light position-relative ms-2 d-lg-none"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#o_wevent_exhibitors_offcanvas"
-                aria-label="Set filters">
-                <i class="oi" data-icon="tune" role="img" aria-hidden="true"/>
-            </button>
+            <t t-call="website.filters_toggler"
+                toggler_classes="'ms-2'"/>
         </div>
     </div>
     <!-- Off canvas filters on mobile-->
-    <div id="o_wevent_exhibitors_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible mw-75">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title">Filters</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
-        </div>
-        <div class="offcanvas-body p-0">
-            <form class="o_wevent_event_tags_mobile_form" action="#" method="POST">
-                <div class="o_wesponsor_topbar_filters_mobile accordion accordion-flush"/>
-            </form>
-        </div>
-    </div>
+    <t t-call="website.filters_offcanvas"
+        refresh_selectors="'.o_wesponsor_topbar,.o_wesponsor_container,#%s' % offcanvas_id"
+        clear_url="'/event/%s/exhibitors?%s' % (slug(event), keep_query('search'))">
+        <div class="o_wesponsor_topbar_filters_mobile accordion accordion-flush"/>
+    </t>
 </template>
 
 <!-- Topbar: optional country filters -->
@@ -82,7 +74,7 @@
                 By Country
             </a>
             <div class="dropdown-menu">
-                <span t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', countries=''))"
+                <span t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', countries='', pinned_section_id='countries'))"
                      t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if not search_countries else ''}">
                     All Countries
                 </span>
@@ -90,7 +82,7 @@
                     <span t-out="sponsor_country.name"
                          t-att-data-post="'/event/%s/exhibitors?%s' % (
                              slug(event),
-                             keep_query('*', countries=str((search_countries - sponsor_country).ids if sponsor_country in search_countries else (sponsor_country | search_countries).ids))
+                             keep_query('*', countries=str((search_countries - sponsor_country).ids if sponsor_country in search_countries else (sponsor_country | search_countries).ids), pinned_section_id='countries')
                          )"
                          t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if sponsor_country in search_countries else ''}"/>
                 </t>
@@ -98,41 +90,18 @@
         </div>
     </xpath>
     <xpath expr="//div[hasclass('o_wesponsor_topbar_filters_mobile')]" position="inside">
-        <div class="accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target=".o_wevent_offcanvas_country"
-                    aria-expanded="false"
-                    aria-controls="o_wevent_offcanvas_country">
-                    By Country
-                </button>
-            </h2>
-            <div class="o_wevent_offcanvas_country accordion-collapse collapse">
-                <div class="accordion-body pt-0">
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item">
-                            <span t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', countries=''))"
-                                 t-attf-class="post_link cursor-pointer">
-                                All Countries
-                            </span>
-                        </li>
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <t t-foreach="sponsor_countries" t-as="sponsor_country">
-                            <li class="list-group-item border-bottom-0 py-1">
-                                <span t-out="sponsor_country.name"
-                                    t-att-data-post="'/event/%s/exhibitors?%s' % (
-                                        slug(event),
-                                        keep_query('*', countries=str((search_countries - sponsor_country).ids if sponsor_country in search_countries else (sponsor_country | search_countries).ids))
-                                    )"
-                                    t-attf-class="post_link cursor-pointer dropdown-item #{'active' if sponsor_country in search_countries else ''}"/>
-                            </li>
-                        </t>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <t t-call="website.filters_section"
+            section_id="'o_wevent_offcanvas_exhibitor_country'"
+            title.translate="By Country">
+            <t t-foreach="available_sponsor_countries" t-as="sponsor_country"
+                t-call="website.filters_option"
+                input_type="'checkbox'"
+                group_name="'countries'"
+                option_id="'o_wevent_offcanvas_exhibitor_country_%s' % sponsor_country.id"
+                label="sponsor_country.name"
+                checked="sponsor_country in search_countries"
+                option_url="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', countries=str((search_countries - sponsor_country).ids if sponsor_country in search_countries else (sponsor_country | search_countries).ids), pinned_section_id='countries'))"/>
+        </t>
     </xpath>
 </template>
 
@@ -147,7 +116,7 @@
                 By Level
             </a>
             <div class="dropdown-menu">
-                <span t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', sponsorships=''))"
+                <span t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', sponsorships='', pinned_section_id='sponsorships'))"
                      t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if not search_sponsorships else ''}">
                     All Levels
                 </span>
@@ -155,7 +124,7 @@
                     <span t-out="sponsor_type.name"
                          t-att-data-post="'/event/%s/exhibitors?%s' % (
                             slug(event),
-                            keep_query('*', sponsorships=str((search_sponsorships - sponsor_type).ids if sponsor_type in search_sponsorships else (sponsor_type | search_sponsorships).ids))
+                            keep_query('*', sponsorships=str((search_sponsorships - sponsor_type).ids if sponsor_type in search_sponsorships else (sponsor_type | search_sponsorships).ids), pinned_section_id='sponsorships')
                          )"
                          t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if sponsor_type in search_sponsorships else ''}"/>
                 </t>
@@ -163,40 +132,18 @@
         </div>
     </xpath>
     <xpath expr="//div[hasclass('o_wesponsor_topbar_filters_mobile')]" position="inside">
-        <div class="accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target=".o_wevent_offcanvas_country"
-                    aria-expanded="false"
-                    aria-controls="o_wevent_offcanvas_country">
-                    By Level
-                </button>
-            </h2>
-            <div class="o_wevent_offcanvas_country accordion-collapse collapse">
-                <div class="accordion-body pt-0">
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item">
-                            <span t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', sponsorships=''))"
-                                 t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if not search_sponsorships else ''}">
-                                All Levels
-                            </span>
-                        </li>
-                        <t t-foreach="sponsor_types" t-as="sponsor_type">
-                            <li class="list-group-item border-bottom-0 py-1">
-                                <span t-out="sponsor_type.name"
-                                    t-att-data-post="'/event/%s/exhibitors?%s' % (
-                                        slug(event),
-                                        keep_query('*', sponsorships=str((search_sponsorships - sponsor_type).ids if sponsor_type in search_sponsorships else (sponsor_type | search_sponsorships).ids))
-                                    )"
-                                    t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if sponsor_type in search_sponsorships else ''}"/>
-                            </li>
-                        </t>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        <t t-call="website.filters_section"
+            section_id="'o_wevent_offcanvas_exhibitor_level'"
+            title.translate="By Level">
+            <t t-foreach="available_sponsor_types" t-as="sponsor_type"
+                t-call="website.filters_option"
+                input_type="'checkbox'"
+                group_name="'sponsorships'"
+                option_id="'o_wevent_offcanvas_exhibitor_level_%s' % sponsor_type.id"
+                label="sponsor_type.name"
+                checked="sponsor_type in search_sponsorships"
+                option_url="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', sponsorships=str((search_sponsorships - sponsor_type).ids if sponsor_type in search_sponsorships else (sponsor_type | search_sponsorships).ids), pinned_section_id='sponsorships'))"/>
+        </t>
     </xpath>
 </template>
 
@@ -298,7 +245,7 @@
                 <t t-out="country.display_name"/>
                 <span t-att-data-post="'/event/%s/exhibitors?%s' % (
                     slug(event),
-                    keep_query('*', countries=str((search_countries - country).ids)))"
+                    keep_query('*', countries=str((search_countries - country).ids), pinned_section_id='countries'))"
                     class="post_link cursor-pointer btn border-0 py-1 px-2">×</span>
             </span>
         </t>
@@ -308,7 +255,7 @@
                 <t t-out="sponsorship.display_name"/>
                 <span t-att-data-post="'/event/%s/exhibitors?%s' % (
                     slug(event),
-                    keep_query('*', sponsorships=str((search_sponsorships - sponsorship).ids)))"
+                    keep_query('*', sponsorships=str((search_sponsorships - sponsorship).ids), pinned_section_id='sponsorships'))"
                     class="post_link cursor-pointer btn border-0 py-1 px-2">×</span>
             </span>
         </t>

@@ -3,6 +3,10 @@
 
 <template id="index" name="Our References">
     <t t-call="website.layout">
+        <t t-set="has_active_filters" t-value="bool(current_industry or current_country or tag)"/>
+        <t t-set="offcanvas_id" t-value="'o_wc_offcanvas'"/>
+        <t t-set="industry_path" t-value="current_industry and 'industry/%s/' % slug(current_industry) or ''"/>
+        <t t-set="country_path" t-value="current_country and 'country/%s' % slug(current_country) or ''"/>
         <div id="wrap">
             <div class="container mb-3">
                 <section class="o_wcrm_filters_top d-flex d-print-none align-items-center justify-content-lg-end flex-wrap gap-2 mt-4 mb-3">
@@ -16,112 +20,67 @@
                                 </button>
                             </div>
                         </form>
-                        <button class="btn btn-light position-relative ms-2 d-lg-none"
-                            data-bs-toggle="offcanvas"
-                            data-bs-target="#o_wc_offcanvas"
-                            aria-label="Set filters">
-                            <i class="oi" data-icon="tune" role="img" aria-hidden="true"/>
-                        </button>
+                        <t t-call="website.filters_toggler"
+                            toggler_classes="'ms-2'"/>
                     </div>
                 </section>
                 <!-- Off canvas filters on mobile-->
-                <div id="o_wc_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible">
-                    <div class="offcanvas-header">
-                        <h5 class="offcanvas-title">Filters</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
+                <t t-call="website.filters_offcanvas"
+                    refresh_selectors="'.o_wcrm_filters_top,#o_wc_tags,#o_wc_results,#o_wc_pager,#%s' % offcanvas_id"
+                    clear_url="'/customers?%s' % keep_query('search') if post.get('search') else '/customers'"
+                    search_count="partner_count">
+                    <div class="accordion accordion-flush">
+                        <t t-call="website.filters_section"
+                            section_id="'o_wc_offcanvas_industry'"
+                            title.translate="Industries">
+                            <t t-foreach="industries" t-as="industry_dict">
+                                <t t-set="industry_tuple" t-value="industry_dict['industry_id']"/>
+                                <t t-if="industry_tuple"
+                                    t-call="website.filters_option"
+                                    group_name="'industry'"
+                                    option_id="'o_wc_offcanvas_industry_%s' % industry_tuple[0]"
+                                    label="industry_tuple[1]"
+                                    count="industry_dict['industry_id_count']"
+                                    checked="industry_tuple[0] == current_industry_id"
+                                    option_url="'/customers/%s%s%s' % (industry_tuple[0] and 'industry/%s/' % slug(industry_tuple) or '', country_path, search_path)"/>
+                            </t>
+                        </t>
+                        <t t-call="website.filters_section"
+                            section_id="'o_wc_offcanvas_country'"
+                            title.translate="Countries">
+                            <t t-foreach="countries" t-as="country_dict">
+                                <t t-set="country_tuple" t-value="country_dict['country_id']"/>
+                                <t t-if="country_tuple"
+                                    t-call="website.filters_option"
+                                    group_name="'country'"
+                                    option_id="'o_wc_offcanvas_country_%s' % country_tuple[0]"
+                                    label="country_tuple[1]"
+                                    count="country_dict['country_id_count']"
+                                    checked="country_tuple[0] == current_country_id"
+                                    option_url="'/customers/%s%s%s' % (industry_path, country_tuple[0] and 'country/%s' % slug(country_tuple) or '', search_path)"/>
+                            </t>
+                        </t>
+                        <t t-if="len(tags)"
+                            t-call="website.filters_section"
+                            section_id="'o_wc_offcanvas_tags'"
+                            title.translate="Tags">
+                            <t t-call="website.filters_option"
+                                group_name="'tag'"
+                                option_id="'o_wc_offcanvas_tag_all'"
+                                label.translate="All"
+                                checked="not tag"
+                                option_url="'/customers/%s%s?%s' % (industry_path, country_path, keep_query('search'))"/>
+                            <t t-foreach="tags" t-as="o_tag"
+                                t-call="website.filters_option"
+                                group_name="'tag'"
+                                option_id="'o_wc_offcanvas_tag_%s' % o_tag.id"
+                                label="o_tag.name"
+                                checked="tag and tag.id == o_tag.id"
+                                option_url="'/customers/%s%s?%s' % (industry_path, country_path, keep_query('search', tag_id=slug(o_tag)))"/>
+                        </t>
                     </div>
-                    <div class="offcanvas-body p-0">
-                        <div class="accordion accordion-flush">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target=".o_wc_offcanvas_industry"
-                                        aria-expanded="false"
-                                        aria-controls="wc_offcanvas_industry">
-                                        Filter by Industry
-                                    </button>
-                                </h2>
-                                <div class="o_wc_offcanvas_industry accordion-collapse collapse">
-                                    <div class="accordion-body pt-0">
-                                        <ul class="list-group list-group-flush">
-                                            <t t-foreach="industries" t-as="industry_dict">
-                                                <t t-if="industry_dict['industry_id']">
-                                                    <li class="list-group-item d-flex justify-content-between align-items-center ps-0 pb-0 border-0">
-                                                        <a t-attf-href="/customers/#{ industry_dict['industry_id'][0] and 'industry/%s/' % slug(industry_dict['industry_id']) or '' }#{ current_country_id and 'country/%s' % current_country_id or '' }#{ search_path }"
-                                                            class="text-reset" aria-label="See industries filters">
-                                                            <div class="form-check">
-                                                                <input class="form-check-input pe-none" type="radio" t-attf-name="#{industry_dict['industry_id'][1]}" t-att-checked="industry_dict['industry_id'][0] == current_industry_id and true or false"/>
-                                                                <label class="form-check-label" t-attf-for="#{industry_dict['industry_id'][1]}" t-out="industry_dict['industry_id'][1]"/>
-                                                            </div>
-                                                        </a>
-                                                    </li>
-                                                </t>
-                                            </t>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target=".o_wc_offcanvas_country"
-                                        aria-expanded="false"
-                                        aria-controls="offcanvas_country">
-                                        Filter by Country
-                                    </button>
-                                </h2>
-                                <div class="o_wc_offcanvas_country accordion-collapse collapse">
-                                    <div class="accordion-body pt-0">
-                                        <ul class="list-group list-group-flush ">
-                                            <t t-foreach="countries" t-as="country_dict">
-                                                <t t-if="country_dict['country_id']">
-                                                    <li class="list-group-item d-flex justify-content-between align-items-center ps-0 pb-0 border-0">
-                                                        <a t-attf-href="/customers/#{ current_industry_id and 'industry/%s/' % slug(current_industry) or '' }#{ country_dict['country_id'][0] and 'country/%s' % slug(country_dict['country_id']) or '' }#{ search_path }"
-                                                            class="text-reset" aria-label="See countries filters">
-                                                            <div class="form-check">
-                                                                <input class="form-check-input pe-none" type="radio" t-attf-name="{country_dict['country_id'][1]}" t-att-checked="country_dict['country_id'][0] == current_country_id and true or false"/>
-                                                                <label class="form-check-label" t-attf-for="{country_dict['country_id'][1]}" t-out="country_dict['country_id'][1]"/>
-                                                            </div>
-                                                        </a>
-                                                    </li>
-                                                </t>
-                                            </t>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="accordion-item" t-if="len(tags)">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button border-top collapsed"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target=".o_wc_offcanvas_tags"
-                                        aria-expanded="false"
-                                        aria-controls="o_wc_offcanvas_tags">
-                                        Filter by Tags
-                                    </button>
-                                </h2>
-                                <div class="o_wc_offcanvas_tags accordion-collapse collapse">
-                                    <div class="accordion-body">
-                                        <div class="d-flex flex-wrap align-items-center gap-1 mb-4" t-if="len(tags)">
-                                            <a class="badge text-bg-info" t-attf-href="/customers/#{ current_industry_id and 'industry/%s/' % slug(current_industry) or '' }#{ current_country_id and 'country/%s' % slug(current_country) or '' }">
-                                                <span class="oi oi-1x" data-icon="sell" role="img" aria-hidden="true"/> All </a>
-                                            <t t-foreach="tags" t-as="o_tag">
-                                                <a t-attf-class="badge text-bg-#{o_tag.classname}" t-out="o_tag.name" t-att-style="tag and tag.id==o_tag.id and 'text-decoration: underline'"
-                                                t-attf-href="/customers/#{ current_industry_id and 'industry/%s/' % slug(current_industry) or '' }#{ current_country_id and 'country/%s' % slug(current_country) or '' }?tag_id=#{slug(o_tag)}"/>
-                                            </t>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
+                </t>
+                <div id="o_wc_results" class="row">
                     <div class="my-5 py-5 text-center" t-if="not partners">
                         <h5>No results found for "<span t-out="post.get('search', '')"/>"</h5>
                         <a href="/customers">See all customers</a>
@@ -154,7 +113,7 @@
                         </div>
                     </t>
                 </div>
-                <div class="navbar">
+                <div id="o_wc_pager" class="navbar">
                     <t t-call="website.pager" classname.f="mx-auto"/>
                 </div>
             </div>
@@ -237,7 +196,7 @@
 
 <template id="opt_tag_list" inherit_id="website_customer.index" name="Filter on Tags" priority="40">
     <xpath expr="//section[hasclass('o_wcrm_filters_top')]" position="after">
-        <div class="d-flex flex-wrap align-items-center gap-2 my-4" t-if="len(tags)">
+        <div id="o_wc_tags" class="d-flex flex-wrap align-items-center gap-2 my-4" t-if="len(tags)">
             <a class="badge text-bg-info" t-attf-href="/customers/#{ current_industry_id and 'industry/%s/' % slug(current_industry) or '' }#{ current_country_id and 'country/%s' % slug(current_country) or '' }">
                 <span class="oi oi-1x" data-icon="sell" role="img" aria-hidden="true"/> All
             </a>
