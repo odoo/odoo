@@ -10,9 +10,9 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
+import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
 import { disableAnimations } from "@odoo/hoot-mock";
-import { serverState } from "@web/../tests/web_test_helpers";
+import { contains, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -23,7 +23,10 @@ async function assertPinnedPanelUnpinCount(expectedCount) {
     await mailContains(`${actionPanel("Pinned Messages")} .o-mail-Message`, {
         text: "Test pinned message",
     });
-    expect(`${actionPanel("Pinned Messages")} button[title='Unpin']`).toHaveCount(expectedCount);
+    await mailContains(
+        `${actionPanel("Pinned Messages")} button[title='Unpin'] [data-icon='keep_off']`,
+        { count: expectedCount }
+    );
 }
 
 test("Pin message", async () => {
@@ -45,8 +48,10 @@ test("Pin message", async () => {
     );
     await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
-    await click(".dropdown-item:text('Pin')");
-    await click(".modal-footer button:text('Pin Message')");
+    await contains(".dropdown-item:has([data-icon='push_pin']):text('Pin'):count(1)").click();
+    await contains(
+        ".modal-footer button:has([data-icon='push_pin']):text('Pin Message'):count(1)"
+    ).click();
     await waitFor(
         `${actionPanel("Pinned Messages")} .o-mail-Message:has(:text('Hello world!')):count(1)`
     );
@@ -68,8 +73,10 @@ test("Unpin message", async () => {
     await waitFor(`${actionPanel("Pinned Messages")} .o-mail-Message:count(1)`);
     await hover(".o-mail-Thread .o-mail-Message");
     await click(".o-mail-Thread .o-mail-Message [title='Expand']");
-    await click(".dropdown-item:text('Unpin')");
-    await click(".modal-footer button:text('Unpin Message')");
+    await contains(".dropdown-item:has([data-icon='keep_off']):text('Unpin'):count(1)").click();
+    await contains(
+        ".modal-footer button:has([data-icon='keep_off']):text('Unpin Message'):count(1)"
+    ).click();
     await waitForNone(`${actionPanel("Pinned Messages")} .o-mail-Message`);
 });
 
