@@ -28,6 +28,7 @@ Wewnętrzny numer wersji OpenGLOBE 1.02
         'data/account.account.tag.csv',
         'data/l10n_pl.pkwiu.code.csv',
         'data/account_tax_report_data.xml',
+        'data/cron.xml',
         'views/account_move_views.xml',
         'views/account_payment_view.xml',
         'views/product_views.xml',
