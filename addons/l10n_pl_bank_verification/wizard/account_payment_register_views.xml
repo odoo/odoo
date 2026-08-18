@@ -25,6 +25,12 @@
                             <field name="l10n_pl_incomplete_data_partner_ids" widget="x2many_buttons"/>
                         </span>
                     </div>
+                    <div role="alert" class="alert alert-warning" invisible="not l10n_pl_wrong_format_bank_ids">
+                        <span>
+                            The following bank accounts have a partner with a wrong VAT number format and/or a wrong bank account format:
+                            <field name="l10n_pl_wrong_format_bank_ids" widget="x2many_buttons"/>
+                        </span>
+                    </div>
                 </xpath>
             </field>
         </record>
