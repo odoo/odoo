@@ -8,9 +8,28 @@
             <field name="arch" type="xml">
                 <xpath expr="//group[@name='group2']" position="after">
                     <group name="group_bank_account_verification" string="Bank verification" invisible="not l10n_pl_verification_id">
-                        <field name="l10n_pl_verification_status"/>
+                        <label for="l10n_pl_verification_status"/>
+                        <div class="o_row">
+                            <field name="l10n_pl_verification_status"/>
+                            <button invisible="l10n_pl_verification_status != 'pending'"
+                                    icon="fa-refresh" string="Try Again"
+                                    name="action_verification_check_again" type="object" class="btn btn-link p-0"/>
+                        </div>
                         <field name="l10n_pl_verification_timestamp"/>
-                        <field name="l10n_pl_verification_request_id" invisible="not l10n_pl_verification_request_id"/>
+                        <field name="l10n_pl_verification_date" invisible="not l10n_pl_verification_date"/>
+                        <field name="l10n_pl_verification_request_id" invisible="not l10n_pl_verification_request_id or l10n_pl_verification_request_id == 'checked'"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_account_payment_search_inherit_l10n_pl" model="ir.ui.view">
+            <field name="name">account.payment.search.inherit</field>
+            <field name="model">account.payment</field>
+            <field name="inherit_id" ref="account.view_account_payment_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="inside">
+                    <group expand="0" string="Group By">
+                        <filter string="Verification Status (PL)" name="group_by_verification_status" context="{'group_by': 'l10n_pl_verification_status'}"/>
                     </group>
                 </xpath>
             </field>
