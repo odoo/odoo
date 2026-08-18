@@ -26,4 +26,5 @@ test("Rendering with no lines", async function () {
 
     await getService("action").doAction(42);
     expect(".o_stock_reports_page").toHaveText("No operation made on this lot.");
+    expect(".o_cp_buttons > .btn-primary").toHaveCount(0);
 });
