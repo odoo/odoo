@@ -22,6 +22,9 @@ import { url } from "@web/core/utils/urls";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
+// Download, Show in Conversation and Remove, the rest go in the menu.
+const MAX_INLINE_ACTIONS = 3;
+
 class Actions extends Component {
     static components = { Dropdown, DropdownItem };
     static template = "mail.Actions";
@@ -30,14 +33,25 @@ class Actions extends Component {
             t.object({
                 label: t.string(),
                 icon: t.string(),
+                iconClass: t.string().optional(),
+                href: t.string().optional(),
                 onSelect: t.function([t.instanceOf(Event)]),
             })
         ),
+        inline: t.boolean().optional(),
     });
 
     setup() {
         super.setup();
         this.actionsMenuState = useDropdownState();
+    }
+
+    get inlineActions() {
+        return this.props.actions.slice(0, MAX_INLINE_ACTIONS);
+    }
+
+    get menuActions() {
+        return this.props.actions.slice(MAX_INLINE_ACTIONS);
     }
 }
 
@@ -215,34 +229,43 @@ export class AttachmentList extends Component {
     }
 
     /**
-     * Compute the action items for the given attachment.
+     * Compute the action items for the given attachment. On desktop, the first
+     * ones are shown as direct buttons, the others in the "More Actions" menu.
      *
      * @param {import("models").Attachment} attachment - The representative attachment for the actions.
      * @param {import("models").Attachment[]} [duplicates] - Array of duplicate attachments the action may operate on.
-     * @returns {{label: TranslatedString, icon: string, icon_class?: string, onSelect: function}[]} Array of action descriptors.
+     * @returns {{label: TranslatedString, icon: string, iconClass?: string, href?: string, onSelect: function}[]} Array of action descriptors.
      */
     getActions(attachment, duplicates = [attachment]) {
         const res = [];
-        if (this.showDelete(attachment)) {
+        if (!attachment.isImage && attachment.type === "url") {
             res.push({
-                label: _t("Remove"),
-                icon: "delete",
-                iconClass: "oi-filled",
-                onSelect: () => this.onClickUnlink(attachment, duplicates),
+                label: _t("Open Link"),
+                icon: "open_in_new",
+                href: attachment.url,
+                onSelect: () => window.open(attachment.url, "_blank", "noopener,noreferrer"),
             });
-        }
-        if (this.canDownload(attachment)) {
+        } else if (this.canDownload(attachment)) {
             res.push({
                 label: _t("Download"),
                 icon: "download",
                 onSelect: () => this.onClickDownload(attachment),
             });
         }
-        if (this.canShowInConversation(attachment)) {
+        if (this.canShowInConversation(attachment) && duplicates.length === 1) {
             res.push({
                 label: this.showInConversationTooltip,
                 icon: "chat_paste_go_2",
+                iconClass: "oi-filled",
                 onSelect: () => this.onClickShowInConversation(attachment),
+            });
+        }
+        if (this.showDelete(attachment)) {
+            res.push({
+                label: _t("Remove"),
+                icon: "delete",
+                iconClass: "oi-filled",
+                onSelect: () => this.onClickUnlink(attachment, duplicates),
             });
         }
         return res;
