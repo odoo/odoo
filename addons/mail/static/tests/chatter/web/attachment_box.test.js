@@ -74,8 +74,8 @@ test("remove attachment should ask for confirmation", async () => {
             </form>`,
     });
     await waitFor(".o-mail-AttachmentCard:count(1)");
-    await waitFor("button[title='Remove']:count(1)");
-    await click("button[title='Remove']");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await waitFor(
         ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
     );
@@ -303,7 +303,10 @@ test("removing a group of copies asks confirmation and removes all of them at on
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await click(".o-mail-AttachmentContainer[aria-label='signature.png'] [title='Remove']");
+    await contains(
+        ".o-mail-AttachmentContainer[aria-label='signature.png'] [title='Actions']:count(1)"
+    ).click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await waitFor(
         ".modal-body:text('Are you sure you want to delete the 2 copies of \"signature.png\"? This action cannot be undone.'):count(1)"
     );
@@ -336,7 +339,8 @@ test("removing a group of copies keeps those still there when some are not found
             </form>`,
     });
     await waitFor(".o-mail-Attachment-duplicateCounter:text('2'):count(1)");
-    await contains(".o-mail-Attachment-unlink:count(1)").click();
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await contains(".o-mail-AttachmentDeleteDialog-deleteAll:count(1)").click();
     await waitFor(
         ".o_notification:has(.o_notification_bar.bg-danger):text('Attachment not found'):count(1)"
@@ -365,7 +369,10 @@ test("removing a group of copies can spare the attachment it stands for", async 
                 <chatter open_attachments="True"/>
             </form>`,
     });
-    await click(".o-mail-AttachmentContainer[aria-label='signature.png'] [title='Remove']");
+    await contains(
+        ".o-mail-AttachmentContainer[aria-label='signature.png'] [title='Actions']:count(1)"
+    ).click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await click(".modal-footer button:text('Delete only Duplicates')");
     await waitFor(".o-mail-AttachmentContainer:count(1)");
     await waitFor(".o-mail-AttachmentContainer[aria-label='signature.png']:count(1)");
@@ -400,7 +407,10 @@ test("removing a copy posted on a message only removes it from the list", async 
     await waitFor(
         ".o-mail-Message .o-mail-AttachmentContainer[aria-label='signature.png']:count(1)"
     );
-    await click(".o-mail-AttachmentBox .o-mail-AttachmentContainer [title='Remove']");
+    await contains(
+        ".o-mail-AttachmentBox .o-mail-AttachmentContainer [title='Actions']:count(1)"
+    ).click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await click(".modal-footer button:text('Delete only Duplicates')");
     await waitFor(".o-mail-AttachmentBox .o-mail-AttachmentContainer:count(1)");
     await waitFor(".o-mail-Chatter [aria-label='Attach files']:text('1'):count(1)");
@@ -527,7 +537,8 @@ test("removing the last attachment should close the attachment box", async () =>
             </form>`,
     });
     await waitFor(".o-mail-AttachmentBox:count(1)");
-    await click("button[title='Remove']");
+    await contains(".o-mail-AttachmentContainer [title='Actions']:count(1)").click();
+    await contains(".dropdown-item:text('Remove'):count(1)").click();
     await waitFor(
         ".modal-body:text('Are you sure you want to delete \"Blah.txt\"? This action cannot be undone.'):count(1)"
     );
@@ -603,7 +614,8 @@ test("can jump to attachment in conversation from attachment box", async () => {
             </form>`,
     });
     await contains(
-        ".o-mail-AttachmentBox .o-mail-AttachmentButtons button[title='Show in Conversation']:count(1)"
+        ".o-mail-AttachmentBox .o-mail-AttachmentContainer [title='Actions']:count(1)"
     ).click();
+    await contains(".dropdown-item:text('Show in Conversation'):count(1)").click();
     await waitFor(".o-mail-Message.o-highlighted:contains('Here is my dog!'):count(1)");
 });

@@ -16,6 +16,7 @@ import { useFileViewer } from "@web/core/file_viewer/file_viewer_plugin";
 import { formatDate, formatDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
+import { sortBy } from "@web/core/utils/arrays";
 import { useService } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
 
@@ -31,14 +32,23 @@ class Actions extends Component {
             t.object({
                 label: t.string(),
                 icon: t.string(),
+                iconClass: t.string().optional(),
+                sequence: t.number(),
+                class: t.string().optional(),
+                attrs: t.object().optional(),
                 onSelect: t.function([t.instanceOf(Event)]),
             })
         ),
+        showOnHover: t.boolean().optional(),
     });
 
     setup() {
         super.setup();
         this.actionsMenuState = useDropdownState();
+    }
+
+    sortedActions() {
+        return sortBy(this.props.actions, "sequence");
     }
 }
 
@@ -220,30 +230,42 @@ export class AttachmentList extends Component {
      *
      * @param {import("models").Attachment} attachment - The representative attachment for the actions.
      * @param {import("models").Attachment[]} [duplicates] - Array of duplicate attachments the action may operate on.
-     * @returns {{label: TranslatedString, icon: string, icon_class?: string, onSelect: function}[]} Array of action descriptors.
+     * @returns {{label: TranslatedString, icon: string, iconClass?: string, sequence: number, class?: string, attrs?: Object, onSelect: function}[]} Array of action descriptors.
      */
     getActions(attachment, duplicates = [attachment]) {
         const res = [];
+        if (!attachment.isImage && attachment.type === "url") {
+            res.push({
+                label: _t("Open Link"),
+                icon: "open_in_new",
+                sequence: 10,
+                attrs: { href: attachment.url, target: "_blank" },
+                onSelect: () => window.open(attachment.url, "_blank", "noopener"),
+            });
+        } else if (this.canDownload(attachment)) {
+            res.push({
+                label: _t("Download"),
+                icon: "download",
+                sequence: 10,
+                onSelect: () => this.onClickDownload(attachment),
+            });
+        }
+        if (this.canShowInConversation(attachment) && duplicates.length === 1) {
+            res.push({
+                label: this.showInConversationTooltip,
+                icon: "chat_paste_go_2",
+                sequence: 20,
+                onSelect: () => this.onClickShowInConversation(attachment),
+            });
+        }
         if (this.showDelete(attachment)) {
             res.push({
                 label: _t("Remove"),
                 icon: "delete",
                 iconClass: "oi-filled",
+                sequence: 40,
+                class: "text-danger",
                 onSelect: () => this.onClickUnlink(attachment, duplicates),
-            });
-        }
-        if (this.canDownload(attachment)) {
-            res.push({
-                label: _t("Download"),
-                icon: "download",
-                onSelect: () => this.onClickDownload(attachment),
-            });
-        }
-        if (this.canShowInConversation(attachment)) {
-            res.push({
-                label: this.showInConversationTooltip,
-                icon: "chat_paste_go_2",
-                onSelect: () => this.onClickShowInConversation(attachment),
             });
         }
         return res;
