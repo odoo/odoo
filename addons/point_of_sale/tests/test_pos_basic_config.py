@@ -1644,3 +1644,18 @@ class TestPoSBasicConfig(TestPoSCommon):
         open_session_lines = open_session.statement_line_ids
         open_session.try_cash_in_out('out', 50, 'withdrawal', False, {'translatedType': 'out'})
         self.assertEqual((open_session.statement_line_ids - open_session_lines).amount, -50)
+
+    @freeze_time('2026-08-20 05:00:00')
+    def test_dashboard_graph_uses_local_timezone(self):
+        """ An order placed at 02:00 local time (UTC+5) is counted on that local day
+        in the dashboard graph, not on the previous UTC day.
+        """
+        self.open_new_session()
+        order_data = self.create_ui_order_data([(self.product1, 1)])
+        order_id = self.env['pos.order'].sync_from_ui([order_data])['pos.order'][0]['id']
+        order = self.env['pos.order'].browse(order_id)
+        order.date_order = '2026-08-19 21:00:00'  # 2026-08-20 02:00 in Asia/Karachi
+        self.env.flush_all()
+
+        graph = self.config.with_context(tz='Asia/Karachi')._get_pos_graph_data()[self.config.id][0]['values']
+        self.assertEqual([point['y'] for point in graph], [0, 0, 0, 0, 0, 0, order.amount_total])
