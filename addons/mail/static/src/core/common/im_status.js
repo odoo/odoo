@@ -1,7 +1,6 @@
-import { Component, t } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 import { Typing } from "@mail/discuss/typing/common/typing";
 import { attClassObjectToString } from "@mail/utils/common/format";
-import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -84,21 +83,21 @@ export class ImStatus extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.props = usePropsPlus({
-            className: propComputed(t.string().optional("")),
-            member: propComputed(t.instanceOf(this.store["discuss.channel.member"]).optional()),
-            persona: propComputed(
-                t
-                    .or([
+        this.props = useProps({
+            className: t.signal(t.string()).optional(""),
+            member: t.signal(t.instanceOf(this.store["discuss.channel.member"])).optional(),
+            persona: t
+                .signal(
+                    t.or([
                         t.instanceOf(this.store["res.partner"]),
                         t.instanceOf(this.store["mail.guest"]),
                     ])
-                    .optional()
-            ),
-            size: propComputed(t.string().optional("lg")),
-            style: propComputed(t.string().optional("")),
-            typing: propComputed(t.boolean().optional(true)),
-            user: propComputed(t.instanceOf(this.store["res.users"]).optional()),
+                )
+                .optional(),
+            size: t.signal(t.string()).optional("lg"),
+            style: t.signal(t.string()).optional(""),
+            typing: t.signal(t.boolean()).optional(true),
+            user: t.signal(t.instanceOf(this.store["res.users"])).optional(),
         });
         this.attClassObjectToString = attClassObjectToString;
     }

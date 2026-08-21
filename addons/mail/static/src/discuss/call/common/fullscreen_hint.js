@@ -1,5 +1,4 @@
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-import { Component, types as t } from "@odoo/owl";
+import { Component, types as t, useProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 export class FullscreenHint extends Component {
@@ -7,7 +6,7 @@ export class FullscreenHint extends Component {
 
     setup() {
         super.setup();
-        this.props = usePropsPlus({ close: propStatic(t.function()) });
+        this.props = useProps({ close: t.function().static() });
         this.rtc = useService("discuss.rtc");
     }
 
