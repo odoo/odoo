@@ -1,8 +1,7 @@
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
-import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 import { imageUrl } from "@web/core/utils/urls";
-import { Component, signal, t, usePlugin } from "@odoo/owl";
+import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
@@ -17,11 +16,14 @@ export class ActivityAssignPopover extends Component {
         this.store = useService("mail.store");
         this.orm = usePlugin(ORM);
         this.responsibleLabel = _t("Responsible");
-        this.props = usePropsPlus({
-            activity: propStatic(t.signal(t.instanceOf(this.store["mail.activity"]))),
-            close: propStatic(t.function([t.instanceOf(MouseEvent)]).optional()),
-            hasHeader: propStatic(t.boolean().optional(false)),
-            onActivityChanged: propStatic(t.function([t.instanceOf(this.store["mail.thread"])])),
+        this.props = useProps({
+            activity: t.signal(t.instanceOf(this.store["mail.activity"])),
+            close: t
+                .function([t.instanceOf(MouseEvent)])
+                .optional()
+                .static(),
+            hasHeader: t.boolean().optional(false).static(),
+            onActivityChanged: t.function([t.instanceOf(this.store["mail.thread"])]).static(),
         });
         this.userId = signal(this.props.activity().user_id?.id || false);
         this.userName = signal(this.props.activity().user_id?.name || "");

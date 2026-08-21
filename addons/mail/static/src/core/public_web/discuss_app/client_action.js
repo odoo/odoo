@@ -1,7 +1,6 @@
 import { Discuss } from "@mail/core/public_web/discuss_app/discuss_app";
-import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, onMounted, onWillUnmount, t, useOnChange } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, t, useOnChange, useProps } from "@odoo/owl";
 
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -13,12 +12,12 @@ export class DiscussClientAction extends Component {
 
     setup() {
         super.setup();
-        this.props = usePropsPlus({
+        this.props = useProps({
             // The public page doesn't use the action service, but overrides
             // `getActiveId` to provide the id from the URL instead of the action.
-            action: propComputed(
-                t
-                    .object({
+            action: t
+                .signal(
+                    t.object({
                         context: t.object({
                             active_id: t.or([t.string(), t.number()]).optional(),
                         }),
@@ -30,8 +29,8 @@ export class DiscussClientAction extends Component {
                             })
                             .optional(),
                     })
-                    .optional()
-            ),
+                )
+                .optional(),
         });
         this.store = useService("mail.store");
         useOnChange(
