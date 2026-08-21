@@ -3,6 +3,8 @@
 from unittest.mock import patch
 from urllib.parse import quote as url_quote
 
+from freezegun import freeze_time
+
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -13,8 +15,10 @@ from odoo.addons.payment_mercado_pago.tests.common import MercadoPagoCommon
 
 @tagged("post_install", "-at_install")
 class TestPaymentTransaction(MercadoPagoCommon, PaymentHttpCommon):
+    @freeze_time("2026-12-17 09:37:52")
     def test_no_item_missing_from_preference_request_payload(self):
         """Test that the request values are conform to the transaction fields."""
+        self.provider.mercado_pago_cash_payment_days_to_settle = 5
         tx = self._create_transaction(flow="redirect")
         request_payload = tx._mercado_pago_prepare_preference_request_payload()
         self.maxDiff = 10000  # Allow comparing large dicts.
@@ -29,6 +33,7 @@ class TestPaymentTransaction(MercadoPagoCommon, PaymentHttpCommon):
                 "statement_descriptor": tx.company_id.name,
                 "auto_return": "all",
                 "back_urls": {"failure": return_url, "pending": return_url, "success": return_url},
+                "date_of_expiration": "2026-12-22T09:37:52.000+00:00",
                 "items": [
                     {
                         "currency_id": tx.currency_id.name,

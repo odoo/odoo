@@ -34,6 +34,11 @@ class PaymentProvider(models.Model):
         required_if_provider="mercado_pago",
         copy=False,
     )
+    mercado_pago_cash_payment_days_to_settle = fields.Integer(
+        string="Cash Payment Days to Settle",
+        help="The number of days before a Mercado Pago cash payment expires.",
+        default=3,
+    )
 
     # OAuth fields
     mercado_pago_access_token = fields.Char(
@@ -101,6 +106,14 @@ class PaymentProvider(models.Model):
             for p in self
         ):
             raise ValidationError(self.env._("Connect your account before enabling tokenization."))
+
+    @api.constrains("mercado_pago_cash_payment_days_to_settle")
+    def _check_mercado_pago_cash_payment_days_to_settle_is_positive(self):
+        for provider in self.filtered(lambda p: p.code == "mercado_pago"):
+            if provider.mercado_pago_cash_payment_days_to_settle <= 0:
+                raise ValidationError(
+                    self.env._("The cash payment settlement period must be positive.")
+                )
 
     # === CRUD METHODS === #
 
