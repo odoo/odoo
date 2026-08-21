@@ -218,9 +218,7 @@ test("breakCombo with course allocation", async () => {
     order.config.use_course_allocation = true;
 
     const product1 = store.models["product.template"].get(7);
-    const product2 = store.models["product.product"].get(8);
-
-    product2.pos_categ_ids = [1];
+    const product2 = store.models["product.template"].get(8);
 
     const screen = await mountWithCleanup(ProductScreen, {
         props: {
@@ -236,7 +234,9 @@ test("breakCombo with course allocation", async () => {
     expect(order.courses[0].name).toBe("Default Course 2");
     expect(order.courses).toHaveLength(1);
 
-    store.breakCombo(order.lines[0]);
+    product2.pos_categ_ids = [1];
+    order.selectOrderline(order.lines[0]);
+    await store.breakCombo(order.lines[0]);
 
     expect(order.courses[0].name).toBe("Default Course 1");
     expect(order.courses[1].name).toBe("Default Course 2");
