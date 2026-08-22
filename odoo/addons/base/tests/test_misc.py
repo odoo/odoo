@@ -3,6 +3,9 @@
 import base64
 import datetime
 import os.path
+import socket
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytz
 
@@ -752,3 +755,125 @@ class TestFormatAmountFunction(TransactionCase):
         # Has no effect on number having same decimal and thousandth seperator - currency position after
         self.currency_object_format_amount.position = "after"
         self.assert_format_amount(10000, "10#000%sfA" % "\N{NO-BREAK SPACE}", False, "GFL")
+
+
+def _resolves_to(*ips):
+    """Fake ``socket.getaddrinfo`` that always answers with ``ips``."""
+    def getaddrinfo(host, port, *args, **kwargs):
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, '', (ip, port or 80)) for ip in ips]
+    return getaddrinfo
+
+
+class _FakeResponse:
+    """Just enough of a requests.Response for ``safe_requests`` to walk redirects."""
+    def __init__(self, status_code, location=None):
+        self.status_code = status_code
+        self.next = SimpleNamespace(url=location) if location else None
+
+
+class TestUrlGuard(BaseCase):
+    # The guard sits in front of the link-preview / attachment / forum fetches
+    # so a user-supplied URL cannot make the server hit its own network.
+
+    def test_scheme_must_be_http(self):
+        for url in (
+            'file:///etc/passwd',
+            'gopher://127.0.0.1:6379/_',
+            'dict://127.0.0.1:11211/',
+            'ftp://example.com/x',
+            'http:///no-host',
+            'http://a.test:99999/',
+        ):
+            with self.subTest(url=url), self.assertRaises(urls.UnsafeUrlError):
+                urls.validate_public_url(url)
+
+    def test_malformed_host_is_refused(self):
+        # the host cannot be IDNA-encoded: empty label, label over 63 characters
+        for url in ('http://a..test/', 'http://.test/', f'http://{"a" * 64}.test/'):
+            with self.subTest(url=url), self.assertRaises(urls.UnsafeUrlError):
+                urls.validate_public_url(url)
+
+    def test_non_public_addresses_are_refused(self):
+        # loopback, the RFC1918 ranges, link-local (incl. the cloud metadata IP),
+        # CGNAT, the unspecified address and their IPv6 counterparts.
+        for ip in (
+            '127.0.0.1', '10.0.0.5', '172.16.0.1', '192.168.1.1',
+            '169.254.169.254', '100.64.0.1', '0.0.0.0',
+            '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1',
+        ):
+            with self.subTest(ip=ip), patch.object(urls.socket, 'getaddrinfo', _resolves_to(ip)):
+                with self.assertRaises(urls.UnsafeUrlError):
+                    urls.validate_public_url('http://somewhere.test/')
+
+    def test_redirect_target_is_checked_too(self):
+        # The classic bypass: a public URL that 302s onto an internal one.
+        def getaddrinfo(host, port, *args, **kwargs):
+            ip = '8.8.8.8' if host == 'public.test' else '127.0.0.1'
+            return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, '', (ip, port or 80))]
+
+        with (
+            patch.object(urls.socket, 'getaddrinfo', getaddrinfo),
+            patch.object(urls.requests.Session, 'get', return_value=_FakeResponse(302, 'http://intranet.test/secret')),
+            self.assertRaisesRegex(urls.UnsafeUrlError, 'non-public'),
+        ):
+            urls.safe_requests.get('http://public.test/')
+
+    def _get_with_dns_answers(self, scheme, *answers):
+        """Fetch a URL whose host resolves to each of ``answers`` (a list of
+        IPs) in turn. Return the addresses a connection was attempted to and
+        the error."""
+        dialed = []
+
+        def create_connection(address, *args, **kwargs):
+            dialed.append(address[0])
+            raise ConnectionRefusedError
+
+        with (
+            patch.object(urls.socket, 'getaddrinfo', side_effect=[_resolves_to(*ips)(None, 80) for ips in answers]),
+            patch('urllib3.util.connection.create_connection', create_connection),
+            patch.dict('os.environ', {'NO_PROXY': '*'}),
+        ):
+            try:
+                # localhost: the only hostname the test suite does not block
+                urls.safe_requests.get(f'{scheme}://localhost/')
+            except (urls.UnsafeUrlError, urls.requests.ConnectionError) as exc:
+                return dialed, exc
+
+    def test_dns_rebinding_is_refused(self):
+        # public when the URL is validated, private when connecting
+        for scheme in ('http', 'https'):
+            with self.subTest(scheme=scheme):
+                dialed, error = self._get_with_dns_answers(scheme, ['8.8.8.8'], ['8.8.8.8', '127.0.0.1'])
+                self.assertEqual(dialed, [])
+                self.assertIsInstance(error, urls.UnsafeUrlError)
+
+    def test_connects_to_validated_addresses(self):
+        # each address validated when connecting is tried, in order
+        dialed, error = self._get_with_dns_answers('http', ['8.8.8.8'], ['8.8.8.8', '1.1.1.1'])
+        self.assertEqual(dialed, ['8.8.8.8', '1.1.1.1'])
+        self.assertIsInstance(error, urls.requests.ConnectionError)
+
+    def test_given_session_is_restricted(self):
+        session = SimpleNamespace(adapters={}, get=lambda url, **kwargs: _FakeResponse(200))
+        session.mount = session.adapters.__setitem__
+        with patch.object(urls.socket, 'getaddrinfo', _resolves_to('8.8.8.8')):
+            urls.safe_requests.get('http://public.test/', session=session)
+            adapters = dict(session.adapters)
+            urls.safe_requests.get('http://public.test/', session=session)
+        self.assertEqual(set(adapters), {'http://', 'https://'})
+        for adapter in adapters.values():
+            self.assertIsInstance(adapter, urls._PublicHTTPAdapter)
+        # not mounted again, to keep the connections alive
+        self.assertEqual(session.adapters, adapters)
+
+    def test_connection_keeps_hostname(self):
+        # still needed after connecting: SNI, certificate check, Host header
+        pool = urls._PublicHTTPAdapter().poolmanager.connection_from_url('https://public.test')
+        conn = pool._new_conn()
+        with (
+            patch.object(urls.socket, 'getaddrinfo', _resolves_to('8.8.8.8')),
+            patch('urllib3.util.connection.create_connection') as create_connection,
+        ):
+            conn._new_conn()
+        self.assertEqual(create_connection.call_args.args[0], ('8.8.8.8', 443))
+        self.assertEqual(conn.host, 'public.test')
