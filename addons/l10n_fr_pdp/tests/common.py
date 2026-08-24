@@ -21,7 +21,6 @@ FAKE_UUID = [
     'zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz',
     'aaaaaaaa-bbbb-cccc-dddd-dddddddddddd',
 ]
-FILE_PATH = 'l10n_fr_pdp/tests/test_files/assets'
 
 
 class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
@@ -35,6 +34,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
     def setUpClass(cls):
         super().setUpClass()
 
+        cls.peppol_invoice_document_path = 'l10n_fr_pdp/tests/test_files/assets'
         cls.fakenow = datetime.datetime(2024, 12, 5)
         cls.startClassPatcher(freeze_time(cls.fakenow))
 
@@ -59,7 +59,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
         edi_identification = cls.env['account_edi_proxy_client.user']._get_proxy_identification(cls.env.company, 'pdp')
         cls.private_key = cls.env['certificate.key'].create({
             'name': 'Test key PDP',
-            'content': b64encode(file_open(f'{FILE_PATH}/private_key.pem', 'rb').read()),
+            'content': b64encode(file_open(f'{cls.peppol_invoice_document_path}/private_key.pem', 'rb').read()),
         })
         cls.proxy_user = cls.env['account_edi_proxy_client.user'].create({
             'id_client': ID_CLIENT,
@@ -110,7 +110,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
         self.env.company.peppol_purchase_journal_id = self.company_data['default_journal_purchase']
         if file_content is None:
             _filename, file_content = self._import_file_content(test_name, 'xml')
-        enc_key = file_open(f'{FILE_PATH}/enc_key', 'rb').read()
+        enc_key = file_open(f'{self.peppol_invoice_document_path}/enc_key', 'rb').read()
         fernet_key = self.private_key._decrypt(b64decode(enc_key))
         document = b64encode(Fernet(fernet_key).encrypt(file_content))
 
