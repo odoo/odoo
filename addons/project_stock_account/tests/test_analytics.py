@@ -3,14 +3,15 @@
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
-from odoo.addons.stock.tests.common import TestStockCommon
+from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 
 
-class TestAnalytics(TestStockCommon):
+class TestAnalytics(TestStockValuationCommon):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.PickingObj = cls.env['stock.picking']
         cls.plan1, cls.plan2 = cls.env['account.analytic.plan'].create([{'name': 'Plan 1'}, {'name': 'Plan 2'}])
         cls.plan1_name = cls.plan1._column_name()
         cls.plan2_name = cls.plan2._column_name()
@@ -31,16 +32,12 @@ class TestAnalytics(TestStockCommon):
         })
         # Remove the analytic account auto-generated when creating a timesheetable project if it exists
         cls.project.account_id = False
-        cls.product1, cls.product2 = cls.env['product.product'].create([
-            {
-                'name': 'product1',
-                'standard_price': 100.0,
-            },
-            {
-                'name': 'product2',
-                'standard_price': 200.0,
-            },
-        ])
+        cls.product1 = cls.product
+        cls.product1.write({
+            'standard_price': 100.0,
+            'is_storable': False,
+        })
+        cls.product2 = cls.product1.copy({'standard_price': 200.0})
 
     def test_analytic_lines_generation_delivery(self):
         picking_out = self.PickingObj.create({
@@ -50,25 +47,10 @@ class TestAnalytics(TestStockCommon):
             'project_id': self.project.id,
         })
         picking_out.picking_type_id.analytic_costs = True
-        move_values = {
-            'uom_id': self.uom_unit.id,
-            'picking_id': picking_out.id,
-            'location_id': self.stock_location.id,
-            'location_dest_id': self.customer_location.id,
-        }
-        self.MoveObj.create([
-            {
-                **move_values,
-                'product_id': self.product1.id,
-                'product_uom_qty': 3,
-            },
-            {
-                **move_values,
-                'product_id': self.product2.id,
-                'product_uom_qty': 5,
-            },
-        ])
-        picking_out.action_confirm()
+
+        move1 = self._make_out_move(self.product1, quantity=3, auto_validate=False)
+        move2 = self._make_out_move(self.product2, quantity=5, auto_validate=False)
+        (move1 | move2).picking_id = picking_out
         picking_out.button_validate()
 
         analytic_lines = picking_out.move_ids.analytic_account_line_ids
@@ -97,25 +79,10 @@ class TestAnalytics(TestStockCommon):
             'project_id': self.project.id,
         })
         picking_in.picking_type_id.analytic_costs = True
-        move_values = {
-            'uom_id': self.uom_unit.id,
-            'picking_id': picking_in.id,
-            'location_id': self.supplier_location.id,
-            'location_dest_id': self.stock_location.id,
-        }
-        self.MoveObj.create([
-            {
-                **move_values,
-                'product_id': self.product1.id,
-                'product_uom_qty': 3,
-            },
-            {
-                **move_values,
-                'product_id': self.product2.id,
-                'product_uom_qty': 5,
-            },
-        ])
-        picking_in.action_confirm()
+
+        move1 = self._make_in_move(self.product1, quantity=3, auto_validate=False)
+        move2 = self._make_in_move(self.product2, quantity=5, auto_validate=False)
+        (move1 | move2).picking_id = picking_in
         picking_in.button_validate()
 
         analytic_lines = picking_in.move_ids.analytic_account_line_ids
@@ -136,22 +103,14 @@ class TestAnalytics(TestStockCommon):
             'analytic_plan_id': self.plan1.id,
             'applicability': 'mandatory',
         })
-        picking_in = self.PickingObj.create({
-            'picking_type_id': self.picking_type_in.id,
-            'location_id': self.supplier_location.id,
-            'location_dest_id': self.stock_location.id,
-            'project_id': self.project.id,
-        })
-        picking_in.picking_type_id.analytic_costs = True
         self.project[self.plan1_name] = False  # Remove the mandatory plan from the project linked to the picking
-        self.MoveObj.create({
-            'uom_id': self.uom_unit.id,
-            'picking_id': picking_in.id,
-            'location_id': self.supplier_location.id,
-            'location_dest_id': self.stock_location.id,
-            'product_id': self.product2.id,
-            'product_uom_qty': 5,
-        })
-        picking_in.action_confirm()
+
+        picking_in = self._make_in_move(
+            product=self.product2, quantity=5, create_picking=True, auto_validate=False
+        ).picking_id
+
+        picking_in.picking_type_id.analytic_costs = True
+        picking_in.project_id = self.project
+
         with self.assertRaises(ValidationError):
             picking_in.button_validate()  # A missing mandatory plan is required on the project linked to the picking
