@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import Command
 from odoo.tests import tagged
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 
@@ -13,23 +14,25 @@ class TestAngloSaxonValuation(TestStockValuationCommon):
         self.product_fifo_auto.standard_price = 100
         self.product_fifo_auto.taxes_id = False
 
-        self._make_in_move(self.product_fifo_auto, 1, unit_cost=10)
-        self._make_in_move(self.product_fifo_auto, 1, unit_cost=25)
-
         basic_accountman = self._create_new_internal_user(
             name='Basic Accountman',
             login='basic_accountman',
             groups='account.group_account_invoice',
         )
 
+        self._make_in_move(self.product_fifo_auto, 1, unit_cost=10)
+        self._make_in_move(self.product_fifo_auto, 1, unit_cost=25)
+
         ro = self.env['repair.order'].create({
             'product_id': self.product.id,
             'partner_id': self.owner.id,
-            'move_ids': [(0, 0, {
-                'repair_line_type': 'add',
-                'product_id': self.product_fifo_auto.id,
-                'product_uom_qty': 1,
-            })],
+            'move_ids': [
+                Command.create({
+                    'repair_line_type': 'add',
+                    'product_id': self.product_fifo_auto.id,
+                    'product_uom_qty': 1,
+                }),
+            ],
         })
         ro.action_validate()
         ro.action_repair_start()
@@ -60,22 +63,20 @@ class TestAngloSaxonValuation(TestStockValuationCommon):
         self.product_fifo_auto.taxes_id = False
         self.env['stock.quant']._update_available_quantity(self.product_fifo_auto, self.warehouse.lot_stock_id, 5)
 
-        self.account_inventory = self.env['account.account'].create({
-            'name': 'Inventory Account',
-            'code': '100101',
-            'account_type': 'asset_current',
-        })
+        self.account_inventory = self._use_inventory_location_accounting()
         inventory_locations = self.warehouse.repair_type_id.default_location_dest_id
         inventory_locations.valuation_account_id = self.account_inventory.id
 
         ro = self.env['repair.order'].create({
             'product_id': self.product.id,
             'partner_id': self.owner.id,
-            'move_ids': [(0, 0, {
-                'repair_line_type': 'add',
-                'product_id': self.product_fifo_auto.id,
-                'product_uom_qty': 1,
-            })],
+            'move_ids': [
+                Command.create({
+                    'repair_line_type': 'add',
+                    'product_id': self.product_fifo_auto.id,
+                    'product_uom_qty': 1,
+                }),
+            ],
         })
         ro.action_validate()
         ro.action_repair_start()
