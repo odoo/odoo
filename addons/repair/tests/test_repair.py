@@ -1122,6 +1122,30 @@ class TestRepair(TestRepairCommon):
         sale_order.with_company(main_company).action_confirm()
         self.assertEqual(sale_order.repair_order_ids.company_id, branch)
 
+    def test_add_reference_and_remove_reference_for_repair_order(self):
+        self.repair1.action_validate()
+        picking_receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.env.ref('stock.picking_type_in').id,
+            'partner_id': self.res_partner_1.id,
+            'move_ids': [Command.create({
+                'product_id': self.product_product_11.id,
+                'product_uom_qty': 1,
+            })],
+        })
+        picking_receipt.action_confirm()
+
+        self.env['stock.allocation.report']._allocate_moves(
+            picking_receipt.move_ids,
+            self.repair1.move_ids,
+        )
+        self.assertEqual(picking_receipt.move_ids.reference_ids, self.repair1.move_ids.reference_ids)
+
+        self.env['stock.allocation.report']._unallocate_moves(
+            picking_receipt.move_ids,
+            self.repair1.move_ids,
+        )
+        self.assertNotIn(picking_receipt.move_ids.reference_ids, self.repair1.move_ids.reference_ids)
+
 
 @tagged('post_install', '-at_install')
 class TestRepairHttp(HttpCase):
