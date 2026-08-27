@@ -73,12 +73,12 @@ class PosSelfOrderController(http.Controller):
         # the other lines of the order. A line priced at exactly 0 is still accepted: it can
         # only come from the merchant's configuration and is auto-paid like any free order.
         currency = pos_config.currency_id
-        if any(currency.compare_amounts(line.price_subtotal_incl, 0) < 0 for line in order_ids.lines):
+        if any(currency.compare_amounts(line.price_subtotal_incl, 0) < 0 for line in order_ids._get_self_order_non_negative_lines()):
             raise UserError(self.env._("Invalid product configuration"))
 
         amount_total = order_ids.amount_total
 
-        if amount_total == 0:
+        if pos_config.currency_id.is_zero(amount_total):
             order_ids.state = 'paid'
             order_ids._process_saved_order(False)
             order_ids._send_self_order_receipt()
@@ -88,15 +88,22 @@ class PosSelfOrderController(http.Controller):
 
         return self._generate_return_values(order_ids, pos_config)
 
-    def _generate_return_values(self, order, config):
+    def _generate_return_values(self, order, config, trusted_orders=None):
+        """Data of the self-orders `order` for the client.
+
+        Only `trusted_orders` (all of them by default), which the client proved are its own,
+        get their customer's signed id: it's a proof of the customer's identity.
+        """
         orders = self.env['pos.order']._load_pos_self_data_read(order, config)
+        trusted_ids = set((order if trusted_orders is None else trusted_orders).ids)
 
         for o in orders:
             if config.self_ordering_mode != 'kiosk':
                 # Kiosk needs this data to print the preparation receipt
                 del o['email']
                 del o['mobile']
-            o['partner_id'] = order._get_signed_self_partner_id(config, o['partner_id']) if o.get('partner_id') else False
+            partner_id = o['id'] in trusted_ids and o.get('partner_id')
+            o['partner_id'] = order._get_signed_self_partner_id(config, partner_id) if partner_id else False
 
         result = {
             'pos.order': orders,
@@ -253,13 +260,9 @@ class PosSelfOrderController(http.Controller):
         pos_config = self._verify_pos_config(access_token)
         domain = [(False, '=', True)]
 
-        for data in order_access_tokens:
-            domain = Domain.OR([domain, ['&',
-                ('access_token', '=', data['access_token']),
-                '|',
-                ('write_date', '>', data.get('write_date')),
-                ('state', '!=', data.get('state')),
-            ]])
+        if order_access_tokens:
+            access_token_list = [data['access_token'] for data in order_access_tokens]
+            domain = Domain.OR([domain, [('access_token', 'in', access_token_list)]])
 
         if (
             table_identifier
@@ -277,7 +280,20 @@ class PosSelfOrderController(http.Controller):
         if deleted_order_tokens := list(access_tokens - set(existing_order_tokens)):
             # Remove orders that no longer exist on the server but are still shown in the self-order UI
             pos_config._notify('REMOVE_ORDERS', {'deleted_order_tokens': deleted_order_tokens})
-        return self._generate_return_values(orders, pos_config) if orders else {}
+        if not orders:
+            return {}
+        return self._generate_return_values(
+            orders, pos_config, trusted_orders=self._get_orders_with_access_token(orders, order_access_tokens),
+        )
+
+    def _get_orders_with_access_token(self, orders, order_access_tokens):
+        """The `orders` whose access token the client sent, which proves they're its own.
+
+        The others were found by their table only (see get_orders_by_access_token): anyone
+        with the table's QR code finds them, they may be another customer's.
+        """
+        tokens = {data['access_token'] for data in order_access_tokens or []}
+        return orders.filtered(lambda o: o.access_token and o.access_token in tokens)
 
     @http.route('/pos-self-order/kiosk/change-receipt/<int:order_id>', auth='public', type='jsonrpc', website=True)
     def pos_self_order_change_receipt(self, access_token, order_id, order_access_token):

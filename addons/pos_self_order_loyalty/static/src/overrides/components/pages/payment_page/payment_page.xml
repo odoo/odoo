@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_self_order_loyalty.PaymentPage" t-inherit="pos_self_order.PaymentPage" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_self_payment_page')]//button[hasclass('payment-method')]" position="after">
+            <button
+                t-if="this.showGiftCardButton"
+                role="button"
+                class="col-12 col-md-4 m-1 btn btn-light btn-lg d-flex flex-column align-items-center gap-2 px-0 border shadow-sm overflow-hidden payment-method"
+                t-att-class="this.cardTotal('gift_card') ? 'border-primary o_card_with_total' : 'border-light py-5'"
+                t-on-click="() => this.useGiftCard()">
+                <i class="oi" data-icon="card_giftcard" aria-hidden="true"></i>
+                <span>Gift Card</span>
+                <span t-if="this.cardTotal('gift_card')" class="text-primary" t-out="this.cardTotalDisplay('gift_card')" />
+            </button>
+            <button
+                t-if="this.showEwalletButton"
+                role="button"
+                class="col-12 col-md-4 m-1 btn btn-light btn-lg d-flex flex-column align-items-center gap-2 px-0 border shadow-sm overflow-hidden payment-method"
+                t-att-class="this.cardTotal('ewallet') ? 'border-primary o_card_with_total' : 'border-light py-5'"
+                t-on-click="() => this.useEwallet()">
+                <i class="oi" data-icon="credit_card" aria-hidden="true"></i>
+                <span>eWallet</span>
+                <span t-if="this.cardTotal('ewallet')" class="text-primary" t-out="this.cardTotalDisplay('ewallet')" />
+            </button>
+        </xpath>
+        <xpath expr="//div[hasclass('payment-page')]" position="inside">
+            <div t-if="this.selfOrder.syncingCode"
+                class="position-fixed top-0 start-0 w-100 h-100 z-3 d-flex flex-column align-items-center justify-content-center gap-3 bg-white bg-opacity-75">
+                <i class="oi oi-spin oi-2x" data-icon="progress_activity" aria-hidden="true"/>
+                <span class="fs-3">Processing your order...</span>
+            </div>
+        </xpath>
+    </t>
+</templates>
