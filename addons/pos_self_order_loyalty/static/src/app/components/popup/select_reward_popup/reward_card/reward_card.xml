@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_self_order_loyalty.RewardCard">
+        <button t-on-click.stop="this.props.onClick" t-att-disabled="this.isLocked"
+                class="d-flex align-items-stretch btn btn-lg btn-outline-secondary w-100 p-2 text-start">
+            <div class="ratio ratio-1x1 flex-shrink-0 align-self-center me-3" style="width: 64px" t-if="this.props.reward.imageUrl">
+                <img class="rounded-3" t-att-src="this.props.reward.imageUrl"/>
+            </div>
+            <div class="d-flex flex-column justify-content-around gap-2 flex-grow-1">
+                <span class="o_line_clamp" t-out="this.props.reward.description"/>
+                <span t-if="this.valueText" class="fw-bold o-so-tabular-nums text-primary" t-out="this.valueText"/>
+            </div>
+            <div t-if="this.isLocked" class="badge border disabled p-1 m-auto">
+                Locked
+            </div>
+            <div t-elif="this.props.claimed" class="badge border border-success text-success p-1 m-auto">
+                Claimed
+            </div>
+        </button>
+    </t>
+
+</templates>
