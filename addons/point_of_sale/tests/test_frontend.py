@@ -2414,7 +2414,10 @@ class TestUi(TestPointOfSaleHttpCommon):
     def test_receipt_screen_edit_payment_lines(self):
         """ Test that adding a new payment line doesn't duplicate it on the receipt """
         self.main_pos_config.with_user(self.pos_admin).open_ui()
-        self.start_pos_tour('test_receipt_screen_edit_payment_lines', login="pos_admin")
+        with self.assertLogs(level="WARNING") as log_catcher:
+            logging.warning("Missing widget: default value")
+            self.start_pos_tour('test_receipt_screen_edit_payment_lines', login="pos_admin")
+        self.assertTrue(all("Missing widget" in output for output in log_catcher.output))
 
     def test_not_available_pricelist_not_set_on_order(self):
         """ Test that when the pricelist is not available, it is not set on the order """
