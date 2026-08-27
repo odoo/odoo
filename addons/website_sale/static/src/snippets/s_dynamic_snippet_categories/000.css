@@ -1,14 +1,37 @@
 .s_dynamic_snippet_category {
     .o_category_container {
         grid-template-columns: repeat(var(--DynamicCategory-columns), 1fr);
+        grid-auto-rows: minmax(var(--DynamicCategory-row-height), auto);
+        gap: var(--DynamicCategory-gap) !important;
+        border-radius: var(--DynamicCategory-radius) !important;
         margin-top: 1rem;
 
         @media (min-width: 768px) and (max-width: 991.98px) {
             grid-template-columns: repeat(calc(max(2, var(--DynamicCategory-columns) - 1)), 1fr);
         }
 
-        @media (max-width: 575.98px) {
+        @media (max-width: 767.98px) {
             grid-template-columns: repeat(1, 1fr);
+        }
+    }
+
+    [name="category_item"] {
+        grid-row: span var(--DynamicCategory-row-span);
+    }
+
+    /* The parent category tile is taller, and twice as wide when there is room for it */
+    [name="category_item"][data-is-parent] {
+        grid-row: span 4;
+        grid-column: span 2;
+
+        @media (max-width: 767.98px) {
+            grid-column: span 1;
+        }
+    }
+
+    &.s_dynamic_category_size_small:not(.s_dynamic_category_columns_5) {
+        [name="category_item"][data-is-parent] {
+            grid-column: span 1;
         }
     }
 
@@ -20,11 +43,11 @@
         grid-row: span 4;
     }
 
-    .align_category_right > *:not(span) {
+    &.s_dynamic_category_alignment_right [name="category_overlay"] > *:not(span) {
         align-self: flex-end !important;
     }
 
-    .align_category_center {
+    &.s_dynamic_category_alignment_center [name="category_overlay"] {
         justify-content: center !important;
 
         > *:not(span) {
@@ -35,10 +58,6 @@
     .s_dynamic_category_item, .s_dynamic_category_wrapper_demo {
         border-radius: inherit;
         box-shadow: inherit;
-
-        @media (max-width: 575.98px) {
-            --DynamicCategory-max-column-span: 1;
-        }
     }
 
     &.s_dynamic_category_clickable_items {

@@ -10,32 +10,131 @@
         <BuilderRow id="this.filter_opt_row" position="replace"/>
         <BuilderRow id="this.section_title_opt_row" position="after">
             <BuilderRow label.translate="Columns">
-                <BuilderRange dataAttributeAction="'columns'" min="2" max="5"/>
+                <BuilderRange
+                    action="'setCategoryLayoutRange'"
+                    actionParam="{
+                        mainParam: [
+                            's_dynamic_category_columns_2',
+                            's_dynamic_category_columns_3',
+                            's_dynamic_category_columns_4',
+                            's_dynamic_category_columns_5',
+                        ],
+                        property: '--DynamicCategory-columns',
+                        values: ['2', '3', '4', '5'],
+                    }"
+                    max="3"
+                />
             </BuilderRow>
             <BuilderRow label.translate="Spacing">
-                <BuilderRange dataAttributeAction="'gap'" min="0" max="5"/>
+                <BuilderRange
+                    action="'setCategoryLayoutRange'"
+                    actionParam="{
+                        mainParam: [
+                            's_dynamic_category_gap_0',
+                            's_dynamic_category_gap_1',
+                            's_dynamic_category_gap_2',
+                            's_dynamic_category_gap_3',
+                            's_dynamic_category_gap_4',
+                            's_dynamic_category_gap_5',
+                        ],
+                        property: '--DynamicCategory-gap',
+                        values: [
+                            'var(--o-bs-spacer-0)',
+                            'var(--o-bs-spacer-1)',
+                            'var(--o-bs-spacer-2)',
+                            'var(--o-bs-spacer-3)',
+                            'var(--o-bs-spacer-4)',
+                            'var(--o-bs-spacer-5)',
+                        ],
+                    }"
+                    max="5"
+                />
             </BuilderRow>
             <BuilderRow label.translate="Roundness">
-                <BuilderRange dataAttributeAction="'rounded'" min="0" max="5"/>
+                <BuilderRange
+                    action="'setCategoryLayoutRange'"
+                    actionParam="{
+                        mainParam: [
+                            's_dynamic_category_rounded_0',
+                            's_dynamic_category_rounded_1',
+                            's_dynamic_category_rounded_2',
+                            's_dynamic_category_rounded_3',
+                            's_dynamic_category_rounded_4',
+                            's_dynamic_category_rounded_5',
+                        ],
+                        property: '--DynamicCategory-radius',
+                        values: [
+                            '0',
+                            'var(--border-radius-sm)',
+                            'var(--border-radius)',
+                            'var(--border-radius-lg)',
+                            'var(--border-radius-xl)',
+                            'var(--border-radius-xxl)',
+                        ],
+                    }"
+                    max="5"
+                />
             </BuilderRow>
             <BuilderRow label.translate="Size">
-                <BuilderSelect dataAttributeAction="'size'">
-                    <BuilderSelectItem dataAttributeActionValue="'small'">Small</BuilderSelectItem>
-                    <BuilderSelectItem dataAttributeActionValue="'medium'">
+                <BuilderSelect action="'setCategoryLayoutClass'">
+                    <BuilderSelectItem
+                        actionParam="{
+                            mainParam: 's_dynamic_category_size_small',
+                            properties: {
+                                '--DynamicCategory-row-height': '10vh',
+                                '--DynamicCategory-row-span': '2',
+                            },
+                        }"
+                    >
+                        Small
+                    </BuilderSelectItem>
+                    <BuilderSelectItem
+                        actionParam="{
+                            mainParam: 's_dynamic_category_size_medium',
+                            properties: {
+                                '--DynamicCategory-row-height': '15vh',
+                                '--DynamicCategory-row-span': '2',
+                            },
+                        }"
+                    >
                         Medium
                     </BuilderSelectItem>
-                    <BuilderSelectItem dataAttributeActionValue="'large'">Large</BuilderSelectItem>
+                    <BuilderSelectItem
+                        actionParam="{
+                            mainParam: 's_dynamic_category_size_large',
+                            properties: {
+                                '--DynamicCategory-row-height': '15vh',
+                                '--DynamicCategory-row-span': '4',
+                            },
+                        }"
+                    >
+                        Large
+                    </BuilderSelectItem>
                 </BuilderSelect>
             </BuilderRow>
             <BuilderRow label.translate="Alignment">
-                <BuilderButtonGroup dataAttributeAction="'alignment'">
-                    <BuilderButton ltrRtlMapping="'left-right'" title.translate="Left" dataAttributeActionValue="'left'" icon="'format_align_left'"/>
-                    <BuilderButton title.translate="Center" dataAttributeActionValue="'center'" icon="'format_align_center'"/>
-                    <BuilderButton ltrRtlMapping="'left-right'" title.translate="Right" dataAttributeActionValue="'right'" icon="'format_align_right'"/>
+                <BuilderButtonGroup>
+                    <BuilderButton
+                        ltrRtlMapping="'left-right'"
+                        title.translate="Left"
+                        classAction="'s_dynamic_category_alignment_left'"
+                        icon="'format_align_left'"
+                    />
+                    <BuilderButton
+                        title.translate="Center"
+                        classAction="'s_dynamic_category_alignment_center'"
+                        icon="'format_align_center'"
+                    />
+                    <BuilderButton
+                        ltrRtlMapping="'left-right'"
+                        title.translate="Right"
+                        classAction="'s_dynamic_category_alignment_right'"
+                        icon="'format_align_right'"
+                    />
                 </BuilderButtonGroup>
             </BuilderRow>
             <BuilderRow label.translate="Filters">
-                <BuilderSelect dataAttributeAction="'parentCategoryId'">
+                <BuilderSelect dataAttributeAction="'parentCategoryId'" preview="false">
                     <BuilderSelectItem
                         dataAttributeActionValue=""
                         title.translate="All Categories"
@@ -59,6 +158,7 @@
                 t-if="this.dynamicOptionParams.domState.parentCategoryId"
                 label.translate="Parent Category"
                 dataAttributeAction="'showParent'"
+                preview="false"
             >
                 <BuilderCheckbox dataAttributeActionValue="'true'"/>
             </BuilderRow>
@@ -67,6 +167,7 @@
                     id="'clickable_items_opt'"
                     action="'toggleClickable'"
                     classAction="'s_dynamic_category_clickable_items'"
+                    preview="false"
                 />
             </BuilderRow>
             <BuilderRow
@@ -104,7 +205,7 @@
                 />
             </BuilderRow>
             <BuilderRow label.translate="Button" t-if="!this.isActiveItem('clickable_items_opt')">
-                <BuilderTextInput dataAttributeAction="'button'"/>
+                <BuilderTextInput dataAttributeAction="'button'" preview="false"/>
             </BuilderRow>
         </BuilderRow>
     </t>

@@ -1,5 +1,6 @@
 import { Plugin } from '@html_editor/plugin';
 import { BuilderAction } from '@html_builder/core/builder_action';
+import { ClassAction, SetClassRangeAction } from '@html_builder/core/core_builder_action_plugin';
 import { registry } from '@web/core/registry';
 import {
     setDatasetIfUndefined
@@ -18,7 +19,11 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
 
     modelNameFilter = modelNameFilter;
     resources = {
-        builder_actions: { ToggleClickableAction },
+        builder_actions: {
+            SetCategoryLayoutClassAction,
+            SetCategoryLayoutRangeAction,
+            ToggleClickableAction,
+        },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
     };
 
@@ -26,11 +31,6 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
         if (snippetEl.matches("section.s_dynamic_snippet_category")) {
             for (const [optionName, value] of [
                 ['showParent', true],
-                ['columns', 4],
-                ['rounded', 2],
-                ['gap', 3],
-                ['size', 'medium'],
-                ['alignment', 'center'],
             ]) {
                 setDatasetIfUndefined(snippetEl, optionName, value);
             }
@@ -40,6 +40,24 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
                 [],
             );
         }
+    }
+}
+
+export class SetCategoryLayoutClassAction extends ClassAction {
+    static id = 'setCategoryLayoutClass';
+    apply({ editingElement, params: { properties } }) {
+        for (const [property, value] of Object.entries(properties)) {
+            editingElement.style.setProperty(property, value);
+        }
+        super.apply(...arguments);
+    }
+}
+
+export class SetCategoryLayoutRangeAction extends SetClassRangeAction {
+    static id = 'setCategoryLayoutRange';
+    apply({ editingElement, params: { property, values }, value: index }) {
+        editingElement.style.setProperty(property, values[index]);
+        super.apply(...arguments);
     }
 }
 
