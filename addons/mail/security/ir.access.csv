@@ -155,6 +155,7 @@ mail_activity_plan_template_rule_admin,Administrators can access all activity pl
 mail_activity_plan_rule_user_ids,Users can manage the activity plans of which they are the only user.,mail.activity.plan,base.group_user,cud,"[('user_ids', 'in', user.id), ('user_ids', 'not any', [('id', '!=', user.id)])]"
 mail_activity_plan_template_rule_user_ids,Users can manage the plan templates of the activity plans they can edit.,mail.activity.plan.template,base.group_user,cud,"[('plan_id', 'access', 'write')]"
 access_mail_activity_schedule_user,mail.activity.schedule.user,mail.activity.schedule,base.group_user,cru,
+access_mail_activity_schedule_call_user,mail.activity.schedule.call.user,mail.activity.schedule.call,base.group_user,cru,
 access_mail_activity_schedule_line_user,mail.activity.schedule.line.user,mail.activity.schedule.line,base.group_user,cru,
 access_mail_activity_type_user,mail.activity.type.user,mail.activity.type,base.group_user,r,
 access_mail_activity_type_system,mail.activity.type.system,mail.activity.type,base.group_system,crud,
