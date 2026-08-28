@@ -172,24 +172,40 @@ class SaleOrderLine(models.Model):
             credited_timesheet_domain = Domain('reinvoice_move_id.state', '=', 'posted') & Domain('reinvoice_move_id', 'in', refund_account_moves.ids)
             timesheet_domain |= credited_timesheet_domain
         domain &= timesheet_domain
+        period_domain = Domain.TRUE
         if start_date:
-            domain &= Domain('date', '>=', start_date)
+            period_domain &= Domain('date', '>=', start_date)
         if end_date:
-            domain &= Domain('date', '<=', end_date)
-        mapping = lines_by_timesheet.sudo()._get_delivered_quantity_by_analytic(domain)
+            period_domain &= Domain('date', '<=', end_date)
+        mapping = lines_by_timesheet.sudo()._get_delivered_quantity_by_analytic(domain & period_domain)
+        # Check the same eligible timesheets as the sudoed quantity computation.
+        lines_with_timesheets_outside_period = {
+            line.id
+            for line, __ in self.env['account.analytic.line'].sudo()._read_group(
+                domain & ~period_domain & Domain('so_line', 'in', lines_by_timesheet.ids),
+                ['so_line'],
+                ['__count'],
+            )
+        } if start_date or end_date else set()
 
+        rounding = 10 ** -self.env['decimal.precision'].precision_get('Product Unit')
         for line in lines_by_timesheet:
+            period_qty = mapping.get(line.id, 0.0)
+            remaining_qty = line.qty_delivered - line.qty_invoiced
             if line.invoice_lines.move_id & credit_notes:
                 # `qty_delivered - qty_invoiced` to prevent over-billing
                 # when credit notes complicate the invoiced state
-                qty_to_invoice = max(0.0, min(
-                    mapping.get(line.id, 0.0),
-                    line.qty_delivered - line.qty_invoiced,
-                ))
+                qty_to_invoice = max(0.0, min(period_qty, remaining_qty))
             else:
-                # No related credit note: invoice exactly what is
-                # calculated for this period
-                qty_to_invoice = mapping.get(line.id, 0.0)
+                qty_to_invoice = period_qty
+                # Reconcile rounding when the selection includes all eligible timesheets.
+                if (
+                    period_qty > 0.0
+                    and remaining_qty > 0.0
+                    and line.id not in lines_with_timesheets_outside_period
+                    and line.product_uom_id.compare(abs(period_qty - remaining_qty), rounding) <= 0
+                ):
+                    qty_to_invoice = remaining_qty
             if qty_to_invoice:
                 line.qty_to_invoice = qty_to_invoice
             elif start_date or end_date:
