@@ -2520,10 +2520,11 @@ export const accountTaxHelpers = {
                 const amount_to_distribute = amounts_to_distribute[i];
                 const tax_details = base_line.tax_details;
                 tax_details[`delta_total_excluded${delta_suffix}`] += amount_to_distribute;
-                if (delta_suffix === "_currency") {
-                    base_line.price_unit += amount_to_distribute;
-                }
             }
+        }
+
+        for (const base_line of new_base_lines) {
+            base_line.price_unit += base_line.tax_details.delta_total_excluded_currency;
         }
         return new_base_lines;
     },

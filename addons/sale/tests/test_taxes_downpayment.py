@@ -1268,3 +1268,59 @@ class TestTaxesDownPaymentSale(TestTaxCommonSale, TestTaxesDownPayment):
             {'balance': 1600.0},
             {'balance': 240.0},
         ])
+
+    def _test_unit_price_sync_in_down_payment_with_distributed_rounding(self, line_a_values, line_b_values, line_c_values):
+        """
+        Test that the unit price is based on the final subtotal when the subtotal is adapted
+        by a tax rounding in a down payment.
+        """
+        self.env.company.tax_calculation_rounding_method = 'round_globally'
+        tax_18 = self.percent_tax(18.0)
+        tax_0_a = self.percent_tax(0.0)
+        tax_0_b = self.percent_tax(0.0)
+        product_a = self._create_product(taxes_id=tax_18)
+        product_b = self._create_product(taxes_id=tax_0_a)
+        product_c = self._create_product(taxes_id=tax_0_b)
+
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({'product_id': product_a.id, **line_a_values}),
+                Command.create({'product_id': product_b.id, **line_b_values}),
+                Command.create({'product_id': product_c.id, **line_c_values}),
+            ],
+        })
+        so.action_confirm()
+
+        dp_invoice = self._create_down_payment_invoice(so, 'percent', 40)
+        self.assertRecordValues(dp_invoice, [{
+            'amount_untaxed': 187.62,
+            'amount_tax': 26.68,
+            'amount_total': 214.30,
+        }])
+        self.assertRecordValues(dp_invoice.invoice_line_ids, [
+            {'tax_ids': tax_18.ids, 'quantity': 1.0, 'discount': 0.0, 'price_unit': 148.18000000000004, 'price_subtotal': 148.18},
+            {'tax_ids': tax_0_a.ids, 'quantity': 1.0, 'discount': 0.0, 'price_unit': 22.035373200000002, 'price_subtotal': 22.04},
+            {'tax_ids': tax_0_b.ids, 'quantity': 1.0, 'discount': 0.0, 'price_unit': 17.3963472, 'price_subtotal': 17.40},
+        ])
+
+    def test_unit_price_sync_in_down_payment(self):
+        self._test_unit_price_sync_in_down_payment_with_distributed_rounding(
+            {'product_uom_qty': 1.0, 'price_unit': 370.475},
+            {'product_uom_qty': 1.0, 'price_unit': 55.088433},
+            {'product_uom_qty': 1.0, 'price_unit': 43.490868},
+        )
+
+    def test_unit_price_sync_in_down_payment_with_discount(self):
+        self._test_unit_price_sync_in_down_payment_with_distributed_rounding(
+            {'discount': 50.0, 'price_unit': 740.95},
+            {'discount': 50.0, 'price_unit': 110.176866},
+            {'discount': 50.0, 'price_unit': 86.981736},
+        )
+
+    def test_unit_price_sync_in_down_payment_with_quantity(self):
+        self._test_unit_price_sync_in_down_payment_with_distributed_rounding(
+            {'product_uom_qty': 5.0, 'price_unit': 74.095},
+            {'product_uom_qty': 3.0, 'price_unit': 18.362811},
+            {'product_uom_qty': 4.0, 'price_unit': 10.872717},
+        )
