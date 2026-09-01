@@ -414,8 +414,16 @@ export function clickPartnerButton() {
     ];
 }
 
+<<<<<<< e34b1881344aec94104f6b0d8e38547a2071fe2a
 export function clickCustomer(name, pressEnter = false) {
     return [...PartnerList.searchCustomerValue(name, pressEnter), PartnerList.clickPartner(name)];
+||||||| 9a92834b01aaac815b338b8c61fc1412c50dfd2e
+export function clickCustomer(name) {
+    return [...PartnerList.clickPartner(name)];
+=======
+export function clickCustomer(name, options = {}) {
+    return [...PartnerList.clickPartner(name, options)];
+>>>>>>> 48e1c33adbe8b739093e3750079df02bbc60ff9d
 }
 
 export function shippingLaterHighlighted() {
