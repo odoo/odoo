@@ -64,19 +64,19 @@ class AccountMove(models.Model):
 
     def _l10n_id_get_kode_transaksi(self):
         """ Return the transaction code based on the first tax of the entry, checked in this order:
-        - 07 for zero-rated taxes and 08 for exempt taxes, checked first even if the partner has another code:
+        - 07 for not collected taxes and 08 for exempt taxes, checked first even if the partner has another code:
           exemption depends on the product sold, not on the partner.
         - The code set on the partner (e.g. 02, 03, 06,...).
         - On sales, 02 for the Pemungut PPN fiscal position or a VAT collector tax.
         - On sales, 06 for foreign partners identified by a passport.
-        - 01 for luxury goods and STLG taxes, otherwise 04.
+        - 01 for VAT and STLG taxes, otherwise 04 (e.g. Other Value VAT taxes).
         """
         self.ensure_one()
         tax_group = self.invoice_line_ids.tax_ids[:1].tax_group_id
         partner = self.commercial_partner_id
         ChartTemplate = self.env['account.chart.template'].with_company(self.company_id)
 
-        if tax_group == ChartTemplate.ref('l10n_id_tax_group_0', raise_if_not_found=False):
+        if tax_group == ChartTemplate.ref('l10n_id_tax_group_not_collected', raise_if_not_found=False):
             return '07'
         if tax_group == ChartTemplate.ref('l10n_id_tax_group_exempt', raise_if_not_found=False):
             return '08'
@@ -91,7 +91,7 @@ class AccountMove(models.Model):
             if partner.country_id and partner.country_id.code != 'ID' and partner.l10n_id_buyer_document_type == 'Passport':
                 return '06'
         if tax_group in (
-            ChartTemplate.ref('l10n_id_tax_group_luxury_goods', raise_if_not_found=False),
+            ChartTemplate.ref('l10n_id_tax_group_vat', raise_if_not_found=False),
             ChartTemplate.ref('l10n_id_tax_group_stlg', raise_if_not_found=False),
         ):
             return '01'
@@ -207,21 +207,21 @@ class AccountMove(models.Model):
     def _compute_tax_totals(self):
         """ OVERRIDE
 
-        For invoices based on ID company as of January 2025, there is a separate tax base computation for non-luxury goods.
+        For invoices based on ID company as of January 2025, there is a separate tax base computation for the Other Value VAT tax group.
         Tax base is supposed to be 11/12 of original while tax amount is increased from 11% to 12% hence effectively
         maintaining 11% tax amount.
 
-        We change tax totals section to display adjusted base amount on invoice PDF for special non-luxury goods tax group.
+        We change tax totals section to display adjusted base amount on invoice PDF for the Other Value VAT tax group.
 
         To Prevent the Discrepancy we hide the base amount for 'Collected by VAT Collector' tax group.
         """
         super()._compute_tax_totals()
         for move in self.filtered(lambda m: m.is_sale_document()):
             # invoice might be coming from different companies, each tax group with unique XML ID
-            non_luxury_tax_group = self.env['account.chart.template'].with_company(move.company_id.id).ref("l10n_id_tax_group_non_luxury_goods", raise_if_not_found=False)
+            other_value_vat_tax_group = self.env['account.chart.template'].with_company(move.company_id.id).ref("l10n_id_tax_group_other_value_vat", raise_if_not_found=False)
             vat_collector_tax_group = self.env['account.chart.template'].with_company(move.company_id.id).ref("l10n_id_tax_group_vat_collector", raise_if_not_found=False)
 
-            # for every tax group component with non-luxury tax group, we adjust the base amount and adjust the display to
+            # for every tax group component with the Other Value VAT tax group, we adjust the base amount and adjust the display to
             # show base amount
             # for every tax group component with collected-by-vat-collector tax group, we hide the base amount
             change_tax_base = False
@@ -230,9 +230,9 @@ class AccountMove(models.Model):
             for subtotal in tax_totals["subtotals"]:
                 for tax_group in subtotal["tax_groups"]:
                     if (
-                        non_luxury_tax_group
+                        other_value_vat_tax_group
                         and uses_new_tax_base_computation
-                        and tax_group["id"] == non_luxury_tax_group.id
+                        and tax_group["id"] == other_value_vat_tax_group.id
                     ):
                         tax_group.update({
                             "display_base_amount": tax_group["display_base_amount"] * (11 / 12),
