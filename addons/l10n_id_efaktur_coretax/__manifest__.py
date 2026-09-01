@@ -27,7 +27,6 @@
         "views/product_template.xml",
         "views/product_code.xml",
         "views/uom_code.xml",
-        "views/res_partner.xml",
         "views/account_move.xml",
         "views/efaktur_document.xml",
         "views/uom_uom.xml",

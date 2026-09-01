@@ -22,6 +22,7 @@ This is the latest Indonesian Odoo localisation necessary to run Odoo accounting
         'views/account_portal_templates.xml',
         'views/res_bank.xml',
         'views/res_config_settings_views.xml',
+        'views/res_partner_views.xml',
         'security/ir.access.csv',
     ],
     'assets': {
