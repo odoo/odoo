@@ -22,10 +22,8 @@ class TestProductRibbon(WebsiteSaleCommon):
         })
 
         # Sale ribbon
-        cls.sale_ribbon = cls.env["product.ribbon"].create({
-            "name": "Sale Ribbon",
-            "assign": "sale",
-        })
+        cls.sale_ribbon = cls.env.ref("website_sale.sale_ribbon")
+        cls.sale_ribbon.assign = "sale"
 
         # New ribbon
         cls.new_ribbon = cls.env["product.ribbon"].create({"name": "New Ribbon", "assign": "new"})
