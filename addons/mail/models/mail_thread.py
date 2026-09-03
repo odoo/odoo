@@ -1350,6 +1350,12 @@ class MailThread(models.AbstractModel):
                 ModelCtx = ModelCtx.sudo()
             if thread_id and hasattr(ModelCtx, 'message_update'):
                 thread = ModelCtx.browse(thread_id)
+                for domain, operation in thread._mail_get_operation_for_mail_message_operation('create'):
+                    if thread.sudo().filtered_domain(domain):
+                        thread.check_access(operation)
+                        break
+                else:
+                    raise AccessError(_("You cannot post on this record."))
                 thread.message_update(message_dict)
             else:
                 # if a new thread is created, parent is irrelevant
