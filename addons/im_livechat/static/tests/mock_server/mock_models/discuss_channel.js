@@ -2,6 +2,7 @@ import { mailModels } from "@mail/../tests/mail_test_helpers";
 import { Store } from "@mail/../tests/mock_server/store";
 
 import { fields, getKwArgs, makeKwArgs, serverState } from "@web/../tests/web_test_helpers";
+import { Domain } from "@web/core/domain";
 import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { ensureArray } from "@web/core/utils/arrays";
 
@@ -105,6 +106,41 @@ export class DiscussChannel extends mailModels.DiscussChannel {
                     )
                 ),
         });
+    }
+
+    /** @param {number[]} ids */
+    _get_same_visitor_domain(ids) {
+        /** @type {import("mock_models").LivechatChannelMemberHistory} */
+        const LivechatChannelMemberHistory = this.env["im_livechat.channel.member.history"];
+
+        const [channel] = this.browse(ids);
+        const sourceHistories = LivechatChannelMemberHistory.browse(
+            channel.livechat_channel_member_history_ids
+        ).filter((history) => history.livechat_member_type === "visitor");
+        const candidateHistoryIds = LivechatChannelMemberHistory.search([
+            ["livechat_member_type", "=", "visitor"],
+            "|",
+            ["partner_id", "in", sourceHistories.map((h) => h.partner_id).filter(Boolean)],
+            ["guest_id", "in", sourceHistories.map((h) => h.guest_id).filter(Boolean)],
+        ]);
+        return new Domain([["livechat_channel_member_history_ids", "in", candidateHistoryIds]]);
+    }
+
+    /** @param {number[]} ids */
+    _get_recent_channels_domain(ids) {
+        const [channel] = this.browse(ids);
+        return Domain.and([
+            [
+                ["id", "!=", channel.id],
+                ["channel_type", "=", "livechat"],
+                [
+                    "last_interest_dt",
+                    ">=",
+                    serializeDateTime(luxon.DateTime.now().minus({ days: 7 })),
+                ],
+            ],
+            this._get_same_visitor_domain(ids),
+        ]);
     }
 
     _store_channel_fields(res) {

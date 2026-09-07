@@ -1,6 +1,10 @@
 import { registerStoreHandler } from "@mail/../tests/mock_server/store_handler";
+import { compareDatetime } from "@mail/utils/common/misc";
 
 import { serverState } from "@web/../tests/web_test_helpers";
+import { deserializeDateTime } from "@web/core/l10n/dates";
+
+const RECENT_CHANNELS_LIMIT = 5;
 
 // Mirrors the store handlers of `im_livechat/controllers/webclient.py` (WebClient).
 
@@ -85,5 +89,42 @@ registerStoreHandler(
             DiscussChannel.browse(DiscussChannel.search([["id", "=", channel_id]])),
             "_store_livechat_extra_fields"
         );
+    }
+);
+
+registerStoreHandler(
+    "/im_livechat/recent_channels",
+    function store_im_livechat_recent_channels(store, { channel_id }) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+
+        if (!channel_id) {
+            return;
+        }
+        const sourceChannel = DiscussChannel.browse(
+            DiscussChannel.search([
+                ["id", "=", channel_id],
+                ["channel_type", "=", "livechat"],
+            ])
+        );
+        if (!sourceChannel.length) {
+            return;
+        }
+        const toDateTime = (value) => value && deserializeDateTime(value);
+        const recentChannels = DiscussChannel.browse(
+            DiscussChannel.search(DiscussChannel._get_recent_channels_domain([channel_id]).toList())
+        ).sort(
+            (c1, c2) =>
+                !c2.livechat_end_dt - !c1.livechat_end_dt ||
+                compareDatetime(toDateTime(c2.livechat_end_dt), toDateTime(c1.livechat_end_dt)) ||
+                compareDatetime(toDateTime(c2.last_interest_dt), toDateTime(c1.last_interest_dt)) ||
+                c2.id - c1.id
+        );
+        store.add(sourceChannel, (res) => {
+            res.many("recent_channel_ids", ["description", "last_interest_dt", "livechat_end_dt"], {
+                value: recentChannels.slice(0, RECENT_CHANNELS_LIMIT),
+            });
+            res.attr("has_more_recent_channels", recentChannels.length > RECENT_CHANNELS_LIMIT);
+        });
     }
 );
