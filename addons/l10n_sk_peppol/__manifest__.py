@@ -14,6 +14,7 @@ It also allows to register a company in the Peppol Directory via the Slovak KYC 
     ],
     'auto_install': True,
     'data': [
+        'data/cron.xml',
         'views/res_partner_views.xml',
         'wizard/peppol_registration.xml',
     ],
