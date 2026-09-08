@@ -1,25 +1,24 @@
 .o_dashboard_card {
-    --btn-bg: var(--o-dashboard-card-bg);
-    --btn-hover-bg: var(--o-dashboard-card-bg-active);
-    --btn-active-bg: var(--o-dashboard-card-bg-active);
-    --btn-active-border-color: transparent;
-
     min-width: 7rem;
+}
 
-    .o_dashboard_card_data {
-        color: var(--o-dashboard-card-color);
-    }
+.o_dashboard_card:not(.disabled) {
+    --bg-opacity: .25;
+}
 
-    /* The reboot of Bootstrap drops the outline of a button focused by a click */
-    &.active,
-    &.active:focus {
-        outline: var(--border-width) var(--border-style) var(--o-dashboard-card-color-active);
-        outline-offset: var(--border-width);
+.o_dashboard_card:not(.disabled):hover,
+.o_dashboard_card:not(.disabled).active {
+    --bg-opacity: .5;
+}
 
-        .o_dashboard_card_data {
-            color: var(--o-dashboard-card-color-active);
-        }
-    }
+.o_dashboard_card:active {
+    --btn-active-border-color: transparent;
+}
+
+.o_dashboard_card.active,
+.o_dashboard_card.active:focus-visible,
+.o_dashboard_card.active:focus:hover:not(:focus-visible) {
+    box-shadow: inset 0 0 0 var(--border-width) var(--o-control-panel-background-color);
 }
 
 .o_date_filter_wrapper {

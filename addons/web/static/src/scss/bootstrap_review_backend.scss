@@ -148,6 +148,10 @@ $-o-theme-text-colors: map-merge($theme-colors, $o-theme-text-colors);
     @include text-emphasis-variant(".text-#{$-name}", $-value);
 }
 
+@each $-name, $-value in $o-colors-ui {
+    @include text-emphasis-variant(".text-#{$-name}-emphasis", shade-color($-value, 50%));
+}
+
 /* 3. Introduce btn-hover-* classes. 'body-color' is set as default text color, while */
 /* the contextual color will be used on ':hover'. */
 /* Note: For the custom classes, this is duplicated below where the classes are */

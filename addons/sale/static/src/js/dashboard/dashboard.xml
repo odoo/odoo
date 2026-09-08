@@ -11,7 +11,6 @@
                         t-att-title="card.title"
                         class="o_dashboard_card btn flex-grow-1 d-md-flex d-lg-block align-items-md-baseline justify-content-md-center gap-md-1 py-2 px-4 lh-sm"
                         t-att-class="this.getDashboardCardAdditionalClass(card.key)"
-                        t-att-style="this.getDashboardCardStyle(card.key)"
                         t-on-click="this.handleCardClick"
                         t-att-card_name="card.key"
                     >
@@ -19,7 +18,7 @@
                             class="o_dashboard_card_data fs-4 fw-bolder"
                             t-out="this.state.dashboardData[card.key]"
                         />
-                        <span class="d-block" t-out="card.label"/>
+                        <span class="d-block text-body" t-out="card.label"/>
                     </button>
                 </t>
             </div>
