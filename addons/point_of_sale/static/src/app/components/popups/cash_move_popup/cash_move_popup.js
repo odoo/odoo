@@ -53,7 +53,7 @@ export class CashMovePopup extends Component {
         }
     }
 
-    getMessage(formattedAmount) {
+    getMessage(formattedAmount, _result) {
         return `${_t("Cash")} ${_t(this.state.type)} - ${_t("Amount")}: ${formattedAmount}`;
     }
 
@@ -68,14 +68,17 @@ export class CashMovePopup extends Component {
         const type = this.state.type;
         const reason = this.state.reason.trim();
 
-        await this.pos.data.call(
+        const result = await this.pos.data.call(
             "pos.session",
             "try_cash_in_out",
             this._prepareTryCashInOutPayload(type, amount, reason, this.partnerId),
             this._getCashInOutExtraParams(),
             true
         );
-        await this.pos.logEmployeeMessage(this.getMessage(formattedAmount), "CASH_DRAWER_ACTION");
+        await this.pos.logEmployeeMessage(
+            this.getMessage(formattedAmount, result),
+            "CASH_DRAWER_ACTION"
+        );
         const order = this.pos.models["pos.order"].create({
             session_id: this.pos.session,
             company_id: this.pos.company,
@@ -88,7 +91,7 @@ export class CashMovePopup extends Component {
             state: "cancel", // transient receipt-only order, must never reach IndexedDB
         });
         await this.pos.ticketPrinter.printCashMoveReceipt({
-            ...this.getMoveReceiptProps(formattedAmount),
+            ...this.getMoveReceiptProps(formattedAmount, result),
             order,
         });
         this.pos.models["pos.order"].delete(order);
@@ -98,7 +101,7 @@ export class CashMovePopup extends Component {
             3000
         );
     }
-    getMoveReceiptProps(formattedAmount) {
+    getMoveReceiptProps(formattedAmount, _result) {
         return {
             reason: this.state.reason.trim(),
             translatedType: _t(this.state.type),
