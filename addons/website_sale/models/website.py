@@ -234,15 +234,7 @@ class Website(models.Model):
 
     wishlist_opt_products_design_classes = fields.Char(
         string="Wishlist Page Design Class",
-        help="CSS class for wishlist page design",
-        default=(
-            "o_wsale_products_opt_layout_catalog o_wsale_products_opt_design_thumbs "
-            "o_wsale_products_opt_name_color_regular "
-            "o_wsale_products_opt_thumb_cover o_wsale_products_opt_img_secondary_show "
-            "o_wsale_products_opt_img_hover_zoom_out_light o_wsale_products_opt_has_cta "
-            "o_wsale_products_opt_actions_inline o_wsale_products_opt_has_description "
-            "o_wsale_products_opt_actions_promote o_wsale_products_opt_cc1 "
-        ),
+        help="CSS class for wishlist page design. Defaults to the shop design if not set.",
     )
 
     wishlist_grid_columns = fields.Integer(
@@ -258,7 +250,8 @@ class Website(models.Model):
     )
 
     wishlist_gap = fields.Char(
-        string="Wishlist Grid Gap", help="Gap between products on the wishlist page", default="16px"
+        string="Wishlist Grid Gap",
+        help="Gap between products on the wishlist page. Defaults to the shop gap if not set.",
     )
 
     prevent_sale = fields.Boolean(string="Hide Add To Cart")
@@ -1321,6 +1314,26 @@ class Website(models.Model):
         parsed = urlsplit(base_url)
         query = urlencode([*parse_qsl(parsed.query), ("subject", subject)])
         return parsed._replace(query=query).geturl()
+
+    def _get_wishlist_design_classes(self):
+        """Return the wishlist design classes, falling back to the shop design.
+
+        Returns:
+            str: Wishlist design classes, with shop-only options filtered out
+                 when inheriting from shop.
+        """
+        if self.wishlist_opt_products_design_classes:
+            return self.wishlist_opt_products_design_classes
+        if not self._is_shop_grid_layout():
+            return const.DEFAULT_WISHLIST_DESIGN_CLASSES
+        classes = set(self.shop_opt_products_design_classes.split())
+        classes -= const.WISHLIST_EXCLUDED_SHOP_DESIGN_CLASSES
+        classes |= {'o_wsale_products_opt_has_cta', 'o_wsale_products_opt_actions_inline'}
+        return ' '.join(sorted(classes))
+
+    def _get_wishlist_gap(self):
+        """Return the gap between the wishlist products, falling back to the shop gap."""
+        return self.wishlist_gap or self._get_shop_products_grid_gap()
 
     def _get_basic_feed_product_domain(self):
         return (
