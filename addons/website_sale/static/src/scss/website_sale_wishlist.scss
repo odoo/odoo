@@ -129,6 +129,31 @@
         .o_wish_price {
             grid-area: price;
         }
+
+        /* When the text doesn't fit, overflow at the top so the buttons stay in the card */
+        body:not(.editor_enable) & .o_wsale_product_information {
+            align-content: end;
+        }
+
+        body:not(.editor_enable) &.o_wsale_products_opt_hover_show_description .o_wsale_product_information {
+            --_grid-rows: minmax(0, 1fr);
+        }
+
+        .o_wsale_product_btn {
+            min-width: 0;
+        }
+
+        /* Only two buttons here: the label fits on smaller cards than on the shop */
+        @container oe_product_cart (min-width: 200px) and (max-width: 270px) {
+            .o_wsale_product_btn_primary {
+                --o-wsale-card-btn-submit-label-display: block;
+            }
+
+            .o_add_to_compare {
+                --o-wsale-card-btns-btn-flex-grow: 0;
+                --o-wsale-card-btn-aspect-ratio: 1;
+            }
+        }
     }
 
     &.o_wsale_products_opt_actions_inline .o_wsale_product_btn:where(:has(.o_add_to_compare)) {

@@ -68,8 +68,8 @@ registry.category("web_tour.tours").add('website_sale.wishlist_updates', {
         tourUtils.assertWishlistQuantity(1),
         {
             content: "add last item to cart",
-            trigger: 'button[name="add_to_cart"]:eq(1)',
-            run: "click",
+            trigger: ".o_wishlist_item:eq(1) .oe_product_cart",
+            run: "hover && click .o_wishlist_item:eq(1) button[name='add_to_cart']",
         },
         {
             content: "Clicking on Add to cart",

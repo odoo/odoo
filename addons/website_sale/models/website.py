@@ -242,15 +242,7 @@ class Website(models.Model):
 
     wishlist_opt_products_design_classes = fields.Char(
         string="Wishlist Page Design Class",
-        help="CSS class for wishlist page design",
-        default=(
-            "o_wsale_products_opt_layout_catalog o_wsale_products_opt_design_thumbs "
-            "o_wsale_products_opt_name_color_regular "
-            "o_wsale_products_opt_thumb_cover o_wsale_products_opt_img_secondary_show "
-            "o_wsale_products_opt_img_hover_zoom_out_light o_wsale_products_opt_has_cta "
-            "o_wsale_products_opt_actions_inline o_wsale_products_opt_has_description "
-            "o_wsale_products_opt_actions_promote o_wsale_products_opt_cc1 "
-        ),
+        help="CSS class for wishlist page design. Defaults to the shop design if not set.",
     )
 
     wishlist_grid_columns = fields.Integer(
@@ -266,7 +258,8 @@ class Website(models.Model):
     )
 
     wishlist_gap = fields.Char(
-        string="Wishlist Grid Gap", help="Gap between products on the wishlist page", default="16px"
+        string="Wishlist Grid Gap",
+        help="Gap between products on the wishlist page. Defaults to the shop gap if not set.",
     )
 
     prevent_sale = fields.Boolean(string="Hide Add To Cart")
@@ -1338,6 +1331,19 @@ class Website(models.Model):
         ]
 
     # === STYLING METHODS === #
+
+    def _get_wishlist_design_classes(self):
+        """Return the wishlist design classes, falling back to the shop design.
+
+        Returns:
+            str: Wishlist design classes, always with the add to cart and compare
+                 options when inheriting from shop.
+        """
+        if self.wishlist_opt_products_design_classes:
+            return self.wishlist_opt_products_design_classes
+        classes = set(self.shop_opt_products_design_classes.split())
+        classes |= {"o_wsale_products_opt_has_cta", "o_wsale_products_opt_has_comparison"}
+        return " ".join(sorted(classes))
 
     def _get_product_page_proportions(self):
         """Return the number of columns (css) that both the images and the product details should
