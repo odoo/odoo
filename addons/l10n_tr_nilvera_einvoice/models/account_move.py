@@ -544,6 +544,7 @@ class AccountMove(models.Model):
             ('l10n_tr_nilvera_send_status', '=', 'succeed'),
             ('move_type', '=', 'out_invoice'),
             ('l10n_tr_nilvera_pdf_file', '=', False),
+            ('l10n_tr_nilvera_customer_status', 'in', ['einvoice', 'earchive']),
         ], limit=batch_size)
         for company, invoices in invoices_to_fetch_pdf.grouped("company_id").items():
             with _get_nilvera_client(self.env._, company) as client:
