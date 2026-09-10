@@ -6,6 +6,25 @@ _lt = LazyTranslate(__name__, default_lang="en_US")
 
 DEFAULT_SHOP_PRODUCTS_GRID_GAP = "16px"
 
+# Wishlist defaults
+DEFAULT_WISHLIST_DESIGN_CLASSES = (
+    "o_wsale_products_opt_layout_catalog o_wsale_products_opt_design_thumbs "
+    "o_wsale_products_opt_name_color_regular o_wsale_products_opt_thumb_cover "
+    "o_wsale_products_opt_img_secondary_show "
+    "o_wsale_products_opt_img_hover_zoom_out_light o_wsale_products_opt_has_cta "
+    "o_wsale_products_opt_actions_inline o_wsale_products_opt_has_description "
+    "o_wsale_products_opt_actions_promote o_wsale_products_opt_cc1"
+)
+
+WISHLIST_EXCLUDED_SHOP_DESIGN_CLASSES = {
+    "o_wsale_products_opt_has_wishlist",
+    "o_wsale_products_opt_has_comparison",
+    "o_wsale_products_opt_actions_onhover",
+    "o_wsale_products_opt_wishlist_fixed",
+    "o_wsale_products_opt_wishlist_fixed_onhover",
+    "o_wsale_products_opt_wishlist_inline",
+}
+
 # Website configurator
 
 SHOP_PAGE_STYLE_MAPPING = {
