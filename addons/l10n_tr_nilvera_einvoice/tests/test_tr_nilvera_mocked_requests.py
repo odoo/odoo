@@ -337,3 +337,27 @@ class TestTRNilveraMockedRequests(TestUBLTRCommon):
                 invoice.l10n_tr_nilvera_pdf_id.raw.content.startswith(b'%PDF-'),
                 "PDF attachment must contain decoded PDF bytes, not base64 text",
             )
+
+    @patch_nilvera_request
+    def test_cron_get_sale_pdf_skips_unprocessable_invoices(self, mocked_request):
+        """ Invoices without e-invoice/e-archive status (e.g. fetched documents that Odoo failed
+        to import, without partner) can't have their PDF. The sale PDF cron must skip them
+        and still fetch the PDF of the invoices sent from Odoo.
+        """
+        empty_invoice = self._create_invoice(
+            l10n_tr_nilvera_send_status='succeed',
+        )
+        _, einvoice = self._generate_invoice_xml(self.einvoice_partner, include_invoice=True)
+        einvoice.l10n_tr_nilvera_send_status = 'succeed'
+
+        self.env['account.move']._cron_nilvera_get_sale_pdf()
+
+        # Only the PDF of the invoice sent from Odoo is fetched, the failed invoice is skipped.
+        mocked_request.assert_called_once_with(
+            'GET',
+            f'/einvoice/sale/{einvoice.l10n_tr_nilvera_uuid}/pdf',
+        )
+        self.assertTrue(einvoice.l10n_tr_nilvera_pdf_id.raw.content.startswith(b'%PDF-'))
+        self.assertEqual(einvoice.message_main_attachment_id, einvoice.l10n_tr_nilvera_pdf_id)
+        # The empty invoice is skipped.
+        self.assertFalse(empty_invoice.l10n_tr_nilvera_pdf_id)
