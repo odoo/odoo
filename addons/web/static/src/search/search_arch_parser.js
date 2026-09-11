@@ -45,6 +45,7 @@ export class SearchArchParser {
         this.preSearchItems = [];
         this.searchPanelInfo = {
             className: "",
+            foldable: true,
             viewTypes: DEFAULT_VIEWS_WITH_SEARCH_PANEL,
         };
         this.sections = [];
@@ -385,6 +386,11 @@ export class SearchArchParser {
 
         if (searchPanelNode.hasAttribute("class")) {
             this.searchPanelInfo.className = searchPanelNode.getAttribute("class");
+        }
+        if (searchPanelNode.hasAttribute("foldable")) {
+            this.searchPanelInfo.foldable = evaluateBooleanExpr(
+                searchPanelNode.getAttribute("foldable")
+            );
         }
         if (searchPanelNode.hasAttribute("view_types")) {
             this.searchPanelInfo.viewTypes = searchPanelNode.getAttribute("view_types").split(",");
