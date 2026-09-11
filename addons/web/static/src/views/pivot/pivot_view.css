@@ -9,8 +9,11 @@
     }
 
     @media screen and (min-width: 768px) {
-        width: max-content;
-        min-width: 100%;
+        /* Its scrolling container is the renderer next to a search panel, the view content otherwise */
+        .o_pivot_content {
+            width: max-content;
+            min-width: 100%;
+        }
 
         .o_pivot_buttons_wrapper {
             position: sticky;

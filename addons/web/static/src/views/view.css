@@ -5,7 +5,7 @@
 
 /* Sample data global rules */
 .o_view_sample_data {
-    > :not(.o_search_panel) .form-check {
+    > :not(.o_search_panel, .o_search_panel_container) .form-check {
         pointer-events: none !important;
     }
 
@@ -14,6 +14,13 @@
         pointer-events: none;
         user-select: none;
     }
+}
+
+/* Framed next to a side panel, whether or not a no content helper comes in between */
+.o_resizable_panel_edge ~ .o_framed_renderer {
+    border: var(--border-width) solid var(--border-color);
+    border-bottom: 0;
+    padding-top: var(--o-bs-spacer-2);
 }
 
 /* No content helper */

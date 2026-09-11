@@ -2,62 +2,64 @@
 <templates xml:space="preserve">
 
     <t t-name="web.PivotRenderer">
-        <div class="o_pivot_renderer">
-            <div class="o_pivot_buttons_wrapper d-flex" t-ref="this.buttonsRef">
-                <t t-call="{{ this.props.buttonTemplate }}"/>
-            </div>
-            <div t-if="this.model.hasData() and this.model.metaData.activeMeasures.length" t-att-class="this.uiService.isSmall ? 'table-responsive' : ''" class="o_pivot o_sample_data_disabled">
-                <table
-                    class="table-hover table table-sm"
-                    t-att-class="{ o_enable_linking: !this.model.metaData.disableLinking }"
-                    t-ref="this.tableRef"
-                >
-                    <thead>
-                        <tr t-foreach="this.table.headers" t-as="row" t-key="'header_' + row_index">
-                            <t t-foreach="row" t-as="cell" t-key="'header_row_' + cell_index">
-                                <t t-if="cell.measure" t-call="web.PivotMeasure"/>
-                                <t t-elif="cell.isLeaf !== undefined">
-                                    <t t-call="web.PivotHeader.title" isXAxis="true"/>
-                                </t>
-                                <th t-else="" t-att-colspan="cell.width" t-att-rowspan="cell.height" class="o_pivot_header_cell_empty fw-normal" t-att-class="{ 'border-end-0': cell_index != 0 }"/>
-                            </t>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr t-foreach="this.table.rows" t-as="row" t-key="'row_' + row_index">
-                            <t t-call="web.PivotHeader.title"
-                                cell="row"
-                                isXAxis="false"/>
-                            <t t-foreach="row.subGroupMeasurements" t-as="cell" t-key="'row_cell_' + cell_index">
-                                <td class="o_pivot_cell_value bg-100" t-att-class="{
-                                        o_empty: cell.value === undefined,
-                                        'cursor-pointer': cell.value !== undefined and !this.model.metaData.disableLinking,
-                                        'fw-bold': cell.isBold,
-                                        ...this.getCellDecorationClasses(cell)
-                                    }" t-custom-click.synthetic="(ev, isMiddleClick) => this.onOpenView(cell, isMiddleClick)"
-                                    t-on-mouseover="this.onMouseEnter" t-on-mouseout="this.onMouseLeave">
-                                    <t t-if="cell.value !== undefined">
-                                        <div t-if="this.model.metaData.measures[cell.measure].type === 'boolean'" class="o_value">
-                                            <CheckBox disabled="true" value="cell.value" />
-                                        </div>
-                                        <div t-else="" class="o_value">
-                                            <t t-set="formattedValue" t-value="this.getFormattedValue(cell)"/>
-                                            <span t-att-data-tooltip="formattedValue.help">
-                                                <t t-out="formattedValue.value"/>
-                                                <sup
-                                                    t-if="formattedValue.currencies"
-                                                    class="p-1 fw-bolder text-info"
-                                                    t-on-mouseover.stop="(ev) => this.openMultiCurrencyPopover(ev, formattedValue.rawValue, formattedValue.currencies)"
-                                                    t-on-touchstart.stop="(ev) => this.openMultiCurrencyPopover(ev, formattedValue.rawValue, formattedValue.currencies)"
-                                                >?</sup>
-                                            </span>
-                                        </div>
+        <div class="o_pivot_renderer o_framed_renderer o_renderer">
+            <div class="o_pivot_content">
+                <div class="o_pivot_buttons_wrapper d-flex" t-ref="this.buttonsRef">
+                    <t t-call="{{ this.props.buttonTemplate }}"/>
+                </div>
+                <div t-if="this.model.hasData() and this.model.metaData.activeMeasures.length" t-att-class="this.uiService.isSmall ? 'table-responsive' : ''" class="o_pivot o_sample_data_disabled">
+                    <table
+                        class="table-hover table table-sm"
+                        t-att-class="{ o_enable_linking: !this.model.metaData.disableLinking }"
+                        t-ref="this.tableRef"
+                    >
+                        <thead>
+                            <tr t-foreach="this.table.headers" t-as="row" t-key="'header_' + row_index">
+                                <t t-foreach="row" t-as="cell" t-key="'header_row_' + cell_index">
+                                    <t t-if="cell.measure" t-call="web.PivotMeasure"/>
+                                    <t t-elif="cell.isLeaf !== undefined">
+                                        <t t-call="web.PivotHeader.title" isXAxis="true"/>
                                     </t>
-                                </td>
-                            </t>
-                        </tr>
-                    </tbody>
-                </table>
+                                    <th t-else="" t-att-colspan="cell.width" t-att-rowspan="cell.height" class="o_pivot_header_cell_empty fw-normal" t-att-class="{ 'border-end-0': cell_index != 0 }"/>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="this.table.rows" t-as="row" t-key="'row_' + row_index">
+                                <t t-call="web.PivotHeader.title"
+                                    cell="row"
+                                    isXAxis="false"/>
+                                <t t-foreach="row.subGroupMeasurements" t-as="cell" t-key="'row_cell_' + cell_index">
+                                    <td class="o_pivot_cell_value bg-100" t-att-class="{
+                                            o_empty: cell.value === undefined,
+                                            'cursor-pointer': cell.value !== undefined and !this.model.metaData.disableLinking,
+                                            'fw-bold': cell.isBold,
+                                            ...this.getCellDecorationClasses(cell)
+                                        }" t-custom-click.synthetic="(ev, isMiddleClick) => this.onOpenView(cell, isMiddleClick)"
+                                        t-on-mouseover="this.onMouseEnter" t-on-mouseout="this.onMouseLeave">
+                                        <t t-if="cell.value !== undefined">
+                                            <div t-if="this.model.metaData.measures[cell.measure].type === 'boolean'" class="o_value">
+                                                <CheckBox disabled="true" value="cell.value" />
+                                            </div>
+                                            <div t-else="" class="o_value">
+                                                <t t-set="formattedValue" t-value="this.getFormattedValue(cell)"/>
+                                                <span t-att-data-tooltip="formattedValue.help">
+                                                    <t t-out="formattedValue.value"/>
+                                                    <sup
+                                                        t-if="formattedValue.currencies"
+                                                        class="p-1 fw-bolder text-info"
+                                                        t-on-mouseover.stop="(ev) => this.openMultiCurrencyPopover(ev, formattedValue.rawValue, formattedValue.currencies)"
+                                                        t-on-touchstart.stop="(ev) => this.openMultiCurrencyPopover(ev, formattedValue.rawValue, formattedValue.currencies)"
+                                                    >?</sup>
+                                                </span>
+                                            </div>
+                                        </t>
+                                    </td>
+                                </t>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
             <PivotDropdown state="this.dropdown.state" manual="true">
                 <t t-set-slot="content">

@@ -6,12 +6,6 @@
         t-inherit="web.SearchPanelContent"
         t-inherit-mode="primary"
     >
-        <div t-ref="this.root" position="attributes">
-            <attribute
-                name="class" add="o_product_catalog_search_panel px-3" remove="px-2" separator=" "
-            />
-        </div>
-
         <header position="attributes">
             <attribute name="class" remove="text-uppercase" separator=" "/>
         </header>
@@ -27,7 +21,7 @@
             </section>
         </section>
 
-        <div class="o_search_panel_empty_state me-3" position="replace"/>
+        <div class="o_search_panel_empty_state" position="replace"/>
     </t>
 
     <t t-name="account.ProductCatalog.Sections">

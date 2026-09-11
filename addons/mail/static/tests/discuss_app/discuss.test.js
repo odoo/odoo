@@ -2518,16 +2518,28 @@ test("Escape key should focus the composer if it's not focused", async () => {
     await waitFor(".o-mail-Composer-html:focus:count(1)");
 });
 
-test("header fits a narrow content area", async () => {
+test("long message and side panel in a narrow content area", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.message"].create({
+        body: "A message too long for a single line of the conversation. ".repeat(20),
+        model: "discuss.channel",
+        res_id: channelId,
+    });
     await start();
     await openDiscuss(channelId);
     await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    await waitFor(".o-mail-Message:count(1)");
+    expect(queryOne(".o-mail-DiscussContent-panelContainer").offsetWidth).toBe(
+        queryOne(".o-mail-ActionPanel-resizable").offsetWidth,
+        { message: "the long message does not squeeze the side panel" }
+    );
     await patchUiSize({ width: 800 });
     await animationFrame();
     const content = queryOne(".o-mail-DiscussContent");
-    expect(content.scrollWidth).toBe(content.clientWidth);
+    expect(content.scrollWidth).toBe(content.clientWidth, {
+        message: "the conversation and the side panel fit without horizontal overflow",
+    });
 });
 
 test("long description does not truncate the parent channel name", async () => {
