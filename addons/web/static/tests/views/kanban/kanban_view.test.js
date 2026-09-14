@@ -7933,7 +7933,7 @@ test("selection can be enabled with the 'alt' key", async () => {
     await keyDown("alt");
     await animationFrame();
     expect(".o_kanban_record").toHaveClass("o_record_selection_available");
-    expect(".o_kanban_record > .o_record_selection_tooltip").toHaveText("Click to select");
+    expect(".o_kanban_record > .o_record_selection_btn").toHaveAttribute("aria-pressed", "false");
     await contains(".o_kanban_record:nth-of-type(1)").click();
     expect(".o_selection_box").toHaveCount(1);
     await keyUp("alt");
@@ -7943,6 +7943,46 @@ test("selection can be enabled with the 'alt' key", async () => {
         message: "selection counter has the right number of selected items",
     });
     expect(".o_record_selected").toHaveCount(2);
+});
+
+test("selection mode: the card is the only Tab stop", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                        <a href="#" class="o_test_link">Link</a>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_test_link:first").not.toHaveAttribute("tabindex");
+
+    await keyDown("alt");
+    await contains(getKanbanRecord({ index: 0 })).click();
+    await keyUp("alt");
+    await animationFrame();
+    expect(".o_record_selected").toHaveCount(1);
+    expect(getKanbanRecord({ index: 0 })).toHaveAttribute("tabindex", "0");
+    expect(".o_kanban_record:first .o_record_selection_btn").toHaveAttribute("tabindex", "-1");
+    expect(".o_test_link:first").toHaveAttribute("tabindex", "-1");
+
+    await pointerDown(getKanbanRecord({ index: 0 }));
+    expect(getKanbanRecord({ index: 0 })).toBeFocused();
+    await press("Tab");
+    expect(getKanbanRecord({ index: 1 })).toBeFocused();
+    await press("ArrowRight");
+    expect(getKanbanRecord({ index: 2 })).toBeFocused();
+    await press("space");
+    await animationFrame();
+    expect(getKanbanRecord({ index: 2 })).toHaveClass("o_record_selected");
+
+    await contains(".o_unselect_all").click();
+    expect(".o_record_selected").toHaveCount(0);
+    expect(".o_test_link:first").not.toHaveAttribute("tabindex");
 });
 
 test.tags("desktop");
