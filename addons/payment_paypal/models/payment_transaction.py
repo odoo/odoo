@@ -409,7 +409,9 @@ class PaymentTransaction(models.Model):
         base_url = self.get_base_url()
         params = urlencode({
             "reference": self.reference,
-            "access_token": payment_utils.generate_access_token(self.reference),
+            "access_token": payment_utils.generate_access_token(
+                self.id, scope="payment_paypal-return"
+            ),
         })
         return_url = f"{urls.urljoin(base_url, const.PAYMENT_RETURN_ROUTE)}?{params}"
         cancel_url = f"{urls.urljoin(base_url, const.PAYMENT_CANCEL_ROUTE)}?{params}"

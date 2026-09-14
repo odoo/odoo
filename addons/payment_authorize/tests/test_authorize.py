@@ -44,7 +44,10 @@ class AuthorizeTest(AuthorizeCommon):
         ):
             self.assertTrue(
                 payment_utils.check_access_token(
-                    processing_values["access_token"], self.reference, self.partner.id
+                    processing_values["access_token"],
+                    tx.id,
+                    self.partner.id,
+                    scope="payment_authorize-payment",
                 )
             )
 

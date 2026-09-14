@@ -77,7 +77,9 @@ class XenditController(http.Controller):
                     limit=1,
                 )
             )
-            if tx_sudo and payment_utils.check_access_token(access_token, tx_ref, tx_sudo.amount):
+            if tx_sudo and payment_utils.check_access_token(
+                access_token, tx_sudo.id, tx_sudo.amount, scope="payment_xendit-return"
+            ):
                 if not tx_sudo._xendit_sync_from_provider() and tx_sudo.state == "draft":
                     tx_sudo._record({"status": "PENDING"})
         return request.redirect("/payment/status")

@@ -21,7 +21,9 @@ class TestProcessingFlows(TossPaymentsCommon, PaymentHttpCommon):
             "orderId": tx.reference,
             "paymentKey": "test-pk",
             "amount": 750,
-            "access_token": payment_utils.generate_access_token(tx.reference, env=self.env),
+            "access_token": payment_utils.generate_access_token(
+                tx.id, env=self.env, scope="payment_toss_payments-return"
+            ),
         }
         url = self._build_url(const.PAYMENT_SUCCESS_RETURN_ROUTE)
         with (
@@ -44,7 +46,9 @@ class TestProcessingFlows(TossPaymentsCommon, PaymentHttpCommon):
             "orderId": tx.reference,
             "paymentKey": "test-pk",
             "amount": 750,
-            "access_token": payment_utils.generate_access_token(tx.reference, env=self.env),
+            "access_token": payment_utils.generate_access_token(
+                tx.id, env=self.env, scope="payment_toss_payments-return"
+            ),
         }
         url = self._build_url(const.PAYMENT_SUCCESS_RETURN_ROUTE)
         with patch(
@@ -59,7 +63,9 @@ class TestProcessingFlows(TossPaymentsCommon, PaymentHttpCommon):
         """Test that failing to initiate a payment set the transaction in error."""
         tx = self._create_transaction("direct")
         url = self._build_url(const.PAYMENT_FAILURE_RETURN_ROUTE)
-        access_token = payment_utils.generate_access_token(tx.reference, env=self.env)
+        access_token = payment_utils.generate_access_token(
+            tx.id, env=self.env, scope="payment_toss_payments-return"
+        )
         error_data = {
             "code": "ERR",
             "message": "Payment refused",

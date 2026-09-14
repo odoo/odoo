@@ -12,7 +12,7 @@ class TestIrWebsocket(PaymentCommon):
     def setUp(self):
         super().setUp()
         self.tx = self._create_transaction("redirect")
-        access_token = self._generate_test_access_token(self.tx.id)
+        access_token = self._generate_test_access_token(self.tx.id, scope="payment-notification")
         self.channel = f"payment_transaction_channel:{self.tx.id},{access_token}"
 
         self.IrWebsocket = self.env["ir.websocket"]
@@ -28,7 +28,7 @@ class TestIrWebsocket(PaymentCommon):
         self.assertFalse(tx)
 
     def test_channel_with_unknown_transaction_is_rejected(self):
-        access_token = self._generate_test_access_token(0)
+        access_token = self._generate_test_access_token(0, scope="payment-notification")
         channel = f"payment_transaction_channel:0,{access_token}"
         tx = self.IrWebsocket._get_transaction_from_channel(channel)
         self.assertFalse(tx)

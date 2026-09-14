@@ -26,7 +26,7 @@ class TossPaymentsController(http.Controller):
 
         access_token = data.get("access_token")
         if not access_token or not payment_utils.check_access_token(
-            access_token, tx_sudo.reference
+            access_token, tx_sudo.id, scope="payment_toss_payments-return"
         ):
             return request.redirect("/payment/status")
 
@@ -66,7 +66,7 @@ class TossPaymentsController(http.Controller):
 
         access_token = data.get("access_token")
         if not access_token or not payment_utils.check_access_token(
-            access_token, tx_sudo.reference
+            access_token, tx_sudo.id, scope="payment_toss_payments-return"
         ):
             return request.redirect("/payment/status")
 

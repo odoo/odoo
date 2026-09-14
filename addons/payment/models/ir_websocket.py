@@ -70,7 +70,10 @@ class IrWebsocket(models.AbstractModel):
         if (
             tx_id.isdigit()
             and (tx := self.env["payment.transaction"].browse(int(tx_id)).exists())
-            and payment_utils.generate_access_token(tx.id, env=self.env) == access_token
+            and payment_utils.generate_access_token(
+                tx.id, env=self.env, scope="payment-notification"
+            )
+            == access_token
         ):
             return tx
         return self.env["payment.transaction"]
