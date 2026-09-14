@@ -1,10 +1,11 @@
 import { browser } from "@web/core/browser/browser";
-import { signal, t, useProps } from "@odoo/owl";
+import { signal, t, useEffect, useProps } from "@odoo/owl";
 import { ColorList } from "@web/core/colorlist/colorlist";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
+import { getTabableElements } from "@web/core/utils/ui";
 import {
     CardRenderer,
     getFormattedRecord,
@@ -51,6 +52,7 @@ export const kanbanRecordProps = {
     forceGlobalClick: t.any().optional(),
     getSelection: t.function().optional(() => () => []),
     groupByField: t.any().optional(),
+    hasSelectedRecords: t.any().optional(false),
     openAction: t.any().optional(),
     openRecord: t.function().optional(() => () => {}),
     progressBarState: t.any().optional(),
@@ -86,6 +88,32 @@ export class KanbanRecord extends CardRenderer {
         this.longTouchTimer = null;
         this.touchStartMs = 0;
         this.showMenu = this.constructor.MENU_ATTRIBUTE in this.templates;
+
+        // In selection mode, the card is the only Tab stop: Tab and the arrow
+        // keys then focus the same element.
+        useEffect(() => {
+            const isSelectionMode = this.props.selectionAvailable || this.props.hasSelectedRecords;
+            const rootEl = this.rootRef();
+            if (!isSelectionMode || !rootEl) {
+                return;
+            }
+            const disabledEls = getTabableElements(rootEl).map((el) => [
+                el,
+                el.getAttribute("tabindex"),
+            ]);
+            for (const [el] of disabledEls) {
+                el.tabIndex = -1;
+            }
+            return () => {
+                for (const [el, prevTabindex] of disabledEls) {
+                    if (prevTabindex === null) {
+                        el.removeAttribute("tabindex");
+                    } else {
+                        el.setAttribute("tabindex", prevTabindex);
+                    }
+                }
+            };
+        });
     }
 
     get renderingContext() {
@@ -231,7 +259,6 @@ export class KanbanRecord extends CardRenderer {
         if (this.props.getSelection().length > 0 || ev.altKey) {
             ev.stopPropagation();
             ev.preventDefault();
-            this.rootRef().focus();
             this.props.toggleSelection(this.props.record, ev.shiftKey);
             return;
         }
