@@ -34,10 +34,7 @@ class PaymentTransaction(models.Model):
         return {
             "converted_amount": converted_amount,
             "access_token": payment_utils.generate_access_token(
-                processing_values["reference"],
-                converted_amount,
-                self.currency_id.id,
-                processing_values["partner_id"],
+                self.id, converted_amount, self.currency_id.id, processing_values["partner_id"]
             ),
         }
 
