@@ -37,7 +37,7 @@ class AdyenTest(AdyenCommon, PaymentHttpCommon):
             self.assertTrue(
                 payment_utils.check_access_token(
                     processing_values["access_token"],
-                    self.reference,
+                    tx.id,
                     converted_amount,
                     self.currency.id,
                     self.partner.id,
