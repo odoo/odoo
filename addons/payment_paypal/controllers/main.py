@@ -77,10 +77,6 @@ class PaypalController(http.Controller):
         """
         _logger.info("Handling redirection from PayPal with data:\n%s", pprint.pformat(data))
 
-        if not payment_utils.check_access_token(data.get("access_token"), data.get("reference")):
-            _logger.warning("Received invalid access token in paypal redirection")
-            raise Forbidden
-
         tx_sudo = (
             self
             .env["payment.transaction"]
@@ -89,6 +85,10 @@ class PaypalController(http.Controller):
         )
         if not tx_sudo:
             return
+
+        if not payment_utils.check_access_token(data.get("access_token"), tx_sudo.id):
+            _logger.warning("Received invalid access token in paypal redirection")
+            raise Forbidden
         try:
             if tx_sudo.operation == "validation":
                 if is_canceled:
