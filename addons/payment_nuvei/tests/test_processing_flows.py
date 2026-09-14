@@ -50,7 +50,7 @@ class TestProcessingFlows(NuveiCommon):
     def test_process_empty_payment_data_on_cancellation(self):
         tx = self._create_transaction('redirect')
         url = self._build_url(NuveiController._return_url)
-        error_access_token = self._generate_test_access_token(tx.reference)
+        error_access_token = self._generate_test_access_token(tx.id)
         payment_data = dict(
             tx_ref=tx.reference, error_access_token=error_access_token, **self.notification_data
         )

@@ -148,7 +148,7 @@ class TestProcessingFlow(XenditCommon, PaymentHttpCommon):
         tx = self._create_transaction('redirect')
 
         with patch.object(payment_utils, 'generate_access_token', self._generate_test_access_token):
-            token = payment_utils.generate_access_token(tx.reference, tx.amount)
+            token = payment_utils.generate_access_token(tx.id, tx.amount)
 
             self._make_http_get_request(build_return_url(success='true', access_token='coincoin'))
             self.assertEqual(tx.state, 'draft', "Random GET requests shouldn't affect tx state")
@@ -166,7 +166,7 @@ class TestProcessingFlow(XenditCommon, PaymentHttpCommon):
         tx = self._create_transaction('redirect', provider_reference='ps-64a8f9c614802d6c402cd82d')
 
         with patch.object(payment_utils, 'generate_access_token', self._generate_test_access_token):
-            token = payment_utils.generate_access_token(tx.reference, tx.amount)
+            token = payment_utils.generate_access_token(tx.id, tx.amount)
             url_params = url_encode({
                 'tx_ref': tx.reference, 'success': 'true', 'access_token': token,
             })
@@ -193,7 +193,7 @@ class TestProcessingFlow(XenditCommon, PaymentHttpCommon):
         tx = self._create_transaction('redirect', provider_reference='ps-64a8f9c614802d6c402cd82d')
 
         with patch.object(payment_utils, 'generate_access_token', self._generate_test_access_token):
-            token = payment_utils.generate_access_token(tx.reference, tx.amount)
+            token = payment_utils.generate_access_token(tx.id, tx.amount)
             url_params = url_encode({
                 'tx_ref': tx.reference, 'success': 'true', 'access_token': token,
             })
@@ -217,7 +217,7 @@ class TestProcessingFlow(XenditCommon, PaymentHttpCommon):
         )
 
         with patch.object(payment_utils, 'generate_access_token', self._generate_test_access_token):
-            token = payment_utils.generate_access_token(tx.reference, tx.amount)
+            token = payment_utils.generate_access_token(tx.id, tx.amount)
             url_params = url_encode({
                 'tx_ref': tx.reference, 'success': 'true', 'access_token': token,
             })

@@ -59,7 +59,7 @@ class PaymentTransaction(models.Model):
         return_url = base_url + NuveiController._return_url
         cancel_error_url_params = {
             'tx_ref': self.reference,
-            'error_access_token': payment_utils.generate_access_token(self.reference),
+            'error_access_token': payment_utils.generate_access_token(self.id),
         }
         cancel_error_url = f'{return_url}?{urlencode(cancel_error_url_params)}'
 

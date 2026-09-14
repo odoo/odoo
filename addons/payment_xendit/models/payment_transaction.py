@@ -173,7 +173,7 @@ class PaymentTransaction(models.Model):
         :rtype: dict
         """
         redirect_url = self._xendit_get_return_url()
-        access_token = payment_utils.generate_access_token(self.reference, self.amount)
+        access_token = payment_utils.generate_access_token(self.id, self.amount)
         success_url_params = urls.url_encode({
             'tx_ref': self.reference,
             'access_token': access_token,
@@ -294,7 +294,7 @@ class PaymentTransaction(models.Model):
                 # webhook is delayed or dropped. Not available from a cron context (e.g. an
                 # off-session subscription renewal), which never reaches this redirect anyway
                 # since there is no cardholder to send through it.
-                access_token = payment_utils.generate_access_token(self.reference, self.amount)
+                access_token = payment_utils.generate_access_token(self.id, self.amount)
                 success_url_params = urls.url_encode({
                     'tx_ref': self.reference,
                     'access_token': access_token,

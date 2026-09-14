@@ -85,8 +85,7 @@ class NuveiController(http.Controller):
         """
         if error_access_token:  # The access token is not included when the payment goes through.
             # Verify the request based on the provided access token.
-            ref = tx_sudo.reference
-            if not payment_utils.check_access_token(error_access_token, ref):
+            if not payment_utils.check_access_token(error_access_token, tx_sudo.id):
                 _logger.warning("Received cancel/error with invalid access token.")
                 raise Forbidden()
         else:  # The payment went through.

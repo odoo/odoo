@@ -32,7 +32,7 @@ class PaymentTransaction(models.Model):
 
         return {
             'access_token': payment_utils.generate_access_token(
-                processing_values['reference'], processing_values['partner_id']
+                self.id, processing_values['partner_id']
             )
         }
 
