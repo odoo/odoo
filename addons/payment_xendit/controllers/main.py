@@ -54,7 +54,9 @@ class XenditController(http.Controller):
                 ('reference', '=', tx_ref),
                 ('state', '=', 'draft'),
             ], limit=1)
-            if tx_sudo and payment_utils.check_access_token(access_token, tx_ref, tx_sudo.amount):
+            if tx_sudo and payment_utils.check_access_token(
+                access_token, tx_sudo.id, tx_sudo.amount
+            ):
                 tx_sudo._set_pending()
         return request.redirect('/payment/status')
 

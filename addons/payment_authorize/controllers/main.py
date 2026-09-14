@@ -24,12 +24,13 @@ class AuthorizeController(http.Controller):
         :param dict opaque_data: The payment details obfuscated by Authorize.Net
         :return: None
         """
+        tx_sudo = request.env['payment.transaction'].sudo().search([('reference', '=', reference)])
+
         # Check that the transaction details have not been altered
-        if not payment_utils.check_access_token(access_token, reference, partner_id):
+        if not payment_utils.check_access_token(access_token, tx_sudo.id, partner_id):
             raise ValidationError("Authorize.Net: " + _("Received tampered payment request data."))
 
         # Make the payment request to Authorize.Net
-        tx_sudo = request.env['payment.transaction'].sudo().search([('reference', '=', reference)])
         response_content = tx_sudo._authorize_create_transaction_request(opaque_data)
 
         # Handle the payment request response

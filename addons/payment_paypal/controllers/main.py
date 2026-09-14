@@ -80,7 +80,7 @@ class PaypalController(http.Controller):
         tx_sudo = request.env['payment.transaction'].sudo()._get_tx_from_notification_data(
             'paypal', {'item_number': tx_ref}
         )
-        if not payment_utils.check_access_token(return_access_tkn, tx_ref):
+        if not payment_utils.check_access_token(return_access_tkn, tx_sudo.id):
             raise Forbidden()
         tx_sudo._handle_notification_data('paypal', {})
 

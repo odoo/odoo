@@ -21,7 +21,7 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
         self.reference = 'tx1'
         tx = self._create_transaction(flow='redirect')
         return_url = self._build_url(XenditController._return_url)
-        access_token = self._generate_test_access_token(tx.reference, tx.amount)
+        access_token = self._generate_test_access_token(tx.id, tx.amount)
         success_url_params = url_encode({
             'tx_ref': tx.reference,
             'access_token': access_token,

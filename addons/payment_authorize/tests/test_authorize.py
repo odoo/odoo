@@ -39,7 +39,7 @@ class AuthorizeTest(AuthorizeCommon):
             'odoo.addons.payment.utils.generate_access_token', new=self._generate_test_access_token
         ):
             self.assertTrue(payment_utils.check_access_token(
-                processing_values['access_token'], self.reference, self.partner.id,
+                processing_values['access_token'], tx.id, self.partner.id,
             ))
 
     def test_validation(self):

@@ -52,7 +52,7 @@ class PaymentTransaction(models.Model):
         """
         base_url = self.provider_id.get_base_url()
         redirect_url = urls.url_join(base_url, XenditController._return_url)
-        access_token = payment_utils.generate_access_token(self.reference, self.amount)
+        access_token = payment_utils.generate_access_token(self.id, self.amount)
         success_url_params = urls.url_encode({
             'tx_ref': self.reference,
             'access_token': access_token,

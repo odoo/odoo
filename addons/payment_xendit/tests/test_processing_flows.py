@@ -86,7 +86,7 @@ class TestProcessingFlow(XenditCommon, PaymentHttpCommon):
         with patch(
             'odoo.addons.payment.utils.generate_access_token', new=self._generate_test_access_token
         ):
-            access_token = self._generate_test_access_token(tx.reference, tx.amount)
+            access_token = self._generate_test_access_token(tx.id, tx.amount)
 
             self._make_http_get_request(build_return_url(success='true', access_token='coincoin'))
             self.assertEqual(tx.state, 'draft', "Random GET requests shouldn't affect tx state")
