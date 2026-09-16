@@ -8,6 +8,7 @@
                 delay="250"/>
         </div>
         <div class="font-icons-icons" t-att-style="this.iconsStyle">
+            <p t-if="!this.state.filteredIcons.length" class="py-2 mb-0 text-center text-muted fst-italic">No results</p>
             <!-- Material Symbols and Odoo UI icons: rendered via the data-icon attribute -->
             <t t-foreach="this.state.filteredIcons" t-as="icon" t-key="icon.id">
                 <t t-foreach="[false, true]" t-as="filled" t-key="filled">
