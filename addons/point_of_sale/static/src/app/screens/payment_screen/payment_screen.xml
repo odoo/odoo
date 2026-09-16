@@ -130,8 +130,16 @@
                     </span>
                 </button>
                 <button class="button js_invoice btn btn-secondary btn-lg d-flex justify-content-between align-items-baseline w-100 w-md-50 lh-lg"
+<<<<<<< 1b80ee3318569320004d43613157609d8da86c0a
                     t-att-class="{ 'highlight active': this.currentOrder.isToInvoice(), 'active disabled': this.isForcedToInvoice }"
                     t-on-click="this.toggleIsToInvoice" t-att-disabled="this.currentOrder?.refunded_order_id?.isToInvoice()">
+||||||| 5c99316cdf75621503be275af3bba84aaaa32391
+                    t-att-class="{ 'highlight active': this.currentOrder.isToInvoice(), 'opacity-50': !this.pos.config.canInvoice }"
+                    t-on-click="this.toggleIsToInvoice" t-att-disabled="this.currentOrder?.refunded_order_id?.isToInvoice()">
+=======
+                    t-att-class="{ 'highlight active': this.currentOrder.isToInvoice(), 'opacity-50': !this.pos.config.canInvoice }"
+                    t-on-click="this.toggleIsToInvoice" t-att-disabled="this.disableInvoiceBtn()">
+>>>>>>> 0fe0fdc53f4e7a575f8e360be2c5f50f1f2e1c94
                     <span>
                         <i class="oi me-2" data-icon="article"/> Invoice
                     </span>

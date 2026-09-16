@@ -270,6 +270,9 @@ export class PaymentScreen extends Component {
             this.selectedPaymentLine.setAmount(amount, this.selectedPaymentLine.currency);
         }
     }
+    disableInvoiceBtn() {
+        return Boolean(this.currentOrder?.refunded_order_id?.isToInvoice());
+    }
     async toggleIsToInvoice() {
         this.currentOrder.setToInvoice(!this.currentOrder.isToInvoice());
     }
