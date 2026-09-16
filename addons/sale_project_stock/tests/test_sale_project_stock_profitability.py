@@ -2,10 +2,14 @@
 
 import ast
 from odoo import Command, fields
+from odoo.tests import tagged
+
+from odoo.addons.sale.tests.common import TestSaleCommon
 from odoo.addons.sale_project.tests.test_project_profitability import TestProjectProfitabilityCommon
 
 
-class TestSaleProjectStockProfitability(TestProjectProfitabilityCommon):
+@tagged('-at_install', 'post_install')
+class TestSaleProjectStockProfitability(TestProjectProfitabilityCommon, TestSaleCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -20,8 +24,8 @@ class TestSaleProjectStockProfitability(TestProjectProfitabilityCommon):
             'property_cost_method': 'average',
         })
         cls.cogs_account = cls.env['account.account'].search([
-            ('name', '=', 'Cost of Goods Sold'),
-            ('company_ids', 'in', cls.env.company.id),
+            *cls.env['account.account']._check_company_domain(cls.env.company),
+            ('account_type', '=', 'expense_direct_cost'),
         ], limit=1)
         cls.avco_product = cls.env['product.product'].create({
             'name': 'avco product',
