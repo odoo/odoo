@@ -2,13 +2,13 @@
 <templates xml:space="preserve">
     <t t-name="hr_expense.ListButtons" t-inherit="web.ListView.Buttons" t-inherit-mode="primary">
         <xpath expr="." position="inside">
-            <button t-if="this.displaySubmit()" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_submit')">
+            <button t-if="this._displayAction('action_submit')" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_submit')">
                 Submit
             </button>
-            <button t-if="this.displayApprove()" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_approve')">
+            <button t-if="this._displayAction('action_approve')" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_approve')">
                 Approve
             </button>
-            <button title="Refuse" t-if="this.displayApprove()" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_refuse')">
+            <button title="Refuse" t-if="this._displayAction('action_refuse')" class="d-none d-md-block btn btn-secondary" t-on-click="() => this.onClick('action_refuse')">
                 Refuse
             </button>
         </xpath>
