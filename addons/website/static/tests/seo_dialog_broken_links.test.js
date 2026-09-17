@@ -7,8 +7,10 @@ import {
     onRpc,
 } from "@web/../tests/web_test_helpers";
 import { MainComponentsContainer } from "@web/core/main_components_container";
+import { patch } from "@web/core/utils/patch";
 
 import { defineWebsiteModels } from "@website/../tests/builder/website_helpers";
+import { lcpMeasurement } from "@website/components/dialog/lcp_measurement_utils";
 import { OptimizeSEODialog } from "@website/components/dialog/seo";
 
 defineWebsiteModels();
@@ -62,6 +64,10 @@ test("broken links are checked with their URL but fixed with their stored href",
         return new Response("", { status: 404 });
     });
     onRpc("ir.ui.view", "write", () => true);
+    // Skip the LCP measurement on save: it waits for real iframes to load and
+    // paint, so the save would not be done when the test checks its result.
+    // The measurement is tested in seo_lcp.test.js.
+    patch(lcpMeasurement, { measureLcpImages: async () => ({}) });
     onRpc("/website/update_broken_links", async (request) => {
         const { params } = await request.json();
         expect.step(`fix ${params.links.map((link) => link.oldLink).join(", ")}`);
