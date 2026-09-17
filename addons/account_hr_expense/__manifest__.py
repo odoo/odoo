@@ -46,7 +46,7 @@ This module also uses analytic accounting and is compatible with the invoice on 
     'assets': {
         'web.assets_backend': [
             'account_hr_expense/static/src/scss/hr_expense.css',
-            'account_hr_expense/static/src/views/list_patch.js',
+            'account_hr_expense/static/src/mixins/expense_collection_action_patch.js',
         ],
     },
     'post_init_hook': 'post_init_hook',
