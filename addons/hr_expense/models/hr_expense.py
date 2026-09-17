@@ -1048,6 +1048,8 @@ class HrExpense(models.Model):
         for expense in self:
             if user.employee_id != expense.employee_id and not expense.can_approve:
                 raise UserError(self.env._("You do not have the required permission to submit this expense."))
+            if expense.state != 'draft':
+                raise UserError(self.env._("You can not submit an expense that's not in 'draft' state."))
             if not expense.manager_id or expense.manager_id == expense.employee_id.user_id:
                 # An employee does not approve their own expense, unless nobody else does
                 expense.sudo().manager_id = expense._get_default_responsible_for_approval() or expense.manager_id
@@ -1077,6 +1079,8 @@ class HrExpense(models.Model):
     def action_refuse(self):
         """ Refuse an expense with a reason """
         self._check_can_refuse()
+        if any(expense.state not in ['submitted', 'approved'] for expense in self):
+            raise UserError(self.env._("All expenses must be in Submitted or Approved state to perform this action."))
         refuse_wizard = self.env["ir.actions.act_window"]._for_xml_id('hr_expense.hr_expense_refuse_wizard_action')
         refuse_wizard['context'] = dict(ast.literal_eval(refuse_wizard['context']), default_expense_ids=self.ids)
         return refuse_wizard
