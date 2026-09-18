@@ -2749,7 +2749,7 @@ Please change the quantity done or the rounding precision in your settings.""",
         target_field = "move_orig_ids" if origin else "move_dest_ids"
         if not seen:
             seen = OrderedSet()
-        unseen = OrderedSet(self.ids) - seen
+        unseen = OrderedSet(move_id for move_id in self.ids if move_id not in seen)
         if not unseen:
             return seen
         seen.update(unseen)
