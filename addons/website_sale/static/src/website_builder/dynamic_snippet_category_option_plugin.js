@@ -2,9 +2,6 @@ import { Plugin } from '@html_editor/plugin';
 import { BuilderAction } from '@html_builder/core/builder_action';
 import { ClassAction, SetClassRangeAction } from '@html_builder/core/core_builder_action_plugin';
 import { registry } from '@web/core/registry';
-import {
-    setDatasetIfUndefined
-} from '@website/builder/plugins/options/dynamic_snippet_option_plugin';
 
 const TEMPLATE_OPTIONS = {
     'clickable': 'website_sale.dynamic_filter_template_product_public_category_clickable_items',
@@ -22,18 +19,13 @@ export class DynamicSnippetCategoryOptionPlugin extends Plugin {
         builder_actions: {
             SetCategoryLayoutClassAction,
             SetCategoryLayoutRangeAction,
-            ToggleClickableAction,
+            ToggleButtonAction,
         },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
     };
 
     async onSnippetDropped({ snippetEl }) {
         if (snippetEl.matches("section.s_dynamic_snippet_category")) {
-            for (const [optionName, value] of [
-                ['showParent', true],
-            ]) {
-                setDatasetIfUndefined(snippetEl, optionName, value);
-            }
             await this.dependencies.dynamicSnippetOption.setOptionsDefaultValues(
                 snippetEl,
                 this.modelNameFilter,
@@ -61,13 +53,21 @@ export class SetCategoryLayoutRangeAction extends SetClassRangeAction {
     }
 }
 
-export class ToggleClickableAction extends BuilderAction {
-    static id = 'toggleClickable';
+export class ToggleButtonAction extends BuilderAction {
+    static id = 'toggleButton';
+    static dependencies = ['dynamicSnippetOption'];
+    isApplied({ editingElement }) {
+        return editingElement.dataset.templateKey === TEMPLATE_OPTIONS.default;
+    }
     apply({ editingElement }) {
-        const nodeData = editingElement.dataset;
-        nodeData.templateKey = nodeData.templateKey === TEMPLATE_OPTIONS['default']
-            ? TEMPLATE_OPTIONS['clickable']
-            : TEMPLATE_OPTIONS['default'];
+        const { getTemplateByKey, updateTemplate } = this.dependencies.dynamicSnippetOption;
+        updateTemplate(editingElement, getTemplateByKey(TEMPLATE_OPTIONS.default));
+        editingElement.classList.remove('s_dynamic_category_clickable_items');
+    }
+    clean({ editingElement }) {
+        const { getTemplateByKey, updateTemplate } = this.dependencies.dynamicSnippetOption;
+        updateTemplate(editingElement, getTemplateByKey(TEMPLATE_OPTIONS.clickable));
+        editingElement.classList.add('s_dynamic_category_clickable_items');
     }
 }
 

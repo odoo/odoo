@@ -9,6 +9,71 @@
         <BuilderRow id="this.number_of_records_opt_row" position="replace"/>
         <BuilderRow id="this.filter_opt_row" position="replace"/>
         <BuilderRow id="this.section_title_opt_row" position="after">
+            <BuilderRow label.translate="Filters">
+                <BuilderSelect dataAttributeAction="'parentCategoryId'" preview="false">
+                    <BuilderSelectItem
+                        dataAttributeActionValue=""
+                        title.translate="All Categories"
+                    >
+                        All Categories
+                    </BuilderSelectItem>
+                    <t
+                        t-foreach="this.categories"
+                        t-as="category"
+                        t-key="category.id"
+                    >
+                        <BuilderSelectItem
+                            dataAttributeActionValue="`${category.id}`"
+                            label="category.name"
+                            t-out="category.name"
+                        />
+                    </t>
+                </BuilderSelect>
+            </BuilderRow>
+            <BuilderRow
+                t-if="this.dynamicOptionParams.domState.parentCategoryId"
+                label.translate="Parent Category"
+                preview="false"
+            >
+                <BuilderCheckbox action="'customizeTemplate'" actionParam="'includeParent'"/>
+            </BuilderRow>
+            <BuilderRow label.translate="Size">
+                <BuilderSelect action="'setCategoryLayoutClass'">
+                    <BuilderSelectItem
+                        actionParam="{
+                            mainParam: 's_dynamic_category_size_small',
+                            properties: {
+                                '--DynamicCategory-row-height': '10vh',
+                                '--DynamicCategory-row-span': '2',
+                            },
+                        }"
+                    >
+                        Small
+                    </BuilderSelectItem>
+                    <BuilderSelectItem
+                        actionParam="{
+                            mainParam: 's_dynamic_category_size_medium',
+                            properties: {
+                                '--DynamicCategory-row-height': '15vh',
+                                '--DynamicCategory-row-span': '2',
+                            },
+                        }"
+                    >
+                        Medium
+                    </BuilderSelectItem>
+                    <BuilderSelectItem
+                        actionParam="{
+                            mainParam: 's_dynamic_category_size_large',
+                            properties: {
+                                '--DynamicCategory-row-height': '15vh',
+                                '--DynamicCategory-row-span': '4',
+                            },
+                        }"
+                    >
+                        Large
+                    </BuilderSelectItem>
+                </BuilderSelect>
+            </BuilderRow>
             <BuilderRow label.translate="Columns">
                 <BuilderRange
                     action="'setCategoryLayoutRange'"
@@ -75,43 +140,6 @@
                     max="5"
                 />
             </BuilderRow>
-            <BuilderRow label.translate="Size">
-                <BuilderSelect action="'setCategoryLayoutClass'">
-                    <BuilderSelectItem
-                        actionParam="{
-                            mainParam: 's_dynamic_category_size_small',
-                            properties: {
-                                '--DynamicCategory-row-height': '10vh',
-                                '--DynamicCategory-row-span': '2',
-                            },
-                        }"
-                    >
-                        Small
-                    </BuilderSelectItem>
-                    <BuilderSelectItem
-                        actionParam="{
-                            mainParam: 's_dynamic_category_size_medium',
-                            properties: {
-                                '--DynamicCategory-row-height': '15vh',
-                                '--DynamicCategory-row-span': '2',
-                            },
-                        }"
-                    >
-                        Medium
-                    </BuilderSelectItem>
-                    <BuilderSelectItem
-                        actionParam="{
-                            mainParam: 's_dynamic_category_size_large',
-                            properties: {
-                                '--DynamicCategory-row-height': '15vh',
-                                '--DynamicCategory-row-span': '4',
-                            },
-                        }"
-                    >
-                        Large
-                    </BuilderSelectItem>
-                </BuilderSelect>
-            </BuilderRow>
             <BuilderRow label.translate="Alignment">
                 <BuilderButtonGroup>
                     <BuilderButton
@@ -133,78 +161,10 @@
                     />
                 </BuilderButtonGroup>
             </BuilderRow>
-            <BuilderRow label.translate="Filters">
-                <BuilderSelect dataAttributeAction="'parentCategoryId'" preview="false">
-                    <BuilderSelectItem
-                        dataAttributeActionValue=""
-                        title.translate="All Categories"
-                    >
-                        All Categories
-                    </BuilderSelectItem>
-                    <t
-                        t-foreach="this.categories"
-                        t-as="category"
-                        t-key="category.id"
-                    >
-                        <BuilderSelectItem
-                            dataAttributeActionValue="`${category.id}`"
-                            label="category.name"
-                            t-out="category.name"
-                        />
-                    </t>
-                </BuilderSelect>
+            <BuilderRow label.translate="Button">
+                <BuilderCheckbox id="'button_opt'" action="'toggleButton'" preview="false"/>
             </BuilderRow>
-            <BuilderRow
-                t-if="this.dynamicOptionParams.domState.parentCategoryId"
-                label.translate="Parent Category"
-                dataAttributeAction="'showParent'"
-                preview="false"
-            >
-                <BuilderCheckbox dataAttributeActionValue="'true'"/>
-            </BuilderRow>
-            <BuilderRow label.translate="Clickable items">
-                <BuilderCheckbox
-                    id="'clickable_items_opt'"
-                    action="'toggleClickable'"
-                    classAction="'s_dynamic_category_clickable_items'"
-                    preview="false"
-                />
-            </BuilderRow>
-            <BuilderRow
-                t-if="this.isActiveItem('clickable_items_opt')"
-                label.translate="Arrows"
-                level="1"
-            >
-                <BuilderCheckbox
-                    classAction="'s_dynamic_category_no_arrows'"
-                    inverseAction="true"
-                />
-            </BuilderRow>
-            <BuilderRow
-                t-if="this.isActiveItem('clickable_items_opt')"
-                label.translate="Color Filter"
-                level="1"
-            >
-                <BuilderColorPicker
-                    styleAction="'--category-overlay-color'"
-                    defaultOpacity="50"
-                    enabledTabs="['custom', 'gradient']"
-                    grayscales="{
-                        'transparent': [
-                            'black-75',
-                            'black-50',
-                            'black-25',
-                            'black-15',
-                            'white-25',
-                            'white-50',
-                            'white-75',
-                            'white-85'
-                        ],
-                        'solid': [],
-                    }"
-                />
-            </BuilderRow>
-            <BuilderRow label.translate="Button" t-if="!this.isActiveItem('clickable_items_opt')">
+            <BuilderRow label.translate="Text" t-if="this.isActiveItem('button_opt')" level="1">
                 <BuilderTextInput dataAttributeAction="'button'" preview="false"/>
             </BuilderRow>
         </BuilderRow>
