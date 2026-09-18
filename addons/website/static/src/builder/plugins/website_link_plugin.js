@@ -1,3 +1,7 @@
+import {
+    getLinkUrlParametersProps,
+    LinkUrlParameters,
+} from "@html_builder/plugins/link_url_parameters";
 import { Plugin } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
@@ -48,6 +52,11 @@ export class WebsiteLinkPlugin extends Plugin {
                 value: "noopener",
                 requires: "open_in_new_tab",
                 isMultiValueAttr: true,
+            },
+            {
+                id: "url_parameters",
+                Component: LinkUrlParameters,
+                getProps: getLinkUrlParametersProps,
             },
         ],
     };
