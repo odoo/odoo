@@ -624,3 +624,53 @@ class TestMrpByProduct(common.TransactionCase):
         self.assertRecordValues(mo.move_byproduct_ids, [
             {'quantity': 10.0, 'state': 'done'},
         ])
+
+    def test_bom_count_with_active_and_archived_byproduct_boms(self):
+        """ Check that `bom_count` includes the BoMs producing the product as a by-product,
+        and that archived BoMs are only counted when `active_test` is disabled. """
+        product_c = self.env['product.product'].browse(self.product_c_id)
+        product_d = self.env['product.product'].create({'name': 'Product D', 'is_storable': True})
+        byproduct_b = Command.create({'product_id': self.product_b.id, 'product_uom_id': self.uom_unit_id, 'product_qty': 1})
+        # `self.bom_byproduct` (from setUpClass) is an active template BoM of product A producing product B as a by-product
+        self.MrpBom.create([
+            # archived BoM producing product B as a by-product
+            {
+                'product_tmpl_id': product_c.product_tmpl_id.id,
+                'product_uom_id': self.uom_unit_id,
+                'active': False,
+                'byproduct_ids': [byproduct_b],
+            },
+            # variant BoM producing product B as a by-product
+            {
+                'product_tmpl_id': product_d.product_tmpl_id.id,
+                'product_id': product_d.id,
+                'product_uom_id': self.uom_unit_id,
+                'byproduct_ids': [byproduct_b],
+            },
+            # variant BoM of product B
+            {
+                'product_tmpl_id': self.product_b.product_tmpl_id.id,
+                'product_id': self.product_b.id,
+                'product_uom_id': self.uom_unit_id,
+            },
+            # archived template BoM of product B
+            {
+                'product_tmpl_id': self.product_b.product_tmpl_id.id,
+                'product_uom_id': self.uom_unit_id,
+                'active': False,
+            },
+        ])
+        products = self.product_a + self.product_b + product_c
+        for records in (products, products.product_tmpl_id):
+            records.invalidate_recordset(['bom_count'])
+            self.assertRecordValues(records, [
+                {'bom_count': 1},  # A: self.bom_byproduct
+                {'bom_count': 3},  # B: self.bom_byproduct, D's variant BoM, B's variant BoM
+                {'bom_count': 0},  # C: its only BoM is archived
+            ])
+            records.invalidate_recordset(['bom_count'])
+            self.assertRecordValues(records.with_context(active_test=False), [
+                {'bom_count': 1},  # A: self.bom_byproduct
+                {'bom_count': 5},  # B: the 3 above + C's archived BoM, B's archived template BoM
+                {'bom_count': 1},  # C: its archived BoM
+            ])
