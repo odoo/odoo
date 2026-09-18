@@ -175,7 +175,7 @@ async function fetchAttachmentMetaData(url, ormService) {
  *      getProps: (props) => props;
  *  }[]} link_popovers
  * @typedef {((linkEl: HTMLAnchorElement) => void)[]} on_link_created_handlers
- * @typedef {{
+ * @typedef {({
  *      id: string;
  *      label: string;
  *      description: LazyTranslatedString;
@@ -183,7 +183,11 @@ async function fetchAttachmentMetaData(url, ormService) {
  *      value: string;
  *      isMultiValueAttr?: boolean;
  *      requires?: string;
- *  }[]} advanced_popover_options
+ *  } | {
+ *      id: string;
+ *      Component: Component;
+ *      getProps: (state) => Object
+ *  })[]} advanced_popover_options
  */
 
 export class LinkPlugin extends Plugin {
