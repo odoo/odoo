@@ -262,7 +262,7 @@ class HrLeaveAccrualLevel(models.Model):
     @api.depends('action_with_unused_accruals')
     def _compute_carryover_options(self):
         for level in self:
-            if level.action_with_unused_accruals == 'lost':
+            if level.action_with_unused_accruals == 'lost' or not level.carryover_options:
                 level.carryover_options = 'unlimited'
 
     @api.depends('action_with_unused_accruals')
