@@ -1,13 +1,13 @@
-import { render } from "@web/owl2/utils";
-import { user } from "@web/core/user";
-import { rpc } from "@web/core/network/rpc";
-import { onWillStart } from "@odoo/owl";
-
+import { onWillStart, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+import { rpc } from "@web/core/network/rpc";
+import { ORM } from "@web/core/orm_plugin";
+import { user } from "@web/core/user";
 
-import { ExpenseDocumentUpload } from './document_upload';
+export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction extends T {
+    // Not `this.orm`: the kanban controller does not have one, and the list controller's is its own.
+    #orm = usePlugin(ORM);
 
-export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction extends ExpenseDocumentUpload(T) {
     setup() {
         super.setup();
 
@@ -58,7 +58,7 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
         const records = this.model.root.selection;
         const recordIds = records.map((a) => a.resId);
         const model = this.model.config.resModel;
-        const res = await this.orm.call(model, action, [recordIds], {});
+        const res = await this.#orm.call(model, action, [recordIds], {});
         if (res) {
             await this.actionService.doAction(res, {
                 additionalContext: this._actionAdditionalContext(action),
@@ -67,7 +67,6 @@ export const ExpenseCollectionAction = (T) => class ExpenseCollectionAction exte
                         return;
                     }
                     await this.model.root.load();
-                    render(this, true);
                 }
             });
         }
