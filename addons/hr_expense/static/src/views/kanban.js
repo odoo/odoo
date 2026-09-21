@@ -1,6 +1,6 @@
 import { registry } from '@web/core/registry';
 
-import { ExpenseDocumentDropZone } from "@hr_expense/mixins/document_upload";
+import { ExpenseDocumentDropZone, useExpenseDocumentUploadInput } from "@hr_expense/document_upload/document_upload";
 import { ExpenseCollectionAction } from "@hr_expense/mixins/expense_collection_action";
 
 import { kanbanView } from '@web/views/kanban/kanban_view';
@@ -9,6 +9,14 @@ import { KanbanRenderer, kanbanRendererProps } from '@web/views/kanban/kanban_re
 
 export class ExpenseKanbanController extends ExpenseCollectionAction(KanbanController) {
     static template = "hr_expense.KanbanView";
+
+    setup() {
+        super.setup();
+        this.expenseUpload = useExpenseDocumentUploadInput({
+            viewType: () => this.env.config.viewType,
+            context: () => this.props.context,
+        });
+    }
 
     get canCreate() {
         // Extends KanbanController
