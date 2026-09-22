@@ -5,7 +5,7 @@ import { _t } from "@web/core/l10n/translation";
 patch(PosOrder.prototype, {
     setup(_defaultObj, options) {
         super.setup(...arguments);
-        if (this.config.module_pos_restaurant) {
+        if (this.config.module_pos_restaurant && !this.isSplitPaymentOrder) {
             this.customer_count = this.customer_count || 1;
         }
     },
@@ -43,7 +43,7 @@ patch(PosOrder.prototype, {
         if (numCustomers === 0) {
             return 0;
         }
-        return this.totalDue / numCustomers;
+        return (this.priceIncl + this.amountAlreadySplitPaid) / numCustomers;
     },
     setBooked(booked) {
         this.uiState.booked = booked;
@@ -209,5 +209,64 @@ patch(PosOrder.prototype, {
                 0
             ) + 1
         );
+    },
+
+    get splitPaymentProduct() {
+        return this.config.split_payment_product_id;
+    },
+
+    get isSplitPaymentOrder() {
+        return Boolean(this.split_origin_order_uuid);
+    },
+
+    get splitOriginOrder() {
+        return this.models["pos.order"].getBy("uuid", this.split_origin_order_uuid);
+    },
+
+    get splitPaymentLines() {
+        return this.lines.filter((line) => line.isSplitPaymentLine);
+    },
+
+    get nonSplitPaymentLines() {
+        return this.lines.filter((line) => !line.isSplitPaymentLine);
+    },
+
+    get amountAlreadySplitPaid() {
+        return -this.splitPaymentLines.reduce((acc, line) => acc + line.priceIncl, 0);
+    },
+
+    get splitPaymentBlockingReason() {
+        if (!this.splitPaymentProduct) {
+            return _t("The split payment product seems misconfigured.");
+        }
+        if (this.payment_ids.some((payment) => payment.payment_method_id.type === "online")) {
+            return _t("Split and pay is unavailable with an online payment method.");
+        }
+        if (this.payment_ids.some((payment) => payment.payment_method_id.type === "pay_later")) {
+            return _t("Split and pay is unavailable with a customer account payment.");
+        }
+        if (this.isToInvoice()) {
+            return _t("Split and pay is unavailable on an order to invoice.");
+        }
+        if (!this.currency.isPositive(this.amountPaid)) {
+            return _t("Add a payment before splitting the order.");
+        }
+        if (!this.currency.isPositive(this.totalDue - this.amountPaid)) {
+            return _t("The split share must be lower than the amount due.");
+        }
+        return null;
+    },
+
+    prepareSplitPaymentOrder(order) {
+        order.table_id = this.table_id;
+        order.customer_count = 0;
+    },
+
+    computeSplitPaymentShares(splitAmount) {
+        return this.getBaseLinesReducedToAmount(this.lines, {
+            product: this.splitPaymentProduct,
+            type: "fixed",
+            amount: this.isRefund ? -splitAmount : splitAmount,
+        });
     },
 });
