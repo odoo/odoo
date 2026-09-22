@@ -198,12 +198,14 @@ class TestResource(TestHrCommon):
 
         self.employee.create_version(self.contract_cdi_values)
 
+        # 21 working days of October + 21 working days of November (last day not included)
         attendances = self.employee._get_calendar_attendances(date_from, date_to)
         self.assertEqual(21 * 7 + 21 * 8, attendances['hours'],
             "Attendances should add up multiple contracts with varying work weeks.")
 
     def test_calendar_attendances_working_time_leave(self):
         """ Only leaves counted as absence are deducted from the calendar attendances. """
+        # From Monday to Friday
         date_from = datetime(2021, 10, 4, tzinfo=UTC)
         date_to = datetime(2021, 10, 9, tzinfo=UTC)
         self.env['resource.calendar.leaves'].create({
