@@ -111,22 +111,22 @@ class HrLeaveEmployeeTypeReport(models.Model):
         return employees_by_work_entry_type
 
     def _get_report_duration(self, work_entry_type, allocations_data, extra_data, target_date):
-        primary_unit = 'hours' if work_entry_type.unit_of_measure == 'hour' else 'days'
-        secondary_unit = 'days' if primary_unit == 'hours' else 'hours'
-        allocated = {'days': 0.0, 'hours': 0.0}
-        left = {'days': 0.0, 'hours': 0.0}
+        primary_unit = 'hour' if work_entry_type.unit_of_measure == 'hour' else 'day'
+        secondary_unit = 'day' if primary_unit == 'hour' else 'hour'
+        allocated = {'day': 0.0, 'hour': 0.0}
+        left = {'day': 0.0, 'hour': 0.0}
         for allocation, data in allocations_data.items():
             if not allocation:
                 continue
             if allocation.date_from > target_date or (allocation.date_to and allocation.date_to < target_date):
                 continue
-            allocated['days'] += allocation.number_of_days
-            allocated['hours'] += allocation.number_of_hours
+            allocated['day'] += allocation.number_of_days
+            allocated['hour'] += allocation.number_of_hours
             left[primary_unit] += data[f'{primary_unit}_virtual_remaining_leaves']
-            left[secondary_unit] += data[f'{secondary_unit}_remaining']
+            left[secondary_unit] += data[f'{secondary_unit}_virtual_remaining_leaves']
         if work_entry_type.allows_negative:
             left[primary_unit] -= sum(excess['amount'] for excess in extra_data['excess_days'].values())
-        return allocated['days'], allocated['hours'], left['days'], left['hours']
+        return allocated['day'], allocated['hour'], left['day'], left['hour']
 
     def _generate_report_query(self, report_records):
         if not report_records:
