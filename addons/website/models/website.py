@@ -1507,17 +1507,25 @@ class Website(models.CachedModel):
         :param enable: list of views/assets keys to enable
         :param disable: list of views/assets keys to disable
         :param is_view_data: True = "ir.ui.view", False = "ir.asset"
-        :param reset_view_arch: restore the default template after disabling
+        :param reset_view_arch: restore the default template of the views
+            being disabled
+        :return: ids of the views whose arch was reset, so that the editor can
+            discard its pending changes on them instead of saving them back
+        :rtype: list[int]
         """
+        reset_view_ids = []
         if disable:
             records = self._get_customize_data(disable, is_view_data).filtered('active')
             if reset_view_arch:
+                reset_view_ids = records.ids
                 records.reset_arch(mode='hard')
             records.write({'active': False})
 
         if enable:
             records = self._get_customize_data(enable, is_view_data)
             records.filtered(lambda x: not x.active).write({'active': True})
+
+        return reset_view_ids
 
     @api.model
     def new_page(self, name=False, add_menu=False, template='website.default_page', ispage=True, namespace=None, page_values=None, menu_values=None, sections_arch=None, page_title=None):

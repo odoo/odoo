@@ -1963,9 +1963,13 @@ class Website(Home):
         :param is_view_data: True = "ir.ui.view", False = "ir.asset"
         :param enable: list of views/assets keys to enable
         :param disable: list of views/assets keys to disable
-        :param reset_view_arch: restore the default template after disabling
+        :param reset_view_arch: restore the default template of the views
+            being disabled
+        :return: ids of the views whose arch was reset, so that the editor can
+            discard its pending changes on them instead of saving them back
+        :rtype: list[int]
         """
-        self.env.website._toggle_customize_data(
+        return self.env.website._toggle_customize_data(
             enable=enable,
             disable=disable,
             is_view_data=is_view_data,
