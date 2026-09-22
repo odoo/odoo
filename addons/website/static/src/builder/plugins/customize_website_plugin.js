@@ -47,7 +47,13 @@ export const NO_IMAGE_SELECTION = Symbol.for("NoImageSelection");
 
 export class CustomizeWebsitePlugin extends Plugin {
     static id = "customizeWebsite";
-    static dependencies = ["builderActions", "domObserver", "savePlugin", "edit_interaction", "websiteBridge"];
+    static dependencies = [
+        "builderActions",
+        "domObserver",
+        "savePlugin",
+        "edit_interaction",
+        "websiteBridge",
+    ];
     static shared = [
         "customizeWebsiteColors",
         "customizeWebsiteVariables",
@@ -394,7 +400,7 @@ export class CustomizeWebsitePlugin extends Plugin {
                 "ir.ui.view",
                 "render_public_asset",
                 [`${key}`, {}],
-                { context: this.dependencies.websiteBridge.getWebsiteContextLang() },
+                { context: this.dependencies.websiteBridge.getWebsiteContextLang() }
             );
         }
         return this.getTemplateKey(key);
@@ -681,7 +687,7 @@ export class BodyBgPositionOverlayAction extends BuilderAction {
 
 export class WebsiteConfigAction extends BuilderAction {
     static id = "websiteConfig";
-    static dependencies = ["builderActions", "customizeWebsite"];
+    static dependencies = ["builderActions", "customizeWebsite", "domObserver"];
     setup() {
         this.reload = {};
         this.preview = false;
@@ -853,7 +859,26 @@ export class WebsiteConfigAction extends BuilderAction {
                     disable: [...aggregatedToDisable],
                     reset_view_arch: shouldReset,
                 })
-                    .then(() => Promise.all(defs.map((def) => def.resolve())))
+                    .then((resetViewIds) => {
+                        // The pending changes are saved after this call (before
+                        // the reload): drop the ones made on the views that
+                        // were just reset, otherwise they would be written back
+                        // on those views and show again once re-enabled.
+                        if (resetViewIds?.length) {
+                            const selector = resetViewIds
+                                .map(
+                                    (id) =>
+                                        `[data-oe-model="ir.ui.view"][data-oe-id="${id}"].o_dirty`
+                                )
+                                .join(", ");
+                            this.dependencies.domObserver.ignore(() => {
+                                for (const dirtyEl of this.editable.querySelectorAll(selector)) {
+                                    dirtyEl.classList.remove("o_dirty");
+                                }
+                            });
+                        }
+                        return Promise.all(defs.map((def) => def.resolve()));
+                    })
                     .catch(() => Promise.all(defs.map((def) => def.reject())));
             }
         }, 0);
