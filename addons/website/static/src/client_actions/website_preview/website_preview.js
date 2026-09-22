@@ -36,6 +36,51 @@ class BlockPreview extends Component {
     static props = {};
 }
 
+const STYLESHEET_SELECTOR = 'link[rel="stylesheet"], style';
+
+/** Css text of the stylesheets already read, by URL. */
+const cssTextCache = new Map();
+
+/**
+ * Returns the rules of `sheet` as css text.
+ *
+ * @param {CSSStyleSheet|null} sheet
+ * @returns {string|undefined}
+ */
+function getCssText(sheet) {
+    if (cssTextCache.has(sheet?.href)) {
+        return cssTextCache.get(sheet.href);
+    }
+    let cssText;
+    try {
+        cssText = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
+    } catch {
+        return;
+    }
+    if (sheet.href) {
+        cssTextCache.set(sheet.href, cssText);
+    }
+    return cssText;
+}
+
+/**
+ * Replaces the stylesheets of `htmlCloneEl` by their rules.
+ *
+ * @param {Document} doc the document `htmlCloneEl` was cloned from
+ * @param {HTMLElement} htmlCloneEl
+ */
+function inlineStyleSheets(doc, htmlCloneEl) {
+    const cloneEls = [...htmlCloneEl.querySelectorAll(STYLESHEET_SELECTOR)];
+    [...doc.querySelectorAll(STYLESHEET_SELECTOR)].forEach((styleEl, index) => {
+        const cssText = getCssText(styleEl.sheet);
+        if (cssText !== undefined) {
+            const inlineStyleEl = doc.createElement("style");
+            inlineStyleEl.textContent = cssText;
+            cloneEls[index].replaceWith(inlineStyleEl);
+        }
+    });
+}
+
 export class WebsitePreview extends Component {
     static template = "website.WebsitePreview";
     static components = {
@@ -525,7 +570,9 @@ export class WebsitePreview extends Component {
         const websiteDoc = this.iframe.el?.contentDocument;
         const fallbackDoc = this.iframefallback.el?.contentDocument;
         if (!this.websiteContext.edition && websiteDoc && fallbackDoc) {
-            fallbackDoc.documentElement.replaceWith(websiteDoc.documentElement.cloneNode(true));
+            const htmlCloneEl = websiteDoc.documentElement.cloneNode(true);
+            inlineStyleSheets(websiteDoc, htmlCloneEl);
+            fallbackDoc.documentElement.replaceWith(htmlCloneEl);
             this.iframefallback.el.classList.remove("d-none");
             getScrollingElement(fallbackDoc).scrollTop = getScrollingElement(websiteDoc).scrollTop;
             this._cleanIframeFallback();
