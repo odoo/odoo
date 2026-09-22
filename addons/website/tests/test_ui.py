@@ -771,6 +771,19 @@ class TestUi(HttpCaseWithWebsiteUser):
     def test_hiding_sidebar_header(self):
         self.start_tour(self.env['website'].get_client_action_url("/", True), "hide_sidebar_header", login="admin")
 
+    def test_header_text_element_reset(self):
+        self.start_tour(self.env["website"].get_client_action_url("/", True), "header_text_element_reset", login="admin")
+        views = self.env['ir.ui.view'].with_context(active_test=False).search([
+            ('key', '=', 'website.header_text_element'),
+        ])
+        specific_view = views.filtered('website_id')
+        self.assertTrue(specific_view, "Hiding the element should create a website-specific view")
+        self.assertFalse(specific_view.active, "The header text element should be hidden")
+        self.assertFalse(
+            any('EDITED' in arch for arch in views.mapped('arch_db')),
+            "The pending changes should not be saved on the reset view",
+        )
+
     def test_website_edit_megamenu_visibility(self):
         self.start_tour(self.env['website'].get_client_action_url("/", True), 'edit_megamenu_visibility', login='admin')
 
