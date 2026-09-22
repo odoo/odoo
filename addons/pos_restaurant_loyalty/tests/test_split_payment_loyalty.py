@@ -90,3 +90,33 @@ class TestSplitPaymentLoyalty(TestPointOfSaleHttpCommon):
         program = self._create_program('next_order_coupons', 'future', reward_point_mode='order', minimum_amount=40)
         origin, _shares = self._split_bill()
         self.assertEqual(program.coupon_ids.source_pos_order_id, origin)
+
+    def test_split_payment_refund_reverses_the_points_of_the_whole_table(self):
+        """ Carol earned 49 points: a refund never takes back more than that. """
+        def refund(lines):
+            order = self.env['pos.order'].create({
+                'session_id': self.main_pos_config.current_session_id.id,
+                'partner_id': self.carol.id,
+                'is_refund': True,
+                'lines': [Command.create({
+                    'product_id': line.product_id.id,
+                    'qty': -line.qty,
+                    'price_unit': line.price_unit,
+                    'price_subtotal': line.price_subtotal,
+                    'price_subtotal_incl': line.price_subtotal_incl,
+                    'refunded_orderline_id': line.id,
+                }) for line in lines],
+                'amount_paid': 0,
+                'amount_return': 0,
+                'amount_tax': 0,
+                'amount_total': 0,
+            })
+            return order._get_refund_reversal_points(program)['issued']
+
+        program = self._create_program('loyalty', 'both', reward_point_mode='money')
+        origin, shares = self._split_bill()
+        burgers, wine, split_payment = origin.lines
+        self.assertAlmostEqual(refund(burgers + wine), -49)
+        self.assertAlmostEqual(refund(burgers + wine + split_payment), -49)
+        self.assertAlmostEqual(refund(burgers), -24)
+        self.assertAlmostEqual(refund(shares.lines), 0)

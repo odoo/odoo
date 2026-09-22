@@ -293,6 +293,13 @@ class PosOrder(models.Model):
 
         return attachments
 
+    def _counts_for_refund_reversal(self, line):
+        """
+        Whether a line participates in the refund reversal computations at all.
+        mirror of *static/src/app/models/loyalty_program.js* LoyaltyProgram._countsForRefundReversal
+        """
+        return not line.is_reward_line and not line.card_id and not line._is_tip_line()
+
     def _get_refund_reversal_points(self, program):
         """
         Points to reverse for `program` on this refund order, proportional to the
@@ -301,8 +308,8 @@ class PosOrder(models.Model):
         """
         self.ensure_one()
         refund_lines = self.lines.filtered(
-            lambda l: l.refunded_orderline_id and not l.is_reward_line and not l._is_tip_line()
-            and not (l.card_id or l.refunded_orderline_id.card_id)
+            lambda l: l.refunded_orderline_id and not l.refunded_orderline_id.card_id
+            and self._counts_for_refund_reversal(l)
         )
         if not refund_lines:
             return {'issued': 0.0, 'used': 0.0}
@@ -321,7 +328,7 @@ class PosOrder(models.Model):
             ])
             origin_base = sum(
                 origin_order.lines
-                .filtered(lambda l: not l.is_reward_line and not l.card_id and not l._is_tip_line())
+                .filtered(self._counts_for_refund_reversal)
                 .mapped('price_subtotal_incl')
             )
             if not origin_base:

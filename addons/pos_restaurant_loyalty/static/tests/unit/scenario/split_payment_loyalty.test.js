@@ -217,6 +217,41 @@ describe("SplitPayment - Loyalty", () => {
         expect(originOrder.state).toBe("paid");
     });
 
+    test("Refund: the points are reversed on the whole table, not on the remaining amount", async () => {
+        await Utils.clickTable("1");
+        await Utils.clickDisplayedProduct(productA20);
+        await Utils.clickDisplayedProduct(productB25);
+        const originOrder = store.getOrder();
+        originOrder.setPartner(partner);
+        await animationFrame();
+        await Utils.clickPayButton();
+        const splitOrder = await splitAndPayShare(store, originOrder, "30");
+        await Utils.clickPaymentMethod("Card");
+        await Utils.clickValidatePayment();
+        expect(round2(originOrder.priceIncl)).toBe(7);
+
+        const loyalty = store.models["loyalty.program"].get(LOYALTY_ID);
+        const getReversedPoints = (lines) => {
+            const refund = store.createNewOrder({ is_refund: true });
+            for (const line of lines) {
+                store.models["pos.order.line"].create({
+                    order_id: refund,
+                    product_id: line.product_id,
+                    price_unit: line.price_unit,
+                    tax_ids: line.tax_ids,
+                    qty: -line.getQuantity(),
+                    refunded_orderline_id: line,
+                });
+            }
+            return round2(loyalty.getEarnedPoints(refund));
+        };
+        const dishes = originOrder.nonSplitPaymentLines;
+        expect(getReversedPoints(dishes)).toBe(-37);
+        expect(getReversedPoints(originOrder.lines)).toBe(-37);
+        expect(getReversedPoints([dishes[0]])).toBe(-12);
+        expect(getReversedPoints(splitOrder.lines)).toBe(0);
+    });
+
     test("Promotion: the split lines never break the minimums of the origin order", async () => {
         deactivateAllProgramsExcept(store, [PROMOTION_ID]);
         await Utils.clickTable("1");

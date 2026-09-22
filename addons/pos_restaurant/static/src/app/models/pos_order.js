@@ -232,6 +232,10 @@ patch(PosOrder.prototype, {
         return this.lines.filter((line) => !line.isSplitPaymentLine);
     },
 
+    _isItemCountExcludedLine(line) {
+        return super._isItemCountExcludedLine(line) || line.isSplitPaymentLine;
+    },
+
     get amountAlreadySplitPaid() {
         return -this.splitPaymentLines.reduce((acc, line) => acc + line.priceIncl, 0);
     },

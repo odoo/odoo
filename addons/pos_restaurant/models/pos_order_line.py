@@ -11,3 +11,7 @@ class PosOrderLine(models.Model):
     def _load_pos_data_fields(self, config):
         result = super()._load_pos_data_fields(config)
         return result + ["course_id"]
+
+    def _is_split_payment_line(self):
+        self.ensure_one()
+        return self.product_id == self.order_id.config_id.split_payment_product_id

@@ -43,4 +43,8 @@ patch(PosOrderline.prototype, {
     isServiceFeeApplicable() {
         return super.isServiceFeeApplicable(...arguments) && !this.isSplitPaymentLine;
     },
+
+    isGlobalDiscountApplicable() {
+        return super.isGlobalDiscountApplicable(...arguments) && !this.isSplitPaymentLine;
+    },
 });

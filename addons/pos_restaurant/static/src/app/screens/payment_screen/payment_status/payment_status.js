@@ -40,6 +40,10 @@ patch(PaymentScreenStatus.prototype, {
         this.pos.removeOrder(floatingOrder, false);
     },
 
+    get isSplitAndPayVisible() {
+        return this.pos.config.module_pos_restaurant && this.order.remainingDueAmount > 0;
+    },
+
     get isSplitAndPayDisabled() {
         const order = this.order;
         const hasValidatedPartialPayment =

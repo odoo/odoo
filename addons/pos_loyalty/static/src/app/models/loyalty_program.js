@@ -25,6 +25,22 @@ export class LoyaltyProgram extends Base {
     }
 
     /**
+     * Whether a line participates in the refund reversal computations at all.
+     * mirror of *models/pos_order.py* PosOrder._counts_for_refund_reversal
+     * @param {object} line
+     * @returns {boolean}
+     */
+    _countsForRefundReversal(line) {
+        return (
+            !line.is_reward_line &&
+            !line.isTipLine() &&
+            !line.payment_program_id &&
+            !line.card_id &&
+            !line.refunded_orderline_id?.card_id
+        );
+    }
+
+    /**
      * Reverse what the refunded lines' original order earned and spent for this
      * program, in proportion to the refunded amount.
      * mirror of *models/pos_order.py* PosOrder._get_refund_reversal_points
@@ -32,17 +48,10 @@ export class LoyaltyProgram extends Base {
      * @returns {{issued: number, used: number}} the (negative) points to reverse
      */
     _getRefundReversalPoints(order) {
-        const isTopupLine = (line) =>
-            line.payment_program_id || line.card_id || line.refunded_orderline_id?.card_id;
         const linesByOrigin = new Map();
         for (const line of order.getOrderlines()) {
             const originLine = line.refunded_orderline_id;
-            if (
-                line.is_reward_line ||
-                line.isTipLine() ||
-                isTopupLine(line) ||
-                !originLine?.order_id
-            ) {
+            if (!this._countsForRefundReversal(line) || !originLine?.order_id) {
                 continue;
             }
             const group = linesByOrigin.get(originLine.order_id) || [];
@@ -54,7 +63,7 @@ export class LoyaltyProgram extends Base {
         for (const [originOrder, refundLines] of linesByOrigin) {
             const originBase = originOrder
                 .getOrderlines()
-                .filter((line) => !line.is_reward_line && !line.isTipLine() && !isTopupLine(line))
+                .filter((line) => this._countsForRefundReversal(line))
                 .reduce((total, line) => total + line.linePriceTaxIncluded, 0);
             if (!originBase) {
                 continue;

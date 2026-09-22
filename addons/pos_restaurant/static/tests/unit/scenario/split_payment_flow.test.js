@@ -215,6 +215,9 @@ describe("SplitPayment", () => {
             9002: { base: 2, tax: 0.5 },
         });
 
+        expect(floatingOrder.totalItemQuantity).toBe(0);
+        expect(originOrder.totalItemQuantity).toBe(2);
+
         expect(originOrder.state).toBe("draft");
         expect(originOrder.payment_ids.length).toBe(0);
         expect(originOrder.priceIncl).toBe(33.3);
