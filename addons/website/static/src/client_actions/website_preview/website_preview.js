@@ -36,6 +36,27 @@ class BlockPreview extends Component {
     static props = {};
 }
 
+/**
+ * Makes `targetEl` carry exactly the attributes of `sourceEl`.
+ *
+ * @param {HTMLElement} sourceEl
+ * @param {HTMLElement} targetEl
+ */
+function replaceAttributes(sourceEl, targetEl) {
+    targetEl.getAttributeNames().forEach((name) => targetEl.removeAttribute(name));
+    [...sourceEl.attributes].forEach(({ name, value }) => targetEl.setAttribute(name, value));
+}
+
+/**
+ * Returns the URL of the `web.assets_frontend` stylesheet of `doc`, if any.
+ *
+ * @param {Document} doc
+ * @returns {string|undefined}
+ */
+function getFrontendStylesHref(doc) {
+    return doc.head?.querySelector('link[rel="stylesheet"][href*="web.assets_frontend"]')?.href;
+}
+
 export class WebsitePreview extends Component {
     static template = "website.WebsitePreview";
     static components = {
@@ -492,7 +513,15 @@ export class WebsitePreview extends Component {
         this.iframe.el.contentDocument.addEventListener('keyup', ev => {
             this.iframe.el.dispatchEvent(new KeyboardEvent('keyup', ev));
         });
-        this.iframefallback.el?.contentDocument.documentElement.replaceChildren();
+        const fallbackDoc = this.iframefallback.el?.contentDocument;
+        if (fallbackDoc) {
+            fallbackDoc.body.replaceChildren();
+            const pageHref = getFrontendStylesHref(this.iframe.el.contentDocument);
+            const fallbackHref = getFrontendStylesHref(fallbackDoc);
+            if (pageHref && fallbackHref && pageHref !== fallbackHref) {
+                this.iframefallback.el.src = this.iframeFallbackUrl;
+            }
+        }
     }
 
     /**
@@ -514,6 +543,20 @@ export class WebsitePreview extends Component {
         browser.localStorage.setItem("ace_editor_width", width);
     }
 
+    /**
+     * Tells whether the stylesheets the fallback iframe loaded still cover the
+     * page being left, i.e. whether the asset bundles kept the same URLs.
+     *
+     * @private
+     * @param {Document} websiteDoc the page being left
+     * @param {Document} fallbackDoc the fallback iframe's document
+     * @returns {boolean}
+     */
+    _hasIframeFallbackStyles(websiteDoc, fallbackDoc) {
+        const fallbackHref = getFrontendStylesHref(fallbackDoc);
+        return !!fallbackHref && fallbackHref === getFrontendStylesHref(websiteDoc);
+    }
+
     _onPageUnload() {
         this.iframe.el.setAttribute('is-ready', 'false');
         // Before leaving the iframe, its content is replicated on an
@@ -525,10 +568,20 @@ export class WebsitePreview extends Component {
         const websiteDoc = this.iframe.el?.contentDocument;
         const fallbackDoc = this.iframefallback.el?.contentDocument;
         if (!this.websiteContext.edition && websiteDoc && fallbackDoc) {
-            fallbackDoc.documentElement.replaceWith(websiteDoc.documentElement.cloneNode(true));
-            this.iframefallback.el.classList.remove("d-none");
-            getScrollingElement(fallbackDoc).scrollTop = getScrollingElement(websiteDoc).scrollTop;
-            this._cleanIframeFallback();
+            if (this._hasIframeFallbackStyles(websiteDoc, fallbackDoc)) {
+                replaceAttributes(websiteDoc.documentElement, fallbackDoc.documentElement);
+                const fallbackLinkEls = fallbackDoc.head.querySelectorAll('link[rel="stylesheet"]');
+                const fallbackHrefs = new Set([...fallbackLinkEls].map(linkEl => linkEl.href));
+                for (const linkEl of websiteDoc.head.querySelectorAll('link[rel="stylesheet"]')) {
+                    if (!fallbackHrefs.has(linkEl.href)) {
+                        fallbackDoc.head.append(linkEl.cloneNode(true));
+                    }
+                }
+                fallbackDoc.body.replaceWith(websiteDoc.body.cloneNode(true));
+                this.iframefallback.el.classList.remove("d-none");
+                getScrollingElement(fallbackDoc).scrollTop = getScrollingElement(websiteDoc).scrollTop;
+                this._cleanIframeFallback();
+            }
         }
     }
     _onPageHide() {
