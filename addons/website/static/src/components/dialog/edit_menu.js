@@ -154,7 +154,7 @@ export class MenuDialog extends Component {
     }
 }
 
-class MenuRow extends Component {
+export class MenuRow extends Component {
     static template = "website.MenuRow";
     props = useProps({
         menu: t.object(),
@@ -174,8 +174,8 @@ class MenuRow extends Component {
         this.props.delete(this.props.menu.fields["id"]);
     }
 
-    createPage() {
-        this.props.createPage(this.props.menu.fields["id"]);
+    createPage(options) {
+        this.props.createPage(this.props.menu.fields["id"], options);
     }
 }
 
@@ -408,11 +408,11 @@ export class EditMenuDialog extends Component {
         }
     }
 
-    async createPage(id) {
+    getAddPageDialogProps(id, _options) {
         const menu = this.map.get(id);
         let url = menu.fields["url"];
         url = url.startsWith("/") ? url : "/" + url;
-        this.dialogs.add(AddPageDialog, {
+        return {
             onAddPage: ({ createdUrl }) => {
                 if (createdUrl) {
                     menu.fields["url"] = createdUrl;
@@ -423,6 +423,10 @@ export class EditMenuDialog extends Component {
             forcedURL: url,
             goToPage: !this.props.save,
             pageTitle: menu.fields["name"],
-        });
+        };
+    }
+
+    async createPage(id, options = {}) {
+        this.dialogs.add(AddPageDialog, this.getAddPageDialogProps(id, options));
     }
 }
