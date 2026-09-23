@@ -23,6 +23,9 @@ RECEIPT WITHOUT FISCAL VALUE when not, and tracks ETA state per-order.
         'point_of_sale._assets_pos': [
             'l10n_eg_edi_pos/static/src/**/*',
         ],
+        'web.assets_unit_tests': [
+            'l10n_eg_edi_pos/static/tests/unit/**/*',
+        ],
     },
     'auto_install': True,
 }
