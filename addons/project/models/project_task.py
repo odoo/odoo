@@ -329,7 +329,7 @@ class Task(models.Model):
 
     @property
     def SELF_WRITABLE_FIELDS(self):
-        return PROJECT_TASK_WRITABLE_FIELDS
+        return set(PROJECT_TASK_WRITABLE_FIELDS)
 
     @api.depends('parent_id.project_id')
     def _compute_project_id(self):
