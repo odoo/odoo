@@ -10,6 +10,8 @@ IN_TAN_RE = re.compile(r'[A-Z]{4}[0-9]{5}[A-Z]')
 NON_DIGIT_RE = re.compile(r'\D')
 # AE TIN: 10-digit
 AE_TIN_RE = re.compile(r'\d{10}')
+# BD TIN: 12-digit
+BD_TIN_RE = re.compile(r'\d{12}')
 # KVK: 8-digit
 NL_KVK_RE = re.compile(r'\d{8}')
 # OIN: 20-digit
@@ -37,6 +39,14 @@ def ae_tin_validate(value):
     if not AE_TIN_RE.fullmatch(value):
         raise InvalidFormat()
     return value
+
+
+def bd_tin_validate(value):
+    """Normalize and validate a Bangladeshi TIN (12 digits, written 1234-5678-9012)."""
+    value = value.replace('-', '').replace(' ', '')
+    if not BD_TIN_RE.fullmatch(value):
+        raise InvalidFormat()
+    return f'{value[:4]}-{value[4:8]}-{value[8:]}'
 
 
 def in_tan_validate(value):

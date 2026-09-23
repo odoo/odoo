@@ -23,6 +23,7 @@ from odoo.tools.translate import LazyGettext, LazyTranslate
 from odoo.tools.partner_identifier_validation import (
     NON_DIGIT_RE,
     ae_tin_validate,
+    bd_tin_validate,
     in_tan_validate,
     nl_kvk_validate,
     nl_oin_validate,
@@ -101,6 +102,14 @@ TIN_METADATA = {
         'scheme': '9924',
         'category': 'VAT',
         'countries': ['BA'],
+    },
+    'BD_BIN': {
+        'sequence': 10,
+        'label': _lt('BIN'),
+        'help': _lt('Bangladeshi Business Identification Number, 13 digits.'),
+        'placeholder': '123456789-0101',
+        'category': 'VAT',
+        'countries': ['BD'],
     },
     'BE_VAT': {
         'scheme': '9925',
@@ -521,6 +530,15 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'category': 'EN',
         'validation_function': au_acn.validate,
         'countries': ['AU'],
+    },
+    'BD_TIN': {
+        'sequence': 20,
+        'label': _lt('TIN'),
+        'help': _lt('Bangladeshi Taxpayer Identification Number (e-TIN), 12 digits.'),
+        'placeholder': '1234-5678-9012',
+        'category': 'TIN',
+        'validation_function': bd_tin_validate,
+        'countries': ['BD'],
     },
     'BE_CN': {
         'sequence': 100,
