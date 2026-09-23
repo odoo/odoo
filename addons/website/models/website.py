@@ -1934,32 +1934,45 @@ class Website(models.Model):
             html_fields.append((model_name, field_name))
         return html_fields
 
+    def _get_snippet_occurrences(self, html_fields):
+        """Fetch all snippet tags dropped in the HTML fields."""
+        snippet_occurrences = defaultdict(list)
+        if not html_fields:
+            return snippet_occurrences
+
+        html_fields = [(self.env[model_name], field_name) for model_name, field_name in html_fields]
+        self.env.cr.execute(SQL(" UNION ").join(
+            SQL(
+                "SELECT regexp_matches(%s, %s, 'g') FROM %s WHERE strpos(%s, %s) > 0",
+                field := model._field_to_sql(model._table, field_name),
+                '<([^>]*data-snippet="([^"]+)"[^>]*)>',
+                SQL.identifier(model._table),
+                field,
+                'data-snippet="',
+            )
+            for model, field_name in html_fields
+        ))
+        for (occurrence,) in self.env.cr.fetchall():
+            tag, snippet_id = occurrence
+            snippet_occurrences[snippet_id].append(tag)
+        return snippet_occurrences
+
     def _is_snippet_used(self, snippet_module, snippet_id, asset_version, asset_type, html_fields):
-        snippet_occurences = []
         # Check snippet template definition to avoid disabling its related assets.
         # This special case is needed because snippet template definitions do not
         # have a `data-snippet` attribute (which is added during drag&drop).
         snippet_template_html = self.env['ir.qweb']._render(f'{snippet_module}.{snippet_id}', raise_if_not_found=False)
         if snippet_template_html:
-            match = re.search('<([^>]*class="[^>]*)>', snippet_template_html)
-            snippet_occurences.append(match.group())
+            match = re.search(r'<([^>]*class="[^>]*)>', snippet_template_html)
+            if match and self._check_snippet_used([match.group()], asset_type, asset_version):
+                return True
 
-        if self._check_snippet_used(snippet_occurences, asset_type, asset_version):
-            return True
-
-        html_fields = [(self.env[model_name], field_name) for model_name, field_name in html_fields]
-        # As well as every snippet dropped in html fields
-        self.env.cr.execute(SQL(" UNION ").join(
-            SQL("SELECT regexp_matches(%s, %s, 'g') FROM %s",
-                model._field_to_sql(model._table, field_name),
-                f'<([^>]*data-snippet="{snippet_id}"[^>]*)>',
-                SQL.identifier(model._table)
-            )
-            for model, field_name in html_fields
-        ))
-
-        snippet_occurences = [r[0][0] for r in self.env.cr.fetchall()]
-        return self._check_snippet_used(snippet_occurences, asset_type, asset_version)
+        snippet_occurrences = self.env.context.get('snippet_occurrences')
+        if snippet_occurrences is None:
+            snippet_occurrences = self._get_snippet_occurrences(html_fields)
+        return self._check_snippet_used(
+            snippet_occurrences.get(snippet_id, []), asset_type, asset_version,
+        )
 
     def _check_snippet_used(self, snippet_occurences, asset_type, asset_version):
         for snippet in snippet_occurences:
@@ -1987,6 +2000,7 @@ class Website(models.Model):
         # regex will match /module/static/[.../]/snippets/snippet_id/XXX[_variable].asset_type
         # _variable is not kept since only module, snippet_id, asset_version (XXX), asset_type are relevant
         html_fields = self._get_html_fields()
+        self = self.with_context(snippet_occurrences=self._get_snippet_occurrences(html_fields))  # noqa: PLW0642
         snippet_used = {}
         for snippet_asset in snippet_assets:
             match = snippet_re.match(snippet_asset.path)
