@@ -52,6 +52,7 @@ EU_EXTRA_VAT_CODES = frozendict({
 })
 EU_EXTRA_VAT_CODES_INV = frozendict({v: k for k, v in EU_EXTRA_VAT_CODES.items()})
 
+BD_VAT = re.compile(r'\d{13}')
 PK_VAT = re.compile(r'[a-zA-Z\d]{7,8}|\d{13}')
 
 # Countries where a national tax ID is also accepted in the VAT field
@@ -64,6 +65,7 @@ _ref_vat = frozendict({
     'ar': '20055361682',
     'at': 'ATU12345675',
     'au': '83 914 571 673',
+    'bd': '123456789-0101',
     'be': 'BE0477472701',
     'bg': 'BG1234567892',
     'br': _lt('either 11 digits for CPF or 14 characters for CNPJ'),
@@ -1965,6 +1967,10 @@ class ResPartner(models.Model):
         number = split_vat(vat, default_country_code='al')[1]
         return len(number) == 10 and self._check_vat_al_re.match(number)
 
+    def check_vat_bd(self, vat):
+        # BIN: 13 digits, written 123456789-0101 (9-digit base + 4-digit branch).
+        return bool(BD_VAT.fullmatch((vat or '').replace('-', '').replace(' ', '')))
+
     # Minimal regex matching similar to stdnum
     # Derived from https://github.com/arthurdejong/python-stdnum/commit/d3ec3bd7fefe0d0a708b6594a66de28777eb9b8d
     __check_vat_br_re = re.compile(r'^[\dA-Z]+$')
@@ -2402,6 +2408,12 @@ class ResPartner(models.Model):
         stdnum_vat_format = stdnum.util.get_cc_module('al', 'nipt').compact
         vat_number = stdnum_vat_format(vat_number)
         return f'{vat_prefix}{vat_number}'
+
+    def format_vat_bd(self, vat):
+        vat = (vat or '').replace('-', '').replace(' ', '')
+        if BD_VAT.fullmatch(vat):
+            return f'{vat[:9]}-{vat[9:]}'
+        return vat
 
     def format_vat_ca(self, vat):
         """Normalize the case of a Canadian Business Number (BN).
