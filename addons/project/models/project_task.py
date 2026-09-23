@@ -290,7 +290,7 @@ class Task(models.Model):
 
     @property
     def SELF_WRITABLE_FIELDS(self):
-        return PROJECT_TASK_WRITABLE_FIELDS
+        return set(PROJECT_TASK_WRITABLE_FIELDS)
 
     @api.depends('project_id.analytic_account_id')
     def _compute_analytic_account_id(self):
