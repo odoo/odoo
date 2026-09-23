@@ -698,6 +698,11 @@ class StockPickingType(models.Model):
         }
         return code_names.get(self.code)
 
+    def _should_show_reserved_lots(self):
+        # overwritten in enterprise
+        self.ensure_one()
+        return True
+
     # ===== Batch business methods =====
 
     def _is_auto_batch_grouped(self):
