@@ -651,7 +651,7 @@ describe("popover should show link preview", () => {
             link_preview_name: "Task name | Project name",
         }));
         onRpc("/odoo/project/1/tasks/8", () => "");
-        const { editor } = await setupEditor(`<p>[]</p>`, {
+        const { editor } = await setupEditor(`<p>[]<br></p>`, {
             config: {
                 allowStripDomain: false,
             },
