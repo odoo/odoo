@@ -10,6 +10,7 @@ from dateutil.relativedelta import relativedelta, weekdays
 
 from odoo import api, fields, models
 from odoo.addons.base.models.res_partner import _tz_get
+from odoo.fields import Domain
 from odoo.tools import get_lang, babel_locale_parse
 from odoo.tools.intervals import Intervals
 from odoo.tools.date_utils import localized, sum_intervals, to_timezone, weeknumber
@@ -68,6 +69,17 @@ class ResourceResource(models.Model):
         'CHECK(time_efficiency>0)',
         'Time efficiency must be strictly positive',
     )
+
+    @api.model
+    def name_search(self, name='', domain=None, operator='ilike', limit=100):
+        """ Moves the current user's resources first in the result. """
+        domain = Domain(domain or Domain.TRUE)
+        own = super().name_search(name, domain & Domain('user_id', '=', self.env.uid), operator, limit)
+        if limit is not None:
+            limit -= len(own)
+            if limit <= 0:
+                return own
+        return own + super().name_search(name, domain & Domain('user_id', '!=', self.env.uid), operator, limit)
 
     @api.depends('user_id')
     def _compute_avatar_128(self):
