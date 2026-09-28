@@ -3,7 +3,7 @@ import { ProductProduct } from "@point_of_sale/../tests/unit/data/product_produc
 
 patch(ProductProduct.prototype, {
     _load_pos_data_fields() {
-        return [...super._load_pos_data_fields(), "self_order_available"];
+        return [...super._load_pos_data_fields(), "self_order_available", "image_128"];
     },
 
     _load_pos_self_data_read(records) {

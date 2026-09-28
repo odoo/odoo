@@ -3,7 +3,6 @@
     <t t-name="pos_self_order.ProductCard">
         <t t-set="product" t-value="this.props.product" />
         <t t-set="snoozed" t-value="this.isSnoozed()" />
-        <t t-set="productTmpl" t-value="this.productTmpl" />
         <article
             class="o_self_product_card position-relative d-flex flex-row-reverse flex-lg-column align-items-start cursor-pointer"
             t-on-click="(evt) => this.selectProduct(evt.target)"
@@ -11,8 +10,8 @@
             t-attf-class="{{this.props.class}}"
             role="button"
         >
-            <div t-att-class="{'d-none d-lg-block': !product.showProductImageInSelf}" class="product_img ratio ratio-1x1 w-lg-100 flex-shrink-0 ms-2 ms-lg-0">
-                <img class="o_self_product_card_img object-fit-scale rounded-4 pe-0" t-attf-src="/web/image/product.template/#{productTmpl.id}/image_512?unique=#{productTmpl.write_date}" loading="lazy"/>
+            <div class="product_img ratio ratio-1x1 w-lg-100 flex-shrink-0 ms-2 ms-lg-0">
+                <img class="o_self_product_card_img object-fit-scale rounded-4 pe-0" t-att-src="product.selfImageUrl" loading="lazy"/>
             </div>
             <div class="d-flex flex-column w-100 mt-lg-2 mt-kiosk-p-3 gap-lg-1 text-lg-center align-items-lg-center flex-grow-1">
                 <!-- Product Name -->
