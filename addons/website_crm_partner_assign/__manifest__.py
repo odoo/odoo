@@ -39,11 +39,13 @@ The automatic assignment is figured from the weight of partner levels and the ge
     'assets': {
         'web.assets_frontend': [
             'website_crm_partner_assign/static/src/interactions/**/*',
+            ('remove', 'website_crm_partner_assign/static/src/interactions/crm_partner_assign_google_maps.edit.js'),
         ],
         'website.website_builder_assets': [
             'website_crm_partner_assign/static/src/website_builder/**/*',
         ],
         'html_builder.assets_inside_builder_iframe': [
+            'website_crm_partner_assign/static/src/interactions/crm_partner_assign_google_maps.edit.js',
             'website_crm_partner_assign/static/src/scss/crm_partner_assign.css',
         ],
     },

@@ -417,6 +417,7 @@ export class ConfigureApiKeyAction extends BuilderAction {
     static dependencies = ["googleMapsOption"];
     setup() {
         this.canTimeout = false;
+        this.preview = false;
     }
     async apply() {
         const apiKey = await this.services.google_maps.getGMapsAPIKey(false);

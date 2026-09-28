@@ -187,7 +187,7 @@ export class GoogleMapsOptionPlugin extends Plugin {
                         });
                         this.shouldRefetchApiKey = false;
                         isInvalidated = true;
-                        this.googleMaps.invalidateGMapsAPIKeyProm();
+                        this.googleMaps.getGMapsAPIKey(true);
                     },
                 },
                 {

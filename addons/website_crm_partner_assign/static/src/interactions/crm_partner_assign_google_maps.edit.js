@@ -2,7 +2,7 @@ import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 
 export class CRMPartnerAssignGoogleMapsEdit extends Interaction {
-	static selector = ".partner_map_view";
+	static selector = ".o_wcrm_map_view";
 	dynamicContent = {
 		_root: {
 			"t-att-class": () => ({ "d-none": false }),

@@ -13,7 +13,7 @@
             <BuilderCheckbox id="'partners_world_map_opt'" action="'websiteConfig'" actionParam="{views: ['website_crm_partner_assign.ref_country']}"/>
         </BuilderRow>
         <BuilderRow label.translate="Google Maps" level="1" t-if="this.isActiveItem('partners_world_map_opt') and !this.state.has_google_maps_api_key">
-            <BuilderButton title.translate="Custom Key" action="'configureApiKey'" preview="false">Custom Key</BuilderButton>
+            <BuilderButton title.translate="Custom Key" action="'configureApiKey'">Custom Key</BuilderButton>
         </BuilderRow>
     </t>
 

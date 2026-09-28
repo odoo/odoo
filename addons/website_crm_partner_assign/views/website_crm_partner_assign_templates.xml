@@ -142,7 +142,7 @@
 
 <template id="ref_country" inherit_id="website_partnership.index" name="World Map" active="False" priority="40">
     <section id="page_top_section" position="inside">
-        <div t-att-class="'ms-2 o_not_editable partner_map_view '  + ('d-none' if not google_maps_api_key else '')">
+        <div t-att-class="'ms-2 o_not_editable o_wcrm_map_view '  + ('d-none' if not google_maps_api_key else '')">
             <div class="btn-group">
                 <button class="btn btn-light border-primary active" aria-label="Grid view" title="Grid view">
                     <i class="oi" data-icon="grid_view" role="img" aria-hidden="true"/>
@@ -153,7 +153,7 @@
                 </button>
             </div>
             <!-- modal for large map -->
-            <div role="dialog" class="modal fade partner_map_modal">
+            <div role="dialog" class="modal fade partner_map_modal" tabindex="-1">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <header class="modal-header">
