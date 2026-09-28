@@ -10,7 +10,7 @@
         </xpath>
         <xpath expr="//span[hasclass('o-mail-MessagingMenuItem-body')]" position="replace">
             <span t-if="this.props.channel?.livechat_status === 'need_help' and this.props.channel?.description" t-att-title="this.hasThreadPreview() ? undefined : this.props.channel.description" t-out="this.props.channel.description"/>
-            <t t-else="">$0</t>
+            <t t-else=""><replace-target/></t>
         </xpath>
     </t>
 </templates>
