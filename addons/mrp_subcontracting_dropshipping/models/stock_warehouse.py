@@ -15,7 +15,7 @@ class StockWarehouse(models.Model):
     def create(self, vals_list):
         res = super().create(vals_list)
         # if new warehouse has resupply enabled, enable global route
-        if any(vals.get('subcontracting_to_resupply', False) for vals in vals_list):
+        if any(vals.get('subcontracting_to_resupply') == 'on_order' for vals in vals_list):
             res.update_global_route_dropship_subcontractor()
         return res
 
@@ -34,7 +34,7 @@ class StockWarehouse(models.Model):
         subcontracting_locations = self._get_subcontracting_locations()
         route_id = self._find_or_create_global_route('stock_dropshipping.route_drop_shipping',
                                            _('Dropship Subcontractor on Order'))
-        warehouses_dropship, warehouses_no_dropship = self.partitioned(lambda w: w.subcontracting_to_resupply and w.active)
+        warehouses_dropship, warehouses_no_dropship = self.partitioned(lambda w: w.subcontracting_to_resupply == 'on_order' and w.active)
         if warehouses_dropship:
             self.env['stock.rule'].with_context(active_test=False).search([
                 ('route_id', '=', route_id.id),
@@ -52,15 +52,20 @@ class StockWarehouse(models.Model):
     def update_global_route_dropship_subcontractor(self):
         route_id = self._find_or_create_global_route('stock_dropshipping.route_drop_shipping',
                                            _('Dropship Subcontractor on Order'))
-        # if route has no pull rules, it means all warehouses have Dropship Subcontractor disabled
-        # Pick type is per company so we need to check rules per company to archive it, however
-        # the route is global so we need to check all rules regardless of company
-        all_rules = route_id.sudo().rule_ids.filtered(lambda r: r.active)
+        # The route is global so we need to check all rules regardless of company. It also holds the
+        # standard dropship rules, so only archive it when none of its rules is active
+        rules = route_id.sudo().with_context(active_test=False).rule_ids
+        active_rules = rules.filtered('active')
+        # Pick type is per company, keep it while a warehouse of the company still resupplies its subcontractors
         for company in self.company_id:
-            company_rules = all_rules.filtered(lambda r: r.company_id == company)
-            company.dropship_subcontractor_pick_type_id.active = bool(company_rules.filtered(lambda r: r.action == 'pull'))
+            company.dropship_subcontractor_pick_type_id.active = bool(self.sudo().search_count([
+                ('company_id', '=', company.id),
+                ('subcontracting_to_resupply', '!=', 'never'),
+            ], limit=1))
 
-        route_id.active = bool(all_rules.filtered(lambda r: r.action == 'pull'))
+        route_id.active = bool(active_rules)
+        # unarchiving the route unarchives all its rules, archive back the ones that were archived
+        (rules - active_rules).action_archive()
 
     def _generate_global_route_rules_values(self):
         rules = super()._generate_global_route_rules_values()
@@ -81,7 +86,7 @@ class StockWarehouse(models.Model):
                     'picking_type_id': self.subcontracting_type_id.id
                 },
                 'update_values': {
-                    'active': self.subcontracting_to_resupply
+                    'active': self.subcontracting_to_resupply == 'on_order'
                 }
             },
         })
