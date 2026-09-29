@@ -10,7 +10,8 @@
                 <t t-foreach="range(len(docs))" t-as="index">
                     <t t-set="move" t-value="docs[index]"/>
                     <t t-set="qty" t-value="qtys[index]"/>
-                    <t t-set="source" t-value="move._get_source_document()"/>
+                    <t t-set="source" t-value="move.sudo()._get_source_document()"/>
+                    <t t-set="source" t-value="source and (source.with_env(move.env)._filtered_access('read') or move.picking_id)"/>
                     <t t-foreach="range(qty)" t-as="j">
                         <div class="o_label_page o_label_dymo">
                             <span t-out="move.product_id.display_name">Product Display Name</span> <br/>
