@@ -22,8 +22,8 @@ export class StateSelectionField extends Component {
     setup() {
         this.colorPrefix = "o_status_";
         this.colors = {
-            blocked: "red",
-            done: "green",
+            blocked: "danger",
+            done: "success",
         };
         if (this.props.withCommand) {
             const hotkeys = ["D", "F", "G"];

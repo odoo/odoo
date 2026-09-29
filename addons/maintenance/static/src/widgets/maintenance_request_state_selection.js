@@ -33,7 +33,7 @@ export class MaintenanceRequestStateSelection extends StateSelectionField {
         };
         this.colorIcons = {
             normal: "",
-            changes_requested: "o_status_changes_requested",
+            changes_requested: "o_status_warning",
             approved: "text-success",
             done: "text-success",
             cancelled: "text-danger",

@@ -29,7 +29,7 @@ export class EventStateSelection extends StateSelectionField {
         this.colorIcons = {
             normal: "",
             done: "text-success",
-            blocked: "o_status_changes_requested",
+            blocked: "o_status_warning",
             cancel: "text-danger",
         };
     }

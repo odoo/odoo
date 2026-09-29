@@ -45,7 +45,7 @@ export class ProjectTaskStateSelection extends StateSelectionField {
         this.colorIcons = {
             "01_in_progress": "",
             "03_approved": "text-success",
-            "02_changes_requested": "o_status_changes_requested",
+            "02_changes_requested": "o_status_warning",
             "1_done": "text-success",
             "1_canceled": "text-danger",
             "04_waiting_normal": "btn-outline-info",
