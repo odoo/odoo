@@ -13,7 +13,7 @@ import babel.dates
 import psycopg2
 
 from odoo import api, models
-from odoo.fields import Command, Date, Domain
+from odoo.fields import Command, Date, Domain, Many2one
 from odoo.api import NewId
 from odoo.models import regex_order, READ_GROUP_DISPLAY_FORMAT, READ_GROUP_NUMBER_GRANULARITY, READ_GROUP_TIME_GRANULARITY, BaseModel
 from odoo.tools import DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT, BinaryBytes, BinaryValue, date_utils, get_lang, unique, OrderedSet
@@ -459,8 +459,8 @@ class Base(models.AbstractModel):
                 }
 
                 if 'display_name' in field_spec['fields']:
-                    for rec in co_records.sudo():
-                        many2one_data[rec.id]['display_name'] = rec.display_name
+                    for rec in co_records:
+                        many2one_data[rec.id]['display_name'] = Many2one.get_display_name(rec) or False
 
                 for values in values_list:
                     if values[field_name] is False:
