@@ -538,6 +538,7 @@ class TestFrenchLeaves(TransactionCase):
             'company_id': self.company.id,
             'calendar_type': 'undefined',
             'hours_per_week': 40,
+            'days_per_week': 5,
             'hours_per_day': 8,
         })
         self.employee.write({
