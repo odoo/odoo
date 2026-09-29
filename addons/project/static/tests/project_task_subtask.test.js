@@ -244,7 +244,7 @@ test("project.task (kanban): closed subtask stays visible until the parent task 
     expect(".subtask_list_row").toHaveCount(3, {
         message: "The subtask closed from the card should stay in the list",
     });
-    expect(".subtask_list_row:contains('Task 7 (Project 1)') .subtask_name_col").toHaveClass("opacity-50", {
+    expect(".subtask_list_row:contains('Task 7 (Project 1)')").toHaveClass("opacity-50", {
         message: "The closed subtask should be greyed out",
     });
 
