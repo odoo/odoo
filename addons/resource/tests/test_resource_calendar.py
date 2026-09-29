@@ -2,10 +2,13 @@
 from datetime import datetime, UTC
 from zoneinfo import ZoneInfo
 
+from psycopg2 import IntegrityError
+
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tests import Form
 from odoo.tests.common import new_test_user, tagged, TransactionCase
+from odoo.tools import mute_logger
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -26,6 +29,7 @@ class TestResourceCalendar(TransactionCase):
         fully_flex_calendar = self.env['resource.calendar'].create({
             'name': 'Fully Flexible Calendar',
             'calendar_type': 'undefined',
+            'hours_per_week': 0,
             'attendance_ids': [],
         })
         resource = self.env['resource.resource'].create({
@@ -58,8 +62,8 @@ class TestResourceCalendar(TransactionCase):
             'name': 'Flexible Calendar',
             'calendar_type': 'undefined',
             'attendance_ids': [],
-            'hours_per_week': 30.0,
-            'hours_per_day': 7.0,
+            'hours_per_week': 35.0,
+            'days_per_week': 5.0,
         })
         flex_resource = self.env['resource.resource'].create({
             'name': 'Test FlexResource',
@@ -68,16 +72,16 @@ class TestResourceCalendar(TransactionCase):
         })
 
         # Case 1: get attendances for the full week.
-        # Expected: 7-7-7-7-2 (30 hours total)
-        expected_hours = [7, 7, 7, 7, 2]
+        # Expected: 7-7-7-7-7 (35 hours total, 7h in average)
+        expected_hours = [7, 7, 7, 7, 7]
 
         start_dt = datetime(2025, 6, 2, 0, 0, 0).astimezone(UTC)
         end_dt = datetime(2025, 6, 7, 23, 59, 59).astimezone(UTC)
         resources_per_tz = {
-            UTC: flex_resource
+            UTC: flex_resource,
         }
         result_per_resource_id = self.env['resource.calendar']._attendance_intervals_batch(
-            start_dt, end_dt, resources_per_tz=resources_per_tz
+            start_dt, end_dt, resources_per_tz=resources_per_tz,
         )
         self.assertEqual(expected_hours, [(end - start).total_seconds() / 3600 for start, end, dummy_attendance in result_per_resource_id[flex_resource.id]._items])
         self.assertEqual(expected_hours, [dummy_attendance.duration_hours for start, end, dummy_attendance in result_per_resource_id[flex_resource.id]._items])
@@ -369,7 +373,6 @@ class TestResourceCalendar(TransactionCase):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 0,
-            'hours_per_day': 0,
         })
         self.assertEqual(
             fully_flex_calendar.get_work_duration_data(datetime(2026, 1, 5, tzinfo=UTC), datetime(2026, 1, 6, tzinfo=UTC)),
@@ -499,6 +502,49 @@ class TestResourceCalendarReference(TransactionCase):
             'hours_per_week': 30,
         })
         self.assertRecordValues(variable.copy(), [{'days_per_week': 4, 'hours_per_week': 30, 'hours_per_day': 7.5}])
+
+    def test_days_per_week_constraint(self):
+        """ Days per week are between 0 and 7, and 0 only when the hours per week are 0: hours without any day to work
+        them is inconsistent. """
+        Calendar = self.env['resource.calendar']
+        for calendar_type in ('variable', 'undefined'):
+            with self.subTest(calendar_type=calendar_type):
+                # no hours: 0 day is valid (fully flexible calendar, schedule planned day by day)
+                no_hours = Calendar.create({'name': 'No hours', 'calendar_type': calendar_type, 'hours_per_week': 0})
+                self.assertRecordValues(no_hours, [{'days_per_week': 0, 'hours_per_week': 0, 'hours_per_day': 0}])
+                # hours need days, whether they are set when creating the calendar or later
+                with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError):
+                    Calendar.create({'name': 'Hours', 'calendar_type': calendar_type, 'hours_per_week': 38})
+                with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError):
+                    Calendar.create({
+                        'name': 'Hours', 'calendar_type': calendar_type, 'hours_per_week': 38, 'days_per_week': 0,
+                    })
+                with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError):
+                    no_hours.hours_per_week = 38
+                    no_hours.flush_recordset()
+                no_hours.write({'hours_per_week': 38, 'days_per_week': 5})
+                self.assertRecordValues(no_hours, [{'days_per_week': 5, 'hours_per_week': 38, 'hours_per_day': 7.6}])
+                with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError):
+                    no_hours.days_per_week = 0
+                    no_hours.flush_recordset()
+                # the other days are invalid, whatever the hours
+                for days in (-1, 8):
+                    with mute_logger('odoo.sql_db'), self.assertRaises(IntegrityError):
+                        Calendar.create({
+                            'name': 'Days', 'calendar_type': calendar_type, 'hours_per_week': 0, 'days_per_week': days,
+                        })
+                # hours back to 0 ("Not Limited"): the days stay, they are irrelevant
+                no_hours.hours_per_week = 0
+                self.assertRecordValues(no_hours, [{'days_per_week': 5, 'hours_per_week': 0, 'hours_per_day': 0}])
+
+    def test_days_per_week_fixed_calendar_without_attendance(self):
+        """ The days of a fixed calendar are derived from its attendances: 0 without any, as its hours. """
+        calendar = self.env['resource.calendar'].create({'name': 'Nothing', 'attendance_ids': [(5, 0, 0)]})
+        self.assertRecordValues(calendar, [{'days_per_week': 0, 'hours_per_week': 0, 'hours_per_day': 0}])
+        calendar.attendance_ids = [Command.create({'dayofweek': '0', 'hour_from': 8, 'hour_to': 16})]
+        self.assertRecordValues(calendar, [{'days_per_week': 1, 'hours_per_week': 8, 'hours_per_day': 8}])
+        calendar.attendance_ids = [Command.clear()]
+        self.assertRecordValues(calendar, [{'days_per_week': 0, 'hours_per_week': 0, 'hours_per_day': 0}])
 
     def test_reference_calendar_of_parent_company(self):
         """ The calendars of a branch can take a calendar of its parent company as reference: the users of the branch
