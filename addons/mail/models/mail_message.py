@@ -367,12 +367,9 @@ class MailMessage(models.Model):
     def _compute_record_name(self):
         free = self.filtered(lambda m: not m.model or not m.res_id or m.model not in self.env)
         free.record_name = False
-        # sudo here, as it behaves like a m2o -> can read message, can read name_get
+        # behaves like a m2o: placeholder if the record cannot be read
         for message, record in (self - free)._record_by_message().items():
-            try:
-                message.record_name = record.sudo().display_name
-            except MissingError:
-                message.record_name = False
+            message.record_name = fields.Many2one.get_display_name(record) or False
 
     @api.depends('author_id', 'author_guest_id')
     @api.depends_context('guest', 'uid')
