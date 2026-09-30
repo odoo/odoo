@@ -29,6 +29,8 @@ class ProductTemplate(models.Model):
                     price_info['raw_pricelist_price'],
                     website.currency_id,
                     tax_display='total_excluded',
+                    website=website,
+                    fiscal_position=fiscal_position_sudo,
                 )
 
         return prices
@@ -41,17 +43,22 @@ class ProductTemplate(models.Model):
         )
         if (
             website
+            and not combination_info['hide_price']
             and website.company_id.country_code == 'AR'
             and website.l10n_ar_website_sale_show_both_prices
             and website.tax_display == 'tax_included'
         ):
             # Store the tax-excluded price in the res for use in showing both prices
-            combination_info['l10n_ar_price_tax_excluded'] = self._apply_taxes_to_price(
-                combination_info['raw_pricelist_price'],
-                website.currency_id,
-                product_taxes=combination_info['product_taxes'],
-                taxes=combination_info['taxes'],
-                tax_display='total_excluded',
+            combination_info['l10n_ar_price_tax_excluded'] = (
+                product_or_template._apply_taxes_to_price(
+                    combination_info['untaxed_price'],
+                    website.currency_id,
+                    product_taxes=combination_info['product_taxes'],
+                    taxes=combination_info['taxes'],
+                    tax_display='total_excluded',
+                    website=website,
+                    fiscal_position=fiscal_position,
+                )
             )
 
         return combination_info
