@@ -451,9 +451,8 @@ class TestWebsitePriceList(WebsiteSaleCommon):
             )
 
         self.assertTrue(combination_info["hide_price"])
-        self.assertFalse(combination_info["has_discounted_price"])
-        self.assertEqual(combination_info["list_price"], 0)
-        self.assertEqual(analytics_data["price"], 0)
+        self.assertNotIn("list_price", combination_info)
+        self.assertNotIn("price", analytics_data)
 
     def test_base_price_with_discount_on_pricelist_tax_included(self):
         """
