@@ -26,7 +26,7 @@ from .common import (
 
 # Routing identifiers exercised by the message flows: partner_a's annuaire id, and the
 # peppol/pdp lookup ids that the verification step may query during sending.
-PDP_IDENTIFIER = '968515759_96851575905808'
+PDP_IDENTIFIER = '334175221_33417522105821'
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
