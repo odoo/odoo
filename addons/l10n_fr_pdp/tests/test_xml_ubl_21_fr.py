@@ -351,7 +351,7 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self.assertRecordValues(self.partner_a, [{'peppol_eas': False, 'peppol_endpoint': False}])
 
         self.partner_a.peppol_eas = '0225'
-        self.partner_a.peppol_endpoint = '968515759_96851575905823'
+        self.partner_a.peppol_endpoint = '334175221_33417522105821'
         partner_count = self.env['res.partner'].search_count([])
         invoice = self._import_invoice_from_pdp('ubl_21_fr_in_partial_invoice_retrieve_partner', FAKE_UUID[2])
         self.assertEqual(invoice.peppol_message_uuid, FAKE_UUID[2])
@@ -381,7 +381,7 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self.assertRecordValues(self.partner_a, [{'peppol_eas': '0225', 'peppol_endpoint': '334175221_33417522105821'}])
         self.assertTrue(invoice.pdp_can_send_response)
 
-        self.partner_a.peppol_endpoint = '968515759_96851575905823'
+        self.partner_a.peppol_endpoint = '340577964_34057796400018'
         invoice = self._import_invoice_from_pdp(
             'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-mismatch', sender=sender,
         )
