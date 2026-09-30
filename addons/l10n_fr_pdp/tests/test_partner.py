@@ -25,23 +25,23 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             'country_id': self.env.ref('base.fr').id,
             'phone': '+33 1 23 45 67 89',
             'vat': 'FR23334175221',
-            'additional_identifiers': {'FR_SIRET': '96851575905808'},
+            'additional_identifiers': {'FR_SIRET': '33417522117412'},
             'invoice_edi_format': 'ubl_21_fr',
         })
         # SIREN derived from the SIRET; routing endpoint is auto-filled.
-        self.assertEqual(partner._l10n_fr_pdp_get_siren(), '968515759')
-        self.assertEqual(partner.routing_identifier, '0225:968515759')
+        self.assertEqual(partner._l10n_fr_pdp_get_siren(), '334175221')
+        self.assertEqual(partner.routing_identifier, '0225:334175221')
 
         # A partner identified by SIREN only (9 digits) derives the same SIREN.
         partner_siren = self.env["res.partner"].create({
             'name': 'SUPER FRENCH PARTNER 2',
             'country_id': self.env.ref('base.fr').id,
             'vat': 'FR23334175221',
-            'additional_identifiers': {'FR_SIREN': '968515759'},
+            'additional_identifiers': {'FR_SIREN': '334175221'},
             'invoice_edi_format': 'ubl_21_fr',
         })
-        self.assertEqual(partner_siren._l10n_fr_pdp_get_siren(), '968515759')
-        self.assertEqual(partner_siren.routing_identifier, '0225:968515759')
+        self.assertEqual(partner_siren._l10n_fr_pdp_get_siren(), '334175221')
+        self.assertEqual(partner_siren.routing_identifier, '0225:334175221')
 
         partner_pdp = self.env["res.partner"].create({
             'name': 'SUPER FRENCH PARTNER 3',
@@ -55,7 +55,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
         contact = self.env['res.partner'].create({'name': 'French contact', 'parent_id': partner_pdp.id})
         self.assertEqual(contact._l10n_fr_pdp_get_siren(), '334175221')
         # Setting the endpoint explicitly routes the partner via PDP (EAS 0225).
-        partner_pdp.routing_identifier = '0225:968515759_96851575905808'
+        partner_pdp.routing_identifier = '0225:334175221_33417522105821'
         self.assertTrue(partner_pdp.l10n_fr_is_pdp)
 
     def test_pdp_edi_formats(self):
@@ -250,10 +250,10 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             origin = self.env['account_edi_proxy_client.user']._get_proxy_urls()['pdp']['test']
             if r.url.startswith(f"{origin}/api/pdp/1/annuaire_lookup?pdp_identifier="):
                 pdp_identifier = parse_qs(r.path_url.rsplit('?')[1])['pdp_identifier'][0]
-                return self._get_annuaire_lookup_response(pdp_identifier, "968515759_96851575905808")
-            elif r.url.startswith(f"{origin}/api/pdp/1/lookup?peppol_identifier=0225%3A968515759_96851575905808"):
+                return self._get_annuaire_lookup_response(pdp_identifier, "334175221_33417522105821")
+            elif r.url.startswith(f"{origin}/api/pdp/1/lookup?peppol_identifier=0225%3A334175221_33417522105821"):
                 peppol_identifier = parse_qs(r.path_url.rsplit('?')[1])['peppol_identifier'][0]
-                return self._get_peppol_lookup_response(peppol_identifier, "0225:968515759_96851575905808")
+                return self._get_peppol_lookup_response(peppol_identifier, "0225:334175221_33417522105821")
 
         partner.invoice_sending_method = False
         with (
@@ -301,10 +301,10 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             origin = self.env['account_edi_proxy_client.user']._get_proxy_urls()['pdp']['test']
             if r.url.startswith(f"{origin}/api/pdp/1/annuaire_lookup?pdp_identifier="):
                 pdp_identifier = parse_qs(r.path_url.rsplit('?')[1])['pdp_identifier'][0]
-                return self._get_annuaire_lookup_response(pdp_identifier, "968515759_96851575905808", b2g=True)
-            elif r.url.startswith(f"{origin}/api/pdp/1/lookup?peppol_identifier=0225%3A968515759_96851575905808"):
+                return self._get_annuaire_lookup_response(pdp_identifier, "334175221_33417522105821", b2g=True)
+            elif r.url.startswith(f"{origin}/api/pdp/1/lookup?peppol_identifier=0225%3A334175221_33417522105821"):
                 peppol_identifier = parse_qs(r.path_url.rsplit('?')[1])['peppol_identifier'][0]
-                return self._get_peppol_lookup_response(peppol_identifier, "0225:968515759_96851575905808")
+                return self._get_peppol_lookup_response(peppol_identifier, "0225:334175221_33417522105821")
 
         partner.invoice_sending_method = False
         with (
@@ -386,10 +386,10 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             origin = self.env['account_edi_proxy_client.user']._get_proxy_urls()['pdp']['test']
             if r.url.startswith(f"{origin}/api/pdp/1/annuaire_lookup?pdp_identifier="):
                 pdp_identifier = parse_qs(r.path_url.rsplit('?')[1])['pdp_identifier'][0]
-                return self._get_annuaire_lookup_response(pdp_identifier, "968515759_96851575905808")
+                return self._get_annuaire_lookup_response(pdp_identifier, "334175221_33417522105821")
             elif r.url.startswith(f"{origin}/api/pdp/1/lookup?peppol_identifier="):
                 peppol_identifier = parse_qs(r.path_url.rsplit('?')[1])['peppol_identifier'][0]
-                return self._get_peppol_lookup_response(peppol_identifier, "0225:968515759_96851575905808")
+                return self._get_peppol_lookup_response(peppol_identifier, "0225:334175221_33417522105821")
             return requests.Response()
 
         with (
@@ -431,10 +431,10 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             origin = self.env['account_edi_proxy_client.user']._get_proxy_urls()['pdp']['test']
             if r.url.startswith(f"{origin}/api/pdp/1/annuaire_lookup?pdp_identifier="):
                 pdp_identifier = parse_qs(r.path_url.rsplit('?')[1])['pdp_identifier'][0]
-                return self._get_annuaire_lookup_response(pdp_identifier, "968515759_96851575905808", b2g=True)
+                return self._get_annuaire_lookup_response(pdp_identifier, "334175221_33417522105821", b2g=True)
             elif r.url.startswith(f"{origin}/api/pdp/1/lookup?peppol_identifier="):
                 peppol_identifier = parse_qs(r.path_url.rsplit('?')[1])['peppol_identifier'][0]
-                return self._get_peppol_lookup_response(peppol_identifier, "0225:968515759_96851575905808")
+                return self._get_peppol_lookup_response(peppol_identifier, "0225:334175221_33417522105821")
             return requests.Response()
 
         with (
@@ -473,14 +473,14 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             if r.url.startswith(f"{origin}/api/pdp/1/pdp_annuaire_lookup"):
                 response = requests.Response()
                 response.status_code = 200
-                response._content = b'{"annuaire_lines": [{"identifier": "968515759_96851575900034"}, {"identifier": "968515759"}, {"identifier": "968515759_96851575905823"}]}'
+                response._content = b'{"annuaire_lines": [{"identifier": "334175221_33417522117412"}, {"identifier": "334175221"}, {"identifier": "334175221_33417522100034"}]}'
                 return response
             elif r.url.startswith(f"{origin}/api/pdp/1/annuaire_lookup?pdp_identifier="):
                 pdp_identifier = parse_qs(r.path_url.rsplit('?')[1])['pdp_identifier'][0]
-                return self._get_annuaire_lookup_response(pdp_identifier, "968515759")
+                return self._get_annuaire_lookup_response(pdp_identifier, "334175221")
             elif r.url.startswith(f"{origin}/api/pdp/1/lookup?peppol_identifier="):
                 peppol_identifier = parse_qs(r.path_url.rsplit('?')[1])['peppol_identifier'][0]
-                return self._get_peppol_lookup_response(peppol_identifier, "0225:968515759")
+                return self._get_peppol_lookup_response(peppol_identifier, "0225:334175221")
 
             return requests.Response()
 
@@ -495,7 +495,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
 
             self.assertRecordValues(self.partner_a, [{
                 'routing_scheme': '0225',
-                'routing_endpoint': '968515759',
+                'routing_endpoint': '334175221',
                 'peppol_verification_state': 'valid',
                 'pdp_verification_display_state': 'pdp_valid',
             }])
