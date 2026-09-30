@@ -23,23 +23,23 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             'country_id': self.env.ref('base.fr').id,
             'phone': '+33 1 23 45 67 89',
             'vat': 'FR23334175221',
-            'additional_identifiers': {'FR_SIRET': '96851575905808'},
+            'additional_identifiers': {'FR_SIRET': '33417522117412'},
             'invoice_edi_format': 'ubl_21_fr',
         })
         # SIREN derived from the SIRET; routing endpoint is auto-filled.
-        self.assertEqual(partner._l10n_fr_pdp_get_siren(), '968515759')
-        self.assertEqual(partner.routing_identifier, '0225:968515759')
+        self.assertEqual(partner._l10n_fr_pdp_get_siren(), '334175221')
+        self.assertEqual(partner.routing_identifier, '0225:334175221')
 
         # A partner identified by SIREN only (9 digits) derives the same SIREN.
         partner_siren = self.env["res.partner"].create({
             'name': 'SUPER FRENCH PARTNER 2',
             'country_id': self.env.ref('base.fr').id,
             'vat': 'FR23334175221',
-            'additional_identifiers': {'FR_SIREN': '968515759'},
+            'additional_identifiers': {'FR_SIREN': '334175221'},
             'invoice_edi_format': 'ubl_21_fr',
         })
-        self.assertEqual(partner_siren._l10n_fr_pdp_get_siren(), '968515759')
-        self.assertEqual(partner_siren.routing_identifier, '0225:968515759')
+        self.assertEqual(partner_siren._l10n_fr_pdp_get_siren(), '334175221')
+        self.assertEqual(partner_siren.routing_identifier, '0225:334175221')
 
         partner_pdp = self.env["res.partner"].create({
             'name': 'SUPER FRENCH PARTNER 3',
@@ -53,7 +53,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
         contact = self.env['res.partner'].create({'name': 'French contact', 'parent_id': partner_pdp.id})
         self.assertEqual(contact._l10n_fr_pdp_get_siren(), '334175221')
         # Setting the endpoint explicitly routes the partner via PDP (EAS 0225).
-        partner_pdp.routing_identifier = '0225:968515759_96851575905808'
+        partner_pdp.routing_identifier = '0225:334175221_33417522105821'
         self.assertTrue(partner_pdp.l10n_fr_is_pdp)
 
     def test_pdp_edi_formats(self):
@@ -239,8 +239,8 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
         partner.invoice_sending_method = False
         with (
             mock.patch.object(self.env.registry['res.company'], 'search', lambda *args, **kwargs: self.env.company),
-            mock_pdp_annuaire_lookup('968515759_96851575905808'),
-            mock_pdp_peppol_lookup_success(['0225:968515759_96851575905808']),
+            mock_pdp_annuaire_lookup('334175221_33417522105821'),
+            mock_pdp_peppol_lookup_success(['0225:334175221_33417522105821']),
         ):
             partner.button_account_peppol_check_partner_endpoint()
 
@@ -284,8 +284,8 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
         partner.invoice_sending_method = False
         with (
             mock.patch.object(self.env.registry['res.company'], 'search', lambda *args, **kwargs: self.env.company),
-            mock_pdp_annuaire_lookup('968515759_96851575905808', b2g=True),
-            mock_pdp_peppol_lookup_success(['0225:968515759_96851575905808']),
+            mock_pdp_annuaire_lookup('334175221_33417522105821', b2g=True),
+            mock_pdp_peppol_lookup_success(['0225:334175221_33417522105821']),
         ):
             partner.button_account_peppol_check_partner_endpoint()
 
@@ -348,8 +348,8 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
 
         with (
             mock.patch.object(self.env.registry['res.company'], 'search', lambda *args, **kwargs: self.env.company),
-            mock_pdp_annuaire_lookup('968515759_96851575905808'),
-            mock_pdp_peppol_lookup_success(['0225:968515759_96851575905808']),
+            mock_pdp_annuaire_lookup('334175221_33417522105821'),
+            mock_pdp_peppol_lookup_success(['0225:334175221_33417522105821']),
         ):
             partner.button_account_peppol_check_partner_endpoint()
 
@@ -384,8 +384,8 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
 
         with (
             mock.patch.object(self.env.registry['res.company'], 'search', lambda *args, **kwargs: self.env.company),
-            mock_pdp_annuaire_lookup('968515759_96851575905808', b2g=True),
-            mock_pdp_peppol_lookup_success(['0225:968515759_96851575905808']),
+            mock_pdp_annuaire_lookup('334175221_33417522105821', b2g=True),
+            mock_pdp_peppol_lookup_success(['0225:334175221_33417522105821']),
         ):
             partner.button_account_peppol_check_partner_endpoint()
 
@@ -414,17 +414,17 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
 
         mocked_lookup_result = {
             "lines": [
-                {"identifier": "968515759_96851575900034"},
-                {"identifier": "968515759"},
-                {"identifier": "968515759_96851575905823"}
+                {"identifier": "334175221_33417522117412"},
+                {"identifier": "334175221"},
+                {"identifier": "334175221_33417522100034"}
             ]
         }
 
         with (
             mock.patch.object(self.env.registry['res.company'], 'search', lambda *args, **kwargs: self.env.company),
             mock.patch.object(self.env.registry['res.partner'], '_fetch_active_annuaire_lines', return_value=mocked_lookup_result),
-            mock_pdp_annuaire_lookup('968515759'),
-            mock_pdp_peppol_lookup_success(['0225:968515759']),
+            mock_pdp_annuaire_lookup('334175221'),
+            mock_pdp_peppol_lookup_success(['0225:334175221']),
         ):
             self.env['account.move.send.wizard'].with_context(
                 active_model='account.move',
@@ -433,7 +433,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
 
             self.assertRecordValues(self.partner_a, [{
                 'routing_scheme': '0225',
-                'routing_endpoint': '968515759',
+                'routing_endpoint': '334175221',
                 'peppol_verification_state': 'valid',
                 'pdp_verification_display_state': 'pdp_valid',
             }])
