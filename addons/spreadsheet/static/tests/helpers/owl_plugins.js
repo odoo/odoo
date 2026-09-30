@@ -1,6 +1,6 @@
 // @ts-check
 
-import { hooks } from "@odoo/o-spreadsheet";
+import { hooks, owlPlugins, registries } from "@odoo/o-spreadsheet";
 import {
     App,
     Component,
@@ -15,6 +15,8 @@ import {
 import { _t } from "@web/core/l10n/translation";
 
 const { useSpreadsheetProviders } = hooks;
+const { NotificationPlugin } = owlPlugins;
+const { spreadsheetProvidersRegistry } = registries;
 
 /**
  * @typedef {import("@odoo/owl").PluginConstructor} PluginConstructor
@@ -79,4 +81,15 @@ function createGetPluginFunctionFromScope(scope) {
         }
         return instance;
     };
+}
+
+/** Use a fake (empty) notification plugin to avoid using window.alert in tests */
+export function useFakeNotificationPlugin(callbacks) {
+    class FakeNotificationPlugin extends NotificationPlugin {
+        notifyUser = callbacks.notifyUser || (() => {});
+        raiseError = callbacks.raiseError || (() => {});
+        askConfirmation = callbacks.askConfirmation || (() => {});
+    }
+
+    spreadsheetProvidersRegistry.replace(NotificationPlugin.id, FakeNotificationPlugin);
 }
