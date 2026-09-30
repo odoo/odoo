@@ -31,9 +31,9 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'l10n_fr_pdp_periodicity': 'normal_monthly',
             'l10n_fr_pdp_send_to_ppf': True,
             'name': 'NOM MATELAS',
-            'vat': 'FR23334175221',
+            'vat': 'FR74968515759',
         })
-        cls.company.partner_id._set_additional_identifier('FR_SIRET', '34057796400026')
+        cls.company.partner_id._set_additional_identifier('FR_SIRET', '96851575900023')
         cls.company.invalidate_recordset([
             'account_peppol_edi_user',
             'l10n_fr_f10_enable_reporting',
