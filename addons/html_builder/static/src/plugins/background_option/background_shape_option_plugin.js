@@ -8,11 +8,11 @@ import { getDefaultColors } from "./background_shape_option";
 import { withSequence } from "@html_editor/utils/resource";
 import { getBgImageURLFromURL } from "@html_editor/utils/image";
 import { BuilderAction } from "@html_builder/core/builder_action";
-import { getHtmlStyle, getCSSVariableValue } from "@html_editor/utils/formatting";
+import { getHtmlStyle } from "@html_editor/utils/formatting";
 import {
-    convertCSSColorToRgba,
-    getContrastRatio,
+    getContrastingColor,
     isColorGradient,
+    mixCssColors,
     rgbToHex,
 } from "@web/core/utils/colors";
 import { isVisible } from "@web/core/utils/ui";
@@ -596,25 +596,32 @@ export class BackgroundShapeOptionPlugin extends Plugin {
             };
         }
         const neighborEl = this.getAdjacentEl(editingElement);
-        const neighborBgColor = neighborEl && getComputedStyle(neighborEl).backgroundColor;
+        const neighborStyle = neighborEl && getComputedStyle(neighborEl);
+        const neighborBgColor = neighborStyle?.backgroundColor;
         const hasNeighborTransparency = neighborBgColor?.match(/rgba/);
-        const computedHexColor =
-            neighborEl &&
-            !isColorGradient(getComputedStyle(neighborEl).backgroundImage) &&
+        const neighborBgHexColor =
+            neighborStyle &&
+            !isColorGradient(neighborStyle.backgroundImage) &&
             !hasNeighborTransparency
                 ? rgbToHex(neighborBgColor)
-                : Object.values(defaultColors)[0]?.toLowerCase();
+                : undefined;
+        const computedHexColor =
+            neighborBgHexColor ?? Object.values(defaultColors)[0]?.toLowerCase();
         const curBgHexColor = rgbToHex(getComputedStyle(editingElement).backgroundColor);
+        const ignoreBackgroundColor = this.checkPredicates(
+            "should_ignore_background_color_for_shapes_predicates",
+            editingElement
+        );
+
+        let shapeHexColor = computedHexColor;
+        if (curBgHexColor === computedHexColor && !ignoreBackgroundColor) {
+            // The shape would blend into the snippet: use a subtle shade of its background.
+            const overlayColor = getContrastingColor(curBgHexColor);
+            shapeHexColor = mixCssColors(overlayColor, curBgHexColor, 0.1).toLowerCase();
+        }
 
         return {
-            [defaultKey]:
-                curBgHexColor !== computedHexColor ||
-                this.checkPredicates(
-                    "should_ignore_background_color_for_shapes_predicates",
-                    editingElement
-                )
-                    ? computedHexColor
-                    : this.getContrastingColor(computedHexColor),
+            [defaultKey]: shapeHexColor,
         };
     }
 
@@ -629,33 +636,6 @@ export class BackgroundShapeOptionPlugin extends Plugin {
         const isYFlipped = shapeData.flip.includes("y");
         const elementSibling = isYFlipped ? "previousElementSibling" : "nextElementSibling";
         return this.nearestVisibleSnippetSibling(editingElement[elementSibling], elementSibling);
-    }
-    /**
-     * Return the color of the current theme with the most contrast compared to
-     * the given color.
-     *
-     */
-    getContrastingColor(baseColor) {
-        const toRgb = (color) => {
-            const { red, green, blue } = convertCSSColorToRgba(color);
-            return [red, green, blue];
-        };
-        const baseRgb = toRgb(baseColor);
-        const htmlStyle = getHtmlStyle(this.document);
-        const colors = ["o-color-1", "o-color-2", "o-color-3", "o-color-4", "o-color-5"];
-
-        let bestContrast;
-        let maxRatio = 0;
-
-        for (const color of colors) {
-            const ratio = getContrastRatio(baseRgb, toRgb(getCSSVariableValue(color, htmlStyle)));
-            if (ratio > maxRatio) {
-                maxRatio = ratio;
-                bestContrast = color;
-            }
-        }
-
-        return getCSSVariableValue(bestContrast, htmlStyle).toLowerCase();
     }
     /**
      * Returns the neighboring snippets that contains a shape element.
