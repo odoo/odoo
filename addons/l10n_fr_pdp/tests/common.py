@@ -185,7 +185,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
             'street': 'Rue Abbé Huet',
             'city': 'Rennes',
             'zip': '35043',
-            'vat': 'FR91746948785',
+            'vat': 'FR74968515759',
             'phone': '+33612345678',
             'pdp_identifier': '968515759_96851575905899'  # Should set company_id, routing_scheme and routing_endpoint
         })
@@ -217,9 +217,9 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
             'country_id': cls.env.ref('base.fr').id,
             'phone': '+33 1 23 45 67 89',
             'vat': 'FR23334175221',
-            'additional_identifiers': {'FR_SIRET': '96851575905808'},
+            'additional_identifiers': {'FR_SIRET': '33417522105821'},
             'invoice_edi_format': 'ubl_21_fr',
-            'routing_identifier': '0225:968515759_96851575905808',
+            'routing_identifier': '0225:334175221_33417522105821',
         })
         cls.belgian_partner = cls.partner_b
         cls.belgian_partner.write({
