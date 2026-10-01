@@ -124,7 +124,20 @@ export class PresetInfoPopup extends Component {
         this.state = proxy({
             name: partner?.name || "",
             email: partner?.email || "",
+<<<<<<< 58511ae6c7113cc3c5c5231cbd87c118e99aa8f1
             phoneCountryId: partner?.country_id?.id || companyCountryId || null,
+||||||| 698b97b385fcc0e82d2b191e59084b8f6fb4e7c4
+            phoneCode:
+                partner?.country_id?.phone_code ||
+                this.selfOrder.config.company_id.country_id.phone_code ||
+                "",
+=======
+            phoneCode:
+                partner?.country_id?.phone_code ||
+                this.selfOrder.config.company_id.country_id.phone_code ||
+                "",
+            phoneCountryId: partner?.country_id?.id || companyCountryId || null,
+>>>>>>> dc1fa2f80647c679545ad0c2475c5dc0d7220fa2
             phoneLocal: "",
             phoneError: "",
             street: partner?.street || "",
@@ -315,6 +328,7 @@ export class PresetInfoPopup extends Component {
     }
 
     get selectedCountry() {
+<<<<<<< 58511ae6c7113cc3c5c5231cbd87c118e99aa8f1
         return this.selfOrder.models["res.country"].get(this.state.phoneCountryId);
     }
 
@@ -332,9 +346,23 @@ export class PresetInfoPopup extends Component {
 
     setPhoneCountry(countryId) {
         this.state.phoneCountryId = countryId;
+||||||| 698b97b385fcc0e82d2b191e59084b8f6fb4e7c4
+        return this.selfOrder.models["res.country"]
+            .getAll()
+            .find((c) => c.phone_code === this.state.phoneCode);
+=======
+        return this.selfOrder.models["res.country"].get(this.state.phoneCountryId);
+    }
+
+    get phoneCode() {
+        return this.selectedCountry?.phone_code || "";
+>>>>>>> dc1fa2f80647c679545ad0c2475c5dc0d7220fa2
     }
 
     flagEmoji(code) {
+        if (code === "XI") {
+            code = "GB";
+        }
         return [...code.toUpperCase()]
             .map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65))
             .join("");
