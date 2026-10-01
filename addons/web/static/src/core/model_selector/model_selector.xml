@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
     <t t-name="web.ModelSelector">
+<<<<<<< e05d320db7016b17ea6ac8f3ee30e784ef2afcab
         <div class="o_model_selector" t-custom-ref="autocomplete_container">
             <input t-if="this.env.isSmall"
                 type="text"
@@ -13,6 +14,26 @@
                 id="this.props.id"
                 value="this.props.value || ''"
                 sources="this.sources"
+||||||| bb6a7fe26688d8e8e3b6aa4f5e020f29559a345b
+        <div class="o_model_selector" t-ref="autocomplete_container">
+            <input t-if="env.isSmall"
+                type="text"
+                class="o_input"
+                readonly=""
+                t-att-id="props.id"
+                t-att-value="props.value"
+            />
+            <AutoComplete t-else=""
+                id="props.id"
+                value="props.value || ''"
+                sources="sources"
+=======
+        <div class="o_model_selector" t-ref="autocomplete_container">
+            <AutoComplete
+                id="props.id"
+                value="props.value || ''"
+                sources="sources"
+>>>>>>> 09e76051f46f11e6b21cbde3763ed3f618bfc80f
                 placeholder="this.placeholder"
                 autoSelect="this.props.autoSelect"
                 autofocus="this.props.autofocus"
