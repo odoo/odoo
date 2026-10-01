@@ -6,8 +6,10 @@ from dateutil.relativedelta import relativedelta
 @tagged('post_install', '-at_install')
 class TestCalendarWithRecurrence(HttpCase):
 
-    def test_dblclick_event_from_calendar(self):
-        """Make sure double clicking on an event and its recurrences lead to the correct record"""
+    def test_click_and_dblclick_event_from_calendar(self):
+        """Make sure single clicking (popover) and double clicking (form) on an event and its
+        recurrences open the correct record
+        """
         self.env['maintenance.team'].create({
             'name': 'the boys',
         })
@@ -33,7 +35,7 @@ class TestCalendarWithRecurrence(HttpCase):
         request = requests[2]
 
         url = '/odoo/action-maintenance.hr_equipment_request_action_cal'
-        self.start_tour(url, 'test_dblclick_event_from_calendar', login='admin')
+        self.start_tour(url, 'test_click_and_dblclick_event_from_calendar', login='admin')
 
         self.assertEqual(request.name, 'make your bed', "The event modification should update the request")
         self.assertAlmostEqual(request.duration, 2, 2, "The event modification should update the request")
