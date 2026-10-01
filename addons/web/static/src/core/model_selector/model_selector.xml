@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates>
     <t t-name="web.ModelSelector">
+<<<<<<< 58511ae6c7113cc3c5c5231cbd87c118e99aa8f1
         <div class="o_model_selector">
             <AutoComplete
+||||||| e05d320db7016b17ea6ac8f3ee30e784ef2afcab
+        <div class="o_model_selector" t-custom-ref="autocomplete_container">
+            <input t-if="this.env.isSmall"
+                type="text"
+                class="o_input"
+                readonly=""
+                t-att-id="this.props.id"
+                t-att-value="this.props.value"
+            />
+            <AutoComplete t-else=""
+=======
+        <div class="o_model_selector" t-custom-ref="autocomplete_container">
+            <AutoComplete
+>>>>>>> 6292a64054be19d1eb53cb44984f6fcccb2f1c41
                 id="this.props.id"
                 value="this.props.value || ''"
                 sources="this.sources"
