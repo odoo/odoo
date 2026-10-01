@@ -12,7 +12,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.models import TableSQL
-from odoo.tools import SQL
+from odoo.tools import SQL, formatLang
 
 _logger = logging.getLogger(__name__)
 
@@ -686,16 +686,22 @@ class StockQuant(models.Model):
         else:
             self.user_id = self.env.user.id
 
-    @api.depends('location_id', 'lot_id', 'package_id', 'owner_id')
+    @api.depends('location_id', 'lot_id', 'package_id', 'owner_id', 'quantity', 'reserved_quantity')
+    @api.depends_context('formatted_display_name')
     def _compute_display_name(self):
         """name that will be displayed in the detailed operation"""
         for record in self:
             if record.env.context.get('formatted_display_name'):
-                name = f"{record.location_id.name}"
-                if record.package_id:
-                    name += f"\t--{record.package_id.display_name}--"
+                name = f"{record.location_id.display_name}"
                 if record.lot_id:
-                    name += (' ' if record.package_id else '\t') + f"--{record.lot_id.name}--"
+                    name += f"\t--{record.lot_id.name}--"
+                if record.package_id:
+                    name += (' - ' if record.lot_id else '\t') + f"--{record.package_id.name}--"
+                if record.owner_id:
+                    separator = ' - ' if record.package_id or record.lot_id else '\t'
+                    name += separator + f"--{record.owner_id.name}--"
+                available_quantity = formatLang(record.env, record.available_quantity, dp='Product Unit')
+                name += f"\v--{available_quantity} {record.uom_id.name}--"
                 record.display_name = name
             else:
                 if not record.ids:
