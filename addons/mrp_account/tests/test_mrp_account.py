@@ -532,7 +532,9 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
 
     def test_wip_accounting_00(self):
         """ Test that posting a WIP accounting entry works as expected.
-        WIP MO = MO with some time completed on WOs and/or 'consumed' components
+        WIP MO = MO with some time completed on WOs and/or 'consumed' components.
+        Components are valued on their picked quantities, or on their reserved
+        quantities when none of the MO's components is picked.
         """
         self.glass.qty_available = 2
         mo = self._create_mo(self.bom_1, 1, confirm=False)
@@ -554,7 +556,7 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
             {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 0.0},
         ])
 
-        # post a WIP for a valid MO - no WO time completed or components consumed => nothing to debit/credit
+        # post a WIP for a valid MO - no WO time completed and no component picked => reserved components are valued
         mo.action_confirm()
         wizard = Form(self.env['mrp.account.wip.accounting'].with_context({'active_ids': [mo.id]}))
         wizard.save().confirm()
@@ -563,12 +565,29 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         self.assertEqual(wip_empty_entries[0].wip_production_count, 1, "WIP MOs should be linked to entries even if no 'done' work")
         self.assertEqual(len(wip_empty_entries.line_ids), 6, "Should be 3 lines per journal entry: 1 for 'Component Value', 1 for '(WO) overhead', 1 for WIP")
         self.assertRecordValues(wip_empty_entries.line_ids, [
-            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 718.75, 'credit': 0.0},
             {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 0.0},
-            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 0.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 718.75},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 718.75},
             {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 0.0},
-            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 718.75, 'credit': 0.0},
+        ])
+
+        # one component picked, the others only reserved => only the picked component is valued
+        picked_move = mo.move_raw_ids.filtered(lambda m: m.product_id == self.screw)
+        picked_move.picked = True
+        wizard = Form(self.env['mrp.account.wip.accounting'].with_context({'active_ids': [mo.id]}))
+        wizard.save().confirm()
+        wip_partial_entries = self.env['account.move'].search([('ref', 'ilike', 'WIP - ' + mo.name), ('id', 'not in', wip_empty_entries.ids)])
+        self.assertEqual(len(wip_partial_entries), 2, "Should be 2 journal entries: 1 for the WIP accounting + 1 for its reversal")
+        picked_component_price = picked_move.quantity * self.screw.standard_price
+        self.assertRecordValues(wip_partial_entries.line_ids, [
+            {'account_id': self.account_stock_valuation.id, 'debit': picked_component_price, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': picked_component_price},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': picked_component_price},
+            {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': picked_component_price, 'credit': 0.0},
         ])
 
         # WO time completed + components consumed
@@ -587,7 +606,7 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         workorder.button_finish()
         wizard = Form(self.env['mrp.account.wip.accounting'].with_context({'active_ids': [mo.id]}))
         wizard.save().confirm()
-        wip_entries1 = self.env['account.move'].search([('ref', 'ilike', 'WIP - ' + mo.name), ('id', 'not in', wip_empty_entries.ids)])
+        wip_entries1 = self.env['account.move'].search([('ref', 'ilike', 'WIP - ' + mo.name), ('id', 'not in', (wip_empty_entries + wip_partial_entries).ids)])
         self.assertEqual(len(wip_entries1), 2, "Should be 2 journal entries: 1 for the WIP accounting + 1 for its reversal")
         self.assertEqual(wip_entries1[0].wip_production_count, 1, "WIP MOs should be linked to entry")
         self.assertEqual(len(wip_entries1.line_ids), 6, "Should be 3 lines per journal entry: 1 for 'Component Value', 1 for '(WO) overhead', 1 for WIP")
@@ -602,7 +621,7 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         ])
 
         # Multi-records case
-        previous_wip_ids = wip_entries1.ids + wip_empty_entries.ids
+        previous_wip_ids = wip_entries1.ids + wip_empty_entries.ids + wip_partial_entries.ids
         mo_2 = self._create_mo(self.bom_1, 1, confirm=False)
         mos = (mo | mo_2)
 
@@ -634,7 +653,7 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         self.assertTrue(mo_2.name in wip_entries3[0].ref, "Both MOs should have been considered")
         self.assertEqual(wip_entries3[0].wip_production_count, 2, "Both WIP MOs should be linked to entry")
         self.assertEqual(len(wip_entries3.line_ids), 6, "Should be 3 lines per journal entry: 1 for 'Component Value', 1 for '(WO) overhead', 1 for WIP")
-        total_component_price = sum(m.quantity * m.product_id.standard_price for m in mo_2.move_raw_ids)
+        total_component_price = sum(m.quantity * m.product_id.standard_price for m in mos.move_raw_ids)
         self.assertRecordValues(wip_entries3.line_ids, [
             {'account_id': self.account_stock_valuation.id, 'debit': total_component_price, 'credit': 0.0},
             {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 100.0, 'credit': 0.0},
@@ -695,13 +714,14 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         self.assertEqual(len(wip_entries), 2, "Should be 2 journal entries: 1 for the WIP accounting + 1 for its reversal")
         self.assertEqual(wip_entries[0].wip_production_count, 1, "WIP MO should be linked to entry")
         self.assertEqual(len(wip_entries.line_ids), 6, "Should be 3 lines per journal entry: 1 for 'Component Value', 1 for '(WO) overhead', 1 for WIP")
+        # no component picked => the reserved components are valued
         self.assertRecordValues(wip_entries.line_ids, [
-            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 618.75, 'credit': 0.0},
             {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 10.0, 'credit': 0.0},
-            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 10.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 628.75},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 618.75},
             {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 10.0},
-            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 10.0, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 628.75, 'credit': 0.0},
         ])
 
     def test_wip_component_different_valuation_accounts(self):
