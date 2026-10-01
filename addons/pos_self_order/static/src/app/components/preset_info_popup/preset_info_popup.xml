@@ -24,20 +24,34 @@
                         t-custom-model="this.state.email"/>
                     <t t-if="this.preset.needsName || this.preset.needsPartner">
                         <div class="input-group">
-                            <div class="position-relative w-25 me-3">
-                                <div class="form-control form-control-lg d-flex align-items-center gap-1 pe-none">
+                            <div class="position-relative flex-shrink-0 me-2">
+                                <div class="form-control form-control-lg d-flex align-items-center gap-1 px-2 pe-none">
                                     <t t-out="this.flagEmoji(this.selectedCountry?.code || '')"/>
+<<<<<<< 2c1b87bd62c5fa8ff874d99610ef3e156dfdcd5a
                                     <span>+<t t-out="this.state.phoneCode"/></span>
+||||||| 571014a09f038759db1f7afa72c4ecc613d51ef5
+                                    <span>+<t t-out="state.phoneCode"/></span>
+=======
+                                    <span>+<t t-out="this.phoneCode"/></span>
+>>>>>>> 3f543e15166644688d5c81dc73763c89472fb1d9
                                 </div>
                                 <select class="position-absolute top-0 start-0 w-100 h-100 opacity-0"
+<<<<<<< 2c1b87bd62c5fa8ff874d99610ef3e156dfdcd5a
                                         t-custom-model.number="this.state.phoneCode">
                                     <option t-foreach="this.selfOrder.models['res.country'].getAll()" t-as="c" t-key="c.id" t-att-value="c.phone_code">
+||||||| 571014a09f038759db1f7afa72c4ecc613d51ef5
+                                        t-custom-model.number="state.phoneCode">
+                                    <option t-foreach="this.selfOrder.models['res.country'].getAll()" t-as="c" t-key="c.id" t-att-value="c.phone_code">
+=======
+                                        t-custom-model.number="this.state.phoneCountryId">
+                                    <option t-foreach="this.selfOrder.models['res.country'].getAll()" t-as="c" t-key="c.id" t-att-value="c.id">
+>>>>>>> 3f543e15166644688d5c81dc73763c89472fb1d9
                                         <t t-out="this.flagEmoji(c.code)"/> +<t t-out="c.phone_code"/> <t t-out="c.name"/>
                                     </option>
                                 </select>
                             </div>
                             <input type="tel"
-                                class="form-control form-control-lg"
+                                class="form-control form-control-lg flex-grow-1"
                                 placeholder="Phone"
                                 t-custom-model="this.state.phoneLocal" />
                         </div>
@@ -53,9 +67,19 @@
                                         style="height: 18px;"/>
                                 </div>
                             </div>
+<<<<<<< 2c1b87bd62c5fa8ff874d99610ef3e156dfdcd5a
                             <t t-if="this.state.validationError">
                                 <p class="text-danger mb-0" t-out="this.state.validationError.message"/>
                                 <div t-if="this.state.validationError.type === 'delivery' and this.otherPresets.length" class="d-flex gap-2 flex-wrap justify-content-center">
+||||||| 571014a09f038759db1f7afa72c4ecc613d51ef5
+                            <t t-if="state.validationError">
+                                <p class="text-danger mb-0" t-esc="state.validationError.message"/>
+                                <div t-if="state.validationError.type === 'delivery' and this.otherPresets.length" class="d-flex gap-2 flex-wrap justify-content-center">
+=======
+                            <t t-if="this.state.validationError">
+                                <p class="text-danger mb-0" t-esc="this.state.validationError.message"/>
+                                <div t-if="this.state.validationError.type === 'delivery' and this.otherPresets.length" class="d-flex gap-2 flex-wrap justify-content-center">
+>>>>>>> 3f543e15166644688d5c81dc73763c89472fb1d9
                                     <button t-foreach="this.otherPresets" t-as="altPreset" t-key="altPreset.id"
                                         type="button"
                                         class="btn btn-light btn-sm"
