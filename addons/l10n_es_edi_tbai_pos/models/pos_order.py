@@ -183,6 +183,10 @@ class PosOrder(models.Model):
             base_line['gross_price_unit'] = sign * base_line['gross_price_unit']
             base_line['discount_amount'] = sign * base_line['discount_amount']
             base_line['price_total'] = sign * base_line['price_total']
+            # The amounts of the pos base lines follow the direction of the order (see 'sign'),
+            # but 'is_refund' follows the line (qty * price < 0). The tax breakdown is grouped
+            # and signed using 'is_refund', so it must follow the direction of the order too.
+            base_line['is_refund'] = base_line['sign'] == 1
 
         return {
             'is_sale': True,

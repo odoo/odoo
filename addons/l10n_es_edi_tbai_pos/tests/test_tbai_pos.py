@@ -213,6 +213,11 @@ class TestPosEdi(TestEsEdiTbaiCommonGipuzkoa, CommonPosEsEdiTest):
             self.assertEqual(line.find("ImporteUnitario").text, unitario)
             self.assertEqual(line.find("ImporteTotal").text, total)
 
+        def assert_tax_line(line, tipo_impositivo, base_imponible, Cuota_impuesto):
+            self.assertEqual(line.find("TipoImpositivo").text, tipo_impositivo)
+            self.assertEqual(line.find("BaseImponible").text, base_imponible)
+            self.assertEqual(line.find("CuotaImpuesto").text, Cuota_impuesto)
+
         self.pos_config_usd.module_pos_discount = True
         discount_product = self.env.ref("pos_discount.product_product_consumable", raise_if_not_found=False)
         self.pos_config_usd.discount_product_id = discount_product
@@ -289,11 +294,60 @@ class TestPosEdi(TestEsEdiTbaiCommonGipuzkoa, CommonPosEsEdiTest):
         assert_order_line(order_lines[0], "1.00000000", "100.00000000", "121.00000000")
         assert_order_line(order_lines[1], "1.00000000", "-10.00000000", "-12.10000000")
         assert_order_line(order_lines[2], "1.00000000", "-20.00000000", "-24.20000000")
+        # total amount is 84.70 (70.00 + 21% tax)
         self.assertEqual(xml_doc.find("Factura/DatosFactura/ImporteTotalFactura").text, "84.70")
+
+        tax_lines = xml_doc.find(".//DesgloseIVA")
+        self.assertEqual(len(tax_lines), 1)
+
+        # check for applied_tax_amount, base_amount, tax_value
+        assert_tax_line(tax_lines[0], "21.00", "70.00", "14.70")
 
         xml_doc = get_edi_doc_in_xml(pos_refund)
         order_lines = xml_doc.find("Factura/DatosFactura/DetallesFactura")
         assert_order_line(order_lines[0], "1.00000000", "-100.00000000", "-121.00000000")
         assert_order_line(order_lines[1], "1.00000000", "10.00000000", "12.10000000")
         assert_order_line(order_lines[2], "1.00000000", "20.00000000", "24.20000000")
+
+        # total amount is -84.70 (-70.00 + 21% tax)
         self.assertEqual(xml_doc.find("Factura/DatosFactura/ImporteTotalFactura").text, "-84.70")
+
+        tax_lines = xml_doc.find(".//DesgloseIVA")
+        self.assertEqual(len(tax_lines), 1)
+
+        # check for applied_tax_amount, base_amount, tax_value
+        assert_tax_line(tax_lines[0], "21.00", "-70.00", "-14.70")
+
+    def test_tbai_xml_tax_details_with_negative_line_in_order(self):
+        self.pos_config_usd.open_ui()
+        tax_21_ids = self._get_tax_by_xml_id("s_iva21b").ids
+        line_vals = {
+            "product_id": self.product_a.id,
+            "price_unit": 20.0,
+            "tax_ids": tax_21_ids,
+        }
+        pos_order = {
+            "amount_tax": 0.0,
+            "amount_total": 0.0,
+            "amount_paid": 0.0,
+            "amount_return": 0.0,
+            "session_id": self.pos_config_usd.current_session_id.id,
+            "lines": [
+                Command.create({**line_vals, "qty": -1, "price_subtotal": -20.0, "price_subtotal_incl": -24.2}),
+                Command.create({**line_vals, "qty": 1, "price_subtotal": 20.0, "price_subtotal_incl": 24.2}),
+            ],
+            "uuid": "00044-003-0015",
+        }
+        results = self.env['pos.order'].sync_from_ui([pos_order])
+        pos_order = self.env['pos.order'].browse(results['pos.order'][0]['id'])
+
+        edi_document = pos_order._l10n_es_tbai_create_edi_document(cancel=False)
+        edi_document._generate_xml(pos_order._l10n_es_tbai_get_values())
+        xml_doc = edi_document._get_xml()
+
+        self.assertEqual(xml_doc.find("Factura/DatosFactura/ImporteTotalFactura").text, "0.00")
+        tax_lines = xml_doc.find(".//DesgloseIVA")
+        self.assertEqual(len(tax_lines), 1)
+        self.assertEqual(tax_lines[0].find("TipoImpositivo").text, "21.00")
+        self.assertEqual(tax_lines[0].find("BaseImponible").text, "0.00")
+        self.assertEqual(tax_lines[0].find("CuotaImpuesto").text, "0.00")
