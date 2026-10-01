@@ -81,7 +81,9 @@ class TestForumController(TestForumCommon, HttpCase):
 
         forum_slug = self.env['ir.http']._slug(self.forum_1)
         forum_post = self.forum_post(self.user_employee, self.forum_1)
-        forum_post.sudo().message_subscribe(self.user_employee.partner_id.ids)
+        # user_employee: follows the question and the answer (because he's the author)
+        # user_employee_2: follows the question only
+        forum_post.sudo().message_subscribe((self.user_employee | self.user_employee_2).partner_id.ids)
         forum_answer = self.env['forum.post'].with_user(self.user_employee).create({
             'name': 'This is an answer',
             'forum_id': self.forum_1.id,
@@ -109,3 +111,6 @@ class TestForumController(TestForumCommon, HttpCase):
             allow_redirects=False,
         )
         self.assertEqual(res.status_code, 303)
+        message = forum_answer.message_ids.filtered(lambda message: message.message_type == 'comment')
+        self.assertEqual(message.author_id, self.user_portal.partner_id)
+        self.assertEqual(message.notification_ids.res_partner_id, self.user_employee.partner_id | self.user_employee_2.partner_id)
