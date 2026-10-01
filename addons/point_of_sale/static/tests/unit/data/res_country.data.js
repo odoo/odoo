@@ -17,5 +17,10 @@ export class ResCountry extends webModels.ResCountry {
             write_date: "2025-01-01 10:00:00",
             phone_code: 1,
         },
+        {
+            id: 234,
+            name: "Canada",
+            code: "CA",
+        },
     ];
 }

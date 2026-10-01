@@ -3,6 +3,7 @@ import { mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { PresetInfoPopup } from "@pos_self_order/app/components/preset_info_popup/preset_info_popup";
 import { setupSelfPosEnv, getFilledSelfOrder } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
+import { animationFrame } from "@odoo/hoot-dom";
 
 definePosSelfModels();
 
@@ -115,4 +116,32 @@ test("floating_order_name is the entered name, prefixed by the preset when a par
     expect(store.currentOrder.floating_order_name).toBe(`${preset.name} - Jordan`);
     expect(store.currentOrder.partner_id).not.toBe(false);
     expect(store.currentOrder.partner_id.name).toBe("Jordan");
+});
+
+test("selectedCountry", async () => {
+    const store = await setupSelfPosEnv();
+    const models = store.models;
+    const usa = store.config.company_id.country_id;
+    usa.state_ids = [];
+    usa.phone_code = 1;
+    const canada = models["res.country"].get(234);
+    canada.phone_code = 1;
+
+    const order = await getFilledSelfOrder(store);
+    const preset = models["pos.preset"].get(3);
+    order.preset_id = preset;
+
+    const comp = await mountWithCleanup(PresetInfoPopup, {
+        props: { close: () => {}, getPayload: () => {} },
+    });
+    expect(comp.selectedCountry.id).toBe(usa.id);
+    expect(".o_select_menu_toggler_slot").toHaveText(`${comp.flagEmoji(usa.code)} +1`, {
+        inline: true,
+    });
+    comp.state.phoneCountryId = canada.id;
+    await animationFrame();
+    expect(comp.selectedCountry.id).toBe(canada.id);
+    expect(".o_select_menu_toggler_slot").toHaveText(`${comp.flagEmoji(canada.code)} +1`, {
+        inline: true,
+    });
 });
