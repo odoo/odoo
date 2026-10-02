@@ -4,9 +4,25 @@ import { isScrollableY, scrollTo } from "@web/core/utils/scrolling";
 import { useDebounced } from "@web/core/utils/timing";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
 import { usePosition } from "@web/core/position/position_hook";
-import { Component, onWillUpdateProps, status, useExternalListener, useRef, useState } from "@odoo/owl";
+import { Component, onWillDestroy, onWillUpdateProps, status, useExternalListener, useRef, useState } from "@odoo/owl";
 import { mergeClasses } from "@web/core/utils/classname";
 
+function toggleIframeListener(add, handler) {
+    for (const iframeEl of document.querySelectorAll("iframe")) {
+        try {
+            if (add) {
+                iframeEl.contentWindow?.addEventListener("pointerdown", handler, true);
+            } else {
+                iframeEl.contentWindow?.removeEventListener("pointerdown", handler, true);
+            }
+        } catch (e) {
+            // Cross-origin iframes throw a SecurityError
+            if (e.name !== "SecurityError") {
+                throw e;
+            }
+        }
+    }
+}
 export class AutoComplete extends Component {
     static template = "web.AutoComplete";
     static props = {
@@ -106,10 +122,11 @@ export class AutoComplete extends Component {
                 }
             }
         }, this.timeout);
-
+        this.externalClose = this.externalClose.bind(this);
         useExternalListener(window, "scroll", this.externalClose, true);
         useExternalListener(window, "pointerdown", this.externalClose, true);
         useExternalListener(window, "mousemove", () => (this.mouseSelectionActive = true), true);
+        onWillDestroy(() => toggleIframeListener(false, this.externalClose));
 
         this.hotkey = useService("hotkey");
         this.hotkeysToRemove = [];
@@ -177,6 +194,7 @@ export class AutoComplete extends Component {
 
     open(useInput = false) {
         this.state.open = true;
+        toggleIframeListener(true, this.externalClose);
         return this.loadSources(useInput);
     }
 
@@ -184,6 +202,7 @@ export class AutoComplete extends Component {
         this.state.open = false;
         this.state.activeSourceOption = null;
         this.mouseSelectionActive = false;
+        toggleIframeListener(false, this.externalClose);
     }
 
     discardPendingInput() {
