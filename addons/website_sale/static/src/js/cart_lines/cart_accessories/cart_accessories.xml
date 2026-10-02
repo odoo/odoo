@@ -40,12 +40,14 @@
                             </div>
                             <div class="d-flex flex-column gap-2 align-items-end">
                                 <h6
+                                    t-if="!accessoryProduct.combination_info.hide_price"
                                     class="d-flex mb-0 text-end"
                                     name="suggested_product_price_container"
                                 >
                                     <del
+                                        t-if="accessoryProduct.combination_info.list_price"
                                         name="suggested_product_list_price"
-                                        t-attf-class="me-2 text-nowrap text-muted {{accessoryProduct.combination_info.has_discounted_price ? '' : 'd-none'}}"
+                                        class="me-2 text-nowrap text-muted"
                                         t-out="this.cart.formatPrice(accessoryProduct.combination_info.list_price)"
                                     />
                                     <span
