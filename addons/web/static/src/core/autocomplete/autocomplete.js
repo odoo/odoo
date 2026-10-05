@@ -343,8 +343,14 @@ export class AutoComplete extends Component {
             return;
         }
         // If selectOnBlur is true, we select the first element
-        // of the autocomplete suggestions list, if this element exists
-        if (this.props.selectOnBlur && !this.isOptionSelected && this.sources()[0]) {
+        // of the autocomplete suggestions list, if this element exists and
+        // can be selected (not a separator or a group title, for instance).
+        if (
+            this.inEdition &&
+            this.props.selectOnBlur &&
+            !this.isOptionSelected &&
+            this.sources()[0]
+        ) {
             const firstOption = this.sources()[0].options[0];
             if (firstOption) {
                 this.selectOption(firstOption);
