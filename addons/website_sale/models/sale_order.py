@@ -1744,7 +1744,9 @@ class SaleOrder(models.Model):
             if (
                 line_sudo.linked_line_id.product_type == "combo"
                 or not line_sudo._is_sellable()
-                or self.env.website._prevent_product_sale(line_sudo.product_id)
+                or self.env.website._prevent_product_sale(
+                    line_sudo.product_id.with_context(uom=line_sudo.product_uom_id)
+                )
             ):
                 continue
 
@@ -1808,6 +1810,11 @@ class SaleOrder(models.Model):
         }
 
     def _get_cart_accessories_data(self) -> list[dict]:
+        def get_price_data(product):
+            price_info = product._get_default_price_info()
+            displayed_keys = ("hide_price", "price", "list_price", "base_unit_price", "base_unit_name")
+            return {key: price_info[key] for key in displayed_keys if key in price_info}
+
         return [
             {
                 "id": accessory.id,
@@ -1825,7 +1832,7 @@ class SaleOrder(models.Model):
                 # Its `unique` URL, which the browser caches
                 "image_url": self.website_id.image_url(accessory, "image_128"),
                 "description_sale": accessory.description_sale,
-                "combination_info": accessory._get_combination_info_variant(),
+                "price_info": get_price_data(accessory),
             }
             for accessory in self._cart_accessories()
         ]
