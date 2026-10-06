@@ -566,6 +566,14 @@ class SaleOrder(models.Model):
             discountable, discountable_per_tax = self._discountable_specific(reward)
         elif reward_applies_on == 'cheapest':
             discountable, discountable_per_tax = self._discountable_cheapest(reward)
+        if (
+            discountable_per_tax
+            and not reward_program.is_payment_program
+            and self._is_tax_computed_externally()
+        ):
+            # The external taxes are only known after the discount is computed: discount the amounts before
+            # price-excluded taxes, those taxes are computed on the discount lines afterwards.
+            discountable = sum(discountable_per_tax.values())
 
         if not discountable:
             if not reward_program.is_payment_program and any(line.reward_id.program_id.is_payment_program for line in self.order_line):

@@ -2300,6 +2300,15 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return self.currency_id.compare_amounts(self.amount_paid, self.amount_total) >= 0
 
+    def _is_tax_computed_externally(self):
+        """Hook to know whether the taxes of the order are computed by an external service, overridden
+        by the external tax modules.
+
+        :rtype: bool
+        """
+        self.ensure_one()
+        return False
+
     def _get_lang(self):
         self.ensure_one()
 
