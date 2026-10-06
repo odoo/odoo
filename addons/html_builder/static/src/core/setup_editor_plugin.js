@@ -57,6 +57,7 @@ export class SetupEditorPlugin extends Plugin {
             if (!el.hasAttribute("data-editor-message")) {
                 el.setAttribute("data-editor-message-default", true);
                 el.setAttribute("data-editor-message", _t("Drag blocks here"));
+                el.setAttribute("data-editor-sub-message", _t("Choose a block in the sidebar"));
             }
         }
     }

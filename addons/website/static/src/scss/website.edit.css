@@ -4,10 +4,10 @@
    -------------------------------------------------------------------------- */
 
 /* When the page hasn’t been scrolled, we want the first dropzone inside the
-   #wrap to be positioned on top of the header, so it’s more visible. In all
-   other cases, once the page has been scrolled, the dropzones should be placed
-   behind the header. */
-header#top:not(.o_header_is_scrolled) + main #wrap .oe_drop_zone:first-child {
+   main content to be positioned on top of the header, so it’s more visible. In
+   all other cases, once the page has been scrolled, the dropzones should be
+   placed behind the header. */
+header#top:not(.o_header_is_scrolled) + main .oe_drop_zone:first-child {
     z-index: calc(var(--o-we-dropzone-z-index) + 1);
 }
 

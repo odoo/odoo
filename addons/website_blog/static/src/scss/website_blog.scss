@@ -158,6 +158,11 @@
     #o_wblog_post_sidebar.o_wblog_post_sidebar_sticky {
         max-height: calc(100vh - var(--wblog-sticky-top, 0px));
         overflow-y: auto;
+
+        &:has(.oe_drop_zone) {
+            /* Stops cutting the dropzone tags at its edges while dragging. */
+            overflow: visible;
+        }
     }
 
     .o_wblog_toc {

@@ -1,3 +1,77 @@
+$-add-icon-color: str-replace(inspect($o-we-color-accent), "#", "%23");
+$-add-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='none' stroke='#{$-add-icon-color}' stroke-width='2'/%3E%3Cpath d='M24 16v16M16 24h16' stroke='#{$-add-icon-color}' stroke-width='2'/%3E%3C/svg%3E");
+$-empty-area-background: color-mix(
+    in srgb, var(--o-we-handles-accent-color) 10%, transparent
+);
+$-empty-area-color: color-mix(
+    in srgb,
+    var(--o-we-handles-accent-color),
+    contrast-color(contrast-color(currentColor)) 40%
+);
+
+/* Empty area: a light box with a "+" icon above its message. */
+@mixin -empty-area-box {
+    outline: 0;
+    border-radius: calc(var(--o-we-item-border-radius) * 2);
+    background: $-empty-area-background;
+    transition: background-color .2s;
+
+    &, &.text-muted {
+        color: $-empty-area-color !important;
+    }
+
+    &::before,
+    &::after {
+        text-shadow: none;
+    }
+
+    &::before {
+        margin-bottom: calc(var(--o-we-item-spacing) * 0.5);
+        padding-top: 60px;
+        background: $-add-icon top center / 48px no-repeat;
+        font-weight: 500;
+        transition: background-image .2s;
+    }
+
+    &.o_dropzone_highlighted {
+        background: color-mix(
+            in srgb, var(--o-we-handles-accent-color) 20%, transparent
+        );
+        filter: none;
+
+        &::before {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='#{$-add-icon-color}' stroke='#{$-add-icon-color}' stroke-width='2'/%3E%3Cpath d='M24 16v16M16 24h16' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E");
+        }
+    }
+}
+
+/* Between two blocks: a line with an "add" tag. */
+@mixin -add-block-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    outline: 0;
+    background:
+        linear-gradient(var(--o-we-handles-accent-color) 0 0)
+        center / 100% var(--o-we-handle-border-width) no-repeat;
+
+    &::before {
+        content: "+\00a0" attr(data-add-block-message);
+        border-radius: var(--o-we-item-border-radius);
+        padding: 0 calc(var(--o-we-item-spacing) * 1.5);
+        background-color: var(--o-we-handles-accent-color);
+        font-family: var(--o-we-font-family);
+        font-size: var(--o-we-font-size-lg);
+        line-height: 24px;
+        text-shadow: 0 0 8px rgba(0, 0, 0, .3);
+    }
+
+    &::after {
+        content: none;
+    }
+}
+
 .editor_enable .btn:hover {
     cursor: text;
 }
@@ -16,7 +90,9 @@
         }
     }
 
-    &.oe_structure.oe_empty, &[data-oe-type=html], .oe_structure.oe_empty, &.o_drop_inner_empty {
+    &.oe_structure.oe_empty,
+    &[data-oe-type=html]:not(.o_drop_inner_empty),
+    .oe_structure.oe_empty {
 
         /* Base case (website.page (#wrap), t-field (product description), ...) */
         > .oe_drop_zone.oe_insert:not(.oe_vertical):not(.oe_sanitized_drop_zone) {
@@ -24,21 +100,20 @@
             height: auto;
 
             /* Empty editable element during drag & drop */
-            &:only-child {
+            &:only-child:not(:where(.oe_structure_not_nearest > *)) {
                 width: 100% - 2 * $-editor-messages-margin-x;
                 padding: 12px 0;
                 margin: 20px $-editor-messages-margin-x;
             }
 
-            &:not(:only-child) {
-                &[data-editor-message-default]::before {
-                    content: none;
-                }
+            &:not(:only-child),
+            &:where(.oe_structure_not_nearest > *) {
+                @include -add-block-line;
             }
         }
 
         /* Exception 1: empty wrap NOT during drag & drop */
-        &#wrap:empty, .oe_wrap:empty {
+        &#wrap:empty, &.oe_wrap:empty {
             @include o-editor-messages;
             padding: 112px 0px;
             margin: 20px $-editor-messages-margin-x;
@@ -50,12 +125,76 @@
         {
             padding: 112px 0px;
         }
+
+        /* Empty page box (and an inline version for other empty areas) */
+        &#wrap:empty,
+        &.oe_wrap:empty,
+        > .oe_drop_zone.oe_insert:only-child:not(
+            .oe_vertical,
+            .oe_sanitized_drop_zone,
+            :where(.oe_structure_not_nearest > *)
+        ),
+        > .oe_sanitized_drop_zone {
+            @include -empty-area-box;
+
+            &:where(:not(#wrap, .oe_wrap) > .oe_drop_zone) {
+                &::before {
+                    display: inline-block;
+                    margin-bottom: 0;
+                    padding-top: 0;
+                    padding-inline-start: 28px;
+                    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='none' stroke='#{$-add-icon-color}' stroke-width='4'/%3E%3Cpath d='M24 16v16M16 24h16' stroke='#{$-add-icon-color}' stroke-width='4'/%3E%3C/svg%3E")
+                        left center / 20px no-repeat;
+                    font-size: calc(var(--o-we-dropzone-font-size) - 2px);
+                    font-weight: normal;
+                    line-height: 24px;
+                }
+
+                &.o_dropzone_highlighted::before {
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='#{$-add-icon-color}' stroke='#{$-add-icon-color}' stroke-width='4'/%3E%3Cpath d='M24 16v16M16 24h16' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E");
+                }
+
+                &::after {
+                    content: none;
+                }
+            }
+        }
+
+        /* Area where the dragged block is not allowed */
+        > .oe_sanitized_drop_zone {
+            filter: grayscale(1);
+
+            &:only-child {
+                position: relative;
+                margin: 20px $-editor-messages-margin-x;
+                width: 100% - 2 * $-editor-messages-margin-x;
+            }
+        }
     }
 
     &[data-oe-type=html].oe_empty:empty {
         @include o-editor-messages;
         padding: 12px 0;
         margin: 20px $-editor-messages-margin-x;
+    }
+
+    /* Areas without a message (popup, footer, blog sidebar, ...) */
+    &.oe_structure,
+    .oe_structure {
+        &:not(.oe_empty, [data-oe-type=html], .oe_structure_empty_message) {
+            > .oe_drop_zone.oe_insert:not(.oe_vertical):not(.oe_sanitized_drop_zone) {
+                @include -add-block-line;
+                color: var(--o-we-dropzone-text-color);
+            }
+        }
+    }
+
+    /* Inner areas that also take sections (product page) */
+    &.o_drop_inner_empty[data-oe-type=html] {
+        > .oe_drop_zone.oe_insert:not(.oe_vertical, .oe_sanitized_drop_zone) {
+            @include -add-block-line;
+            color: var(--o-we-dropzone-text-color);
+        }
     }
 }
 
@@ -107,21 +246,43 @@
 .oe_structure_empty_message {
     // Empty structure NOT during drag & drop
     &:not(:has(> .oe_drop_zone)) {
-        &:after {
-            @include o-editor-messages;
-            content: attr(data-editor-message);
-            color: var(--o-we-dropzone-text-color);
-            font-size: var(--o-we-dropzone-font-size);
-            padding: 112px 0px;
-            margin: 20px $-editor-messages-margin-x;
+        /* The box is split in two, as a pseudo-element shows one text only. */
+        &::before,
+        &::after {
+            display: block;
+            margin: 0 $-editor-messages-margin-x;
+            background: $-empty-area-background;
+            color: $-empty-area-color;
             font-family: var(--o-we-font-family);
-            text-shadow: 0 0 5px var(--o-we-dropzone-sanitized-color)
+            text-align: center;
+        }
+
+        &::before {
+            content: attr(data-editor-message);
+            margin-top: 20px;
+            border-radius: calc(var(--o-we-item-border-radius) * 2)
+                calc(var(--o-we-item-border-radius) * 2) 0 0;
+            padding: calc(112px + 60px) 0 calc(var(--o-we-item-spacing) * 0.5);
+            background: $-add-icon center 112px / 48px no-repeat,
+                $-empty-area-background;
+            font-size: var(--o-we-dropzone-font-size);
+            font-weight: 500;
+        }
+
+        &::after {
+            content: attr(data-editor-sub-message);
+            margin-bottom: 20px;
+            border-radius: 0 0 calc(var(--o-we-item-border-radius) * 2)
+                calc(var(--o-we-item-border-radius) * 2);
+            padding-bottom: 112px;
+            font-size: calc(var(--o-we-dropzone-font-size) - 2px);
         }
     }
 
     // Empty structure during drag & drop
     > .oe_drop_zone.oe_insert:not(.oe_vertical):not(.oe_sanitized_drop_zone) {
         @include o-editor-messages;
+        @include -empty-area-box;
         height: auto;
         width: 100% - 2 * $-editor-messages-margin-x;
         padding: 112px 0;
