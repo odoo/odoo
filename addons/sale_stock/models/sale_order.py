@@ -35,10 +35,12 @@ class SaleOrder(models.Model):
         ('started', 'Started'),
         ('partial', 'Partially Delivered'),
         ('full', 'Fully Delivered'),
+        ('cancel', 'Cancelled'),
     ], string='Delivery Status', compute='_compute_delivery_status', store=True,
        help="Blue: Not Delivered/Started\n\
             Orange: Partially Delivered\n\
-            Green: Fully Delivered")
+            Green: Fully Delivered\n\
+            Red: Cancelled")
     late_availability = fields.Boolean(
         string="Late Availability",
         compute='_compute_late_availability',
@@ -90,21 +92,21 @@ class SaleOrder(models.Model):
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_delivery_status(self):
         for order in self:
-            if not order.picking_ids or \
-                (
-                    all(p.state in ['done', 'cancel'] for p in order.picking_ids) and
-                    all(line.qty_delivered_method != 'stock_move' or float_is_zero(line.qty_delivered, precision_rounding=line.product_uom_id.rounding)
-                    for line in order.order_line)
-                ):
+            stock_move_order_lines = order.order_line.filtered(lambda ol: ol.qty_delivered_method == 'stock_move')
+            if not order.picking_ids:
                 order.delivery_status = False
-            elif all(p.state in ['done', 'cancel'] for p in order.picking_ids):
+            elif all(p.state == 'cancel' for p in order.picking_ids) and all(
+                    float_is_zero(ol.qty_delivered, precision_rounding=ol.product_uom_id.rounding) for ol in stock_move_order_lines):
+                order.delivery_status = 'cancel'
+            elif all(p.state in ['done', 'cancel'] for p in order.picking_ids) and all(
+                    ol.qty_delivered >= ol.product_uom_qty for ol in stock_move_order_lines):
                 order.delivery_status = 'full'
-            elif any(p.state == 'done' for p in order.picking_ids) and any(
-                    line.qty_delivered_method == 'stock_move' and not float_is_zero(line.qty_delivered, precision_rounding=line.product_uom_id.rounding)
-                    for line in order.order_line):
-                order.delivery_status = 'partial'
-            elif any(p.state == 'done' for p in order.picking_ids):
+            elif any(p.state == 'done' for p in order.picking_ids) and all(
+                    float_is_zero(ol.qty_delivered, precision_rounding=ol.product_uom_id.rounding) for ol in stock_move_order_lines):
                 order.delivery_status = 'started'
+            elif any(p.state == 'done' for p in order.picking_ids) and any(
+                    ol.qty_delivered for ol in stock_move_order_lines):
+                order.delivery_status = 'partial'
             else:
                 order.delivery_status = 'pending'
 

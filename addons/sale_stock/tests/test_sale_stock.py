@@ -2909,8 +2909,8 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         ship = sale_order.picking_ids.filtered(lambda p: p.picking_type_code == 'outgoing')
         ship.action_cancel()
         self.assertEqual(ship.state, 'cancel')
-        # Ensure that the sale order status is set to 'Not Available'.
-        self.assertEqual(sale_order.delivery_status, False)
+        # Ensure that the sale order status is set to 'started'
+        self.assertEqual(sale_order.delivery_status, 'started')
 
     def test_resupply_so_qty_update(self):
         """In a 2-warehouse resupply scenario (WH/Stock -> WH/Output -> WH2/Stock
