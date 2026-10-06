@@ -11,6 +11,7 @@ export class PipBanner extends Component {
         super.setup();
         this.props = useProps({ compact: types.boolean().optional(false) });
         this.rtc = useService("discuss.rtc");
+        this.rtc.callViews.use(() => true);
         useAncestors({ inDiscussCallTheme: true });
     }
 
