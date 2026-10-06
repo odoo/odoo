@@ -7,7 +7,12 @@ export class ShowPassword extends Interaction {
     static selectorHas = "> .o_show_password";
     dynamicContent = {
         ".o_show_password": {
-            "t-on-click": () => (this.showPassword = !this.showPassword),
+            "t-on-click": () => {
+                this.showPassword = !this.showPassword;
+                this.status = this.showPassword
+                    ? _t("Your password is shown.")
+                    : _t("Your password is hidden.");
+            },
             "t-att-aria-label": () => (this.showPassword ? _t("Hide password") : _t("Show password")),
         },
         "input[type='text'], input[type='password']": {
@@ -16,7 +21,13 @@ export class ShowPassword extends Interaction {
         ".o_show_password > i": {
             "t-att-data-icon": () => (this.showPassword ? "visibility_off" : "visibility"),
         },
+        ".o_show_password_status": {
+            "t-out": () => this.status,
+        },
     };
+    setup() {
+        this.status = "";
+    }
 }
 
 registry.category("public.interactions").add("web.show_password", ShowPassword);
