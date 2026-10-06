@@ -113,8 +113,13 @@ export class PopupOptionPlugin extends Plugin {
         const modalContentEl = popupEl.querySelector(".modal-content.oe_structure");
         if (showEmptyMessage) {
             modalContentEl.setAttribute("data-editor-message", _t("Drag blocks here"));
+            modalContentEl.setAttribute(
+                "data-editor-sub-message",
+                _t("Choose a block in the sidebar")
+            );
         } else {
             modalContentEl.removeAttribute("data-editor-message");
+            modalContentEl.removeAttribute("data-editor-sub-message");
         }
         modalContentEl.classList.toggle("oe_structure_empty_message", showEmptyMessage);
     }

@@ -10,12 +10,23 @@ describe.current.tags("desktop");
 
 const dropzone = (hovered = false) => {
     const highlightClass = hovered ? " o_dropzone_highlighted" : "";
-    return `<div class="oe_drop_zone oe_insert${highlightClass}" data-editor-message-default="true" data-editor-message="Drag blocks here"></div>`;
+    return `<div class="oe_drop_zone oe_insert${highlightClass}" data-editor-message-default="true" data-editor-message="Drag blocks here" data-editor-sub-message="Choose a block in the sidebar" data-add-block-message="Add a block"></div>`;
 };
 
 test("wrapper element has the 'Drag blocks here' message", async () => {
     const { contentEl } = await setupHTMLBuilder("");
     expect(contentEl).toHaveAttribute("data-editor-message", "Drag blocks here");
+});
+
+test("dropzones show the own message of their area in their tag", async () => {
+    const { contentEl } = await setupHTMLBuilder("");
+    contentEl.removeAttribute("data-editor-message-default");
+    contentEl.dataset.editorMessage = "Drag blocks here to add them on all tests";
+    await contains(".o_hb_snippets_menu #snippet_groups .o_snippet_thumbnail").drag();
+    expect(":iframe .oe_drop_zone").toHaveAttribute(
+        "data-add-block-message",
+        "Drag blocks here to add them on all tests"
+    );
 });
 
 test("drop beside dropzone inserts the snippet", async () => {
