@@ -9,8 +9,8 @@ import { ViewCompiler } from "@web/views/view_compiler";
  *  - `invisible` attributes, evaluated against the action context (no record)
  *  - `data`, the values returned by the `data_method` of the model (if set on
  *    the <help> node), available in owl directives and `invisible` attributes
- *  - <button>/<a> with type "object" or "action" (compiled into ViewButtons,
- *    executed on an empty recordset)
+ *  - <button>/<a> with type "object", "action" or "upload" (compiled into
+ *    ViewButtons, executed on an empty recordset)
  *  - <widget name="..."/> (from the "view_widgets" registry, without record)
  *  - `action_help`, the help of the action, to insert with <t t-out="action_help"/>
  *
