@@ -2274,6 +2274,15 @@ class SaleOrder(models.Model):
                 or (self.state == 'sale' and document.attached_on_sale == 'sale_order')
         )
 
+    def _is_tax_computed_externally(self):
+        """Hook to know whether the taxes of the order are computed by an external service, overridden
+        by the external tax modules.
+
+        :rtype: bool
+        """
+        self.ensure_one()
+        return False
+
     #=== TOOLING ===#
 
     def _is_readonly(self):
