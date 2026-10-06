@@ -8,3 +8,4 @@ from . import test_expenses_states
 from . import test_expenses_tour
 from . import test_ui
 from . import test_update
+from . import test_expense_upload
