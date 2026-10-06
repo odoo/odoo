@@ -74,8 +74,11 @@ class SaleOrder(models.Model):
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_delivery_status(self):
         for order in self:
-            if not order.picking_ids or \
-                (
+            if not order.picking_ids:
+                order.delivery_status = False
+            elif all(p.state == 'cancel' for p in order.picking_ids):
+                order.delivery_status = 'cancel'
+            elif (
                     all(p.state in ['done', 'cancel'] for p in order.picking_ids) and
                     all(line.qty_delivered_method != 'stock_move' or line.product_uom_id.is_zero(line.qty_delivered)
                     for line in order.order_line)

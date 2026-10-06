@@ -130,6 +130,12 @@
                     Delivered
                 </span>
                 <span
+                    t-elif="order.delivery_status == 'cancel'"
+                    class="badge rounded-pill text-bg-danger"
+                >
+                    Cancelled
+                </span>
+                <span
                     t-else=""
                     class="badge rounded-pill text-bg-danger"
                 >
