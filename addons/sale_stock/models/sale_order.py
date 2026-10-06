@@ -35,10 +35,12 @@ class SaleOrder(models.Model):
         ('started', 'Started'),
         ('partial', 'Partially Delivered'),
         ('full', 'Fully Delivered'),
+        ('cancel', 'Cancelled'),
     ], string='Delivery Status', compute='_compute_delivery_status', store=True,
        help="Blue: Not Delivered/Started\n\
             Orange: Partially Delivered\n\
-            Green: Fully Delivered")
+            Green: Fully Delivered\n\
+            Red: Cancelled")
     late_availability = fields.Boolean(
         string="Late Availability",
         compute='_compute_late_availability',
@@ -90,8 +92,11 @@ class SaleOrder(models.Model):
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_delivery_status(self):
         for order in self:
-            if not order.picking_ids or \
-                (
+            if not order.picking_ids:
+                order.delivery_status = False
+            elif all(p.state == 'cancel' for p in order.picking_ids):
+                order.delivery_status = 'cancel'
+            elif (
                     all(p.state in ['done', 'cancel'] for p in order.picking_ids) and
                     all(line.qty_delivered_method != 'stock_move' or float_is_zero(line.qty_delivered, precision_rounding=line.product_uom_id.rounding)
                     for line in order.order_line)
