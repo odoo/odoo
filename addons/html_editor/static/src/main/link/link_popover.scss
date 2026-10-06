@@ -13,11 +13,12 @@
 }
 
 .o-we-linkpopover {
-    .input-group {
-        label {
-            width: 70px;
-        }
-    }
+    border: var(--o-bs-border-width) solid var(--o-bs-popover-border-color);
+    border-radius: $popover-border-radius;
+    background-color: var(--o-bs-popover-bg);
+    box-shadow: var(--o-bs-popover-box-shadow);
+    --o-we-link-popover-width: 300px;
+    --o-we-link-control-height: calc(var(--o-bs-btn-font-size-sm) * var(--o-bs-btn-line-height) + 2 * (var(--o-bs-btn-padding-y-sm) + var(--o-bs-border-width)));
 
     .form-check-input {
         --border-color: var(--dark-border-subtle) !important;
@@ -29,41 +30,129 @@
     }
 
     .o_link_popover_container {
-        min-width: 300px;
-    }
+        min-width: calc(var(--o-we-link-popover-width) - 2 * var(--o-bs-spacer));
 
-    .o_we_link_preview {
-        width: 300px;
-
-        .btn {
-            white-space: nowrap;
+        /* Undo the backend reset that squares untyped inputs and selects. */
+        .form-control, .form-select {
+            border-radius: var(--border-radius-sm);
         }
     }
 
-    .o_we_input_label {
+    .o_we_link_field {
+        position: relative;
+
+        input.form-control {
+            padding-inline-start: var(--o-we-link-control-height);
+        }
+
+        .o_we_input_label {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: var(--o-we-link-control-height);
+            color: var(--o-bs-text-muted);
+        }
+    }
+
+    .o_we_upload_link_row {
+        margin-top: calc(-1 * var(--o-bs-spacer-1));
+        font-size: var(--o-bs-font-size-sm);
+        color: var(--o-bs-text-muted);
+    }
+
+    .o_we_link_preview {
+        width: var(--o-we-link-popover-width);
+        max-width: 100%;
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--o-bs-spacer-1);
+            white-space: nowrap;
+            --btn-padding-x: calc(var(--o-bs-spacer-2) * .75);
+
+            &:has(> .oi-fw:only-child) {
+                --btn-padding-x: 0;
+                flex: none;
+                width: var(--o-we-link-control-height);
+                aspect-ratio: 1;
+            }
+        }
+    }
+
+    /* Actions are last in the DOM so that Tab reaches the link first. */
+    .o_we_link_preview_body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "site actions"
+            "text text"
+            "description description"
+            "image image";
+        row-gap: var(--o-bs-spacer-1);
+        column-gap: var(--o-bs-spacer-2);
+        padding: var(--o-bs-spacer);
+    }
+
+    .o_we_link_preview_site {
+        grid-area: site;
+        min-width: 0;
+        font-size: var(--o-bs-font-size-sm);
+        color: var(--o-bs-text-muted);
+    }
+
+    .o_we_link_preview_actions {
+        grid-area: actions;
+        min-height: var(--o-we-link-control-height);
+    }
+
+    .o_we_link_preview_text {
+        grid-area: text;
+        min-width: 0;
+        margin-top: var(--o-bs-spacer-1);
+        gap: calc(var(--o-bs-spacer-1) * .5);
+        line-height: var(--o-bs-line-height-sm);
+
+        .o_we_full_url {
+            font-size: var(--o-bs-font-size-sm);
+        }
+    }
+
+    .o_we_description_link_preview {
+        grid-area: description;
+        font-size: var(--o-bs-font-size-sm);
+        line-height: 1.4;
+    }
+
+    /* 1.91:1 is the ratio of og:image link previews. */
+    .o_extra_info_card {
+        grid-area: image;
+        margin-top: var(--o-bs-spacer-2);
+
+        > a {
+            display: block;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1.91;
+            object-fit: cover;
+            border: var(--o-bs-border-width) solid var(--o-bs-border-color);
+            border-radius: var(--o-bs-border-radius);
+        }
+    }
+
+    .o_we_preview_favicon {
         display: flex;
+        align-items: center;
         justify-content: center;
-        align-items: center;
-        color: rgba($body-color, 0.7);
-        border: var(--border-width) solid var(--dark-border-subtle);
-        border-radius: var(--border-radius) 0 0 var(--border-radius);
-        width: 35px !important;
-    }
-
-    .oe_link_label_icon {
-        fill: rgba($body-color, 0.7);
-    }
-
-    .o_we_label_link,
-    .o_we_href_input_link {
-        height: 100%;
-    }
-
-    .o_we_preview_favicon, .o_we_url_link, .o_we_replace_title_btn:has(i.oi[data-icon="wand_stars"]) {
-        min-width: 24px;
-        min-height: 24px;
-        display: flex;
-        align-items: center;
+        width: 16px;
+        height: 16px;
     }
 }
 
