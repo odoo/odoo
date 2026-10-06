@@ -36,6 +36,7 @@
                         invisible="state != 'sale'"
                         decoration-success="delivery_status == 'full'"
                         decoration-warning="delivery_status == 'partial'"
+                        decoration-danger="delivery_status == 'cancel'"
                         decoration-info="delivery_status in ['pending', 'started']"
                         widget="badge"/>
                 </div>
@@ -105,6 +106,9 @@
                         or delivery_status == 'partial'
                     )
                 </attribute>
+            </field>
+            <field name="delivery_status" position="attributes">
+                <attribute name="decoration-danger">delivery_status == 'cancel'</attribute>
             </field>
         </field>
     </record>
