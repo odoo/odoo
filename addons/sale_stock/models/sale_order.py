@@ -83,8 +83,27 @@ class SaleOrder(models.Model):
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_delivery_status(self):
         for order in self:
+<<<<<<< 2f35b44277a26678fdbb32c6aef085c376406b13
             stock_move_order_lines = order.order_line.filtered(lambda ol: ol.qty_delivered_method == 'stock_move')
             if not order.picking_ids:
+||||||| 52ac326eb1a118df0431c09a6ff5b9961d541699
+            if not order.picking_ids or \
+                (
+                    all(p.state in ['done', 'cancel'] for p in order.picking_ids) and
+                    all(line.qty_delivered_method != 'stock_move' or line.product_uom_id.is_zero(line.qty_delivered)
+                    for line in order.order_line)
+                ):
+=======
+            if not order.picking_ids:
+                order.delivery_status = False
+            elif all(p.state == 'cancel' for p in order.picking_ids):
+                order.delivery_status = 'cancel'
+            elif (
+                    all(p.state in ['done', 'cancel'] for p in order.picking_ids) and
+                    all(line.qty_delivered_method != 'stock_move' or line.product_uom_id.is_zero(line.qty_delivered)
+                    for line in order.order_line)
+                ):
+>>>>>>> 5b6839902205bbf90167ac36da5a38512c66fc9f
                 order.delivery_status = False
             elif all(p.state == 'cancel' for p in order.picking_ids) and all(
                     ol.product_uom_id.is_zero(ol.qty_delivered) for ol in stock_move_order_lines):
