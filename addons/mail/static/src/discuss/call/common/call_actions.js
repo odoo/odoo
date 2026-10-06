@@ -68,15 +68,19 @@ export const muteAction = {
     onSelected: ({ action, store }) => store.rtc.toggleMicrophone({ rootRef: action.actionRef }),
     sequence: 10,
     sequenceGroup: 100,
-    setup({ action, store }) {
+    setup({ action, ancestors, store }) {
         const popover = usePopover(MicrophoneWarning, {
             closeOnClickAway: false,
             closeOnEscape: false,
             position: "top-middle",
+            setActiveElement: false,
         });
         useEffect(() => {
             const hasWarning =
-                store.rtc.showMicrophonePermissionWarning || store.rtc.showMicrophoneSilentWarning;
+                store.rtc.showMicrophonePermissionWarning ||
+                store.rtc.showMicrophoneSilentWarning ||
+                // the call menu shows the suggestion itself
+                (store.rtc.showTalkWhileMutedSuggestion && !ancestors.inCallMenu);
             if (!untrack(popover.isOpen) && action.actionRef() && hasWarning) {
                 popover.open(action.actionRef(), {});
             } else {
