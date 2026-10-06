@@ -53,6 +53,7 @@ export class SeparatorPlugin extends Plugin {
             this.deselectHR(root);
         },
         deselect_custom_selected_nodes_processors: this.deselectHR.bind(this),
+        clipboard_content_processors: this.deselectHR.bind(this),
     };
 
     insertSeparator() {
