@@ -564,7 +564,7 @@ test("rendering date and datetime (value)", async () => {
 
     await mountCard({ resModel: "partner", resId: 2, arch });
     expect(queryAll(".o_card_record")[1].querySelector(".datetime")).toHaveText(
-        "Dec 12, 2016, 11:55 AM"
+        "Dec 12, 2016, 11:55"
     );
 });
 
