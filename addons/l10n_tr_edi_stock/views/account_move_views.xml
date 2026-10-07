@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="view_move_form_l10n_tr_nilvera_edispatch" model="ir.ui.view">
-        <field name="name">account.move.form.l10n_tr.nilvera.edispatch</field>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.l10n_tr_edi_stock</field>
         <field name="model">account.move</field>
         <field name="inherit_id" ref="l10n_tr_edi.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//label[@for='l10n_tr_edi_send_status']" position="before">
                 <field 
-                    name="l10n_tr_nilvera_edispatch_ids"
-                    invisible="country_code != 'TR' or move_type != 'out_invoice' or l10n_tr_nilvera_company_einvoice_status != 'einvoice'"
+                    name="l10n_tr_edi_edispatch_ids"
+                    invisible="country_code != 'TR' or move_type != 'out_invoice' or l10n_tr_edi_company_einvoice_status != 'einvoice'"
                     readonly="state != 'draft'"
                     options="{'no_create': True}"
                     context="{'search_default_partner_id': partner_id}"
-                    domain="[('picking_type_code', '=', 'outgoing'), ('state', '=', 'done'), ('l10n_tr_nilvera_send_status', '=', 'succeed')]"
+                    domain="[('picking_type_code', '=', 'outgoing'), ('state', '=', 'done'), ('l10n_tr_edi_send_status', '=', 'succeed')]"
                     widget="many2many_tags"
                 />
             </xpath>

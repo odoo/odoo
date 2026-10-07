@@ -2,12 +2,12 @@ from odoo import api, fields, models
 from odoo.tools import SQL
 
 
-class L10nTrNilveraEdispatchXml(models.Model):
-    """ The e-Dispatch XML fetched from Nilvera, available to be linked to a receipt.
+class L10n_Tr_EdiEdispatchXml(models.Model):
+    """ The e-Dispatch XML fetched from the provider, available to be linked to a receipt.
 
     They are stored in attachments not linked to any record, which are only readable by the superuser.
     """
-    _name = 'l10n_tr.nilvera.edispatch.xml'
+    _name = 'l10n_tr_edi.edispatch.xml'
     _description = "Fetched e-Dispatch XML"
     _auto = False
     _order = 'id desc'
@@ -22,7 +22,7 @@ class L10nTrNilveraEdispatchXml(models.Model):
     def _table_sql(self):
         query = self.env['ir.attachment'].sudo()._search([
             ('res_model', '=', 'stock.picking'),
-            ('res_field', '=', 'l10n_tr_nilvera_edispatch_xml_file'),
+            ('res_field', '=', 'l10n_tr_edi_edispatch_xml_file'),
         ])
         table = query.table
         return query.subselect(

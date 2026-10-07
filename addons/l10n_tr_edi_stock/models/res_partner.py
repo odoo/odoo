@@ -4,12 +4,12 @@ from odoo import _, fields, models
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
-    l10n_tr_nilvera_edispatch_customs_zip = fields.Char(
+    l10n_tr_edi_edispatch_customs_zip = fields.Char(
         string="Customs ZIP",
         help="The postal code of the customs office used to ship to the destination country.",
         size=5,
     )
-    def _l10n_tr_nilvera_validate_partner_details(self, tax_office_required=False):
+    def _l10n_tr_edi_validate_partner_details(self, tax_office_required=False):
         error_messages = {}
 
         for record in self:
@@ -33,8 +33,8 @@ class ResPartner(models.Model):
                 msg.append(_("%s is required", ', '.join(missing_fields)))
 
             if country_code != "TR" and (
-                not record.l10n_tr_nilvera_edispatch_customs_zip
-                or len(record.l10n_tr_nilvera_edispatch_customs_zip) != 5
+                not record.l10n_tr_edi_edispatch_customs_zip
+                or len(record.l10n_tr_edi_edispatch_customs_zip) != 5
             ):
                 msg.append(_("Customs ZIP of 5 characters must be present"))
 
