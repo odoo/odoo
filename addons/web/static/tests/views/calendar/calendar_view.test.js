@@ -1743,6 +1743,7 @@ test(`attributes hide_date and hide_time`, async () => {
 
 test(`create event with timezone in week mode with formViewDialog`, async () => {
     mockTimeZone(2);
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
 
     Event._records = [];
     Event._onChanges.is_all_day = (record) => {
@@ -3924,6 +3925,7 @@ test(`timezone does not affect current day`, async () => {
 test.tags("desktop");
 test(`timezone does not affect drag and drop on desktop`, async () => {
     mockTimeZone(-23);
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
 
     onRpc("write", ({ args }) => {
         expect.step("write");
@@ -3942,28 +3944,29 @@ test(`timezone does not affect drag and drop on desktop`, async () => {
     });
 
     await clickEvent(1);
-    expect(`.o_event[data-event-id="1"]`).toHaveText("01:00\nevent 1");
+    expect(`.o_event[data-event-id="1"]`).toHaveText("01:00 AM\nevent 1");
     expect(`.o_field_widget[name="start"]`).toHaveText("Dec 10, 1:00 AM");
 
     await clickEvent(6);
-    expect(`.o_event[data-event-id="6"]`).toHaveText("09:00\nevent 6");
+    expect(`.o_event[data-event-id="6"]`).toHaveText("09:00 AM\nevent 6");
     expect(`.o_field_widget[name="start"]`).toHaveText("Dec 17, 9:00 AM");
 
     await closeCwPopOver();
     await moveEventToDate(6, "2016-11-27");
     await clickEvent(6);
-    expect(`.o_event[data-event-id="6"]`).toHaveText("09:00\nevent 6");
+    expect(`.o_event[data-event-id="6"]`).toHaveText("09:00 AM\nevent 6");
     expect(`.o_field_widget[name="start"]`).toHaveText("Nov 27, 9:00 AM");
     expect.verifySteps(["write"]);
 
     await clickEvent(1);
-    expect(`.o_event[data-event-id="1"]`).toHaveText("01:00\nevent 1");
+    expect(`.o_event[data-event-id="1"]`).toHaveText("01:00 AM\nevent 1");
     expect(`.o_field_widget[name="start"]`).toHaveText("Dec 10, 1:00 AM");
 });
 
 test.tags("mobile");
 test(`timezone does not affect drag and drop on mobile`, async () => {
     mockTimeZone(-23);
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
     onRpc("write", ({ args }) => {
         expect.step("write");
         expect(args[0]).toEqual([6]);
@@ -5916,6 +5919,7 @@ test(`check if active fields are fetched in addition to field names in record da
 });
 
 test("update time while drag and drop on month mode", async () => {
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
     await mountView({
         resModel: "event",
         type: "calendar",
