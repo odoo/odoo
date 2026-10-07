@@ -8,8 +8,17 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 import { StyleAction, withoutTransition } from "@html_builder/core/core_builder_action_plugin";
 import { HighlightThemeRowPlugin } from "@html_builder/sidebar/highlight_theme_row_plugin";
 import { Plugin } from "@html_editor/plugin";
+import { getColorOrClass } from "@html_editor/utils/color";
+import { getCSSVariableValue } from "@html_editor/utils/formatting";
 import { usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import {
+    convertCSSColorToRgba,
+    convertRgbaToCSSColor,
+    getContrastingColor,
+    mixCssColors,
+    normalizeCSSColor,
+} from "@web/core/utils/colors";
 import { BorderConfigurator } from "@html_builder/plugins/border_configurator_option";
 import {
     BUTTON_SHAPES,
@@ -21,10 +30,50 @@ import {
     getButtonType,
 } from "@html_editor/utils/button_style";
 
+const CUSTOM_BG_MIX_AMOUNT = 0.15;
+
+function updateCustomHoverColors(el) {
+    el.style.removeProperty("--o-btn-custom-hover-bg");
+    el.style.removeProperty("--o-btn-outline-custom-hover-color");
+    // Theme fills are classes: their hover colors come from the stylesheet.
+    const bgColor = el.style.backgroundColor;
+    const rgba = convertCSSColorToRgba(bgColor);
+    if (!rgba?.opacity) {
+        return;
+    }
+    const contrastingColor = getContrastingColor(bgColor);
+    if (getButtonShape(el).startsWith("outline")) {
+        el.style.setProperty("--o-btn-outline-custom-hover-color", contrastingColor);
+        return;
+    }
+    const shadeOrTintColor = contrastingColor === "#FFFFFF" ? "#000000" : "#FFFFFF";
+    const { red, green, blue } = convertCSSColorToRgba(
+        mixCssColors(shadeOrTintColor, bgColor, CUSTOM_BG_MIX_AMOUNT)
+    );
+    el.style.setProperty(
+        "--o-btn-custom-hover-bg",
+        convertRgbaToCSSColor(red, green, blue, rgba.opacity)
+    );
+}
+
+/**
+ * The computed colors of outline and hovered buttons are not their colors.
+ */
+function getButtonColor(el, mode) {
+    const color = getColorOrClass(el, mode);
+    if (color?.type === "class") {
+        return getCSSVariableValue(
+            color.value.replace(/^(text|bg)-/, ""),
+            el.ownerDocument.defaultView.getComputedStyle(el)
+        );
+    }
+    return color && normalizeCSSColor(color.value);
+}
+
 export class ButtonStyleOptionPlugin extends Plugin {
     static id = "buttonStyleOption";
     resources = {
-        builder_actions: { ButtonStyleAction, ButtonFillColorAction },
+        builder_actions: { ButtonStyleAction, ButtonFillColorAction, ButtonColorAction },
     };
 }
 
@@ -177,15 +226,28 @@ export class ButtonStyleAction extends BuilderAction {
 
     apply({ editingElement, params, value }) {
         const mode = params.mainParam;
-        if (mode === "type") {
+        if (mode === "type" && value !== getButtonType(editingElement)) {
             this.applyDefaultInlineStyle(editingElement, value);
         }
 
+        const wasOutline = getButtonShape(editingElement).startsWith("outline");
         editingElement.className = computeButtonClasses(editingElement, {
             type: mode === "type" ? value : getButtonType(editingElement),
             size: mode === "size" ? value : getButtonSize(editingElement),
             shape: mode === "shape" ? value : getButtonShape(editingElement),
         });
+        if (mode === "shape" && getButtonType(editingElement) === "custom") {
+            const { style } = editingElement;
+            if (
+                wasOutline &&
+                !value.startsWith("outline") &&
+                style.backgroundColor &&
+                style.color === style.backgroundColor
+            ) {
+                style.color = getContrastingColor(style.backgroundColor);
+            }
+            updateCustomHoverColors(editingElement);
+        }
     }
 
     applyDefaultInlineStyle(el, currentType) {
@@ -193,6 +255,7 @@ export class ButtonStyleAction extends BuilderAction {
         if (currentType === "custom") {
             withoutTransition(el, () => {
                 const computedStyle = el.ownerDocument.defaultView.getComputedStyle(el);
+                const isOutline = getButtonShape(el).startsWith("outline");
                 for (const prop of styleProps) {
                     if (computedStyle[prop] !== "none") {
                         el.style[prop] = computedStyle[prop];
@@ -201,11 +264,17 @@ export class ButtonStyleAction extends BuilderAction {
                 if (computedStyle.borderStyle === "none") {
                     el.style.borderStyle = "solid";
                 }
+                if (isOutline) {
+                    el.style.backgroundColor = el.style.color;
+                }
+                updateCustomHoverColors(el);
             });
         } else {
             for (const prop of styleProps) {
                 el.style[prop] = "";
             }
+            el.style.removeProperty("--o-btn-custom-hover-bg");
+            el.style.removeProperty("--o-btn-outline-custom-hover-color");
         }
     }
 
@@ -229,12 +298,20 @@ export class ButtonStyleAction extends BuilderAction {
 export class ButtonFillColorAction extends StyleAction {
     static id = "buttonFillColorAction";
     static dependencies = ["color"];
+    apply({ editingElement: el }) {
+        super.apply(...arguments);
+        updateCustomHoverColors(el);
+    }
 
     getValue(context) {
-        // This override is needed because when the button is in outline mode,
-        // the color is not shown unless we hover the button
-        const { editingElement: el } = context;
-        return el.style.backgroundImage || el.style.backgroundColor || super.getValue(context);
+        return getButtonColor(context.editingElement, "backgroundColor") || super.getValue(context);
+    }
+}
+
+export class ButtonColorAction extends StyleAction {
+    static id = "buttonColorAction";
+    getValue(context) {
+        return getButtonColor(context.editingElement, "color") || super.getValue(context);
     }
 }
 
