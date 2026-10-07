@@ -56,7 +56,6 @@ This module is compatible with the Invoicing, Sale, Project and Payroll app in o
         'web.assets_backend': [
             'hr_expense/static/src/components/*.js',
             'hr_expense/static/src/components/*.xml',
-            'hr_expense/static/src/mixins/*.js',
             'hr_expense/static/src/views/*.js',
             'hr_expense/static/src/views/*.xml',
             'hr_expense/static/src/webclient/**/*',
