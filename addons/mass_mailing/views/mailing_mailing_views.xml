@@ -87,10 +87,9 @@
                             data-hotkey="d" invisible="not is_template and state != 'done'"/>
                         <button name="action_preview" type="object" class="btn-secondary" string="Preview" data-hotkey="k" invisible="is_template or not body_html or is_body_empty or state == 'done'"/>
                         <button name="action_test" type="object" class="btn-secondary" string="Test" data-hotkey="t" invisible="is_template or not body_html or is_body_empty or state == 'done'"/>
-                        <button name="action_cancel" type="object" invisible="is_template or state != 'in_queue'" class="btn-secondary" string="Cancel" data-hotkey="x"/>
-                        <div class="alert alert-info o_mass_mailing_alert_message mb-0 ms-2 py-1" role="alert"
+                        <div class="alert alert-info o_mass_mailing_alert_message mb-0 ms-2 py-0" role="alert"
                             invisible="is_template or state != 'in_queue' and scheduled == 0 and not warning_message">
-                            <div class="o_mails_in_queue" invisible="state != 'in_queue'">
+                            <div class="o_mails_in_queue d-flex align-items-center" invisible="state != 'in_queue'">
                                 <strong invisible="next_departure_is_past or schedule_type == 'now'">
                                     <span name="next_departure_text">This mailing is scheduled for </span>
                                     <field name="next_departure" class="oe_inline"/>.
@@ -110,6 +109,9 @@
                                         <u>Refresh <i class="oi ms-1" data-icon="refresh"/></u>
                                     </button>
                                 </strong>
+                                <button name="action_cancel" type="object" class="btn btn-link pe-0" data-hotkey="x">
+                                    <u>Cancel <i class="oi ms-1" data-icon="close"/></u>
+                                </button>
                             </div>
                             <div class="o_mails_scheduled o_mails_process" invisible="scheduled == 0 and process == 0">
                                 <span invisible="scheduled == 0">

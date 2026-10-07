@@ -695,22 +695,13 @@ class MailingMailing(models.Model):
 
     def action_cancel(self):
         self.write({'state': 'draft', 'schedule_date': False, 'schedule_type': 'now', 'next_departure': False})
+        # Remove the emails not sent yet with their traces, so that sending the
+        # mailing again reaches their recipients.
+        self._unlink_mails_and_traces(Domain('state', '=', 'outgoing'))
 
     def action_retry_failed(self, extra_domain=None):
         """ Remove all failed emails and their traces, and try sending them again."""
-        # Use batching to prevent cache overfill in unlink()
-        batch_size = 1000
-        base_domain = [
-            ('mailing_id', 'in', self.ids),
-            ('state', '=', 'exception')
-        ]
-        domain = Domain(base_domain) & Domain(extra_domain or Domain.TRUE)
-        failed_emails = self.env['mail.mail'].sudo().with_context(prefetch_fields=False).search(domain, limit=batch_size)
-        while failed_emails:
-            failed_emails.mapped('mailing_trace_ids').unlink()
-            failed_emails.unlink()
-            self.env.invalidate_all()
-            failed_emails = failed_emails.search(domain, limit=batch_size)
+        self._unlink_mails_and_traces(Domain('state', '=', 'exception') & Domain(extra_domain or Domain.TRUE))
         self.action_put_in_queue()
 
     def action_view_link_trackers(self):
@@ -1220,6 +1211,19 @@ class MailingMailing(models.Model):
             ])
             if mailings:
                 mailings._action_send_statistics()
+
+    def _unlink_mails_and_traces(self, domain):
+        """ Remove the emails of the mailings matching ``domain`` and their
+        traces: the next sending mails their recipients again. """
+        # Use batching to prevent cache overfill in unlink()
+        batch_size = 1000
+        domain = Domain('mailing_id', 'in', self.ids) & domain
+        mails = self.env['mail.mail'].sudo().with_context(prefetch_fields=False).search(domain, limit=batch_size)
+        while mails:
+            mails.mailing_trace_ids.unlink()
+            mails.unlink()
+            self.env.invalidate_all()
+            mails = mails.search(domain, limit=batch_size)
 
     # ------------------------------------------------------
     # STATISTICS
