@@ -2,7 +2,7 @@
 
 from odoo.fields import Command, Datetime
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.project.tests.test_project_base import TestProjectCommon
 
@@ -210,6 +210,34 @@ class TestTaskDependencies(TestProjectCommon):
         self.assertFalse(copies['Design'].depend_on_ids)
         self.assertEqual(copies['Build'].depend_on_ids, copies['Design'])
         self.assertEqual(copies['Deliver'].depend_on_ids, copies['Build'])
+
+    def test_create_from_template_form_keeps_subtask_dependencies(self):
+        """ Test that a task created from the form opened with a template depends on the
+            sub-tasks created with it, not on the sub-tasks of the template. """
+        template = self.env['project.task'].create({
+            'name': 'Template',
+            'project_id': self.project_pigs.id,
+            'is_template': True,
+            'child_ids': [
+                Command.create({'name': name, 'project_id': self.project_pigs.id, 'is_template': True})
+                for name in ('Design', 'Build')
+            ],
+        })
+        subtasks = {subtask.name: subtask for subtask in template.child_ids}
+        subtasks['Build'].depend_on_ids = subtasks['Design'] | self.task_1
+
+        task = Form(self.env['project.task'].with_context(
+            default_project_id=self.project_pigs.id,
+            default_task_template_id=template.id,
+        )).save()
+        copies = {subtask.name: subtask for subtask in task.child_ids}
+
+        self.assertEqual(copies['Build'].depend_on_ids, copies['Design'] | self.task_1,
+            "The dependency inside the template should link to the new sub-task, the other one should be kept.")
+        self.assertEqual(copies['Build'].state, '04_waiting_normal')
+        copies['Design'].state = '1_done'
+        self.task_1.state = '1_done'
+        self.assertEqual(copies['Build'].state, '01_in_progress')
 
     def test_admin_dependency_toggle(self):
         """ Test that a Project Manager can toggle task dependencies without raising
