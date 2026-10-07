@@ -2122,6 +2122,7 @@ test("datetime domain in readonly mode (check localization)", async () => {
     defineParams({
         lang_parameters: {
             date_format: "%m.%d.%Y",
+            time_format: "%I:%M:%S %p",
         },
     });
     mockTimeZone(+2);
