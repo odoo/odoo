@@ -40,6 +40,7 @@ import {
     defineActions,
     defineMenus,
     defineModels,
+    defineParams,
     destroyApp,
     fields,
     findComponent,
@@ -446,6 +447,7 @@ test(`[Offline] reopen a new record saved offline with all field types`, async (
             ],
         },
     ]);
+    defineParams({ lang_parameters: { time_format: "%I:%M:%S %p" } });
 
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
