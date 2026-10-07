@@ -4,6 +4,7 @@ import {
 } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { useBus, useOwnedDialogs, useService } from "@web/core/utils/hooks";
+import { usePopover } from "@web/core/popover/popover_hook";
 import { Layout } from "@web/search/layout";
 import { useModelWithSampleData } from "@web/model/model";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
@@ -20,7 +21,7 @@ import { standardViewProps } from "@web/views/standard_view_props";
 import { MultiSelectionButtons } from "@web/views/view_components/multi_selection_buttons";
 import { getLocalYearAndWeek } from "@web/core/l10n/dates";
 
-import { Component, computed, proxy, t, useProps, useScope } from "@odoo/owl";
+import { Component, proxy, t, useProps, useScope } from "@odoo/owl";
 import { hasTouch, isMobileOS } from "@web/core/browser/feature_detection";
 import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { omit } from "@web/core/utils/objects";
@@ -67,9 +68,6 @@ export class CalendarController extends Component {
         itemCalendarProps: t.object().optional(),
     });
 
-    showCalendar = computed(() => !this.uiService.isSmall || !this.state.mobilePanelOpen);
-    isSidePanelVisible = computed(() => !this.uiService.isSmall || this.state.mobilePanelOpen);
-
     setup() {
         this.scope = useScope();
         this.action = useService("action");
@@ -88,10 +86,13 @@ export class CalendarController extends Component {
                 browser.localStorage.getItem("calendar.isWeekendVisible") != null
                     ? JSON.parse(browser.localStorage.getItem("calendar.isWeekendVisible"))
                     : true,
-            mobilePanelOpen: false,
         });
 
         this.searchBarToggler = useSearchBarToggler();
+        this.filtersBottomSheet = usePopover(this.constructor.components.CalendarSidePanel, {
+            useBottomSheet: true,
+            class: "px-0",
+        });
 
         this._baseRendererProps = {
             createRecord: this.createRecord.bind(this),
@@ -203,14 +204,11 @@ export class CalendarController extends Component {
         };
     }
 
-    get mobileFilterPanelProps() {
-        return {
-            model: this.model,
-            sidePanelShown: this.state.mobilePanelOpen,
-            toggleSidePanel: () => {
-                this.state.mobilePanelOpen = !this.state.mobilePanelOpen;
-            },
-        };
+    openFiltersBottomSheet(ev) {
+        this.filtersBottomSheet.open(ev.currentTarget, {
+            ...this.sidePanelProps,
+            inBottomSheet: true,
+        });
     }
 
     get sidePanelProps() {
@@ -219,6 +217,7 @@ export class CalendarController extends Component {
             editRecord: this.editRecord.bind(this),
             initialFolded: browser.localStorage.getItem(this.keyExpandSidebar) === "false",
             onToggle: this.onToggleSidePanel.bind(this),
+            inBottomSheet: false,
         };
     }
 
@@ -228,6 +227,18 @@ export class CalendarController extends Component {
 
     get hasSidePanel() {
         return this.model.showDatePicker || this.model.filterSections.length > 0;
+    }
+
+    showFiltersButton() {
+        return this.model.filterSections.some(
+            (section) => section.filters.length || section.canAddFilter
+        );
+    }
+
+    hasActiveFilter() {
+        return this.model.filterSections.some((section) =>
+            section.filters.some((filter) => filter.active)
+        );
     }
 
     get className() {
