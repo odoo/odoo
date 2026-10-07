@@ -1,4 +1,4 @@
-import { Component, proxy, useProps } from "@odoo/owl";
+import { Component, proxy, useProps, useScope } from "@odoo/owl";
 import { DateTimePicker } from "@web/core/datetime/datetime_picker";
 import { formatDate } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
@@ -15,13 +15,19 @@ export class CalendarSidePanel extends Component {
         ResizablePanel,
     };
     static template = "web.CalendarSidePanel";
-    props = useProps(["model", "editRecord", "initialFolded", "onToggle"]);
+    props = useProps(["model", "editRecord", "initialFolded", "onToggle", "inBottomSheet"]);
 
     setup() {
         this.state = proxy({ isDragging: false });
         useBus(this.props.model.bus, "CALENDAR_EVENT_DRAG", ({ detail }) => {
             this.state.isDragging = detail.dragging;
         });
+        // In a bottom sheet, the panel is outside the controller's tree, which
+        // is the one re-rendered on model updates.
+        if (this.props.inBottomSheet) {
+            const scope = useScope();
+            useBus(this.props.model.bus, "update", () => scope.render(true));
+        }
         this.uiService = useService("ui");
         this.width = parseFloat(
             getComputedStyle(document.documentElement).getPropertyValue(
