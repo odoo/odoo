@@ -2278,11 +2278,6 @@ class TestSinglePicking(TestStockCommon):
         to define the `location_dest_id`.
         """
         partner = self.env['res.partner'].sudo().create({'name': 'Partner'})
-        shelf_location = self.env['stock.location'].create({
-            'name': 'shelf1',
-            'usage': 'internal',
-            'location_id': self.stock_location.id,
-        })
 
         # We need to activate multi-locations to use putaway rules.
         grp_multi_loc = self.env.ref('stock.group_stock_multi_locations')
@@ -2290,7 +2285,7 @@ class TestSinglePicking(TestStockCommon):
         putaway_product = self.env['stock.putaway.rule'].create({
             'product_id': self.productA.id,
             'location_in_id': self.stock_location.id,
-            'location_out_id': shelf_location.id,
+            'location_out_id': self.shelf_1.id,
         })
         # Changes config of receipt type to allow to edit move lines directly.
         receipt_form = Form(self.env['stock.picking'], view='stock.view_picking_form')
@@ -2308,7 +2303,20 @@ class TestSinglePicking(TestStockCommon):
         # Checks receipt has still its destination location and checks its move
         # line took the one from the putaway rule.
         self.assertEqual(receipt.location_dest_id.id, self.stock_location.id)
-        self.assertEqual(receipt.move_line_ids.location_dest_id.id, shelf_location.id)
+        self.assertEqual(receipt.move_line_ids.location_dest_id.id, self.shelf_1.id)
+
+        # Without putaway rule: extra SML must follow last existing line's destination
+        putaway_product.active = False
+        existing_smls = receipt.move_line_ids
+        existing_smls.location_dest_id = self.shelf_2
+        receipt.move_ids._set_quantity_done(2)
+        self.assertEqual((receipt.move_line_ids - existing_smls).location_dest_id, self.shelf_2)
+
+        # With putaway rule active: extra SML must land on shelf via putaway
+        putaway_product.active = True
+        existing_smls = receipt.move_line_ids
+        receipt.move_ids._set_quantity_done(3)
+        self.assertEqual((receipt.move_line_ids - existing_smls).location_dest_id, self.shelf_1)
 
     def test_cancel_plan_transfer(self):
         """ Test canceling plan transfer """
