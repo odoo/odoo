@@ -803,6 +803,9 @@ class StockMoveLine(models.Model):
             ml._synchronize_quant(ml.quantity_product_uom, ml.location_id, lot=ml.lot_id, in_date=in_date, package=ml.package_id)
             ml._synchronize_quant(ml.quantity_product_uom, ml.location_id, action="reserved", lot=ml.lot_id, package=ml.package_id)
 
+    def _filter_existing_move_lines_for_dest(self):
+        return self.exists()
+
     def _get_similar_move_lines(self):
         self.ensure_one()
         lines = self.env['stock.move.line']
