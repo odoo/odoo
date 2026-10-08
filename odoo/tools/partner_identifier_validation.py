@@ -6,6 +6,7 @@ from stdnum.at import businessid as at_businessid
 from stdnum.at import tin as at_steuernummer
 from odoo.tools import single_email_re
 
+IN_TAN_RE = re.compile(r'[A-Z]{4}[0-9]{5}[A-Z]')
 NON_DIGIT_RE = re.compile(r'\D')
 # AE TIN: 10-digit
 AE_TIN_RE = re.compile(r'\d{10}')
@@ -34,6 +35,14 @@ def ae_tin_validate(value):
     """Normalize and validate a UAE TIN (10 digits)."""
     value = NON_DIGIT_RE.sub('', value)
     if not AE_TIN_RE.fullmatch(value):
+        raise InvalidFormat()
+    return value
+
+
+def in_tan_validate(value):
+    """Normalize and validate an Indian Tax Deduction and Collection Account Number."""
+    value = value.strip().upper()
+    if not IN_TAN_RE.fullmatch(value):
         raise InvalidFormat()
     return value
 
