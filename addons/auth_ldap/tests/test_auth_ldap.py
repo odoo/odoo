@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import re
 from unittest.mock import Mock, patch
 
@@ -10,6 +12,13 @@ from odoo.http.session import Session, get_default_session
 from odoo.tests import Form, tagged, users
 
 from odoo.addons.base.tests.common import HttpCaseWithUserDemo
+
+
+def _hash_password(password):
+    salt = b"salt"
+    digest = hashlib.sha1(password.encode() + salt).digest()
+    password = base64.b64encode(digest + salt).decode()
+    return f"{{SSHA}}{password}"
 
 
 @tagged("-at_install", "post_install")
@@ -39,12 +48,16 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         def modify_s(dn, changes):
             ldap_connection_mock._users[dn]["password"] = changes[0][2].decode()
 
+        def passwd_s(dn, old_password, new_password):
+            ldap_connection_mock._users[dn]["password"] = _hash_password(new_password)
+
         def simple_bind_s(dn, password):
-            if ldap_connection_mock._users.get(dn, {}).get("password") != password:
+            if ldap_connection_mock._users.get(dn, {}).get("password") != _hash_password(password):
                 raise ldap.INVALID_CREDENTIALS()
 
         ldap_connection_mock.search_st.side_effect = search_st
         ldap_connection_mock.modify_s.side_effect = modify_s
+        ldap_connection_mock.passwd_s.side_effect = passwd_s
         ldap_connection_mock.simple_bind_s.side_effect = simple_bind_s
 
         cls.ldap_connection_mock = ldap_connection_mock
@@ -64,17 +77,17 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
             # Not the account linked to the admin user in the odoo database
             "cn=admin,dc=example,dc=org": {
                 "uid": "admin",
-                "password": "admin",
+                "password": _hash_password("admin"),
             },
             # The user linked to the admin user in the odoo databae
             "uid=admin,dc=example,dc=org": {
                 "uid": "admin",
-                "password": "xyz",
+                "password": _hash_password("xyz"),
             },
             # The user linked to the demo user in the odoo databae
             "uid=demo,dc=example,dc=org": {
                 "uid": "demo",
-                "password": "foo",
+                "password": _hash_password("foo"),
             },
         }
 
@@ -172,7 +185,7 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         # The password must have been updated in the LDAP server
         self.assertEqual(
             self.ldap_connection_mock._users[f"uid={self.env.user.login},dc=example,dc=org"]["password"],
-            "bar",
+            _hash_password("bar"),
         )
 
         # Check the user can connect with the new password
@@ -204,7 +217,7 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         })
         self.ldap_connection_mock._users["uid=other_user,dc=example,dc=org"] = {
             "uid": "other_user",
-            "password": "ldap-password",
+            "password": _hash_password("ldap-password"),
         }
         local_env = self.env(user=other_user)
         action = local_env.user.preference_change_password()
@@ -220,7 +233,7 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         self.assertTrue(self.env["res.users"]._crypt_context().verify("new-local-password", hashed))
         self.assertEqual(
             self.ldap_connection_mock._users["uid=other_user,dc=example,dc=org"]["password"],
-            "ldap-password",
+            _hash_password("ldap-password"),
         )
 
     @users("admin")
@@ -264,7 +277,7 @@ class TestAuthLDAP(HttpCaseWithUserDemo):
         for user, new_password in [(self.user_demo, "bar"), (self.user_admin, "123")]:
             self.assertEqual(
                 self.ldap_connection_mock._users[f"uid={user.login},dc=example,dc=org"]["password"],
-                new_password,
+                _hash_password(new_password),
             )
 
         # Check the users can connect with their new passwords
