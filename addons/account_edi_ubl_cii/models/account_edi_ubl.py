@@ -3,7 +3,7 @@ import logging
 from lxml import etree
 from stdnum.be import vat as be_vat
 
-from odoo import Command, _, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.tools import formatLang, frozendict, html2plaintext, html_escape, unique
 from odoo.tools.float_utils import float_compare
 
@@ -3143,6 +3143,45 @@ class AccountEdiUBL(models.AbstractModel):
                 to_write['deferred_start_date'] = fields.Date.from_string(start_date_str)
                 to_write['deferred_end_date'] = fields.Date.from_string(end_date_str)
 
+    @api.model
+    def _import_ubl_get_delivery_address_values(self, delivery_tree):
+        if delivery_tree is None:
+            return {}
+        address_values = {
+            'name': delivery_tree.findtext('./{*}DeliveryParty/{*}PartyName/{*}Name'),
+        }
+        if (location_tree := delivery_tree.find('./{*}DeliveryLocation')) is not None:
+            address_values['name'] = location_tree.findtext('./{*}Name') or address_values['name']
+            address_values['gln'] = location_tree.findtext('./{*}ID[@schemeID="0088"]')
+            if (address_tree := location_tree.find('./{*}Address')) is not None:
+                address_values.update({
+                    'street': address_tree.findtext('./{*}StreetName'),
+                    'street2': address_tree.findtext('./{*}AdditionalStreetName'),
+                    'street3': address_tree.findtext('./{*}AddressLine/{*}Line'),
+                    'zip': address_tree.findtext('./{*}PostalZone'),
+                    'city': address_tree.findtext('./{*}CityName'),
+                    'state': address_tree.findtext('./{*}CountrySubentity'),
+                    'country_code': address_tree.findtext('./{*}Country/{*}IdentificationCode'),
+                })
+        return address_values
+
+    def _import_ubl_invoice_line_add_trade_references(self, collected_values):
+        tree = collected_values['tree']
+        line_tree = collected_values['line_tree']
+        line_id = line_tree.findtext('./{*}ID')
+        despatch_line_ref = line_tree.findtext('./{*}DespatchLineReference/{*}LineID')
+        self._import_invoice_line_add_trade_references(
+            collected_values,
+            line_id,
+            {
+                'order_ref': line_tree.findtext('./{*}OrderLineReference/{*}OrderReference/{*}ID'),
+                'despatch_ref': line_tree.findtext('./{*}DespatchLineReference/{*}DocumentReference/{*}ID'),
+                'despatch_line_ref': despatch_line_ref != 'NA' and despatch_line_ref,
+                'ship_to': self._import_ubl_get_delivery_address_values(line_tree.find('./{*}Delivery')),
+            },
+            self._import_ubl_get_delivery_address_values(tree.find('./{*}Delivery')),
+        )
+
     def _import_ubl_invoice_line_prepare_classified_tax_category_tax_values(self, collected_values, tax_category_tree):
         percentage = tax_category_tree.findtext('./{*}Percent')
         category_code = tax_category_tree.findtext('./{*}ID')
@@ -3273,6 +3312,9 @@ class AccountEdiUBL(models.AbstractModel):
                 self._import_ubl_invoice_line_add_price_unit_quantity_discount(line_collected_values)
                 self._import_ubl_invoice_line_add_deferred_dates(line_collected_values)
 
+                # order / delivery order / delivery address of the line (multi-order / multi-delivery invoices)
+                self._import_ubl_invoice_line_add_trade_references(line_collected_values)
+
                 # product / product_uom / taxes
                 self._import_ubl_invoice_line_add_product_values(line_collected_values)
                 self._import_ubl_invoice_line_add_product_uom_values(line_collected_values)
@@ -3283,6 +3325,9 @@ class AccountEdiUBL(models.AbstractModel):
 
     def _import_ubl_invoice_retrieve_taxes(self, collected_values):
         self._import_invoice_retrieve_taxes(collected_values)
+
+    def _import_ubl_invoice_add_lines_order_refs(self, collected_values):
+        self._import_invoice_add_lines_order_refs(collected_values)
 
     def _import_ubl_invoice_retrieve_products(self, collected_values):
         self._import_invoice_retrieve_products(collected_values)
@@ -3419,6 +3464,7 @@ class AccountEdiUBL(models.AbstractModel):
 
         # Invoice lines values.
         self._import_ubl_invoice_add_invoice_line_values(collected_values)
+        self._import_ubl_invoice_add_lines_order_refs(collected_values)
         self._import_ubl_invoice_retrieve_products(collected_values)
         self._import_ubl_invoice_retrieve_product_uoms(collected_values)
         self._import_ubl_invoice_retrieve_accounts(collected_values)
