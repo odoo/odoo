@@ -938,6 +938,7 @@ export function useOpenX2ManyRecord({
     saveRecord,
     isMany2Many,
     getAddContext,
+    position,
 }) {
     const viewService = useService("view");
     const ui = useService("ui");
@@ -984,6 +985,7 @@ export function useOpenX2ManyRecord({
         } else {
             params.context = makeContext([list.context, context]);
             params.withoutParent = isMany2Many;
+            params.position = position;
         }
         record = await list.extendRecord(params, record);
 
