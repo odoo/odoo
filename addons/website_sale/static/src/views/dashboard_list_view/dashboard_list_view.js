@@ -1,8 +1,8 @@
 import { registry } from '@web/core/registry';
 import { ListRenderer } from '@web/views/list/list_renderer';
-import { DashboardListController } from '@sale/views/dashboard_list_view/dashboard_list_view';
-import { saleListView } from '@sale/views/sale_onboarding_list/sale_onboarding_list_view';
-import { WebsiteSaleDashboard } from '../../js/dashboard/dashboard';
+import { DashboardListController } from '@sale/views/list/dashboard_list/list_view';
+import { saleListView } from '@sale/views/list/sale_onboarding_list/list_view';
+import { WebsiteSaleDashboard } from '@website_sale/js/dashboard/dashboard';
 
 export class DashboardListRenderer extends ListRenderer {
     static template = 'website_sale.ListRenderer';
