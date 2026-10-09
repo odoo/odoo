@@ -5,6 +5,7 @@ import {
     defineMailModels,
     insertText,
     listenStoreFetch,
+    MENU_ACTIVE_IDS,
     onRpcBefore,
     openDiscuss,
     patchUiSize,
@@ -374,4 +375,38 @@ test("joined channel leaves Discuss when unpinned from another tab", async () =>
         new Store().add(pyEnv["discuss.channel.member"].browse(memberId), ["unpin_dt"]).as_dict()
     );
     await waitFor("h4:text('No conversation selected.'):count(1)");
+});
+
+test("auto-subscribed channel is listed from its member then its channel notification", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" });
+    const channelId = pyEnv["discuss.channel"].create({ channel_member_ids: [], name: "Sales" });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
+    await waitForNone(".o-mail-MessagingMenuItem:has(:text('Sales'))");
+    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+    const memberId = pyEnv["discuss.channel.member"].create({
+        channel_id: channelId,
+        partner_id: partner.id,
+    });
+    pyEnv["bus.bus"]._sendone(
+        partner,
+        "mail.record/insert",
+        new Store(pyEnv["res.users"].browse(serverState.userId))
+            .add(pyEnv["discuss.channel.member"].browse(memberId), (res) => {
+                res.from_method("_store_member_fields");
+                res.attr("unpin_dt");
+            })
+            .as_dict()
+    );
+    // The mock bus does not deliver on the bus of a group: the partner bus stands in for it.
+    pyEnv["bus.bus"]._sendone(
+        partner,
+        "mail.record/insert",
+        new Store(pyEnv["res.groups"].browse(serverState.groupId))
+            .add(pyEnv["discuss.channel"].browse(channelId), "_store_channel_fields")
+            .as_dict()
+    );
+    await waitFor(".o-mail-MessagingMenuItem:has(:text('Sales')):count(1)");
 });
