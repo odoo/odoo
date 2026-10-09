@@ -846,9 +846,11 @@ class MrpProduction(models.Model):
                 moves_raw_values = production._get_moves_raw_values()
                 move_raw_dict = {move.bom_line_id.id: move for move in production.move_raw_ids.filtered(lambda m: m.bom_line_id)}
                 for move_raw_values in moves_raw_values:
-                    if move_raw_values['bom_line_id'] in move_raw_dict:
-                        # update existing entries
-                        list_move_raw += [Command.update(move_raw_dict[move_raw_values['bom_line_id']].id, move_raw_values)]
+                    if move := move_raw_dict.get(move_raw_values['bom_line_id']):
+                        # update existing entries, keeping the work order chosen by the user
+                        if move.workorder_id:
+                            move_raw_values.pop('operation_id')
+                        list_move_raw += [Command.update(move.id, move_raw_values)]
                     else:
                         # add new entries
                         list_move_raw += [Command.create(move_raw_values)]
@@ -1141,6 +1143,8 @@ class MrpProduction(models.Model):
                     production.with_context(force_date=True).date_start = production.date_finished
                 production.move_finished_ids.write({'date': production.date_finished})
                 production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
+            if any(field in ['bom_id', 'move_raw_ids', 'move_finished_ids', 'workorder_ids'] for field in vals) and production.state == 'draft' and production.workorder_ids:
+                production._set_moves_workorder_from_operation()
             if any(field in ['move_raw_ids', 'move_finished_ids', 'workorder_ids'] for field in vals) and production.state != 'draft':
                 production.with_context(no_procurement=True)._autoconfirm_production()
                 if production in production_to_replan:
@@ -1211,6 +1215,8 @@ class MrpProduction(models.Model):
                   and not vals.get('date_finished')):
                 # if no value is specified, do take the workorder duration (etc) into account
                 rec.move_finished_ids.write({'date': rec.date_finished})
+            if rec.state == 'draft' and rec.workorder_ids:
+                rec._set_moves_workorder_from_operation()
         if reference_vals_list:
             self.env['stock.reference'].create(reference_vals_list)
         return res
@@ -1836,11 +1842,27 @@ class MrpProduction(models.Model):
                     workorder.blocked_by_workorder_ids = [Command.clear(), Command.link(previous_workorder.id)]
                 previous_workorder = workorder
                 last_workorder_per_bom[workorder.operation_id.bom_id] = workorder
-        for move in (self.move_raw_ids | self.move_finished_ids):
-            if move.operation_id:
-                move.write({
-                    'workorder_id': workorder_per_operation[move.operation_id].id if move.operation_id in workorder_per_operation else False
-                })
+        self._set_moves_workorder_from_operation()
+
+    def _set_moves_workorder_from_operation(self):
+        self.ensure_one()
+        workorder_per_operation = {workorder.operation_id: workorder for workorder in self.workorder_ids}
+        for move in (self.move_raw_ids | self.move_finished_ids).filtered('operation_id'):
+            workorder = workorder_per_operation.get(move.operation_id, self.env['mrp.workorder'])
+            if move.workorder_id != workorder:
+                move.workorder_id = workorder
+
+    def _link_backorder_moves_to_manual_workorders(self, move_to_backorder_moves):
+        """ Link backorder's moves to workorders on the the original moves in case the workorder
+        was manually assigned as there is no operatoin on the move to re-link the workorder in that case.
+        """
+        for move, backorder_moves in move_to_backorder_moves.items():
+            if not move.workorder_id or move.operation_id:
+                continue
+            index = move.workorder_id.production_id.workorder_ids.ids.index(move.workorder_id.id)
+            for backorder_move in backorder_moves:
+                production = backorder_move.raw_material_production_id or backorder_move.production_id
+                backorder_move.workorder_id = production.workorder_ids.sorted('id')[index]
 
     def action_assign(self):
         for production in self:
@@ -2284,6 +2306,7 @@ class MrpProduction(models.Model):
         # FIFO strategy arrives between the reservation and the backorder creation
         for move, backorder_move in zip(moves, backorder_moves):
             move_to_backorder_moves[move] |= backorder_move
+        self._link_backorder_moves_to_manual_workorders(move_to_backorder_moves)
 
         move_lines_vals = []
         assigned_moves = set()
