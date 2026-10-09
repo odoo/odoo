@@ -2738,6 +2738,7 @@ Please change the quantity done or the rounding precision in your settings.""",
         # report skip building the lines of the other outgoing moves.
         report = self.env['stock.forecasted_product_product'].with_context(
             forecast_availability_move_ids=frozenset(self._ids),
+            _forecast_edited_moves=self.filtered(lambda move: not move.id),
         )
         forecast_lines = report._get_report_lines(False, self.product_id.ids, wh_location_query, location_id or warehouse.lot_stock_id, read=False)
         result = defaultdict(lambda: (0.0, False))

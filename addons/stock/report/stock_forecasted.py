@@ -362,6 +362,8 @@ class StockForecasted_Product_Product(models.AbstractModel):
         outs._rollup_move_origs_fetch()
         ins._rollup_move_dests_fetch()
 
+        edited_moves = self.env.context.get('_forecast_edited_moves') or self.env['stock.move']
+        replacements = {move._origin.id: move for move in edited_moves if move._origin}
         linked_moves_per_out = {}
         ins_ids = set(ins._ids)
         for out in outs:
@@ -375,6 +377,12 @@ class StockForecasted_Product_Product(models.AbstractModel):
                 # Get parent/source nodes
                 to_visit = self.env['stock.move'].browse(move_ids).move_orig_ids
             linked_moves_per_out[out] = self.env['stock.move'].browse(linked_move_ids)
+            if edited_move := replacements.get(out.id):
+                linked_moves = linked_moves_per_out.pop(out)
+                linked_moves_per_out[edited_move] = self.env['stock.move'].concat(*(edited_move if move == out else move for move in linked_moves))
+
+        if replacements:
+            outs = self.env['stock.move'].concat(*(replacements.get(out.id, out) for out in outs))
 
         # Gather all linked moves
         all_linked_move_ids = {
@@ -483,7 +491,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
                     continue
 
                 # Reconcile with the ins.
-                demand_out = _reconcile_out_with_ins(lines, out, dest_ids_to_in_ids[out.id], demand_out, product_rounding, in_id_to_in_data, ins_per_product, dest_ids_to_in_ids, read=read)
+                demand_out = _reconcile_out_with_ins(lines, out, dest_ids_to_in_ids[out._origin.id or out.id], demand_out, product_rounding, in_id_to_in_data, ins_per_product, dest_ids_to_in_ids, read=read)
 
                 if not float_is_zero(demand_out, precision_rounding=product_rounding):
                     unreconciled_outs.append((demand_out, out))
