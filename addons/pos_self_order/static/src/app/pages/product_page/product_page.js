@@ -158,16 +158,14 @@ export class ProductPage extends Component {
         );
         const product = productVariant || this.props.productTemplate;
         const fiscalPosition = order.fiscal_position_id;
-        const taxDetails = product.getTaxDetails({
+        return product.getDisplayPrice({
+            withTax: this.selfOrder.isTaxesIncludedInPrice(),
             overridedValues: {
                 price,
                 fiscalPosition,
                 quantity: this.state.qty,
             },
         });
-        return this.selfOrder.isTaxesIncludedInPrice()
-            ? taxDetails.total_included
-            : taxDetails.total_excluded;
     }
 
     getSelectedAttributesValues() {

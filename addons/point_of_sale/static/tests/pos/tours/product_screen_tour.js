@@ -1221,6 +1221,80 @@ registry.category("web_tour.tours").add("test_pos_ui_round_globally", {
         ].flat(),
 });
 
+registry.category("web_tour.tours").add("test_tax_included_price_with_global_rounding", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+
+            ProductScreen.clickDisplayedProduct("Tax Included Candy", true, "1.0", "0.50"),
+            ProductScreen.totalAmountIs("0.50"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            ReceiptScreen.isShown(),
+            {
+                isActive: ["desktop"],
+                content: "Make sure receipt orderline displays 0.50",
+                trigger: ".pos-receipt .orderline:contains('0.50')",
+            },
+            ReceiptScreen.receiptAmountTotalIs("0.50"),
+            ReceiptScreen.clickNextOrder(),
+
+            // Two separate 0.50 lines with a note should both display 0.50 (not 0.49)
+            ProductScreen.clickDisplayedProduct("Tax Included Candy", true, "1.0", "0.50"),
+            inLeftSide(ProductScreen.addInternalNote("Gift wrap it")),
+            ProductScreen.clickDisplayedProduct("Tax Included Candy", false),
+            inLeftSide([
+                ...Order.hasLine({
+                    productName: "Tax Included Candy",
+                    quantity: "1",
+                    price: "0.50",
+                    internalNote: "Gift wrap it",
+                }),
+                ...Order.hasLine({
+                    productName: "Tax Included Candy",
+                    quantity: "1",
+                    price: "0.50",
+                    withClass: ".selected",
+                }),
+            ]),
+            ProductScreen.totalAmountIs("1.00"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            ReceiptScreen.isShown(),
+            {
+                isActive: ["desktop"],
+                content: "Make sure first receipt orderline displays 0.50",
+                trigger: ".pos-receipt .orderline:first-child:contains('0.50')",
+            },
+            {
+                isActive: ["desktop"],
+                content: "Make sure second receipt orderline displays 0.50",
+                trigger: ".pos-receipt .orderline:nth-child(2):contains('0.50')",
+            },
+            ReceiptScreen.receiptAmountTotalIs("1.00"),
+            ReceiptScreen.clickNextOrder(),
+
+            // Mixed order: 0.50 taxed product + 1.00 tax-free product
+            ProductScreen.clickDisplayedProduct("Tax Included Candy", true, "1.0", "0.50"),
+            ProductScreen.clickDisplayedProduct("Tax Free Water", true, "1.0", "1.00"),
+            ProductScreen.totalAmountIs("1.50"),
+            ProductScreen.clickPayButton(),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.clickValidate(),
+            ReceiptScreen.isShown(),
+            {
+                isActive: ["desktop"],
+                content: "Make sure candy receipt orderline still displays 0.50",
+                trigger: ".pos-receipt .orderline:contains('Tax Included Candy'):contains('0.50')",
+            },
+            ReceiptScreen.receiptAmountTotalIs("1.50"),
+            Chrome.endTour(),
+        ].flat(),
+});
+
 registry.category("web_tour.tours").add("test_preset_customer_selection", {
     steps: () =>
         [

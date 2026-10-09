@@ -56,7 +56,7 @@ export class ReceiptScreen extends Component {
         const tipLine = order
             .getOrderlines()
             .find((line) => tip_product_id && line.product_id.id === tip_product_id);
-        const tipAmount = tipLine ? tipLine.prices.total_included : 0;
+        const tipAmount = tipLine ? tipLine.priceWithTax : 0;
         const orderAmountStr = this.env.utils.formatCurrency(orderTotalAmount - tipAmount);
         if (!tipAmount) {
             return orderAmountStr;

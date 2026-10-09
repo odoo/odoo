@@ -66,41 +66,60 @@ export class PosOrderlineAccounting extends Base {
     }
     get displayPriceUnit() {
         return this.config.iface_tax_included === "total"
-            ? this.unitPrices.total_included
-            : this.unitPrices.total_excluded;
+            ? this.displayPriceUnitIncl
+            : this.displayPriceUnitExcl;
     }
     get displayPriceUnitIncl() {
-        return this.unitPrices.total_included;
+        const { total_included, delta_total_excluded = 0.0 } = this.unitPrices;
+        return this.currency.round(total_included + delta_total_excluded);
     }
     get displayPriceUnitExcl() {
-        return this.unitPrices.total_excluded;
+        const { total_excluded, delta_total_excluded = 0.0 } = this.unitPrices;
+        return this.currency.round(total_excluded + delta_total_excluded);
     }
     get displayPriceUnitNoDiscount() {
-        return this.config.iface_tax_included === "total"
-            ? this.unitPrices.no_discount_total_included
-            : this.unitPrices.no_discount_total_excluded;
+        const price =
+            this.config.iface_tax_included === "total"
+                ? this.unitPrices.no_discount_total_included
+                : this.unitPrices.no_discount_total_excluded;
+        const delta = this.unitPrices.no_discount_delta_total_excluded || 0.0;
+        return this.currency.round(price + delta);
     }
 
+    /**
+     * Line-signed totals (negative on refunds, without applying `orderSign`).
+     */
+    get priceWithTax() {
+        const { total_included, delta_total_excluded = 0.0 } = this.prices;
+        return this.currency.round(total_included + delta_total_excluded);
+    }
+    get priceWithoutTax() {
+        const { total_excluded, delta_total_excluded = 0.0 } = this.prices;
+        return this.currency.round(total_excluded + delta_total_excluded);
+    }
     get priceIncl() {
-        return this.currency.round(this.prices.total_included * this.order_id.orderSign);
+        return this.currency.round(this.priceWithTax * this.order_id.orderSign);
     }
     get priceExcl() {
-        return this.currency.round(this.prices.total_excluded * this.order_id.orderSign);
+        return this.currency.round(this.priceWithoutTax * this.order_id.orderSign);
     }
     get priceUnitInclNoDiscount() {
-        return this.currency.round(
-            this.unitPrices.no_discount_total_included * this.order_id.orderSign
-        );
+        const price =
+            this.unitPrices.no_discount_total_included +
+            (this.unitPrices.no_discount_delta_total_excluded || 0.0);
+        return this.currency.round(price * this.order_id.orderSign);
     }
     get priceInclNoDiscount() {
-        return this.currency.round(
-            this.prices.no_discount_total_included * this.order_id.orderSign
-        );
+        const price =
+            this.prices.no_discount_total_included +
+            (this.prices.no_discount_delta_total_excluded || 0.0);
+        return this.currency.round(price * this.order_id.orderSign);
     }
     get priceExclNoDiscount() {
-        return this.currency.round(
-            this.prices.no_discount_total_excluded * this.order_id.orderSign
-        );
+        const price =
+            this.prices.no_discount_total_excluded +
+            (this.prices.no_discount_delta_total_excluded || 0.0);
+        return this.currency.round(price * this.order_id.orderSign);
     }
 
     /**

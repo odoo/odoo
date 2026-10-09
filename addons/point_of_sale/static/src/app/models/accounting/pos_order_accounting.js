@@ -178,7 +178,7 @@ export class PosOrderAccounting extends Base {
             : this.currency.round(this.prices.taxDetails.total_amount);
     }
     get amountTaxes() {
-        return this.prices.taxDetails.tax_amount_currency;
+        return this.currency.round(this.prices.taxDetails.tax_amount_currency);
     }
     get orderHasZeroRemaining() {
         return this.currency.isZero(this.remainingDue);
@@ -281,15 +281,18 @@ export class PosOrderAccounting extends Base {
         for (const key of Object.keys(data.baseLineByLineUuids)) {
             const ndData = noDiscount.baseLineByLineUuids[key].tax_details;
             const dData = data.baseLineByLineUuids[key].tax_details;
+            const ndTotal = ndData.total_included + (ndData.delta_total_excluded || 0.0);
+            const dTotal = dData.total_included + (dData.delta_total_excluded || 0.0);
 
             Object.assign(data.baseLineByLineUuids[key].tax_details, {
-                discount_amount: currency.round(ndData.total_included - dData.total_included),
+                discount_amount: currency.round(ndTotal - dTotal),
                 no_discount_total_excluded: ndData.total_excluded,
                 no_discount_total_included: ndData.total_included,
                 no_discount_total_included_currency: ndData.total_included_currency,
                 no_discount_total_excluded_currency: ndData.total_excluded_currency,
                 no_discount_taxes_data: ndData.taxes_data,
                 no_discount_delta_total_excluded: ndData.delta_total_excluded,
+                no_discount_delta_total_excluded_currency: ndData.delta_total_excluded_currency,
                 no_discount_delta_total_included: ndData.delta_total_included,
             });
         }
@@ -331,6 +334,18 @@ export class PosOrderAccounting extends Base {
         const data = accountTaxHelpers.get_tax_totals_summary(baseLines, currency, company, {
             cash_rounding: cashRounding,
         });
+        // Re-round each line individually when only price-included taxes apply so
+        // cross-line rounding deltas do not distort identical or unrelated lines.
+        const hasExcludedTax = baseLines.some((bl) =>
+            bl.tax_details.taxes_data.some(
+                (t) => !t.price_include && !currency.isZero(t.tax_amount_currency)
+            )
+        );
+        if (!hasExcludedTax) {
+            for (const baseLine of baseLines) {
+                accountTaxHelpers.round_base_lines_tax_details([baseLine], company);
+            }
+        }
         const total = data.total_amount_currency - (data.cash_rounding_base_amount_currency || 0.0);
 
         data.order_sign = documentSign;

@@ -458,9 +458,7 @@ patch(PosOrder.prototype, {
                 const reward = line.reward_id;
                 if (this._validForPointsCorrection(reward, line, rule)) {
                     if (rule.reward_point_mode === "money") {
-                        res -= ProductPrice.round(
-                            rule.reward_point_amount * line.prices.total_included
-                        );
+                        res -= ProductPrice.round(rule.reward_point_amount * line.priceWithTax);
                     } else if (rule.reward_point_mode === "unit") {
                         res += rule.reward_point_amount * line.getQuantity();
                     }
@@ -625,9 +623,7 @@ patch(PosOrder.prototype, {
                 const amountWithTax = linesForRule.reduce(
                     (sum, line) =>
                         sum +
-                        (line.combo_line_ids.length > 0
-                            ? line.comboTotalPrice
-                            : line.prices.total_included),
+                        (line.combo_line_ids.length > 0 ? line.comboTotalPrice : line.priceWithTax),
                     0
                 );
                 const amountWithoutTax = linesForRule.reduce(
@@ -635,7 +631,7 @@ patch(PosOrder.prototype, {
                         sum +
                         (line.combo_line_ids.length > 0
                             ? line.comboTotalPriceWithoutTax
-                            : line.prices.total_excluded),
+                            : line.priceWithoutTax),
                     0
                 );
                 const amountCheck =
@@ -680,7 +676,7 @@ patch(PosOrder.prototype, {
                         orderedProductPaid +=
                             line.combo_line_ids.length > 0
                                 ? line.comboTotalPrice
-                                : line.prices.total_included;
+                                : line.priceWithTax;
                         if (!line.is_reward_line) {
                             totalProductQty += lineQty;
                             hasValidProduct = true;
@@ -723,8 +719,7 @@ patch(PosOrder.prototype, {
                                 continue;
                             }
                             const pointsPerUnit = ProductPrice.round(
-                                (rule.reward_point_amount * line.prices.total_included) /
-                                    line.getQuantity()
+                                (rule.reward_point_amount * line.priceWithTax) / line.getQuantity()
                             );
                             if (pointsPerUnit > 0) {
                                 splitPoints.push(
@@ -1055,7 +1050,7 @@ patch(PosOrder.prototype, {
             const taxKey = isPaymentReward
                 ? line.tax_ids.map((t) => t.id)
                 : line.tax_ids.filter((t) => t.amount_type !== "fixed").map((t) => t.id);
-            discountable += line.prices.total_included;
+            discountable += line.priceWithTax;
             if (!discountablePerTax[taxKey]) {
                 discountablePerTax[taxKey] = 0;
             }
@@ -1134,7 +1129,7 @@ patch(PosOrder.prototype, {
             if (!line.getQuantity() || !line.price_unit || !line.isDiscountable()) {
                 continue;
             }
-            remainingAmountPerLine[line.uuid] = line.prices.total_included;
+            remainingAmountPerLine[line.uuid] = line.priceWithTax;
             const product_id = line.combo_parent_id?.product_id.id || line.getProduct().id;
             if (
                 (!line.reward_id && applicableProductIds.has(product_id)) ||
@@ -1215,8 +1210,8 @@ patch(PosOrder.prototype, {
             if (!discountablePerTax[taxKey]) {
                 discountablePerTax[taxKey] = 0;
             }
-            discountablePerTax[taxKey] += line.prices.total_included
-                ? line.basePrice * (remainingAmountPerLine[line.uuid] / line.prices.total_included)
+            discountablePerTax[taxKey] += line.priceWithTax
+                ? line.basePrice * (remainingAmountPerLine[line.uuid] / line.priceWithTax)
                 : 0;
         }
         return { discountable, discountablePerTax };

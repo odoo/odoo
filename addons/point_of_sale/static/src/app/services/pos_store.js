@@ -1048,7 +1048,7 @@ export class PosStore extends WithLazyGetterTrap {
                 this.scale.setProduct(
                     values.product_id,
                     decimalAccuracy,
-                    values.product_id.getTaxDetails({ overridedValues }).total_included
+                    values.product_id.getDisplayPrice({ withTax: true, overridedValues })
                 );
                 const weight = await this.weighProduct();
                 if (weight) {
@@ -1795,7 +1795,9 @@ export class PosStore extends WithLazyGetterTrap {
             });
         }
 
-        const priceWithoutTax = productTaxDetails.total_excluded;
+        const excl = productTaxDetails?.total_excluded || 0.0;
+        const delta = productTaxDetails?.delta_total_excluded || 0.0;
+        const priceWithoutTax = this.currency.round(excl + delta);
         const margin = priceWithoutTax - productTemplate.standard_price;
         const orderPriceWithoutTax = order.priceExcl;
         const orderCost = order.getTotalCost();

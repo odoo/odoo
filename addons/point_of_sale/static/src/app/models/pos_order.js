@@ -320,7 +320,9 @@ export class PosOrder extends PosOrderAccounting {
         } else {
             for (const line of lines) {
                 if (line.getProduct() === tip_product) {
-                    return line.prices.total_excluded_currency;
+                    const price = line.prices.total_excluded_currency;
+                    const delta = line.prices.delta_total_excluded_currency || 0.0;
+                    return this.currency.round(price + delta);
                 }
             }
             return 0;

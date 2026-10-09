@@ -980,11 +980,10 @@ export class SelfOrder extends Reactive {
     }
     getProductDisplayPrice(productTemplate, product) {
         const taxesData = this.getProductPriceInfo(productTemplate, product);
-        if (this.isTaxesIncludedInPrice()) {
-            return taxesData.total_included;
-        } else {
-            return taxesData.total_excluded;
-        }
+        const price = this.isTaxesIncludedInPrice()
+            ? taxesData.total_included
+            : taxesData.total_excluded;
+        return this.config.currency_id.round(price + (taxesData.delta_total_excluded || 0.0));
     }
 
     isTaxesIncludedInPrice() {
@@ -1032,8 +1031,8 @@ export class SelfOrder extends Reactive {
                         acc.count += qty;
                     }
                     const prices = line.prices;
-                    acc.priceWithTax += prices.total_included;
-                    acc.priceWithoutTax += prices.total_excluded;
+                    acc.priceWithTax += line.priceWithTax;
+                    acc.priceWithoutTax += line.priceWithoutTax;
                     acc.tax += prices.taxes_data.reduce((acc, tax) => (acc += tax.tax_amount), 0);
                 }
                 return acc;
