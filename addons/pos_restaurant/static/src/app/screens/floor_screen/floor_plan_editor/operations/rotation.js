@@ -5,107 +5,86 @@ import {
     toDeg,
     toRad,
 } from "@pos_restaurant/app/services/floor_plan/utils/utils";
+import { calculateBoundsFromTransform } from "@pos_restaurant/app/services/floor_plan/utils/bounds_calculator";
 
 const SNAP_ANGLE = 45;
 const SNAP_THRESHOLD = 5; // threshold to snap to the nearest 45-degree angle
 
+export function rotateElementGeometry(floorElement, pivotX, pivotY, deg) {
+    const { left, top, width, height, rotation, isLine } = floorElement;
+    const rad = toRad(deg);
+    const anchorX = isLine ? left : left + width / 2;
+    const anchorY = top + height / 2;
+    const dx = anchorX - pivotX;
+    const dy = anchorY - pivotY;
+    const newAnchorX = pivotX + dx * Math.cos(rad) - dy * Math.sin(rad);
+    const newAnchorY = pivotY + dx * Math.sin(rad) + dy * Math.cos(rad);
+    return {
+        left: Math.round(isLine ? newAnchorX : newAnchorX - width / 2),
+        top: Math.round(newAnchorY - height / 2),
+        rotation: Math.round(normDeg((rotation || 0) + deg)),
+    };
+}
+
 export class RotationOperation {
-    constructor({ el, event, handles, floorElement }) {
-        this.el = el;
+    constructor({ el, floorElement, elements, selectionGroup, event, canvasEl, handles }) {
+        this.box = selectionGroup || floorElement;
+        this.items = elements || [{ el, floorElement }];
         this.handles = handles;
-        this.floorElement = floorElement;
 
-        this.isLine = floorElement.shape === "line";
-        this.scale = floorElement.scale || 1;
-        this.baseWidth = floorElement.width;
-        this.initDeg = Number(floorElement.rotation || 0);
-        this.initRad = toRad(this.initDeg);
+        const { centerX, centerY } = calculateBoundsFromTransform(this.box);
+        this.pivotX = centerX;
+        this.pivotY = centerY;
+        const canvasRect = canvasEl.getBoundingClientRect();
+        this.clientPivotX = canvasRect.left + centerX;
+        this.clientPivotY = canvasRect.top + centerY;
 
-        const rect = el.getBoundingClientRect();
-        this.pivotX = rect.left + rect.width / 2;
-        this.pivotY = rect.top + rect.height / 2;
-
-        const start = getEventCoords(event);
-        const startMouseAngle = Math.atan2(
-            start.clientY - this.pivotY,
-            start.clientX - this.pivotX
-        );
-
-        this.angleOffset = this.initRad - startMouseAngle;
-
-        if (this.isLine) {
-            // line transform origin is at left-center, so we need to compute the original left/top
-            const half = this.baseWidth / 2;
-            this.originalPivotX = floorElement.left + half * Math.cos(this.initRad);
-            this.originalPivotY = floorElement.top + half * Math.sin(this.initRad);
-        }
-
-        this.lastTotalRad = this.initRad;
+        this.startRotation = this.box.rotation || 0;
+        this.startAngle = this.getMouseAngle(event);
+        this.deg = 0;
         this.rafId = null;
 
         handles.startAction("rotate");
     }
 
-    applyFrame(nextRad) {
-        if (this.rafId) {
-            return;
-        }
-
-        this.rafId = requestAnimationFrame(() => {
-            this.rafId = null;
-
-            const totalDeg = toDeg(nextRad);
-
-            if (this.isLine) {
-                const half = this.baseWidth / 2;
-                const newLeft = this.originalPivotX - half * Math.cos(nextRad);
-                const newTop = this.originalPivotY - half * Math.sin(nextRad);
-                setElementTransform(this.el, newLeft, newTop, totalDeg);
-                this.handles.follow({ left: newLeft, top: newTop, rotation: totalDeg });
-            } else {
-                // Non-line shapes don't change left/top; only rotation
-                setElementTransform(
-                    this.el,
-                    this.floorElement.left,
-                    this.floorElement.top,
-                    totalDeg,
-                    this.scale
-                );
-                this.handles.follow({ rotation: totalDeg });
-            }
-        });
-    }
-
-    onMove(e) {
-        const c = getEventCoords(e);
-        const mouseAngle = Math.atan2(c.clientY - this.pivotY, c.clientX - this.pivotX);
-        const rawRad = mouseAngle + this.angleOffset;
-
-        const rawDeg = toDeg(rawRad);
-        let snappedDeg = snapAngle(rawDeg);
-
-        if (this.isLine) {
-            snappedDeg = Math.round(snappedDeg);
-        }
-
-        this.lastTotalRad = toRad(snappedDeg);
-        this.applyFrame(this.lastTotalRad);
+    getMouseAngle(event) {
+        const { clientX, clientY } = getEventCoords(event);
+        return toDeg(Math.atan2(clientY - this.clientPivotY, clientX - this.clientPivotX));
     }
 
     isStarted() {
         return true;
     }
 
-    stop() {
-        this.handles.endAction();
-        const finalDeg = Math.round(normDeg(toDeg(this.lastTotalRad)));
-        if (this.isLine) {
-            const half = this.baseWidth / 2;
-            const left = this.originalPivotX - half * Math.cos(this.lastTotalRad);
-            const top = this.originalPivotY - half * Math.sin(this.lastTotalRad);
-            return { rotation: finalDeg, left, top };
+    onMove(event) {
+        const rotation = this.startRotation + this.getMouseAngle(event) - this.startAngle;
+        this.deg = snapAngle(rotation) - this.startRotation;
+        this.rafId ??= requestAnimationFrame(() => {
+            this.rafId = null;
+            this.applyAngle(this.deg);
+        });
+    }
+
+    applyAngle(deg) {
+        for (const { el, floorElement } of this.items) {
+            const geo = rotateElementGeometry(floorElement, this.pivotX, this.pivotY, deg);
+            setElementTransform(el, geo.left, geo.top, geo.rotation, floorElement.scale);
         }
-        return { rotation: finalDeg };
+        this.handles.follow(rotateElementGeometry(this.box, this.pivotX, this.pivotY, deg));
+    }
+
+    stop() {
+        cancelAnimationFrame(this.rafId);
+        this.handles.endAction();
+        if (!normDeg(this.deg)) {
+            return false;
+        }
+        return {
+            updates: this.items.map(({ floorElement }) => ({
+                uuid: floorElement.uuid,
+                data: rotateElementGeometry(floorElement, this.pivotX, this.pivotY, this.deg),
+            })),
+        };
     }
 }
 

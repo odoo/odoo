@@ -14,10 +14,20 @@ const MIN_VISIBLE_SIZE = 50;
 const FAST_MOVE_THRESHOLD = 15; // pixels per frame - disable snapping if moving faster
 
 export class MoveOperation {
-    constructor({ el, floorElement, event, canvasEl, scrollContainerEl, snapping, handles }) {
-        this.el = el;
-        this.floorElement = floorElement;
-        this.floorElemGeo = this.floorElement.getGeometry();
+    constructor({
+        el,
+        floorElement,
+        elements,
+        selectionGroup,
+        event,
+        canvasEl,
+        scrollContainerEl,
+        snapping,
+        handles,
+    }) {
+        this.box = selectionGroup || floorElement;
+        this.items = elements || [{ el, floorElement }];
+        this.boxGeo = this.box.getGeometry();
         this.canvasEl = canvasEl;
         this.scrollContainerEl = scrollContainerEl;
         this.snapping = snapping;
@@ -25,12 +35,12 @@ export class MoveOperation {
 
         const coords = getEventCoords(event);
         const canvasRect = canvasEl.getBoundingClientRect();
-        this.dragOffsetX = coords.clientX - canvasRect.left - this.floorElement.left;
-        this.dragOffsetY = coords.clientY - canvasRect.top - this.floorElement.top;
+        this.dragOffsetX = coords.clientX - canvasRect.left - this.box.left;
+        this.dragOffsetY = coords.clientY - canvasRect.top - this.box.top;
 
         this.initialPointerX = this.lastPointerX = this.lastProcessedX = coords.clientX;
         this.initialPointerY = this.lastPointerY = this.lastProcessedY = coords.clientY;
-        this.lastPosition = null;
+        this.delta = { dx: 0, dy: 0 };
 
         this.scrollVelocity = { x: 0, y: 0 };
         this.isEnded = false;
@@ -41,94 +51,44 @@ export class MoveOperation {
     }
 
     doMove(newLeft, newTop, skipSnapping = false) {
-        this.floorElemGeo.top = Math.round(newTop);
-        this.floorElemGeo.left = Math.round(newLeft);
+        const geo = this.boxGeo;
+        geo.left = Math.round(newLeft);
+        geo.top = Math.round(newTop);
 
-        let bounds = calculateBoundsFromTransform(this.floorElemGeo);
-
-        let xSnaps = [];
-        let ySnaps = [];
+        let bounds = calculateBoundsFromTransform(geo);
+        let xGuides = [];
+        let yGuides = [];
 
         // Skip snapping during autoscroll or when disabled
         if (!skipSnapping && !this.ctrlPressed) {
-            // Use optimized single-pass snap finding
-            const snapResults = this.snapping.findAllSnaps(this.floorElement, bounds);
-
-            // Convert snap results to the format needed for guide drawing
-            // For each snap, calculate the position delta needed
-            xSnaps = snapResults.xSnaps.map((snap) => ({
-                distance: snap.distance,
-                newLeft: newLeft + (snap.targetValue - snap.movingValue),
-                newTop: newTop,
-                guideLine: snap.targetValue,
-                targetBounds: snap.targetBounds,
-            }));
-
-            ySnaps = snapResults.ySnaps.map((snap) => ({
-                distance: snap.distance,
-                newLeft: newLeft,
-                newTop: newTop + (snap.targetValue - snap.movingValue),
-                guideLine: snap.targetValue,
-                targetBounds: snap.targetBounds,
-            }));
+            ({
+                left: geo.left,
+                top: geo.top,
+                xGuides,
+                yGuides,
+            } = snapPosition(this.snapping, this.box, geo, bounds));
+            bounds = calculateBoundsFromTransform(geo);
         }
 
-        // Apply best snap and collect guides for all close snaps
-        const xGuides = [];
-        const yGuides = [];
+        const position = constrainPositionToCanvas(geo.left, geo.top, bounds, this.canvasEl);
+        geo.left = Math.round(position.left);
+        geo.top = Math.round(position.top);
+        bounds = calculateBoundsFromTransform(geo);
 
-        if (xSnaps.length > 0) {
-            xSnaps.sort((a, b) => a.distance - b.distance);
-            newLeft = xSnaps[0].newLeft;
-            xSnaps.forEach(
-                (s) =>
-                    Math.abs(s.distance - xSnaps[0].distance) < 0.1 &&
-                    xGuides.push({ x: s.guideLine, targetBounds: s.targetBounds })
+        this.delta = { dx: geo.left - this.box.left, dy: geo.top - this.box.top };
+        for (const { el, floorElement } of this.items) {
+            setElementTransform(
+                el,
+                floorElement.left + this.delta.dx,
+                floorElement.top + this.delta.dy,
+                floorElement.rotation,
+                floorElement.scale
             );
         }
-
-        if (ySnaps.length > 0) {
-            ySnaps.sort((a, b) => a.distance - b.distance);
-            newTop = ySnaps[0].newTop;
-            ySnaps.forEach(
-                (s) =>
-                    Math.abs(s.distance - ySnaps[0].distance) < 0.1 &&
-                    yGuides.push({ y: s.guideLine, targetBounds: s.targetBounds })
-            );
-        }
-
-        if (this.floorElemGeo.top !== newTop || this.floorElemGeo.left !== newLeft) {
-            this.floorElemGeo.top = newTop;
-            this.floorElemGeo.left = newLeft;
-            bounds = calculateBoundsFromTransform(this.floorElemGeo);
-        }
-
-        const position = constrainPositionToCanvas(newLeft, newTop, bounds, this.canvasEl);
-
-        if (this.floorElemGeo.top !== position.top || this.floorElemGeo.left !== position.left) {
-            this.floorElemGeo.top = position.top;
-            this.floorElemGeo.left = position.left;
-            bounds = calculateBoundsFromTransform(this.floorElemGeo);
-        }
-
-        position.left = Math.round(position.left);
-        position.top = Math.round(position.top);
-        this.setElementTransform(position.left, position.top);
-        this.lastPosition = position;
-        this.handles.follow(position);
+        this.handles.follow({ left: geo.left, top: geo.top });
         this.snapping.drawGuides(xGuides, yGuides, bounds);
 
         return bounds;
-    }
-
-    setElementTransform(left, top) {
-        setElementTransform(
-            this.el,
-            left,
-            top,
-            this.floorElement.rotation,
-            this.floorElement.scale
-        );
     }
 
     isStarted() {
@@ -246,14 +206,41 @@ export class MoveOperation {
             this.rafId = null;
         }
 
-        if (this.dragStarted) {
-            this.handles.endAction();
-            this.snapping.clearGuides();
-            return this.lastPosition;
+        if (!this.dragStarted) {
+            return false;
         }
-
-        return false;
+        this.handles.endAction();
+        this.snapping.clearGuides();
+        const { dx, dy } = this.delta;
+        return {
+            updates: this.items.map(({ floorElement }) => ({
+                uuid: floorElement.uuid,
+                data: { left: floorElement.left + dx, top: floorElement.top + dy },
+            })),
+        };
     }
+}
+
+export function snapPosition(snapping, floorElement, geo, bounds) {
+    const { xSnaps, ySnaps } = snapping.findAllSnaps(floorElement, bounds);
+    const best = (snaps) => {
+        if (!snaps.length) {
+            return { delta: 0, guides: [] };
+        }
+        snaps.sort((a, b) => a.distance - b.distance);
+        return {
+            delta: snaps[0].targetValue - snaps[0].movingValue,
+            guides: snaps.filter((s) => Math.abs(s.distance - snaps[0].distance) < 0.1),
+        };
+    };
+    const x = best(xSnaps);
+    const y = best(ySnaps);
+    return {
+        left: geo.left + x.delta,
+        top: geo.top + y.delta,
+        xGuides: x.guides.map((s) => ({ x: s.targetValue, targetBounds: s.targetBounds })),
+        yGuides: y.guides.map((s) => ({ y: s.targetValue, targetBounds: s.targetBounds })),
+    };
 }
 
 export function constrainPositionToCanvas(logicalLeft, logicalTop, bounds, canvasEl) {
