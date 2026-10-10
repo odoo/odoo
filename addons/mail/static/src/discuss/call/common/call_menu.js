@@ -26,7 +26,10 @@ export class CallMenu extends Component {
     }
 
     get lastSelfAction() {
-        return this.rtc.callActions.find((action) => action.id === this.rtc.lastSelfCallAction);
+        return this.rtc.callActions.find(
+            (action) =>
+                action.id === (this.rtc.showPttMutedWarning ? "mute" : this.rtc.lastSelfCallAction)
+        );
     }
 
     get lastSelfActionAttClass() {
