@@ -40,7 +40,9 @@ export function registerCallAction(id, definition) {
 /** @type {CallActionDefinition} */
 export const muteAction = {
     badge: ({ store }) =>
-        store.rtc.microphonePermission !== "granted" || store.rtc.showMicrophoneSilentWarning,
+        store.rtc.microphonePermission !== "granted" ||
+        store.rtc.showMicrophoneSilentWarning ||
+        store.rtc.showPttMutedWarning,
     badgeIcon: "priority_high",
     condition: ({ ancestors, channel, store }) =>
         channel?.isSelfInCall && (ancestors.inCallMenu || !store.rtc.selfSession?.is_deaf),
@@ -67,7 +69,8 @@ export const muteAction = {
             useEffect(() => {
                 const hasWarning =
                     store.rtc.showMicrophonePermissionWarning ||
-                    store.rtc.showMicrophoneSilentWarning;
+                    store.rtc.showMicrophoneSilentWarning ||
+                    store.rtc.showPttMutedWarning;
                 if (!untrack(popover.isOpen) && action.actionRef() && hasWarning) {
                     popover.open(action.actionRef(), {});
                 } else {
@@ -76,12 +79,12 @@ export const muteAction = {
             });
         }
     },
-    tags: ({ action, store }) => {
+    tags: ({ action }) => {
         const tags = [ACTION_TAGS.CALL_ACTION_TRACKED];
         if (action.isActive) {
             tags.push(ACTION_TAGS.DANGER);
         }
-        if (store.rtc.microphonePermission !== "granted" || store.rtc.showMicrophoneSilentWarning) {
+        if (action.badge) {
             tags.push(ACTION_TAGS.DANGER, ACTION_TAGS.WARNING_BADGE);
         }
         return tags;
