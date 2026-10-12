@@ -36,7 +36,7 @@ class TestAccountMoveQrCode(TestAccountMoveSendCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.other_currency = cls.setup_other_currency('EUR')
-        cls.company_data['company'].qr_code = True
+        cls.company_data['company'].display_qr_code = True
         cls.bank_account = cls.env['res.partner.bank'].create({
             'account_number': 'BE15001559627230',
             'allow_out_payment': True,

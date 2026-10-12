@@ -149,8 +149,8 @@ class ResCompany(models.Model):
     incoterm_id = fields.Many2one('account.incoterms', string='Default incoterm',
         help='International Commercial Terms are a series of predefined commercial terms used in international transactions.')
 
-    qr_code = fields.Boolean(string='Display QR-code on invoices', compute='_compute_qr_code', store=True, readonly=False)
-    link_qr_code = fields.Boolean(string='Display Link QR-code')
+    display_qr_code = fields.Boolean(string='Display QR-code on invoices', compute='_compute_display_qr_code', store=True, readonly=False)
+    display_payment_link = fields.Boolean(string='Display Payment Link')
 
     display_invoice_amount_total_words = fields.Boolean(string='Total amount of invoice in words')
     display_invoice_tax_company_currency = fields.Boolean(
@@ -594,7 +594,7 @@ class ResCompany(models.Model):
         for company in self:
             company.display_account_storno = company.account_fiscal_country_id.code in STORNO_MANDATORY_COUNTRIES | STORNO_OPTIONAL_COUNTRIES
 
-    def _compute_qr_code(self):
+    def _compute_display_qr_code(self):
         pass
 
     def _compute_has_ledger(self):

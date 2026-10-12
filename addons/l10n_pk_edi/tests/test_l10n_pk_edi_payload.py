@@ -314,9 +314,9 @@ class TestL10nPkEdiPayload(AccountTestInvoicingCommon):
 
     def test_report_prints_fbr_qr_code_and_logo(self):
         """The FBR artwork is compliance, not payment: the bank QR settings must not gate it."""
-        # display_qr_code follows company.qr_code, and the payment QR block also needs an open
+        # display_qr_code follows company.display_qr_code, and the payment QR block also needs an open
         # balance; neither has any bearing on what FBR requires on the invoice.
-        self.company.qr_code = False
+        self.company.display_qr_code = False
         product = self._create_pk_product('Ceiling Fan', list_price=100.0)
         invoice = self._create_pk_invoice(product, self.tax_gst_18, price_unit=100.0)
         self.assertFalse(invoice.display_qr_code)

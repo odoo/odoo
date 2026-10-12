@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="account.view_base_document_layout"/>
         <field name="mode">extension</field>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='qr_code']" position="attributes">
+            <xpath expr="//field[@name='display_qr_code']" position="attributes">
                 <attribute name="invisible" separator="or" add="country_code == 'IN'"/>
             </xpath>
             <xpath expr="//field[@name='account_number']" position="attributes">

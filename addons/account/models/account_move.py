@@ -491,9 +491,9 @@ class AccountMove(models.Model):
         string="Display QR-code",
         compute='_compute_display_qr_code',
     )
-    display_link_qr_code = fields.Boolean(
-        string="Display Link QR-code",
-        compute='_compute_display_link_qr_code',
+    display_payment_link = fields.Boolean(
+        string="Display Payment Link",
+        compute='_compute_display_payment_link',
     )
 
     # === Payment widget fields === #
@@ -2333,15 +2333,15 @@ class AccountMove(models.Model):
         for move in self:
             move.display_qr_code = (
                 move.move_type in ('out_invoice', 'out_receipt', 'in_invoice', 'in_receipt')
-                and move.company_id.qr_code
+                and move.company_id.display_qr_code
             )
 
     @api.depends('company_id')
-    def _compute_display_link_qr_code(self):
+    def _compute_display_payment_link(self):
         for move in self:
-            move.display_link_qr_code = (
+            move.display_payment_link = (
                 move.move_type in ('out_invoice', 'out_receipt', 'in_invoice', 'in_receipt')
-                and move.company_id.link_qr_code
+                and move.company_id.display_payment_link
             )
 
     @api.depends('amount_total', 'currency_id')
@@ -7823,13 +7823,6 @@ class AccountMove(models.Model):
 
         unstruct_ref = self.payment_reference or self.name
         return self.partner_bank_id.build_qr_code_base64(self.amount_residual, unstruct_ref, self.payment_reference, self.currency_id, self.partner_id, qr_code_method, silent_errors=silent_errors)
-
-    def _generate_portal_payment_qr(self):
-        # This method is designed to prevent traceback.
-        # Scenario: A traceback occurs when `account.payment` is not installed, and the user attempts to
-        # preview or print the invoice.
-        self.ensure_one()
-        return None
 
     def _get_portal_payment_link(self):
         # This method is designed to prevent traceback.

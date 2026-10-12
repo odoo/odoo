@@ -14,7 +14,7 @@ class TestCZKQRCode(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.company_data['company'].qr_code = True
+        cls.company_data['company'].display_qr_code = True
         cls.env.ref('base.EUR').active = True
         cls.env.ref('base.CZK').active = True
 

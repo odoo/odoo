@@ -144,7 +144,7 @@ class ResPartnerBank(models.Model):
         qr_code_by_partner = dict(self.env['res.company']._read_group(
             domain=[('partner_id', 'in', self.partner_id.ids)],
             groupby=['partner_id'],
-            aggregates=['qr_code:bool_or'],
+            aggregates=['display_qr_code:bool_or'],
         ))
         for bank in self:
             bank.company_qr_code = qr_code_by_partner.get(bank.partner_id, False)
