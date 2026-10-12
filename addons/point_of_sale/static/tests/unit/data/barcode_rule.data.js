@@ -59,5 +59,15 @@ export class BarcodeRule extends models.ServerModel {
             pattern: "23.....{NNNDD}",
             alias: "",
         },
+        {
+            id: 7,
+            name: "Order QR Codes",
+            barcode_nomenclature_id: 1,
+            sequence: 10,
+            type: "order",
+            encoding: "any",
+            pattern: String.raw`https?://[^/?#]+/(pos/ticket)?\?order_uuid=[\w-]+&oscan_order=true$`,
+            alias: "",
+        },
     ];
 }

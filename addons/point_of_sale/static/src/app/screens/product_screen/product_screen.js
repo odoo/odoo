@@ -119,6 +119,7 @@ export class ProductScreen extends Component {
             client: this._barcodePartnerAction.bind(this),
             discount: this._barcodeDiscountAction.bind(this),
             gs1: this._barcodeGS1Action.bind(this),
+            order: this._barcodeOrderAction.bind(this),
         });
 
         this.numberBuffer.use({
@@ -391,6 +392,22 @@ export class ProductScreen extends Component {
             partner = partner.length > 0 && partner[0];
         }
         return partner;
+    }
+    async _barcodeOrderAction(code) {
+        const uuid = this.pos.getScannedOrderUuid(code.code);
+        const order = await this.pos.loadScannedOrder(uuid);
+        if (!order) {
+            this.soundEffects.play("scan-error");
+            this.barcodeReader.showNotFoundNotification(code);
+            return;
+        }
+        this.soundEffects.play("beep");
+        this.pos.ui.stopCameraScan();
+        if (order.finalized) {
+            this.pos.navigate("TicketScreen", { orderUuid: order.uuid, autoSelectOrder: false });
+        } else {
+            await this.pos.openExistingOrder(order);
+        }
     }
     async _barcodePartnerAction(code) {
         const partner = await this._getPartnerByBarcode(code);
