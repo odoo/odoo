@@ -9,10 +9,13 @@ import {
 } from "@point_of_sale/app/models/utils/order_change";
 import { downloadFile } from "@web/core/network/download";
 import { prepareRoundingVals } from "../accounting/utils";
-import { getService, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { patch } from "@web/core/utils/patch";
+import { getService, MockServer } from "@web/../tests/web_test_helpers";
+import { uuidv4 } from "@point_of_sale/utils";
+import { PosConfig } from "@point_of_sale/app/models/pos_config";
+import { RAW_SYMBOL } from "@point_of_sale/app/models/related_models/utils";
 
 const { DateTime } = luxon;
 
@@ -42,6 +45,68 @@ describe("pos_store.js", () => {
         await store.router.popStateCallback();
 
         expect(store.getOrder().uuid).toBe(newOrder.uuid);
+    });
+
+    test("loadScannedOrder only loads orders of this config and its trusted configs", async () => {
+        const store = await setupPosEnv();
+        const trustedConfig = MockServer.env["pos.config"].create({});
+        const otherConfig = MockServer.env["pos.config"].create({});
+        store.config[RAW_SYMBOL].trusted_config_ids = new Set([trustedConfig]);
+
+        const cases = [
+            { configId: store.config.id, state: "draft", found: true },
+            { configId: trustedConfig, state: "draft", found: true },
+            { configId: otherConfig, state: "draft", found: false },
+            { configId: otherConfig, state: "paid", found: false },
+        ];
+        for (const { configId, state, found } of cases) {
+            const uuid = uuidv4();
+            MockServer.env["pos.order"].create({
+                uuid,
+                state,
+                config_id: configId,
+                session_id: store.session.id,
+                lines: [],
+            });
+
+            const order = await store.loadScannedOrder(uuid);
+
+            expect(order?.uuid).toBe(found ? uuid : undefined, {
+                message: `${state} order of config ${configId}`,
+            });
+        }
+    });
+
+    test("openExistingOrder pushes the pending orders, then opens the order unless it is syncing", async () => {
+        patch(PosConfig.prototype, {
+            get isShareable() {
+                return true;
+            },
+        });
+        const store = await setupPosEnv();
+        const currentOrder = store.addNewOrder();
+        const order = store.addNewOrder();
+        store.setOrder(currentOrder);
+        const ordersWhenSyncing = [];
+        patch(store, {
+            async syncAllOrders() {
+                ordersWhenSyncing.push(store.getOrder());
+            },
+        });
+
+        store.syncingOrders.add(order.uuid);
+        expect(await store.openExistingOrder(order)).toBe(false);
+        expect(ordersWhenSyncing).toHaveLength(0);
+        expect(store.getOrder()).toBe(currentOrder);
+
+        store.syncingOrders.delete(order.uuid);
+        expect(await store.openExistingOrder(order)).toBe(true);
+        // The pending orders are pushed before leaving the current order
+        expect(ordersWhenSyncing).toHaveLength(1);
+        expect(ordersWhenSyncing[0]).toBe(currentOrder);
+        expect(store.getOrder()).toBe(order);
+        expect(store.router.currentScreen()).toBe("ProductScreen");
+        expect(store.router.currentScreenParams()).toEqual({ orderUuid: order.uuid });
     });
 
     test("orderNoteFormat", async () => {
@@ -127,7 +192,7 @@ describe("pos_store.js", () => {
         const printed = [];
         let barFailures = 1;
         let retry;
-        patchWithCleanup(store.ticketPrinter, {
+        patch(store.ticketPrinter, {
             async generateIframe(template, ticket) {
                 return ticket;
             },
@@ -779,14 +844,14 @@ describe("pos_store.js", () => {
         const category = product.pos_categ_ids[0];
         let onSave;
 
-        patchWithCleanup(store.action, {
+        patch(store.action, {
             doAction(action, options) {
                 if (action === "point_of_sale.product_template_action_edit_pos") {
                     onSave = options.props.onSave;
                 }
             },
         });
-        patchWithCleanup(store.data, {
+        patch(store.data, {
             loadRecordsFromPos: async () => {
                 store.models.connectNewData({
                     "product.template": [{ ...product.raw, pos_categ_ids: [] }],
@@ -1227,7 +1292,7 @@ describe("pos_store.js", () => {
             config: { decimalPoint: false },
         });
 
-        patchWithCleanup(localization, { decimalPoint: ".", thousandsSep: "," });
+        patch(localization, { decimalPoint: ".", thousandsSep: "," });
         numberBuffer._setUp();
         expect(numberBuffer.decimalPoint).toBe(".");
 
@@ -1364,13 +1429,13 @@ describe("pos_store.js", () => {
             const order = await getFilledOrder(store);
             order.state = "paid";
             store.data.network.offline = true;
-            patchWithCleanup(store.data, {
+            patch(store.data, {
                 async resetIndexedDB() {
                     expect.step("resetIndexedDB");
                     throw new Error("stop before leaving the page");
                 },
             });
-            patchWithCleanup(store.dialog, {
+            patch(store.dialog, {
                 add(component, props) {
                     expect.step(props.title);
                     props.cancel();
@@ -1397,17 +1462,17 @@ describe("pos_store.js", () => {
         };
         const reloadAndExport = async (store) => {
             let file;
-            patchWithCleanup(store.data, {
+            patch(store.data, {
                 async resetIndexedDB() {
                     throw new Error("stop before leaving the page");
                 },
             });
-            patchWithCleanup(store.dialog, {
+            patch(store.dialog, {
                 add(component, props) {
                     props.confirm();
                 },
             });
-            patchWithCleanup(downloadFile, {
+            patch(downloadFile, {
                 _download(data) {
                     file = JSON.parse(data);
                 },
@@ -1421,7 +1486,7 @@ describe("pos_store.js", () => {
             const order = await getPaidOrder(store);
             store.data.network.offline = true;
             // Hoot stubs the IndexedDB layer, use the real synchronization
-            patchWithCleanup(store.data, {
+            patch(store.data, {
                 synchronizeLocalDataInIndexedDB() {
                     return this._synchronizeLocalDataInIndexedDB();
                 },
@@ -1437,12 +1502,12 @@ describe("pos_store.js", () => {
             const store = await setupPosEnv();
             const order = await getPaidOrder(store);
             store.data.network.offline = true;
-            patchWithCleanup(store.data, {
+            patch(store.data, {
                 synchronizeLocalDataInIndexedDB() {
                     return this._synchronizeLocalDataInIndexedDB();
                 },
             });
-            patchWithCleanup(store.data.indexedDB, {
+            patch(store.data.indexedDB, {
                 async create() {
                     return [{ status: "rejected", reason: "IndexedDB transaction timeout" }];
                 },
@@ -1458,7 +1523,7 @@ describe("pos_store.js", () => {
             const store = await setupPosEnv();
             const order = store.addNewOrder();
             order.state = "paid";
-            patchWithCleanup(store.data, {
+            patch(store.data, {
                 async resetIndexedDB() {
                     expect.step("resetIndexedDB");
                     throw new Error("stop before leaving the page");
@@ -1473,7 +1538,7 @@ describe("pos_store.js", () => {
             const store = await setupPosEnv();
             const order = await getFilledOrder(store);
             order.state = "paid";
-            patchWithCleanup(store.data, {
+            patch(store.data, {
                 async resetIndexedDB() {
                     expect.step(`resetIndexedDB, synced: ${order.isSynced}`);
                     throw new Error("stop before leaving the page");
@@ -1483,5 +1548,28 @@ describe("pos_store.js", () => {
             await expect(store.reloadData()).rejects.toThrow("stop before leaving the page");
             expect.verifySteps(["resetIndexedDB, synced: true"]);
         });
+    });
+
+    describe("clickSaveOrder", () => {
+        for (const iface_printbill of [true, false]) {
+            test(`prints the bill of the saved order: ${iface_printbill}`, async () => {
+                const store = await setupPosEnv();
+                const order = await getFilledOrder(store);
+                store.config.iface_printbill = iface_printbill;
+                patch(store, { syncAllOrders() {} });
+                patch(store.ticketPrinter, {
+                    async printOrderReceipt({ order: printedOrder, printBillActionTriggered }) {
+                        expect.step(
+                            `print ${printedOrder === order} bill ${printBillActionTriggered}`
+                        );
+                    },
+                });
+
+                await store.clickSaveOrder();
+
+                expect(store.getOrder()).not.toBe(order);
+                expect.verifySteps(iface_printbill ? ["print true bill true"] : []);
+            });
+        }
     });
 });

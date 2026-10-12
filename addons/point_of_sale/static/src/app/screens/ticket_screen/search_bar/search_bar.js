@@ -1,5 +1,14 @@
 import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, proxy, signal, useListener, useProps, t, usePlugin } from "@odoo/owl";
+import {
+    Component,
+    proxy,
+    signal,
+    useListener,
+    useOnChange,
+    useProps,
+    t,
+    usePlugin,
+} from "@odoo/owl";
 import { useAutofocus } from "@web/core/utils/hooks";
 import { PosUiPlugin } from "@point_of_sale/app/plugins/pos_ui_plugin";
 
@@ -58,6 +67,13 @@ export class SearchBar extends Component {
                     this.props.config.defaultFilter || this.filterOptionsList[0];
             },
             () => [this.props.config.defaultFilter]
+        );
+        useOnChange(
+            () => [this.props.config.defaultSearchDetails],
+            (searchDetails) => {
+                this.state.searchInput = searchDetails.searchTerm || "";
+            },
+            { initialRun: false }
         );
     }
     _onSelectFilter(key) {
