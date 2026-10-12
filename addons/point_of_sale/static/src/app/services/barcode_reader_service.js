@@ -8,6 +8,17 @@ import { GS1BarcodeError } from "@barcodes_gs1_nomenclature/js/barcode_parser";
 import { logPosMessage } from "../utils/pretty_console_log";
 
 export class BarcodeReader {
+    /**
+     * http(s)://<HOST>/pos/ticket?order_uuid=<ORDER_UUID> -- Ticket Receipt
+     * http(s)://<HOST>/?order_uuid=<ORDER_UUID>&pos_bill=true -- Bill QR code
+     */
+    static getOrderUuidFromQrCode(code) {
+        const match = code?.match(
+            /^https?:\/\/[^/?#]+(?:\/pos\/ticket\?order_uuid=([\w-]+)|\/\?order_uuid=([\w-]+)&pos_bill=true)$/
+        );
+        return match ? match[1] || match[2] : null;
+    }
+
     constructor(parser, services) {
         this.setup(...arguments);
     }
@@ -53,7 +64,7 @@ export class BarcodeReader {
 
         let parseBarcode;
         try {
-            parseBarcode = this.parser.parse_barcode(code);
+            parseBarcode = this.parseBarcode(this.parser, code, cbMaps);
             if (
                 Array.isArray(parseBarcode) &&
                 !parseBarcode.some((element) => element.type === "product")
@@ -63,7 +74,7 @@ export class BarcodeReader {
         } catch (error) {
             if (error instanceof GS1BarcodeError) {
                 if (this.fallbackParser) {
-                    parseBarcode = this.fallbackParser.parse_barcode(code);
+                    parseBarcode = this.parseBarcode(this.fallbackParser, code, cbMaps);
                 } else {
                     this.showGS1IncompatibleBarcodeWarning();
                     return;
@@ -83,6 +94,12 @@ export class BarcodeReader {
                 await cb(parseBarcode);
             }
         }
+    }
+    parseBarcode(parser, code, cbMaps) {
+        if (cbMaps.some((cbMap) => cbMap.order) && BarcodeReader.getOrderUuidFromQrCode(code)) {
+            return { type: "order", code, base_code: code, encoding: "", value: 0 };
+        }
+        return parser.parse_barcode(code);
     }
     showNotFoundNotification(code) {
         this.notification.add(
