@@ -5,7 +5,8 @@
     <t t-call="website_event.layout"
         navbar_back_url="'/event/%s/track' % (slug(event))"
         navbar_back_title.translate="Back to All Talks"
-        navbar_back_text.translate="All Talks">
+        navbar_back_text.translate="All Talks"
+        navbar_current_text="track.name">
         <!-- Set aside block only if there are filtered tracks -->
         <t t-set="has_ongoing_or_upcoming" t-value="any(track.is_track_live or track.track_start_remaining for track in tracks_other)"/>
         <t t-set="filtered_tracks_other" t-value="tracks_other.filtered(lambda track: not (has_ongoing_or_upcoming and track.is_track_done))"/>

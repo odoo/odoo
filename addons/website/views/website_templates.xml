@@ -3441,50 +3441,59 @@ Disallow: /*/my/*
 
 <template id="step_wizard" name="Step Checkout">
     <!-- wizard_step: A recordset of all published website.checkout.steps-->
-    <div class="o_wizard d-flex flex-wrap row-gap-2 my-3 small">
-        <t t-foreach="wizard_step" t-as="step">
-            <t
-                t-set="is_current_step"
-                t-value="step.step_href == current_website_checkout_step_href"
-            />
-            <t t-if="is_current_step" t-set="not_completed_step" t-value="'True'"/>
-            <span
-                t-if="not_completed_step"
-                t-attf-class="#{not is_current_step and 'o_disabled'} d-flex no-decoration"
-            >
-                <div
-                    name="step_name"
-                    t-attf-class="d-flex align-items-center {{'fw-bold' if is_current_step else 'text-muted'}}"
-                >
-                    <p class="text-center mb-0">
-                        <span t-field="step.name"/>
-                    </p>
+    <nav class="o_wizard my-3 small" aria-label="Checkout steps">
+        <ol class="d-flex flex-wrap row-gap-2 list-unstyled mb-0">
+            <t t-foreach="wizard_step" t-as="step">
+                <t
+                    t-set="is_current_step"
+                    t-value="step.step_href == current_website_checkout_step_href"
+                />
+                <t t-if="is_current_step" t-set="not_completed_step" t-value="'True'"/>
+                <li class="d-flex">
                     <span
-                        t-if="not step_last"
-                        class="oi d-inline-block align-middle mx-3 text-muted fs-5"
-                        data-icon="keyboard_arrow_right"
-                    />
-                </div>
-            </span>
-            <a
-                t-else=""
-                class="d-flex no-decoration"
-                t-att-href="step.step_href"
-                t-att-title="step.name"
-            >
-                <div class="d-flex align-items-center">
-                    <p class="text-center mb-0">
-                        <span t-field="step.name"/>
-                    </p>
-                    <span
-                        t-if="not step_last"
-                        class="oi d-inline-block align-middle mx-3 text-muted fs-5"
-                        data-icon="keyboard_arrow_right"
-                    />
-                </div>
-            </a>
-        </t>
-    </div>
+                        t-if="not_completed_step"
+                        t-attf-class="#{not is_current_step and 'o_disabled'} d-flex no-decoration"
+                    >
+                        <div
+                            name="step_name"
+                            t-attf-class="d-flex align-items-center {{'fw-bold' if is_current_step else 'text-muted'}}"
+                            t-att-aria-current="'step' if is_current_step else None"
+                        >
+                            <p class="text-center mb-0">
+                                <span t-field="step.name"/>
+                            </p>
+                            <span
+                                t-if="not step_last"
+                                class="oi d-inline-block align-middle mx-3 text-muted fs-5"
+                                data-icon="keyboard_arrow_right"
+                                role="img"
+                                aria-hidden="true"
+                            />
+                        </div>
+                    </span>
+                    <a
+                        t-else=""
+                        class="d-flex no-decoration"
+                        t-att-href="step.step_href"
+                        t-att-title="step.name"
+                    >
+                        <div class="d-flex align-items-center">
+                            <p class="text-center mb-0">
+                                <span t-field="step.name"/>
+                            </p>
+                            <span
+                                t-if="not step_last"
+                                class="oi d-inline-block align-middle mx-3 text-muted fs-5"
+                                data-icon="keyboard_arrow_right"
+                                role="img"
+                                aria-hidden="true"
+                            />
+                        </div>
+                    </a>
+                </li>
+            </t>
+        </ol>
+    </nav>
 </template>
 
 <template id="iframefallback" inherit_id="web.layout" primary="True">

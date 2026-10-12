@@ -4,11 +4,11 @@
     <template id="portal_my_home_menu_production" name="Portal layout : production menu entries" inherit_id="portal.portal_breadcrumbs" priority="25">
         <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
             <t t-if="title">
-                <li t-if="page_name == 'production' or picking" class="breadcrumb-item active">
+                <li t-if="page_name == 'production' or picking" class="breadcrumb-item active" t-att-aria-current="'page' if not picking else None">
                     <a t-if="breadcrumbs_url" t-attf-href="/my/productions{{ keep_query() }}">Productions</a>
                     <t t-else="" t-out="title"/>
                 </li>
-                <li t-if="picking" class="breadcrumb-item active">
+                <li t-if="picking" class="breadcrumb-item active" aria-current="page">
                     <t t-out="picking.name"/>
                 </li>
             </t>

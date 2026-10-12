@@ -5,13 +5,13 @@
                 <li t-attf-class="breadcrumb-item active">
                     <a t-attf-href="/my/invoices?{{ keep_query() }}">Invoices &amp; Bills</a>
                 </li>
-                <li class="breadcrumb-item active">
+                <li class="breadcrumb-item active" aria-current="page">
                     <t t-out="payment['reference']"/>
                 </li>
             </t>
         </xpath>
 
-        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="after">
+        <xpath expr="//nav[hasclass('o_portal_breadcrumbs')]" position="after">
             <a t-if="page_name == 'invoice' and not invoice and filterby != 'bills' and overdue_invoice_count > 0"
                 class='btn btn-primary'
                 href='/my/invoices/overdue'>

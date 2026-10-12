@@ -297,10 +297,10 @@
         <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
             <t t-if="page_name == 'groups'">
                 <li class="breadcrumb-item"><a href="/groups">Mailing Lists</a></li>
-                <li class="breadcrumb-item">
+                <li class="breadcrumb-item" t-att-aria-current="'page' if not message else None">
                     <a t-attf-href="/groups/#{slug(group)}?#{mode and 'mode=%s' % mode or ''}#{date_begin and '&amp;date_begin=%s' % date_begin or ''}#{date_end and '&amp;date_end=%s' % date_end or ''}"><t t-out="group.name"/></a>
                 </li>
-                <li t-if="message" class="breadcrumb-item active"><t t-out="message.subject"/></li>
+                <li t-if="message" class="breadcrumb-item active" aria-current="page"><t t-out="message.subject"/></li>
             </t>
         </xpath>
     </template>
