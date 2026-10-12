@@ -43,7 +43,7 @@ class Website(models.CachedModel):
     user_id = fields.Many2one('res.users', string='Public User', required=True)  # TODO to rename user_id into public_user_id
     company_id = fields.Many2one('res.company', string="Company", default=lambda self: self.env.company, required=True)
 
-    domain = fields.Char('Website Domain', help='E.g. https://www.mydomain.com')
+    domain = fields.Char('Website Domain', help='E.g. https://www.mydomain.com', copy=False)
     domain_punycode = fields.Char(
         string="Punycode Domain",
         compute="_compute_domain_punycode",

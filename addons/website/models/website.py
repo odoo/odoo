@@ -162,22 +162,22 @@ class Website(models.CachedModel):
     social_default_image = fields.Binary(string="Default Social Share Image", help="If set, replaces the website logo as the default social share image.")
     has_social_default_image = fields.Boolean(compute='_compute_has_social_default_image', store=True)
 
-    google_analytics_key = fields.Char('Google Analytics Key')
-    google_search_console = fields.Char(help='Google key, or Enable to access first reply')
+    google_analytics_key = fields.Char('Google Analytics Key', copy=False)
+    google_search_console = fields.Char(help='Google key, or Enable to access first reply', copy=False)
 
-    google_maps_api_key = fields.Char('Google Maps API Key')
+    google_maps_api_key = fields.Char('Google Maps API Key', copy=False)
 
-    plausible_shared_key = fields.Char()
-    plausible_site = fields.Char()
+    plausible_shared_key = fields.Char(copy=False)
+    plausible_site = fields.Char(copy=False)
 
-    cdn_activated = fields.Boolean('Content Delivery Network (CDN)')
-    cdn_url = fields.Char('CDN Base URL', default='')
+    cdn_activated = fields.Boolean('Content Delivery Network (CDN)', copy=False)
+    cdn_url = fields.Char('CDN Base URL', default='', copy=False)
     cdn_filters = fields.Text('CDN Filters', default=lambda s: '\n'.join(DEFAULT_CDN_FILTERS), help="URL matching those filters will be rewritten using the CDN Base URL")
     partner_id = fields.Many2one(related='user_id.partner_id', string='Public Partner', readonly=False)
     menu_id = fields.Many2one('website.menu', compute='_compute_menu', string='Main Menu')
     homepage_url = fields.Char(help='E.g. /contactus or /shop')
-    custom_code_head = fields.Html('Custom <head> code', sanitize=False)
-    custom_code_footer = fields.Html('Custom end of <body> code', sanitize=False)
+    custom_code_head = fields.Html('Custom <head> code', sanitize=False, copy=False)
+    custom_code_footer = fields.Html('Custom end of <body> code', sanitize=False, copy=False)
 
     robots_txt = fields.Html('Robots.txt', translate=False, groups='website.group_website_designer', sanitize=False)
     llms_txt = fields.Text('LLMs.txt', translate=False)
@@ -305,8 +305,10 @@ class Website(models.CachedModel):
         websites = super().create(vals_list)
         websites._ensure_logo_media_attachment()
         websites.company_id._compute_website_id()
-        for website in websites:
-            website._bootstrap_homepage()
+        # a duplicated website receives the content of its source instead
+        if not self.env.context.get('copy_website'):
+            for website in websites:
+                website._bootstrap_homepage()
 
         if not self.env.user.has_group('website.group_multi_website') and self.search_count([]) > 1:
             all_user_groups = 'base.group_portal,base.group_user,base.group_public'
@@ -541,6 +543,123 @@ class Website(models.CachedModel):
             ('url', '=like', '/_custom/%'),  # customized theme attachment
             ('url', 'ilike', '.assets\\_'),
         ])
+
+    def copy(self, default=None):
+        self.ensure_one()
+        if not (self.env.su or self.env.user._is_system()):
+            raise AccessError(self.env._("Only administrators can duplicate a website."))
+        new_website = super(Website, self.with_context(copy_website=True)).copy(default=default).with_env(self.env)
+        self.sudo()._duplicate_content(new_website)
+        return new_website
+
+    def _duplicate_content(self, website):
+        """ Copy the content specific to ``self`` onto ``website``, its freshly
+        created duplicate: views, pages, model pages, menus, assets, theme and
+        customized assets attachments, and redirections. The records shared
+        between websites are not duplicated.
+
+        :param website: the duplicate of ``self``
+        """
+        self = self.with_context(website_id=website.id, active_test=False)  # noqa: PLW0642
+
+        def website_records(model, domain=()):
+            return self.env[model].search([('website_id', '=', self.id), *domain], order='id')
+
+        publication_fields = ['is_published', 'publish_on', 'published_date']
+        views = website_records('ir.ui.view')
+        menus = website_records('website.menu', [('id', 'child_of', self.menu_id.id)])
+        record_map = {}
+
+        self._duplicate_records(website, views, record_map, keep=['key', 'theme_template_id', 'visibility_password'],
+                                parent_field='inherit_id')
+        self._duplicate_records(website, website_records('website.page'), record_map,
+                                keep=['url', 'theme_template_id', *publication_fields], parent_field='parent_id')
+        self._duplicate_records(website, website_records('website.controller.page'), record_map,
+                                keep=['name', 'name_slugified', *publication_fields])
+        self._duplicate_records(website, menus, record_map, keep=['theme_template_id'], parent_field='parent_id')
+        self._duplicate_records(website, website_records('ir.asset'), record_map,
+                                keep=['name', 'key', 'theme_template_id'])
+        self._duplicate_records(website, website_records('ir.attachment', [
+            '|',
+            ('key', '!=', False),
+            ('url', '=like', '/_custom/%'),
+        ]), record_map, keep=['key', 'theme_template_id'])
+        # the copied pages and mega menus use the images and documents uploaded
+        # on the source website: share them with all the websites, as a file of
+        # another website cannot be modified, e.g. cropped
+        website_records('ir.attachment', [
+            ('res_model', 'in', ['ir.ui.view', 'website.menu']),
+            ('key', '=', False),
+            ('url', 'not =like', '/web/assets/%'),
+        ]).website_id = False
+        rewrites = website_records('website.rewrite')
+        if '308' in rewrites.mapped('redirect_type'):
+            # build the routing of the copy before its redirections exist, as
+            # it was when they were created, otherwise a 308 one is checked
+            # against the route it adds itself
+            self.env['ir.http'].routing_map()
+        self._duplicate_records(website, rewrites, record_map, keep=['name'])
+
+        if self.cookie_policy_id in record_map:
+            website.cookie_policy_id = record_map[self.cookie_policy_id]
+
+        # `<module>.<website id>_<template menu xmlid name>`, given by
+        # `_copy_menu_hierarchy` and needed by the modules installed later on
+        prefix = f'.{self.id}_'
+        self.env['ir.model.data']._update_xmlids([
+            {
+                'xml_id': xmlid.replace(prefix, f'.{website.id}_', 1),
+                'record': record_map[menu],
+                'noupdate': True,
+            }
+            for menu, xmlid in zip(menus, menus.get_external_id().values())
+            if prefix in xmlid
+        ])
+
+    @api.model
+    def _duplicate_records(self, website, records, record_map, keep=(), parent_field=None, default=None):
+        """ Copy ``records`` onto ``website``. The many2one fields referring to
+        records already duplicated are set to their copy. The parents are
+        copied before their children, so that the copy of a child is linked to
+        the copy of its parent.
+
+        :param records: the records to duplicate
+        :param dict record_map: maps the records duplicated so far to their
+            copy, updated with the copies of ``records``
+        :param keep: the fields to keep as is, even if not copied by default
+        :param parent_field: the many2one field defining the hierarchy of
+            ``records``
+        :param dict default: the values to set on all the copies, as for
+            :meth:`copy`
+        """
+        while records:
+            if parent_field:
+                ids = set(records.ids)
+                batch = records.filtered(lambda record: record[parent_field].id not in ids)
+            else:
+                batch = records
+            vals_list = []
+            for record in batch:
+                # When a many2one references a record that has already been
+                # copied, the copied record references that record's copy
+                # instead. For example, if views 1 and 2 are copied as 11 and
+                # 12, their child views 3 and 4 will inherit from 11 and 12,
+                # respectively, instead of the original views 1 and 2.
+                record_default = {}
+                for fname, field in record._fields.items():
+                    if field.type == 'many2one' and field.copy and (target_copy := record_map.get(record[fname])):
+                        record_default[fname] = target_copy.id
+                for fname in keep:
+                    field = record._fields[fname]
+                    # keep the value in all languages
+                    translations = field.translate is True and record._get_stored_translations(fname)
+                    record_default[fname] = (
+                        translations.normalize(record.env, field) if translations
+                        else field.convert_to_write(record[fname], record)
+                    )
+                vals_list += record.copy_data({**record_default, **(default or {}), 'website_id': website.id})
+            record_map.update(zip(batch, batch.browse().create(vals_list)))
+            records -= batch
 
     def create_and_redirect_configurator(self):
         self._force()
