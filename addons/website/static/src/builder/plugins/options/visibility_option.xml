@@ -83,6 +83,12 @@
 		            <BuilderSelectItem dataAttributeActionValue="''">Visible for Everyone</BuilderSelectItem>
 		        </BuilderSelect>
 		    </BuilderRow>
+		    <BuilderRow label.translate="Visible From" tooltip.translate="The element appears at this time, in your timezone. All visitors see it appear at the same moment, whatever their timezone." level="1" t-if="this.isActiveItem('visibility_conditional')" preview="false">
+		        <BuilderDateTimePicker type="'datetime'" dataAttributeAction="'visibilityFrom'"/>
+		    </BuilderRow>
+		    <BuilderRow label.translate="Visible Until" tooltip.translate="The element disappears at this time, in your timezone. All visitors see it disappear at the same moment, whatever their timezone." level="1" t-if="this.isActiveItem('visibility_conditional')" preview="false">
+		        <BuilderDateTimePicker type="'datetime'" dataAttributeAction="'visibilityUntil'"/>
+		    </BuilderRow>
 	    </t>
     </BuilderRow>
 </t>

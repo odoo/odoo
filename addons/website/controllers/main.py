@@ -1547,9 +1547,16 @@ class Website(Home):
             }
             if group_el.attrib['id'] == 'custom':
                 for page in self.env.website._get_website_pages(domain=[('is_new_page_template', '=', True)]):
-                    html_tree = html.fromstring(self.env.website.with_context(inherit_branding=False, lang=website_lang)._render_template(
-                        page.key,
-                    ))
+                    # _render_template would by default drop elements set to
+                    # be invisible at the current date and time. Setting the
+                    # flag `rendering_new_page_template` prevents it, because
+                    # the user may be creating on purpose a template with an
+                    # invisible element with the intent of changing it later.
+                    html_tree = html.fromstring(self.env.website.with_context(
+                        inherit_branding=False,
+                        rendering_new_page_template=True,
+                        lang=website_lang,
+                    )._render_template(page.key))
                     wrap_el = html_tree.xpath('//div[@id="wrap"]')[0]
                     group['templates'].append({
                         'key': page.key,
