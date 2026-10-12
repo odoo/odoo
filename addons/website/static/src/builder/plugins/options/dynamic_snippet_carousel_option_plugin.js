@@ -9,6 +9,14 @@ import {
 import { SetContainerWidthAction } from "../content_width_option_plugin";
 import { updateDynamicCarouselNumberOfElements } from "@website/utils/dynamic_snippets";
 
+/**
+ * Whether the number of elements per slide of a dynamic carousel may be
+ * adapted to its layout (content width, section title position). Return
+ * `false` for carousels where that number is chosen by the user.
+ *
+ * @typedef {((carouselEl: HTMLElement) => boolean | undefined)[]} can_adapt_items_per_slide_predicates
+ */
+
 export class DynamicSnippetCarouselOptionPlugin extends Plugin {
     static id = "dynamicSnippetCarouselOption";
     static shared = shared([
@@ -68,17 +76,34 @@ export class SetCarouselSliderSpeedAction extends BuilderAction {
     }
 }
 
+/**
+ * Adapt the number of elements per slide of the dynamic carousel containing
+ * `el` to its new layout, unless that carousel does not allow it.
+ *
+ * @param {BuilderAction} action
+ * @param {HTMLElement} el
+ */
+function adaptCarouselNumberOfElements(action, el) {
+    const carouselEl = el.closest(".o_dynamic_carousel_snippet");
+    if (
+        carouselEl &&
+        (action.checkPredicates("can_adapt_items_per_slide_predicates", carouselEl) ?? true)
+    ) {
+        updateDynamicCarouselNumberOfElements(carouselEl);
+    }
+}
+
 patch(SetContainerWidthAction.prototype, {
     apply({ editingElement: el }) {
         super.apply(...arguments);
-        updateDynamicCarouselNumberOfElements(el);
+        adaptCarouselNumberOfElements(this, el);
     },
 });
 
 patch(SetSectionTitlePositionAction.prototype, {
     apply({ editingElement: el }) {
         super.apply(...arguments);
-        updateDynamicCarouselNumberOfElements(el);
+        adaptCarouselNumberOfElements(this, el);
     },
 });
 

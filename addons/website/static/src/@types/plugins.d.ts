@@ -11,13 +11,14 @@ declare module "plugins" {
     import { CardImageOptionPlugin } from "@website/builder/plugins/options/card_image_option_plugin";
     import { ChartOptionPlugin } from "@website/builder/plugins/options/chart_option_plugin";
     import { CookiesBarOptionPlugin } from "@website/builder/plugins/options/cookies_bar_option";
-    import { DynamicSnippetCarouselOptionPlugin } from "@website/builder/plugins/options/dynamic_snippet_carousel_option_plugin";
+    import { can_adapt_items_per_slide_predicates, DynamicSnippetCarouselOptionPlugin } from "@website/builder/plugins/options/dynamic_snippet_carousel_option_plugin";
     import { on_dynamic_snippet_template_updated_handlers, DynamicSnippetOptionPlugin } from "@website/builder/plugins/options/dynamic_snippet_option_plugin";
     import { footer_templates_providers, FooterOptionPlugin } from "@website/builder/plugins/options/footer_option_plugin";
     import { gallery_items_providers, reorder_items_processors } from "@website/builder/plugins/options/gallery_element_option_plugin";
     import { GoogleMapsOptionPlugin } from "@website/builder/plugins/options/google_maps_option/google_maps_option_plugin";
     import { header_templates_providers, HeaderOptionPlugin } from "@website/builder/plugins/options/header/header_option_plugin";
     import { ImageGalleryOptionPlugin } from "@website/builder/plugins/options/image_gallery_option_plugin";
+    import { InstagramCarouselOptionPlugin } from "@website/builder/plugins/options/instagram_carousel_option_plugin";
     import { InstagramOptionPlugin } from "@website/builder/plugins/options/instagram_option_plugin";
     import { NavTabsStyleOptionPlugin } from "@website/builder/plugins/options/navtabs_style_option_plugin";
     import { WebsiteParallaxPlugin } from "@website/builder/plugins/options/parallax_option_plugin";
@@ -53,6 +54,7 @@ declare module "plugins" {
         headerOption: SharedOf<typeof HeaderOptionPlugin>;
         imageGalleryOption: SharedOf<typeof ImageGalleryOptionPlugin>;
         imageHover: SharedOf<typeof ImageHoverPlugin>;
+        instagramCarouselOption: SharedOf<typeof InstagramCarouselOptionPlugin>;
         instagramOption: SharedOf<typeof InstagramOptionPlugin>;
         mediaTranslation: SharedOf<typeof MediaTranslationPlugin>;
         menuDataPlugin: SharedOf<typeof MenuDataPlugin>;
@@ -88,6 +90,7 @@ declare module "plugins" {
 
         // Predicates
         can_have_hover_effect_predicates: can_have_hover_effect_predicates;
+        can_adapt_items_per_slide_predicates: can_adapt_items_per_slide_predicates;
 
         // Processors
         reorder_items_processors: reorder_items_processors;
