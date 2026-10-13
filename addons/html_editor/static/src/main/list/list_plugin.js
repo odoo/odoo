@@ -116,10 +116,27 @@ export class ListPlugin extends Plugin {
                     this.config.allowChecklist && this.canToggleList(selection),
             },
         ],
+        shortcut_categories: [withSequence(30, { id: "list", name: _t("Lists") })],
         shortcuts: [
-            { hotkey: "control+shift+7", commandId: "toggleListOL" },
-            { hotkey: "control+shift+8", commandId: "toggleListUL" },
-            { hotkey: "control+shift+9", commandId: "toggleListCL" },
+            {
+                categoryId: "list",
+                hotkey: "control+shift+8",
+                commandId: "toggleListUL",
+            },
+            ...(this.config.allowChecklist
+                ? [
+                      {
+                          categoryId: "list",
+                          hotkey: "control+shift+9",
+                          commandId: "toggleListCL",
+                      },
+                  ]
+                : []),
+            {
+                categoryId: "list",
+                hotkey: "control+shift+7",
+                commandId: "toggleListOL",
+            },
         ],
         shorthands: [
             {
@@ -127,11 +144,13 @@ export class ListPlugin extends Plugin {
                 commandId: "toggleListOL",
             },
             {
+                title: _t("Alphabetical list (lowercase)"),
                 literals: ["a.", "a)"],
                 commandId: "toggleListOL",
                 commandParams: { listStyle: "lower-alpha" },
             },
             {
+                title: _t("Alphabetical list (uppercase)"),
                 literals: ["A.", "A)"],
                 commandId: "toggleListOL",
                 commandParams: { listStyle: "upper-alpha" },
@@ -140,10 +159,14 @@ export class ListPlugin extends Plugin {
                 literals: ["*", "-"],
                 commandId: "toggleListUL",
             },
-            {
-                literals: ["[]"],
-                commandId: "toggleListCL",
-            },
+            ...(this.config.allowChecklist
+                ? [
+                      {
+                          literals: ["[]"],
+                          commandId: "toggleListCL",
+                      },
+                  ]
+                : []),
         ],
         toolbar_items: [
             withSequence(5, {
@@ -154,8 +177,8 @@ export class ListPlugin extends Plugin {
                 props: {
                     getButtons: () => this.listSelectorButtons,
                     getListMode: this.getListMode.bind(this),
-                    previewableOperation: this.dependencies.history.makePreviewableOperation((item) =>
-                        item.run()
+                    previewableOperation: this.dependencies.history.makePreviewableOperation(
+                        (item) => item.run()
                     ),
                 },
                 isAvailable: this.canToggleList.bind(this),
