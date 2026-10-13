@@ -500,6 +500,14 @@ class DiscussChannelMember(models.Model):
             ),
         )
 
+    def _store_welcome_page_fields(self, res: Store.FieldList):
+        res.attr("channel_id")
+        self._store_persona(
+            res,
+            partner_fields=lambda res: (res.attr("name"), res.from_method("_store_avatar_fields")),
+            guest_fields="_store_avatar_fields",
+        )
+
     def _store_guest_dynamic_fields(self, res: Store.FieldList):
         pass
 

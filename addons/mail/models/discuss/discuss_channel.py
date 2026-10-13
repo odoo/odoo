@@ -1887,6 +1887,25 @@ class DiscussChannel(models.Model):
         if removed:
             res.many("rtc_session_ids", [], mode="DELETE", value=removed)
 
+    def _store_welcome_page_fields(self, res: Store.FieldList):
+        res.attr("avatar_cache_key", version=False)
+        res.attr("avatar_128_access_token", lambda c: c._get_avatar_128_access_token(), version=False)
+        res.attr("channel_type")
+        res.many(
+            "channel_name_member_ids",
+            "_store_welcome_page_fields",
+            sort="id",
+            predicate=lambda c: c.channel_type in c._member_based_naming_channel_types(),
+            version=False,
+        )
+        res.attr("create_uid")
+        res.attr("default_display_mode")
+        res.attr("description", predicate=is_channel_or_group)
+        res.attr("fetchChannelInfoState", "fetched", version=False)
+        res.attr("member_count", version=False)
+        res.attr("name")
+        res.attr("uuid")
+
     def _store_channel_fields(self, res: Store.FieldList):
         # As the method uses partial recordsets with filtered (that lose the prefetch ids) it is
         # best to prefetch these computed fields once to avoid doing partial queries multiple times,

@@ -176,6 +176,7 @@ class TestUIPortal(TestPortal):
         )
         user_portal = self._create_portal_user()
         channel = self.env["discuss.channel"]._create_channel(group_id=None, name="Public channel")
+        channel._add_members(users=user_portal)
         link = f"{record.get_base_url()}/mail/message/{target_message.id}"
         channel.message_post(
             body=Markup(
