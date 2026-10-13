@@ -72,12 +72,33 @@ patch(Thread.prototype, {
             return channel.post(...arguments).then(() => channel.resolveReadyToSwap());
         }
         const message = await super.post(...arguments);
+        if (!message) {
+            // Not posted, e.g. when all its uploads were cancelled: no answer to process.
+            if (this.channel?.chatbot) {
+                this.channel.chatbot.isProcessingAnswer = false;
+            }
+            return;
+        }
         if (this.channel?.chatbot?.currentStep?.step_type === "free_input_multi") {
             // Multi-line answers are processed after a debounce delay: do not wait to swap
             // temporary thread with persisted one.
             this.channel.chatbot.processAnswer(message);
         } else {
             await this.channel?.chatbot?.processAnswer(message);
+        }
+        return message;
+    },
+
+    /**
+     * Show the persisted thread even when the message failed to be posted.
+     *
+     * The message can then be retried there. `post` cannot do it, as it only
+     * ends once the message is posted or discarded.
+     */
+    async _postPendingMessage() {
+        const message = await super._postPendingMessage(...arguments);
+        if (!message) {
+            this.resolveReadyToSwap();
         }
         return message;
     },

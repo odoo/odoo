@@ -1462,6 +1462,8 @@ class DiscussChannel(models.Model):
         payload = {"id": self.id}
         if temporary_id := self.env.context.get("temporary_id"):
             payload["temporary_id"] = temporary_id
+        if self.env.context.get("mail_keep_unread"):
+            payload["keep_unread"] = True
         if kwargs.get("silent"):
             payload["silent"] = True
         store = Store(
@@ -1575,9 +1577,13 @@ class DiscussChannel(models.Model):
 
     def _message_post_after_hook(self, message):
         # Automatically set the message posted by the current user as seen for themselves.
-        if self.self_member_id and message.is_current_user_or_guest_author:
-            self.self_member_id._set_last_seen_message(message, notify=False)
-            self.self_member_id._set_new_message_separator(message.id + 1)
+        if (member := self.self_member_id) and message.is_current_user_or_guest_author:
+            if self.env.context.get("mail_keep_unread"):
+                # Same separator: only sends the unread counter, which counts this message.
+                member._set_new_message_separator(member.new_message_separator)
+            else:
+                member._set_last_seen_message(message, notify=False)
+                member._set_new_message_separator(message.id + 1)
         # Invite mentioned partners to sub-channel.
         if self.parent_channel_id and message.partner_ids:
             members = self.env["discuss.channel.member"].search([
