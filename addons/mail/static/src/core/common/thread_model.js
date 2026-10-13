@@ -1,3 +1,4 @@
+import { UPLOAD_ERROR } from "@mail/core/common/attachment_model";
 import { AND, fields, Record } from "@mail/model/export";
 import { generateEmojisOnHtml } from "@mail/utils/common/format";
 import { LIST_LOADER_EPOCH, LIST_LOADER_STATUS, ListLoader } from "@mail/utils/common/list_loader";
@@ -6,7 +7,9 @@ import { compareDatetime } from "@mail/utils/common/misc";
 
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
+import { formatList } from "@web/core/l10n/utils";
 import { user } from "@web/core/user";
+import { Mutex } from "@web/core/utils/concurrency";
 
 /**
  * @typedef SuggestedRecipient
@@ -244,6 +247,8 @@ export class Thread extends Record {
      * when fetching newer messages.
      */
     pendingNewMessages = fields.Many("mail.message");
+    /** Posts the pending messages one at a time, in order */
+    pendingPostMutex = new Mutex();
     /** @type {'0'|'1'|'2'|'3'} */
     priority;
     /** @type {Array<[string,string]>} */
@@ -898,12 +903,21 @@ export class Thread extends Record {
 
     /**
      * @param {import("models").Message} message
-     * @param {import("models").Message} tmpMsg
+     * @param {import("models").Message} [tmpMsg]
      */
     addOrReplaceMessage(message, tmpMsg) {
-        // The message from other personas (not self) should not replace the tmpMsg
-        if (tmpMsg && tmpMsg.in(this.messages) && message.isSelfAuthored) {
+        // Only self messages replace tmpMsg, once its post is sent, failed or not: other tabs can
+        // reuse its id
+        if (
+            tmpMsg &&
+            tmpMsg.in(this.messages) &&
+            message.isSelfAuthored &&
+            !tmpMsg.isWaitingToPost
+        ) {
             this.messages.splice(this.messages.indexOf(tmpMsg), 1, message);
+            // posted, even if the response to its post failed
+            tmpMsg.isPending = false;
+            tmpMsg.resolvePost?.(message);
             return;
         }
         if (this.loadNewer && this.isLoaded) {
@@ -916,12 +930,17 @@ export class Thread extends Record {
 
     /**
      *  @param {ReturnType<import("@odoo/owl").markup>} body
+     *  @param {Object} postData
+     *  @param {Promise<import("models").Attachment>[]} [postData.attachmentUploadPromises]
+     *      uploads of the attachments of a channel message, from `detachUploads`
      *  @param {Object} extraData
+     *  @returns {Promise<import("models").Message|undefined>} the posted message, undefined
+     *      when discarded. A failed channel message resolves it once retried or deleted.
      */
     async post(body, postData = {}, extraData = {}) {
         let tmpMsg;
         postData.attachments = postData.attachments ? [...postData.attachments] : []; // to not lose them on composer clear
-        const { attachments, parentId } = postData;
+        const { attachments, parentId, attachmentUploadPromises } = postData;
         const params = await this.store.getMessagePostParams({ body, postData, thread: this });
         Object.assign(params, extraData);
         const tmpId = this.store.getNextTemporaryId();
@@ -946,17 +965,28 @@ export class Thread extends Record {
             if (parentId) {
                 tmpData.parent_id = this.store["mail.message"].get(parentId);
             }
+            const { promise: postPromise, resolve: resolvePost } = Promise.withResolvers();
             tmpMsg = this.store["mail.message"].insert({
                 ...tmpData,
                 body: await generateEmojisOnHtml(body),
                 isPending: true,
                 postParams: params,
+                resolvePost,
                 thread: this,
             });
             this.messages.push(tmpMsg);
             this.unloadOlderMessages();
+            if (attachmentUploadPromises) {
+                // The post, which marks as read too, can come much later.
+                this.markAsRead();
+            }
             this.onNewSelfMessage(tmpMsg);
-            return this._sendPendingMessage(tmpMsg);
+            await this._postPendingMessage(
+                tmpMsg,
+                attachmentUploadPromises &&
+                    this._receiveUploads(tmpMsg, attachments, attachmentUploadPromises)
+            );
+            return postPromise;
         }
         const data = await this.store.doMessagePost(params);
         if (!data) {
@@ -966,15 +996,100 @@ export class Thread extends Record {
     }
 
     /**
+     * Post a pending message when its turn comes.
+     *
+     * It waits for the previous messages, then for its own uploads. A failed
+     * upload holds it, and the next messages with it.
+     *
      * @param {import("models").Message} tmpMsg
-     * @returns {Promise<import("models").Message|undefined>} the posted message
+     * @param {Promise} [uploadsPromise] see `_receiveUploads`
+     * @returns {Promise<import("models").Message|undefined>} the posted message, undefined
+     *  when it failed or was discarded
      */
-    async _sendPendingMessage(tmpMsg) {
-        const data = await this._doPendingMessagePost(tmpMsg);
+    async _postPendingMessage(tmpMsg, uploadsPromise) {
+        tmpMsg.isWaitingToPost = true;
+        const data = await this.pendingPostMutex.exec(async () => {
+            await uploadsPromise;
+            while (
+                tmpMsg.exists() &&
+                tmpMsg.attachment_ids.some(({ uploadError }) => uploadError)
+            ) {
+                // Not posted without its files, nor the next messages before it.
+                const { promise: resumePromise, resolve: resumePost } = Promise.withResolvers();
+                tmpMsg.resumePost = resumePost;
+                this.updateUploadFailure(tmpMsg);
+                await resumePromise;
+            }
+            await this._beforePendingMessagePost(tmpMsg);
+            if (!tmpMsg.exists()) {
+                return;
+            }
+            tmpMsg.resumePost = undefined;
+            tmpMsg.isWaitingToPost = false;
+            // Messages received meanwhile are before it on the server: show
+            // them before it, and before the messages queued behind it.
+            const index = this.messages.indexOf(tmpMsg);
+            const nextMessages = index === -1 ? [] : this.messages.slice(index);
+            if (nextMessages.some(({ isPending }) => !isPending)) {
+                this.messages.splice(
+                    index,
+                    nextMessages.length,
+                    ...nextMessages.filter(({ isPending }) => !isPending),
+                    ...nextMessages.filter(({ isPending }) => isPending)
+                );
+            }
+            // undefined is not sent
+            tmpMsg.postParams.context.mail_keep_unread =
+                this.channel?.hasUnreadSince(tmpMsg) || undefined;
+            return this._doPendingMessagePost(tmpMsg);
+        });
         if (!data) {
             return;
         }
         return this._insertPostedMessage(data, tmpMsg);
+    }
+
+    /**
+     * Hook called once a pending message is the next one to post, which waits for its result.
+     *
+     * @param {import("models").Message} _tmpMsg might be discarded already
+     */
+    async _beforePendingMessagePost(_tmpMsg) {}
+
+    /**
+     * Replace the temporary attachments of a pending message as their uploads end.
+     *
+     * The message is discarded once all its uploads are cancelled.
+     *
+     * @param {import("models").Message} tmpMsg
+     * @param {import("models").Attachment[]} attachments
+     * @param {Promise<import("models").Attachment|undefined>[]} attachmentUploadPromises uploads
+     *  of these attachments, from `detachUploads`
+     * @returns {Promise} resolved once all uploads ended
+     */
+    _receiveUploads(tmpMsg, attachments, attachmentUploadPromises) {
+        return Promise.all(
+            attachments.map(async (attachment, index) => {
+                const uploaded = await attachmentUploadPromises[index];
+                if (!uploaded) {
+                    // a failed upload keeps its attachment, unlike a cancelled one
+                    if (tmpMsg.exists() && !tmpMsg.attachment_ids.length) {
+                        tmpMsg.delete();
+                    }
+                    return;
+                }
+                if (uploaded.eq(attachment)) {
+                    return;
+                }
+                const attachmentIndex = tmpMsg.exists()
+                    ? tmpMsg.attachment_ids.indexOf(attachment)
+                    : -1;
+                if (attachmentIndex !== -1) {
+                    tmpMsg.attachment_ids.splice(attachmentIndex, 1, uploaded);
+                }
+                attachment.delete();
+            })
+        );
     }
 
     /**
@@ -997,18 +1112,85 @@ export class Thread extends Record {
     }
 
     /**
-     * Post again the given message that failed to be posted, after the
-     * messages posted meanwhile, with the changes made in edition.
+     * Retry a message that failed to be posted.
+     *
+     * Its failed files are uploaded again first. If one is too large, the
+     * message keeps waiting until that file is removed.
      *
      * @param {import("models").Message} tmpMsg
-     * @returns {Promise<import("models").Message|undefined>} the posted message
      */
     async repostMessage(tmpMsg) {
+        if (
+            tmpMsg.attachment_ids.some(({ uploadError }) => uploadError === UPLOAD_ERROR.TOO_LARGE)
+        ) {
+            this.updateUploadFailure(tmpMsg);
+            return;
+        }
         tmpMsg.postFailRedo = undefined;
         tmpMsg.postFailMessage = undefined;
-        this.messages.delete(tmpMsg);
-        this.messages.add(tmpMsg);
-        return this._sendPendingMessage(tmpMsg);
+        if (!tmpMsg.resumePost) {
+            this.messages.delete(tmpMsg);
+            this.messages.add(tmpMsg);
+            await this._postPendingMessage(tmpMsg);
+            return;
+        }
+        const failedAttachments = tmpMsg.attachment_ids.filter(({ uploadError }) => uploadError);
+        let uploadsPromise;
+        if (failedAttachments.length) {
+            const uploadService = this.store.env.services["mail.attachment_upload"];
+            uploadsPromise = this._receiveUploads(
+                tmpMsg,
+                failedAttachments,
+                uploadService.retryUploads(failedAttachments, this)
+            );
+        }
+        tmpMsg.resumePost(uploadsPromise);
+    }
+
+    /**
+     * Update the failure shown on a message held by its uploads.
+     *
+     * Clicking it retries the uploads, or edits the message when a file is too
+     * large. Without failed files left, the message is posted, or discarded if
+     * it has no file at all.
+     *
+     * @param {import("models").Message} tmpMsg
+     */
+    updateUploadFailure(tmpMsg) {
+        if (!tmpMsg.attachment_ids.length) {
+            tmpMsg.delete();
+            return;
+        }
+        const names = (error) =>
+            formatList(
+                tmpMsg.attachment_ids
+                    .filter(({ uploadError }) => uploadError === error)
+                    .map(({ name }) => name)
+            );
+        const tooLargeNames = names(UPLOAD_ERROR.TOO_LARGE);
+        const failedNames = names(UPLOAD_ERROR.FAILED);
+        if (tooLargeNames) {
+            tmpMsg.postFailMessage = _t(
+                "Too large to be uploaded: %(file_names)s. Click to edit the message",
+                { file_names: tooLargeNames }
+            );
+            tmpMsg.postFailRedo = () => tmpMsg.enterEditMode();
+        } else if (failedNames) {
+            tmpMsg.postFailMessage = _t("Failed to upload %(file_names)s. Click to retry", {
+                file_names: failedNames,
+            });
+            tmpMsg.postFailRedo = () => this.repostMessage(tmpMsg);
+        } else {
+            this.repostMessage(tmpMsg);
+        }
+    }
+
+    /** Discard the messages of this thread that are not sent yet, with their uploads. */
+    discardUnpostedMessages() {
+        const messages = this.store.unpostedMessages.filter(({ thread }) => thread?.eq(this));
+        for (const message of messages) {
+            message.remove();
+        }
     }
 
     /**
@@ -1023,7 +1205,10 @@ export class Thread extends Record {
         /** @type {import("models").Message} */
         const message = this.store["mail.message"].get(data.message_id);
         this.addOrReplaceMessage(message, tmpMsg);
-        this.onNewSelfMessage(message);
+        if (!tmpMsg?.postParams.context.mail_keep_unread) {
+            this.onNewSelfMessage(message);
+        }
+        tmpMsg?.resolvePost?.(message);
         // Only delete the temporary message now that seen_message_id is updated
         // to avoid flickering.
         tmpMsg?.delete();

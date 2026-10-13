@@ -173,9 +173,8 @@ export class VoicePlayer extends Component {
 
     /** @returns {Promise<Blob>} */
     async fetchFile() {
-        const audioUrl = url(this.props.attachment.urlRoute, {
-            ...this.props.attachment.urlQueryParams,
-        });
+        const { tmpUrl, uploadError, urlQueryParams, urlRoute } = this.props.attachment;
+        const audioUrl = uploadError ? tmpUrl : url(urlRoute, { ...urlQueryParams });
         const response = await window.fetch(audioUrl);
         if (!response.ok) {
             throw new Error("HTTP error status: " + response.status);

@@ -49,7 +49,13 @@ export class DiscussChannel extends Record {
         );
         this.onChange(
             () => [this.self_member_id],
-            () => this.onPinStateUpdated(),
+            (selfMember) => {
+                this.onPinStateUpdated();
+                if (!selfMember) {
+                    // posting in a channel joins it, so not once left
+                    this.discardUnpostedMessages();
+                }
+            },
             { immediate: true, initialRun: false }
         );
         // Handles subscriptions for non-members. Subscriptions for channels
@@ -600,6 +606,7 @@ export class DiscussChannel extends Record {
 
     delete() {
         this.chatWindow?.close();
+        this.discardUnpostedMessages();
         super.delete(...arguments);
     }
 
@@ -750,13 +757,28 @@ export class DiscussChannel extends Record {
 
     onPinStateUpdated() {}
 
+    /**
+     * Whether messages of others received after the given one are still unread.
+     *
+     * @param {import("models").Message} message
+     */
+    hasUnreadSince(message) {
+        return (
+            this.self_member_id?.message_unread_counter > 0 &&
+            this.newestPersistentAllMessages.some(
+                ({ id, isSelfAuthored }) => id > message.id && !isSelfAuthored
+            )
+        );
+    }
+
     /** @param {import("models").Message} message */
     onNewSelfMessage(message) {
         if (!this.self_member_id || message.id < this.self_member_id.seen_message_id?.id) {
             return;
         }
         this.self_member_id.seen_message_id = message;
-        this.self_member_id.new_message_separator = message.id + 1;
+        // The id of a pending message is the one of the last message plus a fraction.
+        this.self_member_id.new_message_separator = Math.floor(message.id) + 1;
         this.self_member_id.new_message_separator_ui = this.self_member_id.new_message_separator;
         this.markedAsUnread = false;
     }

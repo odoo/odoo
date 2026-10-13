@@ -75,7 +75,7 @@ export class DiscussCoreCommon {
     }
 
     async _handleNotificationNewMessage(payload, { id: notifId }) {
-        const { store_data, id: channelId, silent, temporary_id } = payload;
+        const { store_data, id: channelId, silent, temporary_id, keep_unread } = payload;
         const channel = await this.store["discuss.channel"].getOrFetch(channelId);
         if (!channel) {
             return;
@@ -92,7 +92,9 @@ export class DiscussCoreCommon {
                 channel.pendingNewMessages.push(message);
             }
             if (message.isSelfAuthored) {
-                channel.onNewSelfMessage(message);
+                if (!keep_unread) {
+                    channel.onNewSelfMessage(message);
+                }
             } else {
                 if (channel.self_member_id?.shouldMoveNewMessageSeparatorUi(message)) {
                     channel.self_member_id.new_message_separator_ui = message.id;

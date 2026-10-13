@@ -143,6 +143,19 @@ class TestDiscussChannelMember(MailCommon):
         member._mark_as_read(message.id)
         self.assertEqual(member.message_unread_counter, 0)
 
+    def test_unread_counter_with_message_post_keeping_unread(self):
+        channel = self.env["discuss.channel"].create({"name": "Channel"})
+        channel._add_members(users=self.user_1)
+        member = channel.with_user(self.user_1).self_member_id
+        received = channel.message_post(body="Received", message_type="comment")
+        channel_as_user_1 = channel.with_user(self.user_1)
+        channel_as_user_1.with_context(mail_keep_unread=True).message_post(body="Late", message_type="comment")
+        self.assertLessEqual(member.new_message_separator, received.id)
+        self.assertLess(member.seen_message_id.id, received.id)
+        self.assertEqual(member.message_unread_counter, 2)
+        channel_as_user_1.message_post(body="Reply", message_type="comment")
+        self.assertEqual(member.message_unread_counter, 0)
+
     def test_unread_counter_with_message_post_multi_channel(self):
         channel_1_as_user_1 = self.env['discuss.channel'].with_user(self.user_1)._create_channel(group_id=None, name='wololo channel')
         channel_2_as_user_2 = self.env['discuss.channel'].with_user(self.user_2)._create_channel(group_id=None, name='walala channel')

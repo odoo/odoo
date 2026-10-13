@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, queryFirst } from "@odoo/hoot";
-import { waitUntil } from "@odoo/hoot-dom";
+import { press, waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 
 import { getSelection } from "@html_editor/utils/selection";
@@ -8,7 +8,7 @@ import { deleteBackward, insertLineBreak } from "@html_editor/../tests/_helpers/
 
 import { Composer } from "@mail/core/common/composer";
 import { openDiscuss, start, startServer } from "@mail/../tests/mail_test_helpers";
-import { contains, focus, TIMEOUT } from "@mail/../tests/mail_test_helpers_contains";
+import { contains, editInput, focus, TIMEOUT } from "@mail/../tests/mail_test_helpers_contains";
 import { htmlInsertText } from "@mail/../tests/mail_test_helpers_html";
 import { patch } from "@web/core/utils/patch";
 
@@ -166,6 +166,24 @@ export async function containsTextInComposer(selector, text) {
     );
     // No text option: `contains` trims it, while the exact text was checked above.
     return contains(".o-mail-Composer-html", { target: findComposerRootRef(selector)() });
+}
+
+/**
+ * Sends the text with the files from the composer, without waiting for their upload.
+ *
+ * @param {string} text
+ * @param {File[]} files
+ */
+export async function postWithFiles(text, files) {
+    await waitFor(".o-mail-Composer input[type=file]:count(1)");
+    if (text) {
+        await insertTextInComposer(".o-mail-Composer", text);
+    }
+    await editInput(document.body, ".o-mail-Composer input[type=file]", files);
+    await waitFor(`.o-mail-Composer .o-mail-AttachmentContainer:count(${files.length})`);
+    await press("Enter");
+    await containsTextInComposer(".o-mail-Composer", "");
+    await waitForNone(".o-mail-Composer .o-mail-AttachmentContainer");
 }
 
 /**

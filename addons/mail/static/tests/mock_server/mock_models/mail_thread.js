@@ -120,7 +120,13 @@ export class MailThread extends models.ServerModel {
                 res_partner_id: partnerId,
             });
         }
-        MailThread._notify_thread.call(this, ids, messageId, kwargs.context?.temporary_id);
+        MailThread._notify_thread.call(
+            this,
+            ids,
+            messageId,
+            kwargs.context?.temporary_id,
+            kwargs.context?.mail_keep_unread
+        );
         return [messageId];
     }
 
@@ -420,13 +426,15 @@ export class MailThread extends models.ServerModel {
      * @param {number[]} ids
      * @param {number} message_id
      * @param {number} [temporary_id]
+     * @param {boolean} [keep_unread]
      */
-    _notify_thread(ids, message_id, temporary_id) {
-        const kwargs = getKwArgs(arguments, "ids", "message_id", "temporary_id");
+    _notify_thread(ids, message_id, temporary_id, keep_unread) {
+        const kwargs = getKwArgs(arguments, "ids", "message_id", "temporary_id", "keep_unread");
         ids = kwargs.ids;
         delete kwargs.ids;
         message_id = kwargs.message_id;
         temporary_id = kwargs.temporary_id;
+        keep_unread = kwargs.keep_unread;
 
         /** @type {import("mock_models").BusBus} */
         const BusBus = this.env["bus.bus"];
@@ -454,10 +462,11 @@ export class MailThread extends models.ServerModel {
                             .as_dict(),
                         id: channel.id,
                         temporary_id,
+                        keep_unread,
                     },
                 ]);
                 const memberOfCurrentUser = this._find_or_create_member_for_self(ids[0]);
-                if (memberOfCurrentUser) {
+                if (memberOfCurrentUser && !keep_unread) {
                     this.env["discuss.channel.member"]._set_last_seen_message(
                         [memberOfCurrentUser.id],
                         message.id,
