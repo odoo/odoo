@@ -7,7 +7,7 @@ from ast import literal_eval
 
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import ValidationError, UserError
-from odoo.fields import Domain
+from odoo.fields import Command, Domain
 from odoo.tools import is_html_empty
 from odoo.tools.safe_eval import safe_eval, time
 
@@ -707,6 +707,7 @@ class MailTemplate(models.Model):
         # Grant access to send_mail only if access to related document
         self.ensure_one()
         self._send_check_access(res_ids)
+        email_values = self._prepare_custom_email_values(email_values)
         sending_email_layout_xmlid = email_layout_xmlid or self.email_layout_xmlid
 
         mails_sudo = self.env['mail.mail'].sudo()
@@ -752,7 +753,7 @@ class MailTemplate(models.Model):
                 values = res_ids_values[record.id]
                 values['recipient_ids'] = [(4, pid) for pid in (values.get('partner_ids') or [])]
                 values['attachment_ids'] = [(4, aid) for aid in (values.get('attachment_ids') or [])]
-                values.update(email_values or {})
+                values.update(email_values)
 
                 # delegate attachments after creation due to ACL check
                 attachments_list.append(values.pop('attachments', []))
@@ -805,6 +806,74 @@ class MailTemplate(models.Model):
         if force_send:
             mails_sudo.send(raise_exception=raise_exception)
         return mails_sudo
+
+    def _prepare_custom_email_values(self, email_values):
+        """Prepare the custom values for `mail.mail`."""
+        mail_fields = self.env['mail.mail']._fields
+        email_values = dict(email_values or {})
+        # linking existing one2many records would steal them from their current parent
+        invalid_keys = {
+            key for key, value in email_values.items()
+            if (value and key == 'model' and 'res_id' not in email_values)
+            or (key in mail_fields and mail_fields[key].type == 'one2many')
+        }
+        if invalid_keys:
+            _logger.warning("Removed invalid email values: %s", invalid_keys)
+        for key in invalid_keys:
+            del email_values[key]
+        message_id = email_values.get('mail_message_id')
+        if message_id:
+            message = self.env['mail.message'].browse(message_id).exists()
+            if not message or not message.has_access('write'):
+                _logger.warning("Removed email values mail_message_id: no write access on %s", message_id)
+                del email_values['mail_message_id']
+        res_id = email_values.get('res_id')
+        if res_id and not self._has_post_access(email_values.get('model') or self.model, res_id):
+            _logger.warning("Removed email values model and res_id: no post access on %s", res_id)
+            email_values.pop('model', None)
+            del email_values['res_id']
+        # check many2many fields
+        for fname, commands in email_values.items():
+            field = mail_fields.get(fname)
+            if not field or field.type != 'many2many':
+                continue
+            if isinstance(commands, models.BaseModel):
+                commands = commands.ids
+            command_ids = []
+            replace = False  # CLEAR / SET replace the current records (e.g. of an existing mail_message_id)
+            for command in commands or ():
+                if isinstance(command, int):
+                    command_ids.append(command)
+                elif command[0] == Command.LINK:
+                    command_ids.append(command[1])
+                elif command[0] == Command.CLEAR:
+                    command_ids = []
+                    replace = True
+                elif command[0] == Command.SET:
+                    command_ids = list(command[2])
+                    replace = True
+                elif field.comodel_name == 'ir.attachment' and command[0] == Command.CREATE:
+                    command_ids.append(self.env['ir.attachment'].create(command[2]).id)
+                else:
+                    _logger.warning("Removed invalid command %s from email values %s", command[0], fname)
+            if field.comodel_name == 'ir.attachment' and not self.env.su:
+                attachments = self.env['ir.attachment'].browse(command_ids)._filtered_access('read')
+                forbidden_ids = set(command_ids) - set(attachments.ids)
+                if forbidden_ids:
+                    _logger.warning("Removed inaccessible attachments %s from email values %s", forbidden_ids, fname)
+                    command_ids = [id_ for id_ in command_ids if id_ not in forbidden_ids]
+            email_values[fname] = [Command.set(command_ids)] if replace else [Command.link(id_) for id_ in command_ids]
+        return email_values
+
+    def _has_post_access(self, model_name, res_id):
+        """Check if the current user can post a message on the given document."""
+        if model_name not in self.env:
+            return False
+        document = self.env[model_name].browse(res_id).exists()
+        if not document:
+            return False
+        operation = document.sudo()._mail_get_operation_for_mail_message_operation('create')[document]
+        return bool(operation) and document.has_access(operation)
 
     # ----------------------------------------
     # MAIL RENDER INTERNALS

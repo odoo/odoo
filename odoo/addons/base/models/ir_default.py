@@ -5,7 +5,7 @@ from datetime import date
 
 from odoo import api, fields, models, tools
 from odoo.api import SUPERUSER_ID
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL
 
@@ -42,6 +42,12 @@ class IrDefault(models.Model):
                                         field_type=record.field_id.ttype, model_name=model_name, field_name=record.field_id.name))
 
     def _check_accessible_field_id(self):
+        forbidden_fields = {'res_model', 'res_id', 'res_field'}
+        for ir_field in self.field_id.sudo():
+            field = self.env[ir_field.model]._fields[ir_field.name]
+            field = field.inherited_field or field
+            if field.model_name == 'ir.attachment' and field.name in forbidden_fields:
+                raise AccessError(self.env._("You are not allowed to set default values on this field."))
         # using current environment as function is called after checking
         # permissions on the record
         if self.env.su:
