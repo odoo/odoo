@@ -4,7 +4,7 @@
 import json
 
 from odoo import api, fields, models, tools, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class IrDefault(models.Model):
@@ -38,6 +38,12 @@ class IrDefault(models.Model):
                 raise ValidationError(_("Invalid value in Default Value field. Expected type '%s' for '%s.%s'.", record.field_id.ttype, model_name, record.field_id.name))
 
     def _check_accessible_field_id(self):
+        forbidden_fields = {'res_model', 'res_id', 'res_field'}
+        for ir_field in self.field_id.sudo():
+            field = self.env[ir_field.model]._fields[ir_field.name]
+            field = field.inherited_field or field
+            if field.model_name == 'ir.attachment' and field.name in forbidden_fields:
+                raise AccessError(_("You are not allowed to set default values on this field."))
         # using current environment as function is called after checking
         # permissions on the record
         if self.env.su:
