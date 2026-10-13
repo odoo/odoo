@@ -34,6 +34,20 @@ import { onceAllImagesLoaded } from "@website/utils/images";
 
 const NO_OP = () => {};
 
+/**
+ * The stylesheets a document applies, in order. In the editor, the theme
+ * changes not saved yet are in a style element in place of the frontend
+ * bundle, whose sheet is disabled (see `CustomizeWebsitePlugin.setPreviewCSS`).
+ *
+ * @param {Document} doc
+ * @returns {HTMLElement[]}
+ */
+function getAppliedStylesheetEls(doc) {
+    return [
+        ...doc.head.querySelectorAll("link[rel='stylesheet'], style.o_theme_preview_css"),
+    ].filter((el) => !el.sheet?.disabled);
+}
+
 function isMobileView() {
     return uiUtils.getSize() < SIZES.MD;
 }
@@ -118,27 +132,29 @@ class AddPageTemplatePreview extends Component {
                 });
             }
             // Apply styles.
-            const cssLinkEls = await this.env.getCssLinkEls();
+            const stylesheetEls = await this.env.getStylesheetEls();
             if (this.scope.isDestroyed()) {
                 return;
             }
             const cssLoadPromises = [];
-            for (const cssLinkEl of cssLinkEls) {
-                const preloadLinkEl = document.createElement("link");
-                preloadLinkEl.setAttribute("rel", "preload");
-                preloadLinkEl.setAttribute("href", cssLinkEl.getAttribute("href"));
-                preloadLinkEl.setAttribute("as", "style");
-                iframeEl.contentDocument.head.appendChild(preloadLinkEl);
-                const styleLinkEl = cssLinkEl.cloneNode(true);
-                // Dark palette detection reads CSS variables, so wait for the
-                // stylesheets.
-                cssLoadPromises.push(
-                    new Promise((resolve) => {
-                        styleLinkEl.addEventListener("load", resolve, { once: true });
-                        styleLinkEl.addEventListener("error", resolve, { once: true });
-                    })
-                );
-                iframeEl.contentDocument.head.appendChild(styleLinkEl);
+            for (const stylesheetEl of stylesheetEls) {
+                const cloneEl = stylesheetEl.cloneNode(true);
+                if (cloneEl.tagName === "LINK") {
+                    const preloadLinkEl = document.createElement("link");
+                    preloadLinkEl.setAttribute("rel", "preload");
+                    preloadLinkEl.setAttribute("href", cloneEl.getAttribute("href"));
+                    preloadLinkEl.setAttribute("as", "style");
+                    iframeEl.contentDocument.head.appendChild(preloadLinkEl);
+                    // Dark palette detection reads CSS variables, so wait for
+                    // the stylesheets.
+                    cssLoadPromises.push(
+                        new Promise((resolve) => {
+                            cloneEl.addEventListener("load", resolve, { once: true });
+                            cloneEl.addEventListener("error", resolve, { once: true });
+                        })
+                    );
+                }
+                iframeEl.contentDocument.head.appendChild(cloneEl);
             }
             // Adjust styles.
             const styleEl = document.createElement("style");
@@ -446,7 +462,7 @@ class AddPageTemplates extends Component {
         // Forces the correct website if needed before fetching the templates.
         // Displaying the correct images in the previews also relies on the
         // website id having been forced.
-        await this.env.getCssLinkEls();
+        await this.env.getStylesheetEls();
         if (this.scope.isDestroyed()) {
             return new Promise(() => {});
         }
@@ -517,13 +533,13 @@ export class AddPageDialog extends Component {
         this.http = useService("http");
         this.action = useService("action");
 
-        this.cssLinkEls = undefined;
+        this.stylesheetEls = undefined;
         this.lastTabName = "";
 
         useSubEnv({
             addPage: (sectionsArch, name, templateId) =>
                 this.addPage(sectionsArch, name, templateId),
-            getCssLinkEls: () => this.getCssLinkEls(),
+            getStylesheetEls: () => this.getStylesheetEls(),
         });
     }
 
@@ -580,27 +596,27 @@ export class AddPageDialog extends Component {
         this.props.close();
     }
 
-    getCssLinkEls() {
-        if (!this.cssLinkEls) {
-            this.cssLinkEls = new Promise((resolve) => {
+    getStylesheetEls() {
+        if (!this.stylesheetEls) {
+            this.stylesheetEls = new Promise((resolve) => {
                 const container = document.querySelector(".o_website_preview .o_iframe_container");
                 const iframe = container?.querySelector(
                     'iframe:not([src="/website/iframefallback"])'
                 );
                 if (iframe?.contentDocument.body.getAttribute("is-ready") === "true") {
                     // If there is a fully loaded website preview, use it.
-                    resolve(iframe.contentDocument.head.querySelectorAll("link[type='text/css']"));
+                    resolve(getAppliedStylesheetEls(iframe.contentDocument));
                 } else {
                     // If there is no website preview or it was not ready yet, fetch page.
                     this.http
                         .get(`/website/force/${this.props.websiteId}?path=/`, "text")
                         .then((html) => {
                             const doc = new DOMParser().parseFromString(html, "text/html");
-                            resolve(doc.head.querySelectorAll("link[type='text/css']"));
+                            resolve(getAppliedStylesheetEls(doc));
                         });
                 }
             });
         }
-        return this.cssLinkEls;
+        return this.stylesheetEls;
     }
 }
