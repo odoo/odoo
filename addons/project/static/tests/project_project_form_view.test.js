@@ -103,6 +103,26 @@ test("project.project (form) show archive action for project manager", async () 
     expect.verifySteps(["check_features_enabled"]);
 });
 
+test("project.project (form) hide version history action for project user", async () => {
+    onRpc("has_group", ({ args }) => args[1] === "project.group_project_user");
+    await mountView(formViewParams);
+    await toggleActionMenu();
+    expect(`.o-dropdown--menu span:contains(Version History)`).toHaveCount(0, {
+        message: "Version History action should not be visible",
+    });
+    expect.verifySteps(["check_features_enabled"]);
+});
+
+test("project.project (form) show version history action for project manager", async () => {
+    onRpc("has_group", () => true);
+    await mountView(formViewParams);
+    await toggleActionMenu();
+    expect(`.o-dropdown--menu span:contains(Version History)`).toHaveCount(1, {
+        message: "Version History action should be visible",
+    });
+    expect.verifySteps(["check_features_enabled"]);
+});
+
 test("reload the page when allow_milestones is enabled on at least one project", async () => {
     // No project has allow_milestones enabled
     await mountView(formViewParams);
