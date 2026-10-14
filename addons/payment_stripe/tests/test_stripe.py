@@ -6,10 +6,11 @@ import requests
 from werkzeug.urls import url_encode
 
 from odoo.tests import tagged
-from odoo.tools import mute_logger
+from odoo.tools import file_open, mute_logger
 from odoo.tools.urls import urljoin as url_join
 
 from odoo.addons.payment.const import SENSITIVE_KEYS as PAYMENT_SENSITIVE_KEYS
+from odoo.addons.payment.controllers.apple_pay import ApplePayController
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_stripe import const
 from odoo.addons.payment_stripe.controllers.main import StripeController
@@ -202,7 +203,7 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
 
     def test_country_mapping_stripe_connect(self):
         """Test that La Réunion (and other french territories) is supported by Stripe Connect."""
-        mapped_country_company = self.add_company('base.test_company', {"name": "Mapped Company"})
+        mapped_country_company = self.add_company("base.test_company", {"name": "Mapped Company"})
         with (
             patch.object(
                 self.env.registry["payment.provider"],
@@ -236,8 +237,8 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
             self.assertEqual(mock.call_count, 0)
 
     def test_sensitive_values_are_redacted_from_logs(self):
-        """ Test that all Stripe sensitive values are redacted from the logged API requests and
-        responses. """
+        """Test that all Stripe sensitive values are redacted from the logged API requests and
+        responses."""
         # Only rely on Stripe's sensitive keys, not on those added by other installed providers.
         original_sensitive_keys = set(PAYMENT_SENSITIVE_KEYS)
         PAYMENT_SENSITIVE_KEYS.clear()
@@ -246,17 +247,18 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
         def restore_sensitive_keys():
             PAYMENT_SENSITIVE_KEYS.clear()
             PAYMENT_SENSITIVE_KEYS.update(original_sensitive_keys)
+
         self.addCleanup(restore_sensitive_keys)
 
-        sensitive_values = {key: f'dummy_{key}_KJtHgNwt2KS3' for key in ('client_secret', 'secret')}
+        sensitive_values = {key: f"dummy_{key}_KJtHgNwt2KS3" for key in ("client_secret", "secret")}
         response = requests.Response()
         response.status_code = 200
         response._content = json.dumps(sensitive_values).encode()
 
         with self.assertLogs(
-            'odoo.addons.payment.models.payment_provider', level='INFO'
+            "odoo.addons.payment.models.payment_provider", level="INFO"
         ) as log_catcher:
-            self.stripe._log_request('POST', 'https://dummy.url', sensitive_values)
+            self.stripe._log_request("POST", "https://dummy.url", sensitive_values)
             self.stripe._log_response(response)
 
         request_log, response_log = log_catcher.output
@@ -278,3 +280,25 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
             call_args = mock.call_args.kwargs["json"]["payload"].keys()
             for payload_param in ("account", "return_url", "refresh_url", "type"):
                 self.assertIn(payload_param, call_args)
+
+    def test_apple_pay_domain_association_file_is_served_when_express_checkout_is_allowed(self):
+        """Test that Stripe's domain association file is served when express checkout is
+        allowed."""
+        self.stripe.allow_express_checkout = True
+        response = self._make_http_get_request(
+            self._build_url(ApplePayController._domain_association_url)
+        )
+        with file_open(
+            "payment_stripe/static/files/apple-developer-merchantid-domain-association"
+        ) as f:
+            self.assertEqual(response.text, f.read())
+
+    def test_apple_pay_domain_association_file_is_not_served_when_express_checkout_is_disallowed(
+        self,
+    ):
+        """Test that no domain association file is served when express checkout is disallowed."""
+        self.stripe.allow_express_checkout = False
+        response = self._make_http_get_request(
+            self._build_url(ApplePayController._domain_association_url)
+        )
+        self.assertEqual(response.status_code, 404)

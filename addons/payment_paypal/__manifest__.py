@@ -22,7 +22,10 @@
             "payment_paypal/static/src/interactions/**/*",
             "payment_paypal/static/src/scss/payment_paypal.css",
         ],
-        "web.assets_backend": ["payment_paypal/static/src/onboarding/**/*"],
+        "web.assets_backend": [
+            "payment_paypal/static/src/fields/**/*",
+            "payment_paypal/static/src/onboarding/**/*",
+        ],
     },
     "author": "Odoo S.A.",
     "license": "LGPL-3",
