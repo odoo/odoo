@@ -124,6 +124,12 @@
                     groups="base.group_no_one"
                 />
             </group>
+            <xpath
+                expr="//field[@name='primary_payment_method_ids']/list/field[@name='active']"
+                position="attributes"
+            >
+                <attribute name="widget">paypal_apple_pay_toggle</attribute>
+            </xpath>
         </field>
     </record>
 

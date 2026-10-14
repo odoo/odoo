@@ -394,6 +394,18 @@ class PaymentProvider(models.Model):
         """
         return const.COUNTRY_MAPPING.get(country_code, country_code)
 
+    def _is_apple_pay_enabled(self):
+        """Override of `payment` to enable Apple Pay through express checkout."""
+        if self.code != "stripe":
+            return super()._is_apple_pay_enabled()
+        return bool(self.stripe_publishable_key and self.allow_express_checkout)
+
+    def _get_apple_pay_domain_association_file_path(self):
+        """Override of `payment` to return Stripe's Apple Pay domain association file path."""
+        if self.code != "stripe":
+            return super()._get_apple_pay_domain_association_file_path()
+        return "payment_stripe/static/files/apple-developer-merchantid-domain-association"
+
     # === BUSINESS METHODS - STRIPE CONNECT ONBOARDING === #
 
     def _stripe_fetch_or_create_connected_account(self):
@@ -458,7 +470,7 @@ class PaymentProvider(models.Model):
         base_url = self.company_id.get_base_url()
         return_url = OnboardingController._onboarding_return_url
         refresh_url = OnboardingController._onboarding_refresh_url
-        return_params = dict(provider_id=self.id, menu_id=menu_id)
+        return_params = {"provider_id": self.id, "menu_id": menu_id}
         refresh_params = dict(**return_params, account_id=connected_account_id)
 
         payload = {

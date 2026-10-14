@@ -5,8 +5,9 @@ from unittest.mock import patch
 from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
-from odoo.tools import mute_logger
+from odoo.tools import file_open, mute_logger
 
+from odoo.addons.payment.controllers.apple_pay import ApplePayController
 from odoo.addons.payment.tests.http_common import PaymentHttpCommon
 from odoo.addons.payment_paypal import const
 from odoo.addons.payment_paypal import utils as paypal_utils
@@ -427,3 +428,22 @@ class PaypalTest(PaypalCommon, PaymentHttpCommon):
             payload = tx._paypal_prepare_line_items_payload()
         self.assertNotIn("items", payload)
         self.assertNotIn("breakdown", payload["amount"])
+
+    def test_apple_pay_domain_association_file_is_served_when_apple_pay_is_enabled(self):
+        """Test that PayPal's domain association file is served when Apple Pay is enabled."""
+        self.env.ref("payment_paypal.payment_method_apple_pay").active = True
+        response = self._make_http_get_request(
+            self._build_url(ApplePayController._domain_association_url)
+        )
+        with file_open(
+            "payment_paypal/static/files/sandbox-apple-developer-merchantid-domain-association"
+        ) as f:
+            self.assertEqual(response.text, f.read())
+
+    def test_apple_pay_domain_association_file_is_not_served_when_apple_pay_is_disabled(self):
+        """Test that no domain association file is served when Apple Pay is disabled on PayPal."""
+        self.env.ref("payment_paypal.payment_method_apple_pay").active = False
+        response = self._make_http_get_request(
+            self._build_url(ApplePayController._domain_association_url)
+        )
+        self.assertEqual(response.status_code, 404)
