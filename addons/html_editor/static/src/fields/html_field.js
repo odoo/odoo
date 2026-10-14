@@ -302,9 +302,9 @@ export class HtmlField extends Component {
         if (
             !("allowVideo" in config) &&
             !this.props.embeddedComponents &&
-            (sanitize_tags || (sanitize_tags === undefined && sanitize))
+            (sanitize_tags || sanitize)
         ) {
-            config.allowVideo = false; // Tag-sanitized fields remove videos.
+            config.allowVideo = false;
         }
         if (this.props.codeview) {
             config.resources = {
