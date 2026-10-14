@@ -640,10 +640,22 @@ class ProductProduct(models.Model):
                         product.sudo().standard_price = product.total_value / qty_available
                     elif last_in := product._get_last_in():
                         if last_in_price_unit := last_in._get_price_unit():
+<<<<<<< 0fe9e04d77fc0708f11f6ee36091d781c520cbc2
                             product.sudo().standard_price = last_in_price_unit
                 continue
             if cost_method == 'average':
                 new_standard_price_by_product = self._run_average_batch(force_recompute=True)[0]
+||||||| e0717e3e0c7d0bc4e1db09f3ccab8d2d03fa9dae
+                            product.sudo().with_context(disable_auto_revaluation=True).standard_price = last_in_price_unit
+
+            elif cost_method == 'average':
+                new_standard_price_by_product = self._run_average_batch(force_recompute=True)[0]
+=======
+                            product.sudo().with_context(disable_auto_revaluation=True).standard_price = last_in_price_unit
+
+            elif cost_method == 'average' and products:
+                new_standard_price_by_product = products._run_average_batch(force_recompute=True)[0]
+>>>>>>> 7dd73d7168c76c796759804967ed9e28f906328b
                 for product in products:
                     if product.id in new_standard_price_by_product:
                         product.sudo().standard_price = new_standard_price_by_product[product.id]
