@@ -122,7 +122,9 @@ class StockMove(models.Model):
 
     def _clean_merged(self):
         super(StockMove, self)._clean_merged()
-        self.write({'created_purchase_line_ids': [Command.clear()]})
+        # will remove this change once Community PR-308721 get's merged.
+        # It FIX an access for barcode_user to see the created_purchase_line_ids on a move.
+        self.sudo().write({'created_purchase_line_ids': [Command.clear()]})
 
     def _get_upstream_documents_and_responsibles(self, visited):
         created_pl = self.created_purchase_line_ids.filtered(lambda cpl: cpl.state != 'cancel' and (cpl.state != 'draft' or self.env.context.get('include_draft_documents')))

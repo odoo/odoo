@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import Form, HttpCase, tagged
+from odoo.tests import Form, HttpCase, new_test_user, tagged
 from odoo.tools import float_round
 
 from odoo.addons.stock.tests.common import TestStockBatchCommon
@@ -1392,8 +1392,14 @@ class TestBatchPickingSynchronization(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.stock_user = new_test_user(
+            cls.env,
+            login='stock_user',
+            groups='stock.group_stock_user',
+            name='Stock User',
+        )
         # Enable batch picking setting.
-        cls.env.user.write({'group_ids': [Command.link(cls.env.ref('stock.group_stock_picking_batch').id)]})
+        cls.stock_user.write({'group_ids': [Command.link(cls.env.ref('stock.group_stock_picking_batch').id)]})
 
     def test_stock_picking_batch_sm_to_sml_synchronization(self):
         """ Test the synchronization between stock move and stock move line within
@@ -1444,6 +1450,6 @@ class TestBatchPickingSynchronization(HttpCase):
 
         action_id = self.env.ref('stock.stock_picking_batch_menu').action
         url = f'/odoo/action-{action_id.id}/{batch.id}'
-        self.start_tour(url, "test_stock_picking_batch_sm_to_sml_synchronization", login="admin", timeout=100)
+        self.start_tour(url, "test_stock_picking_batch_sm_to_sml_synchronization", login="stock_user", timeout=100)
         self.assertEqual(batch.picking_ids.move_ids.quantity, 7)
         self.assertEqual(batch.picking_ids.move_ids.move_line_ids.quantity, 7)
