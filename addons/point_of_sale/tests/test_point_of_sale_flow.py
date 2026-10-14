@@ -2946,6 +2946,35 @@ class TestPointOfSaleFlow(CommonPosTest):
         ])
         self.assertEqual(sum(receivable_lines.mapped('balance')), 40)
 
+    def test_invoice_wizard_after_session_closed(self):
+        """An order invoiced from the "Create Invoices" wizard after its session is closed
+        must reverse the closing entry, which booked its sale."""
+        self.pos_config_usd.open_ui()
+        current_session = self.pos_config_usd.current_session_id
+        order, _ = self.create_backend_pos_order({
+            'line_data': [
+                {'product_id': self.twenty_dollars_with_10_incl.product_variant_id.id},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.credit_payment_method.id, 'amount': 20},
+            ],
+            'order_data': {
+                'partner_id': self.partner.id,
+            },
+        })
+        current_session.close_session_from_ui()
+        self.assertEqual(current_session.state, 'closed')
+
+        self.env['pos.make.invoice'].create({}).with_context(active_ids=order.ids).action_create_invoices()
+        self.assertTrue(order.account_move)
+        self.assertEqual(len(order.reversed_move_ids), 1)
+        receivable_lines = self.env['account.move.line'].search([
+            ('partner_id', '=', self.partner.id),
+            ('account_id', '=', self.partner.property_account_receivable_id.id),
+            ('parent_state', '=', 'posted'),
+        ])
+        self.assertEqual(sum(receivable_lines.mapped('balance')), 20)
+
     def test_add_two_lines_with_same_uuid_through_sync_from_ui(self):
         """Test that adding two lines with the same UUID doesn't cause issues."""
         self.pos_config_usd.open_ui()
