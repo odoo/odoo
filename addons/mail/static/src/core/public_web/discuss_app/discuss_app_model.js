@@ -5,6 +5,7 @@ export class DiscussApp extends Record {
 
     INSPECTOR_WIDTH = 300;
     COMPACT_SIDEBAR_WIDTH = 60;
+    COMPACT_SIDEBAR_THRESHOLD = 100;
     /** @type {'notification'|'channel'|'chat'|'livechat'|'inbox'} */
     activeTab = "notification";
     searchTerm = "";
