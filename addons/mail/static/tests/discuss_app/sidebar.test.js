@@ -1382,6 +1382,32 @@ test("Sidebar compact is crosstab synced", async () => {
     );
     await contains(`${env1.selector} .o-mail-DiscussSidebar.o-compact`);
     await contains(`${env2.selector} .o-mail-DiscussSidebar.o-compact`);
+    await contains(
+        `${env2.selector} .o-mail-DiscussSidebar-resizablePanelContainer .o_resizable_panel[style*='width: 60px']`
+    );
+    const handle = `.o-mail-Discuss-asTabContainer[data-as-tab-id='${env1.discussAsTabId}']
+        .o-mail-DiscussSidebar-resizablePanelContainer
+        .o_resizable_panel_handle`;
+    const { drop, moveTo } = await drag(handle);
+    for (const x of [60, 80, 100, 150, 200]) {
+        await moveTo(`.o-mail-Discuss-asTabContainer[data-as-tab-id='${env1.discussAsTabId}']`, {
+            position: { x },
+            relative: true,
+        });
+        await animationFrame();
+    }
+    await drop();
+    await contains(`${env1.selector} .o-mail-DiscussSidebar:not(.o-compact)`);
+    await contains(`${env2.selector} .o-mail-DiscussSidebar:not(.o-compact)`);
+    await contains(
+        `${env1.selector} .o-mail-DiscussSidebar-resizablePanelContainer .o_resizable_panel:not([style*='width: 300px'])`
+    );
+    const { width } = queryFirst(
+        `${env1.selector} .o-mail-DiscussSidebar-resizablePanelContainer .o_resizable_panel`
+    ).style;
+    await contains(
+        `${env2.selector} .o-mail-DiscussSidebar-resizablePanelContainer .o_resizable_panel[style*='width: ${width}']`
+    );
 });
 
 test("Redirect to the thread containing the bookmark and highlight the message", async () => {

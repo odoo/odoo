@@ -1,22 +1,18 @@
 import { useComponent, useExternalListener, useLayoutEffect, useRef } from "@web/owl2/utils";
-import {
-    Component,
-    onMounted,
-    onWillUpdateProps,
-    onWillUnmount,
-} from "@odoo/owl";
+import { Component, onMounted, onWillUpdateProps, onWillUnmount } from "@odoo/owl";
 
 function useResizable({
     containerRef,
     handleRef,
-    initialWidth = 400,
+    getInitialWidth = () => 400,
     getMinWidth = () => 400,
     onResize = () => {},
     getResizeSide = () => "end",
 }) {
     containerRef = typeof containerRef == "string" ? useRef(containerRef) : containerRef;
     handleRef = typeof handleRef == "string" ? useRef(handleRef) : handleRef;
-    const props = useComponent().props;
+    const component = useComponent();
+    const props = component.props;
 
     let minWidth = getMinWidth(props);
     let resizeSide = getResizeSide(props);
@@ -44,10 +40,18 @@ function useResizable({
 
     onMounted(() => {
         if (handleRef.el) {
-            resize(Math.max(initialWidth, getMinWidth(props) || 0));
             handleRef.el.addEventListener("mousedown", onMouseDown);
         }
     });
+
+    useLayoutEffect(
+        (initialWidth) => {
+            if (handleRef.el) {
+                resize(Math.max(initialWidth, getMinWidth(component.props) || 0));
+            }
+        },
+        () => [getInitialWidth(component.props)]
+    );
 
     onWillUpdateProps((nextProps) => {
         minWidth = getMinWidth(nextProps);
@@ -134,7 +138,7 @@ export class ResizablePanel extends Component {
     };
     static defaultProps = {
         onResize: () => {},
-        width: 400,
+        initialWidth: 400,
         minWidth: 400,
         class: "",
         handleSide: "end",
@@ -145,7 +149,7 @@ export class ResizablePanel extends Component {
             containerRef: "containerRef",
             handleRef: "handleRef",
             onResize: this.props.onResize,
-            initialWidth: this.props.initialWidth,
+            getInitialWidth: (props) => props.initialWidth,
             getMinWidth: (props) => props.minWidth,
             getResizeSide: (props) => props.handleSide,
         });
