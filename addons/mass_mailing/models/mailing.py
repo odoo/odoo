@@ -18,7 +18,7 @@ from PIL import Image, UnidentifiedImageError
 
 from odoo import api, Command, fields, models, modules, tools, _
 from odoo.addons.base_import.models.base_import import ImportValidationError
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Datetime, Domain
 from odoo.tools import SQL
 from odoo.tools.float_utils import float_round
@@ -100,7 +100,7 @@ class MailingMailing(models.Model):
         copy=False,
         help="Date at which the mailing was or will be sent.")
     # don't translate 'body_arch', the translations are only on 'body_html'
-    body_arch = fields.Html(string='Body', translate=False, sanitize='email_outgoing', sanitize_output_method="html")
+    body_arch = fields.Html(string='Body', translate=False, sanitize='email_outgoing', sanitize_output_method="html", render_engine='qweb')
     body_html = fields.Html(
         string='Body converted to be sent by mail', sanitize='email_outgoing',
         render_engine='qweb', render_options={'post_process': True})
@@ -574,6 +574,7 @@ class MailingMailing(models.Model):
                 mailing.body_arch = mailing._convert_inline_images_to_urls(mailing.body_arch)
             if values.get('body_html'):
                 mailing.body_html = mailing._convert_inline_images_to_urls(mailing.body_html)
+        mailings._check_body_arch_filter_domains()
         return mailings
 
     def write(self, vals):
@@ -587,6 +588,8 @@ class MailingMailing(models.Model):
             raise ValidationError(_("A campaign should be set when A/B test is enabled"))
 
         result = super().write(values)
+        if 'body_arch' in values:
+            self._check_body_arch_filter_domains()
         self._fix_attachment_ownership()
 
         if any(self.mapped('ab_testing_schedule_datetime')):
@@ -595,6 +598,15 @@ class MailingMailing(models.Model):
             ab_testing_cron._trigger(at=schedule_date)
 
         return result
+
+    def _check_body_arch_filter_domains(self):
+        if self.env.su or self.env.user.has_group('mail.group_mail_template_editor'):
+            return
+        if any(
+            mailing.body_arch and lxml.html.fragment_fromstring(mailing.body_arch, create_parent='div').xpath('//@data-filter-domain')
+            for mailing in self
+        ):
+            raise AccessError(_('Only members of the Mail Template Editor group can use dynamic visibility conditions.'))
 
     def _create_ab_testing_utm_campaigns(self):
         """ Creates the A/B test campaigns for the mailings that do not have campaign set already """
