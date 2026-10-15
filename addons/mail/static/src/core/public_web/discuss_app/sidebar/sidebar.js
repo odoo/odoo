@@ -32,6 +32,15 @@ export class DiscussSidebar extends Component {
         return discussSidebarItemsRegistry.getAll();
     }
 
+    get panelWidth() {
+        if (!this.store.discuss.isSidebarCompact) {
+            return this.store.discuss.sidebarWidth ?? this.store.discuss.INSPECTOR_WIDTH;
+        }
+        return this.width <= this.store.discuss.COMPACT_SIDEBAR_THRESHOLD
+            ? this.width
+            : this.store.discuss.COMPACT_SIDEBAR_WIDTH;
+    }
+
     onClickViewHiddenConversations() {
         this.env.services.action.doAction("mail.discuss_my_conversations_action");
     }
@@ -40,7 +49,8 @@ export class DiscussSidebar extends Component {
         if (!this.mounted) {
             return; // ignore resize from mount not triggered by user
         }
-        this.store.discuss.isSidebarCompact = width <= 100;
+        this.width = width;
+        this.store.discuss.isSidebarCompact = width <= this.store.discuss.COMPACT_SIDEBAR_THRESHOLD;
 
         // Save sidebar width
         if (!this.store.discuss.isSidebarCompact) {
