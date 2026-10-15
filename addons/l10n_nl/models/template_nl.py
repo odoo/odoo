@@ -40,6 +40,10 @@ class AccountChartTemplate(models.AbstractModel):
             },
         }
 
+    @template('nl', 'account.account.tag')
+    def _get_nl_account_account_tag(self):
+        return self._parse_csv('nl', 'account.account.tag')
+
     @template('nl', 'account.account')
     def _get_nl_account_account(self):
         return {
