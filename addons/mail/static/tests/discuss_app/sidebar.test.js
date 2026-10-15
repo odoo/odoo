@@ -15,6 +15,7 @@ import {
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test, waitFor } from "@odoo/hoot";
+<<<<<<< 54b26b1aa07399182f6a0af5af392a6abec3c79b
 import { animationFrame, press, rightClick } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
 import {
@@ -24,6 +25,17 @@ import {
     onRpc,
     serverState,
 } from "@web/../tests/web_test_helpers";
+||||||| 0b86f781e6f9e31af01285bab6c63fc6e811c800
+import { animationFrame, drag, press, queryFirst, rightClick } from "@odoo/hoot-dom";
+import { advanceTime, mockDate } from "@odoo/hoot-mock";
+import { Command, getService, onRpc, serverState } from "@web/../tests/web_test_helpers";
+import { browser } from "@web/core/browser/browser";
+=======
+import { animationFrame, drag, press, queryFirst, rightClick } from "@odoo/hoot-dom";
+import { advanceTime, mockDate } from "@odoo/hoot-mock";
+import { Command, getService, onRpc, serverState, withUser } from "@web/../tests/web_test_helpers";
+import { browser } from "@web/core/browser/browser";
+>>>>>>> 42e072c33596dcbb3d1da0c878447f85f6996b67
 
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { rpc } from "@web/core/network/rpc";
@@ -232,10 +244,740 @@ test("mark channel as seen on last message visible", async () => {
         res_id: channelId,
     });
     await start();
+<<<<<<< 54b26b1aa07399182f6a0af5af392a6abec3c79b
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await click(".o-mail-NotificationItem.o-interest:has(:text(test))");
     await contains(".o-mail-Message");
     await contains(".o-mail-NotificationItem.o-interest:has(:text(test))", { count: 0 });
+||||||| 0b86f781e6f9e31af01285bab6c63fc6e811c800
+    await openDiscuss();
+    await click(".o-mail-DiscussSidebarChannel.o-unread:text('test')");
+    await contains(".o-mail-DiscussSidebarChannel:not(.o-unread):text('test')");
+});
+
+test("channel - counter: should not have a counter if the category is unfolded and without needaction messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-down"], ["span:text('Channels')"], [".badge", { count: 0 }]],
+    });
+});
+
+test("channel - counter: should not have a counter if the category is unfolded and with needaction messages", async () => {
+    const pyEnv = await startServer();
+    const [channelId_1, channelId_2] = pyEnv["discuss.channel"].create([
+        { name: "channel1" },
+        { name: "channel2" },
+    ]);
+    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
+        {
+            body: "message 1",
+            model: "discuss.channel",
+            res_id: channelId_1,
+        },
+        {
+            body: "message_2",
+            model: "discuss.channel",
+            res_id: channelId_2,
+        },
+    ]);
+    pyEnv["mail.notification"].create([
+        {
+            mail_message_id: messageId_1,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+        {
+            mail_message_id: messageId_2,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-down"], ["span:text('Channels')"], [".badge", { count: 0 }]],
+    });
+});
+
+test("channel - counter: should not have a counter if category is folded and without needaction messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({});
+    setDiscussSidebarCategoryFoldState("channels", true);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-right"], ["span:text('Channels')"], [".badge", { count: 0 }]],
+    });
+});
+
+test("channel - counter: should have correct value of needaction threads if category is folded and with needaction messages", async () => {
+    const pyEnv = await startServer();
+    const [channelId_1, channelId_2] = pyEnv["discuss.channel"].create([
+        { name: "Channel_1" },
+        { name: "Channel_2" },
+    ]);
+    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
+        {
+            body: "message 1",
+            model: "discuss.channel",
+            res_id: channelId_1,
+        },
+        {
+            body: "message_2",
+            model: "discuss.channel",
+            res_id: channelId_2,
+        },
+    ]);
+    pyEnv["mail.notification"].create([
+        {
+            mail_message_id: messageId_1,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+        {
+            mail_message_id: messageId_2,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+    ]);
+    setDiscussSidebarCategoryFoldState("channels", true);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-right"], ["span:text('Channels')"], [".badge:text('2')"]],
+    });
+});
+
+test("channel - counter: should count needaction sub threads if category is folded", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "Main Channel" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        name: "Sub Channel",
+        parent_channel_id: channelId,
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello @Mitchell Admin",
+        model: "discuss.channel",
+        partner_ids: [serverState.partnerId],
+        res_id: subChannelId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    setDiscussSidebarCategoryFoldState("channels", true);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-right"], ["span:text('Channels')"], [".badge:text('1')"]],
+    });
+});
+
+test("chat - counter: should not have a counter if the category is unfolded and without unread messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ message_unread_counter: 0, partner_id: serverState.partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-down"],
+            ["span:text('Direct messages')"],
+            [".badge", { count: 0 }],
+        ],
+    });
+});
+
+test("chat - counter: should not have a counter if the category is unfolded and with unread messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({
+                message_unread_counter: 10,
+                partner_id: serverState.partnerId,
+            }),
+        ],
+        channel_type: "chat",
+    });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-down"],
+            ["span:text('Direct messages')"],
+            [".badge", { count: 0 }],
+        ],
+    });
+});
+
+test("chat - counter: should not have a counter if category is folded and without unread messages", async () => {
+    const pyEnv = await startServer();
+    setDiscussSidebarCategoryFoldState("chats", true);
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ message_unread_counter: 0, partner_id: serverState.partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-right"],
+            ["span:text('Direct messages')"],
+            [".badge", { count: 0 }],
+        ],
+    });
+});
+
+test("chat - counter: should have correct value of unread threads if category is folded and with unread messages", async () => {
+    const pyEnv = await startServer();
+    setDiscussSidebarCategoryFoldState("chats", true);
+    const bobUserId = pyEnv["res.users"].create({ name: "Bob" });
+    const bobPartnerId = pyEnv["res.partner"].create({ name: "Bob", user_id: bobUserId.id });
+    const channelIds = pyEnv["discuss.channel"].create([
+        {
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: bobPartnerId.id }),
+            ],
+            channel_type: "chat",
+        },
+        {
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: bobPartnerId.id }),
+            ],
+            channel_type: "chat",
+        },
+    ]);
+    pyEnv["mail.message"].create([
+        {
+            author_id: bobPartnerId,
+            body: `hello channel 1`,
+            model: "discuss.channel",
+            res_id: channelIds[0],
+            message_type: "comment",
+        },
+        {
+            author_id: bobPartnerId,
+            body: "hello channel 2",
+            model: "discuss.channel",
+            res_id: channelIds[1],
+            message_type: "comment",
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-right"],
+            ["span:text('Direct messages')"],
+            [".badge:text('2')"],
+        ],
+    });
+});
+
+test("favorite channels should be ordered case insensitive alphabetically", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create([
+        {
+            name: "Xyz",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "abc",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Abc",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Est",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Xyz",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Équipe",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "époque",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(0)", { textContent: "abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(1)", { textContent: "Abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('Abc')", {
+        before: [".o-mail-DiscussSidebarChannel:text('époque')"],
+        count: 2,
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('époque')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Équipe')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Équipe')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Est')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Est')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Xyz')", { count: 2 }],
+    });
+});
+
+test("sidebar channels should be ordered case insensitive alphabetically", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create([
+        { name: "Xyz" },
+        { name: "abc" },
+        { name: "Abc" },
+        { name: "Est" },
+        { name: "Xyz" },
+        { name: "Équipe" },
+        { name: "époque" },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(0)", { textContent: "abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(1)", { textContent: "Abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('époque')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Équipe')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Équipe')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Est')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Est')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Xyz')", { count: 2 }],
+    });
+=======
+    await openDiscuss();
+    await click(".o-mail-DiscussSidebarChannel.o-unread:text('test')");
+    await contains(".o-mail-DiscussSidebarChannel:not(.o-unread):text('test')");
+});
+
+test.tags("focus required");
+test("focused channel is not shown as unread on receiving a message", async () => {
+    const pyEnv = await startServer();
+    const bobPartnerId = pyEnv["res.partner"].create({ name: "Bob" });
+    const bobUserId = pyEnv["res.users"].create({ name: "Bob", partner_id: bobPartnerId });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: bobPartnerId }),
+        ],
+        name: "General",
+    });
+    const { promise: markAsRead, resolve: resolveMarkAsRead } = Promise.withResolvers();
+    onRpc("/discuss/channel/mark_as_read", async () => {
+        expect.step("mark_as_read");
+        await markAsRead;
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Composer.o-focused");
+    await contains(".o-mail-Thread-empty:has(:text('This is the start of the #General channel'))");
+    await withUser(bobUserId, () =>
+        rpc("/mail/message/post", {
+            post_data: { body: "Hello", message_type: "comment" },
+            thread_id: channelId,
+            thread_model: "discuss.channel",
+        })
+    );
+    await contains(".o-mail-Message-content:has(:text('Hello'))");
+    await expect.waitForSteps(["mark_as_read"]);
+    await contains(".o-mail-DiscussSidebarChannel:not(.o-unread):has(:text('General'))");
+    await contains(".o-mail-DiscussSidebarChannel-itemName:not(.o-fw-600):text('General')");
+    await contains(
+        ".o-mail-DiscussSidebarChannel:has(:text('General')) .o-mail-DiscussSidebar-unreadIndicator",
+        { count: 0 }
+    );
+    resolveMarkAsRead();
+});
+
+test.tags("focus required");
+test("channel left unread while its thread was focused stays unread in sidebar", async () => {
+    const pyEnv = await startServer();
+    const bobPartnerId = pyEnv["res.partner"].create({ name: "Bob" });
+    const bobUserId = pyEnv["res.users"].create({ name: "Bob", partner_id: bobPartnerId });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: bobPartnerId }),
+        ],
+        name: "General",
+    });
+    pyEnv["discuss.channel"].create({ name: "Other" });
+    onRpc("/discuss/channel/mark_as_read", () => expect.step("mark_as_read"));
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Composer.o-focused");
+    await contains(".o-mail-Thread-empty:has(:text('This is the start of the #General channel'))");
+    queryFirst(".o-mail-Thread").focus();
+    await contains(".o-mail-Thread.o-focused");
+    await withUser(bobUserId, () =>
+        rpc("/mail/message/post", {
+            post_data: { body: "Hello", message_type: "comment" },
+            thread_id: channelId,
+            thread_model: "discuss.channel",
+        })
+    );
+    await contains(".o-mail-Message-content:has(:text('Hello'))");
+    await click(".o-mail-DiscussSidebarChannel:has(:text('Other'))");
+    await contains(".o-mail-DiscussSidebarChannel.o-active:has(:text('Other'))");
+    await contains(".o-mail-DiscussSidebarChannel.o-unread:has(:text('General'))");
+    await contains(
+        ".o-mail-DiscussSidebarChannel:has(:text('General')) .o-mail-DiscussSidebar-unreadIndicator"
+    );
+    await expect.waitForSteps([]);
+});
+
+test("channel - counter: should not have a counter if the category is unfolded and without needaction messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-down"], ["span:text('Channels')"], [".badge", { count: 0 }]],
+    });
+});
+
+test("channel - counter: should not have a counter if the category is unfolded and with needaction messages", async () => {
+    const pyEnv = await startServer();
+    const [channelId_1, channelId_2] = pyEnv["discuss.channel"].create([
+        { name: "channel1" },
+        { name: "channel2" },
+    ]);
+    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
+        {
+            body: "message 1",
+            model: "discuss.channel",
+            res_id: channelId_1,
+        },
+        {
+            body: "message_2",
+            model: "discuss.channel",
+            res_id: channelId_2,
+        },
+    ]);
+    pyEnv["mail.notification"].create([
+        {
+            mail_message_id: messageId_1,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+        {
+            mail_message_id: messageId_2,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-down"], ["span:text('Channels')"], [".badge", { count: 0 }]],
+    });
+});
+
+test("channel - counter: should not have a counter if category is folded and without needaction messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({});
+    setDiscussSidebarCategoryFoldState("channels", true);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-right"], ["span:text('Channels')"], [".badge", { count: 0 }]],
+    });
+});
+
+test("channel - counter: should have correct value of needaction threads if category is folded and with needaction messages", async () => {
+    const pyEnv = await startServer();
+    const [channelId_1, channelId_2] = pyEnv["discuss.channel"].create([
+        { name: "Channel_1" },
+        { name: "Channel_2" },
+    ]);
+    const [messageId_1, messageId_2] = pyEnv["mail.message"].create([
+        {
+            body: "message 1",
+            model: "discuss.channel",
+            res_id: channelId_1,
+        },
+        {
+            body: "message_2",
+            model: "discuss.channel",
+            res_id: channelId_2,
+        },
+    ]);
+    pyEnv["mail.notification"].create([
+        {
+            mail_message_id: messageId_1,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+        {
+            mail_message_id: messageId_2,
+            notification_type: "inbox",
+            res_partner_id: serverState.partnerId,
+        },
+    ]);
+    setDiscussSidebarCategoryFoldState("channels", true);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-right"], ["span:text('Channels')"], [".badge:text('2')"]],
+    });
+});
+
+test("channel - counter: should count needaction sub threads if category is folded", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "Main Channel" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        name: "Sub Channel",
+        parent_channel_id: channelId,
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello @Mitchell Admin",
+        model: "discuss.channel",
+        partner_ids: [serverState.partnerId],
+        res_id: subChannelId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    setDiscussSidebarCategoryFoldState("channels", true);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [["i.oi.oi-chevron-right"], ["span:text('Channels')"], [".badge:text('1')"]],
+    });
+});
+
+test("chat - counter: should not have a counter if the category is unfolded and without unread messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ message_unread_counter: 0, partner_id: serverState.partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-down"],
+            ["span:text('Direct messages')"],
+            [".badge", { count: 0 }],
+        ],
+    });
+});
+
+test("chat - counter: should not have a counter if the category is unfolded and with unread messages", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({
+                message_unread_counter: 10,
+                partner_id: serverState.partnerId,
+            }),
+        ],
+        channel_type: "chat",
+    });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-down"],
+            ["span:text('Direct messages')"],
+            [".badge", { count: 0 }],
+        ],
+    });
+});
+
+test("chat - counter: should not have a counter if category is folded and without unread messages", async () => {
+    const pyEnv = await startServer();
+    setDiscussSidebarCategoryFoldState("chats", true);
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ message_unread_counter: 0, partner_id: serverState.partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-right"],
+            ["span:text('Direct messages')"],
+            [".badge", { count: 0 }],
+        ],
+    });
+});
+
+test("chat - counter: should have correct value of unread threads if category is folded and with unread messages", async () => {
+    const pyEnv = await startServer();
+    setDiscussSidebarCategoryFoldState("chats", true);
+    const bobUserId = pyEnv["res.users"].create({ name: "Bob" });
+    const bobPartnerId = pyEnv["res.partner"].create({ name: "Bob", user_id: bobUserId.id });
+    const channelIds = pyEnv["discuss.channel"].create([
+        {
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: bobPartnerId.id }),
+            ],
+            channel_type: "chat",
+        },
+        {
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: bobPartnerId.id }),
+            ],
+            channel_type: "chat",
+        },
+    ]);
+    pyEnv["mail.message"].create([
+        {
+            author_id: bobPartnerId,
+            body: `hello channel 1`,
+            model: "discuss.channel",
+            res_id: channelIds[0],
+            message_type: "comment",
+        },
+        {
+            author_id: bobPartnerId,
+            body: "hello channel 2",
+            model: "discuss.channel",
+            res_id: channelIds[1],
+            message_type: "comment",
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarCategory", {
+        contains: [
+            ["i.oi.oi-chevron-right"],
+            ["span:text('Direct messages')"],
+            [".badge:text('2')"],
+        ],
+    });
+});
+
+test("favorite channels should be ordered case insensitive alphabetically", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create([
+        {
+            name: "Xyz",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "abc",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Abc",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Est",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Xyz",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "Équipe",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+        {
+            name: "époque",
+            channel_member_ids: [
+                Command.create({ is_favorite: true, partner_id: serverState.partnerId }),
+            ],
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(0)", { textContent: "abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(1)", { textContent: "Abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('Abc')", {
+        before: [".o-mail-DiscussSidebarChannel:text('époque')"],
+        count: 2,
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('époque')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Équipe')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Équipe')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Est')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Est')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Xyz')", { count: 2 }],
+    });
+});
+
+test("sidebar channels should be ordered case insensitive alphabetically", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create([
+        { name: "Xyz" },
+        { name: "abc" },
+        { name: "Abc" },
+        { name: "Est" },
+        { name: "Xyz" },
+        { name: "Équipe" },
+        { name: "époque" },
+    ]);
+    await start();
+    await openDiscuss();
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(0)", { textContent: "abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('abc'):eq(1)", { textContent: "Abc" });
+    await contains(".o-mail-DiscussSidebarChannel:text('époque')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Équipe')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Équipe')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Est')"],
+    });
+    await contains(".o-mail-DiscussSidebarChannel:text('Est')", {
+        before: [".o-mail-DiscussSidebarChannel:text('Xyz')", { count: 2 }],
+    });
+>>>>>>> 42e072c33596dcbb3d1da0c878447f85f6996b67
 });
 
 test("sidebar: public channel rendering", async () => {

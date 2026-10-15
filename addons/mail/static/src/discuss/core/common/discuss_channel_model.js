@@ -449,7 +449,25 @@ export class DiscussChannel extends Record {
             } else {
                 return lastMessageSeenByAllId;
             }
+<<<<<<< 54b26b1aa07399182f6a0af5af392a6abec3c79b
         }, undefined);
+||||||| 0b86f781e6f9e31af01285bab6c63fc6e811c800
+            if (!this.isDisplayed) {
+                this.self_member_id.new_message_separator_ui =
+                    this.self_member_id.new_message_separator;
+                this.markedAsUnread = false;
+            }
+        },
+=======
+            if (!this.isDisplayed) {
+                this.self_member_id.new_message_separator_ui =
+                    this.self_member_id.new_message_separator;
+                this.self_member_id.message_unread_counter_ui =
+                    this.self_member_id.message_unread_counter;
+                this.markedAsUnread = false;
+            }
+        },
+>>>>>>> 42e072c33596dcbb3d1da0c878447f85f6996b67
     });
     lastSelfMessageSeenByEveryone = this.computed(() => {
         if (!this.lastMessageSeenByAllId) {
