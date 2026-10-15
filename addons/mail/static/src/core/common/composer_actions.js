@@ -130,6 +130,7 @@ registerComposerAction("open-full-composer", {
         owner.props.showFullComposer &&
         composer.targetThread &&
         composer.targetThread.model !== "discuss.channel" &&
+        (!composer.replyToMessage || composer.targetThread.canPostMessage) &&
         !owner.env.inFrontendPortalChatter,
     hasBtnBg: ({ composer, owner }) =>
         (composer.restoredFromFullComposer && !owner.state.isFullComposerOpen) || undefined,
