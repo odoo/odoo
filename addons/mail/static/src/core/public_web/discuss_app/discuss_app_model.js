@@ -24,6 +24,7 @@ export class DiscussApp extends Record {
     static singleton = true;
 
     INSPECTOR_WIDTH = 300;
+<<<<<<< 98404abb395b4354a0719855d2b9f7765df26c32
     sidebarState = this.computed(
         () =>
             this.store.MessagingMenuUIState.get("discuss.sidebar") ??
@@ -32,6 +33,18 @@ export class DiscussApp extends Record {
                 activeTab: this.store.inPublicPage ? MENU_TABS.CHANNEL : MENU_TABS.CHAT,
             })
     );
+||||||| fe880c214b0d6817ea0974b3527d6f0a01db6da9
+    COMPACT_SIDEBAR_WIDTH = 60;
+    /** @type {'notification'|'channel'|'chat'|'livechat'|'inbox'} */
+    activeTab = "notification";
+    searchTerm = "";
+=======
+    COMPACT_SIDEBAR_WIDTH = 60;
+    COMPACT_SIDEBAR_THRESHOLD = 100;
+    /** @type {'notification'|'channel'|'chat'|'livechat'|'inbox'} */
+    activeTab = "notification";
+    searchTerm = "";
+>>>>>>> 83dbbe893b8d10df7ce1c52b5f980d95f18e2b33
     isActive = false;
     isMemberPanelOpenByDefault = this.localStorage(true);
     lastActiveId = this.localStorage(undefined);
