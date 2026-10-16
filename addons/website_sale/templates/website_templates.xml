@@ -61,8 +61,25 @@
     </template>
 
     <template id="website_sale.website_sale_layout" inherit_id="website.layout" priority="1">
+        <body position="before">
+            <t
+                t-set="product_thumb_roundness_class"
+                t-value="website._get_product_thumb_roundness_class()"
+            />
+            <t
+                t-if="product_thumb_roundness_class"
+                t-set="body_classname"
+                t-value="product_thumb_roundness_class + (' ' + body_classname if body_classname else '')"
+            />
+        </body>
         <body position="attributes">
-            <attribute name="t-att-style">website._get_product_image_ratio_style() or None</attribute>
+            <attribute name="t-att-style">(
+                website._get_product_image_ratio_style()
+                + (
+                    ' --wsale-product-thumb-bg: %s;' % website.shop_opt_products_thumb_bg
+                    if website.shop_opt_products_thumb_bg else ''
+                )
+            ).strip() or None</attribute>
         </body>
     </template>
 

@@ -85,10 +85,7 @@
         "templates/generate_primary_template.xml",
         "security/ir.access.csv",
     ],
-    "demo": [
-        "data/demo.xml",
-        "data/product_attribute_category_demo.xml",
-    ],
+    "demo": ["data/demo.xml", "data/product_attribute_category_demo.xml"],
     "application": True,
     "post_init_hook": "_post_init_hook",
     "uninstall_hook": "uninstall_hook",
@@ -140,6 +137,7 @@
             "sale/static/src/js/sale_utils.js",
             "website_sale/static/src/js/combo_configurator_dialog/*",
             "website_sale/static/src/js/product/*",
+            "website_sale/static/src/js/product_card/*",
             "website_sale/static/src/js/product_configurator_dialog/*",
             "website_sale/static/src/js/product_list/*",
             "website_sale/static/src/js/product_template_attribute_line/*",
@@ -174,8 +172,8 @@
             "web/static/lib/bootstrap/scss/_variables.scss",
             "website_sale/static/src/website_builder/**/*.edit.*",
         ],
-        'website.assets_inside_builder_iframe_tests': [
-            'website_sale/static/src/website_builder/**/*.edit.xml',
+        "website.assets_inside_builder_iframe_tests": [
+            "website_sale/static/src/website_builder/**/*.edit.xml"
         ],
         "web.assets_tests": [
             "website_sale/static/tests/tours/**/*",
@@ -195,10 +193,10 @@
             "website_sale/static/src/snippets/s_dynamic_snippet_products/000.xml",
             "website_sale/static/src/js/comparison_utils.js",
             "website_sale/static/src/js/wishlist_utils.js",
-            'website_sale/static/src/js/cart_service.js',
-            'website_sale/static/src/js/cart_notification/cart_notification_container/cart_notification_container.js',
-            'website_sale/static/src/js/cart_notification/item_added_notification/item_added_notification.js',
-            'website_sale/static/src/js/cart_notification/warning_notification/warning_notification.js',
+            "website_sale/static/src/js/cart_service.js",
+            "website_sale/static/src/js/cart_notification/cart_notification_container/cart_notification_container.js",
+            "website_sale/static/src/js/cart_notification/item_added_notification/item_added_notification.js",
+            "website_sale/static/src/js/cart_notification/warning_notification/warning_notification.js",
             "website_sale/static/src/js/cart_notification/**/*.xml",
             "website_sale/static/src/js/website_sale_utils.js",
             "website_sale/static/src/js/components/alert_banner/*",

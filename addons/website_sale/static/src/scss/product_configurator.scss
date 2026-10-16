@@ -63,13 +63,12 @@ label:is(.css_attribute_color, .css_attribute_image, .css_attribute_thumbnail) {
 
     height: calc(var(--o-wsale-css-attribute-image__height) - var(--o-wsale-css-attribute-image__outline-width));
     aspect-ratio: 1;
-    border: calc(var(--o-bs-border-width) * 5) solid var(--body-bg);
-    outline: var(--o-wsale-css-attribute-image__outline-width) solid var(--o-border-color);
+    padding: calc(var(--o-bs-border-width) * 5);
+    background-color: var(--wsale-product-thumb-bg, var(--o-color-3));
+    border-radius: MIN(var(--o-wsale-product-image-radius, var(--o-wsale-opt-border-radius, var(--border-radius))), 20%);
+    outline: none;
+    overflow: hidden;
     transition: var(--o-bs-input-transition);
-
-    &:hover, &.active {
-        outline-color: var(--primary);
-    }
 
     > input[type] {
         border-radius: calc(var(--o-bs-border-radius-lg) - var(--o-bs-border-width) * 5);
@@ -80,14 +79,6 @@ label:is(.css_attribute_color, .css_attribute_image, .css_attribute_thumbnail) {
         }
     }
 
-    &.custom_value {
-        background-image: linear-gradient(to bottom right, #FF0000, #FFF200, #1E9600);
-    }
-
-    &.transparent {
-        background-image: url(/web/static/img/transparent.png);
-    }
-
     &.size_small {
         --o-wsale-css-attribute-image__height: 3rem;
         --o-wsale-css-attribute-image__outline-width: var(--o-bs-border-width);
@@ -96,15 +87,12 @@ label:is(.css_attribute_color, .css_attribute_image, .css_attribute_thumbnail) {
 
 .css_attribute_thumbnail {
     box-sizing: content-box;
-    border: 1px solid var(--body-bg);
-    border-radius: MIN(var(--o-wsale-product-image-radius), var(--border-radius));
-    outline: var(--o-bs-border-width) solid var(--o-border-color);
+    padding: 1px;
+    background-color: var(--wsale-product-thumb-bg, var(--o-color-3));
+    border-radius: MIN(var(--o-wsale-product-image-radius), 20%);
+    outline: none;
     aspect-ratio: var(--o-wsale-product-image-ratio);
     width: 64px;
-
-    &:hover, &.active {
-        outline-color: var(--primary);
-    }
 }
 
 .o_variant_pills {

@@ -230,7 +230,7 @@
             <t t-set="bigLabel">Big</t>
 
             <t t-set="roundnessMap" t-value="[
-                {label: noneLabel, saveValue: 'none', radius: '0'},
+                {label: noneLabel, saveValue: 'none', radius: 'var(--o-wsale-opt-border-radius, 0px)'},
                 {label: smallLabel, saveValue: 'small', radius: 'var(--border-radius-sm)'},
                 {label: mediumLabel, saveValue: 'medium', radius: 'var(--border-radius)'},
                 {label: bigLabel, saveValue: 'big', radius: 'var(--border-radius-lg)'},
