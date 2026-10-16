@@ -381,7 +381,7 @@ class TestHttpStatic(TestHttpStaticCommon):
             earth[field] = data
             res = self.url_open(f'/web/image/test_http.stargate/{earth.id}/{field}')
             self.assertEqual(res.headers['Content-Type'], 'application/octet-stream')  # Shouldn't be text/html
-            self.assertEqual(res.headers['Content-Security-Policy'], "default-src 'none'")
+            self.assertEqual(res.headers['Content-Security-Policy'], "default-src 'none'; form-action 'none'")
 
     def test_static23_remove_cache_control_wkhmtltopdf(self):
         session = self.authenticate(None, None)

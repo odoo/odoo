@@ -284,6 +284,7 @@ class Binary(http.Controller):
                             last_modified=row[1],
                             response_class=Response,
                         )
+                        response.headers['Content-Security-Policy'] = "default-src 'none'; form-action 'none'"
                     else:
                         response = http.Stream.from_path(file_path('web/static/img/nologo.png')).get_response()
             except Exception:
