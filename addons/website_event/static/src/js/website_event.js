@@ -71,9 +71,13 @@ var EventRegistrationForm = publicWidget.Widget.extend({
         var $form = $(ev.currentTarget).closest('form');
         var $button = $(ev.currentTarget).closest('[type="submit"]');
         const post = this._getPost();
+        const eventId = parseInt($form.attr('action').match(/\/event\/[^/]*?(\d+)\//)?.[1]);
+        if (!eventId) {
+            return;
+        }
         $button.attr('disabled', true);
         const self = this;
-        return jsonrpc($form.attr('action'), post).then(async function (modal) {
+        return jsonrpc(`/event/${eventId}/registration/new`, post).then(async function (modal) {
             var $modal = $(modal);
             const form = $modal[0].querySelector("form#attendee_registration");
             self._addTurnstile(form);
