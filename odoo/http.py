@@ -550,7 +550,7 @@ class Stream:
         self,
         as_attachment=None,
         immutable=None,
-        content_security_policy="default-src 'none'",
+        content_security_policy="default-src 'none'; form-action 'none'",
         **send_file_kwargs
     ):
         """
@@ -2607,7 +2607,7 @@ class Application:
         if not headers.get('Content-Type', '').startswith('image/'):
             return
 
-        headers['Content-Security-Policy'] = "default-src 'none'"
+        headers['Content-Security-Policy'] = "default-src 'none'; form-action 'none'"
 
     def __call__(self, environ, start_response):
         """
