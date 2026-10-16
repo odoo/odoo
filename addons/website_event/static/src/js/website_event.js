@@ -75,9 +75,13 @@ var EventRegistrationForm = publicWidget.Widget.extend({
         const formEl = ev.currentTarget.closest("form");
         const buttonEl = ev.currentTarget.closest("[type='submit']");
         const post = this._getPost();
+        const eventId = parseInt(formEl.getAttribute("action").match(/\/event\/[^/]*?(\d+)\//)?.[1]);
+        if (!eventId) {
+            return;
+        }
         buttonEl.disabled = true;
         const [modal] = await Promise.all([
-            rpc(formEl.action, post),
+            rpc(`/event/${eventId}/registration/new`, post),
         ]);
         const modalEl = new DOMParser().parseFromString(modal, "text/html").body.firstChild;
         const form = modalEl.querySelector("form#attendee_registration");
