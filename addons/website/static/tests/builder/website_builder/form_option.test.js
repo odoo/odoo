@@ -1932,6 +1932,45 @@ test("Changing field type from date to datetime removes value property (and attr
     expect(":iframe input#field").toHaveProperty("value", "");
 });
 
+test("Signature field hides the file options and points its label at the signature pad", async () => {
+    onRpc("get_authorized_fields", () => ({
+        x_signature: {
+            name: "x_signature",
+            string: "Signature",
+            type: "signature",
+            _property: { field: "x_properties" },
+        },
+    }));
+    await setupWebsiteBuilder(
+        `<form class="s_website_form" data-model_name="mail.mail">
+            <div class="s_website_form_field s_website_form_custom" data-type="binary">
+                <label class="s_website_form_label" for="field">
+                    <span class="s_website_form_label_content">File</span>
+                </label>
+                <input id="field" type="file" class="form-control s_website_form_input" name="File"/>
+            </div>
+        </form>`,
+        { loadIframeBuilderTemplates: true }
+    );
+    const fileOptionRows = ["Max # of Files", "Max File Size", "Restrict File Types"].map(
+        (label) => `.o_hb_options_container [data-label='${label}']:visible`
+    );
+
+    await contains(":iframe input#field").click();
+    for (const row of fileOptionRows) {
+        expect(row).toHaveCount(1);
+    }
+
+    await contains(".o_hb_options_container [data-label='Type'] button").click();
+    await contains(".o_popover [data-action-value='x_signature']").click();
+    expect(":iframe input#field").toHaveClass("s_website_form_signature_input");
+    expect(":iframe label[for='field_sign']").toHaveCount(1);
+    expect(":iframe button#field_sign").toHaveCount(1);
+    for (const row of fileOptionRows) {
+        expect(row).toHaveCount(0);
+    }
+});
+
 test("Don't crash when current form model is not allowed", async () => {
     onRpc("get_authorized_fields", () => ({}));
 
