@@ -65,8 +65,28 @@ class MassMailController(main.MassMailController):
             }
 
         fname = self._get_fname(subscription_type)
+<<<<<<< 724114019c99840fd7263e0f5e9bde44b96fbd56
         self.subscribe_to_newsletter(subscription_type, value, list_id, fname)
         return {'status': 'success'}
+||||||| 5a76952489b7838a2a109b012962ba4c4868d24c
+        self.subscribe_to_newsletter(subscription_type, value, list_id, fname)
+        # TODO in master: we no longer display the toast on success, so update
+        # the return.
+        return {
+            'toast_type': 'success',
+            'toast_content': _("Thanks for subscribing!"),
+        }
+=======
+        refusal = self.subscribe_to_newsletter(subscription_type, value, list_id, fname)
+        if refusal:
+            return refusal
+        # TODO in master: we no longer display the toast on success, so update
+        # the return.
+        return {
+            'toast_type': 'success',
+            'toast_content': _("Thanks for subscribing!"),
+        }
+>>>>>>> 73a460c1df9c05e80decf8ed8cce1e3276cb51e1
 
     @staticmethod
     def subscribe_to_newsletter(subscription_type, value, list_id, fname, address_name=None):
