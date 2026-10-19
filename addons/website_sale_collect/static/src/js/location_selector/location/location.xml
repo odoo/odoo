@@ -2,29 +2,31 @@
 <templates xml:space="preserve">
 
     <t t-inherit="website.locationSelector.location" t-inherit-mode="extension">
-        <small name="location_opening_hours" position="before">
+        <small name="location_address" position="before">
             <t t-if="this.props.additionalData and !!this.props.additionalData.in_store_stock_data">
                 <t t-if="!!this.props.additionalData.in_store_stock_data.in_stock">
-                    <t t-if="!!this.props.additionalData.in_store_stock_data.show_quantity">
-                        <span class="badge text-bg-warning mt-1 align-self-start">
-                            <i class="oi oi-filled text-warning me-2" data-icon="circle" role="img" aria-hidden="true"/>
+                    <small
+                        class="fw-medium"
+                        t-att-class="this.props.additionalData.in_store_stock_data.show_quantity ? 'text-warning-emphasis' : 'text-success'"
+                    >
+                        <t t-if="!!this.props.additionalData.in_store_stock_data.show_quantity">
                             <t t-out="this.props.additionalData.in_store_stock_data.quantity"/> <t t-out="this.props.additionalData.in_store_stock_data.uom_name"/>
                             in stock
-                        </span>
-                    </t>
-                    <t t-else="">
-                        <span class="badge text-bg-success mt-1 align-self-start">
-                            <i class="oi oi-filled text-success me-2" data-icon="circle" role="img" aria-hidden="true"/>Available
-                        </span>
-                    </t>
+                        </t>
+                        <t t-else="">Available for pickup</t>
+                    </small>
                 </t>
-                <t t-else="">
-                    <span class="badge text-bg-danger mt-1 align-self-start">
-                        <i class="oi oi-filled text-danger me-2" data-icon="circle" role="img" aria-hidden="true"/>Out of stock
-                    </span>
-                </t>
+                <small t-else="" class="d-flex align-items-center gap-1 fw-medium text-danger">
+                    <i class="oi" data-icon="close" role="img" aria-hidden="true"/>Out of stock
+                </small>
             </t>
         </small>
+        <div name="location_opening_hours" position="before">
+            <ClosingDates
+                t-if="this.websiteSaleCollectProps.closingDates.length"
+                closingDates="this.websiteSaleCollectProps.closingDates"
+            />
+        </div>
     </t>
 
 </templates>

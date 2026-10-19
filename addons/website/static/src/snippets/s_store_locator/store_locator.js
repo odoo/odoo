@@ -17,7 +17,6 @@ export class StoreLocator extends Interaction {
             showImage: this.dataset.mapShowImage === "true",
             showPhone: this.dataset.mapShowPhone === "true",
             showWebsite: this.dataset.mapShowWebsite === "true",
-            singleLineAddress: true,
             showSearchbar: this.dataset.mapSearchbar === "true",
             showSidebar: this.dataset.mapSidebar === "true",
             mapSearchbarPlaceholder: this.dataset.mapSearchbarPlaceholder,
