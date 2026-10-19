@@ -592,7 +592,7 @@
             <field name="action_id" eval="False"/>
             <field name="name">Timesheets</field>
             <field name="python_method">action_project_timesheets</field>
-            <field name="domain">[('allow_timesheets', '=', True)]</field>
+            <field name="domain">[('allow_timesheets', '=', True), ('is_template', '=', False)]</field>
             <field name="context">{'from_embedded_action': true}</field>
             <field name="groups_ids" eval="[(4, ref('hr_timesheet.group_hr_timesheet_user'))]" />
         </record>
@@ -604,7 +604,7 @@
             <field name="action_id" eval="False"/>
             <field name="name">Timesheets</field>
             <field name="python_method">action_project_timesheets</field>
-            <field name="domain">[('allow_timesheets', '=', True)]</field>
+            <field name="domain">[('allow_timesheets', '=', True), ('is_template', '=', False)]</field>
             <field name="context">{'from_embedded_action': true}</field>
             <field name="groups_ids" eval="[(4, ref('hr_timesheet.group_hr_timesheet_user'))]" />
         </record>

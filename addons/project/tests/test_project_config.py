@@ -1,5 +1,4 @@
 from .test_project_base import TestProjectCommon
-from odoo.tests import tagged
 
 
 class TestProjectConfig(TestProjectCommon):
@@ -125,3 +124,58 @@ class TestProjectConfig(TestProjectCommon):
         project_user_config = self.user_settings_project_user.embedded_actions_config_ids
         self.assertEqual(len(project_user_config), 1, 'There should still be only one embedded action setting created.')
         self.assertEqual(project_user_config, user_config, 'The existing user config should be unchanged.')
+
+    def _get_project_menu(self, settings, project, action):
+        return settings.with_user(settings.user_id).with_context(
+            parent_action_id=action.id, res_model='project.project', res_id=project.id,
+        ).get_embedded_actions_settings()
+
+    def test_project_default_embedded_config(self):
+        tasks = self.env.ref('project.act_project_project_2_project_task_all')
+        updates = self.env.ref('project.project_update_all_action')
+        expected = {
+            'embedded_actions_visibility': [False, self.env.ref('project.project_embedded_action_project_overview').id],
+            'embedded_actions_order': [],
+            'embedded_visibility': True,
+        }
+        for user_settings, manager_id in (
+            (self.user_settings_project_manager, self.user_projectmanager.id),
+            (self.user_settings_project_user, self.user_projectmanager.id),
+            (self.user_settings_project_user, False),
+        ):
+            with self.subTest(user=user_settings.user_id.name, manager_id=manager_id):
+                project = self.env['project.project'].create({
+                    'name': 'Project without a top menu configuration',
+                    'user_id': manager_id,
+                    'privacy_visibility': 'employees',
+                })
+                key = f'{tasks.id}+{project.id}'
+                # Opening the menu of the updates should not enable the one of the tasks.
+                self.assertNotIn(key, self._get_project_menu(user_settings, project, updates))
+                self.assertEqual(self._get_project_menu(user_settings, project, tasks)[key], expected)
+                self.assertEqual(user_settings.get_embedded_actions_settings()[key], expected)
+
+                user_settings.set_embedded_actions_setting(tasks.id, project.id, {'embedded_actions_visibility': [False]})
+                self.assertEqual(self._get_project_menu(user_settings, project, tasks)[key]['embedded_actions_visibility'], [False])
+
+    def test_project_user_can_access_top_menu_actions(self):
+        for xml_id in (
+            'project.project_embedded_action_project_overview',
+            'project.project_embedded_action_project_burndown_chart',
+            'project.project_embedded_action_update_burndown_chart',
+        ):
+            with self.subTest(xml_id=xml_id):
+                action = self.env.ref(xml_id).with_user(self.user_projectuser).with_context(active_id=self.project_pigs.id)
+                self.assertTrue(action.is_visible)
+
+    def test_updates_and_reports_hidden_on_project_template(self):
+        self.project_pigs.is_template = True
+        for xml_id in (
+            'project.project_embedded_action_project_updates',
+            'project.project_embedded_action_project_burndown_chart',
+            'project.project_embedded_action_update_burndown_chart',
+            'project.project_embedded_action_time_by_stage',
+        ):
+            with self.subTest(xml_id=xml_id):
+                action = self.env.ref(xml_id).with_user(self.user_projectmanager).with_context(active_id=self.project_pigs.id)
+                self.assertFalse(action.is_visible)

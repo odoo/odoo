@@ -792,6 +792,9 @@ test("test get_embedded_actions_settings rpc args", async () => {
         expect(kwargs.context.res_model).toBe("partner", {
             message: "The context should contain the res_model passed to the action.",
         });
+        expect(kwargs.context.parent_action_id).toBe(1, {
+            message: "The context should contain the parent action of the embedded actions.",
+        });
         expect.step("get_embedded_actions_settings");
     });
     await mountWithCleanup(WebClient);
