@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from psycopg2 import sql
 
 from odoo import api, fields, models, _, Command
@@ -320,7 +319,10 @@ class AccountPartialReconcile(models.Model):
                     source_line = partial.credit_move_id
                     counterpart_line = partial.debit_move_id
 
-                payment_date = counterpart_line.date
+                if counterpart_line.move_id.is_invoice(include_receipts=True):
+                    payment_date = move.date
+                else:
+                    payment_date = counterpart_line.date
 
                 if move_values['currency'] == move.company_id.currency_id:
                     # Ignore the exchange difference.
