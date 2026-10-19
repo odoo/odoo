@@ -14,7 +14,8 @@
                             or not l10n_in_ewaybill_feature_enabled
                             or state != 'posted'
                             or l10n_in_ewaybill_ids
-                            or move_type in ('entry', 'out_refund')"
+                            or move_type in ('entry', 'out_refund', 'in_refund')
+                            or move_type == 'in_invoice' and debit_origin_id"
                         groups="account.group_account_invoice"
                         data-hotkey="e"/>
             </xpath>
@@ -23,7 +24,7 @@
                         class="oe_stat_button"
                         icon="local_shipping"
                         type="object"
-                        invisible="country_code != 'IN' or not l10n_in_ewaybill_ids or move_type in ('entry', 'out_refund')"
+                        invisible="country_code != 'IN' or not l10n_in_ewaybill_ids or move_type in ('entry', 'out_refund', 'in_refund') or move_type == 'in_invoice' and debit_origin_id"
                         groups="account.group_account_invoice">
                         <div class="o_stat_info">
                             <span class="o_stat_text">e-Waybill</span>

@@ -12,7 +12,7 @@ from odoo.exceptions import LockError, UserError
 from odoo.tools import float_is_zero, float_compare
 from odoo.tools import BinaryBytes
 
-from odoo.addons.l10n_in.models.account_invoice import EDI_CANCEL_REASON
+from odoo.addons.l10n_in.models.account_invoice import EDI_CANCEL_REASON, SELF_INVOICE_GSTR_SECTIONS
 
 _logger = logging.getLogger(__name__)
 try:
@@ -64,8 +64,7 @@ class AccountMove(models.Model):
             move.l10n_in_edi_content = (
                 move.country_code == 'IN'
                 and move.company_id.l10n_in_edi_feature
-                and move.is_sale_document(include_receipts=True)
-                and move.journal_id.type == 'sale'
+                and move._l10n_in_edi_is_einvoice_document()
                 and BinaryBytes(json.dumps(move._l10n_in_edi_generate_invoice_json()).encode())
             )
 
@@ -98,6 +97,26 @@ class AccountMove(models.Model):
                 }
             }
             move.l10n_in_warning = l10n_in_warning
+
+    @api.depends('journal_id.l10n_in_self_invoice', 'company_id.l10n_in_edi_feature')
+    def _compute_display_send_button(self):
+        # EXTENDS 'account'
+        super()._compute_display_send_button()
+        for move in self:
+            if (
+                move.state == 'posted'
+                and move.company_id.l10n_in_edi_feature
+                and move._l10n_in_edi_is_self_invoice()
+            ):
+                move.display_send_button = True
+
+    def _get_mail_template(self):
+        # EXTENDS 'account'
+        if self and all(move._l10n_in_edi_is_self_invoice() for move in self):
+            if all(move.move_type == 'in_refund' for move in self):
+                return self.env.ref('account.email_template_edi_self_billing_credit_note')
+            return self.env.ref('account.email_template_edi_self_billing_invoice')
+        return super()._get_mail_template()
 
     #  Action Methods
     def action_export_l10n_in_edi_content_json(self):
@@ -153,7 +172,7 @@ class AccountMove(models.Model):
         return (
             self.country_code == 'IN'
             and not self.env.context.get('l10n_in_edi_force_cancel')
-            and self.is_sale_document()
+            and self._l10n_in_edi_is_einvoice_document()
             and self.l10n_in_edi_status == 'sent'
         )
 
@@ -162,20 +181,43 @@ class AccountMove(models.Model):
         return super()._need_cancel_request() or self._l10n_in_edi_need_cancel_request()
 
     # Indian E-invoice Business Methods
+    def _l10n_in_edi_is_self_invoice(self):
+        """ Self invoices, with their credit and debit notes, raised by the recipient under RCM
+        for supplies from unregistered persons (RCMDOM) or import of services (RCMIMP).
+        """
+        self.ensure_one()
+        return self.l10n_in_is_self_invoice and self.is_purchase_document()
+
+    def _l10n_in_edi_get_document_type(self):
+        self.ensure_one()
+        if self.move_type in ('out_refund', 'in_refund'):
+            return 'CRN'
+        if self.debit_origin_id:
+            return 'DBN'
+        return 'INV'
+
+    def _l10n_in_edi_is_einvoice_document(self):
+        """ Documents that can be registered on the IRP: the customer invoices, credit notes
+        and receipts, and the self invoices raised by the recipient under RCM.
+        """
+        self.ensure_one()
+        return self.is_sale_document(include_receipts=True) or self._l10n_in_edi_is_self_invoice()
+
     def _l10n_in_check_einvoice_eligible(self):
         self.ensure_one()
         return (
             self.company_id.l10n_in_edi_feature
-            and self.journal_id.type == 'sale'
+            and self._l10n_in_edi_is_einvoice_document()
             and any(
-                line.display_type == 'product'
-                and line.l10n_in_gstr_section in [
+                line.l10n_in_gstr_section in (
                     'sale_b2b_rcm', 'sale_b2b_regular', 'sale_exp_wp', 'sale_exp_wop',
                     'sale_sez_wp', 'sale_sez_wop', 'sale_deemed_export', 'sale_cdnr_rcm',
                     'sale_cdnr_regular', 'sale_cdnr_deemed_export', 'sale_cdnr_sez_wp',
                     'sale_cdnr_sez_wop', 'sale_cdnur_exp_wp', 'sale_cdnur_exp_wop',
-                ]
-                for line in self.line_ids
+                    *SELF_INVOICE_GSTR_SECTIONS,
+                )
+                for line in self.invoice_line_ids
+                if line.display_type == 'product'
             )
         )
 
@@ -212,6 +254,38 @@ class AccountMove(models.Model):
             message.append(_("- Street2: must be 3–100 characters."))
         return message
 
+    def _l10n_in_edi_self_invoice_error_validation(self):
+        """ Validations of the e-invoice API that are specific to RCM self invoices
+
+        :return: dict {error_code: {'message': str, 'records': account.move}} where
+                 records are the moves of self failing that validation
+        """
+        errors = {}
+        if invalid_rcm_import_moves := self.filtered(lambda move: (
+            move._l10n_in_get_supply_type(is_igst_amount=False) == 'RCMIMP'
+            and any(
+                not move._l10n_in_is_service_hsn(line.l10n_in_hsn_code)
+                for line in move.invoice_line_ids
+                if line.display_type == 'product'
+            )
+        )):
+            errors['l10n_in_edi_invalid_self_invoice_hsn'] = {
+                'message': _("Only service HSN codes (starting with 99) are allowed for import of services (RCMIMP)."),
+                'records': invalid_rcm_import_moves,
+            }
+        return errors
+
+    def _get_l10n_in_seller_buyer_party(self):
+        if self._l10n_in_edi_is_self_invoice():
+            # The recipient registers the self invoice: the vendor is the seller
+            return {
+                'seller_details': self.partner_id,
+                'dispatch_details': self.partner_id,
+                'buyer_details': self.company_id.partner_id,
+                'ship_to_details': self._l10n_in_get_warehouse_address() or self.company_id.partner_id,
+            }
+        return super()._get_l10n_in_seller_buyer_party()
+
     def _l10n_in_edi_send_invoice(self):
         self.ensure_one()
         if self.l10n_in_edi_error:
@@ -225,6 +299,10 @@ class AccountMove(models.Model):
             if partner_validation := partner._l10n_in_edi_strict_error_validation():
                 self.l10n_in_edi_error = Markup("<br>").join(partner_validation)
                 return {'messages': partner_validation}
+        if self_invoice_errors := self._l10n_in_edi_self_invoice_error_validation():
+            messages = [error['message'] for error in self_invoice_errors.values()]
+            self.l10n_in_edi_error = Markup("<br>").join(messages)
+            return {'messages': messages}
         self._l10n_in_lock_invoice()
         generate_json = self._l10n_in_edi_generate_invoice_json()
         response = self._l10n_in_edi_connect_to_server(
@@ -240,11 +318,7 @@ class AccountMove(models.Model):
                 response = self._l10n_in_edi_connect_to_server(
                     url_end_point='getirnbydocdetails',
                     params={
-                        "doc_type": (
-                            (self.move_type == "out_refund" and "CRN")
-                            or (self.debit_origin_id and "DBN")
-                            or "INV"
-                        ),
+                        "doc_type": self._l10n_in_edi_get_document_type(),
                         "doc_num": self.name,
                         "doc_date": self.invoice_date and self.invoice_date.strftime("%d/%m/%Y"),
                     }
@@ -621,8 +695,14 @@ class AccountMove(models.Model):
         tax_details = self._l10n_in_prepare_tax_details()
         seller_buyer = self._get_l10n_in_seller_buyer_party()
         tax_details_by_code = self._get_l10n_in_tax_details_by_line_code(tax_details['tax_details'])
-        is_intra_state = self.l10n_in_state_id == self.company_id.state_id
-        is_overseas = self.l10n_in_gst_treatment == "overseas"
+        is_self_invoice = self._l10n_in_edi_is_self_invoice()
+        # For RCM self invoices, the supplier state and the place of supply decide the nature of supply
+        is_intra_state = self.l10n_in_state_id == (
+            seller_buyer['seller_details'].state_id if is_self_invoice else self.company_id.state_id
+        )
+        # For RCM self invoices, it's the supplier who is overseas (import of services)
+        is_overseas = self.l10n_in_gst_treatment == "overseas" and not is_self_invoice
+        is_rcm_import = self.l10n_in_gst_treatment == "overseas" and is_self_invoice
         is_price_adjustment = self.l10n_in_adjustment_type == 'price_adjustment'
         global_discount_lines, product_lines, _other_lines = self.invoice_line_ids.partitioned(
             lambda l: l.display_type == 'product' and l._l10n_in_is_global_discount(),
@@ -649,11 +729,14 @@ class AccountMove(models.Model):
                 ),
             },
             "DocDtls": {
-                "Typ": (self.move_type == "out_refund" and "CRN") or (self.debit_origin_id and "DBN") or "INV",
+                "Typ": self._l10n_in_edi_get_document_type(),
                 "No": self.name,
                 "Dt": self.invoice_date and self.invoice_date.strftime("%d/%m/%Y")
             },
-            "SellerDtls": self._get_l10n_in_edi_partner_details(seller_buyer['seller_details']),
+            "SellerDtls": self._get_l10n_in_edi_partner_details(
+                seller_buyer['seller_details'],
+                is_overseas=is_rcm_import,
+            ),
             "BuyerDtls": self._get_l10n_in_edi_partner_details(
                 seller_buyer['buyer_details'],
                 pos_state_id=self.l10n_in_state_id,
@@ -691,6 +774,12 @@ class AccountMove(models.Model):
                 ),
             },
         }
+        if is_rcm_import:
+            # The overseas seller details carry POS 96, but POS only belongs in BuyerDtls
+            json_payload['SellerDtls'].pop('POS', None)
+            origin_country_code = seller_buyer['seller_details'].country_id.code or ''
+            for line_details in json_payload['ItemList']:
+                line_details['OrgCntry'] = origin_country_code
         if self.company_currency_id != self.currency_id:
             json_payload["ValDtls"].update({
                 "TotInvValFc": in_round(
@@ -748,6 +837,8 @@ class AccountMove(models.Model):
         return self._l10n_in_edi_generate_invoice_json_managing_negative_lines(json_payload)
 
     def _l10n_in_get_supply_type(self, is_igst_amount):
+        if self._l10n_in_edi_is_self_invoice():
+            return 'RCMIMP' if self.l10n_in_gst_treatment == 'overseas' else 'RCMDOM'
         if self.l10n_in_gst_treatment in ("overseas", "special_economic_zone") and is_igst_amount:
             return {
                 'overseas': 'EXPWP',
@@ -771,6 +862,13 @@ class AccountMove(models.Model):
                 'message': _("Invoice number should not be more than 16 characters"),
                 'action_text': _("View Invoices"),
                 'action': invalid_records._get_records_action(name=_("Check Invoices")),
+            }
+        for error_code, error in self._l10n_in_edi_self_invoice_error_validation().items():
+            alerts[error_code] = {
+                'level': 'danger',
+                'message': error['message'],
+                'action_text': _("View Invoices"),
+                'action': error['records']._get_records_action(name=_("Check Invoices")),
             }
         return alerts
 

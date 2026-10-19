@@ -4,6 +4,28 @@ from odoo import api, fields, models
 class AccountMoveSend(models.AbstractModel):
     _inherit = 'account.move.send'
 
+    # -------------------------------------------------------------------------
+    # HELPERS
+    # -------------------------------------------------------------------------
+
+    @api.model
+    def _get_move_constraints(self, move):
+        constraints = super()._get_move_constraints(move)
+        if move._l10n_in_edi_is_self_invoice():
+            constraints.pop('not_sale_document', None)
+        return constraints
+
+    # -------------------------------------------------------------------------
+    # DEFAULTS
+    # -------------------------------------------------------------------------
+
+    @api.model
+    def _get_default_sending_methods(self, move) -> list:
+        if move._l10n_in_edi_is_self_invoice():
+            # Self invoices are registered on the IRP, not sent to the vendor by default
+            return []
+        return super()._get_default_sending_methods(move)
+
     @api.model
     def _is_in_edi_applicable(self, move):
         return (
