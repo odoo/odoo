@@ -1,6 +1,7 @@
 
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import contextlib
 import re
 import smtplib
 from datetime import datetime, timedelta
@@ -591,7 +592,13 @@ class TestMailMail(MailCommon):
         for email_from in ['strange@example¢¡.com', 'robert']:
             self._reset_data()
             mail.write({'email_from': email_from})
-            with self.mock_mail_gateway():
+            with contextlib.ExitStack() as exit_stack:
+                exit_stack.enter_context(self.mock_mail_gateway())
+                if email_from == 'strange@example¢¡.com':
+                    exit_stack.enter_context(self.assertLogs(
+                        'odoo.addons.base.models.ir_mail_server',
+                        'WARNING',
+                    ))
                 mail.send(raise_exception=False)
             self.assertEqual(self._mails[0]['email_from'], email_from)
             self.assertEqual(mail.failure_reason, f"Malformed 'Return-Path' or 'From' address: {email_from} - It should contain one valid plain ASCII email")
