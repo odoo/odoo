@@ -177,3 +177,18 @@ class TestFECExport(AccountTestInvoicingCommon):
             f'MISC|Miscellaneous Operations|MISC/2020/06/0001|20200601|121000|Accounts Receivable|{self.partner_a.id}|partner_a|-|20200601|partner_a - MISC/2020/06/0001| 000000000000050,00|0,00|||20200601| 000000000000050,00|USD\r\n'
             'MISC|Miscellaneous Operations|MISC/2020/06/0001|20200601|400000|Product Sales|||-|20200601|MISC/2020/06/0001|0,00| 000000000000050,00|||20200601|-000000000000050,00|USD'
         )
+
+    def test_get_siren_and_siret_country(self):
+        partner = self.env['res.partner'].new({
+            'country_id': self.env.ref('base.fr').id,
+            'company_registry': '33417522100010',
+            'vat': 'FR23334175221',
+        })
+        self.assertEqual(partner._l10n_fr_get_siren(), '334175221')
+        self.assertEqual(partner._l10n_fr_get_siret(), '33417522100010')
+        partner.write({
+          'vat': "BE23334175221",
+          'country_id': self.env.ref('base.be').id
+        })
+        self.assertFalse(partner._l10n_fr_get_siren())
+        self.assertFalse(partner._l10n_fr_get_siret())

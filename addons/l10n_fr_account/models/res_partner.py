@@ -25,6 +25,8 @@ class ResPartner(models.Model):
 
     def _l10n_fr_get_siret_or_siren(self):
         self.ensure_one()
+        if not self.l10n_fr_is_french:
+            return ''
         candidates = [
             self.additional_identifiers['FR_SIRET'] if self.additional_identifiers and siren_siret_re.match(self.additional_identifiers.get('FR_SIRET', '')) else '',
             self.additional_identifiers['FR_SIREN'] if self.additional_identifiers and siren_siret_re.match(self.additional_identifiers.get('FR_SIREN', '')) else '',
