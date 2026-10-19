@@ -552,6 +552,7 @@ This module provides the core of the Odoo Web Client.
             ('include', 'web.odoo_ui_icons'),
             'web/static/src/webclient/icons_mappings/**',
             'web/static/src/webclient/icons.scss',
+            'web/static/fonts/saudi_riyal_sign/saudi_riyal_sign.scss',
         ],
     },
     'bootstrap': True,  # load translations for login screen,
