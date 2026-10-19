@@ -158,3 +158,18 @@ test("OrderWidget renders the Back button when there are no pending changes", as
     expect(".btn-back").toHaveCount(1);
     expect(".btn-cancel").toHaveCount(0);
 });
+
+test("getProducts follows favorite, pos_sequence then name", async () => {
+    const store = await setupSelfPosEnv();
+    const models = store.models;
+    const comp = await mountWithCleanup(ProductListPage, {});
+    models["product.template"].get(13).pos_sequence = 1;
+    models["product.template"].get(12).pos_sequence = 2;
+    models["product.template"].get(14).pos_sequence = 2;
+
+    const foodCatg = models["pos.category"].get(3);
+    expect(comp.getProducts(foodCatg).map((p) => p.id)).toEqual([13, 12, 14]);
+
+    models["product.template"].get(14).is_favorite = true;
+    expect(comp.getProducts(foodCatg).map((p) => p.id)).toEqual([14, 13, 12]);
+});
