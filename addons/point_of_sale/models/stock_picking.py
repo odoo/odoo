@@ -323,7 +323,11 @@ class StockMove(models.Model):
             raise UserError('\n'.join(error_message_lines))
 
         for move in moves_to_assign:
-            move.quantity = move.product_uom_qty
+            refunded_moves = move.product_id.tracking != 'none' and move._get_pos_refunded_moves(related_order_lines)
+            if refunded_moves:
+                move._add_mls_from_refunded_moves(refunded_moves)
+            else:
+                move.quantity = move.product_uom_qty
         moves_remaining = self - moves_to_assign
         existing_lots = moves_remaining._create_production_lots_for_pos_order(related_order_lines)
         move_lines_to_create = []
@@ -375,6 +379,51 @@ class StockMove(models.Model):
                             if existing_lot:
                                 move._update_reserved_quantity(qty, move.location_id, lot_id=existing_lot)
                                 continue
+
+    def _get_pos_refunded_moves(self, order_lines):
+        """ Return the done deliveries of the order lines refunded by this move. When the stock was
+            updated at closing, the refunded orders were delivered by their session's picking.
+        """
+        self.ensure_one()
+        refunded_lines = order_lines.filtered(
+            lambda l: l.product_id == self.product_id
+            and l.attribute_value_ids.filtered(lambda a: a.attribute_id.create_variant == 'no_variant') == self.never_product_template_attribute_value_ids
+        ).refunded_orderline_id
+        pickings = self.env['stock.picking']
+        for order in refunded_lines.order_id:
+            pickings |= order.picking_ids or order.session_id.picking_ids.filtered(lambda p: not p.pos_order_id)
+        return pickings.move_ids.filtered(
+            lambda m: m.product_id == self.product_id
+            and m.never_product_template_attribute_value_ids == self.never_product_template_attribute_value_ids
+            and m.state == 'done'
+            and m.picking_type_id.code == 'outgoing'
+        )
+
+    def _add_mls_from_refunded_moves(self, refunded_moves):
+        """ Return the lots taken by the refunded moves, minus what previous returns already brought back.
+            Used when the lots are not encoded in the PoS, so the refund has no other way to know them.
+        """
+        self.ensure_one()
+        qty_by_lot = defaultdict(float)
+        for ml in refunded_moves.move_line_ids.filtered('lot_id'):
+            qty_by_lot[ml.lot_id] += ml.quantity_product_uom
+        previous_returns = (refunded_moves.returned_move_ids - self).filtered(lambda m: m.state == 'done')
+        for ml in previous_returns.move_line_ids:
+            qty_by_lot[ml.lot_id] -= ml.quantity_product_uom
+
+        uom = self.product_id.uom_id
+        qty_left = self.product_uom._compute_quantity(self.product_uom_qty, uom)
+        move_lines_vals = []
+        for lot, lot_qty in qty_by_lot.items():
+            if not lot or uom.compare(lot_qty, 0) <= 0 or uom.compare(qty_left, 0) <= 0:
+                continue
+            qty = min(lot_qty, qty_left)
+            qty_left -= qty
+            move_lines_vals.append({**self._prepare_move_line_vals(qty), 'lot_id': lot.id})
+        if uom.compare(qty_left, 0) > 0:
+            move_lines_vals.append(self._prepare_move_line_vals(qty_left))
+        self.move_line_ids.unlink()
+        self.env['stock.move.line'].create(move_lines_vals)
 
     def _get_lot_line_qty(self, line, move, lines_data):
         return 1 if line.product_id.tracking == 'serial' else abs(line.qty)
