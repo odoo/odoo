@@ -23,6 +23,14 @@ export function isId(value) {
     return Number.isInteger(value) && value >= 1;
 }
 
+/**
+ * @param {Object} [fieldDef]
+ * @returns {boolean} whether fieldDef is the "id" field of its model
+ */
+export function isIdField(fieldDef) {
+    return fieldDef?.name === "id" && fieldDef.type === "integer";
+}
+
 export function getResModel(fieldDef) {
     if (fieldDef) {
         return fieldDef.is_property ? fieldDef.comodel : fieldDef.relation;
