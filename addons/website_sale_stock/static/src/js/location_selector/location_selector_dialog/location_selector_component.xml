@@ -3,42 +3,80 @@
     <t t-name="website_sale_stock.locationSelector.component"
         t-inherit="website.locationSelector.component">
 
-        <!-- Add a validation button in mobile view -->
-        <xpath expr="." position="inside">
-            <t t-if="this.state.isSmall" t-set-slot="footer">
-                <div class="w-100 m-0 border-top p-3">
+        <div name="location_selector_mobile_header" position="replace">
+            <div class="d-flex flex-column gap-3 border-bottom p-3">
+                <!-- Search bar -->
+                <t t-call="website.locationSelector.searchbar"/>
+
+                <!-- "List / Map" navigation -->
+                <div class="d-flex gap-1 rounded p-1 bg-light">
                     <button
                         type="button"
-                        id="submit_location_small"
-                        class="btn btn-primary w-100"
-                        t-att-disabled="!this.state.selectedLocationId"
-                        t-on-click="this.validateSelection"
+                        class="flex-grow-1 border-0 rounded py-2"
+                        t-att-class="this.state.viewMode === 'list' ? 'bg-body text-body fw-bold shadow-sm' : 'bg-transparent text-muted'"
+                        t-att-aria-pressed="this.state.viewMode === 'list' ? 'true' : 'false'"
+                        t-on-click="() => this.state.viewMode = 'list'"
                     >
-                        Choose this location
+                        List
+                    </button>
+                    <button
+                        type="button"
+                        class="flex-grow-1 border-0 rounded py-2"
+                        t-att-class="this.state.viewMode === 'map' ? 'bg-body text-body fw-bold shadow-sm' : 'bg-transparent text-muted'"
+                        t-att-aria-pressed="this.state.viewMode === 'map' ? 'true' : 'false'"
+                        t-on-click="() => this.state.viewMode = 'map'"
+                    >
+                        Map
                     </button>
                 </div>
-            </t>
+            </div>
+        </div>
+        <xpath expr="//t[@t-component='this.mobileComponent']" position="attributes">
+            <attribute name="viewOnMap.bind"/>
         </xpath>
-
-        <!-- Show error message if the location list is empty -->
         <xpath expr="//t[@t-component='this.mobileComponent']" position="after">
-            <t t-else="" t-call="website_sale_stock.locationSelector.listIsEmpty" />
+            <t t-else="" t-call="website_sale_stock.locationSelector.listIsEmpty"/>
         </xpath>
-        <xpath expr="//LocationList" position="after">
-            <t t-else="" t-call="website_sale_stock.locationSelector.listIsEmpty" />
+        <LocationList position="after">
+            <t t-else="" t-call="website_sale_stock.locationSelector.listIsEmpty"/>
+        </LocationList>
+
+        <div name="location_selector_sidebar_header" position="attributes">
+            <attribute name="t-if"/>
+        </div>
+        <xpath expr="//div[@name='location_selector_sidebar_header']/t[@t-call='website.locationSelector.searchbar']" position="before">
+            <h1 class="modal-title h5 mb-0" t-out="this.title"/>
         </xpath>
+        <xpath expr="//section[hasclass('o_location_selector_view')][MapContainer]" position="attributes">
+            <attribute name="class" add="border-start" separator=" "/>
+        </xpath>
+        <MapContainer position="after">
+            <div class="position-absolute top-0 end-0 z-1 d-flex m-3 rounded p-2 bg-body shadow-sm">
+                <button
+                    type="button"
+                    class="btn-close"
+                    title="Close"
+                    aria-label="Close"
+                    t-on-click="() => this.dialogProps.close()"
+                />
+            </div>
+        </MapContainer>
     </t>
 
     <t t-name="website_sale_stock.locationSelector.listIsEmpty">
-        <p t-if="this.state.error" class="p-3 fw-bold">
-            No result
-        </p>
-        <div t-else="" class="position-absolute start-50 top-50 translate-middle">
-            <div class="spinner-border" role="status">
-                <span class="visually-hidden">
-                    Loading...
-                </span>
-            </div>
+        <p t-if="this.state.error" class="px-4 py-5 text-center text-muted">No result</p>
+        <div t-else="" class="placeholder-glow d-flex flex-column gap-2 p-3" role="status">
+            <span class="visually-hidden">Loading...</span>
+            <t t-foreach="[1, 2, 3]" t-as="skeleton" t-key="skeleton">
+                <div class="d-flex align-items-start justify-content-between gap-2 border rounded p-3" aria-hidden="true">
+                    <div class="d-flex flex-column flex-grow-1 gap-2">
+                        <span class="placeholder col-7"/>
+                        <span class="placeholder placeholder-sm col-12"/>
+                        <span class="placeholder placeholder-sm col-10"/>
+                    </div>
+                    <span class="o_location_selector_number placeholder flex-shrink-0 my-n1 rounded-circle"/>
+                </div>
+            </t>
         </div>
     </t>
 

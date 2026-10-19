@@ -11,36 +11,8 @@
         }
     }
 
-    .o_location_selector_number {
-        right: .75rem;
-        bottom: .75rem;
-        width: 1.75rem;
-
-        svg {
-            width: 100%;
-        }
-    }
-
     .o_location_selector_details {
         transform: translateY(-100%);
-    }
-
-    .collapsed i.o_location_selector_hours_caret {
-        transform: rotate(180deg) !important;
-    }
-
-    .modal-footer,
-    .modal.o_modal_full &.modal-content .modal-footer {
-        padding: 0;
-        box-shadow: none;
-    }
-
-    .o_location_selector_schedule {
-        grid-template-columns: auto 1fr;
-    }
-
-    .o_location_selector_schedule_hours {
-        gap: 0 var(--o-bs-spacer-3);
     }
 
     .o_select_menu_toggler {
@@ -55,14 +27,16 @@
         }
 
         .o_select_menu_caret {
-            position: relative;
-            top: -1px;
-            right: 0;
+            position: static;
             visibility: visible;
         }
 
-        &:disabled .o_select_menu_caret {
-            visibility: hidden;
+        &:disabled {
+            opacity: 1;
+
+            .o_select_menu_caret {
+                display: none;
+            }
         }
     }
 
@@ -70,9 +44,11 @@
         display: flex;
         align-items: center;
     }
+}
 
-    .list-group-item {
-        padding-bottom: .75rem;
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .modal-dialog:has(> .o_location_selector) {
+        --modal-width: calc(100% - var(--modal-margin) * 2);
     }
 }
 

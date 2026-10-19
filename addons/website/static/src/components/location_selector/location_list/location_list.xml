@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t t-name="website.locationSelector.locationList">
-        <div class="d-flex flex-grow-1 h-100 h-md-auto overflow-x-auto">
-            <div id="o_location_selector_list_view" class="list-group list-group-flush flex-grow-1">
+        <div class="d-flex flex-column flex-grow-1 overflow-x-hidden overflow-y-auto h-100 h-md-auto">
+            <div id="o_location_selector_list_view" class="d-flex flex-column flex-grow-1 gap-2 p-3" t-on-keydown="this.onKeydown">
                 <t
                     t-foreach="this.props.locations"
                     t-as="location"
@@ -11,17 +11,28 @@
                     <Location
                         t-if="!this.props.hideOffscreenLocations or this.props.visibleLocations.has((location_index + 1).toString())"
                         id="location.id.toString()"
-                        number="this.props.showIndexes ? (location_index + 1).toString() : ''"
+                        number="(location_index + 1).toString()"
                         name="location.name"
                         street="location.street"
                         city="location.city"
                         zipCode="location.zip_code"
                         openingHours="location.opening_hours"
+                        phone="location.phone"
+                        email="location.email"
+                        website="location.website"
+                        showDetails="this.props.showDetails"
+                        showPhone="this.props.showPhone"
+                        showEmail="this.props.showEmail"
+                        showWebsite="this.props.showWebsite"
                         showImage="this.props.showImage"
                         image="location.image_256?.content"
                         isSelected="this.props.selectedLocationId === location.id.toString()"
+                        showSelectedBorder="this.props.locations.length > 1"
+                        hoveredLocationId="this.props.hoveredLocationId"
                         setSelectedLocation="this.props.setSelectedLocation"
-                        showPinIndicator="this.props.showPinIndicator"
+                        validateSelection="this.props.validateSelection"
+                        viewOnMap="this.props.viewOnMap"
+                        readonly="this.props.readonly"
                     />
                 </t>
             </div>
