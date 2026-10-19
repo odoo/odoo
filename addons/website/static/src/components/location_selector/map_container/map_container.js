@@ -1,4 +1,4 @@
-import { LocationSchedule } from "../location_schedule/location_schedule";
+import { LocationSchedule, getTodayStatus } from "../location_schedule/location_schedule";
 import { Map } from "../map/map";
 import { Component, onWillStart, proxy, t, useProps } from "@odoo/owl";
 import { AssetsLoadingError, loadCSS, loadJS } from "@web/core/assets";
@@ -13,6 +13,8 @@ export class MapContainer extends Component {
         pressControlToZoom: t.boolean().optional(false),
         selectedLocationId: t.string(),
         setSelectedLocation: t.function(),
+        setHoveredLocation: t.function().optional(),
+        readonly: t.boolean().optional(false),
         setVisibleLocations: t.function().optional(),
         validateSelection: t.function().optional(),
         showDetailsTooltip: t.boolean().optional(false),
@@ -23,7 +25,6 @@ export class MapContainer extends Component {
         showPhone: t.boolean().optional(false),
         showWebsite: t.boolean().optional(false),
         showLocationNameOnMarkerHover: t.boolean().optional(false),
-        singleLineAddress: t.boolean().optional(false),
     });
 
     setup() {
@@ -58,17 +59,6 @@ export class MapContainer extends Component {
         });
     }
 
-    /**
-     * Get the city and the zip code.
-     *
-     * @param {Number} selectedLocation - The location form which the city and the zip code
-     *                                    should be taken.
-     * @return {Object} The city and the zip code.
-     */
-    getCityAndZipCode(selectedLocation) {
-        return `${selectedLocation.zip_code} ${selectedLocation.city}`;
-    }
-
     getFullAddress(selectedLocation) {
         return getFullAddress(selectedLocation);
     }
@@ -86,10 +76,6 @@ export class MapContainer extends Component {
         return _t("There was an error loading the map");
     }
 
-    get chooseLocationButtonLabel() {
-        return _t("Choose this location");
-    }
-
     get hasOpeningHours() {
         return (
             this.selectedLocation.opening_hours &&
@@ -97,7 +83,7 @@ export class MapContainer extends Component {
         );
     }
 
-    get openingHoursLabel() {
-        return _t("Opening hours");
+    get todayStatus() {
+        return getTodayStatus(this.selectedLocation.opening_hours);
     }
 }

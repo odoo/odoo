@@ -16,13 +16,6 @@
         min-height: 40vh;
     }
 
-    .o_location_selector_view {
-        /* Remove border-start class for mobile */
-        @media (max-width: 767.98px) {
-            border-left: 0 !important;
-        }
-    }
-
     &:not(.o_full_screen_height, .o_three_quarter_height) .o_location_selector_view {
         /* If the option "Height" is set on "Auto", this max-height prevents
            the component from growing without limit as entries are added */
@@ -31,11 +24,6 @@
 
     .collapsed i.o_location_selector_hours_caret {
         transform: rotate(180deg) !important;
-    }
-
-    .o_location_selector_mobile_tab.active {
-        font-weight: var(--o-bs-font-weight-bold);
-        --border-color: var(--primary);
     }
 
     .o_location_selector_image {
