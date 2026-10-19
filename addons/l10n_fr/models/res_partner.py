@@ -18,6 +18,8 @@ class ResPartner(models.Model):
 
     def _l10n_fr_get_siren_from_vat(self):
         self.ensure_one()
+        if not self.l10n_fr_is_french:
+            return False
         vat = (self.vat or '').replace(' ', '')
         match = VAT_SIREN_RE.fullmatch(vat)
         return match and match.group(1)

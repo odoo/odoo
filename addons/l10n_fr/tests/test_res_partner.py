@@ -8,11 +8,12 @@ from odoo.tests.common import TransactionCase
 class TestResPartner(TransactionCase):
 
     def test_get_siren_from_vat(self):
+        france = self.env.ref('base.fr')
         for vat, expected_siren in (
             ('FR23334175221', '334175221'),
             ('fr 23 334 175 221', '334175221'),
             ('BE23334175221', None),
         ):
             with self.subTest(vat=vat):
-                partner = self.env['res.partner'].new({'vat': vat})
+                partner = self.env['res.partner'].new({'country_id': france.id, 'vat': vat})
                 self.assertEqual(partner._l10n_fr_get_siren_from_vat(), expected_siren)
