@@ -17,7 +17,7 @@
  */
 let bsSanitizeAllowList = Tooltip.Default.allowList;
 
-bsSanitizeAllowList['*'].push('title', 'style', /^data-[\w-]+/);
+bsSanitizeAllowList['*'].push('title', 'style', /^data-(?!tooltip)[\w-]+/);
 
 bsSanitizeAllowList.header = [];
 bsSanitizeAllowList.main = [];
