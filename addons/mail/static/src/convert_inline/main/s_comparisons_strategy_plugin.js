@@ -3,7 +3,7 @@ import { Plugin } from "@mail/convert_inline/plugin";
 import { assignDefaultElementOptions } from "@mail/convert_inline/core/render_models";
 
 const ROW_SELECTOR = `.s_comparisons > .container > .row`;
-const COL_SELECTOR = `[data-name='Plan']`;
+const COL_SELECTOR = `[data-builder-name='plan']`;
 const BODY_CELL_SELECTOR = `.card-body`;
 const FOOTER_CELL_SELECTOR = `.card-footer`;
 const CELL_SELECTOR = `${COL_SELECTOR} > .card > :is(${BODY_CELL_SELECTOR}, ${FOOTER_CELL_SELECTOR})`;
