@@ -319,12 +319,9 @@ class AccountMove(models.Model):
     hide_post_button = fields.Boolean(compute='_compute_hide_post_button', readonly=True)
     review_state = fields.Selection(
         string="Review",
-        selection=[
-            ('no_review', "No Review"),
-            *REVIEW_STATE_SELECTION,
-        ],
+        selection=REVIEW_STATE_SELECTION,
         tracking=True, copy=False,
-        default='no_review', required=True,
+        default=lambda self: self._get_default_review_state(), required=True,
     )
     posted_before = fields.Boolean(copy=False)
     inventory_closing = fields.Boolean(string='Inventory Closing', default=False)
@@ -3996,11 +3993,20 @@ class AccountMove(models.Model):
         is_user_able_to_review = self.env.user.has_group('account.group_account_user') or is_user_able_to_supervise
         return is_user_able_to_review, is_user_able_to_supervise
 
+    def _get_default_review_state(self):
+        """ New entries are reviewed by default, except when the review is enabled and the current
+        user cannot review: his entries then wait for the accountant.
+        """
+        is_user_able_to_review, _unused = self._get_review_state_access_groups()
+        if self.env.company.set_to_review_documents and not is_user_able_to_review:
+            return 'todo'
+        return 'reviewed'
+
     def _check_review_state_access(self, review_state):
         """Raise a AccessError if the current user cannot modify a record with the given review_state.
 
         - 'supervised': requires account.group_account_manager
-        - 'reviewed', 'no_review' or falsy: requires account.group_account_user or account.group_account_manager
+        - 'reviewed': requires account.group_account_user or account.group_account_manager
         - 'todo', 'anomaly': no restriction
         """
         # Since self might be empty, we fallback on the company
@@ -4011,8 +4017,6 @@ class AccountMove(models.Model):
             raise AccessError(self.env._("This entry has already been supervised. You need the accounting manager role to change it."))
         if (review_state == 'reviewed') and not is_user_able_to_review:
             raise AccessError(self.env._("This entry has been reviewed by accountants, only them can edit it now."))
-        if (review_state == 'no_review' or not review_state) and not is_user_able_to_review:
-            raise AccessError(self.env._("You don't have the access rights to perform this action."))
 
     def _check_user_access(self, vals_list):
         for vals in vals_list:
@@ -4109,11 +4113,11 @@ class AccountMove(models.Model):
             if vals.get('state') == 'draft':
                 move._check_review_state_access(move.review_state)
             if (vals.get('state') == 'posted' and move.auto_post == 'no') or vals.get('auto_post', 'no') != 'no':
-                if is_user_able_to_review:
-                    if move.review_state != 'no_review':
+                if move.set_to_review_documents:
+                    if is_user_able_to_review:
                         move_ids_review_done.append(move.id)
-                elif move.set_to_review_documents:
-                    move_ids_review_todo.append(move.id)
+                    else:
+                        move_ids_review_todo.append(move.id)
             if not is_user_able_to_review and modified_accounting_fields and move.set_to_review_documents:
                 move_ids_review_todo.append(move.id)
 
