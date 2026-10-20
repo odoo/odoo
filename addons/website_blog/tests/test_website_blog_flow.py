@@ -217,7 +217,7 @@ class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
             ])],
         })
         snippet = (
-            '<section class="s_accordion" data-snippet="s_accordion" data-name="Accordion">'
+            '<section class="s_accordion" data-snippet="s_accordion">'
             '<button class="accordion-button" type="button" data-bs-toggle="collapse" '
             'data-bs-target="#acc_1" aria-expanded="true" aria-controls="acc_1">Title</button>'
             '<div id="acc_1" class="accordion-collapse collapse show"><p>Body</p></div>'

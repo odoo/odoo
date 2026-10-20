@@ -330,7 +330,7 @@ describe("font types", () => {
 
     test("should cleanup whitespace after last element removal", async () => {
         const { getEditor } = await setupHTMLBuilder(`
-            <section class="test_snippet" data-snippet="s_test" data-name="Test">
+            <section class="test_snippet" data-snippet="s_test">
                 <p>Content to remove</p>
             </section>
         `);
