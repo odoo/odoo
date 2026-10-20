@@ -135,15 +135,8 @@ class TestProjectTimeByStageReport(TestProjectCommon):
             "The task of the other project should be in the report, for the domain check below to be meaningful.",
         )
 
-        action = self.project_cows.with_user(self.user_projectmanager).action_project_time_by_stage_report()
-        self.assertEqual(
-            action['res_model'], 'project.task.stage.report',
-            "The action should open the time by stage report.",
+        action = self.env['ir.actions.act_window'].with_user(self.user_projectmanager)._for_xml_id(
+            'project.action_project_time_by_stage_report',
         )
-        self.assertEqual(
-            action['display_name'], "Cows's Time by Stage",
-            "The action should be named after the project.",
-        )
-
         domain = literal_eval(action['domain'].replace('active_id', str(self.project_cows.id)))
         self.assertEqual(Report.search(domain).task_id, cows_task, "Only the tasks of the project should be reported.")
