@@ -24,6 +24,7 @@ export class SnippetModel {
             snippet_custom_content: [],
         };
         this.originalSnippets = {};
+        this.namesMaps = {};
         return proxy(this);
     }
 
@@ -274,6 +275,16 @@ export class SnippetModel {
             }
         }
         this.snippetsByCategory["snippet_custom_content"] = customInnerContent;
+
+        // Extract the names map
+        this.namesMaps = {};
+        for (const namesEl of snippetsBody.querySelectorAll("names")) {
+            const names = {};
+            for (const nameEl of namesEl.children) {
+                names[nameEl.getAttribute("key")] = nameEl.getAttribute("string");
+            }
+            this.namesMaps[namesEl.id] = { ...(this.namesMaps[namesEl.id] ?? {}), ...names };
+        }
     }
 
     async deleteCustomSnippet(snippet) {
@@ -479,6 +490,14 @@ export class SnippetModel {
                 const nameFromSnippetClass = this.getOriginalSnippet(c)?.title;
                 if (nameFromSnippetClass) {
                     return nameFromSnippetClass;
+                }
+            }
+        }
+        for (const c of snippetEl.classList) {
+            if (c.startsWith("s_")) {
+                const nameFromSnippetPart = this.namesMaps.snippet_part?.[c];
+                if (nameFromSnippetPart) {
+                    return nameFromSnippetPart;
                 }
             }
         }
