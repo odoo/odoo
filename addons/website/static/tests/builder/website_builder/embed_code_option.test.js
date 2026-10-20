@@ -22,7 +22,7 @@ test("dropping an Embed Code snippet restores its comments", async () => {
                 getInnerContent({
                     name: "Embed Code",
                     content: `
-                        <section class="s_embed_code" data-snippet="s_embed_code" data-name="Embed Code">
+                        <section class="s_embed_code" data-snippet="s_embed_code">
                             <template class="s_embed_code_saved"><o-comment data-comment="saved"></o-comment><div>x</div></template>
                             <div class="s_embed_code_embedded container o_not_editable"><div>x</div></div>
                         </section>`,
