@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import pprint
+from collections import defaultdict
 from datetime import datetime
 
 from werkzeug.exceptions import Forbidden
@@ -206,11 +207,13 @@ class StripeController(http.Controller):
             raise Forbidden()
 
         notification_payload = request.httprequest.data.decode('utf-8')
-        signature_entries = request.httprequest.headers['Stripe-Signature'].split(',')
-        signature_data = {k: v for k, v in [entry.split('=') for entry in signature_entries]}
+        signature_entries = [s.split('=') for s in request.httprequest.headers['Stripe-Signature'].split(',')]
+        signature_data = defaultdict(list)
+        for entry in signature_entries:
+            signature_data[entry[0]].append(entry[1])
 
         # Retrieve the timestamp from the data
-        event_timestamp = int(signature_data.get('t', '0'))
+        event_timestamp = int(signature_data.get('t', ['0'])[0])
         if not event_timestamp:
             _logger.warning("Received payment data with missing timestamp")
             raise Forbidden()
@@ -221,11 +224,29 @@ class StripeController(http.Controller):
             raise Forbidden()
 
         # Retrieve the received signature from the data
+<<<<<<< 42484aa531e80654db7f0a08953fbfb81bfd5c0d
         received_signature = signature_data.get('v1')
         if not received_signature:
             _logger.warning("Received payment data with missing signature")
+||||||| f13e4d272c6cee326a1f2db7f701546ac8021c63
+        received_signature = signature_data.get('v1')
+        if not received_signature:
+            _logger.warning("received notification with missing signature")
+=======
+        if not signature_data.get('v1'):
+            _logger.warning("received notification with missing signature")
+>>>>>>> e191520e2cb4c533a09a30ac4605d37fa6171e33
             raise Forbidden()
+        for received_signature in signature_data.get('v1', []):
+            # Compare the received signature with the expected signature computed from the data
+            signed_payload = f'{event_timestamp}.{notification_payload}'
+            expected_signature = hmac.new(
+                webhook_secret.encode('utf-8'), signed_payload.encode('utf-8'), hashlib.sha256
+            ).hexdigest()
+            if hmac.compare_digest(received_signature, expected_signature):
+                return True
 
+<<<<<<< 42484aa531e80654db7f0a08953fbfb81bfd5c0d
         # Compare the received signature with the expected signature computed from the data
         signed_payload = f'{event_timestamp}.{notification_payload}'
         expected_signature = hmac.new(
@@ -234,6 +255,19 @@ class StripeController(http.Controller):
         if not hmac.compare_digest(received_signature, expected_signature):
             _logger.warning("Received payment data with invalid signature")
             raise Forbidden()
+||||||| f13e4d272c6cee326a1f2db7f701546ac8021c63
+        # Compare the received signature with the expected signature computed from the data
+        signed_payload = f'{event_timestamp}.{notification_payload}'
+        expected_signature = hmac.new(
+            webhook_secret.encode('utf-8'), signed_payload.encode('utf-8'), hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(received_signature, expected_signature):
+            _logger.warning("received notification with invalid signature")
+            raise Forbidden()
+=======
+        _logger.warning("received notification with invalid signature")
+        raise Forbidden()
+>>>>>>> e191520e2cb4c533a09a30ac4605d37fa6171e33
 
     @http.route(_apple_pay_domain_association_url, type='http', auth='public', csrf=False)
     def stripe_apple_pay_get_domain_association_file(self):
