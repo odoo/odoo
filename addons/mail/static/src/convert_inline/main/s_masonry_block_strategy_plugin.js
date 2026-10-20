@@ -4,8 +4,8 @@ import { assignDefaultElementOptions } from "@mail/convert_inline/core/render_mo
 import { StyleInfo } from "@mail/convert_inline/core/style_models";
 
 const ROW_SELECTOR = `.s_masonry_block > .container > .row`;
-const IMAGE_CELL_SELECTOR = `[data-name='Block']`;
-const GRID_CELL_SELECTOR = `.o_masonry_grid_container > .row > [data-name='Block']`;
+const IMAGE_CELL_SELECTOR = `[data-builder-name='block']`;
+const GRID_CELL_SELECTOR = `.o_masonry_grid_container > .row > [data-builder-name='block']`;
 
 export class MasonryStrategyPlugin extends Plugin {
     static id = "masonryStrategy";
