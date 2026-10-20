@@ -26,7 +26,7 @@
                         <field name="allow_timesheets"/>
                     </setting>
                 </xpath>
-                <xpath expr="//button[@name='project_update_all_action']" position="after">
+                <xpath expr="//button[@name='%(project.project_update_all_action)d']" position="after">
                     <t groups="hr_timesheet.group_hr_timesheet_user">
                         <button name="action_project_timesheets" type="object" class="oe_stat_button" icon="" invisible="not allow_timesheets">
                             <i class="oi oi-fw o_button_icon" data-icon="schedule" title="Timesheets" invisible="stat_success_rate"/>

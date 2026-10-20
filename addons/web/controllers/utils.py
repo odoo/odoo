@@ -9,6 +9,7 @@ import werkzeug
 import werkzeug.exceptions
 from werkzeug.urls import iri_to_uri
 
+from odoo.fields import Domain
 from odoo.http import request, router
 from odoo.http.session import get_default_session, session_store
 from odoo.tools.misc import file_open
@@ -45,6 +46,7 @@ def clean_action(action, env):
     # When returning an action, keep only relevant fields/properties
     readable_fields = env[action['type']]._get_readable_fields()
     action_type_fields = env[action['type']]._fields.keys()
+    hub_fields = {'hub'}
 
     cleaned_action = {
         field: value
@@ -55,13 +57,47 @@ def clean_action(action, env):
 
     # Warn about custom properties fields, because use is discouraged
     action_name = action.get('name') or action
-    custom_properties = action.keys() - readable_fields - action_type_fields
+
+    custom_properties = action.keys() - readable_fields - action_type_fields - hub_fields
     if custom_properties:
         _logger.warning("Action %r contains custom properties %s. Passing them "
             "via the `params` or `context` properties is recommended instead",
             action_name, ', '.join(map(repr, custom_properties)))
 
     return cleaned_action
+
+
+def get_hub_info(env, res_id, model, action_id=None, method=None):
+    """ Return the hub to display with an action opened through a hub item, for
+    the record ``res_id`` of ``model``, the model of the hub, or ``None`` if the
+    action isn't opened through a hub item (see ``ir.hub._get_hub_info``).
+
+    The item is the one calling ``method`` on ``model`` if any: a method
+    augmenting an action record takes precedence over that record. Otherwise,
+    it is the one opening ``action_id``.
+    """
+    # without a model (e.g. an action restored from the url), res_id can't be
+    # told apart from a record of another model: the action opens without hub;
+    # portal users have no access to the hubs
+    if not res_id or not model or not env['ir.hub.item'].has_access('read'):
+        return None
+    conditions = []
+    if method:
+        conditions.append(Domain('python_method', '=', method))
+    if action_id:
+        conditions.append(Domain('action_id', '=', action_id))
+    if not conditions:
+        return None
+    domain = Domain.OR(conditions) & Domain('hub_id.res_model', '=', model)
+    # an item the user can't see is ignored: the action opens without its hub
+    items = env['ir.hub.item'].search(domain).filtered('is_allowed')
+    hub_item = items.filtered('python_method')[:1] or items[:1]
+    if not hub_item:
+        return None
+    record = env[model].browse(res_id).exists()
+    if record and record.has_access('read'):
+        return hub_item.hub_id._get_hub_info(hub_item, res_id)
+    return None
 
 
 def ensure_db(redirect='/web/database/selector', db=None):

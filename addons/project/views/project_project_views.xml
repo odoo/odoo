@@ -52,7 +52,7 @@
                                 </span>
                             </div>
                         </button>
-                        <button class="oe_stat_button" name="project_update_all_action" type="object" groups="project.group_project_user" context="{'active_id': id}" invisible="is_template">
+                        <button class="oe_stat_button" name="%(project.project_update_all_action)d" type="action" groups="project.group_project_user" invisible="is_template">
                             <field name="last_update_status" readonly="1" class="ps-md-1" widget="status_with_color" hide_value="1"/>
                             <div class="o_stat_info flex-column">
                                 <span class="o_stat_text">Status</span>
@@ -500,7 +500,7 @@
                                             <a name="action_project_task_burndown_chart_report" type="object">Burndown Chart</a>
                                         </div>
                                         <div class="d-inline-block w-100" role="menuitem" name="project_time_by_stage_menu" groups="project.group_project_manager">
-                                            <a name="action_project_time_by_stage_report" type="object">Time by Stage</a>
+                                            <a name="%(project.action_project_time_by_stage_report)d" type="action">Time by Stage</a>
                                         </div>
                                         <div class="d-inline-block w-100" t-if="record.show_ratings.raw_value" role="menuitem" name="project_customer_rating_menu" groups="project.group_project_manager">
                                             <a name="action_view_all_rating" type="object">Customer Ratings</a>
@@ -609,7 +609,7 @@
                     class="o_project_kanban"
                     js_class="project_project_kanban"
                     on_create="project.open_create_project"
-                    action="action_view_tasks" type="object"
+                    action="hub_default" type="action"
                     quick_create_view="project.quick_create_project_form"
                     sample="1"
                     default_order="is_favorite desc, sequence, name, id"
@@ -818,7 +818,7 @@
                 </xpath>
                 <xpath expr="//div[@name='task_analysis']" position="before">
                     <div role="menuitem" groups="project.group_project_user">
-                        <a name="project_update_all_action" type="object" t-attf-context="{'active_id': #{record.id.raw_value} }">Updates</a>
+                        <a name="%(project.project_update_all_action)d" type="action">Updates</a>
                     </div>
                 </xpath>
             </field>
@@ -940,6 +940,12 @@
             <field name="code">
                 action = record.action_open_share_project_wizard()
             </field>
+        </record>
+
+        <!-- Hub for project.project; items are defined next to the embedded actions they mirror -->
+        <record id="hub_project" model="ir.hub">
+            <field name="name">Project</field>
+            <field name="model_id" ref="model_project_project"/>
         </record>
 
 </odoo>

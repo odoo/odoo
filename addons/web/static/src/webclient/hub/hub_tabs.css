@@ -1,0 +1,36 @@
+.o_hub_tabs {
+    /* the single row goes from 1fr to 0fr: unlike max-height, the bar's own
+       height is animated, whatever its number of lines */
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: opacity 0.3s, grid-template-rows 0.3s ease, margin-bottom 0.3s ease;
+
+    &.o-fade-leave, &.o-fade-enter {
+        opacity: 0;
+        grid-template-rows: 0fr;
+        /* cancel the gap of the control panel, which would otherwise appear
+           (and disappear) at once */
+        margin-bottom: calc(-1 * var(--o-bs-spacer-3));
+    }
+
+    .o_hub_tabs_content {
+        min-height: 0;
+
+        &::before, &::after {
+            flex: 1 1 0;
+            height: 1px;
+            background-color: var(--o-bs-border-color);
+            content: "";
+        }
+
+        &:where(:not(:has(.o_hub_tab_dragged))) {
+            overflow: hidden;
+        }
+    }
+
+    .o_hub_tab_dragged {
+        transition: transform 0.5s;
+        transform: rotate(2deg);
+        opacity: 0.8;
+    }
+}

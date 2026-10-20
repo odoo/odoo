@@ -2321,8 +2321,8 @@ test("date filters and group bys are hidden in views hiding date search items", 
 test.tags("desktop");
 test("hidden date search items are kept when favorites replace the query", async () => {
     mockDate("2017-03-22T01:00:00");
-    onRpc("create_filter", ({ args }) => {
-        expect.step(args[0].domain);
+    onRpc("ir.filters", "create", ({ args }) => {
+        expect.step(args[0][0].domain);
         return [7];
     });
     const searchBar = await mountWithSearch(SearchBar, {

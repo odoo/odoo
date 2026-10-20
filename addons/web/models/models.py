@@ -2521,6 +2521,37 @@ class Base(models.AbstractModel):
                 translations[self.env.lang or 'en_US'] = new_value
                 self.update_field_translations(field_name, translations)
 
+    def copy(self, default=None):
+        new_records = super().copy(default=default)
+        self._copy_hub_settings(new_records)
+        return new_records
+
+    def _delete_extra(self):
+        yield from super()._delete_extra()
+        if self._name in self.env['ir.hub']._get_hub_models():
+            yield self._get_hub_settings()
+
+    def _get_hub_settings(self):
+        """ Return the hub settings of all users for the records of ``self``. """
+        return self.env['res.users.settings.hub'].search([
+            ('hub_id.res_model', '=', self._name),
+            ('res_id', 'in', self.ids),
+        ])
+
+    def _copy_hub_settings(self, new_records):
+        """ Copy the hub settings (pinned items, tabs visibility) of all users
+        for the records of ``self`` to their copies ``new_records``, if their
+        hub allows it.
+        """
+        if self._name not in self.env['ir.hub']._get_hub_models():
+            return
+        settings_sudo = self.sudo()._get_hub_settings().filtered('hub_id.copy_hub_user_settings')
+        new_record_ids = dict(zip(self.ids, new_records.ids))
+        settings_sudo.create([
+            {**vals, 'res_id': new_record_ids[setting.res_id]}
+            for setting, vals in zip(settings_sudo, settings_sudo.copy_data())
+        ])
+
 
 class ResCompany(models.Model):
     _inherit = 'res.company'
