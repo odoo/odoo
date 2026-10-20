@@ -337,6 +337,7 @@ class TestResource(TestHrCommon):
             'date_to': datetime(2026, 12, 31, 17, 0),
         })
         self.assertEqual(leave.calendar_id, self.calendar_35h)
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
 
     def test_availability_skills_infos_resource(self):
         """ Ensure that all the infos related to skill needed to display the avatar
@@ -379,3 +380,19 @@ class TestResource(TestHrCommon):
 
         default_levels = skill_type.skill_level_ids.filtered(lambda level: level.default_level)
         self.assertEqual(len(default_levels), 1)
+||||||| 9aec4a85a032f1aedd508a2f5d07e04efd6a694a
+=======
+
+    def test_employees_count_hidden_without_hr_access(self):
+        """ Every internal user can read a working schedule, but the count behind
+            `employees_count` needs the rights on the versions, so the field must
+            not reach a user without them. """
+        user = self.env['res.users'].create({
+            'name': "Plain user",
+            'login': "plain_user",
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+        })
+        arch = self.env['resource.calendar'].with_user(user).get_view(
+            self.env.ref('resource.resource_calendar_form').id)['arch']
+        self.assertNotIn('employees_count', arch)
+>>>>>>> 6332daddef08eeb62af97b5f6406f4c08daaedbc
