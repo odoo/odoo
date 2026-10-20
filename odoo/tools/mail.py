@@ -86,6 +86,8 @@ safe_attrs = defs.safe_attrs | frozenset(
      'data-icon',
      ])
 
+unsafe_attrs = ('data-tooltip-template', 'data-tooltip-info')
+
 defs.link_attrs |= {'xlink:href'}
 
 SANITIZE_TAGS = {
@@ -129,6 +131,9 @@ class _Cleaner(clean.Cleaner):
 
     def __call__(self, doc):
         super(_Cleaner, self).__call__(doc)
+
+        if self.javascript:
+            etree.strip_attributes(doc, *unsafe_attrs)
 
         # if we keep attributes but still remove classes
         if not getattr(self, 'safe_attrs_only', False) and self.strip_classes:
