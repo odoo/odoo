@@ -85,7 +85,7 @@ class SelectRecordAction extends BuilderAction {
         snapshotEl.append(fragment);
         snapshotEl.dataset.model = params.model;
         snapshotEl.dataset.id = value.id;
-        snapshotEl.dataset.name = value.name;
+        snapshotEl.dataset.dynamicBuilderName = value.name;
         snapshotEl.dataset.displayName = value.display_name;
 
         // Carry over class list, style and template name from old element
