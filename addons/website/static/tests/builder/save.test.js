@@ -373,7 +373,7 @@ test("Drag and drop from the page should only mark the concerned elements as dir
         <section class="s_dummy_snippet_1" style="height: 100px;">
             <div>
                 <p>Test</p>
-                <div class="s_alert" data-vcss="001" data-snippet="s_alert" data-name="Alert">
+                <div class="s_alert" data-vcss="001" data-snippet="s_alert">
                     <div class="s_alert_content">
                         <p>Dummy</p>
                     </div>
@@ -457,7 +457,7 @@ test("empty links with o_translate_inline are removed on save", async () => {
 test("Embed Code comments are kept in its template", async () => {
     const resultSave = setupSaveAndReloadIframe();
     await setupWebsiteBuilder(`
-        <section class="s_embed_code" data-snippet="s_embed_code" data-name="Embed Code">
+        <section class="s_embed_code" data-snippet="s_embed_code">
             <template class="s_embed_code_saved"><!--saved--><div>x</div></template>
             <div class="s_embed_code_embedded container o_not_editable"><div>x</div></div>
         </section>
