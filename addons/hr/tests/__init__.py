@@ -26,6 +26,7 @@ from . import test_hr_version_contract_overlap
 from . import test_flexible_resource_calendar
 from . import test_get_employee_working_periods
 from . import test_multiple_bank_accounts
+from . import test_bank_account_trust
 from . import test_hr_org_chart
 from . import test_utils
 from . import test_hr_employee_homeworking
