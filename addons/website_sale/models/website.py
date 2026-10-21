@@ -340,6 +340,7 @@ class Website(models.Model):
     tax_display = fields.Selection(
         selection=[("tax_excluded", "Tax Excluded"), ("tax_included", "Tax Included")],
         compute="_compute_tax_display",
+        compute_sudo=True,
     )
 
     # === COMPUTE METHODS ===#
@@ -660,7 +661,7 @@ class Website(models.Model):
         :rtype: list
         """
         self.ensure_one()
-        pricelists = self.env["product.pricelist"]
+        pricelists = self.env["product.pricelist"].sudo()
 
         def check_pricelist(pricelist):
             if show_visible:
@@ -690,7 +691,6 @@ class Website(models.Model):
             pricelists = (
                 pricelists
                 .browse(website_pricelist_ids)
-                .sudo()
                 .filtered(
                     lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
                 )
@@ -710,22 +710,21 @@ class Website(models.Model):
             pricelists |= partner_pricelist
 
         # This method is cached, must not return records! See also #8795
-        # sudo is needed to ensure no records rules are applied during the sorted call,
-        # we only want to reorder the records on hand, not filter them.
-        return pricelists.sudo().sorted().ids
+        return pricelists.sorted().ids
 
+    @api.private
     def get_pricelist_available(self, show_visible=False):
         """Return the list of pricelists that can be used on website for the current user.
         Country restrictions will be detected with GeoIP (if installed).
 
         :param bool show_visible: if True, we don't display pricelist where selectable is False
                                   (Eg: Code promo)
-        :returns: pricelist recordset
+        :returns: sudoed pricelist recordset
         """
         self.ensure_one()
         self = self.with_context(website_id=self.id)  # noqa: PLW0642
 
-        ProductPricelist = self.env["product.pricelist"]
+        ProductPricelist = self.env["product.pricelist"].sudo()
 
         if not self.env["res.groups"]._is_feature_enabled("product.group_product_pricelist"):
             return ProductPricelist  # Skip pricelist computation if pricelists are disabled.
@@ -882,7 +881,7 @@ class Website(models.Model):
         elif available_pricelists := self.get_pricelist_available():
             pricelist_sudo = self.env.user.partner_id.specific_property_product_pricelist
             if pricelist_sudo not in available_pricelists:
-                pricelist_sudo = available_pricelists[0].sudo()
+                pricelist_sudo = available_pricelists[0]
         else:
             pricelist_sudo = ProductPricelistSudo
 
