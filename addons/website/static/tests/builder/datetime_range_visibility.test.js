@@ -2,7 +2,7 @@ import { expect, getFixture, test } from "@odoo/hoot";
 import { markup } from "@odoo/owl";
 import { setElementContent } from "@web/core/utils/html";
 import { setupWebsiteBuilder, defineWebsiteModels } from "./website_helpers";
-import { hideOutOfDatetimeRangeElements } from "@website/utils/misc";
+import { hideOutOfDatetimeRangeElements } from "@website/js/content/visibility";
 
 defineWebsiteModels();
 
