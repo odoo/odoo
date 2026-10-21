@@ -1802,10 +1802,13 @@ class Website(models.Model):
     @api.model
     def image_url(self, record, field, size=None):
         """ Returns a local url that points to the image field of a given browse record. """
+        size = '' if size is None else '/%s' % size
+        url = '/web/image/%s/%s/%s%s' % (record._name, record.id, field, size)
+        if record._name == 'website' and field == 'favicon':
+            return url
         sudo_record = record.sudo()
         sha = hashlib.sha512(str(sudo_record.write_date).encode('utf-8')).hexdigest()[:7]
-        size = '' if size is None else '/%s' % size
-        return '/web/image/%s/%s/%s%s?unique=%s' % (record._name, record.id, field, size, sha)
+        return '%s?unique=%s' % (url, sha)
 
     def get_cdn_url(self, uri):
         self.ensure_one()
