@@ -22,7 +22,7 @@ test("bancontact_pay_failed_to_create_payment: the payment request is refused wi
     expect(await Utils.dialogBody()).toInclude("(ERR: 401)");
 
     await Utils.confirmDialog();
-    expect(Utils.actionState()).toBe("retry");
+    expect(Utils.actionState()).toBe("failed");
 
     await Utils.clickRetryButton();
     expect(await Utils.dialogBody()).toInclude("(ERR: 401)");
@@ -67,7 +67,7 @@ test("bancontact_pay_can_send_request: a sticker handles a single payment at a t
     // Cancelling [C] frees the sticker for [D].
     await Utils.clickPaymentline({ name: Utils.STICKER_1, nth: 3 });
     await Utils.clickCancelButton();
-    expect(Utils.actionState()).toBe("retry");
+    expect(Utils.actionState()).toBe("failed");
 
     await Utils.clickPaymentMethod(Utils.STICKER_1);
     await Utils.clickSendButton();
@@ -78,7 +78,7 @@ test("bancontact_pay_can_send_request: a sticker handles a single payment at a t
     await Utils.clickRetryButton();
     expect(await Utils.dialogBody()).toInclude(STICKER_BUSY);
     await Utils.confirmDialog();
-    expect(Utils.actionState()).toBe("retry");
+    expect(Utils.actionState()).toBe("failed");
 
     // [E] takes the second sticker.
     await Utils.clickPaymentMethod(Utils.STICKER_2, true);
@@ -104,7 +104,7 @@ test("bancontact_pay_can_send_request: a sticker handles a single payment at a t
     await Utils.clickFloatingOrder(order1.getName());
     await Utils.clickPaymentline({ name: Utils.STICKER_2, nth: 5 });
     await Utils.clickCancelButton();
-    expect(Utils.actionState()).toBe("retry");
+    expect(Utils.actionState()).toBe("failed");
 
     await Utils.clickFloatingOrder(order2.getName());
     await Utils.clickPaymentMethod(Utils.STICKER_2);
@@ -117,7 +117,7 @@ test("bancontact_pay_can_send_request: a sticker handles a single payment at a t
     await Utils.clickRetryButton();
     expect(await Utils.dialogBody()).toInclude(STICKER_BUSY);
     await Utils.confirmDialog();
-    expect(Utils.actionState()).toBe("retry");
+    expect(Utils.actionState()).toBe("failed");
 });
 
 test("bancontact_pay_show_qr_code: the QR code popup follows its own payment line", async () => {
@@ -220,7 +220,7 @@ test("bancontact_pay_success_payment: paid orders are notified and validated", a
         await Utils.closeQrPopup();
 
         await Utils.clickCancelButton();
-        expect(Utils.actionState()).toBe("retry");
+        expect(Utils.actionState()).toBe("failed");
 
         await Utils.sendBufferKeys(amount);
         expect(Utils.selectedPaymentline().amount).toBe(`$${amount}.00`);
@@ -340,7 +340,7 @@ test("bancontact_pay_failed_payment: every failure status is reported to the cas
         expect(Utils.actionState()).toBe("waiting_scan");
 
         await Utils.mockCallbackBancontactPay(store, `bancontact_failed_${index}`, status);
-        expect(Utils.actionState()).toBe("retry");
+        expect(Utils.actionState()).toBe("failed");
         expect(Utils.isQrPopupShown()).toBe(false);
 
         const [notification] = Utils.notifications();
@@ -383,7 +383,7 @@ test("bancontact_pay_failed_to_cancel_payment_error_422: the cancellation can be
     expect(await Utils.dialogBody()).toInclude("The customer is currently completing the payment");
     // 'Force Cancel' is the dialog's cancel button.
     await Utils.cancelDialog();
-    expect(Utils.actionState()).toBe("retry");
+    expect(Utils.actionState()).toBe("failed");
     expect(order.payment_ids[0].bancontact_id).toBeEmpty();
 
     // The payment request can be sent again.
@@ -405,7 +405,7 @@ test("bancontact_pay_failed_to_cancel_payment_error_429: other errors cancel sil
 
     // The error is swallowed and the payment is cancelled locally.
     await Utils.clickCancelButton();
-    expect(Utils.actionState()).toBe("retry");
+    expect(Utils.actionState()).toBe("failed");
     expect(order.payment_ids[0].bancontact_id).toBeEmpty();
 
     await Utils.clickRetryButton();

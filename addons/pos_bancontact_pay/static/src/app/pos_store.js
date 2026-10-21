@@ -29,7 +29,7 @@ patch(PosStore.prototype, {
 
         // --- SUCCEEDED ---
         if (bancontact_status === "SUCCEEDED") {
-            paymentline.setPaymentStatus("done");
+            paymentline.payment_status = "done";
             paymentline.qr_code = null;
 
             // Other order selected
@@ -56,10 +56,10 @@ patch(PosStore.prototype, {
 
         // --- FAILED ---
         if (
-            paymentline.payment_status !== "retry" &&
+            paymentline.payment_status !== "failed" &&
             ["AUTHORIZATION_FAILED", "FAILED", "EXPIRED", "CANCELLED"].includes(bancontact_status)
         ) {
-            paymentline.setPaymentStatus("retry");
+            paymentline.payment_status = "failed";
             paymentline.bancontact_id = null;
             paymentline.qr_code = null;
 
