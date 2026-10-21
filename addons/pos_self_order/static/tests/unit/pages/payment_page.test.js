@@ -103,12 +103,12 @@ const setupPaymentPage = async () => {
 };
 
 const clickPaymentMethod = async (paymentMethod) => {
-    const paymentMethodButton = queryOne(`button:text(${paymentMethod.name})`);
+    const paymentMethodButton = queryOne(`button span:text(${paymentMethod.name})`);
     await click(paymentMethodButton);
 };
 
 const clickBackButton = async () => {
-    const backButton = queryOne(`button:text(Back)`);
+    const backButton = queryOne(`button:text(Back to cart)`);
     await click(backButton);
 };
 
@@ -235,12 +235,12 @@ describe("startPayment", () => {
 test("shows Back on method selection and Back with Retry in the footer after a failure", async () => {
     const { paymentExternalQrWithError } = await setupPaymentPage();
 
-    expect(".o_self_footer button:text(Back)").toHaveCount(1);
+    expect(".o_self_footer button:text(Back to cart)").toHaveCount(1);
     expect(".o_self_footer button:text(Retry)").toHaveCount(0);
 
     await clickPaymentMethod(paymentExternalQrWithError);
     await animationFrame();
 
-    expect(".o_self_footer button:text(Back)").toHaveCount(1);
+    expect(".o_self_footer button:text(Back to cart)").toHaveCount(1);
     expect(".o_self_footer button:text(Retry)").toHaveCount(1);
 });

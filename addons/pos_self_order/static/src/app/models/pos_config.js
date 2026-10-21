@@ -12,4 +12,8 @@ patch(PosConfig.prototype, {
             this.self_ordering_service_mode === "dynamic_qr"
         );
     },
+
+    get isSideCategoryLayout() {
+        return this.self_ordering_mode === "kiosk" && this.self_ordering_category_layout === "side";
+    },
 });
