@@ -10,7 +10,7 @@ export class ForcePaymentDialog extends ConfirmationDialog {
     setup() {
         super.setup();
         useEffect(() => {
-            if (["done", "retry"].includes(this.props.line.payment_status)) {
+            if (["done", "failed"].includes(this.props.line.payment_status)) {
                 untrack(() => this.props.close());
             }
         });

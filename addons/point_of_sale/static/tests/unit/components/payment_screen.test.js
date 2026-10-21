@@ -165,15 +165,15 @@ test("force done dialog closes once the payment ends", async () => {
         props: { orderUuid: order.uuid },
     });
     const { data: line } = order.addPaymentline(terminal);
-    line.setPaymentStatus("waiting");
+    line.payment_status = "waiting";
 
     comp.sendForceDone(line);
     await animationFrame();
-    line.setPaymentStatus("waitingCard");
+    line.payment_status = "waiting_card";
     await animationFrame();
     expect(".modal").toHaveCount(1);
 
-    line.setPaymentStatus("done");
+    line.payment_status = "done";
     await animationFrame();
     expect(".modal").toHaveCount(0);
 });
@@ -186,7 +186,7 @@ test("force done dialog on a payment already done", async () => {
         props: { orderUuid: order.uuid },
     });
     const { data: line } = order.addPaymentline(terminal);
-    line.setPaymentStatus("done");
+    line.payment_status = "done";
 
     comp.sendForceDone(line);
     await animationFrame();
