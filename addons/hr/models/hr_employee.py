@@ -2898,8 +2898,8 @@ class HrEmployee(models.Model):
         for i in range(len(employee_versions) - 1):
             current_version = employee_versions[i]
             next_version = employee_versions[i + 1]
-            current_date_start = max(current_version.date_version, current_version.contract_date_start or date.min)
-            current_date_end = min(next_version.date_version + relativedelta(days=-1), current_version.contract_date_end or date.max)
+            current_date_start = current_version.date_start
+            current_date_end = current_version.date_end
             if not current_version.job_id:
                 if interval_date_start:
                     previous_version = employee_versions[i - 1]
@@ -2923,12 +2923,12 @@ class HrEmployee(models.Model):
 
         last_version = employee_versions[-1]
         if last_version.job_id:
-            current_date_start = max(last_version.date_version, last_version.contract_date_start or date.min)
+            current_date_start = last_version.date_start
             res.append({
                 'id': last_version.id,
                 'job_title': last_version.job_id.name,
                 'date_start': interval_date_start or current_date_start,
-                'date_end': last_version.contract_date_end or False,
+                'date_end': last_version.date_end,
             })
         elif interval_date_start:
             previous_version = employee_versions[-2]
