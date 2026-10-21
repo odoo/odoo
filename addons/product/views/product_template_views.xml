@@ -190,6 +190,75 @@
         </field>
     </record>
 
+    <record id="product_template_action_create_from_help" model="ir.actions.act_window">
+        <field name="name">Create a product</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="product_template_action_import_file" model="ir.actions.client">
+        <field name="name">Import File</field>
+        <field name="tag">import</field>
+        <field name="params" eval="{'active_model': 'product.template'}"/>
+    </record>
+
+    <record id="product_template_view_help_sellable" model="ir.ui.view">
+        <field name="name">product.template.view.help.sellable</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <help>
+                <p>Create one from scratch, or use one of the templates below</p>
+                <div class="o_product_help_tiles row row-cols-2 row-cols-sm-3 g-3 justify-content-center mx-auto" style="max-width: 900px;">
+                    <div class="col">
+                        <a role="button"
+                            name="%(product_template_action_create_from_help)d" type="action"
+                            context="{'default_type': 'consu'}"
+                            class="btn btn-outline-secondary d-flex flex-column align-items-center text-center gap-1 p-3 h-100 w-100">
+                            <i class="oi oi-lg mb-1" data-icon="package_2"/>
+                            <span class="fw-bold">Goods</span>
+                            <span class="small text-muted">Physical products you can stock and sell</span>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a role="button"
+                            name="%(product_template_action_create_from_help)d" type="action"
+                            context="{'default_type': 'service'}"
+                            class="btn btn-outline-secondary d-flex flex-column align-items-center text-center gap-1 p-3 h-100 w-100">
+                            <i class="oi oi-lg mb-1" data-icon="headphones"/>
+                            <span class="fw-bold">Services</span>
+                            <span class="small text-muted">Time or expertise provided to client, like consulting, installation, support.</span>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a role="button"
+                            name="%(product_template_action_create_from_help)d" type="action"
+                            context="{'default_type': 'combo'}"
+                            class="btn btn-outline-secondary d-flex flex-column align-items-center text-center gap-1 p-3 h-100 w-100">
+                            <i class="oi oi-lg mb-1" data-icon="widgets"/>
+                            <span class="fw-bold">Combo</span>
+                            <span class="small text-muted">A group of products sold together as a single offering</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="o_product_help_tiles_secondary row row-cols-2 row-cols-sm-3 g-3 justify-content-center mx-auto mt-0" style="max-width: 900px;"/>
+                <div class="d-flex align-items-center gap-3 my-3 mx-auto" style="max-width: 300px;">
+                    <hr class="flex-grow-1 my-0"/>
+                    <span class="text-muted small text-uppercase">Or</span>
+                    <hr class="flex-grow-1 my-0"/>
+                </div>
+                <div class="o_product_help_import_links d-flex justify-content-center align-items-center flex-wrap gap-2">
+                    <a role="button"
+                        name="%(product_template_action_import_file)d" type="action"
+                        class="d-inline-flex align-items-center gap-1 text-decoration-none">
+                        <i class="oi" data-icon="upload"/>
+                        <span>Import File</span>
+                    </a>
+                </div>
+            </help>
+        </field>
+    </record>
+
     <record id="product_template_view_activity" model="ir.ui.view">
         <field name="name">product.template.activity</field>
         <field name="model">product.template</field>
