@@ -16,7 +16,7 @@ class WebsiteSaleComboConfiguratorController(SaleComboConfiguratorController, We
         replica=True,
     )
     def website_sale_combo_configurator_get_data(self, *args, **kwargs):
-        self._populate_currency_and_pricelist(kwargs)
+        self._populate_currency(kwargs)
         request.update_context(display_default_code=False)  # Hide internal product reference
         return super().sale_combo_configurator_get_data(*args, **kwargs)
 
@@ -28,8 +28,13 @@ class WebsiteSaleComboConfiguratorController(SaleComboConfiguratorController, We
         replica=True,
     )
     def website_sale_combo_configurator_get_price(self, *args, **kwargs):
-        self._populate_currency_and_pricelist(kwargs)
+        self._populate_currency(kwargs)
         return super().sale_combo_configurator_get_price(*args, **kwargs)
+
+    def _get_pricelist(self, pricelist_id):
+        if request.is_frontend:
+            return request.pricelist.with_context(self.env.context)
+        return super()._get_pricelist(pricelist_id)
 
     def _get_combo_item_data(
         self, combo, combo_item, selected_combo_item, date, currency, pricelist, **kwargs
