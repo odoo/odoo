@@ -84,6 +84,29 @@ class HrExpense(models.Model):
             expenses.analytic_distribution = {analytic_account_sudo.id: 100}
         return super()._do_approve()
 
+    def _create_reinvoice_sale_order_line(self):
+        expenses = self.filtered(lambda e: e.sale_order_id and not e.sale_order_line_id)
+        virtual_lines = self.env['account.move.line']
+        for expense in expenses:
+            virtual_lines |= self.env['account.move.line'].new({
+                'move_id': expense.account_move_id.id,
+                'name': expense._get_move_line_name(),
+                'product_id': expense.product_id.id,
+                'product_uom_id': expense.product_uom_id.id,
+                'quantity': 1.0,
+                'balance': expense.untaxed_amount,
+                'analytic_distribution': expense.analytic_distribution,
+                'expense_id': expense.id,
+            })
+        analytic_line_vals = []
+        for move_line in virtual_lines:
+            analytic_line_vals += move_line._prepare_analytic_lines()
+        if analytic_line_vals:
+            self.check_access('write')
+            self.env['account.analytic.line'].sudo().with_context(
+                skip_analytic_sync=True
+            ).create(analytic_line_vals)
+
     def action_open_sale_order(self):
         self.ensure_one()
         return {
