@@ -53,10 +53,10 @@ test("isProcessing", async () => {
 
     const processingStatuses = [
         "waiting",
-        "waitingCancel",
-        "waitingCard",
-        "waitingScan",
-        "waitingCapture",
+        "waiting_cancel",
+        "waiting_card",
+        "waiting_scan",
+        "waiting_capture",
     ];
 
     for (const status of processingStatuses) {
@@ -80,16 +80,16 @@ test("handlePaymentResponse", async () => {
     const paymentline = createPaymentLine(store, order, card);
 
     // Successful
-    paymentline.payment_status = "waitingCard";
+    paymentline.payment_status = "waiting_card";
     const response = paymentline.handlePaymentResponse(true);
     expect(response).toBe(true);
     expect(paymentline.payment_status).toBe("done");
 
     // Failed
-    paymentline.payment_status = "waitingCard";
+    paymentline.payment_status = "waiting_card";
     const responseFail = paymentline.handlePaymentResponse(false);
     expect(responseFail).toBe(false);
-    expect(paymentline.payment_status).toBe("retry");
+    expect(paymentline.payment_status).toBe("failed");
 });
 
 test("handlePaymentCancelResponse", async () => {
@@ -99,28 +99,28 @@ test("handlePaymentCancelResponse", async () => {
     const paymentline = createPaymentLine(store, order, card);
 
     // Successful
-    paymentline.payment_status = "waitingCancel";
+    paymentline.payment_status = "waiting_cancel";
     const response = paymentline.handlePaymentCancelResponse(true);
     expect(response).toBe(true);
-    expect(paymentline.payment_status).toBe("retry");
+    expect(paymentline.payment_status).toBe("failed");
 
     // Failed - Terminal
     card.payment_method_type = "terminal";
-    paymentline.payment_status = "waitingCancel";
+    paymentline.payment_status = "waiting_cancel";
     const responseFailTerminal = paymentline.handlePaymentCancelResponse(false);
     expect(responseFailTerminal).toBe(false);
-    expect(paymentline.payment_status).toBe("waitingCard");
+    expect(paymentline.payment_status).toBe("waiting_card");
 
     // Failed - External QR
     card.payment_method_type = "external_qr";
-    paymentline.payment_status = "waitingScan";
+    paymentline.payment_status = "waiting_scan";
     const responseFailNonTerminal = paymentline.handlePaymentCancelResponse(false);
     expect(responseFailNonTerminal).toBe(false);
-    expect(paymentline.payment_status).toBe("waitingScan");
+    expect(paymentline.payment_status).toBe("waiting_scan");
 
     // Failed - Other
     card.payment_method_type = "other";
-    paymentline.payment_status = "waitingCancel";
+    paymentline.payment_status = "waiting_cancel";
     const responseFailOther = paymentline.handlePaymentCancelResponse(false);
     expect(responseFailOther).toBe(false);
     expect(paymentline.payment_status).toBe("waiting");
@@ -160,7 +160,7 @@ test("forceCancel", async () => {
     const paymentline = createPaymentLine(store, order, card, data);
 
     paymentline.forceCancel();
-    expect(paymentline.payment_status).toBe("retry");
+    expect(paymentline.payment_status).toBe("failed");
 });
 
 test("canBeAdjusted", async () => {
@@ -293,12 +293,12 @@ describe("setAmount", () => {
             amount: 0,
             foreign_currency_id: xta.id,
         });
-        line.setPaymentStatus("pending");
+        line.payment_status = "pending";
 
         // Exactly the 9.10 Ⓐ due, typed while the terminal payment is pending:
         // 136.50 $ converted, booked as the 136.57 $ due
         line.setAmount(9.1, xta);
-        line.setPaymentStatus("done");
+        line.payment_status = "done";
 
         expect(line.amount).toBe(136.57);
         expect(order.remainingDue).toBe(0);
