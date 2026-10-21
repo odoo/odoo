@@ -4,7 +4,7 @@ import {
     getClosestLiEls,
     unhideConditionalElements,
     hideOutOfDatetimeRangeElements,
-} from "@website/utils/misc";
+} from "@website/js/content/visibility";
 
 document.addEventListener("DOMContentLoaded", () => {
     // Transfer cookie/session data as HTML element's attributes so that CSS

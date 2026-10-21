@@ -324,7 +324,7 @@
             'website/static/src/components/location_selector/**/*',
         ],
         'web.assets_frontend_minimal': [
-            'website/static/src/utils/misc.js',
+            'website/static/src/js/content/visibility.js',
             'website/static/src/js/content/inject_dom.js',
             'website/static/src/js/content/auto_hide_menu.js',
             'website/static/src/js/content/redirect.js',
@@ -434,6 +434,7 @@
             'web/static/src/public/lazyloader.js',
             'web/static/src/public/public_root.js',
             'website/static/lib/multirange/*.js',
+            'website/static/src/js/content/visibility.js',
             'website/static/src/js/content/auto_hide_menu.js',
             'website/static/src/core/**/*',
             'website/static/src/services/google_maps_service.js',
