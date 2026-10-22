@@ -1412,12 +1412,15 @@ class HrLeaveAllocation(models.Model):
         self.ensure_one()
         res = super()._track_template_parameters(tracked_fields)
         if 'state' in tracked_fields and self.state == 'validate':
-            subtype = self.work_entry_type_id.allocation_notif_subtype_id or self.env.ref('hr_holidays.mt_leave_allocation')
+            subtype = (
+                self.work_entry_type_id.allocation_notif_subtype_id
+                or self.env.ref('hr_holidays.mt_leave_allocation', raise_if_not_found=False)
+            )
             if self.employee_id:
                 partner = self.employee_id.work_contact_id or self.employee_id.user_id.partner_id
             res['state'] = (self.env.ref('hr_holidays.mail_template_allocation_confirmed'), {
                 'auto_delete_keep_log': False,
-                'subtype_id': subtype.id,
+                'subtype_id': subtype.id if subtype else False,
                 'email_layout_xmlid': 'mail.mail_notification_layout',
                 'partner_ids': partner.ids if partner else [],
             })
