@@ -244,13 +244,28 @@ class TestAccountPayment(AccountPaymentCommon):
         )
 
     def test_prevent_unlink_apml_with_active_provider(self):
-        """ Deleting an account.payment.method.line that is related to a provider in 'test' or 'enabled' state
-        should raise an error.
         """
+        Deleting an account.payment.method.line that has an active provider should raise errors.
+        """
+        payment_method_ids = set(self.dummy_provider.journal_id.inbound_payment_method_line_ids)
+        with self.assertRaises(UserError):
+            self.dummy_provider.journal_id.inbound_payment_method_line_ids.unlink()
+        self.provider.active = False
+        self.dummy_provider.journal_id.inbound_payment_method_line_ids.unlink()
+        self.assertFalse(set(self.dummy_provider.journal_id.inbound_payment_method_line_ids) & payment_method_ids)
+
+    def test_allow_unlink_apml_with_uninstalled_provider(self):
+        """
+        It should be possible to delete account.payment.method.line from uninstalled payment provider.
+        """
+        payment_method_ids = set(self.dummy_provider.journal_id.inbound_payment_method_line_ids)
         self.assertFalse(self.dummy_provider.is_live)
         self.dummy_provider.module_state = "installed"
         with self.assertRaises(UserError):
             self.dummy_provider.journal_id.inbound_payment_method_line_ids.unlink()
+        self.dummy_provider.module_state = "to remove"
+        self.dummy_provider.journal_id.inbound_payment_method_line_ids.unlink()
+        self.assertFalse(set(self.dummy_provider.journal_id.inbound_payment_method_line_ids) & payment_method_ids)
 
     def test_provider_journal_assignation(self):
         """ Test the computation of the 'journal_id' field and so, the link with the accounting side. """
