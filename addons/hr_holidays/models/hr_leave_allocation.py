@@ -1154,8 +1154,12 @@ class HrLeaveAllocation(models.Model):
 
     def _track_log_get_default_subtype(self, track_init_values):
         if 'state' in track_init_values and self.state == 'validate':
-            allocation_notif_subtype_id = self.work_entry_type_id.allocation_notif_subtype_id
-            return allocation_notif_subtype_id or self.env.ref('hr_holidays.mt_leave_allocation')
+            allocation_notif_subtype_id = (
+                self.work_entry_type_id.allocation_notif_subtype_id
+                or self.env.ref('hr_holidays.mt_leave_allocation', raise_if_not_found=False)
+            )
+            if allocation_notif_subtype_id:
+                return allocation_notif_subtype_id
         return super()._track_log_get_default_subtype(track_init_values)
 
     def message_subscribe(self, partner_ids=None, subtype_ids=None):
