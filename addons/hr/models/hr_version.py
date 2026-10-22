@@ -147,7 +147,7 @@ class HrVersion(models.Model):
                 ('country_id', '=', False),
                 ('country_id', '=', company_country_id)
         ]""")
-    tz = fields.Selection(_tz_get, string='Timezone', required=True, default=lambda self: self.env.context.get('tz') or self.env.user.tz or 'UTC')
+    tz = fields.Selection(_tz_get, string='Timezone', required=True, compute='_compute_tz', store=True, readonly=False)
 
     # Contract Information
     contract_date_start = fields.Date('Contract Start Date', tracking=1, groups="hr.group_hr_user")
@@ -216,6 +216,18 @@ class HrVersion(models.Model):
         for version in self:
             if version.employee_id:
                 version.company_id = version.employee_id.company_id
+
+    def _get_default_tz(self, company):
+        return company.tz or self.env.context.get('tz') or self.env.user.tz or 'UTC'
+
+    @api.depends('company_id')
+    def _compute_tz(self):
+        # A new version takes the timezone of its company (see also :meth:`create`, as the timezone is required and
+        # cannot be precomputed). Once created, its timezone is kept: moving it to another company sets the one of
+        # the new company (see :meth:`_get_company_change_values`)
+        for version in self:
+            if not version.id or not version.tz:
+                version.tz = self._get_default_tz(version.company_id)
 
     @api.depends('work_location_id')
     def _compute_address_id(self):
@@ -387,6 +399,15 @@ class HrVersion(models.Model):
                 contract_vals = Version.get_values_from_contract_template(Version.browse(vals['contract_template_id']))
                 # take vals from template, but priority given to the original vals
                 vals.update({**contract_vals, **vals})
+            if not vals.get('tz'):
+                # the timezone of the company of the version, not of the current company (see _compute_tz)
+                if vals.get('company_id'):
+                    company = self.env['res.company'].browse(vals['company_id'])
+                elif vals.get('employee_id'):
+                    company = self.env['hr.employee'].browse(vals['employee_id']).company_id
+                else:
+                    company = self.env.company
+                vals['tz'] = self._get_default_tz(company)
 
         if self.env.context.get('import_file'):
             new_vals_list = []
