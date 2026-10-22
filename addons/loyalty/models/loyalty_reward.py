@@ -270,6 +270,7 @@ class LoyaltyReward(models.Model):
             elif reward.program_type == "ewallet":
                 reward_string = reward.env._("eWallet")
             elif reward.reward_type == "product":
+                max_product_in_description = 5
                 products = reward.reward_product_ids
                 if len(products) == 0:
                     reward_string = reward.env._("Free Product")
@@ -280,12 +281,32 @@ class LoyaltyReward(models.Model):
                             display_default_code=False
                         ).display_name,
                     )
+<<<<<<< 00fd0bcc2be5cd0d30513f2bac648612f88b4793
                 else:
                     reward_string = reward.env._(
+||||||| e620d446bfc8d9b6a833a38b62a2f99319cc04f2
+                else:
+                    reward_string = _(
+=======
+                elif len(products) <= max_product_in_description:
+                    reward_string = _(
+>>>>>>> d5f1ce85fa0ace125cdc39704819c436e03c0f03
                         "Free Product - [%s]",
                         ", ".join(
                             products.with_context(display_default_code=False).mapped("display_name")
                         ),
+                    )
+                else:
+                    # Avoid huge description: brings no value on SOL and causes
+                    # `psycopg2.errors.ProgramLimitExceeded` error if too long
+                    # as this description will be used for the name of the
+                    # discount product created for this reward, which is indexed
+                    reward_string = _(
+                        "Free Product - [%(products)s, and %(count)s more]",
+                        products=', '.join(
+                            products[:max_product_in_description].with_context(display_default_code=False).mapped('display_name')
+                        ),
+                        count=len(products) - max_product_in_description,
                     )
             elif reward.reward_type == "discount":
                 format_string = "%(amount)g %(symbol)s"
