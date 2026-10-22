@@ -253,6 +253,50 @@ test("User set connections shape color don't update when neighbor background col
     expect(shapeData.colors.c5).toBe(HEX_BLUE);
 });
 
+test("Connections shape keeps its original color when dropped on an empty page", async () => {
+    const originalColor = "#7145ab";
+    const { waitSidebarUpdated } = await setupHTMLBuilder("", {
+        styleContent: getShapeTestCSS(),
+        snippets: {
+            snippet_groups: [
+                `<div name="A" data-oe-snippet-id="123" data-o-snippet-group="a">
+                    <section data-snippet="s_snippet_group">
+                    </section>
+                </div>`,
+            ],
+            snippet_structure: [
+                getSnippetStructure({
+                    name: "Test",
+                    groupName: "a",
+                    content: `
+                        <section class="s_test"
+                                data-snippet="s_test"
+                                data-oe-shape-data='{"shape":"html_builder/Connections/01","colors":{"c5":"${originalColor}"}}'>
+                            <div class="o_we_shape o_html_builder_Connections_01">
+                            </div>
+                            Test
+                        </section>`,
+                }),
+            ],
+        },
+    });
+
+    await contains("#blocks-tab").click();
+    const { moveTo, drop } = await contains(
+        ".o-snippets-menu #snippet_groups .o_snippet_thumbnail"
+    ).drag();
+    await moveTo(":iframe .oe_drop_zone");
+    await drop();
+    await confirmAddSnippet();
+    await waitSidebarUpdated();
+
+    expect(":iframe [data-snippet]").toHaveCount(1);
+    const droppedSnippetEl = queryOne(":iframe .s_test");
+    const droppedShapeData = JSON.parse(droppedSnippetEl.dataset.oeShapeData);
+    expect(droppedShapeData.colors.c5).toBe(originalColor);
+    expect(droppedShapeData.selectedColor).toBe(false);
+});
+
 test("Connections shape color updates when snippet is dropped next to it", async () => {
     const { waitSidebarUpdated } = await setupHTMLBuilder(
         `
