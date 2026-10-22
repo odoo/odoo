@@ -398,9 +398,9 @@ def html_normalize(src, filter_callback=None, output_method="html"):
     for el in doc.iter(tag=etree.Element):
         tag_quote(el)
 
-    serialized = html.tostring(doc, method=output_method)
-    serialized = serialized.replace(b'--!>', b'-->')
-    serialized = re.sub(rb'(<!-->|<!--->)', b'<!-- -->', serialized)
+    serialized = html.tostring(doc, encoding='unicode', method=output_method)
+    serialized = serialized.replace('--!>', '-->')
+    serialized = re.sub(r'(<!-->|<!--->)', '<!-- -->', serialized)
     doc = html.fromstring(serialized)
 
     if filter_callback:
