@@ -72,7 +72,7 @@ const NOT_A_NUMBER = /[^\d]/g;
  * @typedef {((root: Node) => void)[]} on_will_merge_adjacent_siblings_handlers
  * @typedef {((root: Node) => void)[]} on_merged_adjacent_siblings_handlers
  *
- * @typedef {((node: Node, options: { applyStyle: boolean, formatProps: object, formatSpec: FormatSpec }) => Node | undefined)[]} formattable_node_providers
+ * @typedef {((node: Node, options: { applyStyle: boolean, formatProps: object, formatSpec: FormatSpec }) => Node | undefined)[]} format_target_providers
  * @typedef {((selection: EditorSelection) => boolean | undefined)[]} can_format_content_predicates
  * @typedef {((className: string, targetClassName?: string) => boolean | undefined)[]} is_format_class_predicates
  * @typedef {((node: Node) => boolean | undefined)[]} can_remove_format_predicates
@@ -477,7 +477,7 @@ export class FormatPlugin extends Plugin {
     }
 
     /**
-     * Returns the element a `formattable_node_providers` redirects the format
+     * Returns the element a `format_target_providers` redirects the format
      * of the given node to, if that element can be formatted.
      *
      * @param {Node} node
@@ -488,7 +488,7 @@ export class FormatPlugin extends Plugin {
      * @returns {Node | undefined}
      */
     getFormatTarget(node, formatSpec, { applyStyle, formatProps } = {}) {
-        for (const provider of this.getResource("formattable_node_providers")) {
+        for (const provider of this.getResource("format_target_providers")) {
             const target = provider(node, { applyStyle, formatProps, formatSpec });
             if (target) {
                 return this.dependencies.properties.get(target, "formattable", true)

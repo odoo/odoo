@@ -139,7 +139,7 @@ export class TablePlugin extends Plugin {
 
         /** Providers */
         expandable_toolbar_namespaces_providers: "table",
-        formattable_node_providers: (node, { applyStyle, formatSpec }) => {
+        format_target_providers: (node, { applyStyle, formatSpec }) => {
             const formatName = formatSpec.id;
             if (formatName !== "color" && formatName !== "backgroundColor") {
                 return;

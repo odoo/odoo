@@ -237,7 +237,7 @@ export class ListPlugin extends Plugin {
         },
 
         /** Providers */
-        formattable_node_providers: (node, { formatProps, formatSpec }) => {
+        format_target_providers: (node, { formatProps, formatSpec }) => {
             if (!LIST_ITEM_FORMATS.includes(formatSpec.id) || isColorGradient(formatProps?.color)) {
                 return;
             }
