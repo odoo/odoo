@@ -15,7 +15,7 @@ class AnimatedNumberOptionPlugin extends Plugin {
         so_content_addition_selectors: [ANIMATED_NUMBER_SELECTOR],
         is_unremovable_selectors: `${DISPLAY_SELECTOR}, ${VALUE_SELECTOR}`,
         can_format_content_predicates: this.canFormatContent.bind(this),
-        formattable_node_providers: this.getStyleTargetElement.bind(this),
+        format_target_providers: this.getStyleTargetElement.bind(this),
         properties: [
             {
                 predicate: (node) => closestElement(node, VALUE_SELECTOR),

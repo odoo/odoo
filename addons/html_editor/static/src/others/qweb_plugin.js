@@ -85,7 +85,7 @@ export class QWebPlugin extends Plugin {
         ],
 
         /** Providers */
-        formattable_node_providers: (node) => closestElement(node, PROTECTED_QWEB_SELECTOR),
+        format_target_providers: (node) => closestElement(node, PROTECTED_QWEB_SELECTOR),
 
         system_attributes: QWEB_DATA_ATTRIBUTES,
     };

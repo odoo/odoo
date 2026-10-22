@@ -237,7 +237,7 @@ export class ListPlugin extends Plugin {
         },
 
         /** Providers */
-        formattable_node_providers: (node, { formatProps, formatSpec }) => {
+        format_target_providers: (node, { formatProps, formatSpec }) => {
             const li = closestElement(
                 node,
                 (node) => isListItem(node) || isHeadingRelatedElement(node)
