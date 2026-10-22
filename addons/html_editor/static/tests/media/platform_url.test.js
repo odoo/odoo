@@ -1,9 +1,10 @@
 import { describe, expect, mockFetch, test } from "@odoo/hoot";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
+import { VIDEO_URLS } from "../_helpers/video";
 
 for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
     describe(platform, () => {
-        for (const [type, url] of Object.entries(platformClass.exampleUrls)) {
+        for (const [type, url] of Object.entries(VIDEO_URLS[platform])) {
             test(`"${type}" URL should be accepted`, async () => {
                 mockFetch(() => '{"data": "mockFetch api result data"}');
                 const urlMatch = platformClass.isValidVideoUrl(url);
@@ -44,7 +45,7 @@ for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
 test("vimeo: autoplaying videos disable autopause", async () => {
     mockFetch(() => '{"data": "mockFetch api result data"}');
     const Vimeo = PLATFORMS.vimeo;
-    const urlMatch = Vimeo.isValidVideoUrl(Vimeo.exampleUrls.base);
+    const urlMatch = Vimeo.isValidVideoUrl(VIDEO_URLS.vimeo.base);
     expect(Vimeo.getVideoUrlData(urlMatch).embedUrl).not.toInclude("autopause");
     // Disabling autopause allows several autoplaying Vimeo videos on a page
     // (e.g. background videos) to play simultaneously.
@@ -58,8 +59,8 @@ test("vimeo: the privacy hash of unlisted videos is kept", async () => {
     mockFetch(() => '{"data": "mockFetch api result data"}');
     const Vimeo = PLATFORMS.vimeo;
     const urls = [
-        Vimeo.exampleUrls.unlisted,
-        Vimeo.exampleUrls.embedUnlisted,
+        VIDEO_URLS.vimeo.unlisted,
+        VIDEO_URLS.vimeo.embedUnlisted,
         "https://vimeo.com/795669787/0763fdb816#t=10",
     ];
     for (const url of urls) {
@@ -92,7 +93,7 @@ test("vimeo: the start time is kept", async () => {
 test("vimeo: do not track is always enabled", async () => {
     mockFetch(() => '{"data": "mockFetch api result data"}');
     const Vimeo = PLATFORMS.vimeo;
-    const urlMatch = Vimeo.isValidVideoUrl(Vimeo.exampleUrls.base);
+    const urlMatch = Vimeo.isValidVideoUrl(VIDEO_URLS.vimeo.base);
     expect(Vimeo.getVideoUrlData(urlMatch).embedUrl).toInclude("dnt=1");
     expect(Vimeo.getVideoUrlData(urlMatch, { autoplay: true }).embedUrl).toInclude("dnt=1");
 });
