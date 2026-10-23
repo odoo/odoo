@@ -12,7 +12,7 @@ export class PaymentAdyen extends PaymentInterface {
         super.setup(...arguments);
         this.paymentLineResolvers = {};
         this.connectWebSocket("ADYEN_LATEST_RESPONSE", ({ payment_method_id }) => {
-            if (!this.pos.getPendingPaymentLine("adyen")) {
+            if (!this.pendingAdyenline()) {
                 return;
             }
             const paymentMethod = this.pos.models["pos.payment.method"].get(payment_method_id);
@@ -34,7 +34,7 @@ export class PaymentAdyen extends PaymentInterface {
     }
 
     pendingAdyenline() {
-        return this.pos.getPendingPaymentLine("adyen");
+        return this.pos.getProcessingPaymentLine("adyen");
     }
 
     sendPaymentAdjust(uuid) {
@@ -395,8 +395,7 @@ export class PaymentAdyen extends PaymentInterface {
             (line) =>
                 line.payment_method_id.id === this.payment_method_id.id &&
                 line.terminalServiceId === header.ServiceID &&
-                !line.isDone() &&
-                line.payment_status !== "failed"
+                line.isProcessing
         );
     }
     isPaymentSuccessful(header, response, line = this.pendingAdyenline()) {

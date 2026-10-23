@@ -92,7 +92,7 @@ export class PosPayment extends Base {
             // due in the POS currency: the converted amount can be a few cents off.
             // A pending line is not counted yet in the remaining nor in the amount paid.
             // A line of 0 in the foreign currency stays at 0 in the POS currency.
-            const isDone = this.isDone();
+            const isDone = this.isSettled;
             const remaining =
                 order.getRemainingDueCurrency(currency) - (isDone ? 0 : this.amount_currency);
             if (this.amount_currency && currency.isZero(remaining)) {
@@ -109,28 +109,40 @@ export class PosPayment extends Base {
         return this.amount || 0;
     }
 
-    isDone() {
-        return this.payment_status ? this.payment_status === "done" : true;
+    get isSettled() {
+        return !this.payment_status || this.payment_status === "done";
     }
 
-    isProcessing() {
-        return this.payment_status
-            ? [
-                  "waiting",
-                  "waiting_cancel",
-                  "waiting_card",
-                  "waiting_scan",
-                  "waiting_capture",
-              ].includes(this.payment_status)
-            : false;
+    get isProcessing() {
+        return [
+            "waiting",
+            "waiting_cancel",
+            "waiting_card",
+            "waiting_scan",
+            "waiting_capture",
+            "unknown",
+        ].includes(this.payment_status);
     }
 
     isForceDoneAllowed() {
         return true;
     }
 
-    isElectronic() {
-        return Boolean(this.payment_status);
+    get isCancellable() {
+        return (
+            Boolean(this.payment_interface) &&
+            ["waiting", "waiting_card", "waiting_scan", "waiting_capture", "unknown"].includes(
+                this.payment_status
+            )
+        );
+    }
+
+    get isDeletable() {
+        return !["done", "waiting_cancel"].includes(this.payment_status);
+    }
+
+    get isAmountEditable() {
+        return !this.payment_status || ["pending", "failed"].includes(this.payment_status);
     }
 
     // ----- Payment Request -----
@@ -178,7 +190,7 @@ export class PosPayment extends Base {
 
     // ----- Payment Force State -----
     forceDone() {
-        if (this.isDone()) {
+        if (this.isSettled) {
             return;
         }
         this.payment_interface?.onForceDone();
@@ -187,7 +199,7 @@ export class PosPayment extends Base {
     }
 
     forceCancel() {
-        if (this.isDone()) {
+        if (this.isSettled) {
             return;
         }
         this.payment_status = "failed";

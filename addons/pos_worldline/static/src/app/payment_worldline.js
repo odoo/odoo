@@ -51,7 +51,7 @@ export class PaymentWorldline extends PaymentInterface {
     }
 
     _isPending(paymentLine) {
-        return !paymentLine.isDone() && paymentLine.payment_status !== "failed";
+        return paymentLine.isProcessing;
     }
 
     async sendPaymentRequest(line) {
