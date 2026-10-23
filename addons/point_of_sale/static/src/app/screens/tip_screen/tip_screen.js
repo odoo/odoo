@@ -134,16 +134,8 @@ export class TipScreen extends Component {
         await this.pos.setTip(amount);
         order.state = "paid";
         await this.adjustableTipLine.adjustAmount(amount);
-
-        const serializedTipLine = order.getSelectedOrderline().serializeForORM();
-        order.getSelectedOrderline().delete();
-        delete serializedTipLine["record_dependencies"];
-        delete serializedTipLine["relations_uuid_mapping"];
-        const serverTipLine = await this.pos.data.create("pos.order.line", [serializedTipLine]);
-        await this.pos.data.write("pos.order", [serverId], {
-            is_tipped: true,
-            tip_amount: serverTipLine[0].priceIncl,
-        });
+        this.pos.addPendingOrder([order.id]);
+        await this.pos.syncAllOrders({ orders: [order] });
 
         this.goNextScreen();
     }

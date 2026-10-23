@@ -219,12 +219,33 @@ class PosOrder(models.Model):
                 "to_invoice": False,
             })
 
+    def _is_tip_after_payment(self, order):
+        """A tip settled after payment only adds tip lines and raises existing payments by their total,
+        it is accepted even if the receipt was already printed."""
+        self.ensure_one()
+        if not (self.config_id.set_tip_after_payment and not self.is_tipped and order.get('is_tipped')):
+            return False
+        lines = order.get('lines') or []
+        payments = order.get('payment_ids') or []
+        if not lines or not payments or any(line[0] != Command.CREATE or line[2].get('product_id') != self.config_id.tip_product_id.id for line in lines):
+            return False
+        increase = 0
+        for command in payments:
+            payment = self.payment_ids.filtered(lambda p: p.id == command[1])
+            if command[0] != Command.UPDATE or not payment or command[2].get('payment_method_id') != payment.payment_method_id.id:
+                return False
+            increase += command[2].get('amount', 0) - payment.amount
+        tip = sum(line[2].get('price_subtotal_incl', 0) for line in lines)
+        return self.currency_id.compare_amounts(increase, tip) == 0
+
     def process_saved_payments(self, order, existing_order):
         """This will process and save payment related changes by ensuring necessary updates are performed on UI"""
         # don't directly write the order - on continuing from feedback screen it syncs with wrong amounts
         if order.get('partner_id'):
             self.update_order_partner(order)
             existing_order.write({'partner_id': order.get('partner_id'), 'to_invoice': order.get('to_invoice', False)})
+        if order.get('is_tipped') and not existing_order.is_tipped:
+            existing_order.write({'is_tipped': True, 'tip_amount': order.get('tip_amount')})
         # payments
         if order.get('payment_ids'):
             self._update_lines(order, existing_order, ['lines', 'payment_ids'])
@@ -615,7 +636,7 @@ class PosOrder(models.Model):
                     raise UserError(_('The paid amount is different from the total amount of the order.'))
                 if totally_paid_or_more > 0 and order.state == 'paid':
                     list_line.append(_("Warning, the paid amount is higher than the total amount. (Difference: %s)", formatLang(self.env, order.amount_paid - order.amount_total, currency_obj=order.currency_id)))
-                if order.nb_print > 0 and any(command[0] in [0, 1] and command[2].get('payment_status') and command[2]['payment_status'] != 'cancelled' for command in vals.get('payment_ids')):
+                if order.nb_print > 0 and not self.env.context.get('pos_tip_after_payment') and any(command[0] in [0, 1] and command[2].get('payment_status') and command[2]['payment_status'] != 'cancelled' for command in vals.get('payment_ids')):
                     raise UserError(_('You cannot change the payment of a printed order.'))
 
         if len(list_line) > 0:
@@ -987,8 +1008,9 @@ class PosOrder(models.Model):
                 # In theory, this situation is unintended
                 # In practice it can happen when "Tip later" option is used
                 # This will update the order if edited after payent from UI.
-                if existing_order.state == "paid" and not existing_order.nb_print and not existing_order.account_move:
-                    self.process_saved_payments(order, existing_order)
+                tip_after_payment = existing_order._is_tip_after_payment(order)
+                if existing_order.state == "paid" and not existing_order.account_move and (not existing_order.nb_print or tip_after_payment):
+                    self.process_saved_payments(order, existing_order.with_context(pos_tip_after_payment=tip_after_payment))
                 order_ids.append(existing_order.id)
                 _logger.info("PoS synchronisation #%d order %s sync ignored for existing PoS order %s (state: %s)", sync_token, order_log_name, existing_order, existing_order.state)
 
