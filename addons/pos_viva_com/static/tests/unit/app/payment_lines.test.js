@@ -66,7 +66,6 @@ test("getPaymentActionState", async () => {
                 label: "Force done",
                 action: "function",
                 severity: "warning",
-                show: true,
             },
             {
                 id: "cancel",
@@ -74,7 +73,6 @@ test("getPaymentActionState", async () => {
                 title: "Send Cancel Request",
                 action: "function",
                 severity: "danger",
-                show: true,
             },
         ],
     });
@@ -97,7 +95,6 @@ test("getPaymentActionState", async () => {
                 label: "Force done",
                 action: "function",
                 severity: "warning",
-                show: true,
             },
             {
                 id: "cancel",
@@ -105,7 +102,6 @@ test("getPaymentActionState", async () => {
                 title: "Send Cancel Request",
                 action: "function",
                 severity: "danger",
-                show: true,
             },
             {
                 id: "viva_use_app",

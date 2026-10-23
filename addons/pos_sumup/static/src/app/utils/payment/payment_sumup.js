@@ -15,7 +15,7 @@ export class PaymentSumup extends PaymentInterface {
                 (line) => line.transaction_id === data.client_transaction_id
             );
 
-            if (paymentLine && !paymentLine.isDone() && paymentLine.payment_status !== "failed") {
+            if (paymentLine?.isProcessing) {
                 paymentLine.payment_method_id.payment_interface.handleSumupStatusResponse(
                     paymentLine,
                     data

@@ -44,7 +44,7 @@ export class PosPaymentMethod extends Base {
             (pl) =>
                 this.payment_method_type === pl.payment_method_id.payment_method_type &&
                 pl.uuid !== paymentline?.uuid &&
-                pl.isProcessing()
+                pl.isProcessing
         );
         if (hasProcessingPayment) {
             return {
@@ -58,7 +58,7 @@ export class PosPaymentMethod extends Base {
     _getInProgressPayments() {
         return this.models["pos.payment"].filter(
             (payment) =>
-                payment.isProcessing() &&
+                payment.isProcessing &&
                 payment.payment_method_id === this &&
                 !payment.pos_order_id?.finalized
         );
