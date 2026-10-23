@@ -1880,3 +1880,53 @@ class TestPointOfSaleFlow(CommonPosTest):
             {'account_id': receivable_account.id, 'reconciled': True, 'reconciled_lines_ids': transfer_line.ids, 'amount_residual': 0.0},
             {'account_id': receivable_account.id, 'reconciled': False, 'reconciled_lines_ids': [], 'amount_residual': 20.0},
         ])
+
+    def test_tip_after_payment_on_printed_order(self):
+        tip_product = self.env.ref('point_of_sale.product_product_tip')
+        self.pos_config_usd.write({'iface_tipproduct': True, 'tip_product_id': tip_product.id, 'set_tip_after_payment': True})
+        self.pos_config_usd.open_ui()
+        product = self.ten_dollars_no_tax.product_variant_id
+        order_data = {
+            'amount_paid': 10,
+            'amount_return': 0,
+            'amount_tax': 0,
+            'amount_total': 10,
+            'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+            'pricelist_id': self.pos_config_usd.pricelist_id.id,
+            'lines': [[0, 0, {
+                'price_unit': 10, 'product_id': product.id, 'price_subtotal': 10, 'price_subtotal_incl': 10,
+                'tax_ids': [[6, False, []]], 'qty': 1, 'uuid': 'line-tip-order',
+            }]],
+            'payment_ids': [[0, 0, {'amount': 10, 'payment_method_id': self.bank_payment_method.id, 'uuid': 'pay-tip-order'}]],
+            'session_id': self.pos_config_usd.current_session_id.id,
+            'state': 'paid',
+            'uuid': 'tip-order',
+            'user_id': self.env.uid,
+        }
+        self.env['pos.order'].sync_from_ui([copy.deepcopy(order_data)])
+        order = self.env['pos.order'].search([('uuid', '=', 'tip-order')])
+        order.nb_print = 1
+        payment = order.payment_ids
+        tip_line = [0, 0, {
+            'price_unit': 2, 'product_id': tip_product.id, 'price_subtotal': 2, 'price_subtotal_incl': 2,
+            'tax_ids': [[6, False, []]], 'qty': 1, 'uuid': 'line-tip',
+        }]
+
+        # A printed order cannot be edited, even when flagged as tipped, unless only a tip is added
+        self.env['pos.order'].sync_from_ui([{**copy.deepcopy(order_data), 'lines': [], 'payment_ids': [[1, payment.id, {'amount': 5}]]}])
+        self.env['pos.order'].sync_from_ui([{
+            **copy.deepcopy(order_data), 'is_tipped': True, 'tip_amount': 2, 'lines': [copy.deepcopy(tip_line)],
+            'payment_ids': [[1, payment.id, {'amount': 20, 'payment_method_id': self.bank_payment_method.id}]],
+        }])
+        self.assertRecordValues(order, [{'is_tipped': False, 'amount_total': 10, 'amount_paid': 10}])
+
+        self.env['pos.order'].sync_from_ui([{
+            **copy.deepcopy(order_data), 'is_tipped': True, 'tip_amount': 2, 'lines': [copy.deepcopy(tip_line)],
+            'payment_ids': [[1, payment.id, {'amount': 12, 'payment_status': 'done', 'payment_method_id': self.bank_payment_method.id}]],
+        }])
+        self.assertRecordValues(order, [{'is_tipped': True, 'tip_amount': 2, 'amount_total': 12, 'amount_paid': 12}])
+        self.assertEqual(payment.amount, 12)
+
+        session = order.session_id
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
