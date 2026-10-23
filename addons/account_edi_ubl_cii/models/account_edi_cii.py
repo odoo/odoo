@@ -1,5 +1,5 @@
 from odoo import models, Command
-from odoo.tools import formatLang, frozendict, html2plaintext
+from odoo.tools import formatLang, float_round, frozendict, html2plaintext
 from odoo.tools.misc import NON_BREAKING_SPACE
 from datetime import datetime
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
@@ -300,27 +300,55 @@ class AccountEdiCii(models.AbstractModel):
             } if description else None,
         }
 
+    def get_max_decimal_precision_price(self, vals):
+        # Factur-X / CII places no upper bound on the unit price precision. The
+        # 6-decimal cap only applies to the French PDP profile, which overrides
+        # this method in l10n_fr_pdp.
+        return 10
+
+    def _cii_get_gross_price_unit(self, vals, base_line):
+        # Item gross price (BT-148), rounded to the export precision so the
+        # item net price (BT-146) can be derived from it exactly.
+        max_dp = self.get_max_decimal_precision_price(vals)
+        return float_round(base_line['tax_details']['raw_gross_price_unit_currency'], precision_digits=max_dp)
+
+    def _cii_get_price_discount_amount(self, vals, base_line):
+        # Item price discount (BT-147), signed and rounded to the export
+        # precision; a positive amount reduces the net price.
+        if not base_line.get('discount'):
+            return 0.0
+        max_dp = self.get_max_decimal_precision_price(vals)
+        discount = base_line['tax_details']['raw_gross_price_unit_currency'] * base_line['discount'] / 100.0
+        return float_round(discount, precision_digits=max_dp)
+
     def _cii_get_gross_price_product_trade_price_node(self, vals, base_line):
+        max_dp = self.get_max_decimal_precision_price(vals)
         return {
-            'ram:ChargeAmount': {'_text': FloatFmt(base_line['tax_details']['raw_gross_price_unit_currency'], max_dp=2)},
+            'ram:ChargeAmount': {'_text': FloatFmt(self._cii_get_gross_price_unit(vals, base_line), min_dp=2, max_dp=max_dp)},
             'ram:AppliedTradeAllowanceCharge': self._cii_get_applied_trade_allowance_charge_node(vals, base_line) if base_line.get('discount') else None,
         }
 
     def _cii_get_applied_trade_allowance_charge_node(self, vals, base_line):
-        discount_percentage = abs(base_line['discount']) / 100.0
+        max_dp = self.get_max_decimal_precision_price(vals)
         return {
             'ram:ChargeIndicator': {
                 'udt:Indicator': {'_text': 'false' if base_line['discount'] > 0 else 'true'},
             },
             'ram:ActualAmount': {
-                '_text': FloatFmt(vals['currency_id'].round(base_line['tax_details']['raw_gross_price_unit_currency'] * discount_percentage), max_dp=2),
+                '_text': FloatFmt(abs(self._cii_get_price_discount_amount(vals, base_line)), min_dp=2, max_dp=max_dp),
             }
         }
 
     def _cii_get_net_price_product_trade_price_node(self, vals, base_line):
+        # Derive the item net price (BT-146) from the rounded gross price
+        # (BT-148) and the rounded price discount (BT-147) so that
+        # BT-146 = BT-148 - BT-147 holds exactly (PEPPOL-EN16931-R046), and
+        # the net price equals the gross price when there is no discount.
+        max_dp = self.get_max_decimal_precision_price(vals)
+        net_price = self._cii_get_gross_price_unit(vals, base_line) - self._cii_get_price_discount_amount(vals, base_line)
         return {
             'ram:ChargeAmount': {
-                '_text': FloatFmt(base_line['tax_details']['raw_total_excluded_currency'] / (base_line['quantity'] or 1.0), max_dp=2),
+                '_text': FloatFmt(net_price, min_dp=2, max_dp=max_dp),
             }
         }
 
