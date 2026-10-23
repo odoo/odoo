@@ -300,9 +300,16 @@ class AccountEdiCii(models.AbstractModel):
             } if description else None,
         }
 
+    def get_max_decimal_precision_price(self, vals):
+        # Factur-X / CII places no upper bound on the unit price precision. The
+        # 6-decimal cap only applies to the French PDP profile, which overrides
+        # this method in l10n_fr_pdp.
+        return 10
+
     def _cii_get_gross_price_product_trade_price_node(self, vals, base_line):
+        max_dp = self.get_max_decimal_precision_price(vals)
         return {
-            'ram:ChargeAmount': {'_text': FloatFmt(base_line['tax_details']['raw_gross_price_unit_currency'], max_dp=2)},
+            'ram:ChargeAmount': {'_text': FloatFmt(base_line['tax_details']['raw_gross_price_unit_currency'], min_dp=2, max_dp=max_dp)},
             'ram:AppliedTradeAllowanceCharge': self._cii_get_applied_trade_allowance_charge_node(vals, base_line) if base_line.get('discount') else None,
         }
 
@@ -313,14 +320,14 @@ class AccountEdiCii(models.AbstractModel):
                 'udt:Indicator': {'_text': 'false' if base_line['discount'] > 0 else 'true'},
             },
             'ram:ActualAmount': {
-                '_text': FloatFmt(vals['currency_id'].round(base_line['tax_details']['raw_gross_price_unit_currency'] * discount_percentage), max_dp=2),
+                '_text': FloatFmt(base_line['tax_details']['raw_gross_price_unit_currency'] * discount_percentage, min_dp=2, max_dp=self.get_max_decimal_precision_price(vals)),
             }
         }
 
     def _cii_get_net_price_product_trade_price_node(self, vals, base_line):
         return {
             'ram:ChargeAmount': {
-                '_text': FloatFmt(base_line['tax_details']['raw_total_excluded_currency'] / (base_line['quantity'] or 1.0), max_dp=2),
+                '_text': FloatFmt(base_line['tax_details']['raw_total_excluded_currency'] / (base_line['quantity'] or 1.0), min_dp=2, max_dp=self.get_max_decimal_precision_price(vals)),
             }
         }
 
