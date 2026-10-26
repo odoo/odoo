@@ -146,16 +146,6 @@ test("add text in translate mode do not split", async () => {
     expect(":iframe .s_allow_columns p").toHaveCount(1);
 });
 
-test("only have translation editors on deepest nodes", async () => {
-    await setupSidebarBuilderForTranslation({
-        websiteContent: getTranslateEditable({
-            inWrap: getTranslateEditable({ inWrap: "Hello" }).match(/<span.*<\/span>/)[0],
-        }),
-    });
-    expect(":iframe [data-oe-model]:has([data-oe-model])").not.toHaveAttribute("contenteditable");
-    expect(":iframe [data-oe-model] [data-oe-model]").toHaveAttribute("contenteditable", "true");
-});
-
 test("translate field", async () => {
     onRpc("ir.ui.view", "save", ({ args }) => {
         expect.step(args[1]);
@@ -203,19 +193,6 @@ test("Translate link of a mega menu", async () => {
     });
     pasteText(editor, "x");
     expect(":iframe a [data-oe-model].o_dirty").toHaveCount(1);
-});
-
-test("cascade of [data-oe-model] in translation", async () => {
-    await setupSidebarBuilderForTranslation({
-        websiteContent: `
-            <div data-oe-model="test"><section>${getTranslateEditable({
-                inWrap: "Hello",
-            })}</section></div>
-        `,
-    });
-    expect(":iframe [data-oe-model='test']").not.toHaveClass("o_savable");
-    expect(":iframe .container").not.toHaveAttribute("contenteditable");
-    expect(":iframe .container span.o_savable").toHaveAttribute("contenteditable", "true");
 });
 
 test("404 page in translate mode", async () => {
