@@ -5,20 +5,14 @@
     <xpath expr="//div[@id='wrap']" position="inside">
         <section class="o_wevent_sponsor_wrapper d-none d-md-block d-print-none mt-auto">
             <div class="container pt32 pb16" t-if="event.sponsor_ids">
-                <div t-attf-class="d-flex flex-wrap mb-5 gap-3 #{'' if (len(event.sponsor_ids) > 10) else 'justify-content-md-center'}">
+                <h2 class="h4 mb-5 text-center">Our sponsors</h2>
+                <div class="o_wevent_sponsor_list d-flex flex-wrap justify-content-center mb-5 gap-4 row-gap-4">
                     <t t-foreach="event.sponsor_ids.sorted(
                             lambda sponsor: (not sponsor.website_published, sponsor.sudo().sponsor_type_id.sequence, sponsor.sequence)
                         )" t-as="sponsor">
-                        <t t-set="popover_content">
-                            <div t-field="sponsor.name" class="h5"/>
-                            <div t-if="sponsor.url" class="d-flex align-items-baseline">
-                                <i class="oi me-2" data-icon="public" role="img" aria-hidden="true"/><a t-att-href="sponsor.url" t-field="sponsor.url" class="text-truncate"/>
-                            </div>
-                        </t>
-                        <a class="o_wevent_sponsor o_wevent_sponsor_card h-100 rounded text-decoration-none position-relative" tabindex="0" role="button"
-                            t-att-data-publish="'on' if sponsor.website_published else 'off'"
-                            t-att-data-bs-content="popover_content"
-                            data-bs-html="true" data-bs-trigger="focus" data-bs-toggle="popover" data-bs-placement="bottom">
+                        <a class="o_wevent_sponsor o_wevent_sponsor_card position-relative text-decoration-none text-body"
+                            t-att-href="sponsor.url" t-att-target="sponsor.url and '_blank'" t-att-rel="sponsor.url and 'noopener'"
+                            t-att-data-publish="'on' if sponsor.website_published else 'off'" t-att-title="sponsor.name">
                             <t t-if="not sponsor.website_published" t-call="website.unpublished_badge" is_minimal_badge="True"/>
                             <t t-call="website_event_exhibitor.event_sponsor_thumb_details"/>
                         </a>
@@ -31,12 +25,14 @@
 
 <!-- Common template for sponsor images and 'Unpublished' badge -->
 <template id="event_sponsor_thumb_details">
-    <div class="p-2">
+    <div class="o_wevent_sponsor_logo position-relative d-flex align-items-center justify-content-center p-2 border rounded">
         <span t-field="sponsor.image_128"
-            t-options='{"widget": "image", "class": "img img-fluid", "filename-field": "partner_name"}'/>
+            t-options='{"widget": "image", "class": "img img-fluid", "filename-field": "partner_name", "alt": ""}'
+            class="w-75"/>
+        <span t-if="sponsor.sudo().sponsor_type_id.display_ribbon_style and sponsor.sudo().sponsor_type_id.display_ribbon_style != 'no_ribbon'"
+            t-field="sponsor.sudo().sponsor_type_id" t-attf-class="badge rounded-pill position-absolute start-50 top-0 translate-middle text-truncate ribbon_#{sponsor.sudo().sponsor_type_id.display_ribbon_style}"/>
     </div>
-    <span t-if="sponsor.sudo().sponsor_type_id.display_ribbon_style and sponsor.sudo().sponsor_type_id.display_ribbon_style != 'no_ribbon'"
-            t-field="sponsor.sudo().sponsor_type_id" t-attf-class="o_ribbon d-block w-100 ribbon_#{sponsor.sudo().sponsor_type_id.display_ribbon_style}"/>
+    <span class="o_wevent_sponsor_name o_line_clamp mt-2 lh-sm text-center smaller opacity-75" t-out="sponsor.name"/>
 </template>
 
 </odoo>
