@@ -1,19 +1,23 @@
 import {
     Component,
+    onMounted,
+    onPatched,
     onWillUnmount,
     proxy,
+    signal,
     types,
     usePlugin,
     useProps,
     useScope,
-    xml,
 } from "@odoo/owl";
 
-import { BaseAction } from "@mail/core/common/action_list";
-
 import { CallPermissionDeniedDialog } from "@mail/discuss/call/common/call_permission_denied_dialog";
-import { loadLamejs } from "@mail/discuss/voice_message/common/voice_message_service";
-import { monitorAudio } from "@mail/utils/common/media_monitoring";
+import {
+    formatVoiceTime,
+    getVolumeLevel,
+    getVolumePeak,
+    loadLamejs,
+} from "@mail/discuss/voice_message/common/voice_message_service";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
@@ -21,6 +25,12 @@ import { Mp3Encoder } from "./mp3_encoder";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 /** @typedef {import("@mail/discuss/call/common/rtc_service").ContextOptions} ContextOptions */
+
+// Used to draw the live waveform while recording, kept in sync with the CSS scroll duration.
+// A bar every 80ms gives 2-3 bars per syllable (speech is ~4-5 syllables/s), and 24 bars show
+// the last 2 seconds.
+const VOLUME_LEVEL_HISTORY_SIZE = 24;
+const BAR_DURATION_MS = 80;
 
 export class VoiceRecorder extends Component {
     static template = "mail.VoiceRecorder";
@@ -33,27 +43,41 @@ export class VoiceRecorder extends Component {
             state: types.object({
                 cancelRecording: types.function([]),
                 elapsed: types.string(),
+                isActionPending: types.boolean(),
+                limit: types.string(),
                 limitWarning: types.boolean(),
                 onClick: types.function([]),
-                volumes: types.array(types.number()),
+                volumeLevels: types.array(types.number()),
+                volumeLevelsOffset: types.number(),
             }),
         });
+        this.stopRef = signal.ref(HTMLButtonElement);
+        let hasFocusedStop = false;
+        const focusStop = () => {
+            if (!hasFocusedStop && !this.props.state.isActionPending) {
+                hasFocusedStop = true;
+                this.stopRef()?.focus();
+            }
+        };
+        onMounted(focusStop);
+        onPatched(focusStop);
+    }
+
+    /** @param {KeyboardEvent} ev */
+    onKeydown(ev) {
+        if (ev.key === "Escape") {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.props.state.cancelRecording();
+        }
     }
 
     get title() {
         return _t("Stop Recording");
     }
     get cancelTitle() {
-        return _t("Cancel");
+        return _t("Discard (%(keyboard_command)s)", { keyboard_command: "Esc" });
     }
-}
-
-/** Component of the voice-recording action of a composer, @see BaseAction */
-export class VoiceRecorderAction extends BaseAction {
-    static components = { VoiceRecorder };
-    static template = xml`
-        <VoiceRecorder composer="this.action.params.composer" state="this.action.params.voiceRecorder()"/>
-    `;
 }
 
 export const patchable = {
@@ -84,16 +108,23 @@ export function useVoiceRecorder(params = {}, options = {}) {
     let processor;
     /** @type {Mp3Encoder} */
     let encoder;
-    /** @type {Function} */
-    let disconnectAudioMonitor;
+    /** @type {number} */
+    let barVolumePeak;
+    /** @type {number} */
+    let lastBarTimeStamp;
 
     const state = proxy({
         limitWarning: false,
         isActionPending: false,
         recording: false,
-        elapsed: "00 : 00",
-        volumes: new Array(3).fill(0),
+        elapsed: formatVoiceTime(0),
+        limit: formatVoiceTime(maxDuration),
+        volumeLevels: [],
+        volumeLevelsOffset: 0,
         onClick() {
+            if (state.isActionPending) {
+                return;
+            }
             if (state.recording) {
                 return stopRecording();
             } else {
@@ -104,7 +135,7 @@ export function useVoiceRecorder(params = {}, options = {}) {
          * Stops the recording without uploading the file
          */
         cancelRecording() {
-            if (state.recording) {
+            if (state.recording && !state.isActionPending) {
                 cleanUp();
             }
         },
@@ -114,7 +145,7 @@ export function useVoiceRecorder(params = {}, options = {}) {
     const store = useService("mail.store");
     const config = { bitRate: 128 }; // 128 or 160 kbit/s – mid-range bitrate quality
     onWillUnmount(() => {
-        if (state.recording) {
+        if (state.recording && !state.isActionPending) {
             notification.add(_t("Voice recording stopped"), { type: "warning" });
             stopRecording();
         } else {
@@ -133,9 +164,6 @@ export function useVoiceRecorder(params = {}, options = {}) {
     }
 
     async function startRecording() {
-        if (state.isActionPending) {
-            return;
-        }
         state.isActionPending = true;
         if (!microphone) {
             try {
@@ -143,7 +171,7 @@ export function useVoiceRecorder(params = {}, options = {}) {
                 microphone = await sourceWindow.navigator.mediaDevices.getUserMedia({
                     audio: store.settings.audioConstraints,
                 });
-                if (scope.status === 3 /* destroyed */) {
+                if (scope.isDestroyed()) {
                     cleanUp();
                     return;
                 }
@@ -157,12 +185,19 @@ export function useVoiceRecorder(params = {}, options = {}) {
                 return;
             }
         }
-        state.elapsed = "00 : 00";
+        state.elapsed = formatVoiceTime(0);
         state.recording = true;
+        state.volumeLevels = Array.from({ length: VOLUME_LEVEL_HISTORY_SIZE }, () => 0);
+        state.volumeLevelsOffset = 0;
+        barVolumePeak = 0;
+        lastBarTimeStamp = 0;
         audioContext = new window.AudioContext();
 
         await loadLamejs();
         await audioContext.audioWorklet.addModule("/discuss/voice/worklet_processor");
+        if (scope.isDestroyed()) {
+            return;
+        }
         processor = new window.AudioWorkletNode(audioContext, "processor");
         processor.port.onmessage = (e) => {
             if (state.recording && !startTimeStamp) {
@@ -172,12 +207,7 @@ export function useVoiceRecorder(params = {}, options = {}) {
                 return;
             }
             const elapsedSeconds = Math.floor((e.timeStamp - startTimeStamp) / 1000);
-            const second = elapsedSeconds % 60;
-            const minute = Math.floor(elapsedSeconds / 60);
-            state.elapsed =
-                (minute < 10 ? "0" + minute : minute) +
-                " : " +
-                (second < 10 ? "0" + second : second);
+            state.elapsed = formatVoiceTime(elapsedSeconds);
             if (elapsedSeconds > maxDuration - 5 && elapsedSeconds < maxDuration) {
                 state.limitWarning = true;
             }
@@ -192,11 +222,22 @@ export function useVoiceRecorder(params = {}, options = {}) {
                     }
                 );
                 stopRecording();
+                return;
             }
             if (!e.data) {
                 return;
             }
             _encode(e.data);
+            barVolumePeak = Math.max(barVolumePeak, getVolumePeak(e.data));
+            if (e.timeStamp - lastBarTimeStamp >= BAR_DURATION_MS) {
+                lastBarTimeStamp = e.timeStamp;
+                state.volumeLevels = [
+                    ...state.volumeLevels.slice(1),
+                    getVolumeLevel(barVolumePeak),
+                ];
+                state.volumeLevelsOffset++;
+                barVolumePeak = 0;
+            }
         };
         streamSource = audioContext.createMediaStreamSource(microphone);
 
@@ -206,25 +247,6 @@ export function useVoiceRecorder(params = {}, options = {}) {
         config.sampleRate = audioContext.sampleRate;
         encoder = new Mp3Encoder(config);
         state.isActionPending = false;
-
-        // Live waveform audio feedback
-        let lastTic = 0;
-        const track = microphone.getAudioTracks()[0];
-        const monitorPromise = monitorAudio(track, {
-            onTic: (volume) => {
-                const now = Date.now();
-                if (now - lastTic < 80) {
-                    return;
-                }
-                lastTic = now;
-                state.volumes = [...state.volumes.slice(1), volume];
-            },
-        });
-        disconnectAudioMonitor = await monitorPromise;
-        if (!state.recording) {
-            disconnectAudioMonitor();
-            disconnectAudioMonitor = undefined;
-        }
     }
 
     function _encode(data) {
@@ -258,21 +280,15 @@ export function useVoiceRecorder(params = {}, options = {}) {
     }
 
     function cleanUp() {
-        if (processor && streamSource) {
-            // Clean up the Web Audio API resources.
-            streamSource.disconnect();
-            processor.disconnect();
-
-            if (audioContext && audioContext.state !== "closed") {
-                // If all references using audioContext are destroyed, context is
-                // closed automatically. DOMException is fired when trying to close again
-                audioContext.close();
-            }
+        // Clean up the Web Audio API resources.
+        streamSource?.disconnect();
+        processor?.disconnect();
+        if (audioContext && audioContext.state !== "closed") {
+            // If all references using audioContext are destroyed, context is
+            // closed automatically. DOMException is fired when trying to close again
+            audioContext.close();
         }
 
-        disconnectAudioMonitor?.();
-        disconnectAudioMonitor = undefined;
-        state.volumes = new Array(3).fill(0);
         startTimeStamp = false;
         microphone?.getTracks().forEach((track) => track.stop());
         microphone = null;

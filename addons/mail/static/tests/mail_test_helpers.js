@@ -37,7 +37,9 @@ import {
 
 import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { Mp3Encoder } from "@mail/discuss/voice_message/common/mp3_encoder";
 import { VoicePlayer } from "@mail/discuss/voice_message/common/voice_player";
+import { patchable as voiceRecorderPatchable } from "@mail/discuss/voice_message/common/voice_recorder";
 import { click, contains as mailContains, TIMEOUT } from "./mail_test_helpers_contains";
 
 import { closeStream, mailGlobal } from "@mail/utils/common/misc";
@@ -1265,6 +1267,39 @@ export function patchVoiceMessageAudio() {
             return currentAudioProcessor;
         },
     };
+}
+
+/**
+ * Mocks the microphone, the audio nodes and the MP3 encoder, so that a voice message can be
+ * recorded and sent as a fixed 25 kB MP3 file.
+ *
+ * @param {{ holdUserMedia?: boolean }} [options] @see mockGetMedia
+ * @returns {{ audio: ReturnType<typeof patchVoiceMessageAudio>, media: ReturnType<typeof mockGetMedia> }}
+ */
+export function mockVoiceRecording({ holdUserMedia = false } = {}) {
+    const media = mockGetMedia({ holdUserMedia });
+    const audio = patchVoiceMessageAudio();
+    patch(Mp3Encoder.prototype, {
+        encode() {},
+        finish() {
+            return Array.from({ length: 500 }, () => new Int8Array());
+        },
+    });
+    const file = new File([new Uint8Array(25000)], "test.mp3", { type: "audio/mp3" });
+    patch(voiceRecorderPatchable, { makeFile: () => file });
+    return { audio, media };
+}
+
+/**
+ * Starts a voice recording from the "More Actions" menu of the given composer, and waits until
+ * the recorder is ready.
+ *
+ * @param {string} [composerSelector=".o-mail-Composer"]
+ */
+export async function startVoiceRecording(composerSelector = ".o-mail-Composer") {
+    await click(`${composerSelector} button[title='More Actions']`);
+    await click(".dropdown-item:contains('Voice Message')");
+    await mailContains(".o-mail-VoiceRecorder button[title='Stop Recording']:enabled");
 }
 
 export function mockPermissionsPrompt() {
