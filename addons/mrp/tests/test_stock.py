@@ -314,6 +314,26 @@ class TestWarehouseMrp(common.TestMrpCommon):
             "The scrap move preserve the source location selected in the scrap wizard.",
         )
 
+    def test_allow_finished_products_while_mo_in_progress(self):
+        """ Test that finished products can be scrapped while the MO is in progress:
+        the scrap source location follows the selected product (MO destination
+        location for a finished product, MO source location for a component), and
+        the scrap is validated once the MO is marked as done.
+        """
+        production = self.new_mo_laptop()
+        production.location_dest_id = self.depot_location
+        scrap_form = Form.from_action(self.env, production.action_scrap())
+        scrap_form.product_id = self.graphics_card
+        self.assertEqual(scrap_form.location_id, production.location_src_id)
+        scrap_form.product_id = self.laptop
+        self.assertEqual(scrap_form.location_id, self.depot_location)
+        scrap_form.quantity = 1
+        scrap = scrap_form.save()
+        scrap.action_scrap()
+        self.assertEqual(scrap.state, 'assigned')
+        production.button_mark_done()
+        self.assertRecordValues(scrap, [{'state': 'done', 'location_id': self.depot_location.id}])
+
     def test_putaway_after_manufacturing_3(self):
         """ This test checks a tracked manufactured product will go to location
         defined in putaway strategy when the production is recorded with
