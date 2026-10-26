@@ -44,7 +44,7 @@ export class AutoCompleteInLinkPopover extends AutoComplete {
      */
     onInput() {
         super.onInput();
-        this.props.updateValue(this.targetDropdown.value);
+        this.props.updateValue(this.dropdownTarget.value);
     }
 }
 

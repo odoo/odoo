@@ -4,9 +4,11 @@ import {
     hover,
     isInViewPort,
     isScrollable,
+    manuallyDispatchProgrammaticEvent,
     pointerDown,
     pointerUp,
     press,
+    queryAll,
     queryAllAttributes,
     queryAllTexts,
     queryFirst,
@@ -16,8 +18,11 @@ import {
 } from "@odoo/hoot-dom";
 import { Component, xml, proxy, signal } from "@odoo/owl";
 
-import { contains, destroyApp, mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, destroyApp, getService, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { AutoComplete } from "@web/core/autocomplete/autocomplete";
+import { Dialog } from "@web/core/dialog/dialog";
+import { Dropdown } from "@web/core/dropdown/dropdown";
+import { MainComponentsContainer } from "@web/core/main_components_container";
 
 /**
  * Helper needed until `isInViewPort` also checks intermediate parent elements.
@@ -74,10 +79,10 @@ test("can be rendered", async () => {
 
     await mountWithCleanup(Parent);
     expect(".o-autocomplete").toHaveCount(1);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     await contains(".o-autocomplete input").click();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
     expect(queryAllTexts(".o-autocomplete--dropdown-item")).toEqual(["World", "Hello"]);
 
     const dropdownItemIds = queryAllAttributes(".dropdown-item", "id");
@@ -117,7 +122,7 @@ test.todo("select option with onChange", async () => {
 
     await contains(".o-autocomplete input").edit("/", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
     await contains(queryFirst(".o-autocomplete--dropdown-item")).click();
     await runAllTimers();
@@ -181,16 +186,16 @@ test("select option while a search is pending", async () => {
 
     await mountWithCleanup(Parent);
     await contains(".o-autocomplete input").click();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
     expect.verifySteps(["search: "]);
 
     await contains(".o-autocomplete input").fill("W", { confirm: false });
     await contains(queryFirst(".o-autocomplete--dropdown-item")).click();
     expect(".o-autocomplete input").toHaveValue("World");
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect.verifySteps([]);
 });
 
@@ -238,10 +243,10 @@ test("open dropdown on input", async () => {
 
     await mountWithCleanup(Parent);
 
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     await contains(".o-autocomplete input").fill("a", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 });
 
 test("cancel result on escape keydown", async () => {
@@ -253,16 +258,16 @@ test("cancel result on escape keydown", async () => {
     }
 
     await mountWithCleanup(Parent);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect(".o-autocomplete input").toHaveValue("Hello");
 
     await contains(".o-autocomplete input").click();
     await contains(".o-autocomplete input").edit("H", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
     await contains(".o-autocomplete input").press("Escape");
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect(".o-autocomplete input").toHaveValue("Hello");
 });
 
@@ -280,7 +285,7 @@ test("select input text on first focus", async () => {
     expect(getSelection().toString()).toBe("Bar");
 });
 
-test("scroll outside should cancel result", async () => {
+test("scrolling the menu or the page keeps the search going", async () => {
     class Parent extends Component {
         static components = { AutoComplete };
         static template = xml`
@@ -295,42 +300,20 @@ test("scroll outside should cancel result", async () => {
     }
 
     await mountWithCleanup(Parent);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect(".o-autocomplete input").toHaveValue("Hello");
 
     await contains(".o-autocomplete input").click();
     await contains(".o-autocomplete input").edit("H", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
+
+    await contains(".o-autocomplete--dropdown-menu").scroll({ top: 10 });
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
     await contains(".autocomplete_container").scroll({ top: 10 });
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
-    expect(".o-autocomplete input").toHaveValue("Hello");
-});
-
-test("scroll inside should keep dropdown open", async () => {
-    class Parent extends Component {
-        static components = { AutoComplete };
-        static template = xml`
-            <div class="autocomplete_container overflow-auto" style="max-height: 100px;">
-                <div style="height: 1000px;">
-                    <AutoComplete value="'Hello'" sources="this.sources"/>
-                </div>
-            </div>
-        `;
-
-        sources = buildSources(() => [item("World"), item("Hello")]);
-    }
-
-    await mountWithCleanup(Parent);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
-
-    await contains(".o-autocomplete input").click();
-    await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
-
-    await contains(".o-autocomplete .dropdown-menu").scroll({ top: 10 });
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete input").toHaveValue("H");
 });
 
 test("losing focus should cancel result", async () => {
@@ -342,16 +325,16 @@ test("losing focus should cancel result", async () => {
     }
 
     await mountWithCleanup(Parent);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect(".o-autocomplete input").toHaveValue("Hello");
 
     await contains(".o-autocomplete input").click();
     await contains(".o-autocomplete input").edit("H", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
     await contains(document.body).click();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect(".o-autocomplete input").toHaveValue("Hello");
 });
 
@@ -364,16 +347,16 @@ test("click out after clearing input", async () => {
     }
 
     await mountWithCleanup(Parent);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect(".o-autocomplete input").toHaveValue("Hello");
 
     await contains(".o-autocomplete input").click();
     await contains(".o-autocomplete input").clear({ confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
 
     await contains(document.body).click();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect(".o-autocomplete input").toHaveValue("");
 });
 
@@ -392,11 +375,11 @@ test("open twice should not display previous results", async () => {
     }
 
     await mountWithCleanup(Parent);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     await contains(".o-autocomplete input").click();
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
     expect(".o-autocomplete--dropdown-item").toHaveCount(1);
     expect(".o-autocomplete--dropdown-item .oi-spin").toHaveCount(1); // loading
 
@@ -416,13 +399,13 @@ test("open twice should not display previous results", async () => {
     expect(".oi-spin").toHaveCount(0);
 
     await contains(queryFirst(".o-autocomplete--dropdown-item")).click();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     // re-open the dropdown -> should not display the previous results
     def = Promise.withResolvers();
     await contains(".o-autocomplete input").click();
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
     expect(".o-autocomplete--dropdown-item").toHaveCount(1);
     expect(".o-autocomplete--dropdown-item .oi-spin").toHaveCount(1); // loading
 });
@@ -438,7 +421,7 @@ test("press enter on autocomplete with empty source", async () => {
     await mountWithCleanup(Parent);
     expect(".o-autocomplete input").toHaveCount(1);
     expect(".o-autocomplete input").toHaveValue("");
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     // click inside the input and press "enter", because why not
     await contains(".o-autocomplete input").click();
@@ -447,7 +430,7 @@ test("press enter on autocomplete with empty source", async () => {
 
     expect(".o-autocomplete input").toHaveCount(1);
     expect(".o-autocomplete input").toHaveValue("");
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 });
 
 test("press enter on autocomplete with empty source (2)", async () => {
@@ -469,17 +452,17 @@ test("press enter on autocomplete with empty source (2)", async () => {
 
     await contains(".o-autocomplete input").edit("test", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
-    expect(".o-autocomplete .dropdown-menu .o-autocomplete--dropdown-item").toHaveCount(3);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu .o-autocomplete--dropdown-item").toHaveCount(3);
 
     await contains(".o-autocomplete input").edit("t", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 
     await contains(".o-autocomplete input").press("Enter");
     expect(".o-autocomplete input").toHaveCount(1);
     expect(".o-autocomplete input").toHaveValue("t");
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 });
 
 test.tags("desktop");
@@ -620,7 +603,7 @@ test("correct sequence of blur, focus and select", async () => {
     // Start typing hello and click on the result
     await contains(".o-autocomplete input").edit("h", { confirm: false });
     await runAllTimers();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
     await contains(".o-autocomplete--dropdown-item:last").click();
     expect.verifySteps(["change", "select Hello"]);
     expect(".o-autocomplete input").toBeFocused();
@@ -630,26 +613,23 @@ test("correct sequence of blur, focus and select", async () => {
     await runAllTimers();
     await contains(document.body).click();
     expect.verifySteps(["change", "blur"]);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
 });
 
 test.tags("desktop");
-test("autocomplete arrow navigation", async () => {
+test("pick an option with the keyboard", async () => {
     class Parent extends Component {
         static components = { AutoComplete };
-        static template = xml`
-            <AutoComplete
-                value="this.state.value"
-                sources="this.sources"
-            />
-        `;
+        static template = xml`<AutoComplete value="''" sources="this.sources"/>`;
 
-        state = proxy({ value: "" });
-        sources = buildSources(() => [item("World"), item("Hello")]);
+        sources = buildSources((request) =>
+            ["World", "Hello"]
+                .filter((label) => label.toLowerCase().includes(request))
+                .map((label) => item(label, (option) => expect.step(option.label)))
+        );
     }
 
     await mountWithCleanup(Parent);
-
     await contains(".o-autocomplete input").click();
 
     const dropdownItemIds = queryAllAttributes(".dropdown-item", "id");
@@ -658,13 +638,36 @@ test("autocomplete arrow navigation", async () => {
 
     await press("ArrowUp");
     await animationFrame();
-
     expect(".o-autocomplete--input").toHaveAttribute("aria-activedescendant", dropdownItemIds[1]);
 
     await press("ArrowDown");
     await animationFrame();
-
     expect(".o-autocomplete--input").toHaveAttribute("aria-activedescendant", dropdownItemIds[0]);
+
+    await press("ArrowDown");
+    await animationFrame();
+    manuallyDispatchProgrammaticEvent(queryOne(".o-autocomplete input"), "focus");
+    await animationFrame();
+    expect(".o-autocomplete--dropdown-item:eq(1) .dropdown-item").toHaveClass("focus", {
+        message: "the active option is kept when the input gets the focus back",
+    });
+    expect(".o-autocomplete--input").toHaveAttribute("aria-activedescendant", dropdownItemIds[1]);
+
+    await press("Enter");
+    await animationFrame();
+    expect.verifySteps(["Hello"]);
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
+    expect(".o-autocomplete--input").not.toHaveAttribute("aria-activedescendant");
+
+    await contains(".o-autocomplete input").click();
+    await press("ArrowDown");
+    await animationFrame();
+    await contains(".o-autocomplete input").edit("w", { confirm: false });
+    await press("Enter");
+    await runAllTimers();
+    expect.verifySteps(["World"], {
+        message: "enter pressed right after typing selects the first option of the new search",
+    });
 });
 
 test("autocomplete always closes on click away", async () => {
@@ -759,13 +762,21 @@ test("tab and shift+tab close the dropdown", async () => {
     expect(input).toBeFocused();
 });
 
-test("Clicking away selects the first option when selectOnBlur is true", async () => {
+test("leaving the input picks the first suggestion when selectOnBlur is true", async () => {
     class Parent extends Component {
-        static template = xml`<AutoComplete value="this.state.value" sources="this.sources" selectOnBlur="true"/>`;
+        static template = xml`
+            <AutoComplete
+                value="this.state.value"
+                sources="this.sources"
+                selectOnBlur="true"
+                onBlur="this.onBlur"
+            />
+        `;
         static components = { AutoComplete };
 
         state = proxy({ value: "" });
-        sources = buildSources(() => [
+        sources = buildSources((request) => [
+            ...(request ? [] : [{ label: "Start typing..." }]),
             item("World", this.onSelect.bind(this)),
             item("Hello", this.onSelect.bind(this)),
         ]);
@@ -773,6 +784,10 @@ test("Clicking away selects the first option when selectOnBlur is true", async (
         onSelect(option) {
             this.state.value = option.label;
             expect.step(option.label);
+        }
+
+        onBlur() {
+            expect.step("blur");
         }
     }
 
@@ -782,8 +797,15 @@ test("Clicking away selects the first option when selectOnBlur is true", async (
     expect(".o-autocomplete--dropdown-menu").toBeVisible();
     queryFirst(input).blur();
     await animationFrame();
+    expect(input).toHaveValue("", { message: "an unselectable first option is not picked" });
+    expect.verifySteps(["blur"]);
+
+    await contains(input).edit("o", { confirm: false });
+    await runAllTimers();
+    queryFirst(input).blur();
+    await animationFrame();
     expect(input).toHaveValue("World");
-    expect.verifySteps(["World"]);
+    expect.verifySteps(["World", "blur"]);
 });
 
 test("selectOnBlur doesn't interfere with selecting by mouse clicking", async () => {
@@ -833,7 +855,7 @@ test("autocomplete scrolls when moving with arrows", async () => {
         ]);
     }
     const dropdownSelector = ".o-autocomplete--dropdown-menu";
-    const activeItemSelector = ".o-autocomplete--dropdown-item .ui-state-active";
+    const activeItemSelector = ".o-autocomplete--dropdown-item .focus";
     const msgInView = "active item should be in view within dropdown";
     const msgNotInView = "item should not be in view within dropdown";
     await mountWithCleanup(Parent);
@@ -845,7 +867,7 @@ test("autocomplete scrolls when moving with arrows", async () => {
     expect(".o-autocomplete--dropdown-item").toHaveCount(5);
     expect(isScrollable(dropdownSelector)).toBe(true, { message: "dropdown should be scrollable" });
     // First element focused and visible (dropdown is not scrolled yet).
-    expect(".o-autocomplete--dropdown-item:first-child a").toHaveClass("ui-state-active");
+    expect(".o-autocomplete--dropdown-item:first-child a").toHaveClass("focus");
     expect(isInViewWithinScrollableY(activeItemSelector)).toBe(true, { message: msgInView });
     // Navigate with the arrow keys. Go to the last item.
     expect(isInViewWithinScrollableY(".o-autocomplete--dropdown-item:contains('Up')")).toBe(false, {
@@ -898,7 +920,7 @@ test("source with option slot", async () => {
     ]);
 });
 
-test("unselectable options are... not selectable", async () => {
+test("pick an option among unselectable ones", async () => {
     class Parent extends Component {
         static template = xml`
             <AutoComplete value="''" sources="this.sources"/>
@@ -934,19 +956,119 @@ test("unselectable options are... not selectable", async () => {
     expect(`.o-autocomplete--input`).toBeFocused();
     await contains(`.dropdown-item:eq(0)`).click();
     expect(`.o-autocomplete--input`).toBeFocused();
+    expect(".o-autocomplete--dropdown-menu").toBeVisible();
     expect.verifySteps([]);
 
     await contains(`.dropdown-item:eq(2)`).click();
     expect(`.o-autocomplete--input`).toBeFocused();
+    expect(".o-autocomplete--dropdown-menu").toBeVisible();
     expect.verifySteps([]);
 
     await contains(`.dropdown-item:eq(1)`).click();
     expect(`.o-autocomplete--input`).toBeFocused();
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
     expect.verifySteps(["selected: selectable"]);
 });
 
 test.tags("desktop");
-test("items are selected only when the mouse moves, not just on enter", async () => {
+test("clicking in the menu doesn't blur the input", async () => {
+    class Parent extends Component {
+        static template = xml`
+            <AutoComplete value="''" sources="this.sources" onBlur="this.onBlur"/>
+        `;
+        static components = { AutoComplete };
+
+        sources = buildSources(() => [
+            { label: "unselectable" },
+            item("selectable", this.onSelect),
+        ]);
+
+        onSelect(option) {
+            expect.step(`selected: ${option.label}`);
+        }
+
+        onBlur() {
+            expect.step("blur");
+        }
+    }
+
+    await mountWithCleanup(Parent);
+    await contains(".o-autocomplete input").click();
+    await contains(".dropdown-item:eq(0)").click();
+    expect.verifySteps([]);
+
+    await contains(".dropdown-item:eq(1)").click();
+    expect.verifySteps(["selected: selectable"]);
+});
+
+test("pick an option from an autocomplete inside a dropdown", async () => {
+    class Parent extends Component {
+        static template = xml`
+            <Dropdown>
+                <button class="parent-toggle">Open</button>
+                <t t-set-slot="content">
+                    <div class="parent-content">
+                        <AutoComplete value="this.state.value" sources="this.sources"/>
+                    </div>
+                </t>
+            </Dropdown>
+        `;
+        static components = { AutoComplete, Dropdown };
+
+        state = proxy({ value: "" });
+        sources = buildSources(() => [
+            item("World", this.onSelect.bind(this)),
+            item("Hello", this.onSelect.bind(this)),
+        ]);
+
+        onSelect(option) {
+            this.state.value = option.label;
+            expect.step(option.label);
+        }
+    }
+
+    await mountWithCleanup(Parent);
+    await contains(".parent-toggle").click();
+    await contains(".o-autocomplete input").click();
+    expect(".o-autocomplete--dropdown-menu").toBeVisible();
+    expect(".parent-content").toBeVisible();
+
+    await contains(".o-autocomplete--dropdown-item:last").click();
+    expect.verifySteps(["Hello"]);
+    expect(".o-autocomplete input").toHaveValue("Hello");
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
+    expect(".parent-content").toBeVisible({ message: "the parent dropdown stays open" });
+});
+
+test("pick an option from an autocomplete inside a dialog", async () => {
+    class AutoCompleteDialog extends Component {
+        static template = xml`
+            <Dialog title="'Dialog'">
+                <AutoComplete value="''" sources="this.sources"/>
+            </Dialog>
+        `;
+        static components = { AutoComplete, Dialog };
+
+        sources = buildSources(() => [item("World", () => expect.step("World"))]);
+    }
+
+    await mountWithCleanup(MainComponentsContainer);
+    getService("dialog").add(AutoCompleteDialog);
+    await animationFrame();
+    await contains(".modal .o-autocomplete input").click();
+    const { x, y, width, height } = queryRect(".o-autocomplete--dropdown-item");
+    const topElement = document.elementFromPoint(x + width / 2, y + height / 2);
+    expect(topElement.closest(".o-autocomplete--dropdown-item")).not.toBe(null, {
+        message: "the menu is displayed above the dialog",
+    });
+
+    await contains(".o-autocomplete--dropdown-item").click();
+    expect.verifySteps(["World"]);
+    expect(".modal").toHaveCount(1);
+});
+
+test.tags("desktop");
+test("the active option follows the mouse only when it moves", async () => {
     class Parent extends Component {
         static template = xml`<AutoComplete value="''" sources="this.sources"/>`;
         static components = { AutoComplete };
@@ -954,38 +1076,26 @@ test("items are selected only when the mouse moves, not just on enter", async ()
         sources = buildSources(() => [item("one"), item("two"), item("three")]);
     }
 
-    // In this test we use custom events to prevent unwanted mouseenter/mousemove events
-
     await mountWithCleanup(Parent);
     queryOne(`.o-autocomplete input`).focus();
     queryOne(`.o-autocomplete input`).click();
     await animationFrame();
+    const items = queryAll(".o-autocomplete--dropdown-item .dropdown-item");
+    expect(items[0]).toHaveClass("focus");
 
-    expect(".o-autocomplete--dropdown-item:nth-child(1) .dropdown-item").toHaveClass(
-        "ui-state-active"
-    );
-
-    await hover(".o-autocomplete--dropdown-item:nth-child(2)");
+    // e.g. the menu opens below a still cursor
+    manuallyDispatchProgrammaticEvent(items[1], "mouseenter");
     await animationFrame();
-    // mouseenter should be ignored
-    expect(".o-autocomplete--dropdown-item:nth-child(2) .dropdown-item").not.toHaveClass(
-        "ui-state-active"
-    );
+    expect(items[1]).not.toHaveClass("focus");
 
     await press("arrowdown");
     await animationFrame();
-    expect(".o-autocomplete--dropdown-item:nth-child(2) .dropdown-item").toHaveClass(
-        "ui-state-active"
-    );
+    expect(items[1]).toHaveClass("focus");
 
-    await hover(".o-autocomplete--dropdown-item:nth-child(3)");
+    await hover(items[2]);
     await animationFrame();
-    expect(".o-autocomplete--dropdown-item:nth-child(2) .dropdown-item").not.toHaveClass(
-        "ui-state-active"
-    );
-    expect(".o-autocomplete--dropdown-item:nth-child(3) .dropdown-item").toHaveClass(
-        "ui-state-active"
-    );
+    expect(items[1]).not.toHaveClass("focus");
+    expect(items[2]).toHaveClass("focus");
 });
 
 test("do not attempt to scroll if element is null", async () => {
@@ -1007,13 +1117,13 @@ test("do not attempt to scroll if element is null", async () => {
     queryOne(`.o-autocomplete input`).focus();
     queryOne(`.o-autocomplete input`).click();
     await animationFrame();
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(1);
-    expect(".o-autocomplete .dropdown-item").toHaveCount(21);
-    expect(".o-autocomplete .dropdown-item:eq(0)").toHaveClass("o_loading");
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(1);
+    expect(".o-autocomplete--dropdown-menu .dropdown-item").toHaveCount(21);
+    expect(".o-autocomplete--dropdown-menu .dropdown-item:eq(0)").toHaveClass("o_loading");
 
     def.resolve();
     await animationFrame();
-    expect(".o-autocomplete .dropdown-item").toHaveCount(23); // + 3 items - loading
+    expect(".o-autocomplete--dropdown-menu .dropdown-item").toHaveCount(23); // + 3 items - loading
 });
 
 test("input disables browser autocomplete by default", async () => {
@@ -1038,20 +1148,37 @@ test("browser autocomplete attribute can be overridden via prop", async () => {
     expect(".o-autocomplete--input").toHaveAttribute("autocomplete", "name");
 });
 
-test("dropdown minWidth should match input width", async () => {
+test("menu is at least as wide as the input, unless displayed beside it", async () => {
     class Parent extends Component {
         static components = { AutoComplete };
-        static template = xml`<AutoComplete value="'Hello'" sources="this.sources"/>`;
+        static template = xml`
+            <div style="margin-top: 300px; width: 200px;">
+                <AutoComplete value="''" sources="this.sources" menuPosition="this.menuPosition()"/>
+            </div>
+        `;
+        menuPosition = signal();
         sources = buildSources(() => [item("World"), item("Hello")]);
     }
 
-    await mountWithCleanup(Parent);
-    expect(".o-autocomplete").toHaveCount(1);
-    expect(".o-autocomplete .dropdown-menu").toHaveCount(0);
-    await contains(".o-autocomplete input").click();
-    expect(".o-autocomplete--dropdown-menu").toHaveStyle({
-        "min-width": queryRect(".o-autocomplete--input").width,
-    });
+    const parent = await mountWithCleanup(Parent);
+    const input = ".o-autocomplete--input";
+    const menu = ".o-autocomplete--dropdown-menu";
+    await contains(input).click();
+    expect(menu).toHaveStyle({ "min-width": queryRect(input).width });
+
+    await contains(input).click();
+    parent.menuPosition.set("top");
+    await animationFrame();
+    await contains(input).click();
+    expect(queryRect(menu).bottom).toBeLessThan(queryRect(input).top + 1);
+    expect(menu).toHaveStyle({ "min-width": queryRect(input).width });
+
+    await contains(input).click();
+    parent.menuPosition.set("right");
+    await animationFrame();
+    await contains(input).click();
+    expect(queryRect(menu).left).toBeGreaterThan(queryRect(input).right - 1);
+    expect(queryOne(menu).style.minWidth).toBe("");
 });
 
 test("skip handling input when destroyed while loading", async () => {

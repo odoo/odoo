@@ -30,7 +30,7 @@ registry.category("web_tour.tours").add('sale_product_configurator_variant_selec
         },
         {
             content: "Select the Steel, White variant",
-            trigger: 'ul.ui-autocomplete a:contains("Steel, White")',
+            trigger: '.o-autocomplete--dropdown-menu a:contains("Steel, White")',
             run: "click",
         },
         // The configurator opens to suggest the optional products of the selected variant
@@ -78,7 +78,7 @@ registry.category("web_tour.tours").add('sale_product_configurator_variant_selec
         },
         {
             content: "Select the Aluminium, White variant",
-            trigger: 'ul.ui-autocomplete a:contains("Aluminium, White")',
+            trigger: '.o-autocomplete--dropdown-menu a:contains("Aluminium, White")',
             run: "click",
         },
         configuratorTourUtils.addOptionalProduct("Chair floor protection"),

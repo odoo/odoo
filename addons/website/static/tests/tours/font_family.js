@@ -75,15 +75,15 @@ registerWebsitePreviewTour(
         },
         {
             content: "Check that the next batch of fonts is loaded",
-            trigger: ".modal .dropdown-item:contains('Extra test font 8')",
+            trigger: ".o-autocomplete--dropdown-menu .dropdown-item:contains('Extra test font 8')",
         },
         {
             content: "Check that no more fonts are loading",
-            trigger: ".modal .o-autocomplete--dropdown-menu:not(:has(.oi-spin))",
+            trigger: ".o-autocomplete--dropdown-menu:not(:has(.oi-spin))",
         },
         {
             content: "Check that a font with only a light variant is listed",
-            trigger: `.modal .dropdown-item:has(> span[style*='font-family: "First test font"'][style*='font-weight: 300'])`,
+            trigger: `.o-autocomplete--dropdown-menu .dropdown-item:has(> span[style*='font-family: "First test font"'][style*='font-weight: 300'])`,
             run() {
                 const isFontLoaded = [...document.fonts].some(
                     (font) =>
@@ -97,7 +97,7 @@ registerWebsitePreviewTour(
         },
         {
             content: "Check that a font with only an italic variant is listed",
-            trigger: `.modal .dropdown-item:has(> span[style*='font-family: "Third test font"'][style*='font-style: italic'])`,
+            trigger: `.o-autocomplete--dropdown-menu .dropdown-item:has(> span[style*='font-family: "Third test font"'][style*='font-style: italic'])`,
         },
         {
             content: "Search for a Google font",
@@ -107,11 +107,11 @@ registerWebsitePreviewTour(
         {
             content: "Check that the list only contains the matching font",
             trigger:
-                ".modal .o-autocomplete--dropdown-menu .dropdown-item:count(1):contains('Second test font')",
+                ".o-autocomplete--dropdown-menu .dropdown-item:count(1):contains('Second test font')",
         },
         {
             content: "Select a Google font previewed in its own font",
-            trigger: `.modal .dropdown-item:has(> span[style*='font-family: "Second test font"'][style*='font-size: 1rem'])`,
+            trigger: `.o-autocomplete--dropdown-menu .dropdown-item:has(> span[style*='font-family: "Second test font"'][style*='font-size: 1rem'])`,
             run: "click",
         },
         {
@@ -149,7 +149,7 @@ registerWebsitePreviewTour(
         },
         {
             content: "Select a font outside the previous search to check that the filter was reset",
-            trigger: `.modal .dropdown-item:has(> span[style*='font-family: "First test font"'])`,
+            trigger: `.o-autocomplete--dropdown-menu .dropdown-item:has(> span[style*='font-family: "First test font"'])`,
             run: "click",
         },
         {

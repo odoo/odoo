@@ -11,15 +11,15 @@ defineMailModels();
 
 describe.current.tags("desktop");
 
-test("event on targetDropdown does not crash when the inner input ref is gone", async () => {
+test("event on dropdownTarget does not crash when the inner input ref is gone", async () => {
     // This component is mounted on a URL input living in a dialog (e.g. Edit
     // Menu), and binds its listeners to that external input, which outlives its
     // own hidden input. When the dialog closes, the input is removed while a
     // blur/change/click is still in flight, so a handler can run after
     // `inputRef()` has been cleared. Here we force that state and fire those
     // events; without the guard the handlers crash reading `inputRef().value`.
-    const targetDropdown = document.createElement("input");
-    getFixture().appendChild(targetDropdown);
+    const dropdownTarget = document.createElement("input");
+    getFixture().appendChild(dropdownTarget);
 
     let component;
     patch(AutoCompleteWithPages.prototype, {
@@ -33,7 +33,7 @@ test("event on targetDropdown does not crash when the inner input ref is gone", 
         props: {
             options: {},
             loadAnchors: () => [],
-            targetDropdown,
+            dropdownTarget,
         },
     });
 
@@ -46,9 +46,9 @@ test("event on targetDropdown does not crash when the inner input ref is gone", 
     await animationFrame();
     expect(component.inputRef()).toBe(null);
 
-    manuallyDispatchProgrammaticEvent(targetDropdown, "change");
-    manuallyDispatchProgrammaticEvent(targetDropdown, "click");
-    manuallyDispatchProgrammaticEvent(targetDropdown, "blur");
+    manuallyDispatchProgrammaticEvent(dropdownTarget, "change");
+    manuallyDispatchProgrammaticEvent(dropdownTarget, "click");
+    manuallyDispatchProgrammaticEvent(dropdownTarget, "blur");
     await animationFrame();
 
     expect(component.inputRef()).toBe(null);
