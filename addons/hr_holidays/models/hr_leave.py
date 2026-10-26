@@ -1583,9 +1583,15 @@ class HrLeave(models.Model):
             allocation_info_by_employee = work_entry_type._get_allocation_info(leaves.employee_id, date_from)
             previous_allocation_info_by_employee = {}
             if not work_entry_type.allows_negative:
-                previous_allocation_info_by_employee = work_entry_type.with_context(
-                    ignored_leave_ids=leaves.ids,
-                )._get_allocation_info(leaves.employee_id, date_from)
+                # Without excess, the request cannot create one: only compute the balance without it
+                # for the employees that have some (an empty recordset would fall back on the
+                # contextual employee).
+                employees_with_excess = leaves.employee_id.filtered(
+                    lambda employee: allocation_info_by_employee[employee]['virtual_excess_data'])
+                if employees_with_excess:
+                    previous_allocation_info_by_employee = work_entry_type.with_context(
+                        ignored_leave_ids=leaves.ids,
+                    )._get_allocation_info(employees_with_excess, date_from)
             for employee in leaves.employee_id:
                 allocation_info = allocation_info_by_employee[employee]
                 if not allocation_info['max_leaves']:
@@ -1593,8 +1599,7 @@ class HrLeave(models.Model):
                 if work_entry_type.allows_negative:
                     if allocation_info['virtual_remaining_leaves'] < -work_entry_type.max_allowed_negative:
                         allocation_errors.append((employee, work_entry_type, NOT_ENOUGH_ALLOCATION_ERROR))
-                else:
-                    excess = allocation_info['virtual_excess_data']
+                elif excess := allocation_info['virtual_excess_data']:
                     previous_excess = previous_allocation_info_by_employee[employee]['virtual_excess_data']
                     if excess != previous_excess and len(excess) >= len(previous_excess):
                         allocation_errors.append((employee, work_entry_type, NOT_ENOUGH_ALLOCATION_ERROR))
