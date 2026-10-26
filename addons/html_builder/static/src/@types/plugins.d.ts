@@ -14,7 +14,7 @@ declare module "plugins" {
     import { is_node_empty_predicates, is_unremovable_selectors, on_removed_handlers, on_will_remove_handlers, RemovePlugin } from "@html_builder/core/remove_plugin";
     import { on_saved_handlers, on_will_save_handlers, dirty_trackers, on_ready_to_save_document_handlers, SavePlugin } from "@html_builder/core/save_plugin";
     import { submit_button_selectors } from "@html_builder/core/save_snippet_plugin";
-    import { after_setup_editor_overrides, on_will_setup_editor_handlers, savable_selectors, SetupEditorPlugin } from "@html_builder/core/setup_editor_plugin";
+    import { on_will_setup_editor_handlers, savable_selectors, SetupEditorPlugin } from "@html_builder/core/setup_editor_plugin";
     import { on_target_hidden_handlers, on_target_shown_handlers, VisibilityPlugin } from "@html_builder/core/visibility_plugin";
     import { VersionErrorPlugin } from "@html_builder/core/version_error_plugin";
     import { BlockTabPlugin } from "@html_builder/plugins/block_tab_plugin";
@@ -120,7 +120,6 @@ declare module "plugins" {
         on_will_apply_style_class_handlers: on_will_apply_style_class_handlers;
 
         // Overrides
-        after_setup_editor_overrides: after_setup_editor_overrides;
         apply_custom_css_style_overrides: apply_custom_css_style_overrides;
 
         // Predicates

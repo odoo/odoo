@@ -131,11 +131,12 @@ class IrQwebField(models.AbstractModel):
         if not options['inherit_branding'] and not options['translate']:
             return data
 
-        data['data-oe-model'] = record._name
-        data['data-oe-id'] = record.id
-        data['data-oe-field'] = field.name
-        data['data-oe-type'] = options.get('type')
-        data['data-oe-expression'] = options.get('expression')
+        if not (options['translate'] and callable(field.translate)):
+            data['data-oe-model'] = record._name
+            data['data-oe-id'] = record.id
+            data['data-oe-field'] = field.name
+            data['data-oe-type'] = options.get('type')
+            data['data-oe-expression'] = options.get('expression')
         if field.readonly:
             data['data-oe-readonly'] = 1
         return data
