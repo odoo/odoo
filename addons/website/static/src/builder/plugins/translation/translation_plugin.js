@@ -77,29 +77,19 @@ export class TranslationPlugin extends Plugin {
         on_replicated_handlers: ({ sourceEl, targetEl }) => {
             targetEl.classList.toggle("o_dirty", sourceEl.classList.contains("o_dirty"));
         },
-        after_setup_editor_overrides: () => {
-            const translationSavableEls = getTranslationAttributeEls(
-                this.services.website.pageDocument
-            );
-            for (const translationSavableEl of translationSavableEls) {
-                translationSavableEl.classList.add("o_savable_attribute");
-            }
-            // Apply data-oe-readonly on wrapping editor
-            const editableElSelector = ".o_savable, .o_savable_attribute";
-            const editableEls = [
-                ...this.services.website.pageDocument.querySelectorAll(".o_savable"),
-            ];
-            for (const editableEl of editableEls) {
-                if (editableEl.querySelector(editableElSelector)) {
-                    editableEl.setAttribute("data-oe-readonly", "true");
-                    editableEl.classList.remove("o_savable");
+        on_editor_started_handlers: [
+            withSequence(-5, () => {
+                const translationSavableEls = getTranslationAttributeEls(
+                    this.services.website.pageDocument
+                );
+                for (const translationSavableEl of translationSavableEls) {
+                    translationSavableEl.classList.add("o_savable_attribute");
                 }
-            }
-            return true;
-        },
-        on_editor_started_handlers: withSequence(5, () => {
-            this.prepareTranslation();
-        }),
+            }),
+            withSequence(5, () => {
+                this.prepareTranslation();
+            }),
+        ],
         system_classes: ["o_savable_attribute"],
         fragment_to_insert_processors: withSequence(20, (fragment) => {
             makeContentsInline(fragment);
