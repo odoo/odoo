@@ -16,10 +16,6 @@ export class AutoCompleteBuilderUrlPicker extends AutoComplete {
         super.setup();
         this.info = useActionInfo(this.props);
     }
-
-    get ulDropdownClass() {
-        return `${super.ulDropdownClass} dropdown-menu ui-autocomplete o_website_ui_autocomplete`;
-    }
 }
 
 patch(BuilderUrlPicker, {
