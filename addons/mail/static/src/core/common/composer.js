@@ -493,6 +493,10 @@ export class Composer extends Component {
         return this.props.disabled;
     }
 
+    getCoreMainAttClass() {
+        return { "flex-column": this.extended || this.props.composer().message };
+    }
+
     get areAllActionsDisabled() {
         return this.props.disabled;
     }
@@ -855,6 +859,9 @@ export class Composer extends Component {
                     return;
                 }
                 ev.preventDefault(); // to prevent useless return
+                if (ev.repeat) {
+                    return;
+                }
                 if (this.props.composer().message) {
                     this.editMessage();
                 } else {

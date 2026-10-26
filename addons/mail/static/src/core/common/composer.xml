@@ -49,7 +49,7 @@
                     </button>
                 </span>
             </div>
-            <div class="o-mail-Composer-coreMain min-w-0 d-flex flex-nowrap align-items-start flex-grow-1" t-att-class="{ 'flex-column' : this.extended or this.props.composer().message }">
+            <div class="o-mail-Composer-coreMain min-w-0 d-flex flex-nowrap align-items-start flex-grow-1" t-att-class="this.getCoreMainAttClass()">
                 <div class="o-mail-Composer-inputContainer o-mail-Composer-bg d-flex flex-grow-1 min-w-0 overflow-x-hidden border"
                     t-att-class="{
                         'mb-3': this.isIosPwa and !this.isSoftKeyboardOpen(),
@@ -63,7 +63,7 @@
                     <div t-if="!this.extended" t-attf-class="{{ actionsContainerClass }}">
                         <t t-if="this.moreAction()" t-call="mail.Composer.moreActions"/>
                     </div>
-                    <div class="position-relative flex-grow-1 min-w-0" t-att-class="{ 'text-muted': this.props.composer().restoredFromFullComposer }" t-on-click="(ev) => this.markEventHandled(ev, 'composer.onClickInput')">
+                    <div class="o-mail-Composer-editor position-relative flex-grow-1 min-w-0" t-att-class="{ 'text-muted': this.props.composer().restoredFromFullComposer }" t-on-click="(ev) => this.markEventHandled(ev, 'composer.onClickInput')">
                         <Wysiwyg t-key="this.advancedComposerActive()" class="'w-100 min-w-0 text-break overflow-auto'" config="this.wysiwygConfig" onLoad.bind="this.onLoadWysiwyg"/>
                     </div>
                     <t t-call="mail.Composer.quickActions"/>

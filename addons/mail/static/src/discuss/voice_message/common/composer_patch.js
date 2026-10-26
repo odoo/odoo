@@ -1,14 +1,51 @@
 import { Composer } from "@mail/core/common/composer";
+import { useOnChange } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
-import { useVoiceRecorder, VoiceRecorderAction } from "./voice_recorder";
+import { useVoiceRecorder, VoiceRecorder } from "./voice_recorder";
+
+patch(Composer, {
+    components: { ...Composer.components, VoiceRecorder },
+});
 
 patch(Composer.prototype, {
     setup() {
         super.setup();
-        this.voiceRecorder = useVoiceRecorder(
-            { onRecordReady: (file) => this.attachmentUploader.uploadFile(file, { voice: true }) },
+        // AI chats replace `voiceRecorder` with their own.
+        this.composerRecorder = useVoiceRecorder(
+            {
+                onRecordReady: (file) => {
+                    if (this.props.composer().targetThread) {
+                        return this.attachmentUploader.uploadFile(file, { voice: true });
+                    }
+                },
+            },
             { rootRef: this.rootRef }
         );
+        this.voiceRecorder = this.composerRecorder;
+        useOnChange(
+            () => [this.isVoiceBusy()],
+            (isBusy) => {
+                if (isBusy) {
+                    this.composerActions.closePanels();
+                    return;
+                }
+                if (this.isMobileOS) {
+                    return;
+                }
+                const root = this.rootRef();
+                const { activeElement } = root.getRootNode();
+                if (activeElement?.contains(root) || root.contains(activeElement)) {
+                    this.props.composer().autofocus++;
+                }
+            },
+            { initialRun: false }
+        );
+    },
+    isVoiceBusy() {
+        return this.composerRecorder?.recording;
+    },
+    get areAllActionsDisabled() {
+        return this.isVoiceBusy() || super.areAllActionsDisabled;
     },
     get composerActionsParams() {
         return {
@@ -16,21 +53,22 @@ patch(Composer.prototype, {
             voiceRecorder: () => this.voiceRecorder,
         };
     },
-    /** @type {import("@mail/core/common/action_list").GetActionComponent} */
-    getActionComponent(params) {
-        if (params.action.id === "voice-recording") {
-            return VoiceRecorderAction;
-        }
-        return super.getActionComponent(params);
+    get isEditorDisabled() {
+        return this.isVoiceBusy() || super.isEditorDisabled;
+    },
+    getCoreMainAttClass() {
+        return {
+            ...super.getCoreMainAttClass(),
+            "o-recording": this.isVoiceBusy(),
+        };
     },
     get isSendButtonDisabled() {
-        return this.voiceRecorder?.recording || super.isSendButtonDisabled;
+        return this.isVoiceBusy() || super.isSendButtonDisabled;
     },
-    onKeydown(ev) {
-        if (ev.key === "Enter" && this.voiceRecorder?.recording) {
-            ev.preventDefault();
-            return;
+    async editMessage() {
+        if (this.isVoiceBusy()) {
+            return this.composerRecorder.onClick();
         }
-        return super.onKeydown(ev);
+        return super.editMessage();
     },
 });

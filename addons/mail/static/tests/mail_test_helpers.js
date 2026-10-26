@@ -37,7 +37,9 @@ import {
 
 import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { Mp3Encoder } from "@mail/discuss/voice_message/common/mp3_encoder";
 import { VoicePlayer } from "@mail/discuss/voice_message/common/voice_player";
+import { patchable } from "@mail/discuss/voice_message/common/voice_recorder";
 import { Record } from "@mail/model/record";
 import { click, contains as mailContains, TIMEOUT } from "./mail_test_helpers_contains";
 
@@ -1290,6 +1292,19 @@ export function patchVoiceMessageAudio() {
             return currentAudioProcessor;
         },
     };
+}
+
+export function mockVoiceRecording(options) {
+    const file = new File([new Uint8Array(25000)], "test.mp3", { type: "audio/mp3" });
+    patch(Mp3Encoder.prototype, {
+        encode() {},
+        finish() {
+            return Array(500).map(() => new Int8Array());
+        },
+    });
+    patch(patchable, { makeFile: () => file });
+    patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
+    return { audio: patchVoiceMessageAudio(), media: mockGetMedia(options) };
 }
 
 export function mockPermissionsPrompt() {

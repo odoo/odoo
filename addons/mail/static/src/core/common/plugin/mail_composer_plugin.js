@@ -6,6 +6,7 @@ import { childNodes, closestElement, lastLeaf } from "@html_editor/utils/dom_tra
 import { rightPos } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
+import { isEditableTarget } from "@web/core/hotkeys/hotkey_utils";
 
 const ALLOWED_TAGS = [
     "A",
@@ -237,7 +238,9 @@ export class MailComposerPlugin extends Plugin {
         this.editable.setAttribute("contenteditable", isEditable);
         if (isEditable && this.hadEditableFocus) {
             this.hadEditableFocus = false;
-            this.dependencies.selection.focusEditable();
+            if (!isEditableTarget(this.document.activeElement)) {
+                this.dependencies.selection.focusEditable();
+            }
         }
     }
 
