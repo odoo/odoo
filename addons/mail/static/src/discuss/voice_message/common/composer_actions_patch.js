@@ -12,8 +12,3 @@ registerComposerAction("voice-start", {
     onSelected: ({ voiceRecorder }) => voiceRecorder().onClick(),
     sequence: 10,
 });
-registerComposerAction("voice-recording", {
-    condition: ({ composer, voiceRecorder }) =>
-        composer.targetThread?.channel && voiceRecorder()?.recording,
-    sequenceQuick: 10,
-});
