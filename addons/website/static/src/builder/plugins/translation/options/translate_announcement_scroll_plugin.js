@@ -9,7 +9,7 @@ export class TranslateAnnouncementScrollPlugin extends Plugin {
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        on_nodes_marked_translatable_handlers: this.listenToAnnouncementScrollClick.bind(this),
+        on_editor_started_handlers: this.listenToAnnouncementScrollClick.bind(this),
     };
 
     /**

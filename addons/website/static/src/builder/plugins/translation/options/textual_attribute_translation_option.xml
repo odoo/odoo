@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='translation_options']" position="after">
+        <translate_alt_option template="html_builder.image_alt_tag_option" selector="img" translateAttr="alt"/>
+        <translate_title_option template="html_builder.image_title_tag_option" selector="img" translateAttr="title"/>
+        <translate_aria_label_option template="website.aria_label_option" selector=".s_chart" translateAttrTarget="canvas" translateAttr="aria-label"/>
+        <translate_video_description_option template="html_builder.VideoMediaOption" selector=".media_iframe_video" translateAttr="data-video-description"/>
+        <input_placeholder_option selector=".s_website_form_field" translateAttrTarget="input, textarea" translateAttr="placeholder"/>
+        <input_default_value_option selector=".s_website_form_field" translateAttrTarget="input" translateAttr="value"/>
+        <input_default_value_option selector=".s_website_form_field" translateAttrTarget="textarea" translateAttr="textContent"/>
+    </xpath>
+</t>
+
+</templates>

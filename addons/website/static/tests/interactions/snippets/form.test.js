@@ -239,8 +239,8 @@ const formWithVisibilityRulesTemplate = /* html */ `
                                     <span class="s_website_form_label_content"></span>
                                 </label>
                                 <div class="col-sm">
-                                    <input type="hidden" class="form-control s_website_form_input o_translatable_attribute" name="email_to" value="info@yourcompany.example.com">
-                                    <input type="hidden" value="1239f1d1c0d16680501b9974762f153fa21f4fb29aeb982c9b888f22d49cb56e" class="form-control s_website_form_input s_website_form_custom o_translatable_attribute" name="website_form_signature">
+                                    <input type="hidden" class="form-control s_website_form_input o_savable_attribute" name="email_to" value="info@yourcompany.example.com">
+                                    <input type="hidden" value="1239f1d1c0d16680501b9974762f153fa21f4fb29aeb982c9b888f22d49cb56e" class="form-control s_website_form_input s_website_form_custom o_savable_attribute" name="website_form_signature">
                                 </div>
                             </div>
                         </div>
@@ -251,7 +251,7 @@ const formWithVisibilityRulesTemplate = /* html */ `
                                     <span class="s_website_form_mark"> *</span>
                                 </label>
                                 <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="email" name="email_from" required="" data-fill-with="email" id="oub62hlfgjwf">
+                                    <input class="form-control s_website_form_input o_savable_attribute" type="email" name="email_from" required="" data-fill-with="email" id="oub62hlfgjwf">
                                 </div>
                             </div>
                         </div>
@@ -262,7 +262,7 @@ const formWithVisibilityRulesTemplate = /* html */ `
                                     <span class="s_website_form_mark"> *</span>
                                 </label>
                                 <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="text" name="subject" required="" id="oqsf4m51acj">
+                                    <input class="form-control s_website_form_input o_savable_attribute" type="text" name="subject" required="" id="oqsf4m51acj">
                                 </div>
                             </div>
                         </div>
@@ -272,7 +272,7 @@ const formWithVisibilityRulesTemplate = /* html */ `
                                     <span class="s_website_form_label_content">FieldA</span>
                                 </label>
                                 <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="text" name="FieldA" id="oea48nwznnp">
+                                    <input class="form-control s_website_form_input o_savable_attribute" type="text" name="FieldA" id="oea48nwznnp">
                                 </div>
                             </div>
                         </div>
@@ -282,7 +282,7 @@ const formWithVisibilityRulesTemplate = /* html */ `
                                     <span class="s_website_form_label_content">FieldB</span>
                                 </label>
                                 <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="text" name="FieldB" id="o42sfafdr6r9" disabled="disabled">
+                                    <input class="form-control s_website_form_input o_savable_attribute" type="text" name="FieldB" id="o42sfafdr6r9" disabled="disabled">
                                 </div>
                             </div>
                         </div>
@@ -292,7 +292,7 @@ const formWithVisibilityRulesTemplate = /* html */ `
                                     <span class="s_website_form_label_content">FieldC</span>
                                 </label>
                                 <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="text" name="FieldC" id="onhykjagdxb" disabled="disabled">
+                                    <input class="form-control s_website_form_input o_savable_attribute" type="text" name="FieldC" id="onhykjagdxb" disabled="disabled">
                                 </div>
                             </div>
                         </div>

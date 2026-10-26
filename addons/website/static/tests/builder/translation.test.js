@@ -18,7 +18,6 @@ import {
     websiteServiceInTranslateMode,
 } from "./website_helpers";
 import { expectElementCount } from "@html_editor/../tests/_helpers/ui_expectations";
-import { TranslationPlugin } from "@website/builder/plugins/translation/translation_plugin";
 import { dummyBase64Img } from "@html_builder/../tests/helpers";
 import { firstLeaf } from "@html_editor/utils/dom_traversal";
 import { renderStaticFileBox } from "@html_editor/main/media/media_dialog/document_selector";
@@ -277,9 +276,7 @@ test("translate attribute", async () => {
     });
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     await contains(":iframe img").click();
-    await contains(
-        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input"
-    ).edit("titre");
+    await contains(".o_hb_options_container [data-attribute-action='title'] input").edit("titre");
     await contains(".o_hb_snippets_top_actions button:contains(Save)").click();
     expect(resultSave.length).toBe(1);
     expect(resultSave[0]).toBe("titre");
@@ -299,13 +296,13 @@ test("translate attribute translate the complete term (and allows surrounding sp
     });
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     await contains(":iframe img").click();
-    expect(
-        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input"
-    ).toHaveValue("<span>title</span>end");
+    expect(".o_hb_options_container [data-attribute-action='title'] input").toHaveValue(
+        "<span>title</span>end"
+    );
 });
 
 test("translate attribute history", async () => {
-    const { getEditor } = await setupSidebarBuilderForTranslation({
+    await setupSidebarBuilderForTranslation({
         websiteContent: `
             <img
                 src="/web/image/website.landscape_md_9"
@@ -316,23 +313,18 @@ test("translate attribute history", async () => {
                 style="">
         `,
     });
-    const wrapEl = getEditor().editable.querySelector("#wrap");
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     await contains(":iframe img").click();
-    await contains(
-        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input"
-    ).edit("titre");
-    const getImg = ({ titleName, translated }) =>
-        `<img src="/web/image/website.landscape_md_9" class="img img-fluid o_savable_attribute o_translatable_attribute${
-            translated ? " oe_translated" : ""
-        }" loading="lazy" title="${titleName}" style="" data-oe-translation-state="to_translate">`;
-    expect(wrapEl).toHaveInnerHTML(getImg({ titleName: "titre", translated: true }));
+    await contains(".o_hb_options_container [data-attribute-action='title'] input").edit("titre");
+    expect(":iframe #wrap img").toHaveClass("oe_translated");
+    expect(":iframe #wrap img").toHaveAttribute("title", "titre");
+    expect(":iframe #wrap img").not.toHaveAttribute("data-oe-translate-src");
     await contains(".o_hb_snippets_menu button[data-icon='undo']").click();
-    expect(wrapEl).toHaveInnerHTML(getImg({ titleName: "title", translated: false }));
+    expect(":iframe #wrap img").not.toHaveClass("oe_translated");
+    expect(":iframe #wrap img").toHaveAttribute("title", "title");
+    expect(":iframe #wrap img").not.toHaveAttribute("data-oe-translate-src");
     await contains(":iframe img").click();
-    expect(
-        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input"
-    ).toHaveValue("title");
+    expect(".o_hb_options_container [data-attribute-action='title'] input").toHaveValue("title");
 });
 
 test("translate input of searchbar", async () => {
@@ -348,9 +340,7 @@ test("translate input of searchbar", async () => {
     });
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     await contains(":iframe input").click();
-    expect(
-        "[data-action-id='translateAttribute'][data-action-param='placeholder'] input"
-    ).toHaveValue("Search...");
+    expect("[data-attribute-action='placeholder'] input").toHaveValue("Search...");
 });
 
 test("undo shortcut in translate", async () => {
@@ -794,9 +784,7 @@ test("it should be possible to translate the attribute of an image that has the 
     });
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
     await contains(":iframe img").click();
-    expect(
-        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input"
-    ).toHaveCount(1);
+    expect(".o_hb_options_container [data-attribute-action='title'] input").toHaveCount(1);
 });
 
 test("placeholders aren't translated on elements that aren't input or textarea", async () => {
@@ -807,26 +795,14 @@ test("placeholders aren't translated on elements that aren't input or textarea",
         `,
     });
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
-    expect(":iframe .div-target").not.toHaveClass("o_translatable_attribute");
+    expect(":iframe .div-target").not.toHaveClass("o_savable_attribute");
     await contains(":iframe .div-target").click();
     await animationFrame();
-    expect(".o_hb_row [data-action-id='translateAttribute']").toHaveCount(0);
-    expect(":iframe .input-target").toHaveClass("o_translatable_attribute");
+    expect(".o_hb_row [data-attribute-action='placeholder']").toHaveCount(0);
+    expect(":iframe .input-target").toHaveClass("o_savable_attribute");
     await contains(":iframe .input-target").click();
     await animationFrame();
-    expect(".o_hb_row [data-action-id='translateAttribute']").toHaveCount(1);
-});
-
-test("Ensure the contenteditable attributes have been set before the TranslationPlugin checks for the node to be translated", async () => {
-    patch(TranslationPlugin.prototype, {
-        prepareTranslation() {
-            expect(":iframe .translate_branding").toHaveAttribute("contenteditable", "true");
-            super.prepareTranslation();
-        },
-    });
-    await setupSidebarBuilderForTranslation({
-        websiteContent: getTranslateEditable({ inWrap: "Hello" }),
-    });
+    expect(".o_hb_row [data-attribute-action='placeholder']").toHaveCount(1);
 });
 
 test("sidebar should open even when translated elements fetch is slow", async () => {
@@ -915,12 +891,8 @@ describe("translate images", () => {
         await contains("[data-action-id='replaceMedia']").click();
         await contains(".modal .o_existing_attachment_cell .o_button_area").click();
         await waitSidebarUpdated();
-        expect("[data-action-id='translateAttribute'][data-action-param='alt'] input").toHaveValue(
-            "alt"
-        );
-        expect(
-            "[data-action-id='translateAttribute'][data-action-param='title'] input"
-        ).toHaveValue("title");
+        expect("[data-action-id='alt'] input").toHaveValue("alt");
+        expect("[data-attribute-action='title'] input").toHaveValue("title");
     });
 
     test("translating the alt and title, then translating an image keeps the translated alt and title", async () => {
@@ -930,21 +902,13 @@ describe("translate images", () => {
         await contains(".modal .btn:contains(Ok, never show me this again)").click();
         await contains(":iframe img").click();
         await waitSidebarUpdated();
-        await contains("[data-action-id='translateAttribute'][data-action-param='alt'] input").edit(
-            "alt translated"
-        );
-        await contains(
-            "[data-action-id='translateAttribute'][data-action-param='title'] input"
-        ).edit("title translated");
+        await contains("[data-action-id='alt'] input").edit("alt translated");
+        await contains("[data-attribute-action='title'] input").edit("title translated");
         await contains("[data-action-id='replaceMedia']").click();
         await contains(".modal .o_existing_attachment_cell .o_button_area").click();
         await waitSidebarUpdated();
-        expect("[data-action-id='translateAttribute'][data-action-param='alt'] input").toHaveValue(
-            "alt translated"
-        );
-        expect(
-            "[data-action-id='translateAttribute'][data-action-param='title'] input"
-        ).toHaveValue("title translated");
+        expect("[data-action-id='alt'] input").toHaveValue("alt translated");
+        expect("[data-attribute-action='title'] input").toHaveValue("title translated");
     });
 
     test("translating an image preserves the shape, filter and resize-width", async () => {
