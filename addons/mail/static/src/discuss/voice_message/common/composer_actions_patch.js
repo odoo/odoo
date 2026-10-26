@@ -13,7 +13,7 @@ registerComposerAction("voice-start", {
     sequence: 10,
 });
 registerComposerAction("voice-recording", {
-    condition: ({ composer, voiceRecorder }) =>
-        composer.targetThread?.channel && voiceRecorder()?.recording,
+    condition: ({ composer, showVoiceRecorderAbove, voiceRecorder }) =>
+        composer.targetThread?.channel && voiceRecorder()?.recording && !showVoiceRecorderAbove(),
     sequenceQuick: 10,
 });

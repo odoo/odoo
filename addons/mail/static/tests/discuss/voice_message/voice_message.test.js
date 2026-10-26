@@ -1,34 +1,40 @@
 import {
     defineMailModels,
-    mockGetMedia,
+    focus,
+    mockVoiceRecording,
+    onRpcBefore,
     openDiscuss,
     patchVoiceMessageAudio,
     patchVoicePlayerFile,
+    setupChatHub,
     start,
     startServer,
+    startVoiceRecording,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, mockDate, queryOne, test, waitFor, waitForNone } from "@odoo/hoot";
-import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
+import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
+import {
+    animationFrame,
+    describe,
+    expect,
+    mockDate,
+    press,
+    queryOne,
+    test,
+    waitFor,
+    waitForNone,
+} from "@odoo/hoot";
+import { Command, contains, getService, serverState } from "@web/../tests/web_test_helpers";
 
-import { Mp3Encoder } from "@mail/discuss/voice_message/common/mp3_encoder";
 import { loadLamejs } from "@mail/discuss/voice_message/common/voice_message_service";
 import { VoicePlayer } from "@mail/discuss/voice_message/common/voice_player";
-import { patchable } from "@mail/discuss/voice_message/common/voice_recorder";
 import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
 
 test("make voice message in chat", async () => {
-    const file = new File([new Uint8Array(25000)], "test.mp3", { type: "audio/mp3" });
     const { promise: voicePlayerDrawn, resolve: resolveVoicePlayerDrawn } = Promise.withResolvers();
-    patch(Mp3Encoder.prototype, {
-        encode() {},
-        finish() {
-            return Array(500).map(() => new Int8Array());
-        },
-    });
-    patch(patchable, { makeFile: () => file });
+    const { audio } = mockVoiceRecording();
     patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
     patch(VoicePlayer.prototype, {
         async drawWave(...args) {
@@ -37,8 +43,6 @@ test("make voice message in chat", async () => {
             return res;
         },
     });
-    mockGetMedia();
-    const resources = patchVoiceMessageAudio();
     patch(AudioContext.prototype, {
         resume() {
             // Simulate a long delay for 'resume' to resolve
@@ -57,10 +61,8 @@ test("make voice message in chat", async () => {
     await start();
     await openDiscuss(channelId);
     await loadLamejs(); // simulated AudioProcess.process() requires lamejs fully loaded
-    await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
-    await waitFor(".dropdown-item:contains('Voice Message'):count(1)");
     mockDate("2023-07-31 13:00:00");
-    await contains(".dropdown-item:contains('Voice Message'):count(1)").click();
+    await startVoiceRecording();
     await waitFor(".o-mail-VoiceRecorder:text('00 : 00'):count(1)");
     /**
      * Simulate 10 sec elapsed.
@@ -78,7 +80,7 @@ test("make voice message in chat", async () => {
      */
     mockDate("2023-07-31 13:00:10.500");
     // simulate some microphone data
-    resources.audioProcessor.process([[new Float32Array(128)]]);
+    audio.audioProcessor.process([[new Float32Array(128)]]);
     await waitFor(".o-mail-VoiceRecorder:text('00 : 10')");
     await contains(".o-mail-Composer button[title='Stop Recording']:count(1)").click();
     await waitFor(".o-mail-VoicePlayer:count(1)");
@@ -90,6 +92,152 @@ test("make voice message in chat", async () => {
     await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
     await waitFor(".dropdown-item:contains('Attach Files'):count(1)"); // check menu loaded
     await waitForNone(".dropdown-item:contains('Voice Message')"); // only 1 voice message at a time
+});
+
+test("pressing Enter while recording saves the voice message, and pressing it again sends it with the text", async () => {
+    mockVoiceRecording();
+    patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
+    onRpcBefore("/mail/message/post", () => expect.step("message_post"));
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await insertTextInComposer(".o-mail-Composer", "Hello");
+    await startVoiceRecording();
+    await press("Enter");
+    await waitForNone(".o-mail-VoiceRecorder");
+    await waitFor(".o-mail-Composer .o-mail-VoicePlayer:count(1)");
+    expect.verifySteps([]);
+    await press("Enter");
+    await waitFor(".o-mail-Message:contains(Hello):has(.o-mail-VoicePlayer):count(1)");
+    await expect.waitForSteps(["message_post"]);
+});
+
+test.tags("html composer");
+test("pressing Escape while recording closes emoji suggestions first, then discards the recording", async () => {
+    mockVoiceRecording();
+    onRpcBefore("/mail/attachment/upload", () => expect.step("upload"));
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    getService("mail.composer").setHtmlComposer();
+    await openDiscuss(channelId);
+    await startVoiceRecording();
+    await insertTextInComposer(".o-mail-Composer", ":smil");
+    await waitFor(".o-we-SuggestionList .o-navigable:has(:text('😃')):count(1)");
+    await press("Escape");
+    await waitForNone(".o-we-SuggestionList");
+    await waitFor(".o-mail-VoiceRecorder:count(1)");
+    await press("Escape");
+    await waitForNone(".o-mail-VoiceRecorder");
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("recording in an edited message is discarded on cancel, and saved with it on Enter", async () => {
+    mockVoiceRecording();
+    patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
+    onRpcBefore("/mail/attachment/upload", () => expect.step("upload"));
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "Hello",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    const editMessage = async () => {
+        await contains(".o-mail-Message").hover();
+        await contains(".o-mail-Message [title='Expand']").click();
+        await contains(".o-dropdown-item:contains('Edit'):count(1)").click();
+        await startVoiceRecording(".o-mail-Message .o-mail-Composer");
+    };
+    await editMessage();
+    await contains(".o-mail-Message button:text('cancel')").click();
+    await waitForNone(".o-mail-VoiceRecorder");
+    await animationFrame();
+    expect.verifySteps([]);
+    await editMessage();
+    await press("Enter");
+    await waitForNone(".o-mail-VoiceRecorder");
+    await expect.waitForSteps(["upload"]);
+    await waitFor(".o-mail-Message.o-editing .o-mail-VoicePlayer:count(1)");
+    await press("Enter");
+    await waitFor(
+        ".o-mail-Message:not(.o-editing):contains(Hello):has(.o-mail-VoicePlayer):count(1)"
+    );
+});
+
+test("saving and discarding are ignored while the recorder is still starting", async () => {
+    const { promise: workletLoaded, resolve: resolveWorkletLoaded } = Promise.withResolvers();
+    mockVoiceRecording();
+    patch(window, {
+        AudioContext: class extends window.AudioContext {
+            audioWorklet = { addModule: () => workletLoaded };
+        },
+    });
+    onRpcBefore("/mail/attachment/upload", () => expect.step("upload"));
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await insertTextInComposer(".o-mail-Composer", "Hello");
+    await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
+    await contains(".dropdown-item:contains('Voice Message'):count(1)").click();
+    await waitFor(".o-mail-Composer button[title='Send']:disabled:count(1)");
+    await focus(".o-mail-Composer-html");
+    await press("Enter");
+    await press("Escape");
+    await animationFrame();
+    expect.verifySteps([]);
+    resolveWorkletLoaded();
+    await waitFor(".o-mail-VoiceRecorder button[title='Stop Recording']:enabled:count(1)");
+    await press("Enter");
+    await expect.waitForSteps(["upload"]);
+});
+
+test("closing the chat window while the recorder is starting releases the microphone", async () => {
+    const { promise: workletLoaded, resolve: resolveWorkletLoaded } = Promise.withResolvers();
+    const { media } = mockVoiceRecording({ holdUserMedia: true });
+    patch(window, {
+        AudioContext: class extends window.AudioContext {
+            audioWorklet = { addModule: () => workletLoaded };
+        },
+    });
+    const pyEnv = await startServer();
+    const [generalId, salesId] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+    ]);
+    setupChatHub({ opened: [generalId, salesId] });
+    await start();
+    // closed while the microphone is requested
+    await contains(
+        ".o-mail-ChatWindow:contains(General) button[title='More Actions']:count(1)"
+    ).click();
+    await contains(".dropdown-item:contains('Voice Message'):count(1)").click();
+    await contains(
+        ".o-mail-ChatWindow:contains(General) [title*='Close Chat Window']:count(1)"
+    ).click();
+    media.audio[0].resolve();
+    await animationFrame();
+    expect(media.audio[0].stream.getAudioTracks()[0].readyState).toBe("ended");
+    // closed while the recorder is loading
+    await contains(
+        ".o-mail-ChatWindow:contains(Sales) button[title='More Actions']:count(1)"
+    ).click();
+    await contains(".dropdown-item:contains('Voice Message'):count(1)").click();
+    media.audio[1].resolve();
+    await waitFor(".o-mail-ChatWindow:contains(Sales) .o-mail-VoiceRecorder:count(1)");
+    await contains(
+        ".o-mail-ChatWindow:contains(Sales) [title*='Close Chat Window']:count(1)"
+    ).click();
+    expect(media.audio[1].stream.getAudioTracks()[0].readyState).toBe("ended");
+    resolveWorkletLoaded();
+    await animationFrame();
 });
 
 test("playback rate control is only shown on voice messages", async () => {
