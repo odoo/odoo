@@ -809,17 +809,8 @@ class StockMoveLine(models.Model):
 
         # We now have to find the move lines that reserved our now unavailable quantity. We
         # take care to exclude ourselves and the move lines were work had already been done.
-        outdated_move_lines_domain = [
-            ('state', 'not in', ['done', 'cancel']),
-            ('product_id', '=', product_id.id),
-            ('lot_id', '=', lot_id.id if lot_id else False),
-            ('location_id', '=', location_id.id),
-            ('owner_id', '=', owner_id.id if owner_id else False),
-            ('package_id', '=', package_id.id if package_id else False),
-            ('quantity_product_uom', '>', 0.0),
-            ('picked', '=', False),
-            ('id', 'not in', tuple(ml_ids_to_ignore)),
-        ]
+        outdated_move_lines_domain = self._get_outdated_move_lines_domain(
+            product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore)
 
         # We take the current picking first, then the pickings with the latest scheduled date
         def current_picking_first(cand):
@@ -856,6 +847,19 @@ class StockMoveLine(models.Model):
             })
         move_line_to_unlink.unlink()
         move_to_reassign[::-1]._action_assign()
+
+    def _get_outdated_move_lines_domain(self, product_id, location_id, lot_id, package_id, owner_id, ml_ids_to_ignore):
+        return [
+            ('state', 'not in', ['done', 'cancel']),
+            ('product_id', '=', product_id.id),
+            ('lot_id', '=', lot_id.id if lot_id else False),
+            ('location_id', '=', location_id.id),
+            ('owner_id', '=', owner_id.id if owner_id else False),
+            ('package_id', '=', package_id.id if package_id else False),
+            ('quantity_product_uom', '>', 0.0),
+            ('picked', '=', False),
+            ('id', 'not in', tuple(ml_ids_to_ignore)),
+        ]
 
     def _get_aggregated_description(self, move):
         return move.description_picking or ""
