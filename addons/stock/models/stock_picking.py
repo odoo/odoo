@@ -1402,6 +1402,11 @@ class StockPicking(models.Model):
                 return False
         return len(self) > 1
 
+    def _filter_pickings_for_new_moves(self):
+        """ Return the pickings of self to which new moves can be added: new
+        moves must not be added to a wave picking. """
+        return self.filtered(lambda p: not p.batch_id.sudo().is_wave)
+
     def _should_ignore_backorders(self):
         """ Checks if the `create_backorder` setting from the picking type should be ignored.
         """

@@ -1013,7 +1013,42 @@ class TestCreatePicking(ProductVariantsCommon):
         """ The "Purchase Orders" button of the empty receipts list must only be
         shown to users having access to the Purchase app. """
         stock_user = mail_new_test_user(self.env, login='stock_user_no_purchase', groups='stock.group_stock_user')
+<<<<<<< 3e9aacadfee2741e7ed77334c4581abc1f798059
         view_id = self.env.ref('stock.vpicktree').id
         Picking = self.env['stock.picking']
         self.assertNotIn('Purchase Orders', Picking.with_user(stock_user).get_view(view_id)['arch'])
         self.assertIn('Purchase Orders', Picking.with_user(self.user_purchase_user).get_view(view_id)['arch'])
+||||||| 9692d04a76142cacb8937e6a7d2d6f442f2d3cb2
+        Picking = self.env['stock.picking'].with_context(restricted_picking_type_code='incoming')
+        self.assertNotIn('purchase.purchase_form_action', Picking.with_user(stock_user).get_empty_list_help(''))
+        self.assertIn('purchase.purchase_form_action', Picking.with_user(self.user_purchase_user).get_empty_list_help(''))
+=======
+        Picking = self.env['stock.picking'].with_context(restricted_picking_type_code='incoming')
+        self.assertNotIn('purchase.purchase_form_action', Picking.with_user(stock_user).get_empty_list_help(''))
+        self.assertIn('purchase.purchase_form_action', Picking.with_user(self.user_purchase_user).get_empty_list_help(''))
+
+    def test_add_line_to_confirmed_po_with_wave_receipt(self):
+        """ A line added to a confirmed PO must not be received in a receipt
+        that belongs to a wave transfer. """
+        self.env.user.group_ids = [Command.link(self.env.ref('stock.group_stock_picking_batch').id)]
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner_id.id,
+            'order_line': [
+                Command.create({'product_id': self.product_id_1.id, 'product_qty': 1.0}),
+                Command.create({'product_id': self.product_id_2.id, 'product_qty': 1.0}),
+            ],
+        })
+        po.button_confirm()
+        receipt = po.picking_ids
+        # Only the first product goes to a wave: it is split from the receipt
+        po.order_line[0].move_ids.move_line_ids._add_to_wave()
+        # Purchase users have no access to the waves
+        self.env.invalidate_all()
+        po.with_user(self.user_purchase_user).order_line = [Command.create({'product_id': self.product.id, 'product_qty': 1.0})]
+        self.assertEqual(po.order_line[2].move_ids.picking_id, receipt)
+
+        # The whole receipt goes to a wave: a new receipt is needed
+        receipt.move_line_ids._add_to_wave()
+        po.order_line = [Command.create({'product_id': self.product_id_1.id, 'product_qty': 1.0})]
+        self.assertRecordValues(po.order_line[3].move_ids.picking_id, [{'batch_id': False}])
+>>>>>>> 9414cb4ef7d1595a2cdf4e5c320d2d9ff6f9bfc9
