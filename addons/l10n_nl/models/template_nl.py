@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo import models
 from odoo.addons.account.models.chart_template import template
+from odoo.tools.convert import convert_file
 
 
 class AccountChartTemplate(models.AbstractModel):
@@ -50,3 +51,25 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_stock_variation_id': '7090',
             },
         }
+
+    def _pre_load_data(self, template_code, company, template_data, data):
+        # EXTENDS account
+        if template_code == 'nl' and not self.env['account.account']._l10n_nl_get_rgs_tag_ids():
+            # The template's accounts refer to the RGS tags, which only exist once l10n_nl is updated
+            convert_file(self.env, 'l10n_nl', 'data/account.account.tag.csv', idref={}, mode='init')
+        return super()._pre_load_data(template_code, company, template_data, data)
+
+    def _setup_utility_bank_accounts(self, template_code, company, template_data):
+        # EXTENDS account
+        if template_code != 'nl':
+            return super()._setup_utility_bank_accounts(template_code, company, template_data)
+
+        Account = self.env['account.account']
+        account_domain = Account._check_company_domain(company)
+        existing_accounts = Account.search(account_domain)
+        super()._setup_utility_bank_accounts(template_code, company, template_data)
+        # The accounts created by the super call have no RGS tag, or the one of the account with the
+        # closest lower code (e.g. the bank suspense account gets the one of the bank account): set theirs.
+        Account._l10n_nl_apply_default_rgs_tags(
+            company, accounts_to_retag=Account.search(account_domain) - existing_accounts,
+        )
