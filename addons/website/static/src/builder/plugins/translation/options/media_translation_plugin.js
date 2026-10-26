@@ -9,7 +9,6 @@ export const translateDocumentOptionSelector = ".o_file_box";
 
 export class MediaTranslationPlugin extends Plugin {
     static id = "mediaTranslation";
-    static dependencies = ["history"];
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -30,12 +29,6 @@ export class MediaTranslationPlugin extends Plugin {
         },
     };
 
-    setup() {
-        this.savingMap = {
-            images: this.saveImage.bind(this),
-        };
-    }
-
     async onWillSaveMediaDialogHandlers(elements, { node }) {
         for (const toProcessEl of elements) {
             if (!toProcessEl || !toProcessEl.tagName === "IMG") {
@@ -47,20 +40,23 @@ export class MediaTranslationPlugin extends Plugin {
             // those options should also be adaptable. We should have
             // translation options to handle the new image exactly like what is
             // possible in the builder.
-            const dataAttrsToCopy = [
-                "oeTranslationState",
-                "savableAttributes",
-                "translatedAttributesInfo",
+            const attrsToCopy = [
+                "data-oe-translation-state",
+                "alt",
+                "title",
+                "data-savable-attributes",
+                "data-translated-attributes-info",
             ];
             const mimetype = await getMimetypeBeforeShape(toProcessEl);
             if (await isImageSupportedForProcessing(toProcessEl, mimetype)) {
-                dataAttrsToCopy.push("glFilter", "resizeWidth");
+                attrsToCopy.push("data-gl-filter", "data-resize-width");
             }
-            for (const dataAttr of dataAttrsToCopy) {
-                if (node.dataset[dataAttr]) {
-                    toProcessEl.dataset[dataAttr] = node.dataset[dataAttr];
+            for (const attr of attrsToCopy) {
+                if (node.hasAttribute(attr)) {
+                    toProcessEl.setAttribute(attr, node.getAttribute(attr));
                 }
             }
+            toProcessEl.classList.add("oe_translated");
         }
     }
 
@@ -71,14 +67,6 @@ export class MediaTranslationPlugin extends Plugin {
             noImages: mediaType !== "images",
             visibleTabs: [mediaType.toUpperCase()],
             node: mediaEl,
-            save:
-                mediaType === "documents"
-                    ? null
-                    : (newMediaEl) => {
-                          this.savingMap[mediaType](mediaEl, newMediaEl);
-                          this.trigger("on_media_replaced_handlers", { newMediaEl: mediaEl });
-                          this.dependencies.history.commit(); // Needed for the dblclick
-                      },
         };
     }
 
@@ -88,21 +76,6 @@ export class MediaTranslationPlugin extends Plugin {
         }
         if (el.matches(translateDocumentOptionSelector)) {
             return "documents";
-        }
-    }
-
-    saveImage(editingElement, newImgEl) {
-        // Replicate all attributes from the new image to the current element,
-        const attributesToKeep = ["alt", "title"];
-        for (const attr of [...editingElement.attributes]) {
-            if (!attributesToKeep.includes(attr.name)) {
-                editingElement.removeAttribute(attr.name);
-            }
-        }
-        for (const attr of newImgEl.attributes) {
-            if (!attributesToKeep.includes(attr.name)) {
-                editingElement.setAttribute(attr.name, attr.value);
-            }
         }
     }
 }
