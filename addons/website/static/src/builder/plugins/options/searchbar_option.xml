@@ -61,4 +61,10 @@
     </xpath>
 </t>
 
+<t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='translation_options']" position="after">
+        <aria_label_option applyTo=".oe_search_button" selector=".s_searchbar_input" translateAttrTarget=".oe_search_button" translateAttr="aria-label"/>
+        <input_placeholder_option selector=".s_searchbar_input" translateAttrTarget="input" translateAttr="placeholder"/>
+    </xpath>
+</t>
 </templates>

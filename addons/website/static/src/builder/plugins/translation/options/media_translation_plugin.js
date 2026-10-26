@@ -4,7 +4,7 @@ import { Plugin } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { registry } from "@web/core/registry";
 
-export const translateImageOptionSelector = "img.o_savable_attribute";
+export const translateImageOptionSelector = "img";
 export const translateDocumentOptionSelector = ".o_file_box";
 
 export class MediaTranslationPlugin extends Plugin {
@@ -47,7 +47,11 @@ export class MediaTranslationPlugin extends Plugin {
             // those options should also be adaptable. We should have
             // translation options to handle the new image exactly like what is
             // possible in the builder.
-            const dataAttrsToCopy = ["oeTranslationState"];
+            const dataAttrsToCopy = [
+                "oeTranslationState",
+                "savableAttributes",
+                "translatedAttributesInfo",
+            ];
             const mimetype = await getMimetypeBeforeShape(toProcessEl);
             if (await isImageSupportedForProcessing(toProcessEl, mimetype)) {
                 dataAttrsToCopy.push("glFilter", "resizeWidth");
@@ -89,7 +93,6 @@ export class MediaTranslationPlugin extends Plugin {
 
     saveImage(editingElement, newImgEl) {
         // Replicate all attributes from the new image to the current element,
-        // so that the translations are linked to the original element on save.
         const attributesToKeep = ["alt", "title"];
         for (const attr of [...editingElement.attributes]) {
             if (!attributesToKeep.includes(attr.name)) {

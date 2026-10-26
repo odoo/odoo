@@ -61,4 +61,11 @@
     </xpath>
 </t>
 
+<t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='translation_options']" position="after">
+        <aria_label_option applyTo="#s_donation_amount_input" selector=".s_donation" translateAttrTarget="#s_donation_amount_input" translateAttr="aria-label"/>
+        <input_placeholder_option selector=".s_donation" translateAttrTarget="#s_donation_amount_input" translateAttr="placeholder"/>
+    </xpath>
+</t>
+
 </templates>

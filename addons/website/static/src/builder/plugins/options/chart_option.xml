@@ -224,4 +224,10 @@
         <chart_option selector=".s_chart"/>
     </xpath>
 </t>
+
+<t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='translation_options']" position="after">
+        <aria_label_option applyTo="canvas" selector=".s_chart" translateAttrTarget="canvas" translateAttr="aria-label"/>
+    </xpath>
+</t>
 </templates>

@@ -3,7 +3,9 @@
 
 <t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
     <xpath expr="//t[@id='translation_options']" position="before">
-        <replace_media_option t-att-selector="`${translateImageOptionSelector}, ${translateDocumentOptionSelector}`"/>
+        <replace_media_option t-att-selector="translateImageOptionSelector" translateAttr="src"/>
+        <replace_media_option t-att-selector="translateDocumentOptionSelector"/>
+        <translate_video_description_option template="html_builder.VideoMediaOption" selector=".media_iframe_video" translateAttr="data-video-description"/>
     </xpath>
 </t>
 

@@ -537,4 +537,11 @@
     </xpath>
 </t>
 
+<t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='translation_options']" position="after">
+        <input_placeholder_option selector=".s_website_form_field" translateAttrTarget="input, textarea" translateAttr="placeholder"/>
+        <input_default_value_option selector=".s_website_form_field" translateAttrTarget="input" translateAttr="value"/>
+        <input_default_value_option selector=".s_website_form_field" translateAttrTarget="textarea" translateAttr="textContent"/>
+    </xpath>
+</t>
 </templates>
