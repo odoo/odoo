@@ -53,3 +53,18 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_stock_variation_id': '7090',
             },
         }
+
+    def _setup_utility_bank_accounts(self, template_code, company, template_data):
+        # EXTENDS account
+        if template_code != 'nl':
+            return super()._setup_utility_bank_accounts(template_code, company, template_data)
+
+        Account = self.env['account.account']
+        account_domain = Account._check_company_domain(company)
+        existing_accounts = Account.search(account_domain)
+        super()._setup_utility_bank_accounts(template_code, company, template_data)
+        # The accounts created by the super call have no RGS tag, or the one of the account with the
+        # closest lower code (e.g. the bank suspense account gets the one of the bank account): set theirs.
+        Account._l10n_nl_apply_default_rgs_tags(
+            company, accounts_to_retag=Account.search(account_domain) - existing_accounts,
+        )
