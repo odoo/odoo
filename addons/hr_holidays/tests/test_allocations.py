@@ -915,3 +915,25 @@ class TestAllocations(TestHrHolidaysCommon):
         self.employee.invalidate_recordset(['allocations_count', 'allocation_display'])
         self.assertEqual(self.employee.allocation_display, '0', "nothing accrued yet")
         self.assertEqual(self.employee.allocations_count, 1, "but the employee has an allocation")
+
+    def test_allocation_name_follows_duration(self):
+        """ A generated name follows the duration, in the form before saving too; a custom name
+            is kept, also once the allocation is saved and reopened. """
+        view = 'hr_holidays.hr_leave_allocation_view_form_manager'
+        with Form(self.env['hr.leave.allocation'], view) as allocation_form:
+            allocation_form.employee_id = self.employee
+            allocation_form.work_entry_type_id = self.work_entry_type_paid
+            allocation_form.number_of_days_display = 3
+            self.assertEqual(allocation_form.name, 'Paid Time Off (3.0 day(s))', "updated in the form")
+        allocation = allocation_form.record
+        self.assertEqual(allocation.name, 'Paid Time Off (3.0 day(s))')
+
+        allocation.number_of_days = 4
+        self.assertEqual(allocation.name, 'Paid Time Off (4.0 day(s))', "updated when written from code")
+
+        with Form(allocation, view) as allocation_form:
+            allocation_form.name = 'Custom name'
+        with Form(allocation, view) as allocation_form:
+            allocation_form.number_of_days_display = 5
+            self.assertEqual(allocation_form.name, 'Custom name')
+        self.assertEqual(allocation.name, 'Custom name', "kept when the duration changes after reopening")
