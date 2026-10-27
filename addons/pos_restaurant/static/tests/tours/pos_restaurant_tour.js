@@ -144,7 +144,15 @@ registry.category("web_tour.tours").add("pos_restaurant_sync", {
             // The first order made in the session is a floating order.
             TicketScreen.deleteOrder("002"),
             Dialog.confirm(),
+<<<<<<< efb6b6d53ac9cf81cdf484049195b1dce2f2cd77
             Chrome.closePrintingWarning(),
+||||||| 33c21e0d021619d4c8fa6faf2cd1e523d77acaf8
+=======
+            {
+                content: "wait for order 002 to be actually deleted",
+                trigger: ".ticket-screen:not(:has(.order-row:contains(002)))",
+            },
+>>>>>>> 27115556914400527e26f32fcbf7a5ba8b748c62
             Chrome.isSyncStatusConnected(),
             TicketScreen.selectOrder("005"),
             TicketScreen.loadSelectedOrder(),
