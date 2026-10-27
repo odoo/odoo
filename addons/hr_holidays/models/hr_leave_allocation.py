@@ -86,7 +86,7 @@ class HrLeaveAllocation(models.Model):
         store=True,
         readonly=False,
         compute_sudo=False)
-    is_name_custom = fields.Boolean(readonly=True, store=False)
+    is_name_custom = fields.Boolean(compute='_compute_is_name_custom')
     name_validity = fields.Char('Description with validity', compute='_compute_description_validity')
     state = fields.Selection([
         ('confirm', 'To Approve'),
@@ -205,13 +205,22 @@ class HrLeaveAllocation(models.Model):
             return _(
                 '%(name)s (%(duration)s hour(s))',
                 name=self.work_entry_type_id.name,
-                duration=float_round(self.number_of_days * self.employee_id._get_hours_per_day(self.date_from), precision_digits=2),
+                duration=float_round(self.number_of_hours, precision_digits=2),
             )
         return _(
             '%(name)s (%(duration)s day(s))',
             name=self.work_entry_type_id.name,
-            duration=float_round(self.number_of_days, precision_digits=2),
+            duration=float_round(self.number_of_days_display, precision_digits=2),
         )
+
+    @api.depends()  # on purpose: keep the value from before the duration changes
+    def _compute_is_name_custom(self):
+        for allocation in self:
+            # also in the creator's language, e.g. for the accrual cron running in another one
+            allocation.is_name_custom = bool(allocation.name) and allocation.name not in {
+                allocation._get_title(),
+                allocation.with_context(lang=allocation.create_uid.sudo().lang)._get_title(),
+            }
 
     @api.onchange('name')
     def _onchange_name(self):
@@ -220,7 +229,7 @@ class HrLeaveAllocation(models.Model):
         elif self.name != self._get_title():
             self.is_name_custom = True
 
-    @api.depends('work_entry_type_id', 'number_of_days')
+    @api.depends('work_entry_type_id', 'type_request_unit', 'number_of_days_display', 'number_of_hours')
     def _compute_description(self):
         for allocation in self:
             if not allocation.is_name_custom:
@@ -1123,6 +1132,13 @@ class HrLeaveAllocation(models.Model):
         :raise ValidationError: when the change reduces the balance below the time already
             taken (beyond the negative cap of the type)
         """
+        if 'name' not in vals and any(fname in vals for fname in (
+            'work_entry_type_id', 'accrual_plan_id', 'number_of_days', 'number_of_days_display', 'number_of_hours', 'employee_id',
+        )):
+            # evaluate is_name_custom while the name still matches the current values (once they change, a generated name no longer matches its title); reading the name first applies a pending recompute with the old flag
+            self.mapped('name')
+            self.invalidate_recordset(['is_name_custom'])
+            self.mapped('is_name_custom')
         values = vals
         employee_id = values.get('employee_id', False)
         if values.get('state'):
