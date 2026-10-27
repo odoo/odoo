@@ -450,10 +450,6 @@ export class SetAnimationModeAction extends BuilderAction {
     setup() {
         this.animationWithFadein = ["onAppearance", "onScroll"];
     }
-    // todo: to remove after having the commit of louis
-    isApplied() {
-        return true;
-    }
     async clean({ editingElement, value: effectName, nextAction }) {
         editingElement.classList.remove(
             "o_animate_both_scroll",
