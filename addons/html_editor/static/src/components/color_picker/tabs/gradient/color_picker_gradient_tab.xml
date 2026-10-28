@@ -21,7 +21,7 @@
     </div>
     <div class="px-2">
         <button type="button" t-ref="this.customGradientButton" t-attf-style="{{ currentGradient ? `background-image: ${currentGradient}` : '' }};"
-            class="w-50 btn mb-2 o_custom_gradient_button o_preview_alpha_background o_color_picker_button o_forced_colors_preserve"
+            class="w-50 btn mb-2 text-truncate o_custom_gradient_button o_preview_alpha_background o_color_picker_button o_forced_colors_preserve"
             t-att-class="{'selected': currentGradient and !this.DEFAULT_GRADIENTS_WITH_OPACITY.includes(currentGradient)}"
             t-att-data-color="currentGradient" t-on-click="this.toggleGradientPicker" title="Define a custom gradient">
             Custom
