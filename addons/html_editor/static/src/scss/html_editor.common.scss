@@ -878,7 +878,7 @@ font[style*="color"] a {
 }
 
 /* Remove default user-agent styles on buttons */
-.o_btn_reset {
+:where(.o_btn_reset) {
     appearance: none;
     margin: unset;
     padding: unset;
@@ -886,4 +886,5 @@ font[style*="color"] a {
     border: unset;
     font-family: inherit;
     font-size: 100%;
+    color: inherit;
 }
