@@ -1,6 +1,7 @@
 // ! WARNING: this module cannot depend on modules not ending with ".hoot" (except libs) !
 
 import { after } from "@odoo/hoot";
+import { mainRunner } from "@web/../lib/hoot/main_runner";
 
 //-----------------------------------------------------------------------------
 // Exports
@@ -16,6 +17,9 @@ export function mockPatchFactory(name, { fn }) {
 
         const originalPatch = patchModule.patch;
         patchModule.patch = function patchWithCleanup(obj, patchValue) {
+            if (mainRunner().dry) {
+                return () => {};
+            }
             const unpatch = originalPatch(obj, patchValue);
             after(unpatch);
             return unpatch;
