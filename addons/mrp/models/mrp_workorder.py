@@ -73,7 +73,7 @@ class MrpWorkorder(models.Model):
         ('progress', 'In Progress'),
         ('done', 'Done'),
         ('cancel', 'Cancelled')], string='Status',
-        compute='_compute_state', store=True, tracking=True,
+        compute='_compute_state', store=True, tracking=True, recursive=True,
         default='ready', copy=False, index=True)
     leave_id = fields.Many2one(
         'resource.calendar.leaves',
@@ -158,21 +158,23 @@ class MrpWorkorder(models.Model):
         help="The quantity to produce in this workorder in the backorders chain.")
     backorder_count = fields.Integer("Count of linked backorders", compute='_compute_backorder')
 
-    @api.depends('qty_ready', 'qty_remaining', 'production_bom_id.continuous', 'qty_produced')
+    @api.depends(
+        'production_bom_id.continuous',
+        'blocked_by_workorder_ids.state',
+        'blocked_by_workorder_ids.qty_produced',
+        'blocked_by_workorder_ids.qty_reported_from_previous_wo',
+    )
     def _compute_state(self):
         for workorder in self:
             if not workorder.uom_id or workorder.state not in ('blocked', 'ready'):
                 continue
-            all_blocked_by_workorders_done = not workorder.blocked_by_workorder_ids or all(wo.state in ('cancel', 'done') for wo in workorder.blocked_by_workorder_ids)
-            has_qty_ready = workorder.uom_id.compare(workorder.qty_ready, 0) > 0
-            continuous_production = not workorder.blocked_by_workorder_ids or workorder.production_bom_id.continuous
-            has_all_qties_ready = workorder.uom_id.compare(workorder.qty_ready, workorder.qty_remaining) == 0 and continuous_production
-            if workorder.qty_produced and workorder.state != 'blocked':
-                workorder.state = 'progress'
-            elif all_blocked_by_workorders_done or has_all_qties_ready or (has_qty_ready and continuous_production):
-                workorder.state = 'ready'
-            else:
-                workorder.state = 'blocked'
+            continuous = workorder.production_bom_id.continuous
+            ready = all(
+                wo.state in ('cancel', 'done')
+                or (continuous and workorder.uom_id.compare(wo.qty_produced + wo.qty_reported_from_previous_wo, 0) > 0)
+                for wo in workorder.blocked_by_workorder_ids
+            )
+            workorder.state = 'ready' if ready else 'blocked'
 
     def set_state(self, state):
         ids_to_update, ids_by_state = [], defaultdict(list)
