@@ -770,6 +770,13 @@ class ResUsers(models.Model):
         if public_user and public_user in self:
             raise UserError(_("Deleting the public user is not allowed. Deleting this profile will compromise critical functionalities."))
 
+    @api.ondelete(at_uninstall=True)
+    def _unlink_cascade_private_filters(self):
+        # ondelete=cascade on m2m only drops the link entries, so a filter left without users is deleted here
+        self.env['ir.filters'].sudo().with_context(active_test=False).search(
+            [('user_ids', 'in', self.ids)]
+        ).filtered(lambda f: f.user_ids <= self).unlink()
+
     @api.model
     def name_search(self, name='', domain=None, operator='ilike', limit=100):
         domain = Domain(domain or Domain.TRUE)
