@@ -219,6 +219,62 @@ class PropertiesCase(TestPropertiesMixin):
             # missing 'type'
             self.message_1.attributes = [{'name': 'name', 'definition_changed': True}]
 
+    def test_properties_definition_copy(self):
+        """ The copy of a container keeps its definition, with new property names. """
+        discussion_copy = self.discussion_1.copy()
+
+        definition = self.discussion_1.attributes_definition
+        definition_copy = discussion_copy.attributes_definition
+        self.assertEqual(len(definition_copy), len(definition))
+
+        names = {d['name'] for d in definition}
+        names_copy = {d['name'] for d in definition_copy}
+        self.assertEqual(len(names_copy), len(definition))
+        self.assertFalse(names & names_copy, 'The property names must not be shared')
+
+        for property_definition, property_definition_copy in zip(definition, definition_copy):
+            self.assertEqual(
+                {k: v for k, v in property_definition.items() if k != 'name'},
+                {k: v for k, v in property_definition_copy.items() if k != 'name'},
+            )
+
+        # the original definition is untouched
+        self.assertEqual({d['name'] for d in self.discussion_1.attributes_definition}, names)
+
+        # the copy is not mixed up with the original container
+        message = self.env['test_orm.message'].create({
+            'name': 'Test Message',
+            'discussion': discussion_copy.id,
+            'author': self.user.id,
+        })
+        self.assertEqual(set(message.attributes), {d['name'] for d in definition_copy if 'default' in d})
+        self.assertFalse(names & set(message.attributes))
+
+    def test_properties_definition_copy_children(self):
+        """ The children copied with their container have the new properties. """
+        discussion_copy = self.discussion_1.copy()
+        self.assertTrue(self.discussion_1.messages, "The test needs messages to copy")
+        self.assertEqual(len(discussion_copy.messages), len(self.discussion_1.messages))
+
+        names = {d['name'] for d in self.discussion_1.attributes_definition}
+        names_copy = {d['name'] for d in discussion_copy.attributes_definition}
+        self.assertTrue(names_copy, "The test needs properties to copy")
+        self.assertFalse(names & names_copy)
+
+        messages_names = [
+            {p['name'] for p in message_copy.read(['attributes'])[0]['attributes']}
+            for message_copy in discussion_copy.messages
+        ]
+        self.assertTrue(any(messages_names), "No copied message has any property")
+        for message_names in messages_names:
+            # the copied messages follow the definition of the copied discussion
+            self.assertEqual(message_names, names_copy)
+        # the original messages are untouched
+        self.assertEqual(
+            {p['name'] for p in self.message_1.read(['attributes'])[0]['attributes']},
+            names,
+        )
+
     def test_properties_field_parameters_raised(self):
         # check that the keys not valid for the given type are raised
         with self.assertRaises(ValueError):
