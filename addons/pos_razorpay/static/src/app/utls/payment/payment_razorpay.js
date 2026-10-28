@@ -133,7 +133,7 @@ export class PaymentRazorpay extends PaymentInterface {
         const order = this.pos.getOrder();
         const line = order.getSelectedPaymentline();
 
-        if (line.amount < 0 && !order.isRefund) {
+        if (line.isRefund && !order.isRefund) {
             this._showError(_t("Cannot process transactions with negative amount."));
             return Promise.resolve();
         }
@@ -145,7 +145,7 @@ export class PaymentRazorpay extends PaymentInterface {
             `${this.pos.config.id}/${order.uuid}/${this.payment_method_id.id}/${this.pos.config.currency_id.name}/${line.amount}/${sequenceNumber}`
         );
         line.payment_ref_no = referenceId;
-        if (order.isRefund) {
+        if (line.isRefund) {
             line.payment_status = "waiting_card";
             const data = {
                 amount: Math.abs(line.amount),

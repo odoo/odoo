@@ -12,7 +12,7 @@ import { PaymentScreenPaymentLines } from "@point_of_sale/app/screens/payment_sc
 definePosModels();
 
 describe("getPaymentActionState", () => {
-    const setup = async (isRefundOrder) => {
+    const setup = async () => {
         const store = await setupPosEnv();
         const order = await getFilledOrder(store);
         const card = store.models["pos.payment.method"].get(2);
@@ -27,7 +27,6 @@ describe("getPaymentActionState", () => {
                 sendPaymentCancel: () => {},
                 sendPaymentRequest: () => {},
                 updateSelectedPaymentline: () => {},
-                isRefundOrder,
             },
         });
         return { comp, card, paymentline };
@@ -39,7 +38,7 @@ describe("getPaymentActionState", () => {
     };
 
     test("payment", async () => {
-        const { comp, paymentline } = await setup(false);
+        const { comp, paymentline } = await setup();
 
         // No status
         const stateNoStatus = comp.getPaymentActionState(paymentline);
@@ -211,7 +210,26 @@ describe("getPaymentActionState", () => {
     });
 
     test("refund", async () => {
-        const { comp, card, paymentline } = await setup(true);
+        const { comp, paymentline } = await setup();
+        // A line is a refund when its amount is negative
+        paymentline.amount = -10;
+
+        // pending: the refund can be sent
+        paymentline.payment_status = "pending";
+        const statePendingRefund = comp.getPaymentActionState(paymentline);
+        expect(normalizeActionState(statePendingRefund)).toEqual({
+            id: "pending",
+            title: "Refund available",
+            actions: [
+                {
+                    id: "refund",
+                    label: "Refund",
+                    title: "Send Refund Request",
+                    action: "function",
+                    severity: "primary",
+                },
+            ],
+        });
 
         // waiting_card
         paymentline.payment_status = "waiting_card";
@@ -239,24 +257,6 @@ describe("getPaymentActionState", () => {
             title: "Refund Successful",
             actions: [],
         });
-
-        // refund_available
-        paymentline.payment_status = null;
-        card.payment_interface = true;
-        const stateRefundAvailable = comp.getPaymentActionState(paymentline);
-        expect(normalizeActionState(stateRefundAvailable)).toEqual({
-            id: "refund_available",
-            title: "Refund available",
-            actions: [
-                {
-                    id: "refund",
-                    label: "Refund",
-                    title: "Send Refund Request",
-                    action: "function",
-                    severity: "primary",
-                },
-            ],
-        });
     });
 });
 
@@ -277,7 +277,6 @@ test("getLineControls", async () => {
             sendPaymentCancel: () => {},
             sendPaymentRequest: () => {},
             updateSelectedPaymentline: () => {},
-            isRefundOrder: false,
         },
     });
 
@@ -386,7 +385,6 @@ test("selected and forced", async () => {
             sendPaymentCancel: () => {},
             sendPaymentRequest: () => {},
             updateSelectedPaymentline: () => {},
-            isRefundOrder: false,
         },
     });
     expect(".paymentline .badge").toHaveText("Forced");

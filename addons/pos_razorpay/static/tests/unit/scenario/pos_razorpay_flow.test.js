@@ -3,7 +3,11 @@
 import { expect, test } from "@odoo/hoot";
 import { animationFrame, waitFor } from "@odoo/hoot-dom";
 import { contains, MockServer, onRpc } from "@web/../tests/web_test_helpers";
-import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
+import {
+    createPaymentLine,
+    getFilledOrder,
+    setupAndMountPosApp,
+} from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
 import * as RazorpayUiUtils from "@pos_razorpay/../tests/unit/ui_utils";
@@ -141,4 +145,32 @@ test("PosRazorpayRefundTour: a paid order is refunded through the terminal", asy
     expect(refundPayment.payment_status).toBe("done");
     expect(refundPayment.card_no).toBe("1234");
     expect(refundOrder.finalized).toBe(true);
+});
+
+test("a partial refund of an order paid twice with Razorpay is not over-allocated", async () => {
+    const store = await setupAndMountPosApp(RAZORPAY_CONFIG);
+    const razorpay = store.models["pos.payment.method"].get(7);
+    const paidOrder = await getFilledOrder(store);
+    const half = store.currency.round(paidOrder.totalDue / 2);
+    for (const amount of [half, paidOrder.totalDue - half]) {
+        createPaymentLine(store, paidOrder, razorpay, { amount, payment_status: "done" });
+    }
+    paidOrder.state = "paid";
+
+    // One unit of the first line: less than each payment
+    const refundOrder = store.addNewOrder();
+    const refundedLine = paidOrder.lines[0];
+    await store.addLineToOrder(
+        {
+            product_tmpl_id: refundedLine.product_id.product_tmpl_id,
+            qty: -1,
+            refunded_orderline_id: refundedLine,
+        },
+        refundOrder
+    );
+    await store.pay();
+
+    const refunded = refundOrder.payment_ids.reduce((sum, line) => sum + line.amount, 0);
+    expect(refundOrder.totalDue).toBeLessThan(0);
+    expect(refunded).toBeCloseTo(refundOrder.totalDue, { margin: 0.001 });
 });
