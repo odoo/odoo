@@ -250,7 +250,13 @@ class StockMove(models.Model):
         moves_out = moves.filtered(lambda m: m.is_out)
         moves_in = moves.filtered(lambda m: m.is_in or m.is_dropship)
         moves_out.with_context(no_create_missing=True)._set_value()
-        moves_in.with_context(no_create_missing=True, std_price_incremental_recompute=not moves_out)._set_value()
+        out_products = moves_out.product_id
+        moves_in_incremental = moves_in.filtered(lambda m: not moves_out or (
+            m.product_id not in out_products
+            and m.product_id.with_company(m.company_id).cost_method == 'average'
+        ))
+        moves_in_incremental.with_context(no_create_missing=True, std_price_incremental_recompute=True)._set_value()
+        (moves_in - moves_in_incremental).with_context(no_create_missing=True, std_price_incremental_recompute=False)._set_value()
         moves._create_account_move()
         (moves_in | moves_out).sudo()._create_analytic_move()
         return moves
