@@ -55,7 +55,6 @@ import { MockStorage } from "./storage";
 //-----------------------------------------------------------------------------
 
 const {
-    AbortController,
     AbortSignal,
     EventTarget,
     HTMLAnchorElement,
@@ -279,29 +278,11 @@ function matchesQueryPart(mediaQueryString) {
     return mediaQueryString.startsWith("not") ? !match : match;
 }
 
-/**
- * Returns the signal of the current job (test, or suite outside of tests), which
- * is aborted after it to remove all listeners bound to it in a single native call.
- */
-function getJobSignal() {
-    const runner = getRunner();
-    const { suite, test } = runner.getCurrent();
-    const job = test || suite;
-    if (!jobControllers.has(job)) {
-        const controller = new AbortController();
-        jobControllers.set(job, controller);
-        runner.after(() => {
-            jobControllers.delete(job);
-            controller.abort();
-        });
-    }
-    return jobControllers.get(job).signal;
-}
-
 /** @type {typeof addEventListener} */
 function mockedAddEventListener(type, listener, options) {
     const runner = getRunner();
-    if (runner.dry || !runner.suiteStack.length) {
+    const { suite, test } = runner.getCurrent();
+    if (runner.dry || !suite) {
         // Ignore listeners during dry run or outside of a test suite
         return;
     }
@@ -309,7 +290,7 @@ function mockedAddEventListener(type, listener, options) {
         // Ignore cleanup for Owl synthetic listeners
         return addEventListener.call(this, type, listener, options);
     }
-    const jobSignal = getJobSignal();
+    const jobSignal = (test || suite).abortSignal;
     const nextOptions = typeof options === "object" ? { ...options } : { capture: !!options };
     nextOptions.signal = nextOptions.signal
         ? AbortSignal.any([nextOptions.signal, jobSignal])
@@ -517,8 +498,6 @@ const R_COMMA = /\s*,\s*/;
 const R_MEDIA_QUERY_PROPERTY = /\(\s*([\w-]+)\s*:\s*(.+)\s*\)/;
 const R_OWL_SYNTHETIC_LISTENER = /\bnativeToSyntheticEvent\b/;
 
-/** @type {WeakMap<import("../core/job").Job, AbortController>} */
-const jobControllers = new WeakMap();
 /** @type {WeakMap<unknown, Record<string, PropertyDescriptor>>} */
 const originalDescriptors = new WeakMap();
 const originalTouchFunctions = getTouchTargets(globalThis).map(getTouchDescriptors);
