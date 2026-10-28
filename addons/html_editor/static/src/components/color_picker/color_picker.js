@@ -1,5 +1,11 @@
 import { CustomColorPicker } from "@html_editor/components/color_picker/custom_color_picker/custom_color_picker";
+<<<<<<< d5b6419e5453bf3fa6c7430c50ec1b9953a0ab1d
 import { Component, useProps, proxy, signal, t, useListener, computed } from "@odoo/owl";
+||||||| 53a4ad5cc9e74f7df72b99691311ab510a72210c
+import { Component, useProps, proxy, signal, t, useListener } from "@odoo/owl";
+=======
+import { Component, providePlugins, useProps, proxy, signal, t, useListener } from "@odoo/owl";
+>>>>>>> 3652ecb54b59adf92b2ca16e453791ad815f91ef
 import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -9,6 +15,7 @@ import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { POSITION_BUS } from "@web/core/position/position_hook";
 import { registry } from "@web/core/registry";
+import { TextTruncateTooltipPlugin } from "@web/core/tooltip/text_truncate_tooltip_plugin";
 import { isCSSColor, isColorGradient, normalizeCSSColor } from "@web/core/utils/colors";
 import { useLayoutEffect } from "@web/owl2/utils";
 
@@ -71,6 +78,7 @@ export class ColorPicker extends Component {
     defaultColorSet = computed(() => this.getDefaultColorSet());
 
     setup() {
+        providePlugins([TextTruncateTooltipPlugin], { rootRef: this.rootRef });
         this.tabs = registry
             .category("color_picker_tabs")
             .getAll()

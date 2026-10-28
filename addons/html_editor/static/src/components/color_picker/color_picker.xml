@@ -22,9 +22,17 @@
             </t>
             <t t-else="">
                 <t t-foreach="this.tabs" t-as="tab" t-key="tab.id">
+<<<<<<< d5b6419e5453bf3fa6c7430c50ec1b9953a0ab1d
                     <button t-attf-class="btn btn-sm text-truncate btn-tab me-1 #{tab.id}-tab #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'} #{this.state.activeTab === tab.id ? 'active' : ''}"
                         role="tab"
                         t-on-click="() => this.setTab(tab.id)">
+||||||| 53a4ad5cc9e74f7df72b99691311ab510a72210c
+                    <button t-attf-class="btn btn-sm text-truncate btn-tab me-1 #{tab.id}-tab #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'} #{this.state.activeTab === tab.id ? 'active' : ''}"
+                        t-on-click="() => this.setTab(tab.id)">
+=======
+                    <button t-attf-class="btn btn-sm btn-tab me-1 #{tab.id}-tab #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'} #{this.state.activeTab === tab.id ? 'active' : ''}"
+                        t-on-click="() => this.setTab(tab.id)" data-text-truncate-tooltip="">
+>>>>>>> 3652ecb54b59adf92b2ca16e453791ad815f91ef
                         <t t-out="tab.name" />
                     </button>
                 </t>
