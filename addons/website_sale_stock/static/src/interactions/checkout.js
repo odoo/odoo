@@ -10,7 +10,7 @@ patch(Checkout.prototype, {
     setup() {
         super.setup();
         patchDynamicContent(this.dynamicContent, {
-            "[name='o_pickup_location_selector']": {
+            "[name='o_pickup_location_selector'], [name='o_pickup_location_selector_no_data']": {
                 "t-on-click": this.selectPickupLocation.bind(this)
             },
         });
@@ -83,7 +83,7 @@ patch(Checkout.prototype, {
             '[name="o_pickup_location_address"]'
         ).innerText = `${location.street} ${location.zip_code} ${location.city}`;
         const editPickupLocationButton = pickupLocation.querySelector(
-            'span[name="o_pickup_location_selector"]'
+            'button[name="o_pickup_location_selector"]'
         );
         editPickupLocationButton.dataset.countryCode = location.country_code;
         editPickupLocationButton.dataset.locationId = location.id;
@@ -94,7 +94,7 @@ patch(Checkout.prototype, {
         ).classList.remove('d-none');
 
         // Remove the button.
-        pickupLocation.querySelector('button[name="o_pickup_location_selector"]')?.remove();
+        pickupLocation.querySelector('button[name="o_pickup_location_selector_no_data"]')?.remove();
     },
 
     /**
@@ -159,7 +159,7 @@ patch(Checkout.prototype, {
         const pickupLocation = deliveryMethodContainer.querySelector('[name="o_pickup_location"]');
 
         const editPickupLocationButton = pickupLocation.querySelector(
-            'span[name="o_pickup_location_selector"]'
+            'button[name="o_pickup_location_selector"]'
         );
         if (editPickupLocationButton.dataset.pickupLocationData) {
             const updatedCart = await this.waitFor(
@@ -196,7 +196,7 @@ patch(Checkout.prototype, {
         const deliveryMethodContainer = this._getDeliveryMethodContainer(radio);
         if (!this._isPickupLocationRequired(radio)) return false;
         return !deliveryMethodContainer.querySelector(
-            'span[name="o_pickup_location_selector"]'
+            'button[name="o_pickup_location_selector"]'
         ).dataset.locationId;
     },
 

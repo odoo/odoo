@@ -7,7 +7,7 @@ registerWebsitePreviewTour("searchbar_in_translated_website", {}, () => [
     },
     {
         content: "Click the search button to open the search dialog.",
-        trigger: ".o_searchbar_form a.o_search_btn",
+        trigger: ".o_searchbar_form button.o_search_btn",
         run: "click",
     },
     {
