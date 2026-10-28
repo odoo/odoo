@@ -44,11 +44,21 @@
                 display: none;
             }
             &:after {
+<<<<<<< d1bacda8be7d3eff121bff6d429fadc6f78366e6
                 position: absolute;
                 top: 50%;
                 inset-inline-end: var(--o-hb-spacer-1);
                 transform: translate(-50%, -50%);
                 font-size: .5rem;
+||||||| 592bf93b2fbf4a7c4ca86ae822a4a57732ade882
+                @include o-position-absolute(50%, map-get($spacers, 1));
+                transform: translate(-50%, -50%);
+                font-size: .5rem;
+=======
+                @include o-position-absolute(50%, map-get($spacers, 1));
+                transform: translate(10%, -50%);
+                font-size: 1.2em;
+>>>>>>> e6b51035dd88ec275b306c0f7badd0f79bfae9ac
                 content: "arrow_drop_down";
                 font-family: 'Material Symbols Outlined';
             }
