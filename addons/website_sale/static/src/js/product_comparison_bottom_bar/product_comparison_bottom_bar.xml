@@ -55,11 +55,9 @@
 
     <t t-name="website_sale.ProductComparisonBottomBar.Actions">
         <a
-            t-att-href="this.comparisonUrl"
-            t-att-disabled="this.productCount lt 2"
+            t-att-href="this.productCount lt 2 ? undefined : this.comparisonUrl"
             class="o_wsale_compare_btn btn btn-primary flex-grow-1 flex-md-grow-0"
             t-att-class="{ 'disabled': this.productCount lt 2 }"
-            role="button"
             title="Compare products"
         >
             Compare
