@@ -63,8 +63,12 @@ export function isHeaderBgBlurAvailable(editingElement) {
         Number.isInteger(menuColorCombination) &&
         getCSSVariableValue(`o-cc${menuColorCombination}-${color}`, navStyle);
 
-    const bgColor = getCSSVariableValue("menu-custom", navStyle) || getMenuColor("bg");
-    let bgGradient = getCSSVariableValue("menu-gradient", navStyle) || getMenuColor("bg-gradient");
+    const customBgColor = getCSSVariableValue("menu-custom", navStyle);
+    const bgColor = customBgColor || getMenuColor("bg");
+    // A custom color hides the color combination gradient.
+    let bgGradient =
+        getCSSVariableValue("menu-gradient", navStyle) ||
+        (!customBgColor && getMenuColor("bg-gradient"));
     bgGradient = bgGradient === "none" ? "" : bgGradient;
 
     // Should be available if no color is defined (fully transparent).
