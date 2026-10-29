@@ -650,3 +650,8 @@ class EventEvent(models.Model):
                     if begin != end else begin
                 )
         return results_data
+
+    def _get_next_slot_date(self):
+        self.ensure_one()
+        slots = self.event_slot_ids._filter_open_slots()
+        return min(slots.mapped('start_datetime')) if slots else self.date_begin
