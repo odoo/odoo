@@ -358,6 +358,45 @@ class PaymentTransaction(models.Model):
             converted_amount, is_refund=True, provider_reference=refund_provider_reference
         )
 
+<<<<<<< 3510e9514f1fbf76157e6d70bd0e40aa4361ebb5
+||||||| a215d0f5e6d62b978f687fa5a15d6e4b741edfcb
+    def _extract_amount_data(self, payment_data):
+        """Override of payment to extract the amount and currency from the payment data."""
+        if self.provider_code != 'razorpay':
+            return super()._extract_amount_data(payment_data)
+
+        # Amount and currency are not sent in the payment data when redirecting to the return route.
+        if 'amount' not in payment_data or 'currency' not in payment_data:
+            return
+
+        amount = payment_utils.to_major_currency_units(
+            payment_data['amount'], self.currency_id
+        )
+        return {
+            'amount': amount,
+            'currency_code': payment_data['currency'],
+        }
+
+=======
+    def _extract_amount_data(self, payment_data):
+        """Override of payment to extract the amount and currency from the payment data."""
+        if self.provider_code != 'razorpay':
+            return super()._extract_amount_data(payment_data)
+
+        # Amount and currency are not sent in the payment data when redirecting to the return route.
+        if 'amount' not in payment_data or 'currency' not in payment_data:
+            return
+
+        fee = payment_data.get("fee") or 0
+        amount = payment_utils.to_major_currency_units(
+            payment_data["amount"] - fee, self.currency_id
+        )
+        return {
+            'amount': amount,
+            'currency_code': payment_data['currency'],
+        }
+
+>>>>>>> a1fb4a8b957b6f7a190ad3e7bab86c507eafb8c2
     def _apply_updates(self, payment_data):
         """Override of `payment` to update the transaction based on the payment data."""
         if self.provider_code != "razorpay":
