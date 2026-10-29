@@ -145,7 +145,7 @@ class AccountMoveReversal(models.TransientModel):
                     move.id: move.env._(
                         'This entry has been reversed by %s',
                         reverse._get_html_link(title=reverse.name),
-                    ) if reverse.name and reverse.name != '/' else move.env._(
+                    ) if reverse.has_name else move.env._(
                         'This entry has been %s',
                         reverse._get_html_link(title=move.env._("reversed")),
                     )

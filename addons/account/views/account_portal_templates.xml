@@ -6,7 +6,7 @@
                 <t t-else="">Invoices &amp; Bills</t>
             </li>
             <li t-if="invoice" class="breadcrumb-item active">
-                <t t-out="invoice.name" t-if="invoice.name != '/'"/>
+                <t t-out="invoice.name" t-if="invoice.has_name"/>
                 <t t-else=""><em>Draft Invoice</em></t>
             </li>
         </xpath>
@@ -35,7 +35,7 @@
                     <tr>
                         <td>
                             <a t-att-href="invoice.get_portal_url()" t-att-title="invoice.name">
-                                <t t-out="invoice.name" t-if="invoice.name != '/'"/>
+                                <t t-out="invoice.name" t-if="invoice.has_name"/>
                                 <em t-else="">Draft Invoice</em>
                             </a>
                         </td>

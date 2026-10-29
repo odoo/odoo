@@ -5,7 +5,7 @@
             <t t-set="o" t-value="o.with_context(lang=lang)" />
             <t t-set="layout_document_title">
                 <span name="document_title" t-out="o._get_document_title()"/>
-                <span t-if="o.name and o.name != '/'" t-field="o.name">INV/2023/0001</span>
+                <span t-if="o.has_name" t-field="o.name">INV/2023/0001</span>
             </t>
             <t t-set="information_block" t-if="o.partner_shipping_id and (o.partner_shipping_id != o.partner_id)" groups="account.group_delivery_invoice_address">
                 <div name="shipping_address_block">
