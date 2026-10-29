@@ -13,6 +13,7 @@ import {
     isProtected,
     isProtecting,
     isVisible,
+    isVisibleTextNode,
     isZwnbsp,
     isContentEditable,
     ICON_SELECTOR,
@@ -200,6 +201,7 @@ export class LinkPlugin extends Plugin {
         "feff",
         "delete",
         "properties",
+        "format",
     ];
     static defaultConfig = {
         allowStripDomain: true,
@@ -327,28 +329,6 @@ export class LinkPlugin extends Plugin {
                 immutableLink: true,
             },
         ],
-        // When the selection fully covers a link, we consider that the link is selected.
-        is_node_fully_selected_predicates: (node, selection) => {
-            if (
-                node.nodeName === "A" &&
-                cleanZWChars(selection.toString()) === cleanZWChars(node.innerText)
-            ) {
-                return true;
-            }
-        },
-
-        formattable_node_providers: (node, { formatSpec }) => {
-            // Links often have styles applied to them by css which can only be
-            // overriden by applying the style to the link itself.
-            const closestLink = closestElement(node, "A");
-            if (
-                closestLink &&
-                formatSpec.addNeutralStyle &&
-                this.dependencies.selection.areNodeContentsFullySelected(closestLink)
-            ) {
-                return closestLink;
-            }
-        },
         system_classes: [FONT_SIZED_BUTTON_CLASS],
 
         /** Handlers */
@@ -549,6 +529,7 @@ export class LinkPlugin extends Plugin {
         } else {
             link = this.createLink(url, label);
             this.dependencies.dom.insert(link);
+            this.dependencies.format.distributeFormats(link);
         }
         this.dependencies.history.commit();
         const linkParent = link.parentElement;
@@ -580,8 +561,7 @@ export class LinkPlugin extends Plugin {
                     "on_will_paste_handlers",
                     this.dependencies.selection.getEditableSelection()
                 );
-                this.dependencies.dom.insert(this.createLink(url, text));
-                this.dependencies.history.commit();
+                this.insertLink(url, text);
             },
         };
         return pasteAsURLCommand;
@@ -745,10 +725,17 @@ export class LinkPlugin extends Plugin {
                 this.applyAttributes(this.linkInDocument, attributes);
                 if (!isImage) {
                     if (
-                        this.linkInDocument.childElementCount == 0 &&
+                        !this.linkInDocument.querySelector(`img, ${ICON_SELECTOR}`) &&
                         cleanZWChars(this.linkInDocument.textContent) !== label
                     ) {
-                        this.linkInDocument.textContent = label;
+                        // A label in a single text keeps the formats wrapping
+                        // it, any other label replaces the link content.
+                        const textNodes = descendants(this.linkInDocument).filter(
+                            isVisibleTextNode
+                        );
+                        const labelNode =
+                            textNodes.length === 1 ? textNodes[0] : this.linkInDocument;
+                        labelNode.textContent = label;
                         context.cursorsToRestore = null;
                     }
                 }
@@ -790,6 +777,7 @@ export class LinkPlugin extends Plugin {
                             );
                         }
                         this.dependencies.dom.insert(link);
+                        this.dependencies.format.distributeFormats(link);
                     }
                     this.linkInDocument = link;
                 } else if (label) {
@@ -798,6 +786,7 @@ export class LinkPlugin extends Plugin {
                     this.linkInDocument = link;
                     context.cursorsToRestore = null;
                     this.dependencies.dom.insert(link);
+                    this.dependencies.format.distributeFormats(link);
                 }
             }
             if (attachmentId) {
@@ -1408,6 +1397,7 @@ export class LinkPlugin extends Plugin {
                 return () => {
                     textNodeToReplace.splitText(match[0].length); // this will keep the space (that will have been added in the meantime)
                     textNodeToReplace.parentNode.replaceChild(link, textNodeToReplace);
+                    this.dependencies.format.distributeFormats(link);
                     if (link.getAttribute("href") === link.textContent) {
                         this.newlyInsertedLinks.add(link);
                     }
