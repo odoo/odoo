@@ -24,11 +24,11 @@ class SaleOrder(models.Model):
             & (
                 Domain('amount_unpaid', '>', 0)
                 | Domain('amount_total', '<=', 0)
-                | Domain('order_line.is_downpayment', '=', True)
+                | (Domain('order_line.is_downpayment', '=', True) & Domain('order_line.qty_to_invoice', '<', 0))
             )
         )
 
-    @api.depends('state', 'invoice_status', 'amount_unpaid', 'amount_total', 'order_line.is_downpayment', 'company_id', 'currency_id')
+    @api.depends('state', 'invoice_status', 'amount_unpaid', 'amount_total', 'order_line.is_downpayment', 'order_line.qty_to_invoice', 'company_id', 'currency_id')
     def _compute_pos_session_options(self):
         sessions = self.env['pos.session'].search([
             ('state', '=', 'opened'),
