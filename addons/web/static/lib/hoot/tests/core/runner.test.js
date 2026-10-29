@@ -5,6 +5,20 @@ import { Component, onMounted, xml } from "@odoo/owl";
 import { Suite } from "../../core/suite";
 import { makeTestRunner, mountForTest, parseUrl } from "../local_helpers";
 
+const JOBS = [{ id: "a" }, { id: "b" }, { id: "c" }];
+
+/**
+ * @param {import("../../core/runner").Runner} runner
+ * @param {{ id: string }[]} jobs
+ */
+async function collectJobIds(runner, jobs) {
+    const jobIds = [];
+    for await (const job of runner.claimJobs(jobs)) {
+        jobIds.push(job.id);
+    }
+    return jobIds;
+}
+
 describe(parseUrl(import.meta.url), () => {
     test("can register suites", () => {
         const runner = makeTestRunner();
@@ -133,5 +147,74 @@ describe(parseUrl(import.meta.url), () => {
 
         await expect.waitForErrors(["boom"]);
         await prom; // crash and end the test
+    });
+
+    test("claims all jobs without shard", async () => {
+        const runnerA = makeTestRunner();
+        const runnerB = makeTestRunner();
+
+        expect(await collectJobIds(runnerA, JOBS)).toEqual(["a", "b", "c"]);
+        expect(await collectJobIds(runnerB, JOBS)).toEqual(["a", "b", "c"]);
+    });
+
+    test("ignores shard outside of headless mode", async () => {
+        const shard = `runner-test-${Date.now()}`;
+        const runnerA = makeTestRunner({ shard });
+        const runnerB = makeTestRunner({ shard });
+
+        expect(await collectJobIds(runnerA, JOBS)).toEqual(["a", "b", "c"]);
+        expect(await collectJobIds(runnerB, JOBS)).toEqual(["a", "b", "c"]);
+    });
+
+    test("dry run returns the biggest suites first in a shard", async () => {
+        /**
+         * @param {import("../../core/runner").Runner} runner
+         */
+        function describeSuites(runner) {
+            runner.describe("small", () => {
+                runner.test("test 1", () => {});
+            });
+            runner.describe("big", () => {
+                runner.test("test 2", () => {});
+                runner.test("test 3", () => {});
+            });
+        }
+
+        const runner = makeTestRunner();
+        const shardRunner = makeTestRunner({ headless: true, shard: "dry-run-test" });
+        const { suites } = await runner.dryRun(() => describeSuites(runner));
+        const { suites: shardSuites } = await shardRunner.dryRun(() => describeSuites(shardRunner));
+
+        expect(suites.map((suite) => suite.name)).toEqual(["small", "big"]);
+        expect(shardSuites.map((suite) => suite.name)).toEqual(["big", "small"]);
+    });
+
+    test("claims each job once across runners of the same shard", async () => {
+        // Shards persist in the browser profile: they must be unique
+        const shard = `runner-test-${Date.now()}`;
+        const runnerA = makeTestRunner({ headless: true, shard });
+        const runnerB = makeTestRunner({ headless: true, shard });
+
+        // Runners may order their jobs differently: the first one to claim wins
+        const jobIds = await Promise.all([
+            collectJobIds(runnerA, JOBS),
+            collectJobIds(runnerB, JOBS.toReversed()),
+        ]);
+
+        expect(jobIds.flat().sort()).toEqual(["a", "b", "c"]);
+    });
+
+    test("rejects different jobs across runners of the same shard", async () => {
+        const shard = `runner-test-${Date.now()}`;
+        const runnerA = makeTestRunner({ headless: true, shard });
+        const runnerB = makeTestRunner({ headless: true, shard });
+
+        const claimsA = runnerA.claimJobs(JOBS);
+        await claimsA.next();
+        after(() => claimsA.return());
+
+        await expect(collectJobIds(runnerB, JOBS.slice(1))).rejects.toThrow(
+            `runners of shard "${shard}" have different jobs`
+        );
     });
 });

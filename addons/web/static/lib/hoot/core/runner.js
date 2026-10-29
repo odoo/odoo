@@ -117,6 +117,7 @@ const {
     clearTimeout,
     console: { error: $error },
     EventTarget,
+    indexedDB,
     Map,
     Math: { abs: $abs, floor: $floor },
     Number: { parseFloat: $parseFloat },
@@ -154,6 +155,40 @@ const T_PRESET = t.object({
 //-----------------------------------------------------------------------------
 // Internal
 //-----------------------------------------------------------------------------
+
+/**
+ * Claims the next index of the jobs shared by the given shard, and returns it
+ * along with the shared job IDs if `jobIds` are given. The first runner to
+ * claim an index stores its own job IDs as the shared ones. IndexedDB serializes
+ * concurrent read-write transactions on a same store, even across processes.
+ *
+ * @param {IDBDatabase} db
+ * @param {string} shard
+ * @param {string[] | null} jobIds
+ * @returns {Promise<[number, string[] | null]>}
+ */
+function claimShardIndex(db, shard, jobIds) {
+    /** @type {PromiseWithResolvers<[number, string[] | null]>} */
+    const { promise, reject, resolve } = Promise.withResolvers();
+    const transaction = db.transaction("shards", "readwrite");
+    const store = transaction.objectStore("shards");
+    const indexRequest = store.get(shard);
+    indexRequest.onsuccess = () => store.put((indexRequest.result || 0) + 1, shard);
+    let jobIdsRequest = null;
+    if (jobIds) {
+        const jobIdsKey = `${shard}:jobs`;
+        jobIdsRequest = store.get(jobIdsKey);
+        jobIdsRequest.onsuccess = () => {
+            if (!jobIdsRequest.result) {
+                store.put(jobIds, jobIdsKey);
+            }
+        };
+    }
+    transaction.oncomplete = () =>
+        resolve([indexRequest.result || 0, jobIdsRequest && (jobIdsRequest.result || jobIds)]);
+    transaction.onabort = () => reject(transaction.error);
+    return promise;
+}
 
 /**
  * @param {Job[]} jobs
@@ -214,6 +249,22 @@ function formatAssertions(assertions) {
 }
 
 /**
+ * Opens the database holding the state of shards, shared with all same-origin
+ * pages.
+ *
+ * @returns {Promise<IDBDatabase>}
+ */
+function openShardDatabase() {
+    /** @type {PromiseWithResolvers<IDBDatabase>} */
+    const { promise, reject, resolve } = Promise.withResolvers();
+    const openRequest = indexedDB.open("hoot_shards");
+    openRequest.onerror = () => reject(openRequest.error);
+    openRequest.onupgradeneeded = () => openRequest.result.createObjectStore("shards");
+    openRequest.onsuccess = () => resolve(openRequest.result);
+    return promise;
+}
+
+/**
  * @template T
  * @param {T[]} array
  */
@@ -225,6 +276,25 @@ function shuffle(array) {
         [copy[i], copy[randIndex]] = [copy[randIndex], copy[i]];
     }
     return copy;
+}
+
+/**
+ * Sorts the given suites by descending amount of the given tests they contain.
+ *
+ * @param {Suite[]} suites
+ * @param {Test[]} tests
+ */
+function sortByTestCount(suites, tests) {
+    /** @type {Map<Suite, number>} */
+    const testCounts = new Map(suites.map((suite) => [suite, 0]));
+    for (const test of tests) {
+        for (const job of test.path) {
+            if (testCounts.has(job)) {
+                testCounts.set(job, testCounts.get(job) + 1);
+            }
+        }
+    }
+    suites.sort((a, b) => testCounts.get(b) - testCounts.get(a));
 }
 
 /**
@@ -340,6 +410,12 @@ export class Runner {
     reporting = new TestReporting();
     /** @type {Suite[]} */
     rootSuites = signal.Array([], { type: t.instanceOf(Suite) });
+    /**
+     * Pool of jobs shared with other runners: only used in headless mode, as
+     * the jobs claimed by other runners are not run, and hence not shown in the
+     * UI of this one.
+     */
+    shard = "";
     /** @type {Map<string, Suite>} */
     suites = new Map();
     /** @type {Suite[]} */
@@ -448,7 +524,9 @@ export class Runner {
         // Headless cannot be configured while running since it retains much less
         // information/state that cannot be retrieved after construction.
         this.headless = this.config.headless();
-        if (!this.headless) {
+        if (this.headless) {
+            this.shard = this.config.shard();
+        } else {
             this.globalErrors = proxy(this.globalErrors);
             this.globalWarnings = proxy(this.globalWarnings);
             this.reporting = proxy(this.reporting);
@@ -812,6 +890,41 @@ export class Runner {
     }
 
     /**
+     * Yields the given jobs to run. If a "shard" is used, they are shared with
+     * all other runners having the same "shard": each job is only yielded by the
+     * first runner claiming it, in the order of the first runner to claim one.
+     *
+     * @template {Job} T
+     * @param {T[]} jobs
+     * @returns {AsyncGenerator<T, void>}
+     */
+    async *claimJobs(jobs) {
+        if (!this.shard) {
+            yield* jobs;
+            return;
+        }
+        const jobsById = new Map(jobs.map((job) => [job.id, job]));
+        const db = await openShardDatabase();
+        try {
+            let [index, sharedJobIds] = await claimShardIndex(db, this.shard, [...jobsById.keys()]);
+            if (
+                sharedJobIds.length !== jobsById.size ||
+                !sharedJobIds.every((id) => jobsById.has(id))
+            ) {
+                throw new HootError(`runners of shard "${this.shard}" have different jobs`, {
+                    level: "critical",
+                });
+            }
+            while (index < sharedJobIds.length) {
+                yield jobsById.get(sharedJobIds[index]);
+                [index] = await claimShardIndex(db, this.shard, null);
+            }
+        } finally {
+            db.close();
+        }
+    }
+
+    /**
      * @template {(previous: any, ...args: any[]) => any} T
      * @param {T} instanceGetter
      * @param {() => any} [afterCallback]
@@ -874,6 +987,13 @@ export class Runner {
     }
 
     /**
+     * Registers the jobs defined in the given callback without running them, and
+     * returns the ones that would be run.
+     *
+     * If a "shard" is used, the suites are returned biggest first: they are
+     * meant to be claimed in that order by the runners sharing them, and leaving
+     * the small ones for the end evens out their finishing times.
+     *
      * @param {() => Promise<void>} callback
      */
     async dryRun(callback) {
@@ -893,6 +1013,9 @@ export class Runner {
         await callback();
 
         const result = this._prepareRunner();
+        if (this.shard) {
+            sortByTestCount(result.suites, result.tests);
+        }
 
         this.dry = false;
 

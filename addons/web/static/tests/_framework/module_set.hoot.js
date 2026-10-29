@@ -1,6 +1,7 @@
 // ! WARNING: this module cannot depend on modules not ending with ".hoot" (except libs) !
 
 import {
+    claimJobs,
     delay,
     describe,
     dryRun,
@@ -642,20 +643,22 @@ export async function runTests(options) {
     // Dry run
     const { suites } = await dryRun(() => describeDrySuite(fileSuffix, testModuleNames));
 
-    // Run all test files
-    const filteredSuitePaths = new Set(suites.map((s) => s.fullName));
+    // Run all test files in the order of their suites (only the ones claimed by
+    // this runner if they are shared)
+    const moduleNamesBySuitePath = new Map(
+        testModuleNames.map((moduleName) => [getSuitePath(moduleName), moduleName])
+    );
+    const fileSuites = suites.filter((suite) => moduleNamesBySuitePath.has(suite.fullName));
     let currentAddonsKey = "";
     let lastSuiteName = null;
     let lastNumberTests = 0;
-    for (const moduleName of testModuleNames) {
+    for await (const fileSuite of claimJobs(fileSuites)) {
+        const moduleName = moduleNamesBySuitePath.get(fileSuite.fullName);
         if (lastSuiteName) {
             await collectGarbageAndReport(lastSuiteName, lastNumberTests);
             lastSuiteName = null;
         }
         const suitePath = getSuitePath(moduleName);
-        if (!filteredSuitePaths.has(suitePath)) {
-            continue;
-        }
 
         const moduleSet = await defineModuleSet(fileSuffix, [moduleName], new Set());
         const moduleSetLoader = new ModuleSetLoader(moduleSet);
