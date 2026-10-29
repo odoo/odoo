@@ -9,12 +9,10 @@
             </BuilderSelect>
         </BuilderRow>
         <BuilderContext level="true">
-            <BuilderRow label.translate="Background">
+            <BuilderRow label.translate="Background" action="'customizeWebsiteColor'" preview="false">
                 <BuilderColorPicker
                     enabledTabs="['theme', 'custom', 'gradient']"
-                    preview="false"
                     defaultColor="''"
-                    action="'customizeWebsiteColor'"
                     actionParam="{
                         mainParam: 'menu-custom',
                         gradientColor: 'menu-gradient',
@@ -23,9 +21,7 @@
                     }"/>
                 <BuilderColorPicker t-if="this.isActiveItem('header_sales_one_opt')"
                     enabledTabs="['theme', 'custom', 'gradient']"
-                    preview="false"
                     defaultColor="''"
-                    action="'customizeWebsiteColor'"
                     actionParam="{
                         mainParam: 'header-sales_one-custom',
                         gradientColor: 'menu-secondary-gradient',
@@ -34,9 +30,7 @@
                     }"/>
                 <BuilderColorPicker t-if="this.isActiveItem('header_sales_two_opt')"
                     enabledTabs="['theme', 'custom', 'gradient']"
-                    preview="false"
                     defaultColor="''"
-                    action="'customizeWebsiteColor'"
                     actionParam="{
                         mainParam: 'header-sales_two-custom',
                         gradientColor: 'menu-secondary-gradient',
@@ -45,9 +39,7 @@
                     }"/>
                 <BuilderColorPicker t-if="this.isActiveItem('header_sales_three_opt')"
                     enabledTabs="['theme', 'custom', 'gradient']"
-                    preview="false"
                     defaultColor="''"
-                    action="'customizeWebsiteColor'"
                     actionParam="{
                         mainParam: 'header-sales_three-custom',
                         gradientColor: 'menu-secondary-gradient',
@@ -56,9 +48,7 @@
                     }"/>
                 <BuilderColorPicker t-if="this.isActiveItem('header_sales_four_opt')"
                     enabledTabs="['theme', 'custom', 'gradient']"
-                    preview="false"
                     defaultColor="''"
-                    action="'customizeWebsiteColor'"
                     actionParam="{
                         mainParam: 'header-sales_four-custom',
                         gradientColor: 'menu-secondary-gradient',

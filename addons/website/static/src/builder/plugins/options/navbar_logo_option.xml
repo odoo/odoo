@@ -9,11 +9,13 @@
                 <BuilderSelectItem actionParam="{views: ['website.option_header_brand_logo']}" id="'option_header_brand_logo'">Image</BuilderSelectItem>
             </BuilderSelect>
         </BuilderRow>
-        <BuilderRow label.translate="Height" level="true" t-if="!this.isActiveItem('option_header_brand_none')" action="'customizeWebsiteVariable'">
-            <BuilderNumberInput actionParam="'logo-height'" default="null" unit="'px'" saveUnit="'rem'" />
-        </BuilderRow>
-        <BuilderRow label.translate="Height (Scrolled)" level="true" t-if="!this.isActiveItem('!header_effect_scroll_opt')" action="'customizeWebsiteVariable'">
-            <BuilderNumberInput actionParam="'fixed-logo-height'" default="null" unit="'px'" saveUnit="'rem'"/>
-        </BuilderRow>
+        <BuilderContext level="true" action="'customizeWebsiteVariable'">
+            <BuilderRow label.translate="Height" t-if="!this.isActiveItem('option_header_brand_none')">
+                <BuilderNumberInput actionParam="'logo-height'" default="null" unit="'px'" saveUnit="'rem'" />
+            </BuilderRow>
+            <BuilderRow label.translate="Height (Scrolled)" t-if="!this.isActiveItem('!header_effect_scroll_opt')">
+                <BuilderNumberInput actionParam="'fixed-logo-height'" default="null" unit="'px'" saveUnit="'rem'"/>
+            </BuilderRow>
+        </BuilderContext>
     </t>
 </templates>
