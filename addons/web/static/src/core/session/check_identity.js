@@ -1,4 +1,14 @@
-import { Component, onWillDestroy, onWillStart, Plugin, proxy, t, useListener, usePlugin, useProps } from "@odoo/owl";
+import {
+    Component,
+    onWillDestroy,
+    onWillStart,
+    Plugin,
+    proxy,
+    t,
+    useListener,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
@@ -163,7 +173,7 @@ export class CheckIdentityPlugin extends Plugin {
     #identityCheckCleanUp = null;
 
     // Multi-tab sync: if another tab verified the identity, clean up locally
-    channel = new BroadcastChannel("check_identity");
+    #channel = new BroadcastChannel("check_identity");
 
     setup() {
         // Patch RPC to replay it automatically when the identity is verified
@@ -183,20 +193,18 @@ export class CheckIdentityPlugin extends Plugin {
             rpc._rpc = originalRpc;
         });
 
-        useListener(this.channel, "message", (event) => {
+        useListener(this.#channel, "message", (event) => {
             if (event.data === "identityChecked" && this.#identityCheckCleanUp) {
                 this.#identityCheckCleanUp();
             }
         });
         onWillDestroy(() => {
-            this.channel.close();
+            this.#channel.close();
         });
 
-        errorHandlerRegistry.add(
-            "verifyUserErrorHandler",
-            this.verifyUserErrorHandler.bind(this),
-            { force: true }
-        );
+        errorHandlerRegistry.add("verifyUserErrorHandler", this.verifyUserErrorHandler.bind(this), {
+            force: true,
+        });
         onWillDestroy(() => {
             errorHandlerRegistry.remove("verifyUserErrorHandler");
         });
@@ -295,7 +303,7 @@ export class CheckIdentityPlugin extends Plugin {
      */
     confirmIdentity() {
         this.#identityCheckCleanUp();
-        this.channel.postMessage("identityChecked");
+        this.#channel.postMessage("identityChecked");
     }
 
     get isCheckingIdentity() {
