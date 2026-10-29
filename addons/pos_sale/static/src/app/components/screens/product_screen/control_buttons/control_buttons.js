@@ -19,7 +19,14 @@ patch(ControlButtons.prototype, {
             "|",
             ["amount_unpaid", ">", 0],
             ["amount_total", "<=", 0],
-            ["order_line.is_downpayment", "=", true],
+            [
+                "order_line",
+                "any",
+                [
+                    ["is_downpayment", "=", true],
+                    ["qty_to_invoice", "<", 0],
+                ],
+            ],
         ];
 
         const saleOrderIds = this.pos
