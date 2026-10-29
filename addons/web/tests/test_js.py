@@ -2,7 +2,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+import os
 import re
+import uuid
 from contextlib import suppress
 
 import odoo.tests
@@ -33,6 +35,14 @@ def _get_filters(test_params):
                 part_sign = '-' if sign == '+' else '+'
             filters.append((part_sign, part))
     return sorted(filters)
+
+
+def _get_hoot_windows():
+    """ Amount of browser windows running unit tests concurrently: the
+    ``ODOO_TEST_WINDOWS`` environment variable if set, otherwise a single one.
+    """
+    environment_windows = os.environ.get('ODOO_TEST_WINDOWS')
+    return max(1, int(environment_windows)) if environment_windows else 1
 
 
 class HootCommon(odoo.tests.HttpCase):
@@ -213,7 +223,9 @@ class WebSuite(CrossModuleHoot):
         if not filters:
             return
         timeout = 5400 if self.is_test_all else 1800
-        self.browser_js(f'/web/tests?&headless&loglevel=2&preset=desktop&timeout=15000{filters}', "", "", login='admin', timeout=timeout)
+        windows = _get_hoot_windows()
+        shard = f'&shard={uuid.uuid4().hex}' if windows > 1 else ''
+        self.browser_js(f'/web/tests?&headless&loglevel=2&preset=desktop&timeout=15000{shard}{filters}', "", "", login='admin', timeout=timeout, windows=windows)
 
 
 @odoo.tests.tagged('hoot', 'post_install', '-at_install')
@@ -229,4 +241,6 @@ class MobileWebSuite(CrossModuleHoot):
         if not filters:
             return
         timeout = 5400 if self.is_test_all else 1800
-        self.browser_js(f'/web/tests?&headless&loglevel=2&preset=mobile&tag=-headless&timeout=15000{filters}', "", "", login='admin', timeout=timeout)
+        windows = _get_hoot_windows()
+        shard = f'&shard={uuid.uuid4().hex}' if windows > 1 else ''
+        self.browser_js(f'/web/tests?&headless&loglevel=2&preset=mobile&tag=-headless&timeout=15000{shard}{filters}', "", "", login='admin', timeout=timeout, windows=windows)
