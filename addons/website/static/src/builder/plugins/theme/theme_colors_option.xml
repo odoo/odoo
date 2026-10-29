@@ -219,10 +219,10 @@
                                         </t>
                                     </div>
                                     <t t-set-slot="collapse">
-                                        <BuilderContext level="true">
+                                        <BuilderContext level="true" action="'customizeGray'">
                                             <BuilderRow label.translate="Hue">
                                                 <div class="o_we_slider_tint">
-                                                    <BuilderRange action="'customizeGray'" actionParam="'gray-hue'"
+                                                    <BuilderRange actionParam="'gray-hue'"
                                                         rangeClass="'o_forced_colors_preserve'"
                                                         min="0" max="359.9" step="0.1"
                                                     />
@@ -230,7 +230,6 @@
                                             </BuilderRow>
                                             <BuilderRow label.translate="Saturation">
                                                 <BuilderRange
-                                                    action="'customizeGray'"
                                                     actionParam="'gray-extra-saturation'"
                                                     step="0.1"
                                                     unit="'%'"
