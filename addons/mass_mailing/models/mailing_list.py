@@ -12,7 +12,6 @@ class MailingList(models.Model):
     """Model of a contact list. """
     _name = 'mailing.list'
     _description = 'Mailing List'
-    _mailing_enabled = True
     _order = 'create_date DESC, id DESC'
     # As this model has their own data merge, avoid to enable the generic data_cleaning on that model.
     _disable_data_merge = True
@@ -158,7 +157,7 @@ class MailingList(models.Model):
                 **self.env.context,
                 'default_contact_list_ids': self.ids,
                 'default_mailing_type': 'mail',
-                'default_model_id': self.env['ir.model']._get_id('mailing.list'),
+                'default_mailing_model_id': self.env['ir.model']._get_id('mailing.contact'),
             },
             'target': 'current',
             'view_type': 'form',
@@ -419,24 +418,6 @@ class MailingList(models.Model):
         Ease custom behavior post (un)subscription through inheritance
         """
         pass
-
-    # ------------------------------------------------------
-    # MAILING
-    # ------------------------------------------------------
-
-    def _mailing_get_default_domain(self, mailing):
-        return [('list_ids', 'in', mailing.contact_list_ids.ids)]
-
-    def _mailing_get_opt_out_list(self, mailing):
-        """ Check subscription on all involved mailing lists. If user is opt_out
-        on one list but not on another if two users with same email address, one
-        opted in and the other one opted out, send the mail anyway. """
-        # TODO DBE Fixme : Optimize the following to get real opt_out and opt_in
-        subscriptions = self.subscription_ids if self else mailing.contact_list_ids.subscription_ids
-        opt_out_contacts = subscriptions.filtered(lambda rel: rel.opt_out).mapped('contact_id.email_normalized')
-        opt_in_contacts = subscriptions.filtered(lambda rel: not rel.opt_out).mapped('contact_id.email_normalized')
-        opt_out = set(c for c in opt_out_contacts if c not in opt_in_contacts)
-        return opt_out
 
     # ------------------------------------------------------
     # UTILITY

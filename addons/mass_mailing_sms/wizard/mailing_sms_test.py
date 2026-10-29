@@ -46,11 +46,11 @@ class MailingSmsTest(models.TransientModel):
         valid_numbers = [number for sanitized, number in zip(sanitized_numbers, numbers) if sanitized]
         invalid_numbers = [number for sanitized, number in zip(sanitized_numbers, numbers) if not sanitized]
 
-        record = self.env[self.mailing_id.mailing_model_real].search([], limit=1)
+        record = self.env[self.mailing_id.mailing_model_name].search([], limit=1)
         body = self.mailing_id.body_plaintext
         if record:
             # Returns a proper error if there is a syntax error with qweb
-            body = self.env['mail.render.mixin']._render_template(body, self.mailing_id.mailing_model_real, record.ids)[record.id]
+            body = self.env['mail.render.mixin']._render_template(body, self.mailing_id.mailing_model_name, record.ids)[record.id]
         # create and send SMS for valid numbers (skip other, likely to crash)
         sms_values_list, trace_values_list = [], []
         for sanitized_number in valid_numbers:

@@ -167,9 +167,9 @@ class MailingMailing(models.Model):
         """
         self.ensure_one()
         opt_out = []
-        target = self.env[self.mailing_model_real]
-        if hasattr(self.env[self.mailing_model_name], '_mailing_get_opt_out_list_sms'):
-            opt_out = self.env[self.mailing_model_name]._mailing_get_opt_out_list_sms(self)
+        target = self.env[self.mailing_model_name]
+        if hasattr(target, '_mailing_get_opt_out_list_sms'):
+            opt_out = target._mailing_get_opt_out_list_sms(self)
             _logger.info("Mass SMS %s targets %s: optout: %s contacts", self, target._name, len(opt_out))
         else:
             _logger.info("Mass SMS %s targets %s: no opt out list available", self, target._name)
@@ -178,7 +178,7 @@ class MailingMailing(models.Model):
     def _get_seen_list_sms(self):
         """Returns a set of emails already targeted by current mailing/campaign (no duplicates)"""
         self.ensure_one()
-        target = self.env[self.mailing_model_real]
+        target = self.env[self.mailing_model_name]
         query = models.Query(self.env['mailing.trace'].sudo())
         s = query.table
         target_alias = s._make_alias('res_id', target.sudo())
@@ -220,7 +220,7 @@ class MailingMailing(models.Model):
             # content
             'body': self.body_plaintext,
             'template_id': self.sms_template_id.id,
-            'res_model': self.mailing_model_real,
+            'res_model': self.mailing_model_name,
             'res_ids': repr(res_ids),
             # options
             'composition_mode': 'mass',

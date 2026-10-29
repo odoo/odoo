@@ -42,7 +42,7 @@ class TestMailingControllersCommon(MassMailCommon, HttpCase):
         cls.test_mailing_on_lists = cls.env['mailing.mailing'].create({
             'body_html': '<p>Hello <t t-out="object.name"/><br />Go to <a id="url" href="https://www.example.com/foo/bar?baz=qux">this link</a></p>',
             'contact_list_ids': [(4, cls.mailing_list_1.id), (4, cls.mailing_list_2.id)],
-            'mailing_model_id': cls.env['ir.model']._get_id('mailing.list'),
+            'mailing_model_id': cls.env['ir.model']._get_id('mailing.contact'),
             'mailing_type': 'mail',
             'reply_to': cls.email_reply_to,
             'subject': 'TestMailing on Lists',
