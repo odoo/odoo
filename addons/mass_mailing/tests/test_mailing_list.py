@@ -134,7 +134,7 @@ class TestMailingListMerge(MassMailCommon):
         mailing = form.save()
         # Check that mailing model and mailing list are set properly
         self.assertEqual(
-            mailing.mailing_model_id, self.env['ir.model']._get('mailing.list'),
+            mailing.mailing_model_id, self.env['ir.model']._get('mailing.contact'),
             'Should have correct mailing model set')
         self.assertEqual(mailing.contact_list_ids, self.mailing_list_1, 'Should have correct mailing list set')
         self.assertEqual(mailing.mailing_type, 'mail', 'Should have correct mailing_type')

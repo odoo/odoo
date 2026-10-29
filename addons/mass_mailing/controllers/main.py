@@ -118,7 +118,7 @@ class MassMailController(http.Controller):
 
         unsubscribed_lists = ''
         # Display list name if list is public
-        if mailing.mailing_model_real == 'mailing.contact':
+        if mailing.mailing_model_name == 'mailing.contact':
             unsubscribed_lists = ', '.join(mailing_list.name for mailing_list in mailing.contact_list_ids if mailing_list.is_public)
 
         return request.render('mass_mailing.page_mailing_confirm_unsubscribe', {
@@ -143,7 +143,7 @@ class MassMailController(http.Controller):
         except NotFound as e:  # fails if mailing doesn't exist or token is wrong
             raise Unauthorized() from e
 
-        if mailing_sudo.mailing_on_mailing_list:
+        if mailing_sudo.contact_list_ids:
             self._mailing_unsubscribe_from_list(mailing_sudo, document_id, email_found, hash_token_found)
         else:
             self._mailing_unsubscribe_from_document(mailing_sudo, document_id, email_found, hash_token_found)
@@ -169,7 +169,7 @@ class MassMailController(http.Controller):
         except NotFound as e:  # avoid leaking ID existence
             raise Unauthorized() from e
 
-        if mailing_sudo.mailing_on_mailing_list:
+        if mailing_sudo.contact_list_ids:
             return self._mailing_unsubscribe_from_list(mailing_sudo, document_id, email_found, hash_token_found)
         return self._mailing_unsubscribe_from_document(mailing_sudo, document_id, email_found, hash_token_found)
 
@@ -361,7 +361,7 @@ class MassMailController(http.Controller):
         # contacts
         documents_for_post = []
         if (last_action in {'subscription_updated', 'subscription_updated_optout'} or
-            (not last_action and (not mailing_sudo or mailing_sudo.mailing_on_mailing_list))):
+            (not last_action and (not mailing_sudo or mailing_sudo.contact_list_ids))):
             contacts = self._fetch_contacts(email_found)
             contacts.subscription_ids.filtered(
                 lambda sub: sub.opt_out and sub.opt_out_datetime >= (fields.Datetime.now() - timedelta(minutes=10))
@@ -370,7 +370,7 @@ class MassMailController(http.Controller):
                 documents_for_post = contacts
         # feedback coming from a mailing, without additional context information: log
         elif mailing_sudo and message:
-            documents_for_post = request.env[mailing_sudo.mailing_model_real].sudo().search(
+            documents_for_post = request.env[mailing_sudo.mailing_model_name].sudo().search(
                 [('id', '=', document_id)
             ])
 
@@ -465,7 +465,7 @@ class MassMailController(http.Controller):
             # Keep the unsubscribe link on the recipient's website, as is done when
             # the mail is sent (see mail.mail._prepare_outgoing_list). Sudo as the
             # route is public and the record is only used to resolve the base URL.
-            recipient = request.env[mailing_sudo.mailing_model_real].sudo().browse(document_id)
+            recipient = request.env[mailing_sudo.mailing_model_name].sudo().browse(document_id)
             html_markupsafe = html_markupsafe.replace(
                 '/unsubscribe_from_list',
                 mailing_sudo.with_context(
@@ -547,10 +547,10 @@ class MassMailController(http.Controller):
         return True
 
     def _format_bl_request(self, mailing, document_id):
-        mailing_model_name = request.env['ir.model']._get(mailing.mailing_model_real).display_name
+        mailing_model_name = request.env['ir.model']._get(mailing.mailing_model_name).display_name
         record_link = ''
         if document_id:
-            document = request.env[mailing.mailing_model_real].browse(int(document_id))
+            document = request.env[mailing.mailing_model_name].browse(int(document_id))
             record_link = document._get_html_link(title=mailing_model_name)
         return {
             'mailing_link': mailing._get_html_link(title=mailing.subject),

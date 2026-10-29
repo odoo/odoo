@@ -29,11 +29,10 @@ class Mailing extends models.Model {
     body_arch = fields.Html();
     body_html = fields.Html();
     mailing_model_id = fields.Many2one({ relation: "ir.model", string: "Recipients" });
-    mailing_model_real = fields.Char({
-        string: "Recipients Model Name (real)",
-        compute: "compute_model_real",
+    mailing_model_name = fields.Char({
+        string: "Recipients Model Name",
+        compute: "compute_model_name",
     });
-    mailing_model_name = fields.Char({ string: "Recipients Model Name" });
     state = fields.Selection({
         string: "Status",
         default: "draft",
@@ -45,9 +44,9 @@ class Mailing extends models.Model {
         ],
     });
 
-    compute_model_real() {
+    compute_model_name() {
         for (const record of this) {
-            record.mailing_model_real = this.env["ir.model"].browse([
+            record.mailing_model_name = this.env["ir.model"].browse([
                 record.mailing_model_id,
             ])[0].model;
         }
@@ -171,14 +170,13 @@ const mailViewArch = `
 <form>
     <field name="mailing_model_name" invisible="1"/>
     <field name="mailing_model_id" invisible="1"/>
-    <field name="mailing_model_real" invisible="1"/>
     <field name="state" invisible="1"/>
     <field name="body_html" class="o_mail_body_inline" readonly="true" force_save="true"/>
     <field name="body_arch" class="o_mail_body_mailing" widget="mass_mailing_html"
         options="{
             'inline_field': 'body_html',
             'dynamic_placeholder': true,
-            'dynamic_placeholder_model_reference_field': 'mailing_model_real',
+            'dynamic_placeholder_model_reference_field': 'mailing_model_name',
             'allowScrollableTables': false,
             }" readonly="state in ('sending', 'done')"/>
 </form>
@@ -280,7 +278,6 @@ describe("field HTML", () => {
             <form>
                 <field name="mailing_model_name" invisible="1"/>
                 <field name="mailing_model_id" invisible="1"/>
-                <field name="mailing_model_real" invisible="1"/>
                 <field name="state" invisible="1"/>
                 <notebook>
                     <page string="body_arch" name="body_arch">
@@ -288,7 +285,7 @@ describe("field HTML", () => {
                             options="{
                                 'inline_field': 'body_html',
                                 'dynamic_placeholder': true,
-                                'dynamic_placeholder_model_reference_field': 'mailing_model_real'
+                                'dynamic_placeholder_model_reference_field': 'mailing_model_name'
                                 }" readonly="state in ('sending', 'done')"/>
                     </page>
                     <page string="body_html" name="body_html">

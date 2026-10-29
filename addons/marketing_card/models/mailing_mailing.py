@@ -60,7 +60,7 @@ class MailingMailing(models.Model):
         # no point in updating sent mailings
         card_mailings = self.filtered(lambda mailing: mailing.card_campaign_id and mailing.state == 'draft')
         for mailing in card_mailings:
-            recipients = self.env[mailing.mailing_model_real].search(self._parse_mailing_domain())
+            recipients = self.env[mailing.mailing_model_name].search(self._parse_mailing_domain())
             out_of_date_count = self.env['card.card'].search_count([
                 ('campaign_id', '=', mailing.card_campaign_id.id),
                 ('res_id', 'in', recipients.ids),
