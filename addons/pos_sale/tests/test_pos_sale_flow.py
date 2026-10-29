@@ -939,6 +939,77 @@ class TestPoSSale(TestPointOfSaleHttpCommon):
         session.close_session_from_ui()
         self.assertEqual(session.state, 'closed')
 
+    def test_down_payment_deducted_only_by_settled_order(self):
+        """
+        Tests that the down payment of a Sale Order stays to deduct until a non-draft
+        PoS order deducts it, so a settled Sale Order is no longer listed in the PoS
+        """
+        product_a = self.env['product.product'].create({
+            'name': 'Product A',
+            'type': 'service',
+            'lst_price': 10.0,
+            'taxes_id': False,
+        })
+        so = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner_a.id,
+            'order_line': [(0, 0, {
+                'product_id': product_a.id,
+                'product_uom_qty': 1,
+                'price_unit': 10.0,
+                'tax_ids': False,
+            })],
+        })
+        so.action_confirm()
+        down_payment_product = self.env.ref("pos_sale.default_downpayment_product")
+        self.main_pos_config.down_payment_product_id = down_payment_product
+        self.main_pos_config.open_ui()
+        session = self.main_pos_config.current_session_id
+
+        def order_data(uuid, lines, paid):
+            total = sum(line['price_subtotal_incl'] for line in lines)
+            return {
+                'amount_paid': total if paid else 0.0,
+                'amount_return': 0,
+                'amount_tax': 0,
+                'amount_total': total,
+                'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+                'partner_id': self.partner_a.id,
+                'pricelist_id': self.main_pos_config.available_pricelist_ids[0].id,
+                'lines': [(0, 0, {'discount': 0, 'tax_ids': [], 'sale_order_origin_id': so.id, **line}) for line in lines],
+                'name': f'Order {uuid}',
+                'session_id': session.id,
+                'sequence_number': 1,
+                'payment_ids': [(0, 0, {
+                    'amount': total,
+                    'name': fields.Datetime.now(),
+                    'payment_method_id': self.main_pos_config.payment_method_ids[0].id,
+                })] if paid and total else [],
+                'state': 'paid' if paid else 'draft',
+                'uuid': uuid,
+                'user_id': self.env.uid,
+            }
+
+        to_deduct_domain = [('id', '=', so.id), ('order_line', 'any', [('is_downpayment', '=', True), ('qty_to_invoice', '<', 0)])]
+        self.env['pos.order'].sync_from_ui([order_data('00001-001-0001', [{
+            'product_id': down_payment_product.id, 'qty': 1, 'price_unit': 10.0, 'price_subtotal': 10.0, 'price_subtotal_incl': 10.0,
+        }], paid=True)])
+        self.assertEqual(so.amount_unpaid, 0)
+        self.assertTrue(self.env['sale.order'].search(to_deduct_domain))
+
+        down_payment_line = so.order_line.filtered(lambda l: l.is_downpayment and not l.display_type)
+        settle_lines = [{
+            'product_id': product_a.id, 'qty': 1, 'price_unit': 10.0, 'price_subtotal': 10.0, 'price_subtotal_incl': 10.0,
+            'sale_order_line_id': so.order_line.filtered(lambda l: l.product_id == product_a).id,
+        }, {
+            'product_id': down_payment_product.id, 'qty': -1, 'price_unit': 10.0, 'price_subtotal': -10.0, 'price_subtotal_incl': -10.0,
+            'sale_order_line_id': down_payment_line.id,
+        }]
+        self.env['pos.order'].sync_from_ui([order_data('00001-001-0002', settle_lines, paid=False)])
+        self.assertTrue(self.env['sale.order'].search(to_deduct_domain), "A draft order must not deduct the down payment")
+
+        self.env['pos.order'].sync_from_ui([order_data('00001-001-0003', settle_lines, paid=True)])
+        self.assertFalse(self.env['sale.order'].search(to_deduct_domain))
+
     def test_amount_to_invoice(self):
         """
         Checks that the amount to invoice is updated correctly when paying an order in the PoS
