@@ -48,23 +48,19 @@
                         Tooltip</BuilderSelectItem>
                 </BuilderSelect>
             </BuilderRow>
-            <BuilderContext level="true">
-                <BuilderRow label.translate="Phone Number" preview="false">
-                    <BuilderCheckbox dataAttributeAction="'mapShowPhone'" dataAttributeActionValue="'true'"
-                        action="'storeLocatorOptionalField'" actionParam="'phone'"/>
+            <BuilderContext level="true" preview="false" action="'storeLocatorOptionalField'">
+                <BuilderRow label.translate="Phone Number">
+                    <BuilderCheckbox dataAttributeAction="'mapShowPhone'" dataAttributeActionValue="'true'" actionParam="'phone'"/>
                 </BuilderRow>
-                <BuilderRow label.translate="Email" preview="false">
-                    <BuilderCheckbox dataAttributeAction="'mapShowEmail'" dataAttributeActionValue="'true'"
-                        action="'storeLocatorOptionalField'" actionParam="'email'"/>
+                <BuilderRow label.translate="Email">
+                    <BuilderCheckbox dataAttributeAction="'mapShowEmail'" dataAttributeActionValue="'true'" actionParam="'email'"/>
                 </BuilderRow>
-                <BuilderRow label.translate="Website" preview="false">
-                    <BuilderCheckbox dataAttributeAction="'mapShowWebsite'" dataAttributeActionValue="'true'"
-                        action="'storeLocatorOptionalField'" actionParam="'website'"/>
+                <BuilderRow label.translate="Website">
+                    <BuilderCheckbox dataAttributeAction="'mapShowWebsite'" dataAttributeActionValue="'true'" actionParam="'website'"/>
                 </BuilderRow>
-                <BuilderRow label.translate="Image" preview="false"
+                <BuilderRow label.translate="Image"
                     t-if="this.isActiveItem('details_area')">
-                    <BuilderCheckbox dataAttributeAction="'mapShowImage'" dataAttributeActionValue="'true'"
-                        action="'storeLocatorOptionalField'" actionParam="'image_256'"/>
+                    <BuilderCheckbox dataAttributeAction="'mapShowImage'" dataAttributeActionValue="'true'" actionParam="'image_256'"/>
                 </BuilderRow>
             </BuilderContext>
         </t>
