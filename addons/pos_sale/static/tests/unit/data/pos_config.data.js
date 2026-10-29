@@ -16,7 +16,9 @@ patch(PosConfig.prototype, {
             "|",
             ["amount_unpaid", ">", 0],
             ["amount_total", "<=", 0],
+            "&",
             ["order_line.is_downpayment", "=", true],
+            ["order_line.qty_to_invoice", "<", 0],
         ];
         return data;
     },
