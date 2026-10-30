@@ -398,6 +398,24 @@ class TestAccountComposerPerformance(AccountTestInvoicingCommon, MailCommon):
         self.assertTrue(test_move.is_move_sent)
 
     @users('user_account')
+    @mute_logger('odoo.addons.mail.models.mail_mail')
+    def test_move_composer_chatter_other_author(self):
+        """ Send a template from the chatter composer when its author (template
+        email_from) is not the sender. """
+        test_move = self.test_account_moves[0].with_env(self.env)
+        composer = self.env['mail.compose.message'].with_context(
+            default_model='account.move',
+            default_res_ids=test_move.ids,
+            default_template_id=self.move_template.id,
+        ).create({})
+        with self.mock_mail_gateway(mail_unlink_sent=False):
+            composer._action_send_mail()
+
+        message = test_move.message_ids[0]
+        self.assertEqual(message.author_id, self.user_account_other.partner_id)
+        self.assertEqual(len(message.attachment_ids), 3)
+
+    @users('user_account')
     @warmup
     @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     def test_move_composer_with_dynamic_reports(self):

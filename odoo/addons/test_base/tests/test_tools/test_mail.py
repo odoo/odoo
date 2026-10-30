@@ -587,6 +587,8 @@ class TestHtmlTools(BaseCase):
             '<div style="margin: 4px"></div>',
             '<p class="oe_testing"><br></p>',
             '<p><span style="font-weight: bolder;"><font style="color: rgb(255, 0, 0);" class=" "></font></span><br></p>',
+            '<span class="o-mail-Message-edited" data-o-deleted-by="Seán O\'Hara"></span>',
+            '<p title=\'Say "Hi"\'><br></p>',
         ]
         for content in void_html_samples:
             self.assertTrue(is_html_empty(content), 'Failed with %s' % content)

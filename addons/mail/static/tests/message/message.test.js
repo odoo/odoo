@@ -1851,6 +1851,30 @@ test("Can delete a message", async () => {
     await waitFor(".o-mail-Message:has(:text('This message has been removed')):count(1)");
 });
 
+test("Admin can delete a message of another author without editing it", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    const partnerId = pyEnv["res.partner"].create({ name: "Marc" });
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "not empty",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await hover(".o-mail-Message");
+    await click(".o-mail-Message [title='Expand']");
+    await waitFor(".o-dropdown-item:text('Delete')");
+    expect(".o-dropdown-item:text('Edit')").toHaveCount(0);
+    await click(".o-dropdown-item:text('Delete')");
+    await click(".modal button:text('Delete')");
+    await waitFor(
+        ".o-mail-Message:has(:text('This message has been deleted by Mitchell Admin')):count(1)"
+    );
+});
+
 test("Message in message delete dialog should be read-only", async () => {
     // The message is meant for preview, not to trigger action such as 'Add a reaction'
     const pyEnv = await startServer();

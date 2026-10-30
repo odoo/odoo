@@ -661,16 +661,37 @@ async function mail_message_update_content(request) {
     const MailMessageLinkPreview = this.env["mail.message.link.preview"];
     /** @type {import("mock_models").MailMessage} */
     const MailMessage = this.env["mail.message"];
+    /** @type {import("mock_models").MailGuest} */
+    const MailGuest = this.env["mail.guest"];
+    /** @type {import("mock_models").ResUsers} */
+    const ResUsers = this.env["res.users"];
 
     const { message_id, update_data } = await parseRequestParams(request);
     const [message] = MailMessage.browse(message_id);
+    // as the python route: a deleted message cannot be updated, and messages of other
+    // authors can only be deleted by administrators, keeping their name
+    const isAuthor = ResUsers._is_public(this.env.uid)
+        ? message.author_guest_id === MailGuest._get_guest_from_context()?.id
+        : message.author_id === this.env.user?.partner_id;
+    const hasContent = Object.values(update_data).some((v) => (Array.isArray(v) ? v.length : v));
+    // as "_filter_empty": no attachment nor poll, and no body or only the edited marker
+    const isDeleted =
+        !message.attachment_ids.length &&
+        !message.started_poll_ids.length &&
+        !message.ended_poll_ids.length &&
+        (!message.body ||
+            /^<span class=["']o-mail-Message-edited["'][^>]*(\/>|><\/span>)$/.test(message.body));
+    if (isDeleted || (!isAuthor && (hasContent || !ResUsers._is_admin()))) {
+        throw new MockServerError("Not Found");
+    }
+    const deletedBy = isAuthor ? "" : ` data-o-deleted-by="${this.env.user.name}"`;
     const msg_values = {};
     if (update_data.body !== null) {
         const edit_label = `<span class='o-mail-Message-edited' data-o-datetime="${serializeDateTime(
             DateTime.now()
         )}"/>`;
         if (update_data.body === "" && update_data.attachment_ids.length === 0) {
-            msg_values.body = "";
+            msg_values.body = deletedBy && edit_label.replace("/>", `${deletedBy}/>`);
         } else {
             const div = document.createElement("div");
             div.innerHTML = update_data.body;

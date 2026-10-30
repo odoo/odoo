@@ -1017,7 +1017,7 @@ test("preview for channel shows deleted message preview when this is most recent
         },
     });
     await waitFor(
-        ".o-mail-NotificationItem-text:text('Partner1: This message has been removed'):count(1)"
+        ".o-mail-NotificationItem-text:text('Partner1: This message has been deleted by Mitchell Admin'):count(1)"
     );
 });
 
