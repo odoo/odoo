@@ -2,6 +2,7 @@
 
 from . import receipt
 from . import models
+from . import report
 
 
 def uninstall_hook(env):
