@@ -310,14 +310,22 @@ class ThreadController(StoreController):
     @mail_route("/mail/message/update_content", methods=["POST"], type="jsonrpc", auth="public")
     def mail_message_update_content(self, message_id, update_data, **kwargs):
         message = self._get_message_with_access(message_id, mode="write", **kwargs)
-        if not message or not self._can_edit_message(message, **kwargs):
+        if not message:
             raise NotFound()
-        # sudo: mail.message - access is checked in _get_with_access and _can_edit_message
+        deleted_by = None
+        if not self._can_edit_message(message, **kwargs):
+            # messages of other authors can only be deleted, keeping the name of the user deleting them
+            if any(update_data.values()) or not self._can_delete_message(message, **kwargs):
+                raise NotFound()
+            update_data = {**update_data, "body": "", "attachment_ids": []}
+            deleted_by = request.env.user.name
+        # sudo: mail.message - access is checked in _get_with_access and _can_edit/_can_delete_message
         message = message.sudo()
         thread = request.env[message.model].browse(message.res_id)
         thread._message_update_content(
             message,
             **self._prepare_message_data(update_data, thread=thread, from_create=False, **kwargs),
+            deleted_by=deleted_by,
         )
         return Store().add(message, "_store_message_fields")
 
@@ -326,7 +334,11 @@ class ThreadController(StoreController):
 
     @classmethod
     def _can_edit_message(cls, message, **kwargs):
-        return message.sudo().is_current_user_or_guest_author or request.env.user._is_admin()
+        return message.sudo().is_current_user_or_guest_author
+
+    @classmethod
+    def _can_delete_message(cls, message, **kwargs):
+        return cls._can_edit_message(message, **kwargs) or request.env.user._is_admin()
 
     @mail_route("/mail/thread/unsubscribe", methods=["POST"], type="jsonrpc", auth="user")
     def mail_thread_unsubscribe(self, res_model, res_id, partner_ids):

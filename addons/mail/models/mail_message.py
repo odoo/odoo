@@ -451,6 +451,21 @@ class MailMessage(models.Model):
     # ------------------------------------------------------
 
     @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        """ The arch depends on the user being an administrator, see '_get_view'. """
+        return super()._get_view_cache_key(view_id, view_type, **options) + (self.env.user._is_admin(),)
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        """ Backend views (e.g. Manage Messages in debug mode) are read-only for
+        non-administrators, only administrators can modify or delete messages there. """
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type in ('form', 'list') and not self.env.user._is_admin():
+            for action in ('create', 'delete', 'edit'):
+                arch.set(action, '0')
+        return arch, view
+
+    @api.model
     def _search(self, domain, offset=0, limit=None, order=None, *, bypass_access=False, **kwargs):
         """ Override that adds specific access rights of mail.message, to remove
         ids uid could not see according to our custom rules. Please refer to

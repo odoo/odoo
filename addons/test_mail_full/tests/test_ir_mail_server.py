@@ -105,7 +105,7 @@ class TestIrMailServerPersonal(MailCommon):
     def test_immutable_create_uid(self):
         """Make sure create_uid is not writable, as it's a security assumption for these tests."""
         message = self.test_partner.with_user(self.env.user).message_post(
-            body='hello',
+            body='hello', message_type='comment',
             author_id=self.user_employee.partner_id.id, email_from=self.user_employee.email,
             partner_ids=self.test_partner.ids,
         )
@@ -116,7 +116,7 @@ class TestIrMailServerPersonal(MailCommon):
 
     def test_personal_mail_server_mail_for_existing_message(self):
         """Crons should be able to send a mail from a personal server for an existing message."""
-        message = self.test_partner.with_user(self.user_employee).message_post(body='hello')
+        message = self.test_partner.with_user(self.user_employee).message_post(body='hello', message_type='comment')
         message.partner_ids += self.test_partner
         with self.mock_mail_connect():
             self.test_partner.with_user(self.env.ref('base.user_root'))._notify_thread(message)

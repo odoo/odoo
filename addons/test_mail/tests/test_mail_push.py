@@ -654,7 +654,8 @@ class TestWebPushNotification(SMSCommon):
         # compute the size of a notification with an empty message body with these parameters
         # this could change based on the id of record_simple or of the message for example
         # but is otherwise constant for any notification of the same message
-        message = self.record_simple.with_user(self.user_email).message_notify(
+        message = self.record_simple.message_notify(
+            author_id=self.user_email.partner_id.id,
             partner_ids=self.user_inbox.partner_id.ids,
             body='',
             subject='Test Payload',
@@ -724,7 +725,8 @@ class TestWebPushNotification(SMSCommon):
         See MailPushDevice._web_push_truncate_payload for a more thorough explanation.
         """
         # payload size depends on the message (e.g. its id), reuse the same one for every notification
-        message = self.record_simple.with_user(self.user_email).message_notify(
+        message = self.record_simple.message_notify(
+            author_id=self.user_email.partner_id.id,
             partner_ids=self.user_inbox.partner_id.ids,
             body="",
             subject='Test Payload',

@@ -90,6 +90,9 @@ export class Message extends Record {
         const editedDate = this.bodyEl?.querySelector(".o-mail-Message-edited")?.dataset.oDatetime;
         return editedDate ? deserializeDateTime(editedDate) : undefined;
     });
+    deletedBy = this.computed(
+        () => this.bodyEl?.querySelector(".o-mail-Message-edited")?.dataset.oDeletedBy
+    );
     /** attachments not already clearly visible in the body, unlike inlined images */
     extra_body_attachment_ids = this.computedShallowEqual(() => {
         const inlinedImageAttachmentIds = [
@@ -238,7 +241,15 @@ export class Message extends Record {
      * @returns {boolean}
      */
     get allowsEdition() {
-        return this.store.self_user?.is_admin || this.isSelfAuthored;
+        return this.isSelfAuthored;
+    }
+
+    /**
+     * True if the backend would technically allow deletion
+     * @returns {boolean}
+     */
+    get allowsDeletion() {
+        return this.store.self_user?.is_admin || this.allowsEdition;
     }
 
     get bubbleColor() {
@@ -265,7 +276,7 @@ export class Message extends Record {
     }
 
     get deletable() {
-        if (this.isEmpty || !this.allowsEdition) {
+        if (this.isEmpty || !this.allowsDeletion) {
             return false;
         }
         return this.message_type === "comment";
@@ -495,6 +506,9 @@ export class Message extends Record {
             return _t("%(user)s pinned a message to this channel.", { user: this.authorName });
         }
         if (this.isEmpty) {
+            if (this.deletedBy) {
+                return _t("This message has been deleted by %(name)s", { name: this.deletedBy });
+            }
             return _t("This message has been removed");
         }
         if (!this.bodyEl) {
