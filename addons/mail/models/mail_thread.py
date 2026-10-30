@@ -4991,7 +4991,7 @@ class MailThread(models.AbstractModel):
         return True
 
     def _message_update_content(self, message, /, *, body, attachment_ids=None, partner_ids=None,
-                                strict=True, **kwargs):
+                                strict=True, deleted_by=None, **kwargs):
         """ Update message content. Currently does not support attachments
         specific code (see ``_process_attachments_for_post``), to be added
         when necessary.
@@ -5010,6 +5010,8 @@ class MailThread(models.AbstractModel):
           content. This should be skipped only when really necessary as it
           creates issues with already-sent notifications, lack of content
           tracking, ...
+        :param str deleted_by: name of the user deleting the message of someone
+          else, kept in the edited marker of the emptied body;
 
         Kwargs are supported, notably to match mail.message fields to update.
         See content of this method for more details about supported keys.
@@ -5044,9 +5046,10 @@ class MailThread(models.AbstractModel):
                         (tree.text or "") + Markup("".join(etree.tostring(child, encoding="unicode") for child in tree))
                     )
                 else:  # body is plain text
+                    deleted_by_attr = Markup(" data-o-deleted-by='%s'") % deleted_by if deleted_by else ""
                     msg_values["body"] = escape(tree.text or "") + Markup(
-                        "<span class='o-mail-Message-edited' data-o-datetime='%s'/>"
-                    ) % fields.Datetime.to_string(fields.Datetime.now())
+                        "<span class='o-mail-Message-edited' data-o-datetime='%s'%s/>"
+                    ) % (fields.Datetime.to_string(fields.Datetime.now()), deleted_by_attr)
             else:
                 msg_values["body"] = ""
         if attachment_ids is not None:  # None means "no update"

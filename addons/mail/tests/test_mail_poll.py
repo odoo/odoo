@@ -52,6 +52,13 @@ class TestMailPoll(MailCommon, HttpCase):
             "/mail/poll/vote", {"poll_id": poll.id, "option_ids": poll.option_ids[0].ids}
         )
         self.assertIn(self.user_employee, poll.option_ids[0].vote_ids.user_id)
+        # an administrator deleting the ended poll of someone else is named in its messages
+        self.make_jsonrpc_request("/mail/poll/end", {"poll_id": poll.id})
+        messages = poll.start_message_id | poll.end_message_id
+        self.authenticate(self.user_admin.login, self.user_admin.login)
+        self.make_jsonrpc_request("/mail/poll/delete", {"poll_id": poll.id})
+        for message in messages:
+            self.assertIn(f'data-o-deleted-by="{self.user_admin.name}"', message.body)
 
     def test_multiple_options_allowed_on_multi_option_polls(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
