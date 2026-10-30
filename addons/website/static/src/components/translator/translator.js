@@ -158,10 +158,22 @@ export class WebsiteTranslator extends WebsiteEditorComponent {
 
     async _beforeEditorActive($wysiwygEditable) {
         this.$wysiwygEditable = $wysiwygEditable;
-        const self = this;
         var attrs = ['placeholder', 'title', 'alt', 'value'];
         const $editable = this.getEditableArea();
         const translationRegex = /<span [^>]*data-oe-translation-initial-sha="([^"]+)"[^>]*>([\s\S]*?)<\/span>/;
+        const createTranslationEl = (marker, className) => {
+            const markerEl = new DOMParser().parseFromString(marker, 'text/html')
+                .querySelector('[data-oe-translation-initial-sha]');
+            const $trans = $('<span/>').text(markerEl.textContent).addClass(`d-none o_editable ${className}`);
+            $trans.toggleClass('o_delay_translation', markerEl.classList.contains('o_delay_translation'));
+            for (const attr of [
+                'data-oe-model', 'data-oe-id', 'data-oe-field',
+                'data-oe-translation-state', 'data-oe-translation-initial-sha',
+            ]) {
+                $trans.attr(attr, markerEl.getAttribute(attr));
+            }
+            return $trans.appendTo(this.websiteService.pageDocument.body);
+        };
         let $edited = $();
         attrs.forEach((attr) => {
             const attrEdit = $editable.filter('[' + attr + '*="data-oe-translation-initial-sha="]').filter(':empty, input, select, textarea, img');
@@ -170,7 +182,7 @@ export class WebsiteTranslator extends WebsiteEditorComponent {
                 var translation = $node.data('translation') || {};
                 var trans = $node.attr(attr);
                 var match = trans.match(translationRegex);
-                var $trans = $(trans).addClass('d-none o_editable o_editable_translatable_attribute').appendTo(self.websiteService.pageDocument.body);
+                var $trans = createTranslationEl(trans, 'o_editable_translatable_attribute');
                 $trans.data('$node', $node).data('attribute', attr);
 
                 translation[attr] = $trans[0];
@@ -207,7 +219,7 @@ export class WebsiteTranslator extends WebsiteEditorComponent {
             var translation = $node.data('translation') || {};
             var trans = $node.text();
             var match = trans.match(translationRegex);
-            var $trans = $(trans).addClass('d-none o_editable o_editable_translatable_text').appendTo(self.websiteService.pageDocument.body);
+            var $trans = createTranslationEl(trans, 'o_editable_translatable_text');
             $trans.data('$node', $node);
 
             translation['textContent'] = $trans[0];
