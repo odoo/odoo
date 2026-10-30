@@ -784,8 +784,6 @@ class AccountMove(models.Model):
     is_exact_move_duplicate = fields.Boolean(compute='_compute_duplicate_move_status')
     need_cancel_request = fields.Boolean(compute='_compute_need_cancel_request')
 
-    show_update_fpos = fields.Boolean(string="Has Fiscal Position Changed", store=False)  # True if the fiscal position was changed
-
     # used to display the various dates and amount dues on the invoice's PDF
     payment_term_details = fields.Json(compute="_compute_payment_term_details", exportable=False)
     show_payment_term_details = fields.Boolean(compute="_compute_show_payment_term_details")
@@ -1900,6 +1898,7 @@ class AccountMove(models.Model):
         'invoice_line_ids.currency_rate',
         'invoice_line_ids.tax_base_amount',
         'invoice_line_ids.tax_line_id',
+        'invoice_line_ids.tax_ids',
         'invoice_line_ids.price_total',
         'invoice_line_ids.price_subtotal',
         'invoice_payment_term_id',
@@ -2892,8 +2891,9 @@ class AccountMove(models.Model):
             self.invoice_vendor_bill_id = False
 
     @api.onchange('fiscal_position_id')
-    def _onchange_fpos_id_show_update_fpos(self):
-        self.show_update_fpos = self.line_ids and self._origin.fiscal_position_id != self.fiscal_position_id
+    def _onchange_fpos(self):
+        if self.invoice_line_ids and self.state not in ('cancel', 'posted'):
+            self._update_fpos_values()
 
     @api.onchange('partner_id')
     def _onchange_partner_id(self):
@@ -6866,36 +6866,46 @@ class AccountMove(models.Model):
             'target': 'current',
         }
 
-    def action_update_fpos_values(self):
-        lines_to_recompute = self.env['account.move.line']
-        for line in self.invoice_line_ids:
-            if line.display_type in ('line_section', 'line_note'):
-                continue
+    def _update_fpos_values(self):
+        product_type_lines = self.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        account_lines = self.line_ids | product_type_lines
+        old_taxes = {line: line.tax_ids for line in product_type_lines}
+        old_accounts = {line: line.account_id for line in account_lines}
+        self.env.add_to_compute(account_lines._fields['account_id'], account_lines)
+        self.env.add_to_compute(product_type_lines._fields['tax_ids'], product_type_lines)
+
+        def has_default_taxes(line):
+            """Whether the line has the company's default sale tax, or what a fiscal position mapped it to."""
+            default_tax = line.company_id.account_sale_tax_id
+            taxes = old_taxes[line]._origin
+            return default_tax and taxes and all(default_tax in tax | tax.original_tax_ids for tax in taxes)
+
+        for line in product_type_lines:
             if not line.product_id and line.account_id:
                 line.account_id = line.move_id.fiscal_position_id.map_account(line.account_id)
-            if not line.price_unit:
-                lines_to_recompute |= line
+            if line.is_imported:
                 continue
-            new_taxes = line._get_computed_taxes()
+            # _compute_tax_ids keeps the taxes of lines without a product when their account has none: map the
+            # company's default tax they got when created, but keep the taxes chosen by the user.
+            if not line.product_id and has_default_taxes(line):
+                if default_taxes := line.with_context(from_invoice_tab=True)._get_computed_taxes():
+                    line.tax_ids = default_taxes
 
             def filter_price_included(tax):
                 return tax._is_price_included(line.document_tax_mode)
 
-            taxes_price_include_before = line.tax_ids.flatten_taxes_hierarchy().filtered(filter_price_included)
-            taxes_price_include_after = new_taxes.flatten_taxes_hierarchy().filtered(filter_price_included)
+            taxes_price_include_before = old_taxes[line].flatten_taxes_hierarchy().filtered(filter_price_included)
+            taxes_price_include_after = line.tax_ids.flatten_taxes_hierarchy().filtered(filter_price_included)
             if taxes_price_include_before != taxes_price_include_after:
                 line.price_unit = line.product_id._get_tax_included_unit_price_from_price(
                     line.price_unit,
-                    line.tax_ids,
+                    old_taxes[line],
                     fiscal_position=line.move_id.fiscal_position_id,
-                    product_taxes_after_fp=new_taxes,
+                    product_taxes_after_fp=line.tax_ids,
                     document_tax_mode=line.document_tax_mode,
                 )
-        container = {'records': self}
-        with self._check_balanced(container), self._sync_dynamic_lines(container):
-            self.env.add_to_compute(lines_to_recompute._fields['price_unit'], lines_to_recompute)
-            self.env.add_to_compute(self.invoice_line_ids._fields['tax_ids'], self.invoice_line_ids)
-            self.env.add_to_compute(self.line_ids._fields['account_id'], self.line_ids)
+        product_type_lines.filtered(lambda line: line.tax_ids != old_taxes[line]).modified(['tax_ids'])
+        account_lines.filtered(lambda line: line.account_id != old_accounts[line]).modified(['account_id'])
 
     def open_created_caba_entries(self):
         self.ensure_one()

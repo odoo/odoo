@@ -1,4 +1,4 @@
-from odoo.tests import tagged
+from odoo.tests import tagged, Form
 from odoo import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -181,27 +181,100 @@ class TestAccountMoveLineMapping(AccountTestInvoicingCommon):
         self.assertTrue(exch_line, "Mapped Exchange Loss account was not used.")
 
     def test_update_fpos_values_without_product_do_apply(self):
-        """The 'Update Taxes and Accounts' button maps the account of lines without a product
-        to the fiscal position set on the invoice afterwards."""
+        """The account of lines without a product is mapped when the fiscal position changes."""
         self.sale_journal.default_account_id = self.acc_sale_dom
         self.fiscal_position.account_ids = [
             Command.create({'account_src_id': self.acc_sale_dom.id, 'account_dest_id': self.acc_sale_exp.id}),
         ]
-
-        move = self._create_test_move(
-            {'name': 'Line without product', 'price_unit': 100.0},
-            {'fiscal_position_id': False},
-        )
+        move = self._create_test_move({'name': 'Line without product'}, {'fiscal_position_id': False})
         line = move.invoice_line_ids
         self.assertEqual(line.account_id, self.acc_sale_dom)
 
-        move.fiscal_position_id = self.fiscal_position
-        self.assertEqual(line.account_id, self.acc_sale_dom)
-
-        move.action_update_fpos_values()
+        with Form(move) as form:
+            form.fiscal_position_id = self.fiscal_position
         self.assertEqual(line.account_id, self.acc_sale_exp)
 
+    def test_update_fpos_values_payment_term_do_apply(self):
+        """The receivable of the payment term lines follows the fiscal position, and goes back when it is removed."""
+        move = self._create_test_move({'product_id': self.product.id}, {'fiscal_position_id': False})
+        term_lines = move.line_ids.filtered(lambda l: l.display_type == 'payment_term')
+        receivable = term_lines.account_id
+        self.assertEqual(receivable.account_type, 'asset_receivable')
+
+        mapped_receivable = receivable.copy({'code': 'TEST1219', 'name': 'Export Receivable'})
+        self.fiscal_position.account_ids = [
+            Command.create({'account_src_id': receivable.id, 'account_dest_id': mapped_receivable.id}),
+        ]
+
+        with Form(move) as form:
+            form.fiscal_position_id = self.fiscal_position
+        term_lines = move.line_ids.filtered(lambda l: l.display_type == 'payment_term')
+        self.assertEqual(term_lines.account_id, mapped_receivable)
+
+        with Form(move) as form:
+            form.fiscal_position_id = self.env['account.fiscal.position']
+        term_lines = move.line_ids.filtered(lambda l: l.display_type == 'payment_term')
+        self.assertEqual(term_lines.account_id, receivable)
+
+    def test_update_fpos_values_analytic_follows_mapped_account_do_apply(self):
+        """The analytic distribution of a line follows its mapped account, as when the account is changed by hand."""
+        self.env.user.group_ids += self.env.ref('analytic.group_analytic_accounting')
+        self.fiscal_position.account_ids = [
+            Command.create({'account_src_id': self.acc_sale_dom.id, 'account_dest_id': self.acc_sale_exp.id}),
+        ]
+        plan = self.env['account.analytic.plan'].create({'name': 'Markets'})
+        analytic_export = self.env['account.analytic.account'].create({'name': 'Export', 'plan_id': plan.id})
+        self.env['account.analytic.distribution.model'].create({
+            'account_prefix': self.acc_sale_exp.code,
+            'analytic_distribution': {analytic_export.id: 100},
+        })
+
+        move = self._create_test_move({'product_id': self.product.id}, {'fiscal_position_id': False})
+        line = move.invoice_line_ids
+
+        # Before: domestic account, no analytic
+        self.assertRecordValues(line, [{'account_id': self.acc_sale_dom.id, 'analytic_distribution': False}])
+
+        form = Form(move)
+        form.fiscal_position_id = self.fiscal_position
+
+        # After, still unsaved: export account and its analytic
+        with form.invoice_line_ids.edit(0) as line_form:
+            self.assertEqual(line_form.account_id, self.acc_sale_exp)
+            self.assertEqual(line_form.analytic_distribution, {str(analytic_export.id): 100.0})
+        form.save()
+        self.assertRecordValues(line, [{
+            'account_id': self.acc_sale_exp.id,
+            'analytic_distribution': {str(analytic_export.id): 100.0},
+        }])
+
     # --- DO NOT apply fiscal position mapping ---
+
+    def test_update_fpos_values_keeps_analytic_of_unmapped_lines_do_not_apply(self):
+        """A fiscal position that does not change the account of a line keeps the analytic distribution set by hand,
+        even when a distribution model would give another one."""
+        self.env.user.group_ids += self.env.ref('analytic.group_analytic_accounting')
+        plan = self.env['account.analytic.plan'].create({'name': 'Markets'})
+        analytic_partner = self.env['account.analytic.account'].create({'name': 'Partner default', 'plan_id': plan.id})
+        analytic_manual = self.env['account.analytic.account'].create({'name': 'Manual', 'plan_id': plan.id})
+        self.env['account.analytic.distribution.model'].create({
+            'partner_id': self.partner.id,
+            'analytic_distribution': {analytic_partner.id: 100},
+        })
+
+        move = self._create_test_move({'product_id': self.product.id}, {'fiscal_position_id': False})
+        line = move.invoice_line_ids
+        self.assertEqual(line.analytic_distribution, {str(analytic_partner.id): 100.0})
+        line.analytic_distribution = {str(analytic_manual.id): 100.0}
+
+        # The fiscal position maps no account
+        with Form(move) as form:
+            form.fiscal_position_id = self.fiscal_position
+
+        self.assertRecordValues(line, [{
+            'account_id': self.acc_sale_dom.id,
+            'analytic_distribution': {str(analytic_manual.id): 100.0},
+        }])
 
     def test_manual_override_do_not_apply(self):
         """User manually setting an account does not apply fiscal position mapping"""
