@@ -1,5 +1,5 @@
 import { useSubEnv } from "@odoo/owl";
-import { mockService, mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { mockService, mountWithCleanup, serverState } from "@web/../tests/web_test_helpers";
 import { getDefaultConfig } from "@web/views/view";
 import { PosReport } from "@point_of_sale/pos_reports/pos_report";
 
@@ -12,6 +12,7 @@ class TestPosReport extends PosReport {
 
 export async function openReport(report_id = 1, context = {}, params = {}) {
     mockService("pos", () => ({}));
+    serverState.timezone = "UTC";
     const component = await mountWithCleanup(TestPosReport, {
         props: {
             action: {
