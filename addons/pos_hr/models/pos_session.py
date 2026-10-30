@@ -61,15 +61,8 @@ class PosSession(models.Model):
         if not self.config_id.module_pos_hr or not data['default_cash_details']:
             return data
 
-        orders = self._get_closed_orders()
-        payments = orders.payment_ids.filtered(lambda p: p.payment_method_id.type != "pay_later")
-        default_cash_payment_method_id = data['default_cash_details']['id']
-        default_cash_payments = payments.filtered(
-            lambda p: p.payment_method_id.id == default_cash_payment_method_id
-            and not p.pos_order_id.is_singly_invoiced
-            and not p.pos_order_id.is_globally_invoiced,
-        )
-        data['default_cash_details']['amount_per_employee'] = self._aggregate_payments_amounts_by_employee(default_cash_payments)
+        cash_payments = self._get_pending_cash_payments()
+        data['default_cash_details']['amount_per_employee'] = self._aggregate_payments_amounts_by_employee(cash_payments)
         return data
 
     def try_cash_in_out(self, _type, amount, reason, partner_id, **kwargs):
