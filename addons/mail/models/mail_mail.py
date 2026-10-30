@@ -187,6 +187,24 @@ class MailMail(models.Model):
         }
 
     def mark_outgoing(self):
+        missing_notifs = self.env['mail.notification'].sudo().search([
+            ('mail_mail_id', 'in', self.ids),
+            ('notification_type', '=', 'email'),
+            ('res_partner_id', '=', False),
+            ('mail_email_address', '=', False),
+        ])
+        for notif in missing_notifs:
+            mail = notif.mail_mail_id
+            email = next(iter(tools.mail.email_split_and_format_normalize(
+                f'{mail.email_to or ""}, {mail.email_cc or ""}'
+            )), False)
+            partner = (mail.recipient_ids - notif.mail_message_id.notification_ids.res_partner_id)[:1]
+            if email:
+                notif.mail_email_address = email
+            elif partner:
+                notif.res_partner_id = partner
+            else:
+                raise UserError(self.env['ir.mail_server'].NO_VALID_RECIPIENT)
         return self.write({'state': 'outgoing'})
 
     def cancel(self):
@@ -797,6 +815,9 @@ class MailMail(models.Model):
                 if mail.state != 'outgoing':
                     continue
                 no_recipients = (not (mail.email_to or '').strip() and not mail.recipient_ids and not (mail.email_cc or '').strip())
+                if no_recipients:
+                    failure_type = 'mail_email_missing'
+                    failure_reason = IrMailServer.NO_VALID_RECIPIENT
 
                 message_id = mail.message_id
                 # Writing on the mail object may fail (e.g. lock on user) which
@@ -804,8 +825,8 @@ class MailMail(models.Model):
                 # To avoid sending twice the same email, provoke the failure earlier
                 mail.write({
                     'state': 'exception',
-                    'failure_reason': IrMailServer.NO_VALID_RECIPIENT if no_recipients else _('Error without exception. Probably due to sending an email without computed recipients.'),
-                    'failure_type': 'mail_email_missing' if no_recipients else 'unknown',
+                    'failure_reason': failure_reason or _('Error without exception. Probably due to sending an email without computed recipients.'),
+                    'failure_type': failure_type or 'unknown',
                 })
                 # Update notification in a transient exception state to avoid concurrent
                 # update in case an email bounces while sending all emails related to current
@@ -816,10 +837,10 @@ class MailMail(models.Model):
                     ('notification_status', 'not in', ('sent', 'canceled'))
                 ])
                 if notifs:
-                    notif_msg = _('Error without exception. Probably due to concurrent access update of notification records. Please see with an administrator.')
+                    notif_msg = failure_reason or _('Error without exception. Probably due to concurrent access update of notification records. Please see with an administrator.')
                     notifs.sudo().write({
                         'notification_status': 'exception',
-                        'failure_type': 'unknown',
+                        'failure_type': failure_type or 'unknown',
                         'failure_reason': notif_msg,
                     })
                     # `test_mail_bounce_during_send`, force immediate update to obtain the lock.
@@ -838,6 +859,9 @@ class MailMail(models.Model):
                     mail_server=mail_server or mail.mail_server_id,
                     doc_to_followers=doc_to_followers,
                 )
+                if not email_list:
+                    failure_type = failure_type or 'mail_email_missing'
+                    failure_reason = failure_reason or IrMailServer.NO_VALID_RECIPIENT
 
                 # send each sub-email
                 for email in email_list:
