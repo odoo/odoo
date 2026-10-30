@@ -5,13 +5,15 @@ from datetime import datetime
 from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
+from freezegun import freeze_time
+from lxml import etree
 from markupsafe import Markup
 
 from odoo import Command
 from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
 from odoo.addons.mail.tools.discuss import Store
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import tagged, users, HttpCase
 from odoo.tools import is_html_empty, mute_logger, formataddr
 
@@ -524,6 +526,88 @@ class TestMessageValues(MailCommon):
         for record in records[:2]:
             self.assertFalse(record.message_ids)
         self.assertEqual(records[2].message_ids, messages)
+
+    def test_mail_message_write_manage_messages(self):
+        """ Direct write on mail.message (Manage Messages, RPC): only the author
+        can edit the content, administrators included; nobody but superuser can
+        change the author, the date, the type or the document of the message.
+        Deleting is not restricted by authorship. """
+        self.assertTrue(self.user_admin._is_admin())
+        author = mail_new_test_user(self.env, login='message_author', groups='base.group_user')
+        record = self.env['mail.test.simple'].with_context(self._test_context).create({'name': 'Test'})
+        other_record = self.env['mail.test.simple'].with_context(self._test_context).create({'name': 'Other'})
+        with freeze_time('2025-04-08 09:00:00'):
+            message = record.with_user(author).message_post(
+                body=Markup("<p>Initial Body</p>"),
+                message_type="comment",
+            )
+        initial_values = {
+            'author_guest_id': message.author_guest_id,
+            'author_id': message.author_id,
+            'date': message.date,
+            'email_from': message.email_from,
+            'message_type': message.message_type,
+            'model': message.model,
+            'res_id': message.res_id,
+        }
+        self.assertEqual(message.author_id, author.partner_id)
+
+        # nobody but the author can edit the content, administrators included
+        for user in (self.user_employee, self.user_admin):
+            for fname, value in [
+                ('body', Markup("<p>Edited</p>")),
+                ('subject', 'Edited'),
+            ]:
+                with self.subTest(user=user.login, fname=fname), self.assertRaises(AccessError):
+                    message.with_user(user).write({fname: value})
+        self.assertEqual(message.body, "<p>Initial Body</p>")
+
+        # nobody but superuser can change author, date, type or document, author included
+        guest = self.env['mail.guest'].create({'name': 'Guest'})
+        for user in (self.user_employee, self.user_admin, author):
+            for fname, value in [
+                ('author_id', self.user_employee.partner_id.id),
+                ('author_guest_id', guest.id),
+                ('email_from', 'hacker@test.example.com'),
+                ('date', '2020-01-01 10:00:00'),
+                ('message_type', 'notification'),
+                ('model', other_record._name),
+                ('res_id', other_record.id),
+            ]:
+                with self.subTest(user=user.login, fname=fname), self.assertRaises(AccessError):
+                    message.with_user(user).write({fname: value})
+        # locked fields block the whole write, body included
+        with self.assertRaises(AccessError):
+            message.with_user(author).write({
+                'author_id': self.user_employee.partner_id.id,
+                'body': Markup("<p>Edited with author</p>"),
+            })
+        self.assertEqual(message.body, "<p>Initial Body</p>")
+        for fname, value in initial_values.items():
+            self.assertEqual(message[fname], value, f"{fname} should not have been modified")
+
+        # the author can edit the content
+        message.with_user(author).write({'body': Markup("<p>Edited by author</p>")})
+        self.assertEqual(message.body, "<p>Edited by author</p>")
+
+        # administrators can still delete it
+        message.with_user(self.user_admin).unlink()
+        self.assertFalse(message.exists())
+
+    def test_manage_messages_access(self):
+        """ Manage Messages is reserved to administrators and is read-only: it
+        shows message metadata but does not allow editing, only deleting. """
+        menu = self.env.ref('mail.menu_mail_message')
+        Menu = self.env['ir.ui.menu']
+        self.assertNotIn(menu.id, Menu.with_user(self.user_employee)._visible_menu_ids(debug=True))
+        self.assertIn(menu.id, Menu.with_user(self.user_admin)._visible_menu_ids(debug=True))
+
+        form_arch = self.env['mail.message'].with_user(self.user_admin).get_view(
+            self.env.ref('mail.mail_message_view_form').id, 'form',
+        )['arch']
+        form_node = etree.fromstring(form_arch)
+        self.assertEqual(form_node.get('edit'), '0', "Manage Messages form must not allow editing")
+        self.assertNotEqual(form_node.get('delete'), '0', "Manage Messages form must still allow deleting")
 
 
 @tagged("mail_message", "mail_gc")

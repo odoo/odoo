@@ -906,9 +906,23 @@ class MailMessage(models.Model):
         if not (self.env.su or self.env.user.has_group('base.group_user')):
             vals.pop('author_id', None)
             vals.pop('email_from', None)
+        if not self.env.su:
+            # who wrote a message, when, of which type and on which document is set
+            # at creation. Only internal flows running as superuser (e.g.
+            # message_change_thread) may rewrite it, not even administrators
+            # through Manage Messages or RPC
+            if locked_fnames := [fname for fname in self._get_write_locked_fields() if fname in vals]:
+                raise AccessError(_(
+                    "The following message fields cannot be modified: %(fields)s",
+                    fields=", ".join(self._fields[fname]._description_string(self.env) for fname in locked_fnames),
+                ))
+            # only the author can modify the content of a message, administrators included
+            content_changed = any(fname in vals for fname in (
+                'attachment_ids', 'body', 'subject', 'subtype_id',
+            ))
+            if content_changed and any(message.author_id != self.env.user.partner_id for message in self):
+                raise AccessError(_("You can only modify the content of your own messages."))
         record_changed = {'message_type', 'model', 'res_id'} & vals.keys()
-        if record_changed and not (self.env.su or self.env.user._is_system()):
-            raise AccessError(_("Only administrators can modify 'model', 'res_id' and 'message_type' fields."))
         if record_changed:
             self._invalidate_documents()
         res = super().write(vals)
@@ -917,6 +931,11 @@ class MailMessage(models.Model):
         if 'notification_ids' in vals or record_changed:
             self._invalidate_documents()
         return res
+
+    @api.model
+    def _get_write_locked_fields(self):
+        """ Fields set at creation that can't be modified even through Administartors"""
+        return ['author_guest_id', 'author_id', 'date', 'email_from', 'message_type', 'model', 'res_id']
 
     def unlink(self):
         messages_by_partner = defaultdict(lambda: self.env['mail.message'])

@@ -7,7 +7,7 @@
             <field name="model">mail.message</field>
             <field name="priority">20</field>
             <field name="arch" type="xml">
-                <list string="Messages">
+                <list string="Messages" create="0">
                     <field name="date"/>
                     <field name="subject"/>
                     <field name="author_id"/>
@@ -23,7 +23,7 @@
             <field name="model">mail.message</field>
             <field name="priority">20</field>
             <field name="arch" type="xml">
-                <form string="Message" duplicate="0">
+                <form string="Message" create="0" duplicate="0" edit="0">
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button name="action_open_document"
@@ -129,6 +129,7 @@
             <field name="res_model">mail.message</field>
             <field name="view_mode">list,form</field>
             <field name="search_view_id" ref="view_message_search"/>
+            <field name="group_ids" eval="[(4, ref('base.group_erp_manager'))]"/>
         </record>
 
         <record model="ir.ui.view" id="view_document_file_kanban">
