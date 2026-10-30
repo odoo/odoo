@@ -36,7 +36,10 @@ export class SaveTranslationPlugin extends Plugin {
         // (attributes's text vs xml nodes)
         const escapeTextNodesInHTML = (html) => {
             const spanEl = document.createElement("span");
-            spanEl.innerHTML = html;
+            spanEl.textContent = new DOMParser().parseFromString(
+                html,
+                "text/html"
+            ).body.textContent;
             return this.processThrough("clean_for_save_processors", spanEl).innerHTML;
         };
 
