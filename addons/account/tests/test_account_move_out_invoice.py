@@ -591,64 +591,13 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
         })
 
     def test_out_invoice_line_onchange_partner_1(self):
+        # The starting state (original taxes, accounts and amounts, no fiscal position) is asserted in setUp.
         move_form = Form(self.invoice)
         move_form.partner_id = self.partner_b
         move_form.save()
 
-        self.assertInvoiceValues(self.invoice, [
-            {
-                **self.product_line_vals_1,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.product_line_vals_2,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.tax_line_vals_1,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.tax_line_vals_2,
-                'partner_id': self.partner_b.id,
-            },
-            {
-                **self.term_line_vals_1,
-                'name': 'installment #1',
-                'account_id': self.partner_b.property_account_receivable_id.id,
-                'partner_id': self.partner_b.id,
-                'amount_currency': 423.0,
-                'debit': 423.0,
-            },
-            {
-                **self.term_line_vals_1,
-                'name': 'installment #2',
-                'account_id': self.partner_b.property_account_receivable_id.id,
-                'partner_id': self.partner_b.id,
-                'amount_currency': 987.0,
-                'debit': 987.0,
-                'date_maturity': fields.Date.from_string('2019-02-28'),
-            },
-        ], {
-            **self.move_vals,
-            'partner_id': self.partner_b.id,
-            'fiscal_position_id': self.fiscal_pos_a.id,
-            'invoice_payment_term_id': self.pay_terms_b.id,
-            'amount_untaxed': 1200.0,
-            'amount_tax': 210.0,
-            'amount_total': 1410.0,
-        })
-
-        # Remove lines and recreate them to apply the fiscal position.
-        move_form = Form(self.invoice)
-        move_form.invoice_line_ids.remove(0)
-        move_form.invoice_line_ids.remove(0)
-        with move_form.invoice_line_ids.new() as line_form:
-            line_form.product_id = self.product_a
-        with move_form.invoice_line_ids.new() as line_form:
-            line_form.product_id = self.product_b
-        move_form.save()
-
+        # Changing the partner changes the fiscal position, which is now applied
+        # to the existing lines right away.
         self.assertInvoiceValues(self.invoice, [
             {
                 **self.product_line_vals_1,
@@ -5259,61 +5208,67 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
     def test_out_invoice_fiscal_position_preserves_manual_price(self):
         """Manually adjusted prices should be preserved when changing fiscal position"""
         self.invoice.invoice_line_ids[0].price_unit = 1500.0
-        self.invoice.fiscal_position_id = self.fiscal_pos_a
-        self.invoice.action_update_fpos_values()
+        with Form(self.invoice) as form:
+            form.fiscal_position_id = self.fiscal_pos_a
         self.assertEqual(self.invoice.invoice_line_ids[0].price_unit, 1500.0)
 
-    def test_out_invoice_fiscal_position_recomputes_price_include_taxes(self):
-        """Price should be recomputed when tax inclusion changes via fiscal position"""
-
-        # Create fiscal position mapping 10% -> 5%
-        fiscal_position = self.env['account.fiscal.position'].create({
-            'name': 'Test FP 10->5',
-        })
-
-        # Create price-included taxes
+    def _create_fpos_10_to_5_price_included(self):
+        """Fiscal position mapping a 10% price-included tax to a 5% price-included tax."""
+        fiscal_position = self.env['account.fiscal.position'].create({'name': 'FP 10->5 incl'})
         tax_10_incl = self.env['account.tax'].create({
             'name': '10% incl',
             'type_tax_use': 'sale',
-            'amount_type': 'percent',
             'amount': 10,
             'price_include_override': 'tax_included',
         })
-        self.env['account.tax'].create({
+        tax_5_incl = self.env['account.tax'].create({
             'name': '5% incl',
             'type_tax_use': 'sale',
-            'amount_type': 'percent',
             'amount': 5,
             'price_include_override': 'tax_included',
             'fiscal_position_ids': [Command.set(fiscal_position.ids)],
             'original_tax_ids': [Command.set(tax_10_incl.ids)],
         })
+        return fiscal_position, tax_10_incl, tax_5_incl
 
-        # Configure product with 10% tax
+    def test_out_invoice_fiscal_position_recomputes_price_include_taxes(self):
+        """The price is converted when the fiscal position changes the price-included taxes, with or without product."""
+        fiscal_position, tax_10_incl, tax_5_incl = self._create_fpos_10_to_5_price_included()
         self.product_a.taxes_id = [Command.set(tax_10_incl.ids)]
-
-        # Create invoice - product will auto-apply price_unit from product with tax
+        account_with_tax = self.company_data['default_account_revenue'].copy({
+            'code': '400998',
+            'name': 'Income with tax',
+            'tax_ids': [Command.set(tax_10_incl.ids)],
+        })
         invoice = self.env['account.move'].create({
             'move_type': 'out_invoice',
             'partner_id': self.partner_a.id,
-            'invoice_line_ids': [Command.create({
-                'product_id': self.product_a.id,
-                'quantity': 1.0,
-            })],
+            'invoice_line_ids': [
+                Command.create({'product_id': self.product_a.id, 'price_unit': 1100.0}),
+                Command.create({
+                    'name': 'Line without product',
+                    'account_id': account_with_tax.id,
+                    'price_unit': 1100.0,
+                    'tax_ids': [Command.set(tax_10_incl.ids)],
+                }),
+            ],
         })
 
-        # Manually set price to 1100 to simulate user override
-        invoice.invoice_line_ids[0].price_unit = 1100.0
+        # Before: no fiscal position, 1100 including 10%
+        self.assertFalse(invoice.fiscal_position_id)
+        self.assertRecordValues(invoice.invoice_line_ids, [
+            {'tax_ids': tax_10_incl.ids, 'price_unit': 1100.0, 'price_subtotal': 1000.0},
+            {'tax_ids': tax_10_incl.ids, 'price_unit': 1100.0, 'price_subtotal': 1000.0},
+        ])
 
-        # Apply fiscal position - price should convert: 1100 / 1.10 * 1.05 = 1050
-        invoice.fiscal_position_id = fiscal_position
-        invoice.action_update_fpos_values()
+        with Form(invoice) as form:
+            form.fiscal_position_id = fiscal_position
 
-        self.assertEqual(
-            invoice.invoice_line_ids[0].price_unit,
-            1050.0,
-            msg="Price should be recomputed when tax inclusion rate changes (10% -> 5%)"
-        )
+        # After: 1100 / 1.10 * 1.05 = 1050 including 5%, the untaxed amount is unchanged
+        self.assertRecordValues(invoice.invoice_line_ids, [
+            {'tax_ids': tax_5_incl.ids, 'price_unit': 1050.0, 'price_subtotal': 1000.0},
+            {'tax_ids': tax_5_incl.ids, 'price_unit': 1050.0, 'price_subtotal': 1000.0},
+        ])
 
     def test_line_name_description(self):
         """ Test line name is updated after product change """
@@ -5381,6 +5336,233 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             1000.00,
             msg="Price should be tax included"
         )
+
+    def test_fpos_change_keeps_taxes_and_price_of_imported_lines(self):
+        """Imported lines keep their taxes and price, but their account follows the fiscal position."""
+        fiscal_position, tax_10_incl, _tax_5_incl = self._create_fpos_10_to_5_price_included()
+        income_account = self.product_a.property_account_income_id
+        mapped_account = income_account.copy({'code': '400999', 'name': 'Income (fiscal position)'})
+        fiscal_position.account_ids = [Command.create({
+            'account_src_id': income_account.id,
+            'account_dest_id': mapped_account.id,
+        })]
+        account_with_tax = self.company_data['default_account_revenue'].copy({
+            'code': '400998',
+            'name': 'Income with tax',
+            'tax_ids': [Command.set(tax_10_incl.ids)],
+        })
+        imported_tax = self.env['account.tax'].create({'name': 'Imported 0%', 'type_tax_use': 'sale', 'amount': 0})
+        self.product_a.taxes_id = [Command.set(tax_10_incl.ids)]
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2019-01-01',
+            'invoice_line_ids': [
+                Command.create({
+                    'product_id': self.product_a.id,
+                    'price_unit': 1100.0,
+                    'tax_ids': [Command.set(tax_10_incl.ids)],
+                }),
+                Command.create({
+                    'name': 'Imported line without product',
+                    'account_id': account_with_tax.id,
+                    'tax_ids': [Command.set(imported_tax.ids)],
+                }),
+            ],
+        })
+        invoice.invoice_line_ids.is_imported = True
+        product_line, line_without_product = invoice.invoice_line_ids
+
+        # Before: no fiscal position, the imported taxes, price and accounts
+        self.assertFalse(invoice.fiscal_position_id)
+        self.assertRecordValues(product_line, [
+            {'tax_ids': tax_10_incl.ids, 'price_unit': 1100.0, 'account_id': income_account.id},
+        ])
+        self.assertRecordValues(line_without_product, [{'tax_ids': imported_tax.ids, 'account_id': account_with_tax.id}])
+
+        with Form(invoice) as form:
+            form.fiscal_position_id = fiscal_position
+
+        # After: taxes and price untouched (not 1050 incl. 5%, nor the account's mapped tax), account mapped
+        self.assertRecordValues(product_line, [
+            {'tax_ids': tax_10_incl.ids, 'price_unit': 1100.0, 'account_id': mapped_account.id},
+        ])
+        self.assertRecordValues(line_without_product, [{'tax_ids': imported_tax.ids, 'account_id': account_with_tax.id}])
+
+    def test_fpos_change_updates_taxes_of_lines_without_product(self):
+        """Lines without a product get the mapped taxes of their account, and back when the fiscal position is
+        removed. On an account without taxes, the company's default sale tax is mapped the same way, but the taxes
+        chosen by the user are kept."""
+        revenue = self.company_data['default_account_revenue']
+        account_with_tax = revenue.copy({
+            'code': '400998',
+            'name': 'Income with tax',
+            'tax_ids': [Command.set(self.tax_sale_a.ids)],
+        })
+        account_without_tax = revenue.copy({
+            'code': '400997',
+            'name': 'Income without tax',
+            'tax_ids': [Command.clear()],
+        })
+        manual_tax = self.env['account.tax'].create({'name': 'Manual 0%', 'type_tax_use': 'sale', 'amount': 0})
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2019-01-01',
+            'invoice_line_ids': [
+                Command.create({
+                    'name': 'Line on an account with tax',
+                    'account_id': account_with_tax.id,
+                    'tax_ids': [Command.set(self.tax_sale_a.ids)],
+                }),
+                Command.create({
+                    'name': 'Exempt line',
+                    'account_id': account_without_tax.id,
+                    'tax_ids': [Command.clear()],
+                }),
+                Command.create({
+                    'name': 'Line with a manual tax',
+                    'account_id': account_without_tax.id,
+                    'tax_ids': [Command.set(manual_tax.ids)],
+                }),
+                Command.create({
+                    'name': 'Line with the default tax',
+                    'account_id': account_without_tax.id,
+                    'tax_ids': [Command.set(self.tax_sale_a.ids)],
+                }),
+            ],
+        })
+        expected_without_fpos = [
+            {'tax_ids': self.tax_sale_a.ids},
+            {'tax_ids': []},
+            {'tax_ids': manual_tax.ids},
+            {'tax_ids': self.tax_sale_a.ids},
+        ]
+
+        # Before: no fiscal position
+        self.assertFalse(invoice.fiscal_position_id)
+        self.assertRecordValues(invoice.invoice_line_ids, expected_without_fpos)
+
+        with Form(invoice) as form:
+            form.fiscal_position_id = self.fiscal_pos_a
+
+        # After: the account's tax and the default tax are mapped
+        self.assertRecordValues(invoice.invoice_line_ids, [
+            {'tax_ids': self.tax_sale_b.ids},
+            {'tax_ids': []},
+            {'tax_ids': manual_tax.ids},
+            {'tax_ids': self.tax_sale_b.ids},
+        ])
+
+        with Form(invoice) as form:
+            form.fiscal_position_id = self.env['account.fiscal.position']
+
+        # Removed: back to the account's tax and the default tax
+        self.assertRecordValues(invoice.invoice_line_ids, expected_without_fpos)
+
+    def test_fpos_change_before_first_save(self):
+        """On an unsaved invoice, the fiscal position maps the account and converts the price of the product lines,
+        and keeps the taxes chosen on the lines without a product."""
+        fiscal_position, tax_10_incl, tax_5_incl = self._create_fpos_10_to_5_price_included()
+        income_account = self.product_a.property_account_income_id
+        mapped_account = income_account.copy({'code': '400999', 'name': 'Income (fiscal position)'})
+        fiscal_position.account_ids = [Command.create({
+            'account_src_id': income_account.id,
+            'account_dest_id': mapped_account.id,
+        })]
+        account_without_tax = self.company_data['default_account_revenue'].copy({
+            'code': '400997',
+            'name': 'Income without tax',
+            'tax_ids': [Command.clear()],
+        })
+        manual_tax = self.env['account.tax'].create({'name': 'Manual 0%', 'type_tax_use': 'sale', 'amount': 0})
+        self.product_a.write({'lst_price': 1100.0, 'taxes_id': [Command.set(tax_10_incl.ids)]})
+
+        form = Form(self.env['account.move'].with_context(default_move_type='out_invoice'))
+        form.partner_id = self.partner_a
+        with form.invoice_line_ids.new() as line_form:
+            line_form.product_id = self.product_a
+        with form.invoice_line_ids.new() as line_form:
+            line_form.name = 'Line without product'
+            line_form.account_id = account_without_tax
+            line_form.tax_ids.clear()
+            line_form.tax_ids.add(manual_tax)
+
+        # Before: no fiscal position, 1100 incl. 10% on the income account
+        self.assertFalse(form.fiscal_position_id)
+        with form.invoice_line_ids.edit(0) as line_form:
+            self.assertEqual(line_form.account_id, income_account)
+            self.assertEqual(line_form.price_unit, 1100.0)
+
+        form.fiscal_position_id = fiscal_position
+        invoice = form.save()
+        product_line, line_without_product = invoice.invoice_line_ids
+
+        # After: mapped account, 1050 incl. 5% on the product line; the manual tax is kept
+        self.assertRecordValues(product_line, [
+            {'account_id': mapped_account.id, 'tax_ids': tax_5_incl.ids, 'price_unit': 1050.0},
+        ])
+        self.assertRecordValues(line_without_product, [{'account_id': account_without_tax.id, 'tax_ids': manual_tax.ids}])
+
+    def test_fpos_change_twice_before_save(self):
+        """Setting then removing the fiscal position before saving converts the price back: the conversion starts
+        from the taxes the line has in the form, not from the saved ones."""
+        fiscal_position, tax_10_incl, _tax_5_incl = self._create_fpos_10_to_5_price_included()
+        self.product_a.write({'lst_price': 1100.0, 'taxes_id': [Command.set(tax_10_incl.ids)]})
+        invoice = self.init_invoice('out_invoice', products=self.product_a)
+        line = invoice.invoice_line_ids
+
+        # Before: no fiscal position, 1100 incl. 10%
+        self.assertFalse(invoice.fiscal_position_id)
+        self.assertRecordValues(line, [{'tax_ids': tax_10_incl.ids, 'price_unit': 1100.0}])
+
+        form = Form(invoice)
+        form.fiscal_position_id = fiscal_position
+        with form.invoice_line_ids.edit(0) as line_form:
+            self.assertEqual(line_form.price_unit, 1050.0)
+        form.fiscal_position_id = self.env['account.fiscal.position']
+        form.save()
+
+        # After: back to 1100 incl. 10%
+        self.assertRecordValues(line, [{'tax_ids': tax_10_incl.ids, 'price_unit': 1100.0}])
+
+    def test_fpos_change_updates_line_amounts_before_save(self):
+        """The line amounts shown in the form follow the taxes of the new fiscal position before saving. A line set to
+        0 stays free: the fiscal position does not reprice it from the product."""
+        fiscal_position = self.env['account.fiscal.position'].create({'name': 'FP 10->20'})
+        tax_10 = self.env['account.tax'].create({'name': '10%', 'type_tax_use': 'sale', 'amount': 10})
+        tax_20 = self.env['account.tax'].create({
+            'name': '20%',
+            'type_tax_use': 'sale',
+            'amount': 20,
+            'fiscal_position_ids': [Command.set(fiscal_position.ids)],
+            'original_tax_ids': [Command.set(tax_10.ids)],
+        })
+        (self.product_a + self.product_b).taxes_id = [Command.set(tax_10.ids)]
+        invoice = self.init_invoice('out_invoice', products=self.product_a + self.product_b)
+        invoice.invoice_line_ids[1].price_unit = 0.0
+
+        # Before: no fiscal position, 1000 excl. 10% and a free line
+        self.assertFalse(invoice.fiscal_position_id)
+        self.assertRecordValues(invoice.invoice_line_ids, [
+            {'tax_ids': tax_10.ids, 'price_unit': 1000.0, 'price_subtotal': 1000.0, 'price_total': 1100.0},
+            {'tax_ids': tax_10.ids, 'price_unit': 0.0, 'price_subtotal': 0.0, 'price_total': 0.0},
+        ])
+
+        form = Form(invoice)
+        form.fiscal_position_id = fiscal_position
+
+        # After, still unsaved: 1000 excl. 20%, the free line stays free
+        with form.invoice_line_ids.edit(0) as line_form:
+            self.assertEqual(line_form.price_subtotal, 1000.0)
+            self.assertEqual(line_form.price_total, 1200.0)
+        with form.invoice_line_ids.edit(1) as line_form:
+            self.assertEqual(line_form.price_unit, 0.0)
+        form.save()
+        self.assertRecordValues(invoice.invoice_line_ids, [
+            {'tax_ids': tax_20.ids, 'price_unit': 1000.0, 'price_subtotal': 1000.0, 'price_total': 1200.0},
+            {'tax_ids': tax_20.ids, 'price_unit': 0.0, 'price_subtotal': 0.0, 'price_total': 0.0},
+        ])
 
     def test_catalog_with_same_product_on_multiple_lines(self):
         self._enable_uom()
