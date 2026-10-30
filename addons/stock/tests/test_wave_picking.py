@@ -153,7 +153,7 @@ class TestBatchPicking(TransactionCase):
     def test_creation_from_lines(self):
         """ Select all the move_lines and create a wave from them """
         all_lines = self.all_pickings.move_line_ids
-        res_dict = all_lines.action_open_add_to_wave()
+        res_dict = all_lines.with_context(active_wave_id=False).action_open_add_to_wave()
         res_dict['context'] = {'active_model': 'stock.move.line', 'active_ids': all_lines.ids}
         self.assertEqual(res_dict.get('res_model'), 'stock.add.to.wave')
         wizard_form = Form.from_action(self.env, res_dict)
@@ -170,8 +170,17 @@ class TestBatchPicking(TransactionCase):
         self.assertEqual(wave.user_id, self.user_demo)
 
     def test_creation_from_pickings(self):
+<<<<<<< 6f83448c7c9117d163d722c572b4ed4a907e9cc0:addons/stock/tests/test_wave_picking.py
         """ Select all the picking_ids and create a batch from them """
         action = self.env['ir.actions.actions']._for_xml_id('stock.stock_picking_to_batch_action_stock_picking')
+||||||| 41573d95f2166ee93a01a31afa28626f546771f1:addons/stock_picking_batch/tests/test_wave_picking.py
+        """ Select all the picking_ids and create a wave from them """
+        action = self.env['ir.actions.actions']._for_xml_id('stock_picking_batch.stock_add_to_wave_action_stock_picking')
+=======
+        """ Check that adding the operations proposed by the "Add to wave" wizard to a new wave creates that wave.
+        """
+        action = self.env['ir.actions.actions']._for_xml_id('stock_picking_batch.stock_add_to_wave_action_stock_picking')
+>>>>>>> 9f11f8473652a182fa67cbf7011286d21e4779ac:addons/stock_picking_batch/tests/test_wave_picking.py
         action['context'] = {'active_model': 'stock.picking', 'active_ids': self.all_pickings.ids}
         self.assertEqual(action.get('res_model'), 'stock.picking.to.batch')
         wizard_form = Form.from_action(self.env, action)
@@ -181,6 +190,16 @@ class TestBatchPicking(TransactionCase):
         batch_id = int(res['params']['links'][0]['url'].split('/')[-1])
         batch = self.env['stock.picking.batch'].browse(batch_id)
         self.assertEqual(set(batch.picking_ids.ids), set(self.all_pickings.ids))
+
+        all_lines = self.all_pickings.move_line_ids
+        all_lines.with_context(res['context']).action_open_add_to_wave()
+
+        wave = self.all_pickings.batch_id
+        self.assertRecordValues(wave, [{
+            'is_wave': True,
+            'picking_ids': self.all_pickings.ids,
+            'move_line_ids': all_lines.ids,
+        }])
 
     def test_add_to_existing_wave_from_lines(self):
         res_dict = self.picking_client_1.move_line_ids.action_open_add_to_wave()
