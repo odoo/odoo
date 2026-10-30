@@ -372,7 +372,10 @@ export class TranslationPlugin extends Plugin {
                     }
                     const translation = spanEl.dataset.translation;
                     delete spanEl.dataset.translation;
-                    spanEl.innerHTML = translation;
+                    spanEl.textContent = new DOMParser().parseFromString(
+                        translation,
+                        "text/html"
+                    ).body.textContent;
                     dirtyEls.push(spanEl);
                 }
             }
