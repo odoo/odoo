@@ -402,7 +402,10 @@ export class TranslationPlugin extends Plugin {
                     }
                     const translation = spanEl.dataset.translation;
                     delete spanEl.dataset.translation;
-                    spanEl.innerHTML = translation;
+                    spanEl.textContent = new DOMParser().parseFromString(
+                        translation,
+                        "text/html"
+                    ).body.textContent;
                     this.trigger("on_get_dirty_translations_handlers", translateEl, spanEl, attr);
                     dirtyEls.push(spanEl);
                 }
