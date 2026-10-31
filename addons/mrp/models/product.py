@@ -71,7 +71,7 @@ class ProductTemplate(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).bom_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).sudo().with_context(active_test=False).bom_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -103,7 +103,7 @@ class ProductTemplate(models.Model):
         return action
 
     def action_archive(self):
-        filtered_products = self.env['mrp.bom.line'].search([('product_id', 'in', self.product_variant_ids.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
+        filtered_products = self.env['mrp.bom.line'].sudo().search([('product_id', 'in', self.product_variant_ids.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
         res = super().action_archive()
         if filtered_products:
             return {
@@ -224,7 +224,7 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).variant_bom_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).sudo().with_context(active_test=False).variant_bom_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
@@ -461,7 +461,7 @@ class ProductProduct(models.Model):
         return list(product_ids)
 
     def action_archive(self):
-        filtered_products = self.env['mrp.bom.line'].search([('product_id', 'in', self.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
+        filtered_products = self.env['mrp.bom.line'].sudo().search([('product_id', 'in', self.ids), ('bom_id.active', '=', True)]).product_id.mapped('display_name')
         res = super().action_archive()
         if filtered_products:
             return {
