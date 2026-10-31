@@ -3067,6 +3067,21 @@ class TestBoM(TestMrpCommon):
         ])
         self.assertEqual(bom_product_1.subassembly_count, 1)
 
+    def test_archive_product_without_bom_access(self):
+        """ A user who may edit products but not read the BoMs can archive them: the BoMs
+        of an archived product follow it, and archiving a component still warns that it is
+        used in an active BoM. """
+        user = new_test_user(self.env, login='product_editor', groups='base.group_user,base.group_system')
+        for component in (self.product_2.product_tmpl_id, self.product_1):
+            res = component.with_user(user).action_archive()
+            self.assertFalse(component.active)
+            self.assertEqual(res['params']['type'], 'warning')
+
+        self.product_4.product_tmpl_id.with_user(user).action_archive()
+        self.product_5.with_user(user).action_archive()
+        self.assertFalse(self.bom_1.active)
+        self.assertFalse(self.bom_2.active)
+
 
 class TestTourBoM(HttpCase):
     @classmethod
