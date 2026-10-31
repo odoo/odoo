@@ -800,10 +800,11 @@ class CustomerPortal(Controller):
                     if is_main_contact and not bool(partner_sudo_value):
                         continue
                     if partner_sudo_value != value and (bool(partner_sudo_value) or bool(value)):
+                        # An identifier already set on the (child) partner cannot be changed
+                        # from an individual address; flag it as invalid. Unchanged identifiers
+                        # are left untouched so they are preserved when the address is written.
                         invalid_fields.add(additional_identifier)
                         error_messages.append(get_commercial_field_error_msg(additional_identifier))
-                    else:
-                        address_values["additional_identifiers"].pop(additional_identifier, None)
 
                 # Remove the empty additional_identifiers key to avoid resetting all the values
                 if "additional_identifiers" in address_values and not address_values.get("additional_identifiers"):
