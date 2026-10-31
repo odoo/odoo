@@ -725,7 +725,7 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         if 'active' in vals:
-            self.filtered(lambda p: p.active != vals['active']).with_context(active_test=False).orderpoint_ids.write({
+            self.filtered(lambda p: p.active != vals['active']).sudo().with_context(active_test=False).orderpoint_ids.write({
                 'active': vals['active']
             })
         return super().write(vals)
