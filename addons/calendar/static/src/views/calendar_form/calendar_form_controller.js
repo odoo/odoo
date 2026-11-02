@@ -35,6 +35,9 @@ export class CalendarFormController extends FormController {
         let recurrenceUpdate = false;
         if (record.data.recurrency) {
             recurrenceUpdate = await this.askRecurrenceUpdatePolicy();
+            if (!recurrenceUpdate) {
+                return;
+            }
         }
         if (rootValues.attendees_count == 1 && rootValues.user_id.id !== rootValues.partner_ids._currentIds[0]) {
             await this._archiveRecord(record.resId, recurrenceUpdate);
@@ -68,9 +71,13 @@ export class CalendarFormController extends FormController {
      * @param {boolean} recurrenceUpdate - Indicates how the archive of a recurring event will be updated.
      */
     async _archiveRecord(id, recurrenceUpdate) {
-        await this.orm.call(this.model.root.resModel, "action_mass_archive", [
-            [id], recurrenceUpdate
-        ]);
+        if (!recurrenceUpdate) {
+            await this.orm.call(this.model.root.resModel, "action_archive", [[id]]);
+        } else {
+            await this.orm.call(this.model.root.resModel, "action_mass_archive", [
+                [id], recurrenceUpdate
+            ]);
+        }
         this.env.config.historyBack();
     }
 }
