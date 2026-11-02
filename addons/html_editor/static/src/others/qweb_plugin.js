@@ -1,6 +1,6 @@
 import { Plugin } from "@html_editor/plugin";
 import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
-import { leftPos, rightPos } from "@html_editor/utils/position";
+import { childNodeIndex, leftPos, rightPos } from "@html_editor/utils/position";
 import { QWebPicker } from "./qweb_picker";
 import { isElement, PROTECTED_QWEB_SELECTOR } from "@html_editor/utils/dom_info";
 import { withSequence } from "@html_editor/utils/resource";
@@ -58,6 +58,9 @@ export class QWebPlugin extends Plugin {
                 return true;
             }
         },
+        targeted_nodes_processors: this.expandQWebBranchGroups.bind(this),
+        fully_selected_node_predicates: (node, selection, range) =>
+            this.isQWebBranchGroupSelected(node, range),
     };
 
     setup() {
@@ -67,6 +70,61 @@ export class QWebPlugin extends Plugin {
         });
         this.addDomListener(this.editable, "click", this.onClick);
         this.groupIndex = 0;
+    }
+
+    /**
+     * Returns all the branches (`t-if`, `t-elif`, `t-else`) of the conditional
+     * group `node` belongs to, or an empty array if `node` is not a branch.
+     *
+     * @param {Node} node
+     * @returns {HTMLElement[]}
+     */
+    getQWebBranchGroup(node) {
+        const isBranch = (node, ...attrs) =>
+            node && isElement(node) && attrs.some((attr) => node.hasAttribute(attr));
+        if (!isBranch(node, "t-if", "t-elif", "t-else")) {
+            return [];
+        }
+        // go back to the first `t-if`
+        while (
+            !node.hasAttribute("t-if") &&
+            isBranch(node.previousElementSibling, "t-if", "t-elif")
+        ) {
+            node = node.previousElementSibling;
+        }
+        // add all the related conditional nodes.
+        const group = [node];
+        while (
+            !node.hasAttribute("t-else") &&
+            isBranch(node.nextElementSibling, "t-elif", "t-else")
+        ) {
+            node = node.nextElementSibling;
+            group.push(node);
+        }
+        return group;
+    }
+
+    expandQWebBranchGroups(nodes) {
+        const result = new Set();
+        for (const node of nodes) {
+            const group = this.getQWebBranchGroup(node);
+            if (group.length) {
+                group.forEach((n) => result.add(n));
+            } else {
+                result.add(node);
+            }
+        }
+        return [...result];
+    }
+
+    isQWebBranchGroupSelected(node, range) {
+        return this.getQWebBranchGroup(node).some((branch) => {
+            const index = childNodeIndex(branch);
+            return (
+                range.isPointInRange(branch.parentNode, index) &&
+                range.isPointInRange(branch.parentNode, index + 1)
+            );
+        });
     }
 
     isValidTargetForDomListener(ev) {
