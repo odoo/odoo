@@ -1184,7 +1184,8 @@ class IrQweb(models.AbstractModel):
         compile_context['make_name'] = lambda prefix: f"{def_name}_{prefix}_{next(name_gen)}"
 
         compile_context['template_functions'] = {}
-
+        compile_context['qweb_direct_attributes'] = {}
+        compile_context['qweb_attrs_created'] = False
         compile_context['_text_concat'] = []
         self._append_text("", compile_context)  # To ensure the template function is a generator and doesn't become a regular function
         compile_context['template_functions'][f'{def_name}_content'] = (
@@ -2092,7 +2093,7 @@ class IrQweb(models.AbstractModel):
                     direct_attributes[name] = (None, varname)
             if compile_context.get('qweb_attrs_created'):
                 code.append(indent_code("attrs = None", level))
-            compile_context.setdefault('qweb_direct_attributes', {})[el] = direct_attributes
+            compile_context['qweb_direct_attributes'][el] = direct_attributes
             return code
 
         for name, value, source in attributes:
@@ -2169,13 +2170,15 @@ class IrQweb(models.AbstractModel):
         # attributes from ``attrs`` dictionary. Consumes `attrs` dictionary
         # and reset it.
 
-        direct_attributes = compile_context.get('qweb_direct_attributes', {}).pop(el, None)
+        direct_attributes = compile_context['qweb_direct_attributes'].pop(el, None)
         if direct_attributes is not None:
             code = []
             for name, (value, varname) in direct_attributes.items():
                 if varname is None:
                     self._append_text(f' {escape(name)}="{escape(value)}"', compile_context)
                 else:
+                    if not isinstance(varname, str) or not varname.isidentifier():
+                        raise ValueError(f"Invalid qweb attribute variable name: {varname!r}")
                     code.extend(self._flush_text(compile_context, level))
                     attribute = f' {escape(name)}="'.replace('{', '{{').replace('}', '}}')
                     code.append(indent_code(f"""
