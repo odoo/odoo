@@ -1,6 +1,6 @@
 import { Plugin } from "@html_editor/plugin";
 import { closestElement, descendants, selectElements } from "@html_editor/utils/dom_traversal";
-import { leftPos, rightPos } from "@html_editor/utils/position";
+import { childNodeIndex, leftPos, rightPos } from "@html_editor/utils/position";
 import { QWebPicker } from "./qweb_picker";
 import { QWEB_STYLE_ATTRS, isElement } from "@html_editor/utils/dom_info";
 import { withSequence } from "@html_editor/utils/resource";
@@ -78,6 +78,7 @@ export class QWebPlugin extends Plugin {
                 return true;
             }
         },
+<<<<<<< 9e3f5ee3ea8d789b9e2e291418deeb71cfbbcb70
         can_format_content_predicates: (selection) => {
             const targetedNodes = new Set(
                 this.dependencies.selection.getTargetedNodes().map((n) => closestElement(n))
@@ -100,6 +101,15 @@ export class QWebPlugin extends Plugin {
         formattable_node_providers: (node) => closestElement(node, PROTECTED_QWEB_SELECTOR),
 
         system_attributes: QWEB_DATA_ATTRIBUTES,
+||||||| e60bd112d09b68d11ea61678a3150dc5bcb120ee
+=======
+        targeted_nodes_processors: this.expandQWebBranchGroups.bind(this),
+        is_node_fully_selected_predicates: (node, selection, range) => {
+            if (this.isQWebBranchGroupSelected(node, range)) {
+                return true;
+            }
+        },
+>>>>>>> effe47c1fd247937c6762f781f96ab9a80c8e93e
     };
 
     setup() {
@@ -124,6 +134,105 @@ export class QWebPlugin extends Plugin {
         }
     }
 
+<<<<<<< 9e3f5ee3ea8d789b9e2e291418deeb71cfbbcb70
+||||||| e60bd112d09b68d11ea61678a3150dc5bcb120ee
+    applyFormatToFieldNodes(formatName, formattedNodes, { formatProps, applyStyle } = {}) {
+        const fieldNodes = new Set(
+            this.dependencies.selection
+                .getTargetedNodes()
+                .map((n) => closestElement(n, PROTECTED_QWEB_SELECTOR))
+                // `t` elements are replaced by their content at QWeb
+                // compilation: style them through a wrapper instead.
+                .filter((n) => n && n.nodeName !== "T")
+        );
+        const formatSpec = formatsSpecs[formatName];
+        for (const fieldNode of fieldNodes) {
+            if (applyStyle) {
+                formatSpec.addStyle(fieldNode, formatProps);
+            } else {
+                formatSpec.removeStyle(fieldNode);
+            }
+            [fieldNode, ...descendants(fieldNode)].forEach((n) => formattedNodes.add(n));
+        }
+    }
+
+=======
+    applyFormatToFieldNodes(formatName, formattedNodes, { formatProps, applyStyle } = {}) {
+        const fieldNodes = new Set(
+            this.dependencies.selection
+                .getTargetedNodes()
+                .map((n) => closestElement(n, PROTECTED_QWEB_SELECTOR))
+                // `t` elements are replaced by their content at QWeb
+                // compilation: style them through a wrapper instead.
+                .filter((n) => n && n.nodeName !== "T")
+        );
+        const formatSpec = formatsSpecs[formatName];
+        for (const fieldNode of fieldNodes) {
+            if (applyStyle) {
+                formatSpec.addStyle(fieldNode, formatProps);
+            } else {
+                formatSpec.removeStyle(fieldNode);
+            }
+            [fieldNode, ...descendants(fieldNode)].forEach((n) => formattedNodes.add(n));
+        }
+    }
+
+    /**
+     * Returns all the branches (`t-if`, `t-elif`, `t-else`) of the conditional
+     * group `node` belongs to, or an empty array if `node` is not a branch.
+     *
+     * @param {Node} node
+     * @returns {HTMLElement[]}
+     */
+    getQWebBranchGroup(node) {
+        const isBranch = (node, ...attrs) =>
+            node && isElement(node) && attrs.some((attr) => node.hasAttribute(attr));
+        if (!isBranch(node, "t-if", "t-elif", "t-else")) {
+            return [];
+        }
+        // go back to the first `t-if`
+        while (
+            !node.hasAttribute("t-if") &&
+            isBranch(node.previousElementSibling, "t-if", "t-elif")
+        ) {
+            node = node.previousElementSibling;
+        }
+        // add all the related conditional nodes.
+        const group = [node];
+        while (
+            !node.hasAttribute("t-else") &&
+            isBranch(node.nextElementSibling, "t-elif", "t-else")
+        ) {
+            node = node.nextElementSibling;
+            group.push(node);
+        }
+        return group;
+    }
+
+    expandQWebBranchGroups(nodes) {
+        const result = new Set();
+        for (const node of nodes) {
+            const group = this.getQWebBranchGroup(node);
+            if (group.length) {
+                group.forEach((n) => result.add(n));
+            } else {
+                result.add(node);
+            }
+        }
+        return [...result];
+    }
+
+    isQWebBranchGroupSelected(node, range) {
+        return this.getQWebBranchGroup(node).some((branch) => {
+            const index = childNodeIndex(branch);
+            return (
+                range.isPointInRange(branch.parentNode, index) &&
+                range.isPointInRange(branch.parentNode, index + 1)
+            );
+        });
+    }
+
+>>>>>>> effe47c1fd247937c6762f781f96ab9a80c8e93e
     isValidTargetForDomListener(ev) {
         if (
             ev.type === "click" &&
