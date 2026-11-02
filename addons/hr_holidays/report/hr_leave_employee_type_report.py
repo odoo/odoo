@@ -66,6 +66,7 @@ class HrLeaveEmployeeTypeReport(models.Model):
 						allocation.date_from as date_from,
 						allocation.date_to as date_to,
 						allocation.employee_company_id as company_id,
+                        wet.allows_negative as allows_negative,
 						CASE
 							WHEN allocation.date_from > MAX(COALESCE(allocation.date_to, 'infinity'::date)) OVER (
 								PARTITION BY allocation.employee_id, allocation.work_entry_type_id
@@ -77,6 +78,7 @@ class HrLeaveEmployeeTypeReport(models.Model):
 						END as is_new_group
                     FROM hr_leave_allocation allocation
                     JOIN hr_employee employee ON (allocation.employee_id = employee.id)
+                    JOIN hr_work_entry_type wet ON (allocation.work_entry_type_id = wet.id)
                     LEFT JOIN hr_version v ON v.id = employee.current_version_id
                     WHERE allocation.state = 'validate'
                 ),
@@ -107,7 +109,12 @@ class HrLeaveEmployeeTypeReport(models.Model):
 						ga.date_from as date_from,
 						ga.date_to as date_to,
 						ga.company_id as company_id,
+                        ga.allows_negative as allows_negative,
 						ga.overlap_group as overlap_group,
+                        LEAD(ga.allocation_id) OVER (
+                            PARTITION BY ga.employee_id, ga.work_entry_type_id, ga.overlap_group
+                            ORDER BY ga.date_from, ga.allocation_id
+                        ) IS NULL as is_last,
 						ROW_NUMBER() OVER (
 							PARTITION BY ga.employee_id, ga.work_entry_type_id, ga.overlap_group
 							ORDER BY ga.date_from, ga.allocation_id
@@ -163,8 +170,16 @@ class HrLeaveEmployeeTypeReport(models.Model):
                     SELECT
                         sub.employee_id,
                         sub.active_employee,
-                        GREATEST(sub.cumul_rem_days - COALESCE(LAG(sub.cumul_rem_days) OVER w, 0), 0) as number_of_days,
-                        GREATEST(sub.cumul_rem_hours - COALESCE(LAG(sub.cumul_rem_hours) OVER w, 0), 0) as number_of_hours,
+                        CASE
+                            WHEN sub.allows_negative
+                                THEN sub.cumul_rem_days - COALESCE(LAG(sub.cumul_rem_days) OVER w, 0)
+                            ELSE GREATEST(sub.cumul_rem_days - COALESCE(LAG(sub.cumul_rem_days) OVER w, 0), 0)
+                        END as number_of_days,
+                        CASE
+                            WHEN sub.allows_negative
+                                THEN sub.cumul_rem_hours - COALESCE(LAG(sub.cumul_rem_hours) OVER w, 0)
+                            ELSE GREATEST(sub.cumul_rem_hours - COALESCE(LAG(sub.cumul_rem_hours) OVER w, 0), 0)
+                        END as number_of_hours,
                         sub.number_of_days / NULLIF(sub.number_of_hours, 0) as days_per_hour,
                         sub.department_id,
                         sub.work_entry_type_id,
@@ -175,8 +190,16 @@ class HrLeaveEmployeeTypeReport(models.Model):
                     FROM (
                         SELECT
                             oa.*,
-                            GREATEST(oa.cumulative_allocated_days - SUM(COALESCE(tbr.rank_days, 0)) OVER w, 0) as cumul_rem_days,
-                            GREATEST(oa.cumulative_allocated_hours - SUM(COALESCE(tbr.rank_hours, 0)) OVER w, 0) as cumul_rem_hours
+                            CASE
+                                WHEN oa.allows_negative AND oa.is_last
+                                    THEN oa.cumulative_allocated_days - SUM(COALESCE(tbr.rank_days, 0)) OVER w
+                                ELSE GREATEST(oa.cumulative_allocated_days - SUM(COALESCE(tbr.rank_days, 0)) OVER w, 0)
+                            END as cumul_rem_days,
+                            CASE
+                                WHEN oa.allows_negative AND oa.is_last
+                                    THEN oa.cumulative_allocated_hours - SUM(COALESCE(tbr.rank_hours, 0)) OVER w
+                                ELSE GREATEST(oa.cumulative_allocated_hours - SUM(COALESCE(tbr.rank_hours, 0)) OVER w, 0)
+                            END as cumul_rem_hours
                         FROM ordered_allocations oa
                         LEFT JOIN taken_by_rank tbr
                             ON  tbr.employee_id = oa.employee_id
@@ -220,7 +243,6 @@ class HrLeaveEmployeeTypeReport(models.Model):
 						fb.company_id as company_id
                     FROM fifo_balances fb
                     JOIN hr_work_entry_type lt ON lt.id = fb.work_entry_type_id
-                    WHERE fb.number_of_days >= 0
 
                     /* Planned and taken leave requests */
                     UNION ALL SELECT
