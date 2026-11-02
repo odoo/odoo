@@ -301,6 +301,12 @@ class Website(models.CachedModel):
             lambda menu: re.search(r"[/](([^/=?&]+-)?[0-9]+)([/]|$)", menu.url) or menu.sudo().group_ids
         ))
 
+    @api.model
+    def name_create(self, name):
+        if 'import_file' in self.env.context:
+            raise ValueError("Websites cannot be created from an import file.")
+        return super().name_create(name)
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
