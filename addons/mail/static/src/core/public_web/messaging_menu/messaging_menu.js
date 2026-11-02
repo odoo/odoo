@@ -1,8 +1,11 @@
+import { ActionList } from "@mail/core/common/action_list";
 import { DiscussSearch } from "@mail/core/public_web/discuss_search";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
 import { MessageInDialog } from "@mail/core/public_web/messaging_menu/message_in_dialog";
 import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messaging_menu_empty";
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
+import { useMessagingMenuTabActions } from "@mail/core/public_web/messaging_menu/messaging_menu_tab_actions";
+import { MessagingMenuTabContextMenu } from "@mail/core/public_web/messaging_menu/messaging_menu_tab_context_menu";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
 import {
@@ -11,6 +14,7 @@ import {
     propStatic,
     useOnBottomScrolled,
     usePropsPlus,
+    useRightClickMenu,
 } from "@mail/utils/common/hooks";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import { computedShallowEqual, incrementFn } from "@mail/utils/common/signal";
@@ -95,16 +99,20 @@ function useReorderSlide(listRef, keys) {
 
 export class MessagingMenu extends Component {
     static components = {
+        ActionList,
         DiscussSearch,
         IsolatedDropdown,
         MessagingMenuItem,
         MessagingMenuEmpty,
+        MessagingMenuTabContextMenu,
         NotificationItem,
     };
     static template = "mail.MessagingMenu";
 
     isIosPwa = isIOS() && isDisplayStandalone();
     isCollapsible = computed(() => this.ancestors.inDiscussApp && !this.ui.isSmall());
+    /** @type {import("@odoo/owl").Signal<import("models").MessagingMenuTab|undefined>} */
+    rightClickedTab = signal(undefined);
     filteredMessages = computedShallowEqual(() => {
         const filters = [...this.state().activePluginFilters];
         if (this.state().selectedFilter) {
@@ -183,13 +191,21 @@ export class MessagingMenu extends Component {
         });
         this.hasTouch = hasTouch;
         onClickIntent(this.navRef, (ev) => {
-            const tabId = ev.target.closest?.(".o-mail-MessagingMenu-tab")?.dataset.id;
-            const tab = this.visibleTabs.find((t) => String(t.id) === tabId);
+            const tab = this.getTabOfEvent(ev);
             if (tab?.getLoadStatus(tab.defaultFilter) === "new") {
                 tab.loadMore({ filter: tab.defaultFilter });
             }
         });
         useReorderSlide(this.tabContentRef, () => this.rowKeys());
+        this.tabActions = useMessagingMenuTabActions({ tab: this.rightClickedTab });
+        this.listActions = useMessagingMenuTabActions({
+            tab: this.activeTab,
+            domain: () => this.getListDomain(),
+        });
+        this.tabContextMenu = useRightClickMenu(this.navRef, {
+            extraMenuProps: () => ({ actionsList: this.tabActions.actionsComputed }),
+            onContextMenu: (ev) => this.onContextMenuNav(ev),
+        });
     }
 
     /** Keys of the rows of the list, in their order. */
@@ -213,6 +229,24 @@ export class MessagingMenu extends Component {
      */
     getFailureNotificationName(failure) {
         return _t("Failure: %(modelName)s", { modelName: failure.modelName });
+    }
+
+    /**
+     * @param {Event} ev
+     * @returns {import("models").MessagingMenuTab|undefined}
+     */
+    getTabOfEvent(ev) {
+        const tabId = ev.target.closest?.(".o-mail-MessagingMenu-tab")?.dataset.id;
+        return this.visibleTabs.find((t) => String(t.id) === tabId);
+    }
+
+    /**
+     * The part of the active tab its list shows.
+     *
+     * @returns {import("@mail/core/public_web/messaging_menu/messaging_menu_tab_model").MessagingMenuTabDomain}
+     */
+    getListDomain() {
+        return this.state().getTabDomain();
     }
 
     /** Counter shown on a tab's badge, if any. */
@@ -275,6 +309,15 @@ export class MessagingMenu extends Component {
             this.props.onToggleSidebar();
         } else {
             this.state().selectTab(tab);
+        }
+    }
+
+    /** @param {MouseEvent} ev */
+    onContextMenuNav(ev) {
+        const tab = this.getTabOfEvent(ev);
+        this.rightClickedTab.set(tab);
+        if (this.tabActions.actions.length) {
+            this.tabContextMenu.open(ev, tab);
         }
     }
 
