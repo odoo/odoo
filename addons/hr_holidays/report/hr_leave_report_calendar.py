@@ -2,6 +2,7 @@
 
 from odoo import api, fields, models, tools
 from odoo.fields import Domain
+from odoo.tools.sql import SQL
 
 from odoo.addons.base.models.res_partner import _tz_get
 from odoo.exceptions import ValidationError
@@ -91,6 +92,14 @@ class HrLeaveReportCalendar(models.Model):
             AND hl.time_rule_id IS NULL
         );
         """)
+
+    @api.model
+    def _search(self, domain, offset=0, limit=None, order=None, *, bypass_access=False, **kwargs):
+        query = super()._search(domain, offset=offset, limit=limit, order=order, bypass_access=bypass_access, **kwargs)
+        if not (self.env.su or bypass_access or self.env.user.has_group('hr_holidays.group_hr_holidays_user')):
+            absence_types = self.env['hr.work.entry.type'].sudo()._search([('count_as', '=', 'absence')], active_test=False)
+            query.add_where(SQL("%s IN %s", query.table._sudo().work_entry_type_id, absence_types.subselect()))
+        return query
 
     @api.depends(
         'tz', 'leave_id.date_from', 'leave_id.date_to', 'employee_id',
