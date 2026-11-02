@@ -32,7 +32,10 @@ class PaymentProvider(models.Model):
         string="Razorpay Key Secret", copy=False, groups="base.group_system"
     )
     razorpay_webhook_secret = fields.Char(
-        string="Razorpay Webhook Secret", copy=False, groups="base.group_system"
+        string="Razorpay Webhook Secret",
+        required_if_provider="razorpay",
+        copy=False,
+        groups="base.group_system",
     )
 
     # OAuth fields
@@ -160,6 +163,7 @@ class PaymentProvider(models.Model):
             return super()._get_reset_values()
 
         return {
+            "is_live": False,  # The webhook secret is required in live mode
             "razorpay_account_id": None,
             "razorpay_public_token": None,
             "razorpay_refresh_token": None,
