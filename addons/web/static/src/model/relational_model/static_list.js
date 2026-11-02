@@ -3,7 +3,13 @@ import { intersection } from "@web/core/utils/arrays";
 import { pick } from "@web/core/utils/objects";
 import { completeActiveFields } from "@web/model/relational_model/utils";
 import { DataPoint } from "./datapoint";
-import { fromUnityToServerValues, getBasicEvalContext, getId, patchActiveFields } from "./utils";
+import {
+    fromUnityToServerValues,
+    getBasicEvalContext,
+    getId,
+    parseServerValue,
+    patchActiveFields,
+} from "./utils";
 
 import { markRaw } from "@odoo/owl";
 
@@ -992,18 +998,28 @@ export class StaticList extends DataPoint {
     async _sort(currentIds = this.currentIds, orderBy = this.orderBy) {
         const fieldNames = orderBy.map((o) => o.name);
         const resIds = this._getResIdsToLoad(currentIds, fieldNames);
+        // Records loaded only to sort have just the orderBy fields. Creating
+        // datapoints for them would keep modifiers that reference unloaded
+        // fields and break later onchanges/_checkValidity. Keep plain values.
+        const sortValues = {};
         if (resIds.length) {
             const activeFields = pick(this.activeFields, ...fieldNames);
-            const config = { ...this.config, resIds, activeFields };
-            const records = await this.model._loadRecords(config);
+            const records = await this.model._loadRecords({
+                ...this.config,
+                resIds,
+                activeFields,
+            });
             for (const record of records) {
-                this._createRecordDatapoint(record, { activeFields });
+                const data = {};
+                for (const fieldName of fieldNames) {
+                    data[fieldName] = parseServerValue(this.fields[fieldName], record[fieldName]);
+                }
+                sortValues[record.id] = { resId: record.id, data };
             }
         }
-        const allRecords = currentIds.map((id) => this._cache[id]);
-        const sortedRecords = allRecords.sort((r1, r2) => {
-            return compareRecords(r1, r2, orderBy, this.fields);
-        });
+        const sortedRecords = currentIds
+            .map((id) => sortValues[id] || this._cache[id])
+            .sort((r1, r2) => compareRecords(r1, r2, orderBy, this.fields));
         await this._load({
             orderBy,
             nextCurrentIds: sortedRecords.map((r) => r.resId || r._virtualId),
