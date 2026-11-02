@@ -76,13 +76,13 @@ test("should apply a color on empty selection", async () => {
         contentBefore: "<p>[<br></p><p><br></p><p>]<br></p>",
         stepFunction: setColor("rgb(255, 0, 0)", "color"),
         contentAfterEdit:
-            '<p>[<font style="color: rgb(255, 0, 0);"><br></font></p>' +
+            '<p><font style="color: rgb(255, 0, 0);">[<br></font></p>' +
             '<p><font style="color: rgb(255, 0, 0);"><br></font></p>' +
-            '<p>]<font style="color: rgb(255, 0, 0);"><br></font></p>',
+            '<p><font style="color: rgb(255, 0, 0);">]<br></font></p>',
         contentAfter:
-            '<p>[<font style="color: rgb(255, 0, 0);"><br></font></p>' +
+            '<p><font style="color: rgb(255, 0, 0);">[<br></font></p>' +
             '<p><font style="color: rgb(255, 0, 0);"><br></font></p>' +
-            '<p>]<font style="color: rgb(255, 0, 0);"><br></font></p>',
+            '<p><font style="color: rgb(255, 0, 0);">]<br></font></p>',
     });
 });
 
@@ -91,13 +91,13 @@ test("should apply a background color on empty selection", async () => {
         contentBefore: "<p>[<br></p><p><br></p><p>]<br></p>",
         stepFunction: setColor("rgb(255, 0, 0)", "backgroundColor"),
         contentAfterEdit:
-            '<p>[<font style="background-color: rgb(255, 0, 0);"><br></font></p>' +
+            '<p><font style="background-color: rgb(255, 0, 0);">[<br></font></p>' +
             '<p><font style="background-color: rgb(255, 0, 0);"><br></font></p>' +
-            '<p>]<font style="background-color: rgb(255, 0, 0);"><br></font></p>',
+            '<p><font style="background-color: rgb(255, 0, 0);">]<br></font></p>',
         contentAfter:
-            '<p>[<font style="background-color: rgb(255, 0, 0);"><br></font></p>' +
+            '<p><font style="background-color: rgb(255, 0, 0);">[<br></font></p>' +
             '<p><font style="background-color: rgb(255, 0, 0);"><br></font></p>' +
-            '<p>]<font style="background-color: rgb(255, 0, 0);"><br></font></p>',
+            '<p><font style="background-color: rgb(255, 0, 0);">]<br></font></p>',
     });
 });
 
