@@ -1,5 +1,6 @@
 import { FormController } from "@web/views/form/form_controller";
 import { useAskRecurrenceUpdatePolicy } from "@calendar/views/ask_recurrence_update_policy_hook";
+import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 
 export class CalendarFormController extends FormController {
@@ -26,18 +27,25 @@ export class CalendarFormController extends FormController {
 
     /**
      * Custom delete function for calendar events, which can call the unlink action or not.
-     * When there is only one attendee, who is also the organizer, and the organizer is not listed in the current attendees, it performs the default delete.
+     * When the only attendee is the organizer, it performs the default delete (or archives recurring events).
      * Otherwise, it calls the unlink action on the server.
      */
     async deleteRecord() {
         const record = this.model.root;
-        const rootValues = record._values;
-        let recurrenceUpdate = false;
-        if (record.data.recurrency) {
-            recurrenceUpdate = await this.askRecurrenceUpdatePolicy();
-        }
-        if (rootValues.attendees_count == 1 && rootValues.user_id.id !== rootValues.partner_ids._currentIds[0]) {
-            await this._archiveRecord(record.resId, recurrenceUpdate);
+        const partnerIds = record.data.partner_ids.resIds;
+        const isOnlyOrganizer =
+            partnerIds.length === 1 &&
+            partnerIds[0] === user.partnerId &&
+            record.data.user_id?.id === user.userId;
+        if (isOnlyOrganizer) {
+            if (record.data.recurrency) {
+                const recurrenceUpdate = await this.askRecurrenceUpdatePolicy();
+                if (recurrenceUpdate) {
+                    await this._archiveRecord(record.resId, recurrenceUpdate);
+                }
+            } else {
+                await super.deleteRecord(...arguments);
+            }
         } else {
             await this.orm.call("calendar.event", "action_unlink_event", [
                 this.model.root.resId,
@@ -68,9 +76,14 @@ export class CalendarFormController extends FormController {
      * @param {boolean} recurrenceUpdate - Indicates how the archive of a recurring event will be updated.
      */
     async _archiveRecord(id, recurrenceUpdate) {
-        await this.orm.call(this.model.root.resModel, "action_mass_archive", [
-            [id], recurrenceUpdate
-        ]);
+        if (!recurrenceUpdate) {
+            await this.orm.call(this.model.root.resModel, "action_archive", [[id]]);
+        } else {
+            await this.orm.call(this.model.root.resModel, "action_mass_archive", [
+                [id], recurrenceUpdate
+            ]);
+        }
+        await this.model.root.discard();
         this.env.config.historyBack();
     }
 }
