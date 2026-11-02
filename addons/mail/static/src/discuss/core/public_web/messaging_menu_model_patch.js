@@ -11,6 +11,7 @@ import { compareDatetime } from "@mail/utils/common/misc";
 import { markup } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
+import { formatList } from "@web/core/l10n/utils";
 import { patch } from "@web/core/utils/patch";
 
 MENU_TABS.ALL = "all";
@@ -228,6 +229,11 @@ const messagingMenuPatch = {
         }
         return {
             id: `all_hidden_types:${hiddenTypes.join(",")}`,
+            text: formatList(
+                this.allTabChannelTypes
+                    .filter((type) => !hiddenTypes.includes(type.id))
+                    .map((type) => type.label)
+            ),
             includesChannel: (c) => !hiddenTypes.includes(c.channel_type),
         };
     },

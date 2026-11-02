@@ -16,6 +16,12 @@ class DiscussMessagingMenuController(WebclientController):
             [("is_self", "=", True), ("is_pinned", "=", True)], ["channel_id"],
         ).channel_id.ids
 
+    def _get_meeting_or_child_domain(self):
+        """Meetings and the threads created in them."""
+        return Domain("default_display_mode", "=", "video_full_screen") | Domain(
+            "parent_channel_id.default_display_mode", "=", "video_full_screen",
+        )
+
     def _get_menu_tab_domain(self, tab_id):
         match tab_id:
             case "notification":
@@ -27,12 +33,10 @@ class DiscussMessagingMenuController(WebclientController):
             case "all":
                 return Domain("id", "in", self._get_self_pinned_channel_ids())
             case "chat":
-                return Domain(
-                    [
-                        ("channel_type", "in", ["chat", "group"]),
-                        ("default_display_mode", "!=", "video_full_screen"),
-                        ("id", "in", self._get_self_pinned_channel_ids()),
-                    ],
+                return (
+                    Domain("channel_type", "in", ["chat", "group"])
+                    & Domain("id", "in", self._get_self_pinned_channel_ids())
+                    & ~self._get_meeting_or_child_domain()
                 )
             case "channel":
                 channel_ids = self._get_self_pinned_channel_ids()
@@ -49,15 +53,10 @@ class DiscussMessagingMenuController(WebclientController):
                     channel_ids += [res_id for [res_id] in groups]
                 return Domain("channel_type", "=", "channel") & Domain("id", "in", channel_ids)
             case "meeting":
-                is_video_full_screen = Domain(
-                    "default_display_mode",
-                    "=",
-                    "video_full_screen",
-                ) | Domain("parent_channel_id.default_display_mode", "=", "video_full_screen")
                 return (
                     Domain("channel_type", "=", "group")
                     & Domain("id", "in", self._get_self_pinned_channel_ids())
-                    & is_video_full_screen
+                    & self._get_meeting_or_child_domain()
                 )
             case _:
                 return super()._get_menu_tab_domain(tab_id)
@@ -88,6 +87,43 @@ class DiscussMessagingMenuController(WebclientController):
         if tab_id == "meeting":
             return self.env["discuss.channel"]._get_meeting_ongoing_domain()
         return
+
+    def _get_menu_tab_view_domain(self, tab_id, filter_ids=None, channel_ids=None):
+        """`tab_id`'s domain, narrowed by `filter_ids` and to `channel_ids` when given: the
+        channels a search shows, which matches their displayed name rather than `name`."""
+        domain = self._get_menu_tab_full_domain(tab_id, filter_ids)
+        if channel_ids is not None:
+            domain &= Domain("id", "in", channel_ids)
+        return domain
+
+    def _get_menu_unread_channels(self, tab_id, filter_ids=None, channel_ids=None):
+        """Channels with unread messages among the ones of `tab_id` shown with `filter_ids`,
+        and among `channel_ids` when given."""
+        # sudo: discuss.channel.member - only the user's own members, for performance: the
+        # channels are then searched with their access rules.
+        unread_channel_ids = self.env["discuss.channel.member"].sudo().search_fetch(
+            [("is_self", "=", True), ("is_unread", "=", True)],
+        ).channel_id.ids
+        return self.env["discuss.channel"].search(
+            self._get_menu_tab_view_domain(tab_id, filter_ids, channel_ids)
+            & Domain("id", "in", unread_channel_ids),
+        )
+
+    def _get_menu_needaction_channels(self, tab_id, filter_ids=None, channel_ids=None):
+        """Channels with needactions among the ones of `tab_id` shown with `filter_ids`, and
+        among `channel_ids` when given."""
+        groups = self.env["mail.message"]._read_group(
+            [
+                ("model", "=", "discuss.channel"),
+                ("message_type", "!=", "user_notification"),
+                ("needaction", "=", True),
+            ],
+            ["res_id"],
+        )
+        return self.env["discuss.channel"].search(
+            self._get_menu_tab_view_domain(tab_id, filter_ids, channel_ids)
+            & Domain("id", "in", [res_id for [res_id] in groups]),
+        )
 
     def store_messaging_menu_initialize_counters(
         self,
@@ -168,6 +204,50 @@ class DiscussMessagingMenuController(WebclientController):
         )
         store.resolve_data_request(
             lambda res: res.many("channels", [], value=channels),
+        )
+
+    @store_handler(
+        "/mail/messaging_menu/discuss.channel/mark_all_as_read",
+        audience="everyone",
+        readonly=False,
+    )
+    def store_messaging_menu_discuss_channel_mark_all_as_read(
+        self,
+        store: Store,
+        tab_id,
+        filter_ids=None,
+        channel_ids=None,
+    ):
+        channels = self._get_menu_unread_channels(tab_id, filter_ids, channel_ids)
+        channels.self_member_id._mark_channels_as_read()
+        store.resolve_data_request(lambda res: res.many("channels", [], value=channels))
+
+    @store_handler(
+        "/mail/messaging_menu/discuss.channel/set_needaction_done",
+        readonly=False,
+    )
+    def store_messaging_menu_discuss_channel_set_needaction_done(
+        self,
+        store: Store,
+        tab_id,
+        filter_ids=None,
+        channel_ids=None,
+    ):
+        channels = self._get_menu_needaction_channels(tab_id, filter_ids, channel_ids)
+        self.env["mail.message"].search(
+            channels._get_message_domain() & Domain("needaction", "=", True),
+        ).set_message_done()
+        # sudo: bus.bus: reading non-sensitive last id
+        bus_last_id = self.env["bus.bus"].sudo()._bus_last_id()
+        store.resolve_data_request(
+            lambda res: res.many(
+                "channels",
+                lambda res: (
+                    res.attr("message_needaction_counter", version=False),
+                    res.attr("message_needaction_counter_bus_id", bus_last_id, version=False),
+                ),
+                value=channels,
+            ),
         )
 
     @store_handler("/mail/messaging_menu/get_most_popular_channels", audience="everyone")

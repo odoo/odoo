@@ -1753,6 +1753,179 @@ class TestChannelInternals(MailCommon, HttpCase):
         self.assertTrue(other_message.exists())
         self.assertFalse(message.exists())
 
+    def test_mark_all_conversations_of_messaging_menu_tab_as_read(self):
+        read_channel, alpha, beta = self.env["discuss.channel"].create(
+            [{"name": name, "channel_type": "channel"} for name in ("Read", "Alpha", "Beta")]
+        )
+        channels = read_channel | alpha | beta
+        channels._add_members(users=self.user_employee | self.user_admin)
+        chat = (
+            self.env["discuss.channel"]
+            .with_user(self.user_admin)
+            ._get_or_create_chat(self.partner_employee.ids)
+        )
+        for channel in alpha | beta | chat:
+            channel.with_user(self.user_admin).message_post(
+                body="Hello",
+                message_type="comment",
+                partner_ids=self.partner_employee.ids,
+                subtype_xmlid="mail.mt_comment",
+            )
+        member_by_channel = {
+            channel: channel.channel_member_ids.filtered(
+                lambda m: m.partner_id == self.partner_employee,
+            )
+            for channel in channels | chat
+        }
+        self.assertEqual(member_by_channel[alpha].message_unread_counter, 1)
+        self.assertEqual(member_by_channel[beta].message_unread_counter, 1)
+        self.assertEqual(member_by_channel[chat].message_unread_counter, 1)
+        self.assertEqual(alpha.with_user(self.user_employee).message_needaction_counter, 1)
+
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        result = self.make_jsonrpc_request(
+            "/mail/store",
+            {
+                "fetch_params": [
+                    [
+                        "/mail/messaging_menu/discuss.channel/mark_all_as_read",
+                        {"tab_id": "channel"},
+                        1,
+                    ],
+                    [
+                        "/mail/messaging_menu/discuss.channel/set_needaction_done",
+                        {"tab_id": "channel"},
+                        2,
+                    ],
+                ],
+            },
+        )
+
+        self.env.invalidate_all()
+        channel_data_by_id = {data["id"]: data for data in result["discuss.channel"]}
+        self.assertEqual(channel_data_by_id[alpha.id]["message_needaction_counter"], 0)
+        self.assertEqual(member_by_channel[alpha].message_unread_counter, 0)
+        self.assertEqual(member_by_channel[beta].message_unread_counter, 0)
+        self.assertEqual(
+            member_by_channel[alpha].new_message_separator, alpha.message_ids[0].id + 1,
+        )
+        self.assertEqual(
+            member_by_channel[beta].new_message_separator, beta.message_ids[0].id + 1,
+        )
+        self.assertEqual(alpha.with_user(self.user_employee).message_needaction_counter, 0)
+        self.assertEqual(beta.with_user(self.user_employee).message_needaction_counter, 0)
+        self.assertEqual(member_by_channel[chat].message_unread_counter, 1)
+        self.assertEqual(chat.with_user(self.user_employee).message_needaction_counter, 1)
+
+    def test_mark_chat_tab_as_read_leaves_meeting_threads_unread(self):
+        group, meeting = [
+            self.env["discuss.channel"]
+            .with_user(self.user_admin)
+            ._create_group(self.user_employee, default_display_mode=mode)
+            for mode in (False, "video_full_screen")
+        ]
+        group_thread, meeting_thread = [
+            channel.with_user(self.user_admin)._create_sub_channel() for channel in (group, meeting)
+        ]
+        (group_thread | meeting_thread)._add_members(users=self.user_employee)
+        channels = group | group_thread | meeting | meeting_thread
+        for channel in channels:
+            channel.with_user(self.user_admin).message_post(
+                body="Hello", message_type="comment", subtype_xmlid="mail.mt_comment",
+            )
+        member_by_channel = {
+            channel: channel.channel_member_ids.filtered(
+                lambda m: m.partner_id == self.partner_employee,
+            )
+            for channel in channels
+        }
+        for channel in channels:
+            self.assertTrue(member_by_channel[channel].is_pinned)
+            self.assertTrue(member_by_channel[channel].is_unread)
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+
+        def mark_all_as_read(tab_id):
+            self.make_jsonrpc_request(
+                "/mail/store",
+                {
+                    "fetch_params": [
+                        [
+                            "/mail/messaging_menu/discuss.channel/mark_all_as_read",
+                            {"tab_id": tab_id},
+                        ],
+                    ],
+                },
+            )
+            self.env.invalidate_all()
+
+        mark_all_as_read("chat")
+        self.assertFalse(member_by_channel[group].is_unread)
+        self.assertFalse(member_by_channel[group_thread].is_unread)
+        self.assertTrue(member_by_channel[meeting].is_unread)
+        self.assertTrue(member_by_channel[meeting_thread].is_unread)
+        mark_all_as_read("meeting")
+        self.assertFalse(member_by_channel[meeting].is_unread)
+        self.assertFalse(member_by_channel[meeting_thread].is_unread)
+
+    def test_mark_conversations_shown_by_messaging_menu_tab_as_read(self):
+        alpha, beta = self.env["discuss.channel"].create(
+            [{"name": name, "channel_type": "channel"} for name in ("Alpha", "Beta")]
+        )
+        (alpha | beta)._add_members(users=self.user_employee | self.user_admin)
+        chat = (
+            self.env["discuss.channel"]
+            .with_user(self.user_admin)
+            ._get_or_create_chat(self.partner_employee.ids)
+        )
+        group = (
+            self.env["discuss.channel"]
+            .with_user(self.user_admin)
+            ._create_group(self.user_employee)
+        )
+        for channel in alpha | beta | chat | group:
+            channel.with_user(self.user_admin).message_post(
+                body="Hello",
+                message_type="comment",
+                partner_ids=self.partner_employee.ids,
+                subtype_xmlid="mail.mt_comment",
+            )
+        member_by_channel = {
+            channel: channel.channel_member_ids.filtered(
+                lambda m: m.partner_id == self.partner_employee,
+            )
+            for channel in alpha | beta | chat | group
+        }
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+
+        def fetch(view, *handlers):
+            result = self.make_jsonrpc_request(
+                "/mail/store",
+                {
+                    "fetch_params": [
+                        [f"/mail/messaging_menu/discuss.channel/{handler}", view, data_id]
+                        for data_id, handler in enumerate(handlers, start=1)
+                    ],
+                },
+            )
+            self.env.invalidate_all()
+            return {data["id"]: data for data in result["DataResponse"]}
+
+        alpha_view = {"tab_id": "channel", "channel_ids": alpha.ids}
+        data_by_id = fetch(alpha_view, "mark_all_as_read", "set_needaction_done")
+        self.assertEqual(data_by_id[1]["channels"], alpha.ids)
+        self.assertEqual(data_by_id[2]["channels"], alpha.ids)
+        self.assertEqual(member_by_channel[alpha].message_unread_counter, 0)
+        self.assertEqual(alpha.with_user(self.user_employee).message_needaction_counter, 0)
+        self.assertEqual(member_by_channel[beta].message_unread_counter, 1)
+        self.assertEqual(beta.with_user(self.user_employee).message_needaction_counter, 1)
+
+        group_view = {"tab_id": "chat", "filter_ids": ["chat_group"]}
+        data_by_id = fetch(group_view, "mark_all_as_read", "set_needaction_done")
+        self.assertEqual(data_by_id[1]["channels"], group.ids)
+        self.assertEqual(member_by_channel[group].message_unread_counter, 0)
+        self.assertEqual(member_by_channel[chat].message_unread_counter, 1)
+        self.assertEqual(chat.with_user(self.user_employee).message_needaction_counter, 1)
+
     @users("employee")
     def test_convert_meeting_to_group_chat(self):
         meeting = self.env["discuss.channel"]._create_group(
