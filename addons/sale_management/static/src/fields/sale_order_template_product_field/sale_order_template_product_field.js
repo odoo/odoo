@@ -3,6 +3,7 @@ import {
     AccountProductField,
 } from "@account/components/account_product_field/account_product_field";
 import { useEffect } from "@odoo/owl";
+import { ProductSearchMany2One } from "@sale/js/sale_product_field/sale_product_field";
 import { saleProductMixin } from "@sale/js/sale_product_mixin";
 import { serializeDateTime, today } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
@@ -10,10 +11,12 @@ import { patch } from "@web/core/utils/patch";
 
 export class SaleOrderTemplateLineProductField extends AccountProductField {
     static template = "sale.SaleProductField";
+    static components = { ...AccountProductField.components, Many2One: ProductSearchMany2One };
 
     setup() {
         super.setup();
         this.isInternalUpdate = false;
+        this.lastProductSearch = "";
         let isMounted = false;
 
         useEffect(() => {
@@ -68,6 +71,9 @@ export class SaleOrderTemplateLineProductField extends AccountProductField {
         }
         return {
             ...props,
+            onProductSearch: (searchTerm) => {
+                this.lastProductSearch = searchTerm;
+            },
             update: (value) => {
                 this.isInternalUpdate = true;
                 return props.update(value);
