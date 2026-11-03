@@ -55,7 +55,15 @@ if typing.TYPE_CHECKING:
     from odoo.models import BaseModel
 
 
+<<<<<<< 6b7b172d8213f3ac74c35e4834a9a89d9dada9ed
 BAD_CONTENT_TYPES = ('binary/octet-stream', '*/*', 'bin/plain')  # replaced by application/octet-stream
+||||||| dd73ec1f61a8f91bf4bea964719311a8b03784ff
+MAX_DIRECT_PUSH = 5
+BAD_CONTENT_TYPES = ('binary/octet-stream', '*/*', 'bin/plain')  # replaced by application/octet-stream
+=======
+MAX_DIRECT_PUSH = 5
+BAD_CONTENT_TYPES = ('binary/octet-stream', '*/*', 'bin/plain', 'drawing/x-dwf')  # replaced by application/octet-stream
+>>>>>>> 31bfdf1af60814645df95dd162baf1408fb682c6
 
 _logger = logging.getLogger(__name__)
 
