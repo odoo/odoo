@@ -39,6 +39,41 @@ class TestEdiXmls(TestEsEdiCommon):
     def _mock_sii_webservice_batch(self, document, communication_type, info_list):
         return {doc: (True, {'csv': 'MOCK_CSV', 'response_message': 'Correcto'}) for doc in document}
 
+    def _create_posted_sii_invoice(self):
+        """ Posted customer invoice for which the SII is required. """
+        invoice = self._create_invoice_es(
+            partner_id=self.partner_b.id,
+            invoice_line_ids=[{'tax_ids': [Command.set(self._get_tax_by_xml_id('s_iva21b').ids)]}],
+        )
+        invoice.action_post()
+        return invoice
+
+    def _create_posted_sii_invoice_already_sent(self):
+        """ Posted customer invoice already accepted by the SII. """
+        invoice = self._create_posted_sii_invoice()
+        self.env['l10n_es_edi_sii.document'].sudo().create({
+            'move_id': invoice.id,
+            'state': 'accepted',
+            'csv': 'CSV-SENT',
+        })
+        invoice.invalidate_recordset(['l10n_es_edi_sii_state'])
+        return invoice
+
+    def _generate_and_send_with_sii_mocked(self, invoices, **kwargs):
+        """ Send the invoices like the sending wizards do, without calling the real SII nor rendering the PDF.
+        :return: the mock of the SII web service, to check whether it was called.
+        """
+        with (
+            patch(
+                'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+                autospec=True,
+                side_effect=self._mock_sii_webservice_batch,
+            ) as post_to_agency_mock,
+            patch.object(self.env.registry['account.move.send'], '_prepare_invoice_pdf_report'),
+        ):
+            self.env['account.move.send']._generate_and_send_invoices(invoices, **kwargs)
+        return post_to_agency_mock
+
     def test_sii_send_batches_multiple_documents(self):
         invoice_1 = self._create_invoice_es(
             partner_id=self.partner_b.id,
@@ -98,6 +133,54 @@ class TestEdiXmls(TestEsEdiCommon):
 
         self.assertEqual(bills.mapped('l10n_es_edi_sii_state'), ['sent', 'sent'])
         self.assertEqual(len(bills.l10n_es_edi_sii_document_ids.attachment_id), 1)
+
+    # -------------------------------------------------------------------------
+    # SENDING WIZARDS: the SII is never sent along with the email
+    # -------------------------------------------------------------------------
+
+    def test_sii_is_applicable_but_not_a_default(self):
+        """ The SII can be sent for these invoices, but never by default (e.g. along with the email). """
+        invoice = self._create_posted_sii_invoice()
+        sent_invoice = self._create_posted_sii_invoice_already_sent()
+
+        all_extra_edis = self.env['account.move.send']._get_all_extra_edis()
+        self.assertTrue(all_extra_edis['es_edi_sii']['is_applicable'](invoice))
+        self.assertTrue(all_extra_edis['es_edi_sii_resend']['is_applicable'](sent_invoice))
+
+        for move in invoice | sent_invoice:
+            with self.subTest(move=move.name):
+                settings = self.env['account.move.send']._get_default_sending_settings(move, sending_methods={'manual'})
+                self.assertFalse(set(settings['extra_edis']) & {'es_edi_sii', 'es_edi_sii_resend'})
+
+    def test_batch_wizard_summary_excludes_sii(self):
+        """ The summary of the batch wizard (list view) must not announce a sending to the SII. """
+        invoices = self._create_posted_sii_invoice() | self._create_posted_sii_invoice()
+
+        wizard = self.env['account.move.send.batch.wizard'].with_context(
+            active_model='account.move', active_ids=invoices.ids,
+        ).create({})
+
+        self.assertFalse({'es_edi_sii', 'es_edi_sii_resend'} & set(wizard.summary_data))
+
+    def test_sending_without_extra_edis_does_not_send_to_sii(self):
+        """ When the user doesn't ask for it, the SII is not sent (it has its own dedicated button). """
+        invoice = self._create_posted_sii_invoice()
+
+        post_to_agency_mock = self._generate_and_send_with_sii_mocked(invoice, sending_methods={'manual'})
+
+        post_to_agency_mock.assert_not_called()
+        self.assertEqual(invoice.l10n_es_edi_sii_state, 'to_send')
+
+    def test_sending_with_explicit_sii_sends_to_sii(self):
+        """ When the user explicitly asks for it (checkbox of the single invoice wizard), the SII is sent. """
+        invoice = self._create_posted_sii_invoice()
+
+        post_to_agency_mock = self._generate_and_send_with_sii_mocked(
+            invoice, sending_methods={'manual'}, extra_edis={'es_edi_sii'},
+        )
+
+        post_to_agency_mock.assert_called_once()
+        self.assertEqual(invoice.l10n_es_edi_sii_state, 'sent')
 
     def test_010_out_invoice_s_iva10b_s_iva21s(self):
         """ Invoice with goods and services as they need to be reported in different sections for customer invoices. """
