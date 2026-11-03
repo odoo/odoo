@@ -11,6 +11,8 @@ patch(PosOrder.prototype, {
             ...this.uiState,
             lineChanges: this.uiState.lineChanges || {},
             forceNextSync: false,
+            // Order note edited on the cart page, written to general_customer_note on confirm
+            orderNote: this.general_customer_note || "",
         };
     },
     get unsentLines() {
