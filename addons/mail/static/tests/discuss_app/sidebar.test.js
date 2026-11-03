@@ -416,6 +416,7 @@ test("focused channel is not shown as unread on receiving a message", async () =
     });
     await start();
     await openDiscuss(channelId);
+    await contains(".o-mail-Thread-empty:has(:text('Welcome to #General!'))");
     await contains(".o-mail-Composer.o-focused");
     await withUser(bobUserId, () =>
         rpc("/mail/message/post", {
@@ -451,6 +452,7 @@ test("channel left unread while its thread was focused stays unread in sidebar",
     onRpc("/discuss/channel/mark_as_read", () => asyncStep("mark_as_read"));
     await start();
     await openDiscuss(channelId);
+    await contains(".o-mail-Thread-empty:has(:text('Welcome to #General!'))");
     await contains(".o-mail-Composer.o-focused");
     queryFirst(".o-mail-Thread").focus();
     await contains(".o-mail-Thread.o-focused");
