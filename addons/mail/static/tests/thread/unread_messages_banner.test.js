@@ -262,6 +262,7 @@ test("show banner for new message after thread was read from another device", as
     await openDiscuss();
     await click(".o-mail-DiscussSidebarChannel:has(:text('General'))");
     await contains(".o-mail-Thread-banner:has(:text('20 new messages'))");
+    await contains(".o-mail-Message", { count: 20 });
     await click(".o-mail-Thread-banner span:text('Mark as Read')");
     await contains(".o-mail-Thread-banner", { count: 0 });
     // Simulate mark as read from another device.
