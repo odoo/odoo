@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "@odoo/hoot";
 import { waitUntil } from "@odoo/hoot-dom";
-import { advanceTime, mockWebSocket } from "@odoo/hoot-mock";
+import { advanceTime, mockWebSocket, tick } from "@odoo/hoot-mock";
 import { SocketIoService } from "@pos_glory_cash/utils/socket_io";
 
 describe.current.tags("headless");
@@ -46,6 +46,7 @@ describe("when open message is received", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         websocketState.instance.send(OPEN_MESSAGE);
+        await tick();
 
         expect(socketIo.socketId).toBe("testSocketId");
     });
@@ -56,6 +57,7 @@ describe("when open message is received", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         websocketState.instance.send(OPEN_MESSAGE);
+        await tick();
         await advanceTime(11000);
 
         expect(websocketState.sent).toHaveLength(2);
@@ -69,6 +71,7 @@ describe("when open message is received", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         websocketState.instance.send(OPEN_MESSAGE);
+        await tick();
         await advanceTime(6000);
         expect(websocketState.sent).toHaveLength(1);
         expect(websocketState.sent[0]).toBe(PING_MESSAGE);
@@ -83,10 +86,13 @@ describe("when open message is received", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         websocketState.instance.send(OPEN_MESSAGE);
+        await tick();
         await advanceTime(1000);
         websocketState.instance.send(PONG_MESSAGE);
+        await tick();
         await advanceTime(5000);
         websocketState.instance.send(PONG_MESSAGE);
+        await tick();
         await advanceTime(5000);
 
         expect(websocketState.closed).toBe(false);
@@ -121,6 +127,7 @@ describe("when connect message is received", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         websocketState.instance.send(CONNECT_MESSAGE);
+        await tick();
 
         expect(onConnectCalled).toBe(true);
     });
@@ -172,6 +179,7 @@ describe("when event message is received", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         websocketState.instance.send(EVENT_MESSAGE);
+        await tick();
 
         expect(eventReceived).toHaveLength(1);
         expect(eventReceived[0]).toBe("test message");
@@ -190,6 +198,7 @@ describe("when binary event message is received", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         websocketState.instance.send(BINARY_MESSAGE_DATA);
+        await tick();
 
         expect(eventReceived).toBeInstanceOf(Blob);
         expect(await eventReceived.text()).toBe("test binary data");
@@ -203,6 +212,7 @@ describe("when sending a message", () => {
         await waitUntil(() => websocketState.instance.readyState);
 
         socketIo.sendMessage("test");
+        await tick();
 
         expect(websocketState.sent).toHaveLength(1);
         expect(websocketState.sent[0]).toBe('42["test"]');
