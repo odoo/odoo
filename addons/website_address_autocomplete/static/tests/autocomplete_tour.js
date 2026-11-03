@@ -1,11 +1,10 @@
 
 import { registry } from "@web/core/registry";
+import * as tourUtils from '@website_sale/js/tours/tour_utils';
 
 
 registry.category("web_tour.tours").add('autocomplete_tour', {
-    steps: () => {
-        const tourUtils = odoo.loader.modules.get("@website_sale/js/tours/tour_utils");
-        return [
+    steps: () => [
         ...tourUtils.addToCart({ productName: "A test product", expectUnloadPage: true }),
         tourUtils.goToCart(),
         tourUtils.goToCheckout(),
@@ -40,5 +39,4 @@ registry.category("web_tour.tours").add('autocomplete_tour', {
             content: 'Check Zip code is not empty anymore',
             trigger: 'input[name="zip"]:value(/^12345$/)',
         }]
-    }
 });

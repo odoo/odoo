@@ -10,8 +10,19 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockFetch, mockUserAgent } from "@odoo/hoot-mock";
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
 import { contains, serverState } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+import {
+    makeServerError,
+    onRpc,
+    patchWithCleanup,
+    serverState,
+} from "@web/../tests/web_test_helpers";
+=======
+import { patchWithCleanup, serverState } from "@web/../tests/web_test_helpers";
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
 
 import { downloadFile } from "@web/core/network/download";
 import { getOrigin } from "@web/core/utils/urls";
@@ -170,6 +181,135 @@ test("clicking on the delete attachment button multiple times in composer should
     await expect.waitForSteps(["attachment_unlink"]); // The unlink method must be called once
 });
 
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+test("deleting an attachment keeps it on access error and drops it when not found", async () => {
+    expect.errors(1);
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "channel1" });
+    const attachmentId = pyEnv["ir.attachment"].create({
+        name: "test.txt",
+        mimetype: "text/plain",
+    });
+    pyEnv["mail.message"].create({
+        attachment_ids: [attachmentId],
+        body: "<p>Test</p>",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    let throwAccessError = true;
+    onRpc("/mail/attachment/delete", () => {
+        if (throwAccessError) {
+            throw makeServerError({
+                errorName: "odoo.exceptions.AccessError",
+                message: "You are not allowed to delete this attachment.",
+            });
+        }
+        throw makeServerError({ errorName: "werkzeug.exceptions.NotFound" });
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-AttachmentCard:text('test.txt')");
+    await click(".o-mail-Attachment-unlink");
+    await click(".o_dialog button:text('Delete Attachment')");
+    await expect.waitForErrors(["RPC_ERROR: You are not allowed to delete this attachment."]);
+    await contains(".o_error_dialog p:text('You are not allowed to delete this attachment.')");
+    await contains(".o-mail-AttachmentCard:text('test.txt')");
+    await click(".o_error_dialog button:text('Close')");
+    await contains(".o_error_dialog", { count: 0 });
+
+    throwAccessError = false;
+    await click(".o-mail-Attachment-unlink");
+    await click(".o_dialog button:text('Delete Attachment')");
+    await contains(
+        ".o_notification:has(.o_notification_bar.bg-danger):has(.o_notification_content:text('Attachment not found'))"
+    );
+    await contains(".o-mail-AttachmentCard:text('test.txt')", { count: 0 });
+});
+
+test("delete button on another author's attachment follows write access on the record", async () => {
+    const pyEnv = await startServer();
+    const authorId = pyEnv["res.partner"].create({ name: "Other author" });
+    const writablePartnerId = pyEnv["res.partner"].create({});
+    const readonlyPartnerId = pyEnv["res.partner"].create({ hasWriteAccess: false });
+    for (const [partnerId, attachmentName] of [
+        [writablePartnerId, "writable.txt"],
+        [readonlyPartnerId, "readonly.txt"],
+    ]) {
+        const attachmentId = pyEnv["ir.attachment"].create({
+            name: attachmentName,
+            mimetype: "text/plain",
+            res_id: partnerId,
+            res_model: "res.partner",
+        });
+        pyEnv["mail.message"].create({
+            attachment_ids: [attachmentId],
+            author_id: authorId,
+            body: "<p>Test</p>",
+            model: "res.partner",
+            res_id: partnerId,
+        });
+    }
+    await start();
+    await openFormView("res.partner", writablePartnerId);
+    await contains(".o-mail-AttachmentContainer[title='writable.txt']");
+    await contains(".o-mail-Attachment-unlink");
+    await openFormView("res.partner", readonlyPartnerId);
+    await contains(".o-mail-AttachmentContainer[title='readonly.txt']");
+    await contains(".o-mail-AttachmentButtons button[title='Download']");
+    await contains(".o-mail-Attachment-unlink", { count: 0 });
+});
+
+test("view attachment", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "channel1",
+    });
+    const attachmentId = pyEnv["ir.attachment"].create({
+        name: "test.png",
+        mimetype: "image/png",
+    });
+    pyEnv["mail.message"].create({
+        attachment_ids: [attachmentId],
+        body: "<p>Test</p>",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-AttachmentImage");
+    await click(".o-mail-AttachmentImage");
+    await contains(".o-FileViewer");
+});
+
+=======
+test("view attachment", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "channel1",
+    });
+    const attachmentId = pyEnv["ir.attachment"].create({
+        name: "test.png",
+        mimetype: "image/png",
+    });
+    pyEnv["mail.message"].create({
+        attachment_ids: [attachmentId],
+        body: "<p>Test</p>",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-AttachmentImage");
+    await click(".o-mail-AttachmentImage");
+    await contains(".o-FileViewer");
+});
+
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
 test("triggers GET on download attachment from the file viewer", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({

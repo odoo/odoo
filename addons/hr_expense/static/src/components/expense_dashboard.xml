@@ -5,6 +5,7 @@
             <t t-foreach="Object.entries(this.state.expenses)" t-as="expense" t-key="expense[0]">
                 <t t-set="name" t-value="expense[0]"/>
                 <t t-set="data" t-value="expense[1]"/>
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
                 <t t-set="color" t-value="name === 'draft' ? 'info' : name === 'submitted' ? 'warning' : 'success'"/>
                 <button t-attf-class="o_expense_card btn flex-grow-1 flex-basis-0 d-flex flex-column align-items-center border-0 rounded-3 py-2 px-3 bg-{{ color }}-subtle bg-gradient text-center text-{{ color }}-emphasis"
                         t-att-data-tooltip="data['tooltip']" t-on-click="() => this.applyFilter(name)"
@@ -13,6 +14,25 @@
                     <span t-out="data['description']"/>
                 </button>
                 <i t-if="name !== 'to_pay'" class="oi align-self-center text-muted" aria-hidden="true" data-icon="keyboard_arrow_right"/>
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+                <div t-attf-class="o_expense_card o_arrow_button flex-grow-1 d-flex flex-column p-3 border-bottom text-center cursor-pointer"
+                     t-att-data-tooltip="data['tooltip']" t-on-click="() => this.applyFilter(name)">
+                    <span t-out="this.renderMonetaryField(data['amount'], data['currency'])" class="h2 m-0 text-primary"/>
+                    <b class="mx-2" t-out="data['description']"/>
+                </div>
+                <div t-if="name !== 'to_pay'" t-attf-class="o_expense_card o_arrow_button flex-grow-1 d-flex flex-column p-3 border-bottom text-center">
+                    <i class="oi oi-3x" data-icon="keyboard_arrow_right"/>
+                </div>
+=======
+                <div t-attf-class="o_expense_card o_arrow_button flex-grow-1 d-flex flex-column p-3 border-bottom text-center cursor-pointer"
+                     t-att-data-tooltip="data['tooltip']" t-on-click="() => this.applyFilter(name)">
+                    <span t-out="this.renderMonetaryField(data['amount'], data['currency'])" class="h2 m-0 text-primary"/>
+                    <b class="mx-2" t-out="data['description']"/>
+                </div>
+                <div t-if="name !== 'approved'" t-attf-class="o_expense_card o_arrow_button flex-grow-1 d-flex flex-column p-3 border-bottom text-center">
+                    <i class="oi oi-3x" data-icon="keyboard_arrow_right"/>
+                </div>
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
             </t>
             <i t-if="this.debugMode.isActive()" class="oi align-self-center text-muted" data-icon="help_outline" data-tooltip="Numbers computed from your personal expenses."/>
         </div>

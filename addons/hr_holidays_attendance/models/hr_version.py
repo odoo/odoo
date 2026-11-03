@@ -54,15 +54,13 @@ class HrVersion(models.Model):
             ('state', '=', 'validate'),
         ])
 
-        attendances_by_employee = dict(self.env['hr.attendance'].sudo()._read_group(
-                [('employee_id', 'in', self.employee_id.ids),
-                ('check_in', '<=', end_dt.replace(tzinfo=None)),
-                ('check_out', '>=', start_dt.replace(tzinfo=None)),
-                ('check_out', '!=', False),
-                ('state', '=', 'validated')],
-                groupby=['employee_id'],
-                aggregates=['id:recordset'],
-            ))
+        attendances = self.env['hr.attendance'].sudo().search([
+            ('employee_id', 'in', self.employee_id.ids),
+            ('check_in', '<=', end_dt.replace(tzinfo=None)),
+            ('check_out', '>=', start_dt.replace(tzinfo=None)),
+            ('check_out', '!=', False),
+            ('state', '=', 'validated'),
+        ])
 
         knocked_raw = defaultdict(list)
         time_on_raw = defaultdict(list)
@@ -100,13 +98,14 @@ class HrVersion(models.Model):
             tz = ZoneInfo(version._get_tz())
             rid = version.employee_id.resource_id.id
             default_wet_id = version._get_default_work_entry_type_id()
-            emp_atts = attendances_by_employee.get(version.employee_id, self.env['hr.attendance'])
+            emp_atts = attendances.filtered(lambda a: a.employee_id == version.employee_id)
 
             raw_att = []
             att_by_range = {}
             for att in emp_atts:
                 check_in = att.check_in.replace(tzinfo=UTC)
                 check_out = att.check_out.replace(tzinfo=UTC)
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
                 time_on_raw[rid].append((check_in, check_out, dummy))
                 start_day = check_in.astimezone(tz).date()
                 end_day = check_out.astimezone(tz).date()
@@ -115,6 +114,35 @@ class HrVersion(models.Model):
                     datetime.combine(end_day, time.max, tzinfo=tz).astimezone(UTC),
                     dummy,
                 ))
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+                # deficit outputs start after source check_out (unworked time); exclude from time_on
+                if (
+                    not att.source_attendance_id
+                    or not att.source_attendance_id.check_out
+                    or att.check_in < att.source_attendance_id.check_out
+                ):
+                    time_on_raw[rid].append((check_in, check_out, dummy))
+                if version.has_static_work_entries():
+                    start_day = check_in.astimezone(tz).date()
+                    end_day = check_out.astimezone(tz).date()
+                    knocked_raw[rid].append((
+                        datetime.combine(start_day, time.min, tzinfo=tz).astimezone(UTC),
+                        datetime.combine(end_day, time.max, tzinfo=tz).astimezone(UTC),
+                        dummy,
+                    ))
+=======
+                # deficit outputs start after source check_out (unworked time); exclude from time_on
+                if not att.source_attendance_id or att.check_in < att.source_attendance_id.check_out:
+                    time_on_raw[rid].append((check_in, check_out, dummy))
+                if version.has_static_work_entries():
+                    start_day = check_in.astimezone(tz).date()
+                    end_day = check_out.astimezone(tz).date()
+                    knocked_raw[rid].append((
+                        datetime.combine(start_day, time.min, tzinfo=tz).astimezone(UTC),
+                        datetime.combine(end_day, time.max, tzinfo=tz).astimezone(UTC),
+                        dummy,
+                    ))
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
                 # exclude break from worked time
                 work_check_out = check_out - timedelta(hours=att.break_duration) if att.break_duration else check_out
                 if work_check_out > check_in:

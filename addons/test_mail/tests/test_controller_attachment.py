@@ -49,12 +49,74 @@ class TestAttachmentController(MailControllerAttachmentCommon):
         cls.channel_attachment = cls.env["ir.attachment"].create(
             {"name": "Channel", "res_id": channel.id, "res_model": channel._name},
         )
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
         channel.message_post(
             attachment_ids=cls.channel_attachment.ids,
             message_type="comment",
             subtype_xmlid="mail.mt_comment",
         )
 
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        channel.message_post(
+            attachment_ids=cls.channel_attachment.ids,
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+
+    def test_attachment_delete_message_access(self):
+        """Test that deleting an attachment of a message the user can read raises AccessError,
+        while it raises NotFound for internal notes hidden to portal users, even when they
+        can read the record"""
+        thread = self.env["mail.test.access"].create({"access": "logged_ro", "name": "Test"})
+        for subtype_xmlid, exp_error in (
+            ("mail.mt_comment", "odoo.exceptions.AccessError"),
+            ("mail.mt_note", "werkzeug.exceptions.NotFound"),
+        ):
+            with self.subTest(subtype_xmlid=subtype_xmlid):
+                attachment = self.env["ir.attachment"].create({"name": "sample attachment"})
+                thread.message_post(
+                    attachment_ids=attachment.ids,
+                    body="Hello",
+                    message_type="comment",
+                    partner_ids=self.user_portal.partner_id.ids,
+                    subtype_xmlid=subtype_xmlid,
+                )
+                self._authenticate_pseudo_user(self.user_portal)
+                with self.assertRaises(JsonRpcException) as e:
+                    self._delete_attachment(attachment, token=False)
+                self.assertEqual(str(e.exception), exp_error)
+
+    def test_attachment_delete_channel_message_access(self):
+        """Test that deleting an attachment of a channel message raises AccessError for
+        members, while it raises NotFound for non-members"""
+        chat = self.env["discuss.channel"].create({"name": "Group", "channel_type": "group"})
+        chat._add_members(guests=self.guest, users=self.user_admin)
+        non_member = self.env["mail.guest"].create({"name": "Non member"})
+        for guest, exp_error in (
+            (self.guest, "odoo.exceptions.AccessError"),
+            (non_member, "werkzeug.exceptions.NotFound"),
+        ):
+            with self.subTest(guest=guest.name):
+                attachment = self.env["ir.attachment"].create({
+                    "name": "sample attachment",
+                    "res_id": 0,
+                    "res_model": "mail.compose.message",
+                })
+                chat.message_post(
+                    attachment_ids=attachment.ids,
+                    body="Hello",
+                    message_type="comment",
+                    subtype_xmlid="mail.mt_comment",
+                )
+                self._authenticate_pseudo_user(guest)
+                with self.assertRaises(JsonRpcException) as e:
+                    self._delete_attachment(attachment, token=False)
+                self.assertEqual(str(e.exception), exp_error)
+
+=======
+        channel.message_post(attachment_ids=cls.channel_attachment.ids)
+
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
     def test_independent_attachment_delete(self):
         """Test access to delete an attachment whether or not limited `ownership_token` is sent"""
         self._execute_subtests_delete(self.all_users, token=True, allowed=True)

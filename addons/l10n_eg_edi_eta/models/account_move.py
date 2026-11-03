@@ -360,7 +360,43 @@ class AccountMove(models.Model):
                 },
             })
 
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
         if check_signed and (unsigned_moves := self.filtered(lambda inv: not inv.l10n_eg_is_signed)):
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        def has_negative_line_left_with_taxes(move):
+            _base_lines, negative_base_lines = move._l10n_eg_edi_get_base_lines()
+            return any(
+                not move.company_currency_id.is_zero(
+                    base_line['tax_details']['total_included'] - base_line['tax_details']['total_excluded'],
+                )
+                for base_line in negative_base_lines
+            )
+
+        # extraDiscountAmount is applied after taxes: a negative line left there with VAT would not lower the VAT sent.
+        if moves_with_taxed_negative_lines := self.filtered(has_negative_line_left_with_taxes):
+            alerts.update({
+                'eg_eta_edi_negative_lines_with_taxes': {
+                    'level': 'danger',
+                    'message': self.env._(
+                        "A negative line with taxes could not be deducted from the other lines, because no other "
+                        "line carries the same taxes or because it exceeds their total. Please align the taxes of "
+                        "these invoices.",
+                    ),
+                    'action_text': self.env._("View Invoices"),
+                    'action': moves_with_taxed_negative_lines._get_records_action(),
+                },
+            })
+
+        if (
+            self.env.context.get('check_is_invoice_signed', True)
+            and (unsigned_moves := self.filtered(lambda inv: not inv.l10n_eg_is_signed))
+        ):
+=======
+        if (
+            self.env.context.get('check_is_invoice_signed', True)
+            and (unsigned_moves := self.filtered(lambda inv: not inv.l10n_eg_is_signed))
+        ):
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
             alerts.update({
                 'eg_eta_edi_moves_not_signed': {
                     'level': 'danger',

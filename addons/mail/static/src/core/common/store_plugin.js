@@ -19,11 +19,17 @@ import { isMobileOS } from "@web/core/browser/feature_detection";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { _t } from "@web/core/l10n/translation";
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085:addons/mail/static/src/core/common/store_plugin.js
 import { normalize } from "@web/core/l10n/utils";
 import { rpc } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { ORM } from "@web/core/orm_plugin";
 import { PopoverPlugin } from "@web/core/popover/popover_plugin";
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f:addons/mail/static/src/core/common/store_service.js
+import { rpc, RPCError } from "@web/core/network/rpc";
+=======
+import { rpc } from "@web/core/network/rpc";
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb:addons/mail/static/src/core/common/store_service.js
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { UIPlugin } from "@web/core/ui/ui_plugin";

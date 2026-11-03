@@ -1535,7 +1535,6 @@ async function convertToPng(img) {
     // Make sure the image is loaded before we convert it.
     await new Promise((resolve) => {
         img.onload = () => resolve();
-        img.onerror = () => resolve();
         if (img.complete) {
             resolve();
         }
@@ -1547,17 +1546,13 @@ async function convertToPng(img) {
 
     canvas.setAttribute("width", width);
     canvas.setAttribute("height", height);
+    canvas.getContext("2d").drawImage(img, 0, 0, width, height);
 
     for (const attribute of img.attributes) {
         image.setAttribute(attribute.name, attribute.value);
     }
 
-    try {
-        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-        image.setAttribute("src", canvas.toDataURL("png"));
-    } catch {
-        // A broken or cross-origin image can't be converted: keep its source.
-    }
+    image.setAttribute("src", canvas.toDataURL("png"));
     image.setAttribute("width", width);
     image.setAttribute("height", height);
     return image;

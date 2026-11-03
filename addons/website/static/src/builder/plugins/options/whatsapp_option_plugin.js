@@ -64,7 +64,7 @@ export class ShowChatBoxAction extends BuilderAction {
 
 export class ReplaceAgentAvatarAction extends ShowChatBoxAction {
     static id = "replaceAgentAvatar";
-    static dependencies = ["media", "imageSave"];
+    static dependencies = ["media"];
 
     setup() {
         super.setup();
@@ -78,12 +78,27 @@ export class ReplaceAgentAvatarAction extends ShowChatBoxAction {
         // That’s why we didn’t use the standard replaceMedia action.
         await this.dependencies.media.openMediaDialog({
             onlyImages: true,
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
             node: editingElement.querySelector(".s_whatsapp_header img"),
             save: async (newMediaEl) => {
                 // Save the image as an attachment so that the snippet only
                 // keeps its URL.
                 await this.dependencies.imageSave.savePendingImages(newMediaEl);
                 const src = newMediaEl.getAttribute("src");
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+            node: editingElement.querySelector(".s_whatsapp_header img"),
+            save: async (newMediaEl) => {
+                // Save the image as an attachment so that the snippet only
+                // keeps its URL. The image save plugin only processes the
+                // descendants of the node it is given.
+                const fragment = this.document.createDocumentFragment();
+                fragment.append(newMediaEl);
+                await this.dependencies.imageSave.savePendingImages(fragment);
+                const src = fragment.firstElementChild.getAttribute("src");
+=======
+            save: (newMediaEl) => {
+                const src = newMediaEl.getAttribute("src");
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
                 if (src) {
                     editingElement.dataset.agentAvatarSrc = src;
                     super.apply({ editingElement });

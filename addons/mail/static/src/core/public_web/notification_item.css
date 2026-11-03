@@ -8,9 +8,17 @@
     &:not(.o-interest) {
         opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
     }
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085:addons/mail/static/src/core/public_web/notification_item.css
     &.focus, .o-mail-Discuss &:focus-visible {
         /* eslint-disable-next-line css/no-invalid-properties -- false positive: unknown var() mixed with a resolved one */
         outline-color: color-mix(in srgb, var(--o-action) calc(var(--mail-NotificationItem-activeOutlineOpacity, .5) * 100%), transparent);
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f:addons/mail/static/src/core/public_web/notification_item.scss
+    &.focus:focus-visible, .o-mail-Discuss &:focus-visible {
+        outline-color: rgba($o-action, var(--mail-NotificationItem-activeOutlineOpacity, .5));
+=======
+    &.focus, .o-mail-Discuss &:focus-visible {
+        outline-color: rgba($o-action, var(--mail-NotificationItem-activeOutlineOpacity, .5));
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb:addons/mail/static/src/core/public_web/notification_item.scss
     }
     &:hover, &.o-active, .o-mail-MessagingMenuItem[data-right-clicking] & {
 
@@ -29,7 +37,13 @@
 .o-mail-NotificationItem-badge {
     padding: 3px 6px !important;
     &.o-discuss-badge:not(.o-important) {
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085:addons/mail/static/src/core/public_web/notification_item.css
         --o-discuss-badge-bg: var(--mail-Notification-badgeMutedBg, var(--gray-500));
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f:addons/mail/static/src/core/public_web/notification_item.scss
+        --o-discuss-badge-bg: #{var(--mail-Notification-badgeMutedBg, $gray-600)};
+=======
+        --o-discuss-badge-bg: #{var(--mail-Notification-badgeMutedBg, $gray-500)};
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb:addons/mail/static/src/core/public_web/notification_item.scss
     }
 }
 

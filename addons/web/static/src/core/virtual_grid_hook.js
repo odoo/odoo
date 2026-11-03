@@ -1,4 +1,4 @@
-import { computed, signal, types as t, useEffect, useListener } from "@odoo/owl";
+import { computed, signal, types as t, useListener } from "@odoo/owl";
 import { useThrottleForAnimation } from "@web/core/utils/timing";
 
 /**
@@ -108,23 +108,11 @@ export function useVirtualGrid({
     }
 
     /**
-     * @param {HTMLElement} el
+     * @param {Event & { currentTarget: HTMLElement }} ev
      */
-    function onScroll(el) {
-        scrollLeft.set(el.scrollLeft);
-        scrollTop.set(el.scrollTop);
-    }
-
-    function onScrollableChange() {
-        const el = scrollableRef();
-        if (!el) {
-            return;
-        }
-        // The scrollable element can be replaced (or re-attached): start from
-        // its actual scroll position. Scrolling it is up to its owner, which
-        // will trigger a "scroll" event.
-        scrollLeft.set(el.scrollLeft);
-        scrollTop.set(el.scrollTop);
+    function onScroll(ev) {
+        scrollLeft.set(ev.currentTarget.scrollLeft);
+        scrollTop.set(ev.currentTarget.scrollTop);
     }
 
     bufferCoef ||= DEFAULT_BUFFER_COEFFICIENT;
@@ -169,8 +157,7 @@ export function useVirtualGrid({
     const scrollLeft = signal(initialScroll?.left || 0);
     const scrollTop = signal(initialScroll?.top || 0);
 
-    useEffect(onScrollableChange);
-    useListener(scrollableRef, "scroll", (ev) => onScroll(ev.currentTarget));
+    useListener(scrollableRef, "scroll", useThrottleForAnimation(onScroll));
     useListener(window, "resize", useThrottleForAnimation(onResize));
 
     return {

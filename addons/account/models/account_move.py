@@ -816,7 +816,6 @@ class AccountMove(models.Model):
     # used in <account.journal>._query_has_sequence_holes
     _made_gaps = models.Index('(journal_id, state, payment_state, move_type, date) WHERE (made_sequence_gap IS TRUE)')
     _duplicate_bills_idx = models.Index("(ref) WHERE (move_type IN ('in_invoice', 'in_refund', 'in_receipt'))")
-    _duplicate_invoices_idx = models.Index("(commercial_partner_id, invoice_date) WHERE (move_type IN ('out_invoice', 'out_refund', 'out_receipt', 'in_invoice', 'in_refund', 'in_receipt'))")
     _account_move_sanitize_payment_ref_idx = models.Index("USING hash (regexp_replace(COALESCE(payment_reference, ref, ''), '[^a-zA-Z0-9]', '', 'g'))")
 
     _check_document_tax_mode_set = models.Constraint(
@@ -1814,7 +1813,8 @@ class AccountMove(models.Model):
         non_deductible_lines = []
         for line in non_deductible_product_lines:
             percentage = 1 - line.deductible_percentage
-            non_deductible_base_currency = line.currency_id.round(sign * line.price_subtotal * percentage)
+            non_deductible_subtotal = line.currency_id.round(line.price_subtotal * percentage)
+            non_deductible_base_currency = line.company_currency_id.round(sign * non_deductible_subtotal / rate) if rate else 0.0
             non_deductible_lines_base_total_currency += non_deductible_base_currency
 
             non_deductible_lines += [
@@ -1827,7 +1827,6 @@ class AccountMove(models.Model):
                     special_type='non_deductible',
                     tax_ids=line.tax_ids.filtered(lambda tax: tax.amount_type != 'fixed'),
                     currency_id=self.currency_id,
-                    rate=rate,
                 )
             ]
         non_deductible_lines += [
@@ -1839,7 +1838,6 @@ class AccountMove(models.Model):
                 special_mode='total_excluded',
                 special_type=False,
                 currency_id=self.currency_id,
-                rate=rate,
             )
         ]
         return non_deductible_lines
@@ -2231,51 +2229,32 @@ class AccountMove(models.Model):
             move_table_and_alias = SQL("(VALUES %s) AS move(%s)", SQL(', ').join(all_values), column_names)
 
         to_query = self._get_duplicate_ref_sql_conditions(moves, move_table_and_alias)
-        if not to_query:
-            return {}
 
-        # Moves can only be duplicates of moves with a compatible type.
-        duplicate_move_types = {
-            'out_invoice': ('out_invoice', 'out_receipt'),
-            'out_receipt': ('out_invoice', 'out_receipt'),
-            'out_refund': ('out_refund',),
-            'in_invoice': ('in_invoice', 'in_receipt'),
-            'in_receipt': ('in_invoice', 'in_receipt'),
-            'in_refund': ('in_refund',),
-        }
-
-        # Each condition and type group is a separate branch of the UNION ALL: a disjunction
-        # would prevent Postgres from using a precise index for each of its parts.
-        result = self.env.execute_query(SQL(
-            """
-            SELECT move_id, array_agg(DISTINCT duplicate_id)
-              FROM (%s) AS duplicates
-             GROUP BY move_id
-            """,
-            SQL(" UNION ALL ").join(
-                SQL("""
-                    SELECT move.id AS move_id,
-                           duplicate_move.id AS duplicate_id
-                      FROM %(move_table_and_alias)s
-                      JOIN account_move AS duplicate_move
-                        ON move.company_id = duplicate_move.company_id
-                       AND move.id != duplicate_move.id
-                       AND duplicate_move.state IN %(matching_states)s
-                       AND duplicate_move.move_type IN %(move_types)s
-                       AND move.currency_id = duplicate_move.currency_id
-                       AND (%(move_type_sql_condition)s)
-                     WHERE move.id IN %(moves)s
-                    """,
-                    matching_states=tuple(matching_states),
-                    move_types=move_types,
-                    moves=tuple(type_moves.ids or [0]),
-                    move_table_and_alias=move_table_and_alias,
-                    move_type_sql_condition=move_type_sql_condition,
-                )
-                for moves, move_type_sql_condition in to_query
-                for move_types, type_moves in moves.grouped(lambda m: duplicate_move_types[m.move_type]).items()
-            ),
-        ))
+        result = []
+        for moves, move_type_sql_condition in to_query:
+            result.extend(self.env.execute_query(SQL("""
+                SELECT move.id AS move_id,
+                       array_agg(duplicate_move.id) AS duplicate_ids
+                  FROM %(move_table_and_alias)s
+                  JOIN account_move AS duplicate_move
+                    ON move.company_id = duplicate_move.company_id
+                   AND move.id != duplicate_move.id
+                   AND duplicate_move.state IN %(matching_states)s
+                   AND (
+                            move.move_type = duplicate_move.move_type
+                            OR (move.move_type IN ('in_invoice', 'in_receipt') AND duplicate_move.move_type IN ('in_invoice', 'in_receipt'))
+                            OR (move.move_type IN ('out_invoice', 'out_receipt') AND duplicate_move.move_type IN ('out_invoice', 'out_receipt'))
+                       )
+                   AND move.currency_id = duplicate_move.currency_id
+                   AND (%(move_type_sql_condition)s)
+                 WHERE move.id IN %(moves)s
+                 GROUP BY move.id
+                """,
+                matching_states=tuple(matching_states),
+                moves=tuple(moves.ids or [0]),
+                move_table_and_alias=move_table_and_alias,
+                move_type_sql_condition=move_type_sql_condition,
+            )))
         return {
             self.env['account.move'].browse(move_id): self.env['account.move'].browse(duplicate_ids)._filtered_access('read')
             for move_id, duplicate_ids in result
@@ -2283,43 +2262,52 @@ class AccountMove(models.Model):
 
     def _get_duplicate_ref_sql_conditions(self, moves, move_table_and_alias):
         to_query = []
-        out_moves = moves.filtered(lambda m: m.move_type in ('out_invoice', 'out_refund', 'out_receipt') and m.invoice_date)
-        if out_moves_with_partner := out_moves.filtered('commercial_partner_id'):
-            to_query.append((out_moves_with_partner, SQL("""
-                move.commercial_partner_id = duplicate_move.commercial_partner_id
-                AND move.invoice_date = duplicate_move.invoice_date
-                AND move.amount_total = duplicate_move.amount_total
-            """)))
-        if out_moves_without_partner := out_moves.filtered(lambda m: not m.commercial_partner_id):
-            to_query.append((out_moves_without_partner, SQL("""
-                duplicate_move.state = 'draft'
-                AND move.invoice_date = duplicate_move.invoice_date
-                AND move.amount_total = duplicate_move.amount_total
-            """)))
+        out_moves = moves.filtered(lambda m: m.move_type in ('out_invoice', 'out_refund', 'out_receipt'))
+        if out_moves:
+            out_moves_sql_condition = SQL("""
+                move.move_type in ('out_invoice', 'out_refund', 'out_receipt')
+                AND (
+                   move.amount_total = duplicate_move.amount_total
+                   AND move.invoice_date = duplicate_move.invoice_date
+                   AND (
+                      move.commercial_partner_id = duplicate_move.commercial_partner_id
+                      OR (move.commercial_partner_id IS NULL AND duplicate_move.state = 'draft')
+                   )
+                )
+            """)
+            to_query.append((out_moves, out_moves_sql_condition))
 
         in_moves = moves.filtered(lambda m: m.move_type in ('in_invoice', 'in_refund', 'in_receipt'))
-        # case 1: same ref and (no date or same year)
-        if in_moves_with_ref := in_moves.filtered('ref'):
-            to_query.append((in_moves_with_ref, SQL("""
-                move.ref = duplicate_move.ref
+        if in_moves:
+            in_moves_sql_condition = SQL("""
+                move.move_type in ('in_invoice', 'in_refund', 'in_receipt')
+                AND duplicate_move.move_type in ('in_invoice', 'in_refund', 'in_receipt')
                 AND (
-                    move.invoice_date IS NULL
-                    OR duplicate_move.invoice_date IS NULL
-                    OR date_part('year', move.invoice_date) = date_part('year', duplicate_move.invoice_date)
+                   -- case 1: same ref and (no date or same year)
+                     (
+                         move.ref = duplicate_move.ref
+                         AND (
+                             move.invoice_date IS NULL
+                             OR
+                             duplicate_move.invoice_date IS NULL
+                             OR
+                             date_part('year', move.invoice_date) = date_part('year', duplicate_move.invoice_date)
+                         )
+                         AND (
+                             move.commercial_partner_id = duplicate_move.commercial_partner_id
+                             OR (move.commercial_partner_id IS NULL AND duplicate_move.state = 'draft')
+                         )
+                     )
+                     -- case 2: different refs, same partner, amount and date
+                     OR (
+                            move.commercial_partner_id = duplicate_move.commercial_partner_id
+                            AND move.amount_total = duplicate_move.amount_total
+                            AND move.amount_total != 0.0
+                            AND move.invoice_date = duplicate_move.invoice_date
+                   )
                 )
-                AND (
-                    move.commercial_partner_id = duplicate_move.commercial_partner_id
-                    OR (move.commercial_partner_id IS NULL AND duplicate_move.state = 'draft')
-                )
-            """)))
-        # case 2: different refs, same partner, amount and date
-        if in_moves_with_partner_and_date := in_moves.filtered(lambda m: m.commercial_partner_id and m.invoice_date):
-            to_query.append((in_moves_with_partner_and_date, SQL("""
-                move.commercial_partner_id = duplicate_move.commercial_partner_id
-                AND move.invoice_date = duplicate_move.invoice_date
-                AND move.amount_total = duplicate_move.amount_total
-                AND move.amount_total != 0.0
-            """)))
+            """)
+            to_query.append((in_moves, in_moves_sql_condition))
         return to_query
 
     @api.depends('duplicated_ref_ids')
@@ -3705,8 +3693,9 @@ class AccountMove(models.Model):
                     continue
 
                 percentage = (1 - line.deductible_percentage)
-                non_deductible_base_currency = line.currency_id.round(sign * line.price_subtotal * percentage)
-                non_deductible_base = line.company_currency_id.round(non_deductible_base_currency / rate) if rate else 0.0
+                non_deductible_subtotal = line.currency_id.round(line.price_subtotal * percentage)
+                non_deductible_base = line.currency_id.round(sign * non_deductible_subtotal)
+                non_deductible_base_currency = line.company_currency_id.round(sign * non_deductible_subtotal / rate) if rate else 0.0
                 non_deductible_base_total += non_deductible_base
                 non_deductible_base_currency_total += non_deductible_base_currency
 

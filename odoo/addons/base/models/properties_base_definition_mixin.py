@@ -21,7 +21,6 @@ class PropertiesBaseDefinitionMixin(models.AbstractModel):
         compute="_compute_properties_base_definition_id",
         compute_sql="_compute_sql_properties_base_definition_id",
         compute_sudo=True,
-        exportable=False,
     )
 
     def _compute_properties_base_definition_id(self):

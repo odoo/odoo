@@ -608,7 +608,7 @@ class SEOPreview extends Component {
         }
         const urlObj = new URL(this.props.url);
         const hostname = urlObj.hostname;
-        const path = decodeURI(urlObj.pathname);
+        const path = urlObj.pathname;
 
         const segments = path.split("/").filter((segment) => segment);
         // Remove non-readable elements (numeric parts)
@@ -735,7 +735,7 @@ export class TitleDescription extends Component {
     }
 
     get pathname() {
-        return decodeURI(new URL(this.props.url).pathname);
+        return new URL(this.props.url).pathname;
     }
 
     get url() {
@@ -1156,15 +1156,20 @@ export class OptimizeSEODialog extends Component {
             this.canEditSeo = this.data.can_edit_seo;
             this.canEditDescription = this.canEditSeo && "website_meta_description" in this.data;
             this.canEditTitle = this.canEditSeo && "website_meta_title" in this.data;
-            // split URL to only decode the path (not the query string)
-            const { origin, pathname, search, hash } = new URL(path);
-            const decodedPathname = decodeURI(pathname);
             // The URL must not be customizable if it does not contain an editable slug.
             const editableSlugPattern = new RegExp(
                 `.*/(${this.data.seo_name || ""}|${this.data.seo_name_default || ""})-\\d+.*`
             );
             this.canEditUrl =
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
                 this.canEditSeo && Boolean(decodedPathname.match(editableSlugPattern));
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+                this.canEditSeo && Boolean(decodedPathname.match(editableSlugPattern));
+            seoContext.title = this.canEditTitle && this.data.website_meta_title;
+=======
+                this.canEditSeo && Boolean(new URL(path).pathname.match(editableSlugPattern));
+            seoContext.title = this.canEditTitle && this.data.website_meta_title;
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
 
             // If website.page, hide the google preview & tell user his page is currently unindexed
             this.isIndexed = "website_indexed" in this.data ? this.data.website_indexed : true;
@@ -1187,6 +1192,7 @@ export class OptimizeSEODialog extends Component {
             );
             this.defaultTitle = this.getMeta({ name: "default_title" }) || "";
             seoContext.defaultTitle = this.defaultTitle;
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
             // Prefill the title with the one used when none is set.
             seoContext.title = this.canEditTitle
                 ? this.data.website_meta_title || this.defaultTitle
@@ -1195,6 +1201,11 @@ export class OptimizeSEODialog extends Component {
             seoContext.headingIssues = getHeadingIssues(
                 this.pageDocumentElement.querySelector("main")
             );
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+            this.url = origin + decodedPathname + search + hash;
+=======
+            this.url = path;
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
 
             seoContext.metaImage =
                 this.data.website_meta_og_img || this.getMeta({ property: "og:image" });

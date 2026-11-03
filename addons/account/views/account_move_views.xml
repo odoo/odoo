@@ -165,7 +165,7 @@
                     <field name="partner_id" optional="show" readonly="move_type != 'entry'"/>
                     <field name="ref" optional="hide" readonly="False"/>
                     <field name="product_id" readonly="1" optional="hide"/>
-                    <field name="label" optional="show" readonly="1" class="text-nowrap"/>
+                    <field name="label" optional="show" readonly="1"/>
                     <field name="name" optional="hide"/>
                     <field name="analytic_distribution"
                            widget="analytic_distribution"
@@ -436,7 +436,7 @@
                     <field name="move_name" string="Journal Entry" widget="open_move_widget"/>
                     <field name="partner_id" optional="show" readonly="move_type != 'entry'"/>
                     <field name="ref" readonly="False"/>
-                    <field name="label" optional="show" readonly="1" class="text-nowrap"/>
+                    <field name="label" optional="show" readonly="1"/>
                     <field name="name" optional="hide"/>
                     <field name="discount_amount_currency" string="Discount Amount" optional="show" invisible="not discount_amount_currency"/>
                     <field name="residual_at_date" sum="Total Residual at date" string="Residual" readonly="1" invisible="not is_account_reconcile"/>
@@ -1183,7 +1183,7 @@
                                        invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt')"/>
                                 <field name="invoice_date" nolabel="1" options="{'warning': 'future'}"
                                        invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt')"
-                                       required="move_type in ('in_invoice', 'in_refund', 'in_receipt') and invoice_line_ids"
+                                       required="move_type in ('in_invoice', 'in_refund', 'in_receipt')"
                                        readonly="state != 'draft'"/>
 
                                 <field name="date" string="Accounting Date"

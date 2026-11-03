@@ -71,8 +71,16 @@ export class NotificationItem extends Component {
             "o-important": this.props.important,
             "o-interest": this.props.muted === 0,
             "opacity-50": this.props.muted === 2,
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
             "px-1 py-2 gap-1 o-small": this.ui.isSmall(),
             "o-px-1_5 py-1 o-gap-1_5": !this.ui.isSmall(),
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+            "px-1 py-2 gap-1 o-small": this.ui.isSmall,
+            "o-px-1_5 py-1 gap-2": !this.ui.isSmall,
+=======
+            "px-1 py-2 gap-1 o-small": this.ui.isSmall,
+            "o-px-1_5 py-2 gap-2": !this.ui.isSmall,
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
             "o-active": this.props.isActive,
             [this.props.className]: this.props.className,
         };

@@ -435,8 +435,25 @@
             'website/static/tests/builder/**/*',
             ('include', 'website.website_builder_assets'),
             'website/static/tests/mock_server/**/*',
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
             'website/static/tests/*',
             'website/static/tests/mobile/**/*',
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+            'website/static/tests/redirect_field.test.js',
+            'website/static/tests/new_content_systray_item.test.js',
+            'website/static/tests/page_url_field.test.js',
+            'website/static/tests/publish_website_systray_item.test.js',
+            'website/static/tests/website_loader.test.js',
+            'website/static/tests/mobile/navbar.test.js',
+            'website/static/tests/optimize_seo_dialog.test.js',
+=======
+            'website/static/tests/redirect_field.test.js',
+            'website/static/tests/new_content_systray_item.test.js',
+            'website/static/tests/page_url_field.test.js',
+            'website/static/tests/publish_website_systray_item.test.js',
+            'website/static/tests/website_loader.test.js',
+            'website/static/tests/mobile/navbar.test.js',
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
         ],
         'web.assets_unit_tests_setup': [
             'html_builder/static/src/utils/scrolling.js',

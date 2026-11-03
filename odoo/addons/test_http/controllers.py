@@ -44,7 +44,46 @@ class TestHttp(http.Controller):
     def greeting_none(self):
         return "Tek'ma'te"
 
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
     @http.route('/test_http/greeting-public', type='http', auth='public', replica=_readonly)
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+    @http.route('/test_http/greeting-stream', type='http', auth='none')
+    def greeting_stream(self):
+        def stream():
+            yield b''
+            yield b"Tek'"
+            yield b"ma'te"
+        return http.Response(stream())
+
+    @http.route('/test_http/greeting-call-on-close', type='http', auth='none')
+    def greeting_call_on_close(self):
+        def stream():
+            yield b"Tek'"
+            yield b"ma'te"
+        response = http.Response(stream())
+        response.call_on_close(lambda: _logger.info("call_on_close"))
+        return response
+
+    @http.route('/test_http/greeting-iter-not-body', type='http', auth='none')
+    def greeting_iter_not_body(self):
+        class Body:
+            # iter(body) is a new generator object, not body itself
+            def __iter__(self):
+                yield b"Tek'"
+                yield b"ma'te"
+
+            def close(self):
+                _logger.info("close")
+
+        return http.Response(
+            Body(),
+            direct_passthrough=True,  # skip werkzeug wrapping which has its own close() logic
+        )
+
+    @http.route('/test_http/greeting-public', type='http', auth='public', readonly=_readonly)
+=======
+    @http.route('/test_http/greeting-public', type='http', auth='public', readonly=_readonly)
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
     def greeting_public(self, readonly=True):
         assert self.env.user, "ORM should be initialized"
         assert self.env.cr.readonly == str2bool(readonly)

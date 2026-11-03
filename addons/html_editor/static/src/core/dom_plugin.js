@@ -330,9 +330,624 @@ export class DomPlugin extends Plugin {
         const insertedNodes = this.onContentInserted(observer);
         observer.disconnect();
 
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
         // Move selection
         this.moveSelectionAfterInsertion(insertedNodes);
         return insertedNodes;
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        const allInsertedNodes = [];
+        // In case the html inserted starts with a list and will be inserted within
+        // a list, unwrap the list elements from the list.
+        const hasSingleChild = nodeSize(container) === 1;
+        const closestList = (node) => {
+            if (isBlock(node)) {
+                return node && isListItemElement(node);
+            }
+            return closestList(node.parentElement);
+        };
+
+        if (closestList(selection.anchorNode) && isListElement(container.firstChild)) {
+            unwrapContents(container.firstChild);
+        }
+        // Similarly if the html inserted ends with a list.
+        if (
+            closestList(selection.focusNode) &&
+            isListElement(container.lastChild) &&
+            !hasSingleChild
+        ) {
+            unwrapContents(container.lastChild);
+        }
+
+        startNode = startNode || this.dependencies.selection.getEditableSelection().anchorNode;
+
+        const shouldUnwrap = (node) =>
+            (isParagraphRelatedElement(node) || isListItemElement(node)) &&
+            !isEmptyBlock(block) &&
+            !isEmptyBlock(node) &&
+            isContentEditable(block) &&
+            (isContentEditable(node) ||
+                (!node.isConnected && !closestElement(node, "[contenteditable]"))) &&
+            !this.dependencies.split.isUnsplittable(node) &&
+            (node.nodeName === block.nodeName ||
+                (this.dependencies.baseContainer.isCandidateForBaseContainer(node) &&
+                    this.dependencies.baseContainer.isCandidateForBaseContainer(block)) ||
+                block.nodeName === "PRE" ||
+                (block.nodeName === "DIV" && this.dependencies.split.isUnsplittable(block))) &&
+            // If the selection anchorNode is the editable itself, the content
+            // should not be unwrapped.
+            !this.isEditionBoundary(selection.anchorNode);
+
+        // Empty block must contain a br element to allow cursor placement.
+        const firstLeafNode = firstLeaf(container);
+        if (
+            isBlock(firstLeafNode) &&
+            !(closestElement(firstLeafNode, "[contenteditable]")?.contentEditable === "false")
+        ) {
+            fillEmpty(firstLeafNode);
+        }
+        const lastLeafNode = lastLeaf(container);
+        if (
+            isBlock(lastLeafNode) &&
+            !(closestElement(lastLeafNode, "[contenteditable]")?.contentEditable === "false")
+        ) {
+            fillEmpty(lastLeafNode);
+        }
+
+        // In case the html inserted is all contained in a single root <p> or <li>
+        // tag, we take the all content of the <p> or <li> and avoid inserting the
+        // <p> or <li>.
+        if (
+            container.childElementCount === 1 &&
+            (this.dependencies.baseContainer.isCandidateForBaseContainer(container.firstChild) ||
+                shouldUnwrap(container.firstChild))
+        ) {
+            const nodeToUnwrap = container.firstElementChild;
+            container.replaceChildren(...childNodes(nodeToUnwrap));
+        } else if (container.childElementCount > 1) {
+            const isSelectionAtStart =
+                firstLeaf(block) === firstLeaf(selection.anchorNode) &&
+                selection.anchorOffset === 0;
+            const isSelectionAtEnd =
+                lastLeaf(block) === selection.focusNode &&
+                selection.focusOffset === nodeSize(selection.focusNode);
+            // Grab the content of the first child block and isolate it.
+            if (shouldUnwrap(container.firstChild) && !isSelectionAtStart) {
+                // Unwrap the deepest nested first <li> element in the
+                // container to extract and paste the text content of the list.
+                if (isListItemElement(container.firstChild)) {
+                    const deepestBlock = closestBlock(firstLeaf(container.firstChild));
+                    this.dependencies.split.splitAroundUntil(deepestBlock, container.firstChild);
+                    container.firstElementChild.replaceChildren(...childNodes(deepestBlock));
+                }
+                containerFirstChild.replaceChildren(...childNodes(container.firstElementChild));
+                container.firstElementChild.remove();
+            }
+            // Grab the content of the last child block and isolate it.
+            if (shouldUnwrap(container.lastChild) && !isSelectionAtEnd) {
+                // Unwrap the deepest nested last <li> element in the container
+                // to extract and paste the text content of the list.
+                if (isListItemElement(container.lastChild)) {
+                    const deepestBlock = closestBlock(lastLeaf(container.lastChild));
+                    this.dependencies.split.splitAroundUntil(deepestBlock, container.lastChild);
+                    container.lastElementChild.replaceChildren(...childNodes(deepestBlock));
+                }
+                containerLastChild.replaceChildren(...childNodes(container.lastElementChild));
+                container.lastElementChild.remove();
+            }
+        }
+
+        const textNode = this.document.createTextNode("");
+        if (startNode.nodeType === Node.ELEMENT_NODE) {
+            if (selection.anchorOffset === 0) {
+                if (isSelfClosingElement(startNode)) {
+                    startNode.parentNode.insertBefore(textNode, startNode);
+                } else {
+                    startNode.prepend(textNode);
+                }
+                startNode = textNode;
+                allInsertedNodes.push(textNode);
+            } else {
+                startNode = childNodes(startNode).at(selection.anchorOffset - 1);
+            }
+        }
+
+        // If we have isolated block content, first we split the current focus
+        // element if it's a block then we insert the content in the right places.
+        let currentNode = startNode;
+        const _insertAt = (reference, nodes, insertBefore) => {
+            for (const child of insertBefore ? nodes.reverse() : nodes) {
+                reference[insertBefore ? "before" : "after"](child);
+                reference = child;
+            }
+        };
+        const lastInsertedNodes = childNodes(containerLastChild);
+        if (containerLastChild.hasChildNodes()) {
+            const toInsert = childNodes(containerLastChild); // Prevent mutation
+            _insertAt(currentNode, [...toInsert], insertBefore);
+            currentNode = insertBefore ? toInsert[0] : currentNode;
+            toInsert[toInsert.length - 1];
+        }
+        const firstInsertedNodes = childNodes(containerFirstChild);
+        if (containerFirstChild.hasChildNodes()) {
+            const toInsert = childNodes(containerFirstChild); // Prevent mutation
+            _insertAt(currentNode, [...toInsert], insertBefore);
+            currentNode = toInsert[toInsert.length - 1];
+            insertBefore = false;
+        }
+        allInsertedNodes.push(...firstInsertedNodes);
+
+        // If all the Html have been isolated, We force a split of the parent element
+        // to have the need new line in the final result
+        if (!container.hasChildNodes()) {
+            if (this.dependencies.split.isUnsplittable(closestBlock(currentNode.nextSibling))) {
+                this.dependencies.lineBreak.insertLineBreakNode({
+                    targetNode: currentNode.nextSibling,
+                    targetOffset: 0,
+                });
+            } else {
+                // If we arrive here, the o_enter index should always be 0.
+                const parent = currentNode.nextSibling.parentElement;
+                const index = childNodes(parent).indexOf(currentNode.nextSibling);
+                this.dependencies.split.splitBlockNode({
+                    targetNode: parent,
+                    targetOffset: index,
+                });
+            }
+        }
+
+        let nodeToInsert;
+        let doesCurrentNodeAllowsP = allowsParagraphRelatedElements(currentNode);
+        const candidatesForRemoval = [];
+        const insertedNodes = [];
+        while ((nodeToInsert = container.firstChild)) {
+            if (isBlock(nodeToInsert) && !doesCurrentNodeAllowsP) {
+                // Split blocks at the edges if inserting new blocks (preventing
+                // <p><p>text</p></p> or <li><li>text</li></li> scenarios).
+                while (
+                    !this.isEditionBoundary(currentNode) &&
+                    (!allowsParagraphRelatedElements(currentNode.parentElement) ||
+                        (isListItemElement(currentNode.parentElement) &&
+                            !this.dependencies.split.isUnsplittable(nodeToInsert)))
+                ) {
+                    if (this.dependencies.split.isUnsplittable(currentNode.parentElement)) {
+                        // If we have to insert an unsplittable element, we cannot afford to
+                        // unwrap it we need to search for a more suitable spot to put it
+                        if (this.dependencies.split.isUnsplittable(nodeToInsert)) {
+                            if (this.isEditionBoundary(currentNode.parentElement)) {
+                                break;
+                            }
+                            currentNode = currentNode.parentElement;
+                            doesCurrentNodeAllowsP = allowsParagraphRelatedElements(currentNode);
+                            continue;
+                        } else {
+                            makeContentsInline(container);
+                            nodeToInsert = container.firstChild;
+                            break;
+                        }
+                    }
+                    let offset = childNodeIndex(currentNode);
+                    if (!insertBefore) {
+                        offset += 1;
+                    }
+                    if (
+                        (offset === 1 && !insertBefore) ||
+                        (offset && isVisible(currentNode?.previousSibling))
+                    ) {
+                        const [left, right] = this.dependencies.split.splitElement(
+                            currentNode.parentElement,
+                            offset
+                        );
+                        currentNode = insertBefore ? right : left;
+                        const otherNode = insertBefore ? left : right;
+                        if (isBlock(otherNode)) {
+                            fillShrunkPhrasingParent(otherNode);
+                        }
+                        // After the content insertion, the right-part of a
+                        // split is evaluated for removal.
+                        candidatesForRemoval.push(right);
+                    } else {
+                        if (isBlock(currentNode)) {
+                            fillShrunkPhrasingParent(currentNode);
+                        }
+                        currentNode = currentNode.parentElement;
+                    }
+                    doesCurrentNodeAllowsP = allowsParagraphRelatedElements(currentNode);
+                }
+                if (
+                    isListItemElement(currentNode.parentElement) &&
+                    isBlock(nodeToInsert) &&
+                    this.dependencies.split.isUnsplittable(nodeToInsert)
+                ) {
+                    const br = this.document.createElement("br");
+                    currentNode[
+                        isEmptyBlock(currentNode) || !isTangible(currentNode) ? "before" : "after"
+                    ](br);
+                }
+            }
+            // Ensure that all adjacent paragraph elements are converted to
+            // <li> when inserting in a list.
+            const block = closestBlock(currentNode);
+            nodeToInsert = this.processThrough("node_to_insert_processors", nodeToInsert, block);
+            if (insertBefore) {
+                currentNode.before(nodeToInsert);
+                insertBefore = false;
+            } else {
+                currentNode.after(nodeToInsert);
+            }
+            allInsertedNodes.push(nodeToInsert);
+            insertedNodes.push(nodeToInsert);
+            if (currentNode.tagName !== "BR" && isShrunkBlock(currentNode)) {
+                currentNode.remove();
+            }
+            currentNode = nodeToInsert;
+        }
+        // Remove the empty text node created earlier
+        textNode.remove();
+        allInsertedNodes.push(...lastInsertedNodes);
+        this.trigger("on_inserted_handlers", allInsertedNodes);
+        let insertedNodesParents = getConnectedParents(allInsertedNodes);
+        for (const parent of insertedNodesParents) {
+            if (
+                !this.areInlinesAllowedAtRoot(parent) &&
+                this.isEditionBoundary(parent) &&
+                allowsParagraphRelatedElements(parent) &&
+                !isPhrasingContent(parent)
+            ) {
+                // Ensure that edition boundaries do not have inline content.
+                this.wrapInlinesInBlocks(parent, {
+                    baseContainerNodeName: this.dependencies.baseContainer.getDefaultNodeName(),
+                });
+            }
+        }
+        insertedNodesParents = getConnectedParents(allInsertedNodes);
+        for (const parent of insertedNodesParents) {
+            if (
+                !isProtecting(parent) &&
+                !(isProtected(parent) && !isUnprotecting(parent)) &&
+                parent.isContentEditable
+            ) {
+                cleanTrailingBR(parent);
+            }
+        }
+        for (const candidateForRemoval of candidatesForRemoval) {
+            if (
+                candidateForRemoval.isConnected &&
+                (isParagraphRelatedElement(candidateForRemoval) ||
+                    isListItemElement(candidateForRemoval)) &&
+                candidateForRemoval.parentElement.isContentEditable &&
+                isEmptyBlock(candidateForRemoval)
+            ) {
+                candidateForRemoval.remove();
+            }
+        }
+        const lastInsertedNode = allInsertedNodes.findLast((node) => node.isConnected);
+        if (!lastInsertedNode) {
+            return;
+        }
+        let lastPosition =
+            isParagraphRelatedElement(lastInsertedNode) ||
+            isListItemElement(lastInsertedNode) ||
+            isListElement(lastInsertedNode)
+                ? rightPos(lastLeaf(lastInsertedNode))
+                : rightPos(lastInsertedNode);
+        lastPosition = normalizeCursorPosition(lastPosition[0], lastPosition[1], "right");
+
+        if (!this.config.allowInlineAtRoot && this.isEditionBoundary(lastPosition[0])) {
+            // Correct the position if it happens to be in the editable root.
+            lastPosition = getDeepestEditablePosition(...lastPosition);
+        }
+        this.dependencies.selection.setSelection(
+            { anchorNode: lastPosition[0], anchorOffset: lastPosition[1] },
+            { normalize: false }
+        );
+        return firstInsertedNodes.concat(insertedNodes).concat(lastInsertedNodes);
+=======
+        const allInsertedNodes = [];
+        // In case the html inserted starts with a list and will be inserted within
+        // a list, unwrap the list elements from the list.
+        const hasSingleChild = nodeSize(container) === 1;
+        const closestList = (node) => {
+            if (isBlock(node)) {
+                return node && isListItemElement(node);
+            }
+            return closestList(node.parentElement);
+        };
+
+        if (closestList(selection.anchorNode) && isListElement(container.firstChild)) {
+            unwrapContents(container.firstChild);
+        }
+        // Similarly if the html inserted ends with a list.
+        if (
+            closestList(selection.focusNode) &&
+            isListElement(container.lastChild) &&
+            !hasSingleChild
+        ) {
+            unwrapContents(container.lastChild);
+        }
+
+        startNode = startNode || this.dependencies.selection.getEditableSelection().anchorNode;
+
+        const shouldUnwrap = (node) =>
+            (isParagraphRelatedElement(node) || isListItemElement(node)) &&
+            !isEmptyBlock(block) &&
+            !isEmptyBlock(node) &&
+            isContentEditable(block) &&
+            (isContentEditable(node) ||
+                (!node.isConnected && !closestElement(node, "[contenteditable]"))) &&
+            !this.dependencies.split.isUnsplittable(node) &&
+            (node.nodeName === block.nodeName ||
+                (this.dependencies.baseContainer.isCandidateForBaseContainer(node) &&
+                    this.dependencies.baseContainer.isCandidateForBaseContainer(block)) ||
+                block.nodeName === "PRE" ||
+                (block.nodeName === "DIV" && this.dependencies.split.isUnsplittable(block))) &&
+            // If the selection anchorNode is the editable itself, the content
+            // should not be unwrapped.
+            !this.isEditionBoundary(selection.anchorNode);
+
+        // Empty block must contain a br element to allow cursor placement.
+        const firstLeafNode = firstLeaf(container);
+        if (
+            isBlock(firstLeafNode) &&
+            !(closestElement(firstLeafNode, "[contenteditable]")?.contentEditable === "false")
+        ) {
+            fillEmpty(firstLeafNode);
+        }
+        const lastLeafNode = lastLeaf(container);
+        if (
+            isBlock(lastLeafNode) &&
+            !(closestElement(lastLeafNode, "[contenteditable]")?.contentEditable === "false")
+        ) {
+            fillEmpty(lastLeafNode);
+        }
+
+        // In case the html inserted is all contained in a single root <p> or <li>
+        // tag, we take the all content of the <p> or <li> and avoid inserting the
+        // <p> or <li>.
+        if (
+            container.childElementCount === 1 &&
+            (this.dependencies.baseContainer.isCandidateForBaseContainer(container.firstChild) ||
+                shouldUnwrap(container.firstChild))
+        ) {
+            const nodeToUnwrap = container.firstElementChild;
+            container.replaceChildren(...childNodes(nodeToUnwrap));
+        } else if (container.childElementCount > 1) {
+            const isSelectionAtStart =
+                firstLeaf(block) === selection.anchorNode && selection.anchorOffset === 0;
+            const isSelectionAtEnd =
+                lastLeaf(block) === selection.focusNode &&
+                selection.focusOffset === nodeSize(selection.focusNode);
+            // Grab the content of the first child block and isolate it.
+            if (shouldUnwrap(container.firstChild) && !isSelectionAtStart) {
+                // Unwrap the deepest nested first <li> element in the
+                // container to extract and paste the text content of the list.
+                if (isListItemElement(container.firstChild)) {
+                    const deepestBlock = closestBlock(firstLeaf(container.firstChild));
+                    this.dependencies.split.splitAroundUntil(deepestBlock, container.firstChild);
+                    container.firstElementChild.replaceChildren(...childNodes(deepestBlock));
+                }
+                containerFirstChild.replaceChildren(...childNodes(container.firstElementChild));
+                container.firstElementChild.remove();
+            }
+            // Grab the content of the last child block and isolate it.
+            if (shouldUnwrap(container.lastChild) && !isSelectionAtEnd) {
+                // Unwrap the deepest nested last <li> element in the container
+                // to extract and paste the text content of the list.
+                if (isListItemElement(container.lastChild)) {
+                    const deepestBlock = closestBlock(lastLeaf(container.lastChild));
+                    this.dependencies.split.splitAroundUntil(deepestBlock, container.lastChild);
+                    container.lastElementChild.replaceChildren(...childNodes(deepestBlock));
+                }
+                containerLastChild.replaceChildren(...childNodes(container.lastElementChild));
+                container.lastElementChild.remove();
+            }
+        }
+
+        const textNode = this.document.createTextNode("");
+        if (startNode.nodeType === Node.ELEMENT_NODE) {
+            if (selection.anchorOffset === 0) {
+                if (isSelfClosingElement(startNode)) {
+                    startNode.parentNode.insertBefore(textNode, startNode);
+                } else {
+                    startNode.prepend(textNode);
+                }
+                startNode = textNode;
+                allInsertedNodes.push(textNode);
+            } else {
+                startNode = childNodes(startNode).at(selection.anchorOffset - 1);
+            }
+        }
+
+        // If we have isolated block content, first we split the current focus
+        // element if it's a block then we insert the content in the right places.
+        let currentNode = startNode;
+        const _insertAt = (reference, nodes, insertBefore) => {
+            for (const child of insertBefore ? nodes.reverse() : nodes) {
+                reference[insertBefore ? "before" : "after"](child);
+                reference = child;
+            }
+        };
+        const lastInsertedNodes = childNodes(containerLastChild);
+        if (containerLastChild.hasChildNodes()) {
+            const toInsert = childNodes(containerLastChild); // Prevent mutation
+            _insertAt(currentNode, [...toInsert], insertBefore);
+            currentNode = insertBefore ? toInsert[0] : currentNode;
+            toInsert[toInsert.length - 1];
+        }
+        const firstInsertedNodes = childNodes(containerFirstChild);
+        if (containerFirstChild.hasChildNodes()) {
+            const toInsert = childNodes(containerFirstChild); // Prevent mutation
+            _insertAt(currentNode, [...toInsert], insertBefore);
+            currentNode = toInsert[toInsert.length - 1];
+            insertBefore = false;
+        }
+        allInsertedNodes.push(...firstInsertedNodes);
+
+        // If all the Html have been isolated, We force a split of the parent element
+        // to have the need new line in the final result
+        if (!container.hasChildNodes()) {
+            if (this.dependencies.split.isUnsplittable(closestBlock(currentNode.nextSibling))) {
+                this.dependencies.lineBreak.insertLineBreakNode({
+                    targetNode: currentNode.nextSibling,
+                    targetOffset: 0,
+                });
+            } else {
+                // If we arrive here, the o_enter index should always be 0.
+                const parent = currentNode.nextSibling.parentElement;
+                const index = childNodes(parent).indexOf(currentNode.nextSibling);
+                this.dependencies.split.splitBlockNode({
+                    targetNode: parent,
+                    targetOffset: index,
+                });
+            }
+        }
+
+        let nodeToInsert;
+        let doesCurrentNodeAllowsP = allowsParagraphRelatedElements(currentNode);
+        const candidatesForRemoval = [];
+        const insertedNodes = [];
+        while ((nodeToInsert = container.firstChild)) {
+            if (isBlock(nodeToInsert) && !doesCurrentNodeAllowsP) {
+                // Split blocks at the edges if inserting new blocks (preventing
+                // <p><p>text</p></p> or <li><li>text</li></li> scenarios).
+                while (
+                    !this.isEditionBoundary(currentNode) &&
+                    (!allowsParagraphRelatedElements(currentNode.parentElement) ||
+                        (isListItemElement(currentNode.parentElement) &&
+                            !this.dependencies.split.isUnsplittable(nodeToInsert)))
+                ) {
+                    if (this.dependencies.split.isUnsplittable(currentNode.parentElement)) {
+                        // If we have to insert an unsplittable element, we cannot afford to
+                        // unwrap it we need to search for a more suitable spot to put it
+                        if (this.dependencies.split.isUnsplittable(nodeToInsert)) {
+                            if (this.isEditionBoundary(currentNode.parentElement)) {
+                                break;
+                            }
+                            currentNode = currentNode.parentElement;
+                            doesCurrentNodeAllowsP = allowsParagraphRelatedElements(currentNode);
+                            continue;
+                        } else {
+                            makeContentsInline(container);
+                            nodeToInsert = container.firstChild;
+                            break;
+                        }
+                    }
+                    let offset = childNodeIndex(currentNode);
+                    if (!insertBefore) {
+                        offset += 1;
+                    }
+                    if (
+                        (offset === 1 && !insertBefore) ||
+                        (offset && isVisible(currentNode?.previousSibling))
+                    ) {
+                        const [left, right] = this.dependencies.split.splitElement(
+                            currentNode.parentElement,
+                            offset
+                        );
+                        currentNode = insertBefore ? right : left;
+                        const otherNode = insertBefore ? left : right;
+                        if (isBlock(otherNode)) {
+                            fillShrunkPhrasingParent(otherNode);
+                        }
+                        // After the content insertion, the right-part of a
+                        // split is evaluated for removal.
+                        candidatesForRemoval.push(right);
+                    } else {
+                        if (isBlock(currentNode)) {
+                            fillShrunkPhrasingParent(currentNode);
+                        }
+                        currentNode = currentNode.parentElement;
+                    }
+                    doesCurrentNodeAllowsP = allowsParagraphRelatedElements(currentNode);
+                }
+                if (
+                    isListItemElement(currentNode.parentElement) &&
+                    isBlock(nodeToInsert) &&
+                    this.dependencies.split.isUnsplittable(nodeToInsert)
+                ) {
+                    const br = this.document.createElement("br");
+                    currentNode[
+                        isEmptyBlock(currentNode) || !isTangible(currentNode) ? "before" : "after"
+                    ](br);
+                }
+            }
+            // Ensure that all adjacent paragraph elements are converted to
+            // <li> when inserting in a list.
+            const block = closestBlock(currentNode);
+            nodeToInsert = this.processThrough("node_to_insert_processors", nodeToInsert, block);
+            if (insertBefore) {
+                currentNode.before(nodeToInsert);
+                insertBefore = false;
+            } else {
+                currentNode.after(nodeToInsert);
+            }
+            allInsertedNodes.push(nodeToInsert);
+            insertedNodes.push(nodeToInsert);
+            if (currentNode.tagName !== "BR" && isShrunkBlock(currentNode)) {
+                currentNode.remove();
+            }
+            currentNode = nodeToInsert;
+        }
+        // Remove the empty text node created earlier
+        textNode.remove();
+        allInsertedNodes.push(...lastInsertedNodes);
+        this.trigger("on_inserted_handlers", allInsertedNodes);
+        let insertedNodesParents = getConnectedParents(allInsertedNodes);
+        for (const parent of insertedNodesParents) {
+            if (
+                !this.areInlinesAllowedAtRoot(parent) &&
+                this.isEditionBoundary(parent) &&
+                allowsParagraphRelatedElements(parent) &&
+                !isPhrasingContent(parent)
+            ) {
+                // Ensure that edition boundaries do not have inline content.
+                this.wrapInlinesInBlocks(parent, {
+                    baseContainerNodeName: this.dependencies.baseContainer.getDefaultNodeName(),
+                });
+            }
+        }
+        insertedNodesParents = getConnectedParents(allInsertedNodes);
+        for (const parent of insertedNodesParents) {
+            if (
+                !isProtecting(parent) &&
+                !(isProtected(parent) && !isUnprotecting(parent)) &&
+                parent.isContentEditable
+            ) {
+                cleanTrailingBR(parent);
+            }
+        }
+        for (const candidateForRemoval of candidatesForRemoval) {
+            if (
+                candidateForRemoval.isConnected &&
+                (isParagraphRelatedElement(candidateForRemoval) ||
+                    isListItemElement(candidateForRemoval)) &&
+                candidateForRemoval.parentElement.isContentEditable &&
+                isEmptyBlock(candidateForRemoval)
+            ) {
+                candidateForRemoval.remove();
+            }
+        }
+        const lastInsertedNode = allInsertedNodes.findLast((node) => node.isConnected);
+        if (!lastInsertedNode) {
+            return;
+        }
+        let lastPosition =
+            isParagraphRelatedElement(lastInsertedNode) ||
+            isListItemElement(lastInsertedNode) ||
+            isListElement(lastInsertedNode)
+                ? rightPos(lastLeaf(lastInsertedNode))
+                : rightPos(lastInsertedNode);
+        lastPosition = normalizeCursorPosition(lastPosition[0], lastPosition[1], "right");
+
+        if (!this.config.allowInlineAtRoot && this.isEditionBoundary(lastPosition[0])) {
+            // Correct the position if it happens to be in the editable root.
+            lastPosition = getDeepestEditablePosition(...lastPosition);
+        }
+        this.dependencies.selection.setSelection(
+            { anchorNode: lastPosition[0], anchorOffset: lastPosition[1] },
+            { normalize: false }
+        );
+        return firstInsertedNodes.concat(insertedNodes).concat(lastInsertedNodes);
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
     }
 
     /**

@@ -13,7 +13,19 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockTimeZone } from "@odoo/hoot-mock";
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
 import { contains, onRpc, pagerNext, pagerPrevious } from "@web/../tests/web_test_helpers";
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+import {
+    makeServerError,
+    onRpc,
+    pagerNext,
+    pagerPrevious,
+    serverState,
+} from "@web/../tests/web_test_helpers";
+=======
+import { onRpc, pagerNext, pagerPrevious } from "@web/../tests/web_test_helpers";
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
 
 describe.current.tags("desktop");
 defineMailModels();

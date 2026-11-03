@@ -521,7 +521,59 @@
                     /* to define the distance between panel and content */
                     margin-top: 0;
 
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085:addons/web/static/src/views/form/form_controller.css
                     /* Full width on first x2many or on second x2many if first is invisible */
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f:addons/web/static/src/views/form/form_controller.scss
+                    // These elements will appear attached to the tabs
+                    &.o_field_html {
+                        .note-editor.panel {
+                            border: none;
+                        }
+
+                        .note-editing-area {
+                            padding: $card-spacer-y $card-spacer-x;
+                            @include o-form-sheet-inner-left-padding;
+                            @include o-form-sheet-inner-right-padding;
+                        }
+
+                        .note-editable.panel-body {
+                            padding: 0;
+                        }
+
+                        // If immediatly followed by an .clearfix element, the note-editor it's the 'only'
+                        // tab's element. Reset margins to push the bar at the bottom.
+                        + .clearfix:last-child {
+                            margin-bottom: -$o-horizontal-padding - $o-sheet-vpadding - $o-form-spacing-unit;
+                        }
+                    }
+
+                    // Full width on first x2many or on second x2many if first is invisible
+=======
+                    // These elements will appear attached to the tabs
+                    &.o_field_html {
+                        .note-editor.panel {
+                            border: none;
+                        }
+
+                        .note-editing-area, .o_readonly {
+                            padding: $card-spacer-y $card-spacer-x;
+                            @include o-form-sheet-inner-left-padding;
+                            @include o-form-sheet-inner-right-padding;
+                        }
+
+                        .note-editable.panel-body {
+                            padding: 0;
+                        }
+
+                        // If immediatly followed by an .clearfix element, the note-editor it's the 'only'
+                        // tab's element. Reset margins to push the bar at the bottom.
+                        + .clearfix:last-child {
+                            margin-bottom: -$o-horizontal-padding - $o-sheet-vpadding - $o-form-spacing-unit;
+                        }
+                    }
+
+                    // Full width on first x2many or on second x2many if first is invisible
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb:addons/web/static/src/views/form/form_controller.scss
                     &:not(.o_group), &.o_invisible_modifier {
                         .o_field_x2many.o_field_x2many_list .o_list_renderer {
                             @media screen {

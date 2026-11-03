@@ -11,8 +11,19 @@ class TestEmployee(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
         cls.company = cls.env.ref('base.test_company')
         cls.company.country_id = cls.env.ref('base.us')
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        cls.company = cls.env['res.company'].create({
+            'name': 'Test Company',
+            'tz': 'UTC',
+        })
+=======
+        cls.company = cls.env['res.company'].create({
+            'name': 'Test Company',
+        })
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
         cls.global_leave = cls.env['resource.calendar.leaves'].create({
             'name': 'Test Global Leave',
             'date_from': '2020-01-01 00:00:00',

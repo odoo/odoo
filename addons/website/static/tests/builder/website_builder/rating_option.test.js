@@ -51,6 +51,7 @@ test("custom icons are preserved after score change", async () => {
     await contains("[data-action-id='activeIconsNumber'] input").edit("4");
     expect(":iframe .s_rating_active_icons i").toHaveCount(4);
     expect(":iframe .s_rating_active_icons i").toHaveAttribute("data-icon", "favorite");
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
     expect(":iframe .s_rating_inactive_icons i").toHaveAttribute("data-icon", "star");
 });
 
@@ -103,4 +104,11 @@ test("clicking the icon of the current score sets the score to 0", async () => {
     expect(":iframe .s_rating_icons").toHaveAttribute("aria-label", "3 out of 5 stars");
     expect(":iframe .s_rating_active_icons i").toHaveCount(3);
     expect("[data-action-id='activeIconsNumber'] input").toHaveValue(3);
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+    expect(":iframe .s_rating_active_icons i:not(.oi-filled)").toHaveCount(4);
+    expect(":iframe .s_rating_inactive_icons i").toHaveAttribute("data-icon", "favorite");
+    expect(":iframe .s_rating_inactive_icons i.oi-filled").toHaveCount(1);
+=======
+    expect(":iframe .s_rating_inactive_icons i").toHaveAttribute("data-icon", "star");
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
 });

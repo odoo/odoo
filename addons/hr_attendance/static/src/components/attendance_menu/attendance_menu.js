@@ -99,7 +99,7 @@ export class ActivityMenu extends Component {
 
     _searchReadEmployeeFill(employee) {
         this.state.employee = employee || null;
-        if (!employee?.id && !employee?.name) {
+        if (!employee?.id) {
             this.state.isDisplayed = false;
             this.state.attendances = [];
             this.state.activeAttendance = null;

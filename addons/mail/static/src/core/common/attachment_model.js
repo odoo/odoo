@@ -121,9 +121,22 @@ export class Attachment extends FileModelMixin(Record) {
     }
 
     get isDeletable() {
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
         if (this.message_ids.length && this.store.self_user?.share !== false) {
             return this.message_ids.some((m) => m.editable);
         }
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        if (this.message && this.store.self_user?.share !== false) {
+            return this.message.editable;
+        }
+        if (this.thread?.hasWriteAccess === false) {
+            return Boolean(this.ownership_token);
+        }
+=======
+        if (this.message && this.store.self_user?.share !== false) {
+            return this.message.editable;
+        }
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
         return true;
     }
 

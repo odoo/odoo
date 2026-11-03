@@ -41,16 +41,25 @@ class HrAttendance(http.Controller):
         :param bool include_attendance_settings: add the company settings
             (``display_systray``, ``device_tracking_enabled``, ``capture_check_in_image``,
             ``has_attendance_check_in_ability``)
-        :return: ``{}`` without employee (unless the database has none), else ``id``, ``name``,
-            ``hours_today``, ``hours_previously_today``, ``today_attendance_ids`` (list of dicts),
+        :return: ``{}`` without employee, else ``id``, ``name``, ``hours_today``,
+            ``hours_previously_today``, ``today_attendance_ids`` (list of dicts),
             ``last_attendance_worked_hours``, ``last_check_in``, ``attendance_state`` and the
             settings
         :rtype: dict
         """
         response = {}
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
         # without any employee in the database, the first check in creates the employee of the user
         if employee or not employee.search_count([], limit=1):
             attendance_fields = ['check_in', 'check_out', 'worked_hours']
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        # without any employee in the database, the first check in creates the employee of the user
+        if employee or not employee.search_count([], limit=1):
+            attendance_fields = ['check_in', 'check_out', 'worked_hours', 'work_entry_type_id', 'wet_color', 'wet_display_code']
+=======
+        if employee:
+            attendance_fields = ['check_in', 'check_out', 'worked_hours', 'work_entry_type_id', 'wet_color', 'wet_display_code']
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
             if include_attendance_details:
                 attendance_fields += [
                     'break_duration',
@@ -60,7 +69,7 @@ class HrAttendance(http.Controller):
                 ]
             response = {
                 'id': employee.id,
-                'name': employee.name or employee.env.user.name,
+                'name': employee.name,
                 'hours_today': float_round(employee.hours_today, precision_digits=3),
                 'hours_previously_today': float_round(employee.hours_previously_today, precision_digits=2),
                 'today_attendance_ids': employee.today_attendance_ids.read(attendance_fields),
@@ -69,12 +78,11 @@ class HrAttendance(http.Controller):
                 'attendance_state': employee.attendance_state,
             }
             if include_attendance_settings:
-                company = employee.company_id or employee.env.company
                 response.update({
-                    'display_systray': company.attendance_from_systray,
-                    'device_tracking_enabled': company.attendance_device_tracking,
-                    'capture_check_in_image': company.attendance_capture_check_in,
-                    'has_attendance_check_in_ability': employee._has_attendance_check_in_ability() if employee else company.attendance_from_systray,
+                    'display_systray': employee.company_id.attendance_from_systray,
+                    'device_tracking_enabled': employee.company_id.attendance_device_tracking,
+                    'capture_check_in_image': employee.company_id.attendance_capture_check_in,
+                    'has_attendance_check_in_ability': employee._has_attendance_check_in_ability(),
                 })
         return response
 
@@ -484,12 +492,9 @@ class HrAttendance(http.Controller):
         :return: :meth:`_get_attendance_action_response` updated with
             :meth:`_get_user_attendance_data` (with details)
         """
-        user = request.env.user.with_company(self._get_active_company(request))
-        employee = user.employee_id
+        employee = request.env.user.with_company(self._get_active_company(request)).employee_id
         if not employee:
-            if not user._is_internal() or employee.search_count([], limit=1):
-                return self._get_employee_info_response(employee)
-            employee = user.action_create_employee()
+            return self._get_employee_info_response(employee)
         geo_ip_response = self._get_geoip_response(mode='systray',
                                                   latitude=latitude,
                                                   longitude=longitude,

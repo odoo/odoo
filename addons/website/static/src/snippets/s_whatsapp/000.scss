@@ -90,7 +90,12 @@
     .s_whatsapp_chatbox {
         bottom: 100%;
         width: 320px;
+<<<<<<< 5edfcde6225b26bdd330a15b7d01d9fa84307085
         max-width: calc(100vw - var(--o-bs-spacer-4) * 2);
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        max-width: calc(100vw - #{map-get($spacers, 4) * 2});
+=======
+>>>>>>> 582a6438f4c323b9e2f1539b1084db11dd56ebbb
         background-color: var(--s_whatsapp-chat-bg);
         color: var(--s_whatsapp-text-color);
     }
@@ -108,7 +113,6 @@
     .s_whatsapp_messages {
         height: 22vh;
         min-height: 10rem;
-        overflow-y: auto;
 
         .s_whatsapp_agent_msg {
             background-color: var(--s_whatsapp-message-bg);
