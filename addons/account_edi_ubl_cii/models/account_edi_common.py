@@ -258,6 +258,9 @@ class AccountEdiCommon(models.AbstractModel):
                 base_line['quantity'] *= -1
                 base_line['price_unit'] *= -1
 
+    def _get_document_description(self):
+        return None
+
     @api.model
     def _vat_is_equal(self, partner_vat, other_vat, country=False):
         """
