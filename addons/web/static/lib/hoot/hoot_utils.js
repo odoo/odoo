@@ -1955,6 +1955,9 @@ export class MockEventTarget extends EventTarget {
                     if (listener) {
                         this.addEventListener(type, listener);
                     }
+                    if (type === "message") {
+                        this.start?.(); // Message ports
+                    }
                 },
             });
         }
