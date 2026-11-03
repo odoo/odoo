@@ -2,6 +2,7 @@ import { registries, constants } from "@odoo/o-spreadsheet";
 import { CommandResult } from "../../o_spreadsheet/cancelled_reason";
 import {
     onGeoOdooChartItemClick,
+    onHeatmapOdooChartItemClick,
     onOdooChartItemClick,
     onSunburstOdooChartItemClick,
     onTreemapOdooChartItemClick,
@@ -31,7 +32,10 @@ function generateDataSetId(dataSource, dataSet) {
 }
 
 chartDataSourceRegistry.add("odoo", {
-    supportedChartTypes: Array.from(new Set(CHART_TYPES).difference(new Set(EXCLUDED_CHART_TYPES))),
+    supportedChartTypes: Array.from(
+        new Set([...CHART_TYPES, "odoo_heatmap"])
+            .difference(new Set(EXCLUDED_CHART_TYPES))
+    ),
     fromExternalDefinition: (dataSource) => dataSource,
     fromContextCreation: (context) => context.dataSource,
     fromHierarchicalContextCreation: (context) => context.dataSource,
@@ -87,6 +91,15 @@ chartDataSourceRegistry.add("odoo", {
                 }
                 break;
             }
+            case "odoo_heatmap": {
+                const values = chartJSChart.data.datasets[item.datasetIndex].values;
+                if (values[item.index] !== undefined) {
+                    event.native.target.style.cursor = "pointer";
+                } else {
+                    event.native.target.style.cursor = "";
+                }
+                break;
+            }
             default: {
                 if (items.length > 0) {
                     event.native.target.style.cursor = "pointer";
@@ -100,6 +113,8 @@ chartDataSourceRegistry.add("odoo", {
         switch (chartType) {
             case "geo":
                 return onGeoOdooChartItemClick(getters, chartId)(event, items, chartJSChart);
+            case "odoo_heatmap":
+                return onHeatmapOdooChartItemClick(getters, chartId)(event, items, chartJSChart);
             case "sunburst":
                 return onSunburstOdooChartItemClick(getters, chartId)(event, items, chartJSChart);
             case "treemap":
