@@ -8,6 +8,7 @@
         <field name="arch" type="xml">
             <setting id="display_invoice_tax_company_currency" position="after">
                 <setting id="position_column"
+                         company_dependent="1"
                          help="Enable to show a 'Position' column on invoices and sales reports."
                          title="If this checkbox is ticked, a 'Position' column will be displayed on invoices and sales reports."
                          invisible="country_code not in ('DE', 'AT', 'CH')">

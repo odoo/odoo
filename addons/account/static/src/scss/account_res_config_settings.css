@@ -1,0 +1,5 @@
+/* Hide setting blocks (h2 + div) that are empty (meant for the country specific settings block) */
+section.app_settings_block[data-key='account'] > h2:has(+ div.o_settings_container:empty),
+section.app_settings_block[data-key='account'] > div.o_settings_container:empty {
+    display: none;
+}

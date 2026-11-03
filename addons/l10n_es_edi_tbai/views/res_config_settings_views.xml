@@ -5,9 +5,6 @@
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="l10n_es.res_config_settings_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//block[@name='spain_localization']" position="attributes">
-                <attribute name="invisible">country_code != 'ES'</attribute>
-            </xpath>
             <xpath expr="//label[@name='module_l10n_es_edi_tbai_label']" position="after">
                 <!-- Invisible fields -->
                 <field name="l10n_es_tbai_certificate_ids" invisible="1"/>
@@ -16,6 +13,7 @@
                     <div class="mt16">
                         <label for="l10n_es_tbai_tax_agency" class="o_light_label me-2"/>
                         <field name="l10n_es_tbai_tax_agency"/>
+                        <span class="oi oi-lg ms-2" data-icon="business" title="Values set here are company-specific." invisible="not display_company_dependent_icon"/>
                         <div class="text-muted" invisible="l10n_es_tbai_tax_agency">
                             No tax agency selected: TicketBAI not activated.
                         </div>
@@ -26,6 +24,7 @@
                         <div class="o_row">
                             <label for="l10n_es_tbai_test_env" class="o_light_label"/>
                             <field name="l10n_es_tbai_test_env"/>
+                            <span class="oi oi-lg ms-2" data-icon="business" title="Values set here are company-specific." invisible="not display_company_dependent_icon"/>
                         </div>
                         <div class="text-muted" invisible="not l10n_es_tbai_test_env">
                             Test mode: EDI data is sent to separate test servers and is not considered official.
