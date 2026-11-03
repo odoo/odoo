@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="l10n_pl_edi.res_config_settings_view_form_l10n_pl_edi"/>
         <field name="arch" type="xml">
             <xpath expr="//setting[@id='l10n_pl_edi_register']" position="before">
-                <div class="w-100"/>
+                <div class="w-100" invisible="not l10n_pl_edi_register"/>
             </xpath>
             <xpath expr="//setting[@id='l10n_pl_edi_register']" position="after">
                 <setting

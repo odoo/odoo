@@ -241,6 +241,24 @@ class ResConfigSettings(models.TransientModel):
         readonly=False, check_company=True,
     )
 
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        """The override of _get_view, using the country name of the current company,
+        changing the architecture to set the title of a setting block to this country name,
+        makes the view cache dependent on the company.
+        Different companies could be each in a different country"""
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        return key + (self.env.company,)
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'form':
+            country = self.env.company.account_fiscal_country_id
+            for block in arch.xpath("//block[@id='country_settings_container']"):
+                block.set('title', self.env._("%s", country.name) if country else self.env._("Country Settings"))
+        return arch, view
+
     @api.depends('country_code')
     def _compute_is_account_peppol_eligible(self):
         # we want to show Peppol settings only to customers that are eligible for Peppol,
