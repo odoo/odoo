@@ -386,6 +386,9 @@ class AccountEdiCommon(models.AbstractModel):
     def _get_document_type_code_vals(self, invoice, invoice_data):
         return {'attrs': {}, 'value': None}
 
+    def _get_document_description(self):
+        return None
+
     @api.model
     def _vat_is_equal(self, partner_vat, other_vat, country=False):
         """
