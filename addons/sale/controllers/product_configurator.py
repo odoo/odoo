@@ -57,12 +57,17 @@ class SaleProductConfiguratorController(Controller):
         product_template = self._get_product_template(product_template_id)
         matched_variant = self._get_variant_matching_search_term(product_template, search_term)
         res = product_template.get_single_product_variant(product=matched_variant)
+        matched_combination = self.env["product.template.attribute.value"]
+        if matched_variant:
+            # The searched variant, plus the first possible value of the other attributes
+            matched_combination = product_template._get_first_available_combination(
+                necessary_values=matched_variant.product_template_attribute_value_ids,
+            )
+            res["matched_ptav_ids"] = matched_combination.ids
 
         if self.should_show_product_configurator(res, product_template, **kwargs):
-            combination = self.env["product.template.attribute.value"]
-            if matched_variant:
-                combination = matched_variant.product_template_attribute_value_ids
-            elif ptav_ids:
+            combination = matched_combination
+            if not combination and ptav_ids:
                 combination = (
                     self
                     .env["product.template.attribute.value"]

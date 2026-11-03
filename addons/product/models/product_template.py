@@ -978,14 +978,10 @@ class ProductTemplate(models.Model):
             if operator in Domain.NEGATIVE_OPERATORS:
                 domain = Domain.AND([domain, [('product_variant_ids', operator, value)]])
             else:
-                barcode_values = list(value) if operator == 'in' else [value]
                 query = SQL(
-                    """((%s) UNION ALL (%s) UNION ALL (
-                        SELECT id FROM product_template WHERE barcode = ANY(%s)
-                    ))""",
+                    """((%s) UNION ALL (%s))""",
                     self._search(domain).select(),
                     self._search([("product_variant_ids", operator, value)]).select(),
-                    barcode_values,
                 )
                 domain = [('id', 'in', query)]
         return domain
@@ -1803,14 +1799,23 @@ class ProductTemplate(models.Model):
         - has optional products (method is extended in sale to return optional products info)
 
         :param product.product|None product: A specific variant of `self` to use, e.g. one that
-        was identified from a search term (barcode). When provided, it is
-        used as-is instead of checking whether `self` only has one variant.
+            was identified from a search term (barcode). It fixes the values of the variant
+            attributes, so it is only used as-is if nothing else is left to configure
+            (e.g. a `no_variant` attribute, or a custom value).
         Note: self.ensure_one()
         """
         self.ensure_one()
-        if not product and self.product_variant_count == 1 and not self.has_configurable_attributes:
+        if product:
+            variant_ptavs = product.product_template_attribute_value_ids
+            other_ptals = self.attribute_line_ids - variant_ptavs.attribute_line_id
+            if (
+                any(variant_ptavs.mapped('is_custom'))
+                or any(ptal._is_configurable() for ptal in other_ptals)
+            ):
+                product = self.env['product.product']
+        elif self.product_variant_count == 1 and not self.has_configurable_attributes:
             product = self.product_variant_id
-        if product and not self.attribute_line_ids.value_ids.filtered('is_custom'):
+        if product:
             return {
                 'product_id': product.id,
                 'product_name': product.display_name,

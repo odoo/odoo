@@ -19,11 +19,6 @@ export class SaleLabelTextField extends AccountLabelTextField {
         Many2XAutocomplete: ProductSearchMany2XAutocomplete,
     };
 
-    setup() {
-        super.setup();
-        this.lastProductSearch = "";
-    }
-
     get m2XAutoCompleteModel() {
         return "product.template";
     }

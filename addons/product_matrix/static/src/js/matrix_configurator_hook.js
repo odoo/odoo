@@ -19,7 +19,13 @@ export function useMatrixConfigurator() {
         });
     };
 
-    const open = async (record, edit) => {
+    /**
+     * @param {Object} record The line used to open the matrix.
+     * @param {boolean} edit Whether an existing line is being edited.
+     * @param {number[]} [ptavIds] When not editing, the combination of the cell to focus
+     *     (e.g. the variant found by barcode).
+     */
+    const open = async (record, edit, ptavIds = []) => {
         const rootRecord = record.model.root;
 
         const defaultSequence = record.data.sequence;
@@ -29,7 +35,7 @@ export function useMatrixConfigurator() {
             grid_product_tmpl_id: record.data.product_template_id,
         });
 
-        const updatedLineAttributes = [];
+        const updatedLineAttributes = edit ? [] : [...ptavIds];
         if (edit) {
             // provide attributes of edited line to automatically focus on matching cell in the matrix
             for (const ptnvav of record.data.product_no_variant_attribute_value_ids.records) {
