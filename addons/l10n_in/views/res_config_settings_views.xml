@@ -107,6 +107,11 @@
                                     </div>
                                 </div>
                             </setting>
+                            <setting name="itc04_report_in"
+                                     help="Enable to access the ITC-04 Job work report and its return filing process."
+                                     company_dependent="1">
+                                <field name="module_l10n_in_itc04_report" class="oe_inline" widget="upgrade_boolean"/>
+                            </setting>
                             <setting name="india_gstin_status_api_settings"
                                      string="Check GST Number Status"
                                      company_dependent="1"
