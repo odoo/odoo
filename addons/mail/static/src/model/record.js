@@ -496,6 +496,7 @@ export class Record {
                     untrack(() => {
                         try {
                             cleanup?.();
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
                             const result = boundCallback(...values);
                             cleanup = typeof result === "function" ? result : undefined;
                         } catch (error) {
@@ -539,6 +540,26 @@ export class Record {
                             return;
                         }
                         run(values);
+||||||| 6211e5f4ddecb74c211cca59c8bc8323da5f96b7
+                            const result = boundCallback(...values);
+                            cleanup = typeof result === "function" ? result : undefined;
+                        });
+=======
+                            try {
+                                const result = boundCallback(...values);
+                                cleanup = typeof result === "function" ? result : undefined;
+                            } finally {
+                                // Read again, as a stale computed no longer notifies.
+                                if (!record._.scope.isDestroyed()) {
+                                    try {
+                                        void deps();
+                                    } catch {
+                                        // rethrow at the next read
+                                    }
+                                }
+                            }
+                        });
+>>>>>>> 3955c9f720174ef091028c9004f4f45a59107795
                     })
                 );
                 scope.onDestroy(() => {
