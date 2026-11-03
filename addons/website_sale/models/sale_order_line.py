@@ -60,7 +60,13 @@ class SaleOrderLine(models.Model):
     def _show_in_cart(self):
         self.ensure_one()
         # Exclude delivery & section/note lines from showing up in the cart
-        return not self.is_delivery and not bool(self.display_type) and not bool(self.combo_item_id)
+        return (
+            not self.is_delivery
+            and not bool(self.display_type)
+            and not bool(self.combo_item_id)
+            # Lines linked to a combo line are shown under it, even if their combo item was deleted.
+            and self.linked_line_id.product_type != 'combo'
+        )
 
     def _is_reorder_allowed(self):
         self.ensure_one()

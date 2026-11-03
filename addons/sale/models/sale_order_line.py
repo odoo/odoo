@@ -587,6 +587,14 @@ class SaleOrderLine(models.Model):
             if not line.product_uom or not line.product_id:
                 line.price_unit = 0.0
                 line.technical_price_unit = 0.0
+            elif (
+                line.combo_item_id
+                and line.combo_item_id.combo_id
+                not in line._get_linked_line().product_template_id.combo_ids
+            ):
+                # This combo item's combo was removed from its combo product, so it can't be priced
+                # anymore. Keep its current price; such orders can't be confirmed.
+                continue
             else:
                 line._reset_price_unit()
 
