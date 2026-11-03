@@ -978,14 +978,10 @@ class ProductTemplate(models.Model):
             if operator in Domain.NEGATIVE_OPERATORS:
                 domain = Domain.AND([domain, [('product_variant_ids', operator, value)]])
             else:
-                barcode_values = list(value) if operator == 'in' else [value]
                 query = SQL(
-                    """((%s) UNION ALL (%s) UNION ALL (
-                        SELECT id FROM product_template WHERE barcode = ANY(%s)
-                    ))""",
+                    """((%s) UNION ALL (%s))""",
                     self._search(domain).select(),
                     self._search([("product_variant_ids", operator, value)]).select(),
-                    barcode_values,
                 )
                 domain = [('id', 'in', query)]
         return domain

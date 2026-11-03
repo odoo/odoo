@@ -22,7 +22,7 @@ export class ProductSearchMany2XAutocomplete extends Many2XAutocomplete {
     }
 }
 
-class ProductSearchMany2One extends Many2One {
+export class ProductSearchMany2One extends Many2One {
     static components = {
         ...Many2One.components,
         Many2XAutocomplete: ProductSearchMany2XAutocomplete,
