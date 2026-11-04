@@ -43,7 +43,9 @@ export class HtmlMailField extends HtmlField {
 
     async getEditorContent() {
         const el = await super.getEditorContent();
-        await HtmlMailField.getInlinedEditorContent(cssRulesByElement, this.editor, el);
+        if (!this.scope.isDestroyed()) {
+            await HtmlMailField.getInlinedEditorContent(cssRulesByElement, this.editor, el);
+        }
         return el;
     }
 
