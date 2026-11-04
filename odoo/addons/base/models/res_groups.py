@@ -629,7 +629,11 @@ class ResGroups(models.Model):
             'name': self.env._('Users and implied users of %(group)s', group=self.display_name),
             'res_model': 'res.users',
             'type': 'ir.actions.act_window',
-            'views': [(False, 'list'), (self.env.ref('base.view_users_form').id, 'form')],
+            'views': [
+                (self.env.ref('base.view_users_tree').id, 'list'),
+                (self.env.ref('base.view_users_form').id, 'form'),
+            ],
+            'search_view_id': [self.env.ref('base.view_users_search').id, 'search'],
             'context': {'create': False, 'delete': False},
             'domain': [('all_group_ids', 'in', self.ids)],
             'target': 'current',
