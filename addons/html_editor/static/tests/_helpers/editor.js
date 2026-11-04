@@ -1,7 +1,8 @@
 import { EmbeddedComponentPlugin } from "@html_editor/others/embedded_component_plugin";
+import { invalidateCache } from "@html_editor/utils/image_processing";
 import { fixInvalidHTML } from "@html_editor/utils/sanitize";
 import { Wysiwyg } from "@html_editor/wysiwyg";
-import { animationFrame, expect, getFixture, queryOne, tick } from "@odoo/hoot";
+import { afterEach, animationFrame, expect, getFixture, queryOne, tick } from "@odoo/hoot";
 import { Component, markup, onWillDestroy, t, useApp, useProps, xml } from "@odoo/owl";
 import { toExplicitString } from "@web/../lib/hoot/hoot_utils";
 import { destroyApp, mountWithCleanup } from "@web/../tests/web_test_helpers";
@@ -21,6 +22,9 @@ const defaultTestConfig = {
 
 export const PLUGINS_TO_EXCLUDE = ["contrast"];
 export const TEST_PLUGINS = MAIN_PLUGINS.filter((p) => !PLUGINS_TO_EXCLUDE.includes(p.id));
+
+// Cached object URLs are revoked after each test
+afterEach(invalidateCache);
 
 // A generic base64 image for testing
 export const base64Img =
