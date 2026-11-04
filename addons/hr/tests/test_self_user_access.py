@@ -214,6 +214,20 @@ class TestSelfAccessRights(TestHrCommon):
         # Searching user based on employee_id field should not raise bad query error
         self.env['res.users'].with_user(self.richard).search([('employee_id', 'ilike', 'Hubert')])
 
+    def test_group_users_by_employee(self):
+        groups = self.env['res.users'].with_user(self.richard)._read_group(
+            [('id', 'in', (self.richard + self.hubert + self.user_regular).ids)],
+            groupby=['employee_id'],
+            aggregates=['__count'],
+            order='employee_id',
+        )
+        self.assertEqual(groups, [(self.hubert_emp, 1), (self.richard_emp, 1), (self.env['hr.employee'], 1)])
+
+    def test_group_users_by_skills_only_for_hr(self):
+        view = self.env.ref('base.res_users_view_search')
+        self.assertNotIn('group_skills', self.env['res.users'].with_user(self.richard).get_view(view.id, 'search')['arch'])
+        self.assertIn('group_skills', self.env['res.users'].with_user(self.user_hr).get_view(view.id, 'search')['arch'])
+
     def test_user_can_edit_department_they_manage(self):
         dept = self.env['hr.department'].create({
             'name': 'Managed Dept',
