@@ -2,6 +2,7 @@
 
 import logging
 import mimetypes
+import re
 import requests
 import werkzeug.utils
 from werkzeug.urls import url_encode
@@ -10,7 +11,7 @@ from odoo import http, modules, _
 from odoo.tools.image import image_process
 from odoo.tools.mimetypes import guess_mimetype
 
-from odoo.addons.html_editor.controllers.main import attachment_create
+from odoo.addons.html_editor.controllers.main import attachment_create, HTML_Editor
 from odoo.addons.web_unsplash import utils as unsplash_utils
 from odoo.addons.web_unsplash.utils import (
     UNSPLASH_ACCESS_KEY_ICP,
@@ -83,6 +84,8 @@ class Web_Unsplash(http.Controller):
             res_id = None
 
         for key, value in unsplashurls.items():
+            if not re.fullmatch(r'[A-Za-z0-9_-]+', key):
+                continue
             url = value.get('url')
             try:
                 if not url.startswith(('https://images.unsplash.com/', 'https://plus.unsplash.com/')) and not modules.module.current_test:
@@ -146,3 +149,16 @@ class Web_Unsplash(http.Controller):
             self.env['ir.config_parameter'].sudo().set_str(UNSPLASH_ACCESS_KEY_ICP, post.get('key'))
             return True
         raise werkzeug.exceptions.NotFound()
+
+
+class Unsplash_HTML_Editor(HTML_Editor):
+
+    def _handle_modified_attachment(self, original_attachment, new_attachment):
+        super()._handle_modified_attachment(original_attachment, new_attachment)
+        if original_attachment.type == 'binary' and original_attachment.url and original_attachment.url.startswith('/unsplash/'):
+            # Uniquify url by adding a path segment with the id before the name.
+            # This allows us to keep the unsplash url format so it still reacts
+            # to the unsplash beacon.
+            url_fragments = original_attachment.url.split('/')
+            url_fragments.insert(-1, str(new_attachment.id))
+            new_attachment.sudo().url = '/'.join(url_fragments)
