@@ -160,7 +160,7 @@
                             </group>
                         </page>
                         <page string="Users" name="user_ids">
-                            <field name="user_ids" context="{'search_default_filter_no_share':1}"/>
+                            <field name="user_ids" context="{'search_default_filter_no_share': 1, 'list_view_ref': 'base.view_users_tree', 'kanban_view_ref': 'base.view_res_users_kanban', 'search_view_ref': 'base.view_users_search'}"/>
                         </page>
                         <page string="Access Rights" name="access_rights">
                             <field name="access_ids">
