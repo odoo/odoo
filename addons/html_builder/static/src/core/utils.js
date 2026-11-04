@@ -1012,6 +1012,10 @@ export function useBuilderNumberInputUnits(props) {
  * @throws {Error} If editingElement is not an outdated snippet
  */
 function handleBuilderActionError(error, env, editingElement) {
+    if (env.editor.isDestroyed) {
+        // The editor's plugins are gone along with it: nothing to recover
+        return;
+    }
     editingElement ||= env.getEditingElement();
     // Check if editingElement belongs to an outdated snippet, and displays a
     // warning notification if yes.

@@ -38,6 +38,17 @@ export async function clickValidatePayment() {
     await animationFrame();
 }
 
+/**
+ * Validates the order of the given payment screen, and waits for the validation
+ * to be finalized: it otherwise goes on in the background of the next screen.
+ *
+ * @param {import("@point_of_sale/app/screens/payment_screen/payment_screen").PaymentScreen} screen
+ */
+export async function validatePayment(screen) {
+    await screen.onClickValidate();
+    await screen.pos.router.currentScreenParams().waitFor;
+}
+
 export async function selectedPaymentLineHasAmount(amount) {
     const selectedLine = document.querySelector(".paymentline.selected");
     const amountEl = selectedLine.querySelector(".payment-amount");
