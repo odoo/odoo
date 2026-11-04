@@ -28,6 +28,12 @@
                         <button t-if="this.showViewProfileBtn" class="btn btn-secondary btn-sm" t-custom-click.stop="(ev, isMiddleClick) => this.onClickViewProfile(isMiddleClick)" t-ref="this.viewProfileBtnRef">View Profile</button>
                     </div>
                 </div>
+                <t t-set="notification" t-value="this.notification()"/>
+                <button t-if="notification?.isSent or notification?.isUndelivered" type="button" class="o-mail-avatar-card-notification badge rounded-pill border-0 flex-shrink-0 ms-auto" t-att-class="notification.isSent ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'" t-on-click="(ev) => this.onClickNotification(ev)">
+                    <i class="oi me-1" data-icon="notifications" role="img" aria-hidden="true"/>
+                    <t t-if="notification.isSent">Delivered</t>
+                    <t t-else="" t-out="notification.statusTitle"/>
+                </button>
             </div>
             <t t-set-slot="footer">
                 <div t-if="this.hasDetails" class="o_avatar_card_details d-flex flex-column gap-3"/>
