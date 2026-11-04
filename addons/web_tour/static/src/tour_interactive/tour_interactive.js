@@ -14,6 +14,7 @@ export class TourInteractive {
     currentAction;
     currentActionIndex;
     anchorEl;
+    anchorRect;
     consumeEvents = [];
     removeListeners = () => {};
     canSearch = true;
@@ -153,6 +154,7 @@ export class TourInteractive {
             tourState.setCurrentIndex(index);
         }
         if (anchor) {
+            const rect = JSON.stringify(anchor.getBoundingClientRect());
             if (anchor !== this.anchorEl) {
                 this.removeListeners();
                 this.anchorEl = anchor;
@@ -160,7 +162,11 @@ export class TourInteractive {
                 if (!this.config.robot && !this.consumeEvents.length) {
                     return true;
                 }
+            } else if (rect !== this.anchorRect) {
+                // Tip follows a moved trigger.
+                pointerState.reposition();
             }
+            this.anchorRect = rect;
             this.updatePointer();
         } else if (this.anchorEl && !this.config.robot) {
             if (
