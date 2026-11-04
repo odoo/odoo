@@ -337,8 +337,9 @@ class SaleOrderLine(models.Model):
             triggering_rule_ids = []
             seen_wh_ids = set()
             for move in sorted_moves:
-                # A move without warehouse (created by a rule without warehouse) does not start a new chain
-                if move.warehouse_id.id not in seen_wh_ids and move.rule_id and (move.warehouse_id or not triggering_rule_ids):
+                # Consider a move's rule is a triggering rule if it's the first encountered one
+                # or if it specifically linked to a (not seen yet) warehouse.
+                if move.warehouse_id.id not in seen_wh_ids and move.rule_id and (move.rule_id.warehouse_id or not triggering_rule_ids):
                     triggering_rule_ids.append(move.rule_id.id)
                     seen_wh_ids.add(move.warehouse_id.id)
         moves = moves.filtered(lambda m: m.state != 'cancel')
