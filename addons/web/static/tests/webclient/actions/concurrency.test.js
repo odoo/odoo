@@ -152,7 +152,7 @@ test("drop previous actions if possible", async () => {
 test.tags("desktop");
 test("handle switching view and switching back on slow network", async () => {
     const def = Promise.withResolvers();
-    const defs = [null, def?.promise, null];
+    const defs = [undefined, def.promise, undefined];
     stepAllNetworkCalls();
     onRpc("web_search_read", () => defs.shift());
 
