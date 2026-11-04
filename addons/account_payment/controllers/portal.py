@@ -108,13 +108,30 @@ class PortalAccount(portal.PortalAccount, PaymentPortal):
         values |= common_view_values
         return values
 
+    def _get_payment_options_context(self, *args, is_invoice=False, **kwargs):
+        """Override of `payment` to let invoice callers filter the payment options of invoices.
+
+        :param bool is_invoice: Whether the payment is for invoices
+        """
+        context = super()._get_payment_options_context(*args, **kwargs)
+        if is_invoice:
+            context['is_invoice'] = True
+        return context
+
     def _get_common_page_view_values(self, invoices_data, access_token=None, **kwargs):
-        logged_in = not request.env.user._is_public()
-        # We set partner_id to the partner id of the current user if logged in, otherwise we set it
-        # to the invoice partner id. We do this to ensure that payment tokens are assigned to the
-        # correct partner and to avoid linking tokens to the public user.
-        partner_sudo = request.env.user.partner_id if logged_in else invoices_data['partner']
-        invoice_company = invoices_data['company'] or request.env.company
+        logged_in = not self.env.user._is_public()
+        partner_sudo = self.env.user.partner_id if logged_in else invoices_data['partner']
+        payment_options_context = self._get_payment_options_context(
+            (invoices_data['company'] or self.env.company).id,
+            partner_sudo.id,
+            invoices_data['total_amount'],
+            invoices_data['currency'].id,
+            is_invoice=True,
+        )
+        partner_id = payment_options_context['partner_id']
+        company_id = payment_options_context['company_id']
+        partner_sudo = self.env['res.partner'].sudo().browse(partner_id)
+        invoice_company = self.env['res.company'].sudo().browse(company_id)
 
         # Prepare the portal page values
         company_mismatch = not PaymentPortal._can_partner_pay_in_company(
@@ -127,11 +144,7 @@ class PortalAccount(portal.PortalAccount, PaymentPortal):
 
         # Prepare the payment form values
         payment_form_values = self._prepare_payment_form_values(
-            invoice_company.id,
-            partner_sudo.id,
-            invoices_data['total_amount'],
-            currency_id=invoices_data['currency'].id,
-            **kwargs,
+            **(kwargs | payment_options_context)
         )
 
         # Prepare the payment context
