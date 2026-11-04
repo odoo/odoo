@@ -15,7 +15,7 @@ import {
 } from "@html_editor/others/embedded_components/embedding_sets";
 import { normalizeHTML } from "@html_editor/utils/html";
 import { Wysiwyg } from "@html_editor/wysiwyg";
-import { Component, markup, props, status, proxy, t, useApp } from "@odoo/owl";
+import { Component, markup, props, proxy, t, useApp, useScope } from "@odoo/owl";
 import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -81,6 +81,7 @@ export class HtmlField extends Component {
     setup() {
         this.htmlUpgradeManager = new HtmlUpgradeManager();
         this.mutex = new Mutex();
+        this.scope = useScope();
 
         this.codeViewRef = useRef("codeView");
 
@@ -236,30 +237,31 @@ export class HtmlField extends Component {
     }
 
     async _commitChanges({ urgent }) {
-        if (status(this) === "destroyed") {
+        if (this.scope.isDestroyed() || !this.isDirty) {
             return;
         }
-        if (this.isDirty) {
-            if (this.state.showCodeView) {
-                await this.updateValue(this.codeViewRef.el.value);
-                return;
-            }
-            if (urgent) {
-                await this.updateValue(this.editor.getContent());
-            }
-            const changeId = this.lastChangeId;
-            const editable = this.editor.editable;
-            const el = await this.getEditorContent();
-            this.pendingAttachmentsService.addPendingAttachments(
-                this.props.record?.resId,
-                extractUnmappedAttachmentsIds(editable)
-            );
-            const content = el.innerHTML;
-            this.clearElementToCompare(el);
-            const comparisonValue = el.innerHTML;
-            if (!urgent || (urgent && this.lastValue !== comparisonValue)) {
-                await this.updateValue(content, { changeId });
-            }
+        if (this.state.showCodeView) {
+            await this.updateValue(this.codeViewRef.el.value);
+            return;
+        }
+        if (urgent) {
+            await this.updateValue(this.editor.getContent());
+        }
+        if (this.scope.isDestroyed()) {
+            return;
+        }
+        const changeId = this.lastChangeId;
+        const editable = this.editor.editable;
+        const el = await this.getEditorContent();
+        this.pendingAttachmentsService.addPendingAttachments(
+            this.props.record?.resId,
+            extractUnmappedAttachmentsIds(editable)
+        );
+        const content = el.innerHTML;
+        this.clearElementToCompare(el);
+        const comparisonValue = el.innerHTML;
+        if (!urgent || (urgent && this.lastValue !== comparisonValue)) {
+            await this.updateValue(content, { changeId });
         }
     }
 

@@ -1,7 +1,8 @@
 import { EmbeddedComponentPlugin } from "@html_editor/others/embedded_component_plugin";
+import { invalidateCache } from "@html_editor/utils/image_processing";
 import { fixInvalidHTML } from "@html_editor/utils/sanitize";
 import { Wysiwyg } from "@html_editor/wysiwyg";
-import { animationFrame, expect, getFixture, queryOne, tick } from "@odoo/hoot";
+import { afterEach, animationFrame, expect, getFixture, queryOne, tick } from "@odoo/hoot";
 import { Component, markup, onWillDestroy, useApp, xml } from "@odoo/owl";
 import { toExplicitString } from "@web/../lib/hoot/hoot_utils";
 import { destroyApp, mountWithCleanup } from "@web/../tests/web_test_helpers";
@@ -17,6 +18,9 @@ const defaultTestConfig = {
     debouncePowerbuttons: false,
     debounceHints: false,
 };
+
+// Cached object URLs are revoked after each test
+afterEach(invalidateCache);
 
 // A generic base64 image for testing
 export const base64Img =
