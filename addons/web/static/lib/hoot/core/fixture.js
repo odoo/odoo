@@ -6,6 +6,7 @@ import { _setupEventActions } from "@web/../lib/hoot-dom/helpers/events";
 import { HootError } from "../hoot_utils";
 import { subscribeToTransitionChange } from "../mock/animation";
 import { getViewPortHeight, getViewPortWidth } from "../mock/window";
+import { trackObject } from "./gc";
 
 /**
  * @typedef {Parameters<typeof import("@odoo/owl").mount>[2] & {
@@ -89,6 +90,9 @@ export class FixtureManager {
             }
 
             document.body.appendChild(this.currentFixture);
+
+            // Retained fixtures also retain all elements rendered in them
+            trackObject("fixture", this.currentFixture);
         }
         return this.currentFixture;
     }

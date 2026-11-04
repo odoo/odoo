@@ -1,4 +1,4 @@
-import { after, afterEach, animationFrame, beforeEach, registerDebugInfo } from "@odoo/hoot";
+import { after, afterEach, animationFrame, beforeEach, trackObject } from "@odoo/hoot";
 import { App } from "@odoo/owl";
 import { startRouter } from "@web/core/browser/router";
 import { createDebugContext } from "@web/core/debug/debug_context";
@@ -71,7 +71,7 @@ patchWithCleanup(App.apps, {
     add(app) {
         if (!currentApp) {
             currentApp = app;
-            registerDebugInfo("app", app);
+            trackObject("app", app);
         }
         after(() => destroyApp(app));
         return super.add(app);
