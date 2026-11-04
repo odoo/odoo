@@ -333,6 +333,7 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
             ],
             "taxes_id": tax,
         })
+        product.attribute_line_ids.product_template_value_ids.show_price_extra = True
 
         with self.mock_request():
             ptav_price_extra = self.pc_controller._get_ptav_price_extra(
