@@ -470,19 +470,6 @@ class HTML_Editor(Controller):
         if mimetype and mimetype not in SUPPORTED_IMAGE_MIMETYPES:
             return {'error': format_error_msg}
 
-        def prepare_attachment_url(attachment):
-            # Don't keep url if modifying static attachment because static images
-            # are only served from disk and don't fallback to attachments.
-            if re.match(r'^/\w+/static/', attachment.url):
-                attachment.url = None
-            # Uniquify url by adding a path segment with the id before the name.
-            # This allows us to keep the unsplash url format so it still reacts
-            # to the unsplash beacon.
-            else:
-                url_fragments = attachment.url.split('/')
-                url_fragments.insert(-1, str(attachment.id))
-                attachment.url = '/'.join(url_fragments)
-
         def get_attachment_src(attachment):
             if attachment.public:
                 return attachment.image_src
@@ -498,8 +485,9 @@ class HTML_Editor(Controller):
             if fields['mimetype'] == 'image/webp':
                 fields['name'] = re.sub(r'\.(jpe?g|png|svg)$', '.webp', fields['name'], flags=re.I)
 
+            original_attachment = attachment
             existing_attachment = get_existing_attachment(request.env['ir.attachment'], fields)
-            if existing_attachment and not existing_attachment.url:
+            if existing_attachment:
                 attachment = existing_attachment
             else:
                 # Restricted editors can handle attachments related to records to
@@ -513,8 +501,8 @@ class HTML_Editor(Controller):
                 # empty record set.
                 request.env[fields['res_model']].browse(fields['res_id']).check_access('write')
 
-                # Sudo because restricted editor will not be able to copy the record
-                attachment = attachment.sudo().copy(fields).sudo(False)
+                attachment = attachment.copy(fields)
+                self._handle_modified_attachment(original_attachment, attachment)
                 # Override mimetype with SUPERUSER if it was forced to plain text
                 if attachment.mimetype == 'text/plain' != fields['mimetype']:
                     mimetype_exempt = any(
@@ -540,6 +528,7 @@ class HTML_Editor(Controller):
             'mimetype': mimetype or attachment.mimetype,
             'name': name or attachment.name,
             'res_id': 0,
+            'url': False,
         }
         attachment = get_or_create_modified_attachment(attachment, fields)
 
@@ -566,21 +555,19 @@ class HTML_Editor(Controller):
                         'mimetype': 'image/jpeg',
                     }])
 
-        if attachment.url:
-            prepare_attachment_url(attachment)
-
         res = {'original': get_attachment_src(attachment)}
         if alt_images:
             for size, image_b64 in alt_images.items():
                 fields['raw'] = b64decode(image_b64)
                 variant_attachment = get_or_create_modified_attachment(attachment, fields)
 
-                if variant_attachment.url:
-                    prepare_attachment_url(variant_attachment)
-
                 res[size] = get_attachment_src(variant_attachment)
 
         return res
+
+    def _handle_modified_attachment(self, original_attachment, new_attachment):
+        # To be overriden
+        pass
 
     @route(['/web_editor/save_library_media', '/html_editor/save_library_media'], type='jsonrpc', auth='user', methods=['POST'])
     def save_library_media(self, media):
