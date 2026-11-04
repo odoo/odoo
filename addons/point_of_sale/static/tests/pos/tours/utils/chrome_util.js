@@ -121,7 +121,13 @@ export function doCashMove(amount, reason) {
 }
 export function snoozeServiceForHours(hour) {
     return {
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         trigger: `.o_snooze_option:contains("${hour} Hour")`,
+||||||| 3216817d92b4fee2d674f46e53ceac5aaecde8be
+        trigger: `.modal-body .btn-group .form-check-input[id="${hour}hour"]`,
+=======
+        trigger: `.modal-body .o_snooze_option:contains("${hour} Hour")`,
+>>>>>>> 8014a3d392a68b7b16de7770a65ccb21a80d78d1
         run: "click",
     };
 }
