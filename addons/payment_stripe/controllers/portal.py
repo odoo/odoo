@@ -13,6 +13,32 @@ class PaymentPortal(payment_portal.PaymentPortal):
             kwargs, additional_allowed_keys=(*additional_allowed_keys, "payment_method_type")
         )
 
+    def _check_payment_option(
+        self,
+        payment_options_context,
+        *,
+        provider_id=None,
+        payment_method_id=None,
+        payment_method_type=None,
+        **kwargs,
+    ):
+        """Override of `payment` to check the payment method that express checkout resolves to."""
+        provider_sudo = self.env["payment.provider"].sudo().browse(provider_id)
+        if provider_sudo.code == "stripe" and payment_method_type:
+            payment_method_sudo = provider_sudo._get_pm_from_code(
+                payment_method_type, mapping=stripe_const.PAYMENT_METHODS_MAPPING
+            )
+            # Only primary payment methods are payment options; brands follow their primary
+            payment_method_id = (
+                payment_method_sudo.primary_payment_method_id or payment_method_sudo
+            ).id
+        super()._check_payment_option(
+            payment_options_context,
+            provider_id=provider_id,
+            payment_method_id=payment_method_id,
+            **kwargs,
+        )
+
     def _create_transaction(
         self, provider_id, payment_method_id, *args, payment_method_type=None, **kwargs
     ):

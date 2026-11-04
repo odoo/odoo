@@ -5,7 +5,7 @@ from unittest.mock import patch
 import requests
 from werkzeug.urls import url_encode
 
-from odoo.tests import tagged
+from odoo.tests import JsonRpcException, tagged
 from odoo.tools import file_open, mute_logger
 from odoo.tools.urls import urljoin as url_join
 
@@ -53,6 +53,16 @@ class StripeTest(StripeCommon, PaymentHttpCommon):
         self._portal_transaction(**route_values)
         tx = self.env["payment.transaction"].search([("reference", "=", reference)])
         self.assertEqual(tx.payment_method_id, visa_pm)
+
+    @mute_logger("odoo.http")
+    def test_express_checkout_rejects_brand_of_unavailable_payment_method(self):
+        self.provider.is_published = True
+        card_pm = self.env.ref("payment_stripe.payment_method_card")
+        card_pm.supported_currency_ids = self.currency_usd  # The transaction is in EUR
+        route_values = self._prepare_transaction_values(None, None, "direct")
+        route_values["payment_method_type"] = "visa"
+        with self.assertRaisesRegex(JsonRpcException, "ValidationError"):
+            self._portal_transaction(**route_values)
 
     @mute_logger("odoo.addons.payment_stripe.models.payment_transaction")
     def test_tx_state_after_send_capture_request(self):
