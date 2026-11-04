@@ -34,7 +34,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    websocketState.instance?.close();
     websocketState.instance = null;
     websocketState.sent = [];
     websocketState.closed = true;
