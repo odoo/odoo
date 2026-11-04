@@ -2911,12 +2911,13 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     clickSaveOrder() {
-        this.syncAllOrders({ orders: [this.getOrder()] });
+        const promise = this.syncAllOrders({ orders: [this.getOrder()] });
         this.notification.add(_t("Order saved for later"), { type: "success" });
         const newOrder = this.getEmptyOrder();
         this.setOrder(newOrder);
         this.navigate("ProductScreen", { orderUuid: newOrder.uuid });
         this.ui.setProductScreenMobileDisplayMode("product");
+        return promise;
     }
 
     getAvailableCategories() {

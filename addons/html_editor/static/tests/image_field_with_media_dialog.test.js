@@ -1,5 +1,11 @@
 import { expect, test } from "@odoo/hoot";
-import { click, manuallyDispatchProgrammaticEvent, queryOne, waitFor } from "@odoo/hoot-dom";
+import {
+    click,
+    manuallyDispatchProgrammaticEvent,
+    queryOne,
+    waitFor,
+    waitForNone,
+} from "@odoo/hoot-dom";
 import { defineModels, fields, models, mountView, onRpc } from "@web/../tests/web_test_helpers";
 
 const MY_IMAGE =
@@ -63,6 +69,7 @@ async function uploadThroughMediaDialog(openSelector) {
         expect.step(`${params.res_model},${params.res_id}`);
         return { id: 1, name: params.name, image_src: "/web/image/1", mimetype: "image/png" };
     });
+    onRpc("ir.attachment", "generate_access_token", () => ["token"]);
 
     await openSelector();
     await waitFor(".o_select_media_dialog");
@@ -89,6 +96,8 @@ test("image_with_media_dialog uploads against the form record", async () => {
     });
 
     await expect.waitForSteps(["product,7"]);
+    // The upload is saved right away, closing the dialog
+    await waitForNone(".o_select_media_dialog");
 });
 
 test("x2_many_media_viewer uploads against the parent form record", async () => {
@@ -114,4 +123,6 @@ test("x2_many_media_viewer uploads against the parent form record", async () => 
     });
 
     await expect.waitForSteps(["product,7"]);
+    // The upload is only selected, until confirmed in the dialog
+    await waitFor(".o_select_media_dialog .o_we_attachment_selected");
 });

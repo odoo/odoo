@@ -242,37 +242,35 @@ export class HtmlField extends Component {
     }
 
     async _commitChanges({ urgent }) {
-        if (this.scope.isDestroyed()) {
+        if (this.scope.isDestroyed() || !this.isDirty) {
             return;
         }
         const recordResId = this.props.record?.resId;
-        if (this.isDirty) {
-            if (this.state.showCodeView) {
-                await this.updateValue(this.codeViewRef().value);
-                return;
-            }
-            if (urgent) {
-                await this.updateValue(this.editor.getContent());
-            }
-            if (recordResId !== this.props.record.resId) {
-                return;
-            }
-            const changeId = this.lastChangeId;
-            const editable = this.editor.editable;
-            const el = await this.getEditorContent();
-            if (recordResId !== this.props.record.resId) {
-                return;
-            }
-            this.pendingAttachmentsService.addPendingAttachments(
-                recordResId,
-                extractUnmappedAttachmentsIds(editable)
-            );
-            const content = el.innerHTML;
-            this.clearElementToCompare(el);
-            const comparisonValue = el.innerHTML;
-            if (!urgent || (urgent && this.lastValue !== comparisonValue)) {
-                await this.updateValue(content, { changeId });
-            }
+        if (this.state.showCodeView) {
+            await this.updateValue(this.codeViewRef().value);
+            return;
+        }
+        if (urgent) {
+            await this.updateValue(this.editor.getContent());
+        }
+        if (this.scope.isDestroyed() || recordResId !== this.props.record.resId) {
+            return;
+        }
+        const changeId = this.lastChangeId;
+        const editable = this.editor.editable;
+        const el = await this.getEditorContent();
+        if (recordResId !== this.props.record.resId) {
+            return;
+        }
+        this.pendingAttachmentsService.addPendingAttachments(
+            recordResId,
+            extractUnmappedAttachmentsIds(editable)
+        );
+        const content = el.innerHTML;
+        this.clearElementToCompare(el);
+        const comparisonValue = el.innerHTML;
+        if (!urgent || (urgent && this.lastValue !== comparisonValue)) {
+            await this.updateValue(content, { changeId });
         }
     }
 
