@@ -16,7 +16,7 @@ patch(MediaDialog.prototype, {
                 (media) => media.mediaType === "unsplashRecord"
             );
             if (unsplashRecords.length) {
-                await this.unsplashService.uploadUnsplashRecords(
+                const isUploaded = await this.unsplashService.uploadUnsplashRecords(
                     unsplashRecords,
                     { resModel: this.props.resModel, resId: this.props.resId },
                     (attachments) => {
@@ -33,6 +33,10 @@ patch(MediaDialog.prototype, {
                         );
                     }
                 );
+                if (!isUploaded) {
+                    // Keep the dialog open with its selection so the user can retry.
+                    return;
+                }
             }
         }
         return super.preProcessSave(...arguments);

@@ -96,10 +96,13 @@ class Web_Unsplash(http.Controller):
                 # get mime-type of image url because unsplash url dosn't contains mime-types in url
                 image = req.content
             except requests.exceptions.ConnectionError as e:
-                logger.exception("Connection Error: " + str(e))
+                logger.warning("Connection Error: %s", e)
                 continue
             except requests.exceptions.Timeout as e:
-                logger.exception("Timeout: " + str(e))
+                logger.warning("Timeout: %s", e)
+                continue
+            except requests.exceptions.ChunkedEncodingError as e:
+                logger.warning("Chunked Encoding Error: %s", e)
                 continue
 
             image = image_process(image, verify_resolution=True)
