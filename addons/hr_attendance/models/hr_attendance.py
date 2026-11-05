@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import logging
 from bisect import bisect_left, bisect_right
 from calendar import monthrange
 from collections import defaultdict
@@ -17,6 +18,8 @@ from odoo.fields import Domain
 from odoo.tools import convert, float_compare, float_is_zero, format_datetime
 from odoo.tools.date_utils import date_range, float_to_time, time_to_float
 from odoo.tools.intervals import Intervals
+
+_logger = logging.getLogger(__name__)
 
 
 def get_google_maps_url(latitude, longitude):
@@ -952,24 +955,47 @@ class HrAttendance(models.Model):
             ("employee_id.resource_calendar_id.calendar_type", "!=", "undefined"),
         ])
         now = fields.Datetime.now()
+        # The employee may have a later attendance (e.g. encoded manually): never check out after it starts,
+        # otherwise both attendances would overlap.
+        next_check_ins = defaultdict(list)
+        if to_verify:
+            for later in self.search([
+                ("employee_id", "in", to_verify.employee_id.ids),
+                ("check_in", ">", min(to_verify.mapped("check_in"))),
+            ]):
+                next_check_ins[later.employee_id].append(later.check_in)
         for employee, attendances in to_verify.grouped("employee_id").items():
             tolerance = timedelta(hours=employee.company_id.auto_check_out_tolerance)
             for attendance in attendances:
-                # a flexible schedule expects no hours
-                if employee._get_version(attendance.date)._is_flexible():
-                    continue
-                expected_check_out = attendance.check_in + timedelta(hours=attendance.expected_hours)
-                if now <= expected_check_out + tolerance:
-                    continue
-                attendance.write({
-                    "check_out": max(expected_check_out, attendance.check_in + timedelta(seconds=1)),
-                    "out_mode": "auto_check_out",
-                })
-                attendance.message_post(
-                    body=self.env._(
-                        "This attendance was automatically checked out because the employee exceeded the allowed time for their scheduled work hours.",
-                    ),
-                )
+                try:
+                    with self.env.cr.savepoint():
+                        # a flexible schedule expects no hours
+                        if employee._get_version(attendance.date)._is_flexible():
+                            continue
+                        expected_check_out = attendance.check_in + timedelta(hours=attendance.expected_hours)
+                        if now <= expected_check_out + tolerance:
+                            continue
+                        check_out = max(expected_check_out, attendance.check_in + timedelta(seconds=1))
+                        next_check_in = min(
+                            (check_in for check_in in next_check_ins[employee] if check_in > attendance.check_in),
+                            default=None,
+                        )
+                        if next_check_in:
+                            check_out = min(check_out, next_check_in)
+                        attendance.write({
+                            "check_out": check_out,
+                            "out_mode": "auto_check_out",
+                        })
+                        attendance.message_post(
+                            body=self.env._(
+                                "This attendance was automatically checked out because the employee exceeded the allowed time for their scheduled work hours.",
+                            ),
+                        )
+                except exceptions.UserError as e:
+                    _logger.warning(
+                        "Automatic check-out skipped for attendance %s of employee %s: %s",
+                        attendance.id, employee.name, e,
+                    )
 
     def _cron_absence_detection(self):
         """Cron: create a validated technical attendance for each employee without attendance on a
