@@ -48,8 +48,10 @@ class MailTemplate(models.Model):
     model = fields.Char('Related Document Model', related='model_id.model', index=True, store=True, readonly=True)
     subject = fields.Char('Subject', translate=True, prefetch=True, help="Subject (placeholders may be used here)")
     email_from = fields.Char('Send From',
-                             help="Sender address (placeholders may be used here). If not set, the default "
-                                  "value will be the author's email alias if configured, or email address.")
+                             help="Sender address (placeholders may be used here). If not set, the sender is "
+                                  "the user sending the email, or the record responsible (then its company) "
+                                  "when sent automatically (e.g. scheduled actions, website). Use "
+                                  "{{ user.email_formatted }} to always send as the current user.")
     user_id = fields.Many2one('res.users', string='Owner', ui_domain="[('share', '=', False)]")
     # recipients
     use_default_to = fields.Boolean(
@@ -784,9 +786,13 @@ class MailTemplate(models.Model):
                 # delegate attachments after creation due to ACL check
                 attachments_list.append(values.pop('attachments', []))
 
-                # add a protection against void email_from
+                # void email_from: fallback on record default author (current
+                # user, or record responsible for automated sending)
                 if 'email_from' in values and not values.get('email_from'):
                     values.pop('email_from')
+                    if record and 'author_id' not in values:
+                        author = record._mail_get_default_author()[record.id]
+                        values.update(author_id=author.id, email_from=author.email_formatted)
 
                 # encapsulate body
                 if not sending_email_layout_xmlid:

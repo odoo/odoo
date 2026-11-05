@@ -398,9 +398,23 @@ class MailComposeMessage(models.TransientModel):
             # update email_from first as it is the main used field currently
             if composer.template_id.email_from:
                 composer._set_value_from_template('email_from')
-            # switch to a template without email_from -> fallback on current user as default
+            # switch to a template without email_from -> fallback on record default
+            # author (current user, or record responsible for automated sending)
             elif composer.template_id:
-                composer.email_from = self.env.user.email_formatted
+                # single email_from on composer: record responsible only for single
+                # record posts (rendering mode); notes (e.g. tracking templates,
+                # automatic logs) keep the current user (e.g. OdooBot) as author
+                res_ids = composer._evaluate_res_ids() if (
+                    rendering_mode and not composer.subtype_is_log and composer.model in self.env
+                ) else []
+                if len(res_ids) == 1:
+                    record = self.env[composer.model].browse(res_ids)
+                    author = record._mail_get_default_author()[record.id]
+                    composer.email_from = author.email_formatted
+                    updated_author_id = author.id
+                # batch / mass mode, notes or no record: keep current user
+                else:
+                    composer.email_from = self.env.user.email_formatted
             # removing template or void from -> fallback on current user as default
             elif not composer.template_id or not composer.email_from:
                 if self.env.context.get('default_email_from'):
@@ -408,6 +422,7 @@ class MailComposeMessage(models.TransientModel):
                 else:
                     composer.email_from = self.env.user.email_formatted
                     updated_author_id = self.env.user.partner_id.id
+
 
             # Update author. When being in rendered mode: link with rendered
             # email_from or fallback on current user if email does not match.
