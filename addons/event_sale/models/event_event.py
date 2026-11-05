@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import defaultdict
+
 from odoo import api, fields, models
 
 
@@ -53,3 +55,15 @@ class EventEvent(models.Model):
             'context': {'create': 0},
         })
         return sale_order_action
+
+    def _has_enough_seats(self, slot_tickets):
+        """ Return whether the event can seat all the given new attendees, as (slot, ticket) pairs. """
+        self.ensure_one()
+        seats = defaultdict(int)
+        no_ticket = self.env['event.event.ticket']
+        for slot, ticket in slot_tickets:
+            if ticket:
+                seats[slot, ticket] += 1
+            seats[slot, no_ticket] += 1
+        availabilities = self._get_seats_availability(list(seats))
+        return all(available is None or available >= count for available, count in zip(availabilities, seats.values()))
