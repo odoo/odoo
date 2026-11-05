@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime, time, timedelta
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from odoo import Command, fields
@@ -471,6 +472,84 @@ class TestHrAttendance(HttpCase, TransactionCase):
             self.env['hr.attendance']._cron_auto_check_out()
             self.assertEqual(att.worked_hours, 8)
             self.assertEqual(att.check_out, datetime(2025, 3, 12, 16, 0))
+
+    @freeze_time("2024-02-02 23:00:00")
+    def test_auto_check_out_with_later_attendance(self):
+        """ An open attendance followed by a later closed attendance must be checked out before the later one
+        starts, instead of overlapping it."""
+        self.company.write({
+            'auto_check_out': True,
+            'auto_check_out_tolerance': 1
+        })
+        open_attendance, later_attendance, open_night_attendance, later_night_attendance = self.env['hr.attendance'].create([
+            # Same day: the open attendance expects no hours, the later one expects the day
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 7, 0),
+            },
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 13, 0),
+                'check_out': datetime(2024, 2, 1, 15, 0),
+            },
+            # Over midnight: the open attendance expects the hours of its day, which end after the later one starts
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 1, 20, 0),
+            },
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 2, 2, 0),
+                'check_out': datetime(2024, 2, 2, 3, 0),
+            },
+        ])
+
+        self.env['hr.attendance']._cron_auto_check_out()
+
+        self.assertLessEqual(open_attendance.check_out, later_attendance.check_in)
+        self.assertEqual(open_attendance.out_mode, 'auto_check_out')
+        self.assertEqual(open_night_attendance.check_out, later_night_attendance.check_in)
+        self.assertEqual(open_night_attendance.out_mode, 'auto_check_out')
+        self.assertEqual(later_attendance.check_out, datetime(2024, 2, 1, 15, 0))
+        self.assertEqual(later_night_attendance.check_out, datetime(2024, 2, 2, 3, 0))
+
+    @freeze_time("2024-02-01 23:00:00")
+    def test_auto_check_out_skip_faulty_attendance(self):
+        """ An error on one attendance must not prevent the others from being checked out."""
+        self.company.write({
+            'auto_check_out': True,
+            'auto_check_out_tolerance': 1
+        })
+        faulty_attendance, other_attendance = self.env['hr.attendance'].create([
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 8, 0),
+            },
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 1, 7, 0),
+            },
+        ])
+
+        AttendanceModel = self.registry['hr.attendance']
+        message_post = AttendanceModel.message_post
+
+        def _message_post(attendance, *args, **kwargs):
+            if attendance == faulty_attendance:
+                raise ValidationError("Faulty attendance")
+            return message_post(attendance, *args, **kwargs)
+
+        with (
+            patch.object(AttendanceModel, 'message_post', _message_post),
+            self.assertLogs('odoo.addons.hr_attendance.models.hr_attendance', level='WARNING') as logs,
+        ):
+            self.env['hr.attendance']._cron_auto_check_out()
+
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn(f"Automatic check-out skipped for attendance {faulty_attendance.id}", logs.output[0])
+        self.assertFalse(faulty_attendance.check_out)
+        self.assertTrue(other_attendance.check_out)
+        self.assertEqual(other_attendance.out_mode, 'auto_check_out')
 
     def test_check_in_out_tolerance(self):
         """ Within the tolerance, a check-in or a check-out is recorded at the planned time, the time of the
