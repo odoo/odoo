@@ -384,7 +384,7 @@ class StockRule(models.Model):
                 partner=procurement.values.get('procurement_partner'),
                 qty=procurement.product_qty,
                 uom=procurement.uom_id,
-                date=max(procurement_date_planned.date(), fields.Date.today()),
+                date=max(procurement_date_planned.date(), company.with_context(ignore_user_tz=True)._get_company_today()),
                 params={"force_uom": procurement.values.get('force_uom')},
             )
 
