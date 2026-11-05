@@ -1,5 +1,6 @@
 import { TranscriptSender } from "@im_livechat/core/common/transcript_sender";
 import { ExpertiseTagsAutocomplete } from "@im_livechat/core/web/expertise_tags_autocomplete";
+import { LivechatBrowsingHistory } from "@im_livechat/core/web/livechat_browsing_history";
 
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
@@ -19,7 +20,13 @@ import { useService } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
 
 export class LivechatChannelInfoList extends Component {
-    static components = { ActionPanel, ExpertiseTagsAutocomplete, SelectMenu, TranscriptSender };
+    static components = {
+        ActionPanel,
+        ExpertiseTagsAutocomplete,
+        LivechatBrowsingHistory,
+        SelectMenu,
+        TranscriptSender,
+    };
     static template = "im_livechat.LivechatChannelInfoList";
     languages = signal([]);
 
