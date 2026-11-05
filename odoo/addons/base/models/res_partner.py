@@ -65,6 +65,7 @@ _ref_vat = frozendict({
     'ar': '20055361682',
     'at': 'ATU12345675',
     'au': '83 914 571 673',
+    'az': '1234567890 [Ten digits]',
     'bd': '123456789-0101',
     'be': 'BE0477472701',
     'bg': 'BG1234567892',
@@ -1966,6 +1967,13 @@ class ResPartner(models.Model):
         """Check Albania VAT number"""
         number = split_vat(vat, default_country_code='al')[1]
         return len(number) == 10 and self._check_vat_al_re.match(number)
+
+    _check_vat_az_re = re.compile(r'^[0-9]{10}$')
+
+    def check_vat_az(self, vat):
+        """Check Azerbaijan VOEN (TIN): ten digits."""
+        number = split_vat(vat, default_country_code='az')[1]
+        return bool(self._check_vat_az_re.match(number))
 
     def check_vat_bd(self, vat):
         # BIN: 13 digits, written 123456789-0101 (9-digit base + 4-digit branch).
