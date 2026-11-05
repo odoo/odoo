@@ -2,7 +2,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime, timedelta, time
-from unittest.mock import patch
 
 from odoo import Command, fields
 from .common import PurchaseTestCommon
@@ -337,8 +336,7 @@ class TestPurchaseLeadTime(PurchaseTestCommon):
 
     def test_reordering_days_to_purchase(self):
         self.company.horizon_days = 0
-        self.patcher = patch('odoo.addons.stock.models.stock_orderpoint.fields.Date', wraps=fields.Date)
-        self.mock_date = self.startPatcher(self.patcher)
+        self.freezer = self.startPatcher(freeze_time())
 
         vendor = self.env['res.partner'].create({
             'name': 'Colruyt'
@@ -412,7 +410,7 @@ class TestPurchaseLeadTime(PurchaseTestCommon):
         self.assertEqual(po_line.product_uom_qty, 25.0)
         self.assertEqual(len(po_line.order_id), 1)
 
-        self.mock_date.today.return_value = fields.Date.today() + timedelta(days=2)
+        self.freezer.tick(delta=timedelta(days=2))
         self.env.invalidate_all()
         self.env['stock.rule'].run_scheduler()
         po_line02 = self.env['purchase.order.line'].search([('product_id', '=', product.id)])

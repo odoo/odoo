@@ -48,6 +48,8 @@ class ResCompany(models.Model):
     def _get_company_tz(self):
         """ Timezone of the company, else of the user, else UTC. """
         self.ensure_one()
+        if self.env.context.get('ignore_user_tz'):
+            return self.tz or 'UTC'
         return self.tz or self.env.user.tz or 'UTC'
 
     def _get_company_today(self):
