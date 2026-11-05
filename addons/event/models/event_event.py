@@ -250,7 +250,7 @@ class EventEvent(models.Model):
             event.question_ids = command
             event.question_ids = [Command.link(question_id.id) for question_id in event.event_type_id.question_ids]
 
-    @api.depends('event_slot_count', 'is_multi_slots', 'seats_max', 'registration_ids.state', 'registration_ids.active')
+    @api.depends('event_slot_ids.seats_available', 'is_multi_slots', 'seats_max', 'registration_ids.state', 'registration_ids.active')
     def _compute_seats(self):
         """ Determine available, reserved, used and taken seats. """
         # initialize fields to 0
@@ -278,9 +278,11 @@ class EventEvent(models.Model):
         # compute seats_available and expected
         for event in self:
             event.update(results.get(event._origin.id or event.id, base_vals))
-            seats_max = event.seats_max * event.event_slot_count if event.is_multi_slots else event.seats_max
-            if seats_max > 0:
-                event.seats_available = seats_max - (event.seats_reserved + event.seats_used)
+            if event.seats_max > 0 and event.is_multi_slots:
+                # seats_max is per slot: an overbooked slot does not take the free seats of the other slots
+                event.seats_available = sum(max(slot.seats_available, 0) for slot in event.event_slot_ids)
+            elif event.seats_max > 0:
+                event.seats_available = event.seats_max - (event.seats_reserved + event.seats_used)
 
             event.seats_taken = event.seats_reserved + event.seats_used
 
@@ -314,7 +316,7 @@ class EventEvent(models.Model):
             event.event_registrations_open = event.kanban_state != 'cancel' and \
                 event.event_registrations_started and \
                 (date_end_tz >= current_datetime if date_end_tz else True) and \
-                (not event.seats_limited or not event.seats_max or event.seats_available) and \
+                (not event.seats_limited or not event.seats_max or event.seats_available > 0) and \
                 (
                     # Not multi slots: open if no tickets or at least a sale available ticket
                     (not event.is_multi_slots and
@@ -736,7 +738,7 @@ class EventEvent(models.Model):
                 else:
                     available = self.seats_available
             # ticket is constrained: max standard for either each slot / ticket, either global (no slots)
-            if available != 0 and ticket and ticket.seats_max:
+            if ticket and ticket.seats_max:
                 if slot:
                     ticket_available = ticket.seats_max - slot_tickets_nb_registrations.get((slot.id, ticket.id), 0)
                 else:
