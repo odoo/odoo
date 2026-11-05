@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+import logging
 
 import requests
 from werkzeug import http, datastructures
@@ -16,6 +17,10 @@ from odoo.exceptions import AccessDenied, UserError
 from odoo.addons.auth_signup.models.res_users import SignupError
 
 from odoo.addons import base
+
+
+_logger = logging.getLogger(__name__)
+
 
 class ResUsers(models.Model):
     _inherit = 'res.users'
@@ -50,6 +55,27 @@ class ResUsers(models.Model):
         validation = self._auth_oauth_rpc(oauth_provider.validation_endpoint, access_token)
         if validation.get("error"):
             raise Exception(validation['error'])
+
+        # Audience check
+        # Odoo.com and Google expose shared user identifiers, so validate the
+        # client ID returned in `audience` and `azp`, respectively. Facebook
+        # `id` and Azure `sub` are app-scoped, so tokens issued to another
+        # client cannot match an existing linked user.
+        for audience_key in (
+            'audience',  # odoo.com
+            'azp',  # google.com
+        ):
+            if audience_key not in validation:
+                continue
+            if validation[audience_key] != oauth_provider.client_id:
+                _logger.info(
+                    'OAuth2: access token audience mismatch for provider %s '
+                    '(key: %s)',
+                    oauth_provider.display_name, audience_key,
+                )
+                raise AccessDenied()
+            break
+
         if oauth_provider.data_endpoint:
             data = self._auth_oauth_rpc(oauth_provider.data_endpoint, access_token)
             validation.update(data)
@@ -118,11 +144,6 @@ class ResUsers(models.Model):
 
     @api.model
     def auth_oauth(self, provider, params):
-        # Advice by Google (to avoid Confused Deputy Problem)
-        # if validation.audience != OUR_CLIENT_ID:
-        #   abort()
-        # else:
-        #   continue with the process
         access_token = params.get('access_token')
         validation = self._auth_oauth_validate(provider, access_token)
 
