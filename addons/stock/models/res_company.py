@@ -232,3 +232,10 @@ class ResCompany(models.Model):
             local_end_of_day = tz.localize(datetime.combine(to_date.date(), time.max))
             to_date = local_end_of_day.astimezone(pytz.utc).replace(tzinfo=None)
         return to_date
+
+    def _get_today_company_tz(self):
+        """ Today in company's tz, or the server's today if the tz is not set """
+        self.ensure_one()
+        if not self.tz:
+            return fields.Date.today()
+        return fields.Date.context_today(self.with_context(tz=self.tz))
