@@ -582,9 +582,23 @@ export class Thread extends Record {
         this._insertFetchedMessages(messages);
         if (epoch === LIST_LOADER_EPOCH.NEWER && !this.loadNewer) {
             this._insertFetchedMessages(this.pendingNewMessages);
+            this._enrichMessagesWithPending();
         }
         this._enrichMessagesWithTransient();
         this.pendingNewMessages = [];
+    }
+
+    /**
+     * Put back the pending messages after the newest ones have been loaded.
+     *
+     * They are not on the server, so loading messages drops them.
+     */
+    _enrichMessagesWithPending() {
+        const pendingMessages = this.allMessages.filter(
+            (message) => message.isPending && message.notIn(this.messages)
+        );
+        pendingMessages.sort((m1, m2) => m1.id - m2.id);
+        this.messages.push(...pendingMessages);
     }
 
     selvesBySequence = this.computedShallowEqual(() =>
@@ -737,10 +751,11 @@ export class Thread extends Record {
         this.phantomMessages = [];
         this._enrichMessagesWithTransient();
         if (!this.loadNewer) {
-            const missingMessages = receivedMessages.filter((message) =>
-                message.notIn(this.messages)
+            const missingMessages = receivedMessages.filter(
+                (message) => !message.isPending && message.notIn(this.messages)
             );
             this.messages.push(...missingMessages);
+            this._enrichMessagesWithPending();
         }
     }
 
@@ -891,6 +906,10 @@ export class Thread extends Record {
             this.messages.splice(this.messages.indexOf(tmpMsg), 1, message);
             return;
         }
+        if (this.loadNewer && this.isLoaded) {
+            // ignored: it will be fetched with the newer messages
+            return;
+        }
         this.messages.add(message);
         this.unloadOlderMessages();
     }
@@ -941,6 +960,17 @@ export class Thread extends Record {
         if (!data) {
             return;
         }
+        return this._insertPostedMessage(data, tmpMsg);
+    }
+
+    /**
+     * Show the posted message in this thread, in place of its pending message.
+     *
+     * @param {Object} data the result of the post
+     * @param {import("models").Message} [tmpMsg]
+     * @returns {import("models").Message}
+     */
+    _insertPostedMessage(data, tmpMsg) {
         this.store.insert(data.store_data);
         /** @type {import("models").Message} */
         const message = this.store["mail.message"].get(data.message_id);
