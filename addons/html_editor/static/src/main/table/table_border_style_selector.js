@@ -6,6 +6,7 @@ import { PreviewableDropdownItem } from "@html_editor/main/toolbar/previewable_d
 import { getToolbarAriaLabel, toolbarButtonProps } from "@html_editor/main/toolbar/toolbar";
 import {
     useDropdownAutoVisibility,
+    useKeyboardFocusTooltip,
     useToolbarDropdownPreview,
 } from "@html_editor/toolbar_dropdown_hook";
 
@@ -30,6 +31,7 @@ export class TableBorderStyleSelector extends Component {
             menuRef: this.menuRef,
             previewableOperation: this.props.previewableOperation,
         });
+        useKeyboardFocusTooltip(this.menuRef);
     }
 
     ariaLabel = computed(() => {
