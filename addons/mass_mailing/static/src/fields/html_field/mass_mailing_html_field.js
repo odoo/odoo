@@ -22,6 +22,10 @@ import { useChildRef, useService } from "@web/core/utils/hooks";
 import { batched } from "@web/core/utils/timing";
 import { PowerButtonsPlugin } from "@html_editor/main/power_buttons_plugin";
 import { useEmailHtmlConverter } from "@mail/convert_inline/hooks";
+import {
+    convertWebpImages,
+    WEBP_IMAGE_SELECTOR,
+} from "@mail/views/web/fields/html_mail_field/convert_inline";
 import { fixInvalidHTML } from "@html_editor/utils/sanitize";
 
 function validateUrl(url) {
@@ -391,6 +395,18 @@ export class MassMailingHtmlField extends HtmlField {
     onTextareaInput(ev) {
         this.onChange();
         ev.target.style.height = ev.target.scrollHeight + "px";
+    }
+
+    /**
+     * @override
+     */
+    async getEditorContent() {
+        if (this.editor.editable.querySelector(WEBP_IMAGE_SELECTOR)) {
+            await convertWebpImages(this.editor.editable);
+            // Save the images in place, as `super` only syncs the src of the img back.
+            await this.editor.shared.imageSave?.savePendingImages(this.editor.editable);
+        }
+        return super.getEditorContent();
     }
 
     /**
