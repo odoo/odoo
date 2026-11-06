@@ -1313,6 +1313,20 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(orders.mapped('state'), ['done', 'done'])
         self.assertFalse(session.move_ids)
 
+    def test_close_session_with_only_zero_total_order_paid_by_zero_payment(self):
+        session = self.open_pos_session()
+        order = self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 0}]],
+            products=[[self.product_6, {'qty': 1}], [self.product_6, {'qty': -1}]],
+        )
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(order.amount_total, 0)
+
+        session.close_session_from_ui({self.cash_pm.id: 0})
+        self.assertEqual(session.state, 'closed')
+        self.assertEqual(order.state, 'done')
+        self.assertFalse(session.move_ids)
+
     def test_various_orders(self):
         StatementLine = self.env['account.bank.statement.line']
         BankPayment = self.env['account.payment']
