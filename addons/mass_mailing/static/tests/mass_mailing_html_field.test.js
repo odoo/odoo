@@ -501,4 +501,66 @@ describe("field HTML", () => {
         expect(htmlField.state.activeTheme).toBe("default");
         expect(fixture.querySelectorAll(".o_mass_mailing-builder_sidebar")).toHaveCount(0);
     });
+    test("save webp images as png", async () => {
+        Mailing._records.push({
+            id: 6,
+            display_name: "WebP",
+            mailing_model_id: 1,
+            body_arch: `
+                <div data_name="Mailing" class="o_layout oe_unremovable oe_unmovable o_empty_theme">
+                    <div class="container o_mail_wrapper o_mail_regular oe_unremovable">
+                        <div class="row mw-100 mx-0">
+                            <div class="col o_mail_no_options o_mail_wrapper_td bg-white oe_structure">
+                                <section class="s_text_block o_mail_snippet_general" data-snippet="s_text_block">
+                                    <div class="container">
+                                        <p><img src="/web/static/img/logo.png?.webp"></p>
+                                        <div style="background-image: url('/web/static/img/logo2.png?.webp');"><p>bg</p></div>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+        });
+        onRpc("/html_editor/get_image_info", async (request) => {
+            const { params } = await request.json();
+            const id = params.src === "/web/static/img/logo.png" ? 101 : 102;
+            return {
+                original: {
+                    id,
+                    image_src: `/web/image/${id}-a/image.webp`,
+                    mimetype: "image/webp",
+                },
+            };
+        });
+        for (const id of [101, 102]) {
+            onRpc(`/html_editor/modify_image/${id}`, async (request) => {
+                const { params } = await request.json();
+                expect.step(`modify_image ${params.mimetype} ${params.name}`);
+                return `/web/image/${id + 100}-a/image.png`;
+            });
+        }
+        onRpc("web_save", ({ args }) => {
+            for (const field of ["body_arch", "body_html"]) {
+                expect(args[1][field]).toInclude('src="/web/image/201-a/image.png"');
+                expect(args[1][field]).toInclude("/web/image/202-a/image.png");
+                expect(args[1][field]).not.toInclude("?.webp");
+            }
+            expect.step("web_save");
+        });
+        await mountView({
+            type: "form",
+            resModel: "mailing.mailing",
+            resId: 6,
+            arch: mailViewArch,
+        });
+        await waitFor(":iframe .o_layout .container:contains(bg)", { timeout: 3000 });
+        await clickSave();
+        await expect.waitForSteps([
+            "modify_image image/png image.png",
+            "modify_image image/png image.png",
+            "web_save",
+        ]);
+    });
 });
