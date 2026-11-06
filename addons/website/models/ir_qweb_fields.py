@@ -4,7 +4,7 @@ from lxml import etree
 from markupsafe import Markup
 
 from odoo import api, models, _
-from odoo.addons.website.tools import add_form_signature
+from odoo.addons.website.tools import sign_website_forms
 
 
 class IrQwebFieldContact(models.AbstractModel):
@@ -57,7 +57,6 @@ class IrQwebFieldHtml(models.AbstractModel):
         if not res:
             return res
 
-        has_form = '<form' in res  # Efficient check
         # Ignore the datetime range if branding is active. In this case, keep
         # the element in the HTML even if it is out of range, so that the user
         # can edit or translate it.
@@ -66,14 +65,15 @@ class IrQwebFieldHtml(models.AbstractModel):
             and not self.env.context.get('edit_translations')
             and ('data-visibility-from' in res or 'data-visibility-until' in res)
         )
-        if has_form or has_datetime_range:
+        if has_datetime_range:
             # The usage of `fromstring`, `HTMLParser`, `tostring` and `Markup`
             # is replicating what is done in the `super()` implementation.
             body = etree.fromstring("<body>%s</body>" % res, etree.HTMLParser())[0]
-            if has_form:
-                add_form_signature(body, self.sudo().env)
-            if has_datetime_range:
-                self._remove_out_of_datetime_range_elements(body, self.env['ir.qweb']._check_datetime_visibility)
+            self._remove_out_of_datetime_range_elements(body, self.env['ir.qweb']._check_datetime_visibility)
             res = Markup(etree.tostring(body, encoding='unicode', method='html')[6:-7])
+        # Sign the forms once the removed elements are gone, as the visitor
+        # cannot submit their inputs.
+        if '<form' in res:  # Efficient check
+            res = sign_website_forms(res, self.sudo().env)
 
         return res
