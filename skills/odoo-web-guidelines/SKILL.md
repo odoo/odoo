@@ -34,6 +34,11 @@ touching instead of loading whole files.
 | [JavaScript formatting](guidelines/javascript.md#javascript-formatting) | formatting a JS file, or running a formatter on it |
 | [Freeze the time when a test meets a timer](guidelines/tests.md#freeze-the-time-when-a-test-meets-a-timer) | writing a Hoot test that types in a search, opens a delayed popover, or acts on code that debounces a call |
 | [Tests (odoo-guidelines)](../odoo-guidelines/guidelines/tests.md#tests) | running Hoot tests through `WebSuite` (`--test-tags /<module>:WebSuite`) |
+| [Pass the values as arguments of `_t()`](guidelines/translations.md#pass-the-values-as-arguments-of-_t) | a `_t()` string with a value in it |
+| [Translate one whole sentence per case](guidelines/translations.md#translate-one-whole-sentence-per-case) | a `_t()` string or Owl template text whose wording changes with a status or a type |
+| [Write one string per count: 0, 1 and more](guidelines/translations.md#write-one-string-per-count-0-1-and-more) | a `_t()` string or Owl template text with a count before a noun |
+| [Translate a text prop with `.translate`](guidelines/translations.md#translate-a-text-prop-with-translate) | giving a component a text prop that the user reads |
+| [Keep HTML out of a translated string](guidelines/translations.md#keep-html-out-of-a-translated-string) | a `_t()` string with a tag in it |
 | [SCSS and CSS](guidelines/scss.md#scss-and-css) | touching `*.scss` |
 | [Assets](guidelines/assets.md#assets) | adding an image, font, or library |
 | [No comment unless the code cannot show why](../odoo-guidelines/guidelines/comments.md#no-comment-unless-the-code-cannot-show-why) | adding or editing a comment in code |
