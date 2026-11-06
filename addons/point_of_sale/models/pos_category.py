@@ -5,6 +5,7 @@ from ast import literal_eval
 import random
 
 from odoo import api, fields, models, _
+from odoo.fields import Domain
 from odoo.exceptions import ValidationError, UserError
 
 
@@ -28,6 +29,7 @@ class PosCategory(models.Model):
 
     name = fields.Char(string='Category Name', required=True, translate=True)
     complete_name = fields.Char('Complete Name', compute='_compute_complete_name', recursive=True, store=True)
+    display_name = fields.Char(recursive=True)
     parent_id = fields.Many2one('pos.category', string='Parent Category', index=True)
     child_ids = fields.One2many('pos.category', 'parent_id', string='Children Categories')
     sequence = fields.Integer(help="Gives the sequence order when displaying a list of product categories.", default=_default_sequence)
@@ -64,6 +66,37 @@ class PosCategory(models.Model):
                 category.complete_name = '%s / %s' % (category.parent_id.complete_name, category.name)
             else:
                 category.complete_name = category.name
+
+    # complete_name is stored in a single language: build the display name from the translated names
+    @api.depends('name', 'parent_id.display_name')
+    @api.depends_context('lang')
+    def _compute_display_name(self):
+        for category in self:
+            if category.parent_id:
+                category.display_name = '%s / %s' % (category.parent_id.display_name, category.name)
+            else:
+                category.display_name = category.name
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        domain = super()._search_display_name(operator, value)
+        if operator in Domain.NEGATIVE_OPERATORS or not value:
+            return domain
+        if operator == 'in':
+            return domain | Domain.OR(self._search_translated_path('in', v) for v in value if isinstance(v, str))
+        if not isinstance(value, str):
+            return domain
+        return domain | self._search_translated_path(operator, value)
+
+    def _search_translated_path(self, operator, value):
+        *parents, name = value.split(' / ')
+        domain = Domain('name', operator, [name] if operator == 'in' else name)
+        if parents:
+            parent_value = ' / '.join(parents)
+            domain &= Domain('parent_id.display_name', operator, [parent_value] if operator == 'in' else parent_value)
+        elif operator == 'in':
+            domain &= Domain('parent_id', '=', False)
+        return domain
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_session_open_or_linked_to_pos(self):
