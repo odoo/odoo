@@ -124,6 +124,22 @@ export const toolbarButtonProps = {
     isDisabled: t.boolean(),
 };
 
+/**
+ * Builds the `aria-label` of a toolbar button, including its current value
+ * when relevant (e.g. "Select text style: Paragraph"), so that screen readers
+ * announce it while the visible text remains part of the accessible name.
+ *
+ * @param {string} title
+ * @param {string|number} [value]
+ * @returns {string}
+ */
+export function getToolbarAriaLabel(title, value) {
+    if (value === undefined || value === null || value === "") {
+        return title;
+    }
+    return _t("%(label)s: %(value)s", { label: title, value });
+}
+
 /** @typedef {import("@html_editor/core/user_command_plugin").UserCommand} UserCommand */
 /** @typedef {import("./toolbar_plugin").ToolbarCommandItem} ToolbarCommandItem */
 /** @typedef {import("./toolbar_plugin").ToolbarCommandButton} ToolbarCommandButton */
