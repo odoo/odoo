@@ -43,7 +43,7 @@ import { omit } from "@web/core/utils/objects";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { isSmallInteger } from "@html_builder/utils/utils";
-import { getParsedDataFor } from "@website/js/utils";
+import { escapeFormValue, getParsedDataFor } from "@website/js/utils";
 import { RANGE_COMPARATORS } from "./form_field_option";
 import { isTargetVisible } from "@html_builder/core/visibility_plugin";
 import { nodeSize } from "@html_editor/utils/position";
@@ -292,7 +292,7 @@ export class FormOptionPlugin extends Plugin {
             // Tag ids need to escape "," to be able to recover their value on
             // the server side if they contain ",".
             field.records = field.tags.map((tag) => ({
-                id: tag[0].replaceAll("\\", "\\/").replaceAll(",", "\\,"),
+                id: escapeFormValue(tag[0]),
                 display_name: tag[1],
             }));
         } else if (field._property && field.comodel) {
