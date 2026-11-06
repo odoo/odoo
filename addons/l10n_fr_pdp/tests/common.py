@@ -154,6 +154,50 @@ def mock_pdp_documents_retrieval(error=False, documents=False):
         yield
 
 
+@contextmanager
+def mock_pdp_ppf_documents_retrieval(private_key, peppol_uuid, xml, flow_number='1'):
+    enc_key = file_open(f'{FILE_PATH}/enc_key', 'rb').read()
+    fernet_key = private_key._decrypt(b64decode(enc_key))
+    document = b64encode(Fernet(fernet_key).encrypt(xml)).decode()
+
+    message = {
+        'filename': 'CFE0614A_PPF262_PPF2620614000000000060019',
+        'uuid': FAKE_UUID[2],
+        'state': 'done',
+        'direction': 'incoming',
+        'document_type': 'CrossDomainAcknowledgementAndResponse',
+        'timestamp': '2022-12-30',
+        'error': False,
+        'flow_id': 'CFE0614A_PPF262_PPF2620614000000000060019',
+    }
+    content = {
+        'filename': 'CFE0614A_PPF262_PPF2620614000000000060019',
+        'enc_key': enc_key.decode(),
+        'document': document,
+        'state': 'done',
+        'error': False,
+        'direction': 'incoming',
+        'document_type': 'CrossDomainAcknowledgementAndResponse',
+        'flow_id': 'CFE0614A_PPF262_PPF2620614000000000060019',
+        'flow_number': flow_number,
+        'ref_status_code': '500',
+        'origin_ref_status_code': '200',
+        'origin_ppf_message_uuid': FAKE_UUID[2],
+        'origin_peppol_message_uuid': peppol_uuid,
+        'origin_peppol_lifecycle_uuid': False,
+    }
+
+    with (
+        _pdp_jsonrpc_mock('/api/pdp/1/ack_ppf', {}),
+        _pdp_jsonrpc_mock('/api/pdp/1/get_all_ppf_documents', {
+            'has_more': False,
+            'messages': [message],
+        }),
+        _pdp_jsonrpc_mock('/api/pdp/1/get_ppf_document', {FAKE_UUID[2]: content}),
+    ):
+        yield
+
+
 class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
     # Use a date after Feb decade/month end to place transaction/payment flows in grace/closed by default.
     _test_user_groups = None  # FIXME list needed groups
