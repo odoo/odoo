@@ -53,3 +53,34 @@ export function expectConsistentAriaStates(editor) {
         }
     }
 }
+
+/**
+ * Checks that every button currently displayed in the toolbar has an
+ * `aria-label`:
+ * - it is the same as the button's `title`, which possibly includes its
+ *   current value (e.g. "Select text style: Paragraph"), so that screen
+ *   readers do not read it twice (as the name, then as the description),
+ * - it contains the button's visible text, if any,
+ * - the button's icons are hidden from screen readers.
+ */
+export function expectAccessibleLabels() {
+    const buttons = queryAll(".o-we-toolbar .btn");
+    expect(buttons.length).toBeGreaterThan(0, { message: "toolbar should have buttons" });
+    for (const el of buttons) {
+        const label = el.getAttribute("name") || el.className;
+        const ariaLabel = el.getAttribute("aria-label");
+        expect(!!ariaLabel).toBe(true, { message: `"${label}" should have an aria-label` });
+        expect(el).toHaveAttribute("title", ariaLabel, {
+            message: `"${label}" title should be the same as its aria-label "${ariaLabel}"`,
+        });
+        const text = el.textContent.trim();
+        expect(ariaLabel.includes(text)).toBe(true, {
+            message: `"${label}" aria-label "${ariaLabel}" should contain its text "${text}"`,
+        });
+        for (const icon of el.querySelectorAll(".oi, svg")) {
+            expect(icon).toHaveAttribute("aria-hidden", "true", {
+                message: `"${label}" icon should be hidden from screen readers`,
+            });
+        }
+    }
+}
