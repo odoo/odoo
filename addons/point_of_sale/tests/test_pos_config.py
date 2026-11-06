@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
+from lxml import etree
 
 import odoo
 from odoo import Command, fields, tools
@@ -1200,3 +1201,9 @@ class TestPosConfig(CommonPosTest):
         extra_prices = {rec['product_id']: rec['extra_price'] for rec in combo_item_read}
         self.assertAlmostEqual(extra_prices[self.product1.product_variant_id.id], 10.0)
         self.assertAlmostEqual(extra_prices[self.product3.product_variant_id.id], 0.0)
+
+    def test_pos_category_search_view_fields(self):
+        arch = self.env['pos.category'].get_views([(False, 'search')])['views']['search']['arch']
+        search_fields = etree.fromstring(arch).xpath('//field/@name')
+        for field_name in ('name', 'parent_id', 'pos_config_ids'):
+            self.assertIn(field_name, search_fields)
