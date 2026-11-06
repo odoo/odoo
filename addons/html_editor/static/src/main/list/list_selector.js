@@ -5,6 +5,7 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
 import {
     useDropdownAutoVisibility,
     useToolbarDropdownPreview,
+    useKeyboardFocusTooltip,
     useToolbarDropdownFocus,
 } from "@html_editor/toolbar_dropdown_hook";
 import { PreviewableDropdownItem } from "@html_editor/main/toolbar/previewable_dropdown_item";
@@ -32,6 +33,7 @@ export class ListSelector extends Component {
             menuRef: this.menuRef,
             previewableOperation: this.props.previewableOperation,
         });
+        useKeyboardFocusTooltip(this.menuRef);
     }
     getActiveMode() {
         const { editableSelection: selection } = this.props.getSelection();

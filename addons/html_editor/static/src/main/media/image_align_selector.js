@@ -1,6 +1,7 @@
 import { getToolbarAriaLabel, toolbarButtonProps } from "@html_editor/main/toolbar/toolbar";
 import {
     useDropdownAutoVisibility,
+    useKeyboardFocusTooltip,
     useToolbarDropdownFocus,
     useToolbarDropdownPreview,
 } from "@html_editor/toolbar_dropdown_hook";
@@ -33,6 +34,7 @@ export class ImageAlignSelector extends Component {
             menuRef: this.menuRef,
             previewableOperation: this.props.previewableOperation,
         });
+        useKeyboardFocusTooltip(this.menuRef);
     }
 
     ariaLabel = computed(() => {

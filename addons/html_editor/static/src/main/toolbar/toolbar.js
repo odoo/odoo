@@ -4,6 +4,7 @@ import { trapFocus } from "@html_editor/utils/dom_traversal";
 import { isMacOS, isMobileOS } from "@web/core/browser/feature_detection";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { _t } from "@web/core/l10n/translation";
+import { useKeyboardFocusTooltip } from "@html_editor/toolbar_dropdown_hook";
 
 const componentButtonSchema = {
     Component: t.component(),
@@ -49,6 +50,7 @@ export class Toolbar extends Component {
     setup() {
         this.state = proxy(this.props.state);
         this.shouldFocusFirstButton = false;
+        useKeyboardFocusTooltip(this.toolbarEl);
 
         useHotkey("alt+f", () => this.focusFirstToolbarButton(), {
             bypassEditableProtection: true,
