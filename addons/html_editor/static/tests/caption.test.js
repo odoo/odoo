@@ -1457,7 +1457,7 @@ test("figure should follow the wrap and size of its captioned image", async () =
     `);
     await click("img");
     await waitFor(".o-we-toolbar");
-    await click(".o-we-toolbar button[title='Set image alignment']");
+    await click(".o-we-toolbar button[title^='Set image alignment']");
     await animationFrame();
     await click(".o-we-toolbar-dropdown .btn[title='Wrap text']");
     await animationFrame();
@@ -1468,7 +1468,7 @@ test("figure should follow the wrap and size of its captioned image", async () =
     await click(".image_size_selector .dropdown-item:contains('50%')");
     expect(queryOne("figure").style.width).toBe("50%");
 
-    await click(".o-we-toolbar button[title='Set image alignment']");
+    await click(".o-we-toolbar button[title^='Set image alignment']");
     await animationFrame();
     await click(".o-we-toolbar-dropdown .btn[title='Inline']");
     await animationFrame();
