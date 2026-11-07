@@ -18,9 +18,12 @@ class MicrosoftCalendarAccountReset(models.TransientModel):
                 ('user_id', '=', self.user_id.id),
                 ('ms_universal_event_id', '!=', False)])
 
-            # Clear microsoft_id first. unlink() deletes any still-linked event from the
+            # Clear both ids first. unlink() deletes any still-synced event from the
             # remote Outlook calendar. Detaching first lets us delete from Odoo only.
-            events.with_context(dont_notify=True).microsoft_id = False
+            events.with_context(dont_notify=True).write({
+                'microsoft_id': False,
+                'ms_universal_event_id': False,
+            })
             events.unlink()
 
         self.user_id.with_user(self.user_id).stop_microsoft_synchronization()
