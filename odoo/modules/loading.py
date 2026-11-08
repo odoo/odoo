@@ -191,7 +191,7 @@ def load_module_graph(
         model_names = registry.load(package)
 
         if update_operation:
-            model_names = registry.descendants(model_names, '_inherit', '_inherits')
+            model_names = registry._get_models_to_init(package.name)
             registry._models_to_check -= model_names
             registry._setup_models__(env.cr, [])  # incremental setup
             models_to_reflect_fields = registry.init_models(env.cr, model_names, {'module': package.name}, update_operation == 'install')

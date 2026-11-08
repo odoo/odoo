@@ -469,6 +469,25 @@ class Registry(Mapping[str, type["BaseModel"]]):
 
         return model_names
 
+    def _get_models_to_init(self, module_name: str) -> OrderedSet[str]:
+        """Return the models requiring database initialization for ``module_name``.
+
+        Always include directly modified models. For each definition with
+        ``_init_descendants=True``, also include its descendants, even if another
+        definition sets ``_init_descendants=False``.
+        """
+        from . import models  # noqa: PLC0415
+
+        model_defs = models.MetaModel._module_to_models__.get(module_name, ())
+        models_to_init = OrderedSet(model_def._name for model_def in model_defs)
+        models_to_expand = (
+            model_def._name
+            for model_def in model_defs
+            if model_def._init_descendants
+        )
+        models_to_init.update(self.descendants(models_to_expand, '_inherit', '_inherits'))
+        return models_to_init
+
     @locked
     def _setup_models__(self, cr: Cursor, model_names: Iterable[str] | None = None) -> None:  # noqa: PLW3201
         """ Perform the setup of models.
