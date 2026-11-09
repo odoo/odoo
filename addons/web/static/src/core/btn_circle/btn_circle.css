@@ -51,11 +51,24 @@
         border-color: var(--btn-hover-border-color);
     }
 
+    /* The button only wraps its icon: the circle carries the focus ring. */
+    &:focus-visible {
+        --o-forced-colors-active-outline-width: 0px;
+        outline: none;
+    }
+
     &:focus-visible:before {
         background-color: var(--btn-hover-bg);
         background-image: var(--o-bs-btn-gradient-off, var(--gradient));
         border-color: var(--btn-hover-border-color);
         box-shadow: inherit;
+        outline: var(--o-focus-ring-width) solid var(--o-focus-ring-color);
+        outline-offset: var(--o-focus-ring-inside);
+
+        /* a11y.css reads the ring's variables, only defined in the web client. */
+        @media (forced-colors: active) {
+            outline: 2px solid Highlight;
+        }
     }
 
     &.active, &.show {

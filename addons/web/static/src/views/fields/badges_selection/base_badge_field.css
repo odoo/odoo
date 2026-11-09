@@ -5,6 +5,8 @@
     }
 }
 
+/* The badge reached with the arrow keys, which may leave the focus elsewhere. */
 .o_selection_badge.active.focus {
-    outline: 2px solid var(--o-enterprise-action-color);
+    outline: var(--o-focus-ring-width) solid var(--o-focus-ring-color);
+    outline-offset: var(--o-focus-ring-offset);
 }

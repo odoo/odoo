@@ -8,7 +8,7 @@
                 t-call-context="this.renderingContext"/>
         </div>
         <div class="o_popover_body o_calendar_body flex-grow-1 flex-shrink-1 overflow-y-auto p-3">
-            <t t-call="web.CardRenderer"/>
+            <t t-call="web.CardPopoverRenderer.Card"/>
         </div>
         <div class="o_popover_footer flex-shrink-0 d-flex gap-1 p-3 border-top">
             <t t-call-slot="defaultFooter"/>
@@ -17,6 +17,13 @@
                     t-call-context="this.renderingContext"/>
             </t>
         </div>
+    </t>
+
+    <t t-name="web.CardPopoverRenderer.Card" t-inherit="web.CardRenderer">
+        <xpath expr="article" position="attributes">
+            <attribute name="role"/>
+            <attribute name="t-att-tabindex"/>
+        </xpath>
     </t>
 
     <t t-name="web.CardPopover">
