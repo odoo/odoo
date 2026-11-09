@@ -1,0 +1,59 @@
+/* An outline, which forced colors mode keeps, unlike box-shadows. */
+:root, :host {
+    --o-focus-ring-width: 2px;
+    --o-focus-ring-color: var(--o-component-active-border);
+    --o-focus-ring-inside: calc(-1 * var(--o-focus-ring-width));
+    --o-focus-ring-outside: var(--o-focus-ring-width);
+    --o-focus-ring-offset: var(--o-focus-ring-inside);
+}
+
+/* Text fields keep their own focus style. Bootstrap removes the outline of */
+/* the components listed after them. */
+:where(:focus-visible:not(
+    input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="color"], [type="file"]),
+    textarea,
+    select,
+    [contenteditable]:not([contenteditable="false"])
+)),
+.btn:focus-visible,
+.btn-check:focus-visible + .btn,
+.nav-link:focus-visible,
+.btn-close:focus-visible,
+.accordion-button:focus-visible,
+.navbar-toggler:focus-visible,
+.page-link:focus-visible,
+.form-check-input:focus-visible {
+    outline: var(--o-focus-ring-width) solid var(--o-focus-ring-color);
+    outline-offset: var(--o-focus-ring-offset);
+    scroll-margin: max(0px, calc(var(--o-focus-ring-width) + var(--o-focus-ring-offset)));
+    --o-forced-colors-active-outline-offset: var(--o-focus-ring-offset);
+}
+
+/* Outside, so that it does not merge with a checked box. */
+.form-check-input,
+input:is([type="checkbox"], [type="radio"]) {
+    --o-focus-ring-offset: var(--o-focus-ring-outside);
+}
+
+/* Outside: inside, it would cover the content of elements without padding. */
+.btn:is(.btn-link-inline, .p-0, .px-0),
+:where(a:not(.btn, .nav-link, .dropdown-item, .list-group-item, .page-link)) {
+    --o-focus-ring-offset: 0px;
+}
+
+.btn {
+    --btn-focus-box-shadow: none;
+}
+
+/* A band separates the ring from colored fills, which it would not stand out */
+/* on. Load after bootstrap_review_backend.scss, at the same specificity. */
+:is(.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .btn-dark),
+:is(.btn-outline-primary, .btn-outline-success, .btn-outline-danger, .btn-outline-warning, .btn-outline-info, .btn-outline-dark) {
+    --btn-focus-box-shadow: inset 0 0 0 calc(1.5 * var(--o-focus-ring-width)) var(--o-view-background-color);
+}
+
+/* Tabs overlap their neighbor: lift the focused one above it. */
+.nav-link:focus-visible {
+    position: relative;
+    z-index: 1;
+}
