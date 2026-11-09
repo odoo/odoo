@@ -92,8 +92,9 @@
             --btn-bg: hsl(from var(--primary) h s calc(l + 7.5));
             --btn-border-color: var(--primary);
             opacity: 100% !important;
-            &:focus-visible {
-                outline: hsl(from var(--o-action) h s calc(l - 15)) solid 1px;
+            /* shadow-sm overrides the band that the circle inherits. */
+            &:focus-visible:before {
+                box-shadow: inset 0 0 0 calc(1.5 * var(--o-focus-ring-width)) var(--o-view-background-color);
             }
         }
         i[data-icon="send"] {
@@ -109,9 +110,6 @@
         &.o-mail-Composer-send.btn-link:not(:disabled) {
             background-color: color-mix(in srgb, var(--o-action) 75%, transparent);
             opacity: 100% !important;
-            &:focus-visible {
-                outline: hsl(from var(--o-action) h s calc(l - 15)) solid 1px;
-            }
             i[data-icon="send"] {
                 color: #FFF;
                 transform: translate(-1px);

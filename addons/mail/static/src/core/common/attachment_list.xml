@@ -91,10 +91,12 @@
                         </div>
                         <!-- hover information (not for mobile view) -->
                         <div t-if="!this.isMobileOS"
-                            class="o-mail-Attachment-hover position-absolute top-0 bottom-0 start-0 end-0 p-2 d-flex align-items-end o-opacity-hoverable opacity-100-hover opacity-0 rounded-3"
-                            t-att-class="{ 'o-bgTranslucent': attachment.isImage or attachment.isVideo or attachment.isPdf, 'pe-5': group.duplicates.length > 1 }">
+                            class="o-mail-Attachment-hover position-absolute top-0 bottom-0 start-0 end-0 p-2 d-flex align-items-end opacity-trigger-hover rounded-3"
+                            t-att-class="{ 'pe-5': group.duplicates.length > 1 }">
+                            <div class="o-mail-Attachment-hoverBackdrop position-absolute top-0 bottom-0 start-0 end-0 o-opacity-hoverable opacity-100-hover opacity-0 rounded-3"
+                                t-att-class="{ 'o-bgTranslucent': attachment.isImage or attachment.isVideo or attachment.isPdf }"/>
                             <t t-if="!attachment.isPdf">
-                                <div class="d-flex flex-row align-items-start gap-2">
+                                <div class="position-relative d-flex flex-row align-items-start gap-2 o-opacity-hoverable opacity-100-hover opacity-0">
                                     <img t-if="attachment.isImage"
                                         src="/mail/static/src/img/image_icon.png"
                                         class="mw-100 mh-100 rounded o-mt-0_5" draggable="false" />
@@ -107,7 +109,7 @@
                                         t-out="this.maybeHighlight(attachment.name)" />
                                 </div>
                                 <div t-if="attachment.file_size"
-                                    class="ms-4 o-mt-0_5 flex-shrink-0 text-nowrap"
+                                    class="position-relative ms-4 o-mt-0_5 flex-shrink-0 text-nowrap o-opacity-hoverable opacity-100-hover opacity-0"
                                     t-att-class="{ 'ps-1': !attachment.isImage }">
                                     <span class="opacity-75"
                                         t-att-class="{ 'o-text-white': attachment.isImage }">
@@ -118,27 +120,27 @@
                             <div t-if="!this.props.isSelecting"
                                 class="o-mail-AttachmentButtons btn-group position-absolute top-0 end-0 p-2">
                                 <a t-if="!attachment.isImage and attachment.type === 'url'"
-                                    class="btn btn-secondary" t-att-href="attachment.url"
+                                    class="btn btn-secondary o-opacity-hoverable opacity-100-hover opacity-0" t-att-href="attachment.url"
                                     target='_blank' title="Open Link">
                                     <i class="oi" data-icon="open_in_new" role="img"
                                         aria-label="Open Link" />
                                 </a>
                                 <button t-elif="this.canDownload(attachment)"
-                                    class="btn btn-secondary"
+                                    class="btn btn-secondary o-opacity-hoverable opacity-100-hover opacity-0"
                                     t-on-click.stop="() => this.onClickDownload(attachment)"
                                     title="Download">
                                     <i class="oi" data-icon="download" role="img"
                                         aria-label="Download" />
                                 </button>
                                 <button t-if="this.canShowInConversation(attachment) and group.duplicates.length === 1"
-                                    class="btn btn-secondary"
+                                    class="btn btn-secondary o-opacity-hoverable opacity-100-hover opacity-0"
                                     t-on-click.stop="() => this.onClickShowInConversation(attachment)"
                                     t-att-title="this.showInConversationTooltip">
                                     <i class="oi oi-filled" data-icon="chat_paste_go_2" role="img"
                                         aria-label="Show in Conversation" />
                                 </button>
                                 <button t-if="this.showDelete(attachment)"
-                                    class="o-mail-Attachment-unlink btn btn-secondary"
+                                    class="o-mail-Attachment-unlink btn btn-secondary o-opacity-hoverable opacity-100-hover opacity-0"
                                     t-att-class="{ 'o-inComposer': this.ancestors.inComposer }"
                                     t-on-click.stop="() => this.onClickUnlink(attachment, group.duplicates)"
                                     title="Remove">
