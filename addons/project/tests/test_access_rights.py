@@ -525,7 +525,9 @@ class TestAccessRightsInvitedUsers(TestAccessRights):
 class TestProjectManagerAnalyticAccess(TestProjectCommon):
 
     def test_project_manager_analytic_lines_read_only(self):
-        """ Project administrators cannot create, edit or delete analytic lines. """
+        """ Project administrators see every analytic line of their project's analytic account
+        (e.g. vendor bills, not only timesheets) to follow its margin, but cannot create, edit
+        or delete them. """
         self.project_pigs._create_analytic_account()
         account = self.project_pigs.account_id
         line = self.env['account.analytic.line'].create({
@@ -535,6 +537,7 @@ class TestProjectManagerAnalyticAccess(TestProjectCommon):
         })
         AnalyticLine = self.env['account.analytic.line'].with_user(self.user_projectmanager)
 
+        self.assertEqual(AnalyticLine.search([('account_id', '=', account.id)]), line)
         with self.assertRaises(AccessError):
             AnalyticLine.create({
                 'name': 'Fake revenue',
