@@ -2207,6 +2207,7 @@ class BaseModel(metaclass=MetaModel):
         :param order: the order specification
         :param groupby_terms: the group by terms mapping ({spec: sql_expression})
         """
+        from .fields_properties import SQLWithSelection  # noqa: PLC0415
         if order:
             traverse_many2one = True
         else:
@@ -2258,8 +2259,8 @@ class BaseModel(metaclass=MetaModel):
                         query._order_groupby.insert(0, groupby_terms[term])
                         groupby_terms[term] = SQL(", ").join(query._order_groupby)
                         query._order_groupby.clear()
-            elif field and field.type == 'selection':
-                sql_keys = list(field.get_values(self.env))
+            elif (field and field.type == 'selection') or isinstance(groupby_terms[term], SQLWithSelection):
+                sql_keys = list(field.get_values(self.env)) if field and field.type == 'selection' else groupby_terms[term].selection_keys
                 sql_expr = SQL("array_position(%s::text[], %s::text)", sql_keys, groupby_terms[term])
                 orderby_terms.append(SQL("%s %s %s", sql_expr, sql_direction, sql_nulls))
             elif granularity == 'day_of_week':
@@ -4958,6 +4959,7 @@ class BaseModel(metaclass=MetaModel):
         :param direction: one of ``SQL("ASC")``, ``SQL("DESC")``, ``SQL()``
         :param nulls: one of ``SQL("NULLS FIRST")``, ``SQL("NULLS LAST")``, ``SQL()``
         """
+        from .fields_properties import SQLWithSelection  # noqa: PLC0415
         # field_name is an expression
         fname, property_name = parse_field_expr(field_expr)
         field = self._fields.get(fname)
@@ -5015,8 +5017,8 @@ class BaseModel(metaclass=MetaModel):
             sql_field = sql_field[property_name]
         if field.type == 'boolean' and field not in self.env.registry.not_null_fields:
             sql_field = SQL("COALESCE(%s, FALSE)", sql_field)
-        elif field.type == 'selection':
-            sql_keys = list(field.get_values(self.env))
+        elif field.type == 'selection' or isinstance(sql_field, SQLWithSelection):
+            sql_keys = list(field.get_values(self.env)) if field.type == 'selection' else sql_field.selection_keys
             sql_field = SQL("array_position(%s::text[], %s::text)", sql_keys, sql_field)
 
         table._query._order_groupby.append(sql_field)
