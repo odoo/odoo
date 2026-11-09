@@ -93,6 +93,49 @@ class TestExportPintAe(TestUblCiiCommon):
     def subfolders(cls):
         return 'pint_ae', 'invoice', 'ae'
 
+    def test_report_vat_line_amount_like_xml(self):
+        """ The VAT of each line printed in AED is the BTAE-08 of the XML, also for a collapsed section. """
+        self.company_data['company'].tax_calculation_rounding_method = 'round_globally'
+        usd = self.env.ref('base.USD')
+        self.env['res.currency.rate'].create({
+            'name': '2025-01-01',
+            'currency_id': usd.id,
+            'company_id': self.company_data['company'].id,
+            'rate': 0.272294,
+        })
+        tax = self.env['account.chart.template'].ref('uae_sale_tax_5_dubai')
+        lines = [
+            self._prepare_invoice_line(product_id=self.product_a, price_unit=price_unit, tax_ids=tax)
+            for price_unit in (2.5, 2.5, 7.3)
+        ]
+        for collapse_composition in (False, True):
+            with self.subTest(collapse_composition=collapse_composition):
+                invoice = self._create_invoice(
+                    partner_id=self.partner_ae,
+                    currency_id=usd,
+                    invoice_line_ids=[
+                        Command.create({
+                            'name': 'Section',
+                            'display_type': 'line_section',
+                            'collapse_composition': collapse_composition,
+                        }),
+                        *lines,
+                    ],
+                    post=True,
+                )
+                section = invoice.invoice_line_ids.filtered(lambda line: line.display_type == 'line_section')
+                tax_amounts = invoice._l10n_ae_get_tax_amount_per_line()
+                if collapse_composition:
+                    rows = section.with_context(l10n_ae_tax_amounts=tax_amounts)._get_child_lines()
+                    printed = [row['l10n_ae_tax_amount'] for row in rows]
+                else:
+                    printed = [tax_amounts[line.id] for line in invoice.invoice_line_ids - section]
+
+                self._generate_invoice_ubl_file(invoice)
+                tree = etree.fromstring(invoice.ubl_cii_xml_id.raw)
+                exported = [float(node.text) for node in tree.findall('{*}InvoiceLine/{*}ItemPriceExtension/{*}TaxTotal/{*}TaxAmount')]
+                self.assertEqual([round(amount, 2) for amount in printed], exported)
+
     def test_export_commercial_credit_note(self):
         """ The commercial invoice reversed: category 'O', with a reason and a BillingReference (ibr-055-ae). """
         invoice = self._create_invoice(
