@@ -68,6 +68,7 @@ export class ModelFieldSelector extends Component {
             filter: this.props.filter,
             sort: this.props.sort,
             followRelation: this.props.followRelation,
+            isBottomSheet: this.isBottomSheet,
         };
     }
 
