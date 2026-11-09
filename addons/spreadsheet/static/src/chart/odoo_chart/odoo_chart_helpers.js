@@ -61,7 +61,8 @@ export function onGeoOdooChartItemClick(getters, chartId) {
     return navigateInOdooMenuOnClick(getters, chartId, (chartJsItem) => {
         const label = chartJsItem.element.feature.properties.name;
         const odooDataSource = getters.getChartDataSource(chartId);
-        const { datasets, labels } = odooDataSource.getData();
+        const datasets = odooDataSource.getDatasets();
+        const labels = odooDataSource.getDisplayLabels();
         const index = labels.indexOf(label);
         if (index === -1) {
             return {};
@@ -105,7 +106,8 @@ function navigateInOdooMenuOnClick(getters, chartId, getDomainFromChartItem) {
         const env = getters.getOdooEnv();
         const dataSource = getters.getChartDataSource(chartId);
         const definition = getters.getChartDefinition(chartId);
-        const { datasets, labels } = dataSource.getData();
+        const datasets = dataSource.getDatasets();
+        const labels = dataSource.getDisplayLabels();
         if (!items.length || !env || !datasets[items[0].datasetIndex]) {
             return;
         }
