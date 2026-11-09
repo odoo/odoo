@@ -423,8 +423,8 @@ class ProductProduct(models.Model):
             ['id:recordset'],
         ):
             if product_template.uom_id != uom:
-                raise UserError(_('As other units of measure (ex : %(problem_uom)s) '
-                'than %(uom)s have already been used for this product, the change of unit of measure can not be done.'
+                raise UserError(_('Units of measure other than %(uom)s (e.g. %(problem_uom)s) have already been used '
+                'for this product, so its unit of measure cannot be changed. '
                 'If you want to change it, please archive the product and create a new one.',
                 problem_uom=uom.name, uom=product_template.uom_id.name))
             boms.uom_id = to_uom_id
@@ -435,8 +435,8 @@ class ProductProduct(models.Model):
             ['id:recordset'],
         ):
             if product.product_tmpl_id.uom_id != uom:
-                raise UserError(_('As other units of measure (ex : %(problem_uom)s) '
-                'than %(uom)s have already been used for this product, the change of unit of measure can not be done.'
+                raise UserError(_('Units of measure other than %(uom)s (e.g. %(problem_uom)s) have already been used '
+                'for this product, so its unit of measure cannot be changed. '
                 'If you want to change it, please archive the product and create a new one.',
                 problem_uom=uom.name, uom=product.product_tmpl_id.uom_id.name))
             bom_lines.uom_id = to_uom_id
@@ -447,8 +447,8 @@ class ProductProduct(models.Model):
             ['id:recordset'],
         ):
             if product.product_tmpl_id.uom_id != uom:
-                raise UserError(_('As other units of measure (ex : %(problem_uom)s) '
-                'than %(uom)s have already been used for this product, the change of unit of measure can not be done.'
+                raise UserError(_('Units of measure other than %(uom)s (e.g. %(problem_uom)s) have already been used '
+                'for this product, so its unit of measure cannot be changed. '
                 'If you want to change it, please archive the product and create a new one.',
                 problem_uom=uom.name, uom=product.product_tmpl_id.uom_id.name))
             productions.uom_id = to_uom_id

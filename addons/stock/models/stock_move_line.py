@@ -186,7 +186,7 @@ class StockMoveLine(models.Model):
     @api.constrains('quantity')
     def _check_positive_quantity(self):
         if any(ml.quantity < 0 for ml in self):
-            raise ValidationError(_('You can not enter negative quantities.'))
+            raise ValidationError(_('You cannot enter negative quantities.'))
 
     @api.onchange('product_id', 'uom_id')
     def _onchange_product_id(self):
@@ -563,7 +563,7 @@ class StockMoveLine(models.Model):
             if ml.state in ('done', 'cancel'):
                 raise UserError(_(
                     "Deleting product moves after the transfer is done?\n\n"
-                    "That would be like going back in time to revert all operations triggered after this move. Who knows what the end result would be, So let's not do it.\n\n"
+                    "That would be like going back in time to revert all operations triggered after this move. Who knows what the end result would be, so let's not do it.\n\n"
                     "Try changing the “done” quantity to 0 instead."
                 ))
 

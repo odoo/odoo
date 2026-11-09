@@ -20,7 +20,7 @@ class ResConfigSettings(models.TransientModel):
     module_purchase_product_matrix = fields.Boolean("Purchase Grid Entry")
 
     group_send_reminder = fields.Boolean("Receipt Reminder", implied_group='purchase.group_send_reminder', default=True,
-        help="Allow automatically send email to remind your vendor the receipt date")
+        help="Automatically send an email to remind your vendor of the receipt date")
 
     @api.onchange('group_product_variant')
     def _onchange_group_product_variant_purchase(self):

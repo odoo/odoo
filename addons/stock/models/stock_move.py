@@ -60,8 +60,8 @@ class StockMove(models.Model):
         'Demand',
         digits='Product Unit',
         default=0, required=True,
-        help="This is the quantity of product that is planned to be moved."
-             "Lowering this quantity does not generate a backorder."
+        help="This is the quantity of product that is planned to be moved. "
+             "Lowering this quantity does not generate a backorder. "
              "Changing this quantity on assigned moves affects "
              "the product reservation, and should be done with care.")
     allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
@@ -81,7 +81,7 @@ class StockMove(models.Model):
         check_company=True)
     location_dest_id = fields.Many2one(
         'stock.location', 'Intermediate Location', required=True,
-        help='The operations brings product to this location', readonly=False,
+        help='The operation brings product to this location', readonly=False,
         index=True, store=True, compute='_compute_location_dest_id', precompute=True, inverse='_set_location_dest_id')
     forecasted_location_id = fields.Many2one(
         'stock.location', 'Forecasted Location',
@@ -106,7 +106,7 @@ class StockMove(models.Model):
     picking_id = fields.Many2one('stock.picking', 'Transfer', index=True, check_company=True)
     state = fields.Selection([
         ('draft', 'New'),
-        ('waiting', 'Waiting Another Move'),
+        ('waiting', 'Awaiting Another Move'),
         ('confirmed', 'Waiting'),
         ('partially_available', 'Partially Available'),
         ('assigned', 'Available'),
@@ -114,7 +114,7 @@ class StockMove(models.Model):
         ('cancel', 'Cancelled')], string='Status',
         copy=False, default='draft', index=True, readonly=True,
         help="* New: The stock move is created but not confirmed.\n"
-             "* Waiting Another Move: A linked stock move should be done before this one.\n"
+             "* Awaiting Another Move: A linked stock move should be done before this one.\n"
              "* Waiting: The stock move is confirmed but the product can't be reserved.\n"
              "* Available: The product of the stock move is reserved.\n"
              "* Done: The product has been transferred and the transfer has been confirmed.")
@@ -134,7 +134,7 @@ class StockMove(models.Model):
         default='make_to_stock', required=True, copy=False,
         help="By default, the system will take from the stock in the source location and passively wait for availability. "
              "The other possibility allows you to directly create a procurement on the source location (and thus ignore "
-             "its current stock) to gather products. If we want to chain moves and have this one to wait for the previous, "
+             "its current stock) to gather products. If we want to chain moves and have this one wait for the previous, "
              "this second option should be chosen.")
     is_scrap = fields.Boolean(readonly=True)
     procurement_values = fields.Json(store=False, help="Dummy field to store procurement values to propagate them to later steps")
@@ -2468,7 +2468,7 @@ Please change the quantity done or the rounding precision in your settings.""",
     @api.ondelete(at_uninstall=False)
     def _unlink_if_draft_or_cancel(self):
         if any(move.state not in ('draft', 'cancel') and (move.move_orig_ids or move.move_dest_ids) for move in self):
-            raise UserError(_('You can not delete moves linked to another operation'))
+            raise UserError(_('You cannot delete moves linked to another operation'))
 
     def unlink(self):
         # With the non plannified picking, draft moves could have some move lines.
