@@ -149,6 +149,41 @@ class AccountMove(models.Model):
 
         return super()._get_import_file_type(file_data)
 
+    def _get_name_invoice_report(self):
+        """ A commercial invoice shows the PINT AE fields, also from a company without a TRN (not registered for VAT). """
+        # EXTENDS 'l10n_ae'
+        self.ensure_one()
+        if self.company_id.country_code == 'AE' and self.is_sale_document() and self.l10n_ae_invoice_type == 'commercial':
+            return 'l10n_ae.l10n_ae_report_invoice_document'
+        return super()._get_name_invoice_report()
+
+    def _l10n_gcc_get_invoice_title(self):
+        """ A commercial invoice isn't a tax invoice: it keeps the standard title. """
+        # EXTENDS 'l10n_ae'
+        self.ensure_one()
+        if self.l10n_ae_invoice_type == 'commercial':
+            return False
+        return super()._l10n_gcc_get_invoice_title()
+
+    def _l10n_ae_is_simplified(self):
+        """ The invoice type decides once set, otherwise l10n_ae's rule on the customer. """
+        # EXTENDS 'l10n_ae'
+        self.ensure_one()
+        if self.l10n_ae_invoice_type:
+            return self.l10n_ae_invoice_type == 'simplified'
+        return super()._l10n_ae_is_simplified()
+
+    def _l10n_ae_get_tax_amount_per_line(self):
+        """ The VAT line amount in company currency (BTAE-08) by line id, from the same tax details as the XML:
+        converting the rounded tax amount in foreign currency would give another amount.
+        """
+        self.ensure_one()
+        base_lines, _tax_lines = self._get_rounded_base_and_tax_lines()
+        return {
+            base_line['record'].id: sum(tax_data['tax_amount'] for tax_data in base_line['tax_details']['taxes_data'])
+            for base_line in base_lines
+        }
+
     def _l10n_ae_pint_get_errors(self):
         """ The PINT AE rules on the invoice's own data.
 

@@ -99,3 +99,66 @@ class AccountMoveLine(models.Model):
                 'level': 'danger',
             }))
         return errors
+
+    def _l10n_ae_get_report_details(self):
+        """ The item type, HS code, service accounting code and RCM goods type printed under the line on the
+        invoice PDF. Like the XML: nothing without an item type, no HS code on services.
+        """
+        self.ensure_one()
+        if not self.l10n_ae_item_type:
+            return ''
+
+        def get_label(field_name):
+            return dict(self._fields[field_name]._description_selection(self.env))[self[field_name]]
+
+        details = [self.env._("Goods and Services") if self.l10n_ae_item_type == 'B' else get_label('l10n_ae_item_type')]
+        if self.l10n_ae_hs_code and self.l10n_ae_item_type != 'S':
+            details.append(self.env._("HS Code: %s", self.l10n_ae_hs_code))
+        if self.l10n_ae_service_accounting_code:
+            details.append(self.env._("Service Accounting Code: %s", self.l10n_ae_service_accounting_code))
+        if self.l10n_ae_goods_service_type:
+            details.append(f"{self.l10n_ae_goods_service_type}-{get_label('l10n_ae_goods_service_type')}")
+        return f"[{', '.join(details)}]"
+
+    def _get_child_lines(self):
+        # EXTENDS account
+        move = self.move_id
+        if move.country_code != 'AE' or move.currency_id == move.company_currency_id:
+            return super()._get_child_lines()
+        line = self.with_context(l10n_ae_tax_amounts=move._l10n_ae_get_tax_amount_per_line())
+        return super(AccountMoveLine, line)._get_child_lines()
+
+    def _get_collapsed_lines(self, children_lines):
+        # EXTENDS account
+        res = super()._get_collapsed_lines(children_lines)
+        self._l10n_ae_add_tax_amounts(res, children_lines.filtered(lambda line: line.display_type == 'product'))
+        return res
+
+    def _get_subsection_lines(self, subsection_line, children_lines):
+        # EXTENDS account
+        res = super()._get_subsection_lines(subsection_line, children_lines)
+        # Not collapsed, each tax group is a subsection row followed by its product rows.
+        group_rows = [row for row in res if row['display_type'] == 'line_subsection'] or res
+        self._l10n_ae_add_tax_amounts(group_rows, children_lines.filtered(lambda line: line.parent_id == subsection_line))
+        return res
+
+    def _get_detailed_lines(self, children_lines, direct_children_lines, subsection_lines):
+        # EXTENDS account
+        res = super()._get_detailed_lines(children_lines, direct_children_lines, subsection_lines)
+        tax_amounts = self.env.context.get('l10n_ae_tax_amounts', {})
+        res[0]['l10n_ae_tax_amount'] = sum(tax_amounts.get(line.id, 0.0) for line in children_lines)
+        return res
+
+    @api.model
+    def _l10n_ae_add_tax_amounts(self, group_rows, lines):
+        """ Add the VAT amount in company currency to the rows that print one tax group of the lines each.
+        `_get_child_lines` passes the amounts in the context.
+        """
+        tax_amounts = self.env.context.get('l10n_ae_tax_amounts', {})
+        amounts = []
+        for taxes, group in lines.grouped('tax_ids').items():
+            # account skips the empty groups
+            if sum(group.mapped('price_subtotal')) or sum(group.mapped('price_total')) or any(taxes.mapped('tax_label')):
+                amounts.append(sum(tax_amounts.get(line.id, 0.0) for line in group))
+        for row, amount in zip(group_rows, amounts or [0.0]):
+            row['l10n_ae_tax_amount'] = amount
