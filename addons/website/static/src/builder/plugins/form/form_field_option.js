@@ -9,6 +9,7 @@ import {
     getCurrentFieldInputEl,
     getModelName,
 } from "./utils";
+import { session } from "@web/session";
 import { formatDate, formatDateTime } from "@web/core/l10n/dates";
 
 const { DateTime } = luxon;
@@ -99,6 +100,7 @@ export class FormFieldOption extends BaseOptionComponent {
             };
         });
 
+<<<<<<< fd751c9a18d815c4c090c1046cd29e06353ef1b2
         this.canLinkStateToCountry = useDomState((el) => {
             const formEl = el.closest("form");
             const hasCountryField = !!formEl.querySelector(
@@ -107,6 +109,14 @@ export class FormFieldOption extends BaseOptionComponent {
             return { value: getFieldName(el) === "state_id" && hasCountryField };
         });
 
+||||||| 4c7f73dcc5309c288d998dc93d64ecbe5c7b78a9
+=======
+        // /!\ Server limit applies to the whole request: keep a margin for the other form fields.
+        const otherFieldsMargin = 1_000_000;
+        const limit = session.max_file_upload_size - otherFieldsMargin;
+        this.maxFileSizeLimit = limit > 0 ? Math.floor(limit / 1_000_000) : undefined;
+
+>>>>>>> 1f00cc194535e8ddd08c979782db332a356f3db3
         onWillStart(async () => {
             const el = this.env.getEditingElement();
             const fieldOptionData = await loadFieldOptionData(el);
