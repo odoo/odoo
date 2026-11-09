@@ -327,7 +327,11 @@ class TestHrLeaveMandatoryDays(TransactionCase):
         })
 
     @freeze_time('2021-10-15')
-    def test_multiple_employees_mandatory_days(self):
+    def test_multiple_employees_and_companies_mandatory_days(self):
+        """ Mandatory days must be computed correctly for several employees at once,
+        including employees of different companies: a mandatory day of one company
+        must never apply to an employee of another company, even when their leaves
+        are computed together. """
         self.company.tz = 'Europe/Brussels'
         production_department = self.env['hr.department'].create({
             'name': 'Production Department',
@@ -356,6 +360,14 @@ class TestHrLeaveMandatoryDays(TransactionCase):
             'tz': 'Pacific/Honolulu',
         })
 
+        # Employee of another company, with a mandatory day only in that company
+        company_b = self.env['res.company'].create({'name': 'Company B'})
+        employee_b = self.env['hr.employee'].create({
+            'name': 'Company B Employee',
+            'company_id': company_b.id,
+        })
+        self.manager_user.company_ids |= company_b
+
         self.env['hr.leave.mandatory.day'].create([{
             'name': 'Last Rush Before Launch (post-production)',
             'company_id': self.company.id,
@@ -372,37 +384,59 @@ class TestHrLeaveMandatoryDays(TransactionCase):
             'color': 4,
             'resource_calendar_id': self.default_calendar.id,
             'department_ids': [deployment_department.id],
+        }, {
+            'name': 'Company B Event',
+            'company_id': company_b.id,
+            'start_date': datetime(2021, 11, 6),
+            'end_date': datetime(2021, 11, 6),
+            'color': 5,
         }])
 
         mandatory_days = (self.employee_emp + employee_emp_2).get_mandatory_days('2021-11-01', '2021-11-30')
 
-        # Mandatory Days spanning multiple days should be split in single days
+        # Mandatory Days spanning multiple days should be split in single days,
+        # and the mandatory day of Company B must not be returned
         expected_data = {'2021-11-02': 1, '2021-11-04': 3, '2021-11-05': 4, '2021-11-08': 2, '2021-11-09': 2, '2021-11-10': 2, '2021-11-11': 2, '2021-11-12': 2}
 
         # All mandatory days for both employees should be returned
-        self.assertEqual(len(mandatory_days), len(expected_data))
+        self.assertEqual(len(mandatory_days), len(expected_data),
+            "All mandatory days of both employees, and only those, should be returned")
         for day, color in expected_data.items():
-            self.assertTrue(day in mandatory_days)
-            self.assertEqual(color, mandatory_days[day])
+            self.assertIn(day, mandatory_days, f"{day} should be a mandatory day for one of the employees")
+            self.assertEqual(color, mandatory_days[day], f"The mandatory day on {day} should have color {color}")
 
         # Check that has_mandatory_day is computed correctly for multiple leaves
-        leave_1, leave_2 = self.env['hr.leave'].with_user(self.manager_user.id).with_context(leave_fast_create=True).create([{
+        # of employees of different companies computed together
+        leave_1, leave_2, leave_b = self.env['hr.leave'].with_user(self.manager_user.id).with_context(
+            leave_fast_create=True,
+            allowed_company_ids=[self.company.id, company_b.id],
+        ).create([{
             'name': 'have been given the black spot',
             'work_entry_type_id': self.work_entry_type.id,
             'employee_id': self.employee_emp.id,
             'request_date_from': datetime(2021, 11, 3),
             'request_date_to': datetime(2021, 11, 4),
-        },
-        {
+        }, {
             'name': 'have been given the gray spot',
             'work_entry_type_id': self.work_entry_type.id,
             'employee_id': employee_emp_2.id,
             'request_date_from': datetime(2021, 11, 6),
             'request_date_to': datetime(2021, 11, 6),
+        }, {
+            'name': 'Company B leave',
+            'work_entry_type_id': self.work_entry_type.id,
+            'employee_id': employee_b.id,
+            'request_date_from': datetime(2021, 11, 6),
+            'request_date_to': datetime(2021, 11, 6),
         }])
 
-        self.assertTrue(leave_1.has_mandatory_day)
-        self.assertFalse(leave_2.has_mandatory_day)
+        (leave_1 + leave_2 + leave_b).invalidate_recordset(['has_mandatory_day'])
+        self.assertTrue(leave_1.has_mandatory_day,
+            "The leave overlapping the post-production mandatory day should have a mandatory day")
+        self.assertFalse(leave_2.has_mandatory_day,
+            "The leave of the main company employee should not be affected by the mandatory day of Company B")
+        self.assertTrue(leave_b.has_mandatory_day,
+            "The leave of the Company B employee should have the mandatory day of Company B")
 
     @freeze_time('2025-05-11')
     def test_cancel_leave_on_mandatory_days(self):
