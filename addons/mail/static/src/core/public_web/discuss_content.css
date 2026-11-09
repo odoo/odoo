@@ -51,6 +51,41 @@
     --o-btn-circle-height: 32px;
 }
 
+.o-mail-DiscussContent-headerInfo {
+    /* Reference for the width in cqi below. */
+    container-type: inline-size;
+}
+
+.o-mail-DiscussContent-threadNameBox {
+    flex-shrink: 0;
+
+    &:first-child:has(+ .o-mail-DiscussContent-threadDescriptionBox) {
+        flex-shrink: 1;
+    }
+}
+
 .o-mail-DiscussContent-threadDescriptionBox {
-    flex-shrink: 10000;
+    flex-shrink: 1000000;
+}
+
+/* The ::after of AutoresizeInput sizes the box: it wraps here so that ::before sets min-content. */
+.o-mail-DiscussContent-threadNameBox:first-child + .o-mail-DiscussContent-threadDescriptionBox {
+    min-width: min-content !important;
+
+    &::before {
+        content: attr(data-value);
+        display: block;
+        height: 0;
+        max-width: min(4rem, 15cqi);
+        overflow: hidden;
+        visibility: hidden;
+        white-space: pre;
+    }
+
+    &::after {
+        display: block;
+        height: 1lh;
+        overflow-wrap: anywhere;
+        white-space: break-spaces;
+    }
 }
