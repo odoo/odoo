@@ -5,7 +5,7 @@
             <span t-esc="formattedValue" />
         </t>
         <t t-else="">
-            <ModelFieldSelector t-props="selectorProps" />
+            <ModelFieldSelector t-key="state.selectorKey" t-props="selectorProps" />
         </t>
     </t>
 </templates>
