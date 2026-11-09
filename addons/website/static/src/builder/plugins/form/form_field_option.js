@@ -10,6 +10,7 @@ import {
     getCurrentFieldInputEl,
     getModelName,
 } from "./utils";
+import { session } from "@web/session";
 import { formatDate, formatDateTime } from "@web/core/l10n/dates";
 
 const { DateTime } = luxon;
@@ -97,6 +98,11 @@ export class FormFieldOption extends BaseOptionComponent {
                 isTextArea: currentFieldInputEl.nodeName === "TEXTAREA",
             };
         });
+
+        // /!\ Server limit applies to the whole request: keep a margin for the other form fields.
+        const otherFieldsMargin = 1_000_000;
+        const limit = session.max_file_upload_size - otherFieldsMargin;
+        this.maxFileSizeLimit = limit > 0 ? Math.floor(limit / 1_000_000) : undefined;
 
         onWillStart(async () => {
             const el = this.env.getEditingElement();
