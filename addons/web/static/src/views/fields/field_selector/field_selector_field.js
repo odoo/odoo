@@ -18,6 +18,39 @@ export class FieldSelectorField extends Component {
         required: { type: Boolean, optional: true },
     };
 
+    /**
+     * Update record
+     *
+     * @param {string} value
+     * @param {Object} [fieldInfo]
+     * @private
+     */
+    async _onRecordUpdate(value, fieldInfo) {
+        if (value && !fieldInfo?.fieldDef) {
+            // if the path doesn't match any field discard it
+            // and re-render the selector with the current value
+            this.render();
+            return;
+        }
+        await this.props.record.update({ [this.props.name]: value });
+    }
+
+    //---- Getters ----
+    get getSelectorProps() {
+        return {
+            allowEmpty: !this.props.required,
+            path: this.props.record.data[this.props.name],
+            resModel: this.getResModel(),
+            readonly: this.props.readonly,
+            record: this.props.record,
+            recordProps: this.props,
+            update: this._onRecordUpdate.bind(this),
+            isDebugMode: !!this.env.debug,
+            filter: this.filter.bind(this),
+            followRelations: this.props.followRelations,
+        };
+    }
+
     filter(fieldDef) {
         if (fieldDef.type === "separator") {
             // Don't show properties separator
