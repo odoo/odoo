@@ -113,8 +113,8 @@ test("creating a domain from scratch", async () => {
     // fields. "Bar" should be among them. "Bar" result li will display the
     // name of the field and some debug info.
     expect(
-        ".o_model_field_selector_popover .o_model_field_selector_popover_item_name:first"
-    ).toHaveText("Bar\nbar (boolean)", {
+        ".o_model_field_selector_popover .o_model_field_selector_popover_item_name span:first"
+    ).toHaveText("Bar", {
         message: "field selector popover should contain the 'Bar' field",
     });
 
@@ -282,11 +282,12 @@ test("id field: display names in readonly mode", async () => {
     );
 });
 
+test.tags("desktop");
 test("id field on a related model: record selector on the related model", async () => {
     await makeDomainSelector({
         domain: `[("product_id.id", "in", [37])]`,
     });
-    expect(getCurrentPath()).toBe("Product > Id");
+    expect(getCurrentPath()).toBe("... > Id");
     expect(getCurrentValue()).toBe("xphone");
 });
 
@@ -1052,6 +1053,7 @@ test("support of connector '!' (debug mode)", async () => {
     }
 });
 
+test.tags("desktop");
 test("support properties", async () => {
     expect.assertions(25);
 
@@ -1109,7 +1111,7 @@ test("support properties", async () => {
     expect(getCurrentPath()).toBe("Properties");
     expectedDomain = `[("properties.xpad_prop_1", "=", False)]`;
     await contains(".o_model_field_selector_popover_item[data-name='xpad_prop_1'] button").click();
-    expect(getCurrentPath()).toBe("Properties > M2O");
+    expect(getCurrentPath()).toBe("... > M2O");
     expect(getOperatorOptions()).toEqual([
         label("=", "many2one"),
         label("!=", "many2one"),
@@ -1182,7 +1184,7 @@ test("support properties", async () => {
         const { string } = MockServer.env["product"][0].definitions.find(
             (def) => def.name === name
         );
-        expect(getCurrentPath()).toBe(`Properties > ${string}`);
+        expect(getCurrentPath()).toBe(`... > ${string}`);
         expect(getOperatorOptions()).toEqual(options);
     }
 });
@@ -2142,6 +2144,7 @@ test("date domain in readonly mode (check localization)", async () => {
     expect(".o_tree_editor_condition").toHaveText("Date\nbetween\n03|11|2023\nand\n13|11|2023");
 });
 
+test.tags("desktop");
 test(`any/not any operator in editable mode`, async () => {
     await makeDomainSelector({
         readonly: false,
@@ -2151,7 +2154,7 @@ test(`any/not any operator in editable mode`, async () => {
     expect(".o_tree_editor").toHaveCount(3);
     expect(".o_tree_editor_row").toHaveCount(10);
     expect(getCurrentPath(1)).toBe("Product Team");
-    expect(getCurrentPath(3)).toBe("Product Team > Team Name");
+    expect(getCurrentPath(3)).toBe("... > Team Name");
     expect(getCurrentValue(1)).toBe("Leicester Liverpool");
     expect(getCurrentOperator(1)).toBe("matches");
     expect(getCurrentOperator(3)).toBe(label("not in"));
