@@ -40,6 +40,7 @@ import {
     manuallyDispatchProgrammaticEvent,
     press,
     queryOne,
+    queryRect,
     rightClick,
     tick,
     waitFor,
@@ -2643,6 +2644,91 @@ test("short description keeps the width of its text", async () => {
     await animationFrame();
     const description = queryOne(".o-mail-DiscussContent-threadDescription");
     expect(description.scrollWidth).toBe(description.clientWidth);
+});
+
+test("thread name stays inside a narrow header", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "Customer Support and Service Operations for the Benelux and the Nordic Regions 2026",
+        description: "Desc",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    // both follow the size of the real window: same header width in any window of at least 900px
+    const sideWidth =
+        queryRect(".o-mail-DiscussApp-sidebar").width +
+        queryRect(".o-mail-DiscussContent-panelContainer").width;
+    await patchUiSize({ width: 500 + sideWidth });
+    await animationFrame();
+    const actionsLeft = queryRect(".o-mail-DiscussContent-headerActions").left;
+    expect(queryRect(".o-mail-DiscussContent-threadNameBox").right).toBeLessThan(actionsLeft);
+    expect(queryRect(".o-mail-DiscussContent-threadDescriptionBox").right).toBeLessThan(
+        actionsLeft
+    );
+});
+
+test("long thread name is not truncated when it fits next to the description", async () => {
+    const pyEnv = await startServer();
+    const [channelId, longDescriptionChannelId] = pyEnv["discuss.channel"].create([
+        {
+            name: "Customer Support and Service Operations for the Benelux and the Nordic Regions 2026",
+            description: "Quarterly",
+        },
+        {
+            name: "Quality Assurance and Release Management Team",
+            description: "A description too long for the header. ".repeat(5),
+        },
+    ]);
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    // both follow the size of the real window: same header width in any window of at least 900px
+    const sideWidth =
+        queryRect(".o-mail-DiscussApp-sidebar").width +
+        queryRect(".o-mail-DiscussContent-panelContainer").width;
+    await patchUiSize({ width: 1216 + sideWidth });
+    await animationFrame();
+    const name = queryOne(".o-mail-DiscussContent-threadName");
+    const description = queryOne(".o-mail-DiscussContent-threadDescription");
+    expect(name.scrollWidth).toBe(name.clientWidth);
+    expect(description.scrollWidth).toBe(description.clientWidth);
+    await openDiscuss(longDescriptionChannelId);
+    await waitFor(
+        ".o-mail-DiscussContent-threadName[title='Quality Assurance and Release Management Team']:count(1)"
+    );
+    await patchUiSize({ width: 4000 + sideWidth });
+    await animationFrame();
+    const fullWidth = queryRect(".o-mail-DiscussContent-threadNameBox").width;
+    const oneLineHeight = queryRect(".o-mail-DiscussContent-threadDescriptionBox").height;
+    await patchUiSize({ width: 1000 + sideWidth });
+    await animationFrame();
+    expect(queryRect(".o-mail-DiscussContent-threadDescriptionBox").width).toBeGreaterThan(100);
+    expect(queryRect(".o-mail-DiscussContent-threadDescriptionBox").height).toBe(oneLineHeight);
+    expect(queryRect(".o-mail-DiscussContent-threadNameBox").width).toBe(fullWidth);
+});
+
+test("description placeholder stays visible next to a long thread name", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "Customer Support and Service Operations for the Benelux and the Nordic Regions 2026",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
+    // both follow the size of the real window: same header width in any window of at least 900px
+    const sideWidth =
+        queryRect(".o-mail-DiscussApp-sidebar").width +
+        queryRect(".o-mail-DiscussContent-panelContainer").width;
+    await patchUiSize({ width: 900 + sideWidth });
+    await animationFrame();
+    await waitFor(
+        ".o-mail-DiscussContent-threadDescription[placeholder='Add a description']:count(1)"
+    );
+    expect(queryRect(".o-mail-DiscussContent-threadDescriptionBox").width).toBeGreaterThan(60);
+    await patchUiSize({ width: 500 + sideWidth });
+    await animationFrame();
+    expect(queryRect(".o-mail-DiscussContent-threadDescriptionBox").width).toBeGreaterThan(20);
 });
 
 test("parent channel chevron does not cover the sub-channel name in a narrow header", async () => {
