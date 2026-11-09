@@ -42,8 +42,8 @@
                             invisible="composition_mode != 'mass_mail'"/>
                     </group>
                     <group>
-                        <label for="partner_ids" string="To" groups="base.group_user" invisible="composition_mode != 'comment' or subtype_is_log"/>
-                        <div class="d-flex gap-3" groups="base.group_user" invisible="composition_mode != 'comment' or subtype_is_log">
+                        <label for="partner_ids" string="To" groups="base.group_user" invisible="composition_mode != 'comment' or (subtype_is_log and not (template_id and partner_ids))"/>
+                        <div class="d-flex gap-3" groups="base.group_user" invisible="composition_mode != 'comment' or (subtype_is_log and not (template_id and partner_ids))">
                             <field name="partner_ids" widget="many2many_tags_email" placeholder="Followers only" class="w-auto flex-grow-1"
                                 invisible="composition_comment_option == 'forward' or (composition_comment_option != 'reply_all' and not context.get('is_full_composer', False))"
                                 readonly="context.get('default_message_id')"
