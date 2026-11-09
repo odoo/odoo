@@ -3,6 +3,7 @@ import contextlib
 import functools
 import logging
 import unittest
+from urllib.parse import unquote
 from zoneinfo import ZoneInfoNotFoundError, ZoneInfo
 
 import werkzeug
@@ -327,15 +328,27 @@ class IrHttp(models.AbstractModel):
     @classmethod
     def _serve_redirect(cls):
         req_page = request.httprequest.path
-        req_page_noslug = ir_http._UNSLUG_RE.sub(r'\2', req_page)
-        req_page_with_qs = request.httprequest.environ['REQUEST_URI']
+        query_string = request.httprequest.query_string.decode()
+        # trailing / could have been removed by server_page
+        paths = [req_page, req_page + '/', ir_http._UNSLUG_RE.sub(r'\2', req_page)]
+        if query_string:
+            paths.insert(0, f'{req_page}?{query_string}')
+        lang_prefix = f'/{request.lang.url_code}'
+        # Most specific first: lang + qs, lang, generic + qs, generic. The raw
+        # REQUEST_URI comes last as it duplicates one of the others, decoded.
+        url_froms = [lang_prefix + path for path in paths] + paths
+        url_froms.append(request.httprequest.environ['REQUEST_URI'])
         domain = (
             Domain('redirect_type', 'in', ('301', '302'))
-            # trailing / could have been removed by server_page
-            & Domain('url_from', 'in', [req_page_with_qs, req_page.rstrip('/'), req_page + '/', req_page_noslug])
+            & Domain('url_from', 'in', url_froms)
             & request.env.website.website_domain()
         )
-        return request.env['website.rewrite'].sudo().search(domain, order='url_from DESC', limit=1)
+        # Avoid redirect loops, e.g. `/en/page` -> `/page` when `/page` doesn't exist
+        req_paths = {req_page, lang_prefix + req_page}
+        redirects = request.env['website.rewrite'].sudo().search(domain).filtered(
+            lambda r: unquote(r.url_to.split('#')[0].split('?')[0]).rstrip('/') not in req_paths
+        )
+        return redirects.sorted(lambda r: url_froms.index(r.url_from))[:1]
 
     @classmethod
     def _serve_fallback(cls):
