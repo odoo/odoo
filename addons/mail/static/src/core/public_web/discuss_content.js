@@ -246,7 +246,13 @@ export class DiscussContent extends Component {
 
     get threadNameAttClass() {
         return {
+<<<<<<< 7f7a5c3842ee1e02d5989cd20d2aa997302c6399
             "fw-bold flex-shrink-0 py-0": true,
+||||||| bf21c6ee47c4e5d78fa3563ce8f0ad0f8c04e843
+            "o-mail-DiscussContent-threadNameBox fw-bold flex-shrink-0 py-0": true,
+=======
+            "o-mail-DiscussContent-threadNameBox fw-bold py-0": true,
+>>>>>>> 652e77f2e1c884292561b158c60cac91604dc946
             "fs-5": this.hasHeaderSubline,
             "fs-4": !this.hasHeaderSubline,
         };

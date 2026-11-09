@@ -47,10 +47,53 @@
     color: var(--o-bs-text-muted);
 }
 
+<<<<<<< 7f7a5c3842ee1e02d5989cd20d2aa997302c6399:addons/mail/static/src/core/public_web/discuss_content.css
 .o-mail-DiscussContentCircleAction {
     --o-btn-circle-height: 32px;
+||||||| bf21c6ee47c4e5d78fa3563ce8f0ad0f8c04e843:addons/mail/static/src/core/public_web/discuss_content.scss
+.o-mail-DiscussContent-headerInfo {
+    // headerBox can't be the reference for the width below. Its own width depends on the
+    // name's size, which would be circular.
+    container-type: inline-size;
+}
+
+.o-mail-DiscussContent-threadNameBox:not(:only-child) {
+    max-width: #{"min(75cqi, 100%)"} !important;
+=======
+.o-mail-DiscussContent-headerInfo {
+    // headerBox can't be the reference for the width below. Its own width depends on the
+    // name's size, which would be circular.
+    container-type: inline-size;
+}
+
+.o-mail-DiscussContent-threadNameBox:not(:first-child) {
+    flex-shrink: 0;
+    max-width: #{"min(75cqi, 100%)"} !important;
+>>>>>>> 652e77f2e1c884292561b158c60cac91604dc946:addons/mail/static/src/core/public_web/discuss_content.scss
 }
 
 .o-mail-DiscussContent-threadDescriptionBox {
-    flex-shrink: 10000;
+    flex-shrink: 1000000;
+}
+
+// The ::after of AutoresizeInput sizes the box: it wraps here so that ::before sets min-content.
+.o-mail-DiscussContent-threadNameBox:first-child + .o-mail-DiscussContent-threadDescriptionBox {
+    min-width: min-content !important;
+
+    &::before {
+        content: attr(data-value);
+        display: block;
+        height: 0;
+        max-width: #{"min(4rem, 15cqi)"};
+        overflow: hidden;
+        visibility: hidden;
+        white-space: pre;
+    }
+
+    &::after {
+        display: block;
+        height: 1lh;
+        overflow-wrap: anywhere;
+        white-space: break-spaces;
+    }
 }
