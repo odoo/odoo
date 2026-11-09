@@ -41,12 +41,15 @@
 
 .o-mail-QuickReactionMenu-emoji,
 .o-mail-QuickReactionMenu-emojiPicker {
+    /* .focus is the emoji Enter picks, not always the focused one. */
     &.focus {
         background-color: color-mix(in srgb, var(--o-action) 10%, transparent);
-        outline: 1px solid color-mix(in srgb, var(--o-action) 50%, transparent);
+        outline: var(--o-focus-ring-width, 1px) solid var(--o-focus-ring-color, color-mix(in srgb, var(--o-action) 50%, transparent));
+        outline-offset: var(--o-focus-ring-offset, 0);
     }
 
     &:focus-visible:not(.focus) {
+        outline: none;
         box-shadow: none;
     }
 }

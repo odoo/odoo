@@ -65,6 +65,8 @@
     }
 
     input {
+        --o-focus-ring-offset: calc(5px + var(--o-focus-ring-outside));
+
         position: absolute;
         inset: 0;
         cursor: pointer;
@@ -118,6 +120,8 @@
     }
 
     > input {
+        --o-focus-ring-offset: calc(7 * var(--o-bs-border-width) + var(--o-focus-ring-outside));
+
         appearance: none;
         position: absolute;
         inset: 0;
@@ -134,6 +138,8 @@
     }
 
     label + input {
+        --o-focus-ring-offset: var(--o-focus-ring-inside);
+
         appearance: none;
         position: absolute;
         inset: 0;

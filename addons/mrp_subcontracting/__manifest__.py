@@ -92,6 +92,7 @@
 
             ('include', 'web._assets_bootstrap'),
             'web/static/src/scss/css_variables.scss',
+            'web/static/src/scss/focus_ring.css',
 
             'base/static/src/css/modules.css',
 

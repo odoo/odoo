@@ -28,12 +28,12 @@
                 <span class="fw-bolder me-3 text-truncate" t-out="this.worklocation[location][0].title"/>
             </div>
         </div>
-        <div t-if="this.userFilterActive and !this.workLocationSetForCurrentUser" class="w-100 d-flex align-items-center opacity-0 opacity-100-hover o_worklocation_action cursor-pointer" data-create="1">
-            <button class="o_worklocation_text d-flex justify-content-center align-items-center bg-info bg-opacity-25 border-0 rounded-pill px-lg-2 py-0 text-nowrap mw-100">
+        <div t-if="this.userFilterActive and !this.workLocationSetForCurrentUser" class="w-100 d-flex align-items-center opacity-trigger-hover o_worklocation_action cursor-pointer" data-create="1">
+            <button class="o_worklocation_text d-flex justify-content-center align-items-center bg-info bg-opacity-25 border-0 rounded-pill px-lg-2 py-0 text-nowrap mw-100 opacity-0 opacity-100-hover">
                 <i class="oi add_wl" data-icon="location_on" title="Set location" aria-hidden="true"></i>
                 <span t-if="Object.keys(this.worklocation).length &lt; 1" class="d-lg-inline fw-bold location_xs_hide ms-lg-1">Set<span class="d-none d-xl-inline"> Location</span></span>
             </button>
-            <button t-if="Object.keys(this.worklocation).length &lt; 1" class="o_worklocation_line d-lg-block w-100 bg-info bg-opacity-25 border-0 p-0"/>
+            <button t-if="Object.keys(this.worklocation).length &lt; 1" class="o_worklocation_line d-lg-block w-100 bg-info bg-opacity-25 border-0 p-0 opacity-0 opacity-100-hover"/>
         </div>
     </div>
 
@@ -50,12 +50,12 @@
                 <button t-if="this.showLine" t-attf-class="o_worklocation_line d-lg-block w-100 border-0 p-0 {{this.workLocationColorClass(this.worklocation)}}" t-att-style="this.workLocationColorStyle(this.worklocation)"/>
             </t>
         </div>
-        <div t-elif="this.userFilterActive" class="w-100 d-flex align-items-center opacity-0 opacity-100-hover o_worklocation_action cursor-pointer" data-create="1">
-            <button class="o_worklocation_text d-flex justify-content-center align-items-center align-items-center bg-info bg-opacity-25 border-0 rounded-pill px-lg-2 py-0 text-nowrap">
+        <div t-elif="this.userFilterActive" class="w-100 d-flex align-items-center opacity-trigger-hover o_worklocation_action cursor-pointer" data-create="1">
+            <button class="o_worklocation_text d-flex justify-content-center align-items-center align-items-center bg-info bg-opacity-25 border-0 rounded-pill px-lg-2 py-0 text-nowrap opacity-0 opacity-100-hover">
                 <i class="oi me-1" data-icon="location_on" aria-hidden="true"></i>
                 <span class="d-lg-inline fw-bold">Set<span class="location_xs_hide"> Location</span></span>
             </button>
-            <button t-if="this.showLine" class="o_worklocation_line d-lg-block w-100 bg-info bg-opacity-25 border-0 p-0"/>
+            <button t-if="this.showLine" class="o_worklocation_line d-lg-block w-100 bg-info bg-opacity-25 border-0 p-0 opacity-0 opacity-100-hover"/>
         </div>
     </div>
 </templates>
