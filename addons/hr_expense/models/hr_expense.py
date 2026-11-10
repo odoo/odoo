@@ -1692,6 +1692,7 @@ class HrExpense(models.Model):
                 if expense.existing_bill_id:
                     expense._reconcile_expense_with_bill()
 
+<<<<<<< 54731e80c0fedb4f03a6db3de00a615449e701ad
             moves |= payment_moves
 
         return moves
@@ -1706,6 +1707,16 @@ class HrExpense(models.Model):
 
         if bill_payable_lines and expense_payable_lines:
             (bill_payable_lines + expense_payable_lines).reconcile()
+||||||| 287b645aeb1612afa63c935acd4614a892e10515
+        # returning the move with the superuser flag set back as it was at the origin of the call
+        return moves_sudo.sudo(self.env.su)
+=======
+        for move_sudo in moves_sudo:
+            move_sudo._message_set_main_attachment_id(move_sudo.attachment_ids, force=True, filter_xml=False)
+
+        # returning the move with the superuser flag set back as it was at the origin of the call
+        return moves_sudo.sudo(self.env.su)
+>>>>>>> f2d20eaaf539a77b63fb36dd6640e01c097a7d4d
 
     def _prepare_receipts_vals(self):
         return_vals = []
