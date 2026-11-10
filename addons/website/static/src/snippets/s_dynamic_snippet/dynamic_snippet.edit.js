@@ -7,6 +7,19 @@ const DynamicSnippetEdit = (I) =>
             super.setup();
             this.withSample = true;
         }
+
+        start() {
+            const contentEl = this.el.querySelector(".s_dynamic_snippet_content");
+            if (!this.data.length && contentEl) {
+                this.renderAt(
+                    "website.s_dynamic_snippet.missing_option_warning",
+                    {},
+                    contentEl,
+                    "afterbegin"
+                );
+            }
+            super.start();
+        }
     };
 
 registry.category("public.interactions.edit").add("website.dynamic_snippet", {
