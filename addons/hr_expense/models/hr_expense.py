@@ -1625,6 +1625,9 @@ class HrExpense(models.Model):
 
             moves_sudo |= payment_moves_sudo
 
+        for move_sudo in moves_sudo:
+            move_sudo._message_set_main_attachment_id(move_sudo.attachment_ids, force=True, filter_xml=False)
+
         # returning the move with the superuser flag set back as it was at the origin of the call
         return moves_sudo.sudo(self.env.su)
 
