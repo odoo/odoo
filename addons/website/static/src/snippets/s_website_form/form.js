@@ -481,15 +481,17 @@ export class Form extends Interaction {
                                 break;
                             }
                             const successUrl = verifyHttpsUrl(successPage);
+                            if (!successUrl) {
+                                return;
+                            }
                             if (
                                 window.frameElement &&
-                                successUrl &&
                                 successUrl.origin !== window.location.origin
                             ) {
                                 window.parent.location.href = successUrl.href;
                                 return;
                             }
-                            window.location.href = successPage;
+                            window.location.href = successUrl.href;
                             return;
                         }
                         case "message": {
