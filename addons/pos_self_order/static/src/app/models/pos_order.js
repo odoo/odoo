@@ -10,6 +10,7 @@ patch(PosOrder.prototype, {
         this.uiState = {
             ...this.uiState,
             lineChanges: this.uiState.lineChanges || {},
+            forceNextSync: false,
         };
     },
     get unsentLines() {
