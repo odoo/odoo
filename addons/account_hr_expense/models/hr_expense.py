@@ -568,6 +568,7 @@ class HrExpense(models.Model):
                     # that voids the company_currency_id of the lines
                     'journal_id': move.journal_id.id,
                 })
+                move._message_set_main_attachment_id(move.attachment_ids, force=True, filter_xml=False)
 
         if employee_expenses:
             # Creation of the account moves for the employee paid expenses.
