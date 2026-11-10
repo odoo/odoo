@@ -527,6 +527,19 @@ export function checkAndNotifySEO(seo_data, OptimizeSEODialog, services) {
     }
 }
 
+export function verifyHttpsUrl(link) {
+    let url;
+    try {
+        url = new URL(link, window.location.href);
+    } catch {
+        return '';
+    }
+    if (!/https?:/.test(url.protocol)) {
+        return '';
+    }
+    return url;
+}
+
 export default {
     loadAnchors: loadAnchors,
     mountAutocompleteComponent: mountAutocompleteComponent,
@@ -535,6 +548,7 @@ export default {
     prompt: prompt,
     sendRequest: sendRequest,
     websiteDomain: websiteDomain,
+    verifyHttpsUrl: verifyHttpsUrl,
     isHTTPSorNakedDomainRedirection: isHTTPSorNakedDomainRedirection,
     svgToPNG: svgToPNG,
     webpToPNG: webpToPNG,

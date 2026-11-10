@@ -51,6 +51,10 @@ class WebsiteJitsiController(http.Controller):
     def jitsi_is_full(self, room_name):
         return self._chat_room_exists(room_name).is_full
 
+    @http.route(["/jitsi/get_server_domain"], type="json", auth="public")
+    def jitsi_get_server_domain(self):
+        return request.env['ir.config_parameter'].sudo().get_param('website_jitsi.jitsi_server_domain', 'meet.jit.si')
+
     # ------------------------------------------------------------
     # TOOLS
     # ------------------------------------------------------------

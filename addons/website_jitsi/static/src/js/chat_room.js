@@ -22,7 +22,6 @@ publicWidget.registry.ChatRoom = publicWidget.Widget.extend({
       * - 'attach-to', a JQuery selector of the element on which we will add the Jitsi
       *                iframe. If nothing is specified, it will open a modal instead.
       * - 'default-username': the username to use in the chat room
-      * - 'jitsi-server': the domain name of the Jitsi server to use
       */
     start: async function () {
         await this._super.apply(this, arguments);
@@ -37,8 +36,6 @@ publicWidget.registry.ChatRoom = publicWidget.Widget.extend({
         this.attachTo = this.$el.data('attach-to') || false;
         // default username for jitsi
         this.defaultUsername = this.$el.data('default-username') || false;
-
-        this.jitsiServer = this.$el.data('jitsi-server') || 'meet.jit.si';
 
         this.maxCapacity = parseInt(this.$el.data('max-capacity')) || Infinity;
 
@@ -68,6 +65,8 @@ publicWidget.registry.ChatRoom = publicWidget.Widget.extend({
             }
         }
 
+        this.jitsiServer = await rpc('/jitsi/get_server_domain');
+
         if (await this._openMobileApplication(this.roomName)) {
             // we opened the mobile application
             return;
@@ -77,7 +76,7 @@ publicWidget.registry.ChatRoom = publicWidget.Widget.extend({
 
         if (this.attachTo) {
             // attach the Jitsi iframe on the given parent node
-            let $parentNode = $(this.attachTo);
+            let $parentNode = $(document.querySelector(this.attachTo));
             $parentNode.find("iframe").trigger("empty");
             $parentNode.empty();
 

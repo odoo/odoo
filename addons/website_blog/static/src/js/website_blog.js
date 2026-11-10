@@ -3,6 +3,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { scrollTo } from "@web_editor/js/common/scrolling";
 import publicWidget from "@web/legacy/js/public/public_widget";
+import { verifyHttpsUrl } from "@website/js/utils";
 import { share } from "./contentshare";
 
 publicWidget.registry.websiteBlog = publicWidget.Widget.extend({
@@ -59,7 +60,10 @@ publicWidget.registry.websiteBlog = publicWidget.Widget.extend({
         // have been applyed and that $el has been resized.
         setTimeout(() => {
             this._forumScrollAction(ev.currentTarget, 300, function () {
-                window.location.href = nexInfo.url;
+                const nextUrl = verifyHttpsUrl(nexInfo.url);
+                if (nextUrl) {
+                    window.location.href = nextUrl.href;
+                }
             });
         });
     },

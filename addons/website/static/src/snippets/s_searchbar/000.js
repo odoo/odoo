@@ -7,6 +7,7 @@ import publicWidget from '@web/legacy/js/public/public_widget';
 import { isBrowserSafari } from "@web/core/browser/feature_detection";
 import { renderToElement, renderToString } from "@web/core/utils/render";
 import { debounce } from '@web/core/utils/timing';
+import { verifyHttpsUrl } from "@website/js/utils";
 
 import { markup } from "@odoo/owl";
 
@@ -188,7 +189,10 @@ publicWidget.registry.searchBar = publicWidget.Widget.extend({
 
             this.$el.find('button.extra_link').on('click', function (event) {
                 event.preventDefault();
-                window.location.href = event.currentTarget.dataset['target'];
+                const targetUrl = verifyHttpsUrl(event.currentTarget.dataset['target']);
+                if (targetUrl) {
+                    window.location.href = targetUrl.href;
+                }
             });
             this.$el.find('.s_searchbar_fuzzy_submit').on('click', (event) => {
                 event.preventDefault();
