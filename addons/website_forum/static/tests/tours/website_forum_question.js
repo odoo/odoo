@@ -77,7 +77,7 @@ registry.category("web_tour.tours").add('forum_question', {
     },
     {
         content: "Open dropdown to edit the post",
-        trigger: '.o_wforum_question button#dropdownMenuLink',
+        trigger: '.o_wforum_question button[id^="dropdownMenuLink"]',
         run: "click",
     },
     {
