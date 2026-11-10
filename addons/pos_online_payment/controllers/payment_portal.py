@@ -23,6 +23,13 @@ class PaymentPortal(payment_portal.PaymentPortal):
             raise ValidationError(_("The order has been cancelled."))
         return order_sudo
 
+    def _check_additional_payment_guards(self, pos_order_sudo):
+        """ Hook to prevent the payment of the order, checked before the transaction is created.
+
+        :param pos_order_sudo: The POS order to pay, as a sudoed `pos.order` record
+        :raise: ValidationError if the order cannot be paid
+        """
+
     @staticmethod
     def _ensure_session_open(pos_order_sudo):
         if pos_order_sudo.session_id.state == 'closed':
@@ -231,6 +238,8 @@ class PaymentPortal(payment_portal.PaymentPortal):
                 'pos_online_payment_nothing_to_pay': True,
                 'exit_route': exit_route,
             }
+
+        self._check_additional_payment_guards(pos_order_sudo)
 
         pending_tx_sudo = request.env['payment.transaction'].sudo().search([
             ('pos_order_id', '=', pos_order_sudo.id),

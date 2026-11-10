@@ -1,6 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import timedelta
+
 from odoo import models, fields, api, tools
+from odoo.fields import Domain
+from odoo.tools import SQL
+from odoo.addons.pos_self_order.models.pos_order import PresetSlotUnavailableError
+
+# Time during which an online payment in progress holds the slot of its self order
+PENDING_ONLINE_PAYMENT_HOLD_MINUTES = 10
 
 
 class PosOrder(models.Model):
@@ -89,3 +97,52 @@ class PosOrder(models.Model):
         data = super()._check_pos_order(pos_config, order, device_type, table)
         data['use_self_order_online_payment'] = order.get('use_self_order_online_payment')
         return data
+
+    @api.model
+    def _get_pending_online_payment_domain(self):
+        """ Draft mobile self orders waiting for their online payment (pay after each order). """
+        return Domain([
+            ('state', '=', 'draft'),
+            ('source', '=', 'mobile'),
+            ('use_self_order_online_payment', '=', True),
+            ('config_id.self_ordering_pay_after', '=', 'each'),
+            ('amount_total', '>', 0),
+        ])
+
+    @api.model
+    def _get_payment_in_progress_domain(self, orders_domain):
+        """ Orders among `orders_domain` with an online payment started a few minutes ago, not failed or cancelled. """
+        cutoff = fields.Datetime.now() - timedelta(minutes=PENDING_ONLINE_PAYMENT_HOLD_MINUTES)
+        # Slots usage is computed for POS and self order users, only system users can read transactions
+        Transaction = self.env['payment.transaction'].sudo()
+        # Ids grow with the creation date: bound the search on the primary key, pos_order_id has no index on databases not updated
+        # TODO master: pos_order_id is indexed, replace the id bound by Domain('create_date', '>=', cutoff)
+        last_old_transaction = Transaction.search([('create_date', '<', cutoff)], order='id desc', limit=1)
+        transactions_query = Transaction._search(
+            Domain('id', '>', last_old_transaction.id or 0)
+            # An accepted payment is processed on its order right away, so the order is paid and leaves the pending orders
+            & Domain('state', 'not in', ('cancel', 'error'))
+            & Domain('pos_order_id', 'any', orders_domain),
+        )
+        return Domain('id', 'in', transactions_query.subselect(SQL('pos_order_id')))
+
+    @api.model
+    def _get_online_payment_not_holding_slot_domain(self, orders_domain):
+        """ Orders among `orders_domain` waiting for their online payment that do not hold their slot. """
+        pending_domain = self._get_pending_online_payment_domain()
+        return pending_domain & ~self._get_payment_in_progress_domain(Domain(orders_domain) & pending_domain)
+
+    def _check_preset_slot_availability(self):
+        """ Raise if the timing slot of the order is already in the past or full with other orders. """
+        self.ensure_one()
+        preset = self.preset_id
+        # Only an order waiting for its online payment can lose its slot
+        if not preset.use_timing or not self.preset_time or not self.filtered_domain(self._get_pending_online_payment_domain()):
+            return
+
+        # Slot is in the past
+        if self.preset_time < fields.Datetime.now():
+            raise PresetSlotUnavailableError(self.env._("This timing slot is already passed, please select another one."))
+
+        # Slot is full with other orders: paid ones, ones with a payment in progress, or with nothing to pay online
+        self._check_preset_slot_capacity()
