@@ -1649,6 +1649,13 @@
     </xpath>
 </template>
 
+<!-- Footer options -->
+<template id="option_layout_hide_footer" inherit_id="website.layout" active="False">
+    <xpath expr="//footer[@id='bottom']" position="before">
+        <t t-set="no_footer" t-value="True"/>
+    </xpath>
+</template>
+
 <template id="placeholder_header_brand" name="Placeholder Header Brand">
     <span id="o_fake_navbar_brand"/><!-- Need a fake element so that the menu is still placed correctly -->
 </template>
