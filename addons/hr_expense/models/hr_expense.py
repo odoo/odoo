@@ -1809,6 +1809,7 @@ class HrExpense(models.Model):
                     # that voids the company_currency_id of the lines
                     'journal_id': move.journal_id.id,
                 })
+                move._message_set_main_attachment_id(move.attachment_ids, force=True, filter_xml=False)
 
                 expense = move.expense_ids
                 if expense.existing_bill_id:
