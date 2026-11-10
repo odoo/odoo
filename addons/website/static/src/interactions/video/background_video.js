@@ -3,6 +3,7 @@ import { registry } from "@web/core/registry";
 
 import { uniqueId } from "@web/core/utils/functions";
 import { setupAutoplay, triggerAutoplay } from "@website/utils/videos";
+import { verifyHttpsUrl } from "@website/utils/misc";
 
 export class BackgroundVideo extends Interaction {
     static selector = ".o_background_video";
@@ -16,7 +17,7 @@ export class BackgroundVideo extends Interaction {
             // We don't add the optional cookies warning for background videos
             // so that the fallback message doesn't appear behind the content.
             "t-on-optionalCookiesAccepted.once": () => {
-                if (!this.isVideoFile) {
+                if (!this.isVideoFile && this.playerEl) {
                     this.playerEl.src = this.videoSrc;
                 }
             },
@@ -40,14 +41,17 @@ export class BackgroundVideo extends Interaction {
 
     setup() {
         this.hideVideoContainer = false;
-        this.videoSrc = this.getVideoSrc();
         this.isVideoFile = "bgVideoIsFile" in this.el.dataset;
+        this.videoSrc = this.getVideoSrc();
         this.playerID = uniqueId("o_bg_video_player_");
         this.playerEl = null;
         this.bgVideoContainer = null;
     }
 
     start() {
+        if (!this.videoSrc) {
+            return;
+        }
         const promise = setupAutoplay(this.videoSrc, !!this.el.dataset.needCookiesApproval);
         if (promise) {
             this.waitFor(promise).then(this.protectSyncAfterAsync(this.appendBgVideo));
@@ -73,8 +77,18 @@ export class BackgroundVideo extends Interaction {
      */
     getVideoSrc() {
         const src = this.el.dataset.bgVideoSrc;
-        if (!/^(https?:)?\/\/player\.vimeo\.com\//.test(src)) {
+        if (this.isVideoFile) {
             return src;
+        }
+        if (!src) {
+            return "";
+        }
+        const verifiedUrl = verifyHttpsUrl(src);
+        if (!verifiedUrl) {
+            return "";
+        }
+        if (!/^(https?:)?\/\/player\.vimeo\.com\//.test(src)) {
+            return verifiedUrl.href;
         }
         const url = new URL(src, window.location.href);
         const [, videoId, hash] = url.pathname.match(/^\/video\/([^/]+)\/([^/]+)\/?$/) || [];
