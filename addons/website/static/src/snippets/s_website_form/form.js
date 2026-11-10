@@ -22,6 +22,7 @@ import {
     serializeDateTime,
 } from "@web/core/l10n/dates";
 import { getParsedDataFor } from "@website/js/utils";
+import { verifyHttpsUrl } from "@website/utils/misc";
 import { generateHTMLId } from "@web/core/utils/strings";
 
 const { DateTime } = luxon;
@@ -549,7 +550,10 @@ export class Form extends Interaction {
                                 }
                                 break;
                             }
-                            window.location.href = successPage;
+                            const successUrl = verifyHttpsUrl(successPage);
+                            if (successUrl) {
+                                window.location.href = successUrl.href;
+                            }
                             return;
                         }
                         case "message": {
