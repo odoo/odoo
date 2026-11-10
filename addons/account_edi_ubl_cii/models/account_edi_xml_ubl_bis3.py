@@ -342,6 +342,15 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
                 constraints.update({
                     'PEPPOL-COMMON-R043_customer': _('%s should have a valid KBO/BCE number in the Company ID field', vals['customer'].display_name),
                 })
+
+        if vals['supplier'].country_id.code == 'DK':
+            # DK-R-014 / DK-R-017: the CVR number (Company ID) is used as PartyLegalEntity/CompanyID with schemeID "0184"
+            for role in ('supplier', 'customer'):
+                partner = vals[role].commercial_partner_id
+                if partner.country_id.code == 'DK' and not partner.company_registry:
+                    constraints[f'dk_r_cvr_{role}'] = _(
+                        "%s should have a CVR number in the Company ID field.", partner.display_name,
+                    )
         return constraints
 
     # -------------------------------------------------------------------------
