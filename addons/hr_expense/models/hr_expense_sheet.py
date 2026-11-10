@@ -769,8 +769,6 @@ class HrExpenseSheet(models.Model):
         for sheet in own_account_sheets:
             sheet.accounting_date = sheet.accounting_date or sheet._calculate_default_accounting_date()
         moves_sudo = self.env['account.move'].sudo().create([sheet._prepare_bills_vals() for sheet in own_account_sheets])
-        for move_sudo in moves_sudo:
-            move_sudo._message_set_main_attachment_id(move_sudo.attachment_ids, force=True, filter_xml=False)
         if company_account_sheets:
             move_vals_list, payment_vals_list = zip(*[
                 expense._prepare_payments_vals()
@@ -791,6 +789,9 @@ class HrExpenseSheet(models.Model):
                 })
 
             moves_sudo |= payment_moves_sudo
+
+        for move_sudo in moves_sudo:
+            move_sudo._message_set_main_attachment_id(move_sudo.attachment_ids, force=True, filter_xml=False)
 
         # returning the move with the super user flag set back as it was at the origin of the call
         return moves_sudo.sudo(self.env.su)
