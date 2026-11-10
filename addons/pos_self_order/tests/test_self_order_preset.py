@@ -1,4 +1,9 @@
+import json
+from datetime import timedelta
+
 import odoo.tests
+from odoo import fields
+from odoo.tools import mute_logger
 from odoo.addons.google_address_autocomplete.controllers.google_address_autocomplete import AutoCompleteController
 from unittest.mock import patch
 from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCommonTest
@@ -115,3 +120,47 @@ class TestSelfOrderPreset(SelfOrderCommonTest):
         last_order = self.env["pos.order"].search([], limit=1, order="id desc")
         self.assertEqual(last_order.floating_order_name, 'Dr Dre')
         self.assertNotEqual(last_order.preset_time, False)
+
+    def test_kiosk_full_timing_slot_refused(self):
+        """ A kiosk order is refused when sent on a slot already full with other orders. """
+        self.preset_takeaway.write({'use_timing': True, 'slots_per_interval': 1})
+        self.pos_config.self_ordering_mode = 'kiosk'
+        self.pos_config.with_user(self.pos_user).open_ui()
+        preset_time = fields.Datetime.to_string(fields.Datetime.now().replace(second=0, microsecond=0) + timedelta(days=1))
+        line = {'product': self.cola, 'qty': 1, 'price_unit': self.cola.lst_price}
+
+        first_order = self.process_self_order([line], preset=self.preset_takeaway, device_type='kiosk', preset_time=preset_time)
+        self.assertEqual(fields.Datetime.to_string(first_order.preset_time), preset_time)
+
+        order_data = self._create_order_data([line], preset=self.preset_takeaway, device_type='kiosk', preset_time=preset_time)
+        with mute_logger('odoo.http'):
+            response = self.url_open(
+                '/pos-self-order/process-order/kiosk',
+                json.dumps({'jsonrpc': '2.0', 'params': order_data}),
+                method='POST',
+                headers={'Content-Type': 'application/json'},
+            ).json()
+        self.assertEqual(response['error']['data']['name'], 'odoo.exceptions.UserError')
+        self.assertIn('Full capacity reached', response['error']['data']['message'])
+        self.assertFalse(self.env['pos.order'].search_count([('uuid', '=', order_data['order']['uuid'])]))
+
+    def test_kiosk_order_keeps_held_slot_when_sent_again(self):
+        """ A kiosk order sent again on the slot it already holds is accepted, even if the slot was overfilled since. """
+        self.preset_takeaway.write({'use_timing': True, 'slots_per_interval': 2})
+        self.pos_config.self_ordering_mode = 'kiosk'
+        self.pos_config.with_user(self.pos_user).open_ui()
+        preset_time = fields.Datetime.to_string(fields.Datetime.now().replace(second=0, microsecond=0) + timedelta(days=1))
+        line = {'product': self.cola, 'qty': 1, 'price_unit': self.cola.lst_price}
+
+        first_order = self.process_self_order([line], preset=self.preset_takeaway, device_type='kiosk', preset_time=preset_time)
+        self.process_self_order([line], preset=self.preset_takeaway, device_type='kiosk', preset_time=preset_time)
+        # The slot is now overfilled with 2 orders for 1 place
+        self.preset_takeaway.slots_per_interval = 1
+
+        order_data = self._create_order_data(
+            [line], preset=self.preset_takeaway, device_type='kiosk', preset_time=preset_time,
+            id=first_order.id, uuid=first_order.uuid,
+        )
+        data = self.make_request_to_controller('/pos-self-order/process-order/kiosk', order_data)
+        self.assertTrue(data, "The order sent again on its own slot must be accepted")
+        self.assertEqual(data['pos.order'][0]['id'], first_order.id)
