@@ -17,6 +17,10 @@ const carouselWrapperSelector =
     ".s_carousel_wrapper, .s_carousel_intro_wrapper, .s_carousel_cards_wrapper, .s_quotes_carousel_wrapper";
 const carouselControlsSelector =
     ".carousel-control-prev, .carousel-control-next, .carousel-indicators";
+// Image galleries dropped before 18.0 have navigation arrows among their
+// indicators, which must never be the active indicator.
+const carouselIndicatorsSelector =
+    ".carousel-indicators > :not(.o_indicators_left, .o_indicators_right)";
 
 const carouselItemOptionSelector =
     ".s_carousel .carousel-item, .s_quotes_carousel .carousel-item, .s_carousel_intro .carousel-item, .s_carousel_cards .carousel-item";
@@ -75,6 +79,7 @@ export class CarouselOptionPlugin extends Plugin {
                 itemEl.classList.remove("next", "prev", "left", "right");
                 itemEl.classList.toggle("active", i === 0);
             });
+<<<<<<< a6982c92bd7f2371de5d321abb2f8308a0524a13
             carouselEl.querySelectorAll(".carousel-indicators > *").forEach((indicatorEl, i) => {
                 indicatorEl.classList.toggle("active", i === 0);
                 indicatorEl.setAttribute("aria-selected", "false");
@@ -82,6 +87,17 @@ export class CarouselOptionPlugin extends Plugin {
                     indicatorEl.setAttribute("aria-selected", "true");
                 }
             });
+||||||| 48dc73dd8feeaae2e98fd9d42c82357b8dadeeeb
+            carouselEl.querySelectorAll(".carousel-indicators > *").forEach((indicatorEl, i) => {
+                indicatorEl.classList.toggle("active", i === 0);
+                indicatorEl.removeAttribute("aria-current");
+                if (i === 0) {
+                    indicatorEl.setAttribute("aria-current", "true");
+                }
+            });
+=======
+            updateCarouselIndicators(carouselEl, 0);
+>>>>>>> 46a8e64f1fb2f33312d391c91c5ae1750f98f87f
         }
     }
 
@@ -197,12 +213,23 @@ export class CarouselOptionPlugin extends Plugin {
                         const itemEls = editingElement.querySelectorAll(".carousel-item");
                         const activeItemEl = editingElement.querySelector(".carousel-item.active");
                         const activeIndex = [...itemEls].indexOf(activeItemEl);
+<<<<<<< a6982c92bd7f2371de5d321abb2f8308a0524a13
                         const indicatorEls = editingElement.querySelectorAll(
                             ".carousel-indicators > *"
                         );
                         const activeIndicatorEl = [...indicatorEls][activeIndex];
                         activeIndicatorEl.classList.add("active");
                         activeIndicatorEl.setAttribute("aria-selected", "true");
+||||||| 48dc73dd8feeaae2e98fd9d42c82357b8dadeeeb
+                        const indicatorEls = editingElement.querySelectorAll(
+                            ".carousel-indicators > *"
+                        );
+                        const activeIndicatorEl = [...indicatorEls][activeIndex];
+                        activeIndicatorEl.classList.add("active");
+                        activeIndicatorEl.setAttribute("aria-current", "true");
+=======
+                        updateCarouselIndicators(editingElement, activeIndex);
+>>>>>>> 46a8e64f1fb2f33312d391c91c5ae1750f98f87f
 
                         // Activate the active item.
                         this.dependencies["builderOptions"].setNextTarget(activeItemEl);
@@ -346,13 +373,30 @@ export function updateIndicatorLabel(indicatorEl, siblingEls) {
  * @param {Number} newPosition the index
  */
 export function updateCarouselIndicators(carouselEl, newPosition) {
+    const activeIndicatorEl = carouselEl.querySelectorAll(carouselIndicatorsSelector)[newPosition];
+    // Also go through the navigation arrows, to fix the ones wrongly saved as
+    // active.
     const indicatorEls = carouselEl.querySelectorAll(".carousel-indicators > *");
+<<<<<<< a6982c92bd7f2371de5d321abb2f8308a0524a13
     indicatorEls.forEach((indicatorEl, i) => {
         updateIndicatorLabel(indicatorEl, indicatorEls);
         indicatorEl.classList.toggle("active", i === newPosition);
         indicatorEl.setAttribute("aria-selected", "false");
         if (i === newPosition) {
             indicatorEl.setAttribute("aria-selected", "true");
+||||||| 48dc73dd8feeaae2e98fd9d42c82357b8dadeeeb
+    indicatorEls.forEach((indicatorEl, i) => {
+        indicatorEl.classList.toggle("active", i === newPosition);
+        indicatorEl.removeAttribute("aria-current");
+        if (i === newPosition) {
+            indicatorEl.setAttribute("aria-current", "true");
+=======
+    indicatorEls.forEach((indicatorEl) => {
+        indicatorEl.classList.toggle("active", indicatorEl === activeIndicatorEl);
+        indicatorEl.removeAttribute("aria-current");
+        if (indicatorEl === activeIndicatorEl) {
+            indicatorEl.setAttribute("aria-current", "true");
+>>>>>>> 46a8e64f1fb2f33312d391c91c5ae1750f98f87f
         }
     });
 }
