@@ -574,6 +574,26 @@ class TestAccountExpenses(TestAccountExpenseCommon):
 
         self.assertEqual(len(expense.account_move_id.attachment_ids), 2)
 
+    def test_main_attachment_in_move_from_company_expense(self):
+        """ Checks that the journal entry of an expense paid by company has the receipt as main attachment """
+        expense_sheet = self.create_expenses({
+            'name': 'Company expense',
+            'payment_mode': 'company_account',
+        })
+        self.env['ir.attachment'].create({
+            'name': 'receipt.txt',
+            'raw': b'test',
+            'res_model': 'hr.expense',
+            'res_id': expense_sheet.id,
+        })
+
+        expense_sheet.action_submit()
+        expense_sheet._do_approve()
+
+        move = expense_sheet.account_move_id
+        self.assertEqual(len(move.attachment_ids), 1)
+        self.assertEqual(move.message_main_attachment_id, move.attachment_ids)
+
     def test_expense_payment_method(self):
         default_payment_method_line = self.company_data['default_journal_bank'].outbound_payment_method_line_ids[0]
         check_method = self.env['account.payment.method'].sudo().create({
