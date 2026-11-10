@@ -56,9 +56,12 @@
                 <div class="col d-md-none py-1">
                     <div class="btn-group w-100 position-relative" role="group" aria-label="Mobile sub-nav">
                         <div class="btn-group w-100">
-                            <button class="btn bg-black-25 text-white dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Nav</button>
+                            <button class="btn bg-black-25 text-white dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false"
+                                    aria-controls="o_wslides_mobile_nav_menu">Navigation</button>
 
-                            <div class="dropdown-menu">
+                            <nav id="o_wslides_mobile_nav_menu" class="dropdown-menu">
                                 <a class="dropdown-item" href="/slides">Home</a>
                                 <t t-set="dropdown_class" t-value="'dropdown-item %s' % ('active' if not slide else '')"/>
                                 <a t-attf-class="dropdown-item #{'active' if not search_category and not search_tag and not search_slide_category else ''}"
@@ -82,7 +85,7 @@
                                  <a t-if="slide" class="dropdown-item active" t-att-href="'/slides/slide/%s' % (slug(slide))">
                                     └<span class="ms-1" t-out="slide.name"/>
                                 </a>
-                            </div>
+                            </nav>
                         </div>
 
                         <div class="btn-group ms-1 position-static">
@@ -703,8 +706,9 @@
                         <div class="col-12 d-flex align-items-start">
                             <ul class="navbar-nav me-auto">
                                 <li class="nav-item dropdown ms-lg-auto">
-                                    <button class="nav-link dropdown-toggle dropdown-toggle align-items-center d-flex" type="button" id="slidesChannelDropdownSort"
-                                       data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <button class="nav-link dropdown-toggle align-items-center d-flex" type="button" id="slidesChannelDropdownSort"
+                                            data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                            aria-controls="slidesChannelDropdownSortMenu">
                                         <b>Order by</b>
                                         <span class="d-none d-xl-inline">:
                                             <t t-if="sorting == 'most_voted'">Most Voted</t>
@@ -712,8 +716,8 @@
                                             <t t-else="">Newest</t>
                                         </span>
                                     </button>
-                                    <div class="dropdown-menu" aria-labelledby="slidesChannelDropdownSort" role="menu">
-                                        <h6 class="dropdown-header">Sort by</h6>
+                                    <div id="slidesChannelDropdownSortMenu" class="dropdown-menu" aria-labelledby="slidesChannelDropdownSort" role="menu">
+                                        <h6 class="dropdown-header" aria-hidden="true">Sort by</h6>
                                         <a role="menuitem" t-att-href="'/slides/%s?%s' % (slug(channel), keep_query('slide_category', sorting='latest'))"
                                            t-att-class="'dropdown-item %s' % ('active' if sorting and sorting == 'latest' else '')">Newest</a>
                                         <a role="menuitem" t-att-href="'/slides/%s?%s' % (slug(channel), keep_query('slide_category', sorting='most_voted'))"

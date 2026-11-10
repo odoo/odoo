@@ -42,13 +42,15 @@
                             type="button"
                             id="downloadDropdown"
                             data-bs-toggle="dropdown"
-                            aria-expanded="false"
+                            aria-haspopup="true" aria-expanded="false"
+                            aria-controls="downloadDropdownMenu"
                         >
                             <i class="oi me-2" data-icon="download" role="img" aria-hidden="true"/>Download
                         </button>
-                        <ul class="dropdown-menu" aria-labelledby="downloadDropdown">
-                            <li>
+                        <ul id="downloadDropdownMenu" class="dropdown-menu" role="menu" aria-labelledby="downloadDropdown">
+                            <li role="none">
                                 <a
+                                    role="menuitem"
                                     class="dropdown-item"
                                     href="/shop/print"
                                     target="_blank"
@@ -58,8 +60,9 @@
                                     <i class="oi me-2" data-icon="shopping_cart_checkout" role="img" aria-hidden="true"/>Order
                                 </a>
                             </li>
-                            <li>
+                            <li role="none">
                                 <a
+                                    role="menuitem"
                                     class="dropdown-item"
                                     href="/shop/print/invoice"
                                     target="_blank"
