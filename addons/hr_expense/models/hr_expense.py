@@ -627,7 +627,7 @@ class HrExpense(models.Model):
                         )
                         or (
                             expense.employee_id.user_id == user
-                            and expense.state in {'draft', 'submitted', 'refused'}
+                            and expense._can_be_reset_by_employee()
                             and not expense.marked_as_paid
                         )
                 )
@@ -1061,6 +1061,11 @@ class HrExpense(models.Model):
             # Sudo: employee may not access the entries the approval creates
             expenses_autovalidated.sudo()._do_approve()
         self.sudo().update_activities_and_mails()
+
+    def _can_be_reset_by_employee(self):
+        """ Check whether the employee owning the given expense can reset it to draft themselves """
+        self.ensure_one()
+        return self.state in {'draft', 'submitted', 'refused'}
 
     def action_approve(self):
         """ Approve an expense, pops a wizard if a duplicated expense is found to confirm they are all valid expenses """
