@@ -2,6 +2,7 @@ import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 
 import { uniqueId } from "@web/core/utils/functions";
+import { verifyHttpsUrl } from "@website/utils/misc";
 import { setupAutoplay, triggerAutoplay } from "@website/utils/videos";
 
 export class BackgroundVideo extends Interaction {
@@ -15,7 +16,11 @@ export class BackgroundVideo extends Interaction {
         _document: {
             // We don't add the optional cookies warning for background videos
             // so that the fallback message doesn't appear behind the content.
-            "t-on-optionalCookiesAccepted.once": () => (this.iframeEl.src = this.videoSrc),
+            "t-on-optionalCookiesAccepted.once": () => {
+                if (this.iframeEl) {
+                    this.iframeEl.src = this.videoSrc;
+                }
+            },
         },
         _window: {
             "t-on-resize": this.throttled(this.adjustIframe),
@@ -36,13 +41,17 @@ export class BackgroundVideo extends Interaction {
 
     setup() {
         this.hideVideoContainer = false;
-        this.videoSrc = this.el.dataset.bgVideoSrc;
+        const videoSrc = this.el.dataset.bgVideoSrc;
+        this.videoSrc = videoSrc && verifyHttpsUrl(videoSrc)?.href;
         this.iframeID = uniqueId("o_bg_video_iframe_");
         this.iframeEl = null;
         this.bgVideoContainer = null;
     }
 
     start() {
+        if (!this.videoSrc) {
+            return;
+        }
         const promise = setupAutoplay(this.videoSrc, !!this.el.dataset.needCookiesApproval);
         if (promise) {
             this.waitFor(promise).then(this.protectSyncAfterAsync(this.appendBgVideo));
