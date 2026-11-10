@@ -65,6 +65,7 @@ export class SelfOrder extends Reactive {
         this.priceLoading = false;
         this.rpcLoading = false;
         this.paymentError = false;
+        this.rescheduleSlot = false;
         this.selectedOrderUuid = null;
         this.orderSyncMutex = new Mutex();
         this.ordering = false;
@@ -856,7 +857,8 @@ export class SelfOrder extends Reactive {
         if (
             (Object.keys(order.changes).length === 0 &&
                 !hasTipLine &&
-                !order.hasGeneralNoteChange) ||
+                !order.hasGeneralNoteChange &&
+                !order.uiState.forceNextSync) ||
             order.lines.length === 0
         ) {
             return order;
@@ -876,6 +878,7 @@ export class SelfOrder extends Reactive {
                     table_identifier: tableIdentifier, // Always trust URL one, is the one user scanned
                 }
             );
+            order.uiState.forceNextSync = false;
             const syncedOrder = this.models.connectNewData(data)["pos.order"][0];
             if (syncedOrder.uuid !== order.uuid) {
                 this.orderTakeAwayState[syncedOrder.uuid] = this.orderTakeAwayState[order.uuid];
