@@ -335,8 +335,11 @@
                         <t t-else="">
                             <!-- Dropdown -->
                             <li class="breadcrumb-item dropdown">
-                                <button type="button" data-bs-toggle="dropdown" aria-label="Show parent pages">...</button>
-                                <div role="menu" class="dropdown-menu">
+                                <button type="button" data-bs-toggle="dropdown"
+                                        aria-controls="o_breadcrumb_ancestors_menu"
+                                        aria-haspopup="true" aria-expanded="false"
+                                        aria-label="Show parent pages">...</button>
+                                <div id="o_breadcrumb_ancestors_menu" class="dropdown-menu">
                                     <a t-foreach="ancestors[1:len(ancestors)-1]" t-as="ancestor" class="dropdown-item" t-att-href="ancestor.url" t-out="ancestor.name"/>
                                 </div>
                             </li>

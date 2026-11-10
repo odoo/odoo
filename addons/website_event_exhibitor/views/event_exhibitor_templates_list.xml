@@ -78,16 +78,18 @@
     active="True">
     <xpath expr="//div[hasclass('o_wesponsor_topbar_filters')]" position="inside">
         <div class="dropdown flex-grow-1">
-            <button type="button" class="btn btn-light dropdown-toggle w-100" data-bs-toggle="dropdown" aria-expanded="false">
+            <button type="button" id="o_wevent_sponsor_country_toggle" class="btn btn-light dropdown-toggle w-100"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"
+                    aria-controls="o_wevent_sponsor_country_menu" data-bs-target="#o_wevent_sponsor_country_menu">
                 By Country
             </button>
-            <div class="dropdown-menu">
-                <button type="button" t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', countries=''))"
+            <div id="o_wevent_sponsor_country_menu" class="dropdown-menu" aria-labelledby="o_wevent_sponsor_country_toggle">
+                <button type="button" role="menuitem" t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', countries=''))"
                      t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if not search_countries else ''}">
                     All Countries
                 </button>
                 <t t-foreach="sponsor_countries" t-as="sponsor_country">
-                    <button type="button" t-out="sponsor_country.name"
+                    <button type="button" role="menuitem" t-out="sponsor_country.name"
                          t-att-data-post="'/event/%s/exhibitors?%s' % (
                              slug(event),
                              keep_query('*', countries=str((search_countries - sponsor_country).ids if sponsor_country in search_countries else (sponsor_country | search_countries).ids))
@@ -143,16 +145,20 @@
     active="True">
     <xpath expr="//div[hasclass('o_wesponsor_topbar_filters')]" position="inside">
         <div class="dropdown flex-grow-1">
-            <button type="button" class="btn btn-light dropdown-toggle w-100" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filter by level">
+            <button type="button" id="o_wevent_sponsor_level_toggle" class="btn btn-light dropdown-toggle w-100"
+                    data-bs-toggle="dropdown"
+                    aria-controls="o_wevent_sponsor_level_menu" data-bs-target="#o_wevent_sponsor_level_menu"
+                    aria-haspopup="true" aria-expanded="false"
+                    aria-label="Filter by level">
                 By Level
             </button>
-            <div class="dropdown-menu">
-                <button type="button" t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', sponsorships=''))"
+            <div id="o_wevent_sponsor_level_menu" class="dropdown-menu" role="menu" aria-labelledby="o_wevent_sponsor_level_toggle">
+                <button type="button" role="menuitem" t-att-data-post="'/event/%s/exhibitors?%s' % (slug(event), keep_query('*', sponsorships=''))"
                      t-attf-class="post_link cursor-pointer dropdown-item d-flex align-items-center justify-content-between #{'active' if not search_sponsorships else ''}">
                     All Levels
                 </button>
                 <t t-foreach="sponsor_types" t-as="sponsor_type">
-                    <button type="button" t-out="sponsor_type.name"
+                    <button type="button" role="menuitem" t-out="sponsor_type.name"
                          t-att-data-post="'/event/%s/exhibitors?%s' % (
                             slug(event),
                             keep_query('*', sponsorships=str((search_sponsorships - sponsor_type).ids if sponsor_type in search_sponsorships else (sponsor_type | search_sponsorships).ids))

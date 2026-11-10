@@ -107,7 +107,10 @@
                 </span>
                 <div t-if="question_count or tags" class="dropdown ms-lg-auto">
                     <t t-if="_page_name == 'tags'" t-set="tag_filter" t-value="keep_query('filters').split('=')[1] if keep_query('filters') else ''"/>
-                    <button type="button" class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown">
+                    <button type="button" id="o_wforum_filter_toggle" class="btn btn-light dropdown-toggle"
+                            data-bs-toggle="dropdown"
+                            aria-controls="o_wforum_filter_menu"
+                            aria-haspopup="true" aria-expanded="false">
                         <!-- Foreach tag_filter/ Foreach filters -->
                         <t t-if="filters == 'all' or tag_filter == 'all' or not tag_filter and not filters">All</t>
                         <t t-if="_page_name == 'tags'">
@@ -121,7 +124,7 @@
                             <t t-elif="filters == 'unanswered'">Unanswered</t>
                         </t>
                     </button>
-                    <div class="dropdown-menu" role="menu">
+                    <div id="o_wforum_filter_menu" class="dropdown-menu" role="menu" aria-labelledby="o_wforum_filter_toggle">
                         <a role="menuitem" t-attf-href="?#{ keep_query('search', 'sorting', 'create_uid', filters='all') }"
                             class="dropdown-item">
                             All

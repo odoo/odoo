@@ -111,8 +111,14 @@
                 <div class="btn-group w-100 position-relative" role="group" aria-label="Mobile sub-nav">
 
                     <div class="btn-group ms-1 position-static me-2">
-                        <button type="button" class="btn bg-black-25 text-white dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Search"><i class="oi" data-icon="search" role="img" aria-hidden="true"></i></button>
-                        <div class="dropdown-menu dropdown-menu-end w-100" style="right: 10px;">
+                        <button type="button" id="o_wevent_leaderboard_search_toggle" class="btn bg-black-25 text-white dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                aria-haspopup="true" aria-expanded="false"
+                                aria-label="Search"
+                                aria-controls="o_wevent_leaderboard_search_menu">
+                            <i class="oi" data-icon="search" role="img" aria-hidden="true"></i>
+                        </button>
+                        <div id="o_wevent_leaderboard_search_menu" class="dropdown-menu dropdown-menu-end w-100" style="right: 10px;" aria-labelledby="o_wevent_leaderboard_search_toggle">
                             <form class="px-3" t-attf-action="#{'/event/%s/community/leaderboard' % (slug(event))}" role="search" method="get">
                                 <div class="input-group">
                                     <input type="text" class="form-control" name="search" placeholder="Search users"/>
