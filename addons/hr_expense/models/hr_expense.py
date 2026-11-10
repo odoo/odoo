@@ -1694,6 +1694,9 @@ class HrExpense(models.Model):
 
             moves |= payment_moves
 
+        for move in moves:
+            move._message_set_main_attachment_id(move.attachment_ids, force=True, filter_xml=False)
+
         return moves
 
     def _reconcile_expense_with_bill(self):
