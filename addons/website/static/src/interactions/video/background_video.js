@@ -3,6 +3,7 @@ import { registry } from "@web/core/registry";
 
 import { uniqueId } from "@web/core/utils/functions";
 import { setupAutoplay, triggerAutoplay } from "@website/utils/videos";
+import { verifyHttpsUrl } from "@website/utils/misc";
 
 export class BackgroundVideo extends Interaction {
     static selector = ".o_background_video";
@@ -15,7 +16,11 @@ export class BackgroundVideo extends Interaction {
         _document: {
             // We don't add the optional cookies warning for background videos
             // so that the fallback message doesn't appear behind the content.
-            "t-on-optionalCookiesAccepted.once": () => (this.iframeEl.src = this.videoSrc),
+            "t-on-optionalCookiesAccepted.once": () => {
+                if (this.iframeEl) {
+                    this.iframeEl.src = this.videoSrc;
+                }
+            },
         },
         _window: {
             "t-on-resize": this.throttled(this.adjustIframe),
@@ -43,6 +48,9 @@ export class BackgroundVideo extends Interaction {
     }
 
     start() {
+        if (!this.videoSrc) {
+            return;
+        }
         const promise = setupAutoplay(this.videoSrc, !!this.el.dataset.needCookiesApproval);
         if (promise) {
             this.waitFor(promise).then(this.protectSyncAfterAsync(this.appendBgVideo));
@@ -68,8 +76,15 @@ export class BackgroundVideo extends Interaction {
      */
     getVideoSrc() {
         const src = this.el.dataset.bgVideoSrc;
+        if (!src) {
+            return "";
+        }
+        const verifiedUrl = verifyHttpsUrl(src);
+        if (!verifiedUrl) {
+            return "";
+        }
         if (!/^(https?:)?\/\/player\.vimeo\.com\//.test(src)) {
-            return src;
+            return verifiedUrl.href;
         }
         const url = new URL(src, window.location.href);
         const [, videoId, hash] = url.pathname.match(/^\/video\/([^/]+)\/([^/]+)\/?$/) || [];
