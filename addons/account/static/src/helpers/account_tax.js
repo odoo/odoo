@@ -2758,9 +2758,20 @@ export const accountTaxHelpers = {
             }
 
             // Split 'base_line'.
+            // The price-included part of the removed taxes has to be removed from the price of the first base line.
+            let first_price_unit = base_line.price_unit;
+            const removed_included_amount = [tax_data_to_remove, ...second_tax_details.taxes_data]
+                .filter((tax_data) => tax_data.price_include)
+                .reduce((sum, tax_data) => sum + tax_data.raw_tax_amount_currency, 0.0);
+            const quantity_after_discount = base_line.quantity * (1 - base_line.discount / 100.0);
+            if (removed_included_amount && quantity_after_discount) {
+                first_price_unit -= removed_included_amount / quantity_after_discount;
+            }
+
             const first_taxes = first_tax_details.taxes_data.map((tax_data) => tax_data.tax);
             const first_base_line = this.prepare_base_line_for_taxes_computation(base_line, {
                 tax_ids: first_taxes,
+                price_unit: first_price_unit,
                 tax_details: first_tax_details,
             });
 
