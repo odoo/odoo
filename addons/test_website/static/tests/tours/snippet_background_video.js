@@ -35,7 +35,7 @@ registerWebsitePreviewTour(
                         if (src === "/hello/world.mp4") {
                             return {
                                 platform: "vimeo",
-                                embed_url: "about:blank",
+                                embed_url: "/hello/world.mp4",
                             };
                         }
                         return super._getVideoURLData(...arguments);

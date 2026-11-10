@@ -505,7 +505,9 @@ export class Form extends Interaction {
                                 window.parent.location.href = successUrl.href;
                                 return;
                             }
-                            window.location.href = successPage;
+                            if (successUrl) {
+                                window.location.href = successUrl.href;
+                            }
                             return;
                         }
                         case "message": {
