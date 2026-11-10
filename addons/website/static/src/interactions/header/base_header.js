@@ -2,7 +2,7 @@ import { usePlugin } from "@odoo/owl";
 import { Interaction } from "@web/public/interaction";
 
 import { SIZES, utils as uiUtils } from "@web/core/ui/ui_utils";
-import { compensateScrollbar } from "@web/core/utils/scrolling";
+import { compensateScrollbar, getScrollingElement } from "@web/core/utils/scrolling";
 import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
 
 export class BaseHeader extends Interaction {
@@ -224,6 +224,11 @@ export class BaseHeader extends Interaction {
         this.mainEl.style.setProperty(
             "padding-top",
             this.cssAffixed ? this.getHeaderHeight() + "px" : ""
+        );
+        // Leave space above for anchor links.
+        getScrollingElement(this.el.ownerDocument).style.setProperty(
+            "scroll-padding-top",
+            this.cssAffixed ? `calc(${this.getHeaderHeight()}px + 2rem)` : ""
         );
     }
 

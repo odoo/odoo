@@ -317,13 +317,14 @@ list of filtered posts (by date or tag).
             <!-- Content -->
             <div t-attf-class="#{containerClasses}">
                 <div class="row">
+                    <!-- Sidebar -->
+                    <div t-if="opt_blog_post_sidebar" id="o_wblog_post_sidebar_col" t-attf-class="#{sidebarColClasses} order-1 pt-5 pt-lg-0 d-none d-lg-block">
+                        <a href="#o_wblog_post_content_field" class="visually-hidden-focusable">Go to blog post</a>
+                        <t t-call="website_blog.blog_post_sidebar"/>
+                    </div>
                     <!-- Content -->
                     <div id="o_wblog_post_content" t-attf-class="#{contentColClasses}">
                         <t t-call="website_blog.blog_post_content"/>
-                    </div>
-                    <!-- Sidebar -->
-                    <div t-if="opt_blog_post_sidebar" id="o_wblog_post_sidebar_col" t-attf-class="#{sidebarColClasses} pt-5 pt-lg-0 d-none d-lg-block">
-                        <t t-call="website_blog.blog_post_sidebar"/>
                     </div>
                 </div>
             </div>
@@ -340,7 +341,7 @@ list of filtered posts (by date or tag).
     <!-- Mobile table of contents: simple card with list of links (sidebar hidden on mobile) -->
     <t id="o_wblog_post_content_mobile_toc_hook"/>
     <!-- Blog content -->
-    <div t-field="blog_post.content" class="o_wblog_post_content_field"/>
+    <div t-field="blog_post.content" id="o_wblog_post_content_field" class="o_wblog_post_content_field"/>
     <!-- Content footer -->
     <div t-if="opt_blog_post_footer_show" id="o_wblog_post_content_footer" class="d-flex align-items-center flex-wrap gap-3 justify-content-between mt-5">
         <!-- Share links -->
@@ -373,6 +374,7 @@ list of filtered posts (by date or tag).
     <xpath expr="//t[@id='o_wblog_post_content_mobile_toc_hook']" position="replace">
         <t t-if="opt_blog_post_toc_display">
             <div class="o_wblog_toc o_wblog_toc_mobile d-lg-none p-3 border rounded mb-4">
+                <a href="#o_wblog_post_content_field" class="visually-hidden-focusable">Go to blog post</a>
                 <h2 class="h6">Table of contents</h2>
                 <!-- Placeholder when there is no content to display -->
                 <div class="o_wblog_toc_placeholder d-none bg-light p-3 border rounded o_not_editable">
