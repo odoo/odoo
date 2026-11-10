@@ -5750,16 +5750,31 @@ class AccountMove(models.Model):
         :param reverse_moves:       An account.move recordset, reverse of the current self.
         :return:                    An account.move recordset, reverse of the current self.
         '''
-        reconciliation_plan = []
+        receivable_payable_plan = []
+        other_plan = []
         for move, reverse_move in zip(self, reverse_moves):
-            group = (move.line_ids + reverse_move.line_ids) \
+            groups = (move.line_ids + reverse_move.line_ids) \
                 .filtered(lambda l: not l.reconciled and (
                     l.is_account_reconcile or
                     l.move_id.tax_cash_basis_origin_move_id
                 )) \
                 .grouped(lambda l: (l.account_id, l.currency_id))
-            reconciliation_plan.extend(group.values())
-        self.env['account.move.line'].with_context(move_reverse_cancel=move_reverse_cancel)._reconcile_plan(reconciliation_plan)
+            for (account, _currency), lines in groups.items():
+                if account.account_type in ('asset_receivable', 'liability_payable'):
+                    receivable_payable_plan.append(lines)
+                else:
+                    other_plan.append(lines)
+
+        AccountMoveLine = self.env['account.move.line'].with_context(move_reverse_cancel=move_reverse_cancel)
+        # Reconcile the receivable/payable lines first, in batch. This creates the cash basis entries, which
+        # reconcile the cash basis tax lines of both moves with their own cash basis entries.
+        if receivable_payable_plan:
+            AccountMoveLine._reconcile_plan(receivable_payable_plan)
+        # Then reconcile the remaining groups, skipping those in which a line was already reconciled by the
+        # cash basis entries created above.
+        other_plan = [lines for lines in other_plan if not any(lines.mapped('reconciled'))]
+        if other_plan:
+            AccountMoveLine._reconcile_plan(other_plan)
         return reverse_moves
 
     def _reverse_moves(self, default_values_list=None, cancel=False):
