@@ -2,6 +2,7 @@
 
 import publicWidget from "@web/legacy/js/public/public_widget";
 import { loadWysiwygFromTextarea } from "@web_editor/js/frontend/loadWysiwygFromTextarea";
+import wUtils from "@website/js/utils";
 
 publicWidget.registry.websiteProfile = publicWidget.Widget.extend({
     selector: '.o_wprofile_email_validation_container',
@@ -29,8 +30,11 @@ publicWidget.registry.websiteProfile = publicWidget.Widget.extend({
             'redirect_url': $element.data('redirect_url'),
         }).then(function (data) {
             if (data) {
-                window.location = $element.data('redirect_url');
-                return new Promise(() => {});
+                const redirectUrl = wUtils.verifyHttpsUrl($element.data('redirect_url'));
+                if (redirectUrl) {
+                    window.location = redirectUrl;
+                    return new Promise(() => {});
+                }
             }
         });
     },

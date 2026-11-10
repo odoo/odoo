@@ -5,6 +5,7 @@ import weUtils from "@web_editor/js/common/utils";
 import { isCSSColor } from '@web/core/utils/colors';
 import { _t } from "@web/core/l10n/translation";
 import { renderToElement } from "@web/core/utils/render";
+import wUtils from "@website/js/utils";
 
 const CountdownWidget = publicWidget.Widget.extend({
     selector: '.s_countdown',
@@ -109,7 +110,7 @@ const CountdownWidget = publicWidget.Widget.extend({
      */
     _handleEndCountdownAction: function () {
         if (this.endAction === 'redirect') {
-            const redirectUrl = this.el.dataset.redirectUrl || '/';
+            const redirectUrl = wUtils.verifyHttpsUrl(this.el.dataset.redirectUrl || '/') || '/';
             if (this.hereBeforeTimerEnds) {
                 // Wait a bit, if the landing page has the same publish date
                 setTimeout(() => window.location = redirectUrl, 500);

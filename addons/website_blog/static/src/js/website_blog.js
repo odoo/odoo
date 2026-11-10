@@ -3,6 +3,7 @@
 import { _t } from "@web/core/l10n/translation";
 import dom from "@web/legacy/js/core/dom";
 import publicWidget from "@web/legacy/js/public/public_widget";
+import wUtils from "@website/js/utils";
 
 publicWidget.registry.websiteBlog = publicWidget.Widget.extend({
     selector: '.website_blog',
@@ -45,7 +46,10 @@ publicWidget.registry.websiteBlog = publicWidget.Widget.extend({
         // have been applyed and that $el has been resized.
         setTimeout(() => {
             self._forumScrollAction($el, 300, function () {
-                window.location.href = nexInfo.url;
+                const nextUrl = wUtils.verifyHttpsUrl(nexInfo.url);
+                if (nextUrl) {
+                    window.location.href = nextUrl.href;
+                }
             });
         });
     },

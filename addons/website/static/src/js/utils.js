@@ -219,6 +219,20 @@ function websiteDomain(self) {
     return ['|', ['website_id', '=', false], ['website_id', '=', websiteID]];
 }
 
+/** Return an HTTP(S) URL, or an empty string for unsupported schemes. */
+function verifyHttpsUrl(link) {
+    let url;
+    try {
+        url = new URL(link, window.location.href);
+    } catch {
+        return '';
+    }
+    if (!/https?:/.test(url.protocol)) {
+        return '';
+    }
+    return url;
+}
+
 /**
  * Checks if the 2 given URLs are the same, to prevent redirecting uselessly
  * from one to another.
@@ -483,6 +497,7 @@ export default {
     prompt: prompt,
     sendRequest: sendRequest,
     websiteDomain: websiteDomain,
+    verifyHttpsUrl: verifyHttpsUrl,
     isHTTPSorNakedDomainRedirection: isHTTPSorNakedDomainRedirection,
     svgToPNG: svgToPNG,
     webpToPNG: webpToPNG,

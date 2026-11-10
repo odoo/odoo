@@ -2,6 +2,7 @@
 
 import { debounce } from "@web/core/utils/timing";
 import publicWidget from "@web/legacy/js/public/public_widget";
+import wUtils from "@website/js/utils";
 import { ExhibitorConnectClosedDialog } from "../components/exhibitor_connect_closed_dialog/exhibitor_connect_closed_dialog";
 
 publicWidget.registry.eventExhibitorConnect = publicWidget.Widget.extend({
@@ -44,12 +45,12 @@ publicWidget.registry.eventExhibitorConnect = publicWidget.Widget.extend({
         ev.stopPropagation();
         ev.preventDefault();
 
-        if (this.userEventManager) {
-            document.location = this.$el.data('sponsorUrl');
-        } else if (!this.eventIsOngoing || ! this.sponsorIsOngoing) {
+        if (!this.userEventManager && (!this.eventIsOngoing || ! this.sponsorIsOngoing)) {
             return this._openClosedDialog();
-        } else {
-            document.location = this.$el.data('sponsorUrl');
+        }
+        const sponsorUrl = wUtils.verifyHttpsUrl(this.$el.data('sponsorUrl'));
+        if (sponsorUrl) {
+            document.location = sponsorUrl.href;
         }
     },
 

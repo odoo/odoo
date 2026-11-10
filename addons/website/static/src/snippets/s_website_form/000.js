@@ -456,7 +456,10 @@ import wUtils from '@website/js/utils';
                                 }
                                 break;
                             }
-                            $(window.location).attr('href', successPage);
+                            const redirectUrl = wUtils.verifyHttpsUrl(successPage);
+                            if (redirectUrl) {
+                                window.location.href = redirectUrl.href;
+                            }
                             return;
                         }
                         case 'message': {

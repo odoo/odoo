@@ -6,6 +6,7 @@ import { renderToString } from "@web/core/utils/render";
 import { listenSizeChange, utils as uiUtils } from "@web/core/ui/ui_service";
 
 import { markup } from "@odoo/owl";
+import wUtils from "@website/js/utils";
 
 const DEFAULT_NUMBER_OF_ELEMENTS = 4;
 const DEFAULT_NUMBER_OF_ELEMENTS_SM = 1;
@@ -234,7 +235,10 @@ const DynamicSnippet = publicWidget.Widget.extend({
      * @private
      */
     _onCallToAction: function (ev) {
-        window.location = $(ev.currentTarget).attr('data-url');
+        const url = wUtils.verifyHttpsUrl($(ev.currentTarget).attr('data-url'));
+        if (url) {
+            window.location = url;
+        }
     },
     /**
      * Called when the size has reached a new bootstrap breakpoint.

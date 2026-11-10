@@ -42,8 +42,6 @@ publicWidget.registry.ChatRoom = publicWidget.Widget.extend({
         // default username for jitsi
         this.defaultUsername = this.$el.data('default-username') || false;
 
-        this.jitsiServer = this.$el.data('jitsi-server') || 'meet.jit.si';
-
         this.maxCapacity = parseInt(this.$el.data('max-capacity')) || Infinity;
 
         if (this.autoOpen) {
@@ -72,6 +70,8 @@ publicWidget.registry.ChatRoom = publicWidget.Widget.extend({
             }
         }
 
+        this.jitsiServer = await this.rpc('/jitsi/get_server_domain');
+
         if (await this._openMobileApplication(this.roomName)) {
             // we opened the mobile application
             return;
@@ -81,7 +81,7 @@ publicWidget.registry.ChatRoom = publicWidget.Widget.extend({
 
         if (this.attachTo) {
             // attach the Jitsi iframe on the given parent node
-            let $parentNode = $(this.attachTo);
+            let $parentNode = $(document.querySelector(this.attachTo));
             $parentNode.find("iframe").trigger("empty");
             $parentNode.empty();
 
