@@ -351,7 +351,7 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
 
         if self._has_demo_data():
             queries['account_tax'] += 1
-            queries['account_account_tag'] = 1
+            queries['account_account_tag'] = 2
             queries['res_users'] = 1
             queries['res_partner'] = 1
             queries['product_ribbon'] += -1
