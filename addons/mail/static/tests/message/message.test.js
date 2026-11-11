@@ -3,6 +3,7 @@ import { tripleClick } from "@html_editor/../tests/_helpers/user_actions";
 
 import { mailChatterMessageActionsInvisibleWhenNotHovered } from "@mail/../tests/mail_shared_tests";
 import {
+    actionPanel,
     click,
     contains as mailContains,
     defineMailModels,
@@ -252,6 +253,41 @@ test("Can add reaction to a message on an ipad", async () => {
     await click("button:contains('Add a Reaction')");
     await click(".o-EmojiPicker-content .o-Emoji:contains('😀')");
     await waitFor(".o-mail-MessageReaction:contains('😀 1'):count(1)");
+});
+
+test("Can join an existing reaction of a pinned message (mobile)", async () => {
+    patchUiSize({ size: SIZES.SM });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "general",
+        channel_type: "channel",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello world",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+        pinned_at: "2025-01-01 00:00:00",
+    });
+    pyEnv["mail.message.reaction"].create({
+        content: "👍",
+        message_id: messageId,
+        partner_id: pyEnv["res.partner"].create({ name: "Demo" }),
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-ChatWindow-moreActions:count(1)").click();
+    await click(".o-dropdown-item:text('Pinned Messages')");
+    await waitFor(
+        `${actionPanel("Pinned Messages")} .o-mail-MessageReaction:contains('👍 1'):count(1)`
+    );
+    await click(
+        `${actionPanel("Pinned Messages")} .o-mail-MessageReactions button[title='Add a Reaction']`
+    );
+    await click(".o-EmojiPicker-content .o-Emoji:contains('👍')");
+    await waitFor(
+        `${actionPanel("Pinned Messages")} .o-mail-MessageReaction:contains('👍 2'):count(1)`
+    );
 });
 
 test("Editing message keeps the mentioned roles", async () => {
