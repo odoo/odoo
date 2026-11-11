@@ -50,12 +50,12 @@ registerMessageAction("reaction", {
             : rootRef?.()?.querySelector(`[name="${this.id}"]`);
         return action.reactionPicker.open(() => anchorEl);
     },
-    setup: ({ action, message, thread }) =>
+    setup: ({ action, message }) =>
         (action.reactionPicker = useEmojiPicker(undefined, {
             onSelect: (emoji) => {
                 const reaction = message.reactions.find(
                     ({ content, personas }) =>
-                        content === emoji && thread.effectiveSelf.in(personas)
+                        content === emoji && message.effectiveSelf.in(personas)
                 );
                 if (!reaction) {
                     message.react(emoji);
