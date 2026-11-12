@@ -2,8 +2,9 @@ import { test, expect } from "@odoo/hoot";
 import { patch } from "@web/core/utils/patch";
 import { setupPosEnv, addTestTerminals } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
-import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { SelectDefaultPaymentMethodPopup } from "@point_of_sale/app/components/popups/select_default_payment_method_popup/select_default_payment_method_popup";
+import { PaymentMethod } from "@pos_payment_method/payment_method";
+import { runTestScope } from "../../../../../web/static/tests/web_test_helpers";
 
 definePosModels();
 
@@ -15,7 +16,7 @@ test("computeDefaultGroups", async () => {
     expect(plugin.defaultGroups).toEqual({});
 
     // A single method of a provider is not grouped
-    const [terminal1] = addTestTerminals(store, 1);
+    const [terminal1] = await addTestTerminals(store, 1);
     expect(plugin.defaultGroups).toEqual({});
 
     // Several methods of the same provider are grouped, by sequence
@@ -27,7 +28,7 @@ test("computeDefaultGroups", async () => {
         type: "bank",
         sequence: 5,
     });
-    terminal2.payment_interface = new PaymentInterface(store, terminal2);
+    terminal2.payment_interface = await runTestScope(() => new PaymentMethod(terminal2.id));
     store.config.payment_method_ids = [...store.config.payment_method_ids, terminal2];
     plugin.initDefaults();
     expect(Object.keys(plugin.defaultGroups)).toEqual(["test_terminal"]);
@@ -37,7 +38,7 @@ test("computeDefaultGroups", async () => {
 test("getDefault and setDefault", async () => {
     const store = await setupPosEnv();
     const plugin = store.paymentMethods;
-    const [, terminal2] = addTestTerminals(store);
+    const [, terminal2] = await addTestTerminals(store);
     const key = plugin.getDefaultStorageKey("test_terminal");
 
     expect(plugin.getDefault("test_terminal")).toBe(undefined);
@@ -64,7 +65,7 @@ test("getDefault and setDefault", async () => {
 test("selectDefaults", async () => {
     const store = await setupPosEnv();
     const plugin = store.paymentMethods;
-    const [terminal1, terminal2] = addTestTerminals(store);
+    const [terminal1, terminal2] = await addTestTerminals(store);
     plugin.setDefault("test_terminal", terminal1.id);
 
     let response;

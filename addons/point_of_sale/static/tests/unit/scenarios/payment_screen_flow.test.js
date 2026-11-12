@@ -275,7 +275,7 @@ test("Default payment method: selected once, then used directly", async () => {
         available_preset_ids: [],
         fast_payment_method_ids: [],
     });
-    const [terminal1, terminal2] = addTestTerminals(store);
+    const [terminal1, terminal2] = await addTestTerminals(store);
 
     await Utils.clickDisplayedProduct("TEST");
     await Utils.clickPayButton();
