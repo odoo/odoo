@@ -41,3 +41,24 @@ class TestProjectReport(TestProjectCommon):
             rating_values = task.read(['rating_avg', 'rating_last_value'])[0]
             task_report = self.env['report.project.task.user'].search_read([('project_id', '=', self.project_pigs.id), ('task_id', '=', task.id)], ['rating_avg', 'rating_last_value'])[0]
             self.assertDictEqual(task_report, rating_values, 'The rating average and the last rating value for the task 1 should be the same in the report and on the task.')
+
+    def test_group_by_stage_name(self):
+        stages = self.env['project.task.type'].create([
+            {'name': 'Done', 'sequence': 10},
+            {'name': 'New', 'sequence': 1},
+            {'name': 'New', 'sequence': 1},
+        ])
+        done_pigs, new_pigs, new_goats = stages
+        self.env['project.task'].create([
+            {'name': 'Pigs new', 'project_id': self.project_pigs.id, 'stage_id': new_pigs.id},
+            {'name': 'Pigs done', 'project_id': self.project_pigs.id, 'stage_id': done_pigs.id},
+            {'name': 'Goats new', 'project_id': self.project_goats.id, 'stage_id': new_goats.id},
+        ])
+
+        groups = self.env['report.project.task.user']._read_group(
+            [('stage_id', 'in', stages.ids)], ['stage_name'], ['__count'],
+        )
+        self.assertEqual(
+            groups, [('New', 2), ('Done', 1)],
+            "Stages with the same name in different projects should be one group, in pipeline order.",
+        )

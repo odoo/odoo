@@ -51,6 +51,7 @@ class ReportProjectTaskUser(models.Model):
     company_id = fields.Many2one('res.company', string='Company', readonly=True)
     partner_id = fields.Many2one('res.partner', string='Customer', readonly=True)
     stage_id = fields.Many2one('project.task.type', string='Stage', readonly=True)
+    stage_name = fields.Char(related='stage_id.name')
     task_id = fields.Many2one('project.task', string='Task', readonly=True)
     tag_ids = fields.Many2many('project.tags', relation='project_tags_project_task_rel',
         column1='project_task_id', column2='project_tags_id',
@@ -69,6 +70,17 @@ class ReportProjectTaskUser(models.Model):
     is_template = fields.Boolean(readonly=True)
     has_template_ancestor = fields.Boolean(readonly=True)
     has_project_template = fields.Boolean(readonly=True)
+
+    def _read_group_orderby(self, table, order, groupby_terms):
+        if "stage_name" in groupby_terms:
+            terms = []
+            for term in groupby_terms:
+                if term == "stage_name":
+                    terms.append(SQL("AVG(%s) ASC NULLS LAST", table.stage_id.sequence))
+                else:
+                    terms.append(super()._read_group_orderby(table, term, groupby_terms))
+            return SQL(", ").join(terms)
+        return super()._read_group_orderby(table, order, groupby_terms)
 
     def _select(self):
         return SQL("""
