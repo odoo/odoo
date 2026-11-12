@@ -187,6 +187,14 @@ class TestStructure(TransactionCase):
         with self.assertRaisesRegex(ValidationError, msg):
             test_partner.write({'vat': '152-0000706-99'})
 
+    def test_vat_ph(self):
+        """PH TINs are valid with or without dashes, and with or without the PH prefix."""
+        ph = self.env.ref('base.ph')
+        for vat in ('PH123-456-789-000', 'PH123456789000', '123-456-789-000', '123456789000', '123-456-789'):
+            self.assertTrue(self.env['res.partner']._run_vat_test(vat, ph))
+        for vat in ('PH12345678', '123-456-789-12'):
+            self.assertFalse(self.env['res.partner']._run_vat_test(vat, ph))
+
     def test_revised_nri_gstin_format(self):
         """Test valid NRI GSTIN number is accepted"""
         in_partner = self.env["res.partner"].create({"name": "IN Company", "country_id": self.env.ref("base.in").id})
