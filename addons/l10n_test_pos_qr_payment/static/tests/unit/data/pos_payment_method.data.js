@@ -8,7 +8,8 @@ PosPaymentMethod._records = [
         type: "bank",
         image: false,
         sequence: 1,
-        payment_method_type: "bank_qr_code",
-        default_qr: false,
+        payment_method_type: "qr",
+        payment_provider: "bank_qr",
+        electronic_payment_id: 101,
     },
 ];

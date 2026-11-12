@@ -38,10 +38,10 @@ test("showPaymentMethod", async () => {
     expect(comp.showPaymentMethod(card)).toBe(true);
 
     // Is Refund + payment interface not supporting refunds
-    card.payment_interface = { supports_refunds: false };
+    card.payment_interface = { supportsRefunds: () => false, supportsReversals: () => false };
     expect(comp.showPaymentMethod(card)).toBe(false);
 
     // Is Refund + payment interface supporting refunds
-    card.payment_interface = { supports_refunds: true };
+    card.payment_interface = { supportsRefunds: () => true, supportsReversals: () => false };
     expect(comp.showPaymentMethod(card)).toBe(true);
 });

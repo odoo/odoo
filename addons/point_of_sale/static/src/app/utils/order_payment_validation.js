@@ -38,7 +38,7 @@ export default class OrderPaymentValidation {
     }
 
     get nextPage() {
-        if (this.pos.config.set_tip_after_payment && !this.order.is_tipped) {
+        if (this.canTipAfterPayment) {
             if (this.order.adjustableTipLine) {
                 return {
                     page: "TipScreen",
@@ -57,6 +57,10 @@ export default class OrderPaymentValidation {
 
     get paymentLines() {
         return this.order.payment_ids;
+    }
+
+    get canTipAfterPayment() {
+        return Boolean(!this.order.is_tipped && this.pos.config.set_tip_after_payment);
     }
 
     /**
@@ -152,6 +156,18 @@ export default class OrderPaymentValidation {
 
         this.pos.customerDisplay.send({ processingValidation: true });
         try {
+            const uncapturedPayments = this.paymentLines.filter(
+                (line) =>
+                    line.requiresCapture() &&
+                    (!this.canTipAfterPayment || line !== this.order.adjustableTipLine)
+            );
+            for (const payment of uncapturedPayments) {
+                await payment.capturePayment().catch((error) => {
+                    this.order.state = "draft";
+                    throw error;
+                });
+            }
+
             // 1. Default the source to pos, keeping the original one (e.g. self-order) if already set.
             this.order.source = this.order.source || "pos";
             const syncOrderResult = await this.pos.syncAllOrders({ throw: true });

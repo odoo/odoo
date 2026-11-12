@@ -23,11 +23,17 @@ class TestUiSEPA(TestPosQrCommon):
         cls.company_data['default_journal_bank'].write({'bank_account_id': cls.bank_account.id})
 
         # Setup QR Payment method for SEPA
+        qr_electronic_payment = cls.env['pos.electronic.payment'].sudo().create({
+            'name': 'QR Code',
+            'integration_type': 'qr',
+            'payment_provider': 'bank_qr',
+            'bank_account_id': cls.bank_account.id,
+            'qr_code_method': 'sct_qr',
+        })
         qr_payment = cls.env['pos.payment.method'].sudo().create({
             'name': 'QR Code',
             'journal_id': cls.company_data['default_journal_bank'].id,
-            'payment_method_type': "bank_qr_code",
-            'qr_code_method': "sct_qr",
+            'electronic_payment_id': qr_electronic_payment.id,
             'type': 'bank',
         })
         cls.main_pos_config.write({
@@ -90,11 +96,17 @@ class TestUiCH(TestPosQrCommon):
         cls.company_data['default_journal_bank'].write({'bank_account_id': cls.bank_account.id})
 
         # Setup QR Payment method for Swiss QR
+        qr_electronic_payment = cls.env['pos.electronic.payment'].sudo().create({
+            'name': 'QR Code',
+            'integration_type': 'qr',
+            'payment_provider': 'bank_qr',
+            'bank_account_id': cls.bank_account.id,
+            'qr_code_method': 'ch_qr',
+        })
         qr_payment = cls.env['pos.payment.method'].sudo().create({
             'name': 'QR Code',
             'journal_id': cls.company_data['default_journal_bank'].id,
-            'payment_method_type': "bank_qr_code",
-            'qr_code_method': "ch_qr",
+            'electronic_payment_id': qr_electronic_payment.id,
             'type': 'bank',
         })
         cls.main_pos_config.write({
@@ -153,11 +165,17 @@ class TestUiHK(TestPosQrCommon):
         cls.company_data['default_journal_bank'].write({'bank_account_id': cls.bank_account.id})
 
         # Setup QR Payment method for EMV(FPS)
+        qr_electronic_payment = cls.env['pos.electronic.payment'].sudo().create({
+            'name': 'QR Code',
+            'integration_type': 'qr',
+            'payment_provider': 'bank_qr',
+            'bank_account_id': cls.bank_account.id,
+            'qr_code_method': 'emv_qr',
+        })
         qr_payment = cls.env['pos.payment.method'].sudo().create({
             'name': 'QR Code',
             'journal_id': cls.company_data['default_journal_bank'].id,
-            'payment_method_type': "bank_qr_code",
-            'qr_code_method': "emv_qr",
+            'electronic_payment_id': qr_electronic_payment.id,
             'type': 'bank',
         })
         cls.main_pos_config.write({
@@ -202,11 +220,12 @@ class TestUiHK(TestPosQrCommon):
             'proxy_value': '+852-67891234',
             'include_reference': True,
         })
-        qr_payment = self.main_pos_config.payment_method_ids.filtered(lambda pm: pm.payment_method_type == 'bank_qr_code')
+        qr_payment = self.main_pos_config.payment_method_ids.filtered(lambda pm: pm.payment_method_type == 'qr')
+        qr_payment_result = qr_payment.electronic_payment_id.start_payment(4.8, self.company.currency_id.id, {'order_number': '00042'})
 
         self.assertEqual(
-            qr_payment.get_qr_code_value(4.8, 'Order 00042', '', self.company.currency_id.id, False),
-            '00020101021226330012hk.com.hkicl0313+852-6789123452040000530334454034.85802HK5914company_1_data6002HK62150511Order 000426304EBF2',
+            qr_payment_result['qr_code_data'],
+            '00020101021226330012hk.com.hkicl0313+852-6789123452040000530334454034.85802HK5914company_1_data6002HK62160512Order #0004263045E26',
         )
 
 
@@ -232,11 +251,17 @@ class TestUIBR(TestPosQrCommon):
         cls.company_data['default_journal_bank'].write({'bank_account_id': cls.bank_account.id})
 
         # Setup QR Payment method for PIX
+        qr_electronic_payment = cls.env['pos.electronic.payment'].sudo().create({
+            'name': 'QR Code',
+            'integration_type': 'qr',
+            'payment_provider': 'bank_qr',
+            'bank_account_id': cls.bank_account.id,
+            'qr_code_method': 'emv_qr',
+        })
         qr_payment = cls.env['pos.payment.method'].sudo().create({
             'name': 'QR Code',
             'journal_id': cls.company_data['default_journal_bank'].id,
-            'payment_method_type': "bank_qr_code",
-            'qr_code_method': "emv_qr",
+            'electronic_payment_id': qr_electronic_payment.id,
             'type': 'bank',
         })
         cls.main_pos_config.write({

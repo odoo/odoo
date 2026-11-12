@@ -100,17 +100,18 @@ export class TipScreen extends Component {
         const serverId = order.isSynced && order.id;
 
         if (!serverId) {
-            this.dialog.add(AlertDialog, {
-                title: _t("Unsynced order"),
-                body: _t(
-                    "This order is not yet synced to server. Make sure it is synced then try again."
-                ),
-            });
+            this.showError(
+                _t("Unsynced order"),
+                _t("This order is not yet synced to server. Make sure it is synced then try again.")
+            );
             return;
         }
 
         if (!amount) {
             await this.pos.data.write("pos.order", [serverId], { is_tipped: true, tip_amount: 0 });
+            if (this.adjustableTipLine.requiresCapture()) {
+                await this.adjustableTipLine.capturePayment();
+            }
             this.goNextScreen();
             return;
         }
@@ -132,9 +133,38 @@ export class TipScreen extends Component {
 
         order.state = "draft";
         await this.pos.setTip(amount);
-        order.state = "paid";
-        await this.adjustableTipLine.adjustAmount(amount);
 
+        this.state.adjustmentInProgress = true;
+
+        try {
+            await this.adjustableTipLine.adjustAmount(amount);
+        } catch (error) {
+            const errorMessage = error?.data?.message ?? error?.message ?? error;
+            this.showError(
+                _t("%s payment adustment failed", this.adjustableTipLine.payment_method_id.name),
+                errorMessage
+            );
+            await this.pos.setTip(0);
+            this.state.adjustmentInProgress = false;
+            return;
+        }
+
+        try {
+            if (this.adjustableTipLine.requiresCapture()) {
+                await this.adjustableTipLine.capturePayment();
+            }
+        } catch (error) {
+            const errorMessage = error?.data?.message ?? error?.message ?? error;
+            this.showError(
+                _t("%s payment capture failed", this.adjustableTipLine.payment_method_id.name),
+                errorMessage
+            );
+            return;
+        } finally {
+            this.state.adjustmentInProgress = false;
+        }
+
+        order.state = "paid";
         const serializedTipLine = order.getSelectedOrderline().serializeForORM();
         order.getSelectedOrderline().delete();
         delete serializedTipLine["record_dependencies"];
@@ -170,6 +200,13 @@ export class TipScreen extends Component {
         for (let i = 0; i < receipts.length; i++) {
             await this.pos.ticketPrinter.printTipReceipt({ order, name: receipts[i] });
         }
+    }
+
+    showError(title, body) {
+        this.dialog.add(AlertDialog, {
+            title,
+            body,
+        });
     }
 }
 
