@@ -40,14 +40,7 @@
                                 <small class="text-muted text-nowrap align-self-center" t-out="this.todayDateLabel"/>
                             </b>
                         </div>
-                        <div t-if="this.showVideoStream" class="attendance_menu_video_wrap d-flex justify-content-center p-3">
-                            <AttendanceVideoStream
-                                exposeCameraCapture.bind="this.setCameraCapture"
-                                onStreamStateChange.bind="this.setStreamAvailable"
-                            />
-                        </div>
                     </div>
-
                     <div class="o_att_today_wrap px-2">
                         <div t-if="attendanceReviewDetails" class="pt-2 w-100">
                             <t t-set="isEditingAttendance"
