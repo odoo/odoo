@@ -95,7 +95,7 @@ class TestResCompany(common.TransactionCase, MockIAPPartnerAutocomplete):
     def test_enrich_by_duns_with_incorrect_additional_identifiers(self):
         """
         Ensure the additional identifiers are removed when the partner autocomplete returns an invalid value
-        (e.g. the Croatian MB instead of a GLN in HR_EN)
+        (e.g. the Croatian MB instead of the OIB in HR_EN)
         """
         hr_company_data = {
             'duns': '672827474',
