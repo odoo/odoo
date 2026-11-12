@@ -1,3 +1,4 @@
+import { useScope } from "@odoo/owl";
 import { Plugin, isValidTargetForDomListener } from "../plugin";
 import { leftLeafOnlyNotBlockPath } from "@html_editor/utils/dom_state";
 import { omit } from "@web/core/utils/objects";
@@ -46,6 +47,9 @@ export class ShortCutPlugin extends Plugin {
         "properties",
     ];
 
+    // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
+    command = useScope().pluginManager.getPluginById("CommandPlugin");
+
     /** @type {import("plugins").EditorResources} */
     resources = {
         on_input_handlers: this.onInput.bind(this),
@@ -91,7 +95,7 @@ export class ShortCutPlugin extends Plugin {
         this.removeEditorCommandPalette = this.services.hotkey.add(
             "control+k",
             () => {
-                this.services.command.openMainPalette({}, () => {
+                this.command?.openMainPalette({}, () => {
                     this.dependencies.selection.focusEditable();
                 });
             },
