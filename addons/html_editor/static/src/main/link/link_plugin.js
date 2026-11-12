@@ -1,6 +1,11 @@
 import { Plugin } from "@html_editor/plugin";
 import { cleanTrailingBR, mergeAdjacentTextNodes, unwrapContents } from "@html_editor/utils/dom";
-import { childNodes, closestElement, selectElements } from "@html_editor/utils/dom_traversal";
+import {
+    childNodes,
+    closestElement,
+    getAdjacentPreviousSiblings,
+    selectElements,
+} from "@html_editor/utils/dom_traversal";
 import { findInSelection, callbacksForCursorUpdate } from "@html_editor/utils/selection";
 import { _t } from "@web/core/l10n/translation";
 import { isBrowserSafari } from "@web/core/browser/feature_detection";
@@ -8,7 +13,7 @@ import { LinkPopover } from "./link_popover";
 import { DIRECTIONS, leftPos, nodeSize, rightPos } from "@html_editor/utils/position";
 import { prepareUpdate } from "@html_editor/utils/dom_state";
 import { EMAIL_REGEX, URL_REGEX, cleanZWChars, deduceURLfromText } from "./utils";
-import { isVisible, isZwnbsp } from "@html_editor/utils/dom_info";
+import { isTextNode, isVisible, isZwnbsp } from "@html_editor/utils/dom_info";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { rpc } from "@web/core/network/rpc";
 import { memoize } from "@web/core/utils/functions";
@@ -944,20 +949,25 @@ export class LinkPlugin extends Plugin {
             !closestElement(selection.anchorNode, "a") &&
             selection.anchorNode.nodeType === Node.TEXT_NODE
         ) {
-            // Merge adjacent text nodes.
-            const cursor = this.dependencies.selection.preserveSelection();
-            mergeAdjacentTextNodes(selection.anchorNode.parentNode, cursor);
-            cursor.restore();
-            selection = this.dependencies.selection.getEditableSelection();
-            const textSliced = selection.anchorNode.textContent.slice(0, selection.anchorOffset);
-            const textNodeSplitted = textSliced.split(/\s/);
-            const potentialUrl = textNodeSplitted.pop();
+            // In Safari, changing the DOM or the selection during beforeinput
+            // cancels the native insertion: only touch them if there is a URL.
+            const textBeforeCaret =
+                getAdjacentPreviousSiblings(selection.anchorNode, isTextNode)
+                    .reverse()
+                    .map((node) => node.textContent)
+                    .join("") + selection.anchorNode.textContent.slice(0, selection.anchorOffset);
+            const potentialUrl = textBeforeCaret.split(/\s/).pop();
             // In case of multiple matches, only the last one will be converted.
             const match = [
                 ...potentialUrl.matchAll(new RegExp(URL_REGEX.source, URL_REGEX.flags + "g")),
             ].pop();
 
             if (match) {
+                // Merge adjacent text nodes.
+                const cursor = this.dependencies.selection.preserveSelection();
+                mergeAdjacentTextNodes(selection.anchorNode.parentNode, cursor);
+                cursor.restore();
+                selection = this.dependencies.selection.getEditableSelection();
                 const nodeForSelectionRestore = selection.anchorNode.splitText(
                     selection.anchorOffset
                 );
