@@ -3,7 +3,7 @@ import {
     DEFAULT_THEME_COLOR_VARS,
     useColorPicker,
 } from "@html_editor/components/color_picker/color_picker";
-import { useDropdownAutoVisibility } from "@html_editor/toolbar_dropdown_hook";
+import { useDropdownAutoVisibility, usePopupAriaLink } from "@html_editor/toolbar_dropdown_hook";
 import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { Component, useProps, proxy, signal, t, useEffect } from "@odoo/owl";
 import { isColorGradient } from "@web/core/utils/colors";
@@ -79,9 +79,15 @@ export class ColorSelector extends Component {
                     this.colorSelectorState.isOpen = true;
                 },
                 ref: colorPickerRef,
+                role: "dialog",
             }
         );
         useDropdownAutoVisibility(this.env.overlayState, colorPickerRef);
+        this.colorPickerId = usePopupAriaLink(
+            this.colorSelectorBtn,
+            colorPickerRef,
+            "o-we-color-picker-"
+        );
     }
 
     getCorrespondingColorTab(color) {

@@ -1,6 +1,7 @@
 import { proxy, untrack, useEffect, useListener } from "@odoo/owl";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
+import { uniqueId } from "@web/core/utils/functions";
 
 export function useDropdownAutoVisibility(overlayState, popoverRef) {
     if (!overlayState) {
@@ -118,4 +119,26 @@ export function useFocusTooltip(containerRef) {
         tooltip.open(el, { tooltip: el.title });
     });
     useListener(containerRef, "focusout", () => tooltip.close());
+}
+
+/**
+ * Links a button to the popup it opens, for screen readers: the popup gets a
+ * unique id, to be used in the `aria-controls` of the button while the popup
+ * is open, and is named after the button (same `aria-label`).
+ *
+ * @param {() => HTMLElement | null} buttonRef reference of the button
+ * @param {() => HTMLElement | null} popupRef reference of the popup
+ * @param {string} idPrefix prefix of the popup id
+ * @returns {string} the id of the popup
+ */
+export function usePopupAriaLink(buttonRef, popupRef, idPrefix) {
+    const popupId = uniqueId(idPrefix);
+    useEffect(() => {
+        const popupEl = popupRef();
+        if (popupEl) {
+            popupEl.id = popupId;
+            popupEl.ariaLabel = buttonRef()?.ariaLabel;
+        }
+    });
+    return popupId;
 }
