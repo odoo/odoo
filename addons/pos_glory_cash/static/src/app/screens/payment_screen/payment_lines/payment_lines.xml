@@ -4,16 +4,12 @@
         <xpath expr="//div[hasclass('paymentline_status')]" position="after">
             <div t-if="line.isSelected() and line.payment_method_id.payment_provider === 'glory'" class="d-flex flex-column gap-3">
                 <t t-set="glory" t-value="line.payment_method_id.payment_interface"/>
+                <t t-set="currencyId" t-value="line.currency.id"/>
 
-                <div class="d-flex gap-2 mt-3 fs-4">
-                    <strong>Cash machine status:</strong>
-                    <t t-out="glory.status"/>
-                </div>
-
-                <t t-set="emptyDenominations" t-value="glory.getDenominationsWithStatus('EMPTY')"/>
-                <t t-set="fullDenominations" t-value="glory.getDenominationsWithStatus('FULL')"/>
-                <t t-set="nearEmptyDenominations" t-value="glory.getDenominationsWithStatus('NEAR_EMPTY')"/>
-                <t t-set="nearFullDenominations" t-value="glory.getDenominationsWithStatus('NEAR_FULL')"/>
+                <t t-set="emptyDenominations" t-value="glory.getDenominationsWithStatus('EMPTY', currencyId)"/>
+                <t t-set="fullDenominations" t-value="glory.getDenominationsWithStatus('FULL', currencyId)"/>
+                <t t-set="nearEmptyDenominations" t-value="glory.getDenominationsWithStatus('NEAR_EMPTY', currencyId)"/>
+                <t t-set="nearFullDenominations" t-value="glory.getDenominationsWithStatus('NEAR_FULL', currencyId)"/>
 
                 <div class="d-flex flex-wrap gap-2">
                     <div t-if="emptyDenominations.length > 0" class="alert alert-danger" style="width: calc(50% - 4px)">
