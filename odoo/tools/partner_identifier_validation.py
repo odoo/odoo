@@ -12,6 +12,8 @@ NON_DIGIT_RE = re.compile(r'\D')
 AE_TIN_RE = re.compile(r'\d{10}')
 # BD TIN: 12-digit
 BD_TIN_RE = re.compile(r'\d{12}')
+# HR MB: 8-digit
+HR_MB_RE = re.compile(r'\d{8}')
 # KVK: 8-digit
 NL_KVK_RE = re.compile(r'\d{8}')
 # OIN: 20-digit
@@ -47,6 +49,21 @@ def bd_tin_validate(value):
     if not BD_TIN_RE.fullmatch(value):
         raise InvalidFormat()
     return f'{value[:4]}-{value[4:8]}-{value[8:]}'
+
+
+def hr_mb_validate(value):
+    """Normalize and validate a Croatian MB number."""
+    value = NON_DIGIT_RE.sub('', value)
+    if not HR_MB_RE.fullmatch(value):
+        raise InvalidFormat()
+    check = 0
+    weight = 8
+    for n in value[:7]:
+        check += int(n) * weight
+        weight -= 1
+    if -check % 11 % 10 != int(value[7]):
+        raise InvalidChecksum()
+    return value
 
 
 def in_tan_validate(value):
