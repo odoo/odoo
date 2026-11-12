@@ -99,11 +99,12 @@ class TestCheckoutIdentification(BaseCommon, HttpCase):
     def test_non_eu_resubmitted_identifiers_with_confirmed_documents_are_allowed(self):
         """ For a partner with confirmed documents, the portal drops unchanged commercial fields
         and identifiers from the submitted values: resubmitting the stored ones must pass. """
+        identifiers = {'ES_PASSPORT': 'PP-1', 'DUNS': '372441183'}
         self.partner.sudo().write({
             'country_id': self.us.id,
             'state_id': self.california.id,
             'vat': 'US-123456',
-            'additional_identifiers': {'ES_PASSPORT': 'PP-1'},
+            'additional_identifiers': identifiers,
         })
         self.authenticate(self.portal_user.login, self.portal_user.login)
         self._add_to_cart()
@@ -112,7 +113,7 @@ class TestCheckoutIdentification(BaseCommon, HttpCase):
             self.assertNotIn('invalid_fields', res)
             self.assertIn('redirectUrl', res)
             self.partner.invalidate_recordset(['additional_identifiers'])
-            self.assertEqual(self.partner.additional_identifiers, {'ES_PASSPORT': 'PP-1'})
+            self.assertEqual(self.partner.additional_identifiers, identifiers)
             res = self._submit(
                 country_id=self.us.id, state_id=self.california.id,
                 l10n_es_id_type='ES_PASSPORT', ES_PASSPORT='PP-1',
@@ -120,7 +121,24 @@ class TestCheckoutIdentification(BaseCommon, HttpCase):
             self.assertNotIn('invalid_fields', res)
             self.assertIn('redirectUrl', res)
             self.partner.invalidate_recordset(['additional_identifiers'])
-            self.assertEqual(self.partner.additional_identifiers, {'ES_PASSPORT': 'PP-1'})
+            self.assertEqual(self.partner.additional_identifiers, identifiers)
+
+            identifiers = {**identifiers, 'ES_RES_CERT': 'RC-1'}
+            res = self._submit(
+                country_id=self.us.id, state_id=self.california.id,
+                l10n_es_id_type='ES_RES_CERT', ES_RES_CERT='RC-1',
+            )
+            self.assertIn('redirectUrl', res)
+            self.partner.invalidate_recordset(['additional_identifiers'])
+            self.assertEqual(self.partner.additional_identifiers, identifiers)
+
+            res = self._submit(
+                country_id=self.us.id, state_id=self.california.id,
+                l10n_es_id_type='ES_PASSPORT', ES_PASSPORT='PP-2',
+            )
+            self._assert_blocked(res, invalid_field='ES_PASSPORT')
+            self.partner.invalidate_recordset(['additional_identifiers'])
+            self.assertEqual(self.partner.additional_identifiers, identifiers)
 
     def test_non_eu_new_billing_address_without_identification_is_blocked(self):
         self.authenticate(self.portal_user.login, self.portal_user.login)
@@ -215,13 +233,45 @@ class TestCheckoutIdentification(BaseCommon, HttpCase):
             {'ES_RES_CERT': 'RC-1', 'ES_OTHER_ID': 'OID-1', 'ES_PASSPORT': 'PP-1'},
         )
 
-        res = self._submit(country_id=self.es.id, l10n_es_id_type='ES_OTHER_ID', ES_OTHER_ID='')
+        res = self._submit(country_id=self.es.id, l10n_es_id_type='ES_PASSPORT', ES_PASSPORT='PP-2')
         self.assertIn('redirectUrl', res)
         self.partner.invalidate_recordset(['additional_identifiers'])
-        self.assertEqual(
-            self.partner.additional_identifiers,
-            {'ES_RES_CERT': 'RC-1', 'ES_PASSPORT': 'PP-1'},
-        )
+        identifiers = {'ES_RES_CERT': 'RC-1', 'ES_OTHER_ID': 'OID-1', 'ES_PASSPORT': 'PP-2'}
+        self.assertEqual(self.partner.additional_identifiers, identifiers)
+
+        for key in ('ES_OTHER_ID', 'ES_RES_CERT', 'ES_PASSPORT'):
+            with self.subTest(identifier=key):
+                res = self._submit(country_id=self.es.id, l10n_es_id_type=key, **{key: ''})
+                self.assertIn('redirectUrl', res)
+                self.partner.invalidate_recordset(['additional_identifiers'])
+                identifiers.pop(key)
+                self.assertEqual(self.partner.additional_identifiers or {}, identifiers)
+
+    def test_portal_partial_submission_preserves_child_contact_identifiers(self):
+        Partner = self.env['res.partner'].sudo()
+        parent = Partner.create({'name': 'Parent Company', 'is_company': True})
+        # A sole child can be treated as the main contact.
+        Partner.create({'name': 'Another Contact', 'parent_id': parent.id})
+        identifiers = {'ES_PASSPORT': 'PP-1', 'ES_RES_CERT': 'RC-1'}
+        self.partner.sudo().write({
+            'parent_id': parent.id,
+            'country_id': self.es.id,
+            'street': 'Old Street',
+            'additional_identifiers': identifiers,
+        })
+        self.authenticate(self.portal_user.login, self.portal_user.login)
+        res = self.url_open(urls.urljoin(self.base_url(), '/my/address/submit'), data={
+            **self.default_values,
+            'csrf_token': self.csrf_token(),
+            'country_id': self.es.id,
+            'partner_id': self.partner.id,
+            'ES_PASSPORT': 'PP-1',
+            'street': 'New Street',
+        }).json()
+        self.assertEqual(res, {'redirectUrl': '/my/addresses'})
+        self.partner.invalidate_recordset(['additional_identifiers', 'street'])
+        self.assertEqual(self.partner.additional_identifiers, identifiers)
+        self.assertEqual(self.partner.street, 'New Street')
 
     def test_switching_id_type_keeps_previous_identifier(self):
         """ Switching the ID type saves the new identifier without clearing the previous one,
