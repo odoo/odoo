@@ -1463,7 +1463,7 @@ test("figure should follow the wrap and size of its captioned image", async () =
     await animationFrame();
     expect("figure").toHaveClass("float-start");
 
-    await click(".o-we-toolbar [name='image_actions'] .dropdown-toggle");
+    await click(".o-we-toolbar [data-group-id='image_actions'] .dropdown-toggle");
     await animationFrame();
     await click(".image_size_selector .dropdown-item:contains('50%')");
     expect(queryOne("figure").style.width).toBe("50%");
