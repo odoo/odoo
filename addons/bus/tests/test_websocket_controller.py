@@ -5,6 +5,8 @@ from freezegun import freeze_time
 from odoo.http.session import SESSION_ROTATION_INTERVAL
 from odoo.tests import HttpCase, JsonRpcException, new_test_user, tagged
 
+from odoo.addons.bus.bus_dispatcher import INTERNAL_CHANNEL
+
 from .common import BusCase
 
 
@@ -38,6 +40,22 @@ class TestWebsocketController(HttpCase, BusCase):
 
         # Reponse is received as long as the session is valid.
         self.assertIsNotNone(result)
+
+    def test_websocket_peek_no_subscription_changes(self):
+        self._reset_bus()
+        self.env["bus.bus"]._sendone("dummy", "dummy_notification", None)  # Subscribing with 0 would fallback to last id.
+        self.env.cr.precommit.run()  # Trigger bus record creation.
+        last = self.env["bus.bus"]._bus_last_id()
+        self.env.user._bus_join(self.env.user)
+        self.env.cr.precommit.run()  # Trigger bus record creation.
+        # The changes of every user: never sent, even when asked for.
+        result = self.make_jsonrpc_request("/websocket/peek_notifications", {
+            "channels": [INTERNAL_CHANNEL],
+            "last": last,
+            "is_first_poll": True,
+        })
+        self.assertNotIn(INTERNAL_CHANNEL, [channel[1] for channel in result["channels"]])
+        self.assertEqual(result["notifications"], [])
 
     def test_websocket_peek_session_expired_login(self):
         # first rpc should be fine
