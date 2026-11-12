@@ -579,7 +579,9 @@ class HrExpense(models.Model):
     def _do_reset_approval(self):
         # EXTEND hr_expense to delete the draft entries, `_check_can_reset_approval` refuses the others
         expenses = self.with_context(clean_context(self.env.context))
-        expenses.sudo().account_move_id.unlink()  # Sudo as approvers may not be accountants
+        debt_transfer_moves = self._get_debt_transfer_moves()
+        expenses.sudo().account_move_id._unlink_or_reverse()  # Sudo as approvers may not be accountants
+        debt_transfer_moves.sudo()._reverse_moves(cancel=True)
         return super(HrExpense, expenses)._do_reset_approval()
 
     def _do_refuse(self, reason):
@@ -589,8 +591,18 @@ class HrExpense(models.Model):
             raise UserError(self.env._("You cannot cancel an expense linked to a journal entry"))
 
         if draft_moves_sudo:
-            draft_moves_sudo.unlink()  # Else we have lingering moves
+            debt_transfer_moves = self._get_debt_transfer_moves()
+            draft_moves_sudo._unlink_or_reverse()  # Else we have lingering moves
+            debt_transfer_moves.sudo()._reverse_moves(cancel=True)
         super()._do_refuse(reason)
+
+    def _get_debt_transfer_moves(self):
+        """ Return the debt transfer entries of the expenses paid by the employee whose bill is sent separately.
+        They are posted when the expense is approved and only linked to its payment entry by their reconciliation.
+        """
+        return self.sudo().filtered(
+            lambda expense: expense.payment_mode == 'own_account' and expense.has_existing_bill,
+        ).account_move_id._get_reconciled_amls().move_id.with_env(self.env)
 
     def _get_split_values(self):
         self.ensure_one()
