@@ -19,6 +19,7 @@ import {
     t,
     useProps,
     usePlugin,
+    useScope,
 } from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -65,6 +66,8 @@ export class ChatWindow extends Component {
             jumpThreadPresent: 0,
         });
         this.ui = usePlugin(UIPlugin);
+        // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
+        this.command = useScope().pluginManager?.getPluginById("CommandPlugin");
         this.chatWindowContentRef = signal.ref(HTMLDivElement);
         this.threadActions = useThreadActions({ thread: () => this.channel?.thread });
         this.quickActionsList = computed(() =>
@@ -201,7 +204,7 @@ export class ChatWindow extends Component {
                 break;
             }
             case "control+k":
-                this.store.env.services.command.openMainPalette({ searchValue: "@" });
+                this.command?.openMainPalette({ searchValue: "@" });
                 ev.preventDefault();
                 break;
         }

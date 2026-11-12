@@ -26,6 +26,7 @@ import { isBlock, closestBlock } from "@html_editor/utils/blocks";
 import { isBrowserFirefox, isBrowserSafari } from "@web/core/browser/feature_detection";
 import { session } from "@web/session";
 import { FONT_SIZE_CLASSES } from "@html_editor/utils/formatting";
+import { useScope } from "@odoo/owl";
 
 const FONT_SIZED_SPAN_SELECTOR = [
     ...FONT_SIZE_CLASSES.map((className) => `span.${className}`),
@@ -208,6 +209,8 @@ export class LinkPlugin extends Plugin {
     };
     // @phoenix @todo: do we want to have createLink and insertLink methods in link plugin?
     static shared = shared(["createLink", "insertLink", "getPathAsUrlCommand", "supportsLink"]);
+    // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
+    command = useScope().pluginManager.getPluginById("CommandPlugin");
     /** @type {import("plugins").EditorResources} */
     resources = {
         user_commands: [
@@ -453,7 +456,7 @@ export class LinkPlugin extends Plugin {
         });
         // link creation is added to the command service because of a shortcut conflict,
         // as ctrl+k is used for invoking the command palette
-        this.unregisterLinkCommandCallback = this.services.command?.add(
+        this.unregisterLinkCommandCallback = this.command?.add(
             "Create link",
             () => {
                 this.dependencies.selection.focusEditable();

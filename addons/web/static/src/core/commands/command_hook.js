@@ -1,5 +1,4 @@
-import { useService } from "@web/core/utils/hooks";
-import { onMounted, onWillUnmount } from "@odoo/owl";
+import { onMounted, onWillUnmount, useScope } from "@odoo/owl";
 
 /**
  * @typedef {import("./command_plugin").CommandOptions} CommandOptions
@@ -14,7 +13,8 @@ import { onMounted, onWillUnmount } from "@odoo/owl";
  * @param {CommandOptions} [options]
  */
 export function useCommand(name, action, options = {}) {
-    const commandService = useService("command");
+    // By id: frontend bundles don't load CommandPlugin, so importing it would break them.
+    const commandService = useScope().pluginManager.getPluginById("CommandPlugin");
     let remove;
     onMounted(() => {
         remove = commandService.add(name, action, options);
