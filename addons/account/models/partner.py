@@ -933,8 +933,7 @@ class ResPartner(models.Model):
         if not vat:
             return
 
-        # Sometimes, the vat is specified with some whitespaces or dots.
-        normalized_vat = vat.replace(' ', '').replace('.', '')
+        normalized_vat = self._clean_vat_number(vat)
         country_prefix = re.match('^[a-zA-Z]{2}|^', vat).group()
 
         criteria = []
@@ -1209,3 +1208,13 @@ class ResPartner(models.Model):
             """,
             (formats,),
         )
+
+    @api.model
+    def _clean_vat_number(self, vat):
+        """Remove special characters from vat numbers
+
+        Sometimes, the VAT is specified with some whitespaces, dots, dashes, slashes,
+        or colons. Although colons are not valid in standard VAT formatting, they are
+        seen in practice from external systems, so we strip them to ensure compatibility.
+        """
+        return vat.replace(' ', '').replace(':', '').replace('.', '').replace('-', '').replace('/', '')
