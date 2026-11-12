@@ -675,6 +675,39 @@ class TestExpenses(TestExpenseCommon):
 
         payment.write({'is_sent': True})
 
+    def test_expense_paid_by_company_reset_and_refuse_delete_draft_payment(self):
+        """ Resetting or refusing a company-paid expense whose payment was reset to draft must delete that payment with its
+        entry, else the payment is left behind without entry nor expense, and confirming it books the expense twice
+        """
+        expense_to_reset = self.create_expenses({
+            'name': 'Expense to reset',
+            'payment_mode': 'company_account',
+            'total_amount_currency': 100.0,
+        })
+        expense_to_refuse = self.create_expenses({
+            'name': 'Expense to refuse',
+            'payment_mode': 'company_account',
+            'total_amount_currency': 200.0,
+        })
+        expenses = expense_to_reset | expense_to_refuse
+        expenses.action_submit()
+        expenses.action_approve()
+        expenses.action_post()
+        payments = expenses.account_move_id.origin_payment_id
+        self.assertEqual(len(payments), 2)
+        payments.action_draft()
+
+        expense_to_reset.action_reset()
+        expense_to_refuse._do_refuse('Wrong expense')
+        self.assertRecordValues(expenses, [{'state': 'draft'}, {'state': 'refused'}])
+        self.assertFalse(payments.exists(), "The draft payments should be deleted with their journal entry")
+
+        # Posting the expense again creates a single payment
+        expense_to_reset.action_submit()
+        expense_to_reset.action_approve()
+        expense_to_reset.action_post()
+        self.assertEqual(self.env['account.payment'].search_count([('memo', 'in', expenses.mapped('name'))]), 1)
+
     def test_corner_case_expense_submitted_cannot_be_zero(self):
         """
         Test that the expenses are not submitted if the total amount is 0.0 nor able to be edited that way
