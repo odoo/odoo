@@ -27,7 +27,7 @@ from odoo.tests.common import (
     _registry_test_lock,
 )
 
-from odoo.addons.bus.bus_dispatcher import BusDispatcher
+from odoo.addons.bus.bus_dispatcher import INTERNAL_CHANNEL, BusDispatcher, dispatch
 from odoo.addons.bus.models.bus import channel_with_db, json_dump
 from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler
 
@@ -185,7 +185,11 @@ class BusResult:
 class BusCase(BaseCase):
     def _reset_bus(self):
         self.env.cr.precommit.data.get("bus.bus.values", []).clear()
+        self.env.cr.precommit.data.get("bus.bus.subscriptions", []).clear()
         self.env["bus.bus"].sudo().search([]).unlink()
+        # Their rows are gone: a subscribe would not see them.
+        if topic := dispatch._topic_by_channel.get((self.env.cr.dbname, INTERNAL_CHANNEL)):
+            topic._recent_changes.clear()
 
     @contextlib.contextmanager
     def assertBus(self, notifications, *, show_store_versioning=False):
@@ -216,7 +220,8 @@ class BusCase(BaseCase):
         :param notifications: expected notifications as :class:`BusResult`, list,
             or callable returning one of those forms.
 
-        Expected notifications must appear in order.
+        Expected notifications must appear in order. The internal notifications, applied by
+        the dispatcher instead of being sent, are left out.
         """
         self.maxDiff = None
         notifications = notifications() if callable(notifications) else notifications
@@ -236,9 +241,10 @@ class BusCase(BaseCase):
                     notif.payload,
                 ),
             )
+        internal_channel = json_dump(channel_with_db(self.cr.dbname, INTERNAL_CHANNEL))
         received_list = [
             BusResult(notif.channel, **json.loads(notif.message))
-            for notif in self.env["bus.bus"].sudo().search([])
+            for notif in self.env["bus.bus"].sudo().search([("channel", "!=", internal_channel)])
         ]
         for expected_notif, actual_notif in zip_longest(expected_list, received_list):
             if expected_notif is not None and actual_notif is not None:
@@ -363,7 +369,12 @@ class WebsocketCase(HttpCase, BusCase):
         self._websockets.add(ws)
         return ws
 
-    def connect_and_subscribe(self, login=None, password=None, channels=None):
+    def connect_and_subscribe(
+        self,
+        login: str | None = None,
+        password: str | None = None,
+        channels: list[str] | None = None,
+    ) -> "_TestWebsocket":
         """Open a websocket as ``login``, or as a visitor without it, subscribed to
         ``channels`` and to the channels of its user from the last bus id on."""
         self._reset_bus()
@@ -372,7 +383,7 @@ class WebsocketCase(HttpCase, BusCase):
         self.subscribe(websocket, channels, self.env["bus.bus"]._bus_last_id())
         return websocket
 
-    def recv_types_until(self, websocket, notification_type):
+    def recv_types_until(self, websocket: "_TestWebsocket", notification_type: str) -> list[str]:
         """Receive frames until one holds ``notification_type``, return the types
         received."""
         types = []
@@ -409,7 +420,7 @@ class WebsocketCase(HttpCase, BusCase):
             subscribed.set()
 
         def _mocked_dispatch(self, topics, notifications):
-            changes = original_dispatch(self, topics, notifications)
+            original_dispatch(self, topics, notifications)
             if subscribed.is_set() and any(
                 subscribing_websocket in topic._websockets
                 or subscribing_websocket in topic._waiting_room
@@ -417,7 +428,6 @@ class WebsocketCase(HttpCase, BusCase):
                 for topic in topics
             ):
                 dispatch_bus_notification_done.set()
-            return changes
 
         with patch.object(BusDispatcher, 'subscribe', _mocked_subscribe), \
              patch.object(BusDispatcher, '_dispatch', _mocked_dispatch):
