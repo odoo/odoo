@@ -1807,3 +1807,46 @@ class TestPoSBasicConfig(TestPoSCommon):
         open_session_lines = open_session.statement_line_ids
         open_session.try_cash_in_out('out', 50, 'withdrawal', False, {'translatedType': 'out'})
         self.assertEqual((open_session.statement_line_ids - open_session_lines).amount, -50)
+
+    def test_invoice_after_closing_customer_account_paid_in_accounting(self):
+        """
+        Tests that the payment is still marked as paid even when the amount due was
+        reconciled in the accounting module
+        """
+        session = self.open_new_session()
+        order = next(iter(self._create_orders([{
+            'pos_order_lines_ui_args': [(self.product1, 10)],
+            'payments': [(self.pay_later_pm, 100)],
+            'customer': self.customer,
+        }]).values()))
+        session.close_session_from_ui()
+        receivable = self.customer.property_account_receivable_id
+        payment = self.env['account.move'].create({
+            'journal_id': self.company_data['default_journal_misc'].id,
+            'line_ids': [
+                (0, 0, {'account_id': self.company_data['default_account_assets'].id, 'debit': 100}),
+                (0, 0, {'account_id': receivable.id, 'partner_id': self.customer.id, 'credit': 100}),
+            ],
+        })
+        payment.action_post()
+        (payment.line_ids | session.move_id.line_ids).filtered(
+            lambda l: l.account_id == receivable and l.partner_id == self.customer
+        ).reconcile()
+        order.action_pos_order_invoice()
+        self.assertEqual(order.account_move.payment_state, 'paid')
+
+    def test_invoice_after_closing_split_customer_account_keeps_due(self):
+        """
+        Tests that when invoicing an order that has bother cash and an amount due,
+        we only mark the cash part as paid once we close the session.
+        """
+        session = self.open_new_session()
+        order = next(iter(self._create_orders([{
+            'pos_order_lines_ui_args': [(self.product1, 10)],
+            'payments': [(self.cash_pm1, 40), (self.pay_later_pm, 60)],
+            'customer': self.customer,
+        }]).values()))
+        session.close_session_from_ui()
+        order.action_pos_order_invoice()
+        self.assertEqual(order.account_move.payment_state, 'partial')
+        self.assertEqual(order.account_move.amount_residual, 60)
