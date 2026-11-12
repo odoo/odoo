@@ -357,11 +357,45 @@ class IrActionsAct_Window(models.Model):
         for action in self:
             action.embedded_action_ids = embedded_actions.filtered(lambda rec: rec.parent_action_id == action)
 
+<<<<<<< a450deb377df51467654cf56177ae5cb5cde8fa5
     @api.depends("res_model")
     def _compute_can_expand(self):
         for action in self:
             model = self.env.get(action.res_model)
             action.can_expand = model is not None and not model.is_transient()
+||||||| 9998290aff63c572d2764e81ccb599b284c8da93
+    def read(self, fields=None, load='_classic_read'):
+        """ call the method get_empty_list_help of the model and set the window action help message
+        """
+        result = super().read(fields, load=load)
+        if not fields or 'help' in fields:
+            for values in result:
+                model = values.get('res_model')
+                if model in self.env:
+                    eval_ctx = dict(self.env.context)
+                    try:
+                        ctx = safe_eval(values.get('context', '{}'), eval_ctx)
+                    except Exception:  # noqa: BLE001
+                        ctx = {}
+                    values['help'] = self.with_context(**ctx).env[model].get_empty_list_help(values.get('help', ''))
+        return result
+=======
+    def read(self, fields=None, load='_classic_read'):
+        """ call the method get_empty_list_help of the model and set the window action help message
+        """
+        result = super().read(fields, load=load)
+        if not fields or 'help' in fields:
+            for values in result:
+                model = values.get('res_model')
+                if model in self.env:
+                    eval_ctx = dict(self.env.context)
+                    try:
+                        ctx = safe_eval(values.get('context', '{}'), eval_ctx)
+                    except Exception:  # noqa: BLE001
+                        ctx = {}
+                    values['help'] = self.with_context(**ctx).env[model].get_empty_list_help(values.get('help') or '')
+        return result
+>>>>>>> 9d3f9c61df466a0d960d05f672559f43eed1a27e
 
     @api.model_create_multi
     def create(self, vals_list):
