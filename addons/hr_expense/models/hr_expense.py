@@ -2192,8 +2192,7 @@ class HrExpense(models.Model):
             'ref': self.name,
             'move_type': 'entry',
             'partner_id': employee_partner.id,
-            'journal_id': self.env['account.journal'].search(
-                [('type', '=', 'bank'), ('company_id', '=', self.env.company.id)], limit=1).id,
+            'journal_id': self.payment_method_line_id.journal_id.id,
             'commercial_partner_id': employee_partner.id,
             'currency_id': self.currency_id.id,
             'company_id': self.company_id.id,
