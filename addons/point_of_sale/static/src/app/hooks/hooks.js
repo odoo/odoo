@@ -110,41 +110,34 @@ export function useTrackedAsync(asyncFn, options = {}) {
     };
 }
 
-export function useIsChildLarger(containerRef) {
+export function useIsChildLarger(containerRef, moreButtonRef) {
     const isLarger = signal(false);
     const maxItems = signal(0);
 
     const computeSize = () => {
         const el = containerRef();
-        if (!el || !el.children.length) {
+        if (!el) {
             return;
         }
 
-        let acc = 0;
-        let nbrItems = 0;
-        let anyChildLarger = false;
-        const containerWidth = el.clientWidth - 10;
+        const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+        const outerWidth = (node) => node.getBoundingClientRect().width + gap;
+        const moreButton = moreButtonRef();
+        const itemWidths = [...el.children].filter((c) => c !== moreButton).map(outerWidth);
+        const countFitting = (available) => {
+            let used = 0;
+            const overflowIndex = itemWidths.findIndex((width) => (used += width) > available);
+            return overflowIndex === -1 ? itemWidths.length : overflowIndex;
+        };
 
-        for (const child of el.children) {
-            acc += child.clientWidth;
-            if (acc < containerWidth) {
-                nbrItems++;
-            } else {
-                anyChildLarger = true;
-                break;
-            }
-        }
-
-        isLarger.set(anyChildLarger);
-        maxItems.set(nbrItems);
-        if (isLarger()) {
-            maxItems.set(Math.max(0, maxItems() - 1));
-        }
+        const containerWidth = outerWidth(el);
+        const larger = countFitting(containerWidth) < itemWidths.length;
+        const reserved = larger && moreButton ? outerWidth(moreButton) : 0;
+        isLarger.set(larger);
+        maxItems.set(countFitting(containerWidth - reserved));
     };
 
-    useListener(window, "resize", () => {
-        computeSize();
-    });
+    useListener(window, "resize", computeSize);
 
     return {
         get isLarger() {
@@ -153,8 +146,6 @@ export function useIsChildLarger(containerRef) {
         get maxItems() {
             return maxItems();
         },
-        reload: () => {
-            computeSize();
-        },
+        reload: computeSize,
     };
 }
