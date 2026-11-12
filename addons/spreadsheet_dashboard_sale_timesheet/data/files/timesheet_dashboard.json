@@ -805,7 +805,7 @@
           "R": "="
         },
         "C1": "=_t(\"Costs\")",
-        "C2": "=IF(B2=\"\",\"\",ABS(PIVOT.VALUE(7,\"amount\",\"#project_id\",1)))",
+        "C2": "=IF(B2=\"\",\"\",-PIVOT.VALUE(7,\"amount\",\"#project_id\",1))",
         "C3:C11": {
           "N": "=|+1",
           "S": ["=", "=", "=", "="],
@@ -819,7 +819,7 @@
         "B1:C1": 4,
         "B2:B11": 5
       },
-      "formats": { "B2:B11": 2, "C2:C11": 3 },
+      "formats": { "B2:B11": 2 },
       "borders": {},
       "conditionalFormats": [
         {
@@ -866,7 +866,7 @@
           "R": "="
         },
         "C1": "=_t(\"Costs\")",
-        "C2": "=IF(B2=\"\",\"\",ABS(PIVOT.VALUE(8,\"amount\",\"#task_id\",1)))",
+        "C2": "=IF(B2=\"\",\"\",-PIVOT.VALUE(8,\"amount\",\"#task_id\",1))",
         "C3:C11": {
           "N": "=|+1",
           "S": ["=", "=", "=", "="],
@@ -874,7 +874,7 @@
         }
       },
       "styles": { "A1": 2, "A2:A11": 3, "C2:C11": 3, "B1:C1": 4, "B2:B11": 5 },
-      "formats": { "B2:B11": 2, "C2:C11": 3 },
+      "formats": { "B2:B11": 2 },
       "borders": {},
       "conditionalFormats": [
         {
@@ -909,7 +909,7 @@
     },
     "5": { "textColor": "#434343", "verticalAlign": "middle", "align": "right" }
   },
-  "formats": { "1": "0%", "2": "#,##0", "3": "[$$]#,##0" },
+  "formats": { "1": "0%", "2": "#,##0" },
   "borders": {},
   "revisionId": "START_REVISION",
   "uniqueFigureIds": true,
