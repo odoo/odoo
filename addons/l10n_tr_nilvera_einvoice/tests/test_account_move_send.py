@@ -114,23 +114,20 @@ class TestTRAccountMoveSend(TestAccountMoveSendCommon, TestUBLTRCommon):
         self.assertTrue(self._generate_invoice_xml(self.einvoice_partner), "XML generation failed")
 
     def test_missing_mersis_and_trade_registry_blocks_send(self):
-        company_partner = self.company_data['company'].partner_id
-        company_partner.additional_identifiers = {}
-
         invoice = self._generate_invoice(self.einvoice_partner)
 
-        # Block if no Identifier
-        wizard = self.create_send_and_print(invoice)
-        self.assertIn('tr_companies_missing_required_codes', wizard.alerts)
-
-        # Allow if TR_MERSIS or TR_TICARET_SICIL is there
-        company_partner.additional_identifiers = {'TR_MERSIS': '0-123456780100019'}
-        wizard = self.create_send_and_print(invoice)
-        self.assertNotIn('tr_companies_missing_required_codes', wizard.alerts)
-
-        company_partner.additional_identifiers = {'TR_TICARET_SICIL': '12345'}
-        wizard = self.create_send_and_print(invoice)
-        self.assertNotIn('tr_companies_missing_required_codes', wizard.alerts)
+        for status, identifiers, expected_codes_level, expected_verify_level in [
+            ('einvoice', {}, 'danger', None),
+            ('einvoice', {'TR_MERSIS': '0-123456780100019'}, None, None),
+            ('einvoice', {'TR_TICARET_SICIL': '12345'}, None, None),
+            ('earchive', {}, None, None),
+            ('not_checked', {}, None, 'danger'),
+        ]:
+            with self.subTest(status=status, identifiers=identifiers):
+                self.company_data['company'].partner_id.write({'l10n_tr_nilvera_customer_status': status, 'additional_identifiers': identifiers})
+                alerts = self.create_send_and_print(invoice).alerts
+                self.assertEqual((alerts.get('tr_companies_missing_required_codes') or {}).get('level'), expected_codes_level)
+                self.assertEqual((alerts.get('tr_companies_not_verified') or {}).get('level'), expected_verify_level)
 
     def test_ubl_tr_amount_currency_translation(self):
         """ Test that the currency subunit is translated to Turkish when sending to Nilvera."""
