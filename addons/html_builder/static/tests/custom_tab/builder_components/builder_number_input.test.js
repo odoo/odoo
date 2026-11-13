@@ -18,6 +18,8 @@ import {
 } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
 import { contains, defineModels, models } from "@web/../tests/web_test_helpers";
+import { localization } from "@web/core/l10n/localization";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 
@@ -162,7 +164,9 @@ test("input should remove invalid char", async () => {
     await animationFrame();
     expect(".o_hb_options_container:first input").toHaveValue(0);
 
-    await contains(".o_hb_options_container:first input").edit(" .$a?,6.b$?,7.$?,", { instantly: true });
+    await contains(".o_hb_options_container:first input").edit(" .$a?,6.b$?,7.$?,", {
+        instantly: true,
+    });
     await animationFrame();
     expect(".o_hb_options_container:first input").toHaveValue(0);
 
@@ -177,7 +181,9 @@ test("input should remove invalid char", async () => {
     await animationFrame();
     expect(".o_hb_options_container:last input").toHaveValue("34.5 34.5");
 
-    await contains(".o_hb_options_container:last input").edit("  6bc7 6//7 6$a7  ", { instantly: true });
+    await contains(".o_hb_options_container:last input").edit("  6bc7 6//7 6$a7  ", {
+        instantly: true,
+    });
     await animationFrame();
     expect(".o_hb_options_container:last input").toHaveValue("67 67 67");
 });
@@ -807,13 +813,17 @@ describe("unit & saveUnit", () => {
         await click(".o_hb_options_container input");
         await clear();
         await animationFrame();
-        expect(".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit").toHaveCount(0);
+        expect(
+            ".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit"
+        ).toHaveCount(0);
 
         // Press enter. Action apply is called, units remain hidden
         await press("Enter");
         await animationFrame();
         expect.verifySteps(["customAction empty"]);
-        expect(".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit").toHaveCount(0);
+        expect(
+            ".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit"
+        ).toHaveCount(0);
 
         // Enter "0". Since it is a number, units are displayed (already during preview)
         await press("0");
@@ -822,10 +832,12 @@ describe("unit & saveUnit", () => {
             ".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit"
         ).toBeDisplayed();
 
-        // Append "x". Since "0x" is not a number, units are hidden (already during preview)
+        // "x" is refused by the filter, so units remain displayed
         await press("x");
         await animationFrame();
-        expect(".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit").toHaveCount(0);
+        expect(
+            ".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit"
+        ).toBeDisplayed();
 
         // Enter again a valid number, units are displayed (already during preview)
         await clear();
@@ -846,7 +858,9 @@ describe("unit & saveUnit", () => {
         // Click the button, which replaces the value with empty string. Units are hidden
         await click(".o_hb_options_container button[data-action-id='customActionButton']");
         await animationFrame();
-        expect(".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit").toHaveCount(0);
+        expect(
+            ".o_hb_options_container .o_hb_input_field_number .o_hb_input_field_unit"
+        ).toHaveCount(0);
     });
     test("should never hide unit when has no placeholder", async () => {
         addBuilderAction({
@@ -1173,6 +1187,33 @@ describe("sanitized values", () => {
         expect(".o_hb_options_container input").toHaveValue(3.3);
         expect(":iframe .test-options-target").toHaveAttribute("data-number", "3.3");
     });
+    for (const [lang, decimalPoint, shown] of [
+        ["English", ".", ["1.5", "1.6", "2.7"]],
+        ["French", ",", ["1,5", "1,6", "2,7"]],
+    ]) {
+        test(`converts the decimal separator (${lang})`, async () => {
+            addBuilderOption({
+                selector: ".test-options-target",
+                template: xml`<BuilderNumberInput dataAttributeAction="'number'"/>`,
+            });
+            await setupHTMLBuilder(`<div class="test-options-target" data-number="1.5">Test</div>`);
+            patch(localization, { decimalPoint });
+            await contains(":iframe .test-options-target").click();
+            const input = ".o_hb_options_container input";
+            const target = ":iframe .test-options-target";
+
+            // the stored value is displayed using the language separator
+            expect(input).toHaveValue(shown[0]);
+
+            await contains(input).edit("1,6");
+            expect(target).toHaveAttribute("data-number", "1.6");
+            expect(input).toHaveValue(shown[1]);
+
+            await contains(input).edit("2.7");
+            expect(target).toHaveAttribute("data-number", "2.7");
+            expect(input).toHaveValue(shown[2]);
+        });
+    }
     test("displays the correct value (no floating point precision error)", async () => {
         addBuilderOption({
             selector: ".test-options-target",
