@@ -19,6 +19,7 @@ import {
     serializeDateTime,
 } from "@web/core/l10n/dates";
 import { getParsedDataFor } from "@website/js/utils";
+import { verifyHttpsUrl } from "@website/utils/misc";
 
 const { DateTime } = luxon;
 
@@ -479,6 +480,15 @@ export class Form extends Interaction {
                                     }
                                 }
                                 break;
+                            }
+                            const successUrl = verifyHttpsUrl(successPage);
+                            if (
+                                window.frameElement &&
+                                successUrl &&
+                                successUrl.origin !== window.location.origin
+                            ) {
+                                window.parent.location.href = successUrl.href;
+                                return;
                             }
                             window.location.href = successPage;
                             return;
