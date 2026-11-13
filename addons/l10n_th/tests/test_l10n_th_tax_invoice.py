@@ -12,6 +12,8 @@ class TestL10nTHTaxInvoice(AccountTestInvoicingCommon):
     @AccountTestInvoicingCommon.setup_country('th')
     def setUpClass(cls):
         super().setUpClass()
+        cls.tax_armageddon = cls.setup_armageddon_tax('complex_tax', cls.company_data)
+        cls.tax_armageddon.children_tax_ids[0].price_include_override = 'tax_included'
 
         cls.env.company.l10n_th_is_vat_registered = True
         cls.th_company_1_data = cls.setup_other_company(l10n_th_is_vat_registered=True)

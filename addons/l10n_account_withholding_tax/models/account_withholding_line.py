@@ -177,10 +177,8 @@ class AccountWithholdingLine(models.AbstractModel):
                         price_unit=base_amount,
                         quantity=1.0,
                         currency_id=line_curr,
-                        calculate_withholding_taxes=True,
                     )
-                    AccountTax._add_tax_details_in_base_line(base_line, company)
-                    AccountTax._round_base_lines_tax_details([base_line], company)
+                    AccountTax._add_tax_details([base_line], company, calculate_withholding_taxes=True)
                     tax_amount = -base_line['tax_details']['taxes_data'][0]['tax_amount_currency']
                 else:
                     tax_amount = 0.0
@@ -336,7 +334,6 @@ class AccountWithholdingLine(models.AbstractModel):
             rate=conversion_rate,
             sign=sign,
             account_id=self.account_id,
-            calculate_withholding_taxes=True,
             manual_tax_line_name=self.name,
             computation_key=str(self.id),
             manual_total_excluded_currency=self.base_amount,
@@ -370,9 +367,8 @@ class AccountWithholdingLine(models.AbstractModel):
                 line.name = line.withholding_sequence_id.next_by_id()
 
             base_line = line._prepare_base_line_for_taxes_computation()
-            AccountTax._add_tax_details_in_base_line(base_line, company)
             base_lines.append(base_line)
-        AccountTax._round_base_lines_tax_details(base_lines, company)
+        AccountTax._add_tax_details(base_lines, company, calculate_withholding_taxes=True)
         AccountTax._add_accounting_data_in_base_lines_tax_details(base_lines, company)
         tax_results = AccountTax._prepare_tax_lines(base_lines, company)
 
@@ -471,13 +467,10 @@ class AccountWithholdingLine(models.AbstractModel):
         for base_line in base_lines:
             new_base_lines.append(AccountTax._prepare_base_line_for_taxes_computation(
                 base_line,
-                calculate_withholding_taxes=True,
                 manual_tax_line_name=base_line.get('manual_tax_line_name'),
-                filter_tax_function=None,
             ))
 
-        AccountTax._add_tax_details_in_base_lines(new_base_lines, company)
-        AccountTax._round_base_lines_tax_details(new_base_lines, company)
+        AccountTax._add_tax_details(new_base_lines, company, calculate_withholding_taxes=True)
 
         # Map the existing withholding tax lines to their grouping key in order to know which line to update, create or delete.
         existing_withholding_line_map = self.grouped(key=lambda l: l._get_grouping_key())

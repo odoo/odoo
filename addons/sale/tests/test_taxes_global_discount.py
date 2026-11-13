@@ -4,72 +4,14 @@ from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
-from odoo.addons.account.tests.test_taxes_global_discount import TestTaxesGlobalDiscount
+from odoo.addons.account.tests.test_taxes_computation import TestTaxesComputation
 from odoo.addons.sale.tests.common import TestTaxCommonSale
 
 
 @tagged("post_install", "-at_install")
-class TestTaxesGlobalDiscountSale(TestTaxCommonSale, TestTaxesGlobalDiscount):
-    # -------------------------------------------------------------------------
-    # GENERIC TAXES TEST SUITE
-    # -------------------------------------------------------------------------
+class TestTaxesGlobalDiscountSale(TestTaxCommonSale, TestTaxesComputation):
 
     _test_user_groups = None  # FIXME list needed groups
-
-    def test_taxes_l10n_in_sale_orders(self):
-        for (
-            test_mode,
-            document,
-            soft_checking,
-            amount_type,
-            amount,
-            expected_values,
-        ) in self._test_taxes_l10n_in():
-            with self.subTest(test_code=test_mode, amount=amount):
-                sale_order = self.convert_document_to_sale_order(document)
-                sale_order.action_confirm()
-                self._apply_sale_order_discount(sale_order, amount_type, amount)
-                self._assert_tax_totals_summary(
-                    sale_order.tax_totals, expected_values, soft_checking=soft_checking
-                )
-
-    def test_taxes_l10n_br_sale_orders(self):
-        for (
-            test_mode,
-            document,
-            soft_checking,
-            amount_type,
-            amount,
-            expected_values,
-        ) in self._test_taxes_l10n_br():
-            with self.subTest(test_code=test_mode, amount=amount):
-                sale_order = self.convert_document_to_sale_order(document)
-                sale_order.action_confirm()
-                self._apply_sale_order_discount(sale_order, amount_type, amount)
-                self._assert_tax_totals_summary(
-                    sale_order.tax_totals, expected_values, soft_checking=soft_checking
-                )
-
-    def test_taxes_l10n_be_sale_orders(self):
-        for (
-            test_mode,
-            document,
-            soft_checking,
-            amount_type,
-            amount,
-            expected_values,
-        ) in self._test_taxes_l10n_be():
-            with self.subTest(test_code=test_mode, amount=amount):
-                sale_order = self.convert_document_to_sale_order(document)
-                sale_order.action_confirm()
-                self._apply_sale_order_discount(sale_order, amount_type, amount)
-                self._assert_tax_totals_summary(
-                    sale_order.tax_totals, expected_values, soft_checking=soft_checking
-                )
-
-    # -------------------------------------------------------------------------
-    # SPECIFIC TESTS
-    # -------------------------------------------------------------------------
 
     def test_global_discount_with_sol_discount(self):
         product = self.company_data["product_order_cost"]
@@ -178,7 +120,7 @@ class TestTaxesGlobalDiscountSale(TestTaxCommonSale, TestTaxesGlobalDiscount):
             {'tax_ids': tax_18.ids, 'product_uom_qty': 1.0, 'price_unit': 370.475, 'price_subtotal': 370.48},
             {'tax_ids': tax_0_a.ids, 'product_uom_qty': 1.0, 'price_unit': 55.088433, 'price_subtotal': 55.09},
             {'tax_ids': tax_0_b.ids, 'product_uom_qty': 1.0, 'price_unit': 43.490868, 'price_subtotal': 43.49},
-            {'tax_ids': tax_18.ids, 'product_uom_qty': 1.0, 'price_unit': -148.18000000000004, 'price_subtotal': -148.18},
-            {'tax_ids': tax_0_a.ids, 'product_uom_qty': 1.0, 'price_unit': -22.035373200000002, 'price_subtotal': -22.04},
+            {'tax_ids': tax_18.ids, 'product_uom_qty': 1.0, 'price_unit': -148.19000000000003, 'price_subtotal': -148.19},
+            {'tax_ids': tax_0_a.ids, 'product_uom_qty': 1.0, 'price_unit': -22.0253732, 'price_subtotal': -22.03},
             {'tax_ids': tax_0_b.ids, 'product_uom_qty': 1.0, 'price_unit': -17.3963472, 'price_subtotal': -17.40},
         ])

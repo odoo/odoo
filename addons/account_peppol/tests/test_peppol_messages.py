@@ -884,7 +884,7 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
                 'currency_id': self.env.ref('base.EUR').id,
             },
             {
-                'name': 'percent_21.0_(1)',
+                'name': tax_21.name,
                 'quantity': False,
                 'price_unit': False,
                 'tax_ids': [],

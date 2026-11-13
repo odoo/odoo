@@ -1672,11 +1672,14 @@ class AccountMove(models.Model):
         self.ensure_one()
         is_invoice = self.is_invoice(include_receipts=True)
         sign = self.direction_sign if is_invoice else 1
+        company = product_line.company_id or self.env.company
+        currency = product_line.currency_id or company.currency_id
 
         kwargs = {
             'price_unit': product_line.price_unit if is_invoice else product_line.amount_currency,
             'quantity': product_line.quantity if is_invoice else 1.0,
             'discount': product_line.discount if is_invoice else 0.0,
+            'currency_id': currency,
             'rate': self._get_product_base_line_currency_rate(product_line),
             'sign': sign,
             'special_mode': False if is_invoice else 'total_excluded',
@@ -1851,7 +1854,7 @@ class AccountMove(models.Model):
         ]
         return non_deductible_lines
 
-    def _get_rounded_base_and_tax_lines(self, round_from_tax_lines=True):
+    def _prepare_base_and_tax_lines_for_taxes_computation(self, round_from_tax_lines=True):
         """ Small helper to extract the base and tax lines for the taxes computation from the current move.
         The move could be stored or not and could have some features generating extra journal items acting as
         base lines for the taxes computation (e.g. epd, rounding lines).
@@ -1861,7 +1864,6 @@ class AccountMove(models.Model):
         :return:                        A tuple <base_lines, tax_lines> for the taxes computation.
         """
         self.ensure_one()
-        AccountTax = self.env['account.tax']
         is_invoice = self.is_invoice(include_receipts=True)
 
         if self.id or not is_invoice:
@@ -1883,23 +1885,33 @@ class AccountMove(models.Model):
             base_lines += [self._prepare_epd_base_line_for_taxes_computation(line) for line in epd_amls]
             base_lines += [self._prepare_cash_rounding_base_line_for_taxes_computation(line) for line in cash_rounding_amls]
             base_lines += [self._prepare_non_deductible_base_line_for_taxes_computation(line) for line in non_deductible_amls]
-            AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
             tax_lines = [self._prepare_tax_line_for_taxes_computation(tax_line) for tax_line in tax_amls]
             if round_from_tax_lines == 'reapply_currency_rate':
                 for tax_line in tax_lines:
                     rate = self.invoice_currency_rate
                     if rate:
                         tax_line['balance'] = self.company_currency_id.round(tax_line['amount_currency'] / rate)
-            AccountTax._round_base_lines_tax_details(base_lines, self.company_id, tax_lines=tax_lines if round_from_tax_lines else [])
         else:
             # The move is not stored yet so the only thing we have is the invoice lines.
             base_lines += self._prepare_epd_base_lines_for_taxes_computation_from_base_lines(base_amls)
             base_lines += self._prepare_non_deductible_base_lines_for_taxes_computation_from_base_lines(base_amls)
-            AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
-            AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
 
         # todo: modify the _order in master
         base_lines[:len(base_amls)] = sorted(base_lines[:len(base_amls)], key=lambda base_line: (base_line['record'].sequence, base_line['record']._origin.id))
+        return base_lines, tax_lines
+
+    def _get_rounded_base_and_tax_lines(self, round_from_tax_lines=True, **kwargs):
+        """ Extract the base and tax lines from the current move (see '_prepare_base_and_tax_lines_for_taxes_computation')
+        and compute their tax details.
+
+        :param round_from_tax_lines:    Indicate if the manual tax amounts of tax journal items should be kept or not.
+                                        It only works when the move is stored.
+        :param kwargs:                  Extra parameters passed to '_add_tax_details'.
+        :return:                        A tuple <base_lines, tax_lines> for the taxes computation.
+        """
+        self.ensure_one()
+        base_lines, tax_lines = self._prepare_base_and_tax_lines_for_taxes_computation(round_from_tax_lines=round_from_tax_lines)
+        self.env['account.tax']._add_tax_details(base_lines, self.company_id, tax_lines=tax_lines if round_from_tax_lines else [], **kwargs)
         return base_lines, tax_lines
 
     @api.depends_context('lang')
@@ -5303,8 +5315,7 @@ class AccountMove(models.Model):
         base_lines = [self._prepare_product_base_line_for_taxes_computation(x) for x in base_amls]
         tax_amls = self.line_ids.filtered('tax_repartition_line_id')
         tax_lines = [self._prepare_tax_line_for_taxes_computation(x) for x in tax_amls]
-        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
-        AccountTax._round_base_lines_tax_details(base_lines, self.company_id, tax_lines=tax_lines)
+        AccountTax._add_tax_details(base_lines, self.company_id, tax_lines=tax_lines)
 
         def grouping_function(base_line, tax_data):
             ...
@@ -5321,10 +5332,9 @@ class AccountMove(models.Model):
         base_lines = [self._prepare_product_base_line_for_taxes_computation(x) for x in base_amls]
         tax_amls = self.line_ids.filtered('tax_repartition_line_id')
         tax_lines = self._prepare_tax_lines_for_taxes_computation(tax_amls, round_from_tax_lines)
-        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
+        AccountTax._add_tax_details(base_lines, self.company_id, tax_lines=tax_lines)
         if postfix_function:
             postfix_function(base_lines)
-        AccountTax._round_base_lines_tax_details(base_lines, self.company_id, tax_lines=tax_lines)
 
         # Retro-compatibility with previous aggregator.
         results = {
@@ -5458,8 +5468,7 @@ class AccountMove(models.Model):
             remaining_part_to_consider = (100 - discount_percentage) / 100.0
             base_line['price_unit'] *= remaining_part_to_consider
         AccountTax = self.env['account.tax']
-        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
-        AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
+        AccountTax._add_tax_details(base_lines, self.company_id)
         AccountTax._add_accounting_data_in_base_lines_tax_details(base_lines, self.company_id)
 
         if self.is_inbound(include_receipts=True):
@@ -6923,6 +6932,7 @@ class AccountMove(models.Model):
                 line.price_unit = line.product_id._get_tax_included_unit_price_from_price(
                     line.price_unit,
                     old_taxes[line],
+                    currency=line.currency_id,
                     fiscal_position=line.move_id.fiscal_position_id,
                     product_taxes_after_fp=line.tax_ids,
                     document_tax_mode=line.document_tax_mode,

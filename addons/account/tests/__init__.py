@@ -35,11 +35,14 @@ from . import test_l10n
 from . import test_res_partner_bank
 from . import test_sequence_mixin
 from . import test_tax
-from . import test_taxes_base_lines_tax_details
 from . import test_taxes_computation
+from . import test_taxes_computation_l10n_ar
+from . import test_taxes_computation_l10n_be
+from . import test_taxes_computation_l10n_br
+from . import test_taxes_computation_l10n_in
+from . import test_taxes_computation_l10n_pt
+from . import test_taxes_computation_taxes_helpers
 from . import test_taxes_tax_totals_summary
-from . import test_taxes_global_discount
-from . import test_taxes_downpayment
 from . import test_taxes_dispatching_base_lines
 from . import test_invoice_taxes
 from . import test_account_move_send

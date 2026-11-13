@@ -34,5 +34,4 @@ from . import (
     test_sale_to_invoice,
     test_taxes_downpayment,
     test_taxes_global_discount,
-    test_taxes_tax_totals_summary,
 )

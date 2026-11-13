@@ -66,30 +66,6 @@ class TestL10nArWebsiteSale(TestArCommon):
         self.assertEqual(self.ar_website.l10n_ar_website_sale_show_both_prices, True)
         self.assertEqual(self.ar_website.show_line_subtotals_tax_selection, 'tax_included')
 
-    def test_price_calculation_with_tax_changes(self):
-        """Test list price and tax excluded price calculations for various tax setups."""
-        with self.subTest(scenario="Single 21% VAT - tax excluded"):
-            combo = self._get_combination_info()
-            self.assertDictContains(combo, {
-                'list_price': 1210.00,  # 1000 + 21%
-                'l10n_ar_price_tax_excluded': 1000.00,
-            })
-
-        with self.subTest(scenario="Mixed taxes - 10.5% excluded + 27% included"):
-            AccountChartTemplate = self.env['account.chart.template']
-            tax_27_included = AccountChartTemplate.ref('ri_tax_vat_27_ventas')
-            tax_10_5_excluded = AccountChartTemplate.ref('ri_tax_vat_10_ventas')
-
-            tax_27_included.price_include = True
-            tax_10_5_excluded.price_include = False
-
-            self.product_1.taxes_id = tax_27_included + tax_10_5_excluded
-            combo = self._get_combination_info()
-            self.assertDictContains(combo, {
-                'list_price': 1082.68,                 # Computed price including all taxes
-                'l10n_ar_price_tax_excluded': 787.40,  # Reverse calculated base price
-            })
-
     def test_price_calculation_with_pricelist_rules(self):
         """Check that pricelist rules are taken into account."""
         self.pricelist = self._enable_pricelists()

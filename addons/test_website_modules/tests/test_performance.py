@@ -323,10 +323,6 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
         if 'website_helpdesk' in addons:
             queries['helpdesk_team'] = 1
 
-        tax = self.env.ref(f'account.{self.env.company.id}_sale_tax_template', raise_if_not_found=False)
-        if tax and tax.name == '15%':
-            queries['account_tax_repartition_line'] = 2
-
         if self._has_demo_data():
             queries['product_product'] += 2
             queries['product_ribbon'] += 1

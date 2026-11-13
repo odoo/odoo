@@ -90,6 +90,7 @@ class ProductProduct(models.Model):
                 product_taxes,
                 product_uom,
                 document_tax_mode,
+                currency=product_currency or currency,
             )
 
         # Apply fiscal position.
@@ -97,6 +98,7 @@ class ProductProduct(models.Model):
             product_price_unit = self._get_tax_included_unit_price_from_price(
                 product_price_unit,
                 product_taxes,
+                currency=product_currency,
                 fiscal_position=fiscal_position,
                 document_tax_mode=document_tax_mode,
             )
@@ -112,6 +114,7 @@ class ProductProduct(models.Model):
         fiscal_position=None,
         product_taxes_after_fp=None,
         document_tax_mode=None,
+        currency=None,
     ):
         if not product_taxes:
             return product_price_unit
@@ -128,6 +131,7 @@ class ProductProduct(models.Model):
             original_taxes=product_taxes,
             new_taxes=product_taxes_after_fp,
             document_tax_mode=document_tax_mode,
+            currency=currency,
         )
 
     @api.depends('lst_price', 'product_tmpl_id', 'taxes_id')
@@ -143,27 +147,44 @@ class ProductProduct(models.Model):
         product_taxes,
         product_uom,
         document_tax_mode,
+        currency=None,
     ):
-        if document_tax_mode == self.company_id.account_price_include:
-            return product_price_unit
-        results = product_taxes._get_tax_details(
-            price_unit=product_price_unit,
-            quantity=1.0,
-            rounding_method='round_globally',
-            product=self,
-            product_uom=product_uom,
-            document_tax_mode=self.company_id.account_price_include,
-        )
-        if document_tax_mode == 'tax_included':
-            price_unit = results['total_included']
-            for tax in results['taxes_data']:
-                if tax['tax'].price_include_override == 'tax_excluded':
-                    price_unit -= tax['tax_amount']
+        if not product_taxes:
+            company = self.env.company
         else:
-            price_unit = results['total_excluded']
-            for tax in results['taxes_data']:
-                if tax['tax'].price_include_override == 'tax_included':
-                    price_unit += tax['tax_amount']
+            company = product_taxes[0].company_id._accessible_branches()[:1] or product_taxes[0].company_id
+        currency = currency or company.currency_id
+
+        if document_tax_mode == company.account_price_include:
+            return product_price_unit
+
+        AccountTax = self.env['account.tax']
+        base_line = AccountTax._prepare_base_line_for_taxes_computation(
+            record=None,
+            price_unit=product_price_unit,
+            quantity=1,
+            product_id=self,
+            product_uom_id=product_uom,
+            tax_ids=product_taxes,
+            currency_id=currency,
+            document_tax_mode=company.account_price_include,
+        )
+        AccountTax._add_tax_details(
+            base_lines=[base_line],
+            company=company,
+            rounding_method='round_globally',
+        )
+        tax_details = base_line['tax_details']
+        if document_tax_mode == 'tax_included':
+            price_unit = tax_details['raw_total_included_currency']
+            for tax_data in tax_details['taxes_data']:
+                if tax_data['tax'].price_include_override == 'tax_excluded':
+                    price_unit -= tax_data['raw_tax_amount_currency']
+        else:
+            price_unit = tax_details['raw_total_excluded_currency']
+            for tax_data in tax_details['taxes_data']:
+                if tax_data['tax'].price_include_override == 'tax_included':
+                    price_unit += tax_data['raw_tax_amount_currency']
 
         return price_unit
 

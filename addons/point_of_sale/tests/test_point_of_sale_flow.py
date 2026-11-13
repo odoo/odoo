@@ -1783,8 +1783,7 @@ class TestPointOfSaleFlow(CommonPosTest):
                 None, product_id=product, tax_ids=product.taxes_id, price_unit=product.lst_price,
                 quantity=quantity, currency_id=company.currency_id, rate=1.0,
             )]
-            AccountTax._add_tax_details_in_base_lines(base_lines, company)
-            AccountTax._round_base_lines_tax_details(base_lines, company)
+            AccountTax._add_tax_details(base_lines, company)
             line = AccountTax._prepare_global_discount_lines(base_lines, company, 'percent', 10.0)[0]
             return {
                 'product_id': product.id,

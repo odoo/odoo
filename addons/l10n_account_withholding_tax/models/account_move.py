@@ -50,11 +50,9 @@ class AccountMove(models.Model):
                         price_unit=line.price_unit,
                         quantity=line.quantity,
                         currency_id=move.currency_id,
-                        calculate_withholding_taxes=True,
                     )
 
-                    AccountTax._add_tax_details_in_base_line(base_line, move.company_id)
-                    AccountTax._round_base_lines_tax_details([base_line], move.company_id)
+                    AccountTax._add_tax_details([base_line], move.company_id, calculate_withholding_taxes=True)
                     tax_details = base_line.get("tax_details", {})
                     taxes_data = tax_details.get("taxes_data", [])
 
@@ -108,11 +106,17 @@ class AccountMove(models.Model):
             else:
                 move.withholding_net_residual_amount_currency = move.amount_residual
 
+    def _get_rounded_base_and_tax_lines(self, round_from_tax_lines=True, **kwargs):
+        # EXTENDS 'account'
+        # The withholding taxes of the entry of a payment have to be kept when its taxes are computed again.
+        if self.origin_payment_id:
+            kwargs.setdefault('calculate_withholding_taxes', True)
+        return super()._get_rounded_base_and_tax_lines(round_from_tax_lines=round_from_tax_lines, **kwargs)
+
     def _prepare_product_base_line_for_taxes_computation(self, product_line):
         base_line = super()._prepare_product_base_line_for_taxes_computation(product_line)
         withholding_taxes = product_line.tax_ids.filtered('is_withholding_tax')
         if self.origin_payment_id and withholding_taxes:
-            base_line['calculate_withholding_taxes'] = True
             withholding_tax_line = self.line_ids.filtered(lambda line: line.tax_line_id in withholding_taxes)[:1]
             if withholding_tax_line.name:
                 base_line['manual_tax_line_name'] = withholding_tax_line.name

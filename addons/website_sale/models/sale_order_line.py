@@ -111,8 +111,7 @@ class SaleOrderLine(models.Model):
         base_lines = [
             line._prepare_base_line_for_taxes_computation(**kwargs) for line in lines_with_price
         ]
-        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
-        AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
+        AccountTax._add_tax_details(base_lines, self.company_id)
         tax_totals = AccountTax._get_tax_totals_summary(
             base_lines=base_lines,
             currency=self.currency_id or self.company_id.currency_id,
