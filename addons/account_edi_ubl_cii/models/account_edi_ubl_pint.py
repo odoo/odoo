@@ -259,22 +259,16 @@ class AccountEdiUBLPint(models.AbstractModel):
     def _ubl_add_payment_means_nodes_all_invoices(self, vals):
         invoice = vals['invoice']
         nodes = vals['document_node']['cac:PaymentMeans']
-
-        if invoice.move_type == 'out_invoice':
-            if invoice.partner_bank_id:
-                payment_means_code, payment_means_name = 30, 'credit transfer'
-            else:
-                payment_means_code, payment_means_name = 'ZZZ', 'mutually defined'
-        else:
-            payment_means_code, payment_means_name = 57, 'standing agreement'
+        payment_mean_vals = self._get_invoice_default_payment_mean_vals(vals)
 
         partner_bank = invoice.partner_bank_id
         payment_means_node = {
             'cbc:PaymentMeansCode': {
-                '_text': payment_means_code,
-                'name': payment_means_name,
+                '_text': payment_mean_vals['code'],
+                'name': payment_mean_vals['name'],
             },
             'cbc:PaymentID': {'_text': invoice.payment_reference or invoice.name},
+            'cac:PaymentMandate': self._ubl_get_payment_means_node_from_sepa_mandate(vals),
         }
 
         if partner_bank:
