@@ -587,7 +587,7 @@ class AccountEdiCii(models.AbstractModel):
             scheme_id = "0002"
         buyer_vat = customer.vat if not self._cii_is_vat_void(customer.vat) else None
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': customer.peppol_endpoint if customer.peppol_eas == '0088' else None,
+            'gln': commercial_partner.peppol_endpoint if commercial_partner.peppol_eas == '0088' else None,
             'name': commercial_partner.name,
             'partner_specified_legal_organization': siret,
             'partner_specified_legal_organization_scheme': scheme_id,
@@ -603,8 +603,8 @@ class AccountEdiCii(models.AbstractModel):
                 'city': customer.city,
                 'country_code': customer.country_id.code,
             },
-            'peppol_eas': customer.peppol_eas,
-            'peppol_endpoint': customer.peppol_endpoint,
+            'peppol_eas': commercial_partner.peppol_eas,
+            'peppol_endpoint': commercial_partner.peppol_endpoint,
             'partner_tax_registration': buyer_vat,
         })
 
