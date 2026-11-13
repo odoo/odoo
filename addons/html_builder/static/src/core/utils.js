@@ -877,6 +877,27 @@ function getValueWithDefault(userInputValue, defaultValue, formatRawValue) {
     return userInputValue;
 }
 
+/** One number, with "." or "," as decimal separator. */
+export function isSingleNumber(value) {
+    const text = normalizeDecimalSeparator(value).trim();
+    return text !== "" && Number.isFinite(Number(text));
+}
+
+/**
+ * Show a dot-decimal value with the decimal separator of the user's
+ * language ("," in French, "." in English etc).
+ */
+export function toDecimalDisplay(value) {
+    const text = String(value);
+    const { decimalPoint } = localization;
+    return decimalPoint === "." ? text : text.replaceAll(".", decimalPoint);
+}
+
+/** Normalize "," and "٫" to ".". */
+export function normalizeDecimalSeparator(value) {
+    return String(value).replace(/[,٫]/g, ".");
+}
+
 /**
  * @param {DefaultBuilderProps} props
  */
@@ -915,8 +936,8 @@ export function useBuilderNumberInputUnits(props) {
                     getHtmlStyle(env.getEditingElement().ownerDocument)
                 );
             }
-            // Put *at most* 3 decimal digits
-            return parseFloat(parseFloat(value).toFixed(3)).toString();
+            // Put *at most* 3 decimal digits, shown with the user's decimal separator.
+            return toDecimalDisplay(parseFloat(parseFloat(value).toFixed(3)));
         });
 
     const clampValue = (value) => {
@@ -924,6 +945,9 @@ export function useBuilderNumberInputUnits(props) {
             return value;
         }
         value = parseFloat(value);
+        if (Number.isNaN(value)) {
+            return "";
+        }
         if (props.allowDecimals === false) {
             value = Math.trunc(value);
         }
@@ -940,13 +964,15 @@ export function useBuilderNumberInputUnits(props) {
         if (!displayValue) {
             return displayValue;
         }
+        displayValue = normalizeDecimalSeparator(displayValue).trim();
         if (props.composable) {
             displayValue = displayValue
-                .trim()
-                .replace(/,/g, ".")
                 .replace(/[^0-9.-\s]/g, "")
                 // Only accept "-" at the start or after a space
                 .replace(/(?<!^|\s)-/g, "");
+        } else if (!isSingleNumber(displayValue)) {
+            // Not a number: fall back to the default value, clamped below.
+            displayValue = String(props.default ?? "");
         }
         displayValue =
             displayValue.split(" ").map(clampValue.bind(this)).join(" ") || props.default;

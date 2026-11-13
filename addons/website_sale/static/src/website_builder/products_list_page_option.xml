@@ -48,7 +48,7 @@
     </BuilderContext>
 
     <BuilderRow label.translate="Display" level="1">
-        <BuilderNumberInput action="'setPpg'" step="1"/>
+        <BuilderNumberInput action="'setPpg'" min="1" step="1"/>
         <t t-if="this.isActiveItem('grid_view_opt')">
             <span class="mx-1">in</span>
             <div class="w-75">
