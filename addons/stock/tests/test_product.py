@@ -601,3 +601,15 @@ class TestProductPostInstall(TestStockCommon):
         })
 
         self.assertEqual(product.serial_prefix_format, 'TCLPP')
+
+    def test_sort_products_by_computed_qty_available(self):
+        """ Products can be sorted by their (non-stored) on hand quantity"""
+        Product = self.env['product.product']
+        products = Product.create([{'name': f'Sort Product {i}', 'is_storable': True} for i in range(3)])
+        for product, quantity in zip(products, (5, 15, 10)):
+            self.env['stock.quant']._update_available_quantity(product, self.stock_location, quantity)
+        domain = [('id', 'in', products.ids)]
+
+        self.assertEqual(Product.search(domain, order='qty_available desc').ids, (products[1] + products[2] + products[0]).ids)
+        # offset and limit are applied after sorting
+        self.assertEqual(Product.search(domain, order='qty_available', offset=1, limit=1), products[2])
