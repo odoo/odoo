@@ -587,7 +587,13 @@ class AccountEdiCii(models.AbstractModel):
             legal_organization_val = siret[:9]
         buyer_vat = customer.vat if not self._cii_is_vat_void(customer.vat) else None
         return self._cii_get_partner_trade_party_node(vals, {
+<<<<<<< b8587883f0ca8ed66d63e12668dcc979782e98a0
             'gln': customer.global_location_number or (customer.routing_endpoint if customer.routing_scheme == '0088' else None),
+||||||| 4202896c55552701cad1b24333ab6a5e10e7b33c
+            'gln': customer.peppol_endpoint if customer.peppol_eas == '0088' else None,
+=======
+            'gln': commercial_partner.peppol_endpoint if commercial_partner.peppol_eas == '0088' else None,
+>>>>>>> cb7b362887434539ee847198d84721ef0106dc99
             'name': commercial_partner.name,
             'partner_specified_legal_organization': legal_organization_val,
             'partner_specified_legal_organization_scheme': scheme_id,
@@ -603,8 +609,16 @@ class AccountEdiCii(models.AbstractModel):
                 'city': customer.city,
                 'country_code': customer.country_id.code,
             },
+<<<<<<< b8587883f0ca8ed66d63e12668dcc979782e98a0
             'routing_scheme': customer.routing_scheme,
             'routing_endpoint': customer.routing_endpoint,
+||||||| 4202896c55552701cad1b24333ab6a5e10e7b33c
+            'peppol_eas': customer.peppol_eas,
+            'peppol_endpoint': customer.peppol_endpoint,
+=======
+            'peppol_eas': commercial_partner.peppol_eas,
+            'peppol_endpoint': commercial_partner.peppol_endpoint,
+>>>>>>> cb7b362887434539ee847198d84721ef0106dc99
             'partner_tax_registration': buyer_vat,
         })
 
