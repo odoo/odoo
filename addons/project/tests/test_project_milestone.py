@@ -389,3 +389,37 @@ class TestProjectMilestone(TestProjectCommon):
                          "The milestone of the parent task should be set on its sub-tasks without milestone.")
         self.assertEqual(subtask_same_milestone.milestone_id, self.milestone_pigs,
                          "The sub-task sharing the previous milestone of its parent should follow the parent.")
+
+    def test_import_tasks_milestone_from_current_project(self):
+        """ Importing tasks from a project should link the milestone of that project,
+            creating them there if they only exist in another project.
+        """
+        Task = self.env['project.task'].with_context(
+            import_file=True,
+            default_project_id=self.project_goats.id,
+            name_create_enabled_fields={'milestone_id': True},
+        )
+
+        # 'Test Milestone' only exists in project Pigs: a new milestone is created in Goats
+        result = Task.load(['name', 'milestone_id'], [['Imported Task 1', 'Test Milestone']])
+        self.assertFalse(result['messages'])
+        milestone_goats = Task.browse(result['ids']).milestone_id
+        self.assertNotEqual(
+            milestone_goats,
+            self.milestone_pigs,
+            "The milestone of another project with the same name should not be reused.",
+        )
+        self.assertEqual(
+            milestone_goats.project_id,
+            self.project_goats,
+            "The milestone should be created in the project the tasks are imported into.",
+        )
+
+        # 'Test Milestone' now exists in both projects: the one of Goats is linked
+        result = Task.load(['name', 'milestone_id'], [['Imported Task 2', 'Test Milestone']])
+        self.assertFalse(result['messages'])
+        self.assertEqual(
+            Task.browse(result['ids']).milestone_id,
+            milestone_goats,
+            "The milestone of the current project should be linked, not the one with the same name from another project.",
+        )
