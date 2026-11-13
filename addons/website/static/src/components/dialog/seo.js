@@ -926,9 +926,7 @@ export class SeoChecks extends Component {
                 !this.props.isDefaultLang && (await fetchDelayedTranslations(path));
         });
         onMounted(() => {
-            if (this.props.isDefaultLang) {
-                this.getBrokenLinks();
-            }
+            this.getBrokenLinks();
         });
         useEffect(() => {
             this.seoContext.hasNoImageWarning = !this.seoContext.altAttributes.some(
@@ -1313,18 +1311,13 @@ export class OptimizeSEODialog extends Component {
             },
         });
 
-        const rpcCalls = [];
-        if (
-            seoContext.brokenLinks.some(
-                (link) => link.oldLink !== link.newLink || link.remove === true
-            )
-        ) {
-            rpcCalls.push(
-                rpc("/website/update_broken_links", {
-                    links: seoContext.brokenLinks,
-                })
-            );
+        const modifiedLinks = seoContext.brokenLinks.filter(
+            (link) => link.oldLink !== link.newLink || link.remove === true
+        );
+        if (modifiedLinks.length) {
+            await rpc("/website/update_broken_links", { links: modifiedLinks });
         }
+        const rpcCalls = [];
         const updatedAlts = seoContext.altAttributes.filter((img) => img.updated);
         const updatedVideoDescriptions = seoContext.videoDescriptionAttributes.filter(
             (video) => video.updated
