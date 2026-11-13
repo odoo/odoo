@@ -10,6 +10,7 @@ import {
 } from "./_helpers/user_actions";
 
 describe("insert tabulation", () => {
+    test.tags("desktop");
     test("should insert a tab character", async () => {
         const expectedTabWidth = TAB_WIDTH - getCharWidth("p", "a");
         await testTabulation({
@@ -67,6 +68,7 @@ describe("insert tabulation", () => {
         });
     });
 
+    test.tags("desktop");
     test("should insert two tab characters", async () => {
         const expectedTabWidth = TAB_WIDTH - getCharWidth("p", "a");
         await testTabulation({
@@ -83,6 +85,7 @@ describe("insert tabulation", () => {
         });
     });
 
+    test.tags("desktop");
     test("should insert two tab characters with one char between them", async () => {
         const expectedTabWidth = TAB_WIDTH - getCharWidth("p", "a");
         await testTabulation({
@@ -145,6 +148,7 @@ describe("insert tabulation", () => {
         });
     });
 
+    test.tags("desktop");
     test("tab should be colored when inserting a tab in the middle of text having background color", async () => {
         const expectedTabWidth = TAB_WIDTH - getCharWidth("p", "a");
         await testTabulation({
@@ -160,6 +164,7 @@ describe("insert tabulation", () => {
         });
     });
 
+    test.tags("desktop");
     test("tab should be colored when inserting a tab in the middle of text having background color (2)", async () => {
         const expectedTabWidth = TAB_WIDTH - (getCharWidth("p", "a") + getCharWidth("p", "b"));
         await testTabulation({
@@ -175,6 +180,7 @@ describe("insert tabulation", () => {
         });
     });
 
+    test.tags("desktop");
     test("tab should be colored when inserting a tab in the end of text having background color", async () => {
         const expectedTabWidth = TAB_WIDTH - (getCharWidth("p", "a") + getCharWidth("p", "b"));
         await testTabulation({
@@ -1010,6 +1016,7 @@ describe("insert tabulation", () => {
         });
     });
 
+    test.tags("desktop");
     test("inserting a tab should not impact <br>", async () => {
         await testTabulation({
             contentBefore: `<p>a<br>[]b</p>`,
