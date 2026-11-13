@@ -247,10 +247,12 @@ class StockWarehouseOrderpoint(models.Model):
         """ Confirm the productions only after all the orderpoints have run their
         procurement and when auto_confirm_production is enabled,
         to avoid the new procurement created from the production conflict with them.
+        The productions being confirmed are confirmed again, as new needs can have
+        been merged into them.
         """
         self.env['mrp.production'].sudo().search([
             ('orderpoint_id', 'in', self.ids),
             ('picking_type_id.auto_confirm_production', '=', True),
-            ('state', '=', 'draft'),
+            '|', ('state', '=', 'draft'), ('id', 'in', self.env.context.get('ignore_mo_ids', [])),
         ]).action_confirm()
         return super()._post_process_scheduler()
