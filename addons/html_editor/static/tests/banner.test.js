@@ -335,6 +335,7 @@ test("Monospace banner should have no emoji", async () => {
     );
 });
 
+test.tags("desktop");
 test("Monospace banner should use spaces instead of tabs", async () => {
     const { el, editor } = await setupEditor(
         '<p>test<br><span class="oe-tabs" style="width: 40px;"/>indented[]</p>'
