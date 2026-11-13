@@ -4351,3 +4351,21 @@ class TestStockValuation(TestStockValuationCommon):
         out_move_with_comp._action_done()
 
         self.assertEqual(out_move_with_comp.value, -8)
+
+    def test_group_products_by_total_value(self):
+        """ Grouped products get the total value of each group, and the groups can be sorted by it. """
+        category_a = self.category_standard.copy({'name': 'Category A'})
+        category_b = self.category_standard.copy({'name': 'Category B'})
+        Product = self.env['product.product']
+        products = Product.create([
+            {**self.product_common_vals, 'name': 'Product A1', 'categ_id': category_a.id, 'standard_price': 10},
+            {**self.product_common_vals, 'name': 'Product A2', 'categ_id': category_a.id, 'standard_price': 5},
+            {**self.product_common_vals, 'name': 'Product B', 'categ_id': category_b.id, 'standard_price': 20},
+        ])
+        for product, quantity in zip(products, (2, 2, 5)):
+            self._make_in_move(product, quantity)
+
+        groups = Product._read_group([('id', 'in', products.ids)], ['categ_id'], ['total_value:sum'], order='total_value:sum desc')
+        self.assertEqual(groups, [(category_b, 100), (category_a, 30)])
+        groups = Product._read_group([('id', 'in', products.ids)], ['categ_id'], ['total_value:sum'], limit=1, order='total_value:sum desc')
+        self.assertEqual(groups, [(category_b, 100)])
