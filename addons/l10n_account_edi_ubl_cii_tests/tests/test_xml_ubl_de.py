@@ -486,6 +486,48 @@ class TestUBLDE(TestUBLCommon):
         created_bill.message_post(attachment_ids=[attachment.id])
         self.assertTrue(created_bill)
 
+    def test_export_invoice_sepa_direct_debit(self):
+        """ [BR-DE-25-b] An invoice collected by SEPA Direct Debit (59) has the direct debit information (BG-19),
+        but no PayeeFinancialAccount (BG-17).
+        """
+        self.ensure_installed('account_sepa_direct_debit')
+        self.env['ir.config_parameter'].sudo().set_param('account_edi_ubl_cii.use_new_dict_to_xml_helpers', True)
+        self.env.company.sdd_creditor_identifier = 'DE98ZZZ09999999999'
+        bank_journal = self.company_data['default_journal_bank']
+        bank_journal.bank_acc_number = 'DE89370400440532013000'
+        bank_journal.bank_account_id.bank_id = self.env['res.bank'].create({'name': 'Commerzbank', 'bic': 'COBADEFFXXX'})
+        sdd_method_line = bank_journal.inbound_payment_method_line_ids.filtered(lambda line: line.code == 'sdd')
+        sdd_method_line.payment_account_id = self.inbound_payment_method_line.payment_account_id
+        self.env['sdd.mandate'].create({  # noqa: OLS03001
+            'name': 'MANDATE-001',
+            'partner_id': self.partner_2.id,
+            'partner_bank_id': self.partner_2.bank_ids[:1].id,
+            'start_date': '2017-01-01',
+            'company_id': self.env.company.id,
+        }).action_validate_mandate()
+
+        invoice = self._generate_move(
+            self.partner_1,
+            self.partner_2,
+            send=False,
+            move_type='out_invoice',
+            currency_id=self.env.ref('base.EUR').id,
+            invoice_line_ids=[{
+                'product_id': self.product_a.id,
+                'price_unit': 100.0,
+                'tax_ids': [Command.set(self.tax_19.ids)],
+            }],
+        )
+        self.env['account.payment.register'].with_context(active_model='account.move', active_ids=invoice.ids).create({
+            'journal_id': bank_journal.id,
+            'payment_method_line_id': sdd_method_line.id,
+        })._create_payments()
+
+        xml_etree = self.get_xml_tree_from_string(self.env['account.edi.xml.ubl_de']._export_invoice(invoice)[0])
+        self.assertEqual(xml_etree.findtext('{*}PaymentMeans/{*}PaymentMeansCode'), '59')
+        self.assertEqual(xml_etree.findtext('{*}PaymentMeans/{*}PaymentMandate/{*}ID'), 'MANDATE-001')
+        self.assertIsNone(xml_etree.find('{*}PaymentMeans/{*}PayeeFinancialAccount'))
+
     def test_leitweg_id(self):
         self.env['ir.config_parameter'].sudo().set_param('account_edi_ubl_cii.use_new_dict_to_xml_helpers', True)
 
