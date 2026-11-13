@@ -198,6 +198,43 @@ class AccountEdiCommon(models.AbstractModel):
         document_node = vals['document_node']
         return dict_to_xml(document_node, nsmap=document_node['_nsmap'], template=document_node['_template'])
 
+    def _add_invoice_sdd_mandate_vals(self, vals):
+        """ Set the SEPA Direct Debit mandate used to collect the invoice, if any, in vals['sdd_mandate'].
+        Only invoices are collected by direct debit: never credit notes nor self-billed documents.
+        The 'sdd_mandate_id' field is only available when 'account_sepa_direct_debit' is installed.
+        """
+        if self._is_document(vals, 'invoice') and 'sdd_mandate_id' in self.env['account.payment']._fields:
+            vals['sdd_mandate'] = vals['invoice'].reconciled_payment_ids.sdd_mandate_id[:1] or None
+
+    def _get_invoice_default_payment_mean_vals(self, vals):
+        """ Return the payment means of the invoice, using the UNCL4461 code list:
+        https://service.unece.org/trade/untdid/d16b/tred/tred4461.htm
+
+        - 59 (SEPA direct debit): the invoice is collected by SEPA Direct Debit.
+        - 30 (credit transfer): the invoice is paid to the seller's bank account.
+        - ZZZ (mutually defined): no bank account is set on the invoice. [BR-61] requires the payee's account for 30.
+        - 57 (standing agreement): credit notes and self-billed documents, the way of paying is not known yet.
+
+        :return: A dict with the payment means 'code' and 'name'.
+        """
+        if vals.get('sdd_mandate'):
+            return {'code': 59, 'name': 'SEPA Direct Debit'}
+        if self._is_document(vals, 'invoice'):
+            if vals['invoice'].partner_bank_id:
+                return {'code': 30, 'name': 'credit transfer'}
+            return {'code': 'ZZZ', 'name': 'mutually defined'}
+        return {'code': 57, 'name': 'standing agreement'}
+
+    def _get_sepa_creditor_identifier(self, vals):
+        """ [BT-90] Return the bank assigned creditor identifier of the company, when the invoice is collected by
+        SEPA Direct Debit.
+
+        :return: The SEPA creditor identifier, or None.
+        """
+        if not vals.get('sdd_mandate'):
+            return None
+        return vals['company'].sdd_creditor_identifier or None
+
     def _etree_to_string(self, tree):
         return etree.tostring(tree, xml_declaration=True, encoding='UTF-8')
 
