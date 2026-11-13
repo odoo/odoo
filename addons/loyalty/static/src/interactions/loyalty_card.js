@@ -5,7 +5,7 @@ import { rpc } from '@web/core/network/rpc';
 import { PortalLoyaltyCardDialog } from '../js/portal/loyalty_card_dialog/loyalty_card_dialog';
 
 export class LoyaltyCard extends Interaction {
-    static selector = ".o_loyalty_container .o_loyalty_card";
+    static selector = ".o_loyalty_card";
     dynamicContent = {
         _root: { "t-on-click": this.onLoyaltyCardClick },
     };

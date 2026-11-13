@@ -29,6 +29,9 @@ class CustomerPortalLoyalty(CustomerPortal):
                     aggregates=["id:recordset"],
                 )
             )
+            values["portal_tile_count"] = values.get("portal_tile_count", 0) + sum(
+                len(cards) for cards in values["cards_per_programs"].values()
+            )
         return values
 
     @route("/my/loyalty_card/<int:card_id>/values", type="jsonrpc", auth="user")
