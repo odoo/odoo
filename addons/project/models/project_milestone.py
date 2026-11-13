@@ -4,6 +4,7 @@
 from collections import defaultdict
 
 from odoo import api, fields, models
+from odoo.osv import expression
 from odoo.tools import format_date
 
 from .project_task import CLOSED_STATES
@@ -119,6 +120,12 @@ class ProjectMilestone(models.Model):
             if old_milestone.project_id.allow_milestones:
                 milestone_mapping[old_milestone.id] = new_milestone.id
         return new_milestones
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        if self.env.context.get('import_file') and (project_id := self.env.context.get('default_project_id')):
+            args = expression.AND([args or [], [('project_id', '=', project_id)]])
+        return super().name_search(name, args, operator, limit)
 
     def _compute_display_name(self):
         super()._compute_display_name()
