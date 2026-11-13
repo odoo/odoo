@@ -2,32 +2,33 @@
 <templates xml:space="preserve">
     <t t-name="loyalty.portal_loyalty_card_dialog">
         <Dialog size="'md'" header="false" footer="false" t-on-click="this.props.close">
-            <div class="d-flex align-items-center" t-on-click.stop="">
-                <div class="d-flex justify-content-between w-100 align-items-center">
-                    <div class="fs-5" t-out="this.props.program.program_name"/>
-                    <div class="d-flex flex-column align-items-end">
-                        <span class="fs-5" t-out="this.props.card.points_display"/>
-                        <i class="text-secondary fs-6" t-if="this.props.card.expiration_date">
-                            Valid until <t t-out="this.props.card.expiration_date"/>
-                        </i>
-                    </div>
-                </div>
-                <div
+            <div class="d-flex align-items-start gap-2 mt-3" t-on-click.stop="">
+                <div class="fs-5 text-break flex-grow-1 min-w-0" t-out="this.props.program.program_name"/>
+                <button
                     type="button"
-                    class="d-sm-block btn-close p-0 p-md-2"
+                    class="btn-close flex-shrink-0 p-0 p-md-2"
+                    aria-label="Close"
                     t-on-click="this.props.close"
                 />
             </div>
-            <hr/>
-            <div class="mt-0 pt-0" t-on-click.stop="">
+            <div t-on-click.stop="">
+                <div class="d-flex flex-wrap justify-content-center align-items-center column-gap-3 row-gap-1 my-4">
+                    <span class="badge bg-primary fs-6 fw-normal" t-out="this.props.card.points_display"/>
+                    <span t-if="this.props.card.expiration_date" class="fw-bold text-muted">
+                        Valid until <t t-out="this.props.card.expiration_date"/>
+                    </span>
+                </div>
                 <div
                     name="card_barcode"
                     t-if="this.props.program.program_type == 'loyalty'"
-                    class="d-flex align-items-center flex-column"
+                    class="d-flex flex-column align-items-center mb-3"
                 >
                     <img
                         t-att-src="`/report/barcode/Code128/${this.props.card.code}?width=350&amp;height=100`"
-                        style="width:400px;height:100px"
+                        class="img-fluid"
+                        alt=""
+                        width="400"
+                        height="100"
                     />
                     <span t-out="this.props.card.code" class="fs-5"/>
                 </div>
