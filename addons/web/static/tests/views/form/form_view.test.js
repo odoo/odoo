@@ -683,10 +683,7 @@ test(`[Offline] the values set by the user are kept when the skipped onchange is
     await contains(".o_field_widget[name=foo] input").edit("mine");
     await setOffline(false);
     await animationFrame();
-    expect.verifySteps([
-        "offline: /web/dataset/call_kw/partner/onchange",
-        "onchange parent_id",
-    ]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/onchange", "onchange parent_id"]);
     expect(".o_field_widget[name=foo] input").toHaveValue("mine");
     expect(".o_field_widget[name=int_field] input").toHaveValue("5");
 });
@@ -3799,6 +3796,142 @@ test(`form views in dialogs closes on discard on existing record`, async () => {
 
     await contains(`.o_dialog .o_form_button_cancel`).click();
     expect(`.o_dialog .o_form_view`).toHaveCount(0);
+});
+
+test(`go back to the previous controller when the record is no longer readable after save`, async () => {
+    Partner._views = {
+        form: `<form><field name="foo"/></form>`,
+        list: `<list><field name="foo"/></list>`,
+        search: `<search/>`,
+    };
+    defineActions([
+        {
+            id: 1,
+            name: "Partner",
+            res_model: "partner",
+            views: [
+                [false, "list"],
+                [false, "form"],
+            ],
+        },
+    ]);
+    // the server returns no record when the user lost read access with the save
+    onRpc("web_save", () => {
+        expect.step("web_save");
+        return [];
+    });
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(1);
+    // open the form on a single record: there is no next record to display
+    await getService("action").doAction({
+        type: "ir.actions.act_window",
+        res_model: "partner",
+        res_id: 1,
+        views: [[false, "form"]],
+    });
+    expect(`.o_form_view`).toHaveCount(1);
+
+    await contains(`.o_field_widget[name=foo] input`).edit("new foo");
+    await clickSave();
+    expect(`.o_form_view`).toHaveCount(0);
+    expect(`.o_list_view`).toHaveCount(1);
+    // the dirty record isn't saved again when leaving the form
+    expect.verifySteps(["web_save"]);
+});
+
+test(`load the next record when the record is no longer readable after save`, async () => {
+    Partner._views = {
+        form: `<form><field name="foo"/></form>`,
+        list: `<list><field name="foo"/></list>`,
+        search: `<search/>`,
+    };
+    defineActions([
+        {
+            id: 1,
+            name: "Partner",
+            res_model: "partner",
+            views: [
+                [false, "list"],
+                [false, "form"],
+            ],
+        },
+    ]);
+    onRpc("web_save", () => {
+        expect.step("web_save");
+        return [];
+    });
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(1);
+    await contains(`.o_data_row .o_data_cell`).click();
+    expect(`.o_field_widget[name=foo] input`).toHaveValue("yop");
+    expect(getPagerValue()).toEqual([1]);
+    expect(getPagerLimit()).toBe(4);
+
+    await contains(`.o_field_widget[name=foo] input`).edit("new foo");
+    await clickSave();
+    // the record is removed from the pager and the next one is displayed
+    expect(`.o_field_widget[name=foo] input`).toHaveValue("blip");
+    expect(getPagerValue()).toEqual([1]);
+    expect(getPagerLimit()).toBe(3);
+    expect.verifySteps(["web_save"]);
+});
+
+test(`form views in dialogs closes when the record is no longer readable after save`, async () => {
+    Partner._views = {
+        form: `<form><field name="foo"/></form>`,
+    };
+    defineActions([
+        {
+            id: 1,
+            name: "Partner",
+            res_model: "partner",
+            views: [[false, "form"]],
+            target: "new",
+            res_id: 1,
+        },
+    ]);
+    onRpc("web_save", () => {
+        expect.step("web_save");
+        return [];
+    });
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(1);
+    expect(`.o_dialog .o_form_view`).toHaveCount(1);
+
+    await contains(`.o_dialog [name=foo] input`).edit("new foo");
+    await contains(`.o_dialog .o_form_button_save`).click();
+    expect(`.o_dialog`).toHaveCount(0);
+    expect.verifySteps(["web_save"]);
+});
+
+test(`FormViewDialog closes when the record is no longer readable after save`, async () => {
+    Partner._records[0].product_id = 37;
+    Product._views = {
+        form: `<form><field name="name"/></form>`,
+    };
+    onRpc("get_formview_id", () => false);
+    onRpc("product", "web_save", () => {
+        expect.step("product web_save");
+        return [];
+    });
+
+    await mountViewInDialog({
+        resModel: "partner",
+        type: "form",
+        arch: `<form><field name="product_id"/></form>`,
+        resId: 1,
+    });
+    await contains(`.o_external_button`, { visible: false }).click();
+    expect(`.modal`).toHaveCount(2);
+
+    await contains(`.modal:last [name=name] input`).edit("new name");
+    await contains(`.modal:last .o_form_button_save`).click();
+    expect(`.modal`).toHaveCount(1);
+    expect(`.modal [name=product_id]`).toHaveCount(1);
+    expect.verifySteps(["product web_save"]);
 });
 
 test(`form views in dialogs do not have class o_xxl_form_view`, async () => {

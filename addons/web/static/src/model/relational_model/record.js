@@ -215,22 +215,26 @@ export class Record extends DataPoint {
             if (!unlinked) {
                 return false;
             }
-            const resIds = this.resIds.slice();
-            const index = resIds.indexOf(this.resId);
-            resIds.splice(index, 1);
-            const resId = resIds[Math.min(index, resIds.length - 1)] || false;
-            if (resId) {
-                await this.model.load({ resId, resIds });
-            } else {
-                this.model._updateConfig(this.config, { resId: false }, { reload: false });
-                this.dirty = false;
-                this._changes = markRaw({});
-                this._values = markRaw(this._parseServerValues(this._getDefaultValues()));
-                this._textValues = markRaw({});
-                this.data = { ...this._values };
-                this._setEvalContext();
-            }
+            await this._loadNextOrReset();
         });
+    }
+
+    async _loadNextOrReset() {
+        const resIds = this.resIds.slice();
+        const index = resIds.indexOf(this.resId);
+        resIds.splice(index, 1);
+        const resId = resIds[Math.min(index, resIds.length - 1)] || false;
+        if (resId) {
+            await this.model.load({ resId, resIds });
+        } else {
+            this.model._updateConfig(this.config, { resId: false }, { reload: false });
+            this.dirty = false;
+            this._changes = markRaw({});
+            this._values = markRaw(this._parseServerValues(this._getDefaultValues()));
+            this._textValues = markRaw({});
+            this.data = { ...this._values };
+            this._setEvalContext();
+        }
     }
 
     async discard() {
@@ -1401,7 +1405,16 @@ export class Record extends DataPoint {
             throw e;
         }
         if (reload && !records.length) {
-            throw new FetchRecordError([nextId || this.resId]);
+            if (nextId) {
+                throw new FetchRecordError([nextId]);
+            }
+            if (this.config.isRoot) {
+                await this._loadNextOrReset();
+                await this.model.hooks.onRecordSaved(this, changes);
+            } else {
+                await this.model.load();
+            }
+            return false;
         }
         if (creation) {
             const resId = records[0].id;
@@ -1421,15 +1434,15 @@ export class Record extends DataPoint {
             }
             this._setData(records[0], { orderBys });
         } else {
-            this._commitSave(records);
+            this._commitSave(records[0]);
         }
         return true;
     }
 
-    _commitSave(records) {
+    _commitSave(record) {
         this._values = markRaw({ ...this._values, ...this._changes });
-        if ("id" in this.activeFields && records) {
-            this._values.id = records[0].id;
+        if ("id" in this.activeFields && record) {
+            this._values.id = record.id;
         }
         for (const fieldName in this.activeFields) {
             const field = this.fields[fieldName];

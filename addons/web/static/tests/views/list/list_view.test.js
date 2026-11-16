@@ -4380,6 +4380,32 @@ test(`editable list view: save data when list sorting in edit mode`, async () =>
     expect.verifySteps(["web_save"]);
 });
 
+test(`editable list view: the record disappears when it is no longer readable after save`, async () => {
+    onRpc("web_save", () => {
+        expect.step("web_save");
+        // the user lost read access to the record with the save
+        MockServer.env["foo"].unlink([1]);
+        return [];
+    });
+    onRpc("web_search_read", () => expect.step("web_search_read"));
+
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list editable="bottom"><field name="foo"/></list>`,
+    });
+    expect(`.o_data_row`).toHaveCount(4);
+    expect.verifySteps(["web_search_read"]);
+
+    await contains(`.o_data_cell`).click();
+    await contains(`.o_field_widget[name=foo] input`).edit("xyz");
+    expect(`.o_data_row`).toHaveCount(3);
+    expect(`.o_selected_row`).toHaveCount(0);
+    expect(queryAllTexts(`.o_data_cell`)).not.toInclude("xyz");
+    expect(`.o_notification`).toHaveCount(0);
+    expect.verifySteps(["web_save", "web_search_read"]);
+});
+
 test.tags("desktop");
 test(`editable list view: check that controlpanel buttons are updating when groupby applied`, async () => {
     Foo._fields.foo = fields.Char({ required: true });

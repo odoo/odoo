@@ -4,6 +4,9 @@ import ast
 import logging
 
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
+from odoo.exceptions import AccessError
+from odoo.fields import Command
+from odoo.tests import new_test_user
 from odoo.tests.common import TransactionCase, ADMIN_USER_ID, tagged
 
 _logger = logging.getLogger(__name__)
@@ -213,3 +216,64 @@ class TestEmbeddedFilters(FiltersCase):
         self.assertFalse(filter_a.embedded_parent_res_id)
         self.assertFalse(filter_b.embedded_action_id)
         self.assertFalse(filter_b.embedded_parent_res_id)
+
+
+@tagged('at_install', '-post_install')
+class TestFiltersSharing(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_a = new_test_user(cls.env, login='filter_user_a', groups='base.group_user')
+        cls.user_b = new_test_user(cls.env, login='filter_user_b', groups='base.group_user')
+        cls.portal_a = new_test_user(cls.env, login='filter_portal_a', groups='base.group_portal')
+        cls.portal_b = new_test_user(cls.env, login='filter_portal_b', groups='base.group_portal')
+
+    def create_filter(self, users):
+        return self.env['ir.filters'].create({
+            'name': 'Shared',
+            'model_id': 'res.partner',
+            'user_ids': [Command.set(users.ids)],
+        })
+
+    def test_leave_shared_filter(self):
+        filter_ = self.create_filter(self.user_a | self.user_b)
+        filter_.with_user(self.user_a).write({'user_ids': [Command.unlink(self.user_a.id)]})
+        self.assertEqual(filter_.user_ids, self.user_b)
+
+    def test_leave_shared_filter_portal(self):
+        filter_ = self.create_filter(self.portal_a | self.portal_b)
+        filter_.with_user(self.portal_a).write({'user_ids': [Command.unlink(self.portal_a.id)]})
+        self.assertEqual(filter_.user_ids, self.portal_b)
+
+    def test_leave_shared_filters_multi(self):
+        filters = self.create_filter(self.user_a | self.user_b) | self.create_filter(self.user_a | self.user_b)
+        filters.with_user(self.user_a).write({'user_ids': [Command.unlink(self.user_a.id)]})
+        self.assertEqual(filters.user_ids, self.user_b)
+
+    def test_cannot_give_away_private_filter(self):
+        filter_ = self.create_filter(self.user_a)
+        with self.assertRaises(AccessError):
+            filter_.with_user(self.user_a).write({'user_ids': [Command.set(self.user_b.ids)]})
+
+    def test_cannot_write_filter_of_others(self):
+        filter_ = self.create_filter(self.user_b)
+        with self.assertRaises(AccessError):
+            filter_.with_user(self.user_a).write({'name': 'Hijacked'})
+        filter_ = self.create_filter(self.portal_b)
+        with self.assertRaises(AccessError):
+            filter_.with_user(self.portal_a).write({'name': 'Hijacked'})
+
+    def test_portal_cannot_make_filter_global(self):
+        # global filters are not accessible to portal users
+        filter_ = self.create_filter(self.portal_a)
+        with self.assertRaises(AccessError):
+            filter_.with_user(self.portal_a).write({'user_ids': [Command.clear()]})
+        filter_ = self.create_filter(self.portal_a | self.portal_b)
+        with self.assertRaises(AccessError):
+            filter_.with_user(self.portal_a).write({'user_ids': [Command.clear()]})
+
+    def test_employee_can_make_filter_global(self):
+        filter_ = self.create_filter(self.user_a | self.user_b)
+        filter_.with_user(self.user_a).write({'user_ids': [Command.clear()]})
+        self.assertFalse(filter_.user_ids)

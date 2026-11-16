@@ -448,6 +448,15 @@ export class FormController extends Component {
      * @param {Record} record
      */
     async onRecordSaved(record, changes) {
+        if (!record.resId) {
+            this.skipSaveOnLeave = true;
+            if (this.env.inDialog) {
+                await this.env.dialogData.close();
+            } else {
+                this.env.config.historyBack();
+            }
+            return;
+        }
         if (this.duplicateId === record.id) {
             const translationChanges = {};
             for (const fieldName in changes) {
