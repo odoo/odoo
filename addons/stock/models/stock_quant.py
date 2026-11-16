@@ -8,7 +8,7 @@ from collections import defaultdict
 from markupsafe import escape
 from psycopg2 import Error
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, SUPERUSER_ID
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.models import TableSQL
@@ -1395,6 +1395,23 @@ class StockQuant(models.Model):
                   'location_id', 'package_id']
         return fields
 
+    def _get_inventory_move_name(self, qty, user=None):
+        """ Build the default reference for an inventory move created from this quant.
+
+        :param qty: quantity of the move, used to pick between "Confirmed" and "Updated"
+        :param user: `res.users` to mention in the name, defaults to the quant's assigned user
+        """
+        self.ensure_one()
+        if user is None:
+            user = self.user_id
+        if self.uom_id.is_zero(qty):
+            name = _('Product Quantity Confirmed')
+        else:
+            name = _('Product Quantity Updated')
+        if user and user.id != SUPERUSER_ID:
+            name += f' ({user.display_name})'
+        return name
+
     def _get_inventory_move_values(self, qty, location_id, location_dest_id, package_id=False, package_dest_id=False):
         """ Called when user manually set a new quantity (via `inventory_quantity`)
         just before creating the corresponding stock move.
@@ -1432,8 +1449,9 @@ class StockQuant(models.Model):
             })]
         }
         if self.env.context.get('inventory_name'):
-            res['inventory_name'] = self.env.context.get('inventory_name')
-
+            res['inventory_name'] = self.env.context['inventory_name']
+        else:
+            res['inventory_name'] = self._get_inventory_move_name(qty)
         return res
 
     def _set_view_context(self):
