@@ -1507,7 +1507,7 @@ class SaleOrder(models.Model):
             # Some rules may split their points per unit / money spent
             #  (i.e. gift cards 2x50$ must result in two 50$ codes)
             rule_points = []
-            program_result = result.setdefault(program, dict())
+            program_result = result.setdefault(program, {})
             for rule in program.rule_ids:
                 # prevent bottomless ewallet spending
                 if program.program_type == "ewallet" and not program.trigger_product_ids:
@@ -1561,7 +1561,11 @@ class SaleOrder(models.Model):
                                 or line.product_uom_qty <= 0
                             ):
                                 continue
-                            line_price_total = self._get_order_line_price(line, "price_total")
+                            line_price_total = self.currency_id._convert(
+                                self._get_order_line_price(line, "price_total"),
+                                program.currency_id,
+                                self.company_id,
+                            )
                             points_per_unit = float_round(
                                 (
                                     rule.reward_point_amount
@@ -1597,6 +1601,10 @@ class SaleOrder(models.Model):
                             else 0.0
                         )
 
+                    # Points are given per amount spent in the currency of the program
+                    amount_paid = self.currency_id._convert(
+                        amount_paid, program.currency_id, self.company_id
+                    )
                     points += float_round(
                         rule.reward_point_amount * amount_paid,
                         precision_digits=2,
