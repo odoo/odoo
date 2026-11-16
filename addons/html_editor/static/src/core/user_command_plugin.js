@@ -11,6 +11,8 @@ import { Plugin, shared } from "../plugin";
  * @property { String } [title]
  * @property { String } [description]
  * @property { string } [icon]
+ * @property { string } [hotkey] Shown in its toolbar button's tooltip, e.g. "control+k".
+ * Defaults to the hotkey of the command's shortcut.
  * @property { (selection: EditorSelection) => boolean  } [isAvailable]
  */
 
