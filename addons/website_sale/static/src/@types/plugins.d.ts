@@ -3,7 +3,6 @@ import { CheckoutPageOptionPlugin } from "../website_builder/checkout_page_optio
 import { DynamicSnippetProductsOptionPlugin } from "../website_builder/dynamic_snippet_products_option_plugin";
 import { ProductPageOptionPlugin } from "../website_builder/product_page_option_plugin";
 import { ProductsRibbonOptionPlugin } from "../website_builder/product_ribbon_options_plugin";
-import { ProductsItemOptionPlugin } from "../website_builder/products_item_option_plugin";
 
 declare module "plugins" {
     interface SharedMethods {
@@ -11,7 +10,6 @@ declare module "plugins" {
         checkoutPageOption: SharedOf<typeof CheckoutPageOptionPlugin>;
         dynamicSnippetProductsOption: SharedOf<typeof DynamicSnippetProductsOptionPlugin>;
         productPageOption: SharedOf<typeof ProductPageOptionPlugin>;
-        productsItemOptionPlugin: SharedOf<typeof ProductsItemOptionPlugin>;
         productsRibbonOptionPlugin: SharedOf<typeof ProductsRibbonOptionPlugin>;
     }
 }
