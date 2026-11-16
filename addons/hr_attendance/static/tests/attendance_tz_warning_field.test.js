@@ -55,8 +55,8 @@ test("warning with the employee's hours when the browser is in another timezone"
     await mountAttendance("America/New_York");
     expect(".o_attendance_tz_warning").toHaveCount(1);
     const text = queryOne(".o_attendance_tz_warning").textContent;
-    expect(text).toInclude("09:00:00");
-    expect(text).toInclude("17:00:00");
+    expect(text).toInclude("09:00:00 AM");
+    expect(text).toInclude("05:00:00 PM");
     expect(text).toInclude("America/New_York");
     expect(text).toInclude("You see the hours in Europe/Brussels.");
 });
