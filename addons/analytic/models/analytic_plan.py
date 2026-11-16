@@ -310,6 +310,11 @@ class AccountAnalyticPlan(models.Model):
         return self.env['ir.model.fields'].sudo().search(domain)
 
     def _sync_all_plan_column(self):
+        project_plan, _other_plans = self._get_all_plans()
+        if not project_plan:
+            # Install time: the plan being created will become the project plan,
+            # which uses `account_id`, so no dynamic column is needed.
+            return
         model_names = self.env.registry.descendants(['analytic.plan.fields.mixin'], '_inherit') - {'analytic.plan.fields.mixin'}
         for model in model_names:
             self._sync_plan_column(model)
