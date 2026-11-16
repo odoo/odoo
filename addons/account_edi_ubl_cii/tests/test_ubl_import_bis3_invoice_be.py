@@ -277,3 +277,33 @@ class TestUblImportBis3InvoiceBE(TestUblBis3Common, TestUblCiiBECommon):
             all(bill.invoice_line_ids.mapped('name')),
             "All invoice lines should have a name",
         )
+
+    def test_import_tax_split_allowance(self):
+        """Ensure a net-zero charge and allowance do not reduce imported VAT when goods use a separate tax at the same rate."""
+        service_tax = self.percent_tax(20, type_tax_use='purchase', sequence=1)
+        goods_tax = service_tax.copy({'name': 'Goods 20%', 'sequence': 2})
+
+        def predict_goods_tax(_self, collected_values):
+            for line_values in collected_values['lines_collected_values']:
+                line_values['predicted_vals'] = {'tax_ids': goods_tax}
+
+        self.patch(
+            self.env.registry['account.edi.xml.ubl_bis3'],
+            '_import_invoice_predict_values',
+            predict_goods_tax,
+        )
+        invoice = self._import_invoice_as_attachment_on(
+            test_name='test_import_tax_split_allowance',
+        )
+        goods_line = invoice.invoice_line_ids.filtered(lambda line: 'Tax split goods' in line.name)
+        self.assertEqual(goods_line.tax_ids, goods_tax)
+        self.assertEqual((invoice.invoice_line_ids - goods_line).tax_ids, service_tax)
+        self.assertRecordValues(invoice.line_ids.filtered('tax_line_id'), [{
+            'tax_line_id': goods_tax.id,
+            'amount_currency': 7.16,
+        }])
+        self.assertRecordValues(invoice, [{
+            'amount_untaxed': 35.79,
+            'amount_tax': 7.16,
+            'amount_total': 42.95,
+        }])
