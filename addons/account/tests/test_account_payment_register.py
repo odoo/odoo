@@ -1,14 +1,11 @@
-# -*- coding: utf-8 -*-
-from odoo.exceptions import UserError
-from odoo.tests import tagged, users
-from odoo import fields, Command
-from dateutil.relativedelta import relativedelta
 from itertools import product
 from unittest.mock import patch
 
-from odoo import fields, Command
+from dateutil.relativedelta import relativedelta
+
+from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import tagged, Form
+from odoo.tests import Form, tagged, users
 from odoo.tests.common import Like
 
 from odoo.addons.account.tests.common import AccountTestInvoicingWithBanksCommon
@@ -2434,3 +2431,15 @@ class TestAccountPaymentRegister(AccountTestInvoicingWithBanksCommon, PaymentCom
         ).create({})
 
         self.assertEqual(register_wizard.currency_id, self.company_data['currency'])
+
+    def test_register_payment_grouped_without_batch_payment_sequence(self):
+        self.out_invoice_1.company_id.batch_payment_sequence_id = False
+        active_ids = (self.out_invoice_1 + self.out_invoice_2).ids
+        payments = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=active_ids).create({
+            'group_payment': True,
+            'currency_id': self.other_currency.id,
+            'payment_method_line_id': self.inbound_payment_method_line.id,
+        })._create_payments()
+
+        self.assertRecordValues(payments, [{'memo': Like(f'GROUP/{self.current_year}/...')}])
+        self.assertTrue(self.out_invoice_1.company_id.batch_payment_sequence_id)
