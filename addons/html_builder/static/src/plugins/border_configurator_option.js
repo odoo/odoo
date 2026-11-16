@@ -1,12 +1,13 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { useDomState } from "@html_builder/core/utils";
-import { useProps, t } from "@odoo/owl";
+import { HighlightThemeRowPlugin } from "@html_builder/sidebar/highlight_theme_row_plugin";
+import { useProps, t, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
 const BORDER_RADIUS_OPTIONS = [
-    { label: _t("Small"), class: "rounded-1" },
-    { label: _t("Normal"), class: "rounded-2" },
-    { label: _t("Large"), class: "rounded-3" },
+    { label: _t("Small"), class: "rounded-1", variable: "border-radius-sm" },
+    { label: _t("Normal"), class: "rounded-2", variable: "border-radius" },
+    { label: _t("Large"), class: "rounded-3", variable: "border-radius-lg" },
 ];
 
 export class BorderConfigurator extends BaseOptionComponent {
@@ -25,6 +26,7 @@ export class BorderConfigurator extends BaseOptionComponent {
 
     setup() {
         super.setup();
+        this.highlightThemeRow = usePlugin(HighlightThemeRowPlugin);
         this.state = useDomState((editingElement) => ({
             hasBorder: this.hasBorder(editingElement),
         }));
@@ -48,6 +50,14 @@ export class BorderConfigurator extends BaseOptionComponent {
         });
         const values = (styleActionValue || "0").match(/\d+/g);
         return values.some((value) => parseInt(value) > 0);
+    }
+    getEditAction(variable) {
+        if (!this.highlightThemeRow.openThemeTab) {
+            return;
+        }
+        return {
+            onClick: () => this.highlightThemeRow.openThemeOption({ targetRowId: variable }),
+        };
     }
     shouldShowRadiusPresets() {
         return (
