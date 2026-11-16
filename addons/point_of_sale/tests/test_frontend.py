@@ -1974,9 +1974,8 @@ class TestUi(TestPointOfSaleHttpCommon):
             self.start_pos_tour('test_pricelists_in_pos')
 
         # Should load 7 different products, since 7 products were created
-        # The stack count is 14 since load_data is called by the frontend (loadNewProducts)
-        # and by the backend (notify_synchronisation) after the frontend dispatch its new data
-        self.assertEqual(load_data_from_pos_stats['count'], 14)
+        # The stack count is 7 since load_data is called by the frontend (loadNewProducts)
+        self.assertEqual(load_data_from_pos_stats['count'], 7)
 
         # Length of loaded pricelist items should correspond to the number of items linked
         # to the product template or product variant

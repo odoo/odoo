@@ -235,6 +235,16 @@ class PosConfig(models.Model):
     def notify_synchronisation(self, session_id, device_identifier, records={}):
         self._notify_synchronisation(session_id, device_identifier, records)
 
+    def _notify_other_devices(self, records=None):
+        """Notify the devices of the current session that ``records`` ({model: ids}) changed.
+
+        The device that made the request (``device_identifier`` in the context) is skipped.
+        Without records, the devices only re-read their open orders.
+        """
+        device_identifier = self.env.context.get('device_identifier', 0)
+        for config in self.filtered('current_session_id'):
+            config._notify_synchronisation(config.current_session_id.id, device_identifier, records or {})
+
     def _notify_synchronisation(self, session_id, device_identifier, records={}, deleted_record_ids=None):
         self.ensure_one()
         models = []
