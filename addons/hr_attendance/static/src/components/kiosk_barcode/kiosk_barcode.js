@@ -1,7 +1,6 @@
 import { proxy, t, useProps } from "@odoo/owl";
 import { BarcodeScanner } from "@barcodes/components/barcode_scanner";
 import { scanBarcode } from "@web/core/barcode/barcode_dialog";
-import { isDisplayStandalone } from "@web/core/browser/feature_detection";
 import { AttendanceVideoStream } from "@hr_attendance/components/attendance_video_stream/attendance_video_stream";
 
 export class KioskBarcodeScanner extends BarcodeScanner {
@@ -16,12 +15,11 @@ export class KioskBarcodeScanner extends BarcodeScanner {
         exposeCameraCapture: t.function(),
         fromTrialMode: t.boolean(),
         kioskMode: t.string(),
-        token: t.string(),
+        onIdentifyManually: t.function(),
     });
 
     setup() {
         super.setup();
-        this.isDisplayStandalone = isDisplayStandalone();
         this.scanBarcode = () => scanBarcode(this.env, this.facingMode);
         this.state = proxy({
             streamAvailable: null,
@@ -33,11 +31,6 @@ export class KioskBarcodeScanner extends BarcodeScanner {
             return "user";
         }
         return super.facingMode;
-    }
-
-    get installURL() {
-        const url = `hr_attendance/${this.kioskProps.token}`;
-        return `/scoped_app?app_id=hr_attendance&path=${encodeURIComponent(url)}`;
     }
 
     get showVideoStream() {
