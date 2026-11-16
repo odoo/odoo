@@ -1433,7 +1433,7 @@ class SaleOrder(models.Model):
             # Some rules may split their points per unit / money spent
             #  (i.e. gift cards 2x50$ must result in two 50$ codes)
             rule_points = []
-            program_result = result.setdefault(program, dict())
+            program_result = result.setdefault(program, {})
             for rule in program.rule_ids:
                 # prevent bottomless ewallet spending
                 if program.program_type == "ewallet" and not program.trigger_product_ids:
@@ -1481,7 +1481,11 @@ class SaleOrder(models.Model):
                                 or line.product_uom_qty <= 0
                             ):
                                 continue
-                            line_price_total = self._get_order_line_price(line, "price_total")
+                            line_price_total = self.currency_id._convert(
+                                self._get_order_line_price(line, "price_total"),
+                                program.currency_id,
+                                self.company_id,
+                            )
                             points_per_unit = float_round(
                                 (
                                     rule.reward_point_amount
@@ -1512,7 +1516,10 @@ class SaleOrder(models.Model):
                             continue
                         line_price_total = self._get_order_line_price(line, "price_total")
                         amount_paid += line_price_total if line.product_id in rule_products else 0.0
-
+                    # Points are given per amount spent in the currency of the program
+                    amount_paid = self.currency_id._convert(
+                        amount_paid, program.currency_id, self.company_id
+                    )
                     points += float_round(
                         rule.reward_point_amount * amount_paid,
                         precision_digits=2,
@@ -1528,7 +1535,8 @@ class SaleOrder(models.Model):
                     program_result["error"] = _("This program requires a code to be applied.")
                 elif not minimum_amount_matched:
                     program_result["error"] = _(
-                        "To take advantage of this offer, your order must include at least %(amount)s %(currency)s of the eligible products.",
+                        "To take advantage of this offer, your order must include at least"
+                        " %(amount)s %(currency)s of the eligible products.",
                         amount=min(program.rule_ids.mapped("minimum_amount")),
                         currency=program.currency_id.name,
                     )
