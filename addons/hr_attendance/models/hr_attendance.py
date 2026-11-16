@@ -1007,7 +1007,9 @@ class HrAttendance(models.Model):
         user (``group_hr_attendance_own``), in contract that day, and for the days expecting hours
         (``hr.employee._get_expected_attendances_batch``). The attendance starts and ends when the
         first expected shift of the day starts, so that it has no worked hours and its overtime is
-        the opposite of the expected hours of the day.
+        the opposite of the expected hours of the day. If an attendance of a previous day is still
+        ongoing then, it starts and ends at the check-out of that attendance instead, or is not
+        created if that attendance covers the rest of the day.
         """
         yesterday = fields.Date.today() - timedelta(days=1)
         lastcall = self.env.context.get('lastcall')
@@ -1040,7 +1042,7 @@ class HrAttendance(models.Model):
         )
 
         dummy = self.env['resource.calendar.attendance']
-        technical_attendances_vals = []
+        absences = []
         for employee in employees:
             version = employee.current_version_id
             for day in rrule(DAILY, dtstart=first_day, until=yesterday):
@@ -1055,15 +1057,36 @@ class HrAttendance(models.Model):
                 )])
                 if not shifts:
                     continue
-                shift_start = next(iter(shifts))[0].astimezone(UTC).replace(tzinfo=None)
-                technical_attendances_vals.append({
-                    'check_in': shift_start,
-                    'check_out': shift_start,
-                    'in_mode': 'technical',
-                    'out_mode': 'technical',
-                    'employee_id': employee.id,
-                    'state': 'validated',
-                })
+                absences.append((
+                    employee,
+                    next(iter(shifts))[0].astimezone(UTC).replace(tzinfo=None),
+                    datetime.combine(day + timedelta(days=1), time.min, tz).astimezone(UTC).replace(tzinfo=None),
+                ))
+
+        # the attendances of a previous day still ongoing when the absences would start, only for
+        # the absent employees
+        starts = [start for _employee, start, _day_end in absences]
+        ongoing_by_employee = self.env['hr.attendance'].search_fetch([
+            ('employee_id', 'in', [employee.id for employee, _start, _day_end in absences]),
+            ('state', '!=', 'refused'),
+            ('check_in', '<', max(starts, default=datetime.min)),
+            ('check_out', '>', min(starts, default=datetime.max)),
+        ], ['employee_id', 'check_in', 'check_out'], order='check_in').grouped('employee_id')
+        technical_attendances_vals = []
+        for employee, check_in, day_end in absences:
+            for attendance in ongoing_by_employee.get(employee, []):
+                if attendance.check_in <= check_in < attendance.check_out:
+                    check_in = attendance.check_out
+            if check_in >= day_end:
+                continue
+            technical_attendances_vals.append({
+                'check_in': check_in,
+                'check_out': check_in,
+                'in_mode': 'technical',
+                'out_mode': 'technical',
+                'employee_id': employee.id,
+                'state': 'validated',
+            })
 
         technical_attendances = self.create(technical_attendances_vals)
         body = self.env._('This attendance was automatically created to cover an unjustified absence on that day.')
