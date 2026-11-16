@@ -33,6 +33,10 @@ DEFAULT_PAYMENT_METHOD_CODES = {
     "vnptwallet",
     # SG
     "paynow",
+    # PH
+    "gcash",
+    "maya",
+    "qrph",
 }
 
 # FPX is an online payment method in Malaysia that allows customers to make payments directly from
@@ -97,6 +101,10 @@ PAYMENT_METHODS_MAPPING = {
     "vpb": "VPB_VIRTUAL_ACCOUNT",
     "woori": "WOORI_VIRTUAL_ACCOUNT",
     "bpi": "BPI_DIRECT_DEBIT",
+    "rcbc": "RCBC_DIRECT_DEBIT",
+    "unionbank": "UBP_DIRECT_DEBIT",
+    "robinsons_bills": "ROBINSONS_BILLS_PAYMENT",
+    "sm_bills": "SM_BILLS_PAYMENT",
     "card": "CARDS",
     "maya": "PAYMAYA",
     "wechat_pay": "WECHATPAY",
