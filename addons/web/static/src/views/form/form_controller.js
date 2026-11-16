@@ -441,6 +441,20 @@ export class FormController extends Component {
     }
 
     /**
+     * Close the dialog or go back if the root record is new (never saved,
+     * or reset if there is no record left to display).
+     */
+    async leaveForm() {
+        if (this.env.inDialog) {
+            this.skipSaveOnLeave = true;
+            await this.env.dialogData.close();
+        } else if (this.model.root.isNew) {
+            this.skipSaveOnLeave = true;
+            this.env.config.historyBack();
+        }
+    }
+
+    /**
      * onRecordSaved is a callBack that will be executed after the save
      * if it was done. It will therefore not be executed if the record
      * is invalid, if a server error is thrown, or if there are no
@@ -448,6 +462,12 @@ export class FormController extends Component {
      * @param {Record} record
      */
     async onRecordSaved(record, changes) {
+        // the record is no longer readable after the save and there's no next
+        // record to display: the root has been reset to a new record
+        if (record.isNew) {
+            await this.leaveForm();
+            return;
+        }
         if (this.duplicateId === record.id) {
             const translationChanges = {};
             for (const fieldName in changes) {
@@ -807,11 +827,7 @@ export class FormController extends Component {
         if (this.props.onDiscard) {
             this.props.onDiscard(this.model.root);
         }
-        if (this.env.inDialog) {
-            await this.env.dialogData.close();
-        } else if (this.model.root.isNew) {
-            this.env.config.historyBack();
-        }
+        await this.leaveForm();
     }
 
     get className() {
