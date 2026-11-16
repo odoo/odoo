@@ -150,7 +150,7 @@ export class FormatPlugin extends Plugin {
             // On macOS, ⌘ + Space opens Spotlight and never reaches the editor.
             ...(isMacOS() ? [] : [{ hotkey: "control+space", commandId: "removeFormat" }]),
         ],
-        toolbar_groups: withSequence(20, { id: "decoration" }),
+        toolbar_groups: withSequence(20, { id: "decoration", description: _t("Decoration") }),
         toolbar_items: [
             {
                 id: "bold",
