@@ -441,6 +441,19 @@ export class FormController extends Component {
     }
 
     /**
+     * Close the dialog or go back if the root record is new (never saved,
+     * or reset if there is no record left to display).
+     */
+    async leaveForm() {
+        this.skipSaveOnLeave = this.env.inDialog || this.model.root.isNew;
+        if (this.env.inDialog) {
+            await this.env.dialogData.close();
+        } else if (this.model.root.isNew) {
+            this.env.config.historyBack();
+        }
+    }
+
+    /**
      * onRecordSaved is a callBack that will be executed after the save
      * if it was done. It will therefore not be executed if the record
      * is invalid, if a server error is thrown, or if there are no
@@ -742,6 +755,7 @@ export class FormController extends Component {
     async beforeExecuteActionButton(clickParams) {
         const record = this.model.root;
         if (clickParams.special !== "cancel") {
+            const wasNew = record.isNew;
             let saved = false;
             if (clickParams.special === "save" && this.props.saveRecord) {
                 saved = await this.props.saveRecord(record, clickParams);
@@ -752,6 +766,11 @@ export class FormController extends Component {
             if (saved !== false) {
                 this.env.config.setDisplayName(this.displayName());
                 this.props.onSave(record, clickParams);
+            }
+            // an existing record becoming new means it's no longer readable after the
+            // save and there's no next record to display: the root has been reset
+            if (!saved && !wasNew && this.model.root.isNew) {
+                await this.leaveForm();
             }
             return saved;
         } else if (this.props.onDiscard) {
@@ -778,6 +797,7 @@ export class FormController extends Component {
 
     async save(params) {
         const record = this.model.root;
+        const wasNew = record.isNew;
         let saved = false;
         if (this.props.saveRecord) {
             saved = await this.props.saveRecord(record, params);
@@ -790,6 +810,11 @@ export class FormController extends Component {
         if (saved) {
             this.env.config.setDisplayName(this.displayName());
             this.props.onSave(record, params);
+        }
+        // an existing record becoming new means it's no longer readable after the
+        // save and there's no next record to display: the root has been reset
+        if (!saved && !wasNew && this.model.root.isNew) {
+            await this.leaveForm();
         }
         return saved;
     }
@@ -807,11 +832,7 @@ export class FormController extends Component {
         if (this.props.onDiscard) {
             this.props.onDiscard(this.model.root);
         }
-        if (this.env.inDialog) {
-            await this.env.dialogData.close();
-        } else if (this.model.root.isNew) {
-            this.env.config.historyBack();
-        }
+        await this.leaveForm();
     }
 
     get className() {
