@@ -19,6 +19,7 @@ class TestCIIFR(TestUBLCommon):
             'zip': "75000",
             'city': "Paris",
             'vat': 'FR05677404089',
+            'company_registry': False,
             'peppol_eas': '9957',
             'peppol_endpoint': 'FR05677404089',
             'country_id': cls.env.ref('base.fr').id,
@@ -35,6 +36,7 @@ class TestCIIFR(TestUBLCommon):
             'zip': "52330",
             'city': "Colombey-les-Deux-Églises",
             'vat': 'FR35562153452',
+            'company_registry': False,
             'peppol_eas': '9957',
             'peppol_endpoint': 'FR35562153452',
             'country_id': cls.env.ref('base.fr').id,
@@ -138,6 +140,12 @@ class TestCIIFR(TestUBLCommon):
         self.assertRecordValues(partner, [{
             'peppol_eas': '0225',
             'peppol_endpoint': '334175221',
+        }])
+
+        partner.siret = '73282932000074'
+        self.assertRecordValues(partner, [{
+            'peppol_eas': '0225',
+            'peppol_endpoint': '732829320',
         }])
 
     def test_export_pdf(self):
