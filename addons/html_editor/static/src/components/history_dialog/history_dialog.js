@@ -192,7 +192,7 @@ export class HistoryDialog extends Component {
                     [this.props.recordId],
                     [this.props.versionedFieldName]
                 );
-                if (!curentContent || !curentContent.length) {
+                if (!curentContent?.[0]?.[this.props.versionedFieldName]) {
                     return this.props.noContentHelper;
                 }
                 return this._removeExternalBlockHtml(
