@@ -44,7 +44,7 @@ test("in a list view", async () => {
     await contains(".o_data_cell").click();
     await editSelectMenu(".o_field_widget[name='country'] input", { value: "United States" });
     expect(".o_data_cell input").toHaveValue(
-        /United States\s+\([0-9]+\/[0-9]+\/[0-9]+ [0-9]+:[0-9]+:[0-9]+\)/
+        /United States\s+\([0-9]+\/[0-9]+\/[0-9]+ [0-9]+:[0-9]+:[0-9]+ [AP]M\)/
     );
     expect(".o_tz_warning").toHaveCount(1);
 });
@@ -65,7 +65,7 @@ test("in a form view", async () => {
     expect(".o_select_menu_item:contains(Belgium)").toHaveCount(1);
     await editSelectMenu(".o_field_widget[name='country'] input", { value: "United States" });
     expect(".o_field_widget[name='country'] input").toHaveValue(
-        /United States\s+\([0-9]+\/[0-9]+\/[0-9]+ [0-9]+:[0-9]+:[0-9]+\)/
+        /United States\s+\([0-9]+\/[0-9]+\/[0-9]+ [0-9]+:[0-9]+:[0-9]+ [AP]M\)/
     );
     expect(".o_tz_warning").toHaveCount(1);
 });

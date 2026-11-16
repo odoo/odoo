@@ -101,7 +101,7 @@ test("can translate a text node", async () => {
 
 test("[cache] write into the cache", async () => {
     patchWithCleanup(session, {
-        translation_hash: "ab5379cf", // hash of the translations served by the server
+        translation_hash: "542909b1", // hash of the translations served by the server
     });
     onRpc("/web/webclient/translations", (request) => {
         expect.step(`hash: ${new URL(request.url).searchParams.get("hash")}`);
@@ -119,13 +119,13 @@ test("[cache] write into the cache", async () => {
             decimal_point: ".",
             direction: "ltr",
             grouping: "[3,0]",
-            time_format: "%H:%M:%S",
+            time_format: "%I:%M:%S %p",
             thousands_sep: ",",
             week_start: 7,
         },
         modules: { web: { messages: [{ id: "Hello", string: "Bonjour" }] } },
         multi_lang: false,
-        hash: "ab5379cf",
+        hash: "542909b1",
     };
     const translationDB = new IndexedDB("localization");
 
@@ -137,7 +137,7 @@ test("[cache] write into the cache", async () => {
 
 test("[cache] read from cache, and don't wait to render", async () => {
     patchWithCleanup(session, {
-        translation_hash: "ab5379cf", // hash of the translations served by the server
+        translation_hash: "542909b1", // hash of the translations served by the server
     });
     const translationDB = new IndexedDB("localization");
     translationDB.write("/web/webclient/translations", '{"lang":"en"}', {
@@ -147,7 +147,7 @@ test("[cache] read from cache, and don't wait to render", async () => {
             decimal_point: ".",
             direction: "ltr",
             grouping: "[3,0]",
-            time_format: "%H:%M:%S",
+            time_format: "%I:%M:%S %p",
             thousands_sep: ",",
             week_start: 7,
         },
@@ -183,7 +183,7 @@ test("[cache] don't fetch if the cache is up to date with the session hash", asy
             decimal_point: ".",
             direction: "ltr",
             grouping: "[3,0]",
-            time_format: "%H:%M:%S",
+            time_format: "%I:%M:%S %p",
             thousands_sep: ",",
             week_start: 7,
         },
@@ -203,7 +203,7 @@ test("[cache] don't fetch if the cache is up to date with the session hash", asy
 
 test("[cache] update the cache if hash are different - template", async () => {
     patchWithCleanup(session, {
-        translation_hash: "ab5379cf", // hash of the translations served by the server
+        translation_hash: "542909b1", // hash of the translations served by the server
     });
     const translationDB = new IndexedDB("localization");
     translationDB.write("/web/webclient/translations", '{"lang":"en"}', {
@@ -213,7 +213,7 @@ test("[cache] update the cache if hash are different - template", async () => {
             decimal_point: ".",
             direction: "ltr",
             grouping: "[3,0]",
-            time_format: "%H:%M:%S",
+            time_format: "%I:%M:%S %p",
             thousands_sep: ",",
             week_start: 7,
         },
@@ -241,13 +241,13 @@ test("[cache] update the cache if hash are different - template", async () => {
             decimal_point: ".",
             direction: "ltr",
             grouping: "[3,0]",
-            time_format: "%H:%M:%S",
+            time_format: "%I:%M:%S %p",
             thousands_sep: ",",
             week_start: 7,
         },
         modules: { web: { messages: [{ id: "Hello", string: "Bonjour" }] } }, // value was updated in the cache
         multi_lang: false,
-        hash: "ab5379cf", // hash was updated in the cache
+        hash: "542909b1", // hash was updated in the cache
     };
     expect(translationDB.mockIndexedDB["/web/webclient/translations"]['{"lang":"en"}']).toEqual(
         expectedValue
@@ -265,7 +265,7 @@ test("[cache] update the cache if hash are different - template", async () => {
 
 test("[cache] update the cache if hash are different - js", async () => {
     patchWithCleanup(session, {
-        translation_hash: "5a528fc2", // hash of the translations served by the server
+        translation_hash: "d3971aa0", // hash of the translations served by the server
     });
     const translationDB = new IndexedDB("localization");
     translationDB.write("/web/webclient/translations", '{"lang":"en"}', {
@@ -275,7 +275,7 @@ test("[cache] update the cache if hash are different - js", async () => {
             decimal_point: ".",
             direction: "ltr",
             grouping: "[3,0]",
-            time_format: "%H:%M:%S",
+            time_format: "%I:%M:%S %p",
             thousands_sep: ",",
             week_start: 7,
         },
@@ -316,7 +316,7 @@ test("[cache] update the cache if hash are different - js", async () => {
             decimal_point: ".",
             direction: "ltr",
             grouping: "[3,0]",
-            time_format: "%H:%M:%S",
+            time_format: "%I:%M:%S %p",
             thousands_sep: ",",
             week_start: 7,
         },
@@ -326,7 +326,7 @@ test("[cache] update the cache if hash are different - js", async () => {
             },
         }, // value was updated in the cache
         multi_lang: false,
-        hash: "5a528fc2", // hash was updated in the cache
+        hash: "d3971aa0", // hash was updated in the cache
     };
     expect(translationDB.mockIndexedDB["/web/webclient/translations"]['{"lang":"en"}']).toEqual(
         expectedValue
