@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.ThemeCardOption">
+    <BuilderRow label.translate="Roundness">
+        <BuilderRange action="'customizeWebsiteVariable'" actionParam="'card-border-radius'" max="24" unit="'px'" saveUnit="'rem'" withNumberInput="true"/>
+        <!-- nullValue: 'NULL' overrides the theme value -->
+        <BuilderButton
+            t-if="this.state.customized['card-border-radius']"
+            action="'customizeWebsiteVariable'"
+            actionParam="{ mainParam: 'card-border-radius', nullValue: 'NULL' }"
+            className="'btn-danger-color-hover'"
+            icon="'close_small'"
+            title.translate="Reset to Global Roundness"
+        />
+    </BuilderRow>
+</t>
+
+</templates>
