@@ -1,10 +1,10 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { closeStream } from "@mail/utils/common/misc";
 
-import { Component, signal, t, useProps } from "@odoo/owl";
+import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { PermissionPromptDialog } from "@web/core/permission_prompt_dialog/permission_prompt_dialog";
 import { user } from "@web/core/user";
-import { useService } from "@web/core/utils/hooks";
 
 export class CallPermissionDialog extends Component {
     static components = { PermissionPromptDialog };
@@ -23,7 +23,7 @@ export class CallPermissionDialog extends Component {
         this.rootRef = signal();
         this.singleMediaElementRef = signal.ref(Element);
         this.userMediaElementRef = signal.ref(Element);
-        this.rtc = useService("discuss.rtc");
+        this.rtc = usePlugin(StorePlugin).rtc;
         this.lang = user.lang || document.documentElement.lang || "en-US";
         // Keep <usermedia> mounted if permissions change before its stream event fires.
         this.showUserMediaElement =

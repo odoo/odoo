@@ -11,7 +11,7 @@ const COMMON_RELEASE_TIMEOUT = 200;
 const EXT_ID = "mdiacebcbkmjjlpclnbcgiepgifcnpmg";
 
 export class PttExtensionPlugin extends Plugin {
-    /** @type {import("models").Rtc | undefined} set when the `discuss.rtc` service starts */
+    /** @type {import("models").Rtc | undefined} set by `RtcPlugin` */
     rtc;
     isEnabled = signal(false);
     voiceActivated = signal(false);

@@ -16,7 +16,7 @@ export class QuickVideoSettings extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.store = useService("mail.store");
-        this.rtc = useService("discuss.rtc");
+        this.rtc = this.store.rtc;
         this.dialog = usePlugin(DialogPlugin);
         this.isBrowserSafari = isBrowserSafari;
     }
