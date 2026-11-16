@@ -653,7 +653,45 @@ class MailMessage(models.Model):
             if not messages_to_check:
                 return accessible
 
+<<<<<<< 67aa3ac857289fcee54beb0f670fc009582a3158
         return accessible - self.browse(messages_to_check)
+||||||| b01925b11156578e9025952c2c6fce0227d3b7b8
+            # Recipients condition for create (message_follower_ids)
+            for model, docid_msgids in model_docid_msgids.items():
+                domain = [
+                    ('res_model', '=', model),
+                    ('res_id', 'in', list(docid_msgids)),
+                    ('partner_id', '=', self.env.user.partner_id.id),
+                ]
+                followers = self.env['mail.followers'].sudo().search_fetch(domain, ['res_id'])
+                for follower in followers:
+                    for mid in docid_msgids[follower.res_id]:
+                        messages_to_check.pop(mid)
+
+            if not messages_to_check:
+                return forbidden
+
+        forbidden += self.browse(messages_to_check)
+        return forbidden
+=======
+            # Recipients condition for create (message_follower_ids)
+            for model, docid_msgids in model_docid_msgids.items():
+                domain = [
+                    ('res_model', '=', model),
+                    ('res_id', 'in', list(docid_msgids)),
+                    ('partner_id', '=', self.env.user.partner_id.id),
+                ]
+                followers = self.env['mail.followers'].sudo().search_fetch(domain, ['res_id'])
+                for follower in followers:
+                    for mid in docid_msgids[follower.res_id]:
+                        messages_to_check.pop(mid, None)
+
+            if not messages_to_check:
+                return forbidden
+
+        forbidden += self.browse(messages_to_check)
+        return forbidden
+>>>>>>> b67afdf58fa7290e0659e2f847a8c5c5d759d03c
 
     def _make_access_error(self, operation: str) -> AccessError:
         return AccessError(_(
