@@ -749,6 +749,39 @@ class TestAbsenceDetectionCron(TransactionCase):
             "Cron must not create technical attendances for employees who already checked in",
         )
 
+    @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
+    def test_absence_after_attendance_ongoing_at_first_shift(self):
+        """An attendance of the previous day still ongoing when the first shift starts belongs to
+        that day: the employee is absent, from the check-out of that attendance. Not absent when
+        that attendance covers the rest of the day."""
+        night_employee = self.env['hr.employee'].create({
+            'name': 'Night Employee',
+            'tz': 'UTC',
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3000,
+            'work_entry_source': 'attendance',
+        })
+        self.env['hr.attendance'].create([{
+            'employee_id': self.absent_employee.id,
+            'check_in': datetime(2023, 12, 31, 22, 0),
+            'check_out': datetime(2024, 1, 1, 9, 0),
+        }, {
+            'employee_id': night_employee.id,
+            'check_in': datetime(2023, 12, 31, 22, 0),
+            'check_out': datetime(2024, 1, 2, 1, 0),
+        }])
+
+        self.env['hr.attendance']._cron_absence_detection()
+
+        self.assertRecordValues(self.absent_employee.attendance_ids.filtered(lambda a: a.in_mode == 'technical'), [{
+            'check_in': datetime(2024, 1, 1, 9, 0),
+            'check_out': datetime(2024, 1, 1, 9, 0),
+            'date': date(2024, 1, 1),
+            'overtime_hours': -8.0,
+        }])
+        self.assertEqual(night_employee.attendance_ids.mapped('in_mode'), ['manual'])
+
 
 @tagged('attendance_process')
 class TestAttendanceValidation(TransactionCase):
