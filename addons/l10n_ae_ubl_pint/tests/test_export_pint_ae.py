@@ -519,3 +519,35 @@ class TestExportPintAe(TestUblCiiCommon):
         invoice = self._create_final_invoice(sale_order, post=True)
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'global_discount')
+
+    def test_export_collapsing_section(self):
+        """ A collapsed section keeps one line per item classification: its goods and services lines,
+        sharing the same tax, are not merged (BTAE-13, BTAE-17).
+        """
+        invoice = self._create_invoice(
+            move_type='out_invoice',
+            partner_id=self.partner_ae,
+            invoice_line_ids=[
+                self._prepare_invoice_line(
+                    name="Section",
+                    display_type='line_section',
+                    collapse_composition=True,
+                ),
+                self._prepare_invoice_line(
+                    product_id=self.product_a,
+                    tax_ids=self.tax_sale_a,
+                    l10n_ae_item_type='G',
+                    l10n_ae_service_accounting_code=False,
+                ),
+                self._prepare_invoice_line(
+                    product_id=self.product_service,
+                    tax_ids=self.tax_sale_a,
+                    l10n_ae_item_type='S',
+                    l10n_ae_service_accounting_code='998596',
+                ),
+            ],
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'collapsing_section')
