@@ -72,8 +72,8 @@ Such a comment is one or two lines, says why, and describes the code as it is
 now. The rest goes where it is checked or found:
 
 - what the code does: a clearer name, or a smaller function;
-- why the code changed, the bug it fixes, the alternatives dropped: the commit
-  message, which `git blame` reaches from the line;
+- why the code changed and the bug it fixes: the commit message, which
+  `git blame` reaches from the line;
 - what a test expects: an assertion.
 
 ```python
