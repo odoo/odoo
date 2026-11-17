@@ -52,3 +52,17 @@ test("show warning when bus connection encounters issues", async () => {
     await expect.waitForSteps(["BUS:RECONNECT"]);
     await waitForNone(".o-bus-ConnectionAlert");
 });
+
+test("show warning when worker version is outdated", async () => {
+    addBusServiceListeners(["BUS:CONNECT", () => expect.step("BUS:CONNECT")]);
+    await start();
+    await openDiscuss();
+    await expect.waitForSteps(["BUS:CONNECT"]);
+    patch(console, { warn: (message) => expect.step(message) });
+    MockServer.env["bus.bus"]._simulateDisconnection(
+        WEBSOCKET_CLOSE_CODES.CLEAN,
+        "OUTDATED_VERSION"
+    );
+    await expect.waitForSteps(["Worker deactivated due to an outdated version."]);
+    await waitFor(".o-bus-ConnectionAlert:contains('reload the page to reconnect')");
+});
