@@ -180,7 +180,9 @@ class WebsiteMenu(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         self.env.transaction.invalidate_ormcache('templates')
-        return super().create(vals_list)
+        menus = super().create(vals_list)
+        self.env['website'].invalidate_model(['menu_id'])
+        return menus
 
     def _load_records(self, data_list, update=False):
         menus = super()._load_records(data_list, update)
@@ -235,6 +237,7 @@ class WebsiteMenu(models.Model):
         if any(self._ids):
             self.env.transaction.invalidate_ormcache('templates')
         res = super().write(vals)
+        self.env['website'].invalidate_model(['menu_id'])
         if 'group_ids' in vals and not self.env.context.get("adding_designer_group_to_menu"):
             self.filtered("group_ids").with_context(
                 adding_designer_group_to_menu=True
@@ -249,7 +252,9 @@ class WebsiteMenu(models.Model):
             for id in external_ids:
                 if copy := self.env.ref(website._website_xmlid(id), raise_if_not_found=False):
                     copies_to_remove += copy
-        return super(WebsiteMenu, self + copies_to_remove).unlink()
+        res = super(WebsiteMenu, self + copies_to_remove).unlink()
+        self.env['website'].invalidate_model(['menu_id'])
+        return res
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_master_tags(self):
