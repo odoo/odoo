@@ -21,10 +21,12 @@ class EventRegistration(models.Model):
                     registration.state = 'cancel'
                 elif float_is_zero(registration.pos_order_id.amount_total, precision_rounding=registration.pos_order_id.currency_id.rounding):
                     registration.sale_status = 'free'
-                    registration.state = 'open'
+                    if registration.state != 'cancel':
+                        registration.state = 'open'  # noqa: OLS03019
                 else:
                     registration.sale_status = 'sold'
-                    registration.state = 'open'
+                    if registration.state != 'cancel':
+                        registration.state = 'open'  # noqa: OLS03019
 
         super()._compute_registration_status()
 
