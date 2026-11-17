@@ -1555,6 +1555,8 @@ class AccountEdiCii(models.AbstractModel):
         self._import_invoice_post_processing(collected_values)
 
     def _cii_import_invoice(self, invoice, file_data, new=False):
+        if invoice.invoice_line_ids:
+            return invoice._reason_cannot_decode_has_invoice_lines()
 
         collected_values = self._import_cii_init_collected_values(invoice, file_data)
 
