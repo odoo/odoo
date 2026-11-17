@@ -16,6 +16,25 @@ class TestMenu(common.TransactionCase):
         super(TestMenu, self).setUp()
         self.nb_website = self.env['website'].search_count([])
 
+    def test_root_menu_updates(self):
+        self.env.user.group_ids += self.env.ref('website.group_multi_website')
+        website = self.env['website'].create({'name': 'New website'})
+        root = website.menu_id
+        self.assertTrue(root)
+
+        other_root = self.env['website.menu'].create({
+            'name': 'Other root',
+            'website_id': website.id,
+            'sequence': root.sequence - 1,
+        })
+        self.assertEqual(website.menu_id, other_root)
+
+        other_root.sequence = root.sequence + 1
+        self.assertEqual(website.menu_id, root)
+
+        root.unlink()
+        self.assertEqual(website.menu_id, other_root)
+
     def test_01_menu_got_duplicated(self):
         Menu = self.env['website.menu']
         total_menu_items = Menu.search_count([])
