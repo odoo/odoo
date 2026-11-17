@@ -280,6 +280,9 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         collected_values['customer_values']['siret'] = collected_values['tree'].findtext(
             f"./{{*}}{party_tag}/{{*}}Party/{{*}}PartyIdentification/{{*}}ID[@schemeID='0009']"
         )
+        collected_values['customer_values']['siren'] = (collected_values['tree'].findtext(
+            f"./{{*}}{party_tag}/{{*}}Party/{{*}}PartyLegalEntity/{{*}}CompanyID[@schemeID='0002']"
+        ) or '').strip()
 
         # The sender identifier of the envelope is the one to use to send responses back, unlike the endpoint
         # in the document (which may be a SIREN/SIRET). It is used to check the endpoint of the retrieved partner.
