@@ -156,6 +156,7 @@ class WebsiteMenu(models.Model):
                 if default_menu and vals.get('parent_id') == default_menu.id:
                     new_menu = super().create(vals)
                 menus |= new_menu
+        self.env['website'].invalidate_model(['menu_id'])
         # Only one record per vals is returned but multiple could have been created
         return menus
 
@@ -163,6 +164,7 @@ class WebsiteMenu(models.Model):
         if any(self._ids):
             self.env.transaction.invalidate_ormcache('templates')
         res = super().write(vals)
+        self.env['website'].invalidate_model(['menu_id'])
         if 'group_ids' in vals and not self.env.context.get("adding_designer_group_to_menu"):
             self.filtered("group_ids").with_context(
                 adding_designer_group_to_menu=True
@@ -182,7 +184,9 @@ class WebsiteMenu(models.Model):
                                                                 ('website_id', '!=', False),
                                                                 ('parent_id', 'child_of', website_main_menus.ids),
                                                                 ('id', 'not in', default_menus.ids)])
-        return super(WebsiteMenu, menus_to_remove).unlink()
+        res = super(WebsiteMenu, menus_to_remove).unlink()
+        self.env['website'].invalidate_model(['menu_id'])
+        return res
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_master_tags(self):
