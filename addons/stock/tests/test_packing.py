@@ -2373,6 +2373,7 @@ class TestPackagePropagation(TestPackingCommon):
             {'result_package_id': package.id},
             {'result_package_id': package.id},
         ])
+<<<<<<< 3b950ea766b67d52961f4e861888e3c5da8790ae
 
     def test_package_computed_volume(self):
         """ Checks that the package volume is correctly computed based on its type dimensions if a type
@@ -2581,3 +2582,16 @@ class TestPackagePropagation(TestPackingCommon):
         # check that picking shipping_volume is considering productA on the first package (not all its quant_ids)
         # as productA is the one in the picking + the volume of the second package (volume is now based on the package_type)
         self.assertEqual(delivery.shipping_volume, 2 + 42)
+||||||| 0b0201b53e7712a10a4ccc8def060a892ab10f14
+=======
+
+    def test_create_package_type_as_stock_manager(self):
+        """Check that a stock manager without settings rights can create a package type and change its prefix."""
+        package_type = self.env['stock.package.type'].create({
+            'name': 'Custom Box',
+            'sequence_code': 'CBOX',
+        })
+        self.assertRecordValues(package_type.sequence_id, [{'code': 'CBOX', 'prefix': 'CBOX'}])
+        package_type.sequence_code = 'CUSTBOX'
+        self.assertRecordValues(package_type.sequence_id, [{'code': 'CUSTBOX', 'prefix': 'CUSTBOX'}])
+>>>>>>> e6feb90e83b7cf334e3971088e3579f6788bec74
