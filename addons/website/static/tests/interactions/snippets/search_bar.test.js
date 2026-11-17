@@ -79,6 +79,15 @@ function supportAutocomplete() {
     });
 }
 
+// Types the term supportAutocomplete answers, and waits for the debounced search.
+async function searchXyz() {
+    await click("form input[type=search]");
+    await press("x");
+    await press("y");
+    await press("z");
+    await advanceTime(400);
+}
+
 test("searchbar triggers a search when text is entered", async () => {
     supportAutocomplete();
     const { core } = await startInteractions(searchTemplate);
@@ -91,6 +100,27 @@ test("searchbar triggers a search when text is entered", async () => {
     await press("z");
     await advanceTime(400);
     expect(queryAll("form .o_search_result_item")).toHaveLength(3);
+});
+
+test("searchbar whose icon was deleted still triggers a search", async () => {
+    supportAutocomplete();
+    await startInteractions(searchTemplate.replace(`<i class="oi oi-search"></i>`, ""));
+    await searchXyz();
+    expect(queryAll("form .o_search_result_item")).toHaveLength(3);
+});
+
+test("searchbar hides every element of its button during a search", async () => {
+    supportAutocomplete();
+    await startInteractions(
+        searchTemplate.replace(
+            `<i class="oi oi-search"></i>`,
+            `<strong>Go</strong><span class="fa fa-compass"></span>`
+        )
+    );
+    await searchXyz();
+    expect(queryAll("form .o_search_result_item")).toHaveLength(3);
+    expect("form .oe_search_button strong").toHaveClass("d-none");
+    expect("form .oe_search_button .fa-compass").toHaveClass("d-none");
 });
 
 test("searchbar selects first result on cursor down", async () => {
