@@ -8,11 +8,14 @@ import { BackgroundShapeOptionPlugin } from "@html_builder/plugins/background_op
 import { unformat } from "@html_editor/../tests/_helpers/format";
 import { setContent } from "@html_editor/../tests/_helpers/selection";
 import { insertText } from "@html_editor/../tests/_helpers/user_actions";
-import { LocalOverlayContainer } from "@html_editor/local_overlay_container";
+import {
+    LocalOverlayContainer,
+    LocalOverlayContainerPlugin,
+} from "@html_editor/local_overlay_container";
 import { Plugin } from "@html_editor/plugin";
 import { after, click, queryAll, queryFirst } from "@odoo/hoot";
 import { advanceTime, animationFrame, queryOne, tick, waitFor, waitForNone } from "@odoo/hoot-dom";
-import { Component, onMounted, proxy, signal, t, useProps, xml } from "@odoo/owl";
+import { Component, onMounted, providePlugins, proxy, signal, t, useProps, xml } from "@odoo/owl";
 import {
     contains,
     defineModels,
@@ -119,7 +122,7 @@ class BuilderContainer extends Component {
                     </div>
                 </div>
             </div>
-            <LocalOverlayContainer localOverlay="this.overlayRef" identifier="this.localOverlayContainerKey"/>
+            <LocalOverlayContainer/>
             <div t-if="this.state.isEditing" t-att-class="{'o_builder_sidebar_open': this.state.isEditing and this.state.showSidebar}" class="o_website_builder_sidebar border-start border-dark">
                 <Builder t-props="this.getBuilderProps()"/>
             </div>
@@ -139,10 +142,9 @@ class BuilderContainer extends Component {
     containerRef = signal.ref();
     websitePreviewRef = signal.ref();
     iframeRef = signal.ref();
-    overlayRef = signal.ref();
-    localOverlayContainerKey = uniqueId("test");
 
     setup() {
+        providePlugins([LocalOverlayContainerPlugin]);
         this.state = proxy({ isMobile: false, isEditing: false, showSidebar: true });
         const originalIframeLoaded = new Promise((resolve) => {
             this._originalIframeLoadedResolve = resolve;
@@ -173,14 +175,12 @@ class BuilderContainer extends Component {
 
     getBuilderProps() {
         return {
-            localOverlayContainerKey: this.localOverlayContainerKey,
             onEditorLoad: this.props.onEditorLoad,
             closeEditor: () => {},
             snippetsName: "",
             toggleMobile: () => {
                 this.state.isMobile = !this.state.isMobile;
             },
-            overlayRef: this.overlayRef,
             editableSelector: this.props.editableSelector,
             iframeLoaded: this.iframeLoaded,
             isMobile: this.state.isMobile,

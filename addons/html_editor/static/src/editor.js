@@ -33,7 +33,6 @@ import { sortPlugins } from "@html_editor/plugin_utils";
  * @property { string[] } [baseContainers]
  * @property { PluginConstructor[] } [Plugins]
  * @property { string[] } [classList]
- * @property { Object } [localOverlayContainers]
  * @property { Object } [embeddedComponentInfo]
  * @property { Object } [resources]
  * @property { string } [direction="ltr"]

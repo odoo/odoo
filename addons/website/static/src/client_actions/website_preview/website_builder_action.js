@@ -1,4 +1,7 @@
-import { LocalOverlayContainer } from "@html_editor/local_overlay_container";
+import {
+    LocalOverlayContainer,
+    LocalOverlayContainerPlugin,
+} from "@html_editor/local_overlay_container";
 import {
     Component,
     immediateEffect,
@@ -7,6 +10,7 @@ import {
     onWillDestroy,
     onWillStart,
     onWillUnmount,
+    providePlugins,
     proxy,
     signal,
     useEffect,
@@ -28,7 +32,6 @@ import { post } from "@web/core/network/http_service";
 import { rpc, RPCError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
-import { uniqueId } from "@web/core/utils/functions";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { renderToElement } from "@web/core/utils/render";
 import { getScrollingElement } from "@web/core/utils/scrolling";
@@ -119,8 +122,7 @@ export class WebsiteBuilderClientAction extends Component {
         });
         onWillDestroy(disposeToggleMobileEffect);
 
-        this.overlayRef = signal.ref();
-        this.localOverlayContainerKey = uniqueId("website");
+        providePlugins([LocalOverlayContainerPlugin]);
         this.websitePreviewRef = signal.ref();
         this.iframeContainerRef = signal.ref();
 
@@ -267,7 +269,6 @@ export class WebsiteBuilderClientAction extends Component {
             snippetsName: this.snippetsTemplate,
             toggleMobile: this.toggleMobile.bind(this),
             installSnippetModule: this.installSnippetModule.bind(this),
-            overlayRef: this.overlayRef,
             iframeLoaded: iframeLoaded,
             isMobile: this.websiteContext.isMobile,
             initialTab: this.reloadContext?.initialTab,
@@ -286,7 +287,6 @@ export class WebsiteBuilderClientAction extends Component {
                     },
                 },
             },
-            localOverlayContainerKey: this.localOverlayContainerKey,
         };
         return { translation: this.translation, builderProps };
     }

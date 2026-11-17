@@ -1,9 +1,16 @@
-import { Component, onMounted, onWillDestroy, signal, t, useProps } from "@odoo/owl";
-import { uniqueId } from "@web/core/utils/functions";
+import {
+    Component,
+    onMounted,
+    onWillDestroy,
+    providePlugins,
+    signal,
+    t,
+    useProps,
+} from "@odoo/owl";
 import { useSpellCheck } from "@web/core/utils/hooks";
 import { render } from "@web/owl2/utils";
 import { useEditor } from "./editor";
-import { LocalOverlayContainer } from "./local_overlay_container";
+import { LocalOverlayContainer, LocalOverlayContainerPlugin } from "./local_overlay_container";
 import { Toolbar } from "./main/toolbar/toolbar";
 
 /**
@@ -43,8 +50,7 @@ export class Wysiwyg extends Component {
     contentRef = signal.ref();
 
     setup() {
-        this.overlayRef = signal.ref();
-        this.localOverlayContainerKey = uniqueId("wysiwyg");
+        providePlugins([LocalOverlayContainerPlugin]);
         this.editor = this.props.editor;
         const config = this.getEditorConfig();
         this.editor = useEditor(config);
@@ -95,12 +101,6 @@ export class Wysiwyg extends Component {
     }
 
     getEditorConfig() {
-        return {
-            ...this.props.config,
-            localOverlayContainers: {
-                key: this.localOverlayContainerKey,
-                ref: this.overlayRef,
-            },
-        };
+        return { ...this.props.config };
     }
 }
