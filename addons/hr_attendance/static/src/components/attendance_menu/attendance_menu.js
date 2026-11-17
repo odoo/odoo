@@ -92,9 +92,17 @@ export class ActivityMenu extends Component {
         this._searchReadEmployeeFill(employee);
     }
 
+<<<<<<< 4d597fa2ea7f35c873e0d64052651abde354460d
     _searchReadEmployeeFill(employee) {
         this.state.employee = employee || null;
         if (!employee?.id) {
+||||||| 777882c881c13dd910b450f0759cd7a4d81e513d
+    _searchReadEmployeeFill() {
+        if (!this.employee?.id) {
+=======
+    _searchReadEmployeeFill() {
+        if (!this.employee?.id && !this.employee?.display_systray) {
+>>>>>>> 6ec66727b86e9db2375287ee68f05c536e7b7042
             this.state.isDisplayed = false;
             this.state.attendances = [];
             this.state.activeAttendance = null;
