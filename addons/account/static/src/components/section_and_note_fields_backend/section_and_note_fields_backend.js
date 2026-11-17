@@ -91,6 +91,7 @@ export class SectionAndNoteListRenderer extends ListRenderer {
         this.priceColumns = [...this.props.aggregatedFields, "price_unit"];
         // invisible/readonly fields to force copy when duplicating a section
         this.copyFields = [
+            "account_id",
             "display_type",
             "collapse_composition",
             "collapse_prices",
