@@ -128,16 +128,6 @@ export class TranslationPlugin extends Plugin {
                 translatedEl.setAttribute("type", "text");
             }
         }
-
-        // On Firefox, the caret cannot be placed inside the editable content
-        // of a non-editable link, as the browser waits for a possible drag of
-        // the link instead.
-        for (const editableEl of this.editableEls) {
-            const linkEl = editableEl.parentElement.closest("a[href]");
-            if (linkEl && !linkEl.isContentEditable && !linkEl.hasAttribute("draggable")) {
-                linkEl.setAttribute("draggable", "false");
-            }
-        }
     }
     /**
      * Creates a map that links html elements to their attributes to translate.
