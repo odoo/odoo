@@ -72,9 +72,9 @@ Key Features
             'event/static/src/js/tours/**/*',
         ],
         'web.report_assets_common': [
-            '/event/static/src/scss/event_badge_report.scss',
-            '/event/static/src/scss/event_full_page_ticket_report.scss',
-            '/event/static/src/scss/event_full_page_ticket_responsive_html_report.scss',
+            '/event/static/src/scss/event_badge_report.css',
+            '/event/static/src/scss/event_full_page_ticket_report.css',
+            '/event/static/src/scss/event_full_page_ticket_responsive_html_report.css',
         ],
         'web.report_assets_pdf': [
             '/event/static/src/scss/event_full_page_ticket_report_pdf.css',

@@ -107,7 +107,7 @@
         'web.report_assets_common': [
             'stock/static/src/scss/report_stock_reception_labels.css',
             'stock/static/src/scss/report_stock_rule.scss',
-            'stock/static/src/scss/report_stockpicking_operations.scss',
+            'stock/static/src/scss/report_stockpicking_operations.css',
         ],
         'web.assets_backend': [
             'stock/static/src/**/*.js',
