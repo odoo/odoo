@@ -5,17 +5,7 @@
             <span t-if="report_type == 'pdf' and additional_footer_text" class="text-muted mb-1" t-out="additional_footer_text"/>
         </xpath>
     </template>
-    <template id="l10n_sa_external_layout_standard" inherit_id="web.external_layout_standard">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
-        </xpath>
-    </template>
     <template id="l10n_sa_external_layout_folder" inherit_id="web.external_layout_folder">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
-        </xpath>
         <t t-set="header_shape_height" position="after">
             <t
                 t-set="l10n_sa_invoice"
@@ -26,42 +16,6 @@
         <xpath expr="//div[@data-report-margin-top]" position="attributes">
             <attribute name="t-att-data-report-margin-top">l10n_sa_invoice and 69 or 48</attribute>
             <attribute name="t-att-data-report-header-spacing">l10n_sa_invoice and 69 or 48</attribute>
-        </xpath>
-    </template>
-    <template id="l10n_sa_external_layout_wave" inherit_id="web.external_layout_wave">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
-        </xpath>
-    </template>
-    <template id="l10n_sa_external_layout_bubble" inherit_id="web.external_layout_bubble">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
-        </xpath>
-    </template>
-    <template id="l10n_sa_external_layout_center" inherit_id="web.external_layout_center">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
-        </xpath>
-    </template>
-    <template id="l10n_sa_external_layout_dual" inherit_id="web.external_layout_dual">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
-        </xpath>
-    </template>
-    <template id="l10n_sa_external_layout_lines" inherit_id="web.external_layout_lines">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
-        </xpath>
-    </template>
-    <template id="l10n_sa_external_layout_compact" inherit_id="web.external_layout_compact">
-        <!-- support for custom header -->
-        <xpath expr="//img" position="after">
-            <t t-if="custom_header_sa" t-out="custom_header_sa"/>
         </xpath>
     </template>
 </odoo>
