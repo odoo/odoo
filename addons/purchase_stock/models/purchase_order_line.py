@@ -388,10 +388,11 @@ class PurchaseOrderLine(models.Model):
             and values['orderpoint_id'].create_uid.id == SUPERUSER_ID
             and values['orderpoint_id'].trigger == 'manual'
         )
+        orderpoint_only = values['orderpoint_id'] and not values['move_dest_ids']
         lines = self.filtered(
             lambda l: l.propagate_cancel == values['propagate_cancel']
-            and (l.orderpoint_id in [values['orderpoint_id'], False] if values['orderpoint_id']
-            and not values['move_dest_ids'] and not has_temp_manual_orderpoint else True)
+            and (has_temp_manual_orderpoint or l.orderpoint_id in [values['orderpoint_id'], False] if orderpoint_only
+            else not (l.orderpoint_id and not l.move_dest_ids))
             and (l.product_uom_id == product_uom if values.get('force_uom') else True)
         )
 
