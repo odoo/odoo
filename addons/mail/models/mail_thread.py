@@ -4486,15 +4486,24 @@ class MailThread(models.AbstractModel):
     def _notify_thread_with_out_of_office_get_additional_users(self, message, recipients_data, ooo_author, msg_vals=False):
         """ Fetch additional users which should send their OOO message.
         This includes users that are not directly pinged by message but
-        are important for functional flows :
+        are important for functional flows, if notified of the message :
 
           - record responsible
-          - parent message author (if internal user)
+          - parent message author (if internal user and explicitly replied to)
         """
-        pids = [r['id'] for r in recipients_data if r['id']]
+        notified_pids = [r['id'] for r in recipients_data if r['id']]
         additional_users_su = self.env['res.users'].sudo()
         if self and 'user_id' in self:
-            additional_users_su += self.user_id.sudo().filtered(lambda u: u.partner_id != ooo_author)
+            additional_users_su += self.user_id.sudo().filtered(
+                lambda u: u.partner_id != ooo_author and u.partner_id.id in notified_pids
+            )
+
+        # On flat threads, chatter posts never set the parent. It is computed
+        # from the last discussion or email message (if found, otherwise last message).
+        # Incoming emails take it from their headers (computed only if not a reply).
+        message_type = msg_vals['message_type'] if 'message_type' in (msg_vals or {}) else message.message_type
+        if self._mail_flat_thread and message_type != 'email':
+            return additional_users_su
 
         parent_msg = self.env['mail.message'].sudo()
         if (msg_vals or {}).get('parent_id'):
@@ -4502,7 +4511,7 @@ class MailThread(models.AbstractModel):
         elif 'parent_id' not in (msg_vals or {}):
             parent_msg = message.parent_id
         parent_author = parent_msg.author_id if parent_msg.author_id.active else self.env['res.partner']
-        if parent_author and parent_author.id not in pids and parent_author != ooo_author and not parent_msg.author_id.partner_share:
+        if parent_author and parent_author.id in notified_pids and parent_author != ooo_author and not parent_msg.author_id.partner_share:
             additional_users_su |= parent_msg.author_id.main_user_id
         return additional_users_su
 
