@@ -782,7 +782,7 @@ class PosSession(models.Model):
         signed_amount = amount * sign
         # partner_id is the cashier, not the counterpart of the cash move
         cash_pm._create_payment_line(
-            self,
+            self._get_cash_move_session(),
             signed_amount,
             cash_pm.journal_id.suspense_account_id,
             message,
@@ -812,6 +812,16 @@ class PosSession(models.Model):
             invoice_list.append(invoice)
 
         return invoice_list
+
+    def _get_cash_move_session(self):
+        self.ensure_one()
+        if self.state not in ('closing_control', 'closed'):
+            return self
+        open_session = self.search([
+            ('state', '=', 'opened'),
+            ('config_id', '=', self.config_id.id),
+        ], limit=1)
+        return open_session or self
 
     def _get_total_invoice(self):
         amount = 0
