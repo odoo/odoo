@@ -17,6 +17,7 @@ class EventRegistration(models.Model):
 
     @api.depends('pos_order_id.state', 'pos_order_id.currency_id', 'pos_order_id.amount_total')
     def _compute_registration_status(self):
+<<<<<<< 7dca6d506b8f32628f0539836e4534ba10ac40f5
         for registration in self.filtered("pos_order_id.id"):
             if registration.pos_order_id.state == 'cancel':
                 registration.state = 'cancel'
@@ -26,6 +27,31 @@ class EventRegistration(models.Model):
             else:
                 registration.sale_status = 'sold'
                 registration.state = 'open'
+||||||| 864a830e84bc67bcb25171336cadf6e0dab8b3ea
+        if self.pos_order_id:
+            for registration in self:
+                if registration.pos_order_id.state == 'cancel':
+                    registration.state = 'cancel'
+                elif float_is_zero(registration.pos_order_id.amount_total, precision_rounding=registration.pos_order_id.currency_id.rounding):
+                    registration.sale_status = 'free'
+                    registration.state = 'open'
+                else:
+                    registration.sale_status = 'sold'
+                    registration.state = 'open'
+=======
+        if self.pos_order_id:
+            for registration in self:
+                if registration.pos_order_id.state == 'cancel':
+                    registration.state = 'cancel'
+                elif float_is_zero(registration.pos_order_id.amount_total, precision_rounding=registration.pos_order_id.currency_id.rounding):
+                    registration.sale_status = 'free'
+                    if registration.state != 'cancel':
+                        registration.state = 'open'  # noqa: OLS03019
+                else:
+                    registration.sale_status = 'sold'
+                    if registration.state != 'cancel':
+                        registration.state = 'open'  # noqa: OLS03019
+>>>>>>> 1e7d4f02721a4c0981139900eabc1336a54b34b6
 
         super()._compute_registration_status()
 
