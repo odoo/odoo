@@ -149,10 +149,6 @@ class AccountMove(models.Model):
 
         return super()._get_import_file_type(file_data)
 
-    def _get_ubl_cii_importable_models(self):
-        # EXTENDS 'account_edi_ubl_cii'
-        return [*super()._get_ubl_cii_importable_models(), 'account.edi.xml.pint_ae']
-
     def _l10n_ae_pint_get_errors(self):
         """ The PINT AE rules on the invoice's own data.
 
