@@ -124,19 +124,25 @@ class WebsiteMenu(models.Model):
                   Be careful to return correct record for ir.model.data xml_id in case
                   of default main menus creation.
         '''
+        def create_menus(values):
+            menus = super(WebsiteMenu, self).create(values)
+            # Later entries can read menu_id to choose their parent.
+            self.env['website'].invalidate_model(['menu_id'])
+            return menus
+
         self.env.transaction.invalidate_ormcache('templates')
         # Only used when creating website_data.xml default menu
         menus = self.env['website.menu']
         for vals in vals_list:
             if vals.get('url') == '/default-main-menu':
-                menus |= super().create(vals)
+                menus |= create_menus(vals)
                 continue
             if 'website_id' in vals:
-                menus |= super().create(vals)
+                menus |= create_menus(vals)
                 continue
             elif self.env.context.get('website_id'):
                 vals['website_id'] = self.env.context.get('website_id')
-                menus |= super().create(vals)
+                menus |= create_menus(vals)
                 continue
             else:
                 # if creating a default menu, we should also save it as such
@@ -152,9 +158,9 @@ class WebsiteMenu(models.Model):
                         'website_id': website.id,
                         'parent_id': parent_id,
                     })
-                new_menu = super().create(w_vals)[-1:]  # take the last record
+                new_menu = create_menus(w_vals)[-1:]  # take the last record
                 if default_menu and vals.get('parent_id') == default_menu.id:
-                    new_menu = super().create(vals)
+                    new_menu = create_menus(vals)
                 menus |= new_menu
         # Only one record per vals is returned but multiple could have been created
         return menus
@@ -163,6 +169,7 @@ class WebsiteMenu(models.Model):
         if any(self._ids):
             self.env.transaction.invalidate_ormcache('templates')
         res = super().write(vals)
+        self.env['website'].invalidate_model(['menu_id'])
         if 'group_ids' in vals and not self.env.context.get("adding_designer_group_to_menu"):
             self.filtered("group_ids").with_context(
                 adding_designer_group_to_menu=True
