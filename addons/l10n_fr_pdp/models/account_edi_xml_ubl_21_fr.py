@@ -281,6 +281,15 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
             f"./{{*}}{party_tag}/{{*}}Party/{{*}}PartyIdentification/{{*}}ID[@schemeID='0009']"
         )
 
+        # The address of the seller may be the one of its platform (XP Z12-014, annexe A, 1.4.2), not the actual legal entity.
+        customer_values = collected_values['customer_values']
+        endpoint = customer_values.get('peppol_endpoint')
+        siren = (collected_values['tree'].findtext(
+            f"./{{*}}{party_tag}/{{*}}Party/{{*}}PartyLegalEntity/{{*}}CompanyID[@schemeID='0002']"
+        ) or '').strip()
+        if siren and endpoint and customer_values.get('peppol_eas') == '0225' and not endpoint.startswith(siren):
+            customer_values['peppol_endpoint'] = siren
+
         # The sender identifier of the envelope is the one to use to send responses back, unlike the endpoint
         # in the document (which may be a SIREN/SIRET). It is used to check the endpoint of the retrieved partner.
         if sender_identifier := collected_values['file_data'].get('peppol_sender_identifier'):
