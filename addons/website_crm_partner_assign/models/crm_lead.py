@@ -25,6 +25,12 @@ class CrmLead(models.Model):
         'Partner Assignment Date', compute='_compute_date_partner_assign',
         copy=True, readonly=False, store=True,
         help="Last date this case was forwarded/assigned to a partner")
+    website_url = fields.Char('Website URL', compute='_compute_website_url')
+
+    @api.depends('type')
+    def _compute_website_url(self):
+        for lead in self:
+            lead.website_url = '/my/%s/%s' % ('opportunity' if lead.type == 'opportunity' else 'lead', lead.id)
 
     @api.depends("partner_assigned_id")
     def _compute_date_partner_assign(self):
