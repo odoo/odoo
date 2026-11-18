@@ -531,6 +531,86 @@ class TestViewSaving(TestViewSavingCommon):
             )
         )
 
+    def test_save_t_field_default_value(self):
+        """ A t-field with a default value must keep it after a render / save
+        round trip, and the default value must not be written on the empty
+        field. """
+        partner = self.env['res.partner'].create({'name': 'Test Partner'})
+        self.assertFalse(partner.phone)
+        default = 'Default phone'
+        view = self.env['ir.ui.view'].create({
+            'name': 'Test t-field default',
+            'type': 'qweb',
+            'arch': f'<div><span t-field="partner.phone">{default}</span></div>',
+        })
+
+        rendered = self.env['ir.qweb'].with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+        [field_el] = html.fromstring(str(rendered)).xpath('//span[@data-oe-field="phone"]')
+        self.assertEqual(field_el.get('data-oe-default'), default)
+        self.assertEqual(field_el.text, default)
+
+        # an edited value is written on the record, the default value is kept in the view
+        nbr = '+32 123 45 67'
+        field_el.text = nbr
+        view.save(value=html.tostring(field_el, encoding='unicode'))
+
+        self.assertEqual(partner.phone, nbr)
+        rendered = self.env['ir.qweb'].with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+        [field_el] = html.fromstring(str(rendered)).xpath('//span[@data-oe-field="phone"]')
+        self.assertEqual(field_el.get('data-oe-default'), default)
+        self.assertEqual(field_el.text, nbr)
+
+    def test_save_t_field_default_value_with_markup(self):
+        """ The default value of a t-field may contain markup: it must be kept
+        as markup (not escaped) after a render / save round trip. """
+        partner = self.env['res.partner'].create({'name': 'Test Partner'})
+        for default in (
+            'Call <b>us</b> <i>now</i>!',
+            '<b>Default</b> phone',  # no leading text
+        ):
+            with self.subTest(default=default):
+                view = self.env['ir.ui.view'].create({
+                    'name': 'Test t-field default with markup',
+                    'type': 'qweb',
+                    'arch': f'<div><span t-field="partner.phone">{default}</span></div>',
+                })
+
+                rendered = self.env['ir.qweb'].with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+                [field_el] = html.fromstring(str(rendered)).xpath('//span[@data-oe-field="phone"]')
+                self.assertEqual(field_el.get('data-oe-default'), default)
+
+                view.save(value=html.tostring(field_el.getparent(), encoding='unicode'), xpath='/div')
+
+                self.assertEqual(
+                    view.arch,
+                    f'<div><span t-field="partner.phone">{default}</span></div>',
+                )
+
+    def test_save_section_does_not_write_embedded_fields(self):
+        """ Saving a view section must not write the embedded fields it
+        contains: they are only saved on their own, when they were modified. The
+        embedded fields must still be turned back into `t-field`. """
+        partner = self.env['res.partner'].create({'name': 'Test Partner', 'phone': '+32 000 00 00'})
+        view = self.env['ir.ui.view'].create({
+            'name': 'Test embedded field saving',
+            'type': 'qweb',
+            'arch': '<div><p>Hello</p><span t-field="partner.phone"/></div>',
+        })
+
+        rendered = self.env['ir.qweb'].with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+        [field_el] = html.fromstring(str(rendered)).xpath('//span[@data-oe-field="phone"]')
+        parent = field_el.getparent()
+        parent.find('p').text = 'Hello World'
+
+        View = self.registry['ir.ui.view']
+        with patch.object(View, 'save_embedded_field', autospec=True, side_effect=View.save_embedded_field) as save_embedded_field:
+            view.save(value=html.tostring(parent, encoding='unicode'), xpath='/div')
+        save_embedded_field.assert_not_called()
+        self.eq(
+            ET.fromstring(view.arch),
+            h.DIV(h.P('Hello World'), h.SPAN({'t-field': 'partner.phone'})),
+        )
+
     def test_save_view_delay_translations(self):
         self.env['res.lang']._activate_lang('fr_FR')
         view = self.env['ir.ui.view'].create({
