@@ -1,7 +1,7 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { queryAllTexts } from "@odoo/hoot-dom";
 import { saleManagementModels } from "@sale_management/../tests/sale_management_test_helpers";
-import { SaleTemplateDropdown } from "@sale_management/views/components/template_dropdown";
+import { SaleTemplateDropdown } from "@sale_management/components/template_dropdown/template_dropdown";
 import {
     contains,
     defineModels,
