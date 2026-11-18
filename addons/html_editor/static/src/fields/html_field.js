@@ -332,7 +332,7 @@ export class HtmlField extends Component {
             direction: localization.direction || "ltr",
             getRecordInfo: () => {
                 const { resModel, resId, data, fields, id } = this.props.record;
-                return { resModel, resId, data, fields, id };
+                return { resModel, resId, data, fields, id, fieldName: this.props.name };
             },
             resources: {},
             getPendingAttachmentsIds: () =>
@@ -501,6 +501,7 @@ const pendingAttachmentsService = {
     dependencies: ["orm"],
     start(env, { orm }) {
         const pendingAttachmentIds = {};
+        const pendingAttachmentFields = {};
         async function unlinkPendingAttachments(recordId) {
             const ids = pendingAttachmentIds[recordId];
             clearPendingAttachments(recordId);
@@ -508,12 +509,21 @@ const pendingAttachmentsService = {
                 await orm.unlink("ir.attachment", [...new Set(ids)]);
             }
         }
-        function addPendingAttachments(recordId, ids, isNewRecord) {
+        function addPendingAttachments(recordId, ids, isNewRecord, fieldName) {
             if (recordId && ids?.length && isNewRecord) {
                 if (!pendingAttachmentIds[recordId]) {
                     pendingAttachmentIds[recordId] = [];
                 }
                 pendingAttachmentIds[recordId].push(...ids);
+                if (fieldName) {
+                    if (!pendingAttachmentFields[recordId]) {
+                        pendingAttachmentFields[recordId] = {};
+                    }
+                    if (!pendingAttachmentFields[recordId][fieldName]) {
+                        pendingAttachmentFields[recordId][fieldName] = [];
+                    }
+                    pendingAttachmentFields[recordId][fieldName].push(...ids);
+                }
             }
         }
         function removePendingAttachments(recordId, attachmentId) {
@@ -522,19 +532,28 @@ const pendingAttachmentsService = {
                     (pendingId) => pendingId !== attachmentId
                 );
             }
+            for (const fieldName in pendingAttachmentFields[recordId]) {
+                pendingAttachmentFields[recordId][fieldName] = pendingAttachmentFields[recordId][
+                    fieldName
+                ].filter((pendingId) => pendingId !== attachmentId);
+            }
         }
         function clearPendingAttachments(recordId) {
             delete pendingAttachmentIds[recordId];
+            delete pendingAttachmentFields[recordId];
         }
         function addAttachmentsIdsToContext(record) {
             if (record.isNew && pendingAttachmentIds[record.id]) {
                 record.context["pending_attachment_ids"] = [
                     ...new Set(pendingAttachmentIds[record.id]),
                 ];
+                record.context["pending_attachment_fields"] =
+                    pendingAttachmentFields[record.id] || {};
             }
         }
         function clearAttachmentsIdsFromContext(record) {
             delete record.context["pending_attachment_ids"];
+            delete record.context["pending_attachment_fields"];
         }
         return {
             unlinkPendingAttachments,
