@@ -17,6 +17,11 @@ const storePatch = {
         this.has_access_livechat = false;
         this.livechat_available = false;
         this.livechat_rule = fields.One("im_livechat.channel.rule");
+        /** @type {string|undefined} code of the language messages are translated into by default */
+        this.translationDefaultLang = undefined;
+        /** @type {[string, string][]} code and name of each language Google translates into */
+        this.translationLanguages = [];
+        this.translationLanguagesRequested = false;
     },
 };
 patch(Store.prototype, storePatch);
