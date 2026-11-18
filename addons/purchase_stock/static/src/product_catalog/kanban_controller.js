@@ -28,7 +28,7 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
     // Reloads catalog with suggestions
     async _kanbanReload() {
         this.env.searchModel.searchPanelInfo.shouldReload = true; // Changing suggestion might change categories available
-        await this.env.searchModel._notify(); // Reload through searchModel with ctx (without double reload)
+        await this.env.searchModel._notify({ force: true }); // Reload through searchModel with ctx (without double reload)
         await this._computeTotalEstimatedPrice();
     }
 
@@ -39,7 +39,7 @@ export class PurchaseSuggestCatalogKanbanController extends ProductCatalogKanban
             "purchase.order",
             "action_purchase_order_suggest",
             [this.props.context.product_catalog_order_id],
-            { context: searchModel.globalContext }
+            { context: searchModel.globalContext() }
         );
         searchModel.toggleFilters(["suggested", "products_in_purchase_order"], true);
         searchModel.trigger("section-subtotal-change", {

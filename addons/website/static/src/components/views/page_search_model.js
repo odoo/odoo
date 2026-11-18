@@ -113,6 +113,6 @@ export class PageSearchModel extends SearchModel {
             });
         }
 
-        await this._notify();
+        await this._notify({ force: true });
     }
 }

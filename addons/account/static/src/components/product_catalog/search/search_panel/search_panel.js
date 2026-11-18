@@ -88,8 +88,8 @@ export class AccountProductCatalogSearchPanel extends ProductCatalogSearchPanel 
         });
     }
 
-    updateActiveValues() {
-        super.updateActiveValues();
+    updateSidebar() {
+        super.updateSidebar();
         this.state.sidebarExpanded ||= this.showSections;
     }
 

@@ -543,10 +543,10 @@ export class HierarchyModel extends Model {
      * @returns {import("@web/src/core/domain").DomainListRepr} global domain
      */
     get globalDomain() {
-        if (!this.env.searchModel?.globalDomain.length) {
+        if (!this.env.searchModel?.globalDomain().length) {
             return [];
         }
-        return new Domain(this.env.searchModel.globalDomain).toList(
+        return new Domain(this.env.searchModel.globalDomain()).toList(
             this.env.searchModel.domainEvalContext
         );
     }
