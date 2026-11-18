@@ -755,11 +755,12 @@ export class LinkPlugin extends Plugin {
                 !this.dependencies.delete.isUnremovable(this.linkInDocument),
             canUpload: this.config.allowFile,
             onUpload: (attachment) => {
-                const { id, resId } = this.config.getRecordInfo?.() || {};
+                const { id, resId, fieldName } = this.config.getRecordInfo?.() || {};
                 this.services["pending_attachment_service"]?.addPendingAttachments(
                     id,
                     [attachment.id],
-                    !resId
+                    !resId,
+                    fieldName
                 );
                 this.config.onAttachmentChange?.(attachment);
             },
