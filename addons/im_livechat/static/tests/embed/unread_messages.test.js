@@ -151,9 +151,9 @@ test("new message from operator is automatically translated", async () => {
         "discuss.channel",
         "/discuss/channel/messages",
     ]);
-    onRpcBefore("/mail/message/translate", () => {
+    onRpcBefore("/mail/message/translate", ({ message_ids: [messageId] }) => {
         expect.step("translate_request");
-        return { body: "How are you?", lang_name: "English", error: null };
+        return { [messageId]: { body: "How are you?", lang_name: "English", error: null } };
     });
     await start({
         authenticateAs: { ...pyEnv["mail.guest"].read(guestId)[0], _name: "mail.guest" },

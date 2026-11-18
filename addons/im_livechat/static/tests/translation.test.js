@@ -81,27 +81,14 @@ test("click 'translate' on message prompts for auto-translate of new messages", 
         model: "discuss.channel",
         res_id: channelId,
     });
-    onRpcBefore("/mail/message/translate", ({ message_id }) => {
-        const [message] = pyEnv["mail.message"].search_read([["id", "=", message_id]]);
-        if (message.body === "Mai mettere l'ananas sulla pizza!") {
-            return {
-                body: "Never put pineapple on pizza!",
-                lang_name: "Italian",
-                error: null,
-            };
-        }
-        if (message.body === "Il tempo è bello oggi.") {
-            return {
-                body: "The weather is nice today!",
-                lang_name: "Italian",
-                error: null,
-            };
-        }
-        return {
-            body: "Oh, the weather has changed.",
-            lang_name: "Italian",
-            error: null,
-        };
+    onRpcBefore("/mail/message/translate", ({ message_ids: [messageId] }) => {
+        const [message] = pyEnv["mail.message"].search_read([["id", "=", messageId]]);
+        const body =
+            {
+                "Mai mettere l'ananas sulla pizza!": "Never put pineapple on pizza!",
+                "Il tempo è bello oggi.": "The weather is nice today!",
+            }[message.body] ?? "Oh, the weather has changed.";
+        return { [messageId]: { body, lang_name: "Italian", error: null } };
     });
     await start();
     await openDiscuss(channelId);

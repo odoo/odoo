@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="im_livechat.LivechatTranslationNotice">
+        <div class="o-livechat-LivechatTranslationNotice text-break mx-auto my-2 px-3 text-center text-muted smaller">
+            <div t-foreach="this.agentLanguagesTexts()" t-as="text" t-key="text_index" t-out="text"/>
+            <Dropdown t-if="this.props.thread.shouldTranslateNewMessages and this.props.thread.translationTargetLangName()" position="'bottom'">
+                <button class="o-livechat-LivechatTranslationNotice-lang btn btn-link p-0 text-muted smaller" t-out="this.translatedIntoText()"/>
+                <t t-set-slot="content">
+                    <LivechatTranslationMenu thread="this.props.thread"/>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+</templates>

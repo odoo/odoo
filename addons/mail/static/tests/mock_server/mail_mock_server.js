@@ -1,5 +1,8 @@
 import { Store } from "@mail/../tests/mock_server/store";
-import { storeHandlerRegistry } from "@mail/../tests/mock_server/store_handler";
+import {
+    registerStoreHandler,
+    storeHandlerRegistry,
+} from "@mail/../tests/mock_server/store_handler";
 import { markup } from "@odoo/owl";
 import {
     authenticate,
@@ -649,6 +652,10 @@ async function mail_message_reaction(request) {
 registerRoute("/mail/message/translate", translate);
 /** @type {RouteCallback} */
 async function translate(request) {}
+
+registerStoreHandler("/mail/message/translate/languages", function store_translate_languages() {}, {
+    audience: "everyone",
+});
 
 registerRoute("/mail/message/update_content", mail_message_update_content);
 /** @type {RouteCallback} */

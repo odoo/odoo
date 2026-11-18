@@ -26,9 +26,11 @@ test("Toggle display of original/translated version of chatter message", async (
         author_id: serverState.odoobotId,
         res_id: partnerId,
     });
-    onRpcBefore("/mail/message/translate", () => {
+    onRpcBefore("/mail/message/translate", ({ message_ids: [messageId] }) => {
         expect.step("Request");
-        return { body: "To bad weather, good face.", lang_name: "Spanish", error: null };
+        return {
+            [messageId]: { body: "To bad weather, good face.", lang_name: "Spanish", error: null },
+        };
     });
     await start();
     await openFormView("res.partner", partnerId);
@@ -63,10 +65,8 @@ test("translation of email message", async () => {
         author_id: partnerId,
         res_id: partnerId,
     });
-    onRpcBefore("/mail/message/translate", (args) => ({
-        body: "To bad weather, good face.",
-        lang_name: "Spanish",
-        error: null,
+    onRpcBefore("/mail/message/translate", ({ message_ids: [messageId] }) => ({
+        [messageId]: { body: "To bad weather, good face.", lang_name: "Spanish", error: null },
     }));
     await start();
     await openFormView("res.partner", partnerId);
@@ -143,10 +143,8 @@ test("Toggle message translation on mobile", async () => {
         author_id: serverState.odoobotId,
         res_id: partnerId,
     });
-    onRpcBefore("/mail/message/translate", () => ({
-        body: "To bad weather, good face.",
-        lang_name: "Spanish",
-        error: null,
+    onRpcBefore("/mail/message/translate", ({ message_ids: [messageId] }) => ({
+        [messageId]: { body: "To bad weather, good face.", lang_name: "Spanish", error: null },
     }));
     mockTouch(true);
     mockUserAgent("android");

@@ -245,6 +245,7 @@ class ChatbotCase(MailCommon, chatbot_common.ChatbotCase):
                             {
                                 "channel_id": discuss_channel.id,
                                 "id": agent_history_id,
+                                "livechat_lang_codes": [],
                                 "livechat_member_type": "agent",
                                 "partner_id": self.partner_employee.id,
                                 "member_id": member_emp.id,

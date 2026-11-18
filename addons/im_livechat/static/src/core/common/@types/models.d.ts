@@ -102,9 +102,11 @@ declare module "models" {
         "im_livechat.expertise": StaticMailRecord<LivechatExpertise, typeof LivechatExpertiseClass>;
         livechat_available: boolean;
         livechat_rule: LivechatChannelRule;
+        translationLanguagesRequested: boolean;
     }
     export interface Thread {
         _prevComposerDisabled: boolean;
+        livechatTranslationLang: string|undefined;
         readyToSwapPromise: Promise<void>|undefined;
         resolveReadyToSwap: ((value: unknown) => void)|undefined;
     }

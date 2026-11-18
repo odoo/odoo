@@ -50,7 +50,7 @@
             </div>
             <div class="ms-1 flex-grow-1"/>
             <div class="d-flex flex-shrink-0 me-1">
-                <ActionList actions="this.quickActionsList" inline="true" actionComponent.bind="this.getActionComponent"/>
+                <ActionList actions="this.quickActionsList" inline="true" actionComponent.bind="this.getActionComponent" panelContainer.bind="this.getPanelContainer"/>
             </div>
         </div>
         <div t-if="!this.props.chatWindow.folded or this.ui.isSmall()" class="d-flex flex-column h-100 overflow-auto o-scrollbar-thin position-relative bg-inherit" t-att-class="{ 'opacity-50': this.editingName() }" t-ref="this.chatWindowContentRef">

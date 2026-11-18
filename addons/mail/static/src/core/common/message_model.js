@@ -22,6 +22,7 @@ import {
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
+import { KeepLast } from "@web/core/utils/concurrency";
 import {
     createDocumentFragmentFromContent,
     createElementWithContent,
@@ -189,6 +190,7 @@ export class Message extends Record {
     translationSource;
     /** @type {string|undefined} */
     translationErrors;
+    translationKeepLast = new KeepLast();
     /** @type {string} */
     message_type;
     /** @type {string} model of the record the message is posted on */
@@ -814,8 +816,22 @@ export class Message extends Record {
     }
 
     async toggleTranslation() {
+        if (this.showTranslation) {
+            this.showTranslation = false;
+            return;
+        }
+        await this.translate();
+    }
+    /** @param {Promise<Object>} [translation] from a request translating several messages */
+    async translate(translation) {
         if (!this.translationValue) {
-            const resp = await rpc("/mail/message/translate", { message_id: this.id });
+            const resp = await this.translationKeepLast.add(
+                translation ??
+                    rpc("/mail/message/translate", {
+                        message_ids: [this.id],
+                        target_lang: this.thread?.translationTargetLang(),
+                    }).then((result) => result?.[this.id])
+            );
             if (!resp) {
                 return;
             }
@@ -824,7 +840,7 @@ export class Message extends Record {
             this.translationSource = lang_name;
             this.translationErrors = error;
         }
-        this.showTranslation = !this.showTranslation && Boolean(this.translationValue);
+        this.showTranslation = Boolean(this.translationValue);
     }
     afterToggleTranslation() {
         if (!this.thread?.channel || this.thread.autoTranslateEnabled === this.showTranslation) {
@@ -835,6 +851,7 @@ export class Message extends Record {
                 ? _t("Auto-translate future messages?")
                 : _t("Cancel auto-translate?"),
             {
+                autocloseDelay: 8000,
                 type: "info",
                 buttons: [
                     {
