@@ -10,7 +10,7 @@ from textwrap import wrap
 from odoo.addons.base.models.ir_qweb_fields import Markup, nl2br, nl2br_enclose
 from odoo.exceptions import LockError, UserError, ValidationError
 from odoo.fields import Domain
-from odoo.tools import BinaryBytes, cleanup_xml_node, float_compare, float_is_zero, float_repr, float_round, html2plaintext
+from odoo.tools import BinaryBytes, cleanup_xml_node, float_compare, float_is_zero, float_repr, float_round, format_amount, html2plaintext
 
 from stdnum.it import codicefiscale, iva
 
@@ -27,6 +27,7 @@ _logger = logging.getLogger(__name__)
 WAITING_STATES = ('being_sent', 'processing', 'forward_attempt')
 SDI_RESETTABLE_STATES = (False, 'rejected', 'rejected_by_pa_partner')
 FATTURAPA_FILENAME_RE = r"[A-Z]{2}[A-Za-z0-9]{2,28}_[A-Za-z0-9]{0,5}\.((?i:xml\.p7m|xml))"
+IMPORT_ROUNDING_MAX_DIFFERENCE = 0.1
 
 
 # -------------------------------------------------------------------------
@@ -396,6 +397,13 @@ class AccountMove(models.Model):
         moves_with_it_attachments.filtered('l10n_it_edi_attachment_name').write({
             'l10n_it_edi_attachment_name': False,
         })
+
+    def _recompute_cash_rounding_lines(self):
+        if self.country_code == 'IT' and not self.invoice_cash_rounding_id and self.invoice_line_ids and any(
+            line.display_type == 'rounding' and line.is_imported for line in self.line_ids
+        ):
+            return
+        return super()._recompute_cash_rounding_lines()
 
     # -------------------------------------------------------------------------
     # Business actions
@@ -1681,6 +1689,81 @@ class AccountMove(models.Model):
             'email': get_text(node, './Contatti/Email') or False,
         }
 
+    def _l10n_it_edi_import_rounding(self, tree):
+        """ Match the bill to the VAT per rate and the total of the FatturaPA document.
+
+        :param tree: the FatturaElettronicaBody node being imported
+        :returns:    a list of messages to log on the move
+        """
+        # Split payment and reverse charge VAT lines must keep cancelling each other
+        vat_per_rate = {}
+        for summary in tree.xpath('.//DatiRiepilogo'):
+            if get_text(summary, './EsigibilitaIVA') != 'S':
+                rate = get_float(summary, './AliquotaIVA')
+                vat_per_rate[rate] = vat_per_rate.get(rate, 0.0) + get_float(summary, './Imposta')
+        for rate, vat in vat_per_rate.items():
+            tax_lines = self.line_ids.filtered(lambda line:
+                line.tax_line_id.amount == rate
+                and line.tax_line_id._l10n_it_filter_kind('vat')
+                and not line.tax_line_id.has_negative_factor
+            )
+            vat_difference = self.currency_id.round(vat - self.direction_sign * sum(tax_lines.mapped('amount_currency')))
+            if tax_lines and vat_difference and -IMPORT_ROUNDING_MAX_DIFFERENCE <= vat_difference <= IMPORT_ROUNDING_MAX_DIFFERENCE:
+                amount_currency = tax_lines[0].amount_currency + self.direction_sign * vat_difference
+                tax_lines[0].write({
+                    'amount_currency': amount_currency,
+                    'balance': self.company_currency_id.round(amount_currency / self.invoice_currency_rate),
+                })
+                # tax_totals doesn't depend on the tax amounts
+                self.invalidate_recordset(['tax_totals'])
+
+        arrotondamento = get_float(tree, './/DatiGeneraliDocumento/Arrotondamento')
+        rounding = arrotondamento
+        difference = 0.0
+        if document_total := get_float(tree, './/DatiGeneraliDocumento/ImportoTotaleDocumento'):
+            bill_total = 0.0
+            base_lines, _tax_lines = self._get_rounded_base_and_tax_lines()
+            for base_line in base_lines:
+                tax_details = base_line['tax_details']
+                bill_total += tax_details['total_excluded_currency'] + tax_details['delta_total_excluded_currency']
+                for tax_data in tax_details['taxes_data']:
+                    if not tax_data['tax']._l10n_it_filter_kind('withholding') and not self._l10n_it_edi_is_neg_split_payment(tax_data):
+                        bill_total += tax_data['tax_amount_currency']
+            difference = self.currency_id.round(document_total - bill_total)
+            if not -IMPORT_ROUNDING_MAX_DIFFERENCE <= difference <= IMPORT_ROUNDING_MAX_DIFFERENCE:
+                return [self.env._(
+                    "The e-invoice total is %(document_total)s but the bill total is %(bill_total)s, please check the bill lines and taxes.",
+                    document_total=format_amount(self.env, document_total, self.currency_id),
+                    bill_total=format_amount(self.env, bill_total, self.currency_id),
+                )]
+            rounding += difference
+        rounding = self.currency_id.round(rounding)
+        if self.currency_id.is_zero(rounding):
+            return []
+
+        amount = self.direction_sign * rounding
+        if arrotondamento:
+            account = self.company_id.cash_rounding_loss_account_id if amount > 0 else self.company_id.cash_rounding_profit_account_id
+        else:
+            account = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')[:1].account_id
+        if not account:
+            return []
+        self.line_ids = [Command.create({
+            'name': self.env._("Rounding"),
+            'display_type': 'rounding',
+            'is_imported': True,
+            'account_id': account.id,
+            'amount_currency': amount,
+            'balance': self.company_currency_id.round(amount / self.invoice_currency_rate),
+        })]
+        if not self.currency_id.is_zero(difference):
+            return [self.env._(
+                "A rounding of %(amount)s was added to match the e-invoice total of %(document_total)s.",
+                amount=format_amount(self.env, rounding, self.currency_id),
+                document_total=format_amount(self.env, document_total, self.currency_id),
+            )]
+        return []
+
     def _l10n_it_edi_import_invoice(self, invoice, data, is_new):
         """ Decode a FatturaPA attachment into an Odoo move.
 
@@ -1824,7 +1907,6 @@ class AccountMove(models.Model):
             # Payment / Bank --------------------------------------
             payments_info = self._l10n_it_edi_get_payment_info(tree)
             if payments_info['info']:
-                message_to_log.append(_("Total amount from the XML File: %s", payments_info['amount_total']))
                 # Search / Create the bank account only on incoming docs,
                 # unless the IBAN is one of ours (e.g. RiBa, where it's the debtor's one)
                 if self.move_type not in ('out_invoice', 'in_refund'):
@@ -1910,8 +1992,10 @@ class AccountMove(models.Model):
                     self.invoice_line_ids[to_remove_index].unlink()
                     self.invoice_line_ids.tax_ids |= enasarco_tax
 
-            for message in message_to_log:
-                self.sudo().message_post(body=message)
+        message_to_log += self._l10n_it_edi_import_rounding(tree)
+
+        for message in message_to_log:
+            self.sudo().message_post(body=message)
 
         # Generate a PDF preview of the bill when the XML doesn't embed one, as for UBL/CII imports.
         self.env['account.edi.ubl']._import_attachments(self, tree)
