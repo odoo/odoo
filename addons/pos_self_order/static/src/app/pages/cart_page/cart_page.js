@@ -15,8 +15,7 @@ import { PillsSelectionPopup } from "@pos_self_order/app/components/pills_select
 import { ChooseComboPopup } from "@pos_self_order/app/components/choose_combo_popup/choose_combo_popup";
 import { getOrderLineValues } from "@pos_self_order/app/services/card_utils";
 import { formatCurrency } from "@web/core/currency";
-
-const { DateTime } = luxon;
+import { deserializeDateTime } from "@web/core/l10n/dates";
 
 export class CartPage extends Component {
     static template = "pos_self_order.CartPage";
@@ -482,7 +481,7 @@ export class CartPage extends Component {
                 if (!result) {
                     return;
                 }
-                this.selfOrder.currentOrder.preset_time = DateTime.fromSQL(result);
+                this.selfOrder.currentOrder.preset_time = deserializeDateTime(result);
             }
 
             // Always show preset info popup when requirements aren't filled

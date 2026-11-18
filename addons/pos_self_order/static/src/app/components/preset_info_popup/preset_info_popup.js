@@ -1,6 +1,7 @@
 import { Component, EventBus, proxy, useProps, signal, t } from "@odoo/owl";
 import { rpc } from "@web/core/network/rpc";
 import { Dialog } from "@web/core/dialog/dialog";
+import { deserializeDateTime } from "@web/core/l10n/dates";
 import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { useAutofocus, useService } from "@web/core/utils/hooks";
 import { isValidPhone } from "@point_of_sale/utils";
@@ -269,7 +270,7 @@ export class PresetInfoPopup extends Component {
                 selectionType: "time",
             });
             if (result) {
-                this.selfOrder.currentOrder.preset_time = DateTime.fromSQL(result);
+                this.selfOrder.currentOrder.preset_time = deserializeDateTime(result);
                 this.state.selectedSlot = result;
             }
         }

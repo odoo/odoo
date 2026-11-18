@@ -81,8 +81,9 @@ test("full slots remain available in POS", async () => {
     await contains(".o_dialog .btn:contains('Tomorrow')").click();
 
     const fullSlots = queryAll(".preset-slot-button.o_colorlist_numpad.o_colorlist_color_1");
+    // Slot keys are UTC: the 12:00 slot (UTC+1) is 11:00 UTC
     const fullSlot = preset.availabilities["2019-03-12"].find(
-        (s) => s.time === "2019-03-12 12:00:00"
+        (s) => s.time === "2019-03-12 11:00:00"
     );
     expect(fullSlot.isFull).toBe(true);
     expect(fullSlots[0].textContent.trim()).toBe("12:00");

@@ -2,7 +2,7 @@
 
 import { session } from "@web/session";
 import { cookie } from "@web/core/browser/cookie";
-import { deserializeDateTime, deserializeDate } from "@web/core/l10n/dates";
+import { deserializeDate } from "@web/core/l10n/dates";
 import { Time } from "@web/core/l10n/time";
 import { localeCompare } from "@web/core/l10n/utils";
 import { _t } from "@web/core/l10n/translation";
@@ -167,16 +167,6 @@ export function isPrivateIp(ip) {
 
 export const LONG_PRESS_DURATION = session.test_mode ? 100 : 500;
 export const TOUCH_DELAY = session.test_mode ? 50 : 300;
-
-export function orderUsageUTCtoLocalUtil(data) {
-    const result = {};
-    for (const [datetime, usage] of Object.entries(data)) {
-        const dt = deserializeDateTime(datetime);
-        const formattedDt = dt.toFormat("yyyy-MM-dd HH:mm:ss");
-        result[formattedDt] = usage;
-    }
-    return result;
-}
 
 export function getTimeUtil(date) {
     return Time.from(date).toString();
