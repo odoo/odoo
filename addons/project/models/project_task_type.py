@@ -5,7 +5,7 @@ from collections import defaultdict
 from datetime import timedelta
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class ProjectTaskType(models.Model):
@@ -74,6 +74,7 @@ class ProjectTaskType(models.Model):
         default='monthly',
         required=True,
     )
+    user_can_edit = fields.Boolean(compute='_compute_user_can_edit', export_string_translation=False)
 
     @api.depends('rating_status', 'rating_status_period')
     def _compute_rating_request_deadline(self):
@@ -106,7 +107,28 @@ class ProjectTaskType(models.Model):
             'context': context,
         }
 
+    def _filter_editable_by_user(self):
+        if self.env.su or self.env.user.has_group('project.group_project_manager'):
+            return self
+        return self.filtered(lambda stage: stage.user_id == self.env.user or (
+            len(projects := stage.project_ids) == 1 and projects.user_id == self.env.user
+        ))
+
+    @api.depends_context('uid')
+    def _compute_user_can_edit(self):
+        editable = self._filter_editable_by_user()
+        for stage in self:
+            stage.user_can_edit = stage in editable
+
     def write(self, vals):
+        # This initial check will allow additional edition options to the User designated as Project Manager,
+        # as well as the stage owner.
+        if not self.env.user.has_group('project.group_project_manager'):
+            if 'project_ids' in vals:
+                raise AccessError(_("You cannot modify which projects this stage is assigned to."))
+            if self - self._filter_editable_by_user():
+                raise AccessError(_("You can only edit stages you own, or stages that belong exclusively to a project you manage."))
+
         if 'active' in vals and not vals['active']:
             self.env['project.task'].search([('stage_id', 'in', self.ids)]).write({'active': False})
         # Hide/Show task rating template when customer rating feature is disabled/enabled
