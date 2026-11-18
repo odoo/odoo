@@ -2,6 +2,7 @@ import { Thread } from "@mail/core/common/thread_model";
 import "@mail/discuss/core/common/thread_model_patch";
 import { generateEmojisOnHtml } from "@mail/utils/common/format";
 
+import { rpc } from "@web/core/network/rpc";
 import { patch } from "@web/core/utils/patch";
 
 patch(Thread.prototype, {
@@ -97,13 +98,60 @@ patch(Thread.prototype, {
         );
     },
     get shouldTranslateNewMessages() {
-        if (
-            this.channel?.channel_type === "livechat" &&
-            this.channel.self_member_id?.livechat_member_type === "visitor" &&
-            this.store.hasMessageTranslationFeature
-        ) {
+        if (this.hasVisitorTranslation()) {
             return this.autoTranslateEnabled === undefined ? true : this.autoTranslateEnabled;
         }
         return super.shouldTranslateNewMessages;
+    },
+    hasVisitorTranslation() {
+        return (
+            this.channel?.channel_type === "livechat" &&
+            this.channel.self_member_id?.livechat_member_type === "visitor" &&
+            this.store.hasMessageTranslationFeature
+        );
+    },
+    /** @param {string} lang */
+    async selectTranslationLang(lang) {
+        if (lang !== this.translationTargetLang()) {
+            for (const message of this.messages) {
+                message.showTranslation = false;
+                message.translationErrors = undefined;
+                message.translationSource = undefined;
+                message.translationValue = undefined;
+            }
+        }
+        this.autoTranslateEnabled = true;
+        this.livechatTranslationLang = lang;
+        const messages = this.messages.filter(
+            (m) => m.isTranslatable && !m.isBodyEmpty && !m.isNotification
+        );
+        const messageIds = messages.filter((m) => !m.translationValue).map((m) => m.id);
+        const translations = messageIds.length
+            ? rpc("/mail/message/translate/batch", { message_ids: messageIds, target_lang: lang })
+            : Promise.resolve({});
+        await Promise.all(
+            messages.map((m) => m.translate(translations.then((result) => result?.[m.id])))
+        );
+    },
+    showOriginalMessages() {
+        this.autoTranslateEnabled = false;
+        for (const message of this.messages) {
+            message.showTranslation = false;
+            message.translationKeepLast.add(Promise.resolve());
+        }
+    },
+    translationTargetLangName() {
+        const lang = this.translationTargetLang();
+        return this.store.translationLanguages.find(([code]) => code === lang)?.[1];
+    },
+    translationTargetLang() {
+        if (!this.hasVisitorTranslation()) {
+            return super.translationTargetLang();
+        }
+        return this.store.translationLanguages.some(
+            ([code]) => code === this.livechatTranslationLang
+        )
+            ? this.livechatTranslationLang
+            : this.store.translationDefaultLang;
     },
 });

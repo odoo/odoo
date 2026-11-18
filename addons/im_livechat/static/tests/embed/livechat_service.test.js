@@ -132,6 +132,7 @@ test("Only necessary requests are made when creating a new chat", async () => {
             thread_model: "discuss.channel",
             context: { ...userContext(), temporary_id: 0.8200000000000001 },
         })}`,
+        "/mail/message/translate/languages - {}",
     ]);
 });
 

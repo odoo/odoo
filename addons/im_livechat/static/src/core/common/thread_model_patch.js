@@ -6,6 +6,8 @@ patch(Thread.prototype, {
     setup() {
         super.setup(...arguments);
         this._prevComposerDisabled = false;
+        /** @type {string|undefined} code of the language the visitor picked to translate into */
+        this.livechatTranslationLang = this.localStorage(undefined);
         /** @type {Promise<void>|undefined} */
         this.readyToSwapPromise = undefined;
         /** @type {((value: unknown) => void)|undefined} */

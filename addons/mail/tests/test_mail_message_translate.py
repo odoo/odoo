@@ -9,6 +9,7 @@ import requests
 from odoo.tests.common import HttpCase, JsonRpcException, new_test_user, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.mail.controllers.google_translate import SUPPORTED_LANGUAGES_CACHE
 from odoo.addons.mail.tests.common import mail_new_test_user
 
 SAMPLE = {
@@ -21,6 +22,11 @@ SAMPLE = {
         "fr": "espagnol",
         "en": "Spanish",
     },
+}
+# Languages Google translates into, by display language, with an alias (iw) as Google lists
+LANGUAGE_NAMES = {
+    "en": {"en": "English", "fr": "French", "fr-CA": "French (Canada)", "he": "Hebrew", "iw": "Hebrew"},
+    "fr": {"en": "anglais", "fr": "français", "fr-CA": "Français (Canada)", "he": "hébreu", "iw": "hébreu"},
 }
 
 
@@ -70,6 +76,9 @@ class TestTranslationController(HttpCase):
                 "confidence": 0.98,
             }
             return {"detections": [[result]]}
+        if f"/v2/languages?key={self.api_key}" in url:
+            names = LANGUAGE_NAMES.get(data["target"])
+            return names and {"languages": [{"language": code, "name": name} for code, name in names.items()]}
         if f"/v2/?key={self.api_key}" in url:
             return {"translations": [{"translatedText": SAMPLE[data.get("target")]}]}
 
@@ -165,6 +174,133 @@ class TestTranslationController(HttpCase):
         self.assertFalse(result.get("error"))
         self.assertEqual(result["body"], SAMPLE["fr"])
         self.assertEqual(result["lang_name"], SAMPLE["lang"]["fr"])
+
+    @patch.dict(SUPPORTED_LANGUAGES_CACHE, clear=True)
+    def test_translation_target_lang(self):
+        self.authenticate("admin", "admin")
+        result = self._mock_translation_request({"message_id": self.message.id, "target_lang": "en"})
+        self.assertEqual(result["body"], SAMPLE["en"])
+        self.assertEqual(
+            self.env["mail.message.translation"].search([]).mapped("target_lang"),
+            ["en"],
+        )
+        with self.assertRaisesRegex(JsonRpcException, "werkzeug.exceptions.BadRequest"), mute_logger("odoo.http"):
+            self._mock_translation_request({"message_id": self.message.id, "target_lang": "de"})
+
+    @patch.dict(SUPPORTED_LANGUAGES_CACHE, clear=True)
+    def test_translation_batch(self):
+        other_message = self.message.copy({"body": SAMPLE["text"]})
+        self.authenticate("admin", "admin")
+        with patch.object(requests, "post", self._patched_post):
+            result = self.make_jsonrpc_request(
+                "/mail/message/translate/batch",
+                {"message_ids": [self.message.id, other_message.id], "target_lang": "en"},
+            )
+        self.assertEqual(
+            result,
+            {
+                str(self.message.id): {"body": SAMPLE["en"], "lang_name": SAMPLE["lang"]["fr"]},
+                str(other_message.id): {"body": SAMPLE["en"], "lang_name": SAMPLE["lang"]["fr"]},
+            },
+        )
+        self.assertEqual(
+            self.env["mail.message.translation"].search([]).mapped("message_id"),
+            self.message | other_message,
+        )
+        self.assertEqual(
+            self.request_count, 6, "the languages in English and French, then each message detected and translated"
+        )
+
+    @patch.dict(SUPPORTED_LANGUAGES_CACHE, clear=True)
+    def test_translation_batch_only_readable_messages(self):
+        portal_user = new_test_user(self.env, "user_test_portal", groups="base.group_portal", lang="fr_FR")
+        channel = self.env["discuss.channel"].create({"name": "Group", "channel_type": "group"})
+        channel._add_members(users=portal_user)
+        readable_message = channel.message_post(
+            body=SAMPLE["text"], message_type="comment", subtype_xmlid="mail.mt_comment"
+        )
+        self.authenticate("user_test_portal", "user_test_portal")
+        with patch.object(requests, "post", self._patched_post):
+            result = self.make_jsonrpc_request(
+                "/mail/message/translate/batch",
+                {"message_ids": [self.message.id, readable_message.id]},
+                cookies={"frontend_lang": "fr_FR"},
+            )
+        self.assertEqual(
+            result,
+            {str(readable_message.id): {"body": SAMPLE["fr"], "lang_name": SAMPLE["lang"]["fr"]}},
+        )
+
+    def test_translation_batch_service_unavailable(self):
+        other_message = self.message.copy({"body": SAMPLE["text"]})
+        self.authenticate("admin", "admin")
+
+        def unreachable_post(*args, **kwargs):
+            self.request_count += 1
+            raise requests.exceptions.ConnectionError()
+
+        with patch.object(requests, "post", unreachable_post):
+            result = self.make_jsonrpc_request(
+                "/mail/message/translate/batch", {"message_ids": [self.message.id, other_message.id]}
+            )
+        self.assertEqual(set(result), {str(self.message.id), str(other_message.id)})
+        self.assertTrue(all(translation["error"] for translation in result.values()))
+        self.assertEqual(self.request_count, 1, "the service is not called again once it failed")
+
+    @patch.dict(SUPPORTED_LANGUAGES_CACHE, clear=True)
+    def test_translation_target_lang_is_unlisted_default_lang(self):
+        self.env["res.lang"]._activate_lang("kab_DZ")
+        user_kab = new_test_user(self.env, "user_test_kab", groups="base.group_user", lang="kab_DZ")
+        self.authenticate("user_test_kab", "user_test_kab")
+        with patch.dict(SAMPLE, {"kab": "<p>Akud n diri, udem yelhan.</p>"}):
+            result = self._mock_translation_request(
+                {"message_id": self.message.id, "target_lang": "kab"}, user=user_kab
+            )
+        self.assertEqual(result["body"], "<p>Akud n diri, udem yelhan.</p>")
+
+    @patch.dict(SUPPORTED_LANGUAGES_CACHE, clear=True)
+    def test_supported_languages(self):
+        self.authenticate("admin", "admin")
+        with patch.object(requests, "post", self._patched_post):
+            for _ in range(2):
+                result = self.make_jsonrpc_request("/mail/message/translate/languages", {})
+                self.assertEqual(
+                    result,
+                    {
+                        "default_lang": "fr",
+                        "languages": [
+                            ["en", "anglais"],
+                            ["fr", "français"],
+                            ["fr-CA", "Français (Canada)"],
+                            ["he", "hébreu"],
+                        ],
+                    },
+                    "the languages are named in the language of the user, without aliases, sorted by name",
+                )
+        self.assertEqual(self.request_count, 2, "the languages are fetched once per display language")
+
+    @patch.dict(SUPPORTED_LANGUAGES_CACHE, clear=True)
+    def test_supported_languages_unlisted_display_lang(self):
+        self.env["res.lang"]._activate_lang("sr@latin")
+        new_test_user(self.env, "user_test_sr", groups="base.group_user", lang="sr@latin")
+        self.authenticate("user_test_sr", "user_test_sr")
+        with patch.object(requests, "post", self._patched_post):
+            for _ in range(2):
+                result = self.make_jsonrpc_request("/mail/message/translate/languages", {})
+                self.assertEqual(
+                    result,
+                    {
+                        "default_lang": "sr@latin",
+                        "languages": [
+                            ["en", "English"],
+                            ["fr", "French"],
+                            ["fr-CA", "French (Canada)"],
+                            ["he", "Hebrew"],
+                        ],
+                    },
+                    "the languages are named in English",
+                )
+        self.assertEqual(self.request_count, 1, "the unlisted display language is not requested")
 
     def test_invalid_api_key(self):
         self.env["ir.config_parameter"].set_str("mail.google_translate_api_key", "INVALIDKEY")

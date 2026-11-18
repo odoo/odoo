@@ -35,6 +35,8 @@ export class LivechatChannelMemberHistory extends Record {
     guest_id = fields.One("mail.guest");
     /** @type {number} */
     id;
+    /** @type {string[]} codes of the languages the agent speaks, their main one first */
+    livechat_lang_codes = [];
     /** @type {"agent"|"visitor"|"bot"} */
     livechat_member_type;
     partner_id = fields.One("res.partner");

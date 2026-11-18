@@ -111,7 +111,10 @@ test("Portal users should not be able to start a call", async () => {
     await postLivechatMessage("Hello MitchellOp!");
     await subscribed;
     await waitFor(".o-mail-Message[data-persistent]:contains('Hello MitchellOp!'):count(1)");
-    await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button:count(2)");
+    await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button:count(3)");
+    await waitFor(
+        ".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Translate']:count(1)"
+    );
     await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Fold']:count(1)");
     await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button[title*='Close']:count(1)");
     await waitForNone(".o-discuss-Call");
@@ -131,7 +134,10 @@ test("Portal users should not be able to start a call", async () => {
     await waitFor(".o-discuss-Call button[title='Join Video Call']:count(1)");
     await waitFor(".o-discuss-Call button[title='Join Call']:count(1)");
     // still same actions in header
-    await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button:count(2)");
+    await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button:count(3)");
+    await waitFor(
+        ".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Translate']:count(1)"
+    );
     await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Fold']:count(1)");
     await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button[title*='Close']:count(1)");
 });

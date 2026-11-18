@@ -14,5 +14,12 @@
                 </li>
             </ul>
         </xpath>
+        <xpath expr="//t[@t-elif='this.message.showTranslation']" position="replace">
+            <div t-elif="this.message.showTranslation" class="o-livechat-Message-translation">
+                <t t-out="this.message.richTranslationValue"/>
+                <i class="o-livechat-Message-translated oi ms-2 text-muted small" data-icon="translate" role="img" aria-label="Translated" title="Translated"/>
+            </div>
+        </xpath>
+        <xpath expr="//p[@t-if='this.message.showTranslation']" position="replace"/>
     </t>
 </templates>

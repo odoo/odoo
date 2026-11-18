@@ -1,3 +1,4 @@
+import { PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
 import { Composer } from "@mail/core/common/composer";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
@@ -84,6 +85,17 @@ export class ChatWindow extends Component {
 
     /** @type {import("@mail/core/common/action_list").GetActionComponent} */
     getActionComponent() {}
+
+    /**
+     * Menus of the header actions open below their button, aligned on the end of the window.
+     *
+     * @type {import("@mail/core/common/action_list").GetPanelContainer}
+     */
+    getPanelContainer({ action }) {
+        if (action.definition.panel?.component.menu) {
+            return { type: PANEL_CONTAINER_TYPE.DROPDOWN, position: "bottom-end" };
+        }
+    }
 
     get autofocusComposer() {
         if (this.isMobileOS || this.channel.composerDisabled || this.channel.composerHidden) {

@@ -1,10 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
+from unittest.mock import patch
+
+import requests
 
 from odoo.http import Controller, request, route
 from odoo.tests import HttpCase, JsonRpcException
 from odoo.tools import file_open, mute_logger
+
+from odoo.addons.mail.controllers.google_translate import SUPPORTED_LANGUAGES_CACHE
 
 
 class TestCorsLivechat(HttpCase):
@@ -121,6 +126,59 @@ class TestCorsLivechat(HttpCase):
                     headers={"Content-Type": "application/json"},
                 )
                 self.assertEqual(res.status_code, 400)
+
+    @patch.dict(SUPPORTED_LANGUAGES_CACHE, clear=True)
+    def test_translate_with_guest_token(self):
+        self.env["ir.config_parameter"].set_bool("mail.use_google_translate_api", True)
+        self.env["ir.config_parameter"].set_str("mail.google_translate_api_key", "VALIDKEY")
+        data = self.make_jsonrpc_request(
+            "/im_livechat/cors/get_session",
+            {
+                "channel_id": self.livechat_channel.id,
+                "persisted": True,
+            },
+        )
+        message = (
+            self.env["discuss.channel"]
+            .browse(data["channel_id"])
+            .with_user(self.operator)
+            .message_post(
+                body="<p>Bonjour</p>", message_type="comment", subtype_xmlid="mail.mt_comment"
+            )
+        )
+        self.authenticate(None, None)
+        guest_token = data["store_data"]["Store"]["guest_token"]
+
+        def google_post(url, data, timeout):
+            if "/v2/languages?" in url:
+                languages = [{"language": "en", "name": "English"}, {"language": "fr", "name": "French"}]
+                result = {"languages": languages}
+            elif "/v2/detect?" in url:
+                result = {"detections": [[{"language": "fr"}]]}
+            else:
+                result = {"translations": [{"translatedText": "<p>Hello</p>"}]}
+            response = requests.Response()
+            response.status_code = 200
+            response._content = json.dumps({"data": result}).encode()
+            return response
+
+        with patch.object(requests, "post", google_post):
+            languages = self.make_jsonrpc_request(
+                "/im_livechat/cors/message/translate/languages", {"guest_token": guest_token}
+            )
+            translation = self.make_jsonrpc_request(
+                "/im_livechat/cors/message/translate",
+                {"guest_token": guest_token, "message_id": message.id, "target_lang": "en"},
+            )
+            translations = self.make_jsonrpc_request(
+                "/im_livechat/cors/message/translate/batch",
+                {"guest_token": guest_token, "message_ids": [message.id], "target_lang": "en"},
+            )
+        self.assertEqual(
+            languages, {"default_lang": None, "languages": [["en", "English"], ["fr", "French"]]}
+        )
+        self.assertEqual(translation["body"], "<p>Hello</p>")
+        self.assertEqual(translations[str(message.id)]["body"], "<p>Hello</p>")
 
     def test_access_denied_for_wrong_channel(self):
         data = self.make_jsonrpc_request(

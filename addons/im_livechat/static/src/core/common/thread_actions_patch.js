@@ -13,6 +13,7 @@ patch(ThreadAction.prototype, {
             "meeting-chat",
             "leave",
             "notification-settings",
+            "translate",
         ];
         if (
             channel?.channel_type === "livechat" &&

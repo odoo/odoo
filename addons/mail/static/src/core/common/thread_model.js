@@ -902,6 +902,9 @@ export class Thread extends Record {
         return this.autoTranslateEnabled;
     }
 
+    /** Code of the language to translate the messages into, the one of the user when undefined. */
+    translationTargetLang() {}
+
     /**
      * Following a load more or load around, listing of messages contains persistent messages.
      * Transient messages are missing, so this function puts known transient messages at the
