@@ -465,9 +465,9 @@ test("Close active thread action in chatwindow on ESCAPE", async () => {
     await waitFor(".o-mail-ChatWindow-moreActions:text('General'):count(1)");
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
-    await waitFor(`${actionPanel('Invite people to the channel "General"')}:count(1)`);
+    await waitFor(`${actionPanel('Invite people')}:count(1)`);
     triggerHotkey("Escape");
-    await waitForNone(actionPanel('Invite people to the channel "General"'));
+    await waitForNone(actionPanel('Invite people'));
     await waitFor(".o-mail-ChatWindow:count(1)");
 });
 
