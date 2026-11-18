@@ -636,6 +636,33 @@ class ProjectTask(models.Model):
         for task in self:
             task.access_url = f'/my/tasks/{task.id}'
 
+<<<<<<< ebd575f9150137921194f998916b286969f25185
+||||||| 0e64503ac05519341738214b4a2b218ff6dae2a6
+    def _compute_access_warning(self):
+        super(Task, self)._compute_access_warning()
+        for task in self.filtered(lambda x: x.project_id.privacy_visibility != 'portal'):
+            visibility_field = self.env['ir.model.fields'].search([('model', '=', 'project.project'), ('name', '=', 'privacy_visibility')], limit=1)
+            visibility_public = self.env['ir.model.fields.selection'].search([('field_id', '=', visibility_field.id), ('value', '=', 'portal')])
+            task.access_warning = _(
+                "The task cannot be shared with the recipient(s) because the privacy of the project is too restricted. Set the privacy of the project to '%(visibility)s' in order to make it accessible by the recipient(s).",
+                visibility=visibility_public.name,
+            )
+
+=======
+    def _compute_access_warning(self):
+        super(Task, self)._compute_access_warning()
+        restricted_tasks = self.filtered(lambda x: x.project_id.privacy_visibility != 'portal')
+        if not restricted_tasks:
+            return
+        # Labels come from the field definition, so the check needs no access to field metadata.
+        visibility_labels = dict(
+            self.env['project.project']._fields['privacy_visibility']._description_selection(self.env))
+        restricted_tasks.access_warning = _(
+            "The task cannot be shared with the recipient(s) because the privacy of the project is too restricted. Set the privacy of the project to '%(visibility)s' in order to make it accessible by the recipient(s).",
+            visibility=visibility_labels['portal'],
+        )
+
+>>>>>>> 88be4e44b0854bd9b4d9b87958e006cea4ebdad3
     @api.depends('child_ids.allocated_hours')
     def _compute_subtask_allocated_hours(self):
         for task in self:
