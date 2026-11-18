@@ -106,11 +106,12 @@ export class ImageSavePlugin extends Plugin {
         if (!attachment) {
             return;
         }
-        const { id } = this.getRecordInfo();
+        const { id, fieldName } = this.getRecordInfo();
         this.services["pending_attachment_service"]?.addPendingAttachments(
             id,
             [attachment.id],
-            !resId
+            !resId,
+            fieldName
         );
         if (attachment.mimetype === "image/webp") {
             el.classList.add("o_modified_image_to_save");
@@ -250,11 +251,12 @@ export class ImageSavePlugin extends Plugin {
         }
 
         if (newAttachmentUrls.id) {
-            const { id } = this.getRecordInfo();
+            const { id, fieldName } = this.getRecordInfo();
             this.services["pending_attachment_service"]?.addPendingAttachments(
                 id,
                 [newAttachmentUrls.id],
-                !resId
+                !resId,
+                fieldName
             );
         }
         el.classList.remove("o_modified_image_to_save");
