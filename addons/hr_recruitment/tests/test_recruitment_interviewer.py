@@ -180,10 +180,17 @@ class TestRecruitmentInterviewer(MailCase):
     def test_interviewer_talent_pool_actions_hidden(self):
         # only the recruitment officers can use the wizards adding applicants to a pool or a job
         action_job_add_applicants = self.env.ref('hr_recruitment.action_job_add_applicants')
+        applicant_list = self.env.ref('hr_recruitment.crm_case_tree_view_job')
+        talent_list = self.env.ref('hr_recruitment.hr_list_view_applicant_talent_pool')
         for user, visible in ((self.interviewer_user, False), (self.manager_user, True)):
+            Applicant = self.env['hr.applicant'].with_user(user)
+            views = Applicant.get_views([(applicant_list.id, 'list')])
+            self.assertEqual('name="action_talent_pool_add_applicants"' in views['views']['list']['arch'], visible)
+            views = Applicant.get_views([(talent_list.id, 'list')])
+            self.assertEqual('name="action_job_add_applicants"' in views['views']['list']['arch'], visible)
             views = self.env['hr.applicant'].with_user(user).get_views(
-                [(False, 'list'), (False, 'kanban'), (False, 'form')], {'toolbar': True})
-            for view_type in ('list', 'kanban', 'form'):
+                [(False, 'kanban'), (False, 'form')], {'toolbar': True})
+            for view_type in ('kanban', 'form'):
                 arch = views['views'][view_type]['arch']
                 self.assertEqual('name="action_talent_pool_add_applicants"' in arch, visible)
                 if view_type != 'kanban':
