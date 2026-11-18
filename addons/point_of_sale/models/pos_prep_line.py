@@ -31,6 +31,12 @@ class PosPrepLine(models.Model):
                     lambda pl: pl.prep_order_id == line.prep_order_id
                 )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines.prep_order_id.pos_order_id._mark_early_preparations_pending()
+        return lines
+
     @api.model
     def _load_pos_data_domain(self, data):
         return [('prep_order_id', 'in', data['pos.prep.order'].ids)]

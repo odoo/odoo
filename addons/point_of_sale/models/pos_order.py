@@ -77,6 +77,9 @@ class PosOrder(models.Model):
         :returns: id of created/updated pos.order
         :rtype: int
         """
+        # Only the cron ends the wait of a planned order: a device syncing its older copy
+        # of the order must not make it wait again.
+        order.pop('preparation_pending', None)
         draft = order.get('state') == 'draft'
         pos_session = self.env['pos.session'].browse(order['session_id'])
         if pos_session.state == 'closing_control' or pos_session.state == 'closed':
@@ -374,6 +377,9 @@ class PosOrder(models.Model):
     payment_ids = fields.One2many('pos.payment', 'pos_order_id', string='Payments')
     to_invoice = fields.Boolean('To invoice', copy=False)
     preset_time = fields.Datetime(string='Hour', help="Hour of the day for the order")
+    preparation_pending = fields.Boolean(
+        string="Preparation Pending", copy=False, readonly=True,
+        help="The order was sent to preparation before its preparation time, which has not come yet.")
     is_singly_invoiced = fields.Boolean('Is Singly Invoiced', compute='_compute_is_invoiced')
     is_globally_invoiced = fields.Boolean('Is Globally Invoiced', compute='_compute_is_invoiced')
     is_tipped = fields.Boolean('Is this already tipped?', readonly=True)
@@ -404,6 +410,7 @@ class PosOrder(models.Model):
 
     prep_order_ids = fields.One2many('pos.prep.order', 'pos_order_id', string='Preparation orders')
     _unique_uuid = models.Constraint('unique (uuid)', 'An order with this uuid already exists')
+    _preparation_pending_idx = models.Index("(id) WHERE preparation_pending IS TRUE")
 
     def ask_for_ticket_printing(self):
         self.config_id._notify("TICKET_PRINTING_REQUESTED", self.ids)
@@ -603,7 +610,11 @@ class PosOrder(models.Model):
                 raise UserError(_('This order has already been paid. You cannot set it back to draft or edit it.'))
 
         list_line = self._create_pm_change_log(vals)
+        preparation_times = {order: order._get_preparation_time() for order in self.filtered('preparation_pending')}
         res = super().write(vals)
+        self.filtered(
+            lambda order: order.preparation_pending and order._get_preparation_time() != preparation_times.get(order),
+        )._schedule_pending_preparations()
         for order in self:
             if vals.get('payment_ids'):
                 order._compute_prices()
@@ -728,6 +739,7 @@ class PosOrder(models.Model):
         and called from here to keep responsibilities well separated.
         """
         self._process_deferred_invoice_orders()
+        self._process_due_planned_preparations()
 
     @api.model
     def _process_deferred_invoice_orders(self):
@@ -738,6 +750,55 @@ class PosOrder(models.Model):
             except (UserError, ValidationError) as e:
                 _logger.error("Error processing order %s: %s", order.name, e)
             order.defer_invoice_pdf = False
+
+    def _get_preparation_time(self):
+        """ When the order must start being prepared: one slot interval before its time. """
+        self.ensure_one()
+        if not self.preset_id.use_timing or not self.preset_time:
+            return False
+        return self.preset_time - relativedelta(minutes=self.preset_id.interval_time)
+
+    def _is_preparation_due(self):
+        self.ensure_one()
+        preparation_time = self._get_preparation_time()
+        return not preparation_time or preparation_time <= fields.Datetime.now()
+
+    def _mark_early_preparations_pending(self):
+        early_orders = self.filtered(
+            lambda order: not order.preparation_pending and not order._is_preparation_due(),
+        )
+        early_orders.preparation_pending = True
+
+    def _schedule_pending_preparations(self):
+        preparation_times = [
+            preparation_time
+            for order in self
+            if (preparation_time := order._get_preparation_time())
+        ]
+        cron = self.env.ref('point_of_sale.ir_cron_process_pos_orders', raise_if_not_found=False)
+        if cron and preparation_times:
+            cron._trigger(at=preparation_times)
+
+    @api.model
+    def _process_due_planned_preparations(self):
+        due_orders = self.search([('preparation_pending', '=', True)]).filtered(
+            lambda order: order._is_preparation_due(),
+        )
+        due_orders.preparation_pending = False
+        due_orders.filtered(lambda order: order.state != 'cancel')._send_planned_preparations()
+
+    def _send_planned_preparations(self):
+        """ Warn the devices of their config that these planned orders must be prepared now. """
+        for config, orders in self.grouped('config_id').items():
+            config._notify('PLANNED_PREPARATIONS_DUE', {
+                'orders': [{
+                    'id': order.id,
+                    'uuid': order.uuid,
+                    'name': order.floating_order_name or order.tracking_number,
+                    'pos_reference': order.pos_reference,
+                    'is_draft': order.state == 'draft',
+                } for order in orders],
+            })
 
     def action_view_invoice(self):
         invoices = self.account_move

@@ -509,6 +509,10 @@ export class PosStore extends WithLazyGetterTrap {
         await this.processServerData();
         await this.handleUrlParams();
         this.data.connectWebSocket("CLOSING_SESSION", this.closingSessionNotification.bind(this));
+        this.data.connectWebSocket(
+            "PLANNED_PREPARATIONS_DUE",
+            this.onPlannedPreparationsDue.bind(this)
+        );
         const process = await this.afterProcessServerData();
 
         if (this.router.currentScreen() !== "LoginScreen" && !this.config.module_pos_hr) {
@@ -2101,7 +2105,11 @@ export class PosStore extends WithLazyGetterTrap {
             this.syncingOrders.add(order.uuid);
             if (this.config.printerCategories.size && !opts.byPassPrint) {
                 try {
-                    isPrinted = await this.ticketPrinter.printOrderChanges({ order, opts });
+                    isPrinted = await this.ticketPrinter.printOrderChanges({
+                        order,
+                        opts,
+                        printers: this.ticketPrinter.getOrderChangePrinters(order),
+                    });
                 } catch (e) {
                     logPosMessage(
                         "Store",
@@ -2119,10 +2127,38 @@ export class PosStore extends WithLazyGetterTrap {
         // Ensure that other devices are aware of the changes
         // Otherwise several devices can print the same changes
         // We need to check if a preparation display is configured to avoid unnecessary sync
-        if (isPrinted && !this.models["pos.prep.display"]?.length) {
+        // The server warns about a planned order when its preparation time comes
+        const mustSync = isPrinted || order.isPreparationPlanned();
+        if (mustSync && !this.models["pos.prep.display"]?.length) {
             await this.syncAllOrders({ orders: [order] });
         }
     }
+
+    onPlannedPreparationsDue({ orders }) {
+        for (const plannedOrder of orders) {
+            const loadedOrder = this.models["pos.order"].get(plannedOrder.id);
+            const name = loadedOrder?.getName() || plannedOrder.name;
+            this.deviceSync.displayNotification(plannedOrder, {
+                message: _t("Order %s must be prepared now.", name),
+                name: _t("Open"),
+                onClick: () => {
+                    this.deviceSync.snoozeNotification(plannedOrder.id, true);
+                    this.openPlannedOrder(plannedOrder);
+                },
+            });
+        }
+    }
+
+    openPlannedOrder({ uuid, pos_reference, is_draft }) {
+        return this.navigate("TicketScreen", {
+            stateOverride: {
+                filter: is_draft ? "ACTIVE_ORDERS" : "SYNCED",
+                search: { fieldName: "RECEIPT_NUMBER", searchTerm: pos_reference },
+                selectedOrderUuid: uuid,
+            },
+        });
+    }
+
     async checkPreparationStateAndSentOrderInPreparation(order, opts = {}) {
         if (!order.isSynced) {
             return this.sendOrderInPreparation(order, opts);
