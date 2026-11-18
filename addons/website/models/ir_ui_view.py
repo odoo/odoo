@@ -640,9 +640,14 @@ class IrUiView(models.Model):
         attributes = {k: v for k, v in el.attrib.items()
                            if not k.startswith('data-oe-')}
         attributes['t-field'] = el.get('data-oe-expression')
+        default_value = el.get('data-oe-default')
 
         out = html.html_parser.makeelement(el.tag, attrib=attributes)
         out.tail = el.tail
+        if default_value:
+            wrapper = etree.fromstring(f'<div>{default_value}</div>')
+            out.text = wrapper.text
+            out.extend(wrapper)
         return out
 
     @api.model
