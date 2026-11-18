@@ -31,8 +31,17 @@
                                 </div>
                             </t>
                             <t t-if="state.isValid">
+<<<<<<< b2d91ae393ddf57ebb0acc9e6062cf581a35c983
                                 <button class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="onButtonClick">
                                     <t t-esc="state.recordCount" /><t t-if="state.hasLimitedCount">+</t> record(s)
+||||||| eb47a82787123bacc4cf31d5157aeb442abb46f9
+                                <button class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /> record(s)
+=======
+                                <span t-if="state.recordCount === null" class="o_domain_no_access text-muted" t-att-data-tooltip="state.accessErrorMessage">No Access</span>
+                                <button t-else="" class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /> record(s)
+>>>>>>> b4152fc08bb8e90a52e3d8cebe14cad5b24a4ff7
                                 </button>
                             </t>
                         </div>
@@ -60,8 +69,17 @@
                         </t>
                         <t t-else="">
                             <t t-if="state.isValid">
+<<<<<<< b2d91ae393ddf57ebb0acc9e6062cf581a35c983
                                 <button class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="onButtonClick">
                                     <t t-esc="state.recordCount" /><t t-if="state.hasLimitedCount">+</t> record(s)
+||||||| eb47a82787123bacc4cf31d5157aeb442abb46f9
+                                <button class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /> record(s)
+=======
+                                <span t-if="state.recordCount === null" class="o_domain_no_access text-muted" t-att-data-tooltip="state.accessErrorMessage">No Access</span>
+                                <button t-else="" class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /> record(s)
+>>>>>>> b4152fc08bb8e90a52e3d8cebe14cad5b24a4ff7
                                 </button>
                             </t>
                             <t t-else="">
