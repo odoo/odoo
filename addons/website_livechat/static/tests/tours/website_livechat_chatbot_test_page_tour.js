@@ -1,4 +1,4 @@
-import { waitForMessage } from "@im_livechat/../tests/tours/livechat_tour_utils";
+import { postMessage, waitForMessage } from "@im_livechat/../tests/tours/livechat_tour_utils";
 
 import { registry } from "@web/core/registry";
 
@@ -14,8 +14,10 @@ registry.category("web_tour.tours").add("website_livechat_chatbot_test_page_tour
             trigger: '.o-livechat-root:shadow button:contains("I\'d like to buy the software")',
             run: "click",
         },
+        waitForMessage("Can you give us your email please?"),
+        ...postMessage("/help"),
         {
-            ...waitForMessage("Can you give us your email please?"),
+            trigger: ".o-livechat-root:shadow .o-mail-Message:contains('OdooBot')",
             run() {
                 window.location.reload();
             },
