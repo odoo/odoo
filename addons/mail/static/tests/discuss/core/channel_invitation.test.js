@@ -65,7 +65,7 @@ test("can invite users in channel from chat window", async () => {
     await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
-    const invitePanel = actionPanel('Invite people to the channel "TestChannel"');
+    const invitePanel = actionPanel('Invite people');
     await waitFor(`${invitePanel}:count(1)`);
     await contains(
         ".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner')):count(1)"
