@@ -31,7 +31,8 @@
                                 </div>
                             </t>
                             <t t-if="state.isValid">
-                                <button class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="onButtonClick">
+                                <span t-if="state.recordCount === null" class="o_domain_no_access text-muted" t-att-data-tooltip="state.accessErrorMessage">No Access</span>
+                                <button t-else="" class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="onButtonClick">
                                     <t t-esc="state.recordCount" /> record(s)
                                 </button>
                             </t>
@@ -61,7 +62,8 @@
                         </t>
                         <t t-else="">
                             <t t-if="state.isValid">
-                                <button class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="onButtonClick">
+                                <span t-if="state.recordCount === null" class="o_domain_no_access text-muted" t-att-data-tooltip="state.accessErrorMessage">No Access</span>
+                                <button t-else="" class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="onButtonClick">
                                     <t t-esc="state.recordCount" /> record(s)
                                 </button>
                             </t>

@@ -24,6 +24,7 @@ import {
     defineModels,
     fields,
     getService,
+    makeServerError,
     models,
     mountView,
     mountWithCleanup,
@@ -1017,6 +1018,112 @@ test("add condition in empty foldable domain", async function () {
     // Domain is now unfolded with the default condition
     expect(".o_model_field_selector").toHaveCount(1);
     expect(SELECTORS.debugArea).toHaveValue('[("id", "=", 1)]');
+});
+
+test("valid domain on a model the user cannot read shows no access instead of a record count", async function () {
+    Partner._records[0].foo = "[('name', '=', 'x')]";
+    const accessErrorMessage = "You are not allowed to access 'Partner Type' (partner.type) records.";
+    onRpc("search_count", () => {
+        throw makeServerError({ type: "AccessError", message: accessErrorMessage });
+    });
+    onRpc("/web/domain/validate", async (request) => {
+        const { params } = await request.json();
+        expect.step(`validate ${params.model} ${JSON.stringify(params.domain)}`);
+        return true;
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo" widget="domain" options="{'model': 'partner.type'}"/>
+            </form>`,
+    });
+    expect(".o_field_domain_panel").toHaveCount(1);
+    expect(".o_field_domain_panel").not.toHaveText("Invalid domain");
+    expect(".o_field_domain_panel .text-warning").toHaveCount(0);
+    expect(".o_field_domain_panel .fa-spin").toHaveCount(0);
+    expect(".o_domain_show_selection_button").toHaveCount(0);
+    expect(".o_field_domain_panel .o_domain_no_access").toHaveText("No Access");
+    expect(".o_domain_no_access").toHaveAttribute("data-tooltip", accessErrorMessage);
+    expect.verifySteps([`validate partner.type [["name","=","x"]]`]);
+});
+
+test("valid domain on a field the user cannot read shows no access with the server reason", async function () {
+    Partner._records[0].foo = "[('color', '=', 2)]";
+    const accessErrorMessage =
+        'You do not have enough rights to access the fields "color" on Partner Type (partner.type).';
+    onRpc("search_count", () => {
+        throw makeServerError({ type: "AccessError", message: accessErrorMessage });
+    });
+    onRpc("/web/domain/validate", () => true);
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo" widget="domain" options="{'model': 'partner.type'}"/>
+            </form>`,
+    });
+    expect(".o_field_domain_panel").not.toHaveText("Invalid domain");
+    expect(".o_domain_show_selection_button").toHaveCount(0);
+    expect(".o_domain_no_access").toHaveText("No Access");
+    expect(".o_domain_no_access").toHaveAttribute("data-tooltip", accessErrorMessage);
+});
+
+test("foldable valid domain on a model the user cannot read shows no access", async function () {
+    Partner._records[0].foo = "[('name', '=', 'x')]";
+    const accessErrorMessage = "You are not allowed to access 'Partner Type' (partner.type) records.";
+    onRpc("search_count", () => {
+        throw makeServerError({ type: "AccessError", message: accessErrorMessage });
+    });
+    onRpc("/web/domain/validate", async (request) => {
+        const { params } = await request.json();
+        expect.step(`validate ${params.model} ${JSON.stringify(params.domain)}`);
+        return true;
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo" widget="domain" options="{'model': 'partner.type', 'foldable': true}"/>
+            </form>`,
+    });
+    expect(".fa-caret-right").toHaveCount(1);
+    expect(".o_domain_show_selection_button").toHaveCount(0);
+    expect(".o_domain_no_access").toHaveText("No Access");
+    expect(".o_domain_no_access").toHaveAttribute("data-tooltip", accessErrorMessage);
+    expect(".o_field_domain").not.toHaveText("Invalid domain");
+    expect.verifySteps([`validate partner.type [["name","=","x"]]`]);
+});
+
+test("invalid domain on a model the user cannot read is reported invalid", async function () {
+    Partner._records[0].foo = "[('name', '=', 'x')]";
+    onRpc("search_count", () => {
+        throw makeServerError({ type: "AccessError" });
+    });
+    onRpc("/web/domain/validate", async (request) => {
+        const { params } = await request.json();
+        expect.step(`validate ${params.model} ${JSON.stringify(params.domain)}`);
+        return false;
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo" widget="domain" options="{'model': 'partner.type'}"/>
+            </form>`,
+    });
+    expect(".o_field_domain_panel").toHaveText("Invalid domain");
+    expect(".o_domain_show_selection_button").toHaveCount(0);
+    expect(".o_domain_no_access").toHaveCount(0);
+    expect.verifySteps([`validate partner.type [["name","=","x"]]`]);
 });
 
 test("foldable domain field unfolds and hides caret when domain is invalid", async function () {
