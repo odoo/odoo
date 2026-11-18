@@ -902,6 +902,18 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
         self.assertEqual(leave5.number_of_hours, 10)
 
+        leave6 = self.env['hr.leave'].with_context(leave_fast_create=True).create({
+            'name': 'Holiday over 2 days in hours',
+            'employee_id': employee.id,
+            'work_entry_type_id': work_entry_type.id,
+            'request_date_from': fields.Datetime.from_string('2019-12-30'),
+            'request_date_to': fields.Datetime.from_string('2019-12-31'),
+            'request_hour_from': 9,
+            'request_hour_to': 12,
+        })
+
+        self.assertEqual(leave6.number_of_days, 2)
+
     def test_number_of_hours_global_leave(self):
         # Check that the field number_of_hours
         # takes the global leaves into account, even
@@ -2232,6 +2244,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_to': 20,
         })
         self.assertEqual(irregular_leave.duration_display, '6:12 hours')
+        self.assertEqual(irregular_leave.number_of_days, 1.07)
 
         irregular_leave2 = self.env['hr.leave'].with_user(self.user_employee_id).create({
             'name': 'Wednesday To Friday',
@@ -2243,6 +2256,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_to': 9,
         })
         self.assertEqual(irregular_leave2.duration_display, '8:36 hours')
+        self.assertEqual(irregular_leave2.number_of_days, 1.394)
 
     def test_time_off_creation_without_allocation(self):
         work_entry_type = self.env['hr.work.entry.type'].create({
@@ -3224,7 +3238,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             form.work_entry_type_id = self.holidays_type_hours
             form.request_date_hour_from = self._utc(datetime(2030, 9, 3, 9, 0))
             form.request_date_hour_to = self._utc(datetime(2030, 9, 3, 12, 0))
-        self.assertRecordValues(form.record, [{'number_of_hours': 3, 'number_of_days': 0.5}])
+        self.assertRecordValues(form.record, [{'number_of_hours': 3, 'number_of_days': 0.375}])
 
     def test_a_write_that_moves_one_bound_answers_the_other(self):
         """ A save has nothing of the pair in cache: the bound the client did not write

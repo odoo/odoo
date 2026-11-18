@@ -906,6 +906,13 @@ class HrLeave(models.Model):
             else:
                 leave.work_entry_type_increases_duration = ''
 
+    def _get_hourly_days(self, calendar, work_time_per_day_list):
+        return float_round(sum(
+            day_hours / day_work_hours
+            for day, day_hours in work_time_per_day_list
+            if (day_work_hours := sum(calendar.attendance_ids._filter_by_date(day, lambda a: a._is_work_period()).mapped('duration_hours')))
+        ), precision_rounding=0.001)
+
     def _get_durations(self, check_work_entry_type=True, resource_calendar=None, additional_domain=None):
         """Compute the duration of the requests without assigning the fields.
 
@@ -1027,6 +1034,8 @@ class HrLeave(models.Model):
                     if not calendar._is_flexible():
                         # Identify workin days
                         work_time_per_day_list = work_time_per_day_mapped[leave.date_from, leave.date_to, include_public, calendar, leave.work_entry_type_id.allow_request_on_top][leave.employee_id.id]
+                        if leave.work_entry_type_request_unit == 'hour':
+                            days = leave._get_hourly_days(calendar, work_time_per_day_list)
                         working_dates = {interval[0] for interval in work_time_per_day_list}
 
                         total_dates = {
@@ -1127,6 +1136,9 @@ class HrLeave(models.Model):
                 if (hours, days) == (0, 0) and leave.work_entry_type_id.count_as == "working_time":
                     # an end on the last microsecond of a day is that day's end
                     hours = ceil((leave.date_to - leave.date_from).total_seconds()) / 3600
+                if leave.work_entry_type_request_unit == 'hour' and calendar and not calendar._is_flexible():
+                    work_time_per_day_list = work_time_per_day_mapped[leave.date_from, leave.date_to, leave.work_entry_type_id.include_public_holidays_in_duration, calendar, leave.work_entry_type_id.allow_request_on_top][leave.employee_id.id]
+                    days = leave._get_hourly_days(calendar, work_time_per_day_list)
             # The calendar days branch already returns a final duration, it must not be rounded again.
             if not is_calendar_days:
                 if leave.work_entry_type_request_unit == 'day' and check_work_entry_type:

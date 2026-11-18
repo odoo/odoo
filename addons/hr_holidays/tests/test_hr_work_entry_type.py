@@ -387,10 +387,8 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         non working day to compensate, and keeps the resource result; "working
         days" reaches the same result through the generic branch.
 
-        The resource computation does not prorate the day: per
-        `_get_attendance_intervals_days_data`, a day worth 3/4 of the theoretical
-        day or less counts as half a day, above that as a full one. 3 hours is
-        below 8 * 3 / 4, hence half a day for 3 hours.
+        A request in hours counts the share of the day's work hours it takes:
+        3 of the 8 hours of that Wednesday.
         """
         calendar_leave = self.env['hr.leave'].create({
             'employee_id': self._duration_employee('Calendar Wednesday').id,
@@ -409,9 +407,9 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
             'request_hour_to': 12,
         })
 
-        self.assertEqual(calendar_leave._get_durations()[calendar_leave.id], (0.5, 3.0))
+        self.assertEqual(calendar_leave._get_durations()[calendar_leave.id], (0.375, 3.0))
         self.assertEqual(
-            working_leave._get_durations()[working_leave.id], (0.5, 3.0),
+            working_leave._get_durations()[working_leave.id], (0.375, 3.0),
             "On a working day both counting modes give the same duration")
 
     def test_duration_partial_day_on_weekend(self):
