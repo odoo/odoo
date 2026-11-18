@@ -16,24 +16,46 @@ class AccountChartTemplate(models.AbstractModel):
         return {
             self.env.company.id: {
                 'account_fiscal_country_id': 'base.bh',
-                'bank_account_code_prefix': '1000',
-                'cash_account_code_prefix': '1009',
-                'transfer_account_code_prefix': '1001',
-                'account_default_pos_receivable_account_id': 'bh_account_100202',
-                'income_currency_exchange_account_id': 'bh_account_400301',
-                'expense_currency_exchange_account_id': 'bh_account_500903',
-                'account_journal_suspense_account_id': 'bh_account_100102',
-                'account_journal_early_pay_discount_loss_account_id': 'bh_account_501107',
-                'account_journal_early_pay_discount_gain_account_id': 'bh_account_400304',
-                'default_cash_difference_income_account_id': 'bh_account_400302',
-                'default_cash_difference_expense_account_id': 'bh_account_500909',
-                'deferred_expense_account_id': 'bh_account_100416',
-                'deferred_revenue_account_id': 'bh_account_200401',
-                'expense_account_id': 'bh_account_500101',
-                'income_account_id': 'bh_account_400101',
-                'receivable_account_id': 'bh_account_100201',
-                'payable_account_id': 'bh_account_200101',
-                'account_stock_valuation_id': 'bh_account_100502',
-                'stock_account_production_cost_id': 'bh_account_100505',
+                'bank_account_code_prefix': '1601',
+                'cash_account_code_prefix': '1601',
+                'transfer_account_code_prefix': '1701',
+                'account_default_pos_receivable_account_id': 'bh_account_150200',
+                'income_currency_exchange_account_id': 'bh_account_510200',
+                'expense_currency_exchange_account_id': 'bh_account_430700',
+                'account_journal_suspense_account_id': 'bh_account_160103',
+                'account_journal_early_pay_discount_loss_account_id': 'bh_account_430800',
+                'account_journal_early_pay_discount_gain_account_id': 'bh_account_510500',
+                'default_cash_difference_income_account_id': 'bh_account_999001',
+                'default_cash_difference_expense_account_id': 'bh_account_999002',
+                'deferred_expense_account_id': 'bh_account_131500',
+                'deferred_revenue_account_id': 'bh_account_230000',
+                'expense_account_id': 'bh_account_400100',
+                'income_account_id': 'bh_account_500100',
+                'receivable_account_id': 'bh_account_150100',
+                'payable_account_id': 'bh_account_230100',
+                'account_stock_valuation_id': 'bh_account_120500',
+                'stock_account_production_cost_id': 'bh_account_120200',
             },
         }
+
+    def _get_account_parent_xmlid(self, code_prefix, template_code):
+        if template_code == 'bh':
+            return {
+                '150': 'bh_account_150000',
+                '1601': 'bh_account_160000',
+            }.get(code_prefix)
+        return super()._get_account_parent_xmlid(code_prefix, template_code)
+
+    @template('bh', 'account.journal')
+    def _get_bh_account_journal(self):
+        return {
+            'bank': {
+                'default_account_id': 'bh_account_160100',
+            },
+        }
+
+    def _create_outstanding_accounts(self, company, bank_prefix, code_digits):
+        # Outstanding Receipts/Payments sit under Receivables, not in the bank range
+        if company.chart_template == 'bh':
+            bank_prefix = '150'
+        super()._create_outstanding_accounts(company, bank_prefix, code_digits)
