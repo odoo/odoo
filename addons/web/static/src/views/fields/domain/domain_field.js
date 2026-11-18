@@ -41,6 +41,7 @@ export class DomainField extends Component {
             isValid: null,
             recordCount: null,
             hasLimitedCount: null,
+            accessErrorMessage: "",
             folded: this.props.isFoldable,
             facets: [],
         });
@@ -206,6 +207,23 @@ export class DomainField extends Component {
                 // we don't want to support invalid models
                 throw new Error(`Invalid model: ${resModel}`);
             }
+            if (error.data?.name === "odoo.exceptions.AccessError") {
+                // The user's rights on the model or on a field of the domain
+                // forbid counting the records, but the domain can still be
+                // valid: show why the count is missing.
+                const isValid = await this.quickValidityCheck(props);
+                if (isValid) {
+                    this.updateState({
+                        isValid,
+                        recordCount: null,
+                        hasLimitedCount: false,
+                        accessErrorMessage: error.data.message,
+                    });
+                } else {
+                    this.updateState({ isValid, recordCount: 0, hasLimitedCount: false });
+                }
+                return;
+            }
             this.updateState({ isValid: false, recordCount: 0, hasLimitedCount: false });
             return;
         }
@@ -284,6 +302,7 @@ export class DomainField extends Component {
             isValid: "isValid" in params ? params.isValid : null,
             recordCount: "recordCount" in params ? params.recordCount : null,
             hasLimitedCount: "hasLimitedCount" in params ? params.hasLimitedCount : null,
+            accessErrorMessage: params.accessErrorMessage || "",
         });
     }
 }
