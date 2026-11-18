@@ -91,10 +91,12 @@ export class Chatbot extends Record {
      */
     async processAnswer(message) {
         if (
+            !message ||
             this.channel_id.livechat_agent_history_ids.length ||
             this.channel_id.notEq(message.thread.channel) ||
             !this.currentStep?.expectAnswer
         ) {
+            this.isProcessingAnswer = false;
             return;
         }
         if (this.currentStep.step_type === "free_input_multi") {
