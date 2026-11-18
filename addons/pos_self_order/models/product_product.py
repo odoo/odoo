@@ -17,9 +17,17 @@ class ProductProduct(models.Model):
     def _send_availability_status(self):
         config_self = self.env['pos.config'].sudo().search([('self_ordering_mode', '!=', 'nothing')])
         for config in config_self:
+<<<<<<< 6fe8fb7070e45b9c07091de915c36f79d5b8ff9e
             if config.access_token and config.current_session_id:
                 # The writer may not be logged in the config's company: load as that company
                 records = self.env["product.template"].sudo().with_company(config.company_id).load_product_from_pos(config.id, [('id', '=', self.product_tmpl_id.id)])
+||||||| aa35056d871e8aeb244aa153f75d933f0a7d9024
+            if config.access_token:
+                records = self.env["product.template"].load_product_from_pos(config.id, [('id', '=', self.product_tmpl_id.id)])
+=======
+            if config.access_token and config.current_session_id:
+                records = self.env["product.template"].load_product_from_pos(config.id, [('id', '=', self.product_tmpl_id.id)])
+>>>>>>> 578ef42b5f9e266a59a5ad3ce850e5a6ab5da0a4
                 payload = {}
                 self_models = self.env["pos.config"]._load_self_data_models()
                 for model in records:
