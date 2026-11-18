@@ -163,14 +163,13 @@ class AdyenController(http.Controller):
         return response_content
 
     @http.route("/payment/adyen/payments/details", type="jsonrpc", auth="public")
-    def adyen_payment_details(self, provider_id, reference, payment_details):
+    def adyen_payment_details(self, provider_id, payment_details):
         """Submit the details of the additional actions and process the payment data.
 
          The additional actions can have been performed both from the inline form or during a
          redirection.
 
         :param int provider_id: The provider handling the transaction, as a `payment.provider` id
-        :param str reference: The reference of the transaction
         :param dict payment_details: The details of the additional actions performed for the payment
         :return: The JSON-formatted content of the response
         :rtype: dict
@@ -218,11 +217,11 @@ class AdyenController(http.Controller):
         # Overwrite the operation to force the flow to 'redirect'. This is necessary because even
         # though Adyen is implemented as a direct payment provider, it will redirect the user out
         # of Odoo in some cases. For instance, when a 3DS1 authentication is required, or for
-        # special payment methods that are not handled by the drop-in (e.g. Sofort).
-        tx_sudo.with_context(
+        # special payment methods that are not handled by the drop-in (e.g. Sofort). Only a direct
+        # payment still in progress can have been redirected.
+        if tx_sudo.operation == "online_direct" and tx_sudo.state in ("draft", "pending"):
             # The /payments/details request uses an idempotency key; the handler is safe to replay
-            payment_safe_write=True
-        ).operation = "online_redirect"
+            tx_sudo.with_context(payment_safe_write=True).operation = "online_redirect"
 
         # Query and process the result of the additional actions that have been performed
         _logger.info(
@@ -231,9 +230,7 @@ class AdyenController(http.Controller):
             pprint.pformat(data),
         )
         self.adyen_payment_details(
-            tx_sudo.provider_id.id,
-            data["merchantReference"],
-            {"details": {"redirectResult": data["redirectResult"]}},
+            tx_sudo.provider_id.id, {"details": {"redirectResult": data["redirectResult"]}}
         )
 
         # Redirect the user to the status page
