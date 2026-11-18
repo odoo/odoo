@@ -121,6 +121,7 @@ class PaymentTransaction(models.Model):
                     },
                 },
                 "references": {"descriptor": self.reference, "merchantReference": self.reference},
+                **self._worldline_prepare_shopping_cart_payload(),
             },
         }
         if self.payment_method_id.code in const.REDIRECT_PAYMENT_METHODS:
@@ -144,6 +145,54 @@ class PaymentTransaction(models.Model):
 
         return self._send_api_request("POST", "hostedcheckouts", json=payload)
 
+    def _worldline_prepare_shopping_cart_payload(self):
+        """Prepare the shopping cart of the order payload.
+
+        :return: The Worldline-formatted shopping cart payload.
+        :rtype: dict
+        """
+        line_items = self._get_line_items().values()
+        if any(line_item["total"] < 0 for line_item in line_items) or any(
+            not line_item["name"] for line_item in line_items
+        ):
+            return {}
+
+        items = []
+        total_amount = 0
+        for line_item in line_items:
+            line_amount = payment_utils.to_minor_currency_units(
+                line_item["total"], self.currency_id
+            )
+            quantity = line_item["quantity"]
+            unit_amount = round(line_amount / quantity) if quantity else 0
+            if (
+                quantity < 1
+                or quantity > const.MAX_ITEM_QUANTITY
+                or quantity != int(quantity)
+                or unit_amount * quantity != line_amount
+            ):
+                # Force the quantity to 1, priced at the line total, for unsupported quantities or
+                # when the rounded unit amount does not add up to the total.
+                quantity, unit_amount = 1, line_amount
+            total_amount += line_amount
+            order_line_details = {
+                "productName": line_item["name"],
+                "productPrice": unit_amount,
+                "quantity": int(quantity),
+            }
+            if sku := line_item.get("sku"):
+                order_line_details["productCode"] = sku
+            items.append({
+                "amountOfMoney": {"amount": line_amount, "currencyCode": self.currency_id.name},
+                "invoiceData": {"description": line_item["name"]},
+                "orderLineDetails": order_line_details,
+            })
+
+        amount = payment_utils.to_minor_currency_units(self.amount, self.currency_id)
+        if not items or total_amount != amount:  # Partial payment or rounding mismatch.
+            return {}
+        return {"shoppingCart": {"items": items}}
+
     def _send_payment_request(self):
         """Override of `payment` to send a payment request to Worldline."""
         if self.provider_code != "worldline":
@@ -164,6 +213,7 @@ class PaymentTransaction(models.Model):
                     "currencyCode": self.currency_id.name,
                 },
                 "references": {"merchantReference": self.reference},
+                **self._worldline_prepare_shopping_cart_payload(),
             },
         }
 

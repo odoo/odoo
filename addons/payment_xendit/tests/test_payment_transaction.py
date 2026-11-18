@@ -614,3 +614,89 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
             )
         self.assertEqual(mock_req.call_count, 0)
         self.assertEqual(tx.token_id.payment_details, "1000")
+
+    def test_items_payload_with_taxes_included_unit_amounts(self):
+        """Test that the items are sent with their taxes included unit amounts."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=23000)
+        line_items = {
+            "line": {
+                "name": "Chair",
+                "description": "Oak chair",
+                "quantity": 2,
+                "total": 23000,
+                "url": "https://example.com/shop/chair",
+                "image_url": "https://example.com/chair.png",
+            }
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            items = tx._xendit_prepare_items_payload()
+        self.assertListEqual(
+            items,
+            [
+                {
+                    "reference_id": "1",
+                    "type": "PHYSICAL_PRODUCT",
+                    "category": "General",
+                    "name": "Chair",
+                    "net_unit_amount": 11500,
+                    "quantity": 2,
+                    "description": "Oak chair",
+                    "url": "https://example.com/shop/chair",
+                    "image_url": "https://example.com/chair.png",
+                }
+            ],
+        )
+
+    def test_items_payload_falls_back_to_single_quantity(self):
+        """Test that an item with a fractional quantity is sent with a quantity of 1."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=10000)
+        line_items = {
+            "line": {"name": "Fabric", "description": "", "quantity": 1.5, "total": 10000}
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            item = tx._xendit_prepare_items_payload()[0]
+        self.assertEqual((item["quantity"], item["net_unit_amount"]), (1, 10000))
+
+    def test_items_are_only_sent_for_payments(self):
+        """Test that the items are added to payment sessions, but not to validation sessions."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        line_items = {"line": {"name": "Desk", "description": "", "quantity": 1, "total": 10000}}
+        payment_tx = self._create_transaction(flow="redirect", amount=10000, reference="pay")
+        validation_tx = self._create_transaction(
+            flow="redirect", amount=0, operation="validation", reference="save"
+        )
+        with (
+            patch.object(PaymentTransaction, "_get_line_items", return_value=line_items),
+            patch("odoo.addons.payment.utils.generate_access_token", return_value="token"),
+        ):
+            self.assertIn("items", payment_tx._xendit_prepare_invoice_request_payload())
+            self.assertNotIn("items", validation_tx._xendit_prepare_invoice_request_payload())
+
+    def test_no_items_with_negative_line(self):
+        """Test that no items are sent when a line item is negative."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15000)
+        line_items = {
+            "line": {"name": "Desk", "description": "", "quantity": 1, "total": 20000},
+            "discount": {"name": "Promo", "description": "", "quantity": 1, "total": -5000},
+        }
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertListEqual(tx._xendit_prepare_items_payload(), [])
+
+    def test_no_items_with_nameless_line(self):
+        """Test that no items are sent when a line item has no name."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15000)
+        line_items = {"line": {"name": "", "description": "", "quantity": 1, "total": 15000}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertListEqual(tx._xendit_prepare_items_payload(), [])
+
+    def test_no_items_for_partial_payment(self):
+        """Test that no items are sent when they do not add up to the transaction amount."""
+        PaymentTransaction = self.env.registry["payment.transaction"]
+        tx = self._create_transaction(flow="redirect", amount=15000)
+        line_items = {"line": {"name": "Desk", "description": "", "quantity": 1, "total": 20000}}
+        with patch.object(PaymentTransaction, "_get_line_items", return_value=line_items):
+            self.assertListEqual(tx._xendit_prepare_items_payload(), [])
