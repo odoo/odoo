@@ -22,6 +22,17 @@ registry.category("web_tour.tours").add("website_livechat_chatbot_test_page_tour
         },
         {
             trigger: messagesContain("Can you give us your email please?"),
+        },
+        {
+            trigger: ".o-livechat-root:shadow .o-mail-Composer-input",
+            run: "edit /help",
+        },
+        {
+            trigger: ".o-livechat-root:shadow .o-sendMessageActive",
+            run: "click",
+        },
+        {
+            trigger: messagesContain("OdooBot"),
             run() {
                 window.location.reload();
             },
