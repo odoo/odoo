@@ -789,6 +789,13 @@ class HrLeave(models.Model):
                     hours, days = work_days_data['hours'], work_days_data['days']
                     if (hours, days) == (0, 0) and leave.work_entry_type_id.count_as == "working_time":
                         hours = leave.request_hour_to - leave.request_hour_from
+                    if leave.work_entry_type_request_unit == 'hour' and calendar:
+                        work_time_per_day_list = work_time_per_day_mapped[leave.date_from, leave.date_to, leave.work_entry_type_id.include_public_holidays_in_duration, calendar, leave.work_entry_type_id.allow_request_on_top][leave.employee_id.id]
+                        days = float_round(sum(
+                            day_hours / day_work_hours
+                            for day, day_hours in work_time_per_day_list
+                            if (day_work_hours := sum(calendar._get_working_attendances()._filter_by_date(day).mapped('duration_hours')))
+                        ), precision_rounding=0.001)
             else:
                 today_hours = calendar.get_work_hours_count(
                     datetime.combine(leave.date_from.date(), time.min),
