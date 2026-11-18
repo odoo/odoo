@@ -125,7 +125,7 @@ class TestCustomSnippet(TransactionCase):
                  data-oe-expression="submenu.mega_menu_content">
                 {snippet_arch}
             </div>
-        ''', xpath='/body[1]/div[1]')
+        ''')
         self.assertIn(
             'English Text',
             mega_menu.mega_menu_content)

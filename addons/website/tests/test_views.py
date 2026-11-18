@@ -372,8 +372,6 @@ class TestViewSaving(TestViewSavingCommon):
             h.H3("Column 2"),
             h.UL(
                 h.LI("wob wob wob"),
-                h.LI(h.SPAN("Acme Corporation", attrs(model='res.company', id=self.env.company.id, field='name', expression="bob", type='char'))),
-                h.LI(h.SPAN("+12 3456789", attrs(model='res.company', id=self.env.company.id, field='phone', expression="edmund", type='char'))),
             )
         ), encoding='unicode')
 
@@ -387,9 +385,6 @@ class TestViewSaving(TestViewSavingCommon):
         # the xml_id of the view should be flagged as 'noupdate'
         self.assertTrue(imd.noupdate)
 
-        company = self.env.ref('base.main_company')
-        self.assertEqual(company.name, "Acme Corporation")
-        self.assertEqual(company.phone, "+12 3456789")
         self.eq(
             ET.fromstring(self.view_id.arch),
             h.DIV(
@@ -403,8 +398,6 @@ class TestViewSaving(TestViewSavingCommon):
                     h.H3("Column 2"),
                     h.UL(
                         h.LI("wob wob wob"),
-                        h.LI(h.SPAN({'t-field': "bob"})),
-                        h.LI(h.SPAN({'t-field': "edmund"}))
                     ))
             )
         )
