@@ -496,7 +496,7 @@ export class CallActionList extends Component {
     }
 
     get callActionsParams() {
-        return { channel: () => this.props.channel };
+        return { channel: () => this.props.channel, pipWindow: this.ancestors.pipWindow };
     }
 
     get MORE() {
