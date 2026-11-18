@@ -191,11 +191,12 @@ export class FilePlugin extends Plugin {
             return;
         }
         if (!this.config.publicAttachments) {
-            const { id, resId } = this.recordInfo;
+            const { id, resId, fieldName } = this.recordInfo;
             this.config.pendingAttachmentPlugin?.addPendingAttachments(
                 id,
                 attachments.map((attachment) => attachment.id),
-                !resId
+                !resId,
+                fieldName
             );
         }
         if (this.config.onAttachmentChange) {
