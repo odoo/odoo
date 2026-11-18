@@ -2092,6 +2092,9 @@ class MrpProduction(models.Model):
             # while staying correct when a quantity change left a finished move's demand out of
             # sync with product_qty.
             total_finished_qty = sum(finish_moves.mapped('product_uom_qty'))
+            # Only the done finished moves are already produced: `qty_produced` also counts the moves to finish
+            # once they are picked, which would set their quantity to 0 and cancel them.
+            produced_qty = sum(order.move_finished_ids.filtered(lambda m: m.product_id == order.product_id and m.state == 'done').mapped('quantity'))
             # the finish move can already be completed by the workorder.
             for move in finish_moves:
                 if move.product_id.tracking in ['lot', 'serial'] and (
@@ -2104,7 +2107,7 @@ class MrpProduction(models.Model):
                     lines_without_lot.lot_id = order.lot_producing_ids[:1]
                 # Distribute the produced qty across the finished moves (there can be several, exemple: after a split/merge)
                 move.quantity = order.uom_id.round(
-                    (order.qty_producing - order.qty_produced) * move.product_uom_qty / (total_finished_qty or 1),
+                    (order.qty_producing - produced_qty) * move.product_uom_qty / (total_finished_qty or 1),
                     rounding_method='HALF-UP')
                 extra_vals = order._prepare_finished_extra_vals()
                 if extra_vals:
