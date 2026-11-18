@@ -12,5 +12,5 @@ class GoogleTranslateCorsController(GoogleTranslateController):
         save_session=False,
         cors="*",
     )
-    def livechat_message_translate(self, guest_token, message_id, **kwargs):
-        return self.translate(message_id, **kwargs)
+    def livechat_message_translate(self, guest_token, message_ids, **kwargs):
+        return self.translate(message_ids, **kwargs)

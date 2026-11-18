@@ -14,5 +14,13 @@
                 </li>
             </ul>
         </xpath>
+        <xpath expr="//*[hasclass('o-mail-Message-translation')]" position="attributes">
+            <attribute name="class" add="o-livechat-Message-translation position-relative" separator=" "/>
+            <attribute name="t-att-dir">this.livechatTranslationDir()</attribute>
+        </xpath>
+        <xpath expr="//*[hasclass('o-mail-Message-translation')]" position="inside">
+            <span class="o-livechat-Message-translatedIcon position-absolute bottom-0 text-muted small"><i class="o-livechat-Message-translated oi" data-icon="translate" role="img" t-att-aria-label="this.livechatTranslatedText()" t-att-title="this.livechatTranslatedText()"/></span>
+        </xpath>
+        <xpath expr="//*[hasclass('o-mail-Message-translatedFrom')]" position="replace"/>
     </t>
 </templates>

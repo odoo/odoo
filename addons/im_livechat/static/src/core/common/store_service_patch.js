@@ -17,6 +17,7 @@ const storePatch = {
         this.has_access_livechat = false;
         this.livechat_available = false;
         this.livechat_rule = fields.One("im_livechat.channel.rule");
+        this.translationLanguagesRequested = false;
     },
 };
 patch(Store.prototype, storePatch);

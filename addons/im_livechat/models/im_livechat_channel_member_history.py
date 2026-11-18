@@ -1,6 +1,8 @@
 from odoo import api, models, fields
 from odoo.exceptions import ValidationError
+from odoo.addons.mail.controllers.google_translate import get_google_lang_code
 from odoo.addons.mail.tools.discuss import Store
+from odoo.tools.misc import OrderedSet
 from odoo.tools.sql import SQL
 
 
@@ -263,9 +265,27 @@ class ImLivechatChannelMemberHistory(models.Model):
         action["views"] = [view for view in action["views"] if view[1] in ("list", "form")]
         return action
 
+    def _get_livechat_lang_codes(self):
+        """Return the Google Translate codes of the languages the partner speaks, their main one first, none when they
+        did not set their live chat languages."""
+        self.ensure_one()
+        # sudo: res.partner, res.users.settings - visitors can see the languages of their agents
+        partner = self.sudo().partner_id
+        livechat_codes = partner.user_ids.livechat_lang_ids.mapped("code")
+        if not livechat_codes:
+            return []
+        return list(OrderedSet(get_google_lang_code(code) for code in filter(None, [partner.lang, *livechat_codes])))
+
     def _store_member_history_fields(self, res: Store.FieldList):
         res.attr("channel_id")
         res.one("guest_id", ["name"], predicate=lambda r: not r.partner_id)
+        if not res.is_for_internal_users():
+            res.attr(
+                "livechat_lang_codes",
+                lambda history: history._get_livechat_lang_codes(),
+                predicate=lambda history: history.livechat_member_type == "agent",
+                version=False,
+            )
         res.attr("livechat_member_type")
         res.attr("member_id")
         # sudo: res.partner - reading partner related to an accessible channel member history is considered acceptable

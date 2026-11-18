@@ -104,6 +104,10 @@ export class Store extends BaseStore {
     mt_note = fields.One("mail.message.subtype");
     /** @type {boolean} */
     hasMessageTranslationFeature;
+    /** @type {string|undefined} language messages are translated into by default, such as "fr" or "zh-CN" */
+    translationDefaultLang;
+    /** @type {[code: string, name: string][]} languages Google translates into */
+    translationLanguages = [];
     hasLinkPreviewFeature = true;
     chatHub = this.computed(() => this.ChatHub.insert({}));
     failures = fields.Many("Failure");
