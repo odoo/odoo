@@ -93,10 +93,12 @@ export class Chatbot extends Record {
      */
     async processAnswer(message) {
         if (
+            !message ||
             this.forwarded ||
             this.thread.notEq(message.thread) ||
             !this.currentStep?.expectAnswer
         ) {
+            this.isProcessingAnswer = false;
             return;
         }
         if (this.currentStep.step_type === "free_input_multi") {
