@@ -263,7 +263,8 @@ export class MediaPlugin extends Plugin {
                 this.services["pending_attachment_service"]?.addPendingAttachments(
                     recordInfo.id,
                     [attachment.id],
-                    !recordInfo.resId
+                    !recordInfo.resId,
+                    recordInfo.fieldName
                 );
                 this.config.onAttachmentChange?.(attachment);
             },
