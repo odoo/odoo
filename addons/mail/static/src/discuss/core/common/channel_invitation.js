@@ -273,7 +273,7 @@ export class ChannelInvitation extends Component {
         if (this.props.channel?.default_display_mode === "video_full_screen") {
             return _t('Invite people to "%(name)s"', { name });
         }
-        if (this.props.channel?.channel_type === "channel") {
+        if (this.props.channel?.channel_type === "channel" && !this.env.inChatWindow) {
             return _t('Invite people to the channel "%(name)s"', { name });
         }
         return _t("Invite people");
