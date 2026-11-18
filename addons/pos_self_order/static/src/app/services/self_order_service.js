@@ -10,13 +10,7 @@ import { serializeDateTime } from "@web/core/l10n/dates";
 import { TimeoutPopup } from "@pos_self_order/app/components/timeout_popup/timeout_popup";
 import { NetworkConnectionLostPopup } from "@pos_self_order/app/components/network_connectionLost_popup/network_connectionLost_popup";
 import { UnavailableProductsDialog } from "@pos_self_order/app/components/unavailable_product_dialog/unavailable_product_dialog";
-import {
-    random5Chars,
-    isValidPhone,
-    isValidEmail,
-    orderUsageUTCtoLocalUtil,
-    getTimeUtil,
-} from "@point_of_sale/utils";
+import { random5Chars, isValidPhone, isValidEmail, getTimeUtil } from "@point_of_sale/utils";
 import { getOrderLineValues, getBestMatchingVariant } from "./card_utils";
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
 import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
@@ -369,7 +363,7 @@ export class SelfOrder {
                     };
                 }
                 options.categories[date].subCategories[slot.periode].options.push({
-                    id: slot.datetime.toFormat("yyyy-MM-dd HH:mm:ss"),
+                    id: slot.time,
                     name: this.getTime(slot.datetime),
                     disabled: slot.isFull,
                 });
@@ -394,8 +388,7 @@ export class SelfOrder {
                 access_token: this.access_token,
                 preset_id: preset.id,
             });
-            const localUsage = orderUsageUTCtoLocalUtil(presetAvailabilities.usage_utc);
-            preset.computeAvailabilities(localUsage);
+            preset.computeAvailabilities(presetAvailabilities.usage_utc);
         } catch {
             console.info("Offline mode, cannot update the slot avaibility");
         }
