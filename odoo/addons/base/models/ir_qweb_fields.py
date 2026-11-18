@@ -128,6 +128,8 @@ class IrQwebField(models.AbstractModel):
         """
         data = {}
         field = record._fields[field_name]
+        if default_content := options.get('default_content'):
+            data['data-oe-default'] = default_content
 
         if not options['inherit_branding'] and not options['translate']:
             return data

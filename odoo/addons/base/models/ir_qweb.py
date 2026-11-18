@@ -2511,7 +2511,13 @@ class IrQweb(models.AbstractModel):
             code = []
             record, field_name = expr.rsplit('.', 1)
             attr_name = 'field_attrs' if compile_context.get('qweb_attrs_created') else 'attrs'
-            code.append(indent_code(f"""{attr_name}, content, force_display = self._get_field({self._compile_expr(record, compile_context, raise_on_missing=True)}, {field_name!r}, {expr!r}, {el.tag!r}, values.pop('__qweb_options__', {{}}), values)""", level))
+            default_content = None
+            if self.env.context.get('inherit_branding'):
+                default_content = escape(el.text or '') + Markup(''.join(
+                    etree.tostring(child, encoding='unicode') for child in el
+                ))
+            compile_options = {'expression': expr, 'tagName': el.tag, 'default_content': default_content}
+            code.append(indent_code(f"""{attr_name}, content, force_display = self._get_field({self._compile_expr(record, compile_context, raise_on_missing=True)}, {field_name!r}, {compile_options!r}, values.pop('__qweb_options__', {{}}), values)""", level))
             if compile_context.get('qweb_attrs_created'):
                 code.append(indent_code("""
                     if attrs is None:
@@ -2871,7 +2877,7 @@ class IrQweb(models.AbstractModel):
             atts['href'] = ""
         return atts
 
-    def _get_field(self, record, field_name, expression, tagName, field_options, values):
+    def _get_field(self, record, field_name, compile_options, field_options, values):
         """Method called at compile time to return the field value.
 
         :returns: tuple:
@@ -2882,8 +2888,7 @@ class IrQweb(models.AbstractModel):
         field = record._fields[field_name]
 
         # adds generic field options
-        field_options['tagName'] = tagName
-        field_options['expression'] = expression
+        field_options.update(compile_options)
         field_options['type'] = field_options.get('widget', field.type)
         inherit_branding = self.env.context.get('inherit_branding')
         translate = self.env.context.get('edit_translations') and values.get('translatable') and field.translate
