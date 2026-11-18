@@ -346,7 +346,7 @@ export class HtmlField extends Component {
             direction: localization.direction || "ltr",
             getRecordInfo: () => {
                 const { resModel, resId, data, fields, id } = this.props.record;
-                return { resModel, resId, data, fields, id };
+                return { resModel, resId, data, fields, id, fieldName: this.props.name };
             },
             resources: {},
             pendingAttachmentPlugin: this.pendingAttachmentsService,
@@ -525,6 +525,7 @@ export class PendingAttachmentPlugin extends Plugin {
     #orm = usePlugin(ORM);
 
     pendingAttachmentIds = {};
+    pendingAttachmentFields = {};
 
     async unlinkPendingAttachments(recordId) {
         const ids = this.pendingAttachmentIds[recordId];
@@ -534,12 +535,21 @@ export class PendingAttachmentPlugin extends Plugin {
         }
     }
 
-    addPendingAttachments(recordId, ids, isNewRecord) {
+    addPendingAttachments(recordId, ids, isNewRecord, fieldName) {
         if (recordId && ids?.length && isNewRecord) {
             if (!this.pendingAttachmentIds[recordId]) {
                 this.pendingAttachmentIds[recordId] = [];
             }
             this.pendingAttachmentIds[recordId].push(...ids);
+            if (fieldName) {
+                if (!this.pendingAttachmentFields[recordId]) {
+                    this.pendingAttachmentFields[recordId] = {};
+                }
+                if (!this.pendingAttachmentFields[recordId][fieldName]) {
+                    this.pendingAttachmentFields[recordId][fieldName] = [];
+                }
+                this.pendingAttachmentFields[recordId][fieldName].push(...ids);
+            }
         }
     }
 
@@ -549,10 +559,16 @@ export class PendingAttachmentPlugin extends Plugin {
                 (pendingId) => pendingId !== attachmentId
             );
         }
+        for (const fieldName in this.pendingAttachmentFields[recordId]) {
+            this.pendingAttachmentFields[recordId][fieldName] = this.pendingAttachmentFields[
+                recordId
+            ][fieldName].filter((pendingId) => pendingId !== attachmentId);
+        }
     }
 
     clearPendingAttachments(recordId) {
         delete this.pendingAttachmentIds[recordId];
+        delete this.pendingAttachmentFields[recordId];
     }
 
     addAttachmentsIdsToContext(record) {
@@ -560,11 +576,14 @@ export class PendingAttachmentPlugin extends Plugin {
             record.context["pending_attachment_ids"] = [
                 ...new Set(this.pendingAttachmentIds[record.id]),
             ];
+            record.context["pending_attachment_fields"] =
+                this.pendingAttachmentFields[record.id] || {};
         }
     }
 
     clearAttachmentsIdsFromContext(record) {
         delete record.context["pending_attachment_ids"];
+        delete record.context["pending_attachment_fields"];
     }
 }
 
