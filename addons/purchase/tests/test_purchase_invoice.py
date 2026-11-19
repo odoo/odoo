@@ -1355,6 +1355,39 @@ class TestInvoicePurchaseMatch(TestPurchaseToInvoiceCommon):
         self.assertEqual(po.order_line[-1:].product_id, self.product_order_other_price)
         self.assertListEqual(po.order_line.mapped('price_total'), (bill + bill_2).invoice_line_ids.mapped('price_total'))
 
+    def test_add_bill_to_po_without_invoice_line_uom(self):
+        """
+        Adding a bill line without UoM to a new PO should fall back on the product UoM,
+        so the PO line gets a consistent unit price and the PO can be confirmed.
+        """
+        bill = self.init_invoice(
+            'in_invoice',
+            partner=self.partner_a,
+            products=[self.product_order_var_name],
+        )
+        bill.invoice_line_ids.product_uom_id = False
+        bill.action_post()
+        self.env['account.move.line'].flush_model()
+
+        match_lines = self.env['purchase.bill.line.match'].search([
+            ('partner_id', '=', self.partner_a.id)
+        ])
+        wizard_context = match_lines.action_add_to_po()['context']
+        wizard = self.env['bill.to.po.wizard'].with_context(
+            **wizard_context,
+            active_ids=match_lines.ids,
+        ).create({})
+        po = self.env['purchase.order'].browse(wizard.action_add_to_po()['res_id'])
+
+        self.assertRecordValues(po.order_line, [{
+            'product_id': self.product_order_var_name.id,
+            'product_uom_id': self.product_order_var_name.uom_id.id,
+            'price_unit_product_uom': po.order_line.price_unit,
+        }])
+
+        po.button_confirm()
+        self.assertEqual(po.state, 'purchase')
+
     def test_onchange_partner_currency(self):
         """
         Test that the currency of the Bill is correctly set when the partner is changed
