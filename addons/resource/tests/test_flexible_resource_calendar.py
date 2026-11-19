@@ -100,6 +100,26 @@ class TestFlexibleResourceCalendar(TransactionCase):
         self.assertAlmostEqual(hours, 38.0, 2)
         self.assertAlmostEqual(hours_per_week[resource.id][2025, 31], 38.0, 2)
 
+    def test_flexible_attendances_without_hours_per_day(self):
+        """Without hours per day, a flexible calendar spreads its hours per week over the 7 days."""
+        resource = self.env['resource.resource'].create({
+            'name': 'No daily target',
+            'tz': 'UTC',
+            'calendar_id': self.env['resource.calendar'].create({
+                'name': 'Flexible 38h/week',
+                'calendar_type': 'undefined',
+                'attendance_ids': [],
+                'hours_per_week': 38,
+                'hours_per_day': 0,
+            }).id,
+        })
+        self.assertFalse(resource.calendar_id.hours_per_day)
+
+        attendances = resource._attendance_intervals(datetime(2025, 7, 28, tzinfo=UTC), datetime(2025, 8, 4, tzinfo=UTC))[resource]
+        self.assertEqual([start.date() for start, _stop, _attendance in attendances], [date(2025, 7, day) for day in range(28, 32)] + [date(2025, 8, day) for day in range(1, 4)])
+        for start, stop, _attendance in attendances:
+            self.assertAlmostEqual((stop - start).total_seconds() / 3600, 38 / 7, places=4)
+
     def test_flexible_resource_work_intervals(self):
         start_dt = datetime(2025, 7, 28).astimezone(UTC)
         end_dt = datetime(2025, 8, 3, 17, 0).astimezone(UTC)

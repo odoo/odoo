@@ -453,6 +453,31 @@ class TestWorkEntryType(TransactionCase):
             (monday.replace(hour=13), monday.replace(hour=17)),
         ])
 
+    def test_absence_attendance_in_available_duration_based_day(self):
+        """With ``availability``, a duration-based day is a single interval: it stays a work
+        interval when one of its attendances is worked, even after an absence one, and it is
+        removed when all of them count as absence."""
+        absence_type = self.env['hr.work.entry.type'].create({
+            'name': 'Credit time', 'code': 'ABSTEST100', 'count_as': 'absence',
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Duration-based employee',
+            'tz': 'UTC',
+            'date_version': date(2026, 1, 1),
+            'contract_date_start': date(2026, 1, 1),
+            'resource_calendar_id': self.env['resource.calendar'].create({
+                'name': 'Monday half worked, Tuesday absent',
+                'attendance_ids': [Command.clear(),
+                    Command.create({'dayofweek': '0', 'duration_hours': 4, 'work_entry_type_id': absence_type.id}),
+                    Command.create({'dayofweek': '0', 'duration_hours': 4}),
+                    Command.create({'dayofweek': '1', 'duration_hours': 8, 'work_entry_type_id': absence_type.id}),
+                ],
+            }).id,
+        })
+        monday, tuesday, wednesday = (datetime(2026, 1, day, tzinfo=UTC) for day in (5, 6, 7))
+        intervals = employee._work_intervals(monday, wednesday, availability=True)[employee]
+        self.assertEqual([(start, stop) for start, stop, _attendance in intervals], [(monday, tuesday)])
+
     def test_flexible_work_intervals_with_absence_attendances(self):
         """Leaving the absence attendances out of the work intervals keeps the made-up attendances
         of the flexible calendars, which have no work entry type."""

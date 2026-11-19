@@ -557,7 +557,7 @@ class ResourceResource(models.Model):
     # New API
     # --------------------------------------------------
 
-    def _get_calendar_tz_periods(self, start, stop):
+    def _get_calendar_tz_periods(self, start, stop, contract_only=False):
         """ Return the working schedule and timezone of each resource within ``[start, stop]``.
 
         Here a resource keeps its own calendar and timezone for the whole period; ``hr``
@@ -565,23 +565,27 @@ class ResourceResource(models.Model):
 
         :param date start: first day of the period (included)
         :param date stop: last day of the period (included)
+        :param bool contract_only: only the periods in contract, without falling back on the
+            current calendar of an employee who never had a contract (see ``hr``); no effect on
+            the resources without employee
         :return: ``{resource: [(date_from, date_to, resource.calendar, tz_name), ...]}`` with
             inclusive dates; a resource without any period gets no attendance
         :rtype: dict
         """
         return {resource: [(start, stop, resource.calendar_id, resource.tz)] for resource in self}
 
-    def _get_period_windows(self, dt_from, dt_to):
+    def _get_period_windows(self, dt_from, dt_to, contract_only=False):
         """ Turn the periods of :meth:`_get_calendar_tz_periods` into timezone-aware windows
         clipped to ``[dt_from, dt_to]``.
 
+        :param bool contract_only: see :meth:`_get_calendar_tz_periods`
         :return: ``{resource: [(window_start, window_stop, resource.calendar, ZoneInfo), ...]}``,
             the bounds being expressed in the timezone of the period
         :rtype: dict
         """
         # widen by a day so that the periods cover [dt_from, dt_to] in every timezone
         periods = self._get_calendar_tz_periods(
-            (dt_from - timedelta(days=1)).date(), (dt_to + timedelta(days=1)).date())
+            (dt_from - timedelta(days=1)).date(), (dt_to + timedelta(days=1)).date(), contract_only=contract_only)
         windows = defaultdict(list)
         zones = {}
         for resource, resource_periods in periods.items():
@@ -607,8 +611,8 @@ class ResourceResource(models.Model):
         - flexible calendar with hours targets: up to ``hours_per_day`` per day centered on
           12:00, until ``hours_per_week`` is reached in each 7-day block of the period.
 
-        Flexible periods get an unsaved attendance holding only ``duration_hours`` as payload,
-        and no interval at all when ``domain`` is given.
+        Flexible periods get an unsaved attendance holding its ``calendar_id`` and
+        ``duration_hours`` as payload, kept only if it matches ``domain``.
 
         :param datetime dt_from: timezone-aware start of the period
         :param datetime dt_to: timezone-aware end of the period
