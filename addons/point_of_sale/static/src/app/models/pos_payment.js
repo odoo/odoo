@@ -85,6 +85,22 @@ export class PosPayment extends Base {
         return isPaymentSuccessful;
     }
 
+    forceDone() {
+        if (this.isDone()) {
+            return;
+        }
+        this.payment_method_id.payment_terminal?.onForceDone();
+        this.card_no = "forced";
+        this.setPaymentStatus("done");
+    }
+
+    forceCancel() {
+        if (this.payment_status !== "waitingCancel") {
+            return;
+        }
+        this.setPaymentStatus("retry");
+    }
+
     /**
      * @param {object} - refundedPaymentLine
      * Override in dependent modules to update the refund payment line with the refunded payment line
