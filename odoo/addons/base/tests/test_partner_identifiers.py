@@ -160,10 +160,10 @@ class TestPartnerIdentifiers(TransactionCase):
         )
 
     def test_display_name_falls_back_on_citizen_number(self):
-        self.partner.additional_identifiers = {'FR_CN': '295109912611193'}
+        self.partner.additional_identifiers = {'IE_PPSN': '6433435OA'}
         self.assertEqual(
             self.partner.with_context(show_identifier=True).display_name,
-            'Test Partner Identifiers - 295109912611193',
+            'Test Partner Identifiers - 6433435OA',
         )
 
     def test_display_name_ignores_category_less_identifier(self):
