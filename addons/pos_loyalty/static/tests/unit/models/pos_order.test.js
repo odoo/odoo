@@ -377,6 +377,28 @@ describe("pos.order - loyalty", () => {
         expect(program.getEarnedPoints(order)).toBe(1);
     });
 
+    test("a per point discount with clear wallet uses all the points", async () => {
+        const store = await setupPosEnv();
+        deactivateAllProgramsExcept(store, [7]);
+        const order = store.addNewOrder();
+        await addProductLineToOrder(store, order, { productId: 24, templateId: 24 });
+
+        const reward = store.models["loyalty.reward"].get(3);
+        reward.update({
+            reward_type: "discount",
+            discount_mode: "per_point",
+            discount: 1,
+            required_points: 1,
+            clear_wallet: true,
+            discount_applicability: "order",
+        });
+
+        // All 3 points are spent, so all 3 must count: $1 x 3, not $1 x required_points.
+        const [line] = reward.getRewardLines(order, 3);
+        expect(line.points_cost).toBe(3);
+        expect(line.price_unit).toBe(-3);
+    });
+
     test("a claimed reward is dropped when switching to a pricelist its program doesn't allow", async () => {
         const store = await setupPosEnv();
         const models = store.models;
