@@ -2954,7 +2954,10 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             "active": employee.active,
             "company_id": employee.company_id.id,
             "id": employee.id,
+            "leave_back_datetime": False,
+            "leave_back_in_afternoon": False,
             "leave_date_to": False,
+            "leave_next_datetime": False,
             "user_id": employee.user_id.id,
             "work_location_type": False,
         }
