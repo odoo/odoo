@@ -89,7 +89,7 @@ EAS_MAPPING = {
     'JP': {'0221': 'vat'},
     'LI': {'9936': 'vat'},
     'LT': {'9937': 'vat'},
-    'LU': {'9938': 'vat'},
+    'LU': {'9938': 'vat', '0240': 'company_registry'},
     'LV': {'0218': 'company_registry', '9939': 'vat'},
     'MC': {'9940': 'vat'},
     'ME': {'9941': 'vat'},
