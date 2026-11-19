@@ -1,13 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.tests.common import new_test_user
 
 from odoo.addons.bus.tests.common import BusResult, pop_store_version
 from odoo.addons.mail.models.discuss.discuss_channel import DiscussChannel
+from odoo.addons.mail.models.res_partner import ResPartner
 from odoo.addons.mail.tests.common import MailCase, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
 
@@ -527,6 +529,67 @@ class TestDiscussTools(MailCase):
         ):
             channel.write({"default_display_mode": "video_full_screen", "description": "Text 368"})
 
+    def test_369_bus_batch_stores_equal_independent_stores(self):
+        """Test that each store of a bus batch gets the result of a store built alone, when it
+        changes a relation value read for the whole batch."""
+        partner = self.env["res.partner"].create({"name": "Emma"})
+        users = [mail_new_test_user(self.env, f"user_369_{i}") for i in range(3)]
+        origin_store_avatar_card_fields = ResPartner._store_avatar_card_fields
+
+        def store_avatar_card_fields(partner, res):
+            origin_store_avatar_card_fields(partner, res)
+            res.many("test_ids", [], value=[], version=False)
+
+        self.patch(ResPartner, "_store_avatar_card_fields", store_avatar_card_fields)
+
+        def add_partner(store):
+            return store.add(partner, "_store_avatar_card_fields").add(
+                partner,
+                [Store.Many("test_ids", [], mode="ADD", value=[{"id": 1}], version=False)],
+            )
+
+        expected_by_user = {
+            user.id: json.loads(json.dumps(add_partner(Store(bus_channel=user))._build_result())) for user in users
+        }
+        with self.mock_bus():
+            for user in users:
+                add_partner(Store(bus_channel=user))
+        result_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"] for notif in self._new_bus_notifs
+        }
+        self.assertEqual(result_by_user, expected_by_user)
+
+    def test_370_bus_batch_reuses_field_lists(self):
+        """Test that the stores of a bus batch reuse the field list built for the same records."""
+        group = self.env["res.groups"].create({"name": "Group 370"})
+        users = (
+            mail_new_test_user(self.env, "user_370_a")
+            | mail_new_test_user(self.env, "user_370_b")
+            | mail_new_test_user(self.env, "user_370_c")
+        )
+        users.group_ids = [Command.link(group.id)]
+        channel = self.env["discuss.channel"].create({"name": "Channel 370"})
+        with (
+            patch.object(
+                DiscussChannel,
+                "_store_channel_fields",
+                autospec=True,
+                side_effect=DiscussChannel._store_channel_fields,
+            ) as store_channel_fields,
+            self.assertBus(
+                lambda: [
+                    BusResult(channel, "mail.record/insert"),
+                    *(
+                        BusResult(member.partner_id.user_ids, "mail.record/insert")
+                        for member in channel.channel_member_ids.sorted("id")
+                        if member.partner_id in users.partner_id
+                    ),
+                ],
+            ),
+        ):
+            channel.group_ids = group
+        self.assertEqual(store_channel_fields.call_count, 2)
+
     def test_390_add_no_loop(self):
         """Test that store.add() does not loop indefinitely but it is still allowed to process
         consecutive calls."""
@@ -554,6 +617,31 @@ class TestDiscussTools(MailCase):
         self.assertEqual(data["res.partner"][0]["test"], user.partner_id.id)
         self.assertEqual(data["res.users"][0]["test"], user.id)
 
+    def test_392_add_callable_identity_captured_values(self):
+        partner = self.env["res.partner"].create({"name": "Test Partner 392"})
+        attachment = self.env["ir.attachment"].create({"name": "test_392.txt", "raw": b"392"})
+        messages = partner.message_post(body="a") + partner.message_post(body="b")
+        messages.attachment_ids = attachment
+        data = (
+            Store()
+            .add(
+                messages,
+                lambda res: res.many(
+                    "attachment_ids",
+                    [],
+                    dynamic_fields=lambda res, message: res.for_current_user(
+                        lambda res: res.attr("test", message.id, version=False),
+                    ),
+                ),
+            )
+            ._build_result()
+        )
+        self.assertEqual(data["ir.attachment"][0]["test"], messages[1].id)
+        self.assertNotEqual(
+            Store._deep_freeze(messages[0]._store_message_fields),
+            Store._deep_freeze(messages[1]._store_message_fields),
+        )
+
     def test_393_delayed_add(self):
         """Test that delayed store.add() postpones reading fields until _build_result()."""
         user_a = new_test_user(self.env, "test_user_390@example.com")
@@ -564,6 +652,38 @@ class TestDiscussTools(MailCase):
         data = store._build_result()
         self.assertEqual(data["res.users"][0]["im_status"], "online")
 
+    def test_394_callable_identity_captured_records_and_empty_cell(self):
+        partners = self.env["res.partner"].create([{"name": "A 394"}, {"name": "B 394"}])
+
+        def get_fields(records):
+            return lambda res: res.attr("test", records.ids)
+
+        def get_identity_before_assignment():
+            def fields(res):
+                res.attr("test", value)
+
+            identity = Store._deep_freeze(fields)
+            value = "assigned after the identity"
+            return identity
+
+        self.assertEqual(
+            Store._deep_freeze(get_fields(partners)),
+            Store._deep_freeze(get_fields(partners)),
+        )
+        self.assertNotEqual(
+            Store._deep_freeze(get_fields(partners)),
+            Store._deep_freeze(get_fields(partners.with_context(test_394=True))),
+        )
+        self.assertNotEqual(
+            Store._deep_freeze(get_fields(partners)),
+            Store._deep_freeze(get_fields(partners[::-1])),
+        )
+        self.assertNotEqual(
+            Store._deep_freeze({"records": partners}),
+            Store._deep_freeze({"records": partners[::-1]}),
+        )
+        self.assertTrue(get_identity_before_assignment())
+
     def test_395_delayed_add_ignores_deleted_record(self):
         """Test that delayed store.add() ignores deleted records."""
         user_a = new_test_user(self.env, "test_user_390@example.com")
@@ -572,6 +692,42 @@ class TestDiscussTools(MailCase):
         user_a.unlink()
         data = store._build_result()
         self.assertFalse(data)
+
+    def test_396_add_no_loop_fresh_captured_values(self):
+        def _store_partner_test_fields(res):
+            captured = {}
+            res.attr(
+                "test",
+                lambda p: p.id,
+                predicate=lambda p: captured is not None,
+                version=False,
+            )
+            res.one("main_user_id", _store_user_test_fields, version=False)
+
+        def _store_user_test_fields(res):
+            captured = []
+            res.attr(
+                "test",
+                lambda u: u.id,
+                predicate=lambda u: captured is not None,
+                version=False,
+            )
+            res.one("partner_id", _store_partner_test_fields)
+
+        class StoreTestFields:
+            def partner_fields(self, res):
+                res.one("main_user_id", StoreTestFields().user_fields, version=False)
+
+            def user_fields(self, res):
+                res.one("partner_id", StoreTestFields().partner_fields)
+
+        user = new_test_user(self.env, "test_user_396@example.com")
+        data = Store().add(user, _store_user_test_fields)._build_result()
+        self.assertEqual(data["res.partner"][0]["test"], user.partner_id.id)
+        self.assertEqual(data["res.users"][0]["test"], user.id)
+        data = Store().add(user, StoreTestFields().user_fields)._build_result()
+        self.assertEqual(data["res.partner"][0]["main_user_id"], user.id)
+        self.assertEqual(data["res.users"][0]["partner_id"], user.partner_id.id)
 
     def test_397_delayed_delete_keeps_deleted_record(self):
         """Test that delayed store.delete() keeps deleted records."""
