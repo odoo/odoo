@@ -42,6 +42,11 @@
 
         .o_resource_editor_resource_info {
             color: #ebecee;
+            /* Shrink this element to a minimum width of 24 characters. If
+               there is not enough space, the items of the header bar move
+               to a new line. */
+            flex: 1 1 24ch;
+            max-width: max-content;
         }
 
         .o_resource_editor_modified_by {
