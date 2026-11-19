@@ -107,6 +107,8 @@ class website_form_model(models.Model):
                             # Do not fail on malformed forms.
                             continue
                         definition_record = definition_model.browse(int(property_origins[definition_record]))
+                        if not definition_record.exists():
+                            continue
                         properties_definitions = definition_record[definition_record_field]
                         for property_definition in properties_definitions:
                             if ((
