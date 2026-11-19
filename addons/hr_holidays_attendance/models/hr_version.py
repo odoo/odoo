@@ -104,6 +104,7 @@ class HrVersion(models.Model):
             for att in emp_atts:
                 check_in = att.check_in.replace(tzinfo=UTC)
                 check_out = att.check_out.replace(tzinfo=UTC)
+<<<<<<< 40c8857769da312ec6601493fa518adc432e636b
                 time_on_raw[rid].append((check_in, check_out, dummy))
                 start_day = check_in.astimezone(tz).date()
                 end_day = check_out.astimezone(tz).date()
@@ -112,6 +113,35 @@ class HrVersion(models.Model):
                     datetime.combine(end_day, time.max, tzinfo=tz).astimezone(UTC),
                     dummy,
                 ))
+||||||| aaae2b258feeacdc1d1704c8123669eba82c1d57
+                # deficit outputs start after source check_out (unworked time); exclude from time_on
+                if not att.source_attendance_id or att.check_in < att.source_attendance_id.check_out:
+                    time_on_raw[rid].append((check_in, check_out, dummy))
+                if version.has_static_work_entries():
+                    start_day = check_in.astimezone(tz).date()
+                    end_day = check_out.astimezone(tz).date()
+                    knocked_raw[rid].append((
+                        datetime.combine(start_day, time.min, tzinfo=tz).astimezone(UTC),
+                        datetime.combine(end_day, time.max, tzinfo=tz).astimezone(UTC),
+                        dummy,
+                    ))
+=======
+                # deficit outputs start after source check_out (unworked time); exclude from time_on
+                if (
+                    not att.source_attendance_id
+                    or not att.source_attendance_id.check_out
+                    or att.check_in < att.source_attendance_id.check_out
+                ):
+                    time_on_raw[rid].append((check_in, check_out, dummy))
+                if version.has_static_work_entries():
+                    start_day = check_in.astimezone(tz).date()
+                    end_day = check_out.astimezone(tz).date()
+                    knocked_raw[rid].append((
+                        datetime.combine(start_day, time.min, tzinfo=tz).astimezone(UTC),
+                        datetime.combine(end_day, time.max, tzinfo=tz).astimezone(UTC),
+                        dummy,
+                    ))
+>>>>>>> ba25020f269c9a6ea974c5577883991dacd00a4f
                 # exclude break from worked time
                 work_check_out = check_out - timedelta(hours=att.break_duration) if att.break_duration else check_out
                 if work_check_out > check_in:
