@@ -20,6 +20,9 @@ class TestPaymentTransaction(IyzicoCommon, PaymentHttpCommon):
         tx = self._create_transaction("redirect")
         request_payload = tx._iyzico_prepare_cf_initialize_payload()
         first_name, last_name = payment_utils.split_partner_name(tx.partner_name)
+        street_and_number = payment_utils.format_partner_address(
+            tx.billing_partner_id.street, tx.billing_partner_id.street2
+        )
         return_url = self._build_url(
             f"{const.PAYMENT_RETURN_ROUTE}?{url_encode({'tx_ref': tx.reference})}"
         )
@@ -36,10 +39,10 @@ class TestPaymentTransaction(IyzicoCommon, PaymentHttpCommon):
                     }
                 ],
                 "billingAddress": {
-                    "address": tx.partner_address,
-                    "contactName": tx.partner_name,
-                    "city": tx.partner_city,
-                    "country": tx.partner_country_id.name,
+                    "address": street_and_number,
+                    "contactName": tx.billing_partner_id.name,
+                    "city": tx.billing_partner_id.city,
+                    "country": tx.billing_partner_id.country_id.name,
                 },
                 "buyer": {
                     "id": tx.partner_id.id,
