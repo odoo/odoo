@@ -83,8 +83,9 @@ class TestTimeRulePipeline(TransactionCase):
         ])
 
     def test_overtime_before_and_after(self):
-        """Attendance 06:00-20:00 (14h) on an 8h day -> 8h att + 6h overtime."""
-        self.env['hr.attendance'].create({
+        """Attendance 06:00-20:00 (14h) on an 8h day -> 8h att + 6h overtime,
+           Attendance 06:00-20:00 (14h) on an 8h day without check out -> 6h overtime"""
+        attendance = self.env['hr.attendance'].create({
             'employee_id': self.cal_emp.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
@@ -92,6 +93,12 @@ class TestTimeRulePipeline(TransactionCase):
         vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
             (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 6, self.overtime_type),
+        ])
+
+        attendance.check_out = False
+        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        self._check_work_entries(vals, [
             (date(2022, 12, 12), 6, self.overtime_type),
         ])
 
