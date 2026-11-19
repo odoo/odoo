@@ -80,7 +80,7 @@ test("forceCancel", async () => {
     const display = store.models["pos.payment.method"].get(4);
 
     const opts = {
-        payment_status: "waitingScan",
+        payment_status: "waitingCancel",
         qr_code: "http://example.com/qr",
         bancontact_id: "bancontact_1",
     };
