@@ -1617,10 +1617,10 @@ class TestUi(TestPointOfSaleHttpCommon):
         orders = self.main_pos_config.current_session_id.order_ids
 
         self.assertEqual(orders[0].fiscal_position_id.id, fiscal_position.id)
-        self.assertEqual(orders[0].lines.tax_ids_after_fiscal_position.id, tax_2.id)
+        self.assertEqual(orders[0].lines.tax_ids.id, tax_2.id)
         self.assertEqual(orders[0].amount_total, 105)
         self.assertFalse(orders[1].fiscal_position_id)
-        self.assertEqual(orders[1].lines.tax_ids_after_fiscal_position.id, tax_1.id)
+        self.assertEqual(orders[1].lines.tax_ids.id, tax_1.id)
         self.assertEqual(orders[1].amount_total, 115)
 
     def test_draft_orders_not_syncing(self):

@@ -99,8 +99,7 @@
                                 <field name="margin" invisible="not is_total_cost_computed" optional="hide" widget="monetary"/>
                                 <field name="margin_percent" invisible="not is_total_cost_computed" optional="hide" widget="percentage"/>
                                 <field name="discount" width="50px" string="Disc.%" readonly="parent.is_refund"/>
-                                <field name="tax_ids_after_fiscal_position" widget="many2many_tax_tags" string="Taxes"/>
-                                <field name="tax_ids" widget="many2many_tax_tags" column_invisible="True" force_save="1"/> <!-- raw taxes of the line, force_save so they are kept when the line is saved from this list -->
+                                <field name="tax_ids" widget="many2many_tax_tags" readonly="1" force_save="1"/> <!-- applied taxes on the line, force_save so they are kept when the line is saved from this list -->
                                 <field name="price_subtotal" widget="monetary" force_save="1"/>
                                 <field name="price_subtotal_incl" widget="monetary" force_save="1"/>
                                 <field name="currency_id" column_invisible="True"/> <!-- currency of the monetary columns of this list -->
@@ -114,8 +113,7 @@
                                     <field name="price_unit" widget="monetary" readonly="parent.is_refund"/>
                                     <field name="price_subtotal" invisible="1" widget="monetary" force_save="1"/> <!-- computed subtotal kept in this form, force_save so the value is saved with the line -->
                                     <field name="price_subtotal_incl" invisible="1" widget="monetary" force_save="1"/> <!-- computed subtotal kept in this form, force_save so the value is saved with the line -->
-                                    <field name="tax_ids_after_fiscal_position" widget="many2many_tax_tags" string="Taxes"/>
-                                    <field name="tax_ids" widget="many2many_tax_tags" invisible="1" force_save="1"/> <!-- raw taxes of the line, force_save so they are kept when the line is saved from this form -->
+                                    <field name="tax_ids" widget="many2many_tax_tags" readonly="1" force_save="1"/> <!-- applied taxes on the line, force_save so they are kept when the line is saved from this form -->
                                     <field name="notice"/>
                                     <field name="currency_id" invisible="1"/> <!-- currency of the monetary fields of this order line form -->
                                     <field name="full_product_name" readonly="1" />

@@ -227,7 +227,6 @@ class TestPosAccounting(AccountTestInvoicingCommon):
                 'product_id': product.id,
                 'price_unit': product.lst_price,
                 'price_subtotal': product.lst_price,
-                'tax_ids': [(6, 0, product.taxes_id.ids)],
                 'price_subtotal_incl': 0,
                 **extra_data,
             }) for [product, extra_data] in products],

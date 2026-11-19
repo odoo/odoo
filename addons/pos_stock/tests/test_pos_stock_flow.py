@@ -1258,6 +1258,7 @@ class TestPosStockFlow(CommonPosStockTest):
                 'product_id': product_variant.id,
                 'price_unit': 10.0,
                 'qty': 1.0,
+                'tax_ids': [],
                 'price_subtotal': 10.0,
                 'price_subtotal_incl': 10.0,
                 'attribute_value_ids': [Command.set([
@@ -1703,6 +1704,7 @@ class TestPosStockFlow(CommonPosStockTest):
                 'qty': 1,
                 'price_subtotal': 100,
                 'price_subtotal_incl': 100,
+                'tax_ids': [],
             }]],
             'payment_ids': [[0, 0, {
                 'amount': 100,

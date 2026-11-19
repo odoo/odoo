@@ -1,5 +1,12 @@
 import { describe, test, expect } from "@odoo/hoot";
-import { createOrderWithPrice, getFilledOrder, setupMultiCurrency, setupPosEnv } from "../utils";
+import {
+    createMappedTaxes,
+    createOrderWithPrice,
+    createTestProduct,
+    getFilledOrder,
+    setupMultiCurrency,
+    setupPosEnv,
+} from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 
 definePosModels();
@@ -888,5 +895,95 @@ describe("multi-currency payments", () => {
             expect(order.hasRemainingDue).toBe(false);
             expect(order.remainingDueAmount).toBe(0);
         });
+    });
+});
+
+describe("fiscal position", () => {
+    const taxIds = (line) => line.tax_ids.map((tax) => tax.id);
+
+    test("setFiscalPosition remaps the lines from the product taxes", async () => {
+        const store = await setupPosEnv();
+        const { fp1, fp2, tax, taxFp1, taxFp2 } = createMappedTaxes(store);
+        const { template } = createTestProduct(store, { taxes_id: [tax] });
+        const order = store.addNewOrder();
+        order.setFiscalPosition(false);
+        const line = await store.addLineToOrder({ product_tmpl_id: template }, order);
+        expect(taxIds(line)).toEqual([tax.id]);
+
+        order.setFiscalPosition(fp1);
+        expect(taxIds(line)).toEqual([taxFp1.id]);
+        order.setFiscalPosition(false);
+        expect(taxIds(line)).toEqual([tax.id]);
+        order.setFiscalPosition(fp2);
+        expect(taxIds(line)).toEqual([taxFp2.id]);
+    });
+
+    test("line taxes are not remapped when the fiscal position mapping changes", async () => {
+        const store = await setupPosEnv();
+        const { fp1, tax, taxFp1, taxFp2 } = createMappedTaxes(store);
+        const { template } = createTestProduct(store, { taxes_id: [tax] });
+        const order = store.addNewOrder();
+        order.setFiscalPosition(fp1);
+        const line = await store.addLineToOrder(
+            { product_tmpl_id: template, price_unit: 100 },
+            order
+        );
+        expect(taxIds(line)).toEqual([taxFp1.id]);
+        expect(order.priceIncl).toBe(110);
+
+        fp1.tax_map = { [tax.id]: [taxFp2.id] };
+        expect(taxIds(line)).toEqual([taxFp1.id]);
+        expect(order.priceIncl).toBe(110);
+    });
+
+    test("setFiscalPosition keeps the taxes of a refund line", async () => {
+        const store = await setupPosEnv();
+        const { fp1, fp2, tax, taxFp1 } = createMappedTaxes(store);
+        const { template } = createTestProduct(store, { taxes_id: [tax] });
+        const refundedOrder = store.addNewOrder();
+        refundedOrder.setFiscalPosition(fp1);
+        const refundedLine = await store.addLineToOrder(
+            { product_tmpl_id: template },
+            refundedOrder
+        );
+        const order = store.addNewOrder();
+        order.setFiscalPosition(fp1);
+        const line = await store.addLineToOrder({ product_tmpl_id: template }, order);
+        line.update({ refunded_orderline_id: refundedLine });
+
+        order.setFiscalPosition(fp2);
+        expect(taxIds(line)).toEqual([taxFp1.id]);
+    });
+
+    test("setFiscalPosition leaves service fee lines to their recompute", async () => {
+        const store = await setupPosEnv();
+        const { fp1, tax, taxFp1 } = createMappedTaxes(store);
+        const { template } = createTestProduct(store, { taxes_id: [tax] });
+        const { variant: feeProduct } = createTestProduct(store, {
+            name: "Service Fee",
+            price: 0,
+            taxes_id: [tax],
+        });
+        const preset = store.models["pos.preset"].create({
+            name: "Service fee preset",
+            identification: "none",
+            use_timing: false,
+            attendance_ids: [],
+            service_fee: true,
+            service_fee_product_id: feeProduct,
+            service_fee_type: "percent",
+            service_fee_amount: 0.1,
+            service_fee_based_on: "pre_discount",
+        });
+        const order = store.addNewOrder({ preset_id: preset, fiscal_position_id: false });
+        await store.addLineToOrder({ product_tmpl_id: template, price_unit: 100 }, order);
+        order.recomputeServiceFees();
+        expect(order.serviceFeeLines.map(taxIds)).toEqual([[tax.id]]);
+
+        // The fee is built from the taxes of the other lines, not from its product
+        order.setFiscalPosition(fp1);
+        expect(order.serviceFeeLines.map(taxIds)).toEqual([[tax.id]]);
+        order.recomputeServiceFees();
+        expect(order.serviceFeeLines.map(taxIds)).toEqual([[taxFp1.id]]);
     });
 });

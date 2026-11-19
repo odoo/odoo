@@ -1183,7 +1183,7 @@ export class PosStore extends WithLazyGetterTrap {
             price_unit: 0,
             order_id: order,
             qty: order.preset_id?.is_return ? -1 : 1,
-            tax_ids: productTemplate.taxes_id.map((tax) => ["link", tax]),
+            tax_ids: order.mapTaxes(productTemplate.taxes_id).map((tax) => ["link", tax]),
             product_id: productTemplate.product_variant_ids[0],
             ...vals,
         };
@@ -1344,10 +1344,9 @@ export class PosStore extends WithLazyGetterTrap {
                 "create",
                 {
                     product_id: comboItem.combo_item_id.product_id,
-                    tax_ids: comboItem.combo_item_id.product_id.taxes_id.map((tax) => [
-                        "link",
-                        tax,
-                    ]),
+                    tax_ids: order
+                        .mapTaxes(comboItem.combo_item_id.product_id.taxes_id)
+                        .map((tax) => ["link", tax]),
                     combo_item_id: comboItem.combo_item_id,
                     price_unit: comboItem.price_unit,
                     price_type: "original",
@@ -1940,9 +1939,7 @@ export class PosStore extends WithLazyGetterTrap {
         const taxAmount = this.formatCurrency(
             productTaxDetails.taxes_data.reduce((sum, d) => sum + d.tax_amount_currency, 0)
         );
-        const taxes = order.fiscal_position_id
-            ? order.fiscal_position_id.getTaxesAfterFiscalPosition(productTemplate.taxes_id)
-            : productTemplate.taxes_id;
+        const taxes = order.mapTaxes(productTemplate.taxes_id);
         const taxName = taxes.map((t) => t.name)?.join(", ");
 
         const costCurrency = this.formatCurrency(productTemplate.standard_price);

@@ -3,6 +3,13 @@ import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
 
 patch(PosOrderline.prototype, {
+    remapTaxesOnFiscalPositionChange(_fiscalPosition) {
+        if (this.is_reward_line) {
+            // Reward lines are rebuilt from the other lines (see `PosOrder.setFiscalPosition`).
+            return;
+        }
+        return super.remapTaxesOnFiscalPositionChange(...arguments);
+    },
     // gift_card/eWallet program this trigger-product line funds, derived from the
     // `gift_card_vals` blob ({ program_id, code?, expiration_date? }) which syncs to the
     // server. The loyalty.card itself is created server-side when the order is saved.

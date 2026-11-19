@@ -35,6 +35,31 @@ export class PosOrderAccounting extends Base {
         this._prices.unit = this._constructPriceData({ baseLineOpts: { quantity: 1 } });
     }
 
+    /**
+     * @param {Object[]} taxes account.tax records
+     * @param {Object|false} [fiscalPosition] defaults to the fiscal position of the order
+     * @returns {Object[]} the taxes after the fiscal position
+     */
+    mapTaxes(taxes, fiscalPosition = this.fiscal_position_id) {
+        return fiscalPosition ? fiscalPosition.getTaxesAfterFiscalPosition(taxes) : [...taxes];
+    }
+
+    /**
+     * Lines hold the taxes after fiscal position: changing the fiscal position
+     * must go through this method so that they are remapped. The lines are remapped
+     * before the fiscal position is set, so that listeners of the order update
+     * (e.g. the global discount) see consistent line taxes.
+     */
+    setFiscalPosition(fiscalPosition) {
+        fiscalPosition = fiscalPosition || false;
+        if (this.fiscal_position_id?.id !== fiscalPosition?.id) {
+            for (const line of this.lines) {
+                line.remapTaxesOnFiscalPositionChange(fiscalPosition);
+            }
+        }
+        this.fiscal_position_id = fiscalPosition;
+    }
+
     get paymentAmountInCurrency() {
         return this.formatAmountInCurrency(this.totalDue, this.orderCurrency);
     }

@@ -27,7 +27,7 @@ test("isDiscountLine", async () => {
 test("Test taxes after fiscal position with discount product (should not change)", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
-    order.fiscal_position_id = store.models["account.fiscal.position"].get(1);
+    order.setFiscalPosition(store.models["account.fiscal.position"].get(1));
     await store.applyDiscount(20);
     await animationFrame();
     const discountLine = order.discountLines[0];

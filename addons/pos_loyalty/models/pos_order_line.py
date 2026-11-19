@@ -60,3 +60,7 @@ class PosOrderLine(models.Model):
         if self.is_reward_line:
             return abs(self.price_subtotal_incl)
         return super()._get_discount_amount_for_report()
+
+    def _filter_remapped_on_fiscal_position_change(self):
+        # Reward lines are built from the taxes of the other lines by the PoS
+        return super(PosOrderLine, self.filtered(lambda line: not line.is_reward_line))._filter_remapped_on_fiscal_position_change()

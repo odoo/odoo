@@ -31,6 +31,7 @@
 
         <record id="pos_closed_orderline_1_1_1" model="pos.order.line" forcecreate="False">
             <field name="product_id" ref="wall_shelf" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">1.98</field>
             <field name="price_subtotal_incl">1.98</field>
             <field name="price_unit">1.98</field>
@@ -40,6 +41,7 @@
 
         <record id="pos_closed_orderline_1_1_2" model="pos.order.line" forcecreate="False">
             <field name="product_id" ref="small_shelf" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">2.83</field>
             <field name="price_subtotal_incl">2.83</field>
             <field name="price_unit">2.83</field>
@@ -71,6 +73,7 @@
 
         <record id="pos_closed_orderline_1_2_1" model="pos.order.line" forcecreate="False">
             <field name="product_id" ref="magnetic_board" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">1.98</field>
             <field name="price_subtotal_incl">1.98</field>
             <field name="price_unit">1.98</field>
@@ -80,6 +83,7 @@
 
         <record id="pos_closed_orderline_1_2_2" model="pos.order.line" forcecreate="False">
             <field name="product_id" ref="letter_tray" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">4.80</field>
             <field name="price_subtotal_incl">4.80</field>
             <field name="price_unit">4.80</field>
@@ -130,6 +134,7 @@
         <record id="pos_closed_orderline_2_1_1" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 2.1.1</field>
             <field name="product_id" ref="letter_tray" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">4.80</field>
             <field name="price_subtotal_incl">4.80</field>
             <field name="price_unit">4.80</field>
@@ -140,6 +145,7 @@
         <record id="pos_closed_orderline_2_1_2" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 2.1.2</field>
             <field name="product_id" ref="product.desk_organizer" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">5.10</field>
             <field name="price_subtotal_incl">5.10</field>
             <field name="price_unit">5.10</field>
@@ -172,6 +178,7 @@
         <record id="pos_closed_orderline_2_2_1" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 2.2.1</field>
             <field name="product_id" ref="magnetic_board" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">1.98</field>
             <field name="price_subtotal_incl">1.98</field>
             <field name="price_unit">1.98</field>
@@ -182,6 +189,7 @@
         <record id="pos_closed_orderline_2_2_2" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 2.2.2</field>
             <field name="product_id" ref="product.monitor_stand" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">6.38</field>
             <field name="price_subtotal_incl">6.38</field>
             <field name="qty">2</field>
@@ -233,6 +241,7 @@
         <record id="pos_closed_orderline_3_1_1" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 3.1.1</field>
             <field name="product_id" ref="letter_tray" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">4.80</field>
             <field name="price_subtotal_incl">4.80</field>
             <field name="price_unit">4.80</field>
@@ -243,6 +252,7 @@
         <record id="pos_closed_orderline_3_1_2" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 3.1.2</field>
             <field name="product_id" ref="whiteboard_pen" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">1.20</field>
             <field name="price_subtotal_incl">1.20</field>
             <field name="price_unit">1.20</field>
@@ -275,6 +285,7 @@
         <record id="pos_closed_orderline_3_2_1" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 3.2.1</field>
             <field name="product_id" ref="newspaper_rack" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">1.28</field>
             <field name="price_subtotal_incl">1.28</field>
             <field name="price_unit">1.28</field>
@@ -285,6 +296,7 @@
         <record id="pos_closed_orderline_3_2_2" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 3.2.2</field>
             <field name="product_id" ref="whiteboard_pen" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">3.60</field>
             <field name="price_subtotal_incl">3.60</field>
             <field name="qty">3</field>
@@ -296,6 +308,7 @@
         <record id="pos_closed_orderline_3_2_3" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 3.2.3</field>
             <field name="product_id" ref="product.desk_pad" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">3.96</field>
             <field name="price_subtotal_incl">3.96</field>
             <field name="qty">2</field>
@@ -347,6 +360,7 @@
         <record id="pos_closed_orderline_4_1_1" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 4.1.1</field>
             <field name="product_id" ref="whiteboard" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">1.70</field>
             <field name="price_subtotal_incl">1.70</field>
             <field name="price_unit">1.70</field>
@@ -357,6 +371,7 @@
         <record id="pos_closed_orderline_4_1_2" model="pos.order.line" forcecreate="False">
             <field name="name">Closed Orderline 4.1.2</field>
             <field name="product_id" ref="product.desk_organizer" />
+            <field name="tax_ids" eval="[Command.clear()]" />
             <field name="price_subtotal">5.10</field>
             <field name="price_subtotal_incl">5.10</field>
             <field name="price_unit">5.10</field>

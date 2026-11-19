@@ -16,7 +16,7 @@ patch(PosOrder.prototype, {
                 .create({
                     order_id: this,
                     product_id: depositProduct,
-                    tax_ids: [...depositProduct.taxes_id],
+                    tax_ids: this.mapTaxes(depositProduct.taxes_id),
                     qty: line.qty,
                     price_type: "original",
                     deposit_main_line_id: line,

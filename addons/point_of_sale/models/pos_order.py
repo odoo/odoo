@@ -539,6 +539,21 @@ class PosOrder(models.Model):
         if self.partner_id:
             self.pricelist_id = self.partner_id.property_product_pricelist.id
 
+    @api.onchange('fiscal_position_id')
+    def _onchange_fiscal_position_id(self):
+        # Writing the fiscal position never remaps the lines (the PoS sends their taxes),
+        # only a change from the form does.
+        lines = self.lines._filter_remapped_on_fiscal_position_change()
+        for line in lines:
+            line.tax_ids = self.fiscal_position_id.map_tax(line._get_taxes_before_fiscal_position())
+        lines._onchange_amount_line_all()
+        self._compute_prices()
+        if self.lines - lines - self.lines.filtered('refunded_orderline_id'):
+            return {'warning': {
+                'title': _("Taxes not updated"),
+                'message': _("The taxes of the discount, reward and service fee lines are not updated, update them from the PoS."),
+            }}
+
     @api.ondelete(at_uninstall=False)
     def _unlink_except_draft_or_cancel(self):
         order_to_cancel = self.env['pos.order']

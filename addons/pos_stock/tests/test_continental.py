@@ -48,6 +48,7 @@ class TestContinentalPerpetualFlow(TestContinentalCommon):
                 'qty': 1.0,
                 'price_subtotal': 100,
                 'price_subtotal_incl': 100,
+                'tax_ids': [],
             })],
             'amount_total': 100,
             'amount_tax': 0,
