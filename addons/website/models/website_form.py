@@ -132,6 +132,8 @@ class IrModel(models.Model):
                             # Do not fail on malformed forms.
                             continue
                         definition_record = definition_model.browse(int(property_origins[definition_record]))
+                        if not definition_record.exists():
+                            continue
                         properties_definitions = definition_record[definition_record_field]
                     else:
                         # If the properties field does not depend on a parent record
