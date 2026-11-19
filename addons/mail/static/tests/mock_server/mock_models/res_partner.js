@@ -272,13 +272,13 @@ export class ResPartner extends webModels.ResPartner {
     _store_avatar_card_fields(res) {
         res.extend(["name", "partner_share"]);
         this._store_avatar_fields(res);
-        res.from_method("_store_im_status_fields", { internal: true });
         this._compute_main_user_id(); // compute not automatically triggering when necessary
         res.one("main_user_id", "_store_avatar_card_fields", { sudo: true });
-        if (res.is_for_internal_users()) {
+        res.for_internal_users((res) => {
+            res.from_method("_store_im_status_fields");
             res.extend(["email_normalized", "phone", "tz"]);
             res.attr("email", undefined, { predicate: (p) => !p.email_normalized });
-        }
+        });
     }
 
     _store_channel_invite_fields(res, { channel } = {}) {
@@ -288,11 +288,13 @@ export class ResPartner extends webModels.ResPartner {
     _store_partner_fields(res) {
         res.extend(["active", "is_company", "name", "partner_share"]);
         this._store_avatar_fields(res);
-        res.from_method("_store_im_status_fields", { internal: true });
         this._compute_main_user_id(); // compute not automatically triggering when necessary
         res.one("main_user_id", "_store_main_user_fields", { sudo: true });
-        res.extend(["email_normalized", "tz"], { internal: true });
-        res.attr("email", undefined, { predicate: (p) => !p.email_normalized, internal: true });
+        res.for_internal_users((res) => {
+            res.from_method("_store_im_status_fields");
+            res.extend(["email_normalized", "tz"]);
+            res.attr("email", undefined, { predicate: (p) => !p.email_normalized });
+        });
     }
 
     /**
