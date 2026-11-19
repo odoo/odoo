@@ -252,8 +252,8 @@ export function checkPartnerPoints(name, points) {
     return [
         ...ProductScreen.clickPartnerButton(),
         {
-            content: `Check '${name}' has ${points} Loyalty Points`,
-            trigger: `.partner-list .partner-line:contains(${name}) .partner-line-balance:contains(${points} Loyalty Point(s))`,
+            content: `Check '${name}' has ${points} Reward Points`,
+            trigger: `.partner-list .partner-line:contains(${name}) .partner-line-balance:contains(${points} Reward Point(s))`,
         },
     ];
 }
