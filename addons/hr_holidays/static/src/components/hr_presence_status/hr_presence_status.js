@@ -1,3 +1,4 @@
+import { toLocaleDateString } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 
@@ -10,20 +11,31 @@ import {
     hrPresenceStatusPrivate,
 } from "@hr/components/hr_presence_status_private/hr_presence_status_private";
 
+const { DateTime } = luxon;
+
+function formatLeaveLabel(label, { leave_back_datetime, leave_back_in_afternoon, leave_date_to }) {
+    if (leave_back_datetime && leave_back_datetime.hasSame(DateTime.now(), "day")) {
+        if (leave_back_in_afternoon) {
+            return _t("%(label)s, back in the afternoon", { label });
+        }
+        return _t("%(label)s, back at %(time)s", {
+            label,
+            time: leave_back_datetime.toLocaleString(DateTime.TIME_SIMPLE),
+        });
+    }
+    return _t("%(label)s, back on %(date)s", {
+        label,
+        date: toLocaleDateString(leave_back_datetime || leave_date_to),
+    });
+}
+
 const patchHrPresenceStatus = () => ({
     get label() {
         if (this.value.includes("holiday")) {
-            return _t("%(label)s, back on %(date)s", {
-                label:
-                    this.value !== false
-                        ? this.options.find(([value, label]) => value === this.value)[1]
-                        : "",
-                date: this.props.record.data["leave_date_to"].toLocaleString({
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                }),
-            });
+            return formatLeaveLabel(
+                this.value !== false ? this.options.find(([value]) => value === this.value)[1] : "",
+                this.props.record.data
+            );
         } else if (this.location) {
             return this.props.record.data.work_location_name || _t("Unspecified");
         }
@@ -75,15 +87,9 @@ patch(HrPresenceStatusPrivate.prototype, patchHrPresenceStatus());
 patch(HrPresenceStatusPrivate.prototype, {
     get label() {
         if (this.props.record.data.current_work_entry_type_id) {
-            let label = this.props.record.data.current_work_entry_type_id.display_name;
+            const label = this.props.record.data.current_work_entry_type_id.display_name;
             if (this.props.record.data.leave_date_to) {
-                label +=
-                    _t(", back on ") +
-                    this.props.record.data["leave_date_to"].toLocaleString({
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                    });
+                return formatLeaveLabel(label, this.props.record.data);
             }
             return label;
         }
@@ -94,6 +100,8 @@ patch(HrPresenceStatusPrivate.prototype, {
 Object.assign(hrPresenceStatus, {
     fieldDependencies: [
         ...hrPresenceStatus.fieldDependencies,
+        { name: "leave_back_datetime", type: "datetime" },
+        { name: "leave_back_in_afternoon", type: "boolean" },
         { name: "leave_date_to", type: "date" },
     ],
 });

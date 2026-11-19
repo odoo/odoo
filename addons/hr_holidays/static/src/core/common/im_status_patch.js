@@ -8,7 +8,7 @@ imStatusDataRegistry.add(
         icon: "travel",
         iconClass: "",
         title: ({ user }) => {
-            const backOn = user?.outOfOfficeDateEndText;
+            const backOn = user?.outOfOfficeText();
             const tag = (base) => (backOn ? `${base} · ${backOn}` : base);
             return {
                 online: tag(_t("User is on leave and online")),

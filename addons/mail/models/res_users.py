@@ -2,14 +2,28 @@
 
 from collections import defaultdict
 import contextlib
+from datetime import datetime, timedelta
+from typing import NamedTuple
+
+from babel.dates import format_skeleton, format_time
 
 from odoo import _, api, Command, fields, models, modules, tools
 from odoo.exceptions import UserError
 from odoo.http import request
-from odoo.tools import email_normalize, split_every
+from odoo.tools import babel_locale_parse, email_normalize, format_date, get_lang, split_every
 from odoo.tools.misc import limited_field_access_token
 from odoo.addons.base.models.res_users import NO_GROUP_CHANGE_LOG
 from odoo.addons.mail.tools.discuss import Store
+
+
+class OutOfOfficePeriod(NamedTuple):
+    """A period a user is out of office, in naive UTC: no ``start`` when in progress, no ``back``
+    when the return is unknown. ``back_in_afternoon`` has no return time to show, and
+    ``whole_day`` no start time: it starts with a whole day off."""
+    start: datetime | bool
+    back: datetime | bool
+    back_in_afternoon: bool = False
+    whole_day: bool = False
 
 
 class ResUsers(models.Model):
@@ -127,6 +141,16 @@ class ResUsers(models.Model):
             else:
                 user.is_out_of_office = (user.out_of_office_from <= now)
         (self - todo).is_out_of_office = False
+
+    @api.depends('out_of_office_from', 'out_of_office_to')
+    @api.depends_context('formatted_display_name', 'tz')
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        if not self.env.context.get('formatted_display_name'):
+            return
+        for user in self:
+            if out_of_office := user._get_out_of_office_text():
+                user.display_name = f"{user.display_name or user.name} !!✈ {out_of_office}!!".strip()
 
     @api.depends("active", "manual_im_status", "presence_ids.status")
     def _compute_im_status(self):
@@ -465,6 +489,66 @@ class ResUsers(models.Model):
         last_poll = self.sudo().presence_ids.last_poll
         return max(last_poll, self.write_date) if last_poll else self.write_date
 
+    def _get_out_of_office_periods(self):
+        """Return the periods the user is out of office, in progress or starting within six days.
+
+        :rtype: list[OutOfOfficePeriod]
+        """
+        self.ensure_one()
+        now = fields.Datetime.now()
+        if (
+            not self.out_of_office_from
+            or not self._is_internal()
+            or self.out_of_office_from > now + timedelta(days=6)
+            or (self.out_of_office_to and self.out_of_office_to < now)
+        ):
+            return []
+        return [OutOfOfficePeriod(self.out_of_office_from, self.out_of_office_to)]
+
+    def _get_out_of_office_text(self):
+        """Return when the user is back from the period in progress that ends last, else when the
+        next period starts, in the language and timezone of the reader; empty when there is none.
+
+        :rtype: str
+        """
+        self.ensure_one()
+        now = fields.Datetime.now()
+        periods = self._get_out_of_office_periods()
+        if current := [p for p in periods if not p.whole_day and (not p.start or p.start <= now)]:
+            period = max(current, key=lambda p: p.back or datetime.max)
+        elif periods:
+            period = min(periods, key=lambda p: p.start)
+        else:
+            return ""
+        locale = babel_locale_parse(get_lang(self.env, self.env.user.lang).code)
+        today = fields.Date.context_today(self)
+        if current:
+            if not period.back:
+                return self.env._("Out of office")
+            back_at = fields.Datetime.context_timestamp(self, period.back)
+            if back_at.date() != today:
+                # without the current year, as the web client shows it
+                skeleton = "MMMd" if back_at.year == today.year else "yMMMd"
+                return self.env._("Back on %(date)s", date=format_skeleton(skeleton, back_at.date(), locale=locale))
+            if period.back_in_afternoon:
+                return self.env._("Back in the afternoon")
+            return self.env._("Back at %(time)s", time=format_time(back_at.time(), "short", locale=locale))
+        start_at = fields.Datetime.context_timestamp(self, period.start)
+        days = (start_at.date() - today).days
+        weekday = format_date(self.env, start_at.date(), self.env.user.lang, "EEEE")
+        if period.whole_day:
+            if days <= 0:
+                return self.env._("Out of office today")
+            if days == 1:
+                return self.env._("Out of office tomorrow")
+            return self.env._("Out of office on %(weekday)s", weekday=weekday)
+        time = format_time(start_at.time(), "short", locale=locale)
+        if days <= 0:
+            return self.env._("Out of office from %(time)s", time=time)
+        if days == 1:
+            return self.env._("Out of office tomorrow from %(time)s", time=time)
+        return self.env._("Out of office on %(weekday)s from %(time)s", weekday=weekday, time=time)
+
     def _store_init_global_fields(self, res: Store.FieldList):
         xmlid_to_res_id = self.env["ir.model.data"]._xmlid_to_res_id
         # sudo: res.partner - exposing OdooBot data is considered acceptable
@@ -508,6 +592,12 @@ class ResUsers(models.Model):
     def _store_main_user_fields(self, res: Store.FieldList):
         res.extend(["active", "partner_id", "share"])
         res.attr("status_message", internal=True)
+        res.from_method("_store_out_of_office_fields", internal=True)
+
+    def _store_out_of_office_fields(self, res: Store.FieldList):
+        # only for the users who set one, rather than False for everyone else
+        for field_name in ("out_of_office_from", "out_of_office_to"):
+            res.attr(field_name, predicate=lambda u: u.out_of_office_from and u._is_internal())
 
     def _store_im_status_fields(self, res: Store.FieldList):
         res.attr("im_status", version=lambda u: u._get_im_status_version())
@@ -615,6 +705,7 @@ class ResUsers(models.Model):
         # Depends on the user groups: no write_date reflects it.
         res.attr("is_public", lambda u: u._is_public(), version=False)
         res.attr("status_message", internal=True)
+        res.from_method("_store_out_of_office_fields", internal=True)
         res.from_method("_store_im_status_fields", internal=True)
 
     # ------------------------------------------------------------

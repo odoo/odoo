@@ -4,7 +4,10 @@ import { fields } from "@web/../tests/web_test_helpers";
 export class HrEmployee extends hrModels.HrEmployee {
     _name = "hr.employee";
 
+    leave_back_datetime = fields.Datetime();
+    leave_back_in_afternoon = fields.Boolean();
     leave_date_to = fields.Date();
+    leave_next_datetime = fields.Datetime();
 
     _records = [
         {
@@ -22,11 +25,17 @@ export class HrEmployee extends hrModels.HrEmployee {
 
     _store_avatar_card_fields(res) {
         super._store_avatar_card_fields(res);
+        res.attr("leave_back_datetime");
+        res.attr("leave_back_in_afternoon");
         res.attr("leave_date_to");
+        res.attr("leave_next_datetime");
     }
 
     _store_im_status_fields(res) {
         super._store_im_status_fields(res);
+        res.attr("leave_back_datetime");
+        res.attr("leave_back_in_afternoon");
         res.attr("leave_date_to");
+        res.attr("leave_next_datetime");
     }
 }

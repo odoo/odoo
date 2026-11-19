@@ -30,6 +30,12 @@ class HrEmployee(models.Model):
         ], groups="hr.group_hr_user")
     leave_date_from = fields.Date('From Date', compute='_compute_leave_status', groups="hr.group_hr_user")
     leave_date_to = fields.Date('To Date', compute='_compute_leave_status')
+    leave_back_datetime = fields.Datetime('Back At', compute='_compute_leave_status',
+        help="When the employee is back from the time off in progress: the start of their next work interval.")
+    leave_back_in_afternoon = fields.Boolean('Back In The Afternoon', compute='_compute_leave_status',
+        help="Back from a morning half day that the working schedule does not split from the afternoon.")
+    leave_next_datetime = fields.Datetime('Off On Next Working Day', compute='_compute_leave_status',
+        help="When the absence of an employee not off now starts on their next working day, within six days.")
     allocation_count = fields.Float('Total number of days allocated.', compute='_compute_allocation_count',
                                     groups="hr.group_hr_user")
     allocations_count = fields.Integer('Total number of allocations', compute="_compute_allocation_count",
@@ -207,21 +213,49 @@ class HrEmployee(models.Model):
                 return result
         return result
 
+    def _is_back_in_afternoon(self, leave, back_on):
+        """Return whether ``leave`` ends with a morning half day that the schedule does not split
+        from the afternoon: a flexible schedule, or no afternoon attendance on that day while the
+        employee is back on it. Its end is then an arbitrary noon, not a time to be back at.
+
+        :param leave: the ``hr.leave`` in progress that ends last
+        :param datetime back_on: start of the first work interval after ``leave``, naive UTC
+        :rtype: bool
+        """
+        self.ensure_one()
+        if leave.work_entry_type_request_unit != 'half_day' or leave.request_duration != 'am':
+            return False
+        # sudo: hr.version - the schedule of a colleague tells when they are back
+        version = self.sudo()._get_version(leave.request_date_to)
+        if version._is_flexible():
+            return True
+        attendances = version.resource_calendar_id.attendance_ids._filter_by_date(leave.request_date_to)
+        if any(att.day_period == 'afternoon' and not att.duration_based for att in attendances):
+            return False
+        tz = ZoneInfo(self._get_tz(leave.request_date_to))
+        return back_on.replace(tzinfo=UTC).astimezone(tz).date() == leave.request_date_to
+
     def _compute_leave_status(self):
         """Compute the time off status of the employees now.
 
         ``leave_date_from``, ``current_leave_state`` and ``is_absent`` come from the validated
-        time off in progress; ``leave_date_to`` is the day the employee is back: the first
-        working day after the end of that time off or of the public holiday in progress.
+        time off in progress; ``leave_back_datetime`` is when the employee is back: the start of
+        the first work interval after the end of that time off or of the public holiday in
+        progress, and ``leave_date_to`` its day. ``leave_back_in_afternoon`` marks a morning half
+        day the schedule does not split from the afternoon, see :meth:`_is_back_in_afternoon`.
+        ``leave_next_datetime`` is when an employee not off now is off on their next working day:
+        the absence that takes that whole day, as their first work interval from tomorrow on, which
+        skips the time off, falls on a later day. Only six days ahead, so that the weekday names
+        that day.
         """
         # Used SUPERUSER_ID to forcefully get status of other user's leave, to bypass record rule
         now = fields.Datetime.now()
-        holidays = self.env['hr.leave'].sudo().search([
+        holidays, next_holidays = self.env['hr.leave'].sudo().search([
             ('employee_id', 'in', self.ids),
-            ('date_from', '<=', now),
+            ('date_from', '<=', now + timedelta(days=6)),
             ('date_to', '>=', now),
             ('state', '=', 'validate'),
-        ], order='date_to desc')
+        ], order='date_to desc').partitioned(lambda leave: leave.date_from <= now)
 
         holidays_by_employee_id = holidays.grouped(lambda leave: leave.employee_id.id)
         leave_end_by_employee_id = {
@@ -261,16 +295,57 @@ class HrEmployee(models.Model):
             'leave_date_from': False,
             'current_leave_state': False,
             'is_absent': False,
+            'leave_back_in_afternoon': False,
         })
 
         employees_with_leave_end = self.browse(leave_end_by_employee_id)
-        (employees_not_on_leave - employees_with_leave_end).leave_date_to = False
+        next_absences = next_holidays.filtered(lambda leave: (
+            leave.employee_id not in employees_with_leave_end and leave.work_entry_type_id.count_as == 'absence'
+        ))
+        tomorrow_by_employee_id = {}
+        for employee in next_absences.employee_id:
+            tz = ZoneInfo(employee._get_tz())
+            tomorrow = datetime.combine(now.replace(tzinfo=UTC).astimezone(tz).date() + timedelta(days=1), time.min, tz)
+            tomorrow_by_employee_id[employee.id] = tomorrow.astimezone(UTC).replace(tzinfo=None)
+        # sudo: resource.calendar.leaves - the return skips the time off of the employee, whoever reads it
+        first_work_by_employee_id = self.sudo()._get_first_working_interval_batch(
+            leave_end_by_employee_id | tomorrow_by_employee_id)
 
-        back_on_by_employee_id = employees_with_leave_end._get_first_working_interval_batch(leave_end_by_employee_id)
+        next_leave_start_by_employee_id = {}
+        for absence in next_absences.sorted('date_from'):
+            employee_id = absence.employee_id.id
+            tomorrow, works_again = tomorrow_by_employee_id[employee_id], first_work_by_employee_id.get(employee_id)
+            if employee_id in next_leave_start_by_employee_id or not works_again:
+                continue
+            off_from = max(absence.date_from, tomorrow)
+            tz = ZoneInfo(absence.employee_id._get_tz())
+            off_on = off_from.replace(tzinfo=UTC).astimezone(tz).date()
+            # a few hours off leave the employee at work on that day
+            if absence.date_to > tomorrow and works_again.replace(tzinfo=UTC).astimezone(tz).date() > off_on:
+                next_leave_start_by_employee_id[employee_id] = off_from
+        employees_with_leave_end.leave_next_datetime = False
+        for employee in employees_not_on_leave - employees_with_leave_end:
+            employee.update({
+                'leave_back_datetime': False,
+                'leave_date_to': False,
+                'leave_next_datetime': next_leave_start_by_employee_id.get(employee.id, False),
+            })
+
         for employee in employees_with_leave_end:
-            back_on = back_on_by_employee_id.get(employee.id, leave_end_by_employee_id[employee.id])
-            employee.leave_date_to = back_on.date()
+            back_on = first_work_by_employee_id.get(employee.id, leave_end_by_employee_id[employee.id])
             emp_holidays = holidays_by_employee_id.get(employee.id)
+            employee.leave_back_in_afternoon = (
+                bool(emp_holidays) and employee._is_back_in_afternoon(emp_holidays[0], back_on)
+            )
+            if employee.leave_back_in_afternoon:
+                # a flexible schedule takes the whole day off from its work intervals
+                back_on = emp_holidays[0].date_to
+            back_at = back_on.replace(tzinfo=UTC).astimezone(ZoneInfo(employee._get_tz(back_on)))
+            if back_at.time() >= time(23, 59, 59):  # the end of a whole day off on a fully flexible schedule
+                back_on = datetime.combine(back_at.date() + timedelta(days=1), time.min, back_at.tzinfo)
+                back_on = back_on.astimezone(UTC).replace(tzinfo=None)
+            employee.leave_back_datetime = back_on
+            employee.leave_date_to = back_on.date()
             if not emp_holidays:  # the employee is off because of a public holiday
                 continue
             employee.leave_date_from = min(emp_holidays.mapped('date_from')).date()
@@ -947,11 +1022,17 @@ class HrEmployee(models.Model):
 
     def _store_avatar_card_fields(self, res: Store.FieldList):
         super()._store_avatar_card_fields(res)
+        res.attr("leave_back_datetime", version=False)
+        res.attr("leave_back_in_afternoon", version=False)
         res.attr("leave_date_to", version=False)
+        res.attr("leave_next_datetime", version=False)
 
     def _store_im_status_fields(self, res: Store.FieldList):
         super()._store_im_status_fields(res)
+        res.attr("leave_back_datetime", version=False)
+        res.attr("leave_back_in_afternoon", version=False)
         res.attr("leave_date_to", version=False)
+        res.attr("leave_next_datetime", version=False)
 
     def _get_hours_for_date(self, target_date, day_period=None, count_non_working_days=False):
         """Return the local hours a working day of the employee starts and ends at.

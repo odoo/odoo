@@ -1,15 +1,18 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models, Command
-from odoo.tools import format_date
 from odoo.addons.hr.models.res_users import related_employee_field
+from odoo.addons.mail.models.res_users import OutOfOfficePeriod
 from odoo.addons.mail.tools.discuss import Store
 
 
 class ResUsers(models.Model):
     _inherit = "res.users"
 
+    leave_back_datetime = fields.Datetime(**related_employee_field('leave_back_datetime'))
+    leave_back_in_afternoon = fields.Boolean(**related_employee_field('leave_back_in_afternoon'))
     leave_date_to = fields.Date(**related_employee_field('leave_date_to'))
+    leave_next_datetime = fields.Datetime(**related_employee_field('leave_next_datetime'))
 
     def _clean_leave_responsible_users(self):
         # self = old bunch of leave responsibles
@@ -35,17 +38,17 @@ class ResUsers(models.Model):
         users.sudo()._clean_leave_responsible_users()
         return users
 
-    @api.depends('leave_date_to')
-    @api.depends_context('formatted_display_name')
+    @api.depends('leave_back_datetime', 'leave_back_in_afternoon', 'leave_next_datetime')
     def _compute_display_name(self):
         super()._compute_display_name()
-        for user in self:
-            if user.env.context.get("formatted_display_name") and user.leave_date_to:
-                name = self.env._("%(name)s !!✈ Back on %(date)s!!",
-                    name=user.display_name or user.name,
-                    date=format_date(self.env, user.leave_date_to, self.env.user.lang, "medium"),
-                )
-                user.display_name = name.strip()
+
+    def _get_out_of_office_periods(self):
+        periods = super()._get_out_of_office_periods()
+        if self.leave_back_datetime:
+            periods.append(OutOfOfficePeriod(False, self.leave_back_datetime, self.leave_back_in_afternoon))
+        elif self.leave_next_datetime:
+            periods.append(OutOfOfficePeriod(self.leave_next_datetime, False, whole_day=True))
+        return periods
 
     def _store_main_user_fields(self, res: Store.FieldList):
         super()._store_main_user_fields(res)
@@ -53,7 +56,10 @@ class ResUsers(models.Model):
             "all_employee_ids",
             lambda res: (
                 res.extend(["active", "company_id", "user_id"]),
+                res.attr("leave_back_datetime", version=False),
+                res.attr("leave_back_in_afternoon", version=False),
                 res.attr("leave_date_to", version=False),
+                res.attr("leave_next_datetime", version=False),
             ),
             internal=True,
         )
