@@ -49,30 +49,6 @@ class AccountEdiUBL(models.AbstractModel):
     # BASE LINES HELPERS
     # -------------------------------------------------------------------------
 
-    def _ubl_is_recycling_contribution_tax(self, tax_data):
-        """ Indicate if the 'tax_data' passed as parameter is a recycling contribution tax.
-
-        :param tax_data:    One of the tax data in base_line['tax_details']['taxes_data'].
-        :return:            True if tax_data['tax'] is a recycling contribution tax, False otherwise.
-        """
-        if not tax_data:
-            return False
-
-        tax = tax_data['tax']
-        return tax.amount_type == 'fixed' and tax.include_base_amount
-
-    def _ubl_is_excise_tax(self, tax_data):
-        """ Indicate if the 'tax_data' passed as parameter is an excise tax.
-
-        :param tax_data:    One of the tax data in base_line['tax_details']['taxes_data'].
-        :return:            True if tax_data['tax'] is an excise tax, False otherwise.
-        """
-        if not tax_data:
-            return False
-
-        tax = tax_data['tax']
-        return tax.amount_type == 'code' and tax.include_base_amount
-
     def _ubl_is_reverse_charge_tax(self, tax_data):
         """ Indicate if the 'tax_data' passed as parameter is an intracommunity reverse charge purchase tax.
 
@@ -146,8 +122,7 @@ class AccountEdiUBL(models.AbstractModel):
         supplier = vals['supplier']
         if tax_data and (
             tax_data['tax'].amount_type != 'percent'
-            or self._ubl_is_recycling_contribution_tax(tax_data)
-            or self._ubl_is_excise_tax(tax_data)
+            or self._is_allowance_charge_tax(tax_data)
         ):
             return
         else:
@@ -604,35 +579,36 @@ class AccountEdiUBL(models.AbstractModel):
             },
         }
 
-    def _ubl_get_line_allowance_charge_recycling_contribution_node(self, vals, recycling_contribution_values):
-        currency = recycling_contribution_values['currency']
-        amount = recycling_contribution_values['amount']
-        tax = recycling_contribution_values['tax']
-        if 'bebat' in tax.name.lower():
-            charge_reason_code = 'CAV'
-        else:
-            charge_reason_code = 'AEO'
-        is_charge = recycling_contribution_values['is_charge']
-        return {
-            '_currency': currency,
-            'cbc:ChargeIndicator': {'_text': 'true' if is_charge else 'false'},
-            'cbc:AllowanceChargeReasonCode': {'_text': charge_reason_code if is_charge else '100'},
-            'cbc:AllowanceChargeReason': {'_text': tax.name},
-            'cbc:Amount': {
-                '_text': FloatFmt(abs(amount), max_dp=currency.decimal_places),
-                'currencyID': currency.name,
-            },
-        }
+    def _ubl_get_line_allowance_charge_node_tax_reason(self, vals, tax_data, is_charge):
+        """ Give the reason code / reason to report for an allowance/charge tax.
 
-    def _ubl_get_line_allowance_charge_excise_node(self, vals, excise_values):
-        currency = excise_values['currency']
-        amount = excise_values['amount']
-        tax = excise_values['tax']
-        is_charge = excise_values['is_charge']
+        :param vals:        Some custom data.
+        :param tax_data:    One of the tax data in base_line['tax_details']['taxes_data'].
+        :param is_charge:   True if the tax is reported as a charge, False as an allowance.
+        :return:            A tuple (reason_code, reason).
+        """
+        tax = tax_data['tax']
+        reason_code = None
+        if self._is_recycling_contribution_tax(tax_data):
+            if not is_charge:
+                reason_code = '100'
+            elif 'bebat' in (tax.name or '').lower():
+                reason_code = 'CAV'
+            else:
+                reason_code = 'AEO'
+        return reason_code, tax.name
+
+    def _ubl_get_line_allowance_charge_node(self, vals, allowance_charge_vals):
+        currency = allowance_charge_vals['currency']
+        amount = allowance_charge_vals['amount']
+        tax_data = allowance_charge_vals['tax_data']
+        is_charge = allowance_charge_vals['is_charge']
+        tax_reason_code, tax_reason = self._ubl_get_line_allowance_charge_node_tax_reason(vals, tax_data, is_charge)
         return {
             '_currency': currency,
             'cbc:ChargeIndicator': {'_text': 'true' if is_charge else 'false'},
-            'cbc:AllowanceChargeReason': {'_text': tax.name},
+            'cbc:AllowanceChargeReasonCode': {'_text': tax_reason_code},
+            'cbc:AllowanceChargeReason': {'_text': tax_reason},
             'cbc:Amount': {
                 '_text': FloatFmt(abs(amount), max_dp=currency.decimal_places),
                 'currencyID': currency.name,
@@ -681,7 +657,7 @@ class AccountEdiUBL(models.AbstractModel):
             'base_amount': tax_details[f'gross_total_excluded{suffix}'],
         }))
 
-    def _ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes(self, vals, in_foreign_currency=True):
+    def _ubl_add_line_allowance_charge_taxes(self, vals, in_foreign_currency=True):
         line_node = vals['line_node']
         base_line = vals['line_vals']['base_line']
         currency = base_line['currency_id'] if in_foreign_currency else vals['company_currency']
@@ -689,33 +665,13 @@ class AccountEdiUBL(models.AbstractModel):
 
         allowance_charges_nodes = line_node['cac:AllowanceCharge']
         for tax_data in base_line['tax_details']['taxes_data']:
-            if not self._ubl_is_recycling_contribution_tax(tax_data):
-                continue
-
-            allowance_charges_nodes.append(self._ubl_get_line_allowance_charge_recycling_contribution_node(vals, {
-                'tax': tax_data['tax'],
-                'is_charge': tax_data['tax_amount'] > 0.0,
-                'amount': tax_data[f'tax_amount{suffix}'],
-                'currency': currency,
-            }))
-
-    def _ubl_add_line_allowance_charge_nodes_for_excise_taxes(self, vals, in_foreign_currency=True):
-        line_node = vals['line_node']
-        base_line = vals['line_vals']['base_line']
-        currency = base_line['currency_id'] if in_foreign_currency else vals['company_currency']
-        suffix = '_currency' if in_foreign_currency else ''
-
-        allowance_charges_nodes = line_node['cac:AllowanceCharge']
-        for tax_data in base_line['tax_details']['taxes_data']:
-            if not self._ubl_is_excise_tax(tax_data):
-                continue
-
-            allowance_charges_nodes.append(self._ubl_get_line_allowance_charge_excise_node(vals, {
-                'tax': tax_data['tax'],
-                'is_charge': tax_data['tax_amount'] > 0.0,
-                'amount': tax_data[f'tax_amount{suffix}'],
-                'currency': currency,
-            }))
+            if self._is_allowance_charge_tax(tax_data):
+                allowance_charges_nodes.append(self._ubl_get_line_allowance_charge_node(vals, {
+                    'tax_data': tax_data,
+                    'is_charge': tax_data['tax_amount'] > 0.0,
+                    'amount': tax_data[f'tax_amount{suffix}'],
+                    'currency': currency,
+                }))
 
     def _ubl_add_line_allowance_charge_nodes(self, vals):
         vals['line_node']['cac:AllowanceCharge'] = []
@@ -2501,7 +2457,7 @@ class AccountEdiUBL(models.AbstractModel):
         allowances = collected_values['allowances'] = []
         charges = collected_values['charges'] = []
         for allowance_charge_elem in line_tree.iterfind('./{*}AllowanceCharge'):
-            charge_indicator = allowance_charge_elem.findtext('.//{*}ChargeIndicator')
+            charge_indicator = (allowance_charge_elem.findtext('.//{*}ChargeIndicator') or '').lower()
             amount_str = allowance_charge_elem.findtext('.//{*}Amount')
             base_amount_str = allowance_charge_elem.findtext('.//{*}BaseAmount')
             reason = allowance_charge_elem.findtext('.//{*}AllowanceChargeReason')
@@ -2517,8 +2473,9 @@ class AccountEdiUBL(models.AbstractModel):
                 'base_amount': float(base_amount_str) if base_amount_str else None,
                 'reason': reason,
                 'reason_code': reason_code,
+                'charge_indicator': charge_indicator,
             }
-            if charge_indicator.lower() == 'true':
+            if charge_indicator == 'true':
                 charges.append(allowance_charge_values)
             else:
                 allowances.append(allowance_charge_values)
@@ -2851,25 +2808,26 @@ class AccountEdiUBL(models.AbstractModel):
             '_tax_key': tax_key,
         }
 
-    def _import_ubl_invoice_line_prepare_charge_tax_values(self, collected_values, charge):
+    def _import_ubl_invoice_line_prepare_allowance_charge_tax_values(self, collected_values, allowance_charge):
         discount_precision_digits = self.env['decimal.precision'].precision_get('Discount')
-        if (
-            charge['reason_code'] != 'AEO'
-            # Since a fixed tax is not affected by the discount, if the discount is 100.0,
-            # we don't search for a matching tax since it will create a tax amount that is not expected
-            # for the document.
-            or not float_compare(collected_values['to_write']['discount'], 100.0, precision_digits=discount_precision_digits)
-        ):
+        # Since a fixed tax is not affected by the discount, if the discount is 100.0,
+        # we don't search for a matching tax since it will create a tax amount that is not expected for the document.
+        if float_compare(collected_values['to_write']['discount'], 100.0, precision_digits=discount_precision_digits) == 0:
             return
 
         odoo_document_type = collected_values['odoo_document_type']
-        fixed_tax_amount = charge['amount'] / collected_values['to_write']['quantity']
-        charge['attempt_tax_values'] = tax_values = {
-            'name': charge['reason'],
+        fixed_tax_amount = allowance_charge['amount'] / abs(collected_values['to_write']['quantity'] or 1.0)
+        charge_sign = 1 if allowance_charge['charge_indicator'] == 'true' else -1
+        line_sign = self._get_allowance_charge_line_sign(collected_values)
+        fixed_tax_amount_signed = fixed_tax_amount * charge_sign * line_sign
+        allowance_charge['attempt_tax_values'] = tax_values = {
+            'reason': allowance_charge['reason'],
+            'reason_code': allowance_charge['reason_code'],
+            'charge_indicator': allowance_charge['charge_indicator'],
             'amount_type': 'fixed',
             'type_tax_use': odoo_document_type,
-            'amount': fixed_tax_amount,
-            'tax_amount_currency': fixed_tax_amount,
+            'amount': fixed_tax_amount_signed,
+            'tax_amount_currency': fixed_tax_amount_signed,
         }
 
         return tax_values
@@ -2888,8 +2846,8 @@ class AccountEdiUBL(models.AbstractModel):
                 global_tax_values['related_taxes_values'].append(tax_values)
 
         # Fixed taxes.
-        for charge in collected_values['charges']:
-            tax_values = self._import_ubl_invoice_line_prepare_charge_tax_values(collected_values, charge)
+        for allowance_charge in collected_values['charges'] + collected_values['allowances']:
+            tax_values = self._import_ubl_invoice_line_prepare_allowance_charge_tax_values(collected_values, allowance_charge)
             if tax_values:
                 taxes_values.append(tax_values)
 
@@ -3061,6 +3019,10 @@ class AccountEdiUBL(models.AbstractModel):
                 attempt_tax_values = charge.get('attempt_tax_values')
                 if attempt_tax_values and attempt_tax_values.get('tax'):
                     difference -= charge['amount']
+            for allowance in line_collected_values['allowances']:
+                attempt_tax_values = allowance.get('attempt_tax_values')
+                if attempt_tax_values and attempt_tax_values.get('tax'):
+                    difference += allowance['amount']
         if currency.is_zero(difference):
             return
 

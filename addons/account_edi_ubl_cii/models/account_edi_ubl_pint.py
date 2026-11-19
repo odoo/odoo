@@ -168,6 +168,9 @@ class AccountEdiUBLPint(models.AbstractModel):
             return
         return super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
 
+    def _ubl_get_line_allowance_charge_node_tax_reason(self, vals, tax_data, is_charge):
+        return tax_data['tax']._get_ubl_cii_allowance_charge_fields(is_charge)
+
     def _ubl_get_partner_address_node(self, vals, partner):
         node = super()._ubl_get_partner_address_node(vals, partner)
         node['cbc:CountrySubentityCode'] = None
