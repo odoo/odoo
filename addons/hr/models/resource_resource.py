@@ -228,18 +228,19 @@ class ResourceResource(models.Model):
             }
         return result
 
-    def _get_calendar_tz_periods(self, start, stop):
+    def _get_calendar_tz_periods(self, start, stop, contract_only=False):
         """Follow the versions in contract of the employees: one period per version, with its
         working schedule and timezone, on the days it is in effect in its contract (see
         ``hr.employee._get_contract_version_periods``). The days out of contract have no period.
 
         An employee who never had a contract keeps their current working schedule and timezone
-        for the whole period, as other resources do."""
-        result = super()._get_calendar_tz_periods(start, stop)
+        for the whole period, as other resources do, unless ``contract_only``: they then have
+        no period at all."""
+        result = super()._get_calendar_tz_periods(start, stop, contract_only=contract_only)
         employees_sudo = self.employee_id.sudo()  # sudo needed to access versions from any user
         contract_periods = employees_sudo._get_contract_version_periods(start, stop)
         for employee in employees_sudo:
-            if any(employee.version_ids.mapped('contract_date_start')):
+            if contract_only or any(employee.version_ids.mapped('contract_date_start')):
                 result[employee.resource_id] = [
                     (date_from, date_to, version.resource_calendar_id, version.tz)
                     for date_from, date_to, version in contract_periods.get(employee, [])

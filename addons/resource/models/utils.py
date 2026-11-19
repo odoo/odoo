@@ -190,8 +190,9 @@ def join_split_intervals(items):
 
 def flexible_attendance_intervals(calendar, window_start, window_stop, domain=None):
     """ Made-up attendances of a flexible calendar with hours targets over a window: up to
-    ``hours_per_day`` per day, centered on 12:00 (moved into the window when it cuts them),
-    until ``hours_per_week`` is reached in each 7-day block counted from ``window_start``.
+    ``hours_per_day`` per day (``hours_per_week / 7`` without it), centered on 12:00 (moved
+    into the window when it cuts them), until ``hours_per_week`` is reached in each 7-day
+    block counted from ``window_start``.
 
     The bounds may be naive or timezone-aware; the intervals are given in the same form.
 
@@ -204,6 +205,7 @@ def flexible_attendance_intervals(calendar, window_start, window_stop, domain=No
     zone = window_start.tzinfo
     no_attendance = calendar.env['resource.calendar.attendance']
     total_hours = (window_stop - window_start).total_seconds() / 3600
+    hours_per_day = calendar.hours_per_day or calendar.hours_per_week / 7
     last_day = (window_stop - timedelta(seconds=1)).date()
     items = []
     week_start = window_start.date()
@@ -215,7 +217,7 @@ def flexible_attendance_intervals(calendar, window_start, window_stop, domain=No
                 break
             day_start = max(window_start, datetime.combine(day, time.min, tzinfo=zone))
             day_stop = min(window_stop, datetime.combine(day, time.max, tzinfo=zone))
-            hours = min(calendar.hours_per_day, remaining, (day_stop - day_start).total_seconds() / 3600)
+            hours = min(hours_per_day, remaining, (day_stop - day_start).total_seconds() / 3600)
             if hours <= 0:
                 continue
             remaining -= hours
