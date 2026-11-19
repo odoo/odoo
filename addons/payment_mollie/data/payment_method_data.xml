@@ -113,6 +113,7 @@
         <field name="code">in3</field>
         <field name="provider_id" ref="payment.payment_provider_mollie"/>
         <field name="image" type="bytes" file="payment/static/img/in3.png"/>
+        <field name="require_billing_address">True</field>
         <field name="support_tokenization">False</field>
         <field name="supported_country_ids" eval="[Command.set([ref('base.nl')])]"/>
         <field name="supported_currency_ids" eval="[Command.set([ref('base.EUR')])]"/>

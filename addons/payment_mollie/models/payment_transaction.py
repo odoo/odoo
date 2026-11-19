@@ -123,17 +123,21 @@ class PaymentTransaction(models.Model):
         :return: The Mollie-formatted payload for the billingAddress field in the payment request.
         :rtype: dict
         """
-        given_name, family_name = payment_utils.split_partner_name(self.billing_partner_id.name)
+        given_name, family_name = payment_utils.split_partner_name(
+            self.billing_partner_id.name
+            or self.billing_partner_id.parent_id.name
+            or self.partner_name
+        )
         street_and_number = payment_utils.format_partner_address(
             self.billing_partner_id.street, self.billing_partner_id.street2
         )
         billing_address = {
             "givenName": given_name,
             "familyName": family_name,
-            "email": self.billing_partner_id.email or "",
+            "email": self.billing_partner_id.email or self.partner_email or "",
         }
         if all((
-            self.billing_partner_id.address,
+            street_and_number,
             self.billing_partner_id.zip,
             self.billing_partner_id.city,
             self.billing_partner_id.country_id,
