@@ -1472,30 +1472,23 @@ class HrEmployee(models.Model):
     def _get_employee_working_now(self):
         """Return the ids of the employees of ``self`` expected to work now.
 
-        An employee is "working now" when their current working schedule has
-        work intervals within the next hour (in the employee's timezone).
-        Intervals are computed per calendar, so only company-wide leaves are
-        considered, not the employee's own time off. Employees without
-        calendar are never returned. Despite ``@api.model``, it works on ``self``.
+        An employee is "working now" when the working schedule of their version
+        in contract (their current one if they never had a contract) has work
+        intervals within the next hour. Only company-wide leaves are considered,
+        not the employee's own time off. Employees without calendar are never
+        returned. Despite ``@api.model``, it works on ``self``.
 
         :rtype: list[int]
         """
-        working_now = []
-        # We loop over all the employee tz and the resource calendar_id to detect working hours in batch.
-        for tz_info, employee_ids in self.filtered('resource_calendar_id').grouped('tz').items():
-            calendar_by_employee = employee_ids.grouped('resource_calendar_id')
-            tz = ZoneInfo(tz_info or 'UTC')
-            from_datetime = fields.Datetime.now().replace(tzinfo=UTC).astimezone(tz)
-            to_datetime = from_datetime + timedelta(hours=1)
-            for calendar_id, res_employee_ids in calendar_by_employee.items():
-                # Getting work interval of the first is working. Functions called on resource_calendar_id
-                # are waiting for singleton
-                work_interval = calendar_id._work_intervals_batch(from_datetime, to_datetime)[False]
-                # Employee that is not supposed to work have empty items.
-                if len(work_interval._items) > 0:
-                    # The employees should be working now according to their work schedule
-                    working_now += res_employee_ids.ids
-        return working_now
+        from_datetime = fields.Datetime.now().replace(tzinfo=UTC)
+        to_datetime = from_datetime + timedelta(hours=1)
+        resources = self.resource_id
+        windows = {
+            resource: [window for window in resource_windows if window[2]]  # skip periods without calendar
+            for resource, resource_windows in resources._get_period_windows(from_datetime, to_datetime).items()
+        }
+        work_intervals = resources._work_intervals_from_windows(from_datetime, to_datetime, windows)
+        return [employee.id for employee in self if work_intervals.get(employee.resource_id)]
 
     @api.depends('user_id.im_status')
     def _compute_presence_state(self):
@@ -3245,37 +3238,52 @@ class HrEmployee(models.Model):
             with UTC-aware datetimes
         :rtype: dict[int, list[dict]]
         """
-        unavailability_mapping = defaultdict(list)
+
         start_dt = start.astimezone(UTC)
         stop_dt = stop.astimezone(UTC)
         full_interval = Intervals([(start_dt, stop_dt, self.env['resource.calendar.attendance'])])
-        calendar_tz_periods_per_employee = self.sudo()._get_version_periods(
-            (start_dt - relativedelta(days=1)).date(),
-            (stop_dt + relativedelta(days=1)).date(),
-            ['resource_calendar_id', 'tz'],
-            check_contract=True,
-        )
-
-        work_intervals = self._get_schedule_work_intervals(
-            start_dt, stop_dt, calendar_tz_periods_per_employee, leave_domain=leave_domain)
-        for employee, period_intervals in work_intervals.items():
-            employee_work_intervals = []
-            for tz, intervals in period_intervals:
-                for interval_start, interval_stop, interval_calendar in intervals:
-                    employee_work_intervals += Intervals([(
-                        interval_start.astimezone(ZoneInfo(tz)).replace(tzinfo=self.env.tz),
-                        interval_stop.astimezone(ZoneInfo(tz)).replace(tzinfo=self.env.tz),
-                        interval_calendar
-                    )])
-            unavailability_mapping[employee.resource_id.id] = full_interval - employee_work_intervals
+        # a day more on each side: the intervals are moved to the user timezone below
+        dt_from, dt_to = start_dt - relativedelta(days=1), stop_dt + relativedelta(days=1)
+        # sudo: the employees are listed to users without access to them (e.g. through
+        # hr.employee.public in the gantt views), whatever the active companies
+        resources = self.sudo().resource_id
+        windows = resources._get_period_windows(dt_from, dt_to)
+        work_intervals = resources._work_intervals_from_windows(dt_from, dt_to, windows, leave_domain)
+        presence_intervals = resources._attendance_intervals_from_windows(dt_from, dt_to, windows, availability=True)
+        leave_intervals = resources._leave_intervals_from_windows(dt_from, dt_to, windows, leave_domain)
+        # the leaves counted as working time (e.g. a training) are available, whatever the schedule
+        working_time_intervals = resources._leave_intervals_from_windows(
+            dt_from, dt_to, windows, [('count_as', '=', 'working_time')])
 
         result = {}
         for employee in self:
-            if employee not in calendar_tz_periods_per_employee:
+            resource = employee.resource_id
+            if not windows.get(resource):
                 result[employee.id] = [{'start': start_dt, 'stop': stop_dt}]
                 continue
-            result[employee.id] = [{'start': interval[0].astimezone(UTC), 'stop': interval[1].astimezone(UTC)} for interval in unavailability_mapping.get(employee.resource_id.id, [])]
-
+            employee_work_intervals = []
+            for window_start, window_stop, calendar, zone in windows[resource]:
+                window = Intervals([(window_start, window_stop, calendar)])
+                if not calendar or calendar._is_flexible():
+                    current_work_intervals = Intervals()
+                elif any(calendar.attendance_ids.mapped('duration_based')):
+                    # whole attendance days, minus the leaves
+                    current_work_intervals = (window & presence_intervals[resource]) \
+                        - employee._adjust_leaves(leave_intervals[resource])
+                else:
+                    current_work_intervals = window & work_intervals[resource]
+                current_work_intervals |= window & working_time_intervals[resource]
+                employee_work_intervals.extend(
+                    (interval_start.astimezone(zone).replace(tzinfo=self.env.tz),
+                     interval_stop.astimezone(zone).replace(tzinfo=self.env.tz),
+                     interval_calendar)
+                    for interval_start, interval_stop, interval_calendar in current_work_intervals
+                )
+            unavailable_intervals = full_interval - Intervals(employee_work_intervals)
+            result[employee.id] = [
+                {'start': interval[0].astimezone(UTC), 'stop': interval[1].astimezone(UTC)}
+                for interval in unavailable_intervals
+            ]
         return result
 
     @api.model

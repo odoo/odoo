@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import date, datetime, UTC
 
-from odoo.tests.common import TransactionCase
+from odoo.tests import TransactionCase, freeze_time
 
 
 class TestEmployeeAttendanceIntervals(TransactionCase):
@@ -239,3 +239,36 @@ class TestEmployeeAttendanceIntervals(TransactionCase):
             (datetime(2026, 1, 6, 13, 0, tzinfo=UTC), datetime(2026, 1, 6, 17, 0, tzinfo=UTC)),
             (datetime(2026, 1, 9, 9, 0, tzinfo=UTC), datetime(2026, 1, 9, 12, 0, tzinfo=UTC)),
         ], "No attendance should be found during the gap between the two contracts (Jan 7-8)")
+
+    def test_adjacent_leaves_stay_distinct(self):
+        """A morning and an afternoon leave touching each other are two leave intervals, each
+        carrying its own leave, as with resource.calendar._leave_intervals_batch."""
+        employee = self.env['hr.employee'].create({
+            'name': 'Half days employee',
+            'tz': 'UTC',
+            'date_version': date(2026, 1, 1),
+            'resource_calendar_id': self.full_time_calendar.id,
+        })
+        morning, afternoon = self.env['resource.calendar.leaves'].create([{
+            'name': name,
+            'resource_id': employee.resource_id.id,
+            'date_from': datetime(2026, 1, 5, hour_from),
+            'date_to': datetime(2026, 1, 5, hour_to),
+        } for name, hour_from, hour_to in (('Morning', 8, 12), ('Afternoon', 12, 16))])
+        intervals = employee._leave_intervals(self.monday, self.sunday)[employee]
+        self.assertEqual(list(intervals), [
+            (datetime(2026, 1, 5, 8, 0, tzinfo=UTC), datetime(2026, 1, 5, 12, 0, tzinfo=UTC), morning),
+            (datetime(2026, 1, 5, 12, 0, tzinfo=UTC), datetime(2026, 1, 5, 16, 0, tzinfo=UTC), afternoon),
+        ])
+
+    @freeze_time('2026-01-05 10:00:00')
+    def test_employee_without_calendar_is_never_working_now(self):
+        """Only employees with a working schedule can be expected to work now."""
+        employees = self.env['hr.employee'].create([{
+            'name': name,
+            'tz': 'UTC',
+            'date_version': date(2026, 1, 1),
+            'resource_calendar_id': self.full_time_calendar.id,
+        } for name in ('Full time', 'No calendar')])
+        employees[1].resource_calendar_id = False
+        self.assertEqual(employees._get_employee_working_now(), employees[0].ids)
