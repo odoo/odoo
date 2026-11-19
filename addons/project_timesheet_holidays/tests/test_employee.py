@@ -14,6 +14,7 @@ class TestEmployee(TransactionCase):
         super().setUpClass()
         cls.company = cls.env['res.company'].create({
             'name': 'Test Company',
+            'tz': 'UTC',
         })
         cls.fixed_hours_calendar = cls.env['resource.calendar'].create({
             'name': 'Fixed Hours Calendar',
