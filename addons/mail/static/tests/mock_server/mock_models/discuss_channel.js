@@ -576,7 +576,7 @@ export class DiscussChannel extends models.ServerModel {
         // sudo: discuss.channel: reading sessions of accessible channel is acceptable
         res.many("rtc_session_ids", "_store_extra_fields", { mode: "ADD", sudo: true });
         res.attr("uuid");
-        if (res.is_for_current_user()) {
+        res.for_current_user((res) => {
             res.attr("fetchChannelInfoState", "fetched");
             res.attr("is_editable", (channel) => {
                 if (channel.channel_type === "channel") {
@@ -625,7 +625,7 @@ export class DiscussChannel extends models.ServerModel {
                 },
                 { only_data: true }
             );
-        }
+        });
     }
 
     _store_open_chat_window_fields(res) {

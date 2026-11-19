@@ -626,11 +626,11 @@ export class MailThread extends models.ServerModel {
         const MailThread = this.env["mail.thread"];
 
         const model = this.env[this._name];
-        if (res.is_for_current_user()) {
+        res.for_current_user((res) => {
             res.attr("hasReadAccess", true); // mock: user has read access by default
             res.attr("hasWriteAccess", (t) => t.hasWriteAccess ?? true); // mock: write access by default
             res.attr("canPostOnReadonly", this._mail_post_access === "read");
-        }
+        });
         if (request_list.includes("activities") && model.has_activities) {
             res.many("activities", "_store_activity_fields", {
                 value: (t) => MailActivity.browse(t.activity_ids),
@@ -715,17 +715,21 @@ export class MailThread extends models.ServerModel {
             ["res_id", "=", t.id],
             ["pinned_at", "!=", false],
         ];
-        if (res.is_for_internal_users() && request_list.includes("has_pinned_messages")) {
-            res.attr(
-                "has_pinned_messages",
-                (t) => MailMessage._filter(pinned_domain(t)).length > 0
+        if (request_list.includes("has_pinned_messages")) {
+            res.for_internal_users((res) =>
+                res.attr(
+                    "has_pinned_messages",
+                    (t) => MailMessage._filter(pinned_domain(t)).length > 0
+                )
             );
         }
-        if (res.is_for_internal_users() && request_list.includes("pinned_messages")) {
-            res.many("pinned_messages", "_store_message_fields", {
-                only_data: true,
-                value: (t) => MailMessage.browse(MailMessage.search(pinned_domain(t))),
-            });
+        if (request_list.includes("pinned_messages")) {
+            res.for_internal_users((res) =>
+                res.many("pinned_messages", "_store_message_fields", {
+                    only_data: true,
+                    value: (t) => MailMessage.browse(MailMessage.search(pinned_domain(t))),
+                })
+            );
         }
         if (request_list.includes("scheduledMessages")) {
             res.many("scheduledMessages", "_store_scheduled_message_fields", {

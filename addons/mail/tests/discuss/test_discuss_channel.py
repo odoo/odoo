@@ -201,6 +201,20 @@ class TestChannelInternals(MailCommon, HttpCase):
                     },
                 ),
                 BusResult(
+                    (test_group, "internal_users"),
+                    "mail.record/insert",
+                    {
+                        "mail.message": [
+                            {
+                                "email_from": message.email_from,
+                                "id": message.id,
+                                "notification_ids": [],
+                                "reply_to": message.reply_to,
+                            },
+                        ],
+                    },
+                ),
+                BusResult(
                     test_group,
                     "mail.record/insert",
                     {
@@ -1101,8 +1115,47 @@ class TestChannelInternals(MailCommon, HttpCase):
         self.assertEqual(len(nothing_notif), 0, "nothing + normal message = no needaction")
 
         all_users = all_test_user + mentions_test_user + nothing_test_user
-        notifications = [BusResult(user, "mail.message/notification") for user in all_users]
-        notifications.append(BusResult(channel, "discuss.channel/new_message"))
+
+        def notifications():
+            return [
+                *(BusResult(user, "mail.message/notification") for user in all_users),
+                BusResult(channel, "discuss.channel/new_message"),
+                BusResult(
+                    (channel, "internal_users"),
+                    "mail.record/insert",
+                    {
+                        "mail.message": [
+                            {
+                                "email_from": channel_msg.email_from,
+                                "id": channel_msg.id,
+                                "notification_ids": channel_msg.notification_ids.sorted("id").ids,
+                                "reply_to": channel_msg.reply_to,
+                            },
+                        ],
+                        "mail.notification": [
+                            {
+                                "failure_type": False,
+                                "id": notification.id,
+                                "mail_email_address": False,
+                                "mail_message_id": channel_msg.id,
+                                "notification_status": "sent",
+                                "notification_type": "inbox",
+                                "res_partner_id": notification.res_partner_id.id,
+                            }
+                            for notification in channel_msg.notification_ids.sorted("id")
+                        ],
+                        "res.partner": [
+                            {
+                                "email_normalized": user.email_normalized,
+                                "id": user.partner_id.id,
+                                "name": user.name,
+                            }
+                            for user in all_users
+                        ],
+                    },
+                ),
+            ]
+
         with self.assertBus(notifications):
             # sending mention message
             with self.with_user("employee"):
@@ -1517,6 +1570,7 @@ class TestChannelInternals(MailCommon, HttpCase):
                         lambda member: [
                             close_window(eve, group),
                             BusResult(group, "discuss.channel/new_message"),
+                            BusResult((group, "internal_users"), "mail.record/insert"),
                             *store_notifications(group, leave(group, member)),
                         ],
                     ),
@@ -1527,6 +1581,7 @@ class TestChannelInternals(MailCommon, HttpCase):
                         lambda member: [
                             close_window(john, group),
                             BusResult(group, "discuss.channel/new_message"),
+                            BusResult((group, "internal_users"), "mail.record/insert"),
                             *store_notifications(
                                 group,
                                 name_update(group, [self.env.user, bob, alice])

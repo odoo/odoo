@@ -108,8 +108,9 @@ export class MailMessage extends models.ServerModel {
         res.attr("body", (m) => ["markup", m.body]); // mock: html fields must be markup-wrapped
         res.extend(["create_date", "date"]);
         res.attr("email_from", undefined, {
-            predicate: (m) => res.is_for_internal_users() || (!m.author_id && !m.author_guest_id),
+            predicate: (m) => !m.author_id && !m.author_guest_id,
         });
+        res.for_internal_users(["email_from"]);
         // keep "model" for iOS app
         res.extend(["incoming_email_cc", "incoming_email_to", "message_type", "model"]);
         res.many("partner_ids", (r) => r.from_method("_store_avatar_fields"), {
@@ -126,8 +127,9 @@ export class MailMessage extends models.ServerModel {
         res.attr("pinned_at");
         res.from_method("_store_reaction_group_fields");
         res.attr("reply_to", undefined, {
-            predicate: (m) => res.is_for_internal_users() || (!m.author_id && !m.author_guest_id),
+            predicate: (m) => !m.author_id && !m.author_guest_id,
         });
+        res.for_internal_users(["reply_to"]);
         // keep "record_name" and "res_id" for iOS app
         res.extend(["record_name", "res_id"]);
         const hasPoll = (m) => m.started_poll_ids.length || m.ended_poll_ids.length;
@@ -142,13 +144,13 @@ export class MailMessage extends models.ServerModel {
         res.attr("write_date");
         this._store_linked_messages_fields(res);
         this._store_message_link_previews_fields(res);
-        if (res.is_for_internal_users()) {
-            res.many("notification_ids", "_store_notification_fields", { sudo: true });
-        }
+        res.for_internal_users((res) =>
+            res.many("notification_ids", "_store_notification_fields", { sudo: true })
+        );
 
         const followerByRecordAndPartner = {};
         const followerKey = (model, resId) => `${model}\x00${resId}`;
-        if (res.is_for_current_user() && inbox_fields && this.env.user) {
+        if (inbox_fields && this.env.user) {
             for (const message of this) {
                 if (!message.model || message.model === "discuss.channel" || !message.res_id) {
                     continue;
@@ -181,16 +183,15 @@ export class MailMessage extends models.ServerModel {
                 r.attr("module_icon", () => "/base/static/description/icon.png", {
                     predicate: () => inbox_fields,
                 });
-                r.one("selfFollower", ["is_active", "partner_id"], {
-                    predicate: () =>
-                        res.is_for_current_user() &&
-                        inbox_fields &&
-                        threadModel !== "discuss.channel",
-                    value: (t) =>
-                        MailFollowers.browse(
-                            followerByRecordAndPartner[followerKey(threadModel, t.id)]
-                        ),
-                });
+                r.for_current_user((r) =>
+                    r.one("selfFollower", ["is_active", "partner_id"], {
+                        predicate: () => inbox_fields && threadModel !== "discuss.channel",
+                        value: (t) =>
+                            MailFollowers.browse(
+                                followerByRecordAndPartner[followerKey(threadModel, t.id)]
+                            ),
+                    })
+                );
                 r.attr("priority", (t) => t.priority, {
                     predicate: (t) => inbox_fields && t.priority,
                     sudo: true,
@@ -203,11 +204,11 @@ export class MailMessage extends models.ServerModel {
             },
             { as_thread: true }
         );
-        if (res.is_for_current_user()) {
+        res.for_current_user((res) =>
             res.attr("is_bookmarked", (m) =>
                 Boolean(m.bookmarked_partner_ids?.includes(this.env.user?.partner_id))
-            );
-        }
+            )
+        );
         res.attr("default_subject", (m) => {
             if (!m.model || !m.res_id) {
                 return false;
@@ -219,10 +220,10 @@ export class MailMessage extends models.ServerModel {
             ).get(m.res_id);
         });
         res.attr("scheduledDatetime", () => false);
-        if (res.is_for_current_user()) {
+        res.for_current_user((res) => {
             res.attr("needaction", (m) => this._needaction(m));
             res.attr("needaction_done", (m) => this._needaction_done(m));
-        }
+        });
         // Add extras at the end to guarantee order in result.
         this._store_extra_fields(res, { format_reply });
 
@@ -276,8 +277,8 @@ export class MailMessage extends models.ServerModel {
     }
 
     _store_attachment_dynamic_fields(attachmentRes) {
-        if (attachmentRes.is_for_current_user() && this.is_current_user_or_guest_author) {
-            attachmentRes.from_method("_store_ownership_fields");
+        if (this.is_current_user_or_guest_author) {
+            attachmentRes.for_current_user("_store_ownership_fields");
         }
     }
 

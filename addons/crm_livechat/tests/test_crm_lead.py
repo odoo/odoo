@@ -176,6 +176,7 @@ class TestLivechatLead(HttpCase, TestCrmCommon):
             return [
                 BusResult(self.env.user, "mail.record/insert"),
                 BusResult(channel, "discuss.channel/new_message"),
+                BusResult((channel, "internal_users"), "mail.record/insert"),
                 BusResult(self.env.user, "mail.record/insert", payload),
             ]
 

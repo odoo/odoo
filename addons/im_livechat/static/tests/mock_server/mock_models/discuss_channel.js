@@ -133,7 +133,7 @@ export class DiscussChannel extends mailModels.DiscussChannel {
             value: (channel) =>
                 LivechatChannelMemberHistory.browse(channel.livechat_channel_member_history_ids),
         });
-        if (res.is_for_internal_users()) {
+        res.for_internal_users((res) => {
             res.one("livechat_channel_id", ["name"], {
                 predicate: isLivechatChannel,
                 sudo: true,
@@ -157,7 +157,7 @@ export class DiscussChannel extends mailModels.DiscussChannel {
                 predicate: isLivechatChannel,
                 value: (channel) => ImLivechatExpertise.browse(channel.livechat_expertise_ids),
             });
-        }
+        });
     }
 
     _close_livechat_session(channel_id) {

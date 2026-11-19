@@ -156,12 +156,12 @@ export class DiscussChannelMember extends models.ServerModel {
             partner_fields: (res) => {
                 res.attr("name");
                 res.from_method("_store_avatar_fields");
-                res.from_method("_store_im_status_fields", { internal: true });
+                res.for_internal_users("_store_im_status_fields");
                 res.from_method("_store_mention_fields");
             },
             guest_fields: (res) => {
                 res.from_method("_store_avatar_fields");
-                res.from_method("_store_im_status_fields", { internal: true });
+                res.for_internal_users("_store_im_status_fields");
             },
         });
     }
@@ -179,7 +179,7 @@ export class DiscussChannelMember extends models.ServerModel {
             },
             guest_fields: (res) => {
                 res.from_method("_store_avatar_fields");
-                res.from_method("_store_im_status_fields", { internal: true });
+                res.for_internal_users("_store_im_status_fields");
             },
         });
     }
@@ -239,7 +239,7 @@ export class DiscussChannelMember extends models.ServerModel {
                 },
                 guest_fields: (res) => {
                     res.from_method("_store_avatar_fields");
-                    res.from_method("_store_im_status_fields", { internal: true });
+                    res.for_internal_users("_store_im_status_fields");
                 },
             });
         }
