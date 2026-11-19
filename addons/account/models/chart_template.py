@@ -43,7 +43,6 @@ CHART_TEMPLATE_COUNTRY_FALLBACK = {
     'mq': 'fr',
     're': 'fr',
     'gf': 'fr',
-    'yt': 'fr',
     'bl': 'fr',
     'mf': 'fr',
     'pm': 'fr',
@@ -862,7 +861,7 @@ class AccountChartTemplate(models.AbstractModel):
         template_data['res.company']  # ensure it's the first property when iterating
         translatable_model_fields = self._get_translatable_template_model_fields()
         untranslatable_model_fields = self._get_untranslatable_fields_to_translate()
-        for code in [None] + self._get_parent_template(template_code):
+        for code in [None] + self._get_parent_template(template_code)[::-1]:
             for model, funcs in sorted(
                 self._template_register[demo][code].items(),
                 key=lambda i: TEMPLATE_MODELS.index(i[0]) if i[0] in TEMPLATE_MODELS else 1000
@@ -1352,9 +1351,9 @@ class AccountChartTemplate(models.AbstractModel):
         Model = self.env[model]
         model_fields = Model._fields
 
-        if module is None:
-            module = self._get_chart_template_mapping().get(template_code)['module']
-        assert re.fullmatch(r"[a-z0-9_]+", module)
+        # if module is None:
+        #     module = self._get_chart_template_mapping().get(template_code)['module']
+        # assert re.fullmatch(r"[a-z0-9_]+", module)
 
         def evaluate(key, value, model_fields):
             if not value:
@@ -1370,10 +1369,13 @@ class AccountChartTemplate(models.AbstractModel):
                     return value.strip()
             return value
 
+        mapping = self._get_chart_template_mapping(get_all=True)
         res = defaultdict(dict)
         for template in self._get_parent_template(template_code)[::-1] or ['']:
+            template_module = module or mapping[template or template_code]['module']
+            assert re.fullmatch(r"[a-z0-9_]+", template_module)
             try:
-                with file_open(f"{module}/data/template/{model}{f'-{template}' if template else ''}.csv", 'r') as csv_file:
+                with file_open(f"{template_module}/data/template/{model}{f'-{template}' if template else ''}.csv", 'r') as csv_file:
                     for row in csv.DictReader(csv_file):
                         if row['id']:
                             last_id = row['id']
