@@ -79,7 +79,7 @@ class PaymentTransaction(models.Model):
         :rtype: dict
         """
         partner_first_name, partner_last_name = payment_utils.split_partner_name(
-            self.billing_partner_id.name
+            self.billing_partner_id.name or self.partner_name
         )
         payment_method_codes = [self.payment_method_code]
 

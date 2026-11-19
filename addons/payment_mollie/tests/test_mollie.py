@@ -14,7 +14,7 @@ from odoo.addons.payment_mollie.tests.common import MollieCommon
 @tagged("post_install", "-at_install")
 class MollieTest(MollieCommon, PaymentHttpCommon):
     def test_payment_request_payload_values(self):
-        tx = self._create_transaction(flow="redirect")
+        tx = self._create_transaction(flow="redirect", billing_partner_id=self.partner.id)
 
         payload = tx._mollie_prepare_payment_request_payload()
         expected_billing_address = {
