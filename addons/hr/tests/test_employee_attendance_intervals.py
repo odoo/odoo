@@ -2,7 +2,7 @@
 from datetime import date, datetime, UTC
 
 from odoo import Command
-from odoo.tests.common import TransactionCase
+from odoo.tests import TransactionCase, freeze_time
 
 
 class TestEmployeeAttendanceIntervals(TransactionCase):
@@ -210,3 +210,92 @@ class TestEmployeeAttendanceIntervals(TransactionCase):
             (datetime(2026, 1, 6, 13, 0, tzinfo=UTC), datetime(2026, 1, 6, 17, 0, tzinfo=UTC)),
             (datetime(2026, 1, 9, 9, 0, tzinfo=UTC), datetime(2026, 1, 9, 12, 0, tzinfo=UTC)),
         ], "No attendance should be found during the gap between the two contracts (Jan 7-8)")
+
+    def test_adjacent_leaves_stay_distinct(self):
+        """A morning and an afternoon leave touching each other are two leave intervals, each
+        carrying its own leave, as with resource.calendar._leave_intervals_batch."""
+        employee = self.env['hr.employee'].create({
+            'name': 'Half days employee',
+            'tz': 'UTC',
+            'date_version': date(2026, 1, 1),
+            'resource_calendar_id': self.full_time_calendar.id,
+        })
+        morning, afternoon = self.env['resource.calendar.leaves'].create([{
+            'name': name,
+            'resource_id': employee.resource_id.id,
+            'date_from': datetime(2026, 1, 5, hour_from),
+            'date_to': datetime(2026, 1, 5, hour_to),
+        } for name, hour_from, hour_to in (('Morning', 8, 12), ('Afternoon', 12, 16))])
+        intervals = employee._leave_intervals(self.monday, self.sunday)[employee]
+        self.assertEqual(list(intervals), [
+            (datetime(2026, 1, 5, 8, 0, tzinfo=UTC), datetime(2026, 1, 5, 12, 0, tzinfo=UTC), morning),
+            (datetime(2026, 1, 5, 12, 0, tzinfo=UTC), datetime(2026, 1, 5, 16, 0, tzinfo=UTC), afternoon),
+        ])
+
+    @freeze_time('2026-01-05 10:00:00')
+    def test_employee_without_calendar_is_never_working_now(self):
+        """Only employees with a working schedule can be expected to work now."""
+        employees = self.env['hr.employee'].create([{
+            'name': name,
+            'tz': 'UTC',
+            'date_version': date(2026, 1, 1),
+            'resource_calendar_id': self.full_time_calendar.id,
+        } for name in ('Full time', 'No calendar')])
+        employees[1].resource_calendar_id = False
+        self.assertEqual(employees._get_employee_working_now(), employees[0].ids)
+
+    def test_global_leaves_of_the_company_and_calendar_only(self):
+        """A resource gets the global leaves of its company that apply to its calendar or to every
+        calendar, not those of another company or restricted to another calendar."""
+        employee = self._employee(self.full_time_calendar)
+        other_company = self.env['res.company'].create({'name': 'Other company'})
+        own, _other_company, _other_calendar = self.env['resource.calendar.leaves'].create([{
+            'name': 'Company holiday',
+            'date_from': datetime(2026, 1, 5, 8),
+            'date_to': datetime(2026, 1, 5, 17),
+        }, {
+            'name': 'Holiday of another company',
+            'company_id': other_company.id,
+            'date_from': datetime(2026, 1, 6, 8),
+            'date_to': datetime(2026, 1, 6, 17),
+        }, {
+            'name': 'Holiday of another calendar',
+            'calendar_id': self.part_time_calendar.id,
+            'date_from': datetime(2026, 1, 7, 8),
+            'date_to': datetime(2026, 1, 7, 17),
+        }])
+        self.assertEqual(list(employee._leave_intervals(self.monday, self.sunday)[employee]), [
+            (datetime(2026, 1, 5, 8, tzinfo=UTC), datetime(2026, 1, 5, 17, tzinfo=UTC), own),
+        ])
+
+    def test_global_leave_across_versions_is_one_interval(self):
+        """A global leave over a change of version is cut at the boundary, then joined back."""
+        employee = self._employee(self.full_time_calendar)
+        employee.create_version({'date_version': date(2026, 1, 8), 'resource_calendar_id': self.part_time_calendar.id})
+        leave = self.env['resource.calendar.leaves'].create({
+            'name': 'Company holiday',
+            'date_from': datetime(2026, 1, 7, 8),
+            'date_to': datetime(2026, 1, 9, 17),
+        })
+        self.assertEqual(list(employee._leave_intervals(self.monday, self.sunday)[employee]), [
+            (datetime(2026, 1, 7, 8, tzinfo=UTC), datetime(2026, 1, 9, 17, tzinfo=UTC), leave),
+        ])
+
+    @freeze_time('2026-01-05 10:00:00')
+    def test_working_now_ignores_own_time_off(self):
+        """An employee on time off is still expected to work now (``hr_presence`` then shows them
+        absent), but not during a company holiday."""
+        employee = self._employee(self.full_time_calendar)
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Time off',
+            'resource_id': employee.resource_id.id,
+            'date_from': datetime(2026, 1, 5, 8),
+            'date_to': datetime(2026, 1, 5, 17),
+        })
+        self.assertEqual(employee._get_employee_working_now(), employee.ids)
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Company holiday',
+            'date_from': datetime(2026, 1, 5, 8),
+            'date_to': datetime(2026, 1, 5, 17),
+        })
+        self.assertEqual(employee._get_employee_working_now(), [])
