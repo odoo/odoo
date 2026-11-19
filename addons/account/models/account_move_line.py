@@ -578,9 +578,12 @@ class AccountMoveLine(models.Model):
     @api.model
     def get_views(self, views, options=None):
         res = super().get_views(views, options)
-        if res['views'].get('list') and self.env['ir.ui.view'].sudo().browse(res['views']['list']['id']).name == "account.move.line.payment.list":
-            if toolbar := res['views']['list'].get('toolbar'):
-                # We dont want any additionnal action in the "account.move.line.payment.list" view toolbar
+        if view_vals := res['views'].get('list'):
+            view = self.env['ir.ui.view'].sudo().browse(view_vals['id'])
+            if view.name in {
+                "account.move.line.payment.list",
+                "account.move.line.list.missing.analytic",
+            } and (toolbar := view_vals.get('toolbar')):
                 toolbar['action'] = []
         return res
 
@@ -3632,7 +3635,7 @@ class AccountMoveLine(models.Model):
                     'res_model': 'account.move.line',
                     'type': 'ir.actions.act_window',
                     'domain': [('id', 'in', lines_with_missing_analytic_distribution.ids)],
-                    'views': [(self.env.ref('account.view_move_line_tree').id, 'list')],
+                    'views': [(self.env.ref('account.view_move_line_tree_missing_analytic').id, 'list')],
                 },
                 button_text=_("See items"),
             )
@@ -4152,6 +4155,13 @@ class AccountMoveLine(models.Model):
 
     def action_open_business_doc(self):
         return self.move_id.action_open_business_doc()
+
+    def action_post_from_move_line(self):
+        try:
+            return self.move_id.action_validate_moves_with_confirmation()
+        except RedirectWarning as e:
+            # The user already sees the lines to fix: same message, no "See items".
+            raise ValidationError(e.args[0]) from e
 
     def action_automatic_entry(self, default_action=None):
         action = self.env['ir.actions.act_window']._for_xml_id('account.account_automatic_entry_wizard_action')
