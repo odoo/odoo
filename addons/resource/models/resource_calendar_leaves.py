@@ -77,8 +77,9 @@ class ResourceCalendarLeaves(models.Model):
 
     @api.model
     def _get_leave_intervals_domain(self):
-        """Return the domain of the leaves that :meth:`resource.calendar._leave_intervals_batch`
-        may return, whatever the domain it is given. All by default.
+        """Return the domain of the leaves that ``resource.resource._leave_intervals`` (and the
+        deprecated :meth:`resource.calendar._leave_intervals_batch`) may return, whatever the
+        domain it is given. All by default.
 
         :rtype: list
         """
