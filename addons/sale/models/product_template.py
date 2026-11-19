@@ -410,6 +410,8 @@ class ProductTemplate(models.Model):
             combo: combo.currency_id._convert(
                 from_amount=combo.base_price, to_currency=currency, company=company, date=date
             )
+            # `included_qty` is 0 for POS upsell combos; weigh them as 1 item in Sales.
+            * (combo.included_qty or 1)
             for combo in combos
         }
         total_combo_base_price = sum(combo_base_prices.values())
