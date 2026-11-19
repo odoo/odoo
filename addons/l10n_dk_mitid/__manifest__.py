@@ -15,6 +15,7 @@ for MitId, to work with nemhandel.
     'data': [
         'wizard/nemhandel_registration_views.xml',
         'views/res_company_views.xml',
+        'views/res_partner_views.xml',
         'views/res_config_settings_views.xml',
     ],
     'assets': {
