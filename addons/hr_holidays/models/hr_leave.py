@@ -29,6 +29,12 @@ def get_employee_from_context(values, context, user_employee_id):
     return employee_id_value or context.get('default_employee_id', context.get('employee_id', user_employee_id))
 
 
+# the fields of the first part of a cut request that the request itself takes, see
+# :meth:`HrLeave._split_leaves` and :meth:`HrLeave._split_across_versions_on_write`
+SPLIT_PART_FIELDS = (
+    'request_date_from', 'request_date_to', 'request_duration', 'request_hour_from',
+    'request_hour_to', 'date_from', 'date_to',
+)
 POSITION_DEPENDS = ('date_from', 'date_to', 'tz', 'request_date_from', 'request_date_to', 'request_duration',
                     'work_entry_type_request_unit')
 
@@ -725,36 +731,55 @@ class HrLeave(models.Model):
                 calendar = contracts[:1].resource_calendar_id
             leave.resource_calendar_id = calendar
 
-    def _get_overlapping_contracts(self):
-        """Return the versions in contract of the employee overlapping the request dates.
+    def _get_overlapping_versions(self):
+        """Return the versions of the employee in effect during the request dates.
 
+        The versions are taken on their effective dates (``date_start`` to ``date_end``), in
+        contract or not: the schedule of a day is the one of the version in effect that day.
+        Their dates are not readable by every user, see :meth:`_get_version_bounds`.
+
+        :return: the versions, sorted by start date
         :rtype: hr.version
         """
         self.ensure_one()
-        domain = Domain.AND([
-            Domain('employee_id', '=', self.employee_id.id),
-            Domain('active', '=', True),
-            Domain('contract_date_start', '<=', self.date_to),
-            Domain.OR([
-                Domain('contract_date_end', '>=', self.date_from),
-                Domain('contract_date_end', '=', False),
-            ])
+        if not (self.employee_id and self.request_date_from and self.request_date_to):
+            return self.env['hr.version']
+        # sudo: ordinary employees cannot read the dates of the versions; only the ids leave it
+        versions = self.env['hr.version'].sudo().search([
+            ('employee_id', '=', self.employee_id.id),
+            ('active', '=', True),
         ])
-        versions = self.env['hr.version'].sudo().search(domain)
-        return versions.filtered(lambda v: v._is_overlapping_period(self.request_date_from, self.request_date_to))
+        versions = versions.filtered(
+            lambda v: v.date_start <= self.request_date_to
+            and (not v.date_end or v.date_end >= self.request_date_from),
+        ).sorted('date_start')
+        return self.env['hr.version'].browse(versions.ids)
+
+    @api.model
+    def _get_version_bounds(self, versions):
+        """Return the first and last day of versions, whoever reads them.
+
+        :param versions: ``hr.version`` records
+        :return: ``{version id: (date_start, date_end)}``, ``date_end`` is ``False`` when open
+        :rtype: dict
+        """
+        # sudo: ordinary employees cannot read the dates of the versions, only dates leave it
+        return {version.id: (version.date_start, version.date_end) for version in versions.sudo()}
 
     @api.constrains('date_from', 'date_to')
     def _check_contracts(self):
         """Forbid a time off over several versions with different working schedules.
 
-        A time off can still end up across such versions when the versions are changed after
-        its creation (``hr.version`` then splits it, see ``hr_holidays``'s ``hr.version``).
-        Skipped with the context key ``skip_leave_version_check`` and for time rule outputs.
+        A request over such versions is cut in one time off per version when it is created or
+        moved (:meth:`_get_version_parts_vals`), and a time off is cut when the versions change
+        after its creation (``hr.version``). This is the safety net of the other ways to reach
+        such a time off. Skipped with the context key ``skip_leave_version_check`` and for time
+        rule outputs.
         """
         if self.env.context.get('skip_leave_version_check'):
             return
         for holiday in self.filtered(lambda h: h.employee_id and not h.time_rule_id):
-            versions = holiday._get_overlapping_contracts()
+            versions = holiday._get_overlapping_versions()
             if len(versions.resource_calendar_id) > 1:
                 raise ValidationError(
                     self.env._("""A leave cannot be set across multiple versions with different working schedules.
@@ -767,12 +792,13 @@ class HrLeave(models.Model):
     Versions:
     %(versions)s""",
                       time_off=holiday.display_name,
+                      # sudo: only the text of the message leaves it
                       versions='\n'.join(_(
                           "- '%(version)s' from %(start_date)s to %(end_date)s",
                           version=version.name or version.employee_id.name,
                           start_date=format_date(self.env, version.date_start),
                           end_date=format_date(self.env, version.date_end) if version.date_end else self.env._("undefined"),
-                      ) for version in versions)))
+                      ) for version in versions.sudo())))
 
     @api.depends('request_duration', 'request_hour_from', 'request_hour_to', 'request_date_from',
                  'request_date_to', 'employee_id', 'work_entry_type_id')
@@ -1163,9 +1189,52 @@ class HrLeave(models.Model):
             result[leave.id] = (days, hours)
         return result
 
+    def _get_durations_over_versions(self):
+        """Return the duration of an unsaved request cut or trimmed on versions.
+
+        Such a request is created as one time off per version, see
+        :meth:`_get_version_parts_vals`: what is shown before the request is saved (the
+        duration, the allocation warning) is the sum of its parts, not the duration of the whole
+        period with the schedule of its first day.
+
+        :return: ``(number_of_days, number_of_hours)``, ``None`` for a saved request, for a request
+            that is not cut, or when no part has working time
+        :rtype: tuple
+        """
+        self.ensure_one()
+        if self.id or not (self.employee_id and self.request_date_from and self.request_date_to):
+            return None
+        vals = {
+            'employee_id': self.employee_id.id,
+            'work_entry_type_id': self.work_entry_type_id.id,
+            'request_date_from': self.request_date_from,
+            'request_date_to': self.request_date_to,
+            'request_hour_from': self.request_hour_from,
+            'request_hour_to': self.request_hour_to,
+            **{
+                fname: self[fname]
+                for fname in ('request_duration',)
+                if self[fname]
+            },
+        }
+        try:
+            parts_vals = self._get_version_parts_vals(vals)
+        except ValidationError:
+            # several contracts: the creation raises, the form keeps the duration of the request
+            return None
+        if not parts_vals or any('number_of_days' not in part_vals for part_vals in parts_vals):
+            return None
+        return (
+            sum(part_vals['number_of_days'] for part_vals in parts_vals),
+            sum(part_vals['number_of_hours'] for part_vals in parts_vals),
+        )
+
     @api.depends('date_from', 'date_to', 'resource_calendar_id')
     def _compute_duration(self):
         durations = self._get_durations()
+        for leave in self.filtered(lambda record: not record.id):
+            if (durations_over_versions := leave._get_durations_over_versions()):
+                durations[leave.id] = durations_over_versions
         for leave in self:
             days, hours = durations.get(leave.id, (0, 0))
             if float_compare(leave.number_of_days, days, precision_digits=2) != 0:
@@ -1798,7 +1867,17 @@ class HrLeave(models.Model):
         activities (:meth:`_process_auto_approve_activities`) and the time rules run on it. With the
         context key ``leave_fast_create``, the double validation rights, the approval and the time
         rules are skipped, and the validated requests directly get their resource leave.
+
+        A request over versions with different working schedules is created as one time off per
+        version (:meth:`_get_version_parts_vals`); the result holds the first part of each request
+        only, to keep one record per values.
         """
+        # A request over versions with different working schedules is created as one time off
+        # per version, all of them checked in the same transaction
+        parts_vals_list = [] if self.env.context.get('skip_leave_version_check') else [
+            self._get_version_parts_vals(vals) for vals in vals_list]
+        if parts_vals_list:
+            vals_list = [vals for parts_vals in parts_vals_list for vals in parts_vals]
         fast_create = self.env.context.get('leave_fast_create')
         skip_time_rules = self.env.context.get('skip_time_rules', False)
         if not fast_create:
@@ -1816,6 +1895,7 @@ class HrLeave(models.Model):
         # Outside fast create, the time rules are only triggered below, once the auto-approved leaves are validated.
         create_self = self.with_context(mail_create_nosubscribe=True, skip_time_rules=skip_time_rules or not fast_create)
         leaves = super(HrLeave, create_self).create(vals_list).with_context(skip_time_rules=skip_time_rules)
+        created = leaves
 
         employees_without_allocation = zero_duration_employees = self.env['hr.employee']
         if not self.env.context.get('skip_check_validity'):
@@ -1854,6 +1934,15 @@ class HrLeave(models.Model):
                 'type': 'danger',
                 'message': self.env._('The time off is outside the working schedule of the employee'),
             })
+        # one record per values, as expected from create: the other parts of a request cut over
+        # versions are created too, a caller needing them cuts the values first
+        index = 0
+        for parts_vals in parts_vals_list:
+            parts = created[index:index + len(parts_vals)].exists()
+            index += len(parts_vals)
+            if len(parts) > 1:
+                parts._post_version_split_note()
+                leaves -= parts[1:]
         return leaves
 
     def _process_auto_approve_activities(self):
@@ -1905,6 +1994,14 @@ class HrLeave(models.Model):
                 raise UserError(_('You must have manager rights to modify/validate a time off that already begun'))
             if any(leave.state == 'cancel' for leave in self):
                 raise UserError(_('Only a manager can modify a canceled leave.'))
+
+        # A time off moved over versions with different working schedules is cut in one time
+        # off per version, the first part being the time off itself
+        if {'request_date_from', 'request_date_to', 'employee_id'} & values.keys() \
+                and not self.env.context.get('skip_leave_version_check'):
+            self -= self._split_across_versions_on_write(values)
+            if not self:
+                return True
 
         # If a leave changes state from validated unlink the corresponding resource calendar leave
         validated_leaves = self.filtered(lambda l: l.state == 'validate')
@@ -2362,7 +2459,7 @@ class HrLeave(models.Model):
             lambda l: l.employee_id and not l.number_of_days and not l.number_of_hours and l.work_entry_type_id.count_as == 'absence' and l.work_entry_type_id.code not in bypass_work_entry_types)
 
     def _get_split_hour_vals(self, date_from=None, date_to=None):
-        """Return the hours of a part of a request in hours cut by :meth:`_split_leaves`.
+        """Return the hours of a part of a request in hours, see :meth:`_get_split_part_vals`.
 
         The part whose first (or last) day changes takes the first (or last) hour of the
         schedule on that day.
@@ -2373,11 +2470,255 @@ class HrLeave(models.Model):
         if self.work_entry_type_request_unit != 'hour':
             return {}
         vals = {'request_duration': 'specific'}
-        if date_from and date_from != self.request_date_from:
+        # without hours the request lasts whole days: so do its parts, on both sides
+        whole_days = not self.request_hour_from and not self.request_hour_to
+        if date_from and (whole_days or date_from != self.request_date_from):
             vals['request_hour_from'] = self.employee_id.sudo()._get_hours_for_date(date_from)[0]
-        if date_to and date_to != self.request_date_to:
+        if date_to and (whole_days or date_to != self.request_date_to):
             vals['request_hour_to'] = self.employee_id.sudo()._get_hours_for_date(date_to)[1]
         return vals
+
+    def _get_split_part_vals(self, request_date_from, request_date_to):
+        """Return the request values of the part of the request between two days.
+
+        A part of a request in hours keeps the hours of the request where it still starts or
+        ends with it. Where it is cut, it takes the first and last hours of the schedule on that
+        day. A request in days is whole.
+
+        :param datetime.date request_date_from: first day of the part
+        :param datetime.date request_date_to: last day of the part
+        :rtype: dict
+        """
+        self.ensure_one()
+        return {
+            'request_date_from': request_date_from,
+            'request_date_to': request_date_to,
+            # a half day is a time off of its own: a part of several days is whole, a part that is
+            # the request itself stays as it is
+            'request_duration': (
+                self.request_duration
+                if (request_date_from, request_date_to) == (self.request_date_from, self.request_date_to)
+                else 'full'
+            ),
+            **self._get_split_hour_vals(request_date_from, request_date_to),
+        }
+
+    def _get_version_split_vals(self, versions):
+        """Return the request values of the part of the request falling in each version.
+
+        Each part runs from the start of its version to the day before the start of the next one,
+        whatever the schedules, see :meth:`_get_split_part_vals` for the bounds of the parts. The
+        first part starts and the last part ends with the request: the days outside the versions
+        (before the first one, after the end of the last one) stay in the part next to them.
+
+        :param versions: ``hr.version`` records overlapping the request, see
+            :meth:`_get_overlapping_versions`
+        :return: ``[(version, request values of the part)]``, in the order of ``versions``
+        :rtype: list
+        """
+        self.ensure_one()
+        bounds = self._get_version_bounds(versions)
+        parts = []
+        for index, version in enumerate(versions):
+            first = index == 0
+            last = index == len(versions) - 1
+            date_from = self.request_date_from if first else max(self.request_date_from, bounds[version.id][0])
+            date_to = self.request_date_to if last else min(
+                self.request_date_to, bounds[versions[index + 1].id][0] - timedelta(days=1))
+            parts.append((version, self._get_split_part_vals(date_from, date_to)))
+        return parts
+
+    @api.model
+    def _get_request_across_versions(self, vals):
+        """Return the versions a request over several versions goes over.
+
+        :param dict vals: creation values of a request
+        :return: ``(request, versions)``: a new record holding the request and the versions it
+            goes over, sorted by start; both are empty when the request is not to be cut (one
+            version or none, no employee or dates, time rule output)
+        :rtype: tuple
+        """
+        employee_id = vals.get('employee_id') or self.env.context.get('default_employee_id')
+        if not (employee_id and vals.get('request_date_from') and vals.get('request_date_to')) \
+                or vals.get('time_rule_id') or vals.get('source_leave_id'):
+            return self.browse(), self.env['hr.version']
+        request = self.new({
+            'employee_id': employee_id,
+            **{
+                fname: vals[fname]
+                for fname in ('work_entry_type_id', 'request_date_from', 'request_date_to',
+                              'request_duration', 'request_hour_from', 'request_hour_to')
+                if vals.get(fname)
+            },
+        })
+        versions = request._get_overlapping_versions()
+        if len(versions) < 2:
+            return self.browse(), self.env['hr.version']
+        return request, versions
+
+    @api.model
+    def _get_contract_periods(self, versions):
+        """Return the contracts the versions belong to, as ``(contract_date_start, contract_date_end)``.
+
+        The versions without contract are not in a contract.
+        """
+        # sudo: ordinary employees cannot read the contract dates, only dates leave it
+        return sorted({
+            (version.contract_date_start, version.contract_date_end)
+            for version in versions.sudo()
+            if version.contract_date_start
+        })
+
+    @api.model
+    def _get_version_parts_vals(self, vals):
+        """Return the creation values of a request, cut in one part per version.
+
+        A request over several versions is cut on the periods of the versions, see
+        :meth:`_get_version_split_vals`: each part has its own working schedule, and is approved
+        on its own. A part with nothing to take off (an absence without working time, for
+        instance a weekend) is dropped, unless every part is: the request is then left as it is.
+        A request over several contracts is refused.
+
+        :param dict vals: creation values of a request
+        :return: the values of the parts, ``[vals]`` when the request is not cut
+        :rtype: list
+        :raise ValidationError: if the request goes over several contracts
+        """
+        request, versions = self._get_request_across_versions(vals)
+        if not request:
+            return [vals]
+        contracts = self._get_contract_periods(versions)
+        if len(contracts) > 1:
+            raise ValidationError(self.env._(
+                "A time off cannot be taken across several contracts of %(employee)s, "
+                "please request one time off per contract.\nContracts: %(contracts)s",
+                employee=request.employee_id.name,
+                contracts=', '.join(
+                    f"{format_date(self.env, date_start)} - "
+                    f"{format_date(self.env, date_end) if date_end else self.env._('no end')}"
+                    for date_start, date_end in contracts
+                ),
+            ))
+        work_entry_type = self.env['hr.work.entry.type'].browse(vals.get('work_entry_type_id'))
+        parts_vals = []
+        for _version, period_vals in request._get_version_split_vals(versions):
+            # the employee may come from the context: the part is timed with its schedule
+            part_vals = self._prepare_split_leave_vals(
+                {**vals, 'employee_id': request.employee_id.id, **period_vals})
+            if not part_vals or (
+                work_entry_type.count_as == 'absence'
+                and float_is_zero(part_vals.get('number_of_hours', 0), precision_digits=3)
+            ):
+                continue
+            parts_vals.append(part_vals)
+        return parts_vals or [vals]
+
+    def _post_version_split_note(self):
+        """Post on each part of a request cut by versions a note listing the other parts.
+
+        :param self: the parts of one request
+        """
+        for part in self:
+            part.message_post(
+                body=self.env._(
+                    "This time off is one part of a request across several working schedules. Other parts: %(parts)s",
+                    parts=Markup(', ').join(other._get_html_link() for other in self - part),
+                ),
+                message_type='comment',
+                subtype_xmlid='mail.mt_note',
+            )
+
+    def _split_across_versions_on_write(self, values):
+        """Cut the requests that ``values`` move over versions with different schedules.
+
+        Each one keeps the part of the first version, written with ``values``; the other parts
+        are created as new requests (their own approval), see :meth:`_get_version_parts_vals`.
+        The parts are checked as the requests are written and created, an error cancels the whole
+        change.
+
+        :param dict values: values written on ``self``
+        :return: the requests that were written (cut or not) with ``values``
+        :rtype: hr.leave
+        """
+        split_leaves = self.browse()
+        # the datetimes of the views are derived from the request, and their inverse would move the
+        # request back over the versions: only the request fields are written
+        values = {k: v for k, v in values.items() if k not in ('request_date_hour_from', 'request_date_hour_to')}
+        for leave in self.filtered(lambda record: record.employee_id and not record.time_rule_id and not record.source_leave_id):
+            # cheap check first: most of the requests stay in one version
+            moved_vals = {
+                'employee_id': values.get('employee_id') or leave.employee_id.id,
+                'work_entry_type_id': values.get('work_entry_type_id') or leave.work_entry_type_id.id,
+                **{
+                    fname: values.get(fname) or leave[fname]
+                    for fname in ('request_date_from', 'request_date_to', 'request_duration')
+                },
+            }
+            if not self._get_request_across_versions(moved_vals)[0]:
+                continue
+            # the fields the user cannot read (private_name, the ones of other modules) are not
+            # copied: the description goes through its public field, name
+            unreadable = {
+                fname: False
+                for fname, field in leave._fields.items()
+                if field.copy and not leave._has_field_access(field, 'read')
+            }
+            base_vals = leave.with_context(skip_copy_check=True).copy_data({**values, **unreadable})[0]
+            for fname in unreadable:
+                del base_vals[fname]
+            base_vals['name'] = leave.name
+            first_vals, *other_vals = self._get_version_parts_vals(base_vals)
+            # the parts are in one version each: neither the write nor the creation cut them again
+            leave.with_context(skip_leave_version_check=True).write(
+                {**values, **{fname: first_vals[fname] for fname in SPLIT_PART_FIELDS if fname in first_vals}})
+            if other_vals:
+                # the other parts are timed now that the request is shortened, not on the new records
+                for vals in other_vals:
+                    vals.pop('number_of_days', None)
+                    vals.pop('number_of_hours', None)
+                (leave | self.with_context(skip_leave_version_check=True).create(other_vals))._post_version_split_note()
+            split_leaves |= leave
+        return split_leaves
+
+    @api.model
+    def _prepare_split_leave_vals(self, base_vals, compute_duration=True):
+        """Return the creation values of a part of a request, without creating it.
+
+        The part is built on a new record to compute its dates, and its duration, with the
+        schedule it will have.
+
+        :param dict base_vals: values of the part, for instance the ones copied from a request
+            (``copy_data``) or given to ``create``, with the dates and the state of the part
+        :param bool compute_duration: ``False`` to let the creation compute the duration, for
+            a part created after the request it is cut from was shortened (its resource leave
+            would still be counted as an absence of the part on a new record)
+        :return: the values, or an empty dict when the part has no working time
+        :rtype: dict
+        """
+        new_leave = self.new(base_vals)
+        new_leave._compute_date_from_to()
+        if compute_duration:
+            new_leave._compute_duration()
+        if new_leave.date_from < new_leave.date_to:
+            return new_leave._convert_to_write(new_leave._cache)
+        return {}
+
+    @api.model
+    def _create_split_leaves(self, vals_list):
+        """Create the parts of split requests, see :meth:`_prepare_split_leave_vals`.
+
+        The creation skips the tracking, the activities, the approval and the time rules (context
+        key ``leave_fast_create``): the parts keep the state they are given, and the validated
+        ones get their resource leave from ``create``.
+
+        :rtype: hr.leave
+        """
+        return self.with_context(
+            tracking_disable=True,
+            mail_activity_automation_skip=True,
+            leave_fast_create=True,
+            leave_skip_state_check=True,
+        ).create(vals_list)
 
     def _split_leaves(self, split_date_from, split_date_to=False):
         """Cut the requests out of a period, keeping the parts before and after it.
@@ -2402,38 +2743,39 @@ class HrLeave(models.Model):
         # to be split.
         multi_day_leaves = self.filtered(lambda l: l.request_date_from < split_date_from or l.request_date_to >= split_date_to)
         for leave in multi_day_leaves:
-            new_leave_vals = []
-            target_leave_vals = []
+            parts_vals = []
+            # both parts are whole where they are cut
             if leave.request_date_from < split_date_from:
                 date_to = split_date_from + timedelta(days=-1)
-                new_leave_vals.append(leave.with_context(skip_copy_check=True).copy_data({
-                    'request_date_to': date_to,
+                parts_vals.append({
+                    **leave._get_split_part_vals(leave.request_date_from, date_to),
                     'state': leave.state,
-                    **leave._get_split_hour_vals(date_to=date_to),
-                })[0])
+                })
 
             # Do the same for the new leave after the split
             if leave.request_date_to >= split_date_to:
-                new_leave_vals.append(leave.with_context(skip_copy_check=True).copy_data({
-                    'request_date_from': split_date_to,
+                parts_vals.append({
+                    **leave._get_split_part_vals(split_date_to, leave.request_date_to),
                     'state': leave.state,
-                    **leave._get_split_hour_vals(date_from=split_date_to),
-                })[0])
+                })
 
             # For those two new leaves, only create them if they actually have a non-zero duration.
-            for leave_vals in new_leave_vals:
-                new_leave = self.env['hr.leave'].new(leave_vals)
-                new_leave._compute_date_from_to()
-                if new_leave.date_from < new_leave.date_to:
-                    target_leave_vals.append(new_leave._convert_to_write(new_leave._cache))
+            target_leave_vals = [
+                part_vals
+                for part_vals in (
+                    self._prepare_split_leave_vals(
+                        leave.with_context(skip_copy_check=True).copy_data(vals)[0], compute_duration=False)
+                    for vals in parts_vals
+                )
+                if part_vals
+            ]
 
             if target_leave_vals:
                 vals = target_leave_vals.pop(0)
                 leave.with_context(leave_skip_state_check=True).write({
                     # date_from/date_to too, so this part is not left waiting for a recompute
                     fname: vals[fname]
-                    for fname in ('request_date_from', 'request_date_to', 'request_duration',
-                                  'request_hour_from', 'request_hour_to', 'date_from', 'date_to')
+                    for fname in SPLIT_PART_FIELDS
                     if fname in vals
                 })
                 if target_leave_vals:
@@ -2443,12 +2785,7 @@ class HrLeave(models.Model):
             return self.env['hr.leave']
 
         # TODO To check: leave_fast_create skips the creation of resource calendar leaves.
-        return self.env['hr.leave'].with_context(
-            tracking_disable=True,
-            mail_activity_automation_skip=True,
-            leave_fast_create=True,
-            leave_skip_state_check=True
-        ).create(new_leaves_vals)
+        return self._create_split_leaves(new_leaves_vals)
 
     def _action_validate(self, check_state=True):
         """Validate the requests (state ``'validate'``).
