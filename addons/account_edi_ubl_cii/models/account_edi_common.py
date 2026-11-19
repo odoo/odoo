@@ -197,6 +197,23 @@ class AccountEdiCommon(models.AbstractModel):
             'model': self,
         }
 
+    def _get_allowance_charge_line_sign(self, collected_values):
+        """ Return the sign of the gross line amount, i.e. quantity * price before the line allowances
+        and charges. A fixed tax follows the product line, not the net amount that already contains it:
+        a charge on a return line (or an allowance bigger than the price) must not flip the fixed tax sign.
+        At this point, the line charges are folded in `price_unit` (and the allowances in `discount`),
+        so the charges are taken back out. When the gross amount is zero (e.g. free item), fall back
+        on the quantity sign.
+        see - `test_invoice_with_fixed_tax_on_negative_line` for reference
+        """
+        to_write = collected_values['to_write']
+        currency = collected_values['currency_values']['currency']
+        total_charges = sum(charge['amount'] for charge in collected_values['charges'])
+        gross_amount = to_write['quantity'] * to_write['price_unit'] - total_charges
+        if currency.is_zero(gross_amount):
+            return -1 if to_write['quantity'] < 0 else 1
+        return 1 if gross_amount > 0 else -1
+
     def _get_document_type(self, vals):
         return vals.get('_document_type', {}).get('name')
 
@@ -280,6 +297,38 @@ class AccountEdiCommon(models.AbstractModel):
     # -------------------------------------------------------------------------
     # TAXES
     # -------------------------------------------------------------------------
+
+    def _is_allowance_charge_tax(self, tax_data):
+        """ Indicate if the 'tax_data' passed as parameter is an allowance/charge tax.
+
+        :param tax_data:    One of the tax data in base_line['tax_details']['taxes_data'].
+        :return:            True if tax_data['tax'] is an allowance/charge tax, False otherwise.
+        """
+        return self._is_recycling_contribution_tax(tax_data) or self._is_excise_tax(tax_data)
+
+    def _is_recycling_contribution_tax(self, tax_data):
+        """ Indicate if the 'tax_data' passed as parameter is a recycling contribution tax.
+
+        :param tax_data:    One of the tax data in base_line['tax_details']['taxes_data'].
+        :return:            True if tax_data['tax'] is a recycling contribution tax, False otherwise.
+        """
+        if not tax_data:
+            return False
+
+        tax = tax_data['tax']
+        return tax.amount_type == 'fixed' and tax.include_base_amount
+
+    def _is_excise_tax(self, tax_data):
+        """ Indicate if the 'tax_data' passed as parameter is an excise tax.
+
+        :param tax_data:    One of the tax data in base_line['tax_details']['taxes_data'].
+        :return:            True if tax_data['tax'] is an excise tax, False otherwise.
+        """
+        if not tax_data:
+            return False
+
+        tax = tax_data['tax']
+        return tax.amount_type == 'code' and tax.include_base_amount
 
     def _validate_taxes(self, tax_ids):
         """ Validate the structure of the tax repartition lines (invalid structure could lead to unexpected results) """
@@ -1231,12 +1280,16 @@ class AccountEdiCommon(models.AbstractModel):
         tax_vals = {'name': name, 'amount': amount, 'type_tax_use': type_tax_use}
         if tax := self._retrieve_fixed_tax(company_id, tax_vals):
             return tax, []
+        return self._create_fixed_tax(company_id, name, amount, type_tax_use, line_name, currency, **kwargs)
 
+    def _create_fixed_tax(self, company_id, name, amount, type_tax_use, line_name, currency, **kwargs):
+        """ Create the fixed tax (named after the charge and its amount), along with the logs to post on the document. """
         # The name must not depend on the language of the user importing the document.
         formatted_amount = format_amount(self.env, amount, currency, lang_code='en_US').replace('\N{NO-BREAK SPACE}', ' ')
         # sudo: users allowed to import documents may not be allowed to create taxes.
         tax = self.env['account.tax'].sudo().create({
-            **tax_vals,
+            'amount': amount,
+            'type_tax_use': type_tax_use,
             'name': f"{name or 'Fixed'} ({formatted_amount})",
             'amount_type': 'fixed',
             'include_base_amount': True,
@@ -1604,7 +1657,12 @@ class AccountEdiCommon(models.AbstractModel):
             and (partner := collected_values.get('customer_values', {}).get('customer'))
         ):
             for line_collected_values in collected_values['lines_collected_values']:
-                taxes_values = line_collected_values['taxes_values']
+                # Ignore the fixed taxes attempted from allowances/charges, they are not the line's own taxes
+                taxes_values = [
+                    tax_values
+                    for tax_values in line_collected_values['taxes_values']
+                    if 'charge_indicator' not in tax_values
+                ]
                 line_domain = []
                 if len(taxes_values) == 1:
                     tax_domain = [
@@ -1767,21 +1825,27 @@ class AccountEdiCommon(models.AbstractModel):
             tax_ids_commands = to_write['tax_ids'] = [Command.set([])]
             for tax_values in line_collected_values['taxes_values']:
                 tax = tax_values.get('tax')
-                if not tax and tax_values.get('amount_type') == 'fixed':
-                    tax, tax_logs = self._get_or_create_fixed_tax(
-                        company,
-                        name=tax_values.get('name', ''),
-                        amount=tax_values['amount'],
-                        type_tax_use=tax_values.get('type_tax_use', 'sale'),
-                        line_name=line_collected_values['name'],
-                        currency=currency,
-                    )
-                    logs += tax_logs
+                if not tax and tax_values.get('charge_indicator') == 'true' and tax_values.get('reason_code') in ('AEO', 'CAV'):
+                    # Search again without the cache of the search plan, to reuse a tax created for a previous line.
+                    tax = self.env['account.tax'].with_company(company)._import_search_fixed_allowance_charge_tax(tax_values)
+                    if not tax:
+                        reason = tax_values.get('reason') or ''
+                        tax, tax_logs = self._create_fixed_tax(
+                            company,
+                            name=reason,
+                            amount=tax_values['amount'],
+                            type_tax_use=tax_values.get('type_tax_use', 'sale'),
+                            line_name=line_collected_values['name'],
+                            currency=currency,
+                            ubl_cii_charge_reason_code=tax_values['reason_code'],
+                            ubl_cii_charge_reason=reason,
+                        )
+                        logs += tax_logs
                     tax_values['tax'] = tax
 
                 if tax:
                     tax_ids_commands[0][2].append(tax.id)
-                else:
+                elif 'charge_indicator' not in tax_values:
                     logs.append(self._get_missing_tax_log_message(
                         tax_values['amount'],
                         line_collected_values['name'],
@@ -1938,6 +2002,25 @@ class AccountEdiCommon(models.AbstractModel):
                 to_write['price_unit'] -= charge['amount'] / to_write['quantity']
                 new_price_subtotal_before_discount = to_write['price_unit'] * to_write['quantity']
                 to_write['discount'] = (1 - (price_subtotal_after / new_price_subtotal_before_discount)) * 100.0
+
+            # Extract allowances matched with a (negative) fixed tax.
+            for allowance in line_collected_values['allowances']:
+                attempt_tax_values = allowance.get('attempt_tax_values')
+                if not attempt_tax_values or not attempt_tax_values.get('tax'):
+                    continue
+
+                # Suppose price_unit = 20, quantity = 10, an allowance of 20 (discount = 10%)
+                # for a total of 200 (before discount) and 180 (after discount).
+                # We retrieve a fixed tax of -20 / 10 = -2, so the allowance must not be kept in the discount:
+                # price_subtotal_before = 180
+                # price_subtotal_after = 180 + 20 = 200
+                # discount = (1 - (200 / 200)) * 100 = 0%
+                # The fixed tax is giving an amount of -20.
+                # 200 - 20 = the original 180 we had at the beginning!
+                if gross_price_subtotal := to_write['price_unit'] * to_write['quantity']:
+                    price_subtotal_before = gross_price_subtotal * (1.0 - to_write['discount'] / 100.0)
+                    price_subtotal_after = price_subtotal_before + allowance['amount']
+                    to_write['discount'] = (1 - (price_subtotal_after / gross_price_subtotal)) * 100.0
 
             # Product line.
             base_line_kwargs = self._import_invoice_line_get_product_base_line_kwargs(line_collected_values)

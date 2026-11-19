@@ -462,3 +462,109 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
                 },
             ],
         )
+
+    def test_import_retrieve_tax_from_fixed_allowance_charge(self):
+        """ Test fuzzy matching of fixed taxes like Recupel and Bebat """
+        company = self.company_data['company']
+
+        tax_recupel = self.fixed_tax(0.12, name='REC 0.12', include_base_amount=True, type_tax_use='purchase')
+        tax_bebat = self.fixed_tax(0.13, name='Bebat 0.13', include_base_amount=True, type_tax_use='purchase')
+        random = self.fixed_tax(0.50, name='random 0.50', include_base_amount=True, type_tax_use='purchase')
+
+        dummy_invoice = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'company_id': company.id,
+        })
+
+        def get_search_method(amount, reason, amount_type='fixed', reason_code=None, charge_indicator='true'):
+            tax_values = {
+                'amount_type': amount_type,
+                'type_tax_use': 'purchase',
+                'amount': amount,
+                'reason': reason,
+                'reason_code': reason_code,
+                'charge_indicator': charge_indicator,
+                'invoice_predictive': {'invoice': dummy_invoice},
+            }
+            plan = self.env['account.tax']._import_retrieve_tax_from_fixed_allowance_charge(tax_values)
+            return plan['criteria'][0]['search_method'] if plan else None
+
+        # multiple candidate taxes matching
+        search_method_recupel = get_search_method(0.125, 'REC 0.12 (Kopie)')
+        search_method_bebat = get_search_method(0.125, 'BEBAT')
+
+        self.assertEqual(search_method_recupel({}), tax_recupel)
+        self.assertEqual(search_method_bebat({}), tax_bebat)
+
+        # single candidate tax match, even if the name doesnt match
+        search_method_fallback = get_search_method(0.505, 'Unknown Eco Tax')
+        self.assertEqual(search_method_fallback({}), random)
+
+        # multiple candidate taxes matching, but name doesnt match
+        search_method_not_found = get_search_method(0.125, 'Unknown Eco Tax')
+        self.assertFalse(search_method_not_found({}))
+
+        # percentage tax, early exit
+        search_method_ignored = get_search_method(0.125, 'REC 0.12 (Kopie)', amount_type='percent')
+        self.assertIsNone(search_method_ignored)
+
+        # Taxes with allowance/charge reason codes (only kept when the tax affects the base of subsequent taxes).
+        tax_aeo_other = self.fixed_tax(
+            0.20,
+            name='Eco A',
+            include_base_amount=True,
+            type_tax_use='purchase',
+            ubl_cii_charge_reason_code='AEO',
+            ubl_cii_charge_reason='Other',
+            sequence=1,
+        )
+        tax_aeo = self.fixed_tax(
+            0.20,
+            name='Eco B',
+            include_base_amount=True,
+            type_tax_use='purchase',
+            ubl_cii_charge_reason_code='AEO',
+            ubl_cii_charge_reason='Recycling',
+            sequence=2,
+        )
+        tax_cav = self.fixed_tax(
+            0.20,
+            name='Eco C',
+            include_base_amount=True,
+            type_tax_use='purchase',
+            ubl_cii_charge_reason_code='CAV',
+            sequence=3,
+        )
+        tax_rebate = self.fixed_tax(
+            -0.20,
+            name='Rebate',
+            include_base_amount=True,
+            type_tax_use='purchase',
+            ubl_cii_allowance_reason_code='100',
+        )
+
+        # reason code and reason match before reason code only
+        self.assertEqual(get_search_method(0.20, 'Recycling', reason_code='AEO')({}), tax_aeo)
+        self.assertEqual(get_search_method(0.20, 'Unknown', reason_code='AEO')({}), tax_aeo_other)
+
+        # reason code match before tax name match
+        self.assertEqual(get_search_method(0.20, 'Eco A', reason_code='CAV')({}), tax_cav)
+
+        # no reason code match: tax name match
+        self.assertEqual(get_search_method(0.20, 'Eco C', reason_code='FC')({}), tax_cav)
+
+        # allowances only match on the allowance fields
+        self.assertEqual(get_search_method(-0.20, 'Unknown', reason_code='100', charge_indicator='false')({}), tax_rebate)
+
+        # single candidate but a non-matching reason code: no fallback
+        self.assertFalse(get_search_method(0.505, 'Freight', reason_code='FC')({}))
+
+        # single candidate without reason code: fallback
+        self.assertEqual(get_search_method(-0.20, 'Unknown', charge_indicator='false')({}), tax_rebate)
+
+        # allowance/charge fixed taxes are not retrieved by the price include/exclude search
+        self.assertIsNone(self.env['account.tax']._import_retrieve_tax_from_price_include_exclude({
+            'amount_type': 'fixed',
+            'amount': 0.50,
+            'charge_indicator': 'true',
+        }))
