@@ -255,7 +255,7 @@ class PosOrder(models.Model):
             line_total = abs(account_move._l10n_eg_edi_round(line.price_subtotal_incl))
             total_sale = abs(account_move._l10n_eg_edi_round(line.price_subtotal / rate_before_discount))
             if self.refunded_order_id or line.price_unit >= 0:
-                taxes = line.tax_ids_after_fiscal_position
+                taxes = line.tax_ids
                 tax_details = taxes.compute_all(
                     price_unit * rate_before_discount,
                     self.currency_id,
@@ -420,7 +420,7 @@ class PosOrder(models.Model):
         for line in self.lines:
             if not line.product_uom_id.l10n_eg_unit_code_id.code:
                 errors.append(_("Product %s has no ETA unit-of-measure code.", line.product_id.display_name))
-            for tax in line.tax_ids_after_fiscal_position:
+            for tax in line.tax_ids:
                 if not tax.l10n_eg_eta_code:
                     errors.append(_("Tax %s has no ETA tax code.", tax.name))
         return errors

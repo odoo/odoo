@@ -428,7 +428,7 @@ class TestReportSession(TestPoSCommon):
                 'price_unit': 100,
                 'discount': 10,
                 'qty': 1,
-                'tax_ids': [[6, False, [self.tax1.id]]],
+                'tax_ids': [[6, False, [self.tax2.id]]],
                 'price_subtotal': 90,
                 'price_subtotal_incl': 108,
             })],
@@ -439,7 +439,7 @@ class TestReportSession(TestPoSCommon):
             'to_invoice': False,
         }
         order = self.env['pos.order'].create(order_info)
-        self.assertEqual(order.lines[0].tax_ids_after_fiscal_position.id, self.tax2.id)
+        self.assertEqual(order.lines[0].tax_ids.id, self.tax2.id)
         self.make_payment(order, self.bank_pm1, 108.0)
         session_id.close_session_from_ui()
         report = self.env['report.point_of_sale.report_saledetails'].get_sale_details()

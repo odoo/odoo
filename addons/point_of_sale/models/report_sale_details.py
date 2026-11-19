@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import datetime
 
-from odoo import api, fields, models, _
+from odoo import _, api, fields, models
 from odoo.fields import Domain
 from odoo.tools import SQL
 
@@ -479,8 +479,14 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             combo_products_label = ' (' + ", ".join(line.combo_line_ids.product_id.mapped('name')) + ')'
             products[key1][key2][3] = combo_products_label
 
-        if line.tax_ids_after_fiscal_position:
-            line_taxes = line.tax_ids_after_fiscal_position.sudo().compute_all(line.price_unit * (1-(line.discount or 0.0)/100.0), currency, line.qty, product=line.product_id, partner=line.order_id.partner_id or False)
+        if line.tax_ids:
+            line_taxes = line.tax_ids.sudo().compute_all(
+                line.price_unit * (1 - (line.discount or 0.0) / 100.0),
+                currency,
+                line.qty,
+                product=line.product_id,
+                partner=line.order_id.partner_id or False,
+            )
             base_amounts = {}
             for tax in line_taxes['taxes']:
                 taxes['taxes'].setdefault(tax['id'], {'name': tax['name'], 'tax_amount': 0.0, 'base_amount': 0.0})

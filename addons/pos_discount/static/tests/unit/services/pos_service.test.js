@@ -1,5 +1,5 @@
 import { test, describe, expect } from "@odoo/hoot";
-import { patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 definePosModels();
@@ -30,15 +30,15 @@ describe("PoS Discount", () => {
             resolveReapplyDiscount = resolve;
         });
 
-        patchWithCleanup(store, {
+        patch(store, {
             async debouncedDiscount() {
-                await super.applyDiscount(...arguments);
+                await super.debouncedDiscount(...arguments);
                 resolveReapplyDiscount();
             },
         });
 
         const nonTaxFP = store.models["account.fiscal.position"].get(2);
-        order.fiscal_position_id = nonTaxFP;
+        order.setFiscalPosition(nonTaxFP);
 
         await reapplyDiscountPromise;
         expect(order.priceIncl).toBe(900);

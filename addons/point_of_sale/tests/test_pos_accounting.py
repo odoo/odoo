@@ -242,6 +242,7 @@ class TestPosAccounting(AccountTestInvoicingCommon):
 
         data = self.env['pos.order'].sync_from_ui([order])
         order = self.env['pos.order'].browse(data['pos.order'][0]['id'])
+        order._onchange_fiscal_position_id()
         order._compute_prices()
         if len(payment_method):
             order_ctx = order.with_context({'generate_pdf': False})

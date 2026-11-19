@@ -46,14 +46,14 @@ patch(OrderPaymentValidation.prototype, {
                     const setFiscalPosition =
                         this.pos.config.default_fiscal_position_id?.id !=
                         this.order.fiscal_position_id?.id
-                            ? this.order.fiscal_position_id?.id
+                            ? this.order.fiscal_position_id
                             : false;
                     this.order.setPartner(this.pos.config.simplified_partner_id);
                     if (setPricelist) {
                         this.order.setPricelist(setPricelist);
                     }
                     if (setFiscalPosition !== false) {
-                        this.order.update({ fiscal_position_id: setFiscalPosition });
+                        this.order.setFiscalPosition(setFiscalPosition);
                     }
                 }
             }

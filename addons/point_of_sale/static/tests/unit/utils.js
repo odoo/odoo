@@ -572,6 +572,30 @@ export function createFiscalPosition(store, config = {}) {
     return store.models["account.fiscal.position"].create(opts);
 }
 
+/**
+ * `tax` (20%) is mapped to `taxFp1` (10%) by `fp1` and to `taxFp2` (5%) by `fp2`.
+ */
+export function createMappedTaxes(store) {
+    const fp1 = createFiscalPosition(store, { id: 301, name: "FP1", taxMap: { 310: [311] } });
+    const fp2 = createFiscalPosition(store, { id: 302, name: "FP2", taxMap: { 310: [312] } });
+    const tax = createPosTestTax(store, { id: 310, name: "Tax 20%", amount: 20 });
+    const taxFp1 = createPosTestTax(store, {
+        id: 311,
+        name: "Tax 10%",
+        amount: 10,
+        fiscalPositionIds: [fp1],
+        originalTaxIds: [tax],
+    });
+    const taxFp2 = createPosTestTax(store, {
+        id: 312,
+        name: "Tax 5%",
+        amount: 5,
+        fiscalPositionIds: [fp2],
+        originalTaxIds: [tax],
+    });
+    return { fp1, fp2, tax, taxFp1, taxFp2 };
+}
+
 export function enableCashRounding(store, method = "UP", onlyCash = true) {
     const rounding = store.models["account.cash.rounding"].create({
         name: `Rounding ${method.toLowerCase()}`,

@@ -108,9 +108,7 @@ patch(PosStore.prototype, {
         // to ensure that the fiscal position is correctly computed
         // based on sale order.
         const orderFiscalPos = sale_order.fiscal_position_id;
-        this.getOrder().update({
-            fiscal_position_id: orderFiscalPos,
-        });
+        this.getOrder().setFiscalPosition(orderFiscalPos);
 
         const selectedOption = settle
             ? "settle"
@@ -134,7 +132,7 @@ patch(PosStore.prototype, {
             return;
         }
         selectedOption == "settle"
-            ? await this.settleSO(sale_order, orderFiscalPos)
+            ? await this.settleSO(sale_order)
             : await this.downPaymentSO(sale_order, selectedOption == "dpPercentage");
         this.selectOrderLine(this.getOrder(), this.getOrder().lines.at(-1));
     },
@@ -156,7 +154,7 @@ patch(PosStore.prototype, {
         // A delivered line can still be unpaid, `_get_qty_to_move` avoids delivering it twice
         return convertedLine.product_uom_qty - convertedLine.qty_invoiced;
     },
-    async settleSO(sale_order, orderFiscalPos) {
+    async settleSO(sale_order) {
         const order = this.getOrder();
         const lineCountBeforeSettle = order.lines.length;
         // Suppress expensive reactive work (order summary and customer display
@@ -190,8 +188,7 @@ patch(PosStore.prototype, {
                     line.product_id = this.config.default_product_id;
                 }
 
-                const taxes =
-                    orderFiscalPos?.getTaxesAfterFiscalPosition(line.tax_ids) || line.tax_ids;
+                const taxes = order.mapTaxes(line.tax_ids);
                 const newLineValues = {
                     product_tmpl_id: line.product_id?.product_tmpl_id,
                     product_id: line.product_id,
