@@ -66,7 +66,14 @@ export class VersionsTimeline extends StatusBarField {
     }
 
     async createVersion(date) {
-        await this.props.record.save();
+        const { record } = this.props;
+        const versionId = record.data.version_id?.id;
+        if (!(await record.save())) {
+            return;
+        }
+        if (record.model.root.data.version_id?.id !== versionId) {
+            return;
+        }
         const version_id = await this.orm.call("hr.employee", "create_version", [
             this.props.record.evalContext.id,
             { date_version: date },
@@ -87,7 +94,9 @@ export class VersionsTimeline extends StatusBarField {
     /** @override **/
     async selectItem(item) {
         const { record } = this.props;
-        await record.save();
+        if (!(await record.save())) {
+            return;
+        }
         await this.props.record.model.load({
             context: {
                 ...this.props.record.model.env.searchModel.context,
