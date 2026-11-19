@@ -268,6 +268,7 @@ registry.category("web_tour.tours").add("test_auto_validate_force_done", {
                 trigger: ".send_force_done",
                 run: "click",
             },
+            Dialog.confirm("Validate", ".btn-secondary"),
             ReceiptScreen.receiptIsThere(),
         ].flat(),
 });

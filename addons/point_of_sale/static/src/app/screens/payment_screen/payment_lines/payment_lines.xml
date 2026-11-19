@@ -79,7 +79,7 @@
                                         <div t-if="line.payment_status == 'waiting' and line.isForceDoneAllowed()" class="button send_force_done" role="button" title="Force Done" t-on-click="() => this.props.sendForceDone(line)">
                                             Force done
                                         </div>
-                                        <div t-if="line.payment_status == 'waitingCancel' and line.isForceDoneAllowed()" class="button send_force_done" role="button" title="Force Cancel" t-on-click="() => line.setPaymentStatus('retry')">
+                                        <div t-if="line.payment_status == 'waitingCancel' and line.isForceDoneAllowed()" class="button send_force_done" role="button" title="Force Cancel" t-on-click="() => this.props.sendForceCancel(line)">
                                             Force cancel
                                         </div>
                                     </div>
