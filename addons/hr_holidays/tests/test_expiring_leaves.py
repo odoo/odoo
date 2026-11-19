@@ -5,6 +5,7 @@ from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 
 from odoo.addons.base.tests.common import HttpCase
+from odoo.fields import Command
 from odoo.tests.common import tagged
 from odoo.tests.common import users
 
@@ -796,3 +797,80 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
 
         # Assert the number of expiring leaves
         self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'], 1)
+
+    @users('enguerran')
+    def test_carried_over_hours_expiration(self):
+        """Check that the time expiring on a time off type in hours is shown in hours,
+        whatever the unit of the accrual plan milestone."""
+        logged_in_emp = self.env.user.employee_id
+        hours_per_day = logged_in_emp._get_hours_per_day(date(2023, 1, 1))
+        cases = [
+            # 24 hours carried over up to 16 hours, valid 3 months, 8 hours taken: 8 hours expire on 1 July
+            ({
+                'added_value': 24,
+                'added_value_type': 'hour',
+                'postpone_max_days': 16,
+                'accrual_validity': True,
+                'accrual_validity_count': 3,
+                'accrual_validity_type': 'month',
+            }, '4', '2024-04-01', '2024-04-03', date(2024, 5, 1), '07/01/2024', 8),
+            # 3 days carried over up to 2 days: 1 day expires on the carry-over date
+            ({
+                'added_value': 3,
+                'added_value_type': 'day',
+                'postpone_max_days': 2,
+            }, '6', '2024-03-01', False, date(2024, 3, 1), '06/01/2024', hours_per_day),
+        ]
+        # one time off type per case: the subtests share the transaction
+        work_entry_types = self.env['hr.work.entry.type'].sudo().create([{
+            'name': f'Hourly Test {index}',
+            'code': f'Hourly Test {index}',
+            'count_as': 'absence',
+            'requires_allocation': True,
+            'allocation_validation_type': 'no_validation',
+            'request_unit': 'hour',
+            'unit_of_measure': 'hour',
+        } for index in range(len(cases))])
+        for work_entry_type, (level_values, carryover_month, accrual_date, leave_date, target_date, expire, remaining) in zip(work_entry_types, cases):
+            with self.subTest(added_value_type=level_values['added_value_type']):
+                accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).sudo().create({
+                    'name': 'Test Accrual Plan',
+                    'carryover_date': 'other',
+                    'carryover_day': 1,
+                    'carryover_month': carryover_month,
+                    'level_ids': [Command.create({
+                        'start_count': 0,
+                        'start_type': 'day',
+                        'frequency': 'yearly',
+                        'yearly_day': 1,
+                        'yearly_month': '1',
+                        'cap_accrued_time': False,
+                        'action_with_unused_accruals': 'all',
+                        'carryover_options': 'limited',
+                        **level_values,
+                    })],
+                })
+                with freeze_time("2023-01-01"):
+                    allocation = self.env['hr.leave.allocation'].sudo().create({
+                        'date_from': '2023-01-01',
+                        'accrual_plan_id': accrual_plan.id,
+                        'work_entry_type_id': work_entry_type.id,
+                        'employee_id': logged_in_emp.id,
+                        'number_of_days': 0,
+                    })
+
+                with freeze_time(accrual_date):
+                    allocation.with_user(self.user_hruser)._process_accrual_plans()
+                    if leave_date:
+                        leave = self.env['hr.leave'].create({
+                            'name': 'leave',
+                            'employee_id': logged_in_emp.id,
+                            'work_entry_type_id': work_entry_type.id,
+                            'request_date_from': leave_date,
+                            'request_date_to': leave_date,
+                        })
+                        leave.sudo().action_approve()
+
+                allocation_data = work_entry_type.get_allocation_data(logged_in_emp, target_date)
+                self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'], expire)
+                self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'], remaining)
