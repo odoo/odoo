@@ -200,6 +200,29 @@ describe("should open a popover", () => {
         expect(".o_bottom_sheet").toHaveClass("o_bottom_sheet_snapping");
         expect(rail.scrollTop).toBe(scrollTop);
     });
+    test.tags("mobile");
+    test("bottom sheet stays above the virtual keyboard (mobile)", async () => {
+        mockUserAgent("android");
+        const visualViewport = mockVisualViewport();
+        await setupEditor('<p>this is a <a href="http://test.test/">li[]nk</a></p>');
+        await waitFor(".o_bottom_sheet .o-we-linkpopover");
+        expect(".o_bottom_sheet").toHaveStyle({ top: "0px" });
+
+        // The keyboard hides the bottom 300px of the layout viewport.
+        await resizeVisualViewport(visualViewport, browser.innerHeight - 300);
+        expect(".o_bottom_sheet").toHaveStyle({ top: "-300px" });
+
+        // The browser pans the visual viewport without resizing it.
+        visualViewport.offsetTop = 100;
+        visualViewport.dispatchEvent(new Event("scroll"));
+        await animationFrame();
+        expect(".o_bottom_sheet").toHaveStyle({ top: "-200px" });
+
+        // The keyboard is hidden.
+        visualViewport.offsetTop = 0;
+        await resizeVisualViewport(visualViewport, browser.innerHeight);
+        expect(".o_bottom_sheet").toHaveStyle({ top: "0px" });
+    });
 });
 
 describe("popover should not reposition when editing", () => {
