@@ -27,6 +27,8 @@ class ResPartner(models.Model):
         ],
     )
     is_ubl_format = fields.Boolean(compute='_compute_is_ubl_format')
+    # I think this is not getting recomputed, meaning 0240 they registered as french won't route to it so mayb should handle
+    # but also can someone even register with an endpoint that doesn't exist for them?
     routing_scheme = fields.Selection(
         string="Routing ID",
         compute="_compute_routing_scheme_endpoint",
@@ -58,7 +60,6 @@ class ResPartner(models.Model):
             ('0009', "France SIRET"),
             ('9957', "France VAT"),
             ('0225', "France FRCTC Electronic Address"),
-            ('0240', "France Register of legal persons"),
             ('0246', "German Electronic Business Address"),
             ('0204', "Germany Leitweg-ID"),
             ('9930', "Germany VAT"),
@@ -76,6 +77,7 @@ class ResPartner(models.Model):
             ('0200', "Lithuania JAK"),
             ('9937', "Lithuania VAT"),
             ('9938', "Luxembourg VAT"),
+            ('0240', "Luxembourg Register of legal persons"),
             ('9942', "Macedonia VAT"),
             ('0230', "Malaysia"),
             ('9943', "Malta VAT"),

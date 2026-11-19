@@ -941,6 +941,7 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
             self.partner_be.additional_identifiers = {'BE_EN': 'BEWrongOne'}
 
     def test_invoice_customer_party_identifiers_partner_lu(self):
+        # could add a test here for MAT as well, but I can't find how a LU_MAT registered invoice looks like
         # Only VAT is set
         self._assert_invoice_partner_party_identifiers(
             partner=self.partner_lu_dig,

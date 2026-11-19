@@ -624,17 +624,6 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'validation_function': fi_en.validate,
         'countries': ['FI', 'AX'],
     },
-    'FR_CN': {
-        'sequence': 200,
-        'scheme': '0240',
-        'label': _lt('France Register of legal persons'),
-        'help': _lt('French national identification number (NIR).'),
-        'placeholder': '295109912611193',
-        'display_optional': 'hide',
-        'validation_function': fr_cn.validate,
-        'category': 'CN',
-        'countries': FR_AND_OVERSEAS_TERRITORIES,
-    },
     'FR_CTC': {
         # EDI specific - French PDP/AP
         'sequence': 30,
@@ -750,6 +739,17 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'label': _lt('Company ID'),
         'help': _lt('Luxembourg business registry number.'),
         'placeholder': 'B123456',
+        'category': 'EN',
+        'countries': ['LU'],
+    },
+    # This will override the vat eas endpoint, so should I put the sequence on 200?
+    # is the category correct?
+    'LU_MAT': {
+        'sequence': 200,
+        'scheme': '0240',
+        'label': _lt('Luxembourg Register of legal persons'),
+        'help': _lt('Luxembourg TIN-like numbers for non-natural persons.'),
+        'placeholder': '12345678911',
         'category': 'EN',
         'countries': ['LU'],
     },
