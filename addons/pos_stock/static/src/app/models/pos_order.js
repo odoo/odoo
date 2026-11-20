@@ -8,6 +8,10 @@ patch(PosOrder.prototype, {
         this.shipping_date = vals.shipping_date;
     },
 
+    get isCustomerRequired() {
+        return super.isCustomerRequired || Boolean(this.shipping_date && !this.partner_id);
+    },
+
     get pickingType() {
         return this.models["stock.picking.type"].getFirst();
     },

@@ -6,12 +6,18 @@ import { DatePickerPopup } from "@pos_stock/app/components/popups/date_picker_po
 patch(PaymentScreen.prototype, {
     async toggleShippingDatePicker() {
         this.dialog.add(DatePickerPopup, {
-            title: _t("Select the shipping date"),
-            defaultValue: this.currentOrder.shipping_date,
-            getPayload: (shippingDate) => {
+            title: _t("Schedule for later"),
+            defaultValue: this.getShippingDate(),
+            pickupLater: this.currentOrder.pickup_later,
+            getPayload: (shippingDate, pickupLater) => {
                 this.currentOrder.shipping_date = shippingDate;
+                this.currentOrder.pickup_later = Boolean(shippingDate && pickupLater);
             },
         });
+    },
+
+    getShippingDate() {
+        return this.currentOrder.shipping_date;
     },
 
     shouldShowTipOrder() {

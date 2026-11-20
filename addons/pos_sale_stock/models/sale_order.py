@@ -8,7 +8,7 @@ class SaleOrder(models.Model):
 
     @api.model
     def _load_pos_data_fields(self, config):
-        return super()._load_pos_data_fields(config) + ['picking_ids']
+        return super()._load_pos_data_fields(config) + ['picking_ids', 'commitment_date', 'expected_date']
 
 
 class SaleOrderLine(models.Model):
