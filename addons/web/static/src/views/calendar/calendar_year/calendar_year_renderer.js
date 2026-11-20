@@ -99,6 +99,7 @@ export class CalendarYearRenderer extends Component {
             multiMonthMaxColumns: 12,
             singleMonthMinWidth: 352,
             singleMonthTitleFormat: { month: "long", year: "numeric" },
+            viewClass: (info) => this.hasWeekColumn(info.view) && "o_calendar_week_column",
             viewDidMount: this.viewDidMount.bind(this),
             weekNumberCalculation: (date) => getLocalYearAndWeek(date).week,
             weekNumbers: false,
@@ -115,12 +116,13 @@ export class CalendarYearRenderer extends Component {
         };
     }
 
+    hasWeekColumn(view) {
+        return view.calendar.getOption("weekNumbers") && !this.customOptions.weekNumbersWithinDays;
+    }
+
     viewDidMount({ el, view }) {
-        const showWeek = view.calendar.getOption("weekNumbers");
-        const weekText = view.calendar.getOption("weekTextShort");
-        const weekColumn = !this.customOptions.weekNumbersWithinDays;
-        if (showWeek && weekColumn) {
-            makeWeekColumn({ el, weekText });
+        if (this.hasWeekColumn(view)) {
+            makeWeekColumn({ el, weekText: view.calendar.getOption("weekTextShort") });
         }
     }
     mapRecordsToEvents() {
