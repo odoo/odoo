@@ -553,7 +553,7 @@ class PosPaymentMethod(models.Model):
                 'amount': abs(amount_currency),
             })
 
-        account_payment = self.env['account.payment'].sudo().create(payment_vals)
+        account_payment = self.env['account.payment'].sudo().with_context(pos_payment=True).create(payment_vals)
 
         if float_compare(amount, 0, precision_rounding=rounding) < 0:
             # For refunds, only flip the payment direction don't swap accounts.
