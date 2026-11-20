@@ -20,7 +20,12 @@ from odoo.addons.hr_holidays.tools.leave_consumption_utils import LEAVE_CONSUMPT
 class HrEmployee(models.Model):
     _inherit = 'hr.employee'
 
-    leave_manager_id = fields.Many2one(readonly=False, related='version_id.leave_manager_id', inherited=True)
+    leave_manager_id = fields.Many2one(
+        readonly=False,
+        related='version_id.leave_manager_id',
+        inherited=True,
+        ui_domain="[('share', '=', False), ('company_ids', 'in', company_id)]",
+    )
     current_work_entry_type_id = fields.Many2one('hr.work.entry.type', compute='_compute_current_work_entry_type_id', string="Current Time Type",
                                        groups="hr.group_hr_user")
     current_leave_state = fields.Selection(compute='_compute_leave_status', string="Current Time Off Status",
@@ -283,7 +288,7 @@ class HrEmployee(models.Model):
     def _compute_show_leaves(self):
         show_leaves = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         for employee in self:
-            if show_leaves or employee.user_id == self.env.user or employee.leave_manager_id == self.env.user:
+            if show_leaves or employee.user_id == self.env.user or employee._is_acting_approver('leave_manager_id'):
                 employee.show_leaves = True
             else:
                 employee.show_leaves = False
@@ -316,28 +321,22 @@ class HrEmployee(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Default the time off approver to the manager's user and give it the approver group."""
+        """Default the time off approver to the manager's user."""
         if self.env.context.get('salary_simulation'):
             return super().create(vals_list)
-        approver_group = self.env.ref('hr_holidays.group_hr_holidays_responsible', raise_if_not_found=False)
-        group_updates = []
         for vals in vals_list:
             if 'parent_id' in vals:
                 manager = self.env['hr.employee'].browse(vals['parent_id']).user_id
                 vals['leave_manager_id'] = vals.get('leave_manager_id', manager.id)
-            if approver_group and vals.get('leave_manager_id'):
-                group_updates.append((4, vals['leave_manager_id']))
-        if group_updates:
-            approver_group.sudo().write({'user_ids': group_updates})
         return super().create(vals_list)
 
     def write(self, vals):
         """Keep the time off approver and the pending requests in sync with the employee.
 
         The time off approver follows the manager when it was the previous manager's user,
-        the approver group is granted to new approvers and removed from former ones, and a new
-        department is copied on the requests to approve or in the future. The approver group and
-        the requests only follow the current version of the employees.
+        the approver group is removed from former approvers (it is granted to the new ones by
+        :meth:`_grant_approver_groups`), and a new department is copied on the requests to
+        approve or in the future. The requests only follow the current version of the employees.
         """
         values = vals
         # Prevent the resource calendar of leaves to be updated by a write to
@@ -355,13 +354,7 @@ class HrEmployee(models.Model):
         current_version_employees = self.filtered(lambda e: e.version_id == e.current_version_id)
         old_managers = self.env['res.users']
         if 'leave_manager_id' in values:
-            old_managers = self.mapped('leave_manager_id')
-            if values['leave_manager_id'] and current_version_employees:
-                leave_manager = self.env['res.users'].browse(values['leave_manager_id'])
-                old_managers -= leave_manager
-                approver_group = self.env.ref('hr_holidays.group_hr_holidays_responsible', raise_if_not_found=False)
-                if approver_group and not leave_manager.has_group('hr_holidays.group_hr_holidays_responsible'):
-                    leave_manager.sudo().write({'group_ids': [(4, approver_group.id)]})
+            old_managers = self.mapped('leave_manager_id') - self.env['res.users'].browse(values['leave_manager_id'])
 
         res = super().write(values)
         # remove users from the Responsible group if they are no longer leave managers
@@ -408,6 +401,9 @@ class HrEmployee(models.Model):
 
     def _get_user_m2o_to_empty_on_archived_employees(self):
         return super()._get_user_m2o_to_empty_on_archived_employees() + ['leave_manager_id']
+
+    def _get_approver_fields(self):
+        return super()._get_approver_fields() | {'leave_manager_id': 'hr_holidays.group_hr_holidays_responsible'}
 
     def action_time_off_dashboard(self, scale=None):
         dashboard_view_by_scale = {
