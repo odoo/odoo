@@ -6,7 +6,7 @@ import { addProductLineToOrder } from "@pos_loyalty/../tests/unit/utils";
 definePosModels();
 
 describe("pos.order.line - loyalty", () => {
-    test("gift card reward lines are excluded from global discount", async () => {
+    test("gift card reward lines are excluded from global discount and split", async () => {
         const store = await setupPosEnv();
         const models = store.models;
         const order = store.addNewOrder();
@@ -28,6 +28,8 @@ describe("pos.order.line - loyalty", () => {
 
         expect(regularLine.isGlobalDiscountApplicable()).toBe(true);
         expect(giftCardLine.isGlobalDiscountApplicable()).toBe(false);
+        expect(regularLine.canBeSplit()).toBe(true);
+        expect(giftCardLine.canBeSplit()).toBe(false);
     });
 
     test("promotion reward lines are not excluded from global discount", async () => {
