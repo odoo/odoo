@@ -303,6 +303,19 @@ class HrEmployee(models.Model):
         related='version_id.country_id.code',
         groups="hr.group_hr_user"
     )
+    approval_backup_ids = fields.Many2many(
+        'res.users',
+        string="Approval Backups",
+        help="Users who can see and approve the requests (time off, attendances, timesheets) that this employee approves, in their place",
+        tracking=True,
+        groups="hr.group_hr_user",
+        ui_domain="[('id', '!=', user_id), ('share', '=', False)]",
+    )
+    is_approver = fields.Boolean(
+        compute='_compute_is_approver',
+        groups="hr.group_hr_user",
+        help="Whether the user of this employee approves at least one employee",
+    )
     # Direct subordinates
     parent_id = fields.Many2one(readonly=False, related='version_id.parent_id', inherited=True, tracking=True)
     managed_version_ids = fields.One2many('hr.version', 'parent_id', groups="hr.group_hr_user")
@@ -459,6 +472,15 @@ class HrEmployee(models.Model):
                 **{k: v for k, v in version_vals.items() if k in version_fields},
             })
         return new_vals_list
+
+    @api.depends('user_id')
+    def _compute_is_approver(self):
+        users = self.user_id
+        approvers = self.env['res.users']
+        for field in self._get_approver_fields():
+            approvers |= self._get_approvers(field, users - approvers)
+        for employee in self:
+            employee.is_approver = bool(employee.user_id) and employee.user_id in approvers
 
     @api.depends('employee_skill_ids', 'company_id', 'employee_skill_ids.skill_type_id.company_id')
     def _compute_current_employee_skill_ids(self):
@@ -1061,9 +1083,13 @@ class HrEmployee(models.Model):
         version only becomes current when this cron runs on or after its
         ``date_version``. The calendar and timezone of the employee's
         ``resource_id`` follow the new current version (computed fields), as
-        well as the timezone of the employee's user.
+        well as the timezone of the employee's user. The approvers of the new
+        current versions get their groups (:meth:`_grant_approver_groups`).
         """
-        self.search([])._compute_current_version_id()
+        employees = self.search([])
+        previous_versions = {employee: employee.current_version_id for employee in employees}
+        employees._compute_current_version_id()
+        employees.filtered(lambda e: e.current_version_id != previous_versions[e])._grant_approver_groups()
 
     def _search_version_id(self, operator, value):
         if operator in ('any', 'any!'):
@@ -2553,6 +2579,7 @@ class HrEmployee(models.Model):
             }
             onboarding_notes_bodies[employee.id] = message
         employees._message_log_batch(onboarding_notes_bodies)
+        employees._grant_approver_groups()
         employees.invalidate_recordset()
         return employees
 
@@ -2647,6 +2674,9 @@ class HrEmployee(models.Model):
                 if employee.version_id == employee.current_version_id:
                     resources |= employee.resource_id
             resources.write({'calendar_id': vals.get('resource_calendar_id')})
+        # approver fields also change through their computes on parent_id
+        if vals.keys() & {'approval_backup_ids', 'parent_id', 'user_id', *self._get_approver_fields()}:
+            self._grant_approver_groups()
         return res
 
     def unlink(self):
@@ -2660,6 +2690,122 @@ class HrEmployee(models.Model):
         resources = self.mapped('resource_id')
         super(HrEmployee, self.with_context(hr_unlink_employee_ids=self.ids)).unlink()
         return resources.unlink()
+
+    def _get_approver_fields(self):
+        """Return the ``hr.employee`` many2one fields (to ``res.users``) designating an approver.
+
+        Hook for the approval backups (e.g. ``hr_holidays`` adds the time off approver
+        ``leave_manager_id``): the approval backups of an approver can act as that approver
+        (see :meth:`_is_acting_approver`) and are given the approver's group, if any.
+
+        :return: the approver group xmlid by field name, ``False`` when the approvers and their
+            backups must already have their group, which is then not granted
+        :rtype: dict[str, str | Literal[False]]
+        """
+        return {}
+
+    @api.model
+    def _get_approvers(self, approver_field, users):
+        """Return the subset of ``users`` set as ``approver_field`` on at least one active employee.
+
+        :param str approver_field: a field of :meth:`_get_approver_fields`
+        :type users: res.users
+        :rtype: res.users
+        """
+        if not users:
+            return self.env['res.users']
+        # sudo: approver fields may be restricted to groups the reader does not have
+        groups = self.env['hr.employee'].sudo()._read_group([(approver_field, 'in', users.ids)], [approver_field])
+        return self.env['res.users'].union(user for [user] in groups)
+
+    def _is_acting_approver(self, approver_field):
+        """Return whether the current user can act as the ``approver_field`` of the employee.
+
+        This is the approver itself, or one of its approval backups, unless the backup is
+        the employee (nobody approves their own requests as a backup). Nobody is the approver
+        of no employee: ``False`` for an empty ``self``.
+
+        :param str approver_field: a field of :meth:`_get_approver_fields`
+        :rtype: bool
+        """
+        if not self:
+            return False
+        self.ensure_one()
+        user = self.env.user
+        # sudo: approver fields may be restricted to groups the reader does not have
+        employee_sudo = self.sudo()
+        approver = employee_sudo[approver_field]
+        if not approver:
+            return False
+        return approver == user or (
+            employee_sudo.user_id != user and user in approver.all_employee_ids.approval_backup_ids
+        )
+
+    @api.model
+    def _get_acting_approver_domain(self, approver_path, user_path):
+        """Return the domain matching the records the current user can act as approver of.
+
+        Domain counterpart of :meth:`_is_acting_approver`, e.g.
+        ``_get_acting_approver_domain('employee_id.leave_manager_id', 'employee_id.user_id')``
+        on ``hr.leave``.
+
+        :param str approver_path: path to the approver (``res.users``)
+        :param str user_path: path to the user of the employee
+        :rtype: Domain
+        """
+        uid = self.env.uid
+        return Domain(approver_path, '=', uid) | (
+            Domain(f'{approver_path}.approval_backup_ids', 'in', [uid]) & Domain(user_path, '!=', uid)
+        )
+
+    def _grant_approver_groups(self):
+        """Give their approver groups to the approvers of ``self``, and to the approval backups
+        of these approvers and of the users of ``self``.
+
+        Called when the approvers or the approval backups of ``self`` may have changed. Any
+        internal user can be an approver or a backup of the fields with a group (see
+        :meth:`_get_approver_fields`): as the approver groups are not light
+        groups, this makes light users regular ones. The groups are not removed when a user
+        stops being an approval backup.
+
+        This is the only place granting the approver groups. Only the approvers of the current
+        versions get them: an approver set on a future version gets its group when that version
+        becomes current (:meth:`_cron_update_current_version_id`).
+        """
+        approver_fields = self._get_approver_fields()
+        if not approver_fields:
+            return
+        # sudo: the approver groups are granted on behalf of the writer
+        employees = self.sudo()
+        approvers = self.env['res.users'].union(employees[field] for field in approver_fields)
+        if approvers:
+            employees |= self.env['hr.employee'].sudo().search([('user_id', 'in', approvers.ids)])
+        candidates = approvers | employees.user_id
+        for field, group_xmlid in approver_fields.items():
+            group = group_xmlid and self.env.ref(group_xmlid, raise_if_not_found=False)
+            if not group:
+                continue
+            field_approvers = self._get_approvers(field, candidates)
+            backups = employees.filtered(lambda employee: employee.user_id in field_approvers).approval_backup_ids
+            users = (field_approvers | backups).filtered(lambda user: not user.has_group(group_xmlid))
+            if users:
+                group.sudo().write({'user_ids': [Command.link(user.id) for user in users]})
+
+    @api.model
+    def _get_backups_of_approvers(self, approver_field, users):
+        """Return the subset of ``users`` that are approval backups of an ``approver_field``.
+
+        Used to keep the approver group of these users when they stop being approvers themselves.
+
+        :param str approver_field: a field of :meth:`_get_approver_fields`
+        :type users: res.users
+        :rtype: res.users
+        """
+        if not users:
+            return self.env['res.users']
+        employees = self.env['hr.employee'].sudo().search([('approval_backup_ids', 'in', users.ids)])
+        approvers = self._get_approvers(approver_field, employees.user_id)
+        return employees.filtered(lambda employee: employee.user_id in approvers).approval_backup_ids & users
 
     def _get_employee_m2o_to_empty_on_archived_employees(self):
         """Return the ``hr.employee`` many2one fields (to ``hr.employee``) emptied when the target is archived.

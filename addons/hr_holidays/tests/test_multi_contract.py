@@ -595,7 +595,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
 
     @freeze_time('2026-06-01')
     def test_future_manager_applies_with_its_version(self):
-        """A manager set on a future version does not grant the approver group yet, only on the current version."""
+        """A manager set on a future version grants the approver group only once that version is current."""
         manager_1, manager_2 = self._create_leave_managers()
         employee = self.env['hr.employee'].create({
             'name': 'Employee', 'parent_id': manager_1.id, 'date_version': '2020-01-01',
@@ -608,6 +608,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(employee.leave_manager_id, manager_1.user_id)
         self.assertFalse(manager_2.user_id.has_group(approver_group))
 
-        employee.parent_id = manager_2
+        with freeze_time('2030-01-01'):
+            self.env['hr.employee']._cron_update_current_version_id()
         self.assertEqual(employee.leave_manager_id, manager_2.user_id)
         self.assertTrue(manager_2.user_id.has_group(approver_group))
