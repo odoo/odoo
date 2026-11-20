@@ -16,6 +16,7 @@ export class Orderline extends Component {
         onClick: t.function().optional(() => () => {}),
         onLongPress: t.function().optional(() => () => {}),
         toRefund: t.number().optional(),
+        splitQty: t.number().optional(),
     });
 
     root = signal.ref();

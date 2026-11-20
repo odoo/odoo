@@ -284,6 +284,14 @@ patch(PosOrder.prototype, {
     _isItemCountExcludedLine(line) {
         return super._isItemCountExcludedLine(line) || line.is_reward_line;
     },
+    get splittableQuantity() {
+        // The loyalty rules can't be replayed on each part, so splitting is disabled once
+        // a reward is on the order.
+        if (this.lines.some((line) => line.is_reward_line)) {
+            return 0;
+        }
+        return super.splittableQuantity;
+    },
 
     /**
      * Gets the reward lines to be created for the reward and creates them  on the order
