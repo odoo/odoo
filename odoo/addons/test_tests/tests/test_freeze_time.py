@@ -1,6 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import date, datetime, timedelta
-from odoo.tests.common import tagged, TransactionCase, freeze_time
+
+from odoo import fields
+from odoo.tests.common import TransactionCase, _test_tz_day, freeze_time, tagged
+
+
+def frozen_day(day):
+    """ Return the UTC datetime at which freeze_time freezes for ``day``,
+    which depends on ``--test-tz``. """
+    return fields.Datetime.to_datetime(_test_tz_day(day))
 
 
 @tagged('post_install', '-at_install')
@@ -12,11 +20,11 @@ class TestFreezeTimeUnit(TransactionCase):
         freezer = freeze_time('2019-01-01').freezer
         freezer.start()
 
-        self.assertEqual(datetime.now(), datetime(2019, 1, 1))
+        self.assertEqual(datetime.now(), frozen_day('2019-01-01'))
 
         freezer.stop()
 
-        self.assertNotEqual(datetime.now(), datetime(2019, 1, 1))
+        self.assertNotEqual(datetime.now(), frozen_day('2019-01-01'))
 
 
 @tagged('post_install', '-at_install')
@@ -24,7 +32,7 @@ class TestFreezeTimeMethodDecorator(TransactionCase):
 
     @freeze_time('2020-01-01')
     def test_freeze_time_method_decorator_with_date_string(self):
-        self.assertEqual(datetime.now(), datetime(2020, 1, 1))
+        self.assertEqual(datetime.now(), frozen_day('2020-01-01'))
 
     @freeze_time('Jan 2th, 2020')
     def test_freeze_time_method_decorator_with_fancy_date_string(self):
@@ -32,7 +40,7 @@ class TestFreezeTimeMethodDecorator(TransactionCase):
 
     @freeze_time(date(2020, 1, 3))
     def test_freeze_time_method_decorator_with_date(self):
-        self.assertEqual(datetime.now(), datetime(2020, 1, 3))
+        self.assertEqual(datetime.now(), frozen_day(date(2020, 1, 3)))
 
     @freeze_time('2020-01-04 04:04')
     def test_freeze_time_method_decorator_with_datetime_string(self):
@@ -58,8 +66,8 @@ class TestFreezeTimeMethodDecorator(TransactionCase):
 
     @freeze_time('2020-01-09', as_kwarg='frozen_time')
     def test_freeze_time_method_decorator_with_as_kwarg(self, frozen_time):
-        self.assertEqual(datetime.now(), datetime(2020, 1, 9))
-        self.assertEqual(frozen_time.time_to_freeze.today(), datetime(2020, 1, 9))
+        self.assertEqual(datetime.now(), frozen_day('2020-01-09'))
+        self.assertEqual(frozen_time.time_to_freeze.today(), frozen_day('2020-01-09'))
 
     @freeze_time('2020-01-10 10:10:00', auto_tick_seconds=15)
     def test_freeze_time_method_decorator_with_auto_tick_seconds(self):
@@ -72,10 +80,10 @@ class TestFreezeTimeMethodDecorator(TransactionCase):
 class TestFreezeTimeClassDecoratorWithDateString(TransactionCase):
     # Both methods should have the same freezed time.
     def test_freeze_time_class_decorator_with_date_string_01(self):
-        self.assertEqual(datetime.now(), datetime(2021, 1, 1))
+        self.assertEqual(datetime.now(), frozen_day('2021-01-01'))
 
     def test_freeze_time_class_decorator_with_date_string_02(self):
-        self.assertEqual(datetime.now(), datetime(2021, 1, 1))
+        self.assertEqual(datetime.now(), frozen_day('2021-01-01'))
 
 
 @freeze_time('Jan 2th, 2021')
@@ -94,10 +102,10 @@ class TestFreezeTimeClassDecoratorWithFancyDateString(TransactionCase):
 class TestFreezeTimeClassDecoratorWithDate(TransactionCase):
     # Both methods should have the same freezed time.
     def test_freeze_time_class_decorator_with_date_01(self):
-        self.assertEqual(datetime.now(), datetime(2021, 1, 3))
+        self.assertEqual(datetime.now(), frozen_day(date(2021, 1, 3)))
 
     def test_freeze_time_class_decorator_with_date_02(self):
-        self.assertEqual(datetime.now(), datetime(2021, 1, 3))
+        self.assertEqual(datetime.now(), frozen_day(date(2021, 1, 3)))
 
 
 @freeze_time('2021-01-04 04:04')
@@ -163,9 +171,9 @@ class TestFreezeTimeClassDecoratorWithTick(TransactionCase):
 class TestFreezeTimeContextManager(TransactionCase):
 
     def test_freeze_time_context_manager(self):
-        self.assertNotEqual(datetime.now(), datetime(2022, 1, 1))
+        self.assertNotEqual(datetime.now(), frozen_day('2022-01-01'))
 
         with freeze_time('2022-01-01'):
-            self.assertEqual(datetime.now(), datetime(2022, 1, 1))
+            self.assertEqual(datetime.now(), frozen_day('2022-01-01'))
 
-        self.assertNotEqual(datetime.now(), datetime(2022, 1, 1))
+        self.assertNotEqual(datetime.now(), frozen_day('2022-01-01'))

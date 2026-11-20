@@ -6,5 +6,6 @@ from . import test_methods
 from . import test_res_config
 from . import test_test_retry
 from . import test_test_suite
+from . import test_test_tz
 from . import test_tests_tags
 from . import test_xml_tools
