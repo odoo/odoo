@@ -16,10 +16,16 @@ class RepeatTranslationStatePlugin extends Plugin {
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
+<<<<<<< 84bd9e14255d98849fdcf2f29ddf2e5c0a4eace7
         force_background_translation_state_selectors: [
             ".alert > .o_file_name_container",
             "span.d-block",
         ],
+||||||| 276a7ea56d44e4195bd5500c730a96d55058697f
+        force_background_translation_state_selectors: ".alert > .o_file_name_container",
+=======
+        force_background_translation_state_selectors: ".alert > .o_file_name_container > a",
+>>>>>>> cf963fafce39ef01fdfa92ed09412339ccdc5566
         // lower sequence than the default to run before FeffPlugin's handler
         normalize_processors: withSequence(5, (root) => {
             const cursors = this.dependencies.selection.preserveSelection();
