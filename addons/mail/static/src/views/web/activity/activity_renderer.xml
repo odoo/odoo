@@ -112,7 +112,7 @@
 </t>
 
 <t t-name="mail.ActivityViewFooter">
-    <tfoot class="o_activity_view_table_footer">
+    <tfoot t-if="this.user.isRegularUser" class="o_activity_view_table_footer">
         <tr class="o_data_row">
             <td class="p-3" colspan="100">
                 <span class="btn btn-link o_record_selector cursor-pointer"
