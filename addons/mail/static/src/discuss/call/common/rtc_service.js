@@ -574,7 +574,7 @@ export class Rtc extends Record {
         /** @type {PipPlugin} */
         this.pip = undefined;
         /** @type {PttExtensionPlugin} */
-        this.pttExtService = undefined;
+        this.pttExtension = undefined;
         /** @type {import("@mail/core/common/sound_effects_plugin").SoundEffectsPlugin} */
         this.soundEffects = undefined;
         this.linkVoiceActivationDebounce = debounce(this.linkVoiceActivation, 500);
@@ -792,7 +792,7 @@ export class Rtc extends Record {
             !this.store.settings.usePushToTalk ||
             (ev instanceof KeyboardEvent && !this.store.settings.isPushToTalkKey(ev)) ||
             !this.localSession.isTalking ||
-            this.pttExtService.voiceActivated()
+            this.pttExtension.voiceActivated()
         ) {
             return false;
         }
@@ -937,7 +937,7 @@ export class Rtc extends Record {
             this._endHost();
             this.logs.end = new Date().toISOString();
             this.dumpLogs();
-            this.pttExtService.unsubscribe();
+            this.pttExtension.unsubscribe();
             this.network?.disconnect();
             this.clear();
             this.soundEffects.play("call-leave");
@@ -2057,7 +2057,7 @@ export class Rtc extends Record {
         } finally {
             this.hasPendingRequest = false;
         }
-        this.pttExtService.subscribe();
+        this.pttExtension.subscribe();
         // Initializing a new session implies closing the current session.
         this.clear();
         this.localChannel = channel;
@@ -2382,7 +2382,7 @@ export class Rtc extends Record {
         }
         this.localSession.isTalking = isTalking;
         if (!this.localSession.isMute) {
-            this.pttExtService.notifyIsTalking(isTalking);
+            this.pttExtension.notifyIsTalking(isTalking);
             await this.refreshMicAudioStatus();
         }
     }
@@ -3068,7 +3068,9 @@ export const rtcService = {
     start(env, services) {
         const store = services["mail.store"];
         const rtc = store.rtc;
-        rtc.pttExtService = usePlugin(PttExtensionPlugin);
+        const pttExtension = usePlugin(PttExtensionPlugin);
+        pttExtension.rtc = rtc;
+        rtc.pttExtension = pttExtension;
         usePlugin(CallInvitationsPlugin);
         rtc.pip = usePlugin(PipPlugin);
         rtc.onChange(

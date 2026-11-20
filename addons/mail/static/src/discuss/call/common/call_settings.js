@@ -41,7 +41,7 @@ export class CallSettings extends Component {
         this.store = useService("mail.store");
         this.rtc = useService("discuss.rtc");
         this.microphoneVolume = useMicrophoneVolume();
-        this.pttExtService = usePlugin(PttExtensionPlugin);
+        this.pttExtension = usePlugin(PttExtensionPlugin);
         useListener(window, "keydown", (ev) => this._onKeyDown(ev), { capture: true });
         useListener(window, "keyup", (ev) => this._onKeyUp(ev), { capture: true });
         onWillUnmount(() => (this.store.settings.isRegisteringKey = false));
