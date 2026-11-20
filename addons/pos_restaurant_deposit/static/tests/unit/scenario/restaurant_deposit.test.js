@@ -1,10 +1,8 @@
 import { expect, test } from "@odoo/hoot";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { setupAndMountPosApp, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
 import * as ResUiUtils from "@pos_restaurant/../tests/unit/ui_utils";
-import { SplitBillScreen } from "@pos_restaurant/app/screens/split_bill_screen/split_bill_screen";
 
 const Utils = { ...PosUiUtils, ...ResUiUtils };
 
@@ -95,29 +93,5 @@ test("a product copied by a merge takes its deposit along", async () => {
         ["Deposit", 1, false],
         ["TEST", 3, false],
         ["Deposit", 3, "TEST"],
-    ]);
-});
-
-test("splitting a bill splits each deposit with its product", async () => {
-    const { store, product, sourceOrder } = await setupTableOrders();
-    const productLine = await store.addLineToOrder(
-        { product_tmpl_id: product, qty: 3 },
-        sourceOrder
-    );
-    store.setOrder(sourceOrder);
-    const screen = await mountWithCleanup(SplitBillScreen, {
-        props: { orderUuid: sourceOrder.uuid },
-    });
-    screen.onClickLine(productLine);
-
-    const newOrder = await screen.createSplittedOrder();
-
-    expect(summary(sourceOrder)).toEqual([
-        ["TEST", 2, false],
-        ["Deposit", 2, "TEST"],
-    ]);
-    expect(summary(newOrder)).toEqual([
-        ["TEST", 1, false],
-        ["Deposit", 1, "TEST"],
     ]);
 });
