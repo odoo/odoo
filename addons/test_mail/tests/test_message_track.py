@@ -1150,6 +1150,24 @@ class TestTrackingInternals(TestTrackingCommon):
                 )
 
     @users('employee')
+    def test_mail_track_date_tz(self):
+        """Date trackings are displayed without timezone: a user behind UTC sees
+        the tracked date, not the day before.
+        """
+        self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
+        self.env.user.tz = 'America/New_York'
+        test_record = self.test_tracking_records[0].with_env(self.env)
+        self.flush_tracking()
+        messages = test_record.message_ids
+        test_record.date_field = self.dt_ref.date()
+        self.flush_tracking()
+        new_message = test_record.message_ids - messages
+        self.assertIn('None → <b>Sep 30, 2025</b> <i>(Date)</i>', new_message.body)
+        self.assertMessageFields(new_message, {
+            'tracking_values': [('date_field', 'date', False, datetime(2025, 9, 30), {})],
+        })
+
+    @users('employee')
     def test_mail_track_properties(self):
         """Test that the properties can be tracked"""
 
