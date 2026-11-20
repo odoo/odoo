@@ -43,12 +43,23 @@ test("custom icons are preserved after score change", async () => {
     await contains(":iframe .s_rating").click();
 
     await contains("[data-action-id='customIcon'][data-action-param='customActiveIcon']").click();
-    await contains(".o_select_media_dialog .font-icons-icons span[data-icon='favorite']").click();
+    await contains(
+        ".o_select_media_dialog .font-icons-icons span[data-icon='favorite']:not(.oi-filled)"
+    ).click();
     expect(":iframe .s_rating_active_icons i").toHaveAttribute("data-icon", "favorite");
+    expect(":iframe .s_rating_active_icons i:not(.oi-filled)").toHaveCount(3);
     expect(":iframe .s_rating_inactive_icons i").toHaveAttribute("data-icon", "star");
+
+    await contains("[data-action-id='customIcon'][data-action-param='customInactiveIcon']").click();
+    await contains(
+        ".o_select_media_dialog .font-icons-icons span.oi-filled[data-icon='favorite']"
+    ).click();
+    expect(":iframe .s_rating_inactive_icons i.oi-filled").toHaveCount(2);
 
     await contains("[data-action-id='activeIconsNumber'] input").edit("4");
     expect(":iframe .s_rating_active_icons i").toHaveCount(4);
     expect(":iframe .s_rating_active_icons i").toHaveAttribute("data-icon", "favorite");
-    expect(":iframe .s_rating_inactive_icons i").toHaveAttribute("data-icon", "star");
+    expect(":iframe .s_rating_active_icons i:not(.oi-filled)").toHaveCount(4);
+    expect(":iframe .s_rating_inactive_icons i").toHaveAttribute("data-icon", "favorite");
+    expect(":iframe .s_rating_inactive_icons i.oi-filled").toHaveCount(1);
 });
