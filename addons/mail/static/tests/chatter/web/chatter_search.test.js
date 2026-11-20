@@ -198,7 +198,7 @@ test("Search icon should close and reset the search", async () => {
     await waitForNone(".o-mail-SearchMessageResult .o-mail-Message");
 });
 
-test("opening search in chatter hides files and pinned messages panels", async () => {
+test("search in chatter hides attach files panel and pinned messages section", async () => {
     patchUiSize({ size: SIZES.XXL });
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
@@ -222,11 +222,13 @@ test("opening search in chatter hides files and pinned messages panels", async (
     await waitFor(".o-mail-SearchMessageInput:count(1)");
     await waitForNone(".o-mail-AttachmentBox");
     await waitFor("button[title='Attach files']:enabled:text('1'):count(1)");
-    await contains("button[title='Pinned Messages']:enabled:count(1)").click();
+    // The pinned messages section only makes way for the search results.
     await waitFor(".o-mail-pinnedMessages:count(1)");
-    await contains("[title='Search Messages']:count(1)").click();
-    await waitFor(".o-mail-SearchMessageInput:count(1)");
+    await editInput(document.body, ".o-mail-SearchInput input", "Pinned");
+    await waitFor(".o-mail-SearchMessageResult .o-mail-Message:count(1)");
     await waitForNone(".o-mail-pinnedMessages");
+    await contains(".o-mail-Chatter-topbar button[title='Search Messages']:count(1)").click();
+    await waitFor(".o-mail-pinnedMessages:count(1)");
 });
 
 test("Search in chatter should be hightligted", async () => {
