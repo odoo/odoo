@@ -315,6 +315,15 @@ class TestDeliveryCost(DeliveryCommon):
 
         self.assertRecordValues(line, [{"price_subtotal": 9.09, "price_total": 10.45}])
 
+    def test_delivery_price_adds_tax_when_order_tax_included(self):
+        self.env.company.sudo().account_price_include = "tax_excluded"
+        self.normal_delivery.product_id.taxes_id = self.env["account.tax"].sudo().create({
+            "name": "15% test", "amount": 15.0,
+        })
+        sale_order = self._create_so(document_tax_mode="tax_included")
+        rate = self.normal_delivery.rate_shipment(sale_order)
+        self.assertEqual(rate["price"], 11.5)
+
     def test_estimated_weight(self):
         """
         Test that negative qty SO lines are not included in the estimated weight calculation
