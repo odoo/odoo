@@ -134,22 +134,38 @@ class ResPartner(models.Model):
         return action
 
     def _get_busy_calendar_events(self, start_datetime, end_datetime):
-        """Get a mapping from partner id to attended events intersecting with the time interval.
-        The events are retrieved as sudo-ed recordsets to ensure we can read the private 'partner_ids' field.
+        """Get a mapping from partner id to busy events intersecting with the time interval.
+        The events are inspected as sudo-ed recordsets to ensure we can read the private 'partner_ids' field.
+
+        An event without attendees blocks the owner of its primary calendar.
 
         :rtype: dict[int, <calendar.event>]
         """
-        # Sudo is used to ensure that we get the 'partner_ids' field even on private events, otherwise
-        # they would be ignored in the loop below.
-        events = self.env['calendar.event'].search([
+        busy_domain = Domain([
             ('stop', '>=', start_datetime.replace(tzinfo=None)),
             ('start', '<=', end_datetime.replace(tzinfo=None)),
-            ('partner_ids', 'in', self.ids),
             ('show_as', '=', 'busy'),
         ])
 
-        event_by_partner_id = defaultdict(lambda: self.env['calendar.event'])
+        Event = self.env['calendar.event']
+        events = Event.search(busy_domain & Domain('partner_ids', 'in', self.ids))
+        event_by_partner_id = defaultdict(lambda: Event)
+        # Sudo is used to ensure that we get the 'partner_ids' field even on private events, otherwise
+        # they would be ignored in the loop below.
         for event in events.sudo():
             for partner in event.partner_ids:
                 event_by_partner_id[partner.id] |= event
+
+        primary_calendar_to_partner = {
+            user.primary_calendar_id.id: user.partner_id.id
+            for user in self._origin.sudo().user_ids if user.primary_calendar_id
+        }
+        if primary_calendar_to_partner:
+            guestless_events = Event.search(
+                busy_domain
+                & Domain('partner_ids', '=', False)
+                & Domain('calendar_id', 'in', list(primary_calendar_to_partner))
+            )
+            for event in guestless_events:
+                event_by_partner_id[primary_calendar_to_partner[event.calendar_id.id]] |= event
         return dict(event_by_partner_id)
