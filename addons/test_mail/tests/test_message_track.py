@@ -1089,9 +1089,12 @@ class TestTrackingInternals(TestTrackingCommon):
 
     @users('employee')
     def test_mail_track_datetime_tz(self):
-        """Datetime trackings are displayed in the user timezone, with its offset."""
+        """Datetime trackings are displayed in the user timezone, with its offset.
+        Date trackings are not: a user behind UTC sees the tracked datetime on
+        the day before, but the tracked date unchanged.
+        """
         self.env = self.env(context={**self.env.context, 'lang': 'en_US'})
-        self.env.user.tz = 'Europe/Brussels'
+        self.env.user.tz = 'Pacific/Honolulu'
         self.env['res.lang'].sudo()._activate_lang('fr_BE')
         self.env['res.lang'].sudo()._activate_lang('vi_VN')
 
@@ -1108,9 +1111,9 @@ class TestTrackingInternals(TestTrackingCommon):
 
         # regex are used to account in differences in formatting between versions of babel
         for lang, test_record, expected_start, expected_end, expected_date in (
-            ('en_US', self.test_tracking_records[0], r'Sep 30, 2025, 11:28\sAM \(GMT\+02:00\)', r'Sep 30, 2025, 12:28\sPM \(GMT\+02:00\)', r'Sep 30, 2025'),
-            ('fr_BE', self.test_tracking_records[1], r'30 sept\. 2025, 11:28 \(UTC\+02:00\)', r'30 sept\. 2025, 12:28 \(UTC\+02:00\)', r'30 sept\. 2025'),
-            ('vi_VN', self.test_tracking_records[2], r'11:28,? 30 thg 9, 2025 \(GMT\+02:00\)', r'12:28,? 30 thg 9, 2025 \(GMT\+02:00\)', r'30 thg 9, 2025'),
+            ('en_US', self.test_tracking_records[0], r'Sep 29, 2025, 11:28\sPM \(GMT-10:00\)', r'Sep 30, 2025, 12:28\sAM \(GMT-10:00\)', r'Sep 30, 2025'),
+            ('fr_BE', self.test_tracking_records[1], r'29 sept\. 2025, 23:28 \(UTC-10:00\)', r'30 sept\. 2025, 00:28 \(UTC-10:00\)', r'30 sept\. 2025'),
+            ('vi_VN', self.test_tracking_records[2], r'23:28,? 29 thg 9, 2025 \(GMT-10:00\)', r'00:28,? 30 thg 9, 2025 \(GMT-10:00\)', r'30 thg 9, 2025'),
         ):
             with self.subTest(lang=lang):
                 test_record = test_record.with_env(self.env).with_context(lang=lang)
