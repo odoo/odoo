@@ -130,6 +130,10 @@ export class TimeOffCard extends Component {
 
     warning = computed(() => this.updateWarning());
 
+    get inSidePanel() {
+        return Boolean(this.env.inTimeOffSidePanel);
+    }
+
     formatDuration(duration) {
         if (this.props.data.unit_of_measure === "hour") {
             return formatDuration({ hours: duration });
