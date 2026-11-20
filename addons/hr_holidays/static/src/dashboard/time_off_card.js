@@ -108,6 +108,7 @@ export class TimeOffCard extends Component {
         requires_allocation: t.any(),
         employeeId: t.any(),
         holidayStatusId: t.any(),
+        vertical: t.boolean().optional(),
     });
 
     setup() {

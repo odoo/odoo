@@ -4462,7 +4462,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             leave_form = Form(leave)
             leave_form.request_date_to = date(2026, 4, 15)
             self.assertEqual(leave_form.number_of_days, 7)
-            self.assertEqual(leave_form.allocation_display_warning, "Only 6.0 day(s) available")
+            self.assertEqual(leave_form.allocation_display_warning, "Only 6.0 days available")
 
     def test_accrual_future_balance_leave_excess(self):
         """ When taking too many leaves in the future, assert the 'future_accrual_exceeding_duration' and 'total_virtual_excess'
