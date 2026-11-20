@@ -91,6 +91,20 @@ export class Thread extends Record {
             },
             { immediate: true }
         );
+        this.onChange(
+            () => [this.pinned_message_count],
+            function onChangePinnedMessageCount(pinnedMessageCount) {
+                if (this.pinnedMessagesState !== "loaded" || pinnedMessageCount === undefined) {
+                    return;
+                }
+                if (pinnedMessageCount === this.pinnedMessages.length) {
+                    this.pinned_message_count = undefined;
+                } else {
+                    this.pinnedMessagesState = undefined;
+                }
+            },
+            { initialRun: false }
+        );
     }
 
     /**
@@ -148,12 +162,6 @@ export class Thread extends Record {
         )
     );
     create_uid = fields.One("res.users");
-    /**
-     * Server-side value used in chatter to determine if the thread has pinned messages without
-     * having to load them all. Dynamic value should count "pinnedMessages" instead.
-     * @type {boolean}
-     **/
-    has_pinned_messages;
     /** @type {number} */
     id;
     /** @type {string} */
@@ -302,6 +310,23 @@ export class Thread extends Record {
     pid;
     composerDisabled = this.computed(() => this.computeComposerDisabled());
     pinnedMessages = fields.Many("mail.message", { inverse: "threadAsPinned" });
+    /** @type {number[]|undefined} */
+    pinnedMessageIds;
+    /**
+     * Server-side value, only kept until the list is loaded. Dynamic value should use
+     * "pinnedMessagesCount" instead.
+     * @type {number|undefined}
+     */
+    pinned_message_count;
+    /** @type {number|undefined} */
+    previousPinnedMessageCount;
+    pinnedMessagesCount = this.computed(() =>
+        this.pinnedMessagesState === "loaded"
+            ? this.pinnedMessages.length
+            : this.pinned_message_count ?? this.previousPinnedMessageCount
+    );
+    /** @type {"loaded"|"loading"|"error"|undefined} */
+    pinnedMessagesState;
     sortedPinnedMessages = this.computedShallowEqual(() =>
         [...this.pinnedMessages].sort((m1, m2) => {
             if (m1.pinned_at === m2.pinned_at) {
@@ -313,13 +338,43 @@ export class Thread extends Record {
 
     async fetchPinnedMessages() {
         if (this.store.self_user?.share !== false) {
+            // The "mail.thread" store handler only serves internal users.
+            this.pinnedMessagesState = "loaded";
             return;
         }
-        await this.store.fetchStoreData("mail.thread", {
-            thread_model: this.model,
-            thread_id: this.id,
-            request_list: ["pinned_messages"],
-        });
+        if (this.pinnedMessagesState === "loading") {
+            return;
+        }
+        this.previousPinnedMessageCount = this.pinnedMessagesCount;
+        this.pinnedMessagesState = "loading";
+        const previouslyPinnedAt = new Map(this.pinnedMessages.map((m) => [m, m.pinned_at]));
+        this.pinnedMessageIds = undefined;
+        // Reset to detect a count received while the list loads, even when it is the same.
+        this.pinned_message_count = undefined;
+        try {
+            await this.store.fetchStoreData("mail.thread", {
+                thread_model: this.model,
+                thread_id: this.id,
+                request_list: ["pinnedMessages"],
+            });
+        } catch (e) {
+            this.pinned_message_count ??= this.previousPinnedMessageCount;
+            this.pinnedMessagesState = "error";
+            throw e;
+        }
+        if (this.pinnedMessageIds) {
+            // Messages (un)pinned while the list loads keep their newer pinned_at.
+            const pinnedIds = new Set(this.pinnedMessageIds);
+            for (const [message, pinnedAt] of previouslyPinnedAt) {
+                if (!pinnedIds.has(message.id) && message.pinned_at === pinnedAt) {
+                    message.pinned_at = undefined;
+                }
+            }
+        }
+        if (this.pinned_message_count === this.pinnedMessages.length) {
+            this.pinned_message_count = undefined;
+        }
+        this.pinnedMessagesState = this.pinned_message_count === undefined ? "loaded" : undefined;
     }
 
     get accessRestrictedToGroupText() {

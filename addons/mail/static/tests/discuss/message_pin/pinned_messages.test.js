@@ -5,14 +5,14 @@ import {
     defineMailModels,
     hover,
     isInViewportOf,
+    onRpcAfter,
     openDiscuss,
     scroll,
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
-import { disableAnimations } from "@odoo/hoot-mock";
-import { contains, serverState } from "@web/../tests/web_test_helpers";
+import { describe, disableAnimations, test, waitFor, waitForNone, waitUntil } from "@odoo/hoot";
+import { contains, getService, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -55,6 +55,39 @@ test("Pin message", async () => {
     await waitFor(
         `${actionPanel("Pinned Messages")} .o-mail-Message:has(:text('Hello world!')):count(1)`
     );
+});
+
+test("Message pinned while the pinned messages load is shown in the panel", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageIds = pyEnv["mail.message"].create(
+        [...Array(40).keys()].map((i) => ({
+            body: `Message ${i}`,
+            message_type: "comment",
+            model: "discuss.channel",
+            res_id: channelId,
+        }))
+    );
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Thread .o-mail-Message:count(30)");
+    const answerBuilt = Promise.withResolvers();
+    const releaseAnswer = Promise.withResolvers();
+    onRpcAfter("/mail/store", async (response) => {
+        await response;
+        answerBuilt.resolve();
+        await releaseAnswer.promise;
+    });
+    await contains(
+        ".o-mail-DiscussContent-header button[title='Pinned Messages']:count(1)"
+    ).click();
+    await answerBuilt.promise;
+    const store = getService("mail.store");
+    const notLoadedId = messageIds.find((id) => !store["mail.message"].get(id));
+    pyEnv["discuss.channel"].set_message_pin(channelId, notLoadedId, true);
+    await waitUntil(() => store["mail.message"].get(notLoadedId)?.pinned_at);
+    releaseAnswer.resolve();
+    await waitFor(`${actionPanel("Pinned Messages")} .o-mail-Message:count(1)`);
 });
 
 test("Unpin message", async () => {

@@ -17,6 +17,7 @@ import { assignGetter, isDragSourceExternalFile } from "@mail/utils/common/misc"
 
 import {
     providePlugins,
+    signal,
     t,
     untrack,
     useEffect,
@@ -30,7 +31,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { useCustomDropzone } from "@web/core/dropzone/dropzone_hook";
 import { _t } from "@web/core/l10n/translation";
-import { rpc } from "@web/core/network/rpc";
+import { ConnectionLostError, RPCError, rpc } from "@web/core/network/rpc";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { patch } from "@web/core/utils/patch";
 import { Record } from "@web/model/relational_model/record";
@@ -41,7 +42,6 @@ import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 const CHATTER_PANEL = Object.freeze({
     ATTACHMENT: "ATTACHMENT",
     NONE: "NONE",
-    PINNED_MESSAGES: "PINNED_MESSAGES",
     SEARCH: "SEARCH",
 });
 
@@ -109,8 +109,24 @@ const chatterPatch = {
             selectedAttachmentIds: [],
             showActivities: true,
             showAttachmentLoading: false,
+            showPinnedMessages: false,
             showScheduledMessages: true,
         });
+        this.pinnedMessagesToggleRef = signal.ref(HTMLButtonElement);
+        useOnChange(
+            () => [
+                this.state.showPinnedMessages,
+                this.thread()?.pinnedMessagesState,
+                this.thread()?.pinnedMessagesCount,
+            ],
+            (showPinnedMessages, pinnedMessagesState, pinnedMessagesCount) => {
+                if (!(pinnedMessagesCount > 0)) {
+                    this.state.showPinnedMessages = false;
+                } else if (showPinnedMessages && pinnedMessagesState === undefined) {
+                    this.fetchPinnedMessages();
+                }
+            }
+        );
         this.dialog = usePlugin(DialogPlugin);
         providePlugins([MessageSearchPlugin], { thread: this.thread });
         this.messageSearch = usePlugin(MessageSearchPlugin);
@@ -292,9 +308,6 @@ const chatterPatch = {
         return _t("Show Followers");
     },
 
-    get hasPinnedMessages() {
-        return this.thread()?.has_pinned_messages || this.thread()?.pinnedMessages?.length > 0;
-    },
     /**
      * @returns {boolean}
      */
@@ -310,7 +323,7 @@ const chatterPatch = {
             "contact_fields",
             "defaultSubject",
             "followers",
-            "has_pinned_messages",
+            "pinned_message_count",
             "scheduledMessages",
             "showSubjectInSmallComposer",
             "suggestedRecipients",
@@ -334,6 +347,7 @@ const chatterPatch = {
 
     changeThread(threadModel, threadId) {
         super.changeThread(...arguments);
+        this.state.showPinnedMessages = false;
         this.discardAttachmentSelection();
         if (threadId === false) {
             this.state.composerType = false;
@@ -363,7 +377,20 @@ const chatterPatch = {
         if (!thread?.id || !this.thread()?.eq(thread)) {
             return;
         }
-        await thread.fetchThreadData(requestList.filter((r) => r !== "messages"));
+        let dataRequestList = requestList.filter((r) => r !== "messages");
+        if (requestList.includes("messages") && !dataRequestList.includes("pinned_message_count")) {
+            // No notification is received when other users (un)pin messages.
+            dataRequestList.push("pinned_message_count");
+        }
+        if (
+            this.state.showPinnedMessages &&
+            thread.pinnedMessagesState !== "loading" &&
+            dataRequestList.includes("pinned_message_count")
+        ) {
+            dataRequestList = dataRequestList.filter((r) => r !== "pinned_message_count");
+            this.fetchPinnedMessages();
+        }
+        await thread.fetchThreadData(dataRequestList);
         this.updateRecipients(this.props.record);
     },
 
@@ -416,14 +443,6 @@ const chatterPatch = {
                 await this.unlinkAttachments(attachments);
             },
         });
-    },
-    onClickPinnedMessages() {
-        this.closeSearch();
-        const isOpening = this.state.activePanel !== CHATTER_PANEL.PINNED_MESSAGES;
-        this.state.activePanel = isOpening ? CHATTER_PANEL.PINNED_MESSAGES : CHATTER_PANEL.NONE;
-        if (isOpening) {
-            this.thread()?.fetchPinnedMessages();
-        }
     },
     onClickSearch() {
         if (this.state.activePanel === CHATTER_PANEL.SEARCH) {
@@ -555,6 +574,28 @@ const chatterPatch = {
         } else {
             this.onThreadCreated = toggle;
             this.props.saveRecord?.();
+        }
+    },
+
+    fetchPinnedMessages() {
+        this.thread()
+            ?.fetchPinnedMessages()
+            .catch((error) => {
+                if (!(error instanceof RPCError || error instanceof ConnectionLostError)) {
+                    throw error;
+                }
+            });
+    },
+
+    retryPinnedMessages() {
+        this.pinnedMessagesToggleRef()?.focus();
+        this.fetchPinnedMessages();
+    },
+
+    togglePinnedMessages() {
+        this.state.showPinnedMessages = !this.state.showPinnedMessages;
+        if (this.state.showPinnedMessages) {
+            this.fetchPinnedMessages();
         }
     },
 
