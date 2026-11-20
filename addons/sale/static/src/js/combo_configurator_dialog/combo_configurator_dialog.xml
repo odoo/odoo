@@ -6,45 +6,7 @@
             contentClass="'sale-combo-configurator-dialog'"
             bodyClass="'d-flex flex-column gap-4'"
         >
-            <div t-if="this.unconfigurableCombos.length" class="mb-4">
-                <span class="d-inline-block mb-3 h4">
-                    Included
-                </span>
-                <div class="container">
-                    <div
-                        t-foreach="this.unconfigurableCombos"
-                        t-as="combo"
-                        t-key="combo.id"
-                        class="row mb-3"
-                    >
-                        <t t-set="product" t-value="combo.combo_items[0].product"/>
-                        <div class="col-2 p-0">
-                            <img
-                                t-attf-src="/web/image/product.product/{{product.id}}/image_256"
-                                alt="Product Image"
-                                role="img"
-                                class="img-thumbnail rounded"
-                            />
-                        </div>
-                        <div
-                            name="preselected_product_name"
-                            class="col d-flex justify-content-center text-break flex-column"
-                        >
-                            <span
-                                name="preselected_product_title"
-                                t-out="product.display_name"
-                                class="h5"
-                            />
-                            <div
-                                t-if="product.description"
-                                t-out="product.description"
-                                class="text-muted small text-truncate"
-                            />
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div t-foreach="this.configurableCombos" t-as="combo" t-key="combo.id">
+            <div t-foreach="this.props.combos" t-as="combo" t-key="combo.id">
                 <span
                     name="sale_combo_configurator_title"
                     t-attf-class="d-inline-block mb-3 h4 {{combo_index !== 0? 'mt-4' : ''}}"
