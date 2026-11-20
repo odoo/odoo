@@ -4,9 +4,11 @@ import {
     onMounted,
     onWillDestroy,
     onWillStart,
+    Plugin,
     proxy,
     t,
     toRaw,
+    useConfig,
     useEffect,
     useListener,
     useOnChange,
@@ -214,6 +216,67 @@ export function useBuilderComponent(props) {
     props.useItemEnv ? props.useItemEnv(newEnv) : useSubEnv(newEnv);
 }
 
+/** Gives the rows of an options container the object they register in. */
+export class OptionsContainerPlugin extends Plugin {
+    setup() {
+        this.container = useConfig("container");
+    }
+}
+
+/** Gives the controls of an options row the object they register in. */
+export class OptionsRowPlugin extends Plugin {
+    setup() {
+        this.row = useConfig("row");
+    }
+}
+
+/**
+ * @returns {Plugin | null} null if no parent component provides the plugin,
+ *   where `usePlugin` throws
+ */
+export function findPlugin(PluginClass) {
+    return useScope().pluginManager.getPlugin(PluginClass);
+}
+
+/**
+ * Counts the rows of a closed sliding panel as shown: the panel hides them
+ * with `d-none`, whatever their own state.
+ *
+ * @param {HTMLElement} [el]
+ */
+export function isShownInSidebar(el) {
+    const panelEl = el?.closest(".o_hb_sliding_panel");
+    if (!panelEl) {
+        return !!el?.checkVisibility();
+    }
+    const hiddenEl = el.closest(".d-none");
+    return !hiddenEl || hiddenEl === panelEl;
+}
+
+/**
+ * Declares the control of the component in its options row, for code that
+ * lists or triggers the sidebar controls from outside the sidebar.
+ *
+ * @param {Partial<import("./builder_options_plugin").BuilderControl>} control
+ * @param {Set} [controls] where to declare it, the row by default
+ */
+export function useBuilderControl(control, controls = findPlugin(OptionsRowPlugin)?.row.controls) {
+    if (controls) {
+        // Without an editing element, e.g. when its `applyTo` matches none,
+        // the component renders nothing.
+        const env = useEnv();
+        control.isVisible ??= control.getElement
+            ? () => isShownInSidebar(control.getElement())
+            : () => !!env.getEditingElement();
+        control.mounted = true;
+        controls.add(control);
+        onWillDestroy(() => {
+            control.mounted = false;
+            controls.delete(control);
+        });
+    }
+}
+
 /**
  * @param {DefaultBuilderProps} props
  * @param {any} item
@@ -403,9 +466,24 @@ export function useSelectableComponent(props, { onItemChange, extraContext = {} 
         }
     }
 
+    const choices = new Set();
+    // A select mounts its items twice while it is open, the second time in its
+    // dropdown.
+    const getChoices = () => {
+        const visible = [...choices].filter((choice) => choice.isVisible());
+        const alwaysMounted = visible.filter((choice) => choice.isAlwaysMounted);
+        return alwaysMounted.length ? alwaysMounted : visible;
+    };
+    useBuilderControl({
+        kind: "choice",
+        getChoices,
+        isVisible: () => getChoices().length > 0,
+    });
+
     useSubEnv({
         selectableContext: {
             cleanSelectedItem,
+            choices,
             addSelectableItem: (item) => {
                 selectableItems.push(item);
             },
@@ -450,8 +528,8 @@ export function useSelectableComponent(props, { onItemChange, extraContext = {} 
  * @param {DefaultBuilderProps} props
  * @param {{ getLabel?: () => any }} [options]
  */
-export function useSelectableItemComponent(props, { getLabel = () => {} } = {}) {
-    const { operation, isApplied, getActions, priority, clean, onReady } =
+export function useSelectableItemComponent(props, { getLabel = () => {}, getElement } = {}) {
+    const { operation, isApplied, getActions, priority, clean, onReady, waitsForUser } =
         useClickableBuilderComponent(props);
     const env = useEnv();
 
@@ -508,6 +586,20 @@ export function useSelectableItemComponent(props, { getLabel = () => {} } = {}) 
                 cleanSelectedItem: env.selectableContext?.cleanSelectedItem,
             },
             { onReady }
+        );
+    }
+    if (!waitsForUser) {
+        // An item of a group is one of its choices.
+        useBuilderControl(
+            {
+                kind: env.selectableContext ? "choice" : "toggle",
+                getLabel: () => getElement?.()?.textContent.trim() || props.label || props.title,
+                getElement,
+                isActive: () => state.isActive,
+                commit: operation.commit,
+                isAlwaysMounted: !!env.ignoreBuilderItem,
+            },
+            env.selectableContext?.choices
         );
     }
 
@@ -668,6 +760,26 @@ function useCanTimeout(getAllActions) {
     }
 
     return canTimeout;
+}
+
+/**
+ * An action that cannot time out waits for the user, e.g. in a dialog. A
+ * composite waits when one of its actions does.
+ *
+ * @param {(actionId: string) => BuilderAction} getAction
+ * @param {BuilderCustomAction[]} actions
+ */
+function waitsForUser(getAction, actions) {
+    return actions.some(({ actionId, actionParam }) => {
+        if (actionId === "composite") {
+            const subActions = actionParam.mainParam.map((action) => ({
+                actionId: action.action,
+                actionParam: action.actionParam && convertParamToObject(action.actionParam),
+            }));
+            return waitsForUser(getAction, subActions);
+        }
+        return actionId && getAction(actionId).canTimeout === false;
+    });
 }
 
 export function revertPreview(editor) {
@@ -839,6 +951,7 @@ export function useClickableBuilderComponent(props) {
         priority: getPriority(),
         getActions: getAllActions,
         onReady,
+        waitsForUser: waitsForUser(getAction, getAllActions()),
     };
 }
 
@@ -858,9 +971,11 @@ export function useOperationWithReload(callApply, reload) {
             const applyResults = await callApply(...args);
             if (!applyResults.includes(BuilderAction.cancelReload)) {
                 env.editor.shared.history.commit();
-                await env.editor.shared.savePlugin.save();
                 const url = reload.getReloadUrl?.();
-                await env.editor.config.reloadEditor({ url, editingElement });
+                if (!env.editor.shared.builderOptions.deferReload({ url, editingElement })) {
+                    await env.editor.shared.savePlugin.save();
+                    await env.editor.config.reloadEditor({ url, editingElement });
+                }
             }
         } finally {
             ui.unblock();
@@ -1174,6 +1289,19 @@ export function useInputBuilderComponent(
             },
             { onReady }
         );
+    }
+    if (!waitsForUser(getAction, getAllActions())) {
+        useBuilderControl({
+            kind: "value",
+            getValue: () => formatRawValue(state.value),
+            getConstraints: () => ({
+                unit: props.unit,
+                min: props.min,
+                max: props.max,
+                step: props.step,
+            }),
+            commit,
+        });
     }
     // Specifies the actions to clean up when the input is used to set a custom
     // value for other components.
