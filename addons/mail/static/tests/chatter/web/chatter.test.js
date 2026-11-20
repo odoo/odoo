@@ -1447,6 +1447,30 @@ test("chatter: pinned messages can be fetched again after a failure", async () =
     await waitFor(".o-mail-pinnedMessages button[aria-expanded='true']:focus:count(1)");
 });
 
+test("chatter: section toggles can be used with the keyboard", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
+    pyEnv["mail.activity"].create({ res_id: partnerId, res_model: "res.partner" });
+    pyEnv["mail.scheduled.message"].create({
+        body: "<p>Scheduled message</p>",
+        model: "res.partner",
+        res_id: partnerId,
+        scheduled_date: "2100-01-01 00:00:00",
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor(".o-mail-ActivityList .o-mail-Activity:count(1)");
+    await contains(".o-mail-ActivityList button[aria-expanded='true']:count(1)").press("Enter");
+    await waitFor(".o-mail-ActivityList button[aria-expanded='false']:count(1)");
+    await waitForNone(".o-mail-ActivityList .o-mail-Activity");
+    await waitFor(".o-mail-ScheduledMessagesList .o-mail-Scheduled-Message:count(1)");
+    await contains(".o-mail-ScheduledMessagesList button[aria-expanded='true']:count(1)").press(
+        "Enter"
+    );
+    await waitFor(".o-mail-ScheduledMessagesList button[aria-expanded='false']:count(1)");
+    await waitForNone(".o-mail-ScheduledMessagesList .o-mail-Scheduled-Message");
+});
+
 test("chatter: a fresher pinned messages count fetches the expanded list again", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
