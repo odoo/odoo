@@ -349,6 +349,119 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         imported_invoice = self._import_invoice_as_attachment_on(attachment=xml_attachment, journal=self.company_data["default_journal_sale"])
         self.assertEqual(imported_invoice.partner_id, partner)
 
+    def test_import_partner_retrieval_bank_account_number(self):
+        """ On a vendor bill the payee (PayeeFinancialAccount) is the vendor, so its bank
+        account number can be used to retrieve the partner when importing a non-BIS3 UBL XML.
+        """
+        vendor_company = self.company_data_2['company']
+        vendor_partner = vendor_company.partner_id
+        vendor_bank = self.env['res.partner.bank'].create({
+            'account_number': 'BE43200112345678',
+            'partner_id': vendor_partner.id,
+            'allow_out_payment': True,
+        })
+        vendor_partner.write({
+            'name': "Test Partner Bank Retrieval",
+            'street': "42 Maze street",
+            'city': "Berlin",
+            'zip': "6534",
+            'vat': 'BE0727720427',
+            'country_id': self.env.ref('base.be').id,
+        })
+
+        # The vendor issues an invoice to us (self.env.company), with its own bank account as payee.
+        vendor_invoice = self.env['account.move'].create({
+            'company_id': vendor_company.id,
+            'journal_id': self.company_data_2['default_journal_sale'].id,
+            'partner_id': self.env.company.partner_id.id,
+            'move_type': 'out_invoice',
+            'partner_bank_id': vendor_bank.id,
+            'invoice_line_ids': [Command.create({
+                'name': "Test line",
+                'quantity': 1,
+                'price_unit': 100.0,
+                'tax_ids': [Command.set(self.company_data_2['default_tax_sale'].ids)],
+            })],
+        })
+        vendor_invoice.action_post()
+        xml_content = self.env['account.edi.xml.ubl_21']._export_invoice(vendor_invoice)[0]
+
+        # Change the vendor details so it can only be retrieved through the bank account
+        vendor_partner.write({
+            'name': "Different Partner",
+            'vat': False,
+            'email': False,
+            'phone': False,
+        })
+        # The vendor should be matched through the bank account number and its VAT filled in from the XML
+        xml_attachment = self.env['ir.attachment'].create({
+            'raw': xml_content,
+            'name': 'test_invoice.xml',
+        })
+        bill = self._import_invoice_as_attachment_on(attachment=xml_attachment, journal=self.company_data['default_journal_purchase'])
+        self.assertEqual(bill.move_type, 'in_invoice')
+        self.assertEqual(bill.partner_id, vendor_partner)
+        self.assertEqual(bill.partner_id.vat, 'BE0727720427')
+
+        # Change the VAT to trigger the VAT mismatch logic
+        vendor_partner.vat = 'BE0403170701'
+        # A new partner should be created
+        xml_attachment = self.env['ir.attachment'].create({
+            'raw': xml_content,
+            'name': 'test_invoice.xml',
+        })
+        bill = self._import_invoice_as_attachment_on(attachment=xml_attachment, journal=self.company_data['default_journal_purchase'])
+        self.assertNotEqual(bill.partner_id, vendor_partner)
+        self.assertRecordValues(bill.partner_id, [{
+            'name': "Test Partner Bank Retrieval",
+            'street': "42 Maze street",
+            'city': "Berlin",
+            'zip': "6534",
+            'vat': 'BE0727720427',
+            'country_id': self.env.ref('base.be').id,
+        }])
+
+    def test_import_customer_invoice_payee_bank_not_used_for_partner(self):
+        """ On a customer invoice the payee (PayeeFinancialAccount) is our own company.
+        Its bank account must not be used to retrieve the customer, otherwise the company's
+        own partner is set as the customer (and may get the customer's VAT written on it).
+        """
+        company = self.env.company
+        company_bank = self.env['res.partner.bank'].create({
+            'account_number': 'BE68539007547034',
+            'partner_id': company.partner_id.id,
+            'allow_out_payment': True,
+        })
+        company_vat_before = company.partner_id.vat
+
+        # Customer without VAT / email / phone: only retrievable by name.
+        self.partner_a.write({
+            'name': "Customer Without VAT",
+            'vat': False,
+            'email': False,
+            'phone': False,
+        })
+        invoice = self.env['account.move'].create({
+            'partner_id': self.partner_a.id,
+            'move_type': 'out_invoice',
+            'partner_bank_id': company_bank.id,
+            'invoice_line_ids': [Command.create({'product_id': self.product_a.id})],
+        })
+        invoice.action_post()
+        xml_content = self.env['account.edi.xml.ubl_21']._export_invoice(invoice)[0]
+
+        xml_attachment = self.env['ir.attachment'].create({
+            'raw': xml_content,
+            'name': 'test_invoice.xml',
+        })
+        imported_invoice = self._import_invoice_as_attachment_on(attachment=xml_attachment, journal=self.company_data['default_journal_sale'])
+        self.assertEqual(imported_invoice.move_type, 'out_invoice')
+        self.assertNotEqual(imported_invoice.partner_id, company.partner_id)
+        self.assertEqual(imported_invoice.partner_id, self.partner_a)
+        self.assertEqual(company.partner_id.vat, company_vat_before)
+        # The company's bank account is still set as the recipient bank of the invoice
+        self.assertEqual(imported_invoice.partner_bank_id, company_bank)
+
     def test_actual_delivery_date_in_cii_xml(self):
 
         invoice = self.env['account.move'].create({
