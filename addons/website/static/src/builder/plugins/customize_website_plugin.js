@@ -567,7 +567,8 @@ export class ToggleBodyBgImageAction extends BuilderAction {
     }
     async apply({ editingElement: el } = {}) {
         await this.dependencies.media.openMediaDialog(
-            this.getMediaDialogProps({ editingElement: el })
+            this.getMediaDialogProps({ editingElement: el }),
+            this.editable
         );
     }
     getMediaDialogProps({ editingElement }) {
