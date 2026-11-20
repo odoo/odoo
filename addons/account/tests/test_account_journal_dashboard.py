@@ -4,8 +4,9 @@ from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 
 from odoo import Command
+from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.account.tests.test_account_journal_dashboard_common import TestAccountJournalDashboardCommon
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.tools.misc import format_amount
 
 @tagged('post_install', '-at_install')
@@ -689,3 +690,18 @@ class TestAccountJournalDashboard(TestAccountJournalDashboardCommon):
         dashboard_data = journal._get_journal_dashboard_data_batched()[journal.id]
         self.assertEqual(dashboard_data['number_to_check'], 1)
         self.assertEqual(dashboard_data['to_check_balance'], currency.format(800))
+
+
+@tagged('post_install_l10n', 'post_install', '-at_install')
+class TestAccountJournalAccess(AccountTestInvoicingCommon):
+
+    _test_user_groups = None  # FIXME list needed groups
+
+    def test_bookkeeper_can_open_journal_dashboard(self):
+        """
+        Tests that a bookkeeper can open the accounting app.
+        """
+        bookkeeper = new_test_user(self.env, login='test_bookkeeper', groups='account.group_account_user')
+        journal = self.company_data['default_journal_sale'].with_user(bookkeeper)
+        journal.invalidate_recordset(['kanban_dashboard'])
+        journal.kanban_dashboard
