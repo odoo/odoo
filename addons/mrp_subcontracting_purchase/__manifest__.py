@@ -15,6 +15,11 @@ This bridge module adds some smart buttons between Purchase and Subcontracting
     'demo': [
         'data/mrp_subcontracting_purchase_demo.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'mrp_subcontracting_purchase/static/src/**/*',
+        ],
+    },
     'auto_install': True,
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',

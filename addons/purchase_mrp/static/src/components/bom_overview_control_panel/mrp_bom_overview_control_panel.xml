@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="purchase_mrp.BomOverviewControlPanel" t-inherit="mrp.BomOverviewControlPanel" t-inherit-mode="extension">
+        <xpath expr="//button[@t-on-click='this.manufactureFromBoM']" position="after">
+            <button t-elif="this.props.data.vendor_id" t-on-click="this.buyFromBoM" type="button"
+                class="btn btn-primary">Buy</button>
+        </xpath>
+    </t>
+
+</templates>

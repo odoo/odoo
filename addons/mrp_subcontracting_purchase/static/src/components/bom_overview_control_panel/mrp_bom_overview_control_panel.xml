@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mrp_subcontracting_purchase.BomOverviewControlPanel" t-inherit="mrp.BomOverviewControlPanel" t-inherit-mode="extension">
+        <xpath expr="//input[@id='bom_quantity']/.." position="after">
+            <t t-if="this.props.data.subcontractors">
+                <Dropdown items="this.subcontractorItems">
+                    <button type="button" class="btn btn-light o-dropdown-caret">
+                        Subcontractor: <t t-out="this.props.data.subcontracting.name"/>
+                    </button>
+                </Dropdown>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

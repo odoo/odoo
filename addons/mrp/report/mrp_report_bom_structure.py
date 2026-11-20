@@ -187,7 +187,7 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
             product = bom.product_id or bom.product_tmpl_id.product_variant_id
         if line_qty is False:
             line_qty = bom.product_qty
-        if not product_info:
+        if product_info is False:
             product_info = {}
         if simulated_leaves_per_workcenter is False:
             simulated_leaves_per_workcenter = defaultdict(list)
@@ -235,7 +235,7 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
             'uom': bom.uom_id if bom else product.uom_id,
             'uom_name': bom.uom_id.name if bom else product.uom_id.name,
             'route_type': route_info.get('route_type', ''),
-            'route_name': self.env._('Order') if bom.type == 'phantom' else route_info.get('route_name', ''),
+            'route_name': route_info.get('route_name', ''),
             'route_detail': route_info.get('route_detail', ''),
             'route_alert': route_info.get('route_alert', False),
             'currency': company.currency_id,
@@ -249,7 +249,7 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
             'bom_cost': 0,
             'level': level or 0,
             'has_attachments': has_attachments,
-            'phantom_bom': bom.type == 'phantom',
+            'bom_type': bom.type,
             'parent_id': parent_bom and parent_bom.id or False,
         }
 
@@ -337,11 +337,11 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
             if bom_report_line['producible_qty'] > 0 and available_components:
                 bom_report_line['availability_state'] = "available"
                 bom_report_line['status'] = self.env._("%(qty)s Ready To Produce", qty=self._format_number_display(bom_report_line['producible_qty']))
-            elif bom_report_line['phantom_bom']:
+            elif bom_report_line['bom_type'] == 'phantom':
                 bom_report_line['availability_state'] = "unavailable" if not unavail_component_has_route else "estimated"
                 bom_report_line['status'] = self._format_date_display(bom_report_line['availability_state'], bom_report_line['availability_delay'])
         elif (missing_qty := max(bom_report_line['quantity'] - bom_report_line['quantity_forecasted'], 0)) and bom_report_line['route_name'] and not available_components:
-            if bom_report_line['phantom_bom'] and (not expected_components or unavail_component_has_route) or not bom_report_line['phantom_bom']:
+            if bom_report_line['bom_type'] != 'phantom' or not expected_components or unavail_component_has_route:
                 bom_report_line['availability_state'] = "unavailable"
                 bom_report_line['status'] = self.env._("%(qty)s To %(route)s", qty=self._format_number_display(missing_qty), route=bom_report_line['route_name'])
 
@@ -678,12 +678,12 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
         components = components or []
         route_info = product_info[product.id].get(bom_key)
         resupply_state, resupply_delay = ('unavailable', False)
-        if product and not product.is_storable and (not report_line or (report_line and not report_line['phantom_bom'])):
+        if product and not product.is_storable and (not report_line or (report_line and report_line['bom_type'] != 'phantom')):
             resupply_state, resupply_delay = ('available', 0)
         elif route_info:
             resupply_state, resupply_delay = self._get_resupply_availability(route_info, components)
 
-        if resupply_state == "unavailable" and route_info == {} and components and report_line and report_line['phantom_bom']:
+        if resupply_state == "unavailable" and route_info == {} and components and report_line and report_line['bom_type'] == 'phantom':
             val = self._get_last_availability(report_line)
             return val
 
