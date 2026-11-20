@@ -14,8 +14,13 @@ from odoo.tools.date_utils import sum_intervals
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
-    attendance_manager_id = fields.Many2one(readonly=False, related='version_id.attendance_manager_id', inherited=True,
-        groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer")
+    attendance_manager_id = fields.Many2one(
+        readonly=False,
+        related='version_id.attendance_manager_id',
+        inherited=True,
+        ui_domain="[('share', '=', False), ('company_ids', 'in', company_id)]",
+        groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer",
+    )
     attendance_ids = fields.One2many(
         'hr.attendance', 'employee_id', groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer,hr.group_hr_user")
     last_attendance_id = fields.Many2one(
@@ -146,6 +151,9 @@ class HrEmployee(models.Model):
             })
         return res
 
+    def _get_approver_fields(self):
+        return super()._get_approver_fields() | {'attendance_manager_id': 'hr_attendance.group_hr_attendance_officer'}
+
     @api.depends_context('uid')
     @api.depends('user_id', 'user_id.group_ids')
     def _compute_display_attendances(self):
@@ -159,7 +167,7 @@ class HrEmployee(models.Model):
         has_attendance_own_reader_group = current_user.has_group('hr_attendance.group_hr_attendance_own_reader')
 
         for employee in self:
-            is_approver = is_attendance_officer and employee.attendance_manager_id and employee.attendance_manager_id == current_user
+            is_approver = is_attendance_officer and employee._is_acting_approver('attendance_manager_id')
             is_users_employee = has_attendance_own_reader_group and employee in current_user.employee_ids
             employee.display_attendances = has_attendance_user_group or is_approver or is_users_employee
 
@@ -427,7 +435,7 @@ class HrEmployee(models.Model):
         # edited with the "Self Attendance Edit" right, but only deleted by their attendance manager or an officer
         user = self.env.user
         can_manage = user.has_group('hr_attendance.group_hr_attendance_user') \
-            or (user.has_group('hr_attendance.group_hr_attendance_officer') and self.attendance_manager_id == user)
+            or (user.has_group('hr_attendance.group_hr_attendance_officer') and self._is_acting_approver('attendance_manager_id'))
         can_edit = can_manage or (user.has_group('hr_attendance.group_hr_attendance_own') and self.user_id == user)
         return {
             "type": "ir.actions.act_window",
@@ -595,5 +603,5 @@ class HrEmployee(models.Model):
         if user.has_group('hr_attendance.group_hr_attendance_user'):
             return self
         if user.has_group('hr_attendance.group_hr_attendance_officer'):
-            return self.filtered(lambda employee: employee.sudo().attendance_manager_id == user)
+            return self.filtered(lambda employee: employee._is_acting_approver('attendance_manager_id'))
         return self.browse()

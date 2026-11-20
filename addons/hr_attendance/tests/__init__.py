@@ -11,3 +11,4 @@ from . import test_hr_attendance_manager
 from . import test_hr_attendance_overtime
 from . import test_update
 from . import test_hr_attendance_tours
+from . import test_attendance_approval_backups
