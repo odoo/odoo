@@ -3,12 +3,13 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { isColorGradient, isCSSColor } from "@web/core/utils/colors";
 import { CustomColorPicker } from "../../custom_color_picker/custom_color_picker";
+import { FavoriteColors } from "../../favorite_colors/favorite_colors";
 
 const MAX_USED_COLORS_TO_SHOW = 16;
 
 export class ColorPickerCustomTab extends Component {
     static template = "html_editor.ColorPickerCustomTab";
-    static components = { CustomColorPicker };
+    static components = { CustomColorPicker, FavoriteColors };
     props = useProps({
         applyColor: t.function(),
         colorPickerNavigation: t.function(),
@@ -28,6 +29,8 @@ export class ColorPickerCustomTab extends Component {
         noTransparency: t.boolean().optional(),
         setOnCloseCallback: t.function().optional(),
         setOperationCallbacks: t.function().optional(),
+        openSubPanel: t.function(),
+        closeSubPanel: t.function(),
     });
 
     setup() {

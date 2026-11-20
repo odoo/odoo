@@ -8,6 +8,7 @@ import {
     t,
     useListener,
     computed,
+    markRaw,
 } from "@odoo/owl";
 import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
@@ -108,14 +109,31 @@ export class ColorPicker extends Component {
             currentCustomColor: this.props.state.selectedColor,
             currentColorPreview: undefined,
             isHoverPreviewActive: false,
+            subPanel: null,
         });
+        this.subPanelBackButtonRef = signal.ref();
+        this.subPanelOpenerEl = null;
         this.usedCustomColors = this.props.getUsedCustomColors();
         useLayoutEffect(
             () => {
                 // Recompute the positioning of the popover if any.
                 this.env[POSITION_BUS]?.trigger("update");
             },
-            () => [this.state.activeTab]
+            () => [this.state.activeTab, this.state.subPanel]
+        );
+        useLayoutEffect(
+            () => {
+                // Keep the focus in the color picker, as losing it would close
+                // it in the editor: on the back button of an opened sub panel,
+                // then back on the element which opened it.
+                if (this.state.subPanel) {
+                    this.subPanelBackButtonRef()?.focus();
+                } else if (this.subPanelOpenerEl) {
+                    this.subPanelOpenerEl.focus();
+                    this.subPanelOpenerEl = null;
+                }
+            },
+            () => [this.state.subPanel]
         );
         const documents = [
             window.top,
@@ -149,6 +167,25 @@ export class ColorPicker extends Component {
 
     get isDarkTheme() {
         return cookie.get("color_scheme") === "dark";
+    }
+
+    /**
+     * Displays a sub panel instead of the tabs, with a title and a back button
+     * closing it. The tabs stay mounted, so that they keep their state.
+     *
+     * @param {typeof Component} component
+     * @param {Object} props
+     * @param {string} title
+     */
+    openSubPanel(component, props, title) {
+        this.subPanelOpenerEl = this.rootRef()?.contains(document.activeElement)
+            ? document.activeElement
+            : null;
+        this.state.subPanel = markRaw({ component, props, title });
+    }
+
+    closeSubPanel() {
+        this.state.subPanel = null;
     }
 
     setTab(tab) {
@@ -307,33 +344,45 @@ export class ColorPicker extends Component {
             return;
         }
 
+        // The buttons may be wrapped (e.g. along with a remove button), and the
+        // sections may be separated by their titles.
+        const sectionSelector = ".o_color_section, .o_colorpicker_section";
+        const getButtons = (sectionEl) => [...sectionEl.querySelectorAll(".o_color_button")];
+        const sectionEl = target.closest(sectionSelector);
+        const buttons = getButtons(sectionEl);
+        const buttonIndex = buttons.indexOf(target);
+        const direction = ["ArrowLeft", "ArrowUp"].includes(key) ? -1 : 1;
+
         let targetBtn;
-        if (key === "ArrowRight") {
-            targetBtn = target.nextElementSibling;
-        } else if (key === "ArrowLeft") {
-            targetBtn = target.previousElementSibling;
-        } else if (key === "ArrowUp" || key === "ArrowDown") {
-            const buttonIndex = [...target.parentElement.children].indexOf(target);
-            const nbColumns = getComputedStyle(target).getPropertyValue(
-                "--o-color-picker-grid-columns"
+        if (key === "ArrowRight" || key === "ArrowLeft") {
+            targetBtn = buttons[buttonIndex + direction];
+        } else {
+            const nbColumns = parseInt(
+                getComputedStyle(target).getPropertyValue("--o-color-picker-grid-columns")
             );
-            targetBtn =
-                target.parentElement.children[
-                    buttonIndex + (key === "ArrowUp" ? -1 : 1) * nbColumns
-                ];
+            targetBtn = buttons[buttonIndex + direction * nbColumns];
             if (!targetBtn) {
-                const row =
-                    key === "ArrowUp"
-                        ? target.parentElement.previousElementSibling
-                        : target.parentElement.nextElementSibling;
-                if (row?.matches(".o_color_section, .o_colorpicker_section")) {
-                    targetBtn = row.children[buttonIndex];
+                // Go to the closest row of the next section with buttons, in the
+                // same column if possible.
+                const siblingEls = [...sectionEl.parentElement.children];
+                const sectionIndex = siblingEls.indexOf(sectionEl);
+                const nextEls =
+                    direction === -1
+                        ? siblingEls.slice(0, sectionIndex).reverse()
+                        : siblingEls.slice(sectionIndex + 1);
+                const nextButtons = nextEls
+                    .filter((el) => el.matches(sectionSelector))
+                    .map(getButtons)
+                    .find((buttons) => buttons.length);
+                if (nextButtons) {
+                    const lastIndex = nextButtons.length - 1;
+                    const rowStart = direction === -1 ? lastIndex - (lastIndex % nbColumns) : 0;
+                    targetBtn =
+                        nextButtons[Math.min(rowStart + (buttonIndex % nbColumns), lastIndex)];
                 }
             }
         }
-        if (targetBtn && targetBtn.classList.contains("o_color_button")) {
-            targetBtn.focus();
-        }
+        targetBtn?.focus();
     }
 
     onMouseEnter(ev) {
@@ -360,12 +409,20 @@ export class ColorPicker extends Component {
 
     /**
      * Removes the close callback on Escape, so that a preview is cancelled with
-     * escape instead of being applied.
+     * escape instead of being applied. Escape closes the sub panel first, if
+     * any.
      *
      * @param {KeydownEvent} ev
      */
     onKeyDown(ev) {
         const hotkey = getActiveHotkey(ev);
+        if (hotkey === "escape" && this.state.subPanel) {
+            // Escape closes the sub panel, not the color picker.
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.closeSubPanel();
+            return;
+        }
         if (hotkey === "escape") {
             this.props.setOnCloseCallback?.(() => {
                 this.props.onEscape();
