@@ -149,6 +149,24 @@ class TestCompanyCheck(common.TransactionCase):
 
         spy.assert_called_once_with(child, ['parent_id', 'write_uid', 'write_date'])
 
+    def test_company_check_create_id_forms(self):
+        """ Check the company consistency is respected at create, with the parent given as (id, name). """
+        with self.assertRaises(UserError):
+            self.env['test_orm.model_child'].create({
+                'name': 'M1',
+                'company_id': self.company_a.id,
+                'parent_id': (self.parent_b.id, 'M2'),
+            })
+
+    def test_company_check_create_not_an_id(self):
+        """ Check a parent which is not an id is rejected at create. """
+        with self.assertRaises(ValueError):
+            self.env['test_orm.model_child'].create({
+                'name': 'M1',
+                'company_id': self.company_a.id,
+                'parent_id': float(self.parent_b.id),
+            })
+
     def test_company_environment(self):
         """ Check the company context on the environment is verified. """
 
