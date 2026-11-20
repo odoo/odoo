@@ -103,7 +103,7 @@ export class MailComposerFormRenderer extends formView.Renderer {
         };
 
         // Add file dropzone on full mail composer:
-        const doUpload = useMailComposerAttachmentsUploader();
+        const doUpload = useMailComposerAttachmentsUploader(() => this.props.record);
         useCustomDropzone(this.rootRef, MailAttachmentDropzone, {
             /** @param {Event} event */
             onDrop: (event) => doUpload(event.dataTransfer.files),
