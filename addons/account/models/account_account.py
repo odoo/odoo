@@ -587,6 +587,10 @@ class AccountAccount(models.Model):
         self.opening_debit = 0
         self.opening_credit = 0
         self.opening_balance = 0
+
+        if 'import_account_opening_balance' in self.env.cr.precommit.data:
+            # The raw SQL below bypasses pending opening balances (applied at flush time): apply them first.
+            self._load_precommit_update_opening_move()
         opening_move = self.env.company.account_opening_move_id
         if not self.ids or not opening_move:
             return
@@ -610,6 +614,20 @@ class AccountAccount(models.Model):
             record.opening_debit = res['debit']
             record.opening_credit = res['credit']
             record.opening_balance = res['balance']
+
+    @api.model
+    def get_opening_balance_totals(self, domain):
+        opening_move = self.env.company.account_opening_move_id
+        if not opening_move:
+            return {'debit': 0.0, 'credit': 0.0}
+        debit, credit = self.env['account.move.line']._read_group(
+            [
+                ('move_id', '=', opening_move.id),
+                ('account_id', 'any', Domain(domain) & Domain('account_type', '!=', 'equity_unaffected')),
+            ],
+            aggregates=['debit:sum', 'credit:sum'],
+        )[0]
+        return {'debit': debit or 0.0, 'credit': credit or 0.0}
 
     def _compute_account_type(self):
         accounts_to_process = self.filtered(lambda account: account.code and not account.account_type)
