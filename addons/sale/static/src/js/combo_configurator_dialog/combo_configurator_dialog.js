@@ -55,10 +55,6 @@ export class ComboConfiguratorDialog extends Component {
         this.getPriceUrl = '/sale/combo_configurator/get_price';
         this.getValuesUrl = '/sale/product_configurator/get_values';
         useSubEnv({ currencyId: this.props.currency_id });
-
-        this.unconfigurableCombos = this.props.combos.filter(combo => !combo.isConfigurable);
-        this.configurableCombos = this.props.combos.filter(combo => combo.isConfigurable);
-
     }
 
     /**
