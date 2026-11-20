@@ -11,7 +11,7 @@ export class PttAdBanner extends Component {
 
     setup() {
         super.setup();
-        this.pttExtService = usePlugin(PttExtensionPlugin);
+        this.pttExtension = usePlugin(PttExtensionPlugin);
         this.store = useService("mail.store");
         this.wasDiscarded = signal(window.localStorage.getItem(PttAdBanner.LOCAL_STORAGE_KEY));
     }
@@ -23,7 +23,7 @@ export class PttAdBanner extends Component {
 
     get isVisible() {
         return (
-            !this.pttExtService.isEnabled() &&
+            !this.pttExtension.isEnabled() &&
             this.store.settings.usePushToTalk &&
             !isMobileOS() &&
             !this.wasDiscarded()
