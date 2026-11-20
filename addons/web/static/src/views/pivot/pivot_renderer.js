@@ -17,6 +17,7 @@ import { CustomGroupByItem } from "@web/search/custom_group_by_item/custom_group
 import { PropertiesGroupByItem } from "@web/search/properties_group_by_item/properties_group_by_item";
 import { getIntervalOptions } from "@web/search/utils/dates";
 import { GROUPABLE_TYPES } from "@web/search/utils/misc";
+import { getDrillDownViews } from "@web/views/utils";
 import { MultiCurrencyPopover } from "@web/views/view_components/multi_currency_popover";
 import { ReportViewMeasures } from "@web/views/view_components/report_view_measures";
 
@@ -345,7 +346,6 @@ export class PivotRenderer extends Component {
                 res_model: this.model.metaData.resModel,
                 search_view_id: this.env.config.views?.find((v) => v[1] === "search"),
                 views: views,
-                view_mode: "list",
                 target: "current",
                 context,
                 domain,
@@ -370,15 +370,9 @@ export class PivotRenderer extends Component {
             }
         });
 
-        // retrieve form and list view ids from the action
-        const { views = [] } = this.env.config;
-        this.views = ["list", "form"].map((viewType) => {
-            const view = views.find((view) => view[1] === viewType);
-            return [view ? view[0] : false, viewType];
-        });
-
+        const drillDownViews = getDrillDownViews(this.env.config.views, this.uiService.isSmall);
         const group = { rowValues: cell.groupId[0], colValues: cell.groupId[1] };
-        this.openView(this.model.getGroupDomain(group), this.views, context, newWindow);
+        this.openView(this.model.getGroupDomain(group), drillDownViews, context, newWindow);
     }
 
     /**
