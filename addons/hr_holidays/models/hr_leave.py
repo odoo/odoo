@@ -1020,7 +1020,12 @@ class HrLeave(models.Model):
                             )
                         weekend_dates = total_dates - working_dates - public_holiday_dates
 
-                        if weekend_dates:
+                        if weekend_dates and leave.work_entry_type_request_unit == 'half_day':
+                            day_off_weight = 0.5 if leave._is_half_day() else 1
+                            weekend_days = len(weekend_dates) * day_off_weight
+                            days += weekend_days
+                            hours += weekend_days * calendar.hours_per_day
+                        elif weekend_dates and leave.work_entry_type_request_unit == 'hour':
                             if start_date == end_date:
                                 # Count only the hours within the calendar working range
                                 day_hours = min(day_end, leave.request_hour_to) - max(day_start, leave.request_hour_from)
@@ -3043,13 +3048,17 @@ class HrLeave(models.Model):
 
         period_from = 'pm' if self.request_duration == 'pm' else 'am'
         request_date_to = self.request_date_to
+        request_period_to = 'am' if self.request_duration == 'am' else 'pm'
         for work_entry_type, nbr_days in leave_split:
             full_days = floor(nbr_days)
             half_days = nbr_days - full_days
 
             remaining_days -= nbr_days
 
-            if use_worked_days:
+            if not remaining_days:
+                new_request_date_to = request_date_to
+                period_to = request_period_to
+            elif use_worked_days:
                 if half_days or period_from == 'pm':
                     new_request_date_to, period_to = current_leave._get_request_date_to_with_period(nbr_days, work_intervals, period_from)
                 else:
