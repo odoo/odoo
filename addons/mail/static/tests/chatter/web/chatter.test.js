@@ -91,7 +91,7 @@ test("simple chatter on a record", async () => {
                     "contact_fields",
                     "defaultSubject",
                     "followers",
-                    "has_pinned_messages",
+                    "pinned_message_count",
                     "scheduledMessages",
                     "showSubjectInSmallComposer",
                     "suggestedRecipients",
@@ -345,25 +345,16 @@ test("chatter: drop attachment should refresh thread data with hasParentReloadOn
     await waitFor(".o-mail-Attachment iframe:count(1)");
 });
 
-test("chatter: dropping attachments should close pinned messages and search panels", async () => {
+test("chatter: dropping attachments should close search panel", async () => {
     patchUiSize({ size: SIZES.XXL });
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
-    pyEnv["mail.message"].create([
-        {
-            body: "Pinned message",
-            model: "res.partner",
-            pinned_at: "2025-01-01 00:00:00",
-            res_id: partnerId,
-        },
-        {
-            body: "Searched text",
-            model: "res.partner",
-            res_id: partnerId,
-        },
-    ]);
+    pyEnv["mail.message"].create({
+        body: "Searched text",
+        model: "res.partner",
+        res_id: partnerId,
+    });
     const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
-    const text2 = new File(["hello, world"], "text2.txt", { type: "text/plain" });
     await start();
     await openFormView("res.partner", partnerId);
     await contains("[title='Search Messages']:count(1)").click();
@@ -380,17 +371,6 @@ test("chatter: dropping attachments should close pinned messages and search pane
     await waitForNone(".o-mail-SearchMessageResult");
     // the search is cleared, so its term is not highlighted in the file names
     await waitForNone(`.${HIGHLIGHT_CLASS}`);
-    await contains("button[title='Pinned Messages']:count(1)").click();
-    await waitFor(".o-mail-pinnedMessages:count(1)");
-    await dragenterFiles(".o-mail-Chatter", [text2]);
-    await dropFiles(".o-Dropzone", [text2]);
-    await waitFor(
-        ".o-mail-AttachmentContainer:not(.o-isUploading):has(:text('text.txt')):count(1)"
-    );
-    await waitFor(
-        ".o-mail-AttachmentContainer:not(.o-isUploading):has(:text('text2.txt')):count(1)"
-    );
-    await waitForNone(".o-mail-pinnedMessages");
 });
 
 test("chatter: drop attachment while editing a message", async () => {
@@ -1342,4 +1322,103 @@ test("late suggested recipients don't overwrite the next record's recipients", a
     await animationFrame();
     expect(".o-mail-RecipientsInput .o_tag_badge_text:text('Jane Doe')").toHaveCount(1);
     expect(".o-mail-RecipientsInput .o_tag_badge_text:text('Mitchell Admin')").toHaveCount(0);
+});
+
+test("chatter: pinned messages section can be toggled and is reset when switching records", async () => {
+    const pyEnv = await startServer();
+    const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([
+        { name: "Armstrong" },
+        { name: "Aldrin" },
+    ]);
+    const [messageId] = pyEnv["mail.message"].create(
+        [partnerId_1, partnerId_1, partnerId_1, partnerId_2].map((res_id) => ({
+            body: "Pinned message",
+            model: "res.partner",
+            pinned_at: "2025-01-01 00:00:00",
+            res_id,
+        }))
+    );
+    await start();
+    await openFormView("res.partner", partnerId_1, { resIds: [partnerId_1, partnerId_2] });
+    const collapsed = ".o-mail-pinnedMessages button[aria-expanded='false']";
+    await contains(`${collapsed}:has(.badge:text('3')):count(1)`).click();
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(3)");
+    await contains(".o-mail-pinnedMessages button[aria-expanded='true']:count(1)").click();
+    await contains(`${collapsed}:count(1)`).click();
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(3)");
+    pyEnv["mail.message"].write([messageId], { pinned_at: false });
+    await contains(".o_pager_next:count(1)").click();
+    await waitFor(`${collapsed}:has(.badge:text('1')):count(1)`);
+    await contains(".o_pager_previous:count(1)").click();
+    await contains(`${collapsed}:has(.badge:text('2')):count(1)`).click();
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:count(2)");
+});
+
+test("chatter: pinning and unpinning a message updates the pinned messages section", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
+    const [, otherMessageId] = pyEnv["mail.message"].create(
+        ["Hello world", "Other message"].map((body) => ({
+            body,
+            model: "res.partner",
+            res_id: partnerId,
+        }))
+    );
+    await start();
+    await openFormView("res.partner", partnerId);
+    listenStoreFetch("mail.thread");
+    await contains(".o-mail-Message:has(:text('Hello world')):count(1)").hover();
+    await contains(".o-mail-Message [title='Expand']:count(1)").click();
+    await contains(".dropdown-item:text('Pin'):count(1)").click();
+    await contains(
+        ".o-mail-pinnedMessages button[aria-expanded='false']:has(.badge:text('1')):count(1)"
+    ).click();
+    await waitStoreFetch("mail.thread");
+    pyEnv["mail.message"].write([otherMessageId], { pinned_at: "2025-01-01 00:00:00" });
+    await contains(
+        ".o-mail-pinnedMessages .card:has(:text('Hello world')) button[title='Unpin']:count(1)"
+    ).click();
+    await waitStoreFetch("mail.thread");
+    await contains(
+        ".o-mail-pinnedMessages .card:has(:text('Other message')) button[title='Unpin']:count(1)"
+    ).click();
+    await waitForNone(".o-mail-pinnedMessages");
+    await contains(".o-mail-Message:has(:text('Hello world')):count(1)").hover();
+    await contains(".o-mail-Message [title='Expand']:count(1)").click();
+    await contains(".dropdown-item:text('Pin'):count(1)").click();
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='false'] .badge:text('1'):count(1)");
+});
+
+test("chatter: pinned messages can be fetched again after a failure", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Armstrong" });
+    pyEnv["mail.message"].create({
+        body: "Pinned message",
+        model: "res.partner",
+        pinned_at: "2025-01-01 00:00:00",
+        res_id: partnerId,
+    });
+    let failFetch = true;
+    onRpc("/mail/store", async (request) => {
+        const { params } = await request.json();
+        if (
+            failFetch &&
+            params.fetch_params.some(
+                ([name, fetchParams]) =>
+                    name === "mail.thread" && fetchParams.request_list.includes("pinnedMessages")
+            )
+        ) {
+            failFetch = false;
+            throw new Error("pinned messages fetch failed");
+        }
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await contains(".o-mail-pinnedMessages button[aria-expanded='false']:count(1)").press("Enter");
+    await waitFor(
+        `.o-mail-pinnedMessages-error[role='alert']:contains("Couldn't load the pinned messages."):count(1)`
+    );
+    await contains(".o-mail-pinnedMessages-error button:text('Retry'):count(1)").press("Enter");
+    await waitFor(".o-mail-pinnedMessages .o-mail-Message:has(:text('Pinned message')):count(1)");
+    await waitFor(".o-mail-pinnedMessages button[aria-expanded='true']:focus:count(1)");
 });

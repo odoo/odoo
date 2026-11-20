@@ -23,7 +23,20 @@ export class PinnedMessagesPanel extends Component {
         });
         useOnChange(
             () => [this.props.channel],
-            (channel) => channel.fetchPinnedMessages()
+            (channel) => {
+                if (channel.thread.pinnedMessagesState !== "loaded") {
+                    channel.thread.fetchPinnedMessages();
+                }
+            }
+        );
+        useOnChange(
+            () => [this.props.channel.thread?.pinnedMessagesState],
+            (pinnedMessagesState) => {
+                if (pinnedMessagesState === undefined) {
+                    this.props.channel.thread?.fetchPinnedMessages();
+                }
+            },
+            { initialRun: false }
         );
     }
 
@@ -31,7 +44,10 @@ export class PinnedMessagesPanel extends Component {
      * Get the message to display when nothing is pinned on this channel or client is offline.
      */
     get emptyText() {
-        if (this.offline.isOffline() && this.props.channel.pinnedMessagesState !== "loaded") {
+        if (
+            this.offline.isOffline() &&
+            this.props.channel.thread.pinnedMessagesState !== "loaded"
+        ) {
             return _t("Go online to load pinned messages.");
         }
         return _t("This channel doesn't have any pinned messages.");
