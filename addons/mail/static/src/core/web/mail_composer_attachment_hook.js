@@ -1,21 +1,24 @@
-import { useComponent } from "@odoo/owl";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { useX2ManyCrud } from "@web/views/fields/relational_utils";
 
-export function useMailComposerAttachmentsUploader() {
+/**
+ * @param {() => import("@web/model/relational_model/record").Record} getRecord
+ *  The composer record, read at each upload: the save of its model waits for
+ *  the ongoing uploads.
+ */
+export function useMailComposerAttachmentsUploader(getRecord) {
     const uploadingFiles = [];
-    const component = useComponent();
-    const { model } = component.props.record;
+    const model = getRecord().model;
     const attachmentUploadService = useService("mail.attachment_upload");
     const mailStore = useService("mail.store");
-    const operations = useX2ManyCrud(() => component.props.record.data["attachment_ids"], true);
+    const operations = useX2ManyCrud(() => getRecord().data["attachment_ids"], true);
     useBus(model.bus, "NEED_LOCAL_CHANGES", ({ detail }) => {
         detail.proms.push(Promise.all(uploadingFiles));
     });
 
     /** @param {Iterable<File>} files */
     const uploadFiles = async (files) => {
-        const { record } = component.props;
+        const record = getRecord();
         let resIds;
         if (record.resModel === "mail.scheduled.message") {
             resIds = [record.data.res_id.resId];

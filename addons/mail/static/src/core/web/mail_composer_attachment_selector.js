@@ -13,7 +13,7 @@ export class MailComposerAttachmentSelector extends Component {
 
     setup() {
         this.props = useProps({ record: types.instanceOf(Record) });
-        this.doUpload = useMailComposerAttachmentsUploader();
+        this.doUpload = useMailComposerAttachmentsUploader(() => this.props.record);
     }
 
     /** @param {Object} data */
