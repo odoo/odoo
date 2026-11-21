@@ -21,6 +21,7 @@ class TestUi(TestPointOfSaleHttpCommon):
             'split_transactions': True,
         })
         self.main_pos_config.payment_method_ids = [(4, split_payment_method.id)]
+        self.main_pos_config.ship_later = True
 
         simp = self.env['account.journal'].create({
             'name': 'Simplified Invoice Journal',
@@ -38,7 +39,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.start_tour(f"/pos/ui?config_id={self.main_pos_config.id}", "spanish_pos_tour", login="pos_user")
         num_of_simp_invoices = self.env['account.move'].search_count([('journal_id', '=', simp.id), ('l10n_es_is_simplified', '=', True)])
         num_of_regular_invoices = get_number_of_regular_invoices() - initial_number_of_regular_invoices
-        self.assertEqual(num_of_simp_invoices, 6)
+        self.assertEqual(num_of_simp_invoices, 7)
         self.assertEqual(num_of_regular_invoices, 2)
 
     def test_l10n_es_pos_export_without_invoice(self):
