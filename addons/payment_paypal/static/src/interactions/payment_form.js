@@ -31,6 +31,23 @@ patch(PaymentForm.prototype, {
     },
 
     /**
+     * @override
+     */
+    destroy() {
+        for (const paypalButtonData of Object.values(this.paypalData)) {
+            paypalButtonData.enabledButtons?.forEach(btn => { try { btn.close(); } catch {} });
+            paypalButtonData.disabledButtons?.forEach(btn => { try { btn.close(); } catch {} });
+        }
+        document.querySelectorAll(
+            '[id^="o_paypal_enabled_button"], [id^="o_paypal_disabled_button"]'
+        ).forEach(el => { el.innerHTML = ''; });
+        document.querySelectorAll('button[name="o_payment_submit_button"]').forEach(
+            button => button.classList.remove('d-none')
+        );
+        super.destroy();
+    },
+
+    /**
      * Hides paypal button container if the expanded inline form is another provider.
      *
      * @private
