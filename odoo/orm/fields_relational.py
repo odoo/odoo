@@ -1361,6 +1361,8 @@ class Many2many(_RelationalMulti):
         )
 
     def _setup(self, model):
+        if not self.store and 'ondelete' in self.__dict__:
+            setup_warning(self, "unexpected ondelete on non-stored field")
         super()._setup(model)
 
         # 2 cases:
