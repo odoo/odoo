@@ -41,6 +41,38 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(num_of_simp_invoices, 6)
         self.assertEqual(num_of_regular_invoices, 2)
 
+    def test_l10n_es_pos_export_without_invoice(self):
+        self.main_pos_config.with_user(self.pos_admin).open_ui()
+        order = self.env['pos.order'].create({
+            'company_id': self.env.company.id,
+            'session_id': self.main_pos_config.current_session_id.id,
+            'pos_reference': 'Order 12345-123-1234',
+            'lines': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 10,
+                'discount': 0,
+                'qty': 1,
+                'price_subtotal': 10,
+                'price_subtotal_incl': 10,
+            })],
+            'amount_paid': 0.0,
+            'amount_total': 10.0,
+            'amount_tax': 0.0,
+            'amount_return': 0.0,
+        })
+
+        # an order not invoiced yet reaches the point of sale with no invoice number
+        exported = self.env['pos.order']._export_for_ui(order)
+        self.assertEqual(exported['invoice_name'], "")
+        self.assertIs(exported['is_l10n_es_simplified_invoice'], False)
+
+        # a point of sale outside Spain gets neither value
+        self.company_data["company"].country_id = self.env.ref("base.be")
+        self.env.invalidate_all()
+        exported = self.env['pos.order']._export_for_ui(order)
+        self.assertNotIn('invoice_name', exported)
+        self.assertNotIn('is_l10n_es_simplified_invoice', exported)
+
     def test_l10n_es_pos_reconcile(self):
         if not self.env["ir.module.module"].search([("name", "=", "pos_settle_due"), ("state", "=", "installed")]):
             self.skipTest("pos_settle_due module is required for this test")
