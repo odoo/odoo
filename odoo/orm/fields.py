@@ -648,6 +648,14 @@ class Field[T, C]:
         """Implementation of the setup of the field."""
         # check the field parameters before the setup of related fields
         # modifies them
+        if (
+            self.copy and (self.compute or self.related) and not self.store
+            and self.readonly and not self.inverse and not self.inherited
+        ):
+            setup_warning(self, "copy attribute has no effect on a readonly non-stored field without inverse")
+        if self.default_export_compatible and not self.exportable:
+            setup_warning(self, "default_export_compatible attribute makes no sense on a non-exportable field")
+
         if not self.related:
             if 'related_sudo' in self.__dict__:
                 setup_warning(self, "related_sudo attribute makes sense only for a related field")
