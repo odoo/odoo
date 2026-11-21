@@ -646,10 +646,19 @@ class Field[T, C]:
 
     def _setup(self, model: BaseModel) -> None:
         """Implementation of the setup of the field."""
+        # check the field parameters before the setup of related fields
+        # modifies them
         if not self.related:
-            return
+            if 'related_sudo' in self.__dict__:
+                setup_warning(self, "related_sudo attribute makes sense only for a related field")
+            if not self.compute:
+                if 'compute_sudo' in self.__dict__:
+                    setup_warning(self, "compute_sudo attribute makes sense only for a computed field")
+                if self.recursive:
+                    setup_warning(self, "recursive attribute makes sense only for a computed field")
 
-        """ Setup the attributes of a related field. """
+            return  # the rest of checks are only for related fields
+
         if not isinstance(self.related, str):
             raise RegistrySetupError(f"{self}: related field must be a string, got {self.related!r}")
 
