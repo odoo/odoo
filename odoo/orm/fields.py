@@ -655,6 +655,8 @@ class Field[T, C]:
             setup_warning(self, "copy attribute has no effect on a readonly non-stored field without inverse")
         if self.default_export_compatible and not self.exportable:
             setup_warning(self, "default_export_compatible attribute makes no sense on a non-exportable field")
+        if self.company_dependent and (self.compute or self.related):
+            setup_warning(self, "computed company-dependent field is not supported")
 
         if not self.related:
             if 'related_sudo' in self.__dict__:
