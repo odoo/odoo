@@ -184,6 +184,9 @@ class IrUiView(models.Model):
                 record_from[name_field_from],
                 {lang: record_from.with_context(prefetch_langs=True, lang=lang)[name_field_from] for lang in langs if lang != lang_env}
             ))
+        if hasattr(field_to.translate, 'term_converter') and field_from.translate is not field_to.translate:
+            for term, values in list(extra_translation_dictionary.items()):
+                extra_translation_dictionary.setdefault(field_to.translate.term_converter(term), values)
         for term, extra_translation_values in extra_translation_dictionary.items():
             existing_translation_values = existing_translation_dictionary.setdefault(term, {})
             # Update only default translation values that aren't customized by the user.
