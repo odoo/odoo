@@ -2060,6 +2060,35 @@ test("properties: discard changes", async () => {
     expect(".o_property_field:first-child input").toHaveValue("char value");
 });
 
+test("properties: quick successive changes are all saved", async () => {
+    Partner._onChanges.properties = () => {};
+    const onchangeDef = Promise.withResolvers();
+    onRpc("onchange", async () => {
+        await onchangeDef.promise;
+    });
+    onRpc("has_access", () => true);
+    onRpc("web_save", ({ args }) => {
+        expect.step(args[1].properties.map((property) => property.value));
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="company_id"/>
+                <field name="properties"/>
+            </form>`,
+    });
+    // the second change is made while the onchange of the first is pending
+    await contains(".o_property_field:first-child input").edit("char updated");
+    await contains(".o_property_field:nth-child(2) select").select("a");
+    onchangeDef.resolve();
+    await animationFrame();
+    await clickSave();
+    expect.verifySteps([["char updated", "a", undefined, undefined]]);
+});
+
 // ---------------------------------------------------
 // Test the properties groups
 // ---------------------------------------------------
