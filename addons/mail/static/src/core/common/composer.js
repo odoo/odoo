@@ -13,7 +13,6 @@ import { RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
 import {
     onExternalClick,
     propComputed,
-    useMaybePlugin,
     usePropsPlus,
     useVisible,
 } from "@mail/utils/common/hooks";
@@ -56,7 +55,7 @@ import {
 
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
+import { useMaybePlugin, useService } from "@web/core/utils/hooks";
 import {
     htmlFormatList,
     htmlJoin,
