@@ -69,9 +69,41 @@ test("notification date follows the day change", async () => {
     });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
-    await waitFor(".o-mail-NotificationItem-date:text('12:00 PM'):count(1)");
+    await waitFor(".o-mail-NotificationItem-date:text('11h'):count(1)");
     await advanceTime(2 * 60 * 1000); // past midnight
-    await waitFor(".o-mail-NotificationItem-date:text('Jan 3'):count(1)");
+    await waitFor(".o-mail-NotificationItem-date:text('Yesterday'):count(1)");
+});
+
+test("messaging menu items show how long ago their last message was posted", async () => {
+    mockDate("2023-01-10 14:00:00", 0);
+    const pyEnv = await startServer();
+    const lastMessageDateByChannel = {
+        "Channel #1": "2023-01-10 13:55:00",
+        "Channel #2": "2023-01-10 11:00:00",
+        "Channel #3": "2023-01-09 20:00:00",
+        "Channel #4": "2023-01-04 10:00:00",
+        "Channel #5": "2023-01-02 10:00:00",
+    };
+    for (const [name, date] of Object.entries(lastMessageDateByChannel)) {
+        const channelId = pyEnv["discuss.channel"].create({ name });
+        pyEnv["mail.message"].create({
+            body: "hello",
+            date,
+            model: "discuss.channel",
+            res_id: channelId,
+        });
+    }
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    const dateOf = (name) =>
+        `.o-mail-NotificationItem:has(:text('${name}')) .o-mail-NotificationItem-date`;
+    await waitFor(`${dateOf("Channel #1")}:text('5m')`);
+    await waitFor(`${dateOf("Channel #2")}:text('3h')`);
+    await waitFor(`${dateOf("Channel #3")}:text('Yesterday')`);
+    await waitFor(`${dateOf("Channel #4")}:text('Wed')`);
+    await waitFor(`${dateOf("Channel #5")}:text('Jan 2')`);
+    await advanceTime(60 * 60 * 1000);
+    await waitFor(`${dateOf("Channel #1")}:text('1h')`);
 });
 
 test("mark as read", async () => {
