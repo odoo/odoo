@@ -1,5 +1,7 @@
 import calendar
 import logging
+
+from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
@@ -300,7 +302,7 @@ class PdpFlow(models.Model):
                 previous_flow = (flow.initial_flow_id + flow.initial_flow_id.rectificative_flow_ids - flow).sorted('id')[-1]
                 if previous_flow.state not in FLOW_SENT_STATES:
                     flow._message_post_once(_(
-                        "Previous flow %(name)s shoul have been sent.",
+                        "Previous flow %(name)s should have been sent.",
                         name=previous_flow.name
                     ))
                     continue
@@ -405,8 +407,9 @@ class PdpFlow(models.Model):
         """
         This method returns a dict with start/end dates for the period and due period.
         Where period is the time frame in which the revelvant move are, and the due period
-        is the time window in which the report must be send. Sometimes the due period is only one day.
+        is the time window in which the report must be send.
         This depends on the report type and the company perdiodicity.
+        For the normal regimes, the due period starts the day after the end of the period.
                                +----------------------------------------------------+-----------------------------------+
                                | transactions flow                                  | payment flow                      |
                                +---------------------+------------------------------+-----------+-----------------------+
@@ -453,19 +456,20 @@ class PdpFlow(models.Model):
             if report_type == 'transaction':
                 if date.day <= 10:
                     period_start, period_end = date.replace(day=1), date.replace(day=10)
-                    due_period_start = due_period_end = date.replace(day=20)
+                    due_period_end = date.replace(day=20)
                 elif date.day <= 20:
                     period_start, period_end = date.replace(day=11), date.replace(day=20)
-                    due_period_start = due_period_end = date.replace(day=last_month_day)
+                    due_period_end = date.replace(day=last_month_day)
                 else:
                     period_start, period_end = date.replace(day=21), date.replace(day=last_month_day)
-                    due_period_start = due_period_end = date.replace(day=10, month=date.month % 12 + 1, year=date.year + (date.month // 12))
+                    due_period_end = date.replace(day=10, month=date.month % 12 + 1, year=date.year + (date.month // 12))
             else:
                 period_start, period_end = get_monthly_period(date)
-                due_period_start = due_period_end = get_next_10th_due(date)
+                due_period_end = get_next_10th_due(date)
+            due_period_start = period_end + timedelta(days=1)
         elif company_id.l10n_fr_pdp_periodicity == 'normal_quarterly':
             period_start, period_end = get_monthly_period(date)
-            due_period_start = due_period_end = get_next_10th_due(date)
+            due_period_start, due_period_end = period_end + timedelta(days=1), get_next_10th_due(date)
         elif company_id.l10n_fr_pdp_periodicity == 'simplified_monthly':
             period_start, period_end = get_monthly_period(date)
             due_period_start, due_period_end = get_end_of_month_window_after(period_end)
@@ -540,7 +544,7 @@ class PdpFlow(models.Model):
         ctx = dict(self.env.context)
         today = fields.Date.context_today(self)
         for flow in self:
-            if flow.error_moves_count and not (ctx.get('ignore_error_invoices') or today == flow.due_period_end):
+            if flow.error_moves_count and not (ctx.get('ignore_error_invoices') or today >= flow.due_period_end):
                 raise UserError(_(
                     "This flow still contains invoices with validation errors. "
                     "Fix them or use the 'Send without invalid invoices' button.",
@@ -606,22 +610,14 @@ class PdpFlow(models.Model):
         sudo_ready_flows = self.sudo().search([
             ('company_id', '=', company.id),
             ('state', '=', 'ready'),
-            '|',
-            ('initial_flow_id', '!=', None),
-            ('due_period_start', '>=', today),
-            ('due_period_end', '<=', today),
+            ('due_period_start', '<=', today),
         ])
         for flow in sudo_ready_flows:
             try:
-                if flow.transmission_type == 'initial':
-                    if today < flow.due_period_start:
-                        continue
-                    if flow.error_moves_count and today < flow.due_period_end:
-                        continue
-                else:
-                    # RE flows: send immediately when ready (no deadline constraint)
-                    if flow.state != 'ready' or flow.error_moves_count:
-                        continue
+                if flow.error_moves_count and (flow.transmission_type != 'initial' or today < flow.due_period_end):
+                    # Flows with invalid invoices: initial flows wait for the deadline and then send only
+                    # the valid invoices, rectificative flows are not sent automatically.
+                    continue
                 flow.with_company(flow.company_id).sudo().action_send(check_totp=False)
                 flow._log_cron_event(
                     _("Flow automatically sent by cron (status: %(status)s). %(extra)s",
@@ -630,3 +626,9 @@ class PdpFlow(models.Model):
                 )
             except Exception:
                 _logger.exception('Failed to send Flow 10 %s', flow.name)
+            finally:
+                if flow.state == 'ready' and today == flow.due_period_end:
+                    flow._message_post_once(_(
+                        "Today is the deadline to send this flow and it has not been sent yet. "
+                        "Please check it and send it manually.",
+                    ))
