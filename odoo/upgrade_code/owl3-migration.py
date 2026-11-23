@@ -1153,6 +1153,7 @@ SERVICES_MAPPING = {
     "static_timesheet_timer": ['TimesheetTimerPlugin', '@timesheet_grid/services/timesheet_timer_plugin'],
     "timer": ['TimerPlugin', '@timer/services/timer_plugin'],
     "timesheet_kpi": ['TimesheetKPIPlugin', '@sale_timesheet_enterprise/services/timesheet_kpi_plugin'],
+    "timesheet_leaderboard": ['TimesheetLeaderboardPlugin', '@sale_timesheet_enterprise/services/timesheet_leaderboard_plugin'],
     "timesheet_systray_cache": ['TimesheetSystrayCachePlugin', '@timesheet_grid/services/timesheet_systray_cache_plugin'],
     "tooltip": ['TooltipPlugin', '@web/core/tooltip/tooltip_plugin'],
     "translation_mode": ['TranslationModePlugin', '@test_translation_mode/translation_mode_plugin'],
