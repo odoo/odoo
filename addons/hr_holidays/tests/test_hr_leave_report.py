@@ -1,5 +1,8 @@
 from freezegun import freeze_time
 
+from datetime import datetime
+
+from odoo import Command
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 
@@ -251,3 +254,46 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         # Allocation C (no end date): untouched at 20, unaffected by the
         # earlier leave against the now-expired allocations A and B.
         self.assertEqual(sum(left_records.mapped('number_of_days')), 20)
+
+    def test_employee_report_leave_spanning_months(self):
+        self.employee_emp.write({
+            'tz': 'Europe/Brussels',
+            'resource_calendar_id': self.env['resource.calendar'].create({
+                'name': 'Duration based',
+                'attendance_ids': [
+                    Command.clear(),
+                    *[Command.create({'dayofweek': str(day), 'duration_hours': 8}) for day in range(5)],
+                ],
+            }).id,
+        })
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'name': 'Day Leave Type',
+            'code': 'day_leave_report_test',
+            'requires_allocation': False,
+            'leave_validation_type': 'no_validation',
+            'request_unit': 'day',
+            'count_as': 'absence',
+        })
+        # Friday 28/11 -> Wednesday 03/12: 1 day in November, 3 days in December
+        leave = self.env['hr.leave'].create({
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': work_entry_type.id,
+            'request_date_from': '2025-11-28',
+            'request_date_to': '2025-12-03',
+        })
+        self.env.flush_all()
+
+        # the days do not depend on the timezone of the user who reads the report
+        for tz in ('Europe/Brussels', 'Asia/Tokyo', 'UTC', 'America/New_York'):
+            report = self.env['hr.leave.employee.report'].with_context(tz=tz)
+            self.assertEqual(dict(report._read_group(
+                [('leave_id', '=', leave.id)], ['working_schedule_aligned_date_from:month'], ['number_of_days:sum'],
+            )), {datetime(2025, 11, 1): 1, datetime(2025, 12, 1): 3}, tz)
+            self.assertEqual(dict(report._read_group(
+                [('leave_id', '=', leave.id)], ['working_schedule_aligned_date_from:day'], ['number_of_days:sum'],
+            )), {
+                datetime(2025, 11, 28): 1,
+                datetime(2025, 12, 1): 1,
+                datetime(2025, 12, 2): 1,
+                datetime(2025, 12, 3): 1,
+            }, tz)
