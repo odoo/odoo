@@ -24,3 +24,15 @@ header#top:not(.o_header_is_scrolled) + main #wrap .oe_drop_zone:first-child {
         }
     }
 }
+
+/* The header content width is previewed on hover: animate the change, Full
+   included (`max-width: 100%` is the same width as `none`, but can be
+   animated). `.o_main_nav` already transitions `all`. */
+header#top:not(.o_header_no_transition) .o_header_content_width {
+    &.container-fluid {
+        max-width: 100%;
+    }
+    &:not(.o_main_nav) {
+        transition: max-width 200ms;
+    }
+}
