@@ -3722,3 +3722,13 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         result = import_rows([rows[1]])
         self.assertEqual(len(result['messages']), 1)
         self.assertRegex(result['messages'][0]['message'], r"unapprove it first \(Bastien HrManager: .*\)\.\nTo import it as a new time off request")
+
+    def test_display_name_follows_the_employee_grouping(self):
+        leave = self.env['hr.leave'].create({
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': self.holidays_type_1.id,
+            'request_date_from': date(2024, 1, 8),
+            'request_date_to': date(2024, 1, 8),
+        }).with_context(hide_employee_name=True)
+        self.assertIn(leave.employee_id.name, leave.display_name)
+        self.assertNotIn(leave.employee_id.name, leave.with_context(group_by=['employee_id']).display_name)
