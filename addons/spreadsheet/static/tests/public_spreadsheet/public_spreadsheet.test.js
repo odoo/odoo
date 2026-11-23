@@ -1,6 +1,6 @@
 import { contains, mockService } from "@web/../tests/web_test_helpers";
 import { defineSpreadsheetModels } from "@spreadsheet/../tests/helpers/data";
-import { beforeEach, describe, expect, test } from "@odoo/hoot";
+import { beforeEach, describe, expect, getFixture, test } from "@odoo/hoot";
 
 import { mountPublicSpreadsheet } from "@spreadsheet/../tests/helpers/ui";
 import { THIS_YEAR_GLOBAL_FILTER } from "@spreadsheet/../tests/helpers/global_filter";
@@ -138,4 +138,24 @@ describe("sheetId URL synchronization", () => {
         });
         expect(getHashParam("sid")).toBe("sheet2");
     });
+});
+
+test.tags("desktop");
+test("show an error message when the spreadsheet data cannot be migrated", async function () {
+    data = { version: "999.0" };
+    await mountPublicSpreadsheet("dashboardDataUrl", "dashboard");
+    expect(getFixture().querySelector(".o-spreadsheet")).toBe(null);
+    expect(".o-public-spreadsheet-error").toHaveText(
+        /postdates the current version of o-spreadsheet/
+    );
+});
+
+test.tags("desktop");
+test("show an error message when the xlsx file cannot be imported", async function () {
+    data = { "[Content_Types].xml": "<Types/>" };
+    await mountPublicSpreadsheet("dashboardDataUrl", "spreadsheet");
+    expect(getFixture().querySelector(".o-spreadsheet")).toBe(null);
+    expect(".o-public-spreadsheet-error").toHaveText(
+        "An error occurred while converting the XLSX file. The file may be corrupted or invalid."
+    );
 });
