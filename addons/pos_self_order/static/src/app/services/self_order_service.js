@@ -825,6 +825,8 @@ export class SelfOrder {
             line.delete();
         }
 
+        this.currentOrder.general_customer_note =
+            this.currentOrder.uiState.last_general_customer_note;
         this.currentOrder.recomputeChanges();
         if (Math.max(this.currentOrder.lines.map((l) => l.qty)) <= 0) {
             this.router.navigate("default");
@@ -859,7 +861,12 @@ export class SelfOrder {
         const order = this.currentOrder;
         const hasTipLine = this.config.tip_product_id && order.lines.some((l) => l.isTipLine());
         // tip is excluded from `changes`, so a tip-only update still needs a sync
-        if ((Object.keys(order.changes).length === 0 && !hasTipLine) || order.lines.length === 0) {
+        if (
+            (Object.keys(order.changes).length === 0 &&
+                !hasTipLine &&
+                !order.hasGeneralNoteChange) ||
+            order.lines.length === 0
+        ) {
             return order;
         }
 
