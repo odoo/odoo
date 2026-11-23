@@ -937,6 +937,32 @@ test("sendDraftOrderToServer updateLastOrderChange", async () => {
     expect(Object.keys(order.prep_order_ids[0].prep_line_ids)).toHaveLength(3);
 });
 
+test("confirmOrder syncs a general note added after the first sync", async () => {
+    const store = await setupSelfPosEnv("mobile");
+    const order = await getFilledSelfOrder(store);
+    await store.confirmOrder();
+
+    order.general_customer_note = "No onions";
+    await store.confirmOrder();
+
+    const [serverOrder] = MockServer.env["pos.order"].read([order.id], ["general_customer_note"]);
+    expect(serverOrder.general_customer_note).toBe("No onions");
+});
+
+test("cancelOrder reverts an unsent general note", async () => {
+    const store = await setupSelfPosEnv("mobile");
+    const order = await getFilledSelfOrder(store);
+    await store.confirmOrder();
+
+    order.general_customer_note = "No onions";
+    store.cancelOrder();
+    expect(order.general_customer_note).toBe("");
+    await store.confirmOrder();
+
+    const [serverOrder] = MockServer.env["pos.order"].read([order.id], ["general_customer_note"]);
+    expect(serverOrder.general_customer_note).toBe("");
+});
+
 describe("setOrderPrices", () => {
     test("Combo products order", async () => {
         const store = await setupSelfPosEnv();
