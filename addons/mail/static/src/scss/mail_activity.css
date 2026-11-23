@@ -94,3 +94,13 @@
         min-height: 6em;
     }
 }
+
+/* Activity type form: remove padding for the note */
+.o_activity_type_note .note-editable {
+    padding-inline: 0;
+}
+
+/* Activity type form: wrap "delay from" below the delay when the row is too narrow */
+.o_activity_type_delay_from {
+    flex-basis: 35ch;
+}
