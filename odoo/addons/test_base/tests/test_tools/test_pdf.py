@@ -27,6 +27,7 @@ from odoo.tools.pdf.signature import (
     certificate_common_name,
     next_signature_appearance_origin,
 )
+from odoo.tools.pdf.timestamp import complete_document_timestamp
 
 from odoo.addons.base.tests.files import KIDS_PDF_RAW, PDF_RAW
 
@@ -615,3 +616,86 @@ class TestSignature(TransactionCase):
                           return_value=(self.private_key, self.certificate, None)):
             signed = PdfSigner(merged, self.env).sign_pdf()
         self.assertEqual(self._verify_pdf_signatures(signed), 1)
+
+
+class TestDocumentTimestamp(TransactionCase):
+    """RFC 3161 document timestamps, as returned by the IAP service once verified."""
+
+    def _certificate(self, common_name, serial_number):
+        # Only the structure: the IAP service verifies signatures, these helpers never do.
+        return asn1x509.Certificate({
+            'tbs_certificate': {
+                'version': 'v3',
+                'serial_number': serial_number,
+                'signature': {'algorithm': 'sha256_rsa'},
+                'issuer': asn1x509.Name.build({'common_name': 'Test TSA CA'}),
+                'validity': {
+                    'not_before': asn1x509.Time({'utc_time': datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)}),
+                    'not_after': asn1x509.Time({'utc_time': datetime.datetime(2036, 1, 1, tzinfo=datetime.UTC)}),
+                },
+                'subject': asn1x509.Name.build({'common_name': common_name, 'organization_name': 'Test'}),
+                'subject_public_key_info': {
+                    'algorithm': {'algorithm': 'rsa'},
+                    'public_key': {'modulus': 3, 'public_exponent': 65537},
+                },
+            },
+            'signature_algorithm': {'algorithm': 'sha256_rsa'},
+            'signature_value': b'\x00' * 256,
+        })
+
+    def _token(self, digest, nonce, *, signer=None, certificates=(), **info_values):
+        info = tsp.TSTInfo({
+            'version': 'v1',
+            'policy': '1.2.3.4',
+            'message_imprint': {'hash_algorithm': {'algorithm': 'sha256'}, 'hashed_message': digest},
+            'serial_number': 1,
+            'gen_time': datetime.datetime.now(datetime.UTC),
+            'nonce': nonce,
+            **info_values,
+        })
+        signed_data = {
+            'version': 'v3',
+            'digest_algorithms': [{'algorithm': 'sha256'}],
+            'encap_content_info': {'content_type': 'tst_info', 'content': info},
+            'signer_infos': [{
+                'version': 'v1' if signer else 'v3',
+                'sid': {
+                    'issuer_and_serial_number': {'issuer': signer.issuer, 'serial_number': signer.serial_number},
+                } if signer else {'subject_key_identifier': b'\x01' * 20},
+                'digest_algorithm': {'algorithm': 'sha256'},
+                'signature_algorithm': {'algorithm': 'sha256_rsa'},
+                'signature': b'\x00' * 256,
+            }],
+        }
+        if certificates:
+            signed_data['certificates'] = list(certificates)
+        return cms.ContentInfo({'content_type': 'signed_data', 'content': cms.SignedData(signed_data)}).dump()
+
+    def test_document_timestamp(self):
+        prepared = PdfSigner(PDF_RAW).write_document_timestamp_placeholder()
+        signer = self._certificate('Test TSA', 2 ** 127 + 5)
+        token = self._token(
+            prepared.digest, 42, signer=signer, certificates=[self._certificate('Other TSA', 7), signer],
+            accuracy={'seconds': 1},
+            tsa=asn1x509.GeneralName({'directory_name': asn1x509.Name.build({'common_name': 'Test TSA'})}),
+        )
+        final_pdf, metadata = complete_document_timestamp(bytes(prepared.pdf_data), token, prepared.digest, 42)
+        self.assertTrue(final_pdf.startswith(PDF_RAW))
+        self.assertEqual(metadata['policy_oid'], '1.2.3.4')
+        self.assertEqual(metadata['serial_number'], 1)
+        self.assertEqual(metadata['accuracy'], datetime.timedelta(seconds=1))
+        self.assertEqual(metadata['tsa_name'], 'Common Name: Test TSA')
+        self.assertEqual(metadata['certificate']['serial_number'], 2 ** 127 + 5)
+        self.assertEqual(metadata['certificate']['valid_until'], datetime.datetime(2036, 1, 1, tzinfo=datetime.UTC))
+
+    def test_document_timestamp_for_another_revision(self):
+        prepared = PdfSigner(PDF_RAW).write_document_timestamp_placeholder()
+        token = self._token(bytes(32), 42)
+        with self.assertRaisesRegex(ValueError, 'does not match the requested digest'):
+            complete_document_timestamp(bytes(prepared.pdf_data), token, prepared.digest, 42)
+
+    def test_document_timestamp_for_another_request(self):
+        prepared = PdfSigner(PDF_RAW).write_document_timestamp_placeholder()
+        token = self._token(prepared.digest, 43)
+        with self.assertRaisesRegex(ValueError, 'does not match the requested digest or nonce'):
+            complete_document_timestamp(bytes(prepared.pdf_data), token, prepared.digest, 42)
