@@ -362,9 +362,8 @@ class StockMove(models.Model):
             if move_ids_to_create:
                 moves_to_create = moves.browse(move_ids_to_create)
                 moves_to_create._create_account_move()
-            moves_with_cogs = moves.filtered('cogs_aml_ids')
-            moves_without_cogs = moves - moves_with_cogs
-            correction_line_vals += moves_with_cogs.cogs_aml_ids._set_cogs()
+            moves_with_cogs, moves_without_cogs = moves.partitioned(lambda m: m.sudo().cogs_aml_ids)
+            correction_line_vals += moves_with_cogs.sudo().cogs_aml_ids._set_cogs()
             if moves_without_cogs:
                 # If previous value was zero, then no cogs would existing yet.
                 moves_by_invoices = moves_without_cogs._get_moves_by_invoice()

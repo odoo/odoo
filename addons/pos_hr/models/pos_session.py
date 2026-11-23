@@ -75,7 +75,7 @@ class PosSession(models.Model):
     def try_cash_in_out(self, _type, amount, reason, partner_id, **kwargs):
         super().try_cash_in_out(_type, amount, reason, partner_id)
         if employee_id := kwargs.get('employee_id', False):
-            last_line = self.bank_statement_line_ids[:1]
+            last_line = self.sudo().bank_statement_line_ids[:1]
             last_line.employee_id = employee_id
 
     def _get_cash_move_cashier_name(self, cash_move):

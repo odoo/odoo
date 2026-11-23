@@ -1052,7 +1052,7 @@ class TestStockValuationChangeValuation(TestStockValuationCommon):
         self.assertEqual(self.product.total_value, 100)
         self.assertEqual(self.product.qty_available, 10)
 
-        account_move_line = self.env['account.move'].browse(self.env.company.action_close_stock_valuation()['res_id']).line_ids
+        account_move_line = self._close(auto_post=False).line_ids
         self.assertEqual(len(account_move_line), 2)
 
     def test_standard_manual_to_auto_2(self):
@@ -1070,7 +1070,7 @@ class TestStockValuationChangeValuation(TestStockValuationCommon):
         self.assertEqual(self.product.total_value, 100)
         self.assertEqual(self.product.qty_available, 10)
 
-        account_move_line = self.env['account.move'].browse(self.env.company.action_close_stock_valuation()['res_id']).line_ids
+        account_move_line = self._close(auto_post=False).line_ids
         self.assertEqual(len(account_move_line), 2)
 
     def test_standard_auto_to_manual_1(self):
@@ -1087,7 +1087,7 @@ class TestStockValuationChangeValuation(TestStockValuationCommon):
         self.assertEqual(self.product.qty_available, 10)
 
         # An accounting entry should only be created for the emptying now that the category is manual.
-        account_move_line = self.env['account.move'].browse(self.env.company.action_close_stock_valuation()['res_id']).line_ids
+        account_move_line = self._close(auto_post=False).line_ids
         self.assertEqual(len(account_move_line), 2)
 
     def test_standard_auto_to_manual_2(self):
