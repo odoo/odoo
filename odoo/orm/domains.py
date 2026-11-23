@@ -2025,12 +2025,29 @@ class ExprContext(Mapping):
         return 7
 
 
-@operator_optimization(['expr'], OptimizationLevel.DYNAMIC_VALUES)
+@operator_optimization(['in.expr', 'child_of.expr', 'parent_of.expr'], OptimizationLevel.DYNAMIC_VALUES)
 def _operator_expr_eval(condition, model):
     """Evaluate a dynamic value given by the expression.
 
-    The value is evaluated using `expr_eval` with context containing:
-    user, company, companies, partner_id, groups, context.
+    The operators ``in.expr``, ``child_of.expr`` and ``parent_of.expr`` take a
+    string expression as value, evaluated using `expr_eval` (see `ExprContext`)
+    with the following names:
+
+    - ``user``, ``company``, ``companies``, ``groups``, ``website``: records of
+      the environment (in current environment)
+    - ``partner_id``: the partner of the user
+    - ``groups``: all the groups of the user
+    - ``context``: the context of the environment
+
+    The result of the evaluation determines the new condition:
+
+    - a recordset is replaced by its ids, it must be a record of the field's
+      comodel (or of the model for the ``id`` field)
+    - a non-empty collection is used as-is
+    - an empty or falsy value gives a false domain
+
+    Example: ``('user_id', 'in.expr', 'user')``
+    becomes ``('user_id', 'in', user.ids)``.
     """
     expr = condition.value
     if not expr or not isinstance(expr, str):
@@ -2040,17 +2057,18 @@ def _operator_expr_eval(condition, model):
     except Exception:  # noqa: BLE001
         condition._raise(f"Invalid expression: {expr!r}")
         assert False, 'unreachable'
-    if not value:
-        return Domain.FALSE
     from .models import BaseModel  # noqa: PLC0415
     if isinstance(value, BaseModel):
         field = condition._field(model)
         if (field.model_name if field.name == 'id' else field.comodel_name if field.relational else '') != value._name:
             condition._raise(f"Cannot compare {field} and {value}")
         value = value.ids
+    elif not value:
+        return Domain.FALSE
     elif not isinstance(value, COLLECTION_TYPES):
-        value = [value]
-    return DomainCondition(condition.field_expr, 'in', value)
+        condition._raise('dynamic value is not a collection')
+    operator, _dot, _expr = condition.operator.rpartition('.')
+    return DomainCondition(condition.field_expr, operator, value)
 
 
 @operator_optimization(['access'], level=OptimizationLevel.DYNAMIC_VALUES)
