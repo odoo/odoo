@@ -310,7 +310,7 @@ test("test_pricelist_multi_items_different_qty_thresholds: prefer highest matchi
 
     await Utils.clickPayButton();
     await waitFor(".payment-screen");
-    const totalEl = document.querySelector(".payment-status-total, .total");
+    const totalEl = document.querySelector(".payment-due .remaining-amount");
     expect(totalEl.textContent).toInclude("30");
 });
 
