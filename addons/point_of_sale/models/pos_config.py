@@ -346,6 +346,7 @@ class PosConfig(models.Model):
         record['_has_cash_delete_perm'] = self.env.user._has_cash_delete_permission()
         record["_unit_uom_id"] = self.env.ref('uom.product_uom_unit').id
         record['_limited_partner_count'] = config._get_limited_partner_count()
+        record['_payment_edit_locked'] = config._is_payment_edit_locked()
 
         session = config.current_session_id
         last_opening = config._get_opening_balance() if session else 0.0
@@ -1028,6 +1029,14 @@ class PosConfig(models.Model):
             # This prevents multiple concurrent processes from creating duplicate POS sessions
             self.lock_for_update()
             self.open_ui()
+
+    def _is_payment_edit_locked(self):
+        """Whether the payments of paid orders can't be edited from the PoS: a tax authority or a
+        fiscal device registers the orders, and the edit after payment (see `_replace_printed_order`)
+        would not be registered.
+        """
+        self.ensure_one()
+        return False
 
     def open_ui(self):
         """Open the pos interface with config_id as an extra argument.

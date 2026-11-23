@@ -237,6 +237,9 @@ export class PaymentScreen extends Component {
         if (!this.selectedPaymentLine) {
             return;
         } // do nothing if no selected payment line
+        if (this.currentOrder.state === "paid" && this.selectedPaymentLine.isEditLocked) {
+            return; // payment processed by a provider, while editing a paid order
+        }
         if (amount === false) {
             if (this.numberBuffer.get() === null) {
                 amount = null;

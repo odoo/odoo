@@ -33,6 +33,11 @@ export class PaymentScreenPaymentLines extends Component {
         return this.props.paymentLines.filter((line) => line.payment_method_id);
     }
 
+    isEditLocked(line) {
+        // Payment processed by a provider, while editing a paid order
+        return line?.isEditLocked && line.pos_order_id?.state === "paid";
+    }
+
     getFormattedPrice(line) {
         const amount = line.amount_currency || line.amount;
         return this.pos.formatCurrency(amount, line.currency.id);
