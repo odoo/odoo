@@ -5,21 +5,23 @@ import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { prettifyMessageContent } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, t, useEffect, usePlugin, useProps } from "@odoo/owl";
+import { Component, signal, t, useEffect, usePlugin, useProps } from "@odoo/owl";
 
 import { startUrl } from "@web/core/browser/router";
 import { rpc } from "@web/core/network/rpc";
+import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
 
 export class LivechatChannelInfoList extends Component {
-    static components = { ActionPanel, ExpertiseTagsAutocomplete, TranscriptSender };
+    static components = { ActionPanel, ExpertiseTagsAutocomplete, SelectMenu, TranscriptSender };
     static template = "im_livechat.LivechatChannelInfoList";
     props = useProps({
         close: t.function().optional(),
         thread: t.object(),
     });
+    languages = signal([]);
 
     setup() {
         super.setup();
@@ -27,6 +29,19 @@ export class LivechatChannelInfoList extends Component {
         this.actionService = useService("action");
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);
+        const orm = useService("orm");
+        if (this.store.has_access_livechat) {
+            orm.cache()
+                .searchRead("res.lang", [], ["code", "name"], {
+                    context: { active_test: false },
+                    order: "name",
+                })
+                .then((languages) =>
+                    this.languages.set(
+                        languages.map(({ code, name }) => ({ value: code, label: name }))
+                    )
+                );
+        }
         useEffect(() => {
             if (this.props.thread.hasFetchedLivechatSessionData) {
                 return;
@@ -50,6 +65,14 @@ export class LivechatChannelInfoList extends Component {
                 channel_id: this.props.thread.channel.id,
                 note,
             });
+        });
+    }
+
+    /** @param {string} langCode */
+    onSelectLang(langCode) {
+        rpc("/im_livechat/session/update_lang", {
+            channel_id: this.props.thread.channel.id,
+            lang_code: langCode,
         });
     }
 
