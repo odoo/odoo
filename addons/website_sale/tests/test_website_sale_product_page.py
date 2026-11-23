@@ -18,6 +18,10 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         super().setUpClass()
 
         cls.product_template_sofa.website_published = True
+        cls.portal_user = new_test_user(
+            cls.env, login='product_review_portal', groups='base.group_portal',
+            password='product_review_portal',
+        )
 
     def test_toggle_contact_us_button_visibility(self):
         """Check that the "Contact Us" button:
@@ -71,15 +75,11 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
         A portal user must be able to attach a file when posting a
         product review once reviews are enabled for the current website.
         """
-        portal_user = new_test_user(
-            self.env, login='product_review_portal', groups='base.group_portal',
-            password='product_review_portal',
-        )
         self._enable_reviews()
 
         self.product_template_sofa.website_published = True
 
-        self.authenticate(portal_user.login, 'product_review_portal')
+        self.authenticate(self.portal_user.login, 'product_review_portal')
         with file_open("addons/web/__init__.py") as file:
             response = self.url_open(
                 url="/mail/attachment/upload",
@@ -121,14 +121,10 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
 
     def test_portal_user_can_post_product_review(self):
         self._enable_reviews()
-        portal_user = new_test_user(
-            self.env, login="product_review_portal", groups="base.group_portal",
-            password="product_review_portal",
-        )
-        self.authenticate(portal_user.login, "product_review_portal")
+        self.authenticate(self.portal_user.login, "product_review_portal")
         for product in (self.product_template_sofa, self.product_template_sofa.product_variant_id):
             with self.subTest(model=product._name):
-                self.assertTrue(self._post_review(product, portal_user))
+                self.assertTrue(self._post_review(product, self.portal_user))
 
     def _enable_reviews(self):
         self.env["ir.ui.view"].with_context(active_test=False).search([
@@ -147,6 +143,23 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
             },
         }}), headers={"Content-Type": "application/json"})
         return product.message_ids.filtered(lambda message: message.author_id == user.partner_id)
+
+    def test_only_reviews_shown_in_product_rating_section(self):
+        product = self.product_template_sofa
+        product.message_post(
+            body="Internal discussion",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+
+        self._enable_reviews()
+        self.authenticate(self.portal_user.login, "product_review_portal")
+        review = self._post_review(product, self.portal_user).filtered("rating_ids")
+        self.assertEqual(len(review), 1)
+
+        # the review should be the only one in website_message_ids as those are candidates for the product review page
+        self.assertEqual(len(product.website_message_ids), 1)
+        self.assertEqual(product.website_message_ids, review)
 
     def test_product_unpublished_without_category(self):
         """Test that products created from frontend are unpublished without category"""
