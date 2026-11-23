@@ -1191,7 +1191,7 @@ class TestExpenses(TestExpenseCommon):
         expense = self.create_expenses({
                 'name': 'Company PC 1000 + 15%',
                 'employee_id': self.expense_employee.id,
-                'product_id': self.product_c.id,
+                'product_id': self.product_a.id,
                 'total_amount_currency': 1000.00,
                 'date': '2021-10-12',
                 'payment_mode': 'company_account',

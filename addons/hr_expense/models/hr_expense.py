@@ -505,6 +505,10 @@ class HrExpense(models.Model):
     def _compute_total_amount_currency(self):
         AccountTax = self.env['account.tax']
         for expense in self.filtered('product_has_cost'):
+            if not expense.company_id:
+                # Prevent error when removing company_id in the interface
+                continue
+
             base_line = expense._prepare_base_line_for_taxes_computation(price_unit=expense.price_unit, quantity=expense.quantity)
             AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
             AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
