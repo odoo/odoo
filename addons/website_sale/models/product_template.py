@@ -1500,7 +1500,7 @@ class ProductTemplate(models.Model):
         if query_params:
             url = f"{url}?{urls.url_encode(query_params)}"
 
-        return url
+        return self.env["ir.http"]._url_for(url) if request else url
 
     def _can_be_added_to_comparison(self):
         self.ensure_one()
