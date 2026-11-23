@@ -13,8 +13,10 @@ export class DeliveryDatePicker extends Interaction {
         this.deliveryRadio = deliveryMethod.querySelector('input[name="o_delivery_radio"]');
         this.availableDates = JSON.parse(this.el.dataset.deliveryEstimateDates);
         const locale = document.documentElement.getAttribute('lang') || 'en-US';
-        const defaultDate = DateTime.fromISO(this.availableDates[0], { locale });
+        const firstDate = DateTime.fromISO(this.availableDates[0], { locale });
         const lastDate = DateTime.fromISO(this.availableDates[this.availableDates.length - 1]);
+        const selectedDate = this.el.dataset.selectedDeliveryDate;
+        const defaultDate = this.availableDates.includes(selectedDate) ? DateTime.fromISO(selectedDate, { locale }) : firstDate;
         this.registerCleanup(
             this.services.datetime_picker.create(
                 {
@@ -23,7 +25,7 @@ export class DeliveryDatePicker extends Interaction {
                     pickerProps: {
                         value: defaultDate,
                         type: 'date',
-                        minDate: defaultDate,
+                        minDate: firstDate,
                         maxDate: lastDate,
                         isDateValid: this._isDateValid.bind(this),
                     },
