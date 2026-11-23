@@ -4,7 +4,7 @@ import { useService } from "@web/core/utils/hooks";
 import { useSpreadsheetNotificationStore } from "@spreadsheet/hooks";
 
 import * as spreadsheet from "@odoo/o-spreadsheet";
-import { Spreadsheet, Model } from "@odoo/o-spreadsheet";
+import { Spreadsheet, Model, ModelCreationError } from "@odoo/o-spreadsheet";
 import { registry } from "@web/core/registry";
 
 export class PublicDashboard extends Component {
@@ -20,6 +20,7 @@ export class PublicDashboard extends Component {
         this.http = useService("http");
         this.state = proxy({
             isFilterShown: false,
+            errorMessage: undefined,
         });
         onWillStart(async () => {
             await this.createModel();
@@ -27,7 +28,11 @@ export class PublicDashboard extends Component {
     }
 
     get showFilterButton() {
-        return this.globalFilters.length > 0 && !this.state.isFilterShown;
+        return (
+            !this.state.errorMessage &&
+            this.globalFilters.length > 0 &&
+            !this.state.isFilterShown
+        );
     }
 
     get globalFilters() {
@@ -39,17 +44,24 @@ export class PublicDashboard extends Component {
 
     async createModel() {
         this.data = await this.http.get(this.props.dataUrl);
-        this.model = new Model(
-            this.data,
-            {
-                mode: "dashboard",
-                custom: {
-                    env: this.env,
-                    isFrozenSpreadsheet: true,
+        try {
+            this.model = new Model(
+                this.data,
+                {
+                    mode: this.props.mode === "dashboard" ? "dashboard" : "readonly",
+                    custom: {
+                        isFrozenSpreadsheet: true,
+                    },
                 },
-            },
-            this.data.revisions || []
-        );
+                this.data.revisions || []
+            );
+        } catch (error) {
+            if (error instanceof ModelCreationError) {
+                this.state.errorMessage = error.message;
+                return;
+            }
+            throw error;
+        }
         if (this.env.debug) {
             // eslint-disable-next-line no-import-assign
             spreadsheet.__DEBUG__ = spreadsheet.__DEBUG__ || {};
