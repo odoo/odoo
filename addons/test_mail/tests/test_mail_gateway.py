@@ -2730,7 +2730,7 @@ class TestMailGatewayReplies(MailGatewayCommon):
                 'notif': [
                     {'partner': self.partner_admin, 'type': 'email'},
                 ],
-                'subtype': 'mail.mt_comment',
+                'subtype': 'mail.mt_note',
             }],
         )
 
@@ -2804,7 +2804,7 @@ class TestMailGatewayReplies(MailGatewayCommon):
                 'notif': [
                     {'partner': self.partner_employee_c2, 'type': 'email'},
                 ],
-                'subtype': 'mail.mt_comment',
+                'subtype': 'mail.mt_note',
             }],
         )
 

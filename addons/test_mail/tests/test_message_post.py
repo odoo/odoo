@@ -1683,7 +1683,8 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         'email' message type emulates the mail gateway, where the parent comes
         from the email headers: the parent author is then considered as the
         replied person. Chatter posts are covered by
-        'test_post_with_out_of_office_parent_author'. Test setup :
+        'test_post_with_out_of_office_parent_author'. Authors are internal
+        users: OOO replies are notes. Test setup :
          * record followers: user_employee_c2, user_admin
          * OOO users: user_admin, user_employee_c2, user_portal
         """
@@ -1788,7 +1789,7 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
                             'notif': [
                                 {'partner': author_user.partner_id, 'type': 'email'},
                             ],
-                            'subtype': 'mail.mt_comment',
+                            'subtype': 'mail.mt_note',
                         }],
                     )
 
@@ -1886,6 +1887,39 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
                 self.assertEqual(message.parent_id, parent)
                 self.assertNotIn(self.partner_admin, message.notified_partner_ids)
                 self.assertEqual(self._new_msgs, message, 'A non notified parent author should not send an OOO reply')
+
+    @users('employee')
+    def test_post_with_out_of_office_subtype(self):
+        """ OOO replies are discussions only when answering a public message
+        of a customer. Otherwise (note, internal author) they are notes, to
+        stay coherent with the mail gateway and avoid noise in the chatter. """
+        test_record = self.env['mail.test.simple'].browse(self.test_record.ids)
+        self._setup_out_of_office(self.user_admin)
+
+        # each case has its own author, as OOO replies are limited to one per
+        # author / recipient every 4 days
+        for post_user, post_sudo, post_subtype, exp_subtype in [
+            (self.user_employee, False, 'mail.mt_note', 'mail.mt_note'),
+            (self.user_employee_2, False, 'mail.mt_comment', 'mail.mt_note'),
+            (self.user_portal, True, 'mail.mt_comment', 'mail.mt_comment'),
+        ]:
+            with self.subTest(author=post_user.name, subtype=post_subtype):
+                poster = test_record.with_user(post_user)
+                if post_sudo:
+                    poster = poster.sudo()
+                with self.mock_mail_gateway(), self.mock_mail_app():
+                    message = poster.message_post(
+                        body='Need admin',
+                        message_type='comment',
+                        partner_ids=self.partner_admin.ids,
+                        subtype_xmlid=post_subtype,
+                    )
+
+                ooo_message = self._new_msgs - message
+                self.assertEqual(ooo_message.author_id, self.partner_admin)
+                self.assertEqual(ooo_message.message_type, 'out_of_office')
+                self.assertEqual(ooo_message.notified_partner_ids, post_user.partner_id, 'Author should still receive the OOO reply')
+                self.assertEqual(ooo_message.subtype_id, self.env.ref(exp_subtype))
 
 
 @tagged('mail_post')
