@@ -237,6 +237,9 @@ export class PaymentScreen extends Component {
         if (!this.selectedPaymentLine) {
             return;
         } // do nothing if no selected payment line
+        if (this.selectedPaymentLine.isLockedInPaidOrder) {
+            return;
+        }
         if (amount === false) {
             if (this.numberBuffer.get() === null) {
                 amount = null;

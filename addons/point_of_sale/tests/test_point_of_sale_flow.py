@@ -6,7 +6,7 @@ from odoo import fields
 from odoo.fields import Command
 from datetime import datetime, timedelta
 from odoo.addons.point_of_sale.tests.common import CommonPosTest
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form
 
 
@@ -1774,3 +1774,109 @@ class TestPointOfSaleFlow(CommonPosTest):
             ('reconciled', '=', False),
         ])
         self.assertEqual(sum(customer_receivable.mapped('amount_residual')), 10)
+
+    def test_edit_payment_of_printed_exchange_order(self):
+        """Editing a printed exchange order reverses all its lines, the returned item included,
+        and the sold item must not be counted as refunded twice."""
+        sale, _ = self.create_backend_pos_order({
+            'line_data': [{'product_id': self.ten_dollars_no_tax.product_variant_id.id}],
+            'payment_data': [{'payment_method_id': self.cash_payment_method.id}],
+        })
+        exchange, _ = self.create_backend_pos_order({
+            'order_data': {'is_refund': True},
+            'line_data': [
+                {'product_id': self.twenty_dollars_no_tax.product_variant_id.id},
+                {'product_id': self.ten_dollars_no_tax.product_variant_id.id, 'qty': -1, 'refunded_orderline_id': sale.lines.id},
+            ],
+            'payment_data': [{'payment_method_id': self.cash_payment_method.id}],
+        })
+        exchange.nb_print = 1
+
+        reversal, replacement = exchange._replace_printed_order({
+            'amount_return': 0,
+            'payment_ids': [[Command.UPDATE, exchange.payment_ids.id, {'payment_method_id': self.bank_payment_method.id}]],
+        })
+
+        self.assertRecordValues(reversal | replacement, [
+            {'state': 'paid', 'amount_total': -10, 'amount_paid': -10},
+            {'state': 'paid', 'amount_total': 10, 'amount_paid': 10},
+        ])
+        self.assertEqual(replacement.payment_ids.payment_method_id, self.bank_payment_method)
+        self.assertEqual(sale.lines.refunded_qty, 1)
+
+    def test_edit_payment_of_paid_order(self):
+        """Editing the payments of a paid order: a payment processed by a payment provider is
+        locked, and a printed order is refunded and the edit applied on a copy of it, unless a
+        tax service locks the edits."""
+        order, _ = self.create_backend_pos_order({
+            'line_data': [{'product_id': self.ten_dollars_no_tax.product_variant_id.id}],
+            'payment_data': [
+                {'payment_method_id': self.bank_payment_method.id, 'amount': 6},
+                {'payment_method_id': self.cash_payment_method.id},
+            ],
+        })
+        terminal_payment = order.payment_ids.filtered(lambda p: p.payment_method_id == self.bank_payment_method)
+        other_payment = order.payment_ids - terminal_payment
+
+        with patch.object(self.env.registry['pos.payment'], '_is_edit_locked', lambda self: self.payment_method_id.type == 'bank'):
+            # The provider payment can't be removed nor moved to another payment method
+            self.assertTrue(order.can_edit_payment)
+            for command in (Command.delete(terminal_payment.id), Command.update(terminal_payment.id, {'payment_method_id': self.cash_payment_method.id})):
+                with self.assertRaises(UserError):
+                    order.write({'payment_ids': [command]})
+
+            # Printed: the provider payment can't be refunded and copied
+            order.nb_print = 1
+            self.assertFalse(order.can_edit_payment)
+            order.nb_print = 0
+
+            # The other payment can be edited, then every payment is processed by a provider:
+            # nothing is left to edit
+            order.write({'payment_ids': [Command.update(other_payment.id, {'payment_method_id': self.bank_payment_method.id})]})
+            self.assertEqual(other_payment.payment_method_id, self.bank_payment_method)
+            self.assertFalse(order.can_edit_payment)
+
+        # Locked by a tax service, printed or not: the edit sent by a (stale) PoS is ignored, the backend one raises
+        edit_command = [Command.UPDATE, other_payment.id, {'payment_method_id': self.cash_payment_method.id}]
+        with patch.object(self.env.registry['pos.config'], '_is_payment_edit_locked', lambda self: True):
+            for nb_print in (0, 1):
+                order.nb_print = nb_print
+                with self.assertLogs('odoo.addons.point_of_sale.models.pos_order', level='WARNING') as logs:
+                    self.env['pos.order'].sync_from_ui([{
+                        'uuid': order.uuid,
+                        'amount_return': 0,
+                        'lines': [],
+                        'payment_ids': [edit_command],
+                    }])
+                self.assertIn("edit ignored, the payments of PoS order", logs.output[0])
+                with self.assertRaises(UserError):
+                    order.write({'payment_ids': [edit_command]})
+
+            # Only the amount adjusted by a terminal, when a tip is added after the payment, is still accepted
+            with patch.object(self.env.registry['pos.payment'], '_is_edit_locked', lambda self: self.payment_method_id.type == 'bank'):
+                self.assertTrue(order._accepts_payment_edit([[Command.UPDATE, other_payment.id, {'amount': 5}]]))
+                self.assertFalse(order._accepts_payment_edit([edit_command]))
+                # but not on an invoiced order, whose payments match its posted invoice
+                order.account_move = self.env['account.move'].create({'move_type': 'entry'})
+                self.assertFalse(order._accepts_payment_edit([[Command.UPDATE, other_payment.id, {'amount': 5}]]))
+                order.account_move = False
+        self.assertFalse(order.refund_orders_count)
+        self.assertEqual(other_payment.payment_method_id, self.bank_payment_method)
+
+        # Printed: the order is refunded and the edit is applied on a copy, with the other changes of the write
+        self.assertTrue(order.can_edit_payment)
+        admin = self.env.ref('base.user_admin')
+        self.assertNotEqual(order.user_id, admin)
+        order.write({
+            'user_id': admin.id,
+            'payment_ids': [Command.update(other_payment.id, {'payment_method_id': self.cash_payment_method.id})],
+        })
+        self.assertEqual(order.payment_ids.payment_method_id, self.bank_payment_method)
+        self.assertFalse(order.can_edit_payment, "The printed order is refunded.")
+        replacement = self.env['pos.order'].search([('id', '>', order.id)], order='id desc', limit=1)
+        self.assertRecordValues(replacement, [{'state': 'paid', 'amount_paid': 10, 'nb_print': 0, 'user_id': admin.id}])
+        # The edited payment has the new method on the copy, the other one is unchanged
+        self.assertEqual(
+            {(payment.payment_method_id, payment.amount) for payment in replacement.payment_ids},
+            {(self.bank_payment_method, 6), (self.cash_payment_method, 4)},
+        )

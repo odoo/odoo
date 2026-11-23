@@ -220,16 +220,177 @@ class PosOrder(models.Model):
             })
 
     def process_saved_payments(self, order, existing_order):
-        """This will process and save payment related changes by ensuring necessary updates are performed on UI"""
-        # don't directly write the order - on continuing from feedback screen it syncs with wrong amounts
+        """Apply edits (payment / customer / tip etc.) made from the PoS on an already paid order.
+
+        :param dict order: Edited order data received from the PoS.
+        :param existing_order: The `pos.order` record to which the order commands are applied.
+            For regular edits, this is the original order; for printed order edits, it is the replacement copy.
+        """
         if order.get('partner_id'):
             self.update_order_partner(order)
             existing_order.write({'partner_id': order.get('partner_id'), 'to_invoice': order.get('to_invoice', False)})
-        # payments
+        if 'tip_amount' in order:
+            existing_order.write({'is_tipped': bool(order.get('is_tipped')), 'tip_amount': order['tip_amount'] or 0})
         if order.get('payment_ids'):
             self._update_lines(order, existing_order, ['lines', 'payment_ids'])
             self._process_payment_lines(order, existing_order, existing_order.session_id, False)
         existing_order._generate_order_invoice()
+
+    def _replace_printed_order(self, order):
+        """Apply a payment edit made in the PoS or the backend on a printed order. A printed
+        receipt can't be altered anymore: the order is refunded, and the edit is applied to a
+        copy of it which gets its own receipt.
+
+        :param dict order: edited order data sent by the PoS, or the values of a backend write.
+        :return: tuple (refund_order, replacement_order).
+        """
+        self.ensure_one()
+        # The change line isn't copied, it is recomputed by `_process_payment_lines`.
+        # A backend write doesn't send it: keep the one of the printed order.
+        order.setdefault('amount_return', sum(self.payment_ids.filtered('is_change').mapped('amount')))
+        refund_order, replacement_order, line_map, payment_map = self._refund_and_replace_edited_order()
+
+        # The PoS commands target the lines and payments of the original order:
+        # retarget them on their copies, so the edit is applied to the replacement order.
+        self._map_edits_to_replacement_ids(order, 'lines', line_map, 'order_id')
+        self._map_edits_to_replacement_ids(order, 'payment_ids', payment_map, 'pos_order_id')
+
+        self.process_saved_payments(order, replacement_order)
+        # Same finalization as a regular order: prices, paid state, picking, invoice.
+        replacement_order._process_saved_order(False)
+        self.message_post(body=_(
+            "Payment edited: this printed order is refunded by %(refund)s and replaced by %(replacement)s.",
+            refund=refund_order._get_html_link(),
+            replacement=replacement_order._get_html_link(),
+        ))
+        return refund_order, replacement_order
+
+    def _refund_and_replace_edited_order(self):
+        """Refund this printed order in full, and copy it so an edit can be applied on the copy.
+
+        :return: tuple (refund_order, replacement_order, line_map, payment_map), the maps linking
+            the ids of the lines and payments of this order to the ids of their copies.
+        """
+        self.ensure_one()
+        # Reverse every line, not only what is left to refund: a printed refund or exchange
+        # order has negative lines that must be reversed too, or its payments won't balance.
+        refund_order = self._refund(reverse_all_lines=True)
+        self.env['pos.payment'].create([{
+            'pos_order_id': refund_order.id,
+            'name': payment.name,
+            'amount': -payment.amount,
+            # Paid back in the currency it was paid in, so they balance at closing
+            'amount_currency': -payment.amount_currency,
+            'foreign_currency_id': payment.foreign_currency_id.id,
+            'payment_method_id': payment.payment_method_id.id,
+        } for payment in self.payment_ids])
+        refund_order._process_saved_order(False)
+
+        # Copy lines and payments one by one to map old ids to the copies, so the
+        # update/delete commands of the edit can be replayed on the copy.
+        replacement_order = self.copy({'lines': False})
+        line_map = {}
+        for line in self.lines.sorted(lambda line: bool(line.combo_parent_id)):
+            line_map[line.id] = line.copy(line._prepare_replacement_data(replacement_order, line_map)).id
+        payments = self.payment_ids.filtered(lambda p: not p.is_change)
+        payment_copies = payments.copy({
+            'pos_order_id': replacement_order.id,
+            'account_move_id': False,
+        })
+        payment_map = dict(zip(payments.ids, payment_copies.ids))
+        return refund_order, replacement_order, line_map, payment_map
+
+    def _can_edit_payment(self):
+        """Whether the payments of this order can be edited, from the PoS or the backend. Those of
+        a printed order are edited on a copy of it, see `_replace_printed_order`. Mirrors
+        `canEditPayment` of the PoS, and is checked again on the server as the PoS sending the
+        edit may be stale (offline queue, other device).
+        """
+        self.ensure_one()
+        payments = self.payment_ids.filtered(lambda p: not p.is_change)
+        locked_payments = payments.filtered(lambda p: p._is_edit_locked())
+        return (
+            self.state == 'paid'
+            and not self._is_payment_edit_blocked()
+            # A provider payment can't be refunded and copied as the edit of a printed order would,
+            # and if every payment is a provider one, there is nothing left to edit.
+            and not (locked_payments and (self.nb_print or locked_payments == payments))
+        )
+
+    def _is_payment_edit_blocked(self):
+        """Whether the payments of this order can't be edited anymore, printed or not: it is
+        invoiced or refunded, or a tax service registers its payments.
+        """
+        self.ensure_one()
+        return bool(self.account_move or self.refund_orders_count or self.config_id._is_payment_edit_locked())
+
+    def _is_provider_payment_adjustment(self, commands):
+        """Whether the payment commands only adjust the amount of payments locked by
+        `pos.payment._is_edit_locked`, as a terminal does when a tip is added after the payment.
+        Such an adjustment is applied even when the payments can't be edited anymore.
+        """
+        self.ensure_one()
+        locked_payments = {payment.id: payment for payment in self.payment_ids if payment._is_edit_locked()}
+        return all(
+            command[0] == Command.UPDATE
+            and (payment := locked_payments.get(command[1]))
+            and command[2].get('payment_method_id', payment.payment_method_id.id) == payment.payment_method_id.id
+            for command in commands
+        )
+
+    def _accepts_payment_edit(self, commands):
+        """Whether these payment commands, sent by the PoS or written from the backend, can be
+        applied on this paid order. The PoS sending them may be stale (offline queue, other device).
+        The payments of an invoiced order match its posted invoice: they are never adjusted.
+        """
+        self.ensure_one()
+        return not self._is_payment_edit_blocked() or (
+            not self.account_move and self._is_provider_payment_adjustment(commands)
+        )
+
+    def _check_edit_locked_payments(self, commands):
+        """Prevent the payment commands of an edit from removing a payment locked by
+        `pos.payment._is_edit_locked`, or from moving it to another payment method. Its amount
+        isn't checked, as a terminal adjusts it when a tip is added after the payment.
+        """
+        self.ensure_one()
+        locked_payments = {payment.id: payment for payment in self.payment_ids if payment._is_edit_locked()}
+        for command in commands:
+            if command[0] not in (Command.UPDATE, Command.DELETE, Command.UNLINK) or command[1] not in locked_payments:
+                continue
+            payment = locked_payments[command[1]]
+            vals = command[2] if command[0] == Command.UPDATE else {}
+            if command[0] != Command.UPDATE or vals.get('payment_method_id', payment.payment_method_id.id) != payment.payment_method_id.id:
+                raise UserError(_(
+                    "The payment %(payment)s of the order %(order)s was processed by %(method)s: it can't be removed or changed.",
+                    payment=payment.display_name, order=self.name, method=payment.payment_method_id.name,
+                ))
+
+    @api.depends('state', 'account_move', 'nb_print', 'payment_ids.payment_method_id', 'lines.refund_orderline_ids')
+    def _compute_can_edit_payment(self):
+        for order in self:
+            order.can_edit_payment = order._can_edit_payment()
+
+    @api.model
+    def _map_edits_to_replacement_ids(self, order, field, id_map, inverse_name):
+        """Clean up order dict so it can be written as is on the replacement order.
+        Without this, the PoS would link the records back to the original order,
+        undoing the link to the replacement order set by `_prepare_replacement_data`.
+        """
+        if not order.get(field):
+            return
+        # Commands may be tuples (backend), and their values shared with the caller: copy them.
+        order[field] = commands = [list(command) for command in order[field]]
+        for command in commands:
+            if command[0] in (Command.UPDATE, Command.DELETE, Command.UNLINK):
+                command[1] = id_map.get(command[1], command[1])
+            if len(command) > 2 and isinstance(command[2], dict):
+                command[2] = vals = dict(command[2])
+                vals.pop(inverse_name, None)
+                if command[0] == Command.UPDATE:
+                    vals.pop('uuid', None)
+                if vals.get('combo_parent_id') in id_map:
+                    vals['combo_parent_id'] = id_map[vals['combo_parent_id']]
 
     def _clean_payment_lines(self):
         self.ensure_one()
@@ -326,7 +487,7 @@ class PosOrder(models.Model):
             ]).unlink()
 
     name = fields.Char(string='Order Ref', required=True, readonly=True, copy=False, default='/')
-    date_order = fields.Datetime(string='Date', readonly=True, index=True, default=fields.Datetime.now)
+    date_order = fields.Datetime(string='Date', readonly=True, index=True, default=fields.Datetime.now, copy=False)
     user_id = fields.Many2one(
         comodel_name='res.users', string='Employee',
         help="Employee who uses the cash register.",
@@ -365,6 +526,7 @@ class PosOrder(models.Model):
     general_customer_note = fields.Text(string='General Customer Note')
     internal_note = fields.Text(string='Internal Note')
     nb_print = fields.Integer(string='Number of Print', readonly=True, copy=False, default=0)
+    can_edit_payment = fields.Boolean(compute='_compute_can_edit_payment')
     pos_reference = fields.Char(string='Receipt Number', readonly=True, copy=False, index=True)
     sale_journal = fields.Many2one('account.journal', related='session_id.config_id.journal_id', string='Sales Journal', store=True, readonly=True, ondelete='restrict')
     fiscal_position_id = fields.Many2one(
@@ -589,6 +751,23 @@ class PosOrder(models.Model):
         return values
 
     def write(self, vals):
+        if vals.get('payment_ids'):
+            for order in self.filtered(lambda order: order.state != 'draft'):
+                order._check_edit_locked_payments(vals['payment_ids'])
+                if order.state == 'paid' and not order._accepts_payment_edit(vals['payment_ids']):
+                    raise UserError(_("The payments of the order %s can't be edited anymore.", order.name))
+            if printed_orders := self.filtered(lambda order: order.state == 'paid' and order.nb_print):
+                # A printed receipt can't change: as in the PoS, the order is refunded and the edit is applied on a copy.
+                other_vals = {key: value for key, value in vals.items() if key != 'payment_ids'}
+                for order in printed_orders:
+                    if not order._can_edit_payment():
+                        raise UserError(_("The payments of the order %s can't be edited anymore.", order.name))
+                    _refund_order, replacement_order = order._replace_printed_order(dict(vals))
+                    # The other changes of the write are applied on the copy too, which replaces the order
+                    if other_vals:
+                        replacement_order.write(other_vals)
+                other_orders = self - printed_orders
+                return other_orders.write(vals) if other_orders else True
         for order in self:
             if vals.get('state') and vals['state'] == 'paid' and order.name == '/':
                 session = self.env['pos.session'].browse(vals['session_id']) if not self.session_id and vals.get('session_id') else False
@@ -1016,13 +1195,22 @@ class PosOrder(models.Model):
                 order_ids.append(self._process_order(order, False))
                 _logger.info("PoS synchronisation #%d order %s created pos.order #%d", sync_token, order_log_name, order_ids[-1])
             else:
-                # In theory, this situation is unintended
-                # In practice it can happen when "Tip later" option is used
-                # This will update the order if edited after payent from UI.
-                if existing_order.state == "paid" and not existing_order.nb_print and not existing_order.account_move:
+                if existing_order.state != 'paid' or existing_order.account_move:
+                    _logger.info("PoS synchronisation #%d order %s sync ignored for existing PoS order %s (state: %s)", sync_token, order_log_name, existing_order, existing_order.state)
+                elif order.get('payment_ids') and not existing_order._accepts_payment_edit(order['payment_ids']):
+                    _logger.warning("PoS synchronisation #%d order %s edit ignored, the payments of PoS order %s can't be edited anymore", sync_token, order_log_name, existing_order)
+                # Paid order edited from the PoS (payment edit, tip, customer, ...)
+                elif not (existing_order.nb_print and order.get('payment_ids')):
                     self.process_saved_payments(order, existing_order)
+                    _logger.info("PoS synchronisation #%d order %s updated existing PoS order %s", sync_token, order_log_name, existing_order)
+                elif not existing_order._can_edit_payment():
+                    _logger.warning("PoS synchronisation #%d order %s edit ignored, printed order %s can't be replaced", sync_token, order_log_name, existing_order)
+                else:
+                    refund_order, replacement_order = existing_order._replace_printed_order(order)
+                    # The PoS opens the replacement order, the one with the highest id
+                    order_ids += [refund_order.id, replacement_order.id]
+                    _logger.info("PoS synchronisation #%d order %s printed PoS order %s replaced: refunded by %s, edit applied on %s", sync_token, order_log_name, existing_order, refund_order, replacement_order)
                 order_ids.append(existing_order.id)
-                _logger.info("PoS synchronisation #%d order %s sync ignored for existing PoS order %s (state: %s)", sync_token, order_log_name, existing_order, existing_order.state)
 
         # Sometime pos_orders_ids can be empty.
         pos_order_ids = self.env['pos.order'].browse(order_ids)
@@ -1105,10 +1293,13 @@ class PosOrder(models.Model):
             'attachment_ids': self._add_mail_attachment(self.name, ticket, basic_ticket),
         }
 
-    def _refund(self):
+    def _refund(self, reverse_all_lines=False):
         """ Create a copy of order to refund them.
 
-        return The newly created refund orders.
+        :param bool reverse_all_lines: reverse every line of the orders, their refund lines included,
+            instead of only refunding what is left to refund. Used to cancel a whole order,
+            see `_replace_printed_order`.
+        :return: The newly created refund orders.
         """
         refund_orders = self.env['pos.order']
         for order in self:
@@ -1122,10 +1313,14 @@ class PosOrder(models.Model):
             )
             line_mapping = {}
             for line in order.lines:
-                if line.refunded_qty < line.qty:
+                if reverse_all_lines:
+                    refund_line = line.copy(line._prepare_reversal_data(refund_order))
+                elif line.refunded_qty < line.qty:
                     refund_line = line.copy(line._prepare_refund_data(refund_order))
-                    refund_line._onchange_amount_line_all()
-                    line_mapping[line] = refund_line
+                else:
+                    continue
+                refund_line._onchange_amount_line_all()
+                line_mapping[line] = refund_line
             for line, refund_line in line_mapping.items():
                 if line.combo_parent_id:
                     refund_line.combo_parent_id = line_mapping.get(line.combo_parent_id, False)
