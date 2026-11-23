@@ -89,10 +89,22 @@
                         <group name="negative_cap" id="negative_cap"
                             string="Negative Cap"
                             invisible="requires_allocation == 'no'">
-                            <field name="allows_negative"/>
+                            <field name="allows_negative"
+                                help="Maximum negative balance allowed, in hours"
+                                invisible="request_unit != 'hour'"/>
+                            <field name="allows_negative"
+                                help="Maximum negative balance allowed, in days"
+                                invisible="request_unit == 'hour'"/>
                             <field name="max_allowed_negative"
                                 class="o_hr_narrow_field"
-                                invisible="not allows_negative"
+
+                                help="Maximum negative balance allowed, in hours. Value must be at least 1."
+                                invisible="not allows_negative or request_unit != 'hour'"
+                                required="requires_allocation == 'yes' and allows_negative"/>
+                            <field name="max_allowed_negative"
+                                class="o_hr_narrow_field"
+                                help="Maximum negative balance allowed, in days. Value must be at least 1."
+                                invisible="not allows_negative or request_unit == 'hour'"
                                 required="requires_allocation == 'yes' and allows_negative"/>
                         </group>
                     </group>
