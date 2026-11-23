@@ -18,7 +18,6 @@ class HrEmployee(models.Model):
         readonly=False,
         related='version_id.attendance_manager_id',
         inherited=True,
-        ui_domain="[('share', '=', False), ('company_ids', 'in', company_id)]",
         groups="hr_attendance.group_hr_attendance_own,hr_attendance.group_hr_attendance_officer",
     )
     attendance_ids = fields.One2many(
