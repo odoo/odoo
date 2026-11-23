@@ -114,7 +114,7 @@ class HrWorkEntryType(models.Model):
     # negative time off
     allows_negative = fields.Boolean(string='Allow Negative',
         tracking=True,
-        help="If checked, users request can exceed the allocated days and balance can go in negative.")
+        help="Maximum negative balance allowed, in the unit of this time-off type.")
     max_allowed_negative = fields.Integer(string="Maximum Excess Amount",
         tracking=True,
         help="Define the maximum level of negative days this kind of time off can reach. Value must be at least 1.")
