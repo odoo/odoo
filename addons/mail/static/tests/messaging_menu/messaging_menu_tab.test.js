@@ -289,6 +289,18 @@ test("create new meeting from meeting tab", async () => {
     await waitFor(".o-mail-Meeting:count(1)");
 });
 
+test("channel tab opens the channels in a dialog", async () => {
+    mockService("action", {
+        doAction: (action) =>
+            expect.step(`${action.xml_id} ${action.target} ${action.context.dialog_size}`),
+        loadAction: async (xmlId) => ({ xml_id: xmlId, target: "current" }),
+    });
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await contains("button[title='New channel']:text(Channel):count(1)").click();
+    await expect.waitForSteps(["mail.discuss_channel_action new extra-large"]);
+});
+
 test("join most popular channel from empty channel tab", async () => {
     const pyEnv = await startServer();
     const [partner1, partner2] = pyEnv["res.partner"].create([
