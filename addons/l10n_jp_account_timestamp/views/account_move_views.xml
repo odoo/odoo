@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.l10n_jp_account_timestamp</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_draft']" position="after">
+                <widget name="attach_document" string="Attach Document" action="action_l10n_jp_attach_documents"
+                        invisible="country_code != 'JP' or move_type == 'entry'" groups="account.group_account_invoice"/>
+            </xpath>
+            <xpath expr="//page[@name='other_info']/parent::notebook" position="inside">
+                <page name="l10n_jp_evidence" string="Timestamped Documents" groups="account.group_account_invoice,account.group_account_readonly"
+                      invisible="country_code != 'JP' or not l10n_jp_document_version_ids">
+                    <field name="l10n_jp_document_version_ids" readonly="1">
+                        <list create="0" delete="0" edit="0">
+                            <field name="name"/>
+                            <field name="create_date" string="Uploaded On" optional="hide"/>
+                            <field name="timestamped_at"/>
+                            <field name="previous_version_id" string="Replaces" optional="hide"/>
+                            <field name="state" string="Status" widget="badge"
+                                   decoration-info="state in ('timestamp_queued', 'timestamp_pending')"
+                                   decoration-success="state == 'timestamped'"
+                                   decoration-warning="state == 'reconcile'"
+                                   decoration-danger="state in ('error', 'unverified')"/>
+                            <field name="timestamp_file" string="Timestamped PDF" widget="binary" filename="timestamp_filename" invisible="not timestamp_file"/>
+                            <button name="action_create_replacement" type="object" string="Replace"
+                                    help="Upload a corrected file. This one stays unchanged; the new one is linked to it and timestamped in turn."
+                                    groups="account.group_account_invoice"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
