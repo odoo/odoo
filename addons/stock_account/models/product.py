@@ -702,9 +702,9 @@ class ProductProduct(models.Model):
         fifo_stack = []
         fifo_stack_size = 0
         if lot:
-            fifo_stack_size = lot.product_qty
+            fifo_stack_size = lot.with_context(allowed_company_ids=self.env.company.ids).product_qty
         else:
-            fifo_stack_size = self._with_valuation_context().with_context(to_date=at_date).qty_available
+            fifo_stack_size = self.with_context(allowed_company_ids=self.env.company.ids)._with_valuation_context().with_context(to_date=at_date).qty_available
         fifo_stack_size += stack_size_extra_qty
         if self.uom_id.is_zero(fifo_stack_size):
             return fifo_stack, 0
