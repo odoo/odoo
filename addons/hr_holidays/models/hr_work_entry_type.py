@@ -102,8 +102,16 @@ class HrWorkEntryType(models.Model):
     elligible_for_accrual_rate = fields.Boolean(string='Eligible for Accrual Rate', compute="_compute_eligible_for_accrual_rate", store=True, readonly=False,
         help="If checked, this time type will be taken into account for accruals computation.")
     # negative time off
+<<<<<<< 774e6c713c514d354c66a8c738acf573a1a471b2:addons/hr_holidays/models/hr_work_entry_type.py
     allows_negative = fields.Boolean(string='Allow Negative',
         help="If checked, users request can exceed the allocated days and balance can go in negative.")
+||||||| aca92441745ba17c0f07385921a0a81a607f4711:addons/hr_holidays/models/hr_leave_type.py
+    allows_negative = fields.Boolean(string='Allow Negative Cap',
+        help="If checked, users request can exceed the allocated days and balance can go in negative.")
+=======
+    allows_negative = fields.Boolean(string='Allow Negative Cap',
+        help="Maximum negative balance allowed, in the unit of this time-off type.")
+>>>>>>> 2069606e89651ad730d32082107e9a6fce87f27a:addons/hr_holidays/models/hr_leave_type.py
     max_allowed_negative = fields.Integer(string="Maximum Excess Amount",
         help="Define the maximum level of negative days this kind of time off can reach. Value must be at least 1.")
 
