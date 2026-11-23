@@ -151,7 +151,7 @@ class StockLandedCost(models.Model):
             # We will only create the accounting entry when there are defined lines (the lines will be those linked to products of real_time valuation category).
             cost_vals = {'state': 'done'}
             if move_vals.get("line_ids"):
-                move = move.create(move_vals)
+                move = move.sudo().create(move_vals)
                 cost_vals.update({'account_move_id': move.id})
             cost.write(cost_vals)
             if cost.account_move_id:

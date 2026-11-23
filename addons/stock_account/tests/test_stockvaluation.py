@@ -572,7 +572,7 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual(product2.qty_available, 10)
         self.assertEqual(product2.total_value, 200)
 
-        closing_move = self.env['account.move'].browse(move2.company_id.action_close_stock_valuation()['res_id'])
+        closing_move = self._close(auto_post=False)
         valuation_aml = closing_move.line_ids.filtered(lambda l: l.account_id == self.account_stock_valuation)
         variation_aml = closing_move.line_ids.filtered(lambda l: l.account_id == self.account_stock_variation)
         self.assertRecordValues(
@@ -593,7 +593,7 @@ class TestStockValuation(TestStockValuationCommon):
         product2.invalidate_model()
         product2.standard_price = 20.0
 
-        closing_move = self.env['account.move'].browse(move2.company_id.action_close_stock_valuation()['res_id'])
+        closing_move = self._close(auto_post=False)
         valuation_aml = closing_move.line_ids.filtered(lambda l: l.account_id == self.account_stock_valuation)
         variation_aml = closing_move.line_ids.filtered(lambda l: l.account_id == self.account_stock_variation)
         self.assertRecordValues(
@@ -616,7 +616,7 @@ class TestStockValuation(TestStockValuationCommon):
         product2.invalidate_model()
         product2.standard_price = 20.0
 
-        closing_move = self.env['account.move'].browse(move2.company_id.action_close_stock_valuation()['res_id'])
+        closing_move = self._close(auto_post=False)
         valuation_aml = closing_move.line_ids.filtered(lambda l: l.account_id == self.account_stock_valuation)
         variation_aml = closing_move.line_ids.filtered(lambda l: l.account_id == self.account_stock_variation)
         self.assertRecordValues(
@@ -651,7 +651,7 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual(product.qty_available, 20)
         self.assertEqual(product.total_value, 200)
 
-        closing_move = self.env['account.move'].browse(move1.company_id.action_close_stock_valuation()['res_id'])
+        closing_move = self._close(auto_post=False)
         credit_line = closing_move.line_ids.filtered(lambda l: l.credit > 0)
         self.assertEqual(len(credit_line), 1)
         self.assertEqual(credit_line.debit, 0.0)
@@ -894,11 +894,11 @@ class TestStockValuation(TestStockValuationCommon):
         with freeze_time(today - timedelta(days=2)):
             move_2 = self._make_in_move(product, 1, 10, create_picking=True, owner=self.env.company.partner_id)
 
-        closing_move = self.env['account.move'].browse(move.company_id.action_close_stock_valuation(at_date=Date.to_date(today - timedelta(days=3)))['res_id'])
+        closing_move = self._close(auto_post=False, at_date=Date.to_date(today - timedelta(days=3)))
         self.env.cr.flush()
         closing_move._post()
         self.env.cr.flush()
-        closing_move_2 = self.env['account.move'].browse(move_2.company_id.action_close_stock_valuation(at_date=Date.to_date(today - timedelta(days=1)))['res_id'])
+        closing_move_2 = self._close(auto_post=False, at_date=Date.to_date(today - timedelta(days=1)))
         closing_move_2._post()
 
         self.assertEqual(move.value, 10)
@@ -2741,7 +2741,7 @@ class TestStockValuation(TestStockValuationCommon):
 
         move = self._make_in_move(product, 1, 10, create_picking=True, owner=self.env.company.partner_id)
 
-        closing_move = self.env['account.move'].browse(move.company_id.action_close_stock_valuation()['res_id'])
+        closing_move = self._close(auto_post=False)
         self.assertEqual(move.value, 10)
         self.assertEqual(closing_move.amount_total, 10)
 
@@ -3747,8 +3747,8 @@ class TestStockValuation(TestStockValuationCommon):
 
         # closing amount for self.company should be 20 (value in inventory in
         # self.company) - 10 (amount in stock valuation account in self.company) = 10
-        closing = self.company.with_context(allowed_company_ids=[self.company.id, self.other_company.id]).action_close_stock_valuation()
-        closing_lines = self.env['account.move'].browse(closing['res_id']).line_ids
+        closing = self.company.sudo().with_context(allowed_company_ids=[self.company.id, self.other_company.id]).action_close_stock_valuation()
+        closing_lines = self.env['account.move'].sudo().browse(closing['res_id']).line_ids
         self.assertRecordValues(closing_lines.sorted('debit'), [
             {'account_id': self.product_avco_auto.categ_id.account_stock_variation_id.id, 'debit': 0, 'credit': 10},
             {'account_id': self.product_avco_auto.categ_id.property_stock_valuation_account_id.id, 'debit': 10, 'credit': 0}
@@ -3820,8 +3820,8 @@ class TestStockValuation(TestStockValuationCommon):
         self._make_in_move(self.product_avco_auto, 2, unit_cost=50, company=self.branch)
 
         # generate entry on branch with main comp also selected
-        closing = self.branch.with_context(allowed_company_ids=[self.branch.id, self.company.id]).action_close_stock_valuation()
-        closing_lines = self.env['account.move'].with_context(allowed_company_ids=[self.branch.id, self.company.id]).browse(closing['res_id']).line_ids
+        closing = self.branch.sudo().with_context(allowed_company_ids=[self.branch.id, self.company.id]).action_close_stock_valuation()
+        closing_lines = self.env['account.move'].sudo().with_context(allowed_company_ids=[self.branch.id, self.company.id]).browse(closing['res_id']).line_ids
         self.assertEqual(closing_lines.move_id.company_id.id, self.branch.id)
 
     def test_cron_post_stock_valuation_domain(self):
@@ -3984,7 +3984,7 @@ class TestStockValuation(TestStockValuationCommon):
 
         # generate entry with closing
         prev_moves = self.env['account.move'].search([])
-        self.env['res.company']._cron_post_stock_valuation()
+        self.env['res.company'].sudo()._cron_post_stock_valuation()
         closing_moves = self.env['account.move'].search([]) - prev_moves
         self.assertEqual(len(closing_moves), 1)
         self.assertEqual(closing_moves.company_id.id, self.branch.id)
@@ -4013,7 +4013,7 @@ class TestStockValuation(TestStockValuationCommon):
         self._make_in_move(self.product_standard, 1, unit_cost=30, company=self.other_company)
 
         prev_moves = self.env['account.move'].search([])
-        self.env['res.company']._cron_post_stock_valuation()
+        self.env['res.company'].sudo()._cron_post_stock_valuation()
         closing_moves = self.env['account.move'].search([]) - prev_moves
         closing_move_main = closing_moves.filtered(lambda m: m.company_id == self.env.company)
         closing_move_other = closing_moves.filtered(lambda m: m.company_id == self.other_company)
@@ -4122,7 +4122,7 @@ class TestStockValuation(TestStockValuationCommon):
         journal = self.env['account.journal'].search([('type', '=', 'general'), ('company_id', '=', self.env.company.id)], limit=1)
         counterpart_account = self.env.company.account_journal_suspense_account_id or account_a
 
-        self.env['account.move'].create({
+        self.env['account.move'].sudo().create({
             'journal_id': journal.id,
             'line_ids': [
                 (0, 0, {
