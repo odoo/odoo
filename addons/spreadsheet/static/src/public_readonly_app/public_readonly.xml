@@ -19,7 +19,10 @@
                 <div><t t-out="filter.value"/></div>
             </div>
         </div>
-        <Spreadsheet model="this.model"/>
+        <div t-if="this.state.errorMessage" class="o-public-spreadsheet-error alert alert-danger m-3 align-self-start" role="alert">
+            <t t-esc="this.state.errorMessage"/>
+        </div>
+        <Spreadsheet t-else="" model="this.model"/>
     </t>
 
 </templates>
