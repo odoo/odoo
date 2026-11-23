@@ -1397,7 +1397,161 @@ class ChromeBrowser:
         self._websocket_request('Emulation.setCPUThrottlingRate', params={'rate': factor})
 
     def stop(self):
+<<<<<<< 2028961c4eb39d3ce7a2af9144932eb67eeacd45
         self.cleanup.close()
+||||||| e6163964ea42d1509c7fa8d62d0cce7876c96c43
+        if hasattr(self, 'ws'):
+            try:
+                self._websocket_send('Page.stopScreencast')
+                if screencasts_frames_dir := self.screencasts_frames_dir:
+                    self.screencasts_dir = None
+                    if os.path.isdir(screencasts_frames_dir):
+                        shutil.rmtree(screencasts_frames_dir, ignore_errors=True)
+
+                self._websocket_request('Page.stopLoading')
+                self._websocket_request('Runtime.evaluate', params={'expression': """
+                ('serviceWorker' in navigator) &&
+                    navigator.serviceWorker.getRegistrations().then(
+                        registrations => Promise.all(registrations.map(r => r.unregister()))
+                    )
+                """, 'awaitPromise': True})
+                # wait for the screenshot or whatever
+                wait(self._responses.values(), 10)
+                self._result.cancel()
+
+                self._logger.info("Closing chrome headless with pid %s", self.chrome.pid)
+                try:
+                    self._websocket_request("Browser.close")
+                except CancelledError:
+                    self._logger.info("Chrome closed the devtools connection without answering")
+            except ChromeBrowserException as e:
+                _logger.runbot("WS error during browser shutdown: %s", e)
+                self.chrome_log_level = logging.RUNBOT
+            except Exception:  # noqa: BLE001
+                _logger.warning("Error during browser shutdown", exc_info=True)
+                self.chrome_log_level = logging.RUNBOT
+            self._logger.info("Closing websocket connection")
+            self.ws.close()
+        if self.chrome.poll() is None:
+            self._logger.info("Terminating chrome headless with pid %s", self.chrome.pid)
+            main = psutil.Process(self.chrome.pid)
+            children = main.children(recursive=True)
+            children.insert(0, main)
+            self.chrome.terminate()
+            _, alive = psutil.wait_procs(children, 15)
+            if alive:
+                self._logger.warning(
+                    "Killing chrome descendants-or-self of %s: %d remaining%s",
+                    self.chrome.pid,
+                    len(alive),
+                    "".join(f"\n- {p.name()} ({p.status()})" for p in alive),
+                )
+                for p in alive:
+                    p.kill()
+                psutil.wait_procs(alive, 1)
+                self.chrome_log_level = logging.RUNBOT
+
+        if self.user_data_dir and os.path.isdir(self.user_data_dir) and self.user_data_dir != '/':
+            log = self.read_log()
+            if log:
+                save_test_file(
+                    self.test_case._testMethodName,
+                    log,
+                    prefix='chrome_log_',
+                    extension='txt',
+                    document_type="Chrome Log",
+                    logger=self._logger,
+                    loglevel=self.chrome_log_level,
+                    directory='chrome_logs',
+                )
+            self._logger.info('Removing chrome user profile "%s"', self.user_data_dir)
+            shutil.rmtree(self.user_data_dir, ignore_errors=True)
+
+        # Restore previous signal handler
+        if self.sigxcpu_handler and os.name == 'posix':
+            signal.signal(signal.SIGXCPU, self.sigxcpu_handler)
+=======
+        if hasattr(self, 'ws'):
+            try:
+                self._websocket_send('Page.stopScreencast')
+                if screencasts_frames_dir := self.screencasts_frames_dir:
+                    self.screencasts_dir = None
+                    if os.path.isdir(screencasts_frames_dir):
+                        shutil.rmtree(screencasts_frames_dir, ignore_errors=True)
+
+                self._websocket_request('Page.stopLoading')
+                self._websocket_request('Runtime.evaluate', params={'expression': """
+                ('serviceWorker' in navigator) &&
+                    navigator.serviceWorker.getRegistrations().then(
+                        registrations => Promise.all(registrations.map(r => r.unregister()))
+                    )
+                """, 'awaitPromise': True})
+                # wait for the screenshot or whatever
+                wait(self._responses.values(), 10)
+                self._result.cancel()
+
+                self._logger.info("Closing chrome headless with pid %s", self.chrome.pid)
+                try:
+                    self._websocket_request("Browser.close")
+                except CancelledError:
+                    self._logger.info("Chrome closed the devtools connection without answering")
+            except ChromeBrowserException as e:
+                _logger.runbot("WS error during browser shutdown: %s", e)
+                self.chrome_log_level = logging.RUNBOT
+            except Exception:  # noqa: BLE001
+                _logger.warning("Error during browser shutdown", exc_info=True)
+                self.chrome_log_level = logging.RUNBOT
+            self._logger.info("Closing websocket connection")
+            self.ws.close()
+        if self.chrome.poll() is None:
+            self._logger.info("Terminating chrome headless with pid %s", self.chrome.pid)
+            main = psutil.Process(self.chrome.pid)
+            children = main.children(recursive=True)
+            children.insert(0, main)
+            self.chrome.terminate()
+            _, alive = psutil.wait_procs(children, 15)
+            if alive:
+                self._logger.warning(
+                    "Killing chrome descendants-or-self of %s: %d remaining%s",
+                    self.chrome.pid,
+                    len(alive),
+                    "".join(f"\n- {p.name()} ({p.status()})" for p in alive),
+                )
+                for p in alive:
+                    p.kill()
+                psutil.wait_procs(alive, 1)
+                self.chrome_log_level = logging.RUNBOT
+
+        if self.user_data_dir and os.path.isdir(self.user_data_dir) and self.user_data_dir != '/':
+            log = self.read_log()
+            if log:
+                save_test_file(
+                    self.test_case._testMethodName,
+                    log,
+                    prefix='chrome_log_',
+                    extension='txt',
+                    document_type="Chrome Log",
+                    logger=self._logger,
+                    loglevel=self.chrome_log_level,
+                    directory='chrome_logs',
+                )
+            for dump in pathlib.Path(self.user_data_dir, "crash_dumps").rglob("*.dmp"):
+                save_test_file(
+                    self.test_case._testMethodName,
+                    dump.read_bytes(),
+                    prefix="chrome_crash_",
+                    extension="dmp",
+                    document_type="Chrome crash dump",
+                    logger=self._logger,
+                    directory="chrome_logs",
+                )
+            self._logger.info('Removing chrome user profile "%s"', self.user_data_dir)
+            shutil.rmtree(self.user_data_dir, ignore_errors=True)
+
+        # Restore previous signal handler
+        if self.sigxcpu_handler and os.name == 'posix':
+            signal.signal(signal.SIGXCPU, self.sigxcpu_handler)
+>>>>>>> c81d0aeeb3c975bb37c120e106d7f2a50028a8ab
 
     @property
     def executable(self):
@@ -1413,7 +1567,11 @@ class ChromeBrowser:
             cmd,
             stderr=subprocess.DEVNULL,
             preexec_fn=_preexec,
-            env={**os.environ, 'TMPDIR': self.user_data_dir},
+            env={
+                **os.environ,
+                "BREAKPAD_DUMP_LOCATION": os.path.join(self.user_data_dir, "crash_dumps"),
+                "TMPDIR": self.user_data_dir,
+            },
         )  # noqa: PLW1509
 
         port_file = pathlib.Path(self.user_data_dir, 'DevToolsActivePort')
