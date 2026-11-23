@@ -28,6 +28,7 @@ class ResUsers(models.Model):
     livechat_lang_ids = fields.Many2many(
         "res.lang",
         string="Livechat Languages",
+        context={"active_test": False},
         compute="_compute_livechat_lang_ids",
         inverse="_inverse_livechat_lang_ids",
         store=False,

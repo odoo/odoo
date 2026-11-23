@@ -191,7 +191,7 @@ class ChatbotScriptStep(models.Model):
                 'phone': input_phone,
                 'country_id': country.id,
             }
-            if lang:
+            if lang.active:
                 partner_values['lang'] = lang.code
             partner = self.env['res.partner'].create(partner_values)
         elif not self.env.user._is_public():
@@ -202,7 +202,7 @@ class ChatbotScriptStep(models.Model):
                     update_values['email'] = input_email
                 if input_phone and not partner.phone:
                     update_values['phone'] = input_phone
-                if lang and not partner.lang:
+                if lang.active and not partner.lang:
                     update_values['lang'] = lang.code
                 if country and not partner.country_id:
                     update_values['country_id'] = country.id
