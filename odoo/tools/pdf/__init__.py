@@ -471,14 +471,26 @@ class OdooPdfFileWriter(PdfFileWriter):
         if len(header) == 1:
             # If we found a header, set it back to the new pdf
             self._header = header[0]
-            # Also check the second line. If it is PDF/A, it should be a line starting by % following by four bytes + \n
-            second_line = stream.readlines(1)[0]
-            if second_line.decode('latin-1')[0] == '%' and len(second_line) == 6:
-                self.is_pdfa = True
+        # pypdf writes a binary comment line after the header: check the PDF/A markers instead.
+        self.is_pdfa = self._is_pdfa_document(reader)
         # clone_reader_document_root clones reader._ID since 3.2 (py-pdf/pypdf#1520)
         if not hasattr(self, '_ID'):
             # Look if we have an ID in the incoming stream and use it.
             self._set_id(reader.trailer.get('/ID', None))
+
+    @staticmethod
+    def _is_pdfa_document(reader):
+        try:
+            root = reader.trailer['/Root'].get_object()
+            output_intents = root.get('/OutputIntents')
+            if not output_intents or not any(
+                intent.get_object().get('/S') == '/GTS_PDFA1' for intent in output_intents.get_object()
+            ):
+                return False
+            metadata = root.get('/Metadata')
+            return bool(metadata) and b'pdfaid:part' in metadata.get_object().get_data()
+        except Exception:  # noqa: BLE001
+            return False
 
     def _set_id(self, pdf_id):
         if not pdf_id:
