@@ -723,7 +723,8 @@ class MrpBomLine(models.Model):
     def _compute_child_line_ids(self):
         """ If the BOM line refers to a BOM, return the ids of the child BOM lines """
         for line in self:
-            line.child_line_ids = line.child_bom_id.bom_line_ids.ids or False
+            child_lines = line.child_bom_id.bom_line_ids.filtered(lambda child: not child._skip_bom_line(line.product_id))
+            line.child_line_ids = child_lines.ids or False
 
     @api.constrains('bom_product_template_attribute_value_ids')
     def _check_bom_product_template_attribute_value_ids(self):

@@ -3022,6 +3022,49 @@ class TestBoM(TestMrpCommon):
                 bom_line.product_id = self.product_5
             bom_form.save()
 
+    def test_exploded_bom_lines_apply_on_variants(self):
+        """
+        Check that the exploded BoM lines and the sub-BoM count follow, for each component,
+        only the lines that apply to its variant.
+        """
+        # Sofa BoM
+        # ├── product_1 (applies on red)          has a BoM (product_1 BoM)
+        # │   └── Sofa (blue)                     has a BoM (Sofa BoM)
+        # │       └── product_2 (applies on blue) no BoM
+        # └── product_2 (applies on blue)         no BoM
+        bom_sofa, bom_product_1 = self.env['mrp.bom'].create([{
+            'product_tmpl_id': self.product_template_sofa.id,
+            'bom_line_ids': [
+                Command.create({
+                    'product_id': self.product_1.id,
+                    'bom_product_template_attribute_value_ids': [Command.set(self.product_sofa_red.product_template_attribute_value_ids.ids)]}),
+                Command.create({
+                    'product_id': self.product_2.id,
+                    'bom_product_template_attribute_value_ids': [Command.set(self.product_sofa_blue.product_template_attribute_value_ids.ids)]}),
+            ],
+        }, {
+            'product_tmpl_id': self.product_1.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': self.product_sofa_blue.id})],
+        }])
+
+        action = bom_sofa.action_open_exploded_bom_lines()
+        exploded_lines = self.env['mrp.bom.line'].with_context(action['context']).search(action['domain'])
+        self.assertRecordValues(exploded_lines, [
+            {'product_id': self.product_1.id},
+            {'product_id': self.product_sofa_blue.id},
+            {'product_id': self.product_2.id},
+            {'product_id': self.product_2.id},
+        ])
+        self.assertEqual(bom_sofa.subassembly_count, 2)
+
+        action = bom_product_1.action_open_exploded_bom_lines()
+        exploded_lines = self.env['mrp.bom.line'].with_context(action['context']).search(action['domain'])
+        self.assertRecordValues(exploded_lines, [
+            {'product_id': self.product_sofa_blue.id},
+            {'product_id': self.product_2.id},
+        ])
+        self.assertEqual(bom_product_1.subassembly_count, 1)
+
 
 class TestTourBoM(HttpCase):
     @classmethod
