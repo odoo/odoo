@@ -2071,9 +2071,16 @@ header {
            and above the same elements as the header. */
         z-index: $zindex-website-header;
     }
+    /* Same width as `none`, but `max-width` transitions to and from it. */
+    .o_header_content_width.container-fluid {
+        max-width: 100%;
+    }
     &:not(.o_header_no_transition) {
         .o_main_nav {
             transition: all $-transition-duration, color 0ms;
+        }
+        .o_header_content_width:not(.o_main_nav) {
+            transition: max-width $-transition-duration;
         }
         .navbar-brand {
             transition: margin $-transition-duration, font-size $-transition-duration, opacity $-transition-duration ease-out;
