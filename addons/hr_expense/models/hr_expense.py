@@ -442,7 +442,23 @@ class HrExpense(models.Model):
     @api.depends('quantity', 'price_unit')
     def _compute_total_amount_currency(self):
         for expense in self.filtered('product_has_cost'):
+<<<<<<< 60c44ef3b3207475246cf26e477d0c9aef9d508f
             expense.total_amount_currency = expense.currency_id.round(expense.quantity * expense.price_unit)
+||||||| bd15b671b40b256d0443172ebf58717e7afd7fb4
+            base_line = expense._prepare_base_line_for_taxes_computation(price_unit=expense.price_unit, quantity=expense.quantity)
+            AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
+            AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
+            expense.total_amount_currency = base_line['tax_details']['total_included_currency']
+=======
+            if not expense.company_id:
+                # Prevent error when removing company_id in the interface
+                continue
+
+            base_line = expense._prepare_base_line_for_taxes_computation(price_unit=expense.price_unit, quantity=expense.quantity)
+            AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
+            AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
+            expense.total_amount_currency = base_line['tax_details']['total_included_currency']
+>>>>>>> d017dcee290e1aa8f3c0f69d439f4b9054b2ee03
 
     @api.onchange('total_amount_currency')
     def _inverse_total_amount_currency(self):
