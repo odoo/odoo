@@ -123,6 +123,30 @@ class TestWebsiteSaleProductPage(HttpCase, ProductVariantsCommon, WebsiteSaleCom
             },
         )
 
+    def test_only_reviews_shown_in_product_rating_section(self):
+        product = self.product_template_sofa
+        admin = self.env.ref("base.user_admin")
+        self.env["mail.message"].create({
+            "model": "product.template",
+            "res_id": product.id,
+            "body": "I want to play GTA 6 rn",
+            "author_id": admin.partner_id.id,
+            "message_type": "comment",
+            "subtype_id": self.env.ref("mail.mt_comment").id,
+        })
+
+        admin.write({
+            "password": "password"
+        })
+        self._enable_reviews()
+        self.authenticate(admin.login, "password")
+        review = self._post_review(product, admin).filtered("rating_ids")
+        self.assertEqual(len(review), 1)
+
+        # the review should be the only one in website_message_ids as those are candidates for the product review page
+        self.assertEqual(len(product.website_message_ids), 1)
+        self.assertEqual(product.website_message_ids[0].id, review.id)
+
     def test_product_unpublished_without_category(self):
         """Test that products created from frontend are unpublished without category"""
         self.start_tour("/", 'product_unpublished_without_category', login="admin")
