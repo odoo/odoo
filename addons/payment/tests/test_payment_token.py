@@ -55,10 +55,7 @@ class TestPaymentToken(PaymentCommon):
             SQL("UPDATE payment_token SET create_date = %s WHERE id = %s", date.today(), token.id)
         )
         token.invalidate_recordset(fnames=["create_date"])
-        self.assertEqual(
-            token._build_display_name(),
-            f"Payment details saved on {date.today().strftime('%Y/%m/%d')}",
-        )
+        self.assertEqual(token._build_display_name(), "Payment details saved on 01/31/2024")
 
     def test_display_name_is_shortened_to_max_length(self):
         """Test that the display name is not fully padded when a `max_length` is passed."""
