@@ -168,6 +168,12 @@ export class WebsiteBuilder extends Component {
         await this.editor.shared.operation.next(
             async () => {
                 await this.editor.shared.savePlugin.save();
+                // Without an iframe reload, the editor is about to be reopened.
+                if (reloadIframe) {
+                    await Promise.all(
+                        this.editor.trigger("on_editor_will_close_after_save_handlers")
+                    );
+                }
                 this.props.builderProps.closeEditor(reloadIframe);
             },
             { withLoadingEffect: false, canTimeout: false }
