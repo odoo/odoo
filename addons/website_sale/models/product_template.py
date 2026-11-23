@@ -1631,7 +1631,13 @@ class ProductTemplate(models.Model):
         if query_params:
             url = url._replace(query=urlencode(query_params, doseq=True))
 
+<<<<<<< a8c4dcba06716211bf47e095cb3e01b4f669964b
         return url.geturl()
+||||||| 0856b595c1d80de5ada1b03aa6d20a0be5b8e0ff
+        return url
+=======
+        return self.env["ir.http"]._url_for(url) if request else url
+>>>>>>> efa28bc820eb52ad46a718f045bc762627f7326d
 
     def _can_be_added_to_comparison(self):
         self.ensure_one()
