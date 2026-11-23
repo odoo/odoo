@@ -378,6 +378,21 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
         self.assertEqual(extra_data['time'], '13:16', "13:16 in Brussels, not 11:16 in UTC")
         self.assertEqual(extra_data['preset_time'], '06:15 PM', "18:15 in Brussels, not 16:15 in UTC")
 
+    def test_change_receipt_prints_order_notes(self):
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        order = self._create_receipt_test_order('2026-08-27 11:16:53')
+        order.write({
+            'general_customer_note': 'No onions please',
+            'internal_note': 'VIP table',
+        })
+
+        changes = order._generate_preparation_change_for_categories(set(self.category.ids))
+        receipts = order._generate_preparation_receipt_data(changes)
+
+        self.assertEqual(len(receipts), 1)
+        self.assertEqual(receipts[0]['extra_data']['general_customer_note'], 'No onions please')
+        self.assertEqual(receipts[0]['extra_data']['internal_note'], 'VIP table')
+
     def test_change_receipt_preset_time_dates_the_pickup_only_when_needed(self):
         """
         Mirror of the JS presetDateTime getter: a pickup on the order's own day prints its
