@@ -231,31 +231,39 @@ class HrApplicant(models.Model):
             if not applicant.partner_phone:
                 applicant.partner_phone = applicant.partner_id.phone
 
+    @api.model
+    def _is_internal_contact(self, partner):
+        """ Whether the partner belongs to an internal user, an employee or a company. """
+        if not partner:
+            return False
+        partner_sudo = partner.sudo().with_context(active_test=False)
+        return bool(
+            not partner_sudo.partner_share
+            or partner_sudo.employee_ids
+            or partner_sudo.env['res.company'].search_count(
+                [('partner_id', '=', partner_sudo.commercial_partner_id.id)], limit=1,
+            )
+        )
+
     def _inverse_partner_email(self):
         for applicant in self:
             email_normalized = tools.email_normalize(applicant.email_from or '')
-            if not email_normalized:
+            # the contact may not be the candidate's (agency, forwarder, spoofed sender):
+            # never update it, link the contact of the email instead
+            if not email_normalized or email_normalized == applicant.partner_id.email_normalized:
                 continue
-            if not applicant.partner_id:
-                if not applicant.partner_name:
-                    raise UserError(_("You must define a Contact Name for this applicant."))
-                applicant.partner_id = applicant._partner_find_from_emails_single(
-                    [applicant.email_from], no_create=False,
-                    additional_values={
-                        email_normalized: {
-                            'lang': self.env.lang,
-                            'name': applicant.partner_name,
-                            'phone': applicant.partner_phone,
-                        },
+            if not applicant.partner_name:
+                raise UserError(_("You must define a Contact Name for this applicant."))
+            applicant.partner_id = applicant._partner_find_from_emails_single(
+                [applicant.email_from], no_create=False,
+                additional_values={
+                    email_normalized: {
+                        'lang': self.env.lang,
+                        'name': applicant.partner_name,
+                        'phone': applicant.partner_phone,
                     },
-                )
-                continue
-            if applicant.partner_name and applicant.partner_name != applicant.partner_id.name:
-                applicant.partner_id.name = applicant.partner_name
-            if email_normalized and email_normalized != applicant.partner_id.email:
-                applicant.partner_id.email = applicant.email_from
-            if applicant.partner_phone and applicant.partner_phone != applicant.partner_id.phone:
-                applicant.partner_id.phone = applicant.partner_phone
+                },
+            )
 
     @api.depends("email_normalized", "partner_phone_sanitized", "linkedin_profile")
     def _compute_application_count(self):
@@ -962,11 +970,15 @@ class HrApplicant(models.Model):
             'partner_name': partner_name,
         }
         job_platform = self.env['hr.job.platform'].search([('email', '=', email_from_normalized)], limit=1)
+        # like job platforms, internal contacts only forward applications
+        author = self.env['res.partner'].browse(msg_dict.get('author_id'))
+        is_forwarded = bool(job_platform) or self._is_internal_contact(author)
 
-        if msg_dict.get('from') and not job_platform:
+        if msg_dict.get('from') and not is_forwarded:
+            # the sender can be spoofed: let the email link its contact, without updating it
             defaults['email_from'] = msg_dict.get('from')
-            defaults['partner_id'] = msg_dict.get('author_id', False)
-        if msg_dict.get('email_from') and job_platform:
+            defaults['partner_name'] = partner_name or author.name
+        if msg_dict.get('email_from') and is_forwarded:
             subject_pattern = re.compile(job_platform.regex or '')
             regex_results = re.findall(subject_pattern, msg_dict.get('subject')) + re.findall(subject_pattern, msg_dict.get('body'))
             defaults['partner_name'] = regex_results[0] if regex_results else partner_name
@@ -1017,6 +1029,14 @@ class HrApplicant(models.Model):
                 'name': self.partner_name,
                 'email': self.email_from,
             })
+        elif (
+            self.partner_name and self.partner_name != self.partner_id.name
+            and not self.partner_id.is_company and not self.partner_id.parent_id
+            and not self._is_internal_contact(self.partner_id)
+        ):
+            # the contact becomes the employee's, but the applicant does not update it:
+            # rename it, unless it can't be the candidate's (e.g. an agency, a forwarder)
+            self.partner_id.name = self.partner_name
 
         action = self.env['ir.actions.act_window']._for_xml_id('hr.open_view_employee_list')
         employee_vals = self._get_employee_create_vals()
@@ -1055,7 +1075,7 @@ class HrApplicant(models.Model):
             'private_state_id': address_sudo.state_id.id,
             'private_zip': address_sudo.zip,
             'private_country_id': address_sudo.country_id.id,
-            'private_phone': address_sudo.phone,
+            'private_phone': self.partner_phone or address_sudo.phone,
             'private_email': address_sudo.email,
             'lang': address_sudo.lang,
             'department_id': department_sudo.id,

@@ -3,6 +3,7 @@
 import json
 
 from odoo.addons.hr.tests.common import TestHrCommon
+from odoo.tests.common import new_test_user
 from odoo.tools.misc import file_open
 
 
@@ -138,6 +139,143 @@ class TestRecruitmentProcess(TestHrCommon):
 
         self.assertEqual(applicant2.partner_name, 'John Doe')
         self.assertFalse(applicant2.email_from)
+
+    def test_application_forwarded_by_internal_contact(self):
+        """ Applications forwarded by an internal contact are not linked to it. """
+        user = new_test_user(self.env, login='forwarder', email='forwarder@company.com')
+        employee, former_employee = self.env['hr.employee'].create([
+            {'name': 'Employee', 'work_email': 'employee@company.com'},
+            {'name': 'Former Employee', 'work_email': 'former.employee@company.com', 'active': False},
+        ])
+        self.env.company.email = 'info@company.com'
+        shared_mailbox = self.env['res.partner'].create({
+            'name': 'HR Mailbox',
+            'email': 'hr@company.com',
+            'parent_id': self.env.company.partner_id.id,
+        })
+        candidate = new_test_user(self.env, login='candidate', groups='base.group_portal', email='candidate@example.com')
+        for author, is_forwarded in [
+            (user.partner_id, True),
+            (employee.work_contact_id, True),
+            (former_employee.work_contact_id, True),
+            (self.env.company.partner_id, True),
+            (shared_mailbox, True),
+            (candidate.partner_id, False),
+        ]:
+            with self.subTest(author=author.name):
+                applicant = self.env['hr.applicant'].browse(self.env['mail.thread'].message_process('hr.applicant', f"""\
+MIME-Version: 1.0
+Message-ID: <application-{author.id}@example.com>
+From: {author.email_formatted}
+To: jobs@example.com
+Subject: Fwd: Application of John Doe
+Content-Type: text/plain; charset="UTF-8"
+
+Please find attached the CV of John Doe"""))
+                if is_forwarded:
+                    self.assertFalse(applicant.partner_id)
+                    self.assertFalse(applicant.email_from)
+                else:
+                    self.assertEqual(applicant.partner_id, author)
+
+    def test_application_does_not_update_sender_contact(self):
+        """ The sender of an application is linked to it but, as it can be spoofed, its contact is never updated. """
+        contact = self.env['res.partner'].create({
+            'name': 'Contact',
+            'email': 'contact@example.com',
+            'phone': '+32 470 00 00 00',
+        })
+        for idx, (sender, subject, applicant_name) in enumerate([
+            ('"Spoofed" <contact@example.com>', 'Application', 'Spoofed'),
+            ('contact@example.com', 'Application', 'Contact'),
+            ('contact@example.com', '', 'Contact'),
+        ]):
+            with self.subTest(sender=sender, subject=subject):
+                applicant = self.env['hr.applicant'].browse(self.env['mail.thread'].message_process('hr.applicant', f"""\
+MIME-Version: 1.0
+Message-ID: <application-{idx}@example.com>
+From: {sender}
+To: jobs@example.com
+Subject: {subject}
+Content-Type: text/plain; charset="UTF-8"
+
+Please find attached my CV"""))
+                self.assertRecordValues(applicant, [{
+                    'partner_id': contact.id,
+                    'partner_name': applicant_name,
+                    'email_from': 'contact@example.com',
+                    'partner_phone': '+32 470 00 00 00',
+                }])
+                self.assertRecordValues(contact, [{
+                    'name': 'Contact',
+                    'email': 'contact@example.com',
+                    'phone': '+32 470 00 00 00',
+                }])
+
+    def test_applicant_does_not_update_its_contact(self):
+        """ The contact of an applicant may not be the candidate's (employee, agency, spoofed sender):
+        it is never updated, even by a recruiter, changing the email links the contact of that email instead. """
+        recruiter = new_test_user(self.env, login='recruiter', groups='hr_recruitment.group_hr_recruitment_user')
+        employee = self.env['hr.employee'].create({'name': 'Employee', 'work_email': 'employee@company.com'})
+        agency = self.env['res.partner'].create({
+            'name': 'Agency',
+            'email': 'agency@example.com',
+            'phone': '+32 470 11 11 11',
+        })
+        contacts = employee.work_contact_id | agency
+        for contact in contacts:
+            with self.subTest(contact=contact.name):
+                applicant = self.env['hr.applicant'].create({
+                    'partner_name': contact.name,
+                    'partner_id': contact.id,
+                }).with_user(recruiter)
+
+                applicant.write({'partner_name': 'John Doe', 'partner_phone': '+32 470 00 00 00'})
+                self.assertEqual(applicant.partner_id, contact)
+
+                applicant.email_from = 'john.doe@example.com'
+                self.assertNotEqual(applicant.partner_id, contact)
+                self.assertRecordValues(applicant.partner_id, [{
+                    'name': 'John Doe',
+                    'email': 'john.doe@example.com',
+                    'phone': '+32 470 00 00 00',
+                }])
+
+        self.assertRecordValues(contacts, [
+            {'name': 'Employee', 'email': 'employee@company.com', 'phone': False},
+            {'name': 'Agency', 'email': 'agency@example.com', 'phone': '+32 470 11 11 11'},
+        ])
+
+    def test_hired_applicant_contact(self):
+        """ The contact of a hired applicant becomes the employee's: as the applicant does not update it, it gets
+        the applicant's name then, unless it can't be the candidate's (internal or company contact). """
+        applicant = self.env['hr.applicant'].create({'partner_name': 'Application', 'email_from': 'john.doe@example.com'})
+        contact = applicant.partner_id
+        applicant.write({'partner_name': 'John Doe', 'partner_phone': '+32 470 00 00 00'})
+        applicant.create_employee_from_applicant()
+        self.assertRecordValues(applicant.employee_id, [{
+            'name': 'John Doe',
+            'work_contact_id': contact.id,
+            'private_phone': '+32 470 00 00 00',
+        }])
+        self.assertEqual(contact.name, 'John Doe')
+
+        forwarder = self.env['hr.employee'].create({'name': 'Forwarder', 'work_email': 'forwarder@company.com'})
+        agency = self.env['res.partner'].create({'name': 'Agency', 'email': 'agency@example.com', 'is_company': True})
+        agency_recruiter = self.env['res.partner'].create({
+            'name': 'Agency Recruiter',
+            'email': 'recruiter@agency.example.com',
+            'parent_id': agency.id,
+        })
+        contacts = forwarder.work_contact_id | agency | agency_recruiter
+        for other_contact in contacts:
+            with self.subTest(contact=other_contact.name):
+                applicant = self.env['hr.applicant'].create({'partner_name': 'John Doe', 'partner_id': other_contact.id})
+                applicant.partner_phone = '+32 470 00 00 00'
+                applicant.create_employee_from_applicant()
+                self.assertRecordValues(applicant.employee_id, [{'name': 'John Doe', 'private_phone': '+32 470 00 00 00'}])
+
+        self.assertEqual(contacts.mapped('name'), ['Forwarder', 'Agency', 'Agency Recruiter'])
 
     def test_email_application_multi_company(self):
         """ Make sure that receiving emails for jobs in companies different from self.env.company work. """
