@@ -414,6 +414,8 @@ export class Rtc extends Record {
     /** @type {"granted" | "denied" | "prompt" | undefined} */
     microphonePermission;
     isMicrophonePermissionWarningDismissed = false;
+    /** Whether the "microphone muted by system" warning was dismissed, until the system unmutes it. */
+    isMicrophoneSilentWarningDismissed = false;
     isFullscreenHintDismissed = false;
     /** Whether a media permission dialog is currently shown, it already conveys the permission warning. */
     isCallPermissionDialogOpen = false;
@@ -548,7 +550,11 @@ export class Rtc extends Record {
     }
 
     get showMicrophoneSilentWarning() {
-        return !this.selfSession?.isMute && this.isMicAudioTrackMuted;
+        return (
+            !this.isMicrophoneSilentWarningDismissed &&
+            !this.selfSession?.isMute &&
+            this.isMicAudioTrackMuted
+        );
     }
 
     /** Whether a mounted call view shows the call the user is in. */
@@ -605,6 +611,15 @@ export class Rtc extends Record {
                         type: CROSS_TAB_HOST_MESSAGE.TALK_WHILE_MUTED_SUGGESTION_CHANGE,
                         changes: { showTalkWhileMutedSuggestion },
                     });
+                }
+            },
+            { initialRun: false }
+        );
+        this.onChange(
+            () => [this.isMicAudioTrackMuted],
+            (isMicAudioTrackMuted) => {
+                if (!isMicAudioTrackMuted) {
+                    this.isMicrophoneSilentWarningDismissed = false;
                 }
             },
             { initialRun: false }

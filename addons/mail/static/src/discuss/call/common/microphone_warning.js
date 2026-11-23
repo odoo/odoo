@@ -15,6 +15,8 @@ export class MicrophoneWarning extends Component {
     onClickClose() {
         if (this.rtc.showMicrophonePermissionWarning) {
             this.rtc.isMicrophonePermissionWarningDismissed = true;
+        } else if (this.rtc.showMicrophoneSilentWarning) {
+            this.rtc.isMicrophoneSilentWarningDismissed = true;
         } else if (this.rtc.showPttMutedWarning) {
             this.rtc.isPttMutedWarningDismissed = true;
             this.rtc.showPttMutedWarning = false;
