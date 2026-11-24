@@ -34,7 +34,7 @@ test("slot keys use Latin digits when the UI shows Arabic digits", async () => {
     // 2026-05-19 is a Tuesday, a day with slots for preset "Out"
     // 10:00 local time in UTC+4
     mockDate("2026-05-19 06:00:00", +4);
-    defineParams({ lang: "ar_001" });
+    defineParams({ lang: "ar_001", lang_parameters: { numbering: "arab" } });
     const store = await setupPosEnv();
     const preset = store.models["pos.preset"].get(2);
     expect(luxon.Settings.defaultNumberingSystem).toBe("arab");
