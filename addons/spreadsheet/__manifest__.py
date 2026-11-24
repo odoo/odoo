@@ -33,6 +33,7 @@
         'spreadsheet.public_spreadsheet': [
             ('include', 'web.assets_frontend'),
             ('include', 'spreadsheet.o_spreadsheet_core'),
+            ('include', 'web._assets_core_backend_only'),
             'web/static/src/model/**/*.js',
             'web/static/src/views/**/*.js',
             'web/static/src/search/**/*.js',
