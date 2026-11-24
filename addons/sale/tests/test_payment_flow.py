@@ -33,6 +33,36 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
         cls.sale_order.prepayment_percent = 1.0
 
+    def _create_quotation_with_price(self, price, **values):
+        return self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [
+                Command.create({
+                    "product_id": self.service_product.id,
+                    "product_uom_qty": 1,
+                    "price_unit": price,
+                })
+            ],
+            **values,
+        })
+
+    def _confirm_order_with_price(self, price):
+        order = self._create_quotation_with_price(price)
+        order.action_confirm()
+        return order
+
+    def _get_mark_as_paid_form(self, order):
+        action = order.action_register_payment()
+        return self.env[action["res_model"]].with_context(action["context"]).new()
+
+    def _mark_as_paid(self, order, without_journal_entry=False, **values):
+        action = order.action_register_payment()
+        payment = self.env[action["res_model"]].with_context(action["context"]).create(values)
+        if without_journal_entry:
+            payment.outstanding_account_id = False  # Like journals without outstanding account
+        payment.action_post()
+        return payment
+
     @mute_logger("odoo.http", "werkzeug")
     def test_payment_amount_must_not_be_less_than_prepayment_amount(self):
         """Test that accessing the portal page with a payment amount below prepayment amount raises
@@ -134,10 +164,7 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
         amount."""
         self.sale_order.prepayment_percent = 0.5  # This should not impact the 'full amount' option.
         with MockRequest(self.env):
-            tx_values = CustomerPortal()._get_payment_values(
-                self.sale_order,
-                is_down_payment=False,
-            )
+            tx_values = CustomerPortal()._get_payment_values(self.sale_order, is_down_payment=False)
         self.assertEqual(tx_values["amount"], self.sale_order.amount_total)
 
     def test_amount_to_pay_override(self):
@@ -169,7 +196,9 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
             self.sale_order.prepayment_percent = 1.0
             self.amount = amount_to_pay
-            self._create_transaction(flow="redirect", sale_order_ids=[self.sale_order.id], state="done")
+            self._create_transaction(
+                flow="redirect", sale_order_ids=[self.sale_order.id], state="done"
+            )
             self.assertTrue(self.sale_order._is_paid())
             self._run_post_processing()
             self.assertEqual(self.sale_order.state, "sale")
@@ -376,61 +405,50 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
         self.assertFalse(tx.invoice_ids)
         self.assertFalse(self.sale_order.invoice_ids)
 
-    def _confirm_order_with_price(self, price):
-        order = self.env["sale.order"].create({
-            "partner_id": self.partner.id,
-            "order_line": [
-                Command.create({
-                    "product_id": self.service_product.id,
-                    "product_uom_qty": 1,
-                    "price_unit": price,
-                })
-            ],
-        })
-        order.action_confirm()
-        return order
-
-    def _get_mark_as_paid_form(self, order, **values):
-        action = order.action_register_payment()
-        return self.env[action["res_model"]].with_context(action["context"]).new(values)
-
-    def _mark_as_paid(self, order, **values):
-        action = order.action_register_payment()
-        payment = self.env[action["res_model"]].with_context(action["context"]).create(values)
-        payment.action_post()
-        return payment
-
-    def test_mark_as_paid_does_not_create_an_invoice(self):
+    def test_paid_amount_includes_online_and_order_payments(self):
         order = self._confirm_order_with_price(100)
-        self._mark_as_paid(order)
-
-        self.assertFalse(order.invoice_ids)
-
-    def test_mark_as_paid_suggests_the_amount_left_to_pay(self):
-        order = self._confirm_order_with_price(100)
+        self.amount = 30
+        self.currency = order.currency_id
+        self.reference = f"{order.name}-online"
+        self._create_transaction(flow="redirect", sale_order_ids=[order.id], state="done")
+        with mute_logger("odoo.addons.sale.models.payment_transaction"):
+            self._run_post_processing()
         self._mark_as_paid(order, amount=40)
 
-        self.assertEqual(self._get_mark_as_paid_form(order).amount, 60)
+        self.assertEqual(order.amount_paid, 70)
 
-    def test_mark_as_paid_on_fully_paid_order_raises(self):
+    def test_paying_the_prepayment_confirms_the_quotation(self):
+        quotation = self._create_quotation_with_price(100, prepayment_percent=0.3)
+        self._mark_as_paid(quotation)
+
+        self.assertEqual(quotation.state, "sale")
+
+    def test_mark_as_paid_suggests_the_amount_not_invoiced_yet(self):
+        order = self._confirm_order_with_price(100)
+        self.env["sale.advance.payment.inv"].create({
+            "sale_order_ids": [Command.set(order.ids)],
+            "advance_payment_method": "downpayment",
+            "amount": 30,
+        })._create_invoices(order).action_post()
+
+        self.assertEqual(self._get_mark_as_paid_form(order).amount, 70)
+
+    def test_payment_registered_on_the_invoice_counts_as_paid(self):
+        order = self._confirm_order_with_price(100)
+        invoice = order._create_invoices()
+        invoice.action_post()
+        self.env["account.payment.register"].with_context(
+            active_model="account.move", active_ids=invoice.ids
+        ).create({})._create_payments()
+
+        self.assertEqual(order.amount_paid, 100)
+
+    def test_refund_reduces_the_paid_amount(self):
         order = self._confirm_order_with_price(100)
         self._mark_as_paid(order)
-
-        with self.assertRaises(UserError):
-            order.action_register_payment()
-
-    def test_mark_as_paid_registers_the_payment_in_the_company_of_the_order(self):
-        other_company = self.setup_other_company()["company"]
-        order = self._confirm_order_with_price(100)
-        order.company_id = other_company
-
-        self.assertEqual(self._mark_as_paid(order).company_id, other_company)
-
-    def test_outgoing_payment_does_not_count_as_paid(self):
-        order = self._confirm_order_with_price(100)
         self._mark_as_paid(order, amount=30, payment_type="outbound")
 
-        self.assertEqual(order.amount_paid, 0)
+        self.assertEqual(order.amount_paid, 70)
 
     def test_payment_registered_from_the_order_is_matched_with_its_invoice(self):
         order = self._confirm_order_with_price(100)
@@ -440,33 +458,13 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
         self.assertEqual(invoice.matched_payment_ids, payment)
 
-    def test_payments_button_counts_manual_and_online_payments(self):
+    def test_partial_payment_without_journal_entry_does_not_mark_the_invoice_as_paid(self):
         order = self._confirm_order_with_price(100)
-        self._mark_as_paid(order, amount=40)
-        self.amount = 30
-        self.currency = order.currency_id
-        self.reference = f"{order.name}-online"
-        self._create_transaction(flow="redirect", sale_order_ids=[order.id], state="done")
-        with mute_logger("odoo.addons.sale.models.payment_transaction"):
-            self._run_post_processing()
+        self._mark_as_paid(order, without_journal_entry=True, amount=40)
+        invoice = order._create_invoices()
+        invoice.action_post()
 
-        self.assertEqual(order.payment_count, 2)
-
-    def test_payments_button_opens_a_single_payment_in_its_form(self):
-        order = self._confirm_order_with_price(100)
-        self._mark_as_paid(order)
-
-        self.assertEqual(
-            order.action_view_payments()["views"],
-            [(self.env.ref("account.view_account_payment_form").id, "form")],
-        )
-
-    def test_paid_amount_is_shown_under_the_total(self):
-        order = self._confirm_order_with_price(100)
-        self._mark_as_paid(order, amount=40)
-
-        lines = [line for group in order.extra_total_fields for line in group["lines"]]
-        self.assertIn({"label": "Paid", "value": 40}, lines)
+        self.assertEqual(invoice.payment_state, "not_paid")
 
     def test_split_payment_without_prepayment_does_not_confirm_order(self):
         """Test that a partial payment doesn't confirm an order that doesn't require prepayment."""

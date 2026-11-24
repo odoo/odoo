@@ -13,8 +13,8 @@ import { SaleOrder } from "./mock_server/mock_models/sale_order";
 
 defineSaleModels();
 
-async function openCollectPayment({ isInvoicingUser }) {
-    SaleOrder._records = [{ id: 1, name: "S00001", state: "sale" }];
+async function openCollectPayment({ isInvoicingUser, state = "sale" }) {
+    SaleOrder._records = [{ id: 1, name: "S00001", state }];
     onRpc("has_group", () => isInvoicingUser);
     await mountView({
         type: "form",
@@ -39,8 +39,15 @@ test("mark as paid opens the payment of the order", async () => {
     expect.verifySteps([["action_register_payment", 1]]);
 });
 
+test("mark as paid is offered on quotations", async () => {
+    await openCollectPayment({ isInvoicingUser: true, state: "draft" });
+
+    expect(".o_menu_item:contains(Mark as Paid)").toHaveCount(1);
+});
+
 test("mark as paid is hidden from users without invoicing rights", async () => {
     await openCollectPayment({ isInvoicingUser: false });
 
+    expect(".o_menu_item:contains(Payment Link)").toHaveCount(1);
     expect(".o_menu_item:contains(Mark as Paid)").toHaveCount(0);
 });
