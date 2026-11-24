@@ -17,7 +17,6 @@ import { useMaybePlugin } from "@mail/utils/common/hooks";
 
 export const threadActionsRegistry = registry.category("mail.thread/actions");
 
-/** @typedef {import("@odoo/owl").Component} Component */
 /** @typedef {import("models").Thread} Thread */
 /**
  * @typedef {Object} ThreadActionSpecificParams
@@ -48,11 +47,10 @@ export function describeThreadActionGroup(id, definition) {
 
 registerThreadAction("fold-chat-window", {
     availableOffline: true,
-    condition: ({ ancestors, owner }) =>
-        ancestors.inChatWindow && !owner.isDiscussSidebarChannelActions,
+    condition: ({ ancestors }) => ancestors.inChatWindow && !ancestors.inMessagingMenu,
     icon: "remove",
     name: _t("Fold"),
-    onSelected: ({ owner }) => owner.toggleFold(),
+    onSelected: ({ channel }) => channel.chatWindow.fold(),
     sequence: 99,
     sequenceQuick: 20,
 });
@@ -67,16 +65,15 @@ registerThreadAction("rename-thread", {
 });
 registerThreadAction("close", {
     availableOffline: true,
-    condition: ({ ancestors, owner }) =>
-        ancestors.inChatWindow && !owner.isDiscussSidebarChannelActions,
+    condition: ({ ancestors }) => ancestors.inChatWindow && !ancestors.inMessagingMenu,
     icon: "close_small",
     name: _t("Close Chat Window (ESC)"),
-    onSelected: ({ owner }) => owner.close(),
+    onSelected: ({ channel }) => channel.chatWindow.requestClose(),
     sequence: 100,
     sequenceQuick: 10,
 });
 registerThreadAction("search-messages", {
-    condition: ({ owner, channel }) => channel && !owner.isDiscussSidebarChannelActions,
+    condition: ({ ancestors, channel }) => channel && !ancestors.inMessagingMenu,
     hotkey: "f",
     icon: "search",
     name: ({ action }) => (action.isActive ? _t("Close Search") : _t("Search Messages")),
@@ -84,8 +81,8 @@ registerThreadAction("search-messages", {
         component: SearchMessagesPanel,
         props: ({ thread }) => ({ thread }),
     },
-    sequence: ({ owner }) => (owner.isDiscussContent ? 1 : 20),
-    sequenceGroup: ({ owner }) => (owner.isDiscussContent ? 10 : 20),
+    sequence: ({ ancestors }) => (ancestors.inDiscussContent ? 1 : 20),
+    sequenceGroup: ({ ancestors }) => (ancestors.inDiscussContent ? 10 : 20),
 });
 registerThreadAction("meeting-chat", {
     availableOffline: true,
