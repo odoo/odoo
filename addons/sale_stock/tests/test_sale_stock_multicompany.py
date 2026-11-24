@@ -386,3 +386,13 @@ class TestSaleStockMultiCompany(TestSaleCommon, ValuationReconciliationTestCommo
         shipment_a.move_ids.quantity = 5.0
         shipment_a.with_company(company_a).button_validate()
         self.assertEqual(so.order_line.qty_delivered, 0.0)
+
+        receipt_b = so.picking_ids.filtered(lambda p: p.picking_type_id == wh_b.in_type_id)
+        receipt_b.move_ids.quantity = 5.0
+        receipt_b.with_company(company_b).button_validate()
+        self.assertEqual(so.order_line.qty_delivered, 0.0)
+
+        delivery = so.picking_ids.filtered(lambda p: p.picking_type_id == wh_b.out_type_id)
+        delivery.move_ids.quantity = 5.0
+        delivery.with_company(company_b).button_validate()
+        self.assertEqual(so.order_line.qty_delivered, 5.0)
