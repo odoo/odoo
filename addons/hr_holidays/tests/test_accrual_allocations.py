@@ -860,6 +860,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             ],
             'work_entry_type_id': cls.work_entry_type.id,
         })
+<<<<<<< b9591aefb6a6146617599b9aba8a5db39168db8f
         cls.work_entry_type_absence_half_day_day = _create_work_entry_type(work_entry_type_by_signature, {
             'name': 'Paid Time Off 2',
             'code': 'Paid Time Off 2',
@@ -867,6 +868,75 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             'count_as': 'absence',
             'request_unit': 'half_day',
             'unit_of_measure': 'day',
+||||||| a4b6d17d39da05b56e8fbbaf2a9dfb2c9f42fd42
+        with freeze_time("2023-04-26"):
+            allocation = self._create_form_test_accrual_allocation(self.work_entry_type, '2023-04-26', self.employee_emp, accrual_plan, creator_user=self.user_hrmanager_id)
+            allocation.action_approve()
+        self.assertEqual(allocation.number_of_days, 1, "Should accrue 1 day, at the start of the period.")
+
+        with freeze_time("2023-07-05"):
+            allocation._update_accrual()
+        self.assertEqual(allocation.number_of_days, 10, "Should accrue 10 days, days received, but not over limit.")
+
+        # first wednesday at the second level
+        with freeze_time("2023-08-02"):
+            allocation._update_accrual()
+        self.assertEqual(allocation.number_of_days, 5, "Should accrue 5 days, after level transfer 10 are cut to 5")
+
+    def test_accrual_carryover_at_allocation(self):
+        accrual_plan = self.env['hr.leave.accrual.plan'].create({
+            'name': 'Accrual Plan For Test',
+            'accrued_gain_time': 'start',
+            'can_be_carryover': True,
+            'carryover_date': 'allocation',
+            'level_ids': [(0, 0, {
+                'added_value_type': 'day',
+                'milestone_date': 'creation',
+                'start_type': 'day',
+                'added_value': 1,
+                'frequency': 'monthly',
+                'first_day': 27,
+                'cap_accrued_time': False,
+                'action_with_unused_accruals': 'lost',
+            })],
+=======
+        with freeze_time("2023-04-26"):
+            allocation = self._create_form_test_accrual_allocation(self.work_entry_type, '2023-04-26', self.employee_emp, accrual_plan, creator_user=self.user_hrmanager_id)
+            allocation.action_approve()
+        self.assertEqual(allocation.number_of_days, 1, "Should accrue 1 day, at the start of the period.")
+
+        with freeze_time("2023-07-05"):
+            allocation._update_accrual()
+        self.assertEqual(allocation.number_of_days, 10, "Should accrue 10 days, days received, but not over limit.")
+
+        # first wednesday at the second level
+        with freeze_time("2023-08-02"):
+            allocation._update_accrual()
+        self.assertEqual(allocation.number_of_days, 5, "Should accrue 5 days, after level transfer 10 are cut to 5")
+
+        # Middle of accrual period
+        accrual_plan.level_ids[1].cap_accrued_time = False
+        with freeze_time("2023-08-04"):
+            allocation._process_accrual_plans()
+        self.assertEqual(allocation.number_of_days, 5, "Should not add or deduct days when date has not reached nextcall.")
+
+    def test_accrual_carryover_at_allocation(self):
+        accrual_plan = self.env['hr.leave.accrual.plan'].create({
+            'name': 'Accrual Plan For Test',
+            'accrued_gain_time': 'start',
+            'can_be_carryover': True,
+            'carryover_date': 'allocation',
+            'level_ids': [(0, 0, {
+                'added_value_type': 'day',
+                'milestone_date': 'creation',
+                'start_type': 'day',
+                'added_value': 1,
+                'frequency': 'monthly',
+                'first_day': 27,
+                'cap_accrued_time': False,
+                'action_with_unused_accruals': 'lost',
+            })],
+>>>>>>> 522bc6b84e84733068f2ef941d7c354a48ea500a
         })
         cls.work_entry_type_accrual_non_elligible_absence_day_day = _create_work_entry_type(work_entry_type_by_signature, {
             'name': 'Paid Time Off 2',
