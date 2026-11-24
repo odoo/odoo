@@ -1,3 +1,5 @@
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
+
 import { OverlayPlugin } from "@web/core/overlay/overlay_plugin";
 import { Component, Plugin, types, usePlugin, useProps, xml } from "@odoo/owl";
 import { useOwnDebugContext } from "@web/core/debug/debug_context";
@@ -18,8 +20,10 @@ class OverlayWrapper extends Component {
     props = useProps({
         component: types.any(),
         componentProps: types.object(),
+        pipWindow: types.any(),
     });
     setup() {
+        useAncestors({ inPip: { window: this.props.pipWindow } });
         this.overlay = usePlugin(OverlayPlugin);
         useOwnDebugContext();
     }
@@ -186,7 +190,7 @@ export class PopoutManager {
         });
         this.#root = this.#createRoot(OverlayWrapper, {
             env: rootEnv,
-            props: { component, componentProps: props },
+            props: { component, componentProps: props, pipWindow: externalWindow },
         });
         this.#root.mount(externalWindow.document.body);
         this.#registerWindow(externalWindow);

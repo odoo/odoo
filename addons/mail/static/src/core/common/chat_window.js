@@ -209,18 +209,12 @@ export class ChatWindow extends Component {
 
     onClickHeader(ev) {
         if (
+            this.state.actionsMenuOpened ||
             this.ui.isSmall() ||
             this.editingName() ||
             this.props.chatWindow.actionsDisabled ||
             isEventHandled(ev, "Action.onSelected")
         ) {
-            return;
-        }
-        this.toggleFold();
-    }
-
-    toggleFold() {
-        if (this.state.actionsMenuOpened) {
             return;
         }
         this.props.chatWindow.fold();
@@ -239,8 +233,7 @@ export class ChatWindow extends Component {
         this.editingName.set(false);
     }
 
-    async onActionsMenuStateChanged(isOpen) {
-        // await new Promise(setTimeout); // wait for bubbling header
+    onActionsMenuStateChanged(isOpen) {
         this.state.actionsMenuOpened = isOpen;
     }
     get showBlankBeforeComposerHiddenText() {
