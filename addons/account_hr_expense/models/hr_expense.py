@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command, api, fields, models
-from odoo.exceptions import RedirectWarning, UserError, ValidationError
+from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from odoo.tools import clean_context, float_round
 
 
@@ -375,7 +375,17 @@ class HrExpense(models.Model):
         if vals.get('marked_as_paid') and not self.env.su:
             raise UserError(self.env._("Expense can't be manually marked as paid without an accounting entry."))
 
+        if not self.env.su and 'account_move_id' in vals:
+            raise AccessError(self.env._("You cannot edit the security fields of an expense manually"))
+
         return super().write(vals)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        expenses = super().create(vals_list)
+        if not self.env.su and expenses.filtered('account_move_id'):
+            raise AccessError(self.env._("You cannot edit the security fields of an expense manually"))
+        return expenses
 
     # --------------------------------------------
     # Mail Thread
