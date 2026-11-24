@@ -49,10 +49,18 @@
             max-width: max-content;
         }
 
+        /* Use the accent color for links. The default link color has a bad contrast on the dark background. */
+        a, .btn-link {
+            color: var(--o-we-ace-accent-color);
+
+            &:hover {
+                color: hsl(from var(--o-we-ace-accent-color) h s calc(l + var(--o-bs-link-shade-percentage)));
+            }
+        }
+
         .o_resource_editor_modified_by {
             margin-left: calc(var(--o-bs-grid-gutter-width) / 4);
             vertical-align: baseline;
-            color: var(--o-we-ace-accent-color);
         }
     }
 
