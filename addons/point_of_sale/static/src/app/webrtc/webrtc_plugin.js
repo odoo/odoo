@@ -1,0 +1,811 @@
+import { Plugin, onWillDestroy, signal, useListener, usePlugin } from "@odoo/owl";
+import { BusPlugin } from "@bus/services/bus_plugin";
+import { services } from "@web/core/services";
+import { session } from "@web/session";
+import { uuidv4 } from "@point_of_sale/utils";
+import { WebRtcRetries } from "@point_of_sale/app/webrtc/webrtc_retry";
+import { WebRtcAnnouncer } from "@point_of_sale/app/webrtc/webrtc_announcer";
+import { WebRtcLogger } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
+import { WebRtcPeer } from "@point_of_sale/app/webrtc/webrtc_peer";
+import { WebRtcSignaling } from "@point_of_sale/app/webrtc/webrtc_signaling";
+
+// Timeouts
+const ATTEMPT_TIMEOUT = 15000;
+const RESTART_DELAY = 5000;
+
+// Local storage
+const ENABLED_KEY = "point_of_sale.webrtc_enabled";
+
+/**
+ * Peer-to-peer connections (WebRTC data channels) between the devices of a
+ * PoS config, the server only relaying the signaling on the bus.
+ * Flows and edge cases: https://drive.google.com/file/d/1oOsk3Ntvg2agq1es6q8xlqVrJdNOBOZS/view?usp=sharing
+ */
+export class WebRtcPlugin extends Plugin {
+    bus = usePlugin(BusPlugin);
+    logger = new WebRtcLogger();
+    peerStates = signal.Map(new Map());
+
+    setup() {
+        this.id = this.generateId();
+        this.configId = null;
+        this.stopped = false;
+        /** @type {Map<string, WebRtcPeer>} */
+        this.peers = new Map();
+        this.lastAttempt = 0;
+        this.retries = new WebRtcRetries();
+
+        this.signaling = new WebRtcSignaling({
+            bus: this.bus,
+            logger: this.logger,
+            getId: () => this.id,
+            onSignal: (message) => this.onSignal(message),
+        });
+        this.announcer = new WebRtcAnnouncer({
+            signal: (message) => this.signal(message),
+            logger: this.logger,
+        });
+
+        useListener(window, "pagehide", () => this.stop("pagehide"));
+        useListener(window, "pageshow", ({ persisted }) => persisted && this.resume());
+        useListener(document, "visibilitychange", () => this.onVisibilityChange());
+        useListener(this.bus, "BUS:DISCONNECT", () => this.announcer.onBusDisconnected());
+        useListener(this.bus, "BUS:RECONNECT", () => this.onBusConnected());
+        useListener(this.bus, "BUS:CONNECT", () => this.onBusConnected());
+        onWillDestroy(() => this.stop("destroyed"));
+    }
+
+    /**
+     * Joins the devices of the config: listens to its signaling messages and
+     * announces this device. Does nothing if WebRTC isn't enabled on this
+     * device or not supported by the browser.
+     *
+     * @param {Object} params
+     * @param {number} params.configId
+     */
+    start({ configId }) {
+        if (!this.isEnabled()) {
+            this.logger.log("lifecycle", "WebRTC disabled on this device");
+            return;
+        }
+        if (!window.RTCPeerConnection) {
+            this.logger.log("lifecycle", "WebRTC not supported by this browser");
+            return;
+        }
+        this.configId = configId;
+
+        // Subscribe to the signaling channel for this config.
+        this.signaling.start(configId);
+
+        // Try to announce this device to the other peers.
+        this.announcer.tryAnnounce();
+    }
+
+    /**
+     * Whether WebRTC is enabled on this device (off by default).
+     *
+     * @returns {boolean}
+     */
+    isEnabled() {
+        return localStorage.getItem(ENABLED_KEY) === "1";
+    }
+
+    /**
+     * Enables or disables WebRTC on this device, from the next page load.
+     *
+     * @param {boolean} enabled
+     */
+    setEnabled(enabled) {
+        if (enabled) {
+            localStorage.setItem(ENABLED_KEY, "1");
+        } else {
+            localStorage.removeItem(ENABLED_KEY);
+        }
+    }
+
+    /**
+     * Whether this device joined the devices of its config.
+     *
+     * @returns {boolean}
+     */
+    get isStarted() {
+        return Boolean(this.configId);
+    }
+
+    /**
+     * A new id for this device. It ends with the tag of the session, so that
+     * the server rejects messages sent with this id from another session.
+     *
+     * @returns {string}
+     */
+    generateId() {
+        return `${uuidv4()}.${session.pos_webrtc_tag}`;
+    }
+
+    /**
+     * Joins again with a new id when the page comes back from the
+     * back/forward cache, as leaving it closed the connections.
+     */
+    resume() {
+        if (!this.configId) {
+            return;
+        }
+        this.stopped = false;
+        // The other devices would ignore an announce from the old id.
+        this.id = this.generateId();
+        this.logger.log(
+            "lifecycle",
+            `restored from the back/forward cache, new id ${this.logger.shortId(this.id)}`
+        );
+        this.announcer.tryAnnounce();
+    }
+
+    /**
+     * Announces this device again when its page is shown: while hidden (e.g.
+     * a frozen background tab), the other devices may have given up on it.
+     */
+    onVisibilityChange() {
+        if (!this.configId || this.stopped || document.visibilityState !== "visible") {
+            return;
+        }
+        this.logger.log("lifecycle", "page visible again");
+        this.announcer.tryAnnounce();
+    }
+
+    /**
+     * The network is back: announces again if needed, forgets the devices
+     * given up, and restarts the broken connections.
+     */
+    onBusConnected() {
+        if (!this.configId || this.stopped) {
+            return;
+        }
+        this.announcer.onBusConnected();
+        for (const [peerId, retry] of this.retries) {
+            if (!retry.exhausted) {
+                continue;
+            }
+            if (retry.timer.isPending) {
+                // An attempt started after giving up keeps its timeout.
+                retry.failures = 0;
+            } else {
+                this.resetRetries(peerId);
+            }
+        }
+        for (const [peerId, peer] of this.peers) {
+            if (["disconnected", "failed"].includes(peer.pc.connectionState)) {
+                this.restart(peerId);
+            }
+        }
+    }
+
+    /**
+     * Leaves the network: says bye to the connected devices and closes all
+     * the connections. Called when the page is hidden or the PoS destroyed.
+     *
+     * @param {string} reason - logged
+     */
+    stop(reason) {
+        this.stopped = true;
+        this.logger.log("lifecycle", `stopped: ${reason}`);
+        this.announcer.stop();
+        for (const peerId of this.retries.keys()) {
+            this.resetRetries(peerId);
+        }
+        for (const [peerId, peer] of this.peers) {
+            if (peer.isOpen) {
+                peer.sendBye();
+            }
+            this.closePeer(peerId, "stopped");
+        }
+    }
+
+    /**
+     * Sends `message` ({ type, ... }) to every device with an open channel.
+     *
+     * @param {Object} message
+     */
+    broadcast(message) {
+        const description = this.logger.describeMessage(message);
+        for (const [peerId, peer] of this.peers) {
+            if (!peer.isOpen) {
+                const channel = peer.channel;
+                const state = channel ? `channel ${channel.readyState}` : "no channel";
+                const to = this.logger.shortId(peerId);
+                this.logger.log("message", `not sent ${description} to ${to}: ${state}`, peerId);
+                continue;
+            }
+            peer.send(message);
+        }
+    }
+
+    // ----- Signaling ----- //
+
+    /**
+     * Sends a signaling message to the other devices through the server.
+     * Rejects if the server can't be reached.
+     *
+     * @param {Object} message - { type, to?, ... }, without `from`
+     * @returns {Promise<void>}
+     */
+    signal(message) {
+        return this.signaling.send(message);
+    }
+
+    /**
+     * Handles a signaling message for this device.
+     *
+     * @param {Object} message - { type, from, to?, ... }
+     */
+    onSignal(message) {
+        if (this.stopped) {
+            return;
+        }
+        switch (message.type) {
+            case "announce":
+                return this.onAnnounce(message);
+            case "offer":
+                return this.onOffer(message);
+            case "answer":
+                return this.onAnswer(message);
+            case "candidate":
+                return this.onCandidates(message);
+        }
+    }
+
+    /**
+     * Another device is here: the smaller id sends the offer, the bigger one
+     * announces itself back so that the newcomer does it. A device already
+     * connected asks for a new connection only if it lost it.
+     *
+     * @param {Object} message
+     * @param {string} message.from
+     * @param {string} [message.to] - set if only for this device
+     */
+    onAnnounce({ from, to }) {
+        const peer = this.peers.get(from);
+        const pc = peer?.pc;
+        if (pc && to && this.id < from && peer.wasConnected) {
+            // The other device lost the connection: a restart can't work.
+            this.logger.log("peer", "the other device lost the connection", from);
+            this.resetRetries(from);
+            this.connect(from);
+            return;
+        }
+        if (pc) {
+            // Keep the existing connection, ignore this announce.
+            const reason = `existing connection (${pc.connectionState})`;
+            const text = `ignored announce from ${this.logger.shortId(from)}: ${reason}`;
+            this.logger.log("signal", text, from);
+            return;
+        }
+
+        // Smaller id: send the offer. A directed announce is a retry, keep its failures.
+        if (this.id < from) {
+            if (!to) {
+                this.resetRetries(from);
+            }
+            this.connect(from);
+        }
+
+        // The newcomer has the smaller id: it sends the offer.
+        else if (!to) {
+            this.resetRetries(from);
+            this.announceTo(from);
+        }
+    }
+
+    /**
+     * Asks `peerId` (smaller id) to send an offer; retried if none comes in time.
+     *
+     * @param {string} peerId
+     */
+    announceTo(peerId) {
+        this.setAttemptTimeout(peerId, "no offer");
+        this.signal({ type: "announce", to: peerId }).catch((error) =>
+            this.logger.logError("Failed to announce", error, peerId)
+        );
+    }
+
+    /**
+     * Opens a new connection to `peerId` by sending it an offer.
+     * Only the smaller id of the pair calls it.
+     *
+     * @param {string} peerId
+     * @returns {Promise<void>}
+     */
+    async connect(peerId) {
+        this.closePeer(peerId, "replaced");
+        this.logger.log("peer", "creating offer", peerId);
+        this.setAttemptTimeout(peerId, "no answer");
+        let peer = null;
+        try {
+            const attempt = ++this.lastAttempt;
+            peer = this.createPeer(peerId, attempt);
+            const sdp = await peer.createOffer();
+            if (peer.closed) {
+                return;
+            }
+            await this.signal({ type: "offer", to: peerId, attempt, sdp });
+            peer.trickle.start();
+        } catch (error) {
+            if (peer?.closed) {
+                return;
+            }
+            this.logger.logError("Failed to send the offer", error, peerId);
+            this.closeAndRetry(peerId, "offer failed");
+        }
+    }
+
+    /**
+     * Answers the offer of `from`, closing any previous connection to it,
+     * unless the offer restarts it.
+     *
+     * @param {Object} message
+     * @param {string} message.from
+     * @param {number} message.attempt - number of the offer
+     * @param {boolean} [message.restart] - restarts ICE on the connection
+     * @param {RTCSessionDescriptionInit} message.sdp
+     * @returns {Promise<void>}
+     */
+    async onOffer({ from, attempt, restart, sdp }) {
+        if (restart) {
+            return this.onRestartOffer({ from, attempt, sdp });
+        }
+        this.retries.get(from)?.timer.clear();
+        this.closePeer(from, "replaced");
+        this.logger.log("peer", "creating answer", from);
+        let peer = null;
+        try {
+            peer = this.createPeer(from, attempt);
+            const answer = await peer.createAnswer(sdp);
+            if (peer.closed) {
+                return;
+            }
+            // Before sending: the other device may connect before the request returns.
+            this.setAttemptTimeout(from, "not connected");
+            await this.signal({ type: "answer", to: from, attempt, sdp: answer });
+            peer.trickle.start();
+        } catch (error) {
+            if (peer?.closed) {
+                return;
+            }
+            this.logger.logError("Failed to send the answer", error, from);
+            // Else the next announce of the other device would be ignored.
+            this.retries.get(from)?.timer.clear();
+            this.closePeer(from, "answer failed");
+        }
+    }
+
+    /**
+     * Applies the answer of `from` to the current offer, then waits for the
+     * connection. Ignored if it answers another offer; retried if invalid.
+     *
+     * @param {Object} message
+     * @param {string} message.from
+     * @param {number} message.attempt - number of the offer it answers
+     * @param {RTCSessionDescriptionInit} message.sdp
+     * @returns {Promise<void>}
+     */
+    async onAnswer({ from, attempt, sdp }) {
+        const peer = this.peers.get(from);
+        const pc = peer?.pc;
+        let reason = null;
+        if (!pc) {
+            reason = "no connection";
+        } else if (attempt !== peer.attempt) {
+            reason = `old attempt (${attempt}, current ${peer.attempt})`;
+        } else if (pc.signalingState !== "have-local-offer") {
+            reason = `no offer pending (${pc.signalingState})`;
+        } else if (peer.answeredAttempt === attempt) {
+            reason = "already answered";
+        }
+        if (reason) {
+            this.logger.log(
+                "signal",
+                `ignored answer from ${this.logger.shortId(from)}: ${reason}`,
+                from
+            );
+            return;
+        }
+        // Once connected, the answers are only for restarts.
+        const isRestart = peer.wasConnected;
+        peer.answeredAttempt = attempt;
+        if (isRestart) {
+            // The heartbeat closes it if it doesn't come back.
+            peer.iceRestart.retry.timer.clear();
+        } else {
+            this.setAttemptTimeout(from, "not connected");
+        }
+        try {
+            await peer.applyAnswer(sdp);
+            // The state may not change if the connection still worked.
+            if (isRestart && !peer.closed && peer.attempt === attempt) {
+                peer.iceRestart.inProgress = false;
+            }
+        } catch (error) {
+            if (!peer.closed) {
+                this.logger.logError("Failed to apply the answer", error, from);
+                this.closeAndRetry(from, "invalid answer");
+            }
+        }
+    }
+
+    /**
+     * Adds the network candidates of `from` to the current connection.
+     * Ignored if they are for another attempt.
+     *
+     * @param {Object} message
+     * @param {string} message.from
+     * @param {number} message.attempt - number of the offer they are for
+     * @param {RTCIceCandidateInit[]} message.candidates
+     */
+    onCandidates({ from, attempt, candidates }) {
+        const peer = this.peers.get(from);
+        let reason = null;
+        if (!peer) {
+            reason = "no connection";
+        } else if (attempt !== peer.attempt) {
+            reason = `old attempt (${attempt}, current ${peer.attempt})`;
+        }
+        if (reason) {
+            this.logger.log(
+                "signal",
+                `ignored candidates from ${this.logger.shortId(from)}: ${reason}`,
+                from
+            );
+            return;
+        }
+        peer.addCandidates(candidates);
+    }
+
+    /**
+     * Sends network candidates of `peer` to the other device. A failure is
+     * only logged: the attempt times out.
+     *
+     * @param {WebRtcPeer} peer
+     * @param {RTCIceCandidateInit[]} candidates
+     */
+    sendCandidates(peer, candidates) {
+        const message = { type: "candidate", to: peer.id, attempt: peer.attempt, candidates };
+        this.signal(message).catch((error) => {
+            if (!peer.closed) {
+                this.logger.logError("Failed to send candidates", error, peer.id);
+            }
+        });
+    }
+
+    // ----- ICE restart ----- //
+
+    /**
+     * Whether this device restarts the connection to `peerId` when it breaks:
+     * it was connected, and this device sends the offers (smaller id).
+     *
+     * @param {string} peerId
+     * @returns {boolean}
+     */
+    canRestart(peerId) {
+        return this.id < peerId && Boolean(this.peers.get(peerId)?.wasConnected);
+    }
+
+    /**
+     * Restarts ICE on the connection to `peerId`, keeping its data channel.
+     * Only the smaller id calls it, once at a time.
+     *
+     * @param {string} peerId
+     * @returns {Promise<void>}
+     */
+    async restart(peerId) {
+        const peer = this.peers.get(peerId);
+        if (!peer || peer.iceRestart.inProgress || !this.canRestart(peerId)) {
+            return;
+        }
+        peer.iceRestart.timer.clear();
+        peer.iceRestart.inProgress = true;
+        const attempt = ++this.lastAttempt;
+        peer.attempt = attempt;
+        this.logger.log("peer", `restarting (attempt ${attempt})`, peerId);
+        // Restarts again if no answer comes in time.
+        peer.iceRestart.retry.timer.set(RESTART_DELAY, () => this.restartAgain(peerId));
+        // Replaced by another restart or connection meanwhile: stop there.
+        const isStale = () => peer.closed || peer.attempt !== attempt;
+        try {
+            const sdp = await peer.createRestartOffer();
+            if (isStale()) {
+                return;
+            }
+            await this.signal({ type: "offer", to: peerId, attempt, restart: true, sdp });
+            if (!isStale()) {
+                peer.trickle.start();
+            }
+        } catch (error) {
+            if (isStale()) {
+                return;
+            }
+            this.logger.logError("Failed to send the restart offer", error, peerId);
+            const delay = peer.iceRestart.retry.fail();
+            if (delay === null) {
+                // The heartbeat closes it if it doesn't come back.
+                const failures = peer.iceRestart.retry.failures;
+                this.logger.log("peer", `gave up restarting after ${failures} attempts`, peerId);
+                peer.iceRestart.retry.reset();
+                peer.iceRestart.inProgress = false;
+                return;
+            }
+            this.logger.log("peer", `restarting again in ${delay / 1000} s`, peerId);
+            peer.iceRestart.retry.timer.set(delay, () => this.restartAgain(peerId));
+        }
+    }
+
+    /**
+     * Replaces the restart in progress: its offer failed or got no answer.
+     *
+     * @param {string} peerId
+     */
+    restartAgain(peerId) {
+        const peer = this.peers.get(peerId);
+        if (!peer) {
+            return;
+        }
+        peer.iceRestart.inProgress = false;
+        this.restart(peerId);
+    }
+
+    /**
+     * Answers the restart offer of `from`, keeping the data channel. Without
+     * a connection, asks `from` for a new one. Ignored if older than the
+     * current attempt.
+     *
+     * @param {Object} message
+     * @param {string} message.from
+     * @param {number} message.attempt - number of the restart offer
+     * @param {RTCSessionDescriptionInit} message.sdp
+     * @returns {Promise<void>}
+     */
+    async onRestartOffer({ from, attempt, sdp }) {
+        const peer = this.peers.get(from);
+        if (!peer) {
+            const text = `ignored restart offer from ${this.logger.shortId(from)}: no connection`;
+            this.logger.log("signal", text, from);
+            this.announceTo(from);
+            return;
+        }
+        if (attempt < peer.attempt) {
+            const text = `ignored restart offer from ${this.logger.shortId(
+                from
+            )}: old attempt ${attempt}`;
+            this.logger.log("signal", text, from);
+            return;
+        }
+        peer.attempt = attempt;
+        this.logger.log("peer", `answering the restart (attempt ${attempt})`, from);
+        // Replaced by a newer offer or connection meanwhile: stop there.
+        const isStale = () => peer.closed || peer.attempt !== attempt;
+        let answer = null;
+        try {
+            await peer.applyRestartOffer(sdp);
+            if (isStale()) {
+                return;
+            }
+            answer = await peer.createRestartAnswer(isStale);
+            if (!answer) {
+                return;
+            }
+        } catch (error) {
+            if (isStale()) {
+                return;
+            }
+            this.logger.logError("Failed to answer the restart", error, from);
+            this.closeAndRetry(from, "restart failed");
+            return;
+        }
+
+        try {
+            await this.signal({ type: "answer", to: from, attempt, sdp: answer });
+        } catch (error) {
+            // Keep the connection: the other device restarts again without an answer.
+            if (!isStale()) {
+                this.logger.logError("Failed to send the restart answer", error, from);
+            }
+            return;
+        }
+        if (!isStale()) {
+            peer.trickle.start();
+        }
+    }
+
+    // ----- Retries ----- //
+
+    /**
+     * Gives up the attempt to connect to `peerId`, and tries again later,
+     * unless it was the last attempt.
+     *
+     * @param {string} peerId
+     * @param {string} reason - logged
+     */
+    closeAndRetry(peerId, reason) {
+        this.closePeer(peerId, reason);
+        const retry = this.retries.getOrCreate(peerId);
+        const delay = retry.fail();
+        if (delay === null) {
+            // Keep the count: no more retries until it announces itself to all.
+            this.logger.log("peer", `gave up after ${retry.failures} attempts`, peerId);
+            retry.timer.clear();
+            this.peerStates().delete(peerId);
+            return;
+        }
+        this.logger.log("peer", `${reason}, retrying in ${delay / 1000} s`, peerId);
+        this.peerStates().set(peerId, "reconnecting");
+        retry.timer.set(delay, () => this.retry(peerId));
+    }
+
+    /**
+     * Fails the attempt to connect to `peerId` (closed and retried) if the
+     * current step isn't done within `ATTEMPT_TIMEOUT`.
+     *
+     * @param {string} peerId
+     * @param {string} reason - logged if it times out
+     */
+    setAttemptTimeout(peerId, reason) {
+        this.retries
+            .getOrCreate(peerId)
+            .timer.set(ATTEMPT_TIMEOUT, () => this.closeAndRetry(peerId, reason));
+    }
+
+    /**
+     * Tries again to connect to `peerId`, from the side that starts it: an
+     * offer from the smaller id, an announce from the bigger one.
+     *
+     * @param {string} peerId
+     */
+    retry(peerId) {
+        if (this.id < peerId) {
+            this.connect(peerId);
+        } else {
+            this.announceTo(peerId);
+        }
+    }
+
+    /**
+     * Forgets the attempts to connect to `peerId`: it is connected, gone, or
+     * announced itself again.
+     *
+     * @param {string} peerId
+     */
+    resetRetries(peerId) {
+        this.retries.forget(peerId);
+        // No more "reconnecting" for a device without a connection.
+        if (!this.peers.has(peerId)) {
+            this.peerStates().delete(peerId);
+        }
+    }
+
+    // ----- Peers ----- //
+
+    /**
+     * Creates the connection to `peerId`, wired to the plugin, and makes it
+     * the current one.
+     *
+     * @param {string} peerId
+     * @param {number} attempt - number of the offer
+     * @returns {WebRtcPeer}
+     */
+    createPeer(peerId, attempt) {
+        const peer = new WebRtcPeer({
+            id: peerId,
+            attempt,
+            logger: this.logger,
+            onStateChange: (state) => this.onPeerStateChange(peerId, state),
+            onOpen: () => this.onPeerOpen(peer),
+            onMessage: (message) => this.onPeerMessage(peerId, message),
+            onBroken: (reason) => this.closeAndRetry(peerId, reason),
+            onCandidates: (candidates) => this.sendCandidates(peer, candidates),
+        });
+        this.peers.set(peerId, peer);
+        this.peerStates().set(peerId, peer.pc.connectionState);
+        return peer;
+    }
+
+    /**
+     * Follows the state of the connection to `peerId`: resets the retries
+     * once connected with an open channel, restarts or retries it when it
+     * breaks.
+     *
+     * @param {string} peerId
+     * @param {RTCPeerConnectionState} state
+     */
+    onPeerStateChange(peerId, state) {
+        this.peerStates().set(peerId, state);
+        this.logger.log("state", state, peerId);
+        const peer = this.peers.get(peerId);
+        if (state !== "disconnected") {
+            peer.iceRestart.timer.clear();
+        }
+        if (state === "connected") {
+            peer.wasConnected = true;
+            peer.iceRestart.onConnected();
+            if (peer.isOpen) {
+                this.resetRetries(peerId);
+            }
+        }
+        if (
+            state === "disconnected" &&
+            this.canRestart(peerId) &&
+            !peer.iceRestart.timer.isPending
+        ) {
+            peer.iceRestart.timer.set(RESTART_DELAY, () => this.restart(peerId));
+        } else if (state === "failed") {
+            if (this.canRestart(peerId)) {
+                this.restart(peerId);
+            } else if (!peer.wasConnected) {
+                this.closeAndRetry(peerId, "failed");
+            }
+            // Else wait for the other device to restart it.
+        }
+    }
+
+    /**
+     * Called when the data channel of `peer` opens.
+     *
+     * @param {WebRtcPeer} peer
+     */
+    onPeerOpen(peer) {
+        this.resetRetries(peer.id);
+    }
+
+    /**
+     * Handles a message received from `peerId` on the data channel.
+     *
+     * @param {string} peerId
+     * @param {Object} message - valid, heartbeat excluded
+     */
+    onPeerMessage(peerId, message) {
+        const from = this.logger.shortId(peerId);
+        switch (message.type) {
+            case "bye":
+                this.closePeer(peerId, "left");
+                this.resetRetries(peerId);
+                return;
+            case "text":
+                this.logger.log(
+                    "message",
+                    `received ${this.logger.describeMessage(message)} from ${from}`,
+                    peerId
+                );
+                return;
+            default:
+                this.logger.log(
+                    "message",
+                    `ignored message of type "${message.type}" from ${from}`,
+                    peerId
+                );
+        }
+    }
+
+    /**
+     * Closes the connection to `peerId`, if any, and forgets it. Doesn't
+     * touch the retries.
+     *
+     * @param {string} peerId
+     * @param {string} reason - logged
+     */
+    closePeer(peerId, reason) {
+        const peer = this.peers.get(peerId);
+        if (!peer) {
+            return;
+        }
+        this.logger.log("peer", `closed: ${reason}`, peerId);
+        this.peers.delete(peerId);
+        this.peerStates().delete(peerId);
+        peer.close();
+    }
+}
+
+services.add(WebRtcPlugin);
+
+/**
+ * @returns {WebRtcPlugin}
+ */
+export function useWebRtc() {
+    return usePlugin(WebRtcPlugin);
+}
