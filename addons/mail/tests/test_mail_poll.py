@@ -4,6 +4,7 @@ from datetime import timedelta
 from pprint import pformat
 
 from odoo.addons.mail.tests.common import MailCommon
+from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.tests.common import HttpCase, JsonRpcException, RecordCapturer, new_test_user, tagged
 
@@ -282,6 +283,21 @@ class TestMailPoll(MailCommon, HttpCase):
         self.env["mail.poll"]._end_expired_polls()
         self.assertTrue(poll.end_message_id)
         self.assertFalse(poll.winning_option_id)
+
+    def test_employee_cannot_create_poll_through_message_post(self):
+        with self.assertRaisesRegex(AccessError, r"\(mail\.poll\)"):
+            self.test_record.with_user(self.user_employee).message_post(
+                body="",
+                message_type="comment",
+                started_poll_ids=[Command.create({
+                    "option_ids": [
+                        Command.create({"option_label": "Yes"}),
+                        Command.create({"option_label": "No"}),
+                    ],
+                    "poll_question": "Lunch?",
+                })],
+                subtype_xmlid="mail.mt_comment",
+            )
 
     def test_message_post_ignores_poll_values_from_client_context(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
