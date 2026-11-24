@@ -224,6 +224,8 @@ This module provides the core of the Odoo Web Client.
             ('remove', 'web/static/src/core/debug/debug_menu.js'),
             ('remove', 'web/static/src/core/**/*.dark.css'),
             ('remove', 'web/static/src/core/emoji_picker/emoji_data.js'),
+            ('remove', 'web/static/src/core/emoji_picker/emoji_picker.*'),
+            ('remove', 'web/static/src/core/emoji_picker/frequent_emoji_plugin.js'),
             # backend only components, not used by the public pages
             ('remove', 'web/static/src/core/barcode/**/*'),
             ('remove', 'web/static/src/core/domain_selector/**/*'),

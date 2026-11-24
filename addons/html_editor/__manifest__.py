@@ -97,6 +97,9 @@ This addon provides an extensible, maintainable editor.
             'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'html_editor.assets_editor'),
+            'web/static/src/core/emoji_picker/emoji_picker.*',
+            'web/static/src/core/emoji_picker/frequent_emoji_plugin.js',
+            ('remove', 'web/static/src/core/emoji_picker/*.dark.css'),
             # html_editor.assets_readonly
             ('remove', 'html_editor/static/src/components/html_viewer/**/*'),
             ('remove', 'html_editor/static/src/local_overlay_container.*'),
