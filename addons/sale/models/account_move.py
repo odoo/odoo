@@ -163,16 +163,6 @@ class AccountMove(models.Model):
             payments = invoice.mapped("transaction_ids.payment_id").filtered(
                 lambda x: x.state in ("paid", "reconciled")
             )
-            if invoice.move_type == "out_invoice":
-                order_payments = invoice.line_ids.sale_line_ids.order_id.payment_ids.filtered(
-                    lambda payment: (
-                        payment.payment_type == "inbound"
-                        and payment.state == "paid"
-                        and not payment.invoice_ids
-                    )
-                )
-                invoice.matched_payment_ids |= order_payments
-                payments |= order_payments
             move_lines = payments.move_id.line_ids.filtered(
                 lambda line: (
                     line.account_type in ("asset_receivable", "liability_payable")
@@ -181,7 +171,104 @@ class AccountMove(models.Model):
             )
             for line in move_lines:
                 invoice.js_assign_outstanding_line(line.id)
+        posted._reconcile_order_payments()
         return posted
+
+    def _get_amounts_received(self):
+        """Return the money received on the invoice as (payment, amount) pairs."""
+        self.ensure_one()
+        amounts_received = [
+            (payment, min(self._get_total_of_payments(payment), self.amount_total))
+            for payment in self.matched_payment_ids
+            if not payment.move_id and payment.state in ("paid", "reconciled")
+        ]
+        amount_awaiting_bank = sum(amount for _payment, amount in amounts_received)
+        for _partial, amount, line in self._get_reconciled_invoices_partials()[0]:
+            if payment := line.move_id.origin_payment_id:
+                amounts_received.append((payment, amount))
+            elif line.move_id.statement_line_id:
+                # The statement of a payment without journal entry is not additional money
+                already_counted = min(amount, amount_awaiting_bank)
+                amount_awaiting_bank -= already_counted
+                if amount > already_counted:
+                    amounts_received.append((self.env["account.payment"], amount - already_counted))
+        return amounts_received
+
+    def _get_total_of_payments(self, payments):
+        self.ensure_one()
+        return sum(
+            payment.currency_id._convert(
+                payment.amount, self.currency_id, self.company_id, payment.date
+            )
+            for payment in payments
+        )
+
+    def _reconcile_order_payments(self):
+        for invoice in self.filtered(lambda move: move.move_type == "out_invoice").sorted("id"):
+            # The payment of a transaction is created after its invoice, and pays it
+            pending_amount = sum(
+                invoice.transaction_ids.filtered(
+                    lambda tx: tx.state == "done" and not tx.payment_id
+                ).mapped("amount")
+            )
+            amount_left = invoice._get_amount_left_to_pay()
+            if invoice.currency_id.compare_amounts(pending_amount, amount_left) >= 0:
+                continue
+            orders = invoice.line_ids.sale_line_ids.order_id
+            # The invoice isn't linked to the online transactions paid without journal entry
+            payments = (orders.payment_ids | orders.transaction_ids.payment_id).filtered(
+                lambda payment: (
+                    payment.payment_type == "inbound" and payment.state in ("paid", "reconciled")
+                )
+            )
+            invoice._reconcile_payment_entries(payments)
+            invoice._link_payments_without_entry(payments)
+
+    def _get_amount_left_to_pay(self):
+        """Return the residual, minus the linked payments without journal entry as they don't
+        lower it yet."""
+        self.ensure_one()
+        linked_payments = self.matched_payment_ids.filtered(
+            lambda payment: not payment.move_id and payment.state == "paid"
+        )
+        return self.amount_residual - self._get_total_of_payments(linked_payments)
+
+    def _reconcile_payment_entries(self, payments):
+        self.ensure_one()
+        receivable_accounts = self.line_ids.filtered(
+            lambda line: line.account_type == "asset_receivable"
+        ).account_id
+        payment_lines = payments.move_id.line_ids.filtered(
+            lambda line: line.account_id in receivable_accounts and not line.reconciled
+        )
+        for line in payment_lines:
+            if self.currency_id.compare_amounts(self._get_amount_left_to_pay(), 0) <= 0:
+                break
+            self.js_assign_outstanding_line(line.id)
+
+    def _link_payments_without_entry(self, payments):
+        """Link the payments without journal entry only if they cover the amount left to pay, as
+        linking one marks the whole invoice as paid."""
+        self.ensure_one()
+        payments_without_entry = payments.filtered(
+            lambda payment: (
+                not payment.move_id
+                and not payment.invoice_ids.filtered(lambda move: move.state != "cancel")
+            )
+        )
+        refunds = payments_without_entry.payment_transaction_id.child_transaction_ids.filtered(
+            lambda tx: tx.operation == "refund" and tx.state == "done"
+        )
+        amount_without_entry = (
+            self._get_total_of_payments(payments_without_entry)
+            + sum(refunds.mapped("amount"))  # Refund amounts are negative
+        )
+        amount_left = self._get_amount_left_to_pay()
+        if (
+            self.currency_id.compare_amounts(amount_left, 0) > 0
+            and self.currency_id.compare_amounts(amount_without_entry, amount_left) >= 0
+        ):
+            self.matched_payment_ids |= payments_without_entry
 
     def _invoice_paid_hook(self):
         res = super()._invoice_paid_hook()
