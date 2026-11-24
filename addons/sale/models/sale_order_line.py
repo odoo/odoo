@@ -1303,6 +1303,26 @@ class SaleOrderLine(models.Model):
         invoiced_qties = defaultdict(float)
         for line in self:
             invoice_lines = line._get_invoice_lines()
+<<<<<<< 6e81340f00ffa5b9bf1fff8028dd666c4f379d70
+||||||| 6a6d1c84b364fb72e5f602dfe6e495fa6bae8ee5
+            if line.is_downpayment:
+                if not line.currency_id.is_zero(sum(invoice_lines.filtered(lambda l: l.move_id.state != 'cancel' or l.move_id.payment_state == 'invoicing_legacy').mapped('balance'))):
+                    invoiced_qties[line] = 1
+                    line.qty_invoiced = 1
+                else:
+                    invoiced_qties[line] = 0
+                    line.qty_invoiced = 0
+                continue
+=======
+            if line.is_downpayment:
+                if not line.currency_id.is_zero(sum(invoice_lines.filtered(lambda l: l.move_id.state != 'cancel' or l.move_id.payment_state == 'invoicing_legacy').mapped('amount_currency'))):
+                    invoiced_qties[line] = 1
+                    line.qty_invoiced = 1
+                else:
+                    invoiced_qties[line] = 0
+                    line.qty_invoiced = 0
+                continue
+>>>>>>> f22f70bcf6af04dacca778ede9839101e41d1acd
             for invoice_line in invoice_lines:
                 if (
                     invoice_line.move_id.state != "cancel"
