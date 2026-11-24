@@ -612,7 +612,7 @@ class Website(Home):
             - 'fuzzy_search': search term used instead of requested search
         """
         order = self._get_search_order(order)
-        options = options or {}
+        options = dict(options or {}, rankByRelevance=True)
         results_count, search_results, fuzzy_term = request.website._search_with_fuzzy(search_type, term, limit, order, options)
         if not results_count:
             return {

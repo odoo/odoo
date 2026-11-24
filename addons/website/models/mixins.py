@@ -724,16 +724,50 @@ class WebsiteSearchableMixin(models.AbstractModel):
         raise NotImplementedError()
 
     @api.model
+    def _search_get_relevance_order(self, search_detail, search, table):
+        model = self.sudo() if search_detail.get('requires_sudo') else self
+        fields = search_detail['search_fields']
+        extra = search_detail.get('search_extra')
+        search_terms = search.split()
+        order_parts = []
+        if model._rec_name and model._rec_name in fields:
+            escaped_search = escape_psql(" ".join(search_terms))
+            exact_sql = Domain(model._rec_name, '=ilike', escaped_search).optimize_full(model)._to_sql(table)
+            prefix_sql = Domain(model._rec_name, '=ilike', f'{escaped_search}%').optimize_full(model)._to_sql(table)
+            order_parts.append(SQL(
+                "(CASE WHEN (%s) THEN 0 WHEN (%s) THEN 1 ELSE 2 END)",
+                exact_sql, prefix_sql,
+            ))
+        if len(search_terms) > 1:
+            case_parts = []
+            for search_term in search_terms:
+                subdomains = [Domain(field, 'ilike', escape_psql(search_term)) for field in fields]
+                if extra:
+                    subdomains.append(extra(self.env, escape_psql(search_term)))
+                term_sql = Domain.OR(subdomains).optimize_full(model)._to_sql(table)
+                case_parts.append(SQL("(CASE WHEN (%s) THEN 1 ELSE 0 END)", term_sql))
+            order_parts.append(SQL("(%s) DESC", SQL(" + ").join(case_parts)))
+        return SQL(", ").join(order_parts) if order_parts else None
+
+    @api.model
     def _search_fetch(self, search_detail, search, limit, order):
         fields = search_detail['search_fields']
         base_domain = search_detail['base_domain']
         domain = self._search_build_domain(base_domain, search, fields, search_detail.get('search_extra'))
         model = self.sudo() if search_detail.get('requires_sudo') else self
-        results = model.search(
-            domain,
-            limit=limit,
-            order=search_detail.get('order', order)
-        )
+        effective_order = search_detail.get('order', order)
+
+        if search and search.split() and search_detail.get('rank_by_relevance'):
+            query = model._search(domain, limit=limit, order=effective_order)
+            relevance_order = model._search_get_relevance_order(search_detail, search, query.table)
+            query.order = SQL(", ").join(filter(None, [relevance_order, query.order]))
+            results = model.browse(query)
+        else:
+            results = model.search(
+                domain,
+                limit=limit,
+                order=effective_order,
+            )
         count = model.search_count(domain) if limit and limit == len(results) else len(results)
         return results, count
 
