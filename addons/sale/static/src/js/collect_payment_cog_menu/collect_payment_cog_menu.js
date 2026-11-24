@@ -9,12 +9,6 @@ import { ACTIONS_GROUP_NUMBER } from "@web/search/action_menus/action_menus";
 
 const cogMenuRegistry = registry.category("cogMenu");
 
-/**
- * 'Collect Payment' Menu
- *
- * This menu offers the payment link on quotations, and both the payment link and the payment
- * registration on confirmed orders.
- */
 export class CollectPaymentCogMenu extends Component {
     static template = "sale.CollectPaymentCogMenu";
     static components = { Dropdown, DropdownItem };
@@ -22,8 +16,12 @@ export class CollectPaymentCogMenu extends Component {
     setup() {
         this.action = useService("action");
         onWillStart(async () => {
-            this.canRegisterPayment = await user.hasGroup("account.group_account_invoice");
+            this.isInvoicingUser = await user.hasGroup("account.group_account_invoice");
         });
+    }
+
+    canRegisterPayment() {
+        return this.isInvoicingUser;
     }
 
     async openPaymentLinkWizard() {

@@ -42,5 +42,6 @@ test("mark as paid opens the payment of the order", async () => {
 test("mark as paid is hidden from users without invoicing rights", async () => {
     await openCollectPayment({ isInvoicingUser: false });
 
+    expect(".o_menu_item:contains(Payment Link)").toHaveCount(1);
     expect(".o_menu_item:contains(Mark as Paid)").toHaveCount(0);
 });
