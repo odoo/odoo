@@ -20,11 +20,7 @@ class TestPosDiscountReport(TestPosReportCommon):
         config.open_ui()
         session = config.current_session_id
         # A 10% global discount on a chair of 100 with 10% tax, the customer pays 99.
-        # The UI helper stores positive subtotals, so the discount line amounts are given as the POS sends them.
-        order = self._create_report_order([
-            (chair, 1),
-            {'product': discount_product, 'quantity': 1, 'price_subtotal': -10, 'price_subtotal_incl': -11},
-        ], session=session)
+        order = self._create_report_order([(chair, 1), (discount_product, 1)], session=session)
         self.assertEqual(order.amount_total, 99)
 
         session.close_session_from_ui()
