@@ -23,7 +23,7 @@
         'web.assets_backend': [
             'l10n_pt/static/src/helpers/*.js',
         ],
-        'web.assets_frontend': [
+        'web.assets_tests': [
             'l10n_pt/static/src/helpers/*.js',
         ],
     },

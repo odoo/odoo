@@ -19,7 +19,7 @@ A tax defined as python code consists of two snippets of python code which are e
         'web.assets_backend': [
             'account_tax_python/static/src/helpers/*.js',
         ],
-        'web.assets_frontend': [
+        'web.assets_tests': [
             'account_tax_python/static/src/helpers/*.js',
         ],
     },

@@ -20,7 +20,7 @@
             'l10n_account_withholding_tax/static/src/helpers/*.js',
             'l10n_account_withholding_tax/static/src/components/**/*'
         ],
-        'web.assets_frontend': [
+        'web.assets_tests': [
             'l10n_account_withholding_tax/static/src/helpers/*.js',
         ],
     },

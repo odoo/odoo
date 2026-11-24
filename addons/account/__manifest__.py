@@ -133,11 +133,13 @@ You could use this simplified accounting in case you work with an (external) acc
         ],
         'web.assets_frontend': [
             'account/static/src/interactions/**/*',
-            'account/static/src/components/tests_shared_js_python/*',
-            'account/static/src/helpers/*.js',
+            # templates of the tests bundle are not loaded properly on frontend pages
+            'account/static/src/components/tests_shared_js_python/*.xml',
         ],
         'web.assets_tests': [
             'account/static/tests/tours/**/*',
+            'account/static/src/components/tests_shared_js_python/*.js',
+            'account/static/src/helpers/*.js',
         ],
         'web.report_assets_common': [
             'account/static/src/css/report_invoice.css',
