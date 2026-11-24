@@ -103,7 +103,7 @@
             >
                 <t t-set-slot="bottomArea" t-slot-scope="select">
                     <DropdownItem
-                            t-if="select.data.searchValue and !this.choiceExists(select.data.searchValue, select.data.choices)"
+                            t-if="select.data.searchValue and !this.choiceExists(select.data.searchValue, this.state.choices.categories)"
                             class="'btn text-primary'"
                             onSelected="() => this.onClickCreateCategoryBtn(select.data.searchValue)"
                         >
@@ -115,6 +115,7 @@
         <div class="mb-3">
             <label for="tag_ids" class="col-form-label">Tags</label>
             <SelectMenu
+                class="'o_w_slide_upload_tags'"
                 togglerClass="'form-control form-select'"
                 choices="this.state.choices.tags"
                 multiSelect="true"
@@ -124,8 +125,8 @@
             >
                 <t t-set-slot="bottomArea" t-slot-scope="select">
                     <DropdownItem
-                            t-if="select.data.searchValue and !this.choiceExists(select.data.searchValue, select.data.choices)"
-                            class="'btn text-primary'"
+                            t-if="select.data.searchValue and !this.choiceExists(select.data.searchValue, this.state.choices.tags)"
+                            class="'btn text-primary o_w_slide_upload_create_tag'"
                             onSelected="() => this.onClickCreateTagBtn(select.data.searchValue)"
                         >
                             Create New Tag "<i t-out="select.data.searchValue"/>"
