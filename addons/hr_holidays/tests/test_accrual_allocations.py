@@ -2002,6 +2002,12 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             allocation._update_accrual()
         self.assertEqual(allocation.number_of_days, 5, "Should accrue 5 days, after level transfer 10 are cut to 5")
 
+        # Middle of accrual period
+        accrual_plan.level_ids[1].cap_accrued_time = False
+        with freeze_time("2023-08-04"):
+            allocation._process_accrual_plans()
+        self.assertEqual(allocation.number_of_days, 5, "Should not add or deduct days when date has not reached nextcall.")
+
     def test_accrual_carryover_at_allocation(self):
         accrual_plan = self.env['hr.leave.accrual.plan'].create({
             'name': 'Accrual Plan For Test',
