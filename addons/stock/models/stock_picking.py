@@ -16,7 +16,7 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 
 class StockPicking(models.Model):
     _name = 'stock.picking'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'product.catalog.mixin']
     _description = "Transfer"
     _explanation = "Represents a physical movement of goods, such as receiving a shipment, sending out a delivery, or moving stock internally within a warehouse. Contains multiple stock.move lines."
     _order = "priority desc, scheduled_date asc, id desc"
@@ -2205,3 +2205,31 @@ class StockPicking(models.Model):
             if moves_count > self.picking_type_id.batch_max_lines:
                 return False
         return True
+
+    # === Catalog === #
+
+    def _show_prices(self) -> bool:
+        return False
+
+    def _is_readonly(self) -> bool:
+        self.ensure_one()
+        return self.state == 'done'
+
+    def _get_product_catalog_domain(self) -> Domain:
+        return super()._get_product_catalog_domain() & Domain('type', '=', 'consu')
+
+    def _get_action_add_from_catalog_extra_context(self) -> dict:
+        return {
+            **super()._get_action_add_from_catalog_extra_context(),
+            'display_stock': True,
+            'hide_product_type_filters': True,
+        }
+
+    def _catalog_create_new_line(self, child_field, product, quantity, uom, **kwargs):
+        existing_moves = self.move_ids
+        self.with_context(default_picking_id=self.id).write({
+            'move_ids': [
+                Command.create(self._catalog_prepare_new_line_vals(child_field, product, quantity, uom, **kwargs)),
+            ],
+        })
+        return self.move_ids - existing_moves
