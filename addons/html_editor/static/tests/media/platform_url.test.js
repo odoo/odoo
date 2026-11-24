@@ -1,5 +1,5 @@
 import { describe, expect, mockFetch, test } from "@odoo/hoot";
-import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
+import { PLATFORMS } from "@html_editor/main/media/video/providers/platforms";
 
 for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
     describe(platform, () => {

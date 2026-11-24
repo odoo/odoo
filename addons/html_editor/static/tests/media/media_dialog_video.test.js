@@ -6,7 +6,7 @@ import { patch } from "@web/core/utils/patch";
 import { setupEditor } from "../_helpers/editor";
 import { insertText } from "../_helpers/user_actions";
 import { expectElementCount } from "../_helpers/ui_expectations";
-import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
+import { PLATFORMS } from "@html_editor/main/media/video/providers/platforms";
 import { VideoFile } from "@html_editor/main/media/video/providers/video_file";
 
 import {

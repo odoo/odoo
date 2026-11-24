@@ -1,5 +1,6 @@
 import { Plugin } from "@html_editor/plugin";
-import { VideoSelector, PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
+import { VideoSelector } from "@html_editor/main/media/media_dialog/video_selector";
+import { PLATFORMS } from "@html_editor/main/media/video/providers/platforms";
 import { _t } from "@web/core/l10n/translation";
 
 export class VideoPlugin extends Plugin {

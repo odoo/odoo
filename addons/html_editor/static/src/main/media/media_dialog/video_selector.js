@@ -15,26 +15,9 @@ import {
 import { Switch } from "@html_editor/components/switch/switch";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 
-import { Youtube } from "@html_editor/main/media/video/providers/youtube";
-import { Dailymotion } from "@html_editor/main/media/video/providers/dailymotion";
+import { PLATFORMS } from "@html_editor/main/media/video/providers/platforms";
 import { Vimeo } from "@html_editor/main/media/video/providers/vimeo";
-import { GDriveVideo } from "@html_editor/main/media/video/providers/gdrive_video";
-import { Instagram } from "@html_editor/main/media/video/providers/instagram";
-import { Facebook } from "@html_editor/main/media/video/providers/facebook";
-import { Twitch } from "@html_editor/main/media/video/providers/twitch";
-import { Loom } from "@html_editor/main/media/video/providers/loom";
 import { VideoFile } from "@html_editor/main/media/video/providers/video_file";
-
-export const PLATFORMS = {
-    youtube: Youtube,
-    instagram: Instagram,
-    facebook: Facebook,
-    gDrive: GDriveVideo,
-    dailymotion: Dailymotion,
-    vimeo: Vimeo,
-    twitch: Twitch,
-    loom: Loom,
-};
 
 export const VIDEO_PROVIDERS = {
     ...PLATFORMS,

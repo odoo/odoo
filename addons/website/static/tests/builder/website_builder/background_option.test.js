@@ -14,7 +14,7 @@ import {
 } from "@odoo/hoot";
 import { animationFrame, queryOne, scroll, waitFor } from "@odoo/hoot-dom";
 import { contains } from "@web/../tests/web_test_helpers";
-import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
+import { PLATFORMS } from "@html_editor/main/media/video/providers/platforms";
 import {
     addPlugin,
     defineWebsiteModels,
