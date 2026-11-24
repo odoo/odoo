@@ -25,7 +25,6 @@ This addon provides an extensible, maintainable editor.
         ],
         'web.assets_frontend': [
             'html_editor/static/src/scss/css_variables.scss',
-            ('include', 'html_editor.assets_media_dialog'),
             ('include', 'html_editor.assets_readonly'),
             'html_editor/static/src/public/**/*',
             'html_editor/static/src/scss/html_editor.common.scss',
@@ -94,7 +93,6 @@ This addon provides an extensible, maintainable editor.
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'html_editor.assets_editor'),
             # Already in web.assets_frontend.
-            ('remove', 'html_editor.assets_media_dialog'),
             ('remove', 'html_editor.assets_readonly'),
             ('remove', 'html_editor/static/src/main/selection_placeholder_plugin.css'),
             ('remove', 'web.assets_frontend_minimal'),
