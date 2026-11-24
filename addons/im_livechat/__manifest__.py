@@ -86,6 +86,7 @@ Help your customers with this chat, and analyse their feedback.
             'web/static/src/webclient/icons.scss',
             'web/static/src/views/fields/file_handler.*',
             'web/static/src/views/fields/formatters.js',
+            ('include', 'web._assets_emoji_picker'),
             ('include', 'im_livechat.assets_embed_core'),
             # Already in web.assets_frontend.
             ('remove', 'im_livechat/static/src/embed/common/misc.js'),

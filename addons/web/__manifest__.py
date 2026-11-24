@@ -214,6 +214,7 @@ This module provides the core of the Odoo Web Client.
             ('remove', 'web/static/src/core/debug/debug_menu.js'),
             ('remove', 'web/static/src/core/**/*.dark.css'),
             ('remove', 'web/static/src/core/emoji_picker/emoji_data.js'),
+            ('remove', 'web._assets_emoji_picker'),
             # not used by the public pages
             ('remove', 'web._assets_core_backend_only'),
             'web/static/src/css/**/*',
@@ -222,6 +223,13 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/public/**/*.js',
             'web/static/src/public/**/*.xml',
             ('remove', 'web/static/src/public/database_manager.js'),
+        ],
+        # The emoji picker, kept out of web.assets_frontend and added to the
+        # bundles that use it on the website.
+        'web._assets_emoji_picker': [
+            'web/static/src/core/emoji_picker/emoji_picker.*',
+            'web/static/src/core/emoji_picker/frequent_emoji_plugin.js',
+            ('remove', 'web/static/src/core/emoji_picker/*.dark.css'),
         ],
         # Files of the web core that the public pages don't use, kept out of
         # web.assets_frontend.

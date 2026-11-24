@@ -92,6 +92,7 @@ This addon provides an extensible, maintainable editor.
             'web/static/lib/bootstrap/scss/_variables.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ('include', 'html_editor.assets_editor'),
+            ('include', 'web._assets_emoji_picker'),
             # Already in web.assets_frontend.
             ('remove', 'html_editor.assets_readonly'),
             ('remove', 'html_editor/static/src/main/selection_placeholder_plugin.css'),
