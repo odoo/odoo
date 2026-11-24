@@ -8,6 +8,7 @@ from urllib import parse
 from requests import PreparedRequest, Response, Session
 
 from odoo import Command
+from odoo.exceptions import UserError
 from odoo.tests.common import tagged, freeze_time
 from odoo.tools.misc import file_open
 
@@ -689,6 +690,29 @@ class TestPeppolMessage(TestPeppolMessageCommon):
             embedded_pdfs and embedded_pdfs[0].text,
             "Peppol XML must embed the already-generated PDF"
         )
+
+    def test_unlink_peppol_moves(self):
+        """Customer invoices sent via Peppol cannot be deleted, unsent ones and received bills can."""
+        def create_move(move_type, peppol_move_state):
+            move = self.env['account.move'].create({
+                'move_type': move_type,
+                'partner_id': self.valid_partner.id,
+            })
+            # The state is written after create, as the compute resets it on draft invoices
+            move.peppol_move_state = peppol_move_state
+            return move
+
+        for state in ('processing', 'done'):
+            with self.assertRaisesRegex(UserError, "sent via Peppol"):
+                create_move('out_invoice', state).unlink()
+        deletable_moves = (
+            create_move('out_invoice', 'ready')
+            + create_move('out_invoice', 'to_send')
+            + create_move('out_invoice', 'error')
+            + create_move('in_invoice', 'done')
+        )
+        deletable_moves.unlink()
+        self.assertFalse(deletable_moves.exists())
 
 
 @freeze_time('2023-01-01')
