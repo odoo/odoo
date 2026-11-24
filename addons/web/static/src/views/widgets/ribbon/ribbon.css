@@ -1,3 +1,13 @@
+/* Keep the widget wrapper out of flex and grid layouts. */
+.o_widget_web_ribbon {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+/* Diagonal band clipped by a box in the top right corner. To adapt it, set */
+/* --Ribbon-wrapper-width, --Ribbon-wrapper-height, --Ribbon-font-size, */
+/* --Ribbon-height or --Ribbon-z-index on .ribbon or any ancestor. */
 .ribbon {
     --Ribbon-wrapper-width-default: 10rem;
     --Ribbon-wrapper-height: var(--Ribbon-wrapper-width, var(--Ribbon-wrapper-width-default));
@@ -19,7 +29,7 @@
         height: var(--Ribbon-height, var(--Ribbon-height-default));
         box-shadow: 0 var(--Ribbon-shadow-distance) var(--Ribbon-shadow-blur) rgba(0, 0, 0, .1);
         color: var(--white);
-        font-size: var(--Ribbon-font-size, var(--Ribbon-font-size-default));
+        font-size: calc(var(--Ribbon-font-size, var(--Ribbon-font-size-default)) * var(--Ribbon-text-scale, 1));
         line-height: var(--Ribbon-height, var(--Ribbon-height-default));
         font-weight: var(--o-font-weight-bold);
         font-family: 'Lato', sans-serif;
@@ -30,11 +40,17 @@
         user-select: none;
         transform-origin: left bottom;
         pointer-events: none;
-        &.o_small {
-            font-size: var(--o-bs-font-size-sm)
-        }
+
         &.o_medium {
-            font-size: var(--o-bs-font-size-base);
+            --Ribbon-text-scale: .8;
+        }
+        &.o_small {
+            --Ribbon-text-scale: .75;
+        }
+
+        /* A tooltip needs the band to receive the hover. */
+        &[title]:not([title=""]) {
+            pointer-events: auto;
         }
     }
 }
@@ -45,22 +61,14 @@
     right: 0;
 
     & span {
-        --Ribbon-top-position-default: calc((var(--Ribbon-height-default) * -1));
+        --Ribbon-top-position-default: calc(var(--Ribbon-height, var(--Ribbon-height-default)) * -1);
         --Ribbon-left-position-default: calc(var(--Ribbon-shadow-distance) + var(--Ribbon-shadow-blur));
 
         left: var(--Ribbon-left-position, var(--Ribbon-left-position-default));
         top: var(--Ribbon-top-position, var(--Ribbon-top-position-default));
+        /* Center the label on the visible part of the band. */
+        padding-right: calc(var(--Ribbon-left-position, var(--Ribbon-left-position-default)) * 1.41421);
         transform: rotate(45deg);
-    }
-}
-
-/* after ribbon widget there can be field widgets or oe_title which may */
-/* have widgets on right end, add margin-right so ribbon not overlap on it */
-.ribbon {
-    &:not(.o_invisible_modifier) {
-        ~ .oe_title, ~ .o_field_widget {
-            margin-right: 100px;
-        }
     }
 }
 
