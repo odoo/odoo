@@ -137,7 +137,15 @@ registry.category("web_tour.tours").add("MultiplePhysicalGiftCardProgramSaleTour
             Dialog.confirm("Open Register"),
             ProductScreen.clickDisplayedProduct("Gift Card"),
             PosLoyalty.clickGiftCardProgram("Gift Cards1"),
+<<<<<<< 552a6a3febf3d036b14196725fde9366c8686076
             PosLoyalty.createManualGiftCard("test-card-0000", 125),
+||||||| 2bca6c8c87fc5d8e74ad5be26f22013938f5edc9
+            PosLoyalty.createManualGiftCard("test_card_0000", 125),
+            PosLoyalty.clickGiftCardProgram("Gift Cards"),
+=======
+            PosLoyalty.createManualGiftCard("test_card_0000", 125),
+            PosLoyalty.clickGiftCardProgram("Gift Cards1"),
+>>>>>>> 9fa54da2478801d7f4ad04d2fc9653d9bb8c132d
             ProductScreen.selectedOrderlineHas("Gift Card", "1.00", "125"),
             PosLoyalty.orderTotalIs("125"),
             PosLoyalty.finalizeOrder("Cash", "125"),
