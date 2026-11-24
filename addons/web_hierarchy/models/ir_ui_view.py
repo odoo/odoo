@@ -30,9 +30,7 @@ class IrUiView(models.Model):
     def _postprocess_tag_hierarchy(self, node, name_manager, node_info):
         if parent_field_name := node.get('parent_field'):
             name_manager.must_have_fields(node, [parent_field_name], node_info, ('parent_field', parent_field_name))
-        if card_id := node.get('card_id'):
-            card_arch, _card_view = self._get_view(view_id=int(card_id), view_type='card')
-            node.append(card_arch)
+        self._inline_card(node)
 
     def _validate_tag_hierarchy(self, node, name_manager, node_info):
         if not node_info['validate']:
