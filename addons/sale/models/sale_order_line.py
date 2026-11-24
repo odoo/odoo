@@ -1338,6 +1338,7 @@ class SaleOrderLine(models.Model):
                     or invoice_line.move_id.payment_state == "invoicing_legacy"
                 ) and line._affects_qty_invoiced(invoice_line):
                     if line.is_downpayment:
+<<<<<<< 3181957c7c8048c0d3e83cb32de91d6da5301e82
                         if not line.currency_id.is_zero(
                             sum(
                                 invoice_lines.filtered(
@@ -1348,6 +1349,11 @@ class SaleOrderLine(models.Model):
                                 ).mapped("balance")
                             )
                         ):
+||||||| 6e81340f00ffa5b9bf1fff8028dd666c4f379d70
+                        if not line.currency_id.is_zero(sum(invoice_lines.filtered(lambda l: l.move_id.state != 'cancel' or l.move_id.payment_state == 'invoicing_legacy').mapped('balance'))):
+=======
+                        if not line.currency_id.is_zero(sum(invoice_lines.filtered(lambda l: l.move_id.state != 'cancel' or l.move_id.payment_state == 'invoicing_legacy').mapped('amount_currency'))):
+>>>>>>> 3dcbb35901a1a074e79b3a57586b1adfcffc6973
                             invoiced_qties[line] = 1
                             line.qty_invoiced = 1
                         else:
