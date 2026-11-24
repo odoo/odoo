@@ -2,7 +2,7 @@ import { EDITABLE_MEDIA_CLASS } from "@html_editor/utils/dom_info";
 import { describe, expect, test } from "@odoo/hoot";
 import { click, dblclick, press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { cleanHints } from "../_helpers/dispatch";
 import { base64Img, setupEditor, testEditor } from "../_helpers/editor";
 import { getContent } from "../_helpers/selection";
@@ -406,4 +406,30 @@ test("double-click on image in Media Dialog executes onClickAttachment only once
     await animationFrame();
     await dblclick(".o_existing_attachment_cell .o_button_area");
     expect(executionCount).toBe(1);
+});
+
+test("should show a loader and disable the button while uploading from URL", async () => {
+    onRpc("ir.attachment", "search_read", () => []);
+    const uploadPromise = Promise.withResolvers();
+    patchWithCleanup(ImageSelector.prototype, {
+        async validateUrl() {
+            return { isValidUrl: true, isValidFileFormat: true };
+        },
+        uploadUrl: () => uploadPromise.promise,
+    });
+    const { editor } = await setupEditor("<p>a[]bc</p>");
+    await insertText(editor, "/image");
+    await waitFor(".o-we-powerbox");
+    await press("Enter");
+    await contains(".o_upload_media_url_button").click();
+    await contains(".o_we_url_input").edit("https://www.odoo.com/image.png", { confirm: false });
+    await waitFor(".o_we_url_success");
+
+    await click(".o_upload_media_url_button");
+    await animationFrame();
+    expect(".o_upload_media_url_button").not.toBeEnabled();
+    expect(".o_we_url_loading").toHaveCount(1);
+
+    uploadPromise.resolve();
+    await waitForNone(".o_we_url_loading");
 });
