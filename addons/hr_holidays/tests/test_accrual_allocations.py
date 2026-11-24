@@ -1709,6 +1709,18 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             allocation._update_accrual()
         self.assertEqual(allocation.number_of_days, 5, "Should accrue 5 days, after level transfer 10 are cut to 5")
 
+        # On 2023-08-09 04:00:00 UTC, LA (UTC-7) is still on 2023-08-08.
+        # Accrual should not process early, and days must not be deducted.
+        accrual_plan.level_ids[1].cap_accrued_time = False
+        self.employee_emp.tz = 'America/Los_Angeles'
+        with freeze_time("2023-08-09 04:00:00"):
+            allocation._update_accrual()
+        self.assertEqual(allocation.number_of_days, 5, "Should not add or deduct days when local date has not reached nextcall.")
+
+        with freeze_time("2023-08-09 16:00:00"):
+            allocation._update_accrual()
+        self.assertEqual(allocation.number_of_days, 7, "Should accrue 2 days once local date reaches nextcall, without double accrual.")
+
     def test_accrual_carryover_at_allocation(self):
         accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
             'name': 'Accrual Plan For Test',
