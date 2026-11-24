@@ -67,6 +67,7 @@ class HrLeaveEmployeeTypeReport(models.Model):
 						allocation.date_to as date_to,
 						allocation.employee_company_id as company_id,
                         wet.allows_negative as allows_negative,
+                        wet.unit_of_measure as unit_of_measure,
 						CASE
 							WHEN allocation.date_from > MAX(COALESCE(allocation.date_to, 'infinity'::date)) OVER (
 								PARTITION BY allocation.employee_id, allocation.work_entry_type_id
@@ -110,6 +111,7 @@ class HrLeaveEmployeeTypeReport(models.Model):
 						ga.date_to as date_to,
 						ga.company_id as company_id,
                         ga.allows_negative as allows_negative,
+                        ga.unit_of_measure as unit_of_measure,
 						ga.overlap_group as overlap_group,
                         LEAD(ga.allocation_id) OVER (
                             PARTITION BY ga.employee_id, ga.work_entry_type_id, ga.overlap_group
@@ -180,6 +182,8 @@ class HrLeaveEmployeeTypeReport(models.Model):
                                 THEN sub.cumul_rem_hours - COALESCE(LAG(sub.cumul_rem_hours) OVER w, 0)
                             ELSE GREATEST(sub.cumul_rem_hours - COALESCE(LAG(sub.cumul_rem_hours) OVER w, 0), 0)
                         END as number_of_hours,
+                        sub.number_of_days / NULLIF(sub.number_of_hours, 0) as days_per_hour,
+                        sub.unit_of_measure,
                         sub.department_id,
                         sub.work_entry_type_id,
                         sub.state,
@@ -229,7 +233,9 @@ class HrLeaveEmployeeTypeReport(models.Model):
                     SELECT
 						fb.employee_id as employee_id,
 						fb.active_employee as active_employee,
-						fb.number_of_days as number_of_days,
+                        CASE WHEN fb.unit_of_measure = 'hour' THEN
+                            COALESCE(fb.number_of_hours * fb.days_per_hour, 0)
+                        ELSE fb.number_of_days END as number_of_days,
 						fb.number_of_hours as number_of_hours,
 						fb.department_id as department_id,
 						fb.work_entry_type_id as work_entry_type_id,
