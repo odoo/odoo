@@ -12,6 +12,7 @@ import {
 import { useService } from "@web/core/utils/hooks";
 import { cleanZWChars, deduceLinkUrl, normalizeLinkUrlInput } from "./utils";
 import { CheckBox } from "@web/core/checkbox/checkbox";
+<<<<<<< 25dbc993aab8c6f2b72f352bd0e4a6addcd9d633
 import { isAbsoluteURLInCurrentDomain } from "@html_editor/utils/url";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -24,6 +25,42 @@ import {
     getButtonSize,
     getButtonType,
 } from "@html_editor/utils/button_style";
+||||||| 3b260e42859bc31e09516f449e694b9459863f99
+
+const DEFAULT_CUSTOM_TEXT_COLOR = "#714B67";
+const DEFAULT_CUSTOM_FILL_COLOR = "#ffffff";
+
+const isCSSVariable = (color) => color.match(/^o-color-\d$|^\d{3}$/);
+const formatColor = (color) => {
+    if (color.match(/^o-color-\d$/gm)) {
+        return `var(--hb-cp-${color})`;
+    }
+    if (color.match(/^\d{3}$/gm)) {
+        return `var(--${color})`;
+    }
+    return color;
+};
+
+const formatContentColor = (color) => (isCSSVariable(color) ? `var(--${color})` : color);
+=======
+import { isAbsoluteURLInCurrentDomain } from "@html_editor/utils/url";
+
+const DEFAULT_CUSTOM_TEXT_COLOR = "#714B67";
+const DEFAULT_CUSTOM_FILL_COLOR = "#ffffff";
+
+const isCSSVariable = (color) => color.match(/^o-color-\d$|^\d{3}$/);
+const formatColor = (color) => {
+    if (color.match(/^o-color-\d$/gm)) {
+        return `var(--hb-cp-${color})`;
+    }
+    if (color.match(/^\d{3}$/gm)) {
+        return `var(--${color})`;
+    }
+    return color;
+};
+
+const formatContentColor = (color) => (isCSSVariable(color) ? `var(--${color})` : color);
+>>>>>>> b54b751307f79c27e874d5c614eafed8fcbb88e6
 
 function useContentChange(el, callback) {
     onMounted(() => {
@@ -86,10 +123,18 @@ export class LinkPopover extends Component {
             textContent + "/" === linkElement.getAttribute("href");
 
         const currentRelValues = linkElement.rel.split(" ");
+<<<<<<< 25dbc993aab8c6f2b72f352bd0e4a6addcd9d633
         this.linkPreviewTarget =
             linkElement.hash?.length && this.isAbsoluteURLInCurrentDomain(linkElement.href)
                 ? "_self"
                 : "_blank";
+||||||| 3b260e42859bc31e09516f449e694b9459863f99
+=======
+        this.linkPreviewTarget =
+            linkElement.hash?.length && isAbsoluteURLInCurrentDomain(linkElement.href)
+                ? "_self"
+                : "_blank";
+>>>>>>> b54b751307f79c27e874d5c614eafed8fcbb88e6
         this.state = useState({
             editing: this.props.LinkPopoverState.editing,
             // `.getAttribute("href")` instead of `.href` to keep relative url
