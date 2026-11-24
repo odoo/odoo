@@ -8,16 +8,45 @@
         <field name="arch" type="xml">
             <xpath expr="//setting[@id='google_address_autocomplete']" position="inside">
                 <div invisible="not module_google_address_autocomplete">
-                    <a target="_blank" href="https://console.cloud.google.com/getting-started" class="fw-bold">
-                        <i class="oi" data-icon="east"/>
-                        Create a Google Project and get a key
-                    </a>
-                    <br/>
-                    <a target="_blank" href="https://console.cloud.google.com/billing" class="fw-bold d-block">
-                        <i class="oi" data-icon="east"/>
-                        Enable billing on your Google Project
-                    </a>
+                    <div invisible="google_places_use_api_new">
+                        <a target="_blank" href="https://console.cloud.google.com/getting-started" class="fw-bold">
+                            <i class="oi" data-icon="east"/>
+                            Create a Google Project and get a key
+                        </a>
+                        <br/>
+                        <a target="_blank" href="https://console.cloud.google.com/billing" class="fw-bold d-block">
+                            <i class="oi" data-icon="east"/>
+                            Enable billing on your Google Project
+                        </a>
+                    </div>
+                    <div invisible="not google_places_use_api_new">
+                        <a target="_blank" href="https://developers.google.com/maps/documentation/places/web-service/cloud-setup" class="fw-bold">
+                            <i class="oi" data-icon="east"/>
+                            Set up a Google Project for the Places API (New)
+                        </a>
+                        <br/>
+                        <a target="_blank" href="https://console.cloud.google.com/apis/library/places.googleapis.com" class="fw-bold">
+                            <i class="oi" data-icon="east"/>
+                            Enable the Places API (New) on your Google Project
+                        </a>
+                        <br/>
+                        <a target="_blank" href="https://developers.google.com/maps/documentation/places/web-service/get-api-key" class="fw-bold">
+                            <i class="oi" data-icon="east"/>
+                            Get an API key
+                        </a>
+                        <br/>
+                        <a target="_blank" href="https://console.cloud.google.com/billing" class="fw-bold d-block">
+                            <i class="oi" data-icon="east"/>
+                            Enable billing on your Google Project
+                        </a>
+                    </div>
                     <field name="google_places_api_key" class="mt8" placeholder="Paste your API key"/>
+                    <div class="alert alert-warning mt16 mb-0" role="alert" invisible="google_places_use_api_new" groups="base.group_system">
+                        This API is deprecated.
+                        <button name="action_google_places_switch_to_api_new" type="object"
+                                class="btn btn-link p-0 align-baseline" string="Switch to the new one"/>
+                        (irreversible, change the API key afterwards to the new one)
+                    </div>
                 </div>
             </xpath>
             <xpath expr="//div[@id='google_address_autocomplete_warning']" position="replace" />
