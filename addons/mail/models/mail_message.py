@@ -1047,10 +1047,9 @@ class MailMessage(models.Model):
             message_domain = Domain.OR([
                 # any!: access to attachment is allowed if you have access to the parent model
                 Domain("attachment_ids", "any!", attachment_domain),
-                # sudo: res.partner - allow searching by author name
-                [("author_id", "in", self.env["res.partner"].sudo()._search([("name", "ilike", search_term)]))],
-                # sudo: mail.guest - allow searching by guest name
-                [("author_guest_id", "in", self.env["mail.guest"].sudo()._search([("name", "ilike", search_term)]))],
+                # any!: the author is shown on every message the user can read
+                Domain("author_id", "any!", Domain("name", "ilike", search_term)),
+                Domain("author_guest_id", "any!", Domain("name", "ilike", search_term)),
                 [("body", "ilike", escape(search_term, quote=False))],
                 [("subject", "ilike", search_term)],
                 [("subtype_id.description", "ilike", search_term)],
