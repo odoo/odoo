@@ -912,6 +912,44 @@
             </field>
         </record>
 
+        <record id="project_task_view_card_side_panel" model="ir.ui.view">
+            <field name="name">project.task.view.card.side.panel</field>
+            <field name="model">project.task</field>
+            <field name="arch" type="xml">
+                <card>
+                    <field name="allow_milestones"/>
+                    <templates>
+                        <t t-name="card">
+                            <main class="gap-1">
+                                <header name="card_header" class="d-flex align-items-baseline gap-2">
+                                    <field name="name" class="fw-bold text-truncate"/>
+                                    <field name="allocated_hours" invisible="not allocated_hours" widget="float_time" class="ms-auto text-nowrap flex-shrink-0"/>
+                                </header>
+                                <field name="milestone_id" invisible="not allow_milestones or not milestone_id" class="text-truncate text-muted" context="{'display_milestone_deadline': False}"/>
+                                <footer class="gap-1">
+                                    <field name="priority" widget="priority"/>
+                                    <field name="user_ids" readonly="1" widget="many2many_avatar_user" class="ms-auto" invisible="not user_ids"/>
+                                    <i class="o_project_task_card_empty_assignee ms-auto oi lh-1 text-muted" data-icon="block" role="img" aria-label="Unassigned" title="Unassigned" invisible="user_ids"/>
+                                </footer>
+                            </main>
+                        </t>
+                    </templates>
+                </card>
+            </field>
+        </record>
+
+        <record id="project_task_view_card_side_panel_cross_projects" model="ir.ui.view">
+            <field name="name">project.task.view.card.side.panel.cross.projects</field>
+            <field name="model">project.task</field>
+            <field name="inherit_id" ref="project_task_view_card_side_panel"/>
+            <field name="mode">primary</field>
+            <field name="arch" type="xml">
+                <field name="milestone_id" position="replace">
+                    <field name="project_id" invisible="not project_id" class="text-truncate text-muted"/>
+                </field>
+            </field>
+        </record>
+
         <record id="view_task_calendar" model="ir.ui.view">
             <field name="name">project.task.calendar</field>
             <field name="model">project.task</field>
@@ -921,6 +959,7 @@
                           event_open_popup="true" quick_create="0" show_unusual_days="True"
                           js_class="project_task_calendar" schedule="1"
                           scales="day,week,month,year">
+                    <schedulecard card_id="%(project.project_task_view_card_side_panel)d"/>
                     <field name="allow_milestones" invisible="1" />
                     <field name="project_id" widget="project" invisible="context.get('default_project_id', False)"/>
                     <field name="display_in_project" invisible="1"/>
@@ -948,6 +987,9 @@
                 <xpath expr="//calendar" position="attributes">
                     <attribute name="color">project_id</attribute>
                 </xpath>
+                <schedulecard position="attributes">
+                    <attribute name="card_id">%(project.project_task_view_card_side_panel_cross_projects)d</attribute>
+                </schedulecard>
                 <xpath expr="//field[@name='project_id']" position="attributes">
                     <attribute name="filters">1</attribute>
                 </xpath>
