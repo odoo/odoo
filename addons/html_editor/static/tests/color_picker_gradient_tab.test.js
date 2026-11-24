@@ -61,8 +61,8 @@ test("radial size buttons specify aria-label", async () => {
 });
 
 test.tags("desktop");
-test("radial size buttons have decorative images", async () => {
+test("radial size buttons have decorative svgs", async () => {
     await openCustomGradient("Radial");
-    expect(".o_radial_size_row button img").toHaveCount(4);
-    expect(".o_radial_size_row button img:not([alt=''])").toHaveCount(0);
+    expect(".o_radial_size_row button svg").toHaveCount(4);
+    expect(".o_radial_size_row button svg:not([aria-hidden='true'])").toHaveCount(0);
 });
