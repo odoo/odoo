@@ -242,9 +242,9 @@ class TestFiscal(L10nInTestInvoicingCommon):
 
         company.write({'vat': False})
         self.assertFalse(company.vat)
-        company.action_update_state_as_per_gstin()
+        company.action_l10n_in_update_state_as_per_gstin()
         self.assertEqual(company.partner_id.state_id, self.env.ref('base.state_in_gj'))
 
         company.write({'vat': '36AABCT1332L011'})
-        company.action_update_state_as_per_gstin()
+        company.action_l10n_in_update_state_as_per_gstin()
         self.assertEqual(company.state_id, self.env.ref('base.state_in_ts'))

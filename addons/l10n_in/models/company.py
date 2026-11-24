@@ -80,7 +80,7 @@ class ResCompany(models.Model):
     l10n_in_gstin_status_feature = fields.Boolean(string="Check GST Number Status")
     l10n_in_disable_b2c_hsn_reporting = fields.Boolean(string="Disable B2C HSN Reporting")
 
-    def _get_gst_group_refs(self):
+    def _get_l10n_in_gst_group_refs(self):
         return [
             'sgst_group',
             'cgst_group',
@@ -205,9 +205,9 @@ class ResCompany(models.Model):
             if company.country_code == "IN" and company.vat and not company.l10n_in_gst_registration_type and company.id in self.env.user._get_company_ids():
                 company.l10n_in_gst_registration_type = 'regular' if company.partner_id.check_vat_in(company.vat) else False
 
-    def action_update_state_as_per_gstin(self):
+    def action_l10n_in_update_state_as_per_gstin(self):
         self.ensure_one()
-        self.partner_id.action_update_state_as_per_gstin()
+        self.partner_id.action_l10n_in_update_state_as_per_gstin()
 
     def _get_l10n_in_tax_group_ids(self, group_refs, company):
         ChartTemplate = self.env['account.chart.template'].with_company(company)
@@ -224,7 +224,7 @@ class ResCompany(models.Model):
         - composition:  No ITC + purchase reverse charge + 0% taxes on, other GST taxes off
         - unregistered: No ITC + purchase-side 0% taxes on, standard GST and sale 0% taxes off
         """
-        tax_group_ids = self._get_l10n_in_tax_group_ids(self._get_gst_group_refs(), company)
+        tax_group_ids = self._get_l10n_in_tax_group_ids(self._get_l10n_in_gst_group_refs(), company)
         if tax_group_ids:
             taxes = self.env['account.tax'].with_company(company).with_context(active_test=False).search([
                 ('tax_group_id', 'in', tax_group_ids),
