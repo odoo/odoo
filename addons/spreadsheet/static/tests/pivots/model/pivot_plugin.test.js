@@ -2685,6 +2685,19 @@ test("Groupable fields in pivot", async function () {
             message: `Field ${fieldType} should not be normalizable`,
         });
     }
+
+    // Property definitions don't have a groupable attribute
+    const mockProperty = { ...mockField, groupable: undefined, is_property: true };
+    for (const propertyType of ["char", "selection", "many2one", "many2many", "date"]) {
+        expect(
+            pivotRegistry.get(pivot.type).isGroupable({ ...mockProperty, type: propertyType })
+        ).toBe(true, { message: `Property ${propertyType} should be groupable` });
+    }
+    for (const propertyType of ["tags", "html", "separator"]) {
+        expect(
+            pivotRegistry.get(pivot.type).isGroupable({ ...mockProperty, type: propertyType })
+        ).toBe(false, { message: `Property ${propertyType} should not be groupable` });
+    }
 });
 
 test("Stored reference fields are available as pivot measures", async function () {
