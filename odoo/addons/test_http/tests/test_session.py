@@ -18,11 +18,12 @@ from odoo.http.session import (
     SESSION_ROTATION_INTERVAL,
     SESSION_ROTATION_INTERVAL_HEADER_SKIP,
     STORED_SESSION_BYTES,
+    SessionStore,
     _session_identifier_re,
     get_session_max_inactivity,
     session_store,
 )
-from odoo.tests import Like, get_db_name, tagged
+from odoo.tests import BaseCase, Like, get_db_name, tagged
 from odoo.tools import config, mute_logger, reset_cached_properties
 
 from .test_common import TestHttpBase
@@ -435,6 +436,61 @@ class TestSessionStore(HttpCaseWithUserDemo):
             self.env['ir.http']._gc_sessions()
             session_from_store = session_store().get(session)
             self.assertNotEqual(session, session_from_store.sid, "the old session as been removed")
+
+
+class TestSessionStoreRefresh(BaseCase):
+    def setUp(self):
+        super().setUp()
+        tmpdir = TemporaryDirectory()
+        self.addCleanup(tmpdir.cleanup)
+        self.store = SessionStore(path=tmpdir.name)
+        session = self.store.new()
+        session['uid'] = 1
+        self.store.save(session)
+        self.session = self.store.get(session.sid)
+
+    def test_refresh_unchanged(self):
+        self.assertIsNotNone(self.session.version)
+        # Unchanged on disk: not reloaded, the same object is returned.
+        self.assertIs(self.store.refresh([self.session])[self.session.sid], self.session)
+        self.store.save(self.session)
+        self.assertIsNot(self.store.refresh([self.session])[self.session.sid], self.session)
+
+    def test_refresh_reloads_every_stale_copy(self):
+        session_a = self.store.get(self.session.sid)
+        session_b = self.store.get(self.session.sid)
+        self.session['deletion_time'] = 0
+        self.store.save(self.session)
+        self.assertEqual(self.store.refresh([session_a]), {})
+        self.assertEqual(self.store.refresh([session_b]), {})
+
+    def test_refresh_mtime_collision(self):
+        old_mtime_ns, old_inode = self.session.version
+        new_session = self.store.get(self.session.sid)
+        new_session['written_after'] = True
+        self.store.save(new_session)
+        # Give the new file the mtime of the old one: only the inode differs.
+        session_path = self.store.get_session_path(self.session.sid)
+        os.utime(session_path, ns=(old_mtime_ns, old_mtime_ns))
+
+        latest = self.store.refresh([self.session])[self.session.sid]
+        self.assertEqual(latest.version[0], old_mtime_ns)
+        self.assertNotEqual(latest.version[1], old_inode)
+        self.assertNotIn('written_after', self.session)
+        self.assertIn('written_after', latest)
+
+    def test_refresh_rotated(self):
+        session = self.store.new()
+        self.store.save(session)
+        old = self.store.get(session.sid)
+        self.store.rotate(session, None, soft=True)
+        self.assertNotEqual(session.sid, old.sid)
+        self.assertEqual(self.store.refresh([old])[old.sid].sid, session.sid)
+
+    def test_refresh_deleted(self):
+        self.assertIn(self.session.sid, self.store.refresh([self.session]))
+        self.store.delete(self.session)
+        self.assertEqual(self.store.refresh([self.session]), {})
 
 
 # HttpCase because session rotation needs to be tested on the file store instead of memory store
