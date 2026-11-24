@@ -351,3 +351,27 @@ class TestHrContracts(TestContractCommon):
 
         leave_form.date_from = datetime(2018, 1, 1, 0, 0, 0)
         self.assertEqual(leave_form.calendar_id, contract.resource_calendar_id)
+
+    def test_employee_change_on_running_contract(self):
+        """
+        Test assigning a running contract to another employee.
+        Previous employee should fall back on his older contract
+        """
+        # Closed contract of the previous employee
+        old_contract = self.create_contract('close', 'normal', date(2010, 1, 1), date(2012, 12, 1))
+
+        # Running contract with previous employee
+        contract = self.create_contract('draft', 'normal', date(2012, 12, 21))
+        contract.state = 'open'
+        self.assertEqual(self.employee.contract_id, contract)
+
+        # New employee
+        new_employee = self.env['hr.employee'].create({'name': 'Trevor'})
+
+        # Assign contract to the new employee
+        contract.employee_id = new_employee
+        # New employee must have the reassigned contract as his current one
+        self.assertEqual(new_employee.contract_id, contract)
+        # Old employee must fall back on his previous contract, still closed
+        self.assertEqual(self.employee.contract_id, old_contract)
+        self.assertEqual(old_contract.state, 'close')
