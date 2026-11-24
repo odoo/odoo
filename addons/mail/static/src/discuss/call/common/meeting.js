@@ -53,6 +53,7 @@ export class Meeting extends Component {
         useAncestors({
             inDiscussCallTheme: true,
             inDiscussCallView: true,
+            pipWindow: this.env.pipWindow,
             inMeetingView: assignGetter(
                 {
                     openChat: () => this.threadActions.get("meeting-chat")?.openPanel(),

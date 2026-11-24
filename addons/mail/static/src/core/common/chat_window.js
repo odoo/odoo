@@ -60,10 +60,7 @@ export class ChatWindow extends Component {
         providePlugins([RenameThreadPlugin]);
         providePlugins([MessageHighlightPlugin], { thread: () => this.channel?.thread });
         this.editingName = usePlugin(RenameThreadPlugin).editingName;
-        this.state = proxy({
-            actionsMenuOpened: false,
-            jumpThreadPresent: 0,
-        });
+        this.state = proxy({ jumpThreadPresent: 0 });
         this.ui = usePlugin(UIPlugin);
         this.chatWindowContentRef = signal.ref(HTMLDivElement);
         this.threadActions = useThreadActions({ thread: () => this.channel?.thread });
@@ -216,14 +213,7 @@ export class ChatWindow extends Component {
         ) {
             return;
         }
-        this.toggleFold();
-    }
-
-    toggleFold() {
-        if (this.state.actionsMenuOpened) {
-            return;
-        }
-        this.props.chatWindow.fold();
+        this.props.chatWindow.requestFold();
     }
 
     close(options) {
@@ -241,7 +231,9 @@ export class ChatWindow extends Component {
 
     async onActionsMenuStateChanged(isOpen) {
         // await new Promise(setTimeout); // wait for bubbling header
-        this.state.actionsMenuOpened = isOpen;
+        if (this.props.chatWindow.exists()) {
+            this.props.chatWindow.actionsMenuOpened = isOpen;
+        }
     }
     get showBlankBeforeComposerHiddenText() {
         return true;

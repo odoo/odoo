@@ -6,6 +6,7 @@ export class ChatWindow extends Record {
     static id = "channel";
 
     actionsDisabled = false;
+    actionsMenuOpened = false;
     bypassCompact = false;
     channel = fields.One("discuss.channel", { inverse: "chatWindow" });
     autofocus = 0;
@@ -126,6 +127,13 @@ export class ChatWindow extends Record {
         if (jumpToNewMessage) {
             this.jumpToNewMessage++;
         }
+    }
+
+    requestFold() {
+        if (this.actionsMenuOpened) {
+            return;
+        }
+        return this.fold();
     }
 
     async fold() {
