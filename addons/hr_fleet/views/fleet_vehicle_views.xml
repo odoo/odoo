@@ -23,6 +23,8 @@
             </field>
             <field name="driver_id" position="after">
                 <field name="driver_employee_id" widget="many2one_avatar_user" optional="hide"/>
+                <button name="action_open_employee" type="object" icon="east" title="Open Employee"
+                    groups="hr.group_hr_user" invisible="not driver_employee_id"/>
             </field>
             <field name="date_end" position="after">
                 <field name="attachment_number" optional="show" />
