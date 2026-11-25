@@ -181,13 +181,16 @@ export class AttachmentUploadService {
     /**
      * @param {import("@odoo/owl").Signal<import("models").Thread>} thread
      * @param {(thread: import("models").Thread) => void} onFileUploaded
+     * @returns {() => void} function to remove the listener
      */
     onFileUploaded(thread, onFileUploaded) {
-        this._fileUploadBus.addEventListener("UPLOAD", ({ detail }) => {
+        const listener = ({ detail }) => {
             if (thread()?.eq(detail)) {
                 onFileUploaded(detail);
             }
-        });
+        };
+        this._fileUploadBus.addEventListener("UPLOAD", listener);
+        return () => this._fileUploadBus.removeEventListener("UPLOAD", listener);
     }
 
     _buildFormData(formData, tmpURL, thread, composer, tmpId, options) {
