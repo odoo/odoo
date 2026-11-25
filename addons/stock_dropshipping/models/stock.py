@@ -28,6 +28,31 @@ class StockRule(models.Model):
         return domain
 
 
+class StockRoute(models.Model):
+    _inherit = 'stock.route'
+
+    @api.model
+    def _get_standard_global_routes_values(self):
+        return {
+            **super()._get_standard_global_routes_values(),
+            'stock_dropshipping.route_drop_shipping': {
+                'sequence': 20,
+                'sale_selectable': True,
+                'product_selectable': True,
+                'product_categ_selectable': True,
+            },
+        }
+
+
+class StockWarehouse(models.Model):
+    _inherit = 'stock.warehouse'
+
+    def _recreate_default_route_rules(self, route):
+        if route == self.env.ref('stock_dropshipping.route_drop_shipping', raise_if_not_found=False):
+            self.env.companies._create_dropship_rule()
+        return super()._recreate_default_route_rules(route)
+
+
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
 

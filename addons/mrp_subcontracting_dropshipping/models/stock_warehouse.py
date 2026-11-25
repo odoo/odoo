@@ -86,3 +86,8 @@ class StockWarehouse(models.Model):
             },
         })
         return rules
+
+    def _recreate_default_route_rules(self, route):
+        if route == self.env.ref('stock_dropshipping.route_drop_shipping', raise_if_not_found=False):
+            self.env.companies._create_subcontracting_dropshipping_rules()
+        return super()._recreate_default_route_rules(route)
