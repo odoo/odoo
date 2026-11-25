@@ -1125,6 +1125,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.timesheet.write({'project_id': self.project_customer.id})
         self.assertFalse(self.timesheet.task_id)
         self.assertEqual(self.timesheet.project_id, self.project_customer)
+<<<<<<< 8449b2d41bf71b26ee6cffeeacb64209680b17c6
 
     def test_archive_employee_timesheet_handling(self):
         """ Test how registering departure via wizard affects employee timesheets based on departure date. """
@@ -1190,3 +1191,20 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertFalse(future_timesheet.exists(), "Future timesheets must be deleted when an employee with a departure date is archived.")
         self.assertFalse(employee_no_wizard.active, "The second employee should be archived.")
         self.assertTrue(future_timesheet_no_wizard.exists(), "Future timesheets must NOT be deleted when an employee is archived without the departure wizard.")
+||||||| d6a1b959ce084a64e1b9a43d209b41893768bc94
+=======
+
+    def test_search_remaining_hours_percentage_task(self):
+        """A task with overtime compared to the allocated. It has a negative hours percentage.
+        If we try to find the task, we must find it."""
+        self.task1.allocated_hours = 10
+        self.env['account.analytic.line'].create({
+            'name': 'Extra hours',
+            'task_id': self.task1.id,
+            'unit_amount': 15,
+            'employee_id': self.empl_employee.id,
+        })
+        self.env.flush_all()
+        tasks = self.env['project.task'].search([('remaining_hours_percentage', '<', 0)])
+        self.assertIn(self.task1, tasks)
+>>>>>>> 1781591eec42bec2100f54917c10294aac89ec4f
