@@ -1309,3 +1309,27 @@ class TestTimesheet(TestCommonTimesheet):
         })
         self.assertEqual(self.empl_employee.current_version_id, new_version)
         self.assertEqual(timesheet.manager_id, manager_1, "A new current version updates the timesheets")
+
+
+@tagged('at_install', '-post_install')
+class TestTimesheetPortal(TestCommonTimesheet):
+
+    def test_portal_timesheets_with_analytic_accounting(self):
+        """
+        Check that the portal of a user with analytic accounting lists the timesheets but not the other analytic lines.
+        """
+        user = new_test_user(self.env, login='analytic_user', groups='hr_timesheet.group_hr_timesheet_user,analytic.group_analytic_accounting')
+        timesheet, analytic_line = self.env['account.analytic.line'].create([{
+            'name': 'Timesheet',
+            'project_id': self.project_customer.id,
+            'employee_id': self.empl_employee.id,
+            'unit_amount': 1,
+        }, {
+            'name': 'Vendor bill line',
+            'account_id': self.analytic_account.id,
+            'amount': -100,
+        }])
+        portal_domain = self.env['account.analytic.line'].with_user(user)._timesheet_get_portal_domain()
+        self.assertRecordValues((timesheet | analytic_line).filtered_domain(portal_domain), [
+            {'name': 'Timesheet', 'project_id': self.project_customer.id},
+        ])
