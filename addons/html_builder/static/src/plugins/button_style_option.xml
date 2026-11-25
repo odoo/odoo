@@ -29,6 +29,16 @@
                 </BuilderSelectItem>
             </t>
         </BuilderSelect>
+<<<<<<< 3e693f8e2a6b05d2491c04a780b10345367ef979
+||||||| 177e0061783dabd115bce8b083248b3e577f68df
+        <a class="oi oi-filled btn o-hb-theme-tab-link" data-icon="edit"
+            title="Edit color in Theme Tab"
+            t-on-click="this.goToThemeTab"/>
+=======
+        <a t-if="this.env.editColorCombination" class="oi oi-filled btn o-hb-theme-tab-link" data-icon="edit"
+            title="Edit color in Theme Tab"
+            t-on-click="this.goToThemeTab"/>
+>>>>>>> 87e7daf33d779526bb02e4e6f539de6854d7c557
     </BuilderRow>
 
     <t t-if="this.state.currentButtonType === 'custom'">

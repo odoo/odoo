@@ -45,4 +45,32 @@
     </t>
 </t>
 
+<<<<<<< 3e693f8e2a6b05d2491c04a780b10345367ef979
+||||||| 177e0061783dabd115bce8b083248b3e577f68df
+<t t-name="html_builder.ShadowOptionItem">
+    <div class="d-flex">
+        <div class="flex-grow-1">
+            <t t-out="0"/>
+        </div>
+        <a class="oi oi-filled btn o-hb-theme-tab-link"
+                data-icon="edit"
+                title="Edit in Theme Tab"
+                t-on-click="onClick"/>
+    </div>
+</t>
+
+=======
+<t t-name="html_builder.ShadowOptionItem">
+    <div class="d-flex">
+        <div class="flex-grow-1">
+            <t t-out="0"/>
+        </div>
+        <a t-if="this.env.editThemeOption" class="oi oi-filled btn o-hb-theme-tab-link"
+                data-icon="edit"
+                title="Edit in Theme Tab"
+                t-on-click="onClick"/>
+    </div>
+</t>
+
+>>>>>>> 87e7daf33d779526bb02e4e6f539de6854d7c557
 </templates>

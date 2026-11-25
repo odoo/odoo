@@ -25,8 +25,17 @@
                         </span>
                     </div>
                 </button>
+<<<<<<< 3e693f8e2a6b05d2491c04a780b10345367ef979
                 <button t-on-click="() => { this.props.close?.(); this.highlightThemeRow.openThemeOption({ presetId: number, targetRowId: className }); }"
                     class="o_colorpicker_ignore oi oi-filled btn o_hb_theme_tab_link ms-2 px-1"
+||||||| 177e0061783dabd115bce8b083248b3e577f68df
+                <button t-on-click="() => { this.props.close?.(); this.props.editColorCombination(number); }"
+                    class="o_colorpicker_ignore oi oi-filled btn o-hb-theme-tab-link ms-2 px-1"
+=======
+                <button t-if="this.props.editColorCombination"
+                    t-on-click="() => { this.props.close?.(); this.props.editColorCombination(number); }"
+                    class="o_colorpicker_ignore oi oi-filled btn o-hb-theme-tab-link ms-2 px-1"
+>>>>>>> 87e7daf33d779526bb02e4e6f539de6854d7c557
                     data-icon="edit"
                     title="Edit in Theme Tab"/>
             </div>
