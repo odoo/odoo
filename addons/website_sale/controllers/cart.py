@@ -587,11 +587,22 @@ class Cart(PaymentPortal):
         :rtype: dict
         :return: The tracking information.
         """
+<<<<<<< 0b8fb9b67f5b3fc1a591afa79dbad662bab2eb05
         lines = order_sudo.order_line.filtered(lambda line: line.id in line_ids).with_context(
             display_default_code=False
         )
+||||||| db9fdc4bc0917a4ad5f7187f5410e9a7ff6281f3
+        lines = order_sudo.order_line.filtered(
+            lambda line: line.id in line_ids
+        ).with_context(display_default_code=False)
+=======
+        lines = order_sudo.order_line.filtered(
+            lambda line: line.id in line_ids
+        )
+>>>>>>> 1b793603e793fad42ccca1bea5d36e349762f4b0
         return [
             {
+<<<<<<< 0b8fb9b67f5b3fc1a591afa79dbad662bab2eb05
                 "item_id": line.product_id.barcode or line.product_id.id,
                 "item_name": line.product_id.display_name,
                 "item_category": line.product_id.categ_id.name,
@@ -601,6 +612,23 @@ class Cart(PaymentPortal):
                 "quantity": line.product_uom_qty,
             }
             for line in lines
+||||||| db9fdc4bc0917a4ad5f7187f5410e9a7ff6281f3
+                'item_id': line.product_id.barcode or line.product_id.id,
+                'item_name': line.product_id.display_name,
+                'item_category': line.product_id.categ_id.name,
+                'currency': line.currency_id.name,
+                'price': line.price_reduce_taxexcl,
+                'discount': line.price_unit - line.price_reduce_taxexcl,
+                'quantity': line.product_uom_qty,
+            } for line in lines
+=======
+                **line.product_id._get_google_analytics_item(),
+                'currency': line.currency_id.name,
+                'price': line.price_reduce_taxexcl,
+                'discount': line.price_unit - line.price_reduce_taxexcl,
+                'quantity': line.product_uom_qty,
+            } for line in lines
+>>>>>>> 1b793603e793fad42ccca1bea5d36e349762f4b0
         ]
 
     def _get_additional_cart_update_values(self, data):
