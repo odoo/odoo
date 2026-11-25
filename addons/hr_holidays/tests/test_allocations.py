@@ -444,7 +444,7 @@ class TestAllocations(TestHrHolidaysCommon):
         result = work_entry_type.name_search(domain=[['id', '=', work_entry_type.id]])
         display_country_name = not bool(self.env.companies and len(self.env.companies.mapped('country_id')) == 1)
         if display_country_name:
-            self.assertEqual(result[0][1], 'Compensatory Time Off (Generic)')
+            self.assertEqual(result[0][1], f'Compensatory Time Off ({work_entry_type.country_id.name})')
         else:
             self.assertEqual(result[0][1], 'Compensatory Time Off')
         self.assertEqual(work_entry_type.remaining_leaves_label, '9 days left')
@@ -675,6 +675,7 @@ class TestAllocations(TestHrHolidaysCommon):
 
         self.assertEqual(employee.allocation_display, '0')
 
+    @freeze_time('2024-03-25')
     def test_refuse_validated_allocation_with_leaves(self):
         """
         Test that an allocation can be refused after being validated only if the existing leave's taken days can be
