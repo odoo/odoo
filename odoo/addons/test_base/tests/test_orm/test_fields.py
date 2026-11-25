@@ -588,6 +588,122 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         record.foo = "Ho"
         self.assertEqual(record.baz, "<[Ho]>")
 
+    def test_12_mark_to_compute(self):
+        """ test marking fields and their dependents to compute """
+        rec1, rec2 = records = self.env['test_orm.cascade'].create([{'foo': "A"}, {'foo': "B"}])
+        self.assertEqual(records.mapped('baz'), ["<[A]>", "<[B]>"])
+        self.env.flush_all()
+        baz = records._fields['baz']
+
+        # modify 'foo' in database without notifying the ORM, and only
+        # invalidate 'foo' itself: computed fields keep their former value
+        self.env.cr.execute("UPDATE test_orm_cascade SET foo = foo || '!' WHERE id IN %s", [records._ids])
+        records.invalidate_recordset(['foo'], flush=False)
+        self.assertEqual(records.mapped('foo'), ["A!", "B!"])
+        self.assertEqual(records.mapped('bar'), ["[A]", "[B]"])
+        self.assertEqual(records.mapped('baz'), ["<[A]>", "<[B]>"])
+        self.assertFalse(self.env.records_to_compute(baz))
+
+        # non-stored computed field: invalidated, and its dependents are marked
+        rec1.mark_to_compute(['bar'])
+        self.assertEqual(self.env.records_to_compute(baz), rec1)
+        self.assertEqual(records.mapped('bar'), ["[A!]", "[B]"])
+        self.assertEqual(records.mapped('baz'), ["<[A!]>", "<[B]>"])
+        self.assertFalse(self.env.records_to_compute(baz))
+
+        # stored computed field: marked to compute
+        rec2.mark_to_compute(['baz'])
+        self.assertEqual(self.env.records_to_compute(baz), rec2)
+        self.assertEqual(rec2.baz, "<[B]>")
+        self.assertFalse(self.env.records_to_compute(baz))
+
+        # the dependents are recomputed with the new value of 'foo'
+        rec2.mark_to_compute(['bar'])
+        self.assertEqual(self.env.records_to_compute(baz), rec2)
+        self.assertEqual(rec2.baz, "<[B!]>")
+
+        # the recomputed values are flushed to the database
+        self.env.flush_all()
+        self.env.cr.execute("SELECT baz FROM test_orm_cascade WHERE id IN %s ORDER BY id", [records._ids])
+        self.assertEqual([baz for baz, in self.env.cr.fetchall()], ["<[A!]>", "<[B!]>"])
+
+        # protected records are left out, for the protected field only
+        with self.env.protecting([baz], rec1):
+            records.mark_to_compute(['baz'])
+        self.assertEqual(self.env.records_to_compute(baz), rec2)
+        self.env.flush_all()
+
+        # the dependents of a protected field are marked anyway
+        bar = records._fields['bar']
+        with self.env.protecting([bar], rec1):
+            records.mark_to_compute(['bar'])
+            self.assertEqual(bar._get_cache(self.env).get(rec1.id), "[A!]")
+            self.assertNotIn(rec2.id, bar._get_cache(self.env))
+        self.assertEqual(self.env.records_to_compute(baz), records)
+        self.env.flush_all()
+
+        # even when the field is protected on all the records
+        with self.env.protecting([bar], records):
+            records.mark_to_compute(['bar'])
+            self.assertEqual(bar._get_cache(self.env).get(rec1.id), "[A!]")
+            self.assertEqual(bar._get_cache(self.env).get(rec2.id), "[B!]")
+        self.assertEqual(self.env.records_to_compute(baz), records)
+        self.env.flush_all()
+
+        # non-computed field: not supported
+        with self.assertRaises(ValueError):
+            rec2.mark_to_compute(['foo'])
+
+    def test_12_mark_to_compute_relational(self):
+        """ test marking a relational field to compute """
+        c1, c2 = containers = self.env['test_orm.compute.container'].create([
+            {'name': "A"}, {'name': "B"},
+        ])
+        member1, member2 = members = self.env['test_orm.compute.member'].create([
+            {'name': "A"}, {'name': "B"},
+        ])
+        self.assertEqual(members.container_id, containers)
+        self.assertEqual(containers.mapped('member_count'), [1, 1])
+        self.env.flush_all()
+        container_id = members._fields['container_id']
+        member_count = containers._fields['member_count']
+
+        # 'container_id' depends on the containers' name, without declaring it
+        c1.name = "B"
+        c2.name = "A"
+        self.assertEqual(members.container_id, containers)
+
+        # the dependents are marked on both the former and new container
+        member1.mark_to_compute(['container_id'])
+        self.assertEqual(self.env.records_to_compute(member_count), containers)
+        self.assertEqual(member1.container_id, c2)
+        self.assertEqual(containers.mapped('member_count'), [0, 2])
+        self.env.flush_all()
+
+        # a field protected on all records keeps its value, but its dependents
+        # are marked anyway
+        container_context_id = members._fields['container_context_id']
+        member2.container_context_id
+        self.assertIn(member2.id, container_context_id._get_cache(self.env))
+        with self.env.protecting([container_id], member2):
+            member2.mark_to_compute(['container_id'])
+            self.assertFalse(self.env.records_to_compute(container_id))
+            self.assertEqual(self.env.records_to_compute(member_count), c2)
+            self.assertNotIn(member2.id, container_context_id._get_cache(self.env))
+        self.assertEqual(member2.container_id, c2)
+        self.env.flush_all()
+
+        # mixing protected and unprotected records is supported
+        self.assertIn(c1.id, member_count._get_cache(self.env))
+        self.assertIn(c2.id, member_count._get_cache(self.env))
+        with self.env.protecting([container_id], member2):
+            members.mark_to_compute(['container_id', 'container_context_id'])
+            self.assertFalse(self.env.records_to_compute(container_id))
+            self.assertEqual(self.env.records_to_compute(member_count), c2)
+            self.assertNotIn(member1.id, container_context_id._get_cache(self.env))
+            self.assertNotIn(member2.id, container_context_id._get_cache(self.env))
+        self.assertEqual(member2.container_id, c2)
+
     def test_12_unlink_cascade_active_store(self):
         """ Test that `unlink` on many records doesn't raise a RecursionError
         with a stored related `active` field.
