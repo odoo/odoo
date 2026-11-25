@@ -2,7 +2,7 @@ declare module "services" {
     import { websiteCookiesService } from "@website/core/website_cookies_service";
     import { websiteEditService } from "@website/core/website_edit_service";
     import { websiteMapService } from "@website/core/website_map_service";
-    import { websiteMenusService } from "@website/core/website_menus_service";
+    import { websiteMenusService } from "@website/core/website_menus_plugin";
     import { websitePageService } from "@website/core/website_page_service";
     import { websiteCustomMenus } from "@website/services/website_custom_menus";
     import { websiteService } from "@website/services/website_service";
