@@ -14,6 +14,7 @@ class TestEmployee(TransactionCase):
         super().setUpClass()
         cls.company = cls.env['res.company'].create({
             'name': 'Test Company',
+<<<<<<< 22aa8ef7cf6051d2a826e24b9510623b37e40547
             'tz': 'UTC',
         })
         cls.fixed_hours_calendar = cls.env['resource.calendar'].create({
@@ -24,6 +25,10 @@ class TestEmployee(TransactionCase):
                 for weekday in range(5)
                 for hour in [8, 13]
             ],
+||||||| 6573fc9585625f6b838204a9f3403b999d09beae
+=======
+            'tz': 'UTC',
+>>>>>>> 08b435f01dc4a10606e7b1e7926b6609d8bded90
         })
         cls.global_leave = cls.env['resource.calendar.leaves'].create({
             'name': 'Test Global Leave',
