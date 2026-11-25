@@ -3,7 +3,7 @@ import { MultiTabPlugin } from "@bus/multi_tab_plugin";
 import { PresencePlugin } from "@bus/services/presence_plugin";
 import { ImStatusPlugin } from "@mail/core/common/im_status_plugin";
 import { partnerCompareRegistry } from "@mail/core/common/partner_compare";
-import { renderPartnerMention } from "@mail/core/common/plugin/partner_mention_plugin";
+import { renderPartnerMention } from "@mail/core/common/partner_mention";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
 import { Store as BaseStore, fields, makeStore } from "@mail/model/export";
 import { formatLocalDateTime, resolveTimeZoneName } from "@mail/utils/common/dates";

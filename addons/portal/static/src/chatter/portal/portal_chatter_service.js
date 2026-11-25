@@ -77,3 +77,6 @@ export const portalChatterService = {
     },
 };
 registry.category("services").add("portal.chatter", portalChatterService);
+registry
+    .category("mail.lazy_composer_bundles")
+    .add("portal.assets_chatter_composer", "portal.assets_chatter_composer");
