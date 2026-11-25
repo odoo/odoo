@@ -143,12 +143,12 @@
         <field name="name">stock.location.view.hierarchy</field>
         <field name="model">stock.location</field>
         <field name="arch" type="xml">
-            <hierarchy parent_field="location_id" child_field="child_ids" label="Locations">
+            <hierarchy parent_field="location_id" label="Locations">
                 <field name="name"/>
                 <templates>
-                    <t t-name="hierarchy-box">
-                        <div t-attf-class="o_hierarchy_node_header m-2 mb-0 rounded-3 o_hierarchy_node_color o_colorlist_color_{{record.location_id.raw_value ? ((record.location_id.raw_value - 1) % 11) + 1 : 0}}" t-att-title="record.name.value"/>
-                        <div class="o_contact_hierarchy_card d-flex flex-column p-2">
+                    <t t-name="card">
+                        <div t-attf-class="d-flex justify-content-center o_hierarchy_node_color o_colorlist_color_{{ record.location_id.raw_value ? ((record.location_id.raw_value - 1) % 11) + 1 : 0 }}" style="height: 30px;" />
+                        <div class="d-flex flex-column p-2">
                             <div class="mb-1">
                                 <p class="mb-0">
                                     <field name="name" class="fw-bold"/>
