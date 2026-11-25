@@ -429,13 +429,13 @@ class TestViewSaving(TestViewSavingCommon):
             self.env['ir.qweb']._render(view.id),
             'inline script should not be escaped when rendering'
         )
-        # common text nodes should be be escaped client side
-        replacement = u'world &amp;amp; &amp;lt;b&amp;gt;cie'
+        # common text nodes are escaped server side
+        replacement = "world &amp; &lt;b&gt;cie"
         view.save(replacement, xpath='/t/p')
-        self.assertIn(replacement, view.arch, 'common text node should not be escaped server side')
+        self.assertIn(replacement.replace('&', '&amp;'), view.arch, 'common text node should be escaped server side')
         self.assertIn(
             replacement,
-            str(self.env['ir.qweb']._render(view.id)).replace(u'&', u'&amp;'),
+            str(self.env['ir.qweb']._render(view.id)),
             'text node characters wrongly unescaped when rendering'
         )
 
@@ -1528,6 +1528,24 @@ class TestCowViewSaving(TestViewSavingCommon, HttpCase):
         new_specific_views = View.search([('website_id', '!=', None)])
         self.assertEqual(len(old_specific_views), len(new_specific_views), "No additional specific view must have been created")
         self.assertTrue(view.arch.index('contenu de base') > 0, "New translation must appear in view")
+
+    def test_save_translation_escaped_text(self):
+        self.authenticate('admin', 'admin')
+        text_with_escaped_chars = 'world &amp; &lt;b&gt;cie'
+        view = self.env['ir.ui.view'].create({
+            'arch': '<div>hello weird stuff</div>',
+            'type': 'qweb',
+        })
+        self.env['res.lang']._activate_lang('fr_BE')
+
+        payload = self.build_rpc_payload({
+            'model': 'ir.ui.view',
+            'record_id': view.id,
+            'field_name': 'arch_db',
+            'translations': {'fr_BE': {sha256(b'hello weird stuff').hexdigest(): text_with_escaped_chars}},
+        })
+        self.url_open('/website/field/translation/update', data=json.dumps(payload), headers=self.headers)
+        self.assertIn(text_with_escaped_chars, self.env['ir.qweb'].with_context(lang="fr_BE")._render(view.id))
 
 
 @tagged('-at_install', 'post_install')
