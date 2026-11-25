@@ -3,6 +3,9 @@ import { registry } from "@web/core/registry";
 
 import { uniqueId } from "@web/core/utils/functions";
 import { setupAutoplay, triggerAutoplay } from "@website/utils/videos";
+import { PLATFORMS } from "@website/js/content/generate_video_iframe";
+
+const PLAYBACK_TIMEOUT = 5000;
 
 export class BackgroundVideo extends Interaction {
     static selector = ".o_background_video";
@@ -34,12 +37,14 @@ export class BackgroundVideo extends Interaction {
         ".o_bg_video_container": {
             "t-att-class": () => ({
                 "d-none": this.hideVideoContainer,
+                o_bg_video_pending: this.isWaitingForPlayback,
             }),
         },
     };
 
     setup() {
         this.hideVideoContainer = false;
+        this.isWaitingForPlayback = false;
         this.videoSrc = this.getVideoSrc();
         this.isVideoFile = "bgVideoIsFile" in this.el.dataset;
         this.playerID = uniqueId("o_bg_video_player_");
@@ -152,6 +157,11 @@ export class BackgroundVideo extends Interaction {
 
         this.bgVideoContainer = this.el.querySelector(":scope > .o_bg_video_container");
         this.playerEl = this.bgVideoContainer.querySelector(".o_bg_video_iframe, .o_bg_video_file");
+        const hasPoster = !!this.el.style.getPropertyValue("--o-bg-video-poster");
+        const provider = Object.values(PLATFORMS).find((p) => p.isValidVideoUrl(this.videoSrc));
+        if (hasPoster && provider.playback) {
+            this.waitForPlayback(provider.playback);
+        }
         this.addListener(
             this.playerEl,
             this.isVideoFile ? "loadeddata" : "load",
@@ -167,6 +177,39 @@ export class BackgroundVideo extends Interaction {
 
         this.adjustPlayer();
         triggerAutoplay(this.playerEl);
+    }
+
+    waitForPlayback({ subscription, isReady = () => false, isPlaying }) {
+        this.isWaitingForPlayback = true;
+        let fallbackTimeout;
+        const subscribe = () => this.playerEl.contentWindow.postMessage(subscription, "*");
+        const stopLoadListening = this.addListener(this.playerEl, "load.noUpdate", () => {
+            if (this.playerEl.getAttribute("src") === "about:blank") {
+                return;
+            }
+            subscribe();
+            clearTimeout(fallbackTimeout);
+            fallbackTimeout = this.waitForTimeout(showPlayer, PLAYBACK_TIMEOUT);
+        });
+        const stopMessageListening = this.addListener(window, "message.noUpdate", (ev) => {
+            if (ev.source !== this.playerEl.contentWindow) {
+                return;
+            }
+            const message = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
+            if (isReady(message)) {
+                subscribe();
+            }
+            if (isPlaying(message)) {
+                showPlayer();
+            }
+        });
+        const showPlayer = () => {
+            clearTimeout(fallbackTimeout);
+            stopLoadListening();
+            stopMessageListening();
+            this.isWaitingForPlayback = false;
+            this.updateContent();
+        };
     }
 }
 

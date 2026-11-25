@@ -61,6 +61,37 @@ export class AbstractThirdPartyVideo {
         return "";
     }
 
+    /**
+     * Returns the url for the poster image of the video, its thumbnail unless
+     * the video provider has a larger image.
+     *
+     * @param {string} videoId
+     * @param {Object} options
+     * @return {string|Promise<string>} url
+     */
+    static getPosterUrl(videoId, options = {}) {
+        return this.getThumbnailUrl?.(videoId, options) || "";
+    }
+
+    /**
+     * How the player reports the playback of the video through messages, for
+     * the video providers whose player is able to:
+     * - `subscription`: the message posted as is to the player to ask it to
+     *   report the playback,
+     * - `isReady`: tells whether a message from the player means that it is
+     *   ready to receive the subscription. Optional: a player is always
+     *   considered ready once loaded,
+     * - `isPlaying`: tells whether a message from the player reports that the
+     *   video is playing.
+     *
+     * @type {{
+     *     subscription: Object|string,
+     *     isReady?: (message: Object) => boolean,
+     *     isPlaying: (message: Object) => boolean,
+     * }|null}
+     */
+    static playback = null;
+
     // ------------------------------------------------------
     // Methods common to all video providers are implemented here.
     // ------------------------------------------------------

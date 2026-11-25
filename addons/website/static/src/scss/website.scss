@@ -1023,6 +1023,9 @@ font[class*='bg-'] {
     position: relative;
     pointer-events: none !important;
 }
+.o_bg_video_pending .o_bg_video_iframe {
+    opacity: 0;
+}
 .o_bg_video_file {
     position: absolute;
     inset: 0;
@@ -1034,6 +1037,11 @@ font[class*='bg-'] {
 .o_bg_video_loading {
     position: absolute;
     inset: 0;
+}
+body:not(.editor_enable) .o_background_video[style*="--o-bg-video-poster"]:not([data-need-cookies-approval]) {
+    background-image: var(--o-bg-video-poster);
+    background-position: center;
+    background-size: cover;
 }
 .o_background_video, .parallax {
     @extend %o-we-background-layer-parent;

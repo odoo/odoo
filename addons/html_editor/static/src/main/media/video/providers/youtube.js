@@ -1,6 +1,17 @@
 import { AbstractThirdPartyVideo } from "@html_editor/main/media/video/abstract_third_party_video";
 import { encodeOptionsToParams, BooleanInt } from "@html_editor/main/media/video/utils";
 
+const MIN_POSTER_WIDTH = 640;
+
+function getImageWidth(src) {
+    return new Promise((resolve) => {
+        const imgEl = new Image();
+        imgEl.onload = () => resolve(imgEl.naturalWidth);
+        imgEl.onerror = () => resolve(0);
+        imgEl.src = src;
+    });
+}
+
 export class Youtube extends AbstractThirdPartyVideo {
     static id = "youtube";
     static name = "YouTube";
@@ -45,6 +56,22 @@ export class Youtube extends AbstractThirdPartyVideo {
     static getThumbnailUrl(videoId) {
         return `https://img.youtube.com/vi/${videoId}/0.jpg`;
     }
+    /**
+     * Returns the url for the poster image of the video, its thumbnail if the
+     * video has no high resolution image.
+     *
+     * @param {string} videoId
+     * @return {Promise<string>} url
+     */
+    static async getPosterUrl(videoId) {
+        const posterUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+        const isHighResolution = (await getImageWidth(posterUrl)) >= MIN_POSTER_WIDTH;
+        return isHighResolution ? posterUrl : super.getPosterUrl(videoId);
+    }
+    static playback = {
+        subscription: JSON.stringify({ event: "listening" }),
+        isPlaying: (message) => message.info?.playerState === 1,
+    };
     /**
      * @override
      * @param {URL} url
