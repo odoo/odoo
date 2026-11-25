@@ -1,6 +1,7 @@
 import { isEmptyBlock } from "@html_editor/utils/dom_info";
 
 import { fields, Record } from "@mail/model/export";
+import { formatDateSimpleWithDay, formatDatetimeMedium } from "@mail/utils/common/dates";
 import {
     convertBrToLineBreak,
     decorateEmojis,
@@ -283,29 +284,17 @@ export class Message extends Record {
         return this.datetime.toLocaleString(DateTime.TIME_SIMPLE).replace(" ", " ");
     }
 
-    dateSimpleWithDay = this.computed(() => {
-        const startOfToday = this.store.startOfToday;
-        if (this.datetime.hasSame(startOfToday, "day")) {
-            return this.datetime.toLocaleString(DateTime.TIME_SIMPLE);
-        }
-        if (this.datetime.hasSame(startOfToday.minus({ day: 1 }), "day")) {
-            return _t("Yesterday at %(time)s", {
-                time: this.datetime.toLocaleString(DateTime.TIME_SIMPLE),
-            });
-        }
-        if (this.datetime.hasSame(startOfToday, "year")) {
-            return this.datetime.toLocaleString({ ...DateTime.DATETIME_MED, year: undefined });
-        }
-        return this.datetime.toLocaleString(DateTime.DATETIME_MED);
-    });
+    dateSimpleWithDay = this.computed(() =>
+        formatDateSimpleWithDay(this.datetime, this.store.startOfToday)
+    );
 
     get datetime() {
         return this.date || DateTime.now();
     }
 
-    get editedDatetimeMedium() {
-        return this.editedDate?.toLocaleString(DateTime.DATETIME_MED);
-    }
+    editedDatetimeMedium = this.computed(
+        () => this.editedDate && formatDatetimeMedium(this.editedDate)
+    );
 
     get editedText() {
         return _t("Last edited %(editedDate)s", { editedDate: this.editedDatetimeMedium });
@@ -325,7 +314,7 @@ export class Message extends Record {
         return this.selvesBySequence[0]?.self;
     }
 
-    datetimeMedium = this.computed(() => this.datetime.toLocaleString(DateTime.DATETIME_MED));
+    datetimeMedium = this.computed(() => formatDatetimeMedium(this.datetime));
 
     isSelfMentioned = this.computed(() =>
         this.partner_ids.some((partner) =>
