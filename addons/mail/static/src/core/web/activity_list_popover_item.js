@@ -107,7 +107,7 @@ export class ActivityListPopoverItem extends Component {
     }
 
     onClickAssignButton(ev) {
-        if (this.assignPopover.isOpen) {
+        if (this.assignPopover.isOpen()) {
             this.assignPopover.close();
             return;
         }

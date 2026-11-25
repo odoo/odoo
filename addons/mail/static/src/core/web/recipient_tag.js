@@ -90,7 +90,7 @@ export class RecipientTag extends Component {
     }
 
     openAvatarCard() {
-        if (!this.hasAvatarCard || this.recipientPopover.isOpen) {
+        if (!this.hasAvatarCard || this.recipientPopover.isOpen()) {
             return;
         }
         const viewProfileBtnOverride = () => {

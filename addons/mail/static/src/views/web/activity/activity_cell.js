@@ -65,7 +65,7 @@ export class ActivityCell extends Component {
     }
 
     onClick() {
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             this.popover.close();
         } else {
             this.popover.open(this.contentRef(), {

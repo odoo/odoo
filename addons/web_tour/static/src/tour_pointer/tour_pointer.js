@@ -360,7 +360,7 @@ export class TourPointer extends Component {
             return;
         }
         this.state.showContent = true;
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             return;
         }
         const triggerPosition = this.triggerPosition;

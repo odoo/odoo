@@ -61,7 +61,7 @@ export class AnimatedNumber extends Component {
     }
 
     openMultiCurrencyPopover(ev) {
-        if (!this.multiCurrencyPopover.isOpen) {
+        if (!this.multiCurrencyPopover.isOpen()) {
             this.multiCurrencyPopover.open(ev.target, {
                 currencyIds: this.props.currencies,
                 target: ev.target,

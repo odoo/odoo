@@ -44,7 +44,7 @@ export class Avatar extends Component {
 
     onClickAvatar(ev) {
         const target = ev.currentTarget;
-        if (!this.avatarCard.isOpen && this.canOpenPopover) {
+        if (!this.avatarCard.isOpen() && this.canOpenPopover) {
             this.avatarCard.open(target, this.popoverProps);
         }
     }

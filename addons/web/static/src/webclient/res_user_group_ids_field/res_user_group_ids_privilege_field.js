@@ -91,7 +91,7 @@ class ResUserGroupIdsPrivilegeField extends Component {
     }
 
     onClickInfoButton(ev) {
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             this.popover.close();
         } else {
             this.popover.open(ev.currentTarget, {

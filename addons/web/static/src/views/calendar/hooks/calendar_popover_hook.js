@@ -37,8 +37,6 @@ export function useCalendarPopover(component) {
             popoverClass = popoverClassToUse;
             popover.open(target, props);
         },
-        get isOpen() {
-            return popover.isOpen;
-        },
+        isOpen: popover.isOpen,
     };
 }

@@ -182,7 +182,7 @@ export class Many2ManyTagsField extends Component {
         if (this.props.onTagClick !== "edit_color" || !this.props.colorField) {
             return;
         }
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             this.popover.close();
         } else {
             this.popover.open(ev.currentTarget, {

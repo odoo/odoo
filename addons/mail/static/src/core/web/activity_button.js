@@ -79,7 +79,7 @@ export class ActivityButton extends Component {
     }
 
     async onClick() {
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             this.popover.close();
         } else {
             const resId = this.props.record.resId;

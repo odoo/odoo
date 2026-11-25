@@ -59,7 +59,7 @@ patch(Message.prototype, {
         if (this.hasAuthorClickable()) {
             markEventHandled(ev, "Message.ClickAuthor");
             const target = ev.currentTarget;
-            if (!this.avatarCard.isOpen) {
+            if (!this.avatarCard.isOpen()) {
                 this.avatarCard.open(target, {
                     id: this.message.author_id.id,
                     model: "res.partner",

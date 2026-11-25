@@ -33,7 +33,7 @@ patch(ChannelMember.prototype, {
         if (!this.isClickable(memberAtRender)) {
             return;
         }
-        if (!this.avatarCard.isOpen) {
+        if (!this.avatarCard.isOpen()) {
             this.avatarCard.open(ev.currentTarget, {
                 id: memberAtRender.partner_id.id,
                 model: "res.partner",
