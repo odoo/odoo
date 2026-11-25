@@ -10,6 +10,7 @@ import {
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
 import { ImStatusPlugin } from "@mail/core/common/im_status_plugin";
+import { ResUsers } from "@mail/../tests/mock_server/mock_models/res_users";
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { patch } from "@web/core/utils/patch";
 import { getOrigin } from "@web/core/utils/urls";
@@ -411,4 +412,21 @@ test("many2many_avatar_user widget in form view", async () => {
     await waitFor(".o-mail-avatar-card-name:text('Mario'):count(1)");
     await waitFor(".o_card_user_infos > a:text('Mario@partner.com'):count(1)");
     await waitFor(".o_card_user_infos > a:text('+45687468'):count(1)");
+});
+
+test("avatar user fields keep the order of the list of the select dialog on desktop", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].create({ partner_id: pyEnv["res.partner"].create({ name: "Aaron" }) });
+    const avatarUserId = pyEnv["m2x.avatar.user"].create({});
+    ResUsers._views.list = `<list default_order="name"><field name="name"/></list>`;
+    await start();
+    await openFormView("m2x.avatar.user", avatarUserId, {
+        arch: `
+            <form>
+                <field name="user_id" widget="many2one_avatar_user"/>
+            </form>`,
+    });
+    await contains(".o_field_many2one_avatar_user input").click();
+    await contains(".o_m2o_dropdown_option_search_more").click();
+    await waitFor(".o_dialog .o_data_row:first [name=name]:text(Aaron)");
 });
