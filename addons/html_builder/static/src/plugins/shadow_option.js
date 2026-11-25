@@ -16,6 +16,9 @@ export class ShadowOption extends BaseOptionComponent {
     }
 
     getEditAction(shadowClass) {
+        if (!this.highlightThemeRow.openThemeTab) {
+            return;
+        }
         return {
             onClick: () => this.highlightThemeRow.openThemeOption({ targetRowId: shadowClass }),
         };

@@ -78,3 +78,16 @@ test("cancels the targeted row reveal when leaving the theme tab early", async (
     await advanceTime(150);
     expect("button[data-name='blocks']").toHaveClass("active");
 });
+
+test("hides the shadow pencils as restricted editor", async () => {
+    onRpc("has_group", ({ args }) => args[1] !== "website.group_website_designer");
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<ShadowOption/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-options-target">b</div>`);
+    await contains(":iframe .test-options-target").click();
+    await contains("[data-label='Shadow'] .o_hb_select_toggle").click();
+    expect(".o_popover .o_hb_select_dropdown_item:contains('Small')").toHaveCount(1);
+    expect(".o_popover .o_hb_theme_tab_link").toHaveCount(0);
+});
