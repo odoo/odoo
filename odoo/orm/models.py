@@ -6594,6 +6594,50 @@ class BaseModel(metaclass=MetaModel):
 
     @typing.final
     @api.private
+    def mark_to_compute(self, fnames: Collection[str]) -> None:
+        """ Mark the fields ``fnames`` to be recomputed on ``self``, together
+        with all the fields that depend on them.
+
+        Stored computed fields are marked to compute, and non-stored computed
+        fields are invalidated from the cache; both are effectively recomputed
+        when accessed (or flushed, for stored ones).
+
+        This is useful when a value changed without the ORM noticing it, for
+        instance when the result of a compute method depends on data that is
+        not declared as a dependency.
+
+        Records that are protected for a field (see
+        :meth:`~odoo.api.Environment.protecting`) keep their value for that
+        field. The fields depending on it are marked anyway, even when the
+        field is protected on all the records.
+
+        :raise ValueError: if a field is not computed
+        """
+        if not self:
+            return
+
+        fields = [self._fields[fname] for fname in fnames]
+        if f := next((field for field in fields if not field.compute), None):
+            raise ValueError(f"mark_to_compute() called with non-computed field {f}")
+
+        self.modified(fnames, before=True)
+
+        for field in fields:
+            # recompute non-protected records only
+            if protected_ids := self.env._protected.get(field):
+                records = self.browse(id_ for id_ in self._ids if id_ not in protected_ids)
+            else:
+                records = self
+            if records:
+                if field.store:
+                    self.env.add_to_compute(field, records)
+                else:
+                    records.invalidate_recordset([field.name], flush=False)
+
+        self.modified([field.name for field in fields if self.pool.is_modifying_relations(field)])
+
+    @typing.final
+    @api.private
     def modified(self, fnames: Collection[str], create: bool = False, before: bool = False) -> None:
         """ Notify that fields will be or have been modified on ``self``. This
         invalidates the cache where necessary, and prepares the recomputation of
