@@ -102,9 +102,9 @@ class PosPreset(models.Model):
         return [
             ('preset_id', '=', self.id),
             ('session_id.state', '!=', 'closed'),
-            ('preset_time', '!=', False),
+            ('preset_time', '>=', fields.Datetime.now()),
             ('state', 'in', ['draft', 'paid', 'done']),
-            ('create_date', '>=', fields.Datetime.now() - timedelta(days=1)),
+            ('date_order', '>=', fields.Datetime.now() - timedelta(days=7)),
         ]
 
     def _compute_slots_usage(self):
