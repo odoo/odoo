@@ -387,7 +387,7 @@ export function useColorPicker(ref, props, options = {}) {
     const colorPicker = usePopover(ColorPicker, options);
 
     function onClick() {
-        if (colorPicker.isOpen) {
+        if (colorPicker.isOpen()) {
             colorPicker.close();
         } else {
             colorPicker.open(ref(), props);

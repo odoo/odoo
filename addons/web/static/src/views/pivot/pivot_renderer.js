@@ -322,7 +322,7 @@ export class PivotRenderer extends Component {
         this.model.toggleMeasure(measure);
     }
     openMultiCurrencyPopover(ev, value, currencyIds) {
-        if (!this.multiCurrencyPopover.isOpen) {
+        if (!this.multiCurrencyPopover.isOpen()) {
             this.multiCurrencyPopover.open(ev.target, {
                 currencyIds,
                 target: ev.target,

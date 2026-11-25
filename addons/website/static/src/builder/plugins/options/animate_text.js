@@ -71,7 +71,7 @@ export class AnimateText extends Component {
     }
 
     onClick() {
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             return;
         }
         const { elements, onReset } = this.props.getAnimatedTextOrCreateDefault();

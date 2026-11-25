@@ -42,7 +42,7 @@ const WithUserChatter = (T) =>
                         return;
                     }
                     if (
-                        !this.avatarCard.isOpen ||
+                        !this.avatarCard.isOpen() ||
                         (this.lastOpenedId && record.resId !== this.lastOpenedId)
                     ) {
                         this.avatarCard.open(target, this.getAvatarCardProps(record));

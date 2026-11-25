@@ -90,7 +90,7 @@ export class ModelFieldSelector extends Component {
     }
 
     clear() {
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             this.newPath = "";
             this.popover.close();
             return;

@@ -127,7 +127,7 @@ export function usePartnerAvatarCardOnClick(ref, getPartner) {
     const avatarCard = usePopover(AvatarCard);
     useListener(ref, "click", () => {
         const partner = getPartner();
-        if (!partner || avatarCard.isOpen) {
+        if (!partner || avatarCard.isOpen()) {
             return;
         }
         avatarCard.open(ref(), {

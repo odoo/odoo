@@ -22,7 +22,7 @@ export class Follower extends Component {
 
     /** @param {MouseEvent} ev */
     onClickDetails(ev) {
-        if (this.avatarCard.isOpen) {
+        if (this.avatarCard.isOpen()) {
             return;
         }
         this.avatarCard.open(ev.currentTarget, {

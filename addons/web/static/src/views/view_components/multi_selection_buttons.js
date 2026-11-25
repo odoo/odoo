@@ -191,7 +191,7 @@ export class MultiSelectionButtons extends Component {
     }
 
     onAdd() {
-        if (this.multiCreatePopover.isOpen) {
+        if (this.multiCreatePopover.isOpen()) {
             return;
         }
         this.multiCreatePopover.open(this.addButtonRef(), this.getMultiCreatePopoverProps());

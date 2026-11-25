@@ -390,7 +390,7 @@ export class Composer extends Component {
                     this.fullComposerRecoveryPopover.close();
                     return;
                 }
-                if (this.fullComposerRecoveryPopover.isOpen) {
+                if (this.fullComposerRecoveryPopover.isOpen()) {
                     return;
                 }
                 this.fullComposerRecoveryPopover.open(fullComposerButtonEl, {

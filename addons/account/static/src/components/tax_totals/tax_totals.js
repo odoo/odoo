@@ -215,7 +215,7 @@ export class TaxTotalsComponent extends Component {
     }
 
     async openCashRoundingDropdown(target) {
-        if (this.cashRoundingDropdown.isOpen) {
+        if (this.cashRoundingDropdown.isOpen()) {
             this.cashRoundingDropdown.close();
             return;
         }

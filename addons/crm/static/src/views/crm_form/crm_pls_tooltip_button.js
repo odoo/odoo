@@ -39,7 +39,7 @@ export class CrmPlsTooltipButton extends Component {
 
     async onClickPlsTooltipButton(ev) {
         const tooltipButtonEl = ev.currentTarget;
-        if (this.popover.isOpen) {
+        if (this.popover.isOpen()) {
             this.popover.close();
         } else {
             // Apply pending changes. They may change probability

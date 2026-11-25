@@ -65,7 +65,7 @@ export function useInputPreview(params) {
             return;
         }
         state.formattedResult = preview;
-        if (!popover.isOpen) {
+        if (!popover.isOpen()) {
             popover.open(el, { state });
         }
     }

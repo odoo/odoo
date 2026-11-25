@@ -199,7 +199,7 @@ export class DateTimePickerManager {
     }
 
     isOpen() {
-        return this.#popover.isOpen;
+        return this.#popover.isOpen();
     }
 
     /**

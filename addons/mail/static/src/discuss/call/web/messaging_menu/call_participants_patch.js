@@ -24,7 +24,7 @@ patch(MessagingMenuCallParticipants.prototype, {
         if (!session.persona?.main_user_id) {
             return;
         }
-        if (!this.avatarCard.isOpen) {
+        if (!this.avatarCard.isOpen()) {
             this.avatarCard.open(ev.currentTarget, {
                 id: session.persona.main_user_id.id,
                 model: "res.users",

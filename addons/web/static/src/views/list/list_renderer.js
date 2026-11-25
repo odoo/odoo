@@ -1710,7 +1710,7 @@ export class ListRenderer extends Component {
     }
 
     openMultiCurrencyPopover(ev, value, column) {
-        if (!this.multiCurrencyPopover.isOpen) {
+        if (!this.multiCurrencyPopover.isOpen()) {
             this.multiCurrencyPopover.open(ev.target, {
                 currencyIds: Array.from(this.getFieldCurrencies(column)),
                 target: ev.target,
