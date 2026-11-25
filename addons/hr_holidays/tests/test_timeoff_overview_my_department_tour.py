@@ -1,3 +1,6 @@
+from dateutil.relativedelta import relativedelta
+
+from odoo import fields
 from odoo.tests import tagged
 
 from odoo.addons.base.tests.common import HttpCaseWithUserDemo
@@ -27,11 +30,14 @@ class TestTimeOffOverviewMyDepartmentTour(HttpCaseWithUserDemo):
             },
         )
 
+        date_from = fields.Date.today() + relativedelta(years=1, weekday=0)
         self.env["hr.leave"].create(
             {
                 "name": "Test Leave",
                 "employee_id": self.user_demo.employee_id.id,
                 "work_entry_type_id": leave_type.id,
+                "request_date_from": date_from,
+                "request_date_to": date_from + relativedelta(days=2),
             },
         )
 
