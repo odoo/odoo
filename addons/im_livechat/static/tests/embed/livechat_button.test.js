@@ -2,12 +2,7 @@ import {
     defineLivechatModels,
     loadDefaultEmbedConfig,
 } from "@im_livechat/../tests/livechat_test_helpers";
-import {
-    click,
-    setupChatHub,
-    start,
-    startServer,
-} from "@mail/../tests/mail_test_helpers";
+import { click, setupChatHub, start, startServer } from "@mail/../tests/mail_test_helpers";
 import { storeHandlerRegistry } from "@mail/../tests/mock_server/store_handler";
 import { describe, test } from "@odoo/hoot";
 import { waitFor, waitForNone } from "@odoo/hoot-dom";
@@ -22,6 +17,10 @@ test("open/close temporary channel", async () => {
     await startServer();
     await loadDefaultEmbedConfig();
     await start({ authenticateAs: false, waitUntilSubscribe: false });
+    await waitFor(".o-livechat-LivechatButton[aria-label='Chat with us']:count(1)");
+    await waitFor(
+        ".o-livechat-LivechatButton [data-icon='mode_comment'][aria-hidden='true']:count(1)"
+    );
     await click(".o-livechat-LivechatButton");
     await waitFor(".o-mail-ChatWindow:count(1)");
     await waitForNone(".o-livechat-LivechatButton");
@@ -62,6 +61,12 @@ test("clicking on notification opens the chat", async () => {
         },
     });
     await start({ authenticateAs: false, waitUntilSubscribe: false });
+    await waitFor(
+        ".o-livechat-LivechatButton:not([aria-label]):has(:text('Need help? Chat with us.')):count(1)"
+    );
+    await waitFor(
+        ".o-livechat-LivechatButton [data-icon='mode_comment'][aria-hidden='true']:count(1)"
+    );
     await click(".o-livechat-LivechatButton-notification", {
         text: "Need help? Chat with us.",
     });
