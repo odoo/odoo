@@ -14,10 +14,8 @@ HIERARCHY_VALID_ATTRIBUTES = {
     'edit',
     'delete',
     'parent_field',
-    'child_field',
-    'draggable',
     'default_order',
-    'avatar_field',
+    'card_id',
     'label',
 }
 
@@ -29,6 +27,13 @@ class IrUiView(models.Model):
 
     def _is_qweb_based_view(self, view_type):
         return super()._is_qweb_based_view(view_type) or view_type == "hierarchy"
+
+    def _postprocess_tag_hierarchy(self, node, name_manager, node_info):
+        if parent_field_name := node.get('parent_field'):
+            name_manager.must_have_fields(node, [parent_field_name], node_info, ('parent_field', parent_field_name))
+        if card_id := node.get('card_id'):
+            card_arch, _card_view = self._get_view(view_id=int(card_id), view_type='card')
+            node.append(card_arch)
 
     def _validate_tag_hierarchy(self, node, name_manager, node_info):
         if not node_info['validate']:
@@ -45,6 +50,31 @@ class IrUiView(models.Model):
             elif child.tag != 'field':
                 msg = _('Hierarchy child can only be field or template, got %s', child.tag)
                 self._raise_view_error(msg, child)
+
+        card_id = node.get('card_id')
+        if card_id and not card_id.isdigit():
+            self._raise_view_error(_("Invalid card_id '%s' in hierarchy view, it must be a view id", card_id), node)
+        if not card_id and not templates_count:
+            self._raise_view_error(_("Hierarchy view must have a card_id attribute or a templates tag"), node)
+
+        parent_field_name = node.get('parent_field')
+        if not parent_field_name:
+            self._raise_view_error(_("Hierarchy view must have a parent_field attribute"), node)
+        parent_field = name_manager.model._fields.get(parent_field_name)
+        if parent_field is None:
+            self._raise_view_error(_(
+                "Field '%(field)s' set as parent_field does not exist on model '%(model)s'",
+                field=parent_field_name, model=name_manager.model._name,
+            ), node)
+        if parent_field.type != 'many2one':
+            self._raise_view_error(_(
+                "Field '%s' set as parent_field must be a many2one field", parent_field_name,
+            ), node)
+        if parent_field.comodel_name != name_manager.model._name:
+            self._raise_view_error(_(
+                "Field '%(field)s' set as parent_field must target the model of the view '%(model)s'",
+                field=parent_field_name, model=name_manager.model._name,
+            ), node)
 
         remaining = set(node.attrib) - HIERARCHY_VALID_ATTRIBUTES
         if remaining:
