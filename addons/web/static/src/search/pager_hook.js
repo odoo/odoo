@@ -1,3 +1,4 @@
+import { Pager } from "@web/core/pager/pager";
 import { useEnv, useSubEnv } from "@web/owl2/utils";
 
 /**
@@ -19,13 +20,13 @@ import { useEnv, useSubEnv } from "@web/owl2/utils";
 /**
  * @param {() => PagerProps} getProps
  */
-export function usePager(getProps) {
+export function usePager(getProps, component = Pager) {
     const env = useEnv();
 
     useSubEnv({
         config: {
             ...env.config,
-            getPagerProps: () => getProps() || { total: 0 },
+            getPagerProps: () => ({ component, props: getProps() || { total: 0 } }),
         },
     });
 }

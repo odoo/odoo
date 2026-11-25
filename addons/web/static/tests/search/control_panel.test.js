@@ -17,6 +17,7 @@ import { ControlPanel } from "@web/search/control_panel/control_panel";
 import { WebClient } from "@web/webclient/webclient";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
+import { Pager } from "@web/core/pager/pager";
 import { listView } from "@web/views/list/list_view";
 import { registry } from "@web/core/registry";
 
@@ -178,7 +179,11 @@ test("pager", async () => {
         onUpdate: () => {},
     });
 
-    await mountWithSearch(ControlPanel, { resModel: "foo" }, { getPagerProps: () => pagerProps });
+    await mountWithSearch(
+        ControlPanel,
+        { resModel: "foo" },
+        { getPagerProps: () => ({ component: Pager, props: pagerProps }) }
+    );
     expect(`.o_pager`).toHaveCount(1);
 
     pagerProps.total = 0;

@@ -1,6 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
 import { browser } from "@web/core/browser/browser";
-import { Pager } from "@web/core/pager/pager";
 import { useService } from "@web/core/utils/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useCommand } from "@web/core/commands/command_hook";
@@ -31,7 +30,6 @@ const DEFAULT_DISPLAY = {
 export class ControlPanel extends Component {
     static template = "web.ControlPanel";
     static components = {
-        Pager,
         Dropdown,
         DropdownItem,
         Breadcrumbs,
