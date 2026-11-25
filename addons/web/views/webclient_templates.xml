@@ -335,47 +335,159 @@ For more information, please visit: https://developer.mozilla.org/en-US/docs/Web
     <template id="webclient_offline">
         <t t-set="head">
             <script type="text/javascript">
-                document.addEventListener("DOMContentLoaded", () =&gt; {
-                    const cookies = document.cookie.split(';').map(c =&gt; c.trim());
-                    if (cookies.includes('color_scheme=dark')) {
-                        document.body.style.backgroundColor = "#25262b";
-                        document.body.style.color = "#FFFFFF";
-                    }
+                if (document.cookie.split("; ").includes("color_scheme=dark")) {
+                    document.documentElement.dataset.theme = "dark";
+                }
+                window.addEventListener("online", () =&gt; {
+                    document.body.classList.add("o_offline_reconnected");
+                    setTimeout(() =&gt; location.reload(), 600);
                 });
-                window.addEventListener('online', () =&gt; location.reload());
             </script>
             <style>
-                body {
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-                padding:0;
-                margin:0;
-                background-color: #fff;
-                color: rgb(17, 24, 39);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
-                height: 100vh;
-                width: 100vw;
-                user-select: none;
+                .o_offline {
+                    --Offline-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+                    --Offline-background-color: #f8f9fa;
+                    --Offline-color: #212529;
+                    --Offline__halo-background-color: hsl(from var(--Offline-background-color) h s calc(l - 5) / .95);
+                    --Offline__dots-background-color: rgba(0, 0, 0, 1);
+                    --Offline__veil-background-color: var(--Offline-background-color);
+                    --Offline__veil-background-image: radial-gradient(ellipse 230px 250px at 50% 43%, var(--Offline__veil-background-color) 60%, transparent);
+                    --Offline__description-color: #495057;
+                    --Offline__button-background-color: #714B67;
+                    --Offline__button-background-color--hover: #52374B;
+                    --Offline__button-box-shadow-color--focus: #017e84;
+                    --Offline__ring-stroke: var(--Offline__button-background-color);
+                    --Offline__piece-stroke: #8F8F8F;
+
+                    margin: 0;
+                    height: 100%;
+                    overflow: hidden;
+                    background:
+                        var(--Offline__veil-background-image),
+                        linear-gradient(45deg, var(--Offline-background-color), transparent 50%),
+                        linear-gradient(135deg, var(--Offline-background-color), transparent 30% 60%, var(--Offline-background-color) 95%),
+                        linear-gradient(var(--Offline-background-color), transparent 40%),
+                        radial-gradient(circle, var(--Offline__halo-background-color) 20%, transparent 400%),
+                        radial-gradient(var(--Offline__dots-background-color) 1px, transparent 1px) 0 0 / 12px 12px var(--Offline-background-color);
+                    color: var(--Offline-color);
+                    font: 1rem/1.5 var(--Offline-font-family);
                 }
-                .card {
-                width: 80%;
+
+                [data-theme="dark"] .o_offline {
+                    --Offline-background-color: #1F1F23;
+                    --Offline-color: #EBEBEB;
+                    --Offline__halo-background-color: hsl(from var(--Offline-background-color) h s calc(l - 4) / .93);
+                    --Offline__dots-background-color: rgba(255, 255, 255, .75);
+                    --Offline__veil-background-color: hsl(from var(--Offline-background-color) h s calc(l - 4));
+                    --Offline__description-color: #B3B4B8;
+                    --Offline__button-background-color: #92427d;
+                    --Offline__button-background-color--hover: #9d4786;
+                    --Offline__button-box-shadow-color--focus: #1CBCB1;
+                    --Offline__piece-stroke: #88898F;
                 }
-                .card img {
-                width: 96px;
-                height: auto;
-                filter: grayscale(.6);
+
+                .o_offline_message {
+                    align-content: center;
+                    box-sizing: border-box;
+                    height: 100%;
+                    padding: 0 24px 120px;
+                    text-align: center;
                 }
-                .card button {
-                background-color: #714B67;
-                color: #FFFFFF;
-                border: 1px solid #714B67;
-                border-radius: .25rem;
-                padding: .5rem 1rem;
-                cursor: pointer;
-                font-size: 1.2rem;
-                font-weight: 500;
+
+                .o_offline_title {
+                    margin: 28px 0 10px;
+                    font-family: "SF Pro Display", var(--Offline-font-family);
+                    font-size: 1.5rem;
+                    font-weight: 600;
+                    line-height: 1.2;
+                }
+
+                .o_offline_description {
+                    margin: 0 auto;
+                    max-width: 420px;
+                    color: var(--Offline__description-color);
+                }
+
+                .o_offline_retry {
+                    position: fixed;
+                    inset: auto 24px 40px;
+                    border: 1px solid transparent;
+                    border-radius: 6px;
+                    padding: 11px 16px;
+                    background-color: var(--Offline__button-background-color);
+                    color: #ffffff;
+                    font: inherit;
+                    font-weight: 500;
+                    cursor: pointer;
+                }
+
+                .o_offline_retry:hover {
+                    background-color: var(--Offline__button-background-color--hover);
+                }
+
+                .o_offline_retry:focus-visible {
+                    outline: 0;
+                    box-shadow: 0 0 0 .125rem var(--Offline__button-box-shadow-color--focus), 0 0 0 .25rem color-mix(in srgb, var(--Offline__button-box-shadow-color--focus) 50%, transparent);
+                }
+
+                .o_offline_ring {
+                    display: block;
+                    margin: 0 auto;
+                    overflow: visible;
+                    fill: none;
+                    stroke: var(--Offline__ring-stroke);
+                    stroke-width: 14;
+                }
+
+                .o_offline_piece {
+                    stroke: var(--Offline__piece-stroke);
+                    transform: translate(7px, -7px);
+                }
+
+                .o_offline_reconnected .o_offline_piece {
+                    stroke: var(--Offline__ring-stroke);
+                    transform: none;
+                }
+
+                @media (prefers-reduced-motion: no-preference) {
+                    .o_offline_piece {
+                        transition: stroke .3s, transform .4s cubic-bezier(.3, 1.6, .5, 1);
+                        animation: o_offline_unplug .6s cubic-bezier(.3, 1.4, .5, 1) .2s backwards;
+                    }
+
+                    .o_offline_reconnected .o_offline_ring {
+                        animation: o_offline_pop .3s ease-out .3s;
+                    }
+                }
+
+                @keyframes o_offline_unplug {
+                    from { transform: none; }
+                }
+
+                @keyframes o_offline_pop {
+                    50% { transform: scale(1.06); }
+                }
+
+                @media (min-width: 768px) {
+                    .o_offline {
+                        --Offline__veil-background-image: radial-gradient(ellipse 380px 270px, var(--Offline__veil-background-color) 58%, transparent);
+                    }
+
+                    .o_offline_message {
+                        padding-bottom: 0;
+                    }
+
+                    .o_offline_title {
+                        margin-top: 32px;
+                        font-size: 1.75rem;
+                    }
+
+                    .o_offline_retry {
+                        position: static;
+                        margin-top: 28px;
+                        padding: 5px 10px;
+                        font-size: .875rem;
+                    }
                 }
             </style>
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -383,13 +495,17 @@ For more information, please visit: https://developer.mozilla.org/en-US/docs/Web
         <t t-call="web.layout"
             html_data="{'style': 'height: 100%;'}"
             title.translate="Offline"
+            body_classname.f="o_offline"
             head="head">
-            <div class="card">
-                <img t-attf-src="data:image/png;base64,{{odoo_icon.to_base64()}}" alt="Odoo logo"/>
-                <h1>You are offline</h1>
-                <p>Check your network connection and come back here. Odoo will load as soon as you're back online.</p>
-                <button onclick="location.reload()">Check again</button>
-            </div>
+            <main class="o_offline_message">
+                <svg class="o_offline_ring" width="88" height="88" viewBox="0 0 80 80" aria-hidden="true">
+                    <path d="M67.25 30.08A29 29 0 1 1 49.92 12.75"/>
+                    <path class="o_offline_piece" d="M49.44 12.58A29 29 0 0 1 67.42 30.56"/>
+                </svg>
+                <h1 class="o_offline_title">You are offline</h1>
+                <p class="o_offline_description">Check your network connection and come back here. Odoo will load as soon as you're back online.</p>
+                <button class="o_offline_retry" type="button" onclick="location.reload()">Check again</button>
+            </main>
         </t>
     </template>
 
