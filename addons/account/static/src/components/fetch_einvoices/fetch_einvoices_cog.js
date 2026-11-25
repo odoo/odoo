@@ -123,7 +123,10 @@ export const fetchEInvoicesActionMenu = {
             return false;
         }
 
-        return Boolean(await getActionData(env.searchModel));
+        const visibilitySearchModel = Object.create(env.searchModel, {
+            orm: { value: env.searchModel.orm.cache({ maxAge: 60_000 }) },
+        });
+        return Boolean(await getActionData(visibilitySearchModel));
     },
 };
 
