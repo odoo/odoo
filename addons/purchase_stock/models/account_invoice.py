@@ -74,11 +74,27 @@ class AccountMove(models.Model):
                         'product_id': line.product_id.id,
                         'product_uom_id': line.product_uom_id.id,
                         'quantity': relevant_qty,
+<<<<<<< dbfda271cb8f599b50d5e7af58388c0bd81c13cd
                         'balance': line.currency_id._convert(
                             relevant_qty * price_unit_val_dif,
                             line.company_currency_id,
                             line.company_id, line.date,
                         ),
+||||||| b5b494e727083da728116535f3518da684cf67bb
+                        'price_unit': price_unit_val_dif,
+                        'price_subtotal': relevant_qty * price_unit_val_dif,
+                        'amount_currency': relevant_qty * price_unit_val_dif,
+                        'balance': line.currency_id._convert(
+                            relevant_qty * price_unit_val_dif,
+                            line.company_currency_id,
+                            line.company_id, fields.Date.today(),
+                        ),
+=======
+                        'price_unit': price_unit_val_dif,
+                        'price_subtotal': relevant_qty * price_unit_val_dif,
+                        'amount_currency': relevant_qty * price_unit_val_dif,
+                        'balance': line.company_currency_id.round(relevant_qty * price_unit_val_dif / line.currency_rate),
+>>>>>>> 83492c56ba3e87b8e223dd847f83502bb581f586
                         'account_id': debit_pdiff_account.id,
                         'analytic_distribution': line.analytic_distribution,
                         'display_type': 'cogs',
@@ -94,11 +110,27 @@ class AccountMove(models.Model):
                         'product_id': line.product_id.id,
                         'product_uom_id': line.product_uom_id.id,
                         'quantity': relevant_qty,
+<<<<<<< dbfda271cb8f599b50d5e7af58388c0bd81c13cd
                         'balance': line.currency_id._convert(
                             relevant_qty * -price_unit_val_dif,
                             line.company_currency_id,
                             line.company_id, line.date,
                         ),
+||||||| b5b494e727083da728116535f3518da684cf67bb
+                        'price_unit': -price_unit_val_dif,
+                        'price_subtotal': relevant_qty * -price_unit_val_dif,
+                        'amount_currency': relevant_qty * -price_unit_val_dif,
+                        'balance': line.currency_id._convert(
+                            relevant_qty * -price_unit_val_dif,
+                            line.company_currency_id,
+                            line.company_id, fields.Date.today(),
+                        ),
+=======
+                        'price_unit': -price_unit_val_dif,
+                        'price_subtotal': relevant_qty * -price_unit_val_dif,
+                        'amount_currency': relevant_qty * -price_unit_val_dif,
+                        'balance': line.company_currency_id.round(relevant_qty * -price_unit_val_dif / line.currency_rate),
+>>>>>>> 83492c56ba3e87b8e223dd847f83502bb581f586
                         'account_id': line.account_id.id,
                         'analytic_distribution': line.analytic_distribution,
                         'display_type': 'cogs',
