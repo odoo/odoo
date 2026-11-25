@@ -7,6 +7,8 @@ export class BusBus extends models.Model {
     /** @type {Record<number, string[]>} */
     channelsByUser = {};
     lastBusNotificationId = 0;
+    /** @type {{ id: number, target: any, message: any }[]} */
+    busNotifications = [];
 
     /**
      * @param {models.Model | string} channel
@@ -19,13 +21,41 @@ export class BusBus extends models.Model {
 
     /** @param {[models.Model | string, string, any][]} notifications */
     _sendmany(notifications) {
-        /** @type {import("mock_models").IrWebSocket} */
-        const IrWebSocket = this.env["ir.websocket"];
-
         if (!notifications.length) {
             return;
         }
-        const values = [];
+        const values = notifications.map(([target, type, payload]) => ({
+            id: ++this.lastBusNotificationId,
+            target,
+            message: { payload: JSON.parse(JSON.stringify(payload)), type },
+        }));
+        this.busNotifications.push(...values);
+        // As the real bus, only deliver to a subscribed worker; it gets the
+        // others on subscribe (see `_replayNotifications`).
+        if (getWebSocketWorker()?.isSubscribed) {
+            this._deliverNotifications(values);
+        }
+        return this.lastBusNotificationId;
+    }
+
+    /**
+     * Deliver the notifications after `last` to the worker, as the server does
+     * when it receives a subscription.
+     *
+     * @param {number} last
+     */
+    _replayNotifications(last) {
+        if (typeof last !== "number") {
+            return;
+        }
+        this._deliverNotifications(this.busNotifications.filter(({ id }) => id > last));
+    }
+
+    /** @param {{ id: number, target: any, message: any }[]} values */
+    _deliverNotifications(values) {
+        /** @type {import("mock_models").IrWebSocket} */
+        const IrWebSocket = this.env["ir.websocket"];
+
         const authenticatedUserId =
             "res.users" in this.env
                 ? this.env.cookie.get("authenticated_user_sid") ?? this.env.uid
@@ -33,7 +63,7 @@ export class BusBus extends models.Model {
         const channels = [
             ...IrWebSocket._build_bus_channel_list(this.channelsByUser[authenticatedUserId] || []),
         ];
-        notifications = notifications.filter(([target]) =>
+        values = values.filter(({ target }) =>
             channels.some((channel) => {
                 if (typeof target === "string") {
                     return channel === target;
@@ -50,20 +80,14 @@ export class BusBus extends models.Model {
                 return channel?._name === target?.model && channel?.id === target?.id;
             })
         );
-        if (notifications.length === 0) {
+        if (values.length === 0) {
             return;
         }
-        for (const notification of notifications) {
-            const [type, payload] = notification.slice(1, notification.length);
-            values.push({
-                id: ++this.lastBusNotificationId,
-                message: { payload: JSON.parse(JSON.stringify(payload)), type },
-            });
-        }
         getWebSocketWorker()._onWebsocketMessage(
-            new MessageEvent("message", { data: JSON.stringify(values) })
+            new MessageEvent("message", {
+                data: JSON.stringify(values.map(({ id, message }) => ({ id, message }))),
+            })
         );
-        return this.lastBusNotificationId;
     }
 
     /**

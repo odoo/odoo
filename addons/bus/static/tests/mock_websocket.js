@@ -1,8 +1,10 @@
 import { after, mockWorker } from "@odoo/hoot";
 import { MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
 
+import { BusPlugin } from "@bus/services/bus_plugin";
 import { WebsocketWorker } from "@bus/workers/websocket_worker";
 import { patch } from "@web/core/utils/patch";
+import { session } from "@web/session";
 
 //-----------------------------------------------------------------------------
 // Internal
@@ -86,6 +88,18 @@ patchWithCleanup(MockServer.prototype, {
     },
 });
 
+patch(BusPlugin.prototype, {
+    setup() {
+        // As a real page, start from the last notification id at page load:
+        // those sent during the test setup are not replayed on subscribe.
+        const { env } = MockServer;
+        if (env && "bus.bus" in env) {
+            patchWithCleanup(session.bus_info, { last_id: env["bus.bus"].lastBusNotificationId });
+        }
+        super.setup(...arguments);
+    },
+});
+
 WebsocketWorker.OUTGOING_BATCH_DELAY = 0;
 patch(WebsocketWorker.prototype, {
     // `runAllTimers` advances time based on the longest registered timeout.
@@ -120,6 +134,10 @@ patch(WebsocketWorker.prototype, {
             callback(message.data);
         }
 
-        return super._sendToServer(message);
+        const result = super._sendToServer(message);
+        if (message.event_name === "subscribe" && "bus.bus" in env && "ir.websocket" in env) {
+            env["bus.bus"]._replayNotifications(message.data.last);
+        }
+        return result;
     },
 });
