@@ -13,7 +13,7 @@ import { ImStatusPlugin } from "@mail/core/common/im_status_plugin";
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { patch } from "@web/core/utils/patch";
 import { getOrigin } from "@web/core/utils/urls";
-import { contains } from "@web/../tests/web_test_helpers";
+import { contains, onRpc } from "@web/../tests/web_test_helpers";
 
 defineMailModels();
 describe.current.tags("desktop");
@@ -411,4 +411,22 @@ test("many2many_avatar_user widget in form view", async () => {
     await waitFor(".o-mail-avatar-card-name:text('Mario'):count(1)");
     await waitFor(".o_card_user_infos > a:text('Mario@partner.com'):count(1)");
     await waitFor(".o_card_user_infos > a:text('+45687468'):count(1)");
+});
+
+test("avatar user fields don't ask for the current user first on desktop", async () => {
+    const pyEnv = await startServer();
+    const avatarUserId = pyEnv["m2x.avatar.user"].create({});
+    onRpc("res.users", "web_search_read", ({ kwargs }) => {
+        expect.step(`current_user_first: ${kwargs.context.current_user_first}`);
+    });
+    await start();
+    await openFormView("m2x.avatar.user", avatarUserId, {
+        arch: `
+            <form>
+                <field name="user_id" widget="many2one_avatar_user"/>
+            </form>`,
+    });
+    await contains(".o_field_many2one_avatar_user input").click();
+    await contains(".o_m2o_dropdown_option_search_more").click();
+    await expect.waitForSteps(["current_user_first: undefined"]);
 });
