@@ -644,10 +644,11 @@ class TestHrEmployee(TestHrCommon):
         self.assertTrue(self.employee.resource_calendar_id, self.employee.resource_id.calendar_id)
         old_calendar = self.employee.resource_calendar_id
         old_version = self.employee.version_id
-        old_version.date_version = old_version.date_version - relativedelta(days=1)
+        today = fields.Date.context_today(self.employee)
+        old_version.date_version = today - relativedelta(days=1)
         self.employee.resource_calendar_id = calendar
         self.assertEqual(self.employee.resource_id.calendar_id, calendar)
-        version = self.employee.create_version({'resource_calendar_id': old_calendar.id, 'date_version': fields.Date.today()})
+        version = self.employee.create_version({'resource_calendar_id': old_calendar.id, 'date_version': today})
         self.assertEqual(self.employee.current_version_id, version)
         self.assertNotEqual(self.employee.current_version_id, old_version)
         self.assertEqual(self.employee.resource_calendar_id, old_calendar)
