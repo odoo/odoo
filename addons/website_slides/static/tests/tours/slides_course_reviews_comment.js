@@ -46,6 +46,10 @@ registry.category("web_tour.tours").add("course_reviews_comment", {
         },
         {
             trigger:
+                "#chatterRoot:shadow .o_wrating_publisher_comment .o-mail-Message-date[title]:contains('Published today at')",
+        },
+        {
+            trigger:
                 "#chatterRoot:shadow .o-mail-Message:contains(Putting a comment...) .o_wrating_publisher_comment .o-dropdown",
             run: "click",
         },
