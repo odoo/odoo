@@ -48,3 +48,54 @@ export function triggerAutoplay(iframeEl) {
         });
     }
 }
+
+/**
+ * @param {string|Object} data
+ * @returns {Object}
+ */
+function parseMessage(data) {
+    return typeof data === "string" ? JSON.parse(data) : data;
+}
+
+/**
+ * Resolves on the first load of the iframe with an actual page, skipping the
+ * blank page shown until the cookies are accepted.
+ *
+ * @param {HTMLIFrameElement} iframeEl
+ * @param {AbortSignal} signal
+ * @returns {Promise<void>}
+ */
+export function whenLoaded(iframeEl, signal) {
+    return new Promise((resolve) => {
+        const onLoad = () => iframeEl.getAttribute("src") !== "about:blank" && resolve();
+        iframeEl.addEventListener("load", onLoad, { signal });
+    });
+}
+
+/**
+ * Resolves once the player in the iframe reports that its video is playing.
+ *
+ * @param {HTMLIFrameElement} iframeEl
+ * @param {Object} playback @see AbstractThirdPartyVideo.playback
+ * @param {AbortSignal} signal
+ * @returns {Promise<void>}
+ */
+export function whenPlaying(iframeEl, { subscription, isReady = () => false, isPlaying }, signal) {
+    const subscribe = () => iframeEl.contentWindow.postMessage(subscription, "*");
+    return new Promise((resolve) => {
+        iframeEl.addEventListener("load", subscribe, { signal });
+        const onMessage = (ev) => {
+            if (ev.source !== iframeEl.contentWindow) {
+                return;
+            }
+            const message = parseMessage(ev.data);
+            if (isReady(message)) {
+                subscribe();
+            }
+            if (isPlaying(message)) {
+                resolve();
+            }
+        };
+        window.addEventListener("message", onMessage, { signal });
+    });
+}

@@ -365,6 +365,24 @@ class WithContext(HttpCase):
         self.assertEqual(r.status_code, 200, "Admin should see the specific unpublished page")
         self.assertEqual('I am a specific page' in r.text, True, "Admin should see the specific unpublished page")
 
+    def _set_bg_videos(self):
+        self.base_view.arch = self.base_view.arch.replace('I am a generic page', '''
+            <section class="o_background_video" data-bg-video-src="https://www.youtube.com/embed/a"/>
+            <section class="o_background_video" data-bg-video-src="//www.youtube.com/embed/b"/>
+        ''')
+
+    def test_bg_video_preconnect(self):
+        self.env.ref('base.default_website').cookies_bar = False
+        self._set_bg_videos()
+        r = self.url_open(self.page.url)
+        self.assertEqual(r.text.count('<link rel="preconnect" href="https://www.youtube.com"/>'), 1)
+
+    def test_bg_video_no_preconnect_before_cookies_consent(self):
+        self.env.ref('base.default_website').cookies_bar = True
+        self._set_bg_videos()
+        r = self.url_open(self.page.url)
+        self.assertNotIn('rel="preconnect" href="https://www.youtube.com"', r.text)
+
     def test_unpublished_page_deactivated_user(self):
         designer = common.new_test_user(
             self.env,

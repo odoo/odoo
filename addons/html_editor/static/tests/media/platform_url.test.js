@@ -1,4 +1,5 @@
 import { describe, expect, mockFetch, test } from "@odoo/hoot";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
 
 for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
@@ -95,4 +96,36 @@ test("vimeo: do not track is always enabled", async () => {
     const urlMatch = Vimeo.isValidVideoUrl(Vimeo.exampleUrls.base);
     expect(Vimeo.getVideoUrlData(urlMatch).embedUrl).toInclude("dnt=1");
     expect(Vimeo.getVideoUrlData(urlMatch, { autoplay: true }).embedUrl).toInclude("dnt=1");
+});
+
+test("youtube: the poster is the high resolution image, unless it is a placeholder", async () => {
+    patchWithCleanup(window, {
+        Image: class {
+            decode = async () => {};
+            get naturalWidth() {
+                return this.src.includes("placeholder") ? 120 : 1280;
+            }
+        },
+    });
+    const { youtube: Youtube } = PLATFORMS;
+    expect(await Youtube.getPosterUrl("high_res_id")).toBe(
+        "https://img.youtube.com/vi/high_res_id/maxresdefault.jpg"
+    );
+    expect(await Youtube.getPosterUrl("placeholder")).toBe(
+        "https://img.youtube.com/vi/placeholder/0.jpg"
+    );
+});
+
+test("vimeo: the poster is a large thumbnail, found with the privacy hash", async () => {
+    const requestedUrls = [];
+    mockFetch((url) => {
+        requestedUrls.push(url);
+        return JSON.stringify({ thumbnail_url: "/poster.jpg" });
+    });
+    expect(await PLATFORMS.vimeo.getPosterUrl("795669787", { hash: "0763fdb816" })).toBe(
+        "/poster.jpg"
+    );
+    expect(requestedUrls).toEqual([
+        "https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F795669787%2F0763fdb816&width=1920",
+    ]);
 });

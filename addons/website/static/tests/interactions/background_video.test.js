@@ -1,15 +1,26 @@
 import { describe, expect, test } from "@odoo/hoot";
+import { animationFrame, queryOne } from "@odoo/hoot-dom";
+import { advanceTime } from "@odoo/hoot-mock";
 import { setupInteractionWhiteList, startInteractions } from "@web/../tests/public/helpers";
 
 describe.current.tags("interaction_dev");
 setupInteractionWhiteList("website.background_video");
 
 // Cookies approval is required so that the video is not actually loaded.
-const getTemplate = (videoSrc) => `
-    <section class="o_background_video" data-bg-video-src="${videoSrc}" data-need-cookies-approval="true">
+const getTemplate = (videoSrc, attrs = "") => `
+    <section class="o_background_video" data-bg-video-src="${videoSrc}" data-need-cookies-approval="true" ${attrs}>
         <div class="container">Content</div>
     </section>
 `;
+
+const youtubeSrc = "https://www.youtube.com/embed/G8b4UZIcTfg?autoplay=1&amp;mute=1";
+const posterAttrs = `style="--o-bg-video-poster: url('/poster.jpg')"`;
+
+const startBackgroundVideo = async (attrs) => {
+    await startInteractions(getTemplate(youtubeSrc, attrs));
+    await animationFrame();
+    return queryOne(".o_bg_video_iframe");
+};
 
 test("background video: vimeo videos are not tracked and do not pause each other", async () => {
     const videoSrc =
@@ -44,4 +55,33 @@ test("background video: other videos are left untouched", async () => {
     expect(core.interactions[0].interaction.videoSrc).toBe(
         "https://www.youtube.com/embed/G8b4UZIcTfg?autoplay=1&mute=1"
     );
+});
+
+test("background video: with a poster, the player is revealed once it plays", async () => {
+    const iframeEl = await startBackgroundVideo(posterAttrs);
+    expect(".o_bg_video_container").toHaveClass("o_bg_video_pending");
+    window.dispatchEvent(
+        new MessageEvent("message", {
+            source: iframeEl.contentWindow,
+            data: JSON.stringify({ info: { playerState: 1 } }),
+        })
+    );
+    await animationFrame();
+    expect(".o_bg_video_container").not.toHaveClass("o_bg_video_pending");
+});
+
+test("background video: a silent player is revealed 3s after its page loaded", async () => {
+    const iframeEl = await startBackgroundVideo(posterAttrs);
+    iframeEl.dispatchEvent(new Event("load"));
+    await advanceTime(3000);
+    expect(".o_bg_video_container").toHaveClass("o_bg_video_pending");
+    iframeEl.setAttribute("src", "about:blank#player");
+    iframeEl.dispatchEvent(new Event("load"));
+    await advanceTime(3000);
+    expect(".o_bg_video_container").not.toHaveClass("o_bg_video_pending");
+});
+
+test("background video: without a poster, the player is not hidden", async () => {
+    await startBackgroundVideo();
+    expect(".o_bg_video_container").not.toHaveClass("o_bg_video_pending");
 });

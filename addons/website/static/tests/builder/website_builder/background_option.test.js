@@ -4,6 +4,7 @@ import { Plugin } from "@html_editor/plugin";
 import { t } from "@odoo/owl";
 import {
     advanceTime,
+    beforeEach,
     click,
     edit,
     expect,
@@ -13,7 +14,7 @@ import {
     waitForNone,
 } from "@odoo/hoot";
 import { animationFrame, press, queryOne, scroll, waitFor } from "@odoo/hoot-dom";
-import { contains } from "@web/../tests/web_test_helpers";
+import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { PLATFORMS } from "@html_editor/main/media/media_dialog/video_selector";
 import {
     addPlugin,
@@ -31,6 +32,7 @@ const HEX_BLUE = "#0000ff";
 const HEX_GREEN = "#00ff00";
 
 defineWebsiteModels();
+beforeEach(() => patchWithCleanup(PLATFORMS.youtube, { getPosterUrl: () => "/poster.jpg" }));
 
 test("change the background shape of elements", async () => {
     addBuilderOption({
@@ -809,3 +811,20 @@ for (const [platform, platformClass] of Object.entries(PLATFORMS)) {
         });
     }
 }
+
+test("background video: the poster is saved with the video and removed with it", async () => {
+    await setupWebsiteBuilderWithSnippet("s_cover");
+    mockFetch(() => '{"data": "mockFetch api result data"}');
+    await contains(":iframe .s_cover").click();
+    await contains('[data-container-title="Cover"]').click();
+    await contains('[data-action-id="toggleBgVideo"]').click();
+    await click("#o_video_text");
+    await edit(PLATFORMS.youtube.exampleUrls.base);
+    await advanceTime(100);
+    await contains("div.modal .modal-footer button.btn-primary").click();
+    await waitForNone("div.modal");
+    const sectionEl = queryOne(":iframe .s_cover");
+    expect(sectionEl.style.getPropertyValue("--o-bg-video-poster")).toBe('url("/poster.jpg")');
+    await contains('[data-action-id="removeBgVideo"]').click();
+    expect(sectionEl.style.getPropertyValue("--o-bg-video-poster")).toBe("");
+});
