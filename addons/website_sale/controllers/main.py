@@ -1935,8 +1935,14 @@ class WebsiteSale(payment_portal.PaymentPortal):
     def order_lines_2_google_api(self, order_lines):
         """ Transforms a list of order lines into a dict for google analytics """
         ret = []
+<<<<<<< 2d160290ea3241804212fc5ee5982373dfeebc85
         for line in order_lines.filtered(lambda line: not line.is_delivery):
             product = line.product_id
+||||||| d36b9405fe5d2ede753c6d7eceb778ecef20f67b
+        for line in order_lines.filtered(lambda line: not line.is_delivery):
+=======
+        for line in order_lines.filtered(lambda line: line.product_id and not line.is_delivery):
+>>>>>>> e1f733bcaa0a5c4ad981a706eed36cb8828be52a
             ret.append({
                 'item_id': product.default_code or product.id,
                 'item_name': product.name or '-',

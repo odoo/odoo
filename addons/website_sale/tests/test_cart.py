@@ -779,3 +779,75 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon):
             *(group['lines'] for group in order_history['order_history']),
         )
         self.assertEqual(history_lines, order.order_line)
+<<<<<<< 2d160290ea3241804212fc5ee5982373dfeebc85:addons/website_sale/tests/test_cart.py
+||||||| d36b9405fe5d2ede753c6d7eceb778ecef20f67b:addons/website_sale/tests/test_website_sale_cart.py
+
+    def test_google_analytics_items_consistent_across_events(self):
+        """`view_item`, `add_to_cart` and `purchase` must send the same `item_id` and
+        `item_name` for a variant, otherwise GA4 reports split one product into several rows."""
+        variant = self.product_sofa_red
+        variant.default_code = 'SOFA-RED'
+        variant.product_tmpl_id.website_published = True
+        self.website.google_analytics_key = 'G-TEST'
+
+        website = self.website.with_user(self.public_user)
+        with MockRequest(website.env, website=website) as request:
+            view_item = WebsiteSaleVariantController().get_combination_info_website(
+                product_template_id=variant.product_tmpl_id.id,
+                product_id=variant.id,
+                combination=variant.product_template_attribute_value_ids.ids,
+                add_qty=1,
+            )['product_tracking_info']
+            add_to_cart = self.WebsiteSaleCartController.add_to_cart(
+                product_template_id=variant.product_tmpl_id.id,
+                product_id=variant.id,
+            )['tracking_info'][0]
+            purchase = self.WebsiteSaleController._prepare_shop_payment_confirmation_values(
+                request.cart,
+            )['order_tracking_info']['items'][0]
+
+        for event in (view_item, add_to_cart, purchase):
+            self.assertEqual(event['item_id'], 'SOFA-RED')
+            self.assertEqual(
+                event['item_name'], 'Sofa (red)',
+                "The variant attributes must be in the name",
+            )
+=======
+
+    def test_google_analytics_items_consistent_across_events(self):
+        """`view_item`, `add_to_cart` and `purchase` must send the same `item_id` and
+        `item_name` for a variant, otherwise GA4 reports split one product into several rows."""
+        variant = self.product_sofa_red
+        variant.default_code = 'SOFA-RED'
+        variant.product_tmpl_id.website_published = True
+        self.website.google_analytics_key = 'G-TEST'
+
+        website = self.website.with_user(self.public_user)
+        with MockRequest(website.env, website=website) as request:
+            view_item = WebsiteSaleVariantController().get_combination_info_website(
+                product_template_id=variant.product_tmpl_id.id,
+                product_id=variant.id,
+                combination=variant.product_template_attribute_value_ids.ids,
+                add_qty=1,
+            )['product_tracking_info']
+            add_to_cart = self.WebsiteSaleCartController.add_to_cart(
+                product_template_id=variant.product_tmpl_id.id,
+                product_id=variant.id,
+            )['tracking_info'][0]
+            # Lines without a product (notes, sections) must not break the `purchase` event.
+            request.cart.order_line = [
+                Command.create({'display_type': 'line_note', 'name': "Gift wrap"}),
+            ]
+            purchase_items = self.WebsiteSaleController._prepare_shop_payment_confirmation_values(
+                request.cart,
+            )['order_tracking_info']['items']
+
+        self.assertEqual(len(purchase_items), 1, "The note must not be sent as an item")
+        purchase = purchase_items[0]
+        for event in (view_item, add_to_cart, purchase):
+            self.assertEqual(event['item_id'], 'SOFA-RED')
+            self.assertEqual(
+                event['item_name'], 'Sofa (red)',
+                "The variant attributes must be in the name",
+            )
+>>>>>>> e1f733bcaa0a5c4ad981a706eed36cb8828be52a:addons/website_sale/tests/test_website_sale_cart.py
