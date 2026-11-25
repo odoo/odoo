@@ -6552,6 +6552,60 @@ class BaseModel(metaclass=MetaModel):
 
     @typing.final
     @api.private
+    def mark_to_compute(self, fnames: Collection[str]) -> None:
+        """ Mark the fields ``fnames`` to be recomputed on ``self``, together
+        with all the fields that depend on them.
+
+        Stored computed fields are marked to compute, and non-stored computed
+        fields are invalidated from the cache; both are recomputed when accessed
+        (or flushed, for stored ones). Fields that are not computed are
+        ignored, and so are their dependents.
+
+        This is useful when a value changed without the ORM noticing it, for
+        instance when the result of a compute method depends on data that is
+        not declared as a dependency.
+
+        Records that are protected for a field (see
+        :meth:`~odoo.api.Environment.protecting`) keep their value for that
+        field, as well as new records whose origin is protected. The fields
+        depending on it are marked anyway, unless the field is protected on all
+        the records.
+        """
+        fields = [f for fname in fnames if (f := self._fields[fname]).compute]
+        records = None
+        for field in fields:
+            if protected_ids := self.env._protected.get(field):
+                frecs = self.browse(
+                    id_ for id_ in self._ids
+                    if id_ not in protected_ids
+                    # protection is usually set on the real record, while
+                    # onchange code works on its new counterpart, whose value
+                    # must not be recomputed either
+                    and (id_ or id_.origin not in protected_ids)
+                )
+            else:
+                frecs = self
+            if frecs:
+                if records is not None and frecs != records:
+                    raise ValueError('mark_to_compute mixes protected and unprotected records')
+                records = frecs
+        if not records:
+            return
+
+        self.modified([f.name for f in fields if self.pool.is_modifying_relations(f)], before=True)
+
+        modified_fnames = []
+        for field in fields:
+            modified_fnames.append(field.name)
+            if field.store:
+                self.env.add_to_compute(field, records)
+            else:
+                records.invalidate_recordset([field.name], flush=False)
+
+        self.modified(modified_fnames, before=True)
+
+    @typing.final
+    @api.private
     def modified(self, fnames: Collection[str], create: bool = False, before: bool = False) -> None:
         """ Notify that fields will be or have been modified on ``self``. This
         invalidates the cache where necessary, and prepares the recomputation of
