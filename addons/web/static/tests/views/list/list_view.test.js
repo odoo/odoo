@@ -4060,6 +4060,43 @@ test(`action/type attributes on tree arch, type='action'`, async () => {
     expect.verifySteps(["doActionButton type action name a1", "web_search_read"]);
 });
 
+test(`on_create attribute on list arch`, async () => {
+    Foo._views = {
+        list: `<list editable="bottom" on_create="some.action"><field name="foo"/></list>`,
+        form: `<form><field name="foo"/></form>`,
+    };
+    defineActions([
+        {
+            id: 1,
+            res_model: "foo",
+            type: "ir.actions.act_window",
+            views: [[false, "list"]],
+        },
+        {
+            id: 2,
+            xml_id: "some.action",
+            res_model: "foo",
+            type: "ir.actions.act_window",
+            target: "new",
+            views: [[false, "form"]],
+        },
+    ]);
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(1);
+    expect(`.o_data_row`).toHaveCount(4);
+
+    await contains(`.o_list_button_add`).click();
+    expect(`.modal .o_form_view`).toHaveCount(1);
+    expect(`.o_selected_row`).toHaveCount(0);
+
+    await contains(`.modal [name=foo] input`).edit("new");
+    await contains(`.modal .o_form_button_save`).click();
+    expect(`.modal`).toHaveCount(0);
+    expect(`.o_data_row`).toHaveCount(5);
+    expect(queryAllTexts(`.o_data_row .o_data_cell`)).toInclude("new");
+});
+
 test.tags("desktop");
 test(`editable list view: readonly fields cannot be edited`, async () => {
     Foo._fields.foo = fields.Char({ readonly: true });
