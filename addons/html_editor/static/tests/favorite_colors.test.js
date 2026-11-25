@@ -355,3 +355,29 @@ test("use the company related to what is being edited", async () => {
     favoriteColors.useCompany(3);
     expect(favoriteColors.companyId).toBe(1);
 });
+
+test("favorite colors are not offered by public editors", async () => {
+    // Public editors (forum, blog comments, portal chatter) run with the
+    // frontend session, which has no company: even an administrator then
+    // neither gets favorite colors nor the right to add some.
+    patchWithCleanup(user, {
+        allowedCompanies: [],
+        get activeCompany() {
+            return undefined;
+        },
+    });
+    await mountWithCleanup(ColorPicker, {
+        props: {
+            state: {
+                selectedColor: "",
+                defaultTab: "custom",
+            },
+            applyColor() {},
+            enabledTabs: ["solid", "custom"],
+        },
+    });
+    expect(user.isAdmin).toBe(true);
+    expect(user.allowedCompanies).toEqual([]);
+    expect(".o_font_color_selector .o_colorpicker_widget").toHaveCount(1);
+    expect(".o_favorite_colors").toHaveCount(0);
+});
