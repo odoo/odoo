@@ -267,8 +267,8 @@ export class Builder extends Component {
             editor: this.editor,
             editorBus: this.editorBus,
             triggerDomUpdated: this.triggerDomUpdated.bind(this),
-            editColorCombination: this.editColorCombination.bind(this),
-            editThemeOption: this.editThemeOption.bind(this),
+            editColorCombination: this.ThemeTab ? this.editColorCombination.bind(this) : undefined,
+            editThemeOption: this.ThemeTab ? this.editThemeOption.bind(this) : undefined,
         });
         onWillDestroy(() => {
             clearTimeout(this.tabTransitionFallbackTimeout);

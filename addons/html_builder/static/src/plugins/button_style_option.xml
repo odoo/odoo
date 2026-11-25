@@ -26,7 +26,7 @@
                 </BuilderSelectItem>
             </t>
         </BuilderSelect>
-        <a class="oi oi-filled btn o-hb-theme-tab-link" data-icon="edit"
+        <a t-if="this.env.editColorCombination" class="oi oi-filled btn o-hb-theme-tab-link" data-icon="edit"
             title="Edit color in Theme Tab"
             t-on-click="this.goToThemeTab"/>
     </BuilderRow>

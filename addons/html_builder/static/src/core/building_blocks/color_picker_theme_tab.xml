@@ -25,7 +25,8 @@
                         </span>
                     </div>
                 </button>
-                <button t-on-click="() => { this.props.close?.(); this.props.editColorCombination(number); }"
+                <button t-if="this.props.editColorCombination"
+                    t-on-click="() => { this.props.close?.(); this.props.editColorCombination(number); }"
                     class="o_colorpicker_ignore oi oi-filled btn o-hb-theme-tab-link ms-2 px-1"
                     data-icon="edit"
                     title="Edit in Theme Tab"/>

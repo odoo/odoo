@@ -53,7 +53,7 @@
         <div class="flex-grow-1">
             <t t-out="0"/>
         </div>
-        <a class="oi oi-filled btn o-hb-theme-tab-link"
+        <a t-if="this.env.editThemeOption" class="oi oi-filled btn o-hb-theme-tab-link"
                 data-icon="edit"
                 title="Edit in Theme Tab"
                 t-on-click="onClick"/>
