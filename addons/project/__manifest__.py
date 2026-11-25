@@ -230,6 +230,7 @@
             'project/static/src/views/project_relational_model.js',
 
             ('include', 'portal.assets_chatter_helpers'),
+            ('include', 'mail.assets_composer_helpers'),
             'portal/static/src/chatter/portal_project/**/*',
             'project/static/src/project_sharing/**/*',
             'web/static/src/start.js',

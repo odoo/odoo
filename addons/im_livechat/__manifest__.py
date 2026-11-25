@@ -155,6 +155,10 @@ Help your customers with this chat, and analyse their feedback.
         "portal.assets_chatter_helpers": [
             "im_livechat/static/src/core/common/**/*",
             ("remove", "im_livechat/static/src/core/common/**/*.css"),
+            ("remove", "mail.assets_composer_helpers"),
+        ],
+        "mail.assets_composer_helpers": [
+            "im_livechat/static/src/core/common/composer_patch.js",
         ],
     },
     'author': 'Odoo S.A.',
