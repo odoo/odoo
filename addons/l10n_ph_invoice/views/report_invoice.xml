@@ -20,7 +20,7 @@
 
         <!-- Privilege holder's details -->
         <xpath expr="//div[@id='total']" position="after">
-            <table t-if="cas_vals['privilege_label']" name="privilege_holder" class="table table-borderless avoid-page-break-inside mt-3">
+            <table t-if="o.move_type == 'out_invoice' and cas_vals['privilege_label']" name="privilege_holder" class="table table-borderless avoid-page-break-inside mt-3">
                 <tr>
                     <td class="w-50"><t t-out="cas_vals['privilege_label']"/> ID No.:</td>
                     <td class="border-bottom"/>
