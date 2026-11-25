@@ -43,6 +43,10 @@ inclusion of rating directly within the customer portal discuss widget.
         ],
         'portal.assets_chatter': [
             'portal_rating/static/src/chatter/portal/**/*',
+            ('remove', 'portal.assets_chatter_composer'),
+        ],
+        'portal.assets_chatter_composer': [
+            'portal_rating/static/src/chatter/portal/composer_patch.js',
         ],
         'portal.assets_chatter_style': [
             'portal_rating/static/src/scss/portal_rating.css',

@@ -1,4 +1,4 @@
-import { Composer } from "@mail/core/common/composer";
+import { LazyComposer } from "@mail/core/common/lazy_composer";
 import { Thread } from "@mail/core/common/thread";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { Typing } from "@mail/discuss/typing/common/typing";
@@ -13,7 +13,7 @@ export class MeetingChat extends Component {
     static template = "mail.MeetingChat";
     static components = {
         ActionPanel,
-        Composer,
+        Composer: LazyComposer,
         Thread,
         Typing,
     };

@@ -329,6 +329,15 @@ For more specific needs, you may also assign custom-defined actions
             "mail/static/src/**/common/**/*",
             ('remove', 'mail/static/src/**/*.dark.css'),
         ],
+        # Composer files depending on html_editor, lazy-loaded by LazyComposer.
+        'mail.assets_composer_helpers': [
+            'mail/static/src/core/common/composer.js',
+            'mail/static/src/core/common/composer_actions.js',
+            'mail/static/src/core/common/plugin/**/*.js',
+            'mail/static/src/**/common/**/composer_patch.js',
+            'mail/static/src/**/common/**/composer_actions_patch.js',
+            'mail/static/src/discuss/core/common/suggestion/*.js',
+        ],
         'im_livechat.assets_embed_external': [
             ('include', 'web._assets_helpers'),
             ('include', 'web._assets_backend_helpers'),
