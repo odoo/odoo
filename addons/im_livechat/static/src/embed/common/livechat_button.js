@@ -1,3 +1,4 @@
+import { _t } from "@web/core/l10n/translation";
 import { Component, proxy, signal, useEffect } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
@@ -31,6 +32,12 @@ export class LivechatButton extends Component {
     onClick() {
         this.state.animateNotification = false;
         this.livechatService.open();
+    }
+
+    get ariaLabel() {
+        return this.store.livechat_rule?.action === "display_button_and_text"
+            ? undefined
+            : _t("Chat with us");
     }
 
     get isShown() {
