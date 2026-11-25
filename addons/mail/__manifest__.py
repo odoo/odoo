@@ -334,6 +334,7 @@ For more specific needs, you may also assign custom-defined actions
             "mail/static/src/**/common/**/*",
             ('remove', 'mail/static/src/**/*.dark.scss'),
             ('remove', 'mail/static/src/**/*.dark.css'),
+            ('remove', 'mail.assets_composer_helpers'),
         ],
         # The files of `common` that need the editor. The portal chatter and the
         # livechat lazy load them with it: their composer bundle includes these
@@ -372,6 +373,7 @@ For more specific needs, you may also assign custom-defined actions
             ('remove', 'bus/static/src/simple_notification_plugin.js'),
             ('include', 'html_editor.assets_editor'),
             ('include', 'im_livechat.assets_embed_core'),
+            ('include', 'mail.assets_composer_helpers'),
         ],
         'im_livechat.assets_embed_cors': [
             ('include', 'im_livechat.assets_embed_external'),

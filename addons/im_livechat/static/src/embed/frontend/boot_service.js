@@ -35,3 +35,6 @@ export const livechatBootService = {
     },
 };
 registry.category("services").add("im_livechat.boot", livechatBootService);
+registry
+    .category("mail.lazy_composer_bundles")
+    .add("im_livechat.assets_embed_composer", "im_livechat.assets_embed_composer");
