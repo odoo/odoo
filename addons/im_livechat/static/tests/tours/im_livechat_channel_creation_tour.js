@@ -25,6 +25,12 @@ registry.category("web_tour.tours").add("im_livechat_request_chat_and_send_messa
         ...requestChatSteps,
         editComposer("Hello, I need help please !"),
         {
+            // Flush selectionchange before clicking outside the shadow root drops the selection.
+            trigger:
+                ".o-livechat-root:shadow .o-mail-Composer-html:text('Hello, I need help please !')",
+            run: () => document.dispatchEvent(new Event("selectionchange")),
+        },
+        {
             trigger: ".o-livechat-root:shadow .o-mail-Composer button[title='Add Emojis']",
             run: "click",
         },

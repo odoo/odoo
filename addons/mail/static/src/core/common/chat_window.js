@@ -1,6 +1,6 @@
 import { PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
-import { Composer } from "@mail/core/common/composer";
+import { LazyComposer } from "@mail/core/common/lazy_composer";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
 import { Thread } from "@mail/core/common/thread";
 import { AutoresizeInput } from "@mail/core/common/autoresize_input";
@@ -39,7 +39,7 @@ export class ChatWindow extends Component {
         DiscussAvatar,
         Dropdown,
         Thread,
-        Composer,
+        Composer: LazyComposer,
         AutoresizeInput,
         Typing,
     };
