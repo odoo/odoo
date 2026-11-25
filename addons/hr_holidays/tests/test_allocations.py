@@ -1322,3 +1322,32 @@ class TestAllocations(TestHrHolidaysCommon):
         one_minute_in_days = 1 / (8 * 60)
         self.assertEqual(float_compare(one_minute_in_hours, 0, LEAVE_CONSUMPTION_PRECISION), 1)
         self.assertEqual(float_compare(one_minute_in_days, 0, LEAVE_CONSUMPTION_PRECISION), 1)
+
+    def test_has_requestable_work_entry_type(self):
+        company = self.user_employee.company_id
+        self.assertEqual(self.user_hruser.company_id, company)
+        aq_country = self.env.ref('base.aq')
+        company.country_id = aq_country
+        type_vals = {'count_as': 'absence', 'requires_allocation': True, 'time_off_selectable': True}
+        aq_type = self.env['hr.work.entry.type'].create([{
+            **type_vals,
+            'name': 'AQ Allocation Type',
+            'code': 'AQ_ALLOC',
+            'country_id': aq_country.id,
+            'employee_requests': False,
+        }, {
+            **type_vals,
+            'name': 'BE Requestable Type',
+            'code': 'BE_REQ',
+            'country_id': self.env.ref('base.be').id,
+            'employee_requests': True,
+        }])[0]
+        self.env.invalidate_all()
+
+        def can_request(user):
+            return self.env['hr.leave.allocation'].with_user(user).has_requestable_work_entry_type()
+
+        self.assertFalse(can_request(self.user_employee), "A requestable type of another country does not count")
+        self.assertTrue(can_request(self.user_hruser), "Time off officers are not restricted by employee_requests")
+        aq_type.employee_requests = True
+        self.assertTrue(can_request(self.user_employee))
