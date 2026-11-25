@@ -185,6 +185,17 @@ class TestMessageController(MailControllerThreadCommon):
         )
         self.assertEqual(response.status_code, 200)
 
+    def test_thread_messages_non_thread_model(self):
+        """ Chatter messages are fetched on mail.thread documents only, other models
+        (e.g. channels, using their own routes) are ignored instead of crashing. """
+        nothread = self.env["mail.test.nothread"].create({"name": "NoThread"})
+        self.authenticate(None, None)
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/mail/thread/messages", {"thread_model": nothread._name, "thread_id": nothread.id}]]},
+        )
+        self.assertFalse(data.get("mail.message"))
+
     def test_thread_post_no_access(self):
         """Test the case where the user tries to upload on a record he can't access."""
         self.authenticate(self.user_admin.login, self.user_admin.login)
