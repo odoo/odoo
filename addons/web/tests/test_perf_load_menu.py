@@ -63,8 +63,8 @@ class TestPerfSessionInfo(common.HttpCase):
     def test_load_web_menus_perf(self):
         # cold orm/fields cache:
         # - Web only: 17
-        # - All modules 51
-        with self.assertQueryCount(51):
+        # - All modules 52 with demo (timesheets assistant), 51 without
+        with self.assertQueryCount(52):
             self.env['ir.ui.menu'].load_web_menus(False)
 
         # cold fields cache:
@@ -79,8 +79,8 @@ class TestPerfSessionInfo(common.HttpCase):
     def test_load_menus_perf(self):
         # cold orm/fields cache:
         # - Web only: 17
-        # - All modules 51
-        with self.assertQueryCount(51):
+        # - All modules 52 with demo (timesheets assistant), 51 without
+        with self.assertQueryCount(52):
             self.env['ir.ui.menu'].load_menus(False)
 
         # cold fields cache:
