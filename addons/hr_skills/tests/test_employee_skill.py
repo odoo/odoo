@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+
 from dateutil.relativedelta import relativedelta
 import datetime
 
@@ -6,10 +7,11 @@ from odoo import fields
 
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, new_test_user
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, freeze_time
 from odoo.tools.safe_eval import expr_eval
 
 
+@freeze_time('2026-06-15')
 class TestEmployeeSkills(TransactionCase):
 
     @classmethod
