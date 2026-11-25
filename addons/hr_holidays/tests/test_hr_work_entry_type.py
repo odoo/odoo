@@ -558,3 +558,14 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         for user, expected in ((self.user_responsible, False), (self.user_hrmanager, True)):
             wizard = self.env['hr.leave.generate.multi.wizard'].with_user(user).new({})
             self.assertEqual(not_selectable_type in wizard.allowed_work_entry_type_ids._origin, expected)
+
+    def test_default_country_is_current_company_country(self):
+        country = self.env.ref('base.be')
+        self.env.company.country_id = country
+
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'code': 'TEST_DEFAULT_COUNTRY',
+            'name': 'Test default country',
+        })
+
+        self.assertEqual(work_entry_type.country_id, country)
