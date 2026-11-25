@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tax_report_np" model="account.report">
+        <field name="name">VAT Return</field>
+        <field name="sequence">10</field>
+        <field name="root_report_id" ref="account.generic_tax_report"/>
+        <field name="country_id" ref="base.np"/>
+        <field name="allow_foreign_vat" eval="True"/>
+        <field name="availability_condition">country</field>
+        <field name="column_ids">
+            <record id="tax_report_np_column_value" model="account.report.column">
+                <field name="name">Transaction Value</field>
+                <field name="expression_label">value</field>
+            </record>
+            <record id="tax_report_np_column_credit" model="account.report.column">
+                <field name="name">Tax Credit (Purchases)</field>
+                <field name="expression_label">credit</field>
+            </record>
+            <record id="tax_report_np_column_debit" model="account.report.column">
+                <field name="name">Tax Debit (Sales)</field>
+                <field name="expression_label">debit</field>
+            </record>
+        </field>
+        <field name="line_ids">
+            <record id="tax_report_np_line_1" model="account.report.line">
+                <field name="name">1. Sales</field>
+                <field name="code">NP_1</field>
+                <field name="hierarchy_level">0</field>
+                <field name="children_ids">
+                    <record id="tax_report_np_line_1_1" model="account.report.line">
+                        <field name="name">1.1 Taxable sales</field>
+                        <field name="code">NP_1_1</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_np_line_1_1_value" model="account.report.expression">
+                                <field name="label">value</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-Sales Base</field>
+                            </record>
+                            <record id="tax_report_np_line_1_1_debit" model="account.report.expression">
+                                <field name="label">debit</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-Sales VAT</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_np_line_1_2" model="account.report.line">
+                        <field name="name">1.2 Export</field>
+                        <field name="code">NP_1_2</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_np_line_1_2_value" model="account.report.expression">
+                                <field name="label">value</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-Export</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_np_line_1_3" model="account.report.line">
+                        <field name="name">1.3 Exempt sales</field>
+                        <field name="code">NP_1_3</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_np_line_1_3_value" model="account.report.expression">
+                                <field name="label">value</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-Sales Exempt</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_np_line_2" model="account.report.line">
+                <field name="name">2. Purchase / Import</field>
+                <field name="code">NP_2</field>
+                <field name="hierarchy_level">0</field>
+                <field name="children_ids">
+                    <record id="tax_report_np_line_2_1" model="account.report.line">
+                        <field name="name">2.1 Taxable purchase</field>
+                        <field name="code">NP_2_1</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_np_line_2_1_value_purchase" model="account.report.expression">
+                                <field name="label">_value_purchase</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Purchase Base</field>
+                            </record>
+                            <record id="tax_report_np_line_2_1_value_capital" model="account.report.expression">
+                                <field name="label">_value_capital</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Capital Base</field>
+                            </record>
+                            <record id="tax_report_np_line_2_1_value" model="account.report.expression">
+                                <field name="label">value</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">NP_2_1._value_purchase + NP_2_1._value_capital</field>
+                            </record>
+                            <record id="tax_report_np_line_2_1_credit_purchase" model="account.report.expression">
+                                <field name="label">_credit_purchase</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Purchase VAT</field>
+                            </record>
+                            <record id="tax_report_np_line_2_1_credit_capital" model="account.report.expression">
+                                <field name="label">_credit_capital</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Capital VAT</field>
+                            </record>
+                            <record id="tax_report_np_line_2_1_credit" model="account.report.expression">
+                                <field name="label">credit</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">NP_2_1._credit_purchase + NP_2_1._credit_capital</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_np_line_2_2" model="account.report.line">
+                        <field name="name">2.2 Taxable import</field>
+                        <field name="code">NP_2_2</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_np_line_2_2_value" model="account.report.expression">
+                                <field name="label">value</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Import Base</field>
+                            </record>
+                            <record id="tax_report_np_line_2_2_credit" model="account.report.expression">
+                                <field name="label">credit</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Import VAT</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_np_line_2_3" model="account.report.line">
+                        <field name="name">2.3 Exempt purchase</field>
+                        <field name="code">NP_2_3</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_np_line_2_3_value" model="account.report.expression">
+                                <field name="label">value</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Purchase Exempt</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_np_line_2_4" model="account.report.line">
+                        <field name="name">2.4 Exempt import</field>
+                        <field name="code">NP_2_4</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_np_line_2_4_value" model="account.report.expression">
+                                <field name="label">value</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">Import Exempt</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_np_line_3" model="account.report.line">
+                <field name="name">3. Total</field>
+                <field name="code">NP_3</field>
+                <field name="hierarchy_level">0</field>
+                <field name="expression_ids">
+                    <record id="tax_report_np_line_3_credit" model="account.report.expression">
+                        <field name="label">credit</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">NP_2_1.credit + NP_2_2.credit</field>
+                    </record>
+                    <record id="tax_report_np_line_3_debit" model="account.report.expression">
+                        <field name="label">debit</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">NP_1_1.debit</field>
+                    </record>
+                </field>
+            </record>
+        </field>
+    </record>
+</odoo>
