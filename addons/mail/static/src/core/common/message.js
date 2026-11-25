@@ -2,8 +2,8 @@ import { useRootComponents } from "@html_editor/others/embedded_component_utils"
 import { readonlySyntaxHighlightingEmbedding } from "@html_editor/others/embedded_components/core/syntax_highlighting/readonly_syntax_highlighting";
 
 import { AttachmentList } from "@mail/core/common/attachment_list";
-import { Composer } from "@mail/core/common/composer";
 import { ImStatus } from "@mail/core/common/im_status";
+import { LazyComposer } from "@mail/core/common/lazy_composer";
 import { MessageInReply, onParentMessageClickType } from "@mail/core/common/message_in_reply";
 import { MessageLinkPreviewList } from "@mail/core/common/message_link_preview_list";
 import { MessageNotificationPopover } from "@mail/core/common/message_notification_popover";
@@ -12,7 +12,7 @@ import { MessageReactions } from "@mail/core/common/message_reactions";
 import {
     renderPartnerMentionState,
     unrenderPartnerMentions,
-} from "@mail/core/common/plugin/partner_mention_plugin";
+} from "@mail/core/common/partner_mention";
 import { Poll } from "@mail/core/common/poll";
 import { PollResult } from "@mail/core/common/poll_result";
 import { RECORD_LINK_SELECTOR, RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
@@ -85,7 +85,7 @@ export class Message extends Component {
     static components = {
         ActionList,
         AttachmentList,
-        Composer,
+        Composer: LazyComposer,
         Dropdown,
         ImStatus,
         MessageContextMenu,
