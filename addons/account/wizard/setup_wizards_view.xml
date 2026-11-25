@@ -10,14 +10,11 @@
                     <div>
                         <span class="figure-caption">Never miss a deadline, with automated statements and alerts.</span>
                     </div>
-                    <div class="mt-2">
-                        <field name="company_vat_disabled"/>
-                        <span>Not Subject to VAT</span>
-                    </div>
                     <sheet>
                         <group>
                             <field name="company_id" invisible="1"/>  <!-- Otherwise not present in the vals in the create -->
                             <field name="opening_move_posted" invisible="1"/>
+                            <field name="company_vat_disabled" widget="boolean_toggle"/>
                             <field name="opening_date"/>
 
                             <label for="fiscalyear_last_month" string="Fiscal Year End"/>
