@@ -65,6 +65,9 @@ export class ButtonStyleOption extends BaseOptionComponent {
     }
 
     getEditAction(buttonType) {
+        if (!this.highlightThemeRow.openThemeTab) {
+            return;
+        }
         return {
             onClick: () =>
                 this.highlightThemeRow.openThemeOption({

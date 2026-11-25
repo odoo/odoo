@@ -2,7 +2,7 @@ import { expect, test } from "@odoo/hoot";
 import { animationFrame, click } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
 import { addBuilderOption, waitForEndOfOperation } from "@html_builder/../tests/helpers";
-import { contains } from "@web/../tests/web_test_helpers";
+import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import { getIframeInput } from "@html_editor/../tests/_helpers/iframe_input";
 import {
     defineWebsiteModels,
@@ -83,6 +83,20 @@ test("should work with color transition", async () => {
     await contains(".o_hb_bg_options_container .o_we_color_preview").click();
     await waitForEndOfOperation();
     expect(":iframe .test-options-target").toHaveStyle("color: rgb(0, 0, 255)");
+});
+
+test("should not allow editing color combinations as restricted editor", async () => {
+    onRpc("has_group", ({ args }) => args[1] !== "website.group_website_designer");
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`<BuilderColorPicker enabledTabs="['custom', 'theme']" styleAction="'background-color'"/>`,
+    });
+    await setupWebsiteBuilder(`<div class="test-options-target">b</div>`);
+    await contains(":iframe .test-options-target").click();
+    await contains(".o_hb_bg_options_container .o_we_color_preview").click();
+    await contains("button.theme-tab").click();
+    expect("[data-color='o_cc1']").toHaveCount(1);
+    expect(".o_hb_theme_tab_link").toHaveCount(0);
 });
 
 test("should support colors defined using the color function", async () => {

@@ -81,8 +81,9 @@ export class Builder extends Component {
         this.ThemeTab = this.props.getThemeTab?.();
         providePlugins([TextTruncateTooltipPlugin], { rootRef: this.builderSidebarRef });
         providePlugins([HighlightThemeRowPlugin], {
-            openThemeTab: () =>
-                this.switchTab("theme", { animated: this.props.animateThemeTabSwitch }),
+            openThemeTab: this.ThemeTab
+                ? () => this.switchTab("theme", { animated: this.props.animateThemeTabSwitch })
+                : undefined,
         });
         this.highlightThemeRow = usePlugin(HighlightThemeRowPlugin);
         this.state = proxy({
