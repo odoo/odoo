@@ -18,9 +18,20 @@ class TestTimesheetGlobalTimeOff(common.TransactionCase):
         # Creates 1 test company and a calendar for employees that
         # work part time. Then creates an employee per calendar (one
         # for the standard calendar and one for the one we created)
+<<<<<<< de85f4aa580becadfc9a3efc291a736b50e9134f
         self.test_company = self.env.ref('base.test_company')
         self.test_company.country_id = self.env.ref('base.us')
         self.env.company.country_id = self.test_company.country_id
+||||||| 22aa8ef7cf6051d2a826e24b9510623b37e40547
+        self.test_company = self.env['res.company'].create({
+            'name': 'My Test Company',
+        })
+=======
+        self.test_company = self.env['res.company'].create({
+            'name': 'My Test Company',
+            'tz': 'UTC',
+        })
+>>>>>>> 46786c6df86548bd7eec3e4d5e83acacac1eb1e8
 
         attendance_ids = [
             (0, 0, {'dayofweek': '0', 'hour_from': 9, 'hour_to': 12}),
