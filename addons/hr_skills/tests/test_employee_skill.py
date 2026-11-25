@@ -6,9 +6,10 @@ from odoo import fields
 
 from odoo.exceptions import ValidationError
 from odoo.tests import Form
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, freeze_time
 
 
+@freeze_time('2026-06-15')
 class TestEmployeeSkills(TransactionCase):
 
     @classmethod
