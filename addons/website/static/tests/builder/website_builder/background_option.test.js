@@ -3,7 +3,8 @@ import { BackgroundPositionOverlay } from "@html_builder/plugins/background_opti
 import { Plugin } from "@html_editor/plugin";
 import { expect, test } from "@odoo/hoot";
 import { animationFrame, press, queryOne, scroll, waitFor } from "@odoo/hoot-dom";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { testSvgImgSrc } from "@website/../tests/builder/image_test_helpers";
 import {
     addPlugin,
     addOption,
@@ -442,6 +443,34 @@ test("remove the background image of a snippet", async () => {
     await contains("[data-action-id='toggleBgImage']").click();
     await waitSidebarUpdated();
     expect(":iframe section").not.toHaveStyle("backgroundImage", { inline: true });
+});
+
+test("replace the background image removes the format of the previous one", async () => {
+    onRpc("ir.attachment", "search_read", () => [
+        {
+            id: 457,
+            name: "logo",
+            mimetype: "image/svg+xml",
+            image_src: testSvgImgSrc,
+            access_token: false,
+            public: true,
+        },
+    ]);
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section style="background-image: url('/web/image/123/transparent.png'); width: 500px; height:500px"
+            data-format-mimetype="image/webp">
+            AAAA
+        </section>`);
+    await contains(":iframe section").click();
+    await waitSidebarUpdated();
+    await contains("[data-action-id='replaceBgImage']").click();
+    await contains(".o_select_media_dialog .o_button_area[aria-label='logo']").click();
+    await waitSidebarUpdated();
+    expect(":iframe section").toHaveAttribute(
+        "data-original-src",
+        "/website/static/src/img/website_logo.svg"
+    );
+    expect(":iframe section").not.toHaveAttribute("data-format-mimetype");
 });
 
 test("changing shape's background color doesn't hide the shape itself", async () => {
