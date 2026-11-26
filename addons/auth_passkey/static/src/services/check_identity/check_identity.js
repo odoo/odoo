@@ -2,7 +2,7 @@ import { patch } from "@web/core/utils/patch";
 import { rpc } from "@web/core/network/rpc";
 import { CheckIdentityForm } from "@web/core/session/check_identity";
 
-import * as passkeyLib from "@auth_passkey/../lib/simplewebauthn";
+import { loadPasskeyLib } from "@auth_passkey/passkey_lib";
 
 patch(CheckIdentityForm.prototype, {
     async setup() {
@@ -18,7 +18,10 @@ patch(CheckIdentityForm.prototype, {
     async onSubmit(ev) {
         const form = ev.target;
         if (form.querySelector('input[name="type"]').value === "webauthn") {
-            const serverOptions = await rpc("/auth/passkey/start-auth");
+            const [serverOptions, passkeyLib] = await Promise.all([
+                rpc("/auth/passkey/start-auth"),
+                loadPasskeyLib(),
+            ]);
             const auth = await passkeyLib.startAuthentication(serverOptions).catch((e) => console.log(e));
             if (!auth) {
                 return false;

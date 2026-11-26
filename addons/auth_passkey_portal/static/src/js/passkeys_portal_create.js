@@ -4,7 +4,7 @@ import { registry } from "@web/core/registry";
 import { renderToMarkup } from "@web/core/utils/render";
 import { handleCheckIdentity } from "@portal/interactions/portal_security";
 import { _t } from "@web/core/l10n/translation";
-import * as passkeyLib from "@auth_passkey/../lib/simplewebauthn";
+import { loadPasskeyLib } from "@auth_passkey/passkey_lib";
 import { user } from "@web/core/user";
 
 export class PortalPasskeyCreate extends Interaction {
@@ -14,6 +14,8 @@ export class PortalPasskeyCreate extends Interaction {
     };
 
     async startRegistrationFlow() {
+        // Loaded now so that it is ready when the user confirms the dialog.
+        this.passkeyLibPromise = loadPasskeyLib();
         const create_action = await this.waitFor(
             handleCheckIdentity(
                 this.waitFor(
@@ -39,6 +41,7 @@ export class PortalPasskeyCreate extends Interaction {
     }
 
     async createPasskey(serverOptions, name) {
+        const passkeyLib = await this.passkeyLibPromise;
         const registration = await passkeyLib
             .startRegistration(serverOptions)
             .catch((e) => console.error(e));
