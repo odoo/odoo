@@ -165,17 +165,61 @@ class AccountMove(models.Model):
         string='Kode Transaksi',
         help="The first 2 digits of tax code",
         readonly=False,
-        copy=False,
         compute="_compute_kode_transaksi",
         store=True,
     )
 
-    @api.depends('partner_id')
+    @api.depends('partner_id', 'fiscal_position_id', 'invoice_line_ids.tax_ids', 'l10n_id_coretax_efaktur_available')
     def _compute_kode_transaksi(self):
-        for move in self:
-            move.l10n_id_kode_transaksi = move.commercial_partner_id.l10n_id_kode_transaksi
+        """ Compute the transaction code only while it is empty, so a code chosen by the user is kept.
+        The code is cleared when e-Faktur is not available for the invoice.
 
-    @api.depends('partner_id', 'line_ids.tax_ids')
+        The code is based on the first tax of the invoice, checked in this order:
+        - 07 for zero-rated taxes and 08 for exempt taxes, checked first even if the partner has another code:
+          exemption depends on the product sold, not on the customer.
+        - The code set on the partner (e.g. 02, 03, 06,...).
+        - 02 for the Pemungut PPN fiscal position or a VAT collector tax.
+        - 06 for foreign partners identified by a passport.
+        - 01 for luxury goods and STLG taxes, otherwise 04.
+        """
+        for move in self:
+            if not move.l10n_id_coretax_efaktur_available:
+                move.l10n_id_kode_transaksi = False
+                continue
+
+            if move.l10n_id_kode_transaksi:
+                continue
+
+            tax_group = move.invoice_line_ids.tax_ids[:1].tax_group_id
+            partner = move.commercial_partner_id
+            ChartTemplate = self.env['account.chart.template'].with_company(move.company_id)
+
+            if tax_group == ChartTemplate.ref('l10n_id_tax_group_0', raise_if_not_found=False):
+                code = '07'
+            elif tax_group == ChartTemplate.ref('l10n_id_tax_group_exempt', raise_if_not_found=False):
+                code = '08'
+            elif partner.l10n_id_kode_transaksi:
+                code = partner.l10n_id_kode_transaksi
+            elif (
+                move.fiscal_position_id == ChartTemplate.ref('l10n_id_pemungut_ppn', raise_if_not_found=False)
+                or tax_group == ChartTemplate.ref('l10n_id_tax_group_vat_collector', raise_if_not_found=False)
+            ):
+                code = '02'
+            elif partner.country_id and partner.country_id.code != 'ID' and partner.l10n_id_buyer_document_type == 'Passport':
+                code = '06'
+            elif tax_group in (
+                ChartTemplate.ref('l10n_id_tax_group_luxury_goods', raise_if_not_found=False),
+                ChartTemplate.ref('l10n_id_tax_group_stlg', raise_if_not_found=False),
+            ):
+                code = '01'
+            elif tax_group == ChartTemplate.ref('l10n_id_tax_group_non_luxury_goods', raise_if_not_found=False):
+                code = '04'
+            else:
+                code = '04'
+
+            move.l10n_id_kode_transaksi = code
+
+    @api.depends('country_code', 'invoice_line_ids.tax_ids')
     def _compute_l10n_id_coretax_efaktur_available(self):
         """ Similar use case as l10n_id_need_kode_transaksi from l10n_id_efaktur
 
@@ -185,7 +229,7 @@ class AccountMove(models.Model):
             move.l10n_id_coretax_efaktur_available = (
                 move.country_code == 'ID'
                 and move.move_type == 'out_invoice'
-                and move.line_ids.tax_ids
+                and move.invoice_line_ids.tax_ids
             )
 
     # Interactions that is triggered when choosing kode 07 or 08
