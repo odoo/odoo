@@ -5,6 +5,7 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import freeze_time, tagged
+from odoo.tools.misc import formatLang
 
 from odoo.addons.sale.tests.common import TestSaleCommon
 
@@ -228,3 +229,42 @@ class TestAccruedSaleOrders(TestSaleCommon):
         """ When nothing has been delivered nor invoiced yet, both account
         types should be proposed by default. """
         self._assert_account_domain(self.sale_order, {'asset_current', 'liability_current'})
+
+    def test_accrued_order_discount_and_price_included_tax(self):
+        tax_10_incl = self.percent_tax(10.0, price_include_override='tax_included')
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({
+                    'product_id': self.product_a.id,
+                    'product_uom_qty': 10.0,
+                    'price_unit': 100.0,
+                    'discount': 50.0,
+                    'tax_ids': False,
+                }),
+                Command.create({
+                    'product_id': self.product_a.id,
+                    'product_uom_qty': 10.0,
+                    'price_unit': 110.0,
+                    'discount': 10.0,
+                    'tax_ids': tax_10_incl.ids,
+                }),
+            ],
+        })
+        order.action_confirm()
+        order.order_line.qty_delivered = 10
+
+        wizard = self.env['account.accrued.orders.wizard'].with_context(
+            active_model='sale.order', active_ids=order.ids,
+        ).create({'account_id': self.account_expense.id, 'date': fields.Date.today()})
+        moves = self.env['account.move'].search(wizard.create_entries()['domain'])
+        revenue_lines = moves.filtered(lambda m: not m.reversed_entry_id).line_ids.filtered(
+            lambda l: l.account_id == self.account_revenue
+        )
+        # 10 * 100 * 0.5 and 10 * 110 * 0.9 / 1.1: discounted and untaxed
+        self.assertRecordValues(revenue_lines, [
+            {'debit': 0.0, 'credit': 500.0},
+            {'debit': 0.0, 'credit': 900.0},
+        ])
+        self.assertIn(formatLang(self.env, 50.0, currency_obj=order.currency_id), revenue_lines[0].name)
+        self.assertIn(formatLang(self.env, 90.0, currency_obj=order.currency_id), revenue_lines[1].name)
