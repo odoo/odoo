@@ -18,6 +18,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
         price_unit = order_line.price_unit
         if qty_to_invoice > 0:
             amount_currency = order_line.amount_to_invoice_at_date
+            price_unit = amount_currency / qty_to_invoice
             amount = order_line.order_id.currency_id._convert(amount_currency, self.company_id.currency_id, self.company_id)
         else:
             invoiced_amount, invoiced_qty = 0, 0
