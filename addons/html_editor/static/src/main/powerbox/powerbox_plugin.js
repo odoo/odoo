@@ -1,4 +1,4 @@
-import { proxy } from "@odoo/owl";
+import { proxy, usePlugin } from "@odoo/owl";
 import { Plugin, shared } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { rotate } from "@web/core/utils/arrays";
@@ -6,6 +6,7 @@ import { Powerbox } from "./powerbox";
 import { withSequence } from "@html_editor/utils/resource";
 import { deepEqual, omit, pick } from "@web/core/utils/objects";
 import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
+import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 
 /** @typedef { import("@html_editor/core/selection_plugin").EditorSelection } EditorSelection */
 /** @typedef { import("@html_editor/core/user_command_plugin").UserCommand } UserCommand */
@@ -25,6 +26,7 @@ import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
  * @property {string} [icon] oi class - Inheritable
  * @property {TranslatedString[]} [keywords]
  * @property {(selection: EditorSelection) => boolean} [isAvailable] Optional and inheritable
+ * @property {boolean} [isAvailableOffline] Optional and inheritable
  */
 
 /**
@@ -39,6 +41,7 @@ import { baseContainerGlobalSelector } from "@html_editor/utils/base_container";
  * @property {Function} run
  * @property {TranslatedString[]} [keywords]
  * @property { (selection: EditorSelection) => boolean } isAvailable
+ * @property {boolean} [isAvailableOffline]
  * @property {string} shorthandLiteral Optional
  */
 
@@ -101,6 +104,7 @@ export class PowerboxPlugin extends Plugin {
             hint: _t('Type "/" for commands'),
         }),
     };
+    offline = usePlugin(OfflinePlugin);
 
     setup() {
         /** @type {import("@html_editor/core/overlay_plugin").Overlay} */
@@ -127,7 +131,11 @@ export class PowerboxPlugin extends Plugin {
      */
     getAvailablePowerboxCommands() {
         const selection = this.dependencies.selection.getEditableSelection();
-        return this.powerboxCommands.filter((cmd) => cmd.isAvailable(selection));
+        return this.powerboxCommands.filter(
+            (cmd) =>
+                cmd.isAvailable(selection) &&
+                (!this.offline.isOffline() || cmd.isAvailableOffline !== false)
+        );
     }
 
     /**
@@ -149,7 +157,7 @@ export class PowerboxPlugin extends Plugin {
                     commandId === command.id && deepEqual(commandParams, item.commandParams)
             )?.literals[0];
             return {
-                ...pick(command, "title", "description", "icon", "iconClass"),
+                ...pick(command, "title", "description", "icon", "iconClass", "isAvailableOffline"),
                 ...omit(item, "commandId", "commandParams"),
                 categoryName: categoryDict[item.categoryId].name,
                 ...(shorthandLiteral && { shorthandLiteral }),
@@ -168,15 +176,17 @@ export class PowerboxPlugin extends Plugin {
      * @param {PowerboxCategory[]} [params.categories]
      * @param {Function} [params.onApplyCommand=() => {}]
      * @param {Function} [params.onClose=() => {}]
+     * @returns {boolean}
      */
     openPowerbox({ commands, categories, onApplyCommand = () => {}, onClose = () => {} } = {}) {
         this.closePowerbox();
         if (!commands.length) {
-            return;
+            return false;
         }
         this.onApplyCommand = onApplyCommand;
         this.onClose = onClose;
         this.updatePowerbox(commands, categories);
+        return true;
     }
 
     /**
