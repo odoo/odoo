@@ -548,8 +548,8 @@ export class TablePlugin extends Plugin {
      * operations rely on:
      * - the cells missing from ragged rows are filled in, so that every
      *   table forms a complete grid.
-     * - every table has a `<tbody>`, `<thead>` elements being merged or
-     *   converted into it.
+     * - every table has a `<tbody>`, with all direct child rows wrapped in it
+     *   and `<thead>` elements either merged into it or converted into one.
      * - the inline widths of the first row's cells are moved to the `<col>`
      *   elements of a `<colgroup>`.
      * - table-level colors are inherited by all child tds, to make it easier
@@ -560,6 +560,12 @@ export class TablePlugin extends Plugin {
      */
     adaptTables(root) {
         for (const table of selectElements(root, "table")) {
+            const looseRows = table.querySelectorAll(":scope > tr");
+            if (looseRows.length) {
+                const looseRowsTbody = table.ownerDocument.createElement("tbody");
+                looseRows[0].before(looseRowsTbody);
+                looseRowsTbody.append(...looseRows);
+            }
             this.fillMissingCells(table);
             let tbody = table.tBodies[0];
             const thead = table.tHead;
