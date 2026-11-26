@@ -382,7 +382,7 @@
                                     <label for="work_entry_type_id" string="Time Type"/>
                                 </div>
                                 <div>
-                                    <field name="work_entry_type_id" force_save="1" default_focus="1"
+                                    <field name="work_entry_type_id" groups="hr.group_hr_manager,hr_holidays.group_hr_holidays_manager" force_save="1" default_focus="1"
                                         widget="many2one_work_entry_type"
                                         domain="[
                                             ('id', 'in', allowed_work_entry_type_ids),
@@ -399,6 +399,27 @@
                                         context="{'employee_id': employee_id, 'default_date_from': date_from, 'default_date_to': date_to, 'leave_date_from': date_from, 'ignored_leave_ids': id and [id] or []}"
                                         readonly="state in ['cancel', 'refuse', 'validate', 'validate1']"
                                         options="{'no_create': True, 'request_type': 'leave'}"
+                                        placeholder="eg. Sickness, Paid time off, Unpaid, ..."
+                                        class="mt-1 mt-sm-0"
+                                    />
+                                    <!-- Duplicated field: only the users who can configure the time types can open them -->
+                                    <field name="work_entry_type_id" groups="!hr.group_hr_manager,!hr_holidays.group_hr_holidays_manager" force_save="1" default_focus="1"
+                                        widget="many2one_work_entry_type"
+                                        domain="[
+                                            ('id', 'in', allowed_work_entry_type_ids),
+                                            '|',
+                                                ('requires_allocation', '=', False),
+                                                '&amp;',
+                                                    ('has_valid_allocation', '=', True),
+                                                    '|',
+                                                        ('allows_negative', '=', True),
+                                                        '&amp;',
+                                                            ('display_virtual_remaining_leaves', '>', 0),
+                                                            ('allows_negative', '=', False),
+                                        ]"
+                                        context="{'employee_id': employee_id, 'default_date_from': date_from, 'default_date_to': date_to, 'leave_date_from': date_from, 'ignored_leave_ids': id and [id] or []}"
+                                        readonly="state in ['cancel', 'refuse', 'validate', 'validate1']"
+                                        options="{'no_create': True, 'no_open': True, 'request_type': 'leave'}"
                                         placeholder="eg. Sickness, Paid time off, Unpaid, ..."
                                         class="mt-1 mt-sm-0"
                                     />
@@ -575,9 +596,12 @@
         <field name="mode">primary</field>
         <field name="priority">17</field>
         <field name="arch" type="xml">
-            <field name="work_entry_type_id" position="attributes">
+            <xpath expr="//field[@name='work_entry_type_id'][@groups='hr.group_hr_manager,hr_holidays.group_hr_holidays_manager']" position="attributes">
                 <attribute name="domain">[('id', 'in', allowed_work_entry_type_ids or [])]</attribute>
-            </field>
+            </xpath>
+            <xpath expr="//field[@name='work_entry_type_id'][@groups='!hr.group_hr_manager,!hr_holidays.group_hr_holidays_manager']" position="attributes">
+                <attribute name="domain">[('id', 'in', allowed_work_entry_type_ids or [])]</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -598,7 +622,7 @@
                         readonly="state != 'confirm'" widget="many2one_avatar_employee"/>
                 </div>
             </xpath>
-            <field name="work_entry_type_id" position="attributes">
+            <xpath expr="//field[@name='work_entry_type_id'][@groups='hr.group_hr_manager,hr_holidays.group_hr_holidays_manager']" position="attributes">
                 <attribute name="domain">[
                     ('id', 'in', allowed_work_entry_type_ids),
                     '|',
@@ -611,7 +635,21 @@
                                     ('display_virtual_remaining_leaves', '&gt;', 0),
                                     ('allows_negative', '=', False),
                 ]</attribute>
-            </field>
+            </xpath>
+            <xpath expr="//field[@name='work_entry_type_id'][@groups='!hr.group_hr_manager,!hr_holidays.group_hr_holidays_manager']" position="attributes">
+                <attribute name="domain">[
+                    ('id', 'in', allowed_work_entry_type_ids),
+                    '|',
+                        ('requires_allocation', '=', False),
+                        '&amp;',
+                            ('has_valid_allocation', '=', True),
+                            '|',
+                                ('allows_negative', '=', True),
+                                '&amp;',
+                                    ('display_virtual_remaining_leaves', '&gt;', 0),
+                                    ('allows_negative', '=', False),
+                ]</attribute>
+            </xpath>
             <field name="work_entry_type_id" position="before">
                 <field name="user_id" invisible="1"/> <!-- Used in HolidaysFormViewDialog -->
             </field>
