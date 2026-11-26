@@ -889,12 +889,162 @@ class PosOrder(models.Model):
             "target": "new",
         }
 
+<<<<<<< 8de444e76fdf07273663d463a5552efa66429d2f
+||||||| fb3659f8729669322edc32c4b5be8dea7c841659
+    def action_invoice_download_pdf(self):
+        self.ensure_one()
+        if self.defer_invoice_pdf:
+            self.account_move.with_context(skip_invoice_sync=True)._generate_and_send()
+            self.defer_invoice_pdf = False
+        return self.account_move.action_invoice_download_pdf()
+
+    def action_pos_order_invoice(self):
+        self.ensure_one()
+        if not (move := self.account_move):
+            move = self._prepare_missing_invoice_moves()
+        return {
+            'name': _('Customer Invoice'),
+            'view_mode': 'form',
+            'view_id': self.env.ref('account.view_move_form').id,
+            'res_model': 'account.move',
+            'context': "{'move_type':'out_invoice'}",
+            'type': 'ir.actions.act_window',
+            'target': 'current',
+            'res_id': move.id,
+        }
+
+    def _prepare_missing_invoice_moves(self):
+        self.write({'to_invoice': True})
+        return self._generate_pos_order_invoice()
+
+=======
+    def action_invoice_download_pdf(self):
+        self.ensure_one()
+        if self.defer_invoice_pdf:
+            self.account_move.with_context(skip_invoice_sync=True)._generate_and_send()
+            self.defer_invoice_pdf = False
+        return self.account_move.action_invoice_download_pdf()
+
+    def _is_sale_in_closing_entry(self):
+        """ Whether the closing entry still books this order's sale, so invoicing must reverse it. """
+        self.ensure_one()
+        return bool(
+            self.session_id.state == 'closed'
+            and self.session_move_id
+            and not self.to_invoice
+            and not self.payment_ids.account_move_id
+            and not self.reversed_move_ids.filtered(lambda m: m.state == 'posted')
+        )
+
+    def action_pos_order_invoice(self):
+        self.ensure_one()
+        if not (move := self.account_move):
+            # Read before to_invoice is forced
+            in_closing_entry = self._is_sale_in_closing_entry()
+            move = self.with_context(pos_order_ids_in_closing_entry=self.ids if in_closing_entry else [])._prepare_missing_invoice_moves()
+        return {
+            'name': _('Customer Invoice'),
+            'view_mode': 'form',
+            'view_id': self.env.ref('account.view_move_form').id,
+            'res_model': 'account.move',
+            'context': "{'move_type':'out_invoice'}",
+            'type': 'ir.actions.act_window',
+            'target': 'current',
+            'res_id': move.id,
+        }
+
+    def _prepare_missing_invoice_moves(self):
+        self.write({'to_invoice': True})
+        return self._generate_pos_order_invoice()
+
+>>>>>>> 3a1cf4cad1f119606362aed8d56f2d8e313bb513
     def _get_invoice_post_context(self):
         return {"skip_invoice_sync": True}
 
     def _get_payments(self):
         return self.payment_ids.sudo().with_company(self.company_id)
 
+<<<<<<< 8de444e76fdf07273663d463a5552efa66429d2f
+||||||| fb3659f8729669322edc32c4b5be8dea7c841659
+    def _generate_pos_order_invoice(self):
+        if not self.env['res.company']._with_locked_records(self, allow_raising=False):
+            raise UserError(_("Some orders are already being invoiced. Please try again later."))
+        self.state = 'done'
+
+        company = self.company_id
+        invoice_vals = self._prepare_invoice_vals()
+        invoice = self._create_invoice(invoice_vals)
+        invoice.sudo().with_company(company).with_context(**self._get_invoice_post_context())._post()
+        invoice.sudo().with_context(skip_is_manually_modified=True).write({'review_state': 'no_review'})
+
+        # invoice payments
+        payment_moves_from_closed_sessions = {}
+        all_payment_moves = self.env['account.move']
+        for session, orders in self.grouped('session_id').items():
+            is_session_closed = session.state == 'closed'
+            for order in orders:
+                order_payments = order._get_payments()
+                payment_moves = order_payments._create_payment_moves(is_session_closed)
+                all_payment_moves |= payment_moves
+                if is_session_closed:
+                    payment_moves_from_closed_sessions[order] = payment_moves
+
+        self._reconcile_invoice_payments(invoice, all_payment_moves)
+
+        # reverse payment moves from closed sessions
+        for order, payment_moves in payment_moves_from_closed_sessions.items():
+            order.with_company(order.company_id)._create_misc_reversal_move(payment_moves)
+
+        if self.env.context.get('generate_pdf', True):
+            invoice.with_context(skip_invoice_sync=True)._generate_and_send()
+        else:
+            order.defer_invoice_pdf = True
+
+        return invoice
+
+=======
+    def _generate_pos_order_invoice(self):
+        if not self.env['res.company']._with_locked_records(self, allow_raising=False):
+            raise UserError(_("Some orders are already being invoiced. Please try again later."))
+        self.state = 'done'
+        if (order_ids := self.env.context.get('pos_order_ids_in_closing_entry')) is not None:
+            orders_in_closing_entry = self.browse(order_ids)
+        else:
+            orders_in_closing_entry = self.filtered(lambda o: o._is_sale_in_closing_entry())
+
+        company = self.company_id
+        invoice_vals = self._prepare_invoice_vals()
+        invoice = self._create_invoice(invoice_vals)
+        invoice.sudo().with_company(company).with_context(**self._get_invoice_post_context())._post()
+        invoice.sudo().with_context(skip_is_manually_modified=True).write({'review_state': 'no_review'})
+
+        # invoice payments
+        payment_moves_from_closed_sessions = {}
+        all_payment_moves = self.env['account.move']
+        for session, orders in self.grouped('session_id').items():
+            is_session_closed = session.state == 'closed'
+            for order in orders:
+                order_payments = order._get_payments()
+                payment_moves = order_payments._create_payment_moves(is_session_closed)
+                all_payment_moves |= payment_moves
+                if is_session_closed:
+                    payment_moves_from_closed_sessions[order] = payment_moves
+
+        self._reconcile_invoice_payments(invoice, all_payment_moves)
+
+        # reverse payment moves from closed sessions
+        for order, payment_moves in payment_moves_from_closed_sessions.items():
+            if order in orders_in_closing_entry:
+                order.with_company(order.company_id)._create_misc_reversal_move(payment_moves)
+
+        if self.env.context.get('generate_pdf', True):
+            invoice.with_context(skip_invoice_sync=True)._generate_and_send()
+        else:
+            order.defer_invoice_pdf = True
+
+        return invoice
+
+>>>>>>> 3a1cf4cad1f119606362aed8d56f2d8e313bb513
     def _reconcile_invoice_payments(self, invoice, payment_moves):
         # Gather the lines with the same rights that reconcile them: a salesperson cannot read the payment moves.
         invoice = invoice.sudo()
