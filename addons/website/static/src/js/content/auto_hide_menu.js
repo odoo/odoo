@@ -60,6 +60,8 @@ async function autoHideMenu(el, options) {
     const autoMarginLeftRegex = /\bm[sx]?(?:-(?:sm|md|lg|xl|xxl))?-auto\b/; // grep: ms-auto mx-auto
     const autoMarginRightRegex = /\bm[ex]?(?:-(?:sm|md|lg|xl|xxl))?-auto\b/; // grep: me-auto mx-auto
     var extraItemsToggle = null;
+    let lastAdaptInputs = null;
+    let hasJustAdapted = false;
     const afterFontsloading = new Promise((resolve) => {
         if (document.fonts) {
             document.fonts.ready.then(resolve);
@@ -142,7 +144,57 @@ async function autoHideMenu(el, options) {
         __adapt();
     }
 
+    /**
+     * Returns what the menu adaptation depends on. Only geometry is read (no
+     * DOM write happened yet in the current adaptation), so that reading it
+     * does not force an additional layout.
+     */
+    function _getAdaptInputs() {
+        const extraItems = extraItemsToggle
+            ? [...extraItemsToggle.querySelector(".dropdown-menu").children]
+            : [];
+        return {
+            items: new Set(
+                [...el.children].filter((node) => node !== extraItemsToggle).concat(extraItems)
+            ),
+            // The menu width is apart: it can depend on the items it shows,
+            // so it can change because of the adaptation itself.
+            menuWidth: el.getBoundingClientRect().width,
+            widths: [navbar, el.parentElement, ...el.parentElement.children]
+                .filter((node) => node !== el)
+                .map((node) => node.getBoundingClientRect().width),
+            smallViewport: window.matchMedia(`(max-width: ${minSize}px)`).matches,
+            fontsStatus: document.fonts?.status,
+            imagesComplete: options.images.map((image) => image.complete),
+        };
+    }
+
+    function _isSameAdaptInputs(inputs, otherInputs, ignoreMenuWidth) {
+        return (
+            !!otherInputs &&
+            (ignoreMenuWidth || inputs.menuWidth === otherInputs.menuWidth) &&
+            inputs.smallViewport === otherInputs.smallViewport &&
+            inputs.fontsStatus === otherInputs.fontsStatus &&
+            inputs.items.size === otherInputs.items.size &&
+            [...inputs.items].every((item) => otherInputs.items.has(item)) &&
+            inputs.widths.length === otherInputs.widths.length &&
+            inputs.widths.every((width, i) => width === otherInputs.widths[i]) &&
+            inputs.imagesComplete.every((complete, i) => complete === otherInputs.imagesComplete[i])
+        );
+    }
+
     function __adapt() {
+        // The adaptation is triggered several times with the same inputs (on
+        // fonts and images loading, by the resize observer when it starts and
+        // when the menu adaptation itself resizes the menu): it would give the
+        // same result, skip it.
+        const inputs = _getAdaptInputs();
+        const isSameInputs = _isSameAdaptInputs(inputs, lastAdaptInputs, hasJustAdapted);
+        lastAdaptInputs = inputs;
+        hasJustAdapted = !isSameInputs;
+        if (isSameInputs) {
+            return;
+        }
         if (options.loadingStyleClasses.length) {
             el.classList.add(...options.loadingStyleClasses);
         }
