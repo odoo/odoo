@@ -1,9 +1,9 @@
 import base64
 import logging
 
-from odoo import _, fields, models
-from odoo.tools import file_open
+from odoo import Command, _, fields, models
 from odoo.exceptions import AccessError
+from odoo.tools import file_open
 
 from .worldline_api_request import WorldlineApiRequest
 
@@ -26,9 +26,10 @@ class PosPaymentMethod(models.Model):
         for record in self:
             record.worldline_webhook_url = f"{record.get_base_url()}/pos_worldline/webhook"
 
-    def _worldline_check_access(self):
-        if not self.env.user.has_group('point_of_sale.group_pos_user'):
-            raise AccessError(_("Only 'group_pos_user' are allowed to send a Worldline API payment request"))
+    def _worldline_check_access(self, group="point_of_sale.group_pos_user"):
+        if not self.env.user.has_group(group):
+            raise AccessError(_("You are not allowed to perform this Worldline action."))
+        self.check_access("read")
 
     def _get_worldline_currency(self):
         return self.journal_id.currency_id or self.company_id.currency_id
@@ -139,15 +140,18 @@ class PosPaymentMethod(models.Model):
             result["error"] = error
         return result
 
-    def _display_notification(self, level, message):
+    def _display_notification(self, level, message, reload=False):
         self.ensure_one()
+        params = {
+            "type": level,
+            "message": message,
+        }
+        if reload:
+            params["next"] = {"type": "ir.actions.client", "tag": "soft_reload"}
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
-            "params": {
-                "type": level,
-                "message": message,
-            },
+            "params": params,
         }
 
     def action_worldline_test(self):
@@ -155,7 +159,43 @@ class PosPaymentMethod(models.Model):
         self.ensure_one()
         with file_open("pos_worldline/static/img/pos_logo_connected.png", "rb") as f:
             image_base64 = base64.b64encode(f.read()).decode()
-        result = WorldlineApiRequest(self).display_image(image_base64)
+        result = WorldlineApiRequest(self, "point_of_sale.group_pos_manager").display_image(image_base64)
         if "error" in result:
             return self._display_notification("danger", _("Worldline request failed: %s", result["error"]))
         return self._display_notification("success", _("Worldline request sent successfully. Check the terminal to see if the image is displayed."))
+
+    def action_worldline_connect_terminal(self):
+        """Find the list of connected terminals and allow the user to select one to connect to this payment method"""
+        self.ensure_one()
+        result = WorldlineApiRequest(self, "point_of_sale.group_pos_manager").connect_terminal()
+        data = result.get("data")
+        if not data or result.get("error"):
+            return self._display_notification("danger", _("Failed to auto-connect a Worldline terminal: %s", result.get("error") or _("Could not retrieve connected terminals")))
+        connected_terminals = data.get("connectedTerminals")  # Example: ["12345678", "23456789"]
+        if not connected_terminals:
+            return self._display_notification("danger", _("No Worldline terminals found. Please make sure the terminal is turned on and connected to the internet."))
+        # If only 1 terminal is found and no current terminal is set, set it to the current terminal_id
+        if len(connected_terminals) == 1:
+            found_terminal = connected_terminals[0]
+            if self.worldline_terminal_id == found_terminal:
+                return self._display_notification("warning", _("Detected Worldline terminal %s is already set as the current terminal.", connected_terminals[0]))
+            if not self.worldline_terminal_id:
+                self.worldline_terminal_id = found_terminal
+                return self._display_notification("success", _("Found Worldline terminal %s and set it as the current terminal.", connected_terminals[0]), reload=True)
+        # If multiple terminals are found or a terminal id different from the current one is found, let the user choose which one to connect
+        wizard = self.env["pos.worldline.terminal.wizard"].create({
+            "payment_method_id": self.id,
+            "line_ids": [Command.create({"name": terminal}) for terminal in connected_terminals],
+        })
+        # Pre-select the current terminal if it was detected, otherwise the first one
+        current_line = wizard.line_ids.filtered(lambda line: line.name == self.worldline_terminal_id)
+        wizard.terminal_line_id = current_line[:1] or wizard.line_ids[:1]
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Discovered Worldline terminals"),
+            "res_model": "pos.worldline.terminal.wizard",
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "new",
+        }

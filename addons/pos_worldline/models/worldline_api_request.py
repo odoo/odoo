@@ -20,10 +20,19 @@ SALE_SOFTWARE_VERSION = "Odoo Point Of Sale 1.0.2"
 NUMBER_OF_RETRIES = 3  # must be between 0 and 3. Number of requests (re)sent if the webhook is unavailable or returns an error
 TIMEOUT = 10
 
+# {endpoint: (GET/POST, is terminal endpoint)}
+ENDPOINTS = {
+    "": ("GET", False),  # List connected terminals
+    "payments": ("POST", True),
+    "payments/abort": ("POST", True),
+    "status/sync": ("POST", True),
+    "device": ("POST", True),
+}
+
 
 class WorldlineApiRequest:
-    def __init__(self, payment_method):
-        payment_method._worldline_check_access()
+    def __init__(self, payment_method, group="point_of_sale.group_pos_user"):
+        payment_method._worldline_check_access(group)
         sudo_payment_method = payment_method.sudo()
         self.env = sudo_payment_method.env
         self.base_url = TEST_BASE_URL if sudo_payment_method.worldline_test_mode else PROD_BASE_URL
@@ -97,20 +106,29 @@ class WorldlineApiRequest:
             "NumberOfRetries": NUMBER_OF_RETRIES,
         }
 
-    def _send_request(self, json_body, endpoint="payments"):
-        url = f"{self.base_url}/api/v2/merchants/{self.merchant_id}/terminals/{self.terminal_id}/{endpoint}"
+    def _send_request(self, json_body, endpoint):
+        """Send a request to the Worldline API.
+
+        :param json_body: The JSON payload of the request, or None to send no body
+        :param endpoint: A key of ENDPOINTS, which gives the HTTP method and whether the endpoint belongs to the terminal
+        """
+        method, is_terminal_endpoint = ENDPOINTS[endpoint]
+        path = f"/terminals/{self.terminal_id}/{endpoint}" if is_terminal_endpoint else endpoint
+        url = f"{self.base_url}/api/v2/merchants/{self.merchant_id}{path}"
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.api_key}",
         }
-        _logger.debug("Sending json to Worldline endpoint %s: %s", endpoint, json_body)
+        _logger.debug("Sending json to Worldline endpoint %s: %s", path, json_body)
         try:
-            resp = requests.post(url, json=json_body, headers=headers, timeout=TIMEOUT)
+            resp = requests.request(method, url, json=json_body, headers=headers, timeout=TIMEOUT)
         except requests.exceptions.Timeout:
-            _logger.warning("Request to Worldline endpoint %s timed out", endpoint)
-            return {"error": self.env._("Worldline request to terminal %s timed out. Please make sure the terminal is connected to internet and try again.", self.terminal_id)}
+            _logger.warning("Request to Worldline endpoint %s timed out", path)
+            if self.terminal_id:
+                return {"error": self.env._("Worldline request to terminal %s timed out. Please make sure the terminal is connected to internet and try again.", self.terminal_id)}
+            return {"error": self.env._("Request to Worldline API timed out. Please check your network and make sure Worldline API is in service.")}
         except requests.exceptions.RequestException as e:
-            _logger.warning("Failed to call Worldline %s endpoint", endpoint)
+            _logger.warning("Failed to call Worldline %s endpoint", path)
             return {"error": str(e)}
 
         if resp.status_code in (200, 202):
@@ -242,7 +260,7 @@ class WorldlineApiRequest:
         """
         exchange_id = str(uuid.uuid4())  # Unique for each request sent: a retry of the same payment line is a new request
         json_body = self._get_transaction_json(transaction_type, amount, payment_uuid, pos_session_id, exchange_id)
-        result = self._send_request(json_body)
+        result = self._send_request(json_body, "payments")
         if "error" not in result:
             result["exchange_id"] = exchange_id
         return result
@@ -253,14 +271,18 @@ class WorldlineApiRequest:
         Worldline answers with code 200 once the cancel signal is delivered to the terminal.
         If no transaction is in progress, the terminal ignores the request.
         """
-        return self._send_request(self._get_cancel_json(exchange_id, payment_uuid, pos_session_id), endpoint="payments/abort")
+        return self._send_request(self._get_cancel_json(exchange_id, payment_uuid, pos_session_id), "payments/abort")
 
     def get_transaction_status(self, exchange_id):
         """Ask the terminal for the raw status of the request identified by "exchange_id".
         Cannot be used to identify cancelled payments (through our own "Abort" request) as Worldline answers the same
         for an ongoing and aborted transaction"""
-        return self._send_request(self._get_status_json(exchange_id), endpoint="status/sync")
+        return self._send_request(self._get_status_json(exchange_id), "status/sync")
 
     def display_image(self, image_base64):
         """Display pos_worldline/static/img/pos_logo_connected.png image on the terminal screen."""
-        return self._send_request(self._get_image_screen_json(image_base64), endpoint="device")
+        return self._send_request(self._get_image_screen_json(image_base64), "device")
+
+    def connect_terminal(self):
+        # The merchant resource lists the terminals connected to it
+        return self._send_request(None, "")
