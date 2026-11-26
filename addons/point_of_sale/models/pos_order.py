@@ -1773,7 +1773,7 @@ class PosOrder(models.Model):
                     metadata['amount'],
                     self.partner_id.property_account_receivable_id,
                     f"POS Order {name_str}",
-                    self.partner_id,
+                    self.partner_id.commercial_partner_id,
                     metadata['foreign_currency_id'].id,
                     metadata['amount_currency'],
                 )
