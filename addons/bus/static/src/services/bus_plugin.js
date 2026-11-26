@@ -194,9 +194,9 @@ export class BusPlugin extends Plugin {
         return this.workerService.send("BUS:REQUEST_LOGS");
     }
 
-    async forceUpdateChannels() {
+    async forceUpdateChannels({ fromId } = {}) {
         await this.ensureWorkerStarted();
-        this.workerService.send("BUS:FORCE_UPDATE_CHANNELS");
+        this.workerService.send("BUS:FORCE_UPDATE_CHANNELS", { fromId });
     }
 
     send(eventName, data) {
