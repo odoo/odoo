@@ -2,7 +2,7 @@ import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 
 import { rpc } from "@web/core/network/rpc";
-import * as passkeyLib from "../../lib/simplewebauthn.js";
+import { loadPasskeyLib } from "@auth_passkey/passkey_lib";
 
 export class PasskeyLogin extends Interaction {
     static selector = ".passkey_login_link";
@@ -11,7 +11,9 @@ export class PasskeyLogin extends Interaction {
     };
 
     async onClick() {
-        const serverOptions = await this.waitFor(rpc("/auth/passkey/start-auth"));
+        const [serverOptions, passkeyLib] = await this.waitFor(
+            Promise.all([rpc("/auth/passkey/start-auth"), loadPasskeyLib()])
+        );
         const auth = await this.waitFor(passkeyLib.startAuthentication(serverOptions).catch(e => console.error(e)));
         if (!auth) {
             return false;
