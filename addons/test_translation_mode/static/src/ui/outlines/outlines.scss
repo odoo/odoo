@@ -1,0 +1,60 @@
+// Boxes around texts, positioned on their bounding rectangle (left, top,
+// width and height set inline). The padding and border are added around it.
+// The negative margin keeps them centered on the text.
+$o-translate-mode-box-padding: 3px;
+
+@mixin o-translate-mode-draw-box($border-width) {
+    position: fixed;
+    box-sizing: content-box;
+    padding: $o-translate-mode-box-padding;
+    margin: -($o-translate-mode-box-padding + $border-width);
+    pointer-events: none;
+}
+
+// Around the texts of the term of a hover card, or of the selected term.
+.o_test_translation_mode_selected_outline {
+    @include o-translate-mode-draw-box(2px);
+    // Above the outlines of "Outline all", in the same layer.
+    z-index: $zindex-modal + 20;
+    border: 2px solid rgba(var(--TranslateMode-color-rgb), 1);
+    border-radius: $o-translate-mode-border-radius-lg;
+    background-color: rgba(var(--TranslateMode-color-rgb), 0.08);
+    // A white halo, keeping the border visible on colored and dark backgrounds.
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+// Draws the eye to a term selected in the panel, once the page scrolled to it.
+.o_test_translation_mode_pulse {
+    // 2800ms in all, see PULSE_DURATION.
+    animation: o_test_translation_mode_pulse 700ms ease-out 4;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes o_test_translation_mode_pulse {
+    from {
+        box-shadow:
+            0 0 0 1px rgba(255, 255, 255, 0.85),
+            0 0 0 1px rgba(var(--TranslateMode-color-rgb), 0.6);
+    }
+    to {
+        box-shadow:
+            0 0 0 1px rgba(255, 255, 255, 0.85),
+            0 0 0 12px rgba(var(--TranslateMode-color-rgb), 0);
+    }
+}
+
+// The texts needing attention, outlined by "Outline all".
+.o_test_translation_mode_attention_outline {
+    @include o-translate-mode-draw-box(1px);
+    z-index: $zindex-modal + 15;
+    border: 1px solid rgba(var(--TranslateMode-color-rgb), 0.7);
+    border-radius: $o-translate-mode-border-radius;
+    background-color: rgba(var(--TranslateMode-color-rgb), 0.05);
+
+    &.o_test_translation_mode_unknown {
+        border-style: dashed;
+    }
+}

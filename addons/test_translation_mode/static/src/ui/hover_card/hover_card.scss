@@ -1,0 +1,19 @@
+.o_test_translation_mode_hover_card {
+    // Above its outline, in the same layer (see the outlines).
+    z-index: $zindex-modal + 30;
+    width: $o-translate-mode-hover-card-width;
+    max-height: 50vh;
+    overflow-y: auto;
+    // A card. The web client compiles them square, the kiosks rounded.
+    border-radius: $o-translate-mode-border-radius;
+    // Smaller than the panel, as it is shown over the page.
+    font-size: 13px;
+
+    .small {
+        font-size: 0.9em;
+    }
+
+    .o_test_translation_mode_term_row {
+        cursor: default;
+    }
+}

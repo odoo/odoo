@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="test_translation_mode.ReportDialog">
+        <Dialog title="this.getTitle()" size="'xl'" bodyClass="'p-0'">
+            <div t-if="this.fileName" class="d-flex align-items-center gap-2 px-3 py-2 border-bottom small">
+                <span class="text-muted" data-translate-mode-ignore="" t-translation="off">
+                    <i class="fa fa-file-pdf-o me-1" role="img" aria-hidden="true"/>File name:
+                </span>
+                <span class="o_test_translation_mode_report_file_name" t-out="this.fileName"/>
+            </div>
+            <iframe class="o_test_translation_mode_report w-100 border-0 d-block" t-att-src="this.getUrl()"/>
+            <t t-set-slot="footer">
+                <span class="d-flex gap-2" data-translate-mode-ignore="" t-translation="off">
+                    <button class="btn btn-primary" t-on-click="() => this.props.close()">Close</button>
+                    <button class="btn btn-secondary" t-on-click="() => this.downloadPdf()">
+                        <i class="fa fa-download me-1" role="img" aria-hidden="true"/>Download PDF
+                    </button>
+                </span>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

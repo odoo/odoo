@@ -1,0 +1,138 @@
+// The root is narrowed too. It is the default container of dropdowns and
+// popovers (see usePosition), which stay inside it, e.g. the menu of the Point
+// of Sale opening below a toggle at the right of its navbar.
+html.o_test_translation_mode_panel_open,
+body.o_test_translation_mode_panel_open {
+    width: calc(100vw - #{$o-translate-mode-panel-width});
+
+    // Dialogs are fixed to the window: center them left of the panel.
+    .modal {
+        width: calc(100vw - #{$o-translate-mode-panel-width});
+    }
+
+    // Notifications too. Their manager is at the right edge of the page,
+    // so keep them left of the panel.
+    .o_notification_manager {
+        margin-right: $o-translate-mode-panel-width;
+    }
+
+    // The bars and buttons fixed to the right edge of the window with the
+    // utilities of Bootstrap (e.g. the toolbar of surveys). They are moved left
+    // of the panel too, or they could not be clicked. Those positioned by their
+    // own stylesheets are not.
+    :is(.fixed-top, .fixed-bottom):not(.o_test_translation_mode_ui) {
+        right: $o-translate-mode-panel-width;
+    }
+    .position-fixed.end-0:not(.o_test_translation_mode_ui) {
+        right: $o-translate-mode-panel-width !important;
+    }
+}
+
+// The panel, its button and the hover cards look the same in every app. The
+// attendance kiosk and the self-ordering app grow the root font size with the
+// screen, and compile Bootstrap with larger texts and rounder corners. So sizes
+// are in px here, as in the web client (root of 16px, texts of 14px), instead
+// of rem or of the variables of the bundle.
+$o-translate-mode-spacers: (0: 0, 1: 4px, 2: 8px, 3: 16px, 4: 24px, 5: 48px);
+$o-translate-mode-spacing-utilities: (
+    p: padding, px: padding-inline, py: padding-block,
+    pt: padding-top, pb: padding-bottom, ps: padding-left, pe: padding-right,
+    m: margin, mx: margin-inline, my: margin-block,
+    mt: margin-top, mb: margin-bottom, ms: margin-left, me: margin-right,
+    gap: gap, row-gap: row-gap, column-gap: column-gap,
+);
+
+.o_test_translation_mode_ui {
+    // Buttons, fields and cards (the hover card) take theirs from these.
+    --#{$prefix}border-radius: #{$o-translate-mode-border-radius};
+    --#{$prefix}border-radius-sm: #{$o-translate-mode-border-radius-sm};
+    --#{$prefix}border-radius-lg: #{$o-translate-mode-border-radius-lg};
+    font-size: 14px;
+    line-height: 1.5;
+
+    @each $name, $property in $o-translate-mode-spacing-utilities {
+        @each $key, $value in $o-translate-mode-spacers {
+            &.#{$name}-#{$key}, .#{$name}-#{$key} {
+                #{$property}: $value !important;
+            }
+        }
+    }
+
+    &.btn, .btn {
+        --#{$prefix}btn-font-size: 14px;
+        --#{$prefix}btn-padding-y: 5px;
+        --#{$prefix}btn-padding-x: 10px;
+        // Self-ordering sets a radius on all buttons.
+        border-radius: var(--#{$prefix}btn-border-radius);
+    }
+
+    .btn-sm {
+        --#{$prefix}btn-font-size: 13px;
+        --#{$prefix}btn-padding-y: 3px;
+        --#{$prefix}btn-padding-x: 8px;
+    }
+
+    .form-control {
+        min-height: 0;
+        padding: 5px 10px;
+        font-size: 14px;
+    }
+
+    .form-control-sm {
+        padding: 3px 8px;
+        font-size: 13px;
+    }
+
+    .form-check {
+        min-height: 21px;
+    }
+
+    .badge {
+        --#{$prefix}badge-font-size: 0.85em;
+        --#{$prefix}badge-padding-y: 0.25em;
+        --#{$prefix}badge-padding-x: 0.82em;
+        line-height: 1.1;
+    }
+
+    small, .small {
+        font-size: 13px;
+    }
+}
+
+// The colors of the states, for the panel, the hover cards and the outlines.
+.o_test_translation_mode_translated {
+    --TranslateMode-color-rgb: var(--success-rgb);
+}
+
+.o_test_translation_mode_untranslated {
+    --TranslateMode-color-rgb: var(--danger-rgb);
+}
+
+.o_test_translation_mode_unknown,
+.o_test_translation_mode_pending {
+    --TranslateMode-color-rgb: var(--secondary-rgb);
+}
+
+// Full-screen layer shown in the top layer of the browser (see
+// showLayersOnTop), letting the pointer through except on the hover card.
+.o_test_translation_mode_layer {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+    pointer-events: none;
+
+    &::backdrop {
+        display: none;
+    }
+
+    .o_test_translation_mode_hover_card {
+        pointer-events: auto;
+    }
+}

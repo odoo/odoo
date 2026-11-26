@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!--
+        The panel is not translated (t-translation="off"). That only covers the
+        texts of the elements. Owl would still translate their attributes.
+        Translated, they would be marked in translate mode, and native tooltips
+        would show the markers. So texts in attributes are written as
+        expressions (t-att-title="'...'").
+    -->
+    <t t-name="test_translation_mode.TranslateModePanel">
+        <button t-if="!this.serviceState.panelOpen"
+            class="o_test_translation_mode_reopen o_test_translation_mode_ui btn btn-primary position-fixed bottom-0 end-0 m-3"
+            data-translate-mode-ignore=""
+            t-translation="off"
+            t-att-title="'Open the translation panel'"
+            t-att-aria-label="'Open the translation panel'"
+            t-on-click="() => this.togglePanel()">
+            <i class="fa fa-language" role="img" aria-hidden="true"/>
+        </button>
+        <aside t-else=""
+            class="o_test_translation_mode_panel o_test_translation_mode_ui d-flex flex-column position-fixed top-0 end-0 h-100 bg-view border-start shadow"
+            data-translate-mode-ignore=""
+            t-translation="off">
+            <t t-set="listed" t-value="this.getCategories()"/>
+            <header class="d-flex flex-column gap-2 p-2 border-bottom">
+                <div class="d-flex align-items-center gap-1">
+                    <input type="search" class="form-control form-control-sm flex-grow-1" t-att-placeholder="'Search terms, translations or modules'"
+                        name="filter-terms" t-model="this.state.filter"/>
+                    <button class="btn btn-link px-1"
+                        t-att-class="{ 'text-muted': !this.serviceState.hoverCardsEnabled }"
+                        t-att-title="this.serviceState.hoverCardsEnabled ? 'Disable the cards shown when hovering texts' : 'Show a card when hovering texts'"
+                        t-att-aria-label="this.serviceState.hoverCardsEnabled ? 'Disable the cards shown when hovering texts' : 'Show a card when hovering texts'"
+                        t-on-click="() => this.service.setHoverCardsEnabled(!this.serviceState.hoverCardsEnabled)">
+                        <i class="fa fa-mouse-pointer" role="img" aria-hidden="true"/>
+                    </button>
+                    <button class="btn btn-link px-1" t-att-title="'Rescan the page'" t-att-aria-label="'Rescan the page'" t-on-click="() => this.service.scan()">
+                        <i class="fa fa-refresh" role="img" aria-hidden="true"/>
+                    </button>
+                    <button class="btn btn-link px-1" t-att-title="'Close the panel'" t-att-aria-label="'Close the panel'" t-on-click="() => this.togglePanel()">
+                        <i class="fa fa-times" role="img" aria-hidden="true"/>
+                    </button>
+                </div>
+
+                <t t-set="progress" t-value="this.getProgress(listed)"/>
+                <div t-if="progress.total" class="d-flex flex-column gap-1">
+                    <div class="o_test_translation_mode_progress d-flex rounded-pill overflow-hidden">
+                        <div t-foreach="progress.parts" t-as="part" t-key="part.state"
+                            t-attf-class="o_test_translation_mode_{{ part.state }}"
+                            t-attf-style="flex: {{ part.count }} 0 0;"/>
+                    </div>
+                    <div class="d-flex flex-wrap column-gap-3 small">
+                        <button t-foreach="progress.parts" t-as="part" t-key="part.state"
+                            t-attf-class="o_test_translation_mode_{{ part.state }} btn btn-link p-0 text-reset text-decoration-none d-flex align-items-center gap-1"
+                            t-att-title="'Show them in the list'"
+                            t-on-click="() => this.showCategory(part.state)">
+                            <span class="o_test_translation_mode_dot"/>
+                            <strong t-out="part.count"/>
+                            <span class="text-muted" t-out="part.label"/>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-1 small">
+                    <div class="form-check form-switch mb-0"
+                        t-att-title="'Outline the untranslated texts (red) and those not on Weblate (grey)'">
+                        <input class="o_test_translation_mode_outline_all_toggle form-check-input" type="checkbox"
+                            id="o_test_translation_mode_outline_all" t-att-checked="this.serviceState.outlineAll"
+                            t-on-change="(ev) => this.service.setOutlineAll(ev.target.checked)"/>
+                        <label class="form-check-label" for="o_test_translation_mode_outline_all">Outline all</label>
+                    </div>
+                </div>
+
+                <div t-if="!this.state.warningDismissed" class="d-flex align-items-center gap-2 small text-warning"
+                    t-att-title="'Translate mode adds invisible markers to the texts. Emails, prints, exports and operations sent to other services (carriers, payment providers...) may carry them.'">
+                    <i class="fa fa-exclamation-triangle" role="img" aria-hidden="true"/>
+                    <span class="flex-grow-1">Don't do real work in this mode.</span>
+                    <button class="btn btn-link p-0 text-reset" t-att-title="'Dismiss'" t-att-aria-label="'Dismiss'" t-on-click="() => this.dismissWarning()">
+                        <i class="fa fa-times" role="img" aria-hidden="true"/>
+                    </button>
+                </div>
+            </header>
+
+            <div class="o_test_translation_mode_list overflow-auto flex-grow-1" t-ref="list">
+                <div t-if="!this.serviceState.pageTermIds.length" class="text-muted fst-italic text-center p-4">
+                    No translatable terms found on this screen.
+                </div>
+                <section t-foreach="listed" t-as="category" t-key="category.state"
+                    t-att-data-category="category.state">
+                    <h5 t-attf-class="o_test_translation_mode_section o_test_translation_mode_{{ category.state }} m-0 border-bottom">
+                        <button type="button" class="d-flex align-items-center gap-2 w-100 px-2 py-2 border-0 bg-transparent text-start user-select-none"
+                            t-att-aria-expanded="this.state.collapsed[category.state] ? 'false' : 'true'"
+                            t-on-click="() => this.toggleCategory(category.state)">
+                            <i t-attf-class="fa fa-fw fa-caret-{{ this.state.collapsed[category.state] ? 'right' : 'down' }} text-muted" role="img" aria-hidden="true"/>
+                            <span class="o_test_translation_mode_dot"/>
+                            <span class="flex-grow-1" t-out="category.label"/>
+                            <span class="o_test_translation_mode_count badge rounded-pill" t-out="category.items.length"/>
+                        </button>
+                    </h5>
+                    <ul t-if="!this.state.collapsed[category.state]" class="list-unstyled m-0">
+                        <t t-foreach="category.items" t-as="item" t-key="item.id">
+                            <t t-set="hidden" t-value="this.isHidden(item)"/>
+                            <li t-attf-class="o_test_translation_mode_term_row o_test_translation_mode_{{ item.state }} d-flex gap-2 px-2 py-1 border-bottom {{ this.serviceState.selectedTermId === item.id ? 'o_test_translation_mode_active' : '' }} {{ hidden ? 'o_test_translation_mode_hidden' : '' }}"
+                                tabindex="0" t-att-aria-current="this.serviceState.selectedTermId === item.id ? 'true' : undefined"
+                                t-on-click="() => this.onTermRowClick(item.id)"
+                                t-on-keydown="(ev) => this.onTermRowKeydown(ev, item.id)">
+                                <t t-call="test_translation_mode.TermRow">
+                                    <t t-set="details" t-value="this.getDetails(item)"/>
+                                </t>
+                            </li>
+                        </t>
+                    </ul>
+                </section>
+            </div>
+        </aside>
+    </t>
+
+    <!--
+        The content of the row of a term, in the panel and in the hover cards.
+        It uses these variables:
+        - item ({id, term, state}),
+        - details (see formatDetails),
+        - hidden (whether its texts are hidden),
+        - showUnknown (whether to tell it is not on Weblate).
+    -->
+    <t t-name="test_translation_mode.TermRow">
+        <!-- It is a template of its own. It is not translated, like the panel. -->
+        <div class="flex-grow-1 min-w-0" t-translation="off">
+            <t t-if="item.term">
+                <!-- The text as shown on the screen first, then its source. -->
+                <div class="o_test_translation_mode_shown text-break" t-out="this.displayText(item.term.translation or item.term.source)"/>
+                <div t-if="item.term.translation" class="o_test_translation_mode_source text-break text-muted" t-out="this.displayText(item.term.source)"/>
+                <div t-elif="item.state === 'untranslated'" class="text-danger fst-italic">No translation yet</div>
+                <div t-if="showUnknown and item.state === 'unknown'" class="text-muted fst-italic">Not on Weblate</div>
+            </t>
+            <div t-else="" class="text-muted fst-italic">Resolving...</div>
+            <div t-if="details.places.length or details.note or hidden" class="o_test_translation_mode_meta d-flex flex-wrap align-items-center gap-1 mt-1">
+                <span t-foreach="details.places" t-as="place" t-key="place.name" class="o_test_translation_mode_place" t-att-class="{ 'font-monospace': place.isAttribute }" t-out="place.name"/>
+                <span t-if="details.note" class="small text-muted fst-italic" t-out="details.note"/>
+                <i t-if="hidden" class="fa fa-eye-slash small text-muted" role="img"
+                    t-att-title="'Not visible on the screen right now'" t-att-aria-label="'Not visible on the screen right now'"/>
+            </div>
+        </div>
+        <div class="flex-shrink-0 d-flex flex-column align-items-end" t-translation="off">
+            <!-- The links don't select the row in the panel. -->
+            <t t-if="item.term and item.term.link">
+                <a t-if="item.state === 'untranslated'" t-att-href="item.term.link" target="_blank" rel="noopener noreferrer"
+                    class="btn btn-sm btn-primary text-nowrap" t-att-title="'Translate it on Weblate'"
+                    t-on-click="(ev) => ev.stopPropagation()">
+                    Translate <i class="fa fa-external-link ms-1" role="img" aria-hidden="true"/>
+                </a>
+                <a t-else="" t-att-href="item.term.link" target="_blank" rel="noopener noreferrer"
+                    class="o_test_translation_mode_link btn btn-sm btn-link p-0" t-att-title="'Open it on Weblate'"
+                    t-att-aria-label="'Open it on Weblate'"
+                    t-on-click="(ev) => ev.stopPropagation()">
+                    <i class="fa fa-external-link" role="img" aria-hidden="true"/>
+                </a>
+            </t>
+            <span t-if="item.term and item.term.module" class="o_test_translation_mode_module small text-muted text-truncate mt-auto" t-out="item.term.module"/>
+        </div>
+    </t>
+
+</templates>

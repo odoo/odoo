@@ -1,0 +1,127 @@
+.o_test_translation_mode_panel,
+.o_test_translation_mode_reopen {
+    z-index: $zindex-modal + 10;
+}
+
+// The colors come from the CSS variables of the page (Bootstrap's), not from
+// the variables of this bundle. This bundle is compiled once, in light mode,
+// and the page may be in dark mode (the web client, the Point of Sale...).
+.o_test_translation_mode_panel {
+    // A shade of the text color, as $gray-100 on white.
+    // It is darker in light mode, and lighter in dark mode.
+    --TranslateMode__panel-shade: rgba(var(--emphasis-color-rgb), 0.03);
+
+    width: $o-translate-mode-panel-width;
+    // For frontend pages, which don't have the bg-view class of the web client
+    // (it follows its dark mode). They are never in dark mode.
+    background-color: $o-view-background-color;
+}
+
+// The list, down to the headers of its sections, which stay visible while
+// scrolling. They get the background of the panel, whatever the mode.
+.o_test_translation_mode_list,
+.o_test_translation_mode_list > section {
+    background-color: inherit;
+}
+
+.o_test_translation_mode_dot {
+    flex-shrink: 0;
+    width: 9.6px;
+    height: 9.6px;
+    border-radius: 50%;
+    background-color: rgba(var(--TranslateMode-color-rgb), 1);
+}
+
+.o_test_translation_mode_progress {
+    height: 6.4px;
+    gap: 2px;
+
+    > div {
+        background-color: rgba(var(--TranslateMode-color-rgb), 1);
+    }
+}
+
+.o_test_translation_mode_section {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    font-size: 14px;
+    background-color: inherit;
+    background-image: linear-gradient(
+        var(--TranslateMode__panel-shade),
+        var(--TranslateMode__panel-shade)
+    );
+
+    > button {
+        color: inherit;
+        font: inherit;
+    }
+
+    .o_test_translation_mode_count {
+        color: rgba(var(--TranslateMode-color-rgb), 1);
+        background-color: rgba(var(--TranslateMode-color-rgb), 0.15);
+    }
+
+    &.o_test_translation_mode_untranslated {
+        color: rgba(var(--TranslateMode-color-rgb), 1);
+    }
+}
+
+.o_test_translation_mode_term_row {
+    // State color on the left, thicker for the selected term.
+    box-shadow: inset 3px 0 0 rgba(var(--TranslateMode-color-rgb), 1);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.35;
+
+    // The module, under the link. Module names are short: keep it narrow.
+    .o_test_translation_mode_module {
+        max-width: 128px;
+    }
+
+    // Where the term is shown, when not as a text: tags, apart from the texts.
+    .o_test_translation_mode_place {
+        padding: 0 0.4em;
+        border: 1px solid var(--border-color);
+        border-radius: $o-translate-mode-border-radius-sm;
+        background-color: var(--TranslateMode__panel-shade);
+        color: var(--secondary-color);
+        font-size: 0.8em;
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    &:hover {
+        background-color: var(--TranslateMode__panel-shade);
+    }
+
+    &.o_test_translation_mode_active {
+        box-shadow: inset 5px 0 0 rgba(var(--TranslateMode-color-rgb), 1);
+        background-color: rgba(var(--TranslateMode-color-rgb), 0.12);
+    }
+
+    &.o_test_translation_mode_hidden {
+        opacity: 0.6;
+    }
+
+    // What needs to be done stands out.
+    &.o_test_translation_mode_untranslated {
+        background-color: rgba(var(--TranslateMode-color-rgb), 0.06);
+
+        &:hover {
+            background-color: rgba(var(--TranslateMode-color-rgb), 0.1);
+        }
+
+        .o_test_translation_mode_shown {
+            font-weight: $font-weight-bold;
+        }
+    }
+
+    .o_test_translation_mode_link {
+        opacity: 0.6;
+    }
+
+    &:hover .o_test_translation_mode_link {
+        opacity: 1;
+    }
+}
