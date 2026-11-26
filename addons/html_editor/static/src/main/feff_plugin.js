@@ -1,6 +1,13 @@
 import { Plugin, shared } from "@html_editor/plugin";
 import { cleanEmptyAncestors, cleanTextNode } from "@html_editor/utils/dom";
-import { isElement, isEmptyTextNode, isTextNode, isZwnbsp } from "@html_editor/utils/dom_info";
+import {
+    isContentEditable,
+    isElement,
+    isEmptyTextNode,
+    isSvgElement,
+    isTextNode,
+    isZwnbsp,
+} from "@html_editor/utils/dom_info";
 import { prepareUpdate } from "@html_editor/utils/dom_state";
 import {
     childNodes,
@@ -111,7 +118,7 @@ export class FeffPlugin extends Plugin {
                 excludeParam?.(node) ||
                 (this.checkPredicates("is_feff_legit_predicates", node) ?? false);
         }
-        const isEditable = (node) => node.parentElement.isContentEditable;
+        const isEditable = (node) => isContentEditable(node.parentElement);
         const composedFilter = (node) => this.hasFeff(node) && isEditable(node) && !exclude(node);
 
         for (const node of descendants(root).filter(composedFilter)) {
@@ -125,7 +132,9 @@ export class FeffPlugin extends Plugin {
                 cursors,
                 (node) =>
                     node.hasAttribute("data-oe-zws-empty-inline") ||
-                    this.dependencies.properties.get(node, "removable", true) !== true
+                    this.dependencies.properties.get(node, "removable", true) !== true ||
+                    // E.g. an empty SVG <text> is still meaningful.
+                    isSvgElement(node)
             );
             restoreSpaces();
         }
