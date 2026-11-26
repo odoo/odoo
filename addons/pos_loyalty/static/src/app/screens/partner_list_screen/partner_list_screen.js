@@ -6,7 +6,7 @@ patch(PartnerList.prototype, {
         super.setup(...arguments);
         // Load the loyalty cards of the partners shown on open so their balances
         // are displayed; freshly fetched partners are handled in getNewPartners.
-        this.pos.loadPartnerCards(this.state.initialPartners.map((partner) => partner.id));
+        this.pos.loadPartnerCards(this.initialPartners.map((partner) => partner.id));
     },
     /**
      * Show the balance column so each partner's loyalty points can be displayed.

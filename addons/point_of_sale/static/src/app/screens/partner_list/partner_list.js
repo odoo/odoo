@@ -28,16 +28,16 @@ export class PartnerList extends Component {
         this.modalRef = signal.ref();
         this.modalContent = computed(() => this.modalRef()?.querySelector(".modal-body") ?? null);
         this.searchInputRef = signal.ref();
+        this.initialPartners = this.pos.models["res.partner"].toRaw().filter((p) => {
+            const par = p.property_account_receivable_id;
+            return !par || par.non_trade !== true;
+        });
         this.state = proxy({
-            initialPartners: this.pos.models["res.partner"].filter((p) => {
-                const par = p.property_account_receivable_id;
-                return !par || par.non_trade !== true;
-            }),
             loadedPartners: [],
             query: "",
             loading: false,
         });
-        this.loadedPartnerIds = new Set(this.state.initialPartners.map((p) => p.id));
+        this.loadedPartnerIds = new Set(this.initialPartners.map((p) => p.id));
         useHotkey("enter", () => this.onEnter(), {
             bypassEditableProtection: true,
         });
@@ -116,37 +116,39 @@ export class PartnerList extends Component {
     }
     getPartners(partners) {
         const searchWord = normalize(this.state.query?.trim() ?? "");
-        const exactMatches = partners.filter((partner) => partner.exactMatch(searchWord));
+        if (!searchWord) {
+            return partners
+                .slice(0, 1000)
+                .toSorted((a, b) =>
+                    this.props.partner?.id === a.id
+                        ? -1
+                        : this.props.partner?.id === b.id
+                        ? 1
+                        : localeCompare(a.name, b.name)
+                );
+        }
 
+        const exactMatches = partners.filter((partner) => partner.exactMatch(searchWord));
         if (exactMatches.length > 0) {
             return exactMatches;
         }
+
         const numberString = searchWord.replace(/[+\s()-]/g, "");
         const isSearchWordNumber = /^[0-9]+$/.test(numberString);
-
         const patternBase = isSearchWordNumber ? numberString : searchWord;
-        // Build a RegExp that mimics SQL ILIKE behavior:
-        // 1) Escape all RegExp metacharacters so user input is treated literally
-        //    (e.g. '.', '+', '[', ']' should not change regex meaning or cause errors)
-        // 2) Replace SQL wildcard '%' with RegExp wildcard '.*'
         const regex = new RegExp(
-            patternBase
-                .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") // escape regex special characters
-                .replace(/%/g, ".*") // convert SQL wildcard to regex wildcard
+            patternBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*")
         );
 
-        const availablePartners = searchWord
-            ? partners.filter((p) => regex.test(normalize(p.searchString))).slice(0, 50)
-            : partners
-                  .slice(0, 1000)
-                  .toSorted((a, b) =>
-                      this.props.partner?.id === a.id
-                          ? -1
-                          : this.props.partner?.id === b.id
-                          ? 1
-                          : localeCompare(a.name, b.name)
-                  );
-
+        const availablePartners = [];
+        for (const partner of partners) {
+            if (regex.test(partner.searchString)) {
+                availablePartners.push(partner);
+                if (availablePartners.length === 50) {
+                    break;
+                }
+            }
+        }
         return availablePartners;
     }
     _getSearchFields(query) {
