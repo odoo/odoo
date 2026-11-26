@@ -5,6 +5,9 @@
         <button type="button" class="btn btn-primary" t-att-disabled="this.loading()" t-on-click="this.onClick">
             Connect USB Scale
         </button>
+        <div t-if="this.connected()" class="text-success mt-2">
+            <i class="oi me-1" data-icon="check"/>Scale connected
+        </div>
     </t>
 
 </templates>
