@@ -548,8 +548,18 @@ export class TablePlugin extends Plugin {
      * operations rely on:
      * - the cells missing from ragged rows are filled in, so that every
      *   table forms a complete grid.
+<<<<<<< 043ae856619d0c7c7b98876ed1dd09041a3f543e
      * - every table has a `<tbody>`, `<thead>` elements being merged or
      *   converted into it.
+||||||| a84a2d9daaf3868925109f26e160dea1ded8e71d
+     * - every table has a `<tbody>`, `<thead>` elements being merged or
+     *   converted into it.
+     * - every table is put in a scroll container, see `wrapTable`.
+=======
+     * - every table has a `<tbody>`, with all direct child rows wrapped in it
+     *   and `<thead>` elements either merged into it or converted into one.
+     * - every table is put in a scroll container, see `wrapTable`.
+>>>>>>> b0326130f760af24dca49e2af91102a9ed6a223c
      * - the inline widths of the first row's cells are moved to the `<col>`
      *   elements of a `<colgroup>`.
      * - table-level colors are inherited by all child tds, to make it easier
@@ -559,7 +569,19 @@ export class TablePlugin extends Plugin {
      * @returns {HTMLElement | DocumentFragment}
      */
     adaptTables(root) {
+<<<<<<< 043ae856619d0c7c7b98876ed1dd09041a3f543e
         for (const table of selectElements(root, "table")) {
+||||||| a84a2d9daaf3868925109f26e160dea1ded8e71d
+        for (const table of root.querySelectorAll("table")) {
+=======
+        for (const table of root.querySelectorAll("table")) {
+            const looseRows = table.querySelectorAll(":scope > tr");
+            if (looseRows.length) {
+                const looseRowsTbody = table.ownerDocument.createElement("tbody");
+                looseRows[0].before(looseRowsTbody);
+                looseRowsTbody.append(...looseRows);
+            }
+>>>>>>> b0326130f760af24dca49e2af91102a9ed6a223c
             this.fillMissingCells(table);
             let tbody = table.tBodies[0];
             const thead = table.tHead;
