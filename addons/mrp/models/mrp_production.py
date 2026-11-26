@@ -205,6 +205,9 @@ class MrpProduction(models.Model):
             * Ready: The material is available to start the production.\n\
             * Waiting: The material is not available to start the production.\n")
 
+    stock_section_display_ids = fields.One2many(
+        'stock.section.display', 'production_id', 'Sections',
+        compute='_compute_stock_section_display_ids', store=True, readonly=False)
     move_raw_ids = fields.One2many(
         'stock.move', 'raw_material_production_id', 'Components',
         compute='_compute_move_raw_ids', store=True, readonly=False,
@@ -866,6 +869,16 @@ class MrpProduction(models.Model):
                 production.move_raw_ids = list_move_raw
             else:
                 production.move_raw_ids = [Command.delete(move.id) for move in production.move_raw_ids.filtered(lambda m: m.bom_line_id)]
+
+    @api.depends('bom_id')
+    def _compute_stock_section_display_ids(self):
+        for production in self:
+            if production.state != 'draft' or self.env.context.get('skip_compute_move_raw_ids'):
+                continue
+            production.stock_section_display_ids = [Command.clear()] + [
+                Command.create(section._prepare_section_values())
+                for section in production.bom_id.stock_section_display_ids
+            ]
 
     @api.depends('product_id', 'bom_id', 'product_qty', 'uom_id', 'location_dest_id', 'date_finished', 'move_dest_ids', 'never_product_template_attribute_value_ids', 'qty_producing')
     def _compute_move_finished_ids(self):
@@ -3491,3 +3504,26 @@ class MrpProduction(models.Model):
         """ remove the given references from the list of references. """
         self.ensure_one()
         self.reference_ids = [Command.unlink(reference.id) for reference in references]
+
+    def _action_add_section(self, template=None):
+        sequences = self.move_raw_ids.mapped('sequence') + self.stock_section_display_ids.mapped('sequence')
+        sequence = max(sequences, default=0) + 1
+        if not template:
+            self.stock_section_display_ids = [Command.create({
+                'name': _('New Section'),
+                'sequence': sequence,
+            })]
+            return
+        self.write({
+            'stock_section_display_ids': [Command.create({
+                'name': template.name,
+                'sequence': sequence,
+                'section_qty': template.product_qty,
+                'template_id': template.id,
+            })],
+            # the components follow the section, in the order of the template
+            'move_raw_ids': [Command.create({
+                **self._get_move_raw_values(line.product_id, line.product_qty, line.uom_id),
+                'sequence': sequence + index,
+            }) for index, line in enumerate(template.line_ids.sorted(), start=1)],
+        })
