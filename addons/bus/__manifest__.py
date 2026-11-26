@@ -17,8 +17,7 @@
             'bus/static/src/services/**/*.js',
             ('remove', 'bus/static/src/services/assets_watchdog_plugin.js'),
             ('remove', 'bus/static/src/simple_notification_plugin.js'),
-            'bus/static/src/workers/*',
-            ('remove', 'bus/static/src/workers/bus_worker_script.js'),
+            'bus/static/src/workers/worker_state.js',
         ],
         # Unit test files
         'web.assets_unit_tests': [

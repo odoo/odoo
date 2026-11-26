@@ -1,0 +1,6 @@
+export const WORKER_STATE = Object.freeze({
+    CONNECTED: "CONNECTED",
+    DISCONNECTED: "DISCONNECTED",
+    IDLE: "IDLE",
+    CONNECTING: "CONNECTING",
+});

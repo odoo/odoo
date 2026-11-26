@@ -1,4 +1,4 @@
-import { WORKER_STATE } from "@bus/workers/websocket_worker";
+import { WORKER_STATE } from "@bus/workers/worker_state";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { stepUtils } from "@web_tour/tour_utils";

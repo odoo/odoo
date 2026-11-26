@@ -1,4 +1,5 @@
 import { BoundedSet, debounce, Logger } from "@bus/workers/bus_worker_utils";
+import { WORKER_STATE } from "@bus/workers/worker_state";
 
 /**
  * Type of events that can be sent from the worker to its clients.
@@ -30,12 +31,6 @@ export const WEBSOCKET_CLOSE_CODES = Object.freeze({
     KEEP_ALIVE_TIMEOUT: 4002,
     RECONNECTING: 4003,
     CLOSING_HANDSHAKE_ABORTED: 4004,
-});
-export const WORKER_STATE = Object.freeze({
-    CONNECTED: "CONNECTED",
-    DISCONNECTED: "DISCONNECTED",
-    IDLE: "IDLE",
-    CONNECTING: "CONNECTING",
 });
 // Application-level ping/pong payload (browsers don't expose websocket ping/pong).
 const PING_PONG_MESSAGE = new Uint8Array([0x00]);

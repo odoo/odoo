@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import { WORKER_STATE } from "@bus/workers/websocket_worker";
+import { WORKER_STATE } from "@bus/workers/worker_state";
 import { whenReady } from "@odoo/owl";
 
 function logout() {

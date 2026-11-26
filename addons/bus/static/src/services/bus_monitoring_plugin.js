@@ -1,5 +1,5 @@
 import { Plugin, signal, useListener, usePlugin } from "@odoo/owl";
-import { WORKER_STATE } from "@bus/workers/websocket_worker";
+import { WORKER_STATE } from "@bus/workers/worker_state";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 import { BusPlugin } from "@bus/services/bus_plugin";
