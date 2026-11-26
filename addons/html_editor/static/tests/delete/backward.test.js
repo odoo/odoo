@@ -1703,6 +1703,29 @@ describe("Selection collapsed", () => {
             });
         });
 
+        test("should not add a <br> to an empty table row", async () => {
+            await testEditor({
+                contentBefore: unformat(
+                    `<p>ab</p>
+                    <table><tbody>
+                        <tr><td rowspan="2">cd</td><td rowspan="2">ef</td></tr>
+                        <tr></tr>
+                        <tr><td>gh</td><td>ij</td></tr>
+                    </tbody></table>
+                    <p>[]<br></p>`
+                ),
+                stepFunction: deleteBackward,
+                contentAfter: unformat(
+                    `<p>ab</p>
+                    <table><tbody>
+                        <tr><td rowspan="2">cd</td><td rowspan="2">ef</td></tr>
+                        <tr></tr>
+                        <tr><td>gh</td><td>ij[]</td></tr>
+                    </tbody></table>`
+                ),
+            });
+        });
+
         test("should not merge a table into its previous sibling", async () => {
             await testEditor({
                 contentBefore: unformat(

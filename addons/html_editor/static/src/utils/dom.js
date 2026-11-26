@@ -1,5 +1,6 @@
 import { closestBlock, isBlock } from "./blocks";
 import {
+    isAllowedContent,
     isElement,
     isEmptyTextNode,
     isParagraphRelatedElement,
@@ -104,7 +105,8 @@ export function fillEmpty(el) {
 }
 
 /**
- * Add a BR in a shrunk phrasing parent to make it visible.
+ * Add a BR in a shrunk phrasing parent to make it visible. if the block can
+ * hold one (a <tr> with no cells, empty on purpose under a rowspan, cannot).
  * A shrunk block is assumed to be a phrasing parent, and the inserted
  * <br> must be wrapped in a paragraph by the caller if necessary.
  *
@@ -112,11 +114,10 @@ export function fillEmpty(el) {
  * @returns {Object} { br: the inserted <br> if any }
  */
 export function fillShrunkPhrasingParent(el) {
-    const document = el.ownerDocument;
     const fillers = {};
     const blockEl = closestBlock(el);
-    if (isShrunkBlock(blockEl)) {
-        const br = document.createElement("br");
+    const br = el.ownerDocument.createElement("br");
+    if (isShrunkBlock(blockEl) && isAllowedContent(blockEl, [br])) {
         blockEl.appendChild(br);
         fillers.br = br;
     }
