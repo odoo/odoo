@@ -143,7 +143,7 @@ class ResLang(models.CachedModel):
         ('tamldec', "Tamil Digits (௦௧௨௩௪௫௬௭௮௯)"),
         ('tibt', "Tibetan Digits (༠༡༢༣༤༥༦༧༨༩)"),
     ], string='Numbering System', required=True, default='latn',
-        help="Digits used to display dates and times.")
+        help="Digits used to display numbers, dates and times.")
 
     @api.depends('code', 'flag_image')
     def _compute_field_flag_image_url(self):

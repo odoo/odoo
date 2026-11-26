@@ -494,6 +494,7 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/core/utils/concurrency.js',
             'web/static/src/core/l10n/translation.js',
             'web/static/src/core/l10n/localization.js',
+            'web/static/src/core/l10n/numbering.js',
             'web/static/src/core/l10n/dates.js',
             'web/static/src/core/l10n/utils.js',
             'web/static/src/core/l10n/utils/locales.js',

@@ -370,6 +370,7 @@
             'web/static/src/core/utils/cache.js',
             'web/static/src/core/utils/render.js',
             'web/static/src/core/l10n/translation.js',
+            'web/static/src/core/l10n/numbering.js',
             'web/static/src/core/l10n/utils.js',
             'web/static/src/core/l10n/utils/collation.js',
             'web/static/src/core/l10n/utils/locales.js',
