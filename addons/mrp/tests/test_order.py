@@ -5822,6 +5822,61 @@ class TestMrpOrder(TestMrpCommon):
         self.assertTrue(mo.is_planned)
         self.assertEqual(mo.workorder_ids.sorted('sequence').mapped('date_start'), planned_starts)
 
+<<<<<<< c0e37430dcccc414612d65b9f8abc577e96d8507
+||||||| 439a87cce19fb4a27cd901807f31d13299e13659
+    def test_mo_planning_after_toggling_bom_dependencies(self):
+        """
+        When a BOM's 'allow_operation_dependencies' field is toggled after an MO is created,
+        the old sequence needs to be cleared and replaced when planning the order
+        """
+        test_bom = self.bom_3.copy()
+        test_bom.allow_operation_dependencies = True
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.bom_id = test_bom
+        mo = mo_form.save()
+        op_1, op_2, op_3, = mo.workorder_ids[:3]
+        op_1.blocked_by_workorder_ids = [Command.link(op_2.id)]
+        op_2.blocked_by_workorder_ids = [Command.link(op_3.id)]
+        mo.action_confirm()
+        test_bom.allow_operation_dependencies = False
+        mo.button_plan()
+        self.assertTrue(mo.is_planned)
+
+=======
+    def test_mo_planning_after_toggling_bom_dependencies(self):
+        """
+        When a BOM's 'allow_operation_dependencies' field is toggled after an MO is created,
+        the old sequence needs to be cleared and replaced when planning the order
+        """
+        test_bom = self.bom_3.copy()
+        test_bom.allow_operation_dependencies = True
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.bom_id = test_bom
+        mo = mo_form.save()
+        op_1, op_2, op_3, = mo.workorder_ids[:3]
+        op_1.blocked_by_workorder_ids = [Command.link(op_2.id)]
+        op_2.blocked_by_workorder_ids = [Command.link(op_3.id)]
+        mo.action_confirm()
+        test_bom.allow_operation_dependencies = False
+        mo.button_plan()
+        self.assertTrue(mo.is_planned)
+
+    def test_mo_manual_deadline_kept_on_plan(self):
+        """ The deadline set manually on a MO must not be reset to the deadline
+        of its finished moves when the MO is rescheduled and planned again. """
+        deadline = fields.Datetime.now() + timedelta(days=10)
+        mo = self.env['mrp.production'].create({
+            'bom_id': self.bom_3.id,
+            'date_deadline': deadline - timedelta(days=5),
+        })
+        mo.button_plan()
+        with Form(mo) as mo_form:
+            mo_form.date_deadline = deadline
+            mo_form.date_start = fields.Datetime.now() + timedelta(days=2)
+        mo.button_plan()
+        self.assertEqual(mo.date_deadline, deadline)
+
+>>>>>>> f200c5e08cfa422fe57b9f57ae275fc296e44a42
 
 @tagged('-at_install', 'post_install')
 class TestMrpOrderPostInstall(TestMrpCommon):
