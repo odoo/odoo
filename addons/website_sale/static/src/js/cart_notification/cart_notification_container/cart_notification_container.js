@@ -13,14 +13,13 @@ export class CartNotificationContainer extends Component {
     setup() {
         this.state = proxy({
             notifications: this.props.notifications,
-            topOffset: 0,
+            headerChangeCount: 0,
         });
         this.website_menus = useService('website_menus');
 
         // Ensure the notification is never on top of any header.
         let cleanup;
         onMounted(() => {
-            this._adaptToHeaderChange();
             cleanup = this.website_menus.registerCallback(
                 this._adaptToHeaderChange.bind(this)
             );
@@ -29,11 +28,14 @@ export class CartNotificationContainer extends Component {
     }
 
     /**
-     * Set the top position (in px) of the notification based on the navbar height.
+     * The top position (in px) of the notifications, based on the navbar height.
      *
-     * This prevents the notification from being shown in front of the navbar.
+     * This prevents the notifications from being shown in front of the navbar.
+     * It is only computed when rendering notifications: computing it forces the
+     * browser to compute the layout of the page.
      */
-    _adaptToHeaderChange() {
+    get topOffset() {
+        this.state.headerChangeCount; // Render again when the header changes.
         let position = 0;
 
         for (const el of document.querySelectorAll('.o_top_fixed_element')) {
@@ -41,9 +43,12 @@ export class CartNotificationContainer extends Component {
             // Add the element’s visible height; top < 0 for the portion scrolled out
             position += height + top;
         }
+        return position;
+    }
 
-        if (this.state.topOffset !== position) {
-            this.state.topOffset = position;
+    _adaptToHeaderChange() {
+        if (this.state.notifications.size) {
+            this.state.headerChangeCount++;
         }
     }
 }
