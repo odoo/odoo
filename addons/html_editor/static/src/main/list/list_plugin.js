@@ -1404,7 +1404,7 @@ export class ListPlugin extends Plugin {
                 );
                 const button = composeToolbarButton(command, item, this.getResource("shortcuts"));
                 return {
-                    ...pick(button, "id", "icon", "run", "mode"),
+                    ...pick(button, "id", "icon", "run", "mode", "isAvailableOffline"),
                     // We want short descriptions for these buttons.
                     description: getShortcutTooltip(button.description(), button.hotkey),
                 };
