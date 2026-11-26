@@ -52,9 +52,12 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         )
         with freeze_time('2025-09-03 13:00:00'):
             employee._compute_leave_status()
+            # time off counted as working time does not make the employee away
             self.assertFalse(employee.is_absent)
-            self.assertEqual(employee.leave_date_from, leave_0.request_date_from)
-            self.assertEqual(employee.leave_date_to, employee._get_first_working_interval_batch({employee.id: leave_0.date_to}).get(employee.id).date())
+            self.assertFalse(employee.leave_date_from)
+            self.assertFalse(employee.leave_date_to)
+            self.assertFalse(employee.current_work_entry_type_id)
+            self.assertNotIn(employee, self.env['hr.employee'].search([('is_absent', '=', True)]))
 
         # leaves overlap between time on and time off is allowed even without allow_request_on_top
         leave_1 = self.env['hr.leave'].create({
@@ -80,6 +83,11 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         with freeze_time('2025-09-03 13:00:00'):
             employee._compute_leave_status()
             self.assertTrue(employee.is_absent)
+            self.assertEqual(employee.leave_date_from, leave_1.request_date_from)
+            # back on the next day: the remote work does not keep the employee away
+            self.assertEqual(employee.leave_date_to, date(2025, 9, 4))
+            employee.invalidate_recordset(['current_work_entry_type_id'])
+            self.assertEqual(employee.current_work_entry_type_id, work_entry_type)
 
         with freeze_time('2025-09-04 13:00:00'):
             employee._compute_leave_status()
