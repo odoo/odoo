@@ -9,7 +9,12 @@
     ],
     'assets': {
         'web.assets_frontend': [
-            'auth_totp_portal/static/src/**/*',
+            'auth_totp_portal/static/src/scss/*',
+        ],
+        # Loaded by the portal security page only (`/my/security`).
+        'auth_totp_portal.assets_frontend': [
+            'auth_totp_portal/static/src/components/*',
+            'auth_totp_portal/static/src/interactions/*',
         ],
         'web.assets_tests': [
             'auth_totp_portal/static/tests/**/*',
