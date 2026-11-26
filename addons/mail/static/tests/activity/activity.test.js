@@ -69,7 +69,11 @@ test("activity can upload a document", async () => {
     });
     await waitFor(".o-mail-Activity .btn:text('Upload'):count(1)");
     const file = new File(["hello, world"], "text.txt", { type: "text/plain" });
+    onRpc("mail.activity", "action_feedback", ({ kwargs }) => {
+        expect.step(`action_feedback ${kwargs.attachment_ids.length}`);
+    });
     await inputFiles(".o-mail-Activity .o_input_file", [file]);
+    await expect.waitForSteps(["action_feedback 1"]);
 });
 
 test("activity simplest layout", async () => {
