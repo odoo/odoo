@@ -12,7 +12,10 @@ export class DiscussCorePublicWeb {
         this.env = env;
         this.store = services["mail.store"];
         this.busService = services.bus_service;
-        this.busService.subscribe("discuss.channel/joined", async (payload) => {
+        this.busService.subscribe("discuss.channel/joined", async (payload, { id }) => {
+            // Notifications of the new channel sent after this one, such as the join
+            // message, must not be missed.
+            this.busService.forceUpdateChannels({ fromId: id });
             const { store_data, channel_id } = payload;
             this.store.insert(store_data);
             await this.store.fetchChannel(channel_id);
