@@ -10,7 +10,7 @@ from asn1crypto import algos, cms, tsp
 from asn1crypto import x509 as asn1x509
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519, padding, rsa
 from cryptography.x509.oid import NameOID
 
 from odoo.tests.common import TransactionCase, tagged
@@ -300,6 +300,21 @@ class TestSignature(TransactionCase):
             critical=False,
         ).sign(cls.private_key, hashes.SHA256())
 
+        cls.ec_private_key = ec.generate_private_key(ec.SECP256R1())
+        cls.ec_certificate = x509.CertificateBuilder().subject_name(
+            cert_subject,
+        ).issuer_name(
+            cert_subject,
+        ).public_key(
+            cls.ec_private_key.public_key(),
+        ).serial_number(
+            x509.random_serial_number(),
+        ).not_valid_before(
+            cls.certificate.not_valid_before_utc,
+        ).not_valid_after(
+            cls.certificate.not_valid_after_utc,
+        ).sign(cls.ec_private_key, hashes.SHA256())
+
         cls.pdf_path = "base/tests/files/file.pdf"
 
     def test_odoo_pdf_signer(self):
@@ -539,6 +554,40 @@ class TestSignature(TransactionCase):
 
         self.assertEqual(second[:len(first)], first)
         self.assertEqual(self._verify_pdf_signatures(second), 2)
+
+    def test_odoo_pdf_signer_ec_key(self):
+        """ An EC key signs with ECDSA, the algorithm the CMS declares for its certificate. """
+        with file_open(self.pdf_path, "rb") as stream:
+            raw = stream.read()
+
+        with patch.object(PdfSigner, "_load_key_and_certificates",
+                          return_value=(self.ec_private_key, self.ec_certificate, None)):
+            signed = PdfSigner(raw, self.env).sign_pdf()
+
+        reader = pdf.PdfFileReader(io.BytesIO(signed), strict=False)
+        sig_dict = next(
+            field['/V'].get_object()
+            for field in reader.get_fields().values()
+            if field.get('/FT') == '/Sig' and field.get('/V')
+        )
+        signer_info = cms.ContentInfo.load(bytes(sig_dict['/Contents']))['content']['signer_infos'][0]
+        self.assertEqual(signer_info['signature_algorithm']['algorithm'].native, 'sha256_ecdsa')
+        # raises InvalidSignature if the signature does not match
+        self.ec_certificate.public_key().verify(
+            signer_info['signature'].native,
+            signer_info['signed_attrs'].untag().dump(),
+            ec.ECDSA(hashes.SHA256()),
+        )
+
+    def test_odoo_pdf_signer_unsupported_key(self):
+        """ A key that is neither RSA nor EC is refused with a clear error. """
+        with file_open(self.pdf_path, "rb") as stream:
+            raw = stream.read()
+
+        with patch.object(PdfSigner, "_load_key_and_certificates",
+                          return_value=(ed25519.Ed25519PrivateKey.generate(), self.certificate, None)):
+            with self.assertRaisesRegex(ValueError, "Unsupported signing key type: .*, expected an RSA or ECDSA key"):
+                PdfSigner(raw, self.env).sign_pdf()
 
     def _build_nested_xobject_overlay(self, width, height):
         """ Builds a one-page PDF whose content draws through two levels of nested
