@@ -580,7 +580,12 @@ export class DeletePlugin extends Plugin {
                 const baseContainer = this.dependencies.baseContainer.createBaseContainer();
                 block.appendChild(baseContainer);
             } else {
-                block.appendChild(this.document.createElement("br"));
+                const br = this.document.createElement("br");
+                // Some blocks cannot hold a <br>, e.g. a row with no cells,
+                // which is empty on purpose when the cells above span over it.
+                if (isAllowedContent(block, [br])) {
+                    block.appendChild(br);
+                }
             }
         };
         // @todo: this ends up filling shrunk blocks outside the affected range.
