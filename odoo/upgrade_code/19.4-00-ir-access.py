@@ -13,10 +13,11 @@ from collections import defaultdict
 
 from lxml import etree
 
+from odoo.orm.domains import Domain
 from odoo.tools import SetDefinitions, groupby
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterable, Iterator
 
 
 _logger = logging.getLogger(__name__)
@@ -24,8 +25,6 @@ _silent = logging.getLogger('silent')
 _silent.setLevel(logging.CRITICAL)
 
 REF_RE = re.compile(r"""ref\((?P<quote>["'])(?P<ref>[\w\.]+)(?P=quote)\)""")
-TRUE_DOMAIN_RE = re.compile(r"""\[\]|\[\(1,\s*(?P<quote>["'])=(?P=quote),\s*1\)\]""")
-FALSE_DOMAIN_RE = re.compile(r"""\[\(0,\s*(?P<quote>["'])=(?P=quote),\s*1\)\]""")
 EXCLUSIVE_GROUPS = {'base.group_user', 'base.group_portal', 'base.group_public'}
 
 XML_TAGS = ('delete', 'function', 'menuitem', 'record', 'template')
@@ -75,8 +74,13 @@ class Access:
 A = typing.TypeVar('A', bound=Access)
 
 
-def convert[A](permrules: list[A], group_defs: SetDefinitions) -> list[A]:
-    """ Return ir.access records that are equivalent to the given permissions and rules. """
+def convert[A](permrules: list[A], group_defs: SetDefinitions, user_types: tuple = ()) -> list[A]:
+    """ Return ir.access records that are equivalent to the given permissions and rules.
+
+    :param user_types: optional groups ``(everyone, user, portal, public)``;
+        if given, the permissions for everyone are restricted by the rules of
+        each user type
+    """
 
     def get_implied(group):
         """ Return all groups implied by the given ``group``, including ``group``. """
@@ -94,6 +98,18 @@ def convert[A](permrules: list[A], group_defs: SetDefinitions) -> list[A]:
 
     perms = [access for access in permrules if access.type == 'ir.model.access']
     rules = [access for access in permrules if access.type == 'ir.rule']
+
+    # When possible, split the permissions for group "everyone" into each user type
+    # (internal, portal, public) so that they can be paired with rules that apply
+    # for each user type. Rules defined for "everyone" will still be matched, because
+    # `group_everyone` is implied by all groups, by definition.
+    # The corresponding converted accesses will merged back at the end, if they
+    # yield identical accesses for all user types.
+    if user_types:
+        everyone, *types = user_types
+        split_perms = [perm.replace(group=group) for perm in perms if perm.group == everyone for group in types]
+        perms = [perm for perm in perms if perm.group != everyone] + split_perms
+        split_perms = set(split_perms)
 
     perms_by_model = dict(groupby(perms, lambda perm: perm.model))
     rules_by_model = dict(groupby(rules, lambda rule: rule.model))
@@ -216,7 +232,7 @@ def convert[A](permrules: list[A], group_defs: SetDefinitions) -> list[A]:
         if not rule.group:
             accesses.append(rule.replace(from_rule=rule))
             continue
-        if rule.id in migrated or FALSE_DOMAIN_RE.match(rule.domain):
+        if rule.id in migrated or is_false_domain(rule.domain):
             continue
         # orphan ir.rules with a non-falsy domain look like a bug; mention
         # alternative groups that provide access and could be implied
@@ -233,7 +249,95 @@ def convert[A](permrules: list[A], group_defs: SetDefinitions) -> list[A]:
             rule.id, rule.group, ", ".join(map(str, sorted(groups_with_perm or ["none!"]))),
         )
 
+    if user_types:
+        # merge the accesses coming from split permissions, when they are the same for all user types
+        def key(access):
+            rule = access.from_rule
+            return (access.from_perm.id, rule and rule.id, access.model, access.domain, frozenset(access.operations))
+
+        split_accesses = defaultdict(list)
+        for access in accesses:
+            if access.from_perm in split_perms:
+                split_accesses[key(access)].append(access)
+        merged = []
+        for access in accesses:
+            if access.from_perm not in split_perms:
+                merged.append(access)
+            elif (same := split_accesses.pop(key(access), None)) is not None:
+                if {acc.group for acc in same} == set(types):
+                    merged.append(access.replace(group=everyone))
+                else:
+                    merged.extend(same)
+        accesses = merged
+
     return accesses
+
+
+def subsumes(acc1: Access, acc2: Access, group_defs: SetDefinitions) -> bool:
+    """ Return whether permission ``acc1`` subsumes permission ``acc2``, i.e.,
+    ``acc2`` is redundant.
+    """
+    assert acc1.model == acc2.model
+    return (
+        # acc1 is present when acc2 is
+        acc1.active_when(acc2)
+        # acc1 applies to the users where acc2 applies
+        and (
+            acc1.group == acc2.group
+            or acc1.group in group_defs.get_superset_ids([acc2.group])
+        )
+        # acc1 applies to all the operations of acc2
+        and acc1.operations >= acc2.operations
+        # acc1's domain is TRUE or implied by acc2's domain (ignoring whitespace in domain)
+        and (is_true_domain(acc1.domain) or " ".join(acc1.domain.split()) == " ".join((acc2.domain or "").split()))
+    )
+
+
+@functools.cache
+def is_true_domain(domain: str | None) -> bool:
+    """ Return whether the domain accepts all rows, like `""`, `[]` or `[(1, '=', 1)]`. """
+    if not (domain and domain.strip()):
+        return True
+    try:
+        return Domain(literal_eval(domain.strip())).is_true()
+    except (ValueError, SyntaxError, TypeError):
+        return False
+
+
+@functools.cache
+def is_false_domain(domain: str) -> bool:
+    """ Return whether the domain is meant to reject all rows, like ``[(0, '=', 1)]``
+    or ``[('id', '=', -1)]``, even if it is not exactly False or FALSE_LEAF """
+    try:
+        value = literal_eval(domain or "[]")
+        if Domain(value).is_false():
+            return True
+        [(left, operator, right)] = value
+    except (ValueError, SyntaxError, TypeError):
+        return False
+    # record ids are assumed to be positive as far as Access domains are concerned
+    # might have to extend this if users have other tricks to make DENY rules
+    return left == 'id' and operator == '=' and not (isinstance(right, int) and right > 0)
+
+
+def remove_redundant(accesses: list[Access], group_defs: SetDefinitions, others: Iterable[Access] = ()) -> list[Access]:
+    """ Return the given accesses without the permissions that are subsumed
+    by another one, or by one of `others`, or that give access to nothing.
+    """
+    others_by_model = defaultdict(list)
+    for other in others:
+        others_by_model[other.model].append(other)
+    result = defaultdict(list)
+    for access in accesses:
+        kept = result[access.model]
+        if access.group:
+            if is_false_domain(access.domain) or any(
+                subsumes(other, access, group_defs) for other in [*others_by_model[access.model], *kept]
+            ):
+                continue
+            kept[:] = [acc for acc in kept if not (acc.group and subsumes(access, acc, group_defs))]
+        kept.append(access)
+    return [access for kept in result.values() for access in kept]
 
 
 class FAccess(Access):
@@ -331,30 +435,14 @@ class upgrade:
         # determine groups and their implications
         group_defs = self.get_group_definitions()
 
-        accesses = convert(permrules, group_defs)
+        user_types = ('base.group_everyone', 'base.group_user', 'base.group_portal', 'base.group_public')
+        accesses = convert(permrules, group_defs, user_types)
 
         # group accesses by module, model (in the same order as permissions)
         ir_accesses = defaultdict(lambda: defaultdict(list))
         for access in permrules:
             if access.type == 'ir.model.access':
                 ir_accesses[access.module][access.model]
-
-        def subsumes(acc1, acc2):
-            """ Return whether `acc1` subsumes `acc2`, i.e., `acc2` is redundant. """
-            assert acc1.model == acc2.model
-            return (
-                # acc1 is present when acc2 is
-                acc1.active_when(acc2)
-                # acc1 applies to the users where acc2 applies
-                and (
-                    acc1.group == acc2.group
-                    or acc1.group in group_defs.get_superset_ids([acc2.group])
-                )
-                # acc1 applies to all the operations of acc2
-                and acc1.operations >= acc2.operations
-                # acc1's domain is implied by acc2's domain
-                and (not acc1.domain or acc1.domain == acc2.domain)
-            )
 
         # group and deduplicate accesses subsumed by other accesses
         for access in accesses:
@@ -366,10 +454,10 @@ class upgrade:
 
             accs = ir_accesses[access.module][access.model]
             if access.group:
-                if any(subsumes(acc, access) for acc in accs):
+                if any(subsumes(acc, access, group_defs) for acc in accs):
                     continue
-                if any(subsumes(access, acc) for acc in accs):
-                    accs[:] = (acc for acc in accs if not subsumes(access, acc))
+                if any(subsumes(access, acc, group_defs) for acc in accs):
+                    accs[:] = (acc for acc in accs if not subsumes(access, acc, group_defs))
             accs.append(access)
 
         # create ir.access.csv files
@@ -728,7 +816,7 @@ def get_xml_group_xid(node) -> str | None:
 
 def make_domain(domain: str | None = None) -> str:
     """ Normalize the given domain. """
-    return "" if domain is None or TRUE_DOMAIN_RE.match(domain) else domain
+    return "" if is_true_domain(domain) else domain
 
 
 # matches all the lines like one of those:
