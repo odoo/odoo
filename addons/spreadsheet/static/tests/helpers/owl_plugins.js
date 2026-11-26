@@ -67,7 +67,6 @@ class PluginParent extends Component {
         const scope = useScope();
         const getPlugin = createGetPluginFunctionFromScope(scope);
         const container = stores;
-
         this.props.registerCallback({ getPlugin, scope, container });
     }
 }
