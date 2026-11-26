@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import contextlib
 import io
 import importlib.util
 import logging
@@ -71,15 +72,13 @@ class IrAttachment(models.Model):
         '''Index Microsoft .docx documents'''
         buf = u""
         f = io.BytesIO(bin_data)
-        if zipfile.is_zipfile(f):
-            try:
+        with contextlib.suppress(Exception):
+            if zipfile.is_zipfile(f):
                 zf = zipfile.ZipFile(f)
                 content = xml.dom.minidom.parseString(zf.read("word/document.xml"))
                 for val in ["w:p", "w:h", "text:list"]:
                     for element in content.getElementsByTagName(val):
                         buf += textToString(element) + "\n"
-            except Exception:
-                pass
         return buf
 
     def _index_pptx(self, bin_data):
@@ -87,8 +86,8 @@ class IrAttachment(models.Model):
 
         buf = u""
         f = io.BytesIO(bin_data)
-        if zipfile.is_zipfile(f):
-            try:
+        with contextlib.suppress(Exception):
+            if zipfile.is_zipfile(f):
                 zf = zipfile.ZipFile(f)
                 zf_filelist = [x for x in zf.namelist() if x.startswith('ppt/slides/slide')]
                 for i in range(1, len(zf_filelist) + 1):
@@ -96,8 +95,6 @@ class IrAttachment(models.Model):
                     for val in ["a:t"]:
                         for element in content.getElementsByTagName(val):
                             buf += textToString(element) + "\n"
-            except Exception:
-                pass
         return buf
 
     def _index_xlsx(self, bin_data):
@@ -200,8 +197,8 @@ class IrAttachment(models.Model):
                     lines.append(text)
             return lines
 
-        if zipfile.is_zipfile(f):
-            try:
+        with contextlib.suppress(Exception):
+            if zipfile.is_zipfile(f):
                 zf = zipfile.ZipFile(f)
                 content = etree.fromstring(zf.read('content.xml'))
                 mime_type = zf.read('mimetype').decode('utf-8').strip()
@@ -209,8 +206,6 @@ class IrAttachment(models.Model):
                     buf.extend(extract_spreadsheet(content))
                 else:
                     buf.extend(extract_text(content))
-            except Exception:
-                pass
 
         buf_str = '\n\n'.join(buf)
         return _clean_text_content(buf_str)
