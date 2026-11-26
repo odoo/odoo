@@ -44,16 +44,6 @@ class WebsiteSaleLoyaltyTestUi(TestSaleCommon, HttpCase):
         cls.public_category = cls.env["product.public.category"].create({"name": "Public Category"})
 
     def test_01_admin_shop_sale_loyalty_tour(self):
-        if self.env["ir.module.module"]._get("payment_custom").state != "installed":
-            self.skipTest("Transfer provider is not installed")
-
-        transfer_provider = self.env.ref("payment.payment_provider_transfer")
-        transfer_provider.sudo().write({
-            "is_live": True,
-            "is_published": True,
-            "company_id": self.env.company.id,
-        })
-
         large_cabinet = self.env["product.product"].create({
             "name": "Small Cabinet",
             "list_price": 320.0,

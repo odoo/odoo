@@ -270,8 +270,8 @@ export function confirmOrder() {
     };
 }
 
-export function pay({ expectUnloadPage = false, waitFinalizeYourPayment = false } = {}) {
-    const steps = [
+export function pay({ expectUnloadPage = false } = {}) {
+    return [
         {
             content: 'Pay',
             //Either there are multiple payment methods, and one is checked, either there is only one, and therefore there are no radio inputs
@@ -280,13 +280,6 @@ export function pay({ expectUnloadPage = false, waitFinalizeYourPayment = false 
             expectUnloadPage,
         },
     ];
-    if (waitFinalizeYourPayment) {
-        steps.push({
-            trigger: "h1:contains(Please wait...)",
-            expectUnloadPage: true,
-        });
-    }
-    return steps;
 }
 
 export function payWithDemo() {
@@ -302,47 +295,26 @@ export function payWithDemo() {
     }]
 }
 
-export function payWithTransfer({
-    redirect = false,
-    expectUnloadPage = false,
-    waitFinalizeYourPayment = false,
-} = {}) {
-    const first_step = {
-        content: "Select `Wire Transfer` payment method",
-        trigger: 'input[name="o_payment_radio"][data-payment-method-code="wire_transfer"]',
-        run: "click",
-    }
-    if (!redirect) {
-        return [
-            first_step,
-            ...pay({ expectUnloadPage, waitFinalizeYourPayment }),
-            {
-                content: "Last step",
-                trigger:
-                    '[name="order_confirmation"]:contains("Your order will be confirmed after payment is received.")',
-                timeout: 30000,
-            },
-        ];
-    } else {
-        return [
-            first_step,
-            ...pay({ expectUnloadPage, waitFinalizeYourPayment }),
-            {
-                content: "Last step",
-                trigger:
-                    '[name="order_confirmation"]:contains("Your order will be confirmed after payment is received.")',
-                timeout: 30000,
-                run() {
-                    window.location.href = '/contactus'; // Redirect in JS to avoid the RPC loop (20x1sec)
-                },
-                expectUnloadPage: true,
-            },
-            {
-                content: "wait page loaded",
-                trigger: 'h1:contains("Contact us")',
-            },
-        ];
-    }
+/**
+ * Pay with the dummy payment method of `PaymentCommon`, which accepts all payments.
+ */
+export function payWithDummy() {
+    return [
+        {
+            content: "Select the dummy payment method",
+            trigger: 'input[name="o_payment_radio"][data-payment-method-code="dummy"]',
+            run: "click",
+        },
+        {
+            trigger: 'input[name="o_payment_radio"][data-payment-method-code="dummy"]:checked',
+        },
+        ...pay({ expectUnloadPage: true }),
+        {
+            content: "Check that the payment is successful",
+            trigger: '[name="order_confirmation"]:contains("Your payment has been processed.")',
+            timeout: 30000,
+        },
+    ];
 }
 
 export function searchProduct(productName, { select = false, willOpenModel = false } = {}) {

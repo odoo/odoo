@@ -49,9 +49,10 @@ class PaymentCommon(BaseCommon):
             "country_id": cls.country_belgium.id,
         })
 
-        # Create a dummy provider to allow basic tests without any specific provider implementation
+        # Create a dummy provider to allow basic tests without any specific provider implementation.
+        # Its redirect form leads to the status page, as after paying on the provider's page.
         arch = """
-        <form action="dummy" method="post">
+        <form action="/payment/status" method="get">
             <input type="hidden" name="view_id" t-att-value="viewid"/>
             <input type="hidden" name="user_id" t-att-value="user_id.id"/>
         </form>
@@ -125,6 +126,43 @@ class PaymentCommon(BaseCommon):
             )
             self.post_process_mock = self._post_process_patcher.start()
             self.addCleanup(self._disable_post_process_patcher)
+
+    def _enable_complete_payment_flow(self):
+        """Let the dummy provider's payments succeed, and run their processing and post-processing.
+
+        Like a real provider, the dummy provider records the payment data when the payment is
+        requested; the processing then confirms the transaction. Call this method to test complete
+        payment flows (e.g., in tours).
+
+        :rtype: None
+        """
+
+        def _get_specific_processing_values(tx, processing_values):
+            if tx.provider_code == "none":
+                tx._record({"amount": tx.amount, "currency_code": tx.currency_id.name})
+            return og_get_specific_processing_values(tx, processing_values)
+
+        def _apply_updates(tx, payment_data):
+            if tx.provider_code != "none":
+                return og_apply_updates(tx, payment_data)
+            tx._set_done()
+
+        def _extract_amount_data(tx, payment_data):
+            if tx.provider_code != "none":
+                return og_extract_amount_data(tx, payment_data)
+            return payment_data
+
+        PaymentTransaction = self.registry["payment.transaction"]
+        og_get_specific_processing_values = PaymentTransaction._get_specific_processing_values
+        og_apply_updates = PaymentTransaction._apply_updates
+        og_extract_amount_data = PaymentTransaction._extract_amount_data
+        self.patch(
+            PaymentTransaction, "_get_specific_processing_values", _get_specific_processing_values
+        )
+        self.patch(PaymentTransaction, "_apply_updates", _apply_updates)
+        self.patch(PaymentTransaction, "_extract_amount_data", _extract_amount_data)
+        self._disable_process_patcher()
+        self._disable_post_process_patcher()
 
     def _disable_process_patcher(self):
         """Restore the real `_process` to test its business logic."""
