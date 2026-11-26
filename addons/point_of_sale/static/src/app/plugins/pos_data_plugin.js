@@ -16,7 +16,6 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import DeviceIdentifierSequence from "../utils/devices_identifier_sequence";
 import { logPosMessage } from "../utils/pretty_console_log";
-import { deserializeDateTime } from "@web/core/l10n/dates";
 import { registerPythonTemplate } from "../utils/convert_python_template";
 import { Base, createRelatedModels } from "@point_of_sale/app/models/related_models";
 import { registry } from "@web/core/registry";
@@ -477,12 +476,11 @@ export class PosDataPlugin extends Plugin {
             }
             results[name] = data[name].reduce((acc, item) => {
                 if (typeof item.id === "number") {
-                    // deserializeDateTime(item.write_date) is precise to the second,
-                    // we can divide by 1000 without losing precision.
-                    // Timestamp in Python is giving timestamp in seconds,
-                    // we will thus compare both in seconds.
-                    const date = deserializeDateTime(item.write_date).ts / 1000 || 0; // seconds since epoch
-                    acc[item.id] = date;
+                    // write_date is "YYYY-MM-DD HH:MM:SS" in UTC: make it ISO ("T" + "Z") so
+                    // Date.parse reads it as UTC without Luxon (too slow on every cached record).
+                    acc[item.id] = item.write_date
+                        ? Date.parse(item.write_date.replace(" ", "T") + "Z") / 1000
+                        : Date.now() / 1000;
                 }
                 return acc;
             }, {});
