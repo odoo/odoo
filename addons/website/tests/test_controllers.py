@@ -243,3 +243,20 @@ class TestControllers(tests.HttpCase):
                 redirect.headers['Location'],
                 f'{self.base_url()}/website/force/{website.id}?isredir=1&path=%2F%3Fa%3Db%26c%3Dd'
             )
+
+    def test_noindex_portal_and_access_token(self):
+        # Portal pages are noindex (is_portal branch of website.layout no_index).
+        self.authenticate('admin', 'admin')
+        res_portal = self.url_open('/my/home')
+        self.assertEqual(res_portal.status_code, 200)
+        self.assertIn('name="robots" content="noindex"', res_portal.text)
+
+        # Any URL carrying an access_token is a capability URL and must be
+        # noindex, even outside the portal layout (e.g. payment pages). A plain
+        # website page is indexable without the token and noindex with it.
+        res_plain = self.url_open('/contactus')
+        self.assertEqual(res_plain.status_code, 200)
+        self.assertNotIn('name="robots" content="noindex"', res_plain.text)
+        res_token = self.url_open('/contactus?access_token=dummy')
+        self.assertEqual(res_token.status_code, 200)
+        self.assertIn('name="robots" content="noindex"', res_token.text)

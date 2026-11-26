@@ -49,6 +49,15 @@ class TestUsersHttp(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(bank_account.acc_holder_name, 'Partner A Holder')
 
+    def test_portal_pages_are_noindex(self):
+        """Portal pages must carry a noindex robots meta"""
+        login = 'test_portal_user'
+        mail_new_test_user(self.env, login, name='Portal User')
+        self.authenticate(login, login)
+        response = self.url_open('/my/home')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('name="robots" content="noindex"', response.text)
+
     def test_deactivate_portal_user(self):
         # Create a portal user with data which should be removed on deactivation
         login = 'portal_user'
