@@ -2930,11 +2930,9 @@ test("Access to Pinned Messages from Meeting Chat", async () => {
     await click(".o-mail-Meeting .o-mail-Message [title='Expand']");
     await click(".dropdown-item:text('Pin')");
     await click(".modal-footer button:text('Pin Message')");
-    await waitFor(
-        ".o-mail-ActionPanel-header:has(:text('In call messages')) button[title='Pinned Messages'] .badge:text('1'):count(1)"
-    );
     await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
     await waitFor(".o-mail-ActionPanel-header:has(:text('Pinned Messages')):count(1)");
+    await waitFor(".o-mail-ActionPanel-content .o-mail-Message:has(:text('hey')):count(1)");
 });
 
 test("show warning when blur hardware acceleration is not available", async () => {
@@ -3433,4 +3431,42 @@ test("can hide an ongoing call before joining, kept in local storage", async () 
     await contains("[title='Join the Call']:count(1)").click();
     await waitFor(".o-discuss-Call .o-discuss-CallParticipantCard:count(2)");
     await waitForNone(".o-discuss-CollapsibleCall");
+});
+
+test("meeting chat shows pinned messages button when pinned message is not loaded", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.message"].create({
+        body: "Pinned message",
+        model: "discuss.channel",
+        res_id: channelId,
+        pinned_at: "2025-10-09 11:15:04",
+    });
+    let lastMessageId;
+    for (let i = 0; i < 40; i++) {
+        lastMessageId = pyEnv["mail.message"].create({
+            body: `Message ${i}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        });
+    }
+    // mark all as read so the thread loads the most recent messages
+    const [selfMember] = pyEnv["discuss.channel.member"].search_read([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMember.id], {
+        new_message_separator: lastMessageId + 1,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(30)");
+    await waitForNone(".o-mail-Message:text('Pinned message')");
+    await contains("[title='Start Video Call']:count(1)").click();
+    await waitFor(".o-mail-Meeting.o-fullscreen");
+    await click(".o-mail-Meeting button[title='Chat']");
+    await waitFor(".o-mail-Meeting .o-mail-Message:text('Message 39')");
+    await waitForNone(".o-mail-Meeting .o-mail-Message:text('Pinned message')");
+    await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
+    await waitFor(".o-mail-ActionPanel-content .o-mail-Message:has(:text('Pinned message'))");
 });
