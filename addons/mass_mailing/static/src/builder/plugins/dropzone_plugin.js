@@ -11,7 +11,7 @@ class DropzonePlugin extends Plugin {
                 selector:
                     ".s_mail_blockquote, .s_mail_alert, .s_rating, .s_hr, .s_mail_text_highlight",
                 dropNear:
-                    "p, h1, h2, h3, ul, ol, .row > div > img, .s_mail_blockquote, .s_mail_alert, .s_rating, .s_hr, .s_mail_text_highlight",
+                    "p, h1, h2, h3, h4, h5, h6, ul, ol, .row > div > img, .s_mail_blockquote, .s_mail_alert, .s_rating, .s_hr, .s_mail_text_highlight",
                 dropIn: ".content, nav",
             },
             {
