@@ -9,6 +9,7 @@
     'depends': ['hr_holidays'],
     'auto_install': ['hr_holidays'],
     'data': [
+        'data/ir_sequence_data.xml',
         'views/hr_leave_views.xml',
         'views/hr_work_entry_type_views.xml',
         'views/l10n_in_hr_leave_optional_holiday_views.xml',
