@@ -90,6 +90,9 @@ export class ImagePostProcessPlugin extends Plugin {
             filterOptions,
             aspectRatio,
             quality,
+            rotate,
+            scaleX,
+            scaleY,
         } = data;
 
         const { postProcessCroppedCanvas, perspective, getHeight } = processContext;
@@ -245,6 +248,9 @@ export class ImagePostProcessPlugin extends Plugin {
         const isChanged =
             !!perspective ||
             !!glFilter ||
+            !!parseFloat(rotate) ||
+            parseFloat(scaleX) === -1 ||
+            parseFloat(scaleY) === -1 ||
             originalImg.width !== canvas.width ||
             originalImg.height !== canvas.height ||
             originalImg.width !== processedCanvas.width ||
