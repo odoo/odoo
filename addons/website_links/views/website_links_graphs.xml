@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
         <template id="graphs" name="Link Statistics">
-            <t t-call="website.layout">
+            <t t-set="head">
+                <t t-call-assets="website_links.assets_frontend" t-css="false" lazy_load="True"/>
+            </t>
+            <t t-call="website.layout" head="head">
                 <div class="o_website_links_chart">
                     <div class="container">
                         <div class="mt8">
