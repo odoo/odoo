@@ -332,6 +332,62 @@ class TestResourceCalendarReference(TransactionCase):
         self.assertFalse(no_company.reference_calendar_id)
         self.assertRecordValues(no_company, [{'full_time_required_hours': 20, 'is_fulltime': True}])
 
+    def test_work_time_rate_above_full_time(self):
+        """ A calendar working more hours than its reference keeps a work time rate above 100% once saved and
+        is full time. The default calendar of the company is its own reference: the rate shown in its form is
+        the saved one, 100%, unless another reference calendar is set on it. """
+        company_calendar = self.env.company.resource_calendar_id
+        company_calendar.write({
+            'reference_calendar_id': False,
+            'attendance_ids': [(5, 0, 0)] + [
+                (0, 0, {'dayofweek': day, 'hour_from': 8, 'hour_to': 16}) for day in '01234'
+            ],
+        })
+        with Form(self.env['resource.calendar']) as calendar_form:
+            calendar_form.name = '45 hours'
+            with calendar_form.attendance_ids.new() as attendance:
+                attendance.dayofweek = '5'
+                attendance.hour_from = 8
+                attendance.hour_to = 13
+            self.assertAlmostEqual(calendar_form.work_time_rate, 1.125)
+        calendar_45 = calendar_form.record
+        self.assertRecordValues(calendar_45, [{'full_time_required_hours': 40, 'work_time_rate': 1.125, 'is_fulltime': True}])
+
+        with Form(company_calendar) as calendar_form:
+            with calendar_form.attendance_ids.new() as attendance:
+                attendance.dayofweek = '5'
+                attendance.hour_from = 8
+                attendance.hour_to = 13
+            self.assertEqual(calendar_form.work_time_rate, 1)
+        self.assertRecordValues(company_calendar, [{'full_time_required_hours': 45, 'work_time_rate': 1, 'is_fulltime': True}])
+        self.assertRecordValues(calendar_45, [{'full_time_required_hours': 45, 'work_time_rate': 1}])
+
+        calendar_40 = self.env['resource.calendar'].create({
+            'name': '40 hours',
+            'attendance_ids': [(5, 0, 0)] + [
+                (0, 0, {'dayofweek': day, 'hour_from': 8, 'hour_to': 16}) for day in '01234'
+            ],
+        })
+        with Form(company_calendar) as calendar_form:
+            calendar_form.reference_calendar_id = calendar_40
+            self.assertAlmostEqual(calendar_form.work_time_rate, 1.125)
+        self.assertRecordValues(company_calendar, [{'full_time_required_hours': 40, 'work_time_rate': 1.125, 'is_fulltime': True}])
+
+        no_company = self.env['resource.calendar'].create({
+            'name': 'Without company',
+            'company_id': False,
+            'attendance_ids': [(5, 0, 0)] + [
+                (0, 0, {'dayofweek': day, 'hour_from': 8, 'hour_to': 16}) for day in '01234'
+            ],
+        })
+        with Form(no_company) as calendar_form:
+            with calendar_form.attendance_ids.new() as attendance:
+                attendance.dayofweek = '5'
+                attendance.hour_from = 8
+                attendance.hour_to = 13
+            self.assertEqual(calendar_form.work_time_rate, 1)
+        self.assertRecordValues(no_company, [{'full_time_required_hours': 45, 'work_time_rate': 1, 'is_fulltime': True}])
+
     def test_copy_calendar_rates(self):
         """ The rates of a fixed calendar are computed from the attendances of the copy, those of a
         variable calendar are kept. """
