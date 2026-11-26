@@ -602,6 +602,8 @@ class Picking(models.Model):
     def action_l10n_ro_edi_stock_send_etransport(self):
         self.ensure_one()
 
+        self._l10n_ro_edi_stock_validate_carrier()
+
         send_type = self.env.context.get('l10n_ro_edi_stock_send_type', 'send')
         self._l10n_ro_edi_stock_send_etransport_document(send_type=send_type)
 
