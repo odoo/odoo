@@ -5654,6 +5654,22 @@ class TestMrpOrder(TestMrpCommon, MailCase):
             {'product_id': p_final.id, 'package_id': final_package.id, 'quantity': 1.0, 'reserved_quantity': 0.0},
         ])
 
+    def test_mo_manual_deadline_kept_on_plan(self):
+        """ The deadline set manually on a MO must not be reset to the deadline
+        of its finished moves when the MO is rescheduled and planned again. """
+        deadline = fields.Datetime.now() + timedelta(days=10)
+        mo = self.env['mrp.production'].create({
+            'bom_id': self.bom_3.id,
+            'date_deadline': deadline - timedelta(days=5),
+        })
+        mo.action_confirm()
+        mo.button_plan()
+        with Form(mo) as mo_form:
+            mo_form.date_deadline = deadline
+            mo_form.date_start = fields.Datetime.now() + timedelta(days=2)
+        mo.button_plan()
+        self.assertEqual(mo.date_deadline, deadline)
+
 
 class TestMrpOrderPostInstall(TestMrpCommon):
     _test_user_groups = (
