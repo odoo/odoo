@@ -7,7 +7,8 @@ from odoo.exceptions import ValidationError
 
 
 class StockMove(models.Model):
-    _inherit = 'stock.move'
+    _name = 'stock.move'
+    _inherit = ['stock.move', 'stock.section.display.line.mixin']
 
     @api.model
     def default_get(self, fields):
@@ -130,6 +131,13 @@ class StockMove(models.Model):
         super()._compute_priority()
         for move in self:
             move.priority = move.raw_material_production_id.priority or move.priority or '0'
+
+    @api.depends('sequence', 'raw_material_production_id.stock_section_display_ids.sequence')
+    def _compute_stock_section_display_id(self):
+        super()._compute_stock_section_display_id()
+
+    def _get_document_sections(self):
+        return self.raw_material_production_id.stock_section_display_ids
 
     @api.depends('raw_material_production_id.picking_type_id', 'production_id.picking_type_id')
     def _compute_picking_type_id(self):
@@ -612,7 +620,7 @@ class StockMove(models.Model):
     @api.model
     def _prepare_merge_moves_distinct_fields(self):
         res = super()._prepare_merge_moves_distinct_fields()
-        res += ['created_production_id', 'cost_share', 'production_group_id']
+        res += ['created_production_id', 'cost_share', 'production_group_id', 'stock_section_display_id']
         if self.bom_line_id and ("phantom" in self.bom_line_id.bom_id.mapped('type')):
             res.append('bom_line_id')
         return res
@@ -752,3 +760,13 @@ class StockMove(models.Model):
         else:
             res['raw_material_production_id'] = self.production_id.id
         return res
+
+    # stock.section.display.line.mixin  TODO : Move in stock module ?
+    @api.model
+    def get_product_qty_field(self):
+        return 'product_uom_qty'
+
+    def action_add_section(self):
+        mo = self.env['mrp.production'].browse(self.env.context.get('parent_id'))
+        template = self.env['stock.section.template'].browse(self.env.context.get('section_template_id'))
+        mo._action_add_section(template)
