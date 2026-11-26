@@ -416,6 +416,7 @@ class MailActivityMixin(models.AbstractModel):
                         "We were not able to fetch value of field '%s'.",
                         activity_user_id_fname,
                     )
+<<<<<<< 5926216375fc2747d9305e2f782980875355e70e
                 if not isinstance(user, self.pool['res.users']):
                     _logger.warning(
                         'The field "%s" must be related to the res.users model.',
@@ -424,6 +425,26 @@ class MailActivityMixin(models.AbstractModel):
                 if user:
                     create_vals['user_id'] = user.ids[0]
             if not create_vals.get('user_id') and not create_vals.get('role_id') and activity_type.default_user_id:
+||||||| 4ec45c67bdb7c98846de8581627f49276c3e42db
+                if not isinstance(user, self.pool['res.users']):
+                    _logger.warning(
+                        'The field "%s" must be related to the res.users model.',
+                        activity_user_id_fname,
+                    )
+                if user:
+                    create_vals['user_id'] = user.ids[0]
+            if not create_vals.get('user_id') and activity_type.default_user_id:
+=======
+                else:
+                    if not isinstance(user, self.pool['res.users']):
+                        _logger.warning(
+                            'The field "%s" must be related to the res.users model.',
+                            activity_user_id_fname,
+                        )
+                    elif user:
+                        create_vals['user_id'] = user.ids[0]
+            if not create_vals.get('user_id') and activity_type.default_user_id:
+>>>>>>> 6031546f49e683a971e94749af9ffb829791fd6e
                 create_vals['user_id'] = activity_type.default_user_id.id
             create_vals_list.append(create_vals)
         activities = self.env['mail.activity'].with_context(clean_context(self.env.context)).create(create_vals_list)
