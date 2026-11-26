@@ -1,7 +1,8 @@
-import { Component, signal, usePlugin } from "@odoo/owl";
+import { Component, signal, useListener, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
+import { getConnectedPorts } from "../../web_serial_device";
 import { WebSerialScale } from "../../web_serial_scale";
 
 export class ConnectWebSerialScale extends Component {
@@ -11,6 +12,17 @@ export class ConnectWebSerialScale extends Component {
         super.setup();
         this.notification = usePlugin(NotificationPlugin);
         this.loading = signal(false);
+        this.connected = signal(false);
+        if (navigator.serial) {
+            const update = () => this.updateConnectedState();
+            update();
+            useListener(navigator.serial, "connect", update);
+            useListener(navigator.serial, "disconnect", update);
+        }
+    }
+
+    async updateConnectedState() {
+        this.connected.set((await getConnectedPorts()).length > 0);
     }
 
     checkBrowserCompatibility() {
@@ -59,6 +71,7 @@ export class ConnectWebSerialScale extends Component {
                 });
                 await port.forget();
             }
+            await this.updateConnectedState();
         } catch {
             await port.forget();
             this.notification.add(_t("Failed to open device."), { type: "danger" });
