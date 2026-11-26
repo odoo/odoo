@@ -58,6 +58,7 @@ class LoadPublicHolidaysWizard(models.TransientModel):
                             'name': preview_value['name'],
                             'start_date': preview_value['date_from'].replace(tzinfo=UTC).astimezone(company_tz).date(),
                             'company_id': company_id,
+                            'calendar_id': preview_value.get('calendar_id'),
                         })
                         for preview_value in company_data
                     )
@@ -159,6 +160,7 @@ class LoadPublicHolidaysWizard(models.TransientModel):
                 'date_from': convert_timezone(datetime.combine(line.start_date, time.min), UTC, company_tz),
                 'date_to': convert_timezone(datetime.combine(line.start_date, time.max), UTC, company_tz),
                 'company_id': company.id,
+                'calendar_id': line.calendar_id.id,
             }
             work_entry_type = line.work_entry_type_id
             if work_entry_type:

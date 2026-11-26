@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from odoo import modules
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
@@ -10,7 +11,7 @@ from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.exceptions import ValidationError
 from freezegun import freeze_time
 
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 from odoo.tools import config, file_open
 
 @tagged('global_leaves')
@@ -231,7 +232,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
         for path in public_holidays_files:
             with self.subTest(path=path), file_open(f'hr_holidays/{path}', 'rb') as f:
                 lines = f.read().decode().splitlines()
-                self.assertEqual(lines[0], 'year,date,holiday')
+                self.assertIn(lines[0], ('year,date,holiday', 'year,date,holiday,observed'))
                 dates = [line.split(',')[1] for line in lines[1:] if line]
                 self.assertEqual(dates, sorted(dates))
                 self.assertTrue(all(line.split(',')[0] == line.split(',')[1][:4] for line in lines[1:] if line))
@@ -601,3 +602,89 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
         wizard_partial = wizard_model.create({'year': 2026})
 
         self.assertTrue(wizard_partial.info_message, "An info message should appear when public holidays are partially present.")
+
+    def _nz_public_holidays(self, year, calendars):
+        """ Load the NZ public holidays of ``year`` for ``self.external_company`` with only
+        ``calendars`` as working schedules, return the created holidays as a set of
+        ``(name, date, calendar)`` """
+        # The schedules other modules add must not split the holidays
+        self.env['resource.calendar'].search([
+            ('company_id', 'in', [self.external_company.id, False]),
+            ('id', 'not in', calendars.ids),
+        ]).active = False
+        self.external_company.country_id = self.env.ref('base.nz')
+        self.external_company.tz = 'Pacific/Auckland'
+        # through the form, as the client does not save the readonly fields of the lines by default
+        with Form(self.env['load.public.holiday.wizard'].with_context(
+            allowed_company_ids=self.external_company.ids,
+        )) as wizard_form:
+            wizard_form.year = year
+        wizard_form.record.action_add_public_holidays()
+        holidays = self.env['resource.calendar.leaves'].search([
+            ('company_id', '=', self.external_company.id),
+            ('resource_id', '=', False),
+            ('date_from', '>=', datetime(year - 1, 12, 31)),
+            ('date_to', '<=', datetime(year + 1, 1, 1)),
+        ])
+        nz_tz = ZoneInfo('Pacific/Auckland')
+        return {
+            (holiday.name, holiday.date_from.replace(tzinfo=UTC).astimezone(nz_tz).date(), holiday.calendar_id)
+            for holiday in holidays
+        }
+
+    def test_nz_public_holidays_monday_to_friday(self):
+        """ With only Monday to Friday schedules, a holiday falling on a weekend moves to the
+        following Monday or Tuesday for the whole company """
+        no_calendar = self.env['resource.calendar']
+        holidays = self._nz_public_holidays(2027, self.external_company.resource_calendar_id)
+        self.assertEqual(holidays, {
+            ("New Year's Day", date(2027, 1, 1), no_calendar),
+            ("Day after New Year's Day", date(2027, 1, 4), no_calendar),
+            ("Waitangi Day", date(2027, 2, 8), no_calendar),
+            ("Good Friday", date(2027, 3, 26), no_calendar),
+            ("Easter Monday", date(2027, 3, 29), no_calendar),
+            ("ANZAC Day", date(2027, 4, 26), no_calendar),
+            ("King's Birthday", date(2027, 6, 7), no_calendar),
+            ("Matariki", date(2027, 6, 25), no_calendar),
+            ("Labour Day", date(2027, 10, 25), no_calendar),
+            ("Christmas Day", date(2027, 12, 27), no_calendar),
+            ("Boxing Day", date(2027, 12, 28), no_calendar),
+        })
+
+    def test_nz_public_holidays_weekend_schedule(self):
+        """ A holiday falling on a day worked by a schedule stays on that day for it, and moves
+        to the following Monday or Tuesday for the schedules not working that day """
+        tuesday_to_saturday = self.env['resource.calendar'].create({
+            'name': 'Tuesday to Saturday',
+            'company_id': self.external_company.id,
+            'attendance_ids': [
+                (0, 0, {'dayofweek': weekday, 'hour_from': hour, 'hour_to': hour + 4})
+                for weekday in ['1', '2', '3', '4', '5']
+                for hour in [8, 13]
+            ],
+        })
+        monday_to_friday = self.external_company.resource_calendar_id
+        no_calendar = self.env['resource.calendar']
+
+        holidays = self._nz_public_holidays(2027, monday_to_friday | tuesday_to_saturday)
+        expected = {
+            ("New Year's Day", date(2027, 1, 1), no_calendar),
+            ("Good Friday", date(2027, 3, 26), no_calendar),
+            ("Easter Monday", date(2027, 3, 29), no_calendar),
+            # Sunday is not worked by any schedule
+            ("ANZAC Day", date(2027, 4, 26), no_calendar),
+            ("King's Birthday", date(2027, 6, 7), no_calendar),
+            ("Matariki", date(2027, 6, 25), no_calendar),
+            ("Labour Day", date(2027, 10, 25), no_calendar),
+            # Christmas Day on Saturday and Boxing Day on Sunday: Boxing Day moves to Tuesday for
+            # both schedules, even when Christmas Day is kept on Saturday
+            ("Boxing Day", date(2027, 12, 28), no_calendar),
+            # Saturdays
+            ("Day after New Year's Day", date(2027, 1, 2), tuesday_to_saturday),
+            ("Waitangi Day", date(2027, 2, 6), tuesday_to_saturday),
+            ("Christmas Day", date(2027, 12, 25), tuesday_to_saturday),
+            ("Day after New Year's Day", date(2027, 1, 4), monday_to_friday),
+            ("Waitangi Day", date(2027, 2, 8), monday_to_friday),
+            ("Christmas Day", date(2027, 12, 27), monday_to_friday),
+        }
+        self.assertEqual(holidays, expected)

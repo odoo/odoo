@@ -12,6 +12,9 @@ class ResourceCalendarPublicHolidayWizardLine(models.TransientModel):
     wizard_id = fields.Many2one('load.public.holiday.wizard', required=True, ondelete='cascade')
     start_date = fields.Date(required=True)
     company_id = fields.Many2one('res.company', required=True)
+    calendar_id = fields.Many2one(
+        'resource.calendar', string="Working Schedule", readonly=True,
+        help="When empty, the public holiday applies to all the working schedules of the company.")
     work_entry_type_id = fields.Many2one('hr.work.entry.type', string="Time Type",
         compute='_compute_work_entry_type', readonly=False, store=True,
         ui_domain="[('id', 'in', allowed_work_entry_type_ids)]")
