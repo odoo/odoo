@@ -318,10 +318,13 @@
             'website/static/src/js/content/compatibility.js',
             'website/static/src/js/user_custom_javascript.js',
             'website/static/src/js/http_cookie.js',
-            'website/static/src/js/highlight_utils.js',
             'website/static/src/client_actions/website_preview/website_builder_action.editor.css',
             'website/static/src/components/user_switch.*',
             'website/static/src/components/location_selector/**/*',
+        ],
+        # Loaded by the text highlight interaction when the page has one.
+        'website.assets_text_highlight': [
+            'website/static/src/js/highlight_utils.js',
         ],
         'web.assets_frontend_minimal': [
             'website/static/src/utils/misc.js',
