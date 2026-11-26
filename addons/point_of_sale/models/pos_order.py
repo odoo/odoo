@@ -1167,10 +1167,23 @@ class PosOrder(models.Model):
             "target": "new",
         }
 
+    def _is_sale_in_closing_entry(self):
+        """ Whether the closing entry still books this order's sale, so invoicing must reverse it. """
+        self.ensure_one()
+        return bool(
+            self.session_id.state == 'closed'
+            and self.session_move_id
+            and not self.to_invoice
+            and not self.payment_ids.account_move_id
+            and not self.reversed_move_ids.filtered(lambda m: m.state == 'posted')
+        )
+
     def action_pos_order_invoice(self):
         self.ensure_one()
         if not (move := self.account_move):
-            move = self._prepare_missing_invoice_moves()
+            # Read before to_invoice is forced
+            in_closing_entry = self._is_sale_in_closing_entry()
+            move = self.with_context(pos_order_ids_in_closing_entry=self.ids if in_closing_entry else [])._prepare_missing_invoice_moves()
         return {
             'name': _('Customer Invoice'),
             'view_mode': 'form',
@@ -1196,6 +1209,10 @@ class PosOrder(models.Model):
         if not self.env['res.company']._with_locked_records(self, allow_raising=False):
             raise UserError(_("Some orders are already being invoiced. Please try again later."))
         self.state = 'done'
+        if (order_ids := self.env.context.get('pos_order_ids_in_closing_entry')) is not None:
+            orders_in_closing_entry = self.browse(order_ids)
+        else:
+            orders_in_closing_entry = self.filtered(lambda o: o._is_sale_in_closing_entry())
 
         company = self.company_id
         invoice_vals = self._prepare_invoice_vals()
@@ -1218,7 +1235,8 @@ class PosOrder(models.Model):
 
         # reverse payment moves from closed sessions
         for order, payment_moves in payment_moves_from_closed_sessions.items():
-            order.with_company(order.company_id)._create_misc_reversal_move(payment_moves)
+            if order in orders_in_closing_entry:
+                order.with_company(order.company_id)._create_misc_reversal_move(payment_moves)
 
         if self.env.context.get('generate_pdf', True):
             invoice.with_context(skip_invoice_sync=True)._generate_and_send()
