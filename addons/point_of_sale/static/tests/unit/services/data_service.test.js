@@ -72,73 +72,50 @@ describe("data_service", () => {
         expect(store.models["pos.order.line"].length).toBe(0);
     });
 
-    test("getRelatedModels returns the model itself when it has no dependencies", async () => {
+    test("getModelsLoadedWith a product: its own models, not the customers and orders", async () => {
         const store = await setupPosEnv();
-        const data = store.data;
-
-        // pos.category has no declared dependencies in Python
-        const related = data.getRelatedModels("pos.category");
-        expect(related).toInclude("pos.category");
+        const models = store.data.getModelsLoadedWith("product.template");
+        for (const model of [
+            "product.template",
+            "product.product",
+            "product.template.attribute.line",
+            "product.template.attribute.value",
+            "product.attribute",
+            "product.pricelist.item",
+            "product.pricelist",
+            "account.tax",
+        ]) {
+            expect(models).toInclude(model);
+        }
+        for (const model of ["pos.preset", "account.fiscal.position", "res.partner", "pos.order"]) {
+            expect(models).not.toInclude(model);
+        }
     });
 
-    test("getRelatedModels for product.product includes its direct dependencies and reverse", async () => {
+    test("loading new products neither asks for nor sends the cached customers", async () => {
         const store = await setupPosEnv();
         const data = store.data;
-        // product.product → ['product.template.attribute.value', 'product.template']
-        let related = data.getRelatedModels("product.product");
-        expect(related).toInclude("product.product");
-        expect(related).toInclude("product.template");
-        expect(related).toInclude("product.template.attribute.value");
-
-        related = data.getRelatedModels("product.template");
-        expect(related).toInclude("product.template");
-        expect(related).toInclude("product.product");
-        expect(related).toInclude("product.template.attribute.value");
-    });
-
-    test("getRelatedModels traverses transitive dependencies", async () => {
-        const store = await setupPosEnv();
-        const data = store.data;
-        // product.product → product.template → account.tax (transitive)
-        const related = data.getRelatedModels("product.product");
-        expect(related).toInclude("account.tax");
-    });
-
-    test("getRelatedModels does not include unrelated models", async () => {
-        const store = await setupPosEnv();
-        const data = store.data;
-        // res.lang has no declared dependency on res.partner and no reverse dependency either
-        const related = data.getRelatedModels("res.lang");
-        expect(related).not.toInclude("res.partner");
-    });
-
-    test("loading a missing product.template also requests product.product", async () => {
-        const store = await setupPosEnv();
-        const data = store.data;
-
-        const capturedRequests = [];
+        const requests = [];
         patch(data, {
             async callRelated(model, method, args, kwargs, needSync, waitForResult) {
                 if (method === "load_data") {
-                    capturedRequests.push(args[1]);
+                    requests.push(args[1]);
                 }
                 return super.callRelated(...arguments);
             },
         });
-
-        // product_tmpl_id points to a template not yet in the local store
-        const fakeProductRecord = MockServer.env["product.template"].create({
+        const templateId = MockServer.env["product.template"].create({
             list_price: 10,
-            name: "Missing Product",
+            name: "Not loaded yet",
         });
 
-        await data.loadRecordsFromPos(["product.template"], {
-            "product.template": [["id", "=", fakeProductRecord.id]],
-        });
+        await store.loadNewProducts([["id", "=", templateId]]);
 
-        expect(capturedRequests.length).toBeGreaterThan(0);
-        const allRequestedModels = capturedRequests.flatMap((req) => req.models);
-        expect(allRequestedModels).toInclude("product.product");
+        expect(requests.length).toBe(1);
+        expect(requests[0].models).toInclude("product.product");
+        expect(requests[0].models).not.toInclude("res.partner");
+        expect(requests[0].models).not.toInclude("pos.order");
+        expect(Object.keys(requests[0].records)).not.toInclude("res.partner");
     });
 
     test("indexedDB is not read again for the write dates of what is already known", async () => {

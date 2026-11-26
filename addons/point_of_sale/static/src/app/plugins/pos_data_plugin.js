@@ -1042,9 +1042,6 @@ export class PosDataPlugin extends Plugin {
                 idsMap[model] = idsMap[model] = new Set([...idsMap[model], ...ids]);
             }
 
-            const models = this.getRelatedModels(model);
-            data.models.push(...models);
-
             const domain = [["id", "in", Array.from(ids)]];
             if (["product.product", "product.template"].includes(model)) {
                 if (model === "product.product") {
@@ -1072,7 +1069,10 @@ export class PosDataPlugin extends Plugin {
                 };
             }
         }
-        data.models = [...new Set(data.models)];
+        const modelsToLoad = Object.keys(data.search_params).flatMap((model) =>
+            this.getModelsLoadedWith(model)
+        );
+        data.models = [...new Set(modelsToLoad)];
 
         if (data.models.length > 0) {
             data.records = await this.getCachedServerIdsFromIndexedDB(data.models);
@@ -1088,22 +1088,7 @@ export class PosDataPlugin extends Plugin {
         return acc;
     }
 
-    async loadRecordsFromPos(
-        models,
-        domain = {},
-        offset = {},
-        limit = {},
-        context = {},
-        loadRelated = true
-    ) {
-        if (loadRelated) {
-            models = new Set(models);
-            for (const model of models) {
-                const related = this.getRelatedModels(model);
-                related.forEach((m) => models.add(m));
-            }
-            models = [...models];
-        }
+    async loadRecordsFromPos(models, domain = {}, offset = {}, limit = {}, context = {}) {
         const localData = await this.getCachedServerIdsFromIndexedDB(models);
         const search_params = {};
         for (const model of models) {
@@ -1326,42 +1311,29 @@ export class PosDataPlugin extends Plugin {
         return data;
     }
 
-    getRelatedModels(model) {
-        // The list of dependent models can be compare to a graph.
-        // We give it a node and it gives all nodes connected to it in the graph.
-        // We also add the independent nodes at the end as those should always be loaded
-        // if they change.
+    getModelsLoadedWith(model) {
         const graph = this.dependencies;
-        const adj = {};
-        for (const [model, dep_models] of Object.entries(graph)) {
-            if (!adj[model]) {
-                adj[model] = new Set();
-            }
-            for (const dep_model of dep_models) {
-                if (!adj[dep_model]) {
-                    adj[dep_model] = new Set();
+        const models = new Set([model]);
+        let added = true;
+        while (added) {
+            added = false;
+            for (const [dependent, dependencies] of Object.entries(graph)) {
+                if (!models.has(dependent) && dependencies.some((dep) => models.has(dep))) {
+                    models.add(dependent);
+                    added = true;
                 }
-                adj[model].add(dep_model);
-                adj[dep_model].add(model);
             }
         }
-
-        const visited = new Set();
-        const stack = [model];
-
+        const stack = [...models];
         while (stack.length) {
-            const mod = stack.pop();
-            if (!visited.has(mod)) {
-                visited.add(mod);
-                (adj[mod] || []).forEach((dep_model) => {
-                    if (!visited.has(dep_model)) {
-                        stack.push(dep_model);
-                    }
-                });
+            for (const dependency of graph[stack.pop()] || []) {
+                if (!models.has(dependency)) {
+                    models.add(dependency);
+                    stack.push(dependency);
+                }
             }
         }
-
-        return Array.from(visited);
+        return Array.from(models);
     }
 }
 
