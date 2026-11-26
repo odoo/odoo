@@ -209,9 +209,7 @@ export class PartnerList extends Component {
                 ["res.partner", "account.fiscal.position"],
                 modelDomain,
                 modelOffset,
-                modelLimit,
-                {},
-                false
+                modelLimit
             );
 
             this.globalState.offsetBySearch[query] =
