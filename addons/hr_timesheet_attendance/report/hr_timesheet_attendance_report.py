@@ -21,7 +21,15 @@ class TimesheetAttendance(models.Model):
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
-        self._cr.execute("""CREATE OR REPLACE VIEW %s AS (
+
+    @property
+    def _table_query(self):
+        time_off_where = ""
+        if 'holiday_id' in self.env['account.analytic.line']._fields:
+            time_off_where = """
+                AND ts.holiday_id IS NULL
+                AND ts.global_leave_id IS NULL"""
+        return """
             SELECT
                 max(id) AS id,
                 t.employee_id,
@@ -61,12 +69,11 @@ class TimesheetAttendance(models.Model):
                     ts.company_id AS company_id
                 FROM account_analytic_line AS ts
                 LEFT JOIN hr_employee ON hr_employee.id = ts.employee_id
-                WHERE ts.project_id IS NOT NULL
+                WHERE ts.project_id IS NOT NULL%s
             ) AS t
             GROUP BY t.employee_id, t.date, t.company_id, t.emp_cost
             ORDER BY t.date
-        )
-        """ % self._table)
+        """ % time_off_where
 
     @api.model
     def read_group(self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True):
