@@ -1,5 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
+from odoo.addons.account.models.res_partner_bank import ResPartnerBank
 from odoo.fields import Command
 from odoo.tests.common import TransactionCase
 from odoo.exceptions import UserError
@@ -88,6 +91,7 @@ class TestPointOfSale(TransactionCase):
         })
         # Check that original product should not be in combo anymore (replace by variants)
         self.assertTrue(original_product_id not in product_combo.combo_item_ids.mapped('product_id').ids, "Original product should not be in combo")
+<<<<<<< 87b6cdb3a69fe9f38adbf2dd5174e39df11591b2
 
     def test_pos_bill_digits(self):
         coin = self.env["pos.bill"].create({
@@ -149,3 +153,17 @@ class TestPointOfSale(TransactionCase):
         # Cannot archive config while session is active
         with self.assertRaises(UserError):
             config.write({'active': False})
+||||||| 36467a7ce27712066fe17654beba0374eeaf0b90
+=======
+
+    def test_create_several_qr_payment_methods(self):
+        self.bank_journal.bank_acc_number = '123'
+        with patch.object(ResPartnerBank, '_get_available_qr_methods', lambda self: [('test_qr', 'Test QR', 10)]):
+            payment_methods = self.env['pos.payment.method'].create([{
+                'name': 'QR Code',
+                'journal_id': self.bank_journal.id,
+                'payment_method_type': 'qr_code',
+                'qr_code_method': 'test_qr',
+            }] * 2)
+        self.assertEqual(len(payment_methods), 2)
+>>>>>>> 0b0d7142281c57e2b462d53ba59f8badf7fde22a
