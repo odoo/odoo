@@ -194,6 +194,8 @@ class WebsitePageProperties(models.TransientModel):
     ]
 
     target_model_id = fields.Many2one('website.page')
+    is_homepage = fields.Boolean(help="Serve this page as the homepage of its website. "
+        "An unpublished page keeps this setting and becomes the homepage once it is published.")
     name = fields.Char(related='target_model_id.name', readonly=False, copy=True)
     url = fields.Char(related='target_model_id.url', readonly=False)
     website_indexed = fields.Boolean(related='target_model_id.website_indexed', readonly=False)
@@ -233,13 +235,22 @@ class WebsitePageProperties(models.TransientModel):
         """
         for record in self:
             current_homepage_url = record.website_id.homepage_url or '/'
-            record.is_homepage = record.url_in_website_default_lang == current_homepage_url
+            record.is_homepage = (
+                record.url_in_website_default_lang == current_homepage_url
+                or record.target_model_id.future_homepage_website_id == record.website_id
+            )
 
     def _inverse_is_homepage(self):
         self.ensure_one()
-        website_default_lang = self.website_id.default_lang_id.code
-        url = self.with_context(lang=website_default_lang).url
-        self._update_homepage(url)
+        page, website = self.target_model_id, self.website_id
+        if not self.is_homepage:
+            page.future_homepage_website_id = False
+            if website.homepage_url == page.with_context(lang=website.default_lang_id.code).url:
+                website.homepage_url = False
+        elif self.is_published:
+            page._set_as_homepage(website)
+        else:
+            page.future_homepage_website_id = website
 
     @api.depends('parent_id')
     def _compute_has_parent_page(self):

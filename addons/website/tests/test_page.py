@@ -165,6 +165,7 @@ class TestPage(common.TransactionCase):
         self.assertEqual(total_views, View.search_count([]))
 
         # edit through frontend
+        self.page_1.future_homepage_website_id = self.ref('base.default_website')
         self.page_1.with_context(website_id=self.ref('base.default_website')).write({'arch': '<div>website 1 content</div>'})
 
         # 1. should have created website-specific copies for:
@@ -184,6 +185,8 @@ class TestPage(common.TransactionCase):
         self.assertEqual(new_page.website_id.id, website_id)
         self.assertEqual(new_page.view_id.inherit_children_ids[0].website_id.id, website_id)
         self.assertEqual(new_page.arch, '<div>website 1 content</div>')
+        self.assertEqual(new_page.future_homepage_website_id.id, website_id)
+        self.assertFalse(self.page_1.future_homepage_website_id)
 
     def test_cow_extension_view(self):
         ''' test cow on extension view itself (like web_editor would do in the frontend) '''
@@ -550,6 +553,14 @@ class WithContext(HttpCase):
         self.assertEqual(r.status_code, 200)
         self.assertURLEqual(r.url, home_url_full)
         self.assertIn(b"HomepageUrlTest", r.content)
+
+        properties = self.env['website.page.properties'].create({
+            'target_model_id': self.page.id,
+            'website_id': website.id,
+        })
+        properties.write({'is_homepage': True, 'is_published': False})
+        properties.write({'is_homepage': False, 'is_published': True})
+        self.assertEqual(website.homepage_url, '/url-changed-two')
 
     def test_06_homepage_url(self):
         # Setup
