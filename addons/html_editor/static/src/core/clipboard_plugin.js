@@ -357,6 +357,7 @@ export class ClipboardPlugin extends Plugin {
                 } else {
                     const { before } = this.dependencies.split.splitBlock();
                     if (
+                        this.config.baseContainers.includes("DIV") &&
                         block &&
                         before &&
                         block.matches(baseContainerGlobalSelector) &&
