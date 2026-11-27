@@ -1337,8 +1337,11 @@ class BaseModel(metaclass=MetaModel):
             if not field:
                 continue
 
+            # when a default should be discarded
+            discarded = field.inherited and not self.has_field_access(field, 'write')
+
             # 2. look up default for non-company_dependent fields
-            if not field.company_dependent and name in ir_defaults:
+            if not field.company_dependent and name in ir_defaults and not discarded:
                 defaults[name] = ir_defaults[name]
                 continue
 
@@ -1348,12 +1351,12 @@ class BaseModel(metaclass=MetaModel):
                 continue
 
             # 4. look up fallback for company_dependent fields
-            if field.company_dependent and name in ir_defaults:
+            if field.company_dependent and name in ir_defaults and not discarded:
                 defaults[name] = ir_defaults[name]
                 continue
 
             # 5. delegate to parent model
-            if field.inherited and self.has_field_access(field, 'write'):
+            if field.inherited and not discarded:
                 field = field.related_field
                 parent_fields[field.model_name].append(field.name)
 
