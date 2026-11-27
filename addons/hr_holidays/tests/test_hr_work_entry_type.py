@@ -511,3 +511,14 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         for user, expected in ((self.user_responsible, False), (self.user_hrmanager, True)):
             wizard = self.env['hr.leave.generate.multi.wizard'].with_user(user).new({})
             self.assertEqual(not_selectable_type in wizard.allowed_work_entry_type_ids._origin, expected)
+
+    def test_allow_request_on_top_on_absence(self):
+        """A type allowing requests on top cannot become an absence."""
+        leave_type = self.env['hr.work.entry.type'].create({
+            'name': 'Training',
+            'code': 'TEST001',
+            'count_as': 'working_time',
+            'allow_request_on_top': True,
+        })
+        with self.assertRaises(ValidationError):
+            leave_type.count_as = 'absence'
