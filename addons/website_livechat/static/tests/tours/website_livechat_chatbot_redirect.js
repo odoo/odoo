@@ -1,5 +1,4 @@
 import { waitForMessage } from "@im_livechat/../tests/tours/livechat_tour_utils";
-import { Chatbot } from "@im_livechat/core/common/chatbot_model";
 
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
@@ -7,10 +6,25 @@ import { patch } from "@web/core/utils/patch";
 
 registry.category("web_tour.tours").add("website_livechat.chatbot_redirect", {
     steps: () => {
-        patch(Chatbot.prototype, {
-            redirect: (url) => browser.open(url, "_self"),
-        });
         return [
+            {
+                // The live chat is loaded when the visitor uses its button.
+                trigger: ".o-livechat-root:shadow .o-livechat-LivechatButton",
+                async run() {
+                    // Only in the frontend bundle, while the tours are also
+                    // loaded in the backend.
+                    const { loadLivechatAssets } = odoo.loader.modules.get(
+                        "@im_livechat/embed/frontend_loader"
+                    );
+                    await loadLivechatAssets();
+                    const { Chatbot } = odoo.loader.modules.get(
+                        "@im_livechat/core/common/chatbot_model"
+                    );
+                    patch(Chatbot.prototype, {
+                        redirect: (url) => browser.open(url, "_self"),
+                    });
+                },
+            },
             {
                 trigger: ".o-livechat-root:shadow .o-livechat-LivechatButton",
                 run: "click",

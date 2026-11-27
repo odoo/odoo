@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from odoo import api, Command, fields, models, release, _
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
+from odoo.http import request
 from odoo.addons.mail.tools.discuss import Store
 
 BUFFER_TIME = 120  # Time in seconds between two sessions assigned to the same operator. Not enforced if the operator is the best suited.
@@ -638,6 +639,54 @@ class Im_LivechatChannel(models.Model):
 
     def _is_livechat_available(self):
         return self.chatbot_script_count or len(self.available_operator_ids) > 0
+
+    def _is_livechat_available_for_rule(self, rule):
+        """Whether the live chat button is shown on a page matched by the given rule."""
+        self.ensure_one()
+        return rule.action != "hide_button" and bool(
+            rule._is_bot_configured() or self.available_operator_ids
+        )
+
+    def _match_visitor_rule(self, url):
+        """The rule of this channel that applies to the current visitor on the given page."""
+        self.ensure_one()
+        country_id = (
+            # sudo - res.country: accessing user country is allowed.
+            self.env["res.country"].sudo().search([("code", "=", code)]).id
+            if (code := request.geoip.country_code)
+            else None
+        )
+        # sudo - im_livechat.channel.rule: getting channel's rule is allowed.
+        return self.env["im_livechat.channel.rule"].sudo().match_rule(self.id, url, country_id)
+
+    def _get_visitor_page_info(self, url):
+        """Live chat state of the given page for the current visitor, so that
+        the website loads the live chat only when it is needed (see
+        `frontend_loader.js`). Same rule and availability as `init_livechat`."""
+        self.ensure_one()
+        rule = self._match_visitor_rule(url)
+        return {
+            "available": self._is_livechat_available_for_rule(rule),
+            "action": rule.action,
+            "has_session": self._has_visitor_session(),
+        }
+
+    def _has_visitor_session(self):
+        """Whether the current visitor has an ongoing live chat, that the live
+        chat must show at once."""
+        domain = [
+            ("channel_id.channel_type", "=", "livechat"),
+            ("channel_id.livechat_end_dt", "=", False),
+            ("livechat_member_type", "=", "visitor"),
+        ]
+        if guest := self.env["mail.guest"]._get_guest_from_context():
+            domain.append(("guest_id", "=", guest.id))
+        elif not self.env.user._is_public():
+            domain.append(("partner_id", "=", self.env.user.partner_id.id))
+        else:
+            return False
+        # sudo - discuss.channel.member: checking the visitor's own live chats is allowed.
+        return bool(self.env["discuss.channel.member"].sudo().search_count(domain, limit=1))
 
 
 class Im_LivechatChannelRule(models.Model):

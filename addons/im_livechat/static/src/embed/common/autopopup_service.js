@@ -1,9 +1,10 @@
 import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
+import { AUTO_POPUP_STORAGE_KEY } from "@im_livechat/embed/common/misc";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 
 export class AutopopupService {
-    static STORAGE_KEY = "im_livechat_auto_popup";
+    static STORAGE_KEY = AUTO_POPUP_STORAGE_KEY;
 
     /**
      * @param {import("@web/env").OdooEnv} env
