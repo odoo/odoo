@@ -291,7 +291,7 @@
                         <group>
                             <field name="action" widget="radio"/>
                             <label for="auto_popup_timer" class="oe_inline" invisible="action != 'auto_popup'"/>
-                            <div class="oe_inline" invisible="action != 'auto_popup'">
+                            <div class="oe_inline d-flex d-md-block justify-content-between align-items-baseline gap-1" invisible="action != 'auto_popup'">
                                 <field name="auto_popup_timer" class="oe_inline"/> seconds
                             </div>
                             <label for="chatbot_script_id" string="Chatbot" invisible="action == 'hide_button'"/>

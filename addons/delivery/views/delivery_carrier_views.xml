@@ -153,7 +153,7 @@
                             <field name="invoice_policy" widget="radio" invisible="delivery_type in ('fixed', 'base_on_rule') or integration_level == 'rate'"/>
                             <field name="supports_shipping_insurance" invisible="1"/>
                             <label for="shipping_insurance" String="Shipping Insurance" invisible="not supports_shipping_insurance"/>
-                            <div invisible="not supports_shipping_insurance">
+                            <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1" invisible="not supports_shipping_insurance">
                                 <field name="shipping_insurance" class="oe_inline"/>%
                             </div>
                         </group>
