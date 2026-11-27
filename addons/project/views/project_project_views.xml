@@ -609,7 +609,7 @@
                     class="o_project_kanban"
                     js_class="project_project_kanban"
                     on_create="project.open_create_project"
-                    action="hub_default" type="action"
+                    action="action_view_tasks" type="object"
                     quick_create_view="project.quick_create_project_form"
                     sample="1"
                     default_order="is_favorite desc, sequence, name, id"
@@ -644,6 +644,23 @@
                     <attribute name="default_group_by">stage_id</attribute>
                     <attribute name="js_class">project_project_kanban_group_stage</attribute>
                     <attribute name="card">%(project.view_project_card_group_stage)d</attribute>
+                    <!-- the action of this view has a hub (see hub_view_id) -->
+                    <attribute name="action">hub_default</attribute>
+                    <attribute name="type">action</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- The kanban of the projects action, which has a hub (see hub_view_id): a card opens it -->
+        <record id="view_project_kanban_hub" model="ir.ui.view">
+            <field name="name">project.project.kanban.hub</field>
+            <field name="model">project.project</field>
+            <field name="mode">primary</field>
+            <field name="inherit_id" ref="view_project_kanban"/>
+            <field name="arch" type="xml">
+                <xpath expr="//kanban" position="attributes">
+                    <attribute name="action">hub_default</attribute>
+                    <attribute name="type">action</attribute>
                 </xpath>
             </field>
         </record>
@@ -700,6 +717,28 @@
             </field>
         </record>
 
+        <!-- The tabs shown above the views opened for a project displayed by the actions below (hub_view_id); the first one is opened by default.
+             Other modules add their buttons before "Overview", in the order of the priority of their view (the sequence of the items). -->
+        <record id="project_project_view_hub" model="ir.ui.view">
+            <field name="name">project.project.view.hub</field>
+            <field name="model">project.project</field>
+            <field name="arch" type="xml">
+                <hub>
+                    <!-- the method rather than the action: action_view_tasks adapts it to the project (archived, template, ...) and is overridden in other modules -->
+                    <button name="action_view_tasks" type="object" string="Tasks"/>
+                    <button name="action_get_list_view" type="object" string="Milestones"
+                            groups="project.group_project_milestone" invisible="not allow_milestones"/>
+                    <button name="action_open_project_form" type="object" string="Overview"
+                            groups="project.group_project_manager" context="{'create': False}"/>
+                    <button name="%(project.project_update_all_action)d" type="action" string="Updates"/>
+                    <button name="action_project_task_burndown_chart_report" type="object" string="Burndown Chart"
+                            groups="project.group_project_manager"/>
+                    <button name="action_project_time_by_stage_report" type="object" string="Time by Stage"
+                            groups="project.group_project_manager"/>
+                </hub>
+            </field>
+        </record>
+
         <!-- Please update both act_window when modifying one (open_view_project_all or open_view_project_all_group_stage) as one or the other is used in the menu menu_project -->
         <record id="open_view_project_all" model="ir.actions.act_window">
             <field name="name">Projects</field>
@@ -708,8 +747,9 @@
             <field name="domain">[("is_template", "=", False)]</field>
             <field name="context">{'display_milestone_deadline': True}</field>
             <field name="view_mode">kanban,list,form</field>
-            <field name="view_id" ref="view_project_kanban"/>
+            <field name="view_id" ref="view_project_kanban_hub"/>
             <field name="search_view_id" ref="view_project_project_filter"/>
+            <field name="hub_view_id" ref="project_project_view_hub"/>
             <field name="target">current</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
@@ -730,6 +770,7 @@
             <field name="view_mode">kanban,list,form,calendar,activity</field>
             <field name="view_id" ref="view_project_kanban"/>
             <field name="search_view_id" ref="view_project_project_filter"/>
+            <field name="hub_view_id" ref="project_project_view_hub"/>
             <field name="target">main</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
@@ -940,12 +981,6 @@
             <field name="code">
                 action = record.action_open_share_project_wizard()
             </field>
-        </record>
-
-        <!-- Hub for project.project; items are defined next to the embedded actions they mirror -->
-        <record id="hub_project" model="ir.hub">
-            <field name="name">Project</field>
-            <field name="res_model">project.project</field>
         </record>
 
 </odoo>

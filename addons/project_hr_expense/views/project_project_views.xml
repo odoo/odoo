@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="hub_item_expenses" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">77</field>
-        <field name="name">Expenses</field>
-        <field name="python_method">action_open_project_expenses</field>
-        <field name="res_model">hr.expense</field>
-        <field name="group_ids" eval="[(4, ref('hr_expense.group_hr_expense_user'))]"/>
+    <record id="project_project_view_hub_inherit_project_hr_expense" model="ir.ui.view">
+        <field name="name">project.project.view.hub.inherit.project.hr.expense</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_hub"/>
+        <field name="priority">77</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_project_form']" position="before">
+                <button name="action_open_project_expenses" type="object" string="Expenses"
+                        groups="hr_expense.group_hr_expense_user"/>
+            </xpath>
+        </field>
     </record>
 </odoo>

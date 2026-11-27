@@ -1,231 +1,290 @@
-import { computed, Plugin, signal, usePlugin } from "@odoo/owl";
-import { makeContext } from "@web/core/context";
-import { ORM } from "@web/core/orm_plugin";
+import { Plugin, signal, useListener, usePlugin } from "@odoo/owl";
+import { rpcBus } from "@web/core/network/rpc";
+import { ORM, UPDATE_METHODS } from "@web/core/orm_plugin";
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { user } from "@web/core/user";
 import { Mutex } from "@web/core/utils/concurrency";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
-import { LazySessionPlugin } from "@web/webclient/lazy_session_plugin";
 import { HubTabs } from "./hub_tabs";
 
 /**
- * @typedef {Object} Hub the hub of a controller (``config.hub``)
- * @property {number} id id of the hub
- * @property {string} resModel model of the hub's record
- * @property {number} resId id of the hub's record
- * @property {number} activeItemId id of the item currently opened
- * @property {number[]} invisibleItemIds ids of the items hidden for the hub's record
- * @property {import("@odoo/owl").Signal<number[]>} pinnedItemIds ids of the items pinned by the user, in display order
- * @property {import("@odoo/owl").Signal<boolean>} showTabs whether the user shows the tabs of the hub
- * @property {() => Object[]} items the items shown for the record (empty until loaded)
- * @property {() => Promise} toggleTabs shows or hides the tabs
- * @property {(vals: Object) => Promise} saveSetting saves ``pinned_item_ids`` and/or ``show_tabs``
- * @property {(item: Object, options?: Object) => Promise} openItem opens ``item`` in place of the current action
+ * @typedef {Object} HubItem a button of the hub view (see ``web_get_hub``)
+ * @property {string} key e.g. "object:action_view_tasks"
+ * @property {"object"|"action"} type
+ * @property {string} name
+ * @property {string} string
+ * @property {Object} context
  */
 
-function hubSettingKey(hubId, resId) {
-    return `${hubId},${resId}`;
+/**
+ * @typedef {Object} Hub the hub of a record (``config.hub``), shared by the
+ *  controllers of its items. Only one of them is in the stack at a time.
+ * @property {string} key
+ * @property {string} activeModel
+ * @property {number} activeId
+ * @property {number} hubViewId
+ * @property {string} parentJsId the controller whose action chose the hub view
+ * @property {string|null} activeItemKey
+ * @property {() => HubItem|undefined} activeItem undefined if the current controller isn't an item
+ * @property {import("@odoo/owl").Signal<HubItem[]>} items
+ * @property {import("@odoo/owl").Signal<string[]>} pinnedItemKeys
+ * @property {import("@odoo/owl").Signal<boolean>} showTabs
+ * @property {import("@odoo/owl").Signal<string>} displayName
+ * @property {Promise} loaded
+ * @property {() => Promise} toggleTabs
+ * @property {(vals: Object) => Promise} saveSetting
+ * @property {(item: HubItem, options?: Object) => Promise} openItem
+ */
+
+function hubSettingKey(activeModel, activeId) {
+    return `${activeModel},${activeId}`;
 }
 
 /**
- * @param {number} hubId
- * @param {number} resId
- * @returns {{ pinned_item_ids: number[], show_tabs: boolean }} the setting of
- *  the user for the hub opened for the record: the ids of the pinned items, in
- *  display order, and whether the tabs are shown
+ * @returns {{ pinned_item_keys: string[], show_tabs: boolean }}
  */
-function getHubSetting(hubId, resId) {
+function getHubSetting(activeModel, activeId) {
     return {
-        pinned_item_ids: [],
+        pinned_item_keys: [],
         show_tabs: false,
-        ...user.settings.hub_config_ids?.[hubSettingKey(hubId, resId)],
+        ...user.settings.hub_config_ids?.[hubSettingKey(activeModel, activeId)],
+    };
+}
+
+function getHubViewId(action) {
+    const hubView = action?.hub_view_id;
+    return (Array.isArray(hubView) ? hubView[0] : hubView) || false;
+}
+
+/**
+ * @returns {{ resModel: string|undefined, hubViewId: number|false }}
+ */
+function getControllerInfo(controller) {
+    const { action, props, extraState } = controller;
+    return {
+        resModel: props.resModel || action.res_model || extraState?.hub?.res_model,
+        hubViewId: getHubViewId(action) || extraState?.hub?.view_id || false,
     };
 }
 
 /**
- * Builds the hub of the actions that have one (``action.hub``), and puts it on
- * the config of their controllers (``config.hub``), with the component of its
- * tabs (``config.HubTabs``).
+ * Shows the buttons of a hub view as tabs above the actions they open (its
+ * items), on ``config.hub``. A controller shows the hub when:
+ *  - its parent (the previous controller) belongs to an action with a
+ *    ``hub_view_id``, e.g. the projects;
+ *  - it is opened for a record (``active_id``) of the model of its parent;
+ *  - it is one of the items of the hub, e.g. the tasks of a project.
  */
 export class HubPlugin extends Plugin {
     #action = usePlugin(ActionPlugin);
-    #lazySession = usePlugin(LazySessionPlugin);
     #orm = usePlugin(ORM);
-    /** hubs per model, from the lazy session info (null until loaded) */
-    #hubs = signal(null);
-    #hubsPromise = null;
-    /** the saves of the settings, run one after the other */
+    /** @type {Hub|null} */
+    #hub = null;
     #saveMutex = new Mutex();
 
     setup() {
-        this.#action.controllerSetups.use(({ action, config }) => {
-            if (action.hub && action.target !== "new") {
-                config.hub = this.makeHub(action.hub);
-                config.HubTabs = HubTabs;
+        this.#action.controllerSetups.use((controller, stack) => {
+            if (controller.action.target === "new") {
+                return;
+            }
+            // the action isn't loaded again when restored as a breadcrumb
+            const hubViewId = getHubViewId(controller.action);
+            if (hubViewId) {
+                controller.extraState.hub = {
+                    ...controller.extraState.hub,
+                    res_model: controller.action.res_model,
+                    view_id: hubViewId,
+                };
+            }
+            const activeRecord = this.#getActiveRecord(controller, stack);
+            if (activeRecord) {
+                this.#setupHub(controller, activeRecord);
+            } else if (!stack.some(({ jsId }) => jsId === this.#hub?.parentJsId)) {
+                // the hub is left; kept otherwise, e.g. on a task opened from
+                // the tasks of a project
+                this.#hub = null;
+            }
+        });
+        // the items depend on the values of the record
+        useListener(rpcBus, "RPC:RESPONSE", (ev) => {
+            const { model, method } = ev.detail.data.params || {};
+            const hub = this.#hub;
+            if (hub && model === hub.activeModel && UPDATE_METHODS.includes(method)) {
+                if (!ev.detail.error) {
+                    hub.loaded = this.#loadHub(hub);
+                }
             }
         });
     }
 
     /**
-     * @returns {Promise<Object>} hubs per model, from the lazy session info
+     * @returns {{ activeModel: string, activeId: number, hubViewId: number, parent: Object }|null}
      */
-    loadHubs() {
-        this.#hubsPromise ||= new Promise((resolve) =>
-            this.#lazySession.getValue("hubs", (hubs) => {
-                this.#hubs.set(hubs || {});
-                resolve(this.#hubs());
-            })
-        );
-        return this.#hubsPromise;
+    #getActiveRecord(controller, stack) {
+        const { active_model, active_id: activeId } = controller.action.context || {};
+        const parent = stack.at(-2);
+        if (!activeId || !parent) {
+            return null;
+        }
+        const { resModel: parentModel, hubViewId } = getControllerInfo(parent);
+        let activeModel = active_model || controller.extraState.hub?.active_model;
+        if (!activeModel && parent.props.resId === activeId) {
+            activeModel = parentModel;
+        }
+        if (!hubViewId || !activeModel || activeModel !== parentModel) {
+            return null;
+        }
+        return { activeModel, activeId, hubViewId, parent };
     }
 
-    /**
-     * @param {Object} hubInfo the hub of an action, from the server (``action.hub``)
-     * @returns {Hub}
-     */
-    makeHub(hubInfo) {
-        this.loadHubs();
-        const setting = getHubSetting(hubInfo.id, hubInfo.res_id);
-        const hub = {
-            id: hubInfo.id,
-            resModel: hubInfo.res_model,
-            resId: hubInfo.res_id,
-            activeItemId: hubInfo.active_item_id,
-            invisibleItemIds: hubInfo.invisible_item_ids || [],
-            pinnedItemIds: signal(setting.pinned_item_ids),
-            showTabs: signal(setting.show_tabs),
-            items: computed(() => this.#getShownItems(hub)),
-            toggleTabs: () => this.#toggleTabs(hub),
-            saveSetting: (vals) => this.#saveSetting(hub, vals),
-            openItem: (item, options = {}) =>
-                this.openItem(item, hub, { stackPosition: "replaceCurrentAction", ...options }),
+    #setupHub(controller, activeRecord) {
+        const { activeModel, activeId, hubViewId, parent } = activeRecord;
+        const hub = this.#getHub(activeModel, activeId, hubViewId);
+        hub.parentJsId = parent.jsId;
+        const { button } = controller;
+        const activeItemKey =
+            controller.extraState.hub?.item_key ||
+            (button && `${button.type}:${button.name}`) ||
+            (controller.action.id && `action:${controller.action.id}`) ||
+            null;
+        controller.extraState.hub = {
+            ...controller.extraState.hub,
+            active_model: activeModel,
+            item_key: activeItemKey,
         };
-        return hub;
-    }
-
-    /**
-     * @param {Hub} hub
-     * @returns {Object[]} the items of ``hub`` shown for its record (none until
-     *  the hubs are loaded): the ones not hidden for the record, and the opened
-     *  one even if it is
-     */
-    #getShownItems(hub) {
-        const items = this.#hubs()?.[hub.resModel]?.item_ids || [];
-        return items.filter((item) => {
-            if (item.id === hub.activeItemId) {
-                return true;
+        hub.activeItemKey = activeItemKey;
+        controller.config.hub = hub;
+        controller.config.HubTabs = HubTabs;
+        // e.g. "Project X - Tasks"
+        hub.loaded.then(() => {
+            const activeItem = hub.activeItem();
+            if (activeItem) {
+                controller.config.setDisplayName(`${hub.displayName()} - ${activeItem.string}`);
             }
-            return !hub.invisibleItemIds.includes(item.id);
         });
     }
 
     /**
-     * Save the setting ``vals`` (``pinned_item_ids`` and/or ``show_tabs``) of
-     * ``hub`` for its record. The displayed tabs and the local copy of the user
-     * settings are updated before the server, so that what is opened meanwhile
-     * already uses them.
-     *
+     * @returns {Hub} the current hub if it is the same, otherwise a new one
+     */
+    #getHub(activeModel, activeId, hubViewId) {
+        const key = JSON.stringify([activeModel, activeId, hubViewId]);
+        if (this.#hub?.key !== key) {
+            const setting = getHubSetting(activeModel, activeId);
+            const hub = {
+                key,
+                activeModel,
+                activeId,
+                hubViewId,
+                items: signal([]),
+                pinnedItemKeys: signal(setting.pinned_item_keys),
+                showTabs: signal(setting.show_tabs),
+                displayName: signal(""),
+                parentJsId: null,
+                activeItemKey: null,
+                activeItem: () => hub.items().find((item) => item.key === hub.activeItemKey),
+                toggleTabs: () => this.#toggleTabs(hub),
+                saveSetting: (vals) => this.#saveSetting(hub, vals),
+                openItem: (item, options = {}) =>
+                    this.openItem(item, hub, { stackPosition: "replaceCurrentAction", ...options }),
+            };
+            hub.loaded = this.#loadHub(hub);
+            this.#hub = hub;
+        }
+        return this.#hub;
+    }
+
+    async #loadHub(hub) {
+        const { activeModel, activeId, hubViewId } = hub;
+        const hubData = await this.#orm.call(activeModel, "web_get_hub", [[activeId]], {
+            view_id: hubViewId,
+        });
+        hub.items.set(hubData.items);
+        hub.displayName.set(hubData.display_name);
+    }
+
+    /**
      * @param {Hub} hub
-     * @param {{ pinned_item_ids?: number[], show_tabs?: boolean }} vals
+     * @param {{ pinned_item_keys?: string[], show_tabs?: boolean }} vals
      */
     async #saveSetting(hub, vals) {
-        if ("pinned_item_ids" in vals) {
-            hub.pinnedItemIds.set(vals.pinned_item_ids);
+        if ("pinned_item_keys" in vals) {
+            hub.pinnedItemKeys.set(vals.pinned_item_keys);
         }
         if ("show_tabs" in vals) {
             hub.showTabs.set(vals.show_tabs);
         }
-        const key = hubSettingKey(hub.id, hub.resId);
         user.updateUserSettings("hub_config_ids", {
             ...user.settings.hub_config_ids,
-            [key]: { ...getHubSetting(hub.id, hub.resId), ...vals },
+            [hubSettingKey(hub.activeModel, hub.activeId)]: {
+                ...getHubSetting(hub.activeModel, hub.activeId),
+                ...vals,
+            },
         });
         await this.#saveMutex.exec(() =>
             this.#orm.call("res.users.settings", "set_hub_setting", [
                 user.settings.id,
-                hub.id,
-                hub.resId,
+                hub.activeModel,
+                hub.activeId,
                 vals,
             ])
         );
     }
 
-    /**
-     * Shows or hides the tabs of ``hub`` for its record. The first time they
-     * are shown, the pinned items start from the default setting of the server
-     * (e.g. the ones of the project manager on a project); when they are shown
-     * with no item pinned, the default item is pinned.
-     *
-     * @param {Hub} hub
-     */
     async #toggleTabs(hub) {
-        const vals = { show_tabs: !hub.showTabs() };
-        if (
-            vals.show_tabs &&
-            !(hubSettingKey(hub.id, hub.resId) in (user.settings.hub_config_ids || {}))
-        ) {
-            const defaultSetting = await this.#orm.call(
+        if (hub.showTabs()) {
+            return this.#saveSetting(hub, { show_tabs: false });
+        }
+        const vals = { show_tabs: true };
+        // first time: start from the default setting of the server
+        const settingKey = hubSettingKey(hub.activeModel, hub.activeId);
+        const hasSetting = settingKey in (user.settings.hub_config_ids || {});
+        if (!hasSetting) {
+            const { pinned_item_keys } = await this.#orm.call(
                 "res.users.settings",
                 "get_default_hub_setting",
-                [user.settings.id, hub.id, hub.resId]
+                [user.settings.id, hub.activeModel, hub.activeId]
             );
-            if (defaultSetting.pinned_item_ids) {
-                vals.pinned_item_ids = defaultSetting.pinned_item_ids;
+            if (pinned_item_keys) {
+                vals.pinned_item_keys = pinned_item_keys;
             }
         }
-        const items = hub.items();
-        if (
-            vals.show_tabs &&
-            !(vals.pinned_item_ids || hub.pinnedItemIds()).length &&
-            items.length
-        ) {
-            vals.pinned_item_ids = [items[0].id];
+        // nothing pinned: pin the first item
+        const pinnedItemKeys = vals.pinned_item_keys || hub.pinnedItemKeys();
+        const [firstItem] = hub.items();
+        if (!pinnedItemKeys.length && firstItem) {
+            vals.pinned_item_keys = [firstItem.key];
         }
         return this.#saveSetting(hub, vals);
     }
 
     /**
-     * @param {string} resModel
-     * @param {number} resId
-     * @returns {Promise<Object|null>} the item to open by default for the
-     *  record: the first one pinned by the user, or the first one of the hub
+     * @returns {Promise<HubItem|null>} the first pinned item, or the first item
      */
-    async getDefaultItem(resModel, resId) {
-        const hub = (await this.loadHubs())[resModel];
-        if (!hub?.item_ids.length) {
-            return null;
-        }
-        const pinnedItems = getHubSetting(hub.id, resId)
-            .pinned_item_ids.map((id) => hub.item_ids.find((item) => item.id === id))
+    async getDefaultItem(activeModel, activeId, hubViewId) {
+        const hub = this.#getHub(activeModel, activeId, hubViewId);
+        await hub.loaded;
+        const items = hub.items();
+        const pinnedItems = hub
+            .pinnedItemKeys()
+            .map((key) => items.find((item) => item.key === key))
             .filter(Boolean);
-        return pinnedItems[0] || hub.item_ids[0];
+        return pinnedItems[0] || items[0] || null;
     }
 
-    /**
-     * @param {Object} item
-     * @param {{ resModel: string, resId: number }} record the hub's record
-     * @param {Object} [options] options of the action
-     */
-    openItem(item, { resModel, resId }, options = {}) {
-        const activeContext = { active_id: resId, active_ids: [resId], active_model: resModel };
-        const context = makeContext([item.context], activeContext);
-        if (item.action_id) {
-            return this.#action.doAction(item.action_id[0], {
-                additionalContext: { ...context, ...activeContext },
-                ...options,
-            });
-        }
+    async openItem(item, { activeModel, activeId }, options = {}) {
+        const { newWindow, ...actionOptions } = options;
         return this.#action.doActionButton(
             {
-                type: "object",
-                name: item.python_method,
-                resModel,
-                resId,
-                context,
-                ...options,
+                type: item.type,
+                name: item.name,
+                resModel: activeModel,
+                resId: activeId,
+                buttonContext: item.context,
+                ...actionOptions,
             },
-            { newWindow: options.newWindow }
+            { newWindow }
         );
     }
 }
@@ -233,17 +292,30 @@ export class HubPlugin extends Plugin {
 services.add(HubPlugin);
 
 /**
- * Open the hub of the active record on its default item, resolved client side
- * to spare a server round trip, e.g. <kanban action="hub_default" type="action">.
+ * Opens the default item of the hub of the active record, e.g.
+ * <kanban action="hub_default" type="action">.
  */
-async function hubDefaultAction(action, options) {
+async function hubDefaultAction(actionDescr, options) {
     const hubPlugin = usePlugin(HubPlugin);
-    const { active_model: resModel, active_id: resId } = action.context || {};
-    const item = resId && (await hubPlugin.getDefaultItem(resModel, resId));
-    if (!item) {
-        throw new Error(`No hub to open for ${resModel} record ${resId}`);
+    const actionPlugin = usePlugin(ActionPlugin);
+
+    const { active_model: activeModel, active_id: activeId } = actionDescr.context || {};
+    const parentController = actionPlugin.currentController;
+    if(!parentController){
+        throw new Error(`hub_default: missing parent controller`);
     }
-    return hubPlugin.openItem(item, { resModel, resId }, options);
+    const { resModel: parentModel, hubViewId } = getControllerInfo(parentController);
+    if(parentModel !== activeModel){
+        throw new Error(`hub_default: the active_model (${activeModel}) must be of the model displayed (${parentModel})`);
+    }
+    if(!hubViewId){
+        throw new Error(`hub_default: hub_default action requires a hub_view_id`);
+    }
+    const item = await hubPlugin.getDefaultItem(activeModel, activeId, hubViewId);
+    if(!item){
+        throw new Error('hub_default: no item to open');
+    }
+    return hubPlugin.openItem(item, { activeModel, activeId }, options);
 }
 
 registry.category("actions").add("hub_default", hubDefaultAction);

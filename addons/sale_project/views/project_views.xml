@@ -24,45 +24,9 @@
         </field>
     </record>
 
-    <record id="hub_item_invoices" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">60</field>
-        <field name="name">Invoices</field>
-        <field name="python_method">action_open_project_invoices</field>
-        <field name="res_model">account.move</field>
-        <field name="invisible">not allow_billable</field>
-        <field name="context">{"form_when_one": False}</field>
-    </record>
 
-    <record id="hub_item_sales_orders" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">50</field>
-        <field name="name">Sales Orders</field>
-        <field name="python_method">action_view_sos</field>
-        <field name="res_model">sale.order</field>
-        <field name="invisible">not allow_billable</field>
-        <field name="context">{'form_when_one': False, 'create': True, 'create_for_project_id': active_id}</field>
-    </record>
 
-    <record id="hub_item_sales_order_items" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">52</field>
-        <field name="name">Sales Order Items</field>
-        <field name="python_method">action_view_sols</field>
-        <field name="res_model">sale.order.line</field>
-        <field name="invisible">not allow_billable</field>
-        <field name="group_ids" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
-    </record>
 
-    <record id="hub_item_vendor_bills" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">75</field>
-        <field name="name">Vendor Bills</field>
-        <field name="python_method">action_open_project_vendor_bills</field>
-        <field name="res_model">account.move</field>
-        <field name="invisible">not allow_billable</field>
-        <field name="context">{'form_when_one': False}</field>
-    </record>
 
     <record id="project.open_view_project_all_config" model="ir.actions.act_window">
         <field name="context">{'sale_show_partner_name': True, 'display_milestone_deadline': True}</field>
@@ -105,6 +69,41 @@
             </xpath>
             <xpath expr="//div[@t-if='record.show_ratings.raw_value and record.rating_count.raw_value &gt; 0']" position="attributes">
                 <attribute name="t-if">record.show_ratings.raw_value and record.allow_billable.raw_value and record.rating_count.raw_value &gt; 0 </attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="project_project_view_hub_inherit_sale_project" model="ir.ui.view">
+        <field name="name">project.project.view.hub.inherit.sale.project</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_hub"/>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_project_form']" position="before">
+                <button name="action_view_sos" type="object" string="Sales Orders" invisible="not allow_billable"
+                        context="{'form_when_one': False, 'create': True, 'create_for_project_id': id}"/>
+                <button name="action_view_sols" type="object" string="Sales Order Items" invisible="not allow_billable"
+                        groups="sales_team.group_sale_salesman_all_leads"/>
+                <button name="action_open_project_invoices" type="object" string="Invoices" invisible="not allow_billable"
+                        context="{'form_when_one': False}"/>
+            </xpath>
+            <xpath expr="//button[@name='action_project_time_by_stage_report']" position="after">
+                <button name="action_real_margin" type="object" string="Margins"
+                        groups="project.group_project_manager" context="{'margin_date_filter': False}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- after the purchase orders (see project_purchase) -->
+    <record id="project_project_view_hub_inherit_sale_project_vendor_bills" model="ir.ui.view">
+        <field name="name">project.project.view.hub.inherit.sale.project.vendor.bills</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_hub"/>
+        <field name="priority">75</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_project_form']" position="before">
+                <button name="action_open_project_vendor_bills" type="object" string="Vendor Bills" invisible="not allow_billable"
+                        context="{'form_when_one': False}"/>
             </xpath>
         </field>
     </record>

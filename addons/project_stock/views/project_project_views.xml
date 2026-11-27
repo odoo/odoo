@@ -1,26 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="hub_item_from_wh" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">80</field>
-        <field name="name">From WH</field>
-        <field name="python_method">action_open_deliveries</field>
-        <field name="res_model">stock.picking</field>
-    </record>
-
-    <record id="hub_item_to_wh" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">90</field>
-        <field name="name">To WH</field>
-        <field name="python_method">action_open_receipts</field>
-        <field name="res_model">stock.picking</field>
-    </record>
-
-    <record id="hub_item_all_pickings" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">92</field>
-        <field name="name">Stock Moves</field>
-        <field name="python_method">action_open_all_pickings</field>
-        <field name="res_model">stock.picking</field>
+    <record id="project_project_view_hub_inherit_project_stock" model="ir.ui.view">
+        <field name="name">project.project.view.hub.inherit.project.stock</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_hub"/>
+        <field name="priority">80</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_project_form']" position="before">
+                <button name="action_open_deliveries" type="object" string="From WH"/>
+                <button name="action_open_receipts" type="object" string="To WH"/>
+                <button name="action_open_all_pickings" type="object" string="Stock Moves"/>
+            </xpath>
+        </field>
     </record>
 </odoo>

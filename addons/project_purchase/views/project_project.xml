@@ -14,12 +14,16 @@
         </field>
     </record>
 
-    <record id="hub_item_purchase_orders" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">70</field>
-        <field name="name">Purchase Orders</field>
-        <field name="python_method">action_open_project_purchase_orders</field>
-        <field name="res_model">purchase.order</field>
-        <field name="context">{'form_when_one': False}</field>
+    <record id="project_project_view_hub_inherit_project_purchase" model="ir.ui.view">
+        <field name="name">project.project.view.hub.inherit.project.purchase</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_hub"/>
+        <field name="priority">70</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_project_form']" position="before">
+                <button name="action_open_project_purchase_orders" type="object" string="Purchase Orders"
+                        context="{'form_when_one': False}"/>
+            </xpath>
+        </field>
     </record>
 </odoo>

@@ -18,22 +18,18 @@
         </field>
     </record>
 
-    <record id="hub_item_bills_of_materials" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">95</field>
-        <field name="name">Bills of Materials</field>
-        <field name="python_method">action_view_mrp_bom</field>
-        <field name="res_model">mrp.bom</field>
-        <field name="group_ids" eval="[(4, ref('mrp.group_mrp_user'))]"/>
-        <field name="context">{'form_when_one': False}</field>
-    </record>
-
-    <record id="hub_item_manufacturing_orders" model="ir.hub.item">
-        <field name="hub_id" ref="project.hub_project"/>
-        <field name="sequence">100</field>
-        <field name="name">Manufacturing Orders</field>
-        <field name="python_method">action_view_mrp_production</field>
-        <field name="res_model">mrp.production</field>
-        <field name="context">{'form_when_one': False}</field>
+    <record id="project_project_view_hub_inherit_project_mrp" model="ir.ui.view">
+        <field name="name">project.project.view.hub.inherit.project.mrp</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_hub"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_open_project_form']" position="before">
+                <button name="action_view_mrp_bom" type="object" string="Bills of Materials"
+                        groups="mrp.group_mrp_user" context="{'form_when_one': False}"/>
+                <button name="action_view_mrp_production" type="object" string="Manufacturing Orders"
+                        context="{'form_when_one': False}"/>
+            </xpath>
+        </field>
     </record>
 </odoo>
