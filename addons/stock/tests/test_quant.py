@@ -6,6 +6,8 @@ from datetime import datetime, timedelta
 from odoo import Command, fields
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.stock.tests.common import TestStockCommon
+from psycopg2 import errors as pgerrors
+
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged, Form
 
@@ -1591,6 +1593,67 @@ class TestStockQuant(TestStockCommon):
             'location_id': self.shelf_1.id,
             'product_id': self.productA.id,
         }])
+
+
+    def test_batch_quant_updates_serialization_failure_split(self):
+        """A SerializationFailure on one quant in a batch falls back to a delta
+        quant while unaffected quants in the batch are updated in place.
+        """
+        self.addCleanup(self.env.cr.cache.pop, 'stock.quant_tx_lock_state', None)
+        Quant = self.env['stock.quant']
+        p_ok, p_conflict = self.env['product.product'].create([
+            {'name': 'Batch OK', 'is_storable': True},
+            {'name': 'Batch Conflict', 'is_storable': True},
+        ])
+        Quant._update_available_quantity(p_ok, self.stock_location, 10.0)
+        Quant._update_available_quantity(p_conflict, self.stock_location, 10.0)
+        q_ok = Quant._gather(p_ok, self.stock_location, strict=True)
+        q_conflict = Quant._gather(p_conflict, self.stock_location, strict=True)
+
+        orig_execute = self.env.cr.execute
+
+        def failing_execute(query, params=None, log_exceptions=True):
+            if hasattr(query, '_sql_tuple') and 'FOR NO KEY UPDATE SKIP LOCKED' in query._sql_tuple[0] and q_conflict.id in query._sql_tuple[1][0]:
+                raise pgerrors.SerializationFailure("simulated concurrent update")
+            return orig_execute(query, params=params, log_exceptions=log_exceptions)
+
+        self.patch(self.env.cr, 'execute', failing_execute)
+        with Quant._batch_quant_updates([q_ok.id, q_conflict.id]):
+            Quant._update_available_quantity(p_ok, self.stock_location, -3.0)
+            Quant._update_available_quantity(p_conflict, self.stock_location, -4.0)
+
+        self.assertEqual(q_ok.quantity, 7.0)
+        self.assertEqual(q_conflict.quantity, 10.0)
+        self.assertEqual(Quant._get_available_quantity(p_conflict, self.stock_location, strict=True), 6.0)
+
+    def test_action_done_lot_fully_reserved_with_untracked_stock(self):
+        """Validating a reserved lot move when untracked stock also exists must
+        not steal from untracked stock (action='both' must unreserve first).
+        """
+        Quant = self.env['stock.quant']
+        prod = self.env['product.product'].create({
+            'name': 'Lot With Untracked',
+            'is_storable': True,
+            'tracking': 'lot',
+        })
+        lot = self.env['stock.lot'].create({'name': 'L1', 'product_id': prod.id})
+        Quant._update_available_quantity(prod, self.stock_location, 10.0, lot_id=lot)
+        Quant._update_available_quantity(prod, self.stock_location, 5.0)
+
+        move = self.env['stock.move'].create({
+            'product_id': prod.id,
+            'product_uom_qty': 10.0,
+            'uom_id': prod.uom_id.id,
+            'location_id': self.stock_location.id,
+            'location_dest_id': self.customer_location.id,
+        })
+        move._action_confirm()
+        move._action_assign()
+        move.picked = True
+        move._action_done()
+
+        self.assertEqual(Quant._get_available_quantity(prod, self.stock_location, lot_id=lot, strict=True), 0.0)
+        self.assertEqual(Quant._get_available_quantity(prod, self.stock_location, strict=True), 5.0)
 
 
 class TestStockQuantRemovalStrategy(TestStockCommon):

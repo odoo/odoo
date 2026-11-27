@@ -4,9 +4,10 @@ import logging
 from collections import namedtuple
 
 from ast import literal_eval
-from collections import defaultdict
+from collections import defaultdict, deque
+from contextlib import contextmanager
 from markupsafe import escape
-from psycopg2 import Error
+from psycopg2 import Error, errors as pgerrors
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -15,6 +16,11 @@ from odoo.models import TableSQL
 from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
+
+# Cap savepoints used for concurrent quant locking well below PostgreSQL's
+# PGPROC_MAX_CACHED_SUBXIDS (64) to avoid subtransaction overflow.
+MAX_BATCH_LOCK_SAVEPOINTS = 15
+MAX_TX_LOCK_SAVEPOINTS = 32
 
 
 class StockQuant(models.Model):
@@ -365,11 +371,17 @@ class StockQuant(models.Model):
                     vals['inventory_quantity_set'] = vals.get('inventory_quantity_set', False)
                 quants_to_create.append(vals)
         if quants_to_create:
-            for quant in super().create(quants_to_create):
+            created_quants = super().create(quants_to_create)
+            if tx_state := self.env.cr.cache.get('stock.quant_tx_lock_state'):
+                tx_state['own_quant_ids'].update(created_quants.ids)
+            if batch_state := self.env.cr.cache.get('stock.quant_batch_state'):
+                batch_state['locked_quant_ids'].update(created_quants.ids)
+                batch_state['attempted_lock_quant_ids'].update(created_quants.ids)
+            for quant in created_quants:
                 _add_to_cache(quant)
-                quants |= quant
-                if self._is_inventory_mode() and quant.company_id:
-                    quant._check_company()
+            if is_inventory_mode:
+                created_quants.filtered('company_id')._check_company()
+            quants |= created_quants
         if quants_to_apply:
             quants_to_apply.filtered(lambda q: not q.is_outdated).action_apply_inventory()
         return quants
@@ -977,6 +989,8 @@ class StockQuant(models.Model):
         self = self.sudo()
 
         quants = self._gather(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=strict, qty=quantity)
+        if not quants and product_id.uom_id.compare(quantity, 0) >= 0:
+            return []
 
         # avoid quants with negative qty to not lower available_qty
         available_quantity = quants._get_available_quantity(product_id, location_id, lot_id, package_id, owner_id, strict)
@@ -1046,12 +1060,12 @@ class StockQuant(models.Model):
                 break
         return reserved_quants
 
-    def _get_quants_by_products_locations(self, product_ids, location_ids, extra_domain=False):
+    def _get_quants_by_products_locations(self, product_ids, location_ids, extra_domain=False, strict=False):
         res = defaultdict(lambda: self.env['stock.quant'])
         if product_ids and location_ids:
             domain = Domain([
                 ('product_id', 'in', product_ids.ids),
-                ('location_id', 'child_of', location_ids.ids)
+                ('location_id', 'in' if strict else 'child_of', location_ids.ids),
             ])
             if extra_domain:
                 domain &= Domain(extra_domain)
@@ -1208,11 +1222,23 @@ class StockQuant(models.Model):
         else:
             in_date = fields.Datetime.now()
 
+        batch_state = self.env.cr.cache.get('stock.quant_batch_state')
         quant = None
         if quants:
             # quants are already ordered in _gather
             # lock the first available
-            quant = quants.try_lock_for_update(allow_referencing=True, limit=1)
+            if batch_state is not None:
+                locked_quant_ids = batch_state['locked_quant_ids']
+                quant = next((q for q in quants if q.id in locked_quant_ids), None)
+                if quant is None:
+                    unattempted = quants.filtered(lambda q: q.id not in batch_state['attempted_lock_quant_ids'])
+                    if unattempted:
+                        quant = unattempted._try_lock_for_update_quants(limit=1)
+                        batch_state['attempted_lock_quant_ids'].update(unattempted.ids)
+                        if quant:
+                            locked_quant_ids.add(quant.id)
+            else:
+                quant = quants._try_lock_for_update_quants(limit=1)
 
         if quant:
             vals = {'in_date': in_date}
@@ -1236,6 +1262,121 @@ class StockQuant(models.Model):
                 vals['reserved_quantity'] = reserved_quantity
             self.create(vals)
         return self._get_available_quantity(product_id, location_id, lot_id=lot_id, package_id=package_id, owner_id=owner_id, strict=True, allow_negative=True), in_date
+
+    def _get_tx_lock_state(self):
+        """Return transaction-scoped lock state on `cr.cache` (cleared on
+        commit/rollback, matching PG's transaction-wide subxid budget).
+        """
+        cr = self.env.cr
+        tx_state = cr.cache.get('stock.quant_tx_lock_state')
+        if tx_state is None:
+            tx_state = {'savepoints': 0, 'contended': False, 'own_quant_ids': set(), 'failed_lock_quant_ids': set()}
+            cr.cache['stock.quant_tx_lock_state'] = tx_state
+            clear = lambda: cr.cache.pop('stock.quant_tx_lock_state', None)
+            cr.postcommit.add(clear)
+            cr.postrollback.add(clear)
+        return tx_state
+
+    @contextmanager
+    def _batch_quant_updates(self, quant_ids):
+        """Pre-lock target quants in batch and keep lock state on `cr.cache`
+        so `_update_available_quantity` reuses locks without N+1 queries.
+        """
+        cache = self.env.cr.cache
+        prev_state = cache.get('stock.quant_batch_state')
+        already_locked = prev_state['locked_quant_ids'] if prev_state else set()
+        already_attempted = prev_state['attempted_lock_quant_ids'] if prev_state else set()
+        to_lock_ids = set(quant_ids) - already_attempted
+        newly_locked = set(
+            # sudo: stock.quant._update_available_quantity always locks quants as sudo
+            self.sudo().browse(sorted(to_lock_ids))._try_lock_for_update_quants().ids
+        ) if to_lock_ids else set()
+
+        state = {
+            'locked_quant_ids': already_locked | newly_locked,
+            'attempted_lock_quant_ids': already_attempted | set(quant_ids),
+        }
+        cache['stock.quant_batch_state'] = state
+        try:
+            yield state
+        finally:
+            if prev_state is None:
+                cache.pop('stock.quant_batch_state', None)
+            else:
+                prev_state['locked_quant_ids'].update(state['locked_quant_ids'])
+                prev_state['attempted_lock_quant_ids'].update(state['attempted_lock_quant_ids'])
+                cache['stock.quant_batch_state'] = prev_state
+
+    def _try_lock_for_update_quants(self, allow_referencing=True, limit=None):
+        """Lock quants (batch or single `limit=1`) without aborting the
+        transaction on REPEATABLE READ SerializationFailure for non-serial
+        quants, bounded by per-batch/tx savepoint caps.
+        """
+        if not self:
+            return self
+        tx_state = self._get_tx_lock_state()
+        if limit == 1:
+            if self[0].product_id.tracking == 'serial':
+                return self.try_lock_for_update(allow_referencing=allow_referencing, limit=1)
+            candidates = self.filtered(lambda q: q.id not in tx_state['failed_lock_quant_ids'])
+            if not candidates:
+                return self.browse()
+            if candidates[0].id in tx_state['own_quant_ids']:
+                return candidates[:1]
+            if tx_state['contended']:
+                return self.browse()
+            non_serial = candidates
+            locked = self.browse()
+        else:
+            own = self.filtered(lambda q: q.id in tx_state['own_quant_ids'])
+            others = (self - own).filtered(lambda q: q.id not in tx_state['failed_lock_quant_ids'])
+            if not others:
+                return own
+            serial = others.filtered(lambda q: q.product_id.tracking == 'serial')
+            non_serial = others - serial
+            locked = own
+            if serial:
+                locked |= serial.try_lock_for_update(allow_referencing=allow_referencing)
+            if not non_serial:
+                return locked
+        if tx_state['savepoints'] >= MAX_TX_LOCK_SAVEPOINTS:
+            if not tx_state['contended']:
+                locked |= non_serial.try_lock_for_update(allow_referencing=allow_referencing, limit=limit)
+            return locked
+        lock_sql = SQL("FOR NO KEY UPDATE SKIP LOCKED") if allow_referencing else SQL("FOR UPDATE SKIP LOCKED")
+        pending = deque([non_serial])
+        batch_savepoints = 0
+        while (
+            pending
+            and batch_savepoints < MAX_BATCH_LOCK_SAVEPOINTS
+            and tx_state['savepoints'] < MAX_TX_LOCK_SAVEPOINTS
+        ):
+            chunk = pending.popleft()
+            batch_savepoints += 1
+            tx_state['savepoints'] += 1
+            if limit is not None:
+                query = chunk._as_query(ordered=True)
+                query.limit = limit
+                select_sql = query.select()
+            else:
+                select_sql = SQL("SELECT id FROM %s WHERE id IN %s", SQL.identifier(self._table), tuple(chunk.ids))
+            try:
+                # flush=False: read-only SELECT ... FOR UPDATE SKIP LOCKED;
+                # log_exceptions=False: avoid ERROR logs on handled conflicts.
+                with self.env.cr.savepoint(flush=False):
+                    self.env.cr.execute(SQL("%s %s", select_sql, lock_sql), log_exceptions=False)
+                    locked |= self.browse(row[0] for row in self.env.cr.fetchall())
+                if limit is not None and locked:
+                    return locked[:limit]
+            except pgerrors.SerializationFailure:
+                tx_state['contended'] = True
+                if limit is not None or len(chunk) == 1:
+                    tx_state['failed_lock_quant_ids'].update(chunk.ids)
+                else:
+                    mid = len(chunk) // 2
+                    pending.append(chunk[:mid])
+                    pending.append(chunk[mid:])
+        return locked
 
     @api.model
     def _update_reserved_quantity(self, product_id, location_id, quantity, lot_id=None, package_id=None, owner_id=None, strict=True):
