@@ -62,12 +62,9 @@ class IrModuleModule(models.Model):
             # Install
 
                 If this theme wasn't installed before, then load it for every website
-                for which it is in the stream.
+                using it.
 
                 eg. The very first installation of a theme on a website will trigger this.
-
-                eg. If a website uses theme_A and we install sale, then theme_A_sale will be
-                    autoinstalled, and in this case we need to load theme_A_sale for the website.
 
             # Upgrade
 
@@ -87,7 +84,7 @@ class IrModuleModule(models.Model):
                 _logger.info('Module %s has been loaded as theme template (%s)' % (module.name, module.state))
 
                 if module.state in ['to install', 'to upgrade']:
-                    websites_to_update = module._theme_get_stream_website_ids()
+                    websites_to_update = self.env['website'].search([('theme_id', '=', module.id)])
                     if module.state == 'to upgrade' and (website_restriction := int(self.env['ir.config_parameter'].sudo().get_int('website.apply_new_theme', 0))):
                         if website_restriction in websites_to_update.ids:
                             websites_to_update = websites_to_update.browse(website_restriction)
@@ -287,77 +284,25 @@ class IrModuleModule(models.Model):
         ])
         orphans.unlink()
 
-    def _theme_get_upstream(self):
-        """
-            Return installed upstream themes.
-
-            :return: recordset of themes ``ir.module.module``
-        """
-        self.ensure_one()
-        return self.upstream_dependencies(exclude_states=()).filtered(lambda x: x.name.startswith('theme_'))
-
-    def _theme_get_downstream(self):
-        """
-            Return installed downstream themes that starts with the same name.
-
-            eg. For theme_A, this will return theme_A_sale, but not theme_B even if theme B
-                depends on theme_A.
-
-            :return: recordset of themes ``ir.module.module``
-        """
-        self.ensure_one()
-        return self.downstream_dependencies().filtered(lambda x: x.name.startswith(self.name))
-
-    def _theme_get_stream_themes(self):
-        """
-            Returns all the themes in the stream of the current theme.
-
-            First find all its downstream themes, and all of the upstream themes of both
-            sorted by their level in hierarchy, up first.
-
-            :return: recordset of themes ``ir.module.module``
-        """
-        self.ensure_one()
-        all_mods = self + self._theme_get_downstream()
-        for down_mod in self._theme_get_downstream() + self:
-            for up_mod in down_mod._theme_get_upstream():
-                all_mods = up_mod | all_mods
-        return all_mods
-
-    def _theme_get_stream_website_ids(self):
-        """
-            Websites for which this theme (self) is in the stream (up or down) of their theme.
-
-            :return: recordset of websites ``website``
-        """
-        self.ensure_one()
-        websites = self.env['website']
-        for website in websites.search([('theme_id', '!=', False)]):
-            if self in website.theme_id._theme_get_stream_themes():
-                websites |= website
-        return websites
-
     def _theme_upgrade_upstream(self):
-        """ Upgrade the upstream dependencies of a theme, and install it if necessary. """
+        """ Upgrade a theme, and install it if necessary. """
         if not self.env.user.has_group('website.group_website_restricted_editor'):
             raise werkzeug.exceptions.Forbidden()
 
         def install_or_upgrade(theme):
             if theme.state != 'installed':
                 theme.button_install()
-            themes = theme + theme._theme_get_upstream()
-            themes.filtered(lambda m: m.state == 'installed').button_upgrade()
+            else:
+                theme.button_upgrade()
 
         self.sudo()._button_immediate_function(install_or_upgrade)
 
     @api.model
     def _theme_remove(self, website):
         """
-            Remove from ``website`` its current theme, including all the themes in the stream.
+            Remove from ``website`` its current theme.
 
-            The order of removal will be reverse of installation to handle dependencies correctly.
-
-            :param website: ``website`` model for which the themes have to be removed
+            :param website: ``website`` model for which the theme has to be removed
         """
         # _theme_remove is the entry point of any change of theme for a website
         # (either removal or installation of a theme and its dependencies). In
@@ -367,8 +312,7 @@ class IrModuleModule(models.Model):
         if not website.theme_id:
             return
 
-        for theme in reversed(website.theme_id._theme_get_stream_themes()):
-            theme._theme_unload(website)
+        website.theme_id._theme_unload(website)
         website.theme_id = False
 
     def button_choose_theme(self):
