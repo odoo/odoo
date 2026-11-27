@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from unittest.mock import patch
 
 from odoo.fields import Command
 from odoo.tests import tagged
@@ -79,6 +80,10 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
 
     def test_so_fallback_partner(self):
         """ Test partner assignation on a sale order when importing a PO xml. """
+        # Dedicated delivery address, so that the delivery party of the xml is always retrieved
+        # and does not create a partner that could be matched by name as the customer.
+        delivery_address = self.env['res.partner'].create({'name': "Lumiere Warehouse"})
+
         (self.customer_company.partner_id | self.customer_company.partner_id.child_ids).write({
             'routing_scheme': False,
             'routing_endpoint': False,
@@ -86,16 +91,17 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
 
         # same name and VAT -> same partner
         self.env.user.company_id = self.supplier_company
-        xml_attachment = self.get_purchase_xml([])
+        xml_attachment = self.get_purchase_xml([], dest_address_id=delivery_address.id)
         so = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment)
         self.assertEqual(so.partner_id, self.customer_company.partner_id)
+        self.assertEqual(so.partner_shipping_id, delivery_address)
         self.assertEqual(len(so.activity_ids), 0)
 
         # wrong name but same VAT -> same partner
         self.customer_company.name = "Paris Corp"
         so2 = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment)
         self.assertEqual(so2.partner_id, self.customer_company.partner_id)
-        self.assertEqual(len(so2.activity_ids), 1)
+        self.assertEqual(len(so2.activity_ids), 0)
 
         # wrong name and wrong VAT -> new partner with the new name & new VAT, activity that a new partner was created
         self.customer_company.vat = "FR123456798"
@@ -105,17 +111,23 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertEqual(len(so3.activity_ids), 1)
         self.assertEqual(so3.activity_ids.user_id, self.env.user)
 
-        # wrong name and no VAT -> current user's partner_id with an activity in chatter
+        # wrong name and no VAT -> new partner with the new name, activity that a new partner was created
         self.customer_company.name = "Esquie's Nest"
         self.customer_company.vat = ""  # we need to remove the VAT before generating a new xml
         self.customer_company.partner_id.routing_identifier = False  # and no routing endpoint to match on
-        xml_attachment_4 = self.get_purchase_xml([])
+        xml_attachment_4 = self.get_purchase_xml([], dest_address_id=delivery_address.id)
         self.customer_company.name = "Lumiere LLC"
         self.customer_company.vat = "US14001383"
         so4 = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
-        self.assertEqual(so4.partner_id, self.env.user.partner_id)
+        self.assertEqual(so4.partner_id.name, "Esquie's Nest")
+        self.assertNotEqual(so4.partner_id, self.customer_company.partner_id)
         self.assertEqual(len(so4.activity_ids), 1)
         self.assertEqual(so4.activity_ids.user_id, self.env.user)
+
+        # no partner retrieved nor created -> current user's partner_id
+        with patch.object(self.env.registry['sale.edi.xml.ubl_bis3'], '_import_partner', return_value=(self.env['res.partner'], [])):
+            so5 = self.env['sale.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
+        self.assertEqual(so5.partner_id, self.env.user.partner_id)
 
     def test_po_fallback_partner(self):
         """ Test partner assignation on a sale order when importing a PO xml. """
@@ -145,7 +157,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertEqual(len(po3.activity_ids), 1)
         self.assertEqual(po3.activity_ids.user_id, self.env.user)
 
-        # wrong name and no VAT -> current user's partner_id with an activity in chatter
+        # wrong name and no VAT -> new partner with the new name, activity that a new partner was created
         self.supplier_company.name = "Esquie's Nest"
         self.supplier_company.vat = ""  # we need to remove the VAT before generating a new xml
         self.supplier_company.partner_id.routing_identifier = False  # and no routing endpoint to match on
@@ -153,9 +165,15 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.supplier_company.name = "Gestral Inc."
         self.supplier_company.vat = "US9357841"
         po4 = self.env['purchase.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
-        self.assertEqual(po4.partner_id, self.env.user.partner_id)
+        self.assertEqual(po4.partner_id.name, "Esquie's Nest")
+        self.assertNotEqual(po4.partner_id, self.supplier_company.partner_id)
         self.assertEqual(len(po4.activity_ids), 1)
         self.assertEqual(po4.activity_ids.user_id, self.env.user)
+
+        # no partner retrieved nor created -> current user's partner_id
+        with patch.object(self.env.registry['purchase.edi.xml.ubl_bis3'], '_import_partner', return_value=(self.env['res.partner'], [])):
+            po5 = self.env['purchase.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment_4)
+        self.assertEqual(po5.partner_id, self.env.user.partner_id)
 
     def test_so_import_product_from_po(self):
         po_line_vals = [
