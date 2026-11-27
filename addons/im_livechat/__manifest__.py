@@ -74,7 +74,10 @@ Help your customers with this chat, and analyse their feedback.
     'application': True,
     'assets': {
         'web.assets_frontend': [
+            'im_livechat/static/src/core/common/expirable_storage.js',
+            'im_livechat/static/src/embed/common/boot_helpers.js',
             'im_livechat/static/src/embed/common/misc.js',
+            'im_livechat/static/src/embed/common/page_history.js',
             'im_livechat/static/src/embed/frontend_loader.js',
         ],
         'im_livechat.assets_embed_frontend': [
@@ -95,7 +98,10 @@ Help your customers with this chat, and analyse their feedback.
             ('remove', 'web/static/src/core/emoji_picker/*.dark.css'),
             ('include', 'im_livechat.assets_embed_core'),
             # Already in web.assets_frontend.
+            ('remove', 'im_livechat/static/src/core/common/expirable_storage.js'),
+            ('remove', 'im_livechat/static/src/embed/common/boot_helpers.js'),
             ('remove', 'im_livechat/static/src/embed/common/misc.js'),
+            ('remove', 'im_livechat/static/src/embed/common/page_history.js'),
             ('remove', 'mail/static/src/html_editor/common/state_file_model_patch.js'),
             ('remove', 'mail/static/src/utils/common/format.js'),
             ('remove', 'mail/static/src/utils/common/html.js'),

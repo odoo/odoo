@@ -201,6 +201,14 @@ class LivechatController(http.Controller):
             return channel._apply_livechat_feedback(rate, reason, **kwargs)
         return False
 
+    @http.route("/im_livechat/visitor_page_info", type="jsonrpc", auth="public")
+    @add_guest_to_context
+    def visitor_page_info(self, channel_id, url):
+        # sudo - im_livechat.channel: getting the live chat state of the visitor is allowed.
+        if channel := request.env["im_livechat.channel"].sudo().search([("id", "=", channel_id)]):
+            return channel._get_visitor_page_info(url)
+        return None
+
     @http.route("/im_livechat/history", type="jsonrpc", auth="public")
     @add_guest_to_context
     def history_pages(self, pid, channel_id, page_history=None):
