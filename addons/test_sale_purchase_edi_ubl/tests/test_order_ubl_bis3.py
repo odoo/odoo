@@ -6,6 +6,8 @@ from odoo.tests import tagged
 
 from odoo.addons.account_edi_ubl_cii.tests.test_ubl_cii import TestAccountEdiUblCii
 
+from unittest.mock import patch
+
 
 @tagged('post_install', '-at_install')
 class TestOrderEdiUbl(TestAccountEdiUblCii):
@@ -43,7 +45,8 @@ class TestOrderEdiUbl(TestAccountEdiUblCii):
         """ Test default current partner set on product if no matching partner found. """
         xml_attachment = self.get_xml_attachment_of_po([])
         self.purchase_company.sudo().name = "New company"
-        so = self.env['sale.order']._create_order_from_attachment(xml_attachment.ids)
+        with patch.object(self.env.registry['sale.edi.common'], '_import_partner', return_value=(False, [])):
+            so = self.env['sale.order']._create_order_from_attachment(xml_attachment.ids)
         # Should set current user partner if no matching company found
         self.assertEqual(so.partner_id, self.env.user.partner_id)
         # Should create an activity if some details are missing on SO
