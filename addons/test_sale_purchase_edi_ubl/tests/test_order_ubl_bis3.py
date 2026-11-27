@@ -7,6 +7,8 @@ from odoo.tests import tagged
 from odoo.addons.account_edi_ubl_cii.tests.test_ubl_cii import TestAccountEdiUblCii
 from odoo.addons.sale.tests.common import SaleCommon
 
+from unittest.mock import patch
+
 
 @tagged('post_install', '-at_install')
 class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
@@ -77,7 +79,30 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         })
 
     def test_so_fallback_partner(self):
+<<<<<<< 87b6cdb3a69fe9f38adbf2dd5174e39df11591b2
         """ Test partner assignation on a sale order when importing a PO xml. """
+||||||| c7de05881ed4e9f895c830c1659362fa52360824
+        """ Test default current partner set on product if no matching partner found. """
+        xml_attachment = self.get_xml_attachment_of_po([])
+        self.purchase_company.sudo().name = "New company"
+        so = self.env['sale.order']._create_order_from_attachment(xml_attachment.ids)
+        # Should set current user partner if no matching company found
+        self.assertEqual(so.partner_id, self.env.user.partner_id)
+        # Should create an activity if some details are missing on SO
+        self.assertEqual(len(so.activity_ids), 1)
+        self.assertEqual(so.activity_ids.user_id, self.env.user)
+=======
+        """ Test default current partner set on product if no matching partner found. """
+        xml_attachment = self.get_xml_attachment_of_po([])
+        self.purchase_company.sudo().name = "New company"
+        with patch.object(self.env.registry['sale.edi.common'], '_import_partner', return_value=(False, [])):
+            so = self.env['sale.order']._create_order_from_attachment(xml_attachment.ids)
+        # Should set current user partner if no matching company found
+        self.assertEqual(so.partner_id, self.env.user.partner_id)
+        # Should create an activity if some details are missing on SO
+        self.assertEqual(len(so.activity_ids), 1)
+        self.assertEqual(so.activity_ids.user_id, self.env.user)
+>>>>>>> 3e33a42eab9782cef59c764385092d72f4c5c19d
 
         # same name and VAT -> same partner
         self.env.user.company_id = self.supplier_company
