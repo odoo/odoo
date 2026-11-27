@@ -606,14 +606,14 @@
                                             readonly="qty_invoiced &gt; 0"/>
                                         <t groups="sale.group_discount_per_so_line">
                                             <label for="discount"/>
-                                            <div name="discount">
+                                            <div name="discount" class="d-flex d-md-block justify-content-between align-items-baseline gap-1">
                                                 <field name="discount" class="oe_inline"/> %
                                             </div>
                                         </t>
                                     </group>
                                     <group invisible="display_type">
                                         <label for="customer_lead"/>
-                                        <div name="lead">
+                                        <div name="lead" class="d-flex d-md-block justify-content-between align-items-baseline gap-1">
                                             <field name="customer_lead" class="oe_inline" readonly="product_type != 'consu'"/> days
                                         </div>
                                         <field name="analytic_distribution" widget="analytic_distribution"

@@ -80,7 +80,7 @@
                                 <field name="partner_address_id"/>
                                 <field name="propagate_cancel" invisible="action == 'push'"/>
                                 <label for="delay"/>
-                                <div><field name="delay" class="oe_inline"/> days</div>
+                                <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1"><field name="delay" class="oe_inline"/> days</div>
                             </group>
                         </group>
                         <field name="push_domain" invisible="action not in ['push', 'pull_push']" widget="domain" options="{'model': 'stock.move'}"/>
