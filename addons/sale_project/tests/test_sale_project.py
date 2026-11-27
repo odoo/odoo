@@ -1380,6 +1380,31 @@ class TestSaleProject(TestSaleProjectCommon):
             "The project of `so1` should be set to the project that was generated at SO confirmation."
         )
 
+    def test_task_template_reset_on_project_write(self):
+        """ Writing the project of a product resets the task template of another project,
+            in the current company only.
+        """
+        product = self.env['product.template'].create({
+            'name': 'Test product with task template',
+            'type': 'service',
+            'service_tracking': 'task_global_project',
+            'project_id': self.project_template.id,
+            'task_template_id': self.task_template.id,
+        })
+        company_b = self.env['res.company'].create({'name': 'Company B'})
+        product_b = product.sudo().with_company(company_b)
+        product_b.write({
+            'project_id': self.project_template.id,
+            'task_template_id': self.task_template.id,
+        })
+
+        product.project_id = self.project_global
+        self.assertFalse(product.task_template_id)
+        self.assertEqual(product_b.task_template_id, self.task_template)
+
+        product.write({'project_id': self.project_template.id, 'task_template_id': self.task_template.id})
+        self.assertEqual(product.task_template_id, self.task_template)
+
     def test_so_confirmation_batch_task_template(self):
         """
         Sales order lines from different sales orders should generate 1 task
