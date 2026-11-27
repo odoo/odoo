@@ -2073,6 +2073,12 @@
         <value eval="{'request_unit': 'half_day'}"/>
     </function>
 
+    <!-- Work from home: allow e.g. an afternoon off on top of a full remote day -->
+    <function model="hr.work.entry.type" name="write">
+        <value model="hr.work.entry.type" eval="obj().sudo().search([('code', '=', '002.08')]).ids"/>
+        <value eval="{'allow_request_on_top': True}"/>
+    </function>
+
     <function model="hr.work.entry.type" name="write">
         <value model="hr.work.entry.type" eval="obj().sudo().search([('code', 'in', ['002.00'])]).ids"/>
         <value eval="{'request_unit': 'hour', 'time_off_selectable': False}"/>
