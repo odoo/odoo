@@ -4,6 +4,7 @@ import { isTextNode } from "@html_editor/utils/dom_info";
 import { closestElement, descendants } from "@html_editor/utils/dom_traversal";
 import { nodeSize } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
+import { usePopupAriaLink } from "@html_editor/toolbar_dropdown_hook";
 import { Component, proxy, signal, xml, useProps, t } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
@@ -295,11 +296,13 @@ class HighlightToolbarButton extends Component {
     });
     static template = xml`
         <button type="button" t-ref="this.root" t-attf-class="btn btn-light o_hb_select_highlight {{this.highlightState.highlightId ? 'active' : ''}}" t-on-click="this.openHighlightConfigurator" t-att-title="this.props.title" t-att-aria-label="this.props.title"
-                aria-haspopup="dialog" t-att-aria-expanded="this.state.isOpen ? 'true' : 'false'">
+                aria-haspopup="dialog" t-att-aria-expanded="this.state.isOpen ? 'true' : 'false'"
+                t-att-aria-controls="this.state.isOpen ? this.configuratorId : false">
             <i class="oi oi-fw py-1" data-icon="stylus_laser_pointer" role="img" aria-hidden="true"/>
         </button>
     `;
     root = signal.ref();
+    configuratorRef = signal.ref();
 
     setup() {
         this.highlightState = proxy(this.props.highlightConfiguratorProps.getHighlightState());
@@ -316,8 +319,15 @@ class HighlightToolbarButton extends Component {
                     this.componentStack.pop();
                 }
             },
+            ref: this.configuratorRef,
+            role: "dialog",
             withScope: true,
         });
+        this.configuratorId = usePopupAriaLink(
+            this.root,
+            this.configuratorRef,
+            "o_highlight_configurator_"
+        );
     }
     openHighlightConfigurator() {
         this.props.onClick();

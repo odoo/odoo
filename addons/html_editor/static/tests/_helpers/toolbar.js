@@ -21,8 +21,12 @@ export async function expandToolbar() {
  * - other buttons are not toggle buttons and must not have `aria-pressed`.
  *
  * @param {import("@html_editor/editor").Editor} editor
+ * @param {Object} [options]
+ * @param {(el: HTMLElement) => boolean} [options.isPopupOpen] whether the popup
+ *   of the given button is open, for buttons whose `active` class has another
+ *   meaning (e.g. an applied text effect)
  */
-export function expectConsistentAriaStates(editor) {
+export function expectConsistentAriaStates(editor, { isPopupOpen } = {}) {
     const toggleButtonIds = new Set(
         editor
             .getResource("toolbar_items")
@@ -35,7 +39,9 @@ export function expectConsistentAriaStates(editor) {
         const name = el.getAttribute("name");
         const label = name || el.className;
         if (el.hasAttribute("aria-expanded")) {
-            const isOpen = el.classList.contains("show") || el.classList.contains("active");
+            const isOpen = isPopupOpen
+                ? isPopupOpen(el)
+                : el.classList.contains("show") || el.classList.contains("active");
             expect(el).toHaveAttribute("aria-expanded", isOpen ? "true" : "false", {
                 message: `"${label}" popup should be ${isOpen ? "open" : "closed"}`,
             });
@@ -84,7 +90,8 @@ export function expectConsistentAriaStates(editor) {
  * - it is the same as the button's `title`, which possibly includes its
  *   current value (e.g. "Select text style: Paragraph"), so that screen
  *   readers do not read it twice (as the name, then as the description),
- * - it contains the button's visible text, if any,
+ * - it contains the button's visible text, if any (text hidden from screen
+ *   readers excepted),
  * - the button's icons are hidden from screen readers.
  * Every iframe of the toolbar (e.g. the font size input) must also have a
  * `title`, which names the input it contains, and every button of the
@@ -100,7 +107,13 @@ export function expectAccessibleLabels() {
         expect(el).toHaveAttribute("title", ariaLabel, {
             message: `"${label}" title should be the same as its aria-label "${ariaLabel}"`,
         });
-        const text = el.textContent.trim();
+        // Text hidden from screen readers (e.g. an SVG icon drawn with text)
+        // is not part of the label
+        const visibleEl = el.cloneNode(true);
+        for (const hiddenEl of visibleEl.querySelectorAll("[aria-hidden='true']")) {
+            hiddenEl.remove();
+        }
+        const text = visibleEl.textContent.trim();
         expect(ariaLabel.includes(text)).toBe(true, {
             message: `"${label}" aria-label "${ariaLabel}" should contain its text "${text}"`,
         });
