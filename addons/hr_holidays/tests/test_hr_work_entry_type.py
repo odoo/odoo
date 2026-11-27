@@ -130,3 +130,14 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
             ).search([('has_valid_allocation', '=', True)], limit=1)
 
         self.assertFalse(work_entry_types, "Got valid leaves outside vaild period")
+
+    def test_allow_request_on_top_on_absence(self):
+        """A type allowing requests on top cannot become an absence."""
+        leave_type = self.env['hr.work.entry.type'].create({
+            'name': 'Training',
+            'code': 'TEST001',
+            'count_as': 'working_time',
+            'allow_request_on_top': True,
+        })
+        with self.assertRaises(ValidationError):
+            leave_type.count_as = 'absence'
