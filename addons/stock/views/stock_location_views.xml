@@ -234,6 +234,17 @@
                     <field name="company_id" invisible="1"/> <!-- used as default_company_id context for rule_ids and shown conditionally below -->
                     <sheet>
                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_show_products" type="object" invisible="not product_count" class="oe_stat_button" icon="deployed_code">
+                                <field string="Products" name="product_count" widget="statinfo"/>
+                            </button>
+                            <button name="action_show_categories" type="object" invisible="not categ_count" class="oe_stat_button" icon="account_tree">
+                                <field string="Categories" name="categ_count" widget="statinfo"/>
+                            </button>
+                            <button name="action_show_package_types" type="object" invisible="not package_type_count" class="oe_stat_button" icon="package_2">
+                                <field string="Package Types" name="package_type_count" widget="statinfo"/>
+                            </button>
+                        </div>
                         <div class="oe_title">
                             <label for="name"/>
                             <h1><field name="name" placeholder="e.g. Two-steps reception"/></h1>

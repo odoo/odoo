@@ -8,6 +8,11 @@
             <xpath expr="//group[@name='route_selector']/group[last()]" position="inside">
                 <field name="shipping_selectable" string="Delivery Methods"/>
             </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_show_delivery_carriers" type="object" invisible="not delivery_carrier_count" class="oe_stat_button" icon="local_shipping">
+                    <field string="Delivery Methods" name="delivery_carrier_count" widget="statinfo"/>
+                </button>
+            </xpath>
         </field>
     </record>
 

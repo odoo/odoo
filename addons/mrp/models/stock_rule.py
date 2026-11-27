@@ -268,3 +268,17 @@ class StockRoute(models.Model):
         rule_actions = super()._get_non_push_pull_rule_actions()
         rule_actions.append('manufacture')
         return rule_actions
+
+    def _compute_product_count(self):
+        manufacture_route = self.warehouse_ids._find_or_create_global_route('mrp.route_warehouse0_manufacture', _('Manufacture'))
+        if manufacture_route in self:
+            manufacture_route.product_count = len(self.env['mrp.bom'].search([('type', '=', 'normal')]).product_tmpl_id.ids) if manufacture_route.warehouse_ids else 0
+        super(StockRoute, self - manufacture_route)._compute_product_count()
+
+    def action_show_products(self):
+        manufacture_route = self.warehouse_ids._find_or_create_global_route('mrp.route_warehouse0_manufacture', _('Manufacture'))
+        if self == manufacture_route:
+            action = self.env["ir.actions.actions"]._for_xml_id("stock.product_template_from_route_list_action")
+            action['domain'] = [('id', 'in', self.env['mrp.bom'].search([('type', '=', 'normal')]).product_tmpl_id.ids)]
+            return action
+        return super().action_show_products()
