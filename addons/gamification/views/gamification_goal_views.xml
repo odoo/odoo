@@ -76,7 +76,7 @@
                             <field name="computation_mode" invisible="1"/> <!-- drives invisible of the label, the block and 1 more -->
 
                             <label for="remind_update_delay" invisible="computation_mode != 'manually'"/>
-                            <div invisible="computation_mode != 'manually'">
+                            <div class="d-flex d-md-block justify-content-between align-items-baseline gap-1" invisible="computation_mode != 'manually'">
                                 <field name="remind_update_delay" class="oe_inline"/>
                                 days
                             </div>
