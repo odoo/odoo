@@ -78,7 +78,9 @@ TRANSLATED_ELEMENTS = {
     'abbr', 'b', 'bdi', 'bdo', 'br', 'cite', 'code', 'data', 'del', 'dfn', 'em',
     'font', 'i', 'ins', 'kbd', 'keygen', 'mark', 'math', 'meter', 'output',
     'progress', 'q', 'ruby', 's', 'samp', 'small', 'span', 'strong', 'sub',
-    'sup', 'time', 'u', 'var', 'wbr', 'text',
+    'sup', 'time', 'u', 'var', 'wbr',
+    # SVG
+    'tspan',
     # for `a`, see `is_translatable_link`
 }
 
@@ -193,6 +195,15 @@ def translate_format_string_expression(term, callback):
     if translated_value:
         return FORMAT_REGEX.sub(lambda g: expressions.get(g.group(0)[2:-2], 'None'), translated_value)
 
+
+def local_name(node):
+    """ Return the tag of ``node`` without its namespace (e.g. an SVG element
+        with a ``xmlns`` declaration), or ``None`` for a comment or a processing
+        instruction.
+    """
+    return etree.QName(node).localname if isinstance(node.tag, str) else None
+
+
 def translate_xml_node(node, callback, parse, serialize):
     """ Return the translation of the given XML/HTML node.
 
@@ -209,7 +220,7 @@ def translate_xml_node(node, callback, parse, serialize):
     def translatable(node):
         """ Return whether the given node can be translated as a whole. """
         return (
-            (node.tag in TRANSLATED_ELEMENTS or (node.tag == 'a' and is_translatable_link(node)))
+            (local_name(node) in TRANSLATED_ELEMENTS or (local_name(node) == 'a' and is_translatable_link(node)))
             and "o_not_translate_inline" not in node.attrib.get("class", "").split()
             # Nodes with directives are not translatable. Directives usually
             # start with `t-`, but this prefix is optional for `groups` (see
@@ -262,14 +273,21 @@ def translate_xml_node(node, callback, parse, serialize):
             # check for some text to translate at the given position
             if hastext(node, pos):
                 # move all translatable children nodes from the given position
-                # into a <div> element
-                div = etree.Element('div')
+                # into a <div> element, in the default namespace of the node
+                # (e.g. an SVG with a xmlns declaration), so that the term is
+                # serialized without namespace prefixes
+                namespace = etree.QName(node).namespace
+                if namespace:
+                    div = etree.Element(etree.QName(namespace, 'div'), nsmap={None: namespace})
+                else:
+                    div = etree.Element('div')
                 div.text = (node[pos-1].tail if pos else node.text) or ''
                 while pos < len(node) and translatable(node[pos]):
                     div.append(node[pos])
 
                 # translate the content of the <div> element as a whole
-                content = serialize(div)[5:-6]
+                content = serialize(div)
+                content = content[content.index('>') + 1:content.rindex('<')]
                 original = content.strip()
                 translated = callback(original)
                 if translated:
@@ -279,6 +297,9 @@ def translate_xml_node(node, callback, parse, serialize):
                     # change the tag to <span/> which is one of TRANSLATED_ELEMENTS
                     # so that 'result_elem' can be checked by translatable and hastext
                     result_elem.tag = 'span'
+                    if namespace:
+                        for elem in result_elem.iterdescendants(tag=etree.Element):
+                            elem.tag = etree.QName(namespace, elem.tag).text
                     if translatable(result_elem) and hastext(result_elem):
                         div = result_elem
                         if pos:
