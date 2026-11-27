@@ -327,20 +327,20 @@
                                 <group>
                                     <group string="Production Information" name="capacity">
                                         <label for="time_efficiency"/>
-                                        <div>
-                                            <field name="time_efficiency" class="oe_inline"/>%
+                                        <div class="o_row">
+                                            <field name="time_efficiency"/>%
                                         </div>
                                         <label for="oee_target"/>
-                                        <div>
-                                            <field name="oee_target" class="oe_inline"/>%
+                                        <div class="o_row">
+                                            <field name="oee_target"/>%
                                         </div>
                                         <field name="time_start" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}"/>
                                         <field name="time_stop" widget="float_time" options="{'unit': 'minutes', 'show_seconds': True}"/>
                                     </group>
                                     <group string="Costing Information" name="costing">
                                         <label for="costs_hour"/>
-                                        <div id="costs_hour">
-                                            <field name="costs_hour" class="oe_inline" widget="monetary"/>per workcenter
+                                        <div id="costs_hour" class="o_row">
+                                            <field name="costs_hour" widget="monetary"/>per workcenter
                                         </div>
                                     </group>
                                 </group>
