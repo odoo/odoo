@@ -161,19 +161,16 @@
 }
 
 .o_calendar_filter_color {
-    --o-calendar-filter-color-subtle: var(--o-colorlist-bg-subtle, color-mix(in srgb, var(--o-white) 55%, var(--o-calendar-filter-color)));
-    --o-calendar-filter-color-border: var(--o-colorlist-border, var(--o-calendar-filter-color-subtle));
+    --o-calendar-filter-color-checked: var(--o-colorlist-border, color-mix(in srgb, white 30%, var(--o-calendar-filter-color)));
 
-    &.form-check:hover .o_calendar_filter_input_bg:not(.no_filter_color) {
-        border-color: color-mix(in srgb, var(--o-black) 20%, var(--o-calendar-filter-color-border));
+    &.form-check:hover .o_calendar_filter_input_bg:not(.no_filter_color),
+    .o_calendar_filter_input_bg:not(.no_filter_color):checked {
+        border-color: var(--o-calendar-filter-color-checked);
     }
 
-    .o_calendar_filter_input_bg {
-        border-color: var(--o-calendar-filter-color-border);
-
-        &:checked {
-            --form-check-bg-image: var(--o-check-mark-black-image);
-            background-color: var(--o-calendar-filter-color-subtle);
-        }
+    .o_calendar_filter_input_bg:checked {
+        /* Black in both color schemes, unlike --o-check-mark-black-image */
+        --form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"), var(--gradient);
+        background-color: var(--o-calendar-filter-color-checked);
     }
 }
