@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.l10n_kr</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="peppol" position="after">
+                <block title="Korean e-Issuance" id="l10n_kr_edi_settings" invisible="country_code != 'KR'">
+                    <setting id="l10n_kr_edi_activate_setting"
+                             string="e-Tax Invoices &amp; Cash Receipts"
+                             help="Issue e-tax invoices, tax-exempt invoices and cash receipts, and send them to the National Tax Service through Barobill."
+                             invisible="module_l10n_kr_edi">
+                        <button string="Activate Barobill"
+                                type="object"
+                                name="action_l10n_kr_activate_edi"
+                                class="btn btn-primary mt-2"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>
