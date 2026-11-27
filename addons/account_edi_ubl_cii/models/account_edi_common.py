@@ -792,7 +792,7 @@ class AccountEdiCommon(models.AbstractModel):
         return attachments
 
     def _import_partner(self, company_id, name, phone, email, vat, *, routing_identifier=False, additional_identifiers=None, postal_address={}, **kwargs):
-        """ Retrieve the partner, if no matching partner is found, create it (only if he has a vat and a name) """
+        """ Retrieve the partner, if no matching partner is found, create it if name is available """
         logs = []
         domain = False
         if routing_identifier:
@@ -823,7 +823,7 @@ class AccountEdiCommon(models.AbstractModel):
             vat_mismatch = True
             partner = self.env['res.partner']
 
-        if not partner and name and vat:
+        if not partner and name:
             partner_vals = {'name': name, 'email': email, 'phone': phone, 'is_company': True}
             if routing_identifier:
                 partner_vals['routing_identifier'] = routing_identifier
