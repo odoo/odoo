@@ -70,6 +70,7 @@
         'views/snippets/s_carousel.xml',
         'views/snippets/s_carousel_intro.xml',
         'views/snippets/s_carousel_cards.xml',
+        'views/snippets/s_card_slider.xml',
         'views/snippets/s_alert.xml',
         'views/snippets/s_icon_list.xml',
         'views/snippets/s_motto.xml',

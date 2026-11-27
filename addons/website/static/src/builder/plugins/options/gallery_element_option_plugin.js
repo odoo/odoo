@@ -23,22 +23,25 @@ export class GalleryElementOption extends BaseOptionComponent {
     setup() {
         super.setup();
         this.state = useDomState((editingElement) => {
-            const carouselEl = editingElement.closest(".carousel");
-            if (!carouselEl) {
-                // Keep reordering enabled for galleries without a carousel.
+            const sliderEl = editingElement.closest(".carousel, .s_card_slider");
+            if (!sliderEl) {
+                // Keep reordering enabled for galleries without a slider.
                 return {
                     hasMultiItems: true,
                     isFirstItem: false,
                     isLastItem: false,
                 };
             }
-            const carouselItemEls = carouselEl.querySelectorAll(".carousel-item");
-            const carouselItemCount = carouselItemEls.length;
-            const currentItemEl = editingElement.closest(".carousel-item");
+            const itemSelector = sliderEl.matches(".s_card_slider")
+                ? ".s_card_slider_item"
+                : ".carousel-item";
+            const itemEls = sliderEl.querySelectorAll(itemSelector);
+            const itemCount = itemEls.length;
+            const currentItemEl = editingElement.closest(itemSelector);
             return {
-                hasMultiItems: carouselItemCount > 1,
-                isFirstItem: currentItemEl === carouselItemEls[0],
-                isLastItem: currentItemEl === carouselItemEls[carouselItemCount - 1],
+                hasMultiItems: itemCount > 1,
+                isFirstItem: currentItemEl === itemEls[0],
+                isLastItem: currentItemEl === itemEls[itemCount - 1],
             };
         });
     }
@@ -60,6 +63,8 @@ export class SetGalleryElementPositionAction extends BuilderAction {
     apply({ editingElement: activeItemEl, value: position }) {
         const optionName = activeItemEl.classList.contains("carousel-item")
             ? "Carousel"
+            : activeItemEl.classList.contains("s_card_slider_item")
+            ? "CardSlider"
             : "GalleryImageList";
 
         // Get the items to reorder.
