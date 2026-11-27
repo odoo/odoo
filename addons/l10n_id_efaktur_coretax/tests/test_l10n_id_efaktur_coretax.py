@@ -38,7 +38,9 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
         cls.non_luxury_tax = ChartTemplate.ref(f'account.{company_id}_tax_ST4')
         cls.stlg_tax = ChartTemplate.ref(f'account.{company_id}_tax_luxury_sales')
         cls.zero_tax = ChartTemplate.ref(f'account.{company_id}_tax_ST0')
+        cls.exempt_tax = ChartTemplate.ref(f'account.{company_id}_tax_ST2')
         cls.pemungut_ppn_tax = ChartTemplate.ref(f'account.{company_id}_tax_pemungut_ppn')
+        cls.pemungut_fp = ChartTemplate.ref(f'account.{company_id}_l10n_id_pemungut_ppn')
 
         path = "l10n_id_efaktur_coretax/tests/results/sample.xml"
         with tools.file_open(path, mode='rb') as test_file:
@@ -421,6 +423,27 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
         )
 
         self.assertXmlTreeEqual(result_tree, expected_tree)
+
+    def test_kode_transaksi(self):
+        """ Test computation of transaction code """
+        foreign_partner = self.env['res.partner'].create({'name': 'Foreign', 'country_id': self.env.ref('base.us').id})
+        self.partner_a.l10n_id_kode_transaksi = '03'
+        invoice = self._create_invoice_one_line(price_unit=100)
+        for tax, fiscal_position, partner, expected in [
+            (self.zero_tax, False, self.partner_a, '07'),
+            (self.exempt_tax, False, self.partner_a, '08'),
+            (self.non_luxury_tax, self.pemungut_fp, self.partner_a, '03'),
+            (self.non_luxury_tax, False, foreign_partner, '06'),
+            (self.luxury_tax, False, self.partner_a, '01'),
+            (self.non_luxury_tax, False, self.partner_a, '04'),
+            (self.pemungut_ppn_tax, False, self.partner_a, '03'),
+            (self.tax_incl, False, self.partner_b, '04'),
+        ]:
+            invoice.invoice_line_ids.tax_ids = tax
+            invoice.partner_id = partner
+            invoice.fiscal_position_id = fiscal_position
+
+            self.assertEqual(invoice.l10n_id_kode_transaksi, expected)
 
     def test_efaktur_xml_other_tax_base_per_tax_group(self):
         """ Test that OtherTaxBase is reduced to 11/12 of the tax base for non-luxury goods """
