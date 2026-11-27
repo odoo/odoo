@@ -1,0 +1,51 @@
+.s_card_slider_wrapper {
+    .s_card_slider {
+        --card-slider-inner-bleed: calc(50vw - 50cqw);
+        --card-slider-items-per-slide: 1;
+        --card-slider-items-gap: 16px;
+        --card-slider-item-width: calc((100% - var(--card-slider-items-gap) * (var(--card-slider-items-per-slide) - 1)) / var(--card-slider-items-per-slide)); /* (100% - gap * (n - 1)) / n */
+
+        @include o-carousel-arrows-variants();
+
+        container-type: inline-size;
+
+        .s_card_slider_arrows_wrapper {
+            display: var(--card-slider-arrows-wrapper-display, flex);
+        }
+
+        &.s_carousel_arrows_hidden .s_card_slider_arrows_wrapper {
+            --card-slider-arrows-wrapper-display: none;
+        }
+
+        .s_card_slider_inner {
+            gap: var(--card-slider-items-gap);
+            margin-inline: calc(-1 * var(--card-slider-inner-bleed));
+            padding-inline: var(--card-slider-inner-bleed);
+            scroll-snap-type: x mandatory;
+            scroll-padding-inline: var(--card-slider-inner-bleed);
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+        }
+
+        .s_card_slider_item {
+            width: var(--card-slider-item-width);
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        @for $i from 2 through 5 {
+            &.o_displayed_items_#{$i} {
+                @media (min-width: 1200px) { /* media-breakpoint-up(xl) */
+                    --card-slider-items-per-slide: #{$i};
+                }
+            }
+        }
+
+        /* Display 2 slides on tablet except when 1 is selected */
+        @media (min-width: 768px) and (max-width: 1199.98px) { /* media-breakpoint-between(md, xl) */
+            &[class*="o_displayed_items_"] {
+                --card-slider-items-per-slide: 2;
+            }
+        }
+    }
+}
