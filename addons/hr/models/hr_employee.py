@@ -253,6 +253,11 @@ class HrEmployee(models.Model):
     visa_expire = fields.Date('Visa Expiration Date', groups="hr.group_hr_user", tracking=True)
     work_permit_expiration_date = fields.Date('Work Permit Expiration Date', groups="hr.group_hr_user", tracking=True)
     has_work_permit = fields.Binary(string="Work Permit", groups="hr.group_hr_user")
+    show_visa_work_permit = fields.Boolean(
+        compute='_compute_show_visa_work_permit', groups="hr.group_hr_user",
+        help="Whether the visa and work permit of the employee are relevant: not when their nationality is "
+             "the country of their company. Shows the \"Visa & Work Permit\" section of the form and triggers "
+             "the reminder of the expiring work permit.")
     work_permit_scheduled_activity = fields.Boolean(default=False, groups="hr.group_hr_user")
     work_permit_name = fields.Char('work_permit_name', compute='_compute_work_permit_name', groups="hr.group_hr_user")
     certificate = fields.Selection(selection='_get_certificate_selection', string='Certificate Level', groups="hr.group_hr_user", tracking=True)
@@ -927,6 +932,13 @@ class HrEmployee(models.Model):
         else:
             for employee in self:
                 employee.is_subordinate = employee in subordinates
+
+    @api.depends('country_id', 'company_id.country_id')
+    def _compute_show_visa_work_permit(self):
+        for employee in self:
+            employee.show_visa_work_permit = (
+                not employee.country_id or employee.country_id != employee.company_id.country_id
+            )
 
     def _search_is_subordinate(self, operator, value):
         if operator != 'in':
@@ -1932,13 +1944,13 @@ class HrEmployee(models.Model):
                 ('contract_date_end', '<=', today + relativedelta(days=company.contract_expiration_notice_period)),
             ])
 
-            # Employees with work permits expiring soon
+            # Employees with work permits expiring soon, among those whose form shows the work permit
             employees_work_permit_expiring += self.env['hr.employee'].search([
                 ('company_id', '=', company.id),
                 ('work_permit_expiration_date', '!=', False),
                 ('work_permit_expiration_date', '>=', today),
                 ('work_permit_expiration_date', '<=', today + relativedelta(days=company.work_permit_expiration_notice_period)),
-            ])
+            ]).filtered('show_visa_work_permit')
 
         todo_type = self.env.ref('mail.mail_activity_data_todo')
 

@@ -940,6 +940,22 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual(employee.emergency_phone, '0456998877')
         self.assertEqual(employee.private_phone, '0456112233')
 
+    @freeze_time('2026-01-01')
+    def test_expiring_work_permit_skips_nationals(self):
+        """The work permit reminder follows the visibility of the "Visa & Work Permit"
+        section: no reminder for an employee of the company's nationality, whose form hides
+        the expiration date, but one when the nationality is foreign or not set."""
+        company = self.env['res.company'].create({'name': 'Belgian Company', 'country_id': self.env.ref('base.be').id})
+        employees = self.env['hr.employee'].create([{
+            'name': name, 'company_id': company.id, 'country_id': country_id,
+            'work_permit_expiration_date': date(2026, 1, 31),
+        } for name, country_id in [('Belgian', self.env.ref('base.be').id), ('French', self.env.ref('base.fr').id), ('Stateless', False)]])
+        self.assertEqual(employees.mapped('show_visa_work_permit'), [False, True, True])
+        self.env['hr.employee'].notify_expiring_contract_work_permit()
+        reminded = employees.filtered(
+            lambda e: e.activity_ids.filtered(lambda a: a.technical_usage == 'hr_expiring_work_permit'))
+        self.assertEqual(reminded.mapped('name'), ['French', 'Stateless'])
+
     @freeze_time('2025-12-01 09-00-00')
     def test_presence_state_groupby(self):
         present_user_a, present_user_b, absent_user = self.env['res.users'].create([
