@@ -714,6 +714,8 @@
             :pid : identifier of the partner signing the token
             :hide_header bool (optional) : hide the chatter header
             :display_rating bool (optional): render the chatter in its reviews layout (see `portal_rating`)
+            :load_when_visible bool (optional): load the chatter only when it is close to the viewport,
+                     instead of at page load (e.g. reviews at the bottom of a website page)
 
         NOTE: for standard portal flows, _get_page_view_values should be used to properly setup the template parameters
     -->
@@ -728,7 +730,8 @@
             t-att-data-res_id="object.id"
             t-att-data-pager_step="message_per_page or 10"
             t-att-data-allow_composer="'0' if disable_composer else '1'"
-            t-att-data-two_columns="'true' if two_columns else 'false'">
+            t-att-data-two_columns="'true' if two_columns else 'false'"
+            t-att-data-load_when_visible="load_when_visible and '1'">
         </div>
     </template>
 
