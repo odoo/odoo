@@ -1337,8 +1337,10 @@ class BaseModel(metaclass=MetaModel):
             if not field:
                 continue
 
+            normal_or_writeable = not field.inherited or self.has_field_access(field, 'write')
+
             # 2. look up default for non-company_dependent fields
-            if not field.company_dependent and name in ir_defaults:
+            if normal_or_writeable and not field.company_dependent and name in ir_defaults:
                 defaults[name] = ir_defaults[name]
                 continue
 
@@ -1348,12 +1350,12 @@ class BaseModel(metaclass=MetaModel):
                 continue
 
             # 4. look up fallback for company_dependent fields
-            if field.company_dependent and name in ir_defaults:
+            if normal_or_writeable and field.company_dependent and name in ir_defaults:
                 defaults[name] = ir_defaults[name]
                 continue
 
             # 5. delegate to parent model
-            if field.inherited and self.has_field_access(field, 'write'):
+            if normal_or_writeable and field.inherited:
                 field = field.related_field
                 parent_fields[field.model_name].append(field.name)
 
