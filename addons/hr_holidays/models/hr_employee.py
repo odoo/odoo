@@ -1029,19 +1029,22 @@ class HrEmployee(models.Model):
         :rtype: Intervals
         """
         adjusted_leaves = Intervals([])
-        for (start, stop, leave) in leave_intervals:
+        for (start, stop, leaves) in leave_intervals:
             tz = start.tzinfo
-            holiday = leave.holiday_id
-            leave_start = start
-            leave_stop = stop
-            if holiday and holiday.work_entry_type_request_unit == 'half_day':
-                leave_start = datetime.combine(start.date(), time(12) if holiday.request_duration == 'pm' else time.min, tz)
-                if holiday.request_duration == 'am':
-                    leave_stop = datetime.combine(stop.date(), time(12), tz)
-                else:
-                    leave_stop = datetime.combine(stop.date() + timedelta(days=1), time.min, tz)
-            elif holiday and holiday.work_entry_type_request_unit == 'day':
-                leave_start = datetime.combine(start.date(), time.min, tz)
-                leave_stop = datetime.combine(stop.date() + timedelta(days=1), time.min, tz)
-            adjusted_leaves |= Intervals([(leave_start, leave_stop, leave)])
+            # overlapping leaves share one interval: adjust each on its own dates
+            for leave in leaves:
+                holiday = leave.holiday_id
+                leave_start = max(start, leave.date_from.astimezone(tz))
+                leave_stop = min(stop, leave.date_to.astimezone(tz))
+
+                if holiday and holiday.work_entry_type_request_unit == 'half_day':
+                    leave_start = datetime.combine(leave_start.date(), time(12) if holiday.request_duration == 'pm' else time.min, tz)
+                    if holiday.request_duration == 'am':
+                        leave_stop = datetime.combine(leave_stop.date(), time(12), tz)
+                    else:
+                        leave_stop = datetime.combine(leave_stop.date() + timedelta(days=1), time.min, tz)
+                elif holiday and holiday.work_entry_type_request_unit == 'day':
+                    leave_start = datetime.combine(leave_start.date(), time.min, tz)
+                    leave_stop = datetime.combine(leave_stop.date() + timedelta(days=1), time.min, tz)
+                adjusted_leaves |= Intervals([(leave_start, leave_stop, leave)])
         return adjusted_leaves
