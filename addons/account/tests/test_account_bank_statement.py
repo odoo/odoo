@@ -1473,3 +1473,14 @@ class TestAccountBankStatementLine(AccountTestInvoicingCommon):
 
         transaction = self.create_bank_transaction(1, '2020-01-10', journal=self.bank_journal_1)
         assert transaction.date == transaction.move_id.date == fields.Date.from_string('2020-01-10')
+
+    def test_statement_line_synchronize_empty_liquidity_lines(self):
+        statement_line = self.create_bank_transaction(100.0, '2019-01-01', journal=self.bank_journal_1)
+        statement_line.move_id.button_draft()
+        statement_line.move_id.with_context(skip_account_move_synchronization=True).line_ids.unlink()
+        self.assertFalse(statement_line.move_id.line_ids)
+        statement_line.write({'payment_ref': 'updated'})
+        self.assertRecordValues(statement_line.move_id.line_ids, [
+            {'name': 'updated', 'account_id': self.bank_journal_1.default_account_id.id, 'debit': 100.0, 'credit': 0.0},
+            {'name': 'updated', 'account_id': self.bank_journal_1.suspense_account_id.id, 'debit': 0.0, 'credit': 100.0},
+        ])
