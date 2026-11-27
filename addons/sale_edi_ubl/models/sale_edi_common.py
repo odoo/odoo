@@ -108,11 +108,8 @@ class SaleEdiCommon(models.AbstractModel):
         found and log details related to partner."""
         partner, logs = super()._import_partner(company_id, name, phone, email, vat, **kwargs)
         if not partner:
-            partner_detaits_str = self._get_partner_detail_str(name, phone, email, vat)
-            if not vat:
-                logs.append(_("Insufficient details to extract Customer: { %s }", partner_detaits_str))
-            else:
-                logs.append(_("Could not retrive Customer with Details: { %s }", partner_detaits_str))
+            partner_details_str = self._get_partner_detail_str(name, phone, email, vat)
+            logs.append(_("Insufficient details to extract Customer: { %s }", partner_details_str))
 
         return partner, logs
 

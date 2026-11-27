@@ -560,7 +560,7 @@ class AccountEdiCommon(models.AbstractModel):
         return attachments
 
     def _import_partner(self, company_id, name, phone, email, vat, country_code=False, peppol_eas=False, peppol_endpoint=False, street=False, street2=False, city=False, zip_code=False):
-        """ Retrieve the partner, if no matching partner is found, create it (only if he has a vat and a name) """
+        """ Retrieve the partner, if no matching partner is found, create it if name is available"""
         logs = []
         if peppol_eas and peppol_endpoint:
             domain = [('peppol_eas', '=', peppol_eas), ('peppol_endpoint', '=', peppol_endpoint)]
@@ -569,7 +569,7 @@ class AccountEdiCommon(models.AbstractModel):
         partner = self.env['res.partner'] \
             .with_company(company_id) \
             ._retrieve_partner(name=name, phone=phone, email=email, vat=vat, domain=domain)
-        if not partner and name and vat:
+        if not partner and name:
             partner_vals = {'name': name, 'email': email, 'phone': phone, 'street': street, 'street2': street2,
                             'zip': zip_code, 'city': city, 'is_company': True}
             if peppol_eas and peppol_endpoint:
@@ -581,7 +581,7 @@ class AccountEdiCommon(models.AbstractModel):
             if country:
                 partner_vals['country_id'] = country.id
             partner = self.env['res.partner'].create(partner_vals)
-            if vat and self.env['res.partner']._run_vat_test(vat, country, partner.is_company):
+            if vat and self.env['res.partner']._run_vat_test(vat, country):
                 partner.vat = vat
             logs.append(_("Could not retrieve a partner corresponding to '%s'. A new partner was created.", name))
         return partner, logs
