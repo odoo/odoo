@@ -1,20 +1,56 @@
 import { CreatePollOptionDialog } from "@mail/core/common/create_poll_option_dialog";
 
-import { Component, proxy, signal, types, useProps } from "@odoo/owl";
+import { Component, computed, proxy, signal, types, useOnChange, useProps } from "@odoo/owl";
 
+import { useDateTimePicker } from "@web/core/datetime/datetime_picker_hook";
 import { Dialog } from "@web/core/dialog/dialog";
+import { CheckboxItem } from "@web/core/dropdown/checkbox_item";
+import { Dropdown } from "@web/core/dropdown/dropdown";
 import { EmojiPicker } from "@web/core/emoji_picker/emoji_picker";
+import { serializeDateTime, toLocaleDateTimeString } from "@web/core/l10n/dates";
+import { localization } from "@web/core/l10n/localization";
+import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { uniqueId } from "@web/core/utils/functions";
 import { useAutofocus, useService } from "@web/core/utils/hooks";
 import { useSortable } from "@web/core/utils/sortable_owl";
 
+const { DateTime } = luxon;
+
+const DURATION_OPTIONS = [
+    { value: "10", label: _t("10 minutes") },
+    { value: "60", label: _t("1 hour") },
+    { value: "240", label: _t("4 hours") },
+    { value: "480", label: _t("8 hours") },
+    { value: "1440", label: _t("24 hours") },
+    { value: "4320", label: _t("3 days") },
+    { value: "10080", label: _t("1 week") },
+    { value: "20160", label: _t("2 weeks") },
+    { value: "custom", label: _t("Custom") },
+];
+
 export class CreatePollDialog extends Component {
     static template = "mail.CreatePollDialog";
-    static components = { Dialog, EmojiPicker, CreatePollOptionDialog };
+    static components = {
+        CheckboxItem,
+        CreatePollOptionDialog,
+        Dialog,
+        Dropdown,
+        EmojiPicker,
+    };
 
+    durationId = uniqueId("o-mail-CreatePollDialog-duration-");
+    durationOptions = DURATION_OPTIONS;
+    endDtLabelRef = signal.ref();
+    endDtRef = signal.ref();
     optionsRef = signal.ref();
     questionRef = signal.ref();
+    durationLabel = computed(
+        () => DURATION_OPTIONS.find(({ value }) => value === this.state.duration).label
+    );
+    endDtLabel = computed(() => toLocaleDateTimeString(this.state.customEndDt));
+    isCustomDuration = computed(() => this.state.duration === "custom");
+    showEndDtLabel = computed(() => !this.state.editingEndDt && this.state.customEndDt);
 
     setup() {
         super.setup(...arguments);
@@ -26,7 +62,11 @@ export class CreatePollDialog extends Component {
         useAutofocus({ ref: this.questionRef, mobile: true });
         this.state = proxy({
             allowMultipleOptions: false,
+            // Undefined until "Custom" is first selected, false once cleared.
+            customEndDt: undefined,
             duration: "10",
+            editingEndDt: false,
+            endDtError: false,
             options: [this.makeOption(), this.makeOption()],
             question: "",
             submitted: false,
@@ -39,6 +79,30 @@ export class CreatePollDialog extends Component {
             onDrop: ({ element, previous }) =>
                 this.moveOption(element.dataset.optionId, previous?.dataset.optionId),
         });
+        const getPickerProps = () => ({
+            minDate: "today",
+            rounding: 1,
+            type: "datetime",
+            value: this.state.customEndDt,
+        });
+        this.endDtPicker = useDateTimePicker({
+            inputRefs: [this.endDtRef],
+            format: localization.dateTimeFormat.replace(":ss", ""),
+            onChange: (value) => {
+                this.state.customEndDt = value;
+                this.state.endDtError = this.getEndDtError(value);
+            },
+            onClose: () => {
+                this.state.editingEndDt = document.activeElement === this.endDtRef();
+            },
+            get pickerProps() {
+                return getPickerProps();
+            },
+        });
+        useOnChange(
+            () => [this.endDtLabelRef()],
+            (labelEl) => labelEl && this.endDtPicker.open(0)
+        );
     }
 
     makeOption(values = {}) {
@@ -62,6 +126,17 @@ export class CreatePollDialog extends Component {
         options.splice(index, 0, option);
     }
 
+    /**
+     * @param {luxon.DateTime|false} endDt
+     * @returns {false | "missing" | "past"}
+     */
+    getEndDtError(endDt) {
+        if (!endDt) {
+            return this.state.submitted && "missing";
+        }
+        return endDt > DateTime.now() ? false : "past";
+    }
+
     onClickAddOption() {
         this.state.options.push(this.makeOption({ isUserAdded: true }));
     }
@@ -72,7 +147,9 @@ export class CreatePollDialog extends Component {
 
     async onClickSubmit() {
         this.state.submitted = true;
-        if (this.optionsMissing || this.questionMissing) {
+        const isCustom = this.isCustomDuration();
+        this.state.endDtError = isCustom && this.getEndDtError(this.state.customEndDt);
+        if (this.optionsMissing || this.questionMissing || this.state.endDtError) {
             return;
         }
         await rpc("/mail/poll/create", {
@@ -80,12 +157,26 @@ export class CreatePollDialog extends Component {
             options: this.state.options
                 .map(({ emoji, label }) => ({ emoji, label: label.trim() }))
                 .filter(({ label }) => label),
-            duration: parseInt(this.state.duration),
+            duration: isCustom ? undefined : parseInt(this.state.duration),
+            end_dt: isCustom ? serializeDateTime(this.state.customEndDt) : undefined,
             question: this.state.question,
             thread_id: this.props.thread.id,
             thread_model: this.props.thread.model,
         });
         this.props.close();
+    }
+
+    /** @param {string} value */
+    onSelectDuration(value) {
+        this.state.duration = value;
+        if (value === "custom" && this.state.customEndDt === undefined) {
+            // Default to one hour from now, rounded up to 5 minutes.
+            const now = DateTime.now();
+            this.state.customEndDt = now
+                .plus({ hours: 1 })
+                .set({ minutes: Math.ceil(now.minute / 5) * 5, seconds: 0, milliseconds: 0 });
+        }
+        this.state.endDtError = value === "custom" && this.getEndDtError(this.state.customEndDt);
     }
 
     get optionsMissing() {
