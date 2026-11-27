@@ -5581,13 +5581,22 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         """A consumption issue should not be triggered for components that are not compatible with the produced variant."""
         # Case 1: Product variant = red
         self.product_4.product_template_attribute_value_ids = self.color_attribute.template_value_ids[0]
-        # First BoM line applies only to Blue variant
-        self.bom_1.bom_line_ids[0].bom_product_template_attribute_value_ids = self.color_attribute.template_value_ids[1]
+        kit = self.env['product.product'].create({'name': 'Kit'})
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': self.product_3.id})],
+        })
+        # BoM shared by all variants, its first line and the kit line apply only to Blue variant
+        self.bom_1.product_id = False
+        self.bom_1.bom_line_ids = [Command.create({'product_id': kit.id})]
+        blue_lines = self.bom_1.bom_line_ids.filtered(lambda line: line.product_id in (self.product_2 | kit))
+        blue_lines.bom_product_template_attribute_value_ids = self.color_attribute.template_value_ids[1]
         mo = self.env['mrp.production'].create({
             'bom_id': self.bom_1.id,
         })
-        # The BoM contains 2 lines but only 1 raw move should be created
-        self.assertEqual(len(self.bom_1.bom_line_ids), 2)
+        # The BoM contains 3 lines but only 1 raw move should be created
+        self.assertEqual(len(self.bom_1.bom_line_ids), 3)
         self.assertEqual(len(mo.move_raw_ids), 1)
         mo.action_confirm()
         mo.button_mark_done()
@@ -5597,7 +5606,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         mo_2 = self.env['mrp.production'].create({
             'bom_id': self.bom_1.id,
         })
-        self.assertEqual(len(mo_2.move_raw_ids), 2)
+        self.assertEqual(len(mo_2.move_raw_ids), 3)
         mo_2.move_raw_ids[0].unlink()  # Remove one component to simulate missing consumption
         mo_2.action_confirm()
         action = mo_2.button_mark_done()
