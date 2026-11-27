@@ -54,6 +54,13 @@ export class PortalChatterService {
             return root.mount(shadow);
         });
         const thread = this.store["mail.thread"].insert({ model: props.resModel, id: props.resId });
+        const skeletonEl = chatterEl.querySelector(".o_portal_chatter_skeleton");
+        if (skeletonEl) {
+            thread.isLoadedPromise.then(() =>
+                // Owl renders the messages in the next animation frame.
+                requestAnimationFrame(() => requestAnimationFrame(() => skeletonEl.remove()))
+            );
+        }
         Object.assign(thread, {
             access_token: chatterEl.getAttribute("data-token"),
             hash: chatterEl.getAttribute("data-hash"),

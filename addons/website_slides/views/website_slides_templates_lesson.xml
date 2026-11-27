@@ -370,7 +370,9 @@
                     object="slide"
                     hide_header="True"
                     disable_composer="not (slide.channel_id.can_comment and slide.channel_id.allow_comment)"
-                    display_rating="False"/>
+                    display_rating="False"
+                    load_when_visible="True"
+                    message_count="slide.comments_count"/>
             </div>
             <div role="tabpanel" class="tab-pane fade" groups="base.group_user" id="statistic" t-att-slide-url="slide.website_absolute_url">
                 <div class="row">
