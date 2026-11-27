@@ -208,10 +208,17 @@ export class SwitchCompanyMenu extends Component {
             isAvailable: () => this.companySelector.hasSelectionChanged,
         });
 
+<<<<<<< 8459f3cab2dd086f65a89813cc9dae128788750d
         useCommand(_t("Switch Company"), () => this.dropdown.open(), { hotkey: "alt+shift+u" });
         useBus(userBus, "ACTIVE_COMPANIES_CHANGED", () => {
             this.companySelector.reset();
         });
+||||||| 99f7ef534461346e7886120888e6bb99e2135cf4
+        useCommand(_t("Switch Company"), () => this.dropdown.open(), { hotkey: "alt+shift+u" });
+=======
+        this.togglerRef = useRef("togglerRef");
+        useCommand(_t("Switch Company"), () => this.dropdown.open());
+>>>>>>> 0027a1c326cba6573edea3932cdbe20fa31b4518
 
         this.containerRef = useChildRef();
         this.navigationOptions = {
