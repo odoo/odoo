@@ -1445,6 +1445,36 @@ class TestReports(TestReportsCommon):
         self.assertEqual(len(lines), 1)
         self.assertEqual(lines[0]['move_out']['id'], move_pick.id)
 
+    def test_allocation_cancel_need(self):
+        """ Cancelling a need unallocates it: the incoming move allocated to it goes back to the
+        receipt's destination instead of the location for allocation, and is merged back into the
+        move it was split from at allocation."""
+        allocation_location = self.env['stock.location'].create({
+            'name': 'Allocation',
+            'location_id': self.stock_location.id,
+        })
+        self.picking_type_in.allocated_location_id = allocation_location
+        delivery, receipt = self.env['stock.picking'].create([{
+            'picking_type_id': picking_type.id,
+            'move_ids': [Command.create({
+                'product_id': self.product.id,
+                'product_uom_qty': qty,
+            })],
+        } for picking_type, qty in ((self.picking_type_out, 4), (self.picking_type_in, 10))])
+        (delivery | receipt).action_confirm()
+        self.allocation_report.action_assign(receipt.move_ids.ids, delivery.move_ids.ids, 4)
+        self.assertRecordValues(receipt.move_ids, [
+            {'product_uom_qty': 4, 'location_dest_id': allocation_location.id},
+            {'product_uom_qty': 6, 'location_dest_id': self.stock_location.id},
+        ])
+        self.assertEqual(delivery.move_ids.move_orig_ids.move_line_ids.location_dest_id, allocation_location)
+
+        delivery.action_cancel()
+        self.assertRecordValues(receipt.move_ids, [{
+            'product_uom_qty': 10, 'location_dest_id': self.stock_location.id, 'move_dest_ids': [],
+        }])
+        self.assertEqual(receipt.move_ids.move_line_ids.location_dest_id, self.stock_location)
+
     def test_allocation_report_mixed_uom(self):
         """ Ensure allocation works no matter the UoM used by the in and out moves."""
         uom_units_id = self.ref('uom.product_uom_unit')
@@ -1805,6 +1835,11 @@ class TestReports(TestReportsCommon):
         incoming_qty = 4
         outgoing_qty = 10
         qty_in_stock = outgoing_qty - incoming_qty
+        allocation_location = self.env['stock.location'].create({
+            'name': 'Allocation',
+            'location_id': self.stock_location.id,
+        })
+        self.picking_type_in.allocated_location_id = allocation_location
         self.env['stock.quant'].with_context(inventory_mode=True).create({
             'product_id': self.product.id,
             'location_id': self.stock_location.id,
@@ -1842,6 +1877,7 @@ class TestReports(TestReportsCommon):
         self.assertEqual(len(delivery.move_ids), 2, "Delivery moves should have split into assigned + not assigned")
         self.assertEqual(len(delivery.move_ids.mapped('move_orig_ids')), 1, "Only 1 delivery + 1 receipt move should be assigned")
         self.assertEqual(len(receipt.move_ids.mapped('move_dest_ids')), 1, "Receipt move should remain unsplit")
+        self.assertEqual(receipt.move_ids.move_line_ids.location_dest_id, allocation_location)
 
         # check that assigned (MTO) move is correctly created
         self.assertEqual(len(mto_move), 1, "Only 1 delivery move should be MTO")
@@ -1862,6 +1898,8 @@ class TestReports(TestReportsCommon):
         self.assertEqual(delivery.move_ids.product_uom_qty, outgoing_qty, "Move quantities should be unchanged")
         self.assertEqual(delivery.move_ids.procure_method, 'make_to_stock', "Procure method not correctly reset")
         self.assertEqual(delivery.move_ids.state, 'partially_available', "Move state not correctly reset (to non-MTO state)")
+        self.assertEqual(receipt.move_ids.location_dest_id, self.stock_location)
+        self.assertEqual(receipt.move_ids.move_line_ids.location_dest_id, self.stock_location)
 
     def test_report_reception_6_backorders(self):
         """ Check the complicated use case with backorder when:

@@ -2307,10 +2307,22 @@ Please change the quantity done or the rounding precision in your settings.""",
         if not self.env.context.get('skip_cancel_activity'):
             # log an activity on the non-cancelled origin to warn the user that some actions might be required
             moves_to_cancel._log_cancel_activity()
+
+        allocated_in_moves = moves_to_cancel.move_orig_ids.filtered(
+            lambda m: m.state not in ('done', 'cancel')
+            and m.picking_type_id.allocated_location_id
+            and m.location_dest_id._child_of(m.picking_type_id.allocated_location_id)
+        )
         moves_to_cancel.write({
             'move_orig_ids': [(5, 0, 0)],
             'procure_method': 'make_to_stock',
         })
+        freed_in_moves = allocated_in_moves.filtered(lambda m: not m.move_dest_ids)
+        self.env['stock.allocation.report']._reset_allocated_location(freed_in_moves)
+        # Merge them back into the moves they were split from when allocated.
+        for picking, in_moves in freed_in_moves.grouped('picking_id').items():
+            free_moves = picking.move_ids.filtered(lambda m: not m.move_dest_ids)
+            in_moves._merge_moves(merge_into=free_moves).move_line_ids._merge_lines()
         return True
 
     def _log_cancel_activity(self):

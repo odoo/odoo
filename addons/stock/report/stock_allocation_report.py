@@ -440,9 +440,13 @@ class StockAllocationReport(models.AbstractModel):
             out_move._get_source_document()._remove_reference(in_ref)
         out_move._break_mto_link(in_move)
         if allocated_location and in_move.state != 'done':
-            # Reset in move's destination location to the default one.
+            self._reset_allocated_location(in_move)
+
+    def _reset_allocated_location(self, in_moves):
+        for in_move in in_moves:
             default_dest_location = in_move.picking_id.location_dest_id or in_move.picking_type_id.default_location_dest_id
             in_move.location_dest_id = default_dest_location
+            in_move.move_line_ids.location_dest_id = default_dest_location
 
     def _convert_move_quantity(self, move):
         """ Converts the move's UoM into its product's UoM if needed and returns
