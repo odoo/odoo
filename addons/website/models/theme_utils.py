@@ -17,7 +17,6 @@ class ThemeUtils(models.AbstractModel):
 
     _theme_model_names = OrderedDict([
         ('ir.ui.view', 'theme.ir.ui.view'),
-        ('ir.asset', 'theme.ir.asset'),
         ('ir.attachment', 'theme.ir.attachment'),
     ])
     _theme_translated_fields = {
@@ -131,19 +130,15 @@ class ThemeUtils(models.AbstractModel):
         self._set_page_option("header_overlay", False)
 
     def _toggle_asset(self, key, active):
-        ThemeIrAsset = self.env['theme.ir.asset'].sudo().with_context(active_test=False)
-        obj = ThemeIrAsset.search([('key', '=', key)])
-        if obj:
-            obj = obj.copy_ids.filtered(lambda x: x.website_id == self.env.website)
-        else:
-            Asset = self.env['ir.asset'].sudo().with_context(active_test=False)
-            obj = Asset.search([('key', '=', key)], limit=1)
-            has_specific = obj.key and Asset.search_count([
-                ('key', '=', obj.key),
-                ('website_id', '=', self.env.website.id)
-            ]) >= 1
-            if not has_specific and active == obj.active:
-                return
+        Asset = self.env['ir.asset']
+        obj = Asset.search([('key', '=', key), ('active', 'in', [True, False])], limit=1)
+        has_specific = obj.key and Asset.search_count([
+            ('key', '=', obj.key),
+            ('website_id', '=', self.env.website.id),
+            ('active', 'in', [True, False]),
+        ]) >= 1
+        if not has_specific and active == obj.active:
+            return
         obj.write({'active': active})
 
     def _toggle_view(self, xml_id, active):
@@ -269,6 +264,7 @@ class ThemeUtils(models.AbstractModel):
                 if not rec_data:
                     _logger.info('Record queued: %s', rec.display_name)
                     continue
+                rec_data['theme_id'] = theme.id
 
                 find = rec.with_context(active_test=False).mapped('copy_ids').filtered(lambda m: m.website_id == website)
 
@@ -364,13 +360,9 @@ class ThemeUtils(models.AbstractModel):
             Remove orphan models of type ``model_name`` from the theme ``theme`` and
             for the website ``website``.
 
-            We need to compute it this way because if the upgrade (or deletion) of a theme module
-            removes a model template, then in the model itself the variable
-            ``theme_template_id`` will be set to NULL and the reference to the theme being removed
-            will be lost. However we do want the ophan to be deleted from the website when
-            we upgrade or delete the theme from the website.
-
-            TODO in master: add a field ``theme_id`` on the models to more cleanly compute orphans.
+            When the upgrade (or deletion) of a theme module removes a model template, its
+            copies lose their ``theme_template_id`` but keep their ``theme_id``, which is how
+            the orphans of the theme are found.
 
             :param theme: theme ``ir.module.module`` whose orphans are removed
             :param model_name: string with the technical name of the model to cleanup
@@ -387,7 +379,7 @@ class ThemeUtils(models.AbstractModel):
         # use active_test to also unlink archived models
         # and use 'force_delete' to also unlink inherited models
         orphans = model_sudo.with_context(active_test=False, force_delete=True).search([
-            ('key', '=like', theme.name + '.%'),
+            ('theme_id', '=', theme.id),
             ('website_id', '=', website.id),
             ('theme_template_id', '=', False),
         ])
