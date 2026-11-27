@@ -1,4 +1,4 @@
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, MissingError
 from odoo.tests import common, new_test_user, tagged
 
 
@@ -175,3 +175,50 @@ class TestThemeApply(common.TransactionCase):
         asset.unlink()
 
         self.assertFalse(asset_copy.exists())
+
+    def test_theme_images_only_apply_to_their_websites(self):
+        image = self.env['ir.attachment']._load_records([{
+            'xml_id': 'test_theme.test_image',
+            'values': {
+                'name': 'Test Theme Image',
+                'key': 'website.test_theme_image',
+                'url': '/test_theme/static/src/img/test.webp',
+            },
+        }])
+        self.assertRecordValues(image, [{
+            'theme_id': self.theme.id,
+            'type': 'url',
+            'public': True,
+            'res_model': 'ir.ui.view',
+        }])
+        other_theme = self.env['ir.module.module'].create({
+            'name': 'test_other_theme',
+            'state': 'installed',
+            'category_id': self.env.ref('base.module_category_theme').id,
+        })
+        other_website = self.env['website'].create({'name': 'Other Website', 'theme_id': other_theme.id})
+        self.website.theme_id = self.theme
+
+        IrBinary = self.env['ir.binary']
+        self.assertEqual(IrBinary.with_context(website_id=self.website.id)._find_record(xmlid='website.test_theme_image'), image)
+        with self.assertRaises(MissingError):
+            IrBinary.with_context(website_id=other_website.id)._find_record(xmlid='website.test_theme_image')
+
+    def test_attachment_key_does_not_replace_an_image_on_themed_websites(self):
+        image = self.env['ir.attachment']._load_records([{
+            'xml_id': 'website.test_generic_image',
+            'values': {'name': 'Generic Image', 'type': 'url', 'url': '/web/static/img/placeholder.png', 'public': True},
+        }])
+        # Any attachment with the image's xmlid as key, but neither the
+        # website's own nor its theme's
+        self.env['ir.attachment'].create({
+            'name': 'Other image with same key',
+            'key': 'website.test_generic_image',
+            'type': 'url',
+            'url': '/web/static/img/logo.png',
+            'public': True,
+        })
+        self.website.theme_id = self.theme
+
+        IrBinary = self.env['ir.binary'].with_user(self.env.ref('base.public_user')).with_context(website_id=self.website.id)
+        self.assertEqual(IrBinary._find_record(xmlid='website.test_generic_image'), image)
