@@ -382,7 +382,7 @@ class PosSession(models.Model):
     def get_session_orders(self):
         return self.env['pos.order'].search([
             ('session_id', '=', self.id),
-            '|', ('preset_time', '=', False), ('preset_time', '<=', fields.Datetime.now())
+            '|', '|', ('state', '!=', 'draft'), ('preset_time', '=', False), ('preset_time', '<=', fields.Datetime.now())
         ])
 
     def action_pos_session_closing_control(self, balancing_account=False, amount_to_balance=0, bank_payment_method_diffs=None):
