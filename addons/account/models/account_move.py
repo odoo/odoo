@@ -1815,9 +1815,18 @@ class AccountMove(models.Model):
         non_deductible_lines_base_total_currency = 0.0
         non_deductible_lines = []
         for line in non_deductible_product_lines:
+<<<<<<< 18e5fb8921889b406f1d8d2e10bfaaf5e4ac47f7
             percentage = 1 - line.deductible_percentage
             non_deductible_subtotal = line.currency_id.round(line.price_subtotal * percentage)
             non_deductible_base_currency = line.company_currency_id.round(sign * non_deductible_subtotal / rate) if rate else 0.0
+||||||| 98f868514ad16e961bbfa4eb8382409b1eb876a2
+            percentage = 1 - line.deductible_amount / 100
+            non_deductible_subtotal = line.currency_id.round(line.price_subtotal * percentage)
+            non_deductible_base_currency = line.company_currency_id.round(sign * non_deductible_subtotal / rate) if rate else 0.0
+=======
+            percentage = 1 - line.deductible_amount / 100
+            non_deductible_base_currency = line.currency_id.round(sign * line.price_subtotal * percentage)
+>>>>>>> 89bd3bd750c91be4ab3d3e84583051dd9975c525
             non_deductible_lines_base_total_currency += non_deductible_base_currency
 
             non_deductible_lines += [
@@ -1830,6 +1839,7 @@ class AccountMove(models.Model):
                     special_type='non_deductible',
                     tax_ids=line.tax_ids.filtered(lambda tax: tax.amount_type != 'fixed'),
                     currency_id=self.currency_id,
+                    rate=rate,
                 )
             ]
         non_deductible_lines += [
@@ -1841,6 +1851,7 @@ class AccountMove(models.Model):
                 special_mode='total_excluded',
                 special_type=False,
                 currency_id=self.currency_id,
+                rate=rate,
             )
         ]
         return non_deductible_lines
@@ -3610,10 +3621,21 @@ class AccountMove(models.Model):
                 if float_compare(line.deductible_percentage, 1, precision_digits=4) == 0:
                     continue
 
+<<<<<<< 18e5fb8921889b406f1d8d2e10bfaaf5e4ac47f7
                 percentage = (1 - line.deductible_percentage)
                 non_deductible_subtotal = line.currency_id.round(line.price_subtotal * percentage)
                 non_deductible_base = line.currency_id.round(sign * non_deductible_subtotal)
                 non_deductible_base_currency = line.company_currency_id.round(sign * non_deductible_subtotal / rate) if rate else 0.0
+||||||| 98f868514ad16e961bbfa4eb8382409b1eb876a2
+                percentage = (1 - line.deductible_amount / 100)
+                non_deductible_subtotal = line.currency_id.round(line.price_subtotal * percentage)
+                non_deductible_base = line.currency_id.round(sign * non_deductible_subtotal)
+                non_deductible_base_currency = line.company_currency_id.round(sign * non_deductible_subtotal / rate) if rate else 0.0
+=======
+                percentage = (1 - line.deductible_amount / 100)
+                non_deductible_base_currency = line.currency_id.round(sign * line.price_subtotal * percentage)
+                non_deductible_base = line.company_currency_id.round(non_deductible_base_currency / rate) if rate else 0.0
+>>>>>>> 89bd3bd750c91be4ab3d3e84583051dd9975c525
                 non_deductible_base_total += non_deductible_base
                 non_deductible_base_currency_total += non_deductible_base_currency
 
