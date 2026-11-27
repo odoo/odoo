@@ -9,11 +9,11 @@
 
 <!-- Industry image showcase (DescriptionScreen, desktop only) -->
 <t t-name="website.Configurator.IndustryImageShowcase">
-    <div class="o_configurator_industry_showcase pe-none overflow-visible d-none d-lg-block" aria-hidden="true">
+    <div class="o_configurator_industry_showcase pe-none overflow-visible d-none d-xl-block" aria-hidden="true">
         <div class="d-flex align-items-start justify-content-center gap-4 w-100"
              style="transform:translateY(50%)">
 
-            <div class="flex-shrink-0" style="width:8vw">
+            <div class="flex-shrink-0" style="width:16cqw">
                 <t t-if="this.previewImages[0]">
                     <div class="o_configurator_showcase_item o_configurator_showcase_slot_0">
                         <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[0].url"/>
@@ -21,13 +21,13 @@
                 </t>
             </div>
 
-            <div class="d-flex flex-column align-items-end gap-4 mt-3 flex-shrink-0" style="width:8vw">
+            <div class="d-flex flex-column align-items-end gap-4 mt-3 flex-shrink-0" style="width:16cqw">
                 <t t-if="this.previewImages[1]">
                     <div class="o_configurator_showcase_item o_configurator_showcase_slot_1">
                         <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[1].url"/>
                     </div>
                 </t>
-                <div class="flex-shrink-0" style="width:17vw">
+                <div class="flex-shrink-0" style="width:34cqw">
                     <t t-if="this.previewImages[6]">
                         <div class="o_configurator_showcase_item o_configurator_showcase_slot_6">
                             <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages[6].url"/>
@@ -39,7 +39,7 @@
             <!-- Col 3: main stack + absolute overlay -->
             <div class="d-flex align-items-center flex-column gap-4 flex-shrink-0 position-relative">
 
-                <div class="flex-shrink-0" style="width:12vw">
+                <div class="flex-shrink-0" style="width:24cqw">
                     <t t-if="this.previewImages[2]">
                         <div class="o_configurator_showcase_item o_configurator_showcase_slot_2">
                             <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages[2].url"/>
@@ -47,7 +47,7 @@
                     </t>
                 </div>
 
-                <div class="flex-shrink-0" style="width:8vw">
+                <div class="flex-shrink-0" style="width:16cqw">
                     <t t-if="this.previewImages[3]">
                         <div class="o_configurator_showcase_item o_configurator_showcase_slot_3">
                             <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[3].url"/>
@@ -58,7 +58,7 @@
                 <!-- absolute overlay above col-3 (slots 4 & 5) -->
                 <div class="position-absolute bottom-100 end-0 d-flex align-items-end gap-4 gap-xxl-5 mb-4">
 
-                    <div class="flex-shrink-0 mb-3 mb-xxl-4 me-xxl-4" style="width:15vw">
+                    <div class="flex-shrink-0 mb-3 mb-xxl-4 me-xxl-4" style="width:30cqw">
                         <t t-if="this.previewImages[4]">
                             <div class="o_configurator_showcase_item o_configurator_showcase_slot_4">
                                 <img class="o_configurator_showcase_img h-auto d-block w-100 shadow-lg rounded-3" t-att-src="this.previewImages[4].url"/>
@@ -66,7 +66,7 @@
                         </t>
                     </div>
 
-                    <div class="flex-shrink-0" style="width:16vw">
+                    <div class="flex-shrink-0" style="width:32cqw">
                         <t t-if="this.previewImages[5]">
                             <div class="o_configurator_showcase_item o_configurator_showcase_slot_5">
                                 <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[5].url"/>
@@ -80,7 +80,7 @@
             <div class="d-flex flex-column gap-4 gap-xxl-5 flex-shrink-0 justify-content-start"
                  style="transform:translateY(-50%)">
 
-                <div class="flex-shrink-0" style="width:17vw">
+                <div class="flex-shrink-0" style="width:34cqw">
                     <t t-if="this.previewImages[7]">
                         <div class="o_configurator_showcase_item o_configurator_showcase_slot_7">
                             <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[7].url"/>
@@ -88,7 +88,7 @@
                     </t>
                 </div>
 
-                <div class="flex-shrink-0" style="width:9vw">
+                <div class="flex-shrink-0" style="width:18cqw">
                     <t t-if="this.previewImages[8]">
                         <div class="o_configurator_showcase_item o_configurator_showcase_slot_8">
                             <img class="o_configurator_showcase_img h-auto d-block w-100 shadow rounded" t-att-src="this.previewImages[8].url"/>
@@ -105,13 +105,13 @@
         <span class="o_configurator_background_inner position-absolute top-0 start-0 end-0 bottom-0 pe-none"/>
     </div>
     <div class="o_configurator_screen overflow-x-hidden h-100 d-flex flex-row-reverse justify-content-around position-relative px-3 px-xxl-0">
-        <div class="o_description_screen_image_preview position-relative d-none d-lg-flex flex-column w-50 h-100">
+        <div class="o_description_screen_image_preview position-relative d-none d-xl-flex flex-column w-50 h-100">
             <div class="d-flex flex-grow-1 align-items-center justify-content-center">
                 <t t-if="this.previewImages.length" t-call="website.Configurator.IndustryImageShowcase"/>
             </div>
             <SkipButton skip="this.props.skip" className="'py-2 pb-md-3 text-end mt-auto z-1'"/>
         </div>
-        <div class="d-flex flex-column o_configurator_screen o_description_screen px-2 position-relative"
+        <div class="d-flex flex-column flex-xl-shrink-0 o_configurator_screen o_description_screen mw-xl-75 px-2 ps-xl-5 position-relative"
             t-on-focusin="this.onConfiguratorScreenFocusin">
             <div class="o_configurator_screen_content position-relative d-flex h-100 flex-grow-1">
                 <div class="container align-self-center p-0">
@@ -152,7 +152,7 @@
                     </div>
                     <div t-att-class="this.state.selectedType ? '' : 'invisible'" class="o_configurator_typing_text d-inline d-md-flex align-items-center o_configurator_industry mb-md-2 mb-lg-4 o_configurator_show">
                         <!-- Use t-set in order to be able to translate, if put in the attribute directly then export POT file will not exist this text-->
-                        <label class="o_configurator_industry_wrapper me-2" t-custom-ref="industrySelection">
+                        <label class="o_configurator_industry_wrapper me-2" t-custom-ref="industrySelection" t-att-data-value="this.state.selectedIndustry?.label">
                             <AutoComplete
                                 placeholder.translate="Restaurant, Hair Salon, Clothing Store,..."
                                 value="this.state.selectedIndustry?.label ?? ''"

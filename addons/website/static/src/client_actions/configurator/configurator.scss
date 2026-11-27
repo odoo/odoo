@@ -130,6 +130,10 @@
         }
 
         // ── Floating image showcase ───────────────────────────────────────
+        .o_description_screen_image_preview {
+            container-type: inline-size;
+        }
+
         .o_configurator_industry_showcase {
             transform: rotate3d(0, 1, 1, 1deg) scale(0.94) translateX(10%);
         }
@@ -172,6 +176,10 @@
                 @include o-position-absolute(0, 0, 0, 0);
                 background: linear-gradient(to right, $o-webclient-background-color 50%, transparent);
                 content: '';
+            }
+
+            .o_configurator_typing_text {
+                text-wrap: balance;
             }
 
             .dropdown, .industry_selection, .custom-ui-autocomplete {
@@ -222,6 +230,10 @@
                     content: attr(data-value) '|';
                     display: inline-block;
                     overflow: hidden;
+                    // Match the input (font weight and `pe-3`) so the label
+                    // is sized to fit the selected industry.
+                    padding-right: map-get($spacers, 3);
+                    font-weight: $font-weight-normal;
                     opacity: 0;
                 }
             }
