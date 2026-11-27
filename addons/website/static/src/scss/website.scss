@@ -1403,10 +1403,73 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
     }
 }
 
+/* Groups the carousel arrows styles outside of the carousel selectors, so they
+   can be used elsewhere than with the carousel logic. */
+@mixin o-carousel-arrows-variants() {
+    .carousel-control-prev, .carousel-control-next {
+        &:focus-visible {
+            .carousel-control-prev-icon, .carousel-control-next-icon {
+                box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px black;
+            }
+        }
+    }
+
+    .carousel-control-prev-icon, .carousel-control-next-icon {
+        width: $-o-carousel-controllers-size;
+        height: $-o-carousel-controllers-size;
+        background-size: 50%;
+    }
+
+    &.s_carousel_default {
+        .carousel-control-prev, .carousel-control-next {
+            &:hover {
+                background: color-mix(in srgb, var(--o-bs-carousel-dark-indicator-active-bg) 20%, transparent);
+            }
+        }
+
+        &.carousel-dark {
+            .carousel-control-prev, .carousel-control-next {
+                &:hover {
+                    background: color-mix(in srgb, var(--o-bs-carousel-indicator-active-bg) 20%, transparent);
+                }
+            }
+        }
+    }
+
+    &.s_carousel_boxed, &.s_carousel_rounded {
+        .carousel-control-prev-icon, .carousel-control-next-icon {
+            border-radius: var(--o-bs-border-radius);
+            border: var(--o-bs-border-width) solid var(--o-border-color);
+            background-color: var(--o-bs-carousel-dark-indicator-active-bg);
+            filter: var(--o-bs-carousel-dark-control-icon-filter);
+        }
+
+        &.carousel-dark {
+            .carousel-control-prev-icon, .carousel-control-next-icon {
+                filter: none;
+            }
+        }
+    }
+
+    &.s_carousel_rounded {
+        .carousel-control-prev-icon, .carousel-control-next-icon {
+            border-radius: var(--border-radius-pill);
+        }
+    }
+
+    &.s_carousel_arrows_hidden {
+        .carousel-control-prev, .carousel-control-next {
+            display: none;
+        }
+    }
+}
+
 /* This style is shared by the new versions of carousels
    001 for s_carousel & 002 for s_quotes_carousel */
 %s_carousel_variants {
     --o-forced-colors-active-outline-offset: -2px;
+
+    @include o-carousel-arrows-variants();
 
     @media (forced-colors: active) {
         --o-bs-carousel-dark-control-icon-filter: invert(0);
@@ -1531,7 +1594,7 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
         }
     }
 
-    .carousel-control-prev-icon, .carousel-control-next-icon, .o_carousel_pause_icon {
+    .o_carousel_pause_icon {
         width: $-o-carousel-controllers-size;
         height: $-o-carousel-controllers-size;
     }
@@ -1559,48 +1622,19 @@ $-o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer
     &.s_carousel_default {
         .o_carousel_pause {
             border-radius: 0;
-        }
 
-        .carousel-control-prev, .carousel-control-next, .o_carousel_pause {
             &:hover {
                 background: color-mix(in srgb, var(--o-bs-carousel-dark-indicator-active-bg) 20%, transparent);
             }
         }
 
-        &.carousel-dark {
-            .carousel-control-prev, .carousel-control-next, .o_carousel_pause {
-                &:hover {
-                    background: color-mix(in srgb, var(--o-bs-carousel-indicator-active-bg) 20%, transparent);
-                }
-            }
+        &.carousel-dark .o_carousel_pause:hover {
+            background: color-mix(in srgb, var(--o-bs-carousel-indicator-active-bg) 20%, transparent);
         }
     }
 
-    &.s_carousel_boxed, &.s_carousel_rounded {
-        .carousel-control-prev-icon, .carousel-control-next-icon {
-            border-radius: var(--o-bs-border-radius);
-            border: var(--o-bs-border-width) solid var(--o-border-color);
-            background-color: var(--o-bs-carousel-dark-indicator-active-bg);
-            filter: var(--o-bs-carousel-dark-control-icon-filter);
-        }
-
-        &.carousel-dark {
-            .carousel-control-prev-icon, .carousel-control-next-icon {
-                filter: none;
-            }
-        }
-    }
-
-    &.s_carousel_rounded {
-        .carousel-control-prev-icon, .carousel-control-next-icon, .o_carousel_pause_icon {
-            border-radius: var(--border-radius-pill);
-        }
-    }
-
-    &.s_carousel_arrows_hidden {
-        .carousel-control-prev, .carousel-control-next {
-            display: none;
-        }
+    &.s_carousel_rounded .o_carousel_pause_icon {
+        border-radius: var(--border-radius-pill);
     }
 
     &.o_carousel_pause_btn_hidden {
