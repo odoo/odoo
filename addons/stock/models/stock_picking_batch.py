@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from datetime import timedelta
 
 from markupsafe import Markup
 
@@ -61,6 +62,7 @@ class StockPickingBatch(models.Model):
               - If manually set then scheduled date for all transfers in batch will automatically update to this date.
               - If not manually changed and transfers are added/removed/updated then this will be their earliest scheduled date
                 but this scheduled date will not be set for all transfers in batch.""")
+    end_date = fields.Datetime('End Date', compute='_compute_end_date', store=True)
     is_wave = fields.Boolean('This batch is a wave')
     show_lots_text = fields.Boolean(compute='_compute_show_lots_text')
     estimated_shipping_weight = fields.Float(
@@ -76,6 +78,12 @@ class StockPickingBatch(models.Model):
             return super()._compute_display_name()
         for batch in self:
             batch.display_name = f"{batch.name}: {batch.description}" if batch.description else batch.name
+
+    @api.depends('scheduled_date')
+    def _compute_end_date(self):
+        for batch in self:
+            if not batch.end_date or (batch.scheduled_date and batch.end_date < batch.scheduled_date):
+                batch.end_date = batch.scheduled_date + timedelta(hours=1) if batch.scheduled_date else False
 
     @api.depends('picking_type_id')
     def _compute_show_lots_text(self):
