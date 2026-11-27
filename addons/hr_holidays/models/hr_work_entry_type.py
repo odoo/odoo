@@ -147,7 +147,7 @@ class HrWorkEntryType(models.Model):
 
         return [('id', operator, work_entry_types.ids)]
 
-    @api.constrains('allow_request_on_top')
+    @api.constrains('allow_request_on_top', 'count_as')
     def _check_allow_request_on_top(self):
         for leave in self:
             if leave.count_as == "absence" and leave.allow_request_on_top:
