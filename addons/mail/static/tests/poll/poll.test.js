@@ -11,28 +11,52 @@ import {
     advanceTime,
     describe,
     expect,
+    mockDate,
     mockTouch,
     queryAllValues,
+    queryRect,
     test,
     waitFor,
     waitForNone,
 } from "@odoo/hoot";
 
-import { Command, contains } from "@web/../tests/web_test_helpers";
+import { editTime, getPickerCell } from "@web/../tests/core/datetime/datetime_test_helpers";
+import { Command, contains, onRpc } from "@web/../tests/web_test_helpers";
 import { OPEN_DELAY, SHOW_AFTER_DELAY } from "@web/core/tooltip/tooltip_plugin";
 
 describe.current.tags("desktop");
 defineMailModels();
+
+/**
+ * @param {Object} [param0]
+ * @param {string} [param0.question]
+ * @param {string[]} [param0.options]
+ */
+async function openCreatePollDialog({ question, options = [] } = {}) {
+    await waitFor(".o-mail-Composer-html:focus:count(1)");
+    await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
+    await contains(".o-dropdown-item:text('Create Poll'):count(1)").click();
+    await waitFor(".modal-header:text('Create Poll'):count(1)");
+    if (question) {
+        await contains("input[name='poll_question']").edit(question);
+    }
+    for (const [index, label] of options.entries()) {
+        await contains(`.o-mail-CreatePollOptionDialog:eq(${index}) input`).edit(label);
+    }
+}
+
+/** @param {string} label */
+async function selectPollDuration(label) {
+    await contains("button[name='poll_duration']").click();
+    await contains(`.o-dropdown-item:text('${label}')`).click();
+}
 
 test("can add, replace, and remove emojis to a poll option", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Composer-html:focus:count(1)");
-    await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
-    await contains(".o-dropdown-item:text('Create Poll'):count(1)").click();
-    await waitFor(".modal-header:text('Create Poll'):count(1)");
+    await openCreatePollDialog();
     await contains(
         ".o-mail-CreatePollOptionDialog:first [data-icon='sentiment_satisfied']:count(1)"
     ).click();
@@ -76,10 +100,7 @@ test("autofocus question on poll opening and user-added options", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Composer-html:focus:count(1)");
-    await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
-    await contains(".o-dropdown-item:text('Create Poll'):count(1)").click();
-    await waitFor(".modal-header:text('Create Poll'):count(1)");
+    await openCreatePollDialog();
     await waitFor("input[name='poll_question']:focus:count(1)");
     await contains("button:text('Add another option'):count(1)").click();
     await waitFor(".o-mail-CreatePollOptionDialog:eq(2) input:focus:count(1)");
@@ -209,4 +230,90 @@ test("tap on the info button of a truncated poll option shows its full label", a
     await waitFor(".o-mail-PollOption input:not(:checked):count(2)");
     await contains(`.o-mail-PollOption span:text('${longLabel}'):count(1)`).click();
     await waitFor(".o-mail-PollOption input:checked:count(1)");
+});
+
+test("poll duration menu exposes the selected duration as checked", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await openCreatePollDialog();
+    await contains("label:text('Duration')").click();
+    await waitFor(".o-dropdown-item[role='menuitemcheckbox']:count(9)");
+    await waitFor(".o-dropdown-item[aria-checked='true']:text('10 minutes')");
+    await contains(".o-dropdown-item:text('1 hour')").click();
+    await contains("button[name='poll_duration']:text('1 hour')").click();
+    await waitFor(".o-dropdown-item[aria-checked='true']:count(1):text('1 hour')");
+});
+
+test("create poll with custom end time", async () => {
+    mockDate("2026-11-27 10:02:00"); // 11:02 in the test timezone (UTC+1)
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    onRpc("/mail/poll/create", async (request) => {
+        const { params } = await request.json();
+        expect.step(`poll_create ${params.duration} ${params.end_dt}`);
+    });
+    await start();
+    await openDiscuss(channelId);
+    await openCreatePollDialog({ question: "Lunch?", options: ["Pizza", "Burger"] });
+    await advanceTime(30 * 60 * 1000);
+    await contains("button[name='poll_duration']").press("ArrowDown");
+    await contains(".o-dropdown-item:text('Custom')").press("Enter");
+    await waitFor("input[name='poll_end_dt'][aria-label='End time']:focus");
+    expect("input[name='poll_end_dt']").toHaveValue("11/27/2026 12:35 PM");
+    await contains("input[name='poll_end_dt']").edit("11/30/2026 14:30");
+    await contains("input[name='poll_question']").click();
+    await waitFor(
+        ".o-mail-CreatePollDialog-endDtLabel[aria-hidden='true']:text('Nov 30, 2:30 PM')"
+    );
+    await waitForNone("input[name='poll_end_dt']:visible");
+    await contains("input[name='poll_end_dt']", { visible: false }).click();
+    await contains(".o_datetime_picker .o_next").click();
+    await contains(getPickerCell("30", true)).click();
+    await editTime("15:47");
+    await contains(".o_datetime_picker button:text('Apply')").click();
+    await waitFor(".o-mail-CreatePollDialog-endDtLabel:text('Dec 30, 3:47 PM')");
+    await contains(".modal-footer button:text('Post')").click();
+    await expect.waitForSteps(["poll_create undefined 2026-12-30 14:47:00"]);
+});
+
+test("invalid custom end time blocks posting", async () => {
+    mockDate("2026-11-27 10:02:00"); // 11:02 in the test timezone (UTC+1)
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    onRpc("/mail/poll/create", async (request) => {
+        const { params } = await request.json();
+        expect.step(`poll_create ${params.duration} ${params.end_dt}`);
+    });
+    await start();
+    await openDiscuss(channelId);
+    await openCreatePollDialog({ question: "Lunch?", options: ["Pizza", "Burger"] });
+    await selectPollDuration("Custom");
+    await waitFor(".o_datetime_picker .o_date_item_cell[disabled]:text(26)");
+    await waitFor(".o_datetime_picker .o_date_item_cell:not([disabled]):text(27)");
+    await contains("input[name='poll_end_dt']").edit("");
+    await waitForNone(".text-danger:visible");
+    await contains(".modal-footer button:text('Post')").click();
+    await waitFor(".text-danger[role='alert']:text('The end time cannot be empty.')");
+    await contains("input[name='poll_end_dt']").edit("11/27/2026 10:30");
+    await waitFor(".text-danger:text('The end time must be in the future.')");
+    await waitFor("input[name='poll_end_dt'][aria-invalid='true'][aria-describedby]");
+    await contains(".modal-footer button:text('Post')").click();
+    expect.verifySteps([]);
+    // "Post" must not move when the error disappears, otherwise a click on it can be lost.
+    const { y } = queryRect(".modal-footer button:text('Post')");
+    await contains("input[name='poll_end_dt']", { visible: false }).edit("11/27/2026 12:05");
+    await waitForNone(".text-danger:visible");
+    expect(".modal-footer button:text('Post')").toHaveRect({ y });
+    await contains("input[name='poll_end_dt']").click();
+    await contains(".o_datetime_picker button[title='Clear']").click();
+    await waitFor(".text-danger:text('The end time cannot be empty.')");
+    await selectPollDuration("1 hour");
+    await waitForNone("input[name='poll_end_dt']:displayed");
+    await selectPollDuration("Custom");
+    await waitFor(".text-danger:text('The end time cannot be empty.')");
+    await selectPollDuration("1 hour");
+    await contains(".modal-footer button:text('Post')").click();
+    await expect.waitForSteps(["poll_create 60 undefined"]);
 });
