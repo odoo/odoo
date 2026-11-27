@@ -385,7 +385,7 @@ class StockMove(models.Model):
             if len(refs) > 10:
                 refs = refs[:10] + [self.env._("Others")]
             justification = self.env._("Valuation correction following a cost change on: %s", refs)
-            correction_move = self.env['account.move'].with_context(clean_context(self.env.context)).with_company(company).create({
+            correction_move = self.env['account.move'].sudo().with_context(clean_context(self.env.context)).with_company(company).create({
                 'journal_id': company.account_stock_journal_id.id,
                 'date': fields.Date.context_today(self),
                 'ref': justification,
