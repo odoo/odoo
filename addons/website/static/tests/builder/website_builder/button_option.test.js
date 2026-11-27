@@ -153,3 +153,21 @@ test("Custom button is not wrapped in <p> when dropped near sibling button", asy
         </section>`
     );
 });
+
+test("A button inner snippet should not show dropzones next to the form submit button", async () => {
+    await setupWebsiteBuilder(`
+        <section><a class="btn btn-primary" href="#">Button</a></section>
+        <section class="s_website_form">
+            <form>
+                <div class="s_website_form_rows row">
+                    <div class="s_website_form_submit col-12">
+                        <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
+                    </div>
+                </div>
+            </form>
+        </section>
+    `);
+    await contains(".o-website-builder_sidebar [name='Button'] .o_snippet_thumbnail").drag();
+    expect(":iframe section:not(.s_website_form) .oe_drop_zone").toHaveCount(2);
+    expect(":iframe .s_website_form_submit .oe_drop_zone").toHaveCount(0);
+});
