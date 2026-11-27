@@ -206,6 +206,19 @@ def local_name(node):
     return node.tag.rpartition('}')[2] if isinstance(node.tag, str) else None
 
 
+def is_in_svg(node):
+    """ Return whether ``node`` is an element of an inline SVG, except in a
+        <foreignObject>, which contains HTML.
+    """
+    for elem in (node, *node.iterancestors()):
+        name = local_name(elem)
+        if name == 'svg':
+            return True
+        if name in ('foreignObject', 'foreignobject'):  # lowercased by the HTML parser
+            return False
+    return False
+
+
 def translate_xml_node(node, callback, parse, serialize):
     """ Return the translation of the given XML/HTML node.
 
@@ -300,6 +313,11 @@ def translate_xml_node(node, callback, parse, serialize):
                     # so that 'result_elem' can be checked by translatable and hastext
                     result_elem.tag = 'span'
                     if translatable(result_elem) and hastext(result_elem):
+                        if is_in_svg(node):
+                            # HTML elements are invalid in an SVG: e.g. the <span>
+                            # wrapping a term in translation mode becomes a <tspan>
+                            for elem in result_elem.iterdescendants('span'):
+                                elem.tag = 'tspan'
                         if namespace:
                             for elem in result_elem.iterdescendants():
                                 elem.tag = f'{{{namespace}}}{elem.tag}'
