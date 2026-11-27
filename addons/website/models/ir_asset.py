@@ -24,8 +24,10 @@ class IrAsset(models.Model):
         return f'{route_prefix}/{unique}/{filename}'
 
     def _get_related_assets(self, domain, *, website_id=None, **params):
+        website = self.env['website'].browse(website_id)
         if website_id:
-            domain = Domain(domain) & self.env['website'].browse(website_id).website_domain()
+            domain = Domain(domain) & website.website_domain()
+        domain = Domain(domain) & website._theme_domain()
         assets = super()._get_related_assets(domain, **params)
         return assets.filter_duplicate(website_id)
 
@@ -104,3 +106,14 @@ class IrAsset(models.Model):
             super(IrAsset, website_specific_asset).write(vals)
 
         return True
+
+    def unlink(self):
+        # The websites' copies of a theme's asset go with it, as nothing would
+        # remove them once the theme no longer ships that asset
+        if theme_assets := self.filtered(lambda asset: asset.theme_id and not asset.website_id):
+            self.search([
+                ('key', 'in', theme_assets.mapped('key')),
+                ('website_id', '!=', False),
+                ('active', 'in', [True, False]),
+            ]).unlink()
+        return super().unlink()

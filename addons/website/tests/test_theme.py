@@ -109,8 +109,69 @@ class TestThemeApply(common.TransactionCase):
 
     def test_uninstall_theme_removes_it_from_websites(self):
         self.env['theme.utils']._theme_apply(self.theme, self.website)
+        asset = self.env['ir.asset']._load_records([{
+            'xml_id': 'test_theme.test_asset',
+            'values': {
+                'name': 'Test Theme Asset',
+                'key': 'test_theme.test_asset',
+                'bundle': 'test_theme.assets',
+                'path': 'test_theme/static/src/test.scss',
+            },
+        }])
+        self.env['theme.utils'].with_context(website_id=self.website.id)._disable_asset(asset.key)
+        asset_copy = self.env['ir.asset'].search([
+            ('key', '=', asset.key),
+            ('website_id', '=', self.website.id),
+            ('active', 'in', [True, False]),
+        ])
+        self.assertTrue(asset_copy)
 
         self.theme.module_uninstall()
 
         self.assertFalse(self.website.theme_id)
-        self.assertFalse(self._get_view_copy())
+        self.assertFalse(asset_copy.exists())
+
+    def test_theme_assets_only_apply_to_their_websites(self):
+        self.env['ir.asset']._load_records([{
+            'xml_id': 'test_theme.test_asset',
+            'values': {
+                'name': 'Test Theme Asset',
+                'bundle': 'test_theme.assets',
+                'path': 'website/static/src/scss/website.scss',
+            },
+        }])
+        other_website = self.env['website'].create({'name': 'Other Website'})
+        self.website.theme_id = self.theme
+
+        def get_paths(website):
+            return [path for path, *_ in self.env['ir.asset']._get_asset_paths('test_theme.assets', {'website_id': website.id})]
+
+        self.assertEqual(get_paths(self.website), ['/website/static/src/scss/website.scss'])
+        self.assertEqual(get_paths(other_website), [])
+
+        self.website.theme_id = False
+        self.assertEqual(get_paths(self.website), [])
+
+    def test_theme_asset_copies_are_removed_with_the_asset(self):
+        self.env['theme.utils']._theme_apply(self.theme, self.website)
+        asset = self.env['ir.asset']._load_records([{
+            'xml_id': 'test_theme.test_asset',
+            'values': {
+                'name': 'Test Theme Asset',
+                'key': 'test_theme.test_asset',
+                'bundle': 'test_theme.assets',
+                'path': 'test_theme/static/src/test.scss',
+            },
+        }])
+        self.env['theme.utils'].with_context(website_id=self.website.id)._disable_asset(asset.key)
+        asset_copy = self.env['ir.asset'].search([
+            ('key', '=', asset.key),
+            ('website_id', '=', self.website.id),
+            ('active', 'in', [True, False]),
+        ])
+        self.assertTrue(asset_copy)
+
+        # A theme update that no longer ships the asset removes it
+        asset.unlink()
+
+        self.assertFalse(asset_copy.exists())
