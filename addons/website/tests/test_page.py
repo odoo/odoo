@@ -154,6 +154,8 @@ class TestPage(common.TransactionCase):
         Menu = self.env['website.menu']
         Page = self.env['website.page']
         View = self.env['ir.ui.view']
+        websites = self.env.ref('base.default_website') + self.env['website'].create({'name': 'Website 2'})
+        self.page_1.future_homepage_website_ids = websites
 
         # backend write, no COW
         total_pages = Page.search_count([])
@@ -183,6 +185,8 @@ class TestPage(common.TransactionCase):
         website_id = self.ref('base.default_website')
         new_page = Page.search([('url', '=', '/page_1'), ('id', '!=', self.page_1.id)])
         self.assertEqual(new_page.website_id.id, website_id)
+        self.assertEqual(new_page.future_homepage_website_ids, websites[0])
+        self.assertEqual(self.page_1.future_homepage_website_ids, websites[1])
         self.assertEqual(new_page.view_id.inherit_children_ids[0].website_id.id, website_id)
         self.assertEqual(new_page.arch, '<div>website 1 content</div>')
         self.assertEqual(new_page.publish_on, self.page_1.publish_on)
@@ -258,6 +262,7 @@ class TestPage(common.TransactionCase):
     def test_open_website_url_default_website(self):
         default_website = self.env.ref('base.default_website')
         default_website.domain = 'https://mysite.odoo.com'
+        self.page_1.future_homepage_website_ids = default_website
         self.page_1.write({'website_id': default_website.id})
         action = self.page_1.with_context(host_id=default_website.id).open_website_url()
         self.assertNotEqual(action.get('type'), 'ir.actions.act_url',
@@ -268,7 +273,9 @@ class TestPage(common.TransactionCase):
             'domain': 'https://example.com',
             'sequence': 20,
         })
+        self.assertEqual(self.page_1.future_homepage_website_ids, default_website)
         self.page_1.write({'website_id': other_website.id})
+        self.assertFalse(self.page_1.future_homepage_website_ids)
         action = self.page_1.with_context(host_id=default_website.id).open_website_url()
         self.assertEqual(action.get('type'), 'ir.actions.act_url',
             "Page on non-default website with domain should redirect to real domain")
@@ -552,6 +559,25 @@ class WithContext(HttpCase):
         self.assertEqual(r.status_code, 200)
         self.assertURLEqual(r.url, home_url_full)
         self.assertIn(b"HomepageUrlTest", r.content)
+
+        properties = self.env['website.page.properties'].create({
+            'target_model_id': self.page.id,
+            'website_id': website.id,
+        })
+        properties.write({'is_homepage': True, 'is_published': False})
+        properties.write({'is_homepage': False, 'is_published': True})
+        properties.write({'is_homepage': True, 'publish_on': '2050-01-01 00:00:00'})
+        self.assertEqual(website.homepage_url, '/url-changed-two')
+
+        other_website = self.env['website'].create({'name': 'Website 2'})
+        properties.write({'is_homepage': False, 'website_id': other_website.id})
+        properties.write({'is_homepage': True})
+        self.page.is_published = True
+        self.assertEqual((website + other_website).mapped('homepage_url'), ['/page_1', '/page_1'])
+
+        other_website.default_lang_id = self.env['res.lang']._activate_lang('fr_FR')
+        properties.with_context(host_id=other_website.id).write({'url': '/page_2', 'is_homepage': False})
+        self.assertFalse(other_website.homepage_url)
 
     def test_06_homepage_url(self):
         # Setup
