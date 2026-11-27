@@ -209,7 +209,7 @@ export class SwitchCompanyMenu extends Component {
             isAvailable: () => this.companySelector.hasSelectionChanged,
         });
 
-        useCommand(_t("Switch Company"), () => this.dropdown.open(), { hotkey: "alt+shift+u" });
+        useCommand(_t("Switch Company"), () => this.dropdown.open());
         useBus(userBus, "ACTIVE_COMPANIES_CHANGED", () => {
             this.companySelector.reset();
         });
