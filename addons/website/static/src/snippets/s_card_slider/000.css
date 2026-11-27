@@ -1,0 +1,86 @@
+.s_card_slider_wrapper {
+    .s_card_slider {
+        --card-slider-inner-bleed: calc(50vw - 50cqw);
+        --card-slider-displayed-items: 4; /* Option value */
+        --card-slider-items-per-slide: 1; /* Effective value, depending on the breakpoint */
+        --card-slider-items-gap: 16px;
+        --card-slider-item-width: calc((100% - var(--card-slider-items-gap) * (var(--card-slider-items-per-slide) - 1)) / var(--card-slider-items-per-slide)); /* (100% - gap * (n - 1)) / n */
+
+        container-type: inline-size;
+
+        .s_card_slider_inner {
+            gap: var(--card-slider-items-gap);
+            margin-inline: calc(-1 * var(--card-slider-inner-bleed));
+            padding-inline: var(--card-slider-inner-bleed);
+            scroll-snap-type: x mandatory;
+            scroll-padding-inline: var(--card-slider-inner-bleed);
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+        }
+
+        .s_card_slider_item {
+            width: var(--card-slider-item-width);
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        /* Display 2 slides on tablet except when 1 is selected */
+        @media (min-width: 768px) { /* media-breakpoint-up(md) */
+            --card-slider-items-per-slide: min(2, var(--card-slider-displayed-items));
+        }
+
+        @media (min-width: 1200px) { /* media-breakpoint-up(xl) */
+            --card-slider-items-per-slide: var(--card-slider-displayed-items);
+        }
+
+        /* Some rules were copied from `%s_carousel_variants` */
+        .s_card_slider_arrows_wrapper {
+            --o-carousel-controllers-size: var(--CarouselControllers-size, var(--o-bs-spacer-5)); /* $-o-carousel-controllers-size */
+
+            display: flex;
+
+            .s_card_slider_arrow_prev, .s_card_slider_arrow_next {
+                height: var(--o-carousel-controllers-size);
+
+                .carousel-control-prev-icon, .carousel-control-next-icon {
+                    width: var(--o-carousel-controllers-size);
+                    height: var(--o-carousel-controllers-size);
+                    background-size: 50%;
+                }
+
+                &[disabled] {
+                    opacity: 0.25;
+                }
+
+                &:focus-visible {
+                    border-radius: var(--focus-radius, 0px);
+                }
+            }
+
+            &.s_card_slider_arrows_boxed, &.s_card_slider_arrows_rounded {
+                --focus-radius: var(--o-bs-border-radius);
+
+                .carousel-control-prev-icon, .carousel-control-next-icon {
+                    border-radius: var(--o-bs-border-radius);
+                    border: var(--o-bs-border-width) solid var(--o-border-color);
+                    background-color: var(--o-bs-carousel-dark-indicator-active-bg);
+                    filter: var(--o-bs-carousel-dark-control-icon-filter);
+                }
+
+                &.carousel-dark {
+                    .carousel-control-prev-icon, .carousel-control-next-icon {
+                        filter: none;
+                    }
+                }
+            }
+
+            &.s_card_slider_arrows_rounded {
+                --focus-radius: var(--border-radius-pill);
+
+                .carousel-control-prev-icon, .carousel-control-next-icon {
+                    border-radius: var(--border-radius-pill);
+                }
+            }
+        }
+    }
+}
