@@ -85,7 +85,12 @@ export class PaymentScreen extends Component {
     }
 
     shouldInvoiceRefund(order) {
-        return Boolean(order.refunded_order_id?.isToInvoice());
+        return this.isRefundOfInvoicedOrder(order);
+    }
+
+    isRefundOfInvoicedOrder(order) {
+        const refundedOrder = order?.refunded_order_id;
+        return Boolean(refundedOrder?.isToInvoice() || refundedOrder?.raw.account_move);
     }
 
     getNumpadButtons() {
@@ -214,7 +219,7 @@ export class PaymentScreen extends Component {
         }
     }
     disableInvoiceBtn() {
-        return Boolean(this.currentOrder?.refunded_order_id?.isToInvoice());
+        return this.isRefundOfInvoicedOrder(this.currentOrder);
     }
     async toggleIsToInvoice() {
         if (!this.pos.config.canInvoice) {
