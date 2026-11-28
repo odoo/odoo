@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-30 00:51+0000\n"
+"POT-Creation-Date: 2026-11-27 18:24+0000\n"
 "PO-Revision-Date: 2026-11-02 08:39+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -61,8 +61,8 @@ msgid ""
 "'cancel'\"/>"
 msgstr ""
 "<span class=\"fa fa-exclamation-triangle text-warning\" title=\"與此專案關聯"
-"的銷售單已被取消。我們建議更新銷售單項目，或依照銷售單的取消動作取消此專案"
-"。\" invisible=\"sale_order_state != 'cancel'\"/>"
+"的銷售單已被取消。我們建議更新銷售單項目，或依照銷售單的取消動作取消此專案。"
+"\" invisible=\"sale_order_state != 'cancel'\"/>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_sale_project_inherit_form
@@ -74,8 +74,8 @@ msgid ""
 "'cancel'\"/>"
 msgstr ""
 "<span class=\"fa fa-exclamation-triangle text-warning\" title=\"與此任務關聯"
-"的銷售單已被取消。我們建議更新銷售單項目，或依照銷售單的取消動作取消此任務"
-"。\" invisible=\"sale_order_state != 'cancel'\"/>"
+"的銷售單已被取消。我們建議更新銷售單項目，或依照銷售單的取消動作取消此任務。"
+"\" invisible=\"sale_order_state != 'cancel'\"/>"
 
 #. module: sale_project
 #: model_terms:ir.ui.view,arch_db:sale_project.view_edit_project_inherit_form
@@ -255,7 +255,8 @@ msgstr "建立客戶發票"
 msgid ""
 "Create a project for the order with a task for each sales order line to "
 "track the time spent."
-msgstr "為訂單建立一個專案，並為每個銷售訂單資料行分配一個任務，以追蹤所花費的時間。"
+msgstr ""
+"為訂單建立一個專案，並為每個銷售訂單資料行分配一個任務，以追蹤所花費的時間。"
 
 #. module: sale_project
 #. odoo-python
@@ -871,12 +872,6 @@ msgstr ""
 #. module: sale_project
 #. odoo-python
 #: code:addons/sale_project/models/sale_order_line.py:0
-msgid "This task has been created from: %(order_link)s (%(product_name)s)"
-msgstr "此任務建立自 %(order_link)s（%(product_name)s）"
-
-#. module: sale_project
-#. odoo-python
-#: code:addons/sale_project/models/sale_order_line.py:0
 msgid "To Do"
 msgstr "待辦事項"
 
@@ -959,3 +954,6 @@ msgstr "delivered_manual"
 #: code:addons/sale_project/models/sale_order.py:0
 msgid "sale_line_id"
 msgstr "sale_line_id"
+
+#~ msgid "This task has been created from: %(order_link)s (%(product_name)s)"
+#~ msgstr "此任務建立自 %(order_link)s（%(product_name)s）"
