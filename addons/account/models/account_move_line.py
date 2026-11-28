@@ -2201,6 +2201,9 @@ class AccountMoveLine(models.Model):
         # Since this method is called during the sync, inside of `create`/`write`, these fields
         # already have been computed and marked as so. But this method should re-trigger it since
         # it changes the dependencies.
+        # Not mark_to_compute(): notifying the dependents would recompute fields
+        # like the payment state or the due date of the move, which may have
+        # been written in the same operation.
         self.env.add_to_compute(self._fields['debit'], container['records'])
         self.env.add_to_compute(self._fields['credit'], container['records'])
 
@@ -4195,13 +4198,8 @@ class AccountMoveLine(models.Model):
     # -------------------------------------------------------------------------
 
     def _conditional_add_to_compute(self, fname, condition):
-        field = self._fields[fname]
-        to_reset = self.filtered(lambda line:
-            condition(line)
-            and not self.env.is_protected(field, line)
-        )
-        to_reset.invalidate_recordset([fname])
-        self.env.add_to_compute(field, to_reset)
+        # override in enterprise
+        self.filtered(condition).mark_to_compute([fname])
 
     # -------------------------------------------------------------------------
     # HOOKS
