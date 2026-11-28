@@ -104,7 +104,17 @@
 .o_x2m_control_panel {
     display: flex;
     flex-flow: row wrap;
+    gap: 0.5rem;
 
+    .o_x2m_search {
+        flex: 0 1 300px;
+        align-self: center;
+        min-width: 150px;
+
+        input {
+            min-width: 0;
+        }
+    }
     .o_cp_buttons {
         display: flex;
         margin-right: auto;

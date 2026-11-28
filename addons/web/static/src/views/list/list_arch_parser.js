@@ -269,6 +269,7 @@ export class ListArchParser {
                 treeAttr.openFormView = treeAttr.editable
                     ? exprToBoolean(xmlDoc.getAttribute("open_form_view") || "")
                     : false;
+                treeAttr.searchable = exprToBoolean(xmlDoc.getAttribute("searchable") || "");
                 treeAttr.defaultGroupBy = xmlDoc.hasAttribute("default_group_by")
                     ? xmlDoc.getAttribute("default_group_by").split(",")
                     : null;

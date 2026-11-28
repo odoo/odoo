@@ -5,7 +5,7 @@ import { x2ManyCommands } from "@web/core/orm_plugin";
 import { Pager } from "@web/core/pager/pager";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { registry } from "@web/core/registry";
-import { symmetricalDifference } from "@web/core/utils/arrays";
+import { symmetricalDifference, unique } from "@web/core/utils/arrays";
 import { useService } from "@web/core/utils/hooks";
 import { pick } from "@web/core/utils/objects";
 import { getFieldDomain } from "@web/model/relational_model/utils";
@@ -22,6 +22,7 @@ import { KanbanRenderer } from "@web/views/kanban/kanban_renderer";
 import { ListRenderer } from "@web/views/list/list_renderer";
 import { computeViewClassName } from "@web/views/utils";
 import { ViewButton } from "@web/views/view_button/view_button";
+import { X2ManySearchBar } from "./x2many_search_bar";
 
 import { Component, t, useProps } from "@odoo/owl";
 
@@ -42,7 +43,7 @@ export const x2ManyFieldProps = {
 
 export class X2ManyField extends Component {
     static template = "web.X2ManyField";
-    static components = { Pager, KanbanRenderer, ListRenderer, ViewButton };
+    static components = { Pager, KanbanRenderer, ListRenderer, ViewButton, X2ManySearchBar };
     props = useProps(x2ManyFieldProps);
 
     setup() {
@@ -131,6 +132,7 @@ export class X2ManyField extends Component {
         };
         this.action = useService("action");
         this.notificationService = useService("notification");
+        this._searchToken = 0;
     }
 
     get activeField() {
@@ -174,7 +176,7 @@ export class X2ManyField extends Component {
         return {
             offset: list.offset,
             limit: list.limit,
-            total: list.count,
+            total: list.visibleCount,
             onUpdate: async ({ offset, limit }) => {
                 const initialLimit = this.list.limit;
                 const leaved = await list.leaveEditMode();
@@ -237,6 +239,48 @@ export class X2ManyField extends Component {
         props.onOpenFormView = this.switchToForm.bind(this);
         props.hasOpenFormViewButton = archInfo.editable ? archInfo.openFormView : false;
         return props;
+    }
+
+    get isSearchable() {
+        return (
+            this.props.viewMode === "list" &&
+            this.archInfo.searchable &&
+            (this.searchFieldNames.length > 0 || Boolean(this.list.searchQuery))
+        );
+    }
+
+    /**
+     * @returns {string[]} names of the visible columns that are searched, i.e.
+     *  the searchable char, text and many2one fields
+     */
+    get searchFieldNames() {
+        const isVisible = (column) => !this.evalInvisible(column.column_invisible);
+        const isSearchable = (column) => {
+            const field = this.list.fields[column.name];
+            return field && ["char", "text", "many2one"].includes(field.type) && field.searchable;
+        };
+        return unique(
+            this.archInfo.columns
+                .filter(isVisible)
+                .flatMap((column) =>
+                    column.type === "column_group" ? column.fields.filter(isVisible) : [column]
+                )
+                .filter((column) => column.type === "field" && isSearchable(column))
+                .map((column) => column.name)
+        );
+    }
+
+    async search(query) {
+        const token = ++this._searchToken;
+        const list = this.list;
+        if (!(await list.leaveEditMode())) {
+            return false;
+        }
+        if (token !== this._searchToken || list !== this.list) {
+            return;
+        }
+        await list.search(query, this.searchFieldNames);
+        return true;
     }
 
     evalInvisible(invisible) {

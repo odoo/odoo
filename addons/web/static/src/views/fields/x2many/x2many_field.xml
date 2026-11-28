@@ -29,7 +29,13 @@
                         </t>
                     </div>
                 </t>
-                <div t-if="this.props.record.data[this.props.name].count > this.props.record.data[this.props.name].limit" class="o_cp_pager" role="search">
+                <X2ManySearchBar
+                    t-if="this.isSearchable"
+                    t-key="this.list.id"
+                    query="this.list.searchQuery"
+                    onSearch="(query) => this.search(query)"
+                />
+                <div t-if="this.list.visibleCount > this.list.limit" class="o_cp_pager" role="search">
                     <Pager t-props="this.pagerProps"/>
                 </div>
             </div>

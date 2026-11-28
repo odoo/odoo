@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web.X2ManySearchBar">
+        <div class="o_x2m_search o_searchview form-control d-flex align-items-center py-1 bg-view" role="search">
+            <i class="o_searchview_icon oi me-2" data-icon="search" aria-hidden="true"/>
+            <input
+                t-ref="this.inputRef"
+                type="text"
+                class="o_input flex-grow-1 border-0"
+                placeholder="Search..."
+                aria-label="Search..."
+                role="searchbox"
+                t-model="this.value"
+                t-on-input="this.debouncedSearch"
+                t-on-keydown="this.onKeydown"
+            />
+            <button
+                t-if="this.value()"
+                type="button"
+                class="o_x2m_search_clear btn oi border-0 p-0 ms-2"
+                data-icon="close_small"
+                title="Clear"
+                aria-label="Clear"
+                t-on-click="this.clear"
+            />
+        </div>
+    </t>
+
+</templates>
