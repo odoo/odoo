@@ -534,3 +534,30 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(day1.break_duration, 2.0, places=4)
         self.assertAlmostEqual(day2.break_duration, 1.5, places=4)
         self.assertAlmostEqual(day1.worked_hours + day2.worked_hours, 3.5, places=4)
+
+    def test_france_weekly_overtime_rules_chained(self):
+        """French weekly overtime rules (hr_work_entry data): 46 hours worked in a week give 8 hours at 25%
+        (hours 36 to 43) and 3 hours at 50% (from the 44th hour), the second rule splitting the output of the first."""
+        rule_25 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_25')
+        rule_50 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_50')
+        self.rule.active = False
+        att_type = self.env.company._get_default_attendance_work_entry_type()
+        # The test company is not French: apply the rules to its employees
+        (rule_25 | rule_50).write({'active': True, 'employee_domain': '[]', 'country_id': False})
+        rule_25.condition_work_entry_type_ids |= att_type
+        # Monday 8 to Friday 12 June 2026, 9.2 hours a day without break
+        for day in range(8, 13):
+            self.env['hr.attendance'].create({
+                'employee_id': self.employee_scheduled.id,
+                'check_in': datetime(2026, 6, day, 8, 0),
+                'check_out': datetime(2026, 6, day, 17, 12),
+            })
+        outputs = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.employee_scheduled.id),
+            ('time_rule_id', '!=', False),
+        ])
+        hours = {}
+        for output in outputs:
+            hours[output.work_entry_type_id] = hours.get(output.work_entry_type_id, 0.0) + output.worked_hours
+        self.assertAlmostEqual(hours.get(rule_25.work_entry_type_id, 0.0), 8.0, places=2)
+        self.assertAlmostEqual(hours.get(rule_50.work_entry_type_id, 0.0), 3.0, places=2)

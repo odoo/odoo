@@ -515,5 +515,34 @@
             <field name="condition_work_entry_type_ids" eval="[(4, ref('hr_work_entry.za_work_entry_type_attendance'))]"/>
             <field name="work_entry_type_id" ref="hr_work_entry.za_work_entry_type_overtime_public_holidays"/>
         </record>
+        <!-- ================================================================
+             FR - France
+             Weekly overtime (C. trav. L3121-27, L3121-36): the hours worked
+             beyond 35 hours a week are overtime at 25%, the overtime hours
+             beyond the eighth of the week (from the 44th hour) at 50%. The
+             second rule splits the output of the first one.
+             ================================================================ -->
+        <record id="hr_time_rule_l10n_fr_overtime_25" model="hr.time.rule">
+            <field name="name">Weekly Overtime (Hours 36 to 43)</field>
+            <field name="sequence">10</field>
+            <field name="country_id" ref="base.fr"/>
+            <field name="employee_domain">[('company_id.partner_id.country_id.code', '=', 'FR')]</field>
+            <field name="working_hours_mode">week</field>
+            <field name="expected_hours">35.0</field>
+            <field name="amount_rate">1.25</field>
+            <field name="condition_work_entry_type_ids" eval="[(4, ref('hr_work_entry.fr_work_entry_type_attendance')), (4, ref('hr_work_entry.fr_work_entry_type_home_working'))]"/>
+            <field name="work_entry_type_id" ref="hr_work_entry.fr_work_entry_type_overtime"/>
+        </record>
+        <record id="hr_time_rule_l10n_fr_overtime_50" model="hr.time.rule">
+            <field name="name">Weekly Overtime (From Hour 44)</field>
+            <field name="sequence">20</field>
+            <field name="country_id" ref="base.fr"/>
+            <field name="employee_domain">[('company_id.partner_id.country_id.code', '=', 'FR')]</field>
+            <field name="working_hours_mode">week</field>
+            <field name="expected_hours">8.0</field>
+            <field name="amount_rate">1.5</field>
+            <field name="condition_work_entry_type_ids" eval="[(4, ref('hr_work_entry.fr_work_entry_type_overtime'))]"/>
+            <field name="work_entry_type_id" ref="hr_work_entry.l10n_fr_work_entry_type_overtime_50"/>
+        </record>
     </data>
 </odoo>
