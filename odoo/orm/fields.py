@@ -587,9 +587,13 @@ class Field[T, C]:
 
             if not isinstance(self.required, bool):
                 setup_warning(self, f'property required should be a boolean ({self.required})')
+            if not (self.ui_required is None or isinstance(self.ui_required, bool)):
+                setup_warning(self, f'property ui_required should be a boolean or None ({self.ui_required})')
 
             if not isinstance(self.readonly, bool):
                 setup_warning(self, f'property readonly should be a boolean ({self.readonly})')
+            if not (self.ui_readonly is None or isinstance(self.ui_readonly, bool)):
+                setup_warning(self, f'property ui_readonly should be a boolean or None ({self.ui_readonly})')
 
             if self.groups and ' ' in self.groups:
                 setup_warning(self, 'groups must not contain spaces')
