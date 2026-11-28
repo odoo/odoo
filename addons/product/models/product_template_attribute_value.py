@@ -242,13 +242,3 @@ class ProductTemplateAttributeValue(models.Model):
             active_values = (v for v in all_values if v.ptav_active)
             return len(list(islice(active_values, 2))) == 1
         return len(all_values) == 1
-
-    @api.readonly
-    def action_edit_product_attribute_value(self):
-        return {
-            'type': 'ir.actions.act_window',
-            'res_model': 'product.attribute.value',
-            'res_id': self.product_attribute_value_id.id,
-            'view_mode': 'form',
-            'target': 'new',
-        }
