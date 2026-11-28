@@ -24,7 +24,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
+"POT-Creation-Date: 2026-11-27 18:35+0000\n"
 "PO-Revision-Date: 2026-06-13 13:35+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -1945,6 +1945,8 @@ msgstr "指派"
 
 #. module: mail
 #. odoo-javascript
+#. odoo-python
+#: code:addons/mail/models/mail_poll.py:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "At least two options are required"
 msgstr ""
@@ -8906,8 +8908,9 @@ msgstr "只允许管理员导出邮件消息"
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
-msgstr "只有管理员可以修改'model'和'res_id'字段"
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -15323,6 +15326,9 @@ msgstr ""
 #, fuzzy
 msgid "🔒 Private"
 msgstr "🔒 私密"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr "只有管理员可以修改'model'和'res_id'字段"
 
 #~ msgid ""
 #~ "Shortened language code used as the target for the translation request."

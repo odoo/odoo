@@ -25,7 +25,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
+"POT-Creation-Date: 2026-11-27 18:35+0000\n"
 "PO-Revision-Date: 2026-06-13 13:36+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Slovenian <https://translate.odoo.com/projects/odoo-s19-2/"
@@ -162,13 +162,6 @@ msgid ""
 "(attachment_extension)s"
 msgstr ""
 "%(attachment_name)s (ločen od %(user)s na %(date)s)%(attachment_extension)s"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid ""
-"%(auto_post_name)s auto-posting enabled. Next accounting date: %(move_date)s."
-msgstr ""
 
 #. module: account
 #. odoo-python
@@ -3671,6 +3664,7 @@ msgstr "Arhiv"
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_form
+#: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_form
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_search
@@ -3842,6 +3836,14 @@ msgid ""
 msgstr ""
 "Samodejno knjiženje je bilo za ta račun onemogočeno, ker je bil zaznan "
 "morebitni podvojeni račun."
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/account_move.py:0
+msgid ""
+"Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
+"(move_date)s."
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -18198,7 +18200,7 @@ msgstr "Model usklajevanja bo na voljo samo iz izbranih revij."
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
-msgid "The recurrence will end on %s (included)."
+msgid "The recurrence will end on %(date)s (included)."
 msgstr ""
 
 #. module: account
@@ -18909,8 +18911,8 @@ msgstr "Ta poteza je nastavljena tako, da se je dejansko zaključila %(date)s"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid ""
-"This move is configured to be posted automatically at the accounting date: "
-"%s."
+"This move is configured to be posted automatically at the accounting date: %"
+"(date)s."
 msgstr ""
 
 #. module: account

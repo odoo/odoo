@@ -40,8 +40,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-11-10 09:09+0000\n"
+"POT-Creation-Date: 2026-11-27 18:35+0000\n"
+"PO-Revision-Date: 2026-11-25 11:21+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-2/"
 "account/sv/>\n"
@@ -50,7 +50,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__type
@@ -180,15 +180,6 @@ msgid ""
 msgstr ""
 "%(attachment_name)s (bortkopplad av %(user)s den %(date)s)%"
 "(attachment_extension)s"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid ""
-"%(auto_post_name)s auto-posting enabled. Next accounting date: %(move_date)s."
-msgstr ""
-"%(auto_post_name)s automatisk bokföring aktiverad. Nästa bokföringsdatum: %"
-"(move_date)s."
 
 #. module: account
 #. odoo-python
@@ -347,7 +338,7 @@ msgstr "'%(filename)s' (typ=%(type)s)"
 #. module: account
 #: model:ir.actions.server,name:account.action_move_block_payment
 msgid "(Un)Block Payment"
-msgstr "(Av)blockera betalning"
+msgstr "Blockera betalning"
 
 #. module: account
 #. odoo-python
@@ -444,8 +435,8 @@ msgid ""
 ". The journal entries need to be computed by Odoo before being posted in "
 "your company's currency."
 msgstr ""
-". Beloppen i verifikaten måste beräknas av Odoo innan de kan bokföras i ditt "
-"företags valuta."
+". Beloppen i verifikationerna måste beräknas av Odoo innan de kan bokföras i "
+"ditt företags valuta."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -492,7 +483,7 @@ msgstr "15 dagar"
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_30days_early_discount
 msgid "2/7 Net 30"
-msgstr "2/7 netto 30"
+msgstr "2 % rabatt inom 7 dagar eller hela beloppet inom 30 dagar"
 
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_21days
@@ -517,12 +508,12 @@ msgstr "30 dagar"
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_advance
 msgid "30% Advance End of Following Month"
-msgstr "30% förskott vid nästkommande månadsslut"
+msgstr "30 % nu, hela beloppet vid nästa månadsslut"
 
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_advance_60days
 msgid "30% Now, Balance 60 Days"
-msgstr "30% nu, hela beloppet om 60 dagar"
+msgstr "30 % nu, hela beloppet om 60 dagar"
 
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_45days
@@ -542,7 +533,7 @@ msgstr "50,00 EUR"
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_90days_on_the_10th
 msgid "90 days, on the 10th"
-msgstr "90 dagar, på den 10:e"
+msgstr "Om 90 dagar, på den 10:e"
 
 #. module: account
 #. odoo-python
@@ -1196,8 +1187,8 @@ msgid ""
 "<span class=\"figure-caption\">Never miss a deadline, with automated "
 "statements and alerts.</span>"
 msgstr ""
-"<span class=\"figure-caption\">Missa aldrig en deadline med automatiserade "
-"rapporter och påminnelser.</span>"
+"<span class=\"figure-caption\">Missa aldrig en tidsgräns med automatiserade "
+"kontoutdrag och varningar.</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_partner_property_form
@@ -1302,12 +1293,12 @@ msgstr "<span class=\"o_stat_text\">Verifikat enligt kontantmetoden</span>"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.partner_view_buttons
 msgid "<span class=\"o_stat_text\">Invoiced</span>"
-msgstr "<span class=\"o_stat_text\">Fakturerad</span>"
+msgstr "<span class=\"o_stat_text\">Fakturerat</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_form
 msgid "<span class=\"o_stat_text\">Journal Entry</span>"
-msgstr "<span class=\"o_stat_text\">Bokföringspost</span>"
+msgstr "<span class=\"o_stat_text\">Verifikation</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
@@ -1318,7 +1309,7 @@ msgstr "<span class=\"o_stat_text\">Verifikationsrader</span>"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "<span class=\"o_stat_text\">Reconciled Items</span>"
-msgstr "<span class=\"o_stat_text\">Avstämda affärshändelser</span>"
+msgstr "<span class=\"o_stat_text\">Avstämda verifikationsrader</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_form
@@ -1333,7 +1324,7 @@ msgid ""
 "                            </span>"
 msgstr ""
 "<span class=\"text-muted ms-2\">\n"
-"                                <i>för att göra dem oföränderliga</i>\n"
+"                                <i>, för att göra dem oföränderliga</i>\n"
 "                            </span>"
 
 #. module: account
@@ -1344,7 +1335,7 @@ msgid ""
 "                            </span>"
 msgstr ""
 "<span class=\"text-muted\">\n"
-"                                <i>Säkra verifikationer till och med</i>\n"
+"                                <i>Säkra verifikat till och med</i>\n"
 "                            </span>"
 
 #. module: account
@@ -1353,7 +1344,7 @@ msgid ""
 "<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">11,750.00</"
 "span></span>"
 msgstr ""
-"<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">11 750,00</"
+"<span class=\"text-nowrap\">$<span class=\"oe_currency_value\">11 750,00</"
 "span></span>"
 
 #. module: account
@@ -1371,7 +1362,7 @@ msgid ""
 "<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">7,500.00</"
 "span></span>"
 msgstr ""
-"<span class=\"text-nowrap\">$ <span class=\"oe_currency_value\">7 500,00</"
+"<span class=\"text-nowrap\">$<span class=\"oe_currency_value\">7 500,00</"
 "span></span>"
 
 #. module: account
@@ -1446,7 +1437,7 @@ msgstr "<span role=\"separator\">Avstämning</span>"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "<span role=\"separator\">View</span>"
-msgstr "<span role=\"separator\">Vy</span>"
+msgstr "<span role=\"separator\">Visa</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -1633,7 +1624,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.bill_preview
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "<span>Unit Price</span>"
-msgstr "<span>Enhetspris</span>"
+msgstr "<span>Styckpris</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -2540,7 +2531,7 @@ msgid ""
 "                should receive this periodically from your bank."
 msgstr ""
 "Ett kontoutdrag är en sammanfattning av alla finansiella transaktioner\n"
-"                som skett på ett bankkonto under en viss tidsperiod. Du\n"
+"                som skett på ett bankkonto under en viss tid. Du\n"
 "                bör få regelbundna utdrag från din bank."
 
 #. module: account
@@ -2565,7 +2556,7 @@ msgid ""
 msgstr ""
 "Ett kreditkontoutdrag är en sammanställning av alla finansiella "
 "transaktioner\n"
-"                som skett på ett kreditkonto under en viss tidsperiod. Du\n"
+"                som skett på ett kreditkonto under en viss tid. Du\n"
 "                bör få regelbundna utdrag från din bank."
 
 #. module: account
@@ -2582,7 +2573,7 @@ msgid ""
 "A journal entry consists of several journal items, each of\n"
 "                which is either a debit or a credit transaction."
 msgstr ""
-"Ett verifikat består av flera affärshändelser där varje \n"
+"Ett verifikat består av flera verifikationsrader där varje \n"
 "                händelse antingen utgör en debet- eller kredittransaktion."
 
 #. module: account
@@ -2599,7 +2590,8 @@ msgstr ""
 #: code:addons/account/models/account_report.py:0
 msgid "A line cannot have both children and a groupby value (line '%s')."
 msgstr ""
-"En rad kan inte ha både underordnade rader och \"groupby\"-värden (rad ’%s’)."
+"En rad kan inte ha både underordnade rader och \"grupperaefter\" värden (rad "
+"’%s’)."
 
 #. module: account
 #. odoo-python
@@ -3862,7 +3854,7 @@ msgstr "Tillåter utbetalningar"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Allows you to use the analytic accounting."
-msgstr "Aktiverar funktionen för analytisk redovisning."
+msgstr "Aktiverar funktionen för kostnadsredovisning."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_invoice_page
@@ -3933,7 +3925,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_form
 msgid "Amount"
-msgstr "Belopp"
+msgstr "Totalt"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__amount_company_currency_signed
@@ -3946,13 +3938,13 @@ msgstr "Undertecknat belopp i företagets valuta"
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 #: model_terms:ir.ui.view,arch_db:account.view_invoice_tree
 msgid "Amount Due"
-msgstr "Återstående belopp"
+msgstr "Belopp att betala"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__amount_residual_signed
 #: model:ir.model.fields,field_description:account.field_account_move__amount_residual_signed
 msgid "Amount Due Signed"
-msgstr "Återstående belopp att betala"
+msgstr "Belopp att betala"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__match_amount_max
@@ -3979,7 +3971,7 @@ msgstr "Typ av belopp"
 #: model:ir.model.fields,field_description:account.field_account_move_line__amount_currency
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_tree
 msgid "Amount in Currency"
-msgstr "Belopp i valuta"
+msgstr "Ursprungsvaluta"
 
 #. module: account
 #. odoo-python
@@ -4086,90 +4078,90 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_form
 msgid "Analytic"
-msgstr "Analys"
+msgstr "Kostnadsredovisning"
 
 #. module: account
 #: model:ir.model,name:account.model_account_analytic_account
 msgid "Analytic Account"
-msgstr "Analytiskt konto"
+msgstr "Kostnadsredovisningskonto"
 
 #. module: account
 #: model:ir.ui.menu,name:account.menu_analytic_accounting
 msgid "Analytic Accounting"
-msgstr "Analytisk redovisning"
+msgstr "Kostnadsredovisning"
 
 #. module: account
 #: model:ir.ui.menu,name:account.account_analytic_def_account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Analytic Accounts"
-msgstr "Analytiska konton"
+msgstr "Kostnadsredovisningskonton"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__analytic_distribution
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model_line__analytic_distribution
 msgid "Analytic Distribution"
-msgstr "Analytisk fördelning"
+msgstr "Fördelning i kostnadsredovisning"
 
 #. module: account
 #: model:ir.model,name:account.model_account_analytic_distribution_model
 msgid "Analytic Distribution Model"
-msgstr "Analytiska fördelningsmodeller"
+msgstr "Fördelningsmodeller för kostnadsredovisning"
 
 #. module: account
 #: model:ir.ui.menu,name:account.menu_analytic__distribution_model
 msgid "Analytic Distribution Models"
-msgstr "Analytiska fördelningsmodeller"
+msgstr "Fördelningsmodeller för kostnadsredovisning"
 
 #. module: account
 #: model:ir.ui.menu,name:account.menu_action_analytic_lines_tree
 msgid "Analytic Items"
-msgstr "Analytiska objekt"
+msgstr "Kostnadsredovisningsrader"
 
 #. module: account
 #: model:ir.model,name:account.model_account_analytic_line
 msgid "Analytic Line"
-msgstr "Analytisk objektrad"
+msgstr "Kostnadsredovisningsrad"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_form
 msgid "Analytic Lines"
-msgstr "Analytiska rader"
+msgstr "Kostnadsredovisningsrader"
 
 #. module: account
 #: model:ir.model,name:account.model_account_analytic_applicability
 msgid "Analytic Plan's Applicabilities"
-msgstr "Analytiska planers användningsgrad"
+msgstr "Användbarhet för kostnadsredovisningsplaner"
 
 #. module: account
 #: model:ir.ui.menu,name:account.account_analytic_plan_menu
 msgid "Analytic Plans"
-msgstr "Analytiska planer"
+msgstr "Kostnadsredovisningsplaner"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__analytic_precision
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model_line__analytic_precision
 msgid "Analytic Precision"
-msgstr "Analytisk precision"
+msgstr "Precision i kostnadsredovisningen"
 
 #. module: account
 #: model:ir.ui.menu,name:account.menu_action_analytic_reporting
 msgid "Analytic Report"
-msgstr "Analytiska rapporter"
+msgstr "Kostnadsredovisningsrapport"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_analytic_reporting
 msgid "Analytic Reporting"
-msgstr "Analytisk rapportering"
+msgstr "Kostnadsredovisningsrapportering"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__analytic_line_ids
 msgid "Analytic lines"
-msgstr "Analytiska rader"
+msgstr "Kostnadsredovisningsrader"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Analytics"
-msgstr "Analyser"
+msgstr "Kostnadsredovisning"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move__review_state__anomaly
@@ -4276,7 +4268,7 @@ msgstr "Användningsområde"
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding_sale_tax
 #: model_terms:ir.ui.view,arch_db:account.setup_financial_year_opening_form
 msgid "Apply"
-msgstr "Bekräfta"
+msgstr "Verkställ"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -4334,11 +4326,12 @@ msgstr "Arkivera"
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_form
+#: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_form
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_search
 msgid "Archived"
-msgstr "Arkiv"
+msgstr "Arkiverade"
 
 #. module: account
 #. odoo-javascript
@@ -4379,7 +4372,7 @@ msgstr "Tillgångar"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move__auto_post__at_date
 msgid "At Date"
-msgstr "Vid datum"
+msgstr "På bokföringsdatum"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_report_expression__date_scope__to_beginning_of_fiscalyear
@@ -4481,7 +4474,7 @@ msgstr "Automatiskt genererade betalningar"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__auto_post
 #: model:ir.model.fields,field_description:account.field_account_move__auto_post
 msgid "Auto-post"
-msgstr "Publicera automatiskt"
+msgstr "Bokför automatiskt"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_partner__autopost_bills
@@ -4493,7 +4486,7 @@ msgstr "Automatisk bokföring av fakturor"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__auto_post_until
 #: model:ir.model.fields,field_description:account.field_account_move__auto_post_until
 msgid "Auto-post until"
-msgstr "Publicera automatiskt fram till"
+msgstr "Bokför automatiskt fram till"
 
 #. module: account
 #. odoo-python
@@ -4504,6 +4497,14 @@ msgid ""
 msgstr ""
 "Automatisk bokföring avaktiverades för denna faktura eftersom en potentiell "
 "dubblett upptäcktes."
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/account_move.py:0
+msgid ""
+"Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
+"(move_date)s."
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -4537,7 +4538,7 @@ msgstr "Automatiska växelkurser"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__automatic_entry_default_journal_id
 msgid "Automatic Entry Default Journal"
-msgstr "Standardjournal för automatiska bokföringsposter"
+msgstr "Standardjournal för automatiskt bokförda verifikat"
 
 #. module: account
 #: model:ir.model,name:account.model_sequence_mixin
@@ -4922,7 +4923,7 @@ msgstr "Bankkonton"
 #: model:ir.actions.act_window,name:account.action_account_moves_journal_bank_cash
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_cash
 msgid "Bank and Cash"
-msgstr "Bank och kassa"
+msgstr "Kassa och bank"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_statement
@@ -5188,7 +5189,7 @@ msgstr "Blockerad"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__body_has_template_value
 msgid "Body content is the same as the template"
-msgstr "Innehållet i brödtexten är detsamma som i mallen"
+msgstr "Brödtexten är densamma som i mallen"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_report_column__figure_type__boolean
@@ -5303,12 +5304,12 @@ msgstr "CABA"
 #. module: account
 #: model:account.incoterms,name:account.incoterm_CIP
 msgid "CARRIAGE AND INSURANCE PAID TO"
-msgstr "FRAKT- OCH FÖRSÄKRINGSKOSTNADER BETALDA TILL"
+msgstr "CARRIAGE AND INSURANCE PAID TO (CIP)"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_CPT
 msgid "CARRIAGE PAID TO"
-msgstr "FRAKTKOSTNADER BETALDA TILL"
+msgstr "CARRIAGE PAID TO (CPT)"
 
 #. module: account
 #. odoo-python
@@ -5326,12 +5327,12 @@ msgstr "CLIABE bör bestå av en serie av 18 siffror."
 #. module: account
 #: model:account.incoterms,name:account.incoterm_CFR
 msgid "COST AND FREIGHT"
-msgstr "KOSTNAD OCH FRAKT"
+msgstr "COST AND FREIGHT (CFR)"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_CIF
 msgid "COST, INSURANCE AND FREIGHT"
-msgstr "KOSTNADER, FÖRSÄKRINGAR OCH FRAKT"
+msgstr "COST, INSURANCE AND FREIGHT (CIF)"
 
 #. module: account
 #. odoo-python
@@ -5389,7 +5390,7 @@ msgstr "Avbruten"
 #: model:ir.model.fields.selection,name:account.selection__account_move__status_in_payment__cancel
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 msgid "Cancelled"
-msgstr "Avbruten"
+msgstr "Avbrutet"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
@@ -5880,7 +5881,7 @@ msgstr "Stäng"
 #. module: account
 #: model:ir.ui.menu,name:account.account_closing_menu
 msgid "Closing"
-msgstr "Låsning"
+msgstr "Bokslut"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__code
@@ -5963,7 +5964,7 @@ msgid ""
 "set, this line will generate sublines grouped by those keys."
 msgstr ""
 "Lista över fält separerade med kommatecken som genererats med "
-"account.move.line (Affärshändelse). När detta är angivet kommer raden att "
+"account.move.line (Verifikationsrad). När detta är angivet kommer raden att "
 "skapa underordnade rader grupperade efter de angivna nycklarna."
 
 #. module: account
@@ -6179,7 +6180,7 @@ msgstr "Konfigurera"
 #: code:addons/account/models/onboarding_onboarding_step.py:0
 #: model:ir.actions.act_window,name:account.action_base_document_layout_configurator
 msgid "Configure your document layout"
-msgstr "Konfigurera din egen dokumentlayout"
+msgstr "Konfigurera dokumentets layout"
 
 #. module: account
 #. odoo-javascript
@@ -6273,7 +6274,7 @@ msgstr "Innehåll"
 #. module: account
 #: model:ir.ui.menu,name:account.account_audit_control_menu
 msgid "Control"
-msgstr "Kontroller"
+msgstr "Kontroll"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_amounts_to_settle
@@ -6284,7 +6285,7 @@ msgstr "Fantastiskt, det verkar inte finnas några belopp att betala."
 #. odoo-python
 #: code:addons/account/models/company.py:0
 msgid "Corrupted data on journal entry with id %(id)s (%(name)s)."
-msgstr "Skadad data på bokföringspost med ID-nummer %(id)s (%(name)s)."
+msgstr "Skadad data i verifikatet med id-nummer %(id)s (%(name)s)."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.product_template_form_view
@@ -6379,7 +6380,7 @@ msgstr "Antal avstämda rader förutom växelskillnader"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 msgid "Counterpart Items"
-msgstr "Motsvarande affärshändelser"
+msgstr "Motsvarande verifikationsrader"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__multi_vat_foreign_country_ids
@@ -6452,7 +6453,7 @@ msgstr "Skapa verifikat"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_automatic_entry_wizard_form
 msgid "Create Journal Entries"
-msgstr "Skapa verifikat"
+msgstr "Skapa verifikation"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
@@ -6479,7 +6480,7 @@ msgstr "Skapa en e-postmall"
 #. odoo-javascript
 #: code:addons/account/static/src/components/bill_guide/bill_guide.xml:0
 msgid "Create a bill manually"
-msgstr "Skapa faktura"
+msgstr "Skapa en faktura"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_move_out_refund_type
@@ -6496,7 +6497,7 @@ msgstr "Skapa kundfaktura"
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_move_journal_line
 msgid "Create a journal entry"
-msgstr "Skapa en bokföringspost"
+msgstr "Skapa ett verifikat"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_account_supplier_accounts
@@ -6590,7 +6591,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account/static/src/components/bill_guide/bill_guide.xml:0
 msgid "Create bill manually"
-msgstr "Skapa faktura"
+msgstr "Skapa faktura manuellt"
 
 #. module: account
 #. odoo-python
@@ -6818,7 +6819,7 @@ msgstr "Kreditfaktura skapad"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_out_credit_note_tree
 msgid "Credit Note Currency"
-msgstr "Kreditfaktura med valuta"
+msgstr "Valuta"
 
 #. module: account
 #: model:mail.template,name:account.email_template_edi_credit_note
@@ -6855,7 +6856,8 @@ msgstr "Kreditkort"
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__matched_credit_ids
 msgid "Credit journal items that are matched with this journal item."
-msgstr "Affärshändelser med kreditbelopp som matchas med denna affärshändelse."
+msgstr ""
+"Verifikationsrader med kreditbelopp som matchas med denna verifikationsrad."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_partner__credit_limit
@@ -6895,19 +6897,19 @@ msgstr "Ackumulerade amorteringar som redovisats för möbler och inventarier."
 msgid ""
 "Cumulative amortization recorded for leasehold or property improvements."
 msgstr ""
-"Ackumulerade amorteringar som registrerats för uthyrningar eller "
-"förbättringar på fastigheter."
+"Ackumulerade amorteringar som redovisats för uthyrningar eller förbättringar "
+"på fastigheter."
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_depreciation_machines
 msgid "Cumulative amortization recorded for machinery and tool assets."
-msgstr "Ackumulerade amorteringar som registrerats för maskineri och verktyg."
+msgstr "Ackumulerade amorteringar som redovisats för maskineri och verktyg."
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_depreciation_other_property
 msgid "Cumulative amortization recorded for other depreciable property assets."
 msgstr ""
-"Ackumulerade amorteringar som registrerats för övriga avskrivna "
+"Ackumulerade amorteringar som redovisats för övriga avskrivna "
 "fastighetstillgångar."
 
 #. module: account
@@ -6987,12 +6989,12 @@ msgstr "Valuta måste alltid anges för att kunna skapa en QR-kod"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__credit_currency_id
 msgid "Currency of the credit journal item."
-msgstr "Valutan som affärshändelsens kreditbelopp är angivet i."
+msgstr "Valutan som verifikationsradens kreditbelopp är angivet i."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__debit_currency_id
 msgid "Currency of the debit journal item."
-msgstr "Valutan som affärshändelsens debetbelopp är angivet i."
+msgstr "Valutan som verifikationsradens debetbelopp är angivet i."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__invoice_currency_rate
@@ -7094,7 +7096,7 @@ msgstr "Kundfaktura"
 #: model_terms:ir.ui.view,arch_db:account.res_partner_view_search
 #: model_terms:ir.ui.view,arch_db:account.view_partner_property_form
 msgid "Customer Invoices"
-msgstr "Kundfakturor"
+msgstr "Kunder"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_config_settings__account_discount_expense_allocation_id
@@ -7201,7 +7203,7 @@ msgstr "D"
 #. module: account
 #: model:account.incoterms,name:account.incoterm_DAP
 msgid "DELIVERED AT PLACE"
-msgstr "LEVERERAS PÅ PLATS"
+msgstr "DELIVERED AT PLACE (DAP)"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_DPU
@@ -7211,13 +7213,13 @@ msgstr "DELIVERED AT PLACE UNLOADED (DPU)"
 #. module: account
 #: model:account.incoterms,name:account.incoterm_DDP
 msgid "DELIVERED DUTY PAID"
-msgstr "LEVERERAT - TULL BETALD"
+msgstr "DELIVERED DUTY PAID (DDP)"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.open_account_journal_dashboard_kanban
 #: model:ir.ui.menu,name:account.menu_board_journal_1
 msgid "Dashboard"
-msgstr "Anslagstavla"
+msgstr "Dashboard"
 
 #. module: account
 #: model:ir.actions.server,name:account.action_check_hash_integrity
@@ -7342,7 +7344,7 @@ msgstr "Dagar efter fakturadatumet"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_term_line__delay_type__days_end_of_month_on_the
 msgid "Days end of month on the"
-msgstr "Dagar till slutet av månaden på"
+msgstr "Dagar, efter följande månadsslut den"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_term_line__days_next_month
@@ -7370,7 +7372,7 @@ msgstr "Debetrörelse"
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__matched_debit_ids
 msgid "Debit journal items that are matched with this journal item."
-msgstr "Debitera affärshändelser som matchar denna affärshändelse."
+msgstr "Debitera verifikationsrader som matchar denna verifikationsrad."
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_company__fiscalyear_last_month__12
@@ -7552,13 +7554,13 @@ msgstr "Standardvärdet för 'company_id' för %(record)s är inte ett heltal"
 #: model:account.account,name:account.1_deferred_revenue
 #: model:account.account,name:account.2_account_account_us_deferred_revenue
 msgid "Deferred Revenue"
-msgstr "Periodiserad intäkt"
+msgstr "Periodiserade intäkter"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Define a default in the settings"
-msgstr "Definiera en standard i inställningarna"
+msgstr "Ange en standard i inställningarna"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -8109,7 +8111,7 @@ msgstr "Distribution"
 #: model:ir.model.fields,field_description:account.field_account_move_line__distribution_analytic_account_ids
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model_line__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
-msgstr "Analytisk kontofördelning"
+msgstr "Fördelning av kostnadsredovisningskonton"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__invoice_repartition_line_ids
@@ -8248,7 +8250,7 @@ msgstr "Utkast till verifikat"
 #: code:addons/account/models/account_move.py:0
 #: code:addons/account/models/account_move_line.py:0
 msgid "Draft Entry"
-msgstr "Utkast till bokföringspost"
+msgstr "Utkast till verifikat"
 
 #. module: account
 #. odoo-python
@@ -8316,7 +8318,7 @@ msgstr "Släpp för att låta AI automatiskt behandla dina fakturor."
 #. odoo-python
 #: code:addons/account/models/account_journal_dashboard.py:0
 msgid "Drop to create journal entries with attachments."
-msgstr "Släpp för att skapa verifikat med bilagor."
+msgstr "Släpp för att skapa en ny verifikation med bifogade filer."
 
 #. module: account
 #. odoo-python
@@ -8335,7 +8337,7 @@ msgstr "Släpp för att importera dina fakturor."
 #: code:addons/account/models/account_journal_dashboard.py:0
 #: model:ir.model.fields,field_description:account.field_account_payment_term_line__value_amount
 msgid "Due"
-msgstr "Att betala senast"
+msgstr "Att betala"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_payment_receipt_document
@@ -8359,7 +8361,7 @@ msgstr "Förfallodatum"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_form
 msgid "Due Terms"
-msgstr "Förfallovillkor"
+msgstr "Villkor för beräkning av förfallodatum"
 
 #. module: account
 #: model:account.account,name:account.2_account_account_us_subscriptions
@@ -8495,7 +8497,7 @@ msgstr "Rabatt vid förtidsbetalning av"
 msgid ""
 "Early Payment Discount: <b>%(amount)s</b> if paid before <b>%(date)s</b>"
 msgstr ""
-"Rabatt vid förskottsbetalning: <b>%(amount)s</b> vid betalning innan <b>%"
+"Rabatt vid tidig betalning: <b>%(amount)s</b> vid betalning innan <b>%"
 "(date)s</b>"
 
 #. module: account
@@ -8637,7 +8639,7 @@ msgstr "Aktivera kreditgränser för partners."
 msgid "Enable this option to prevent deletion of journal item related logs"
 msgstr ""
 "Aktivera detta alternativ för att förhindra att loggar relaterade till "
-"affärshändelser tas bort"
+"verifikationsrader tas bort"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_report__filter_hide_0_lines__by_default
@@ -8654,7 +8656,7 @@ msgstr "Slutdatum"
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_end_following_month
 msgid "End of Following Month"
-msgstr "Slutet av följande månad"
+msgstr "Nästa månadsslut"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement__balance_end_real
@@ -8716,7 +8718,7 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Entries to Review"
-msgstr "Bokföringsposter att granska"
+msgstr "Verifikat att granska"
 
 #. module: account
 #. odoo-python
@@ -8920,7 +8922,7 @@ msgstr "Kostnad"
 #: model:ir.model.fields,field_description:account.field_res_company__expense_account_id
 #: model:ir.model.fields,field_description:account.field_res_config_settings__expense_account_id
 msgid "Expense Account"
-msgstr "Utgiftskonto"
+msgstr "Konto för kostnader"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_automatic_entry_wizard__expense_accrual_account
@@ -9217,7 +9219,7 @@ msgstr "Företagets skatterättsliga hemvistkod"
 #: model:ir.model.fields,field_description:account.field_res_users__fiscal_country_codes
 #: model:ir.model.fields,field_description:account.field_uom_uom__fiscal_country_codes
 msgid "Fiscal Country Codes"
-msgstr "Landskoder"
+msgstr "Skattelandskoder"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_partner__fiscal_country_group_codes
@@ -9456,7 +9458,7 @@ msgid ""
 "Forces all journal items in this account to have a specific currency (i.e. "
 "bank journals). If no currency is set, entries can use any currency."
 msgstr ""
-"Tvingar fram att alla affärshändelser inom en viss grupp av konton eller "
+"Tvingar fram att alla verifikationsrader inom en viss grupp av konton eller "
 "journaler ska ha en specifik valuta (t.ex. i alla bankjournaler). Om ingen "
 "valuta är angiven kan verifikat använda sig av valfri valuta."
 
@@ -9729,7 +9731,7 @@ msgstr "Generisk (Minimalistisk) Kontoplan"
 #. module: account
 #: model:account.report,name:account.generic_tax_report
 msgid "Generic Tax report"
-msgstr "Allmänn skatterapport"
+msgstr "Allmän skatterapport"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -9896,7 +9898,7 @@ msgstr "Har Ändrat skatteområde"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__has_invalid_analytics
 msgid "Has Invalid Analytics"
-msgstr "Har ogiltig analytisk data"
+msgstr "Har ogiltig kostnadsredovisning"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement__journal_has_invalid_statements
@@ -10242,7 +10244,7 @@ msgid ""
 "report"
 msgstr ""
 "Om funktionen är aktiverad kan användardefinierade filter för "
-"affärshändelser användas i denna rapport"
+"verifikationsrader användas i denna rapport"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_account__message_needaction
@@ -10343,9 +10345,9 @@ msgid ""
 "If set, the amount computed by this tax will be assigned to the same "
 "analytic account as the invoice line (if any)"
 msgstr ""
-"Om angivet, så kommer beloppet som beräknas för denna skatt att tilldelas "
-"till samma analytiska konto som fakturaraden (såvida detta är angivet för "
-"fakturaraden)"
+"När detta är aktiverat, så kommer beloppet som beräknas för skatten att "
+"hamna på samma kostnadsredovisningskonto som fakturaraden (såvida ett sådant "
+"är angivet för fakturaraden)"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
@@ -10643,7 +10645,7 @@ msgstr "Betalningsmetoder för inkommande betalningar"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__analytic
 msgid "Include in Analytic Cost"
-msgstr "Inkludera i analytisk kostnadsberäkning"
+msgstr "Inkludera i kostnadsredovisning"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal_group__included_journal_ids
@@ -10671,7 +10673,7 @@ msgstr "Intäkt"
 #: model:ir.model.fields,field_description:account.field_res_company__income_account_id
 #: model:ir.model.fields,field_description:account.field_res_config_settings__income_account_id
 msgid "Income Account"
-msgstr "Intäktskonto"
+msgstr "Konto för intäkter"
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_state_income_tax
@@ -10748,7 +10750,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__tax_line_id
 msgid "Indicates that this journal item is a tax line"
-msgstr "Indikerar att denna affärshändelse utgörs av en skatterad"
+msgstr "Indikerar att denna verifikationsrad utgörs av en skatterad"
 
 #. module: account
 #. odoo-javascript
@@ -11114,7 +11116,7 @@ msgstr "Onlinebetalning av fakturor"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__invoice_outstanding_credits_debits_widget
 #: model:ir.model.fields,field_description:account.field_account_move__invoice_outstanding_credits_debits_widget
 msgid "Invoice Outstanding Credits Debits Widget"
-msgstr "Widget för utestående kredit och debet på fakturor"
+msgstr "Widget för obetalda fordringar och skulder på fakturor"
 
 #. module: account
 #: model:ir.actions.report,name:account.account_invoices
@@ -11254,7 +11256,7 @@ msgstr "Faktura validerad"
 #: model:ir.model.fields,field_description:account.field_account_move__invoice_date
 #: model:ir.model.fields,field_description:account.field_account_move_line__invoice_date
 msgid "Invoice/Bill Date"
-msgstr "Datum då fakturan utfärdades"
+msgstr "Fakturadatum"
 
 #. module: account
 #: model:mail.template,name:account.email_template_edi_invoice
@@ -11354,7 +11356,7 @@ msgstr "Fakturor att validera"
 #: model:ir.model.fields,help:account.field_account_payment__reconciled_bill_ids
 #: model:ir.model.fields,help:account.field_account_payment__reconciled_invoice_ids
 msgid "Invoices whose journal items have been reconciled with these payments."
-msgstr "Fakturor vars affärshändelser har stämts av med dessa betalningar."
+msgstr "Fakturor vars verifikationsrader har stämts av med dessa betalningar."
 
 #. module: account
 #: model:res.groups,comment:account.group_account_invoice
@@ -11365,7 +11367,7 @@ msgstr "Fakturor, betalningar och grundläggande fakturarapportering."
 #. odoo-python
 #: code:addons/account/models/partner.py:0
 msgid "Invoices/Bills/Mandates"
-msgstr "Fakturor/Leverantörsfakturor/Mandat"
+msgstr "Fakturor/leverantörsfakturor/fullmakter"
 
 #. module: account
 #: model:ir.ui.menu,name:account.account_invoicing_menu
@@ -11586,7 +11588,7 @@ msgstr "Det var tidigare \"%(previous)s\" och är nu \"%(current)s\"."
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "Items With Missing Analytic Distribution"
-msgstr "Objekt som saknar analytisk fördelning"
+msgstr "Rader som saknar fördelning i kostnadsredovisningen"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_company__fiscalyear_last_month__1
@@ -11646,18 +11648,18 @@ msgstr "Journalens valuta"
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 #: model_terms:ir.ui.view,arch_db:account.view_move_tree
 msgid "Journal Entries"
-msgstr "Bokföringsposter"
+msgstr "Verifikationer"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 msgid "Journal Entries by Date"
-msgstr "Bokföringsposter efter datum"
+msgstr "Verifikationer sorterade efter datum"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_journal_dashboard.py:0
 msgid "Journal Entries to Hash"
-msgstr "Bokföringsposter att hasha"
+msgstr "Verifikationer att hasha"
 
 #. module: account
 #. odoo-python
@@ -11685,7 +11687,7 @@ msgstr "Verifikation"
 #: code:addons/account/static/src/components/account_payment_field/account_payment.xml:0
 #: code:addons/account/static/src/components/account_payment_field/account_payment_field.js:0
 msgid "Journal Entry Info"
-msgstr "Information om bokföringspost"
+msgstr "Information om verifikationen"
 
 #. module: account
 #: model:ir.model,name:account.model_account_move_reversal
@@ -11699,30 +11701,30 @@ msgstr "Återkallande av verifikation"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_form
 msgid "Journal Item"
-msgstr "Affärshändelse"
+msgstr "Verifikationsrad"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "Journal Item %s created"
-msgstr "Affärshändelse %s skapad"
+msgstr "Verifikationsrad %s skapad"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "Journal Item %s deleted"
-msgstr "Bokföringspost %s har raderats"
+msgstr "Verifikationsrad %s bottagen"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "Journal Item %s updated"
-msgstr "Bokföringspost %s har uppdaterats"
+msgstr "Verifikationsrad %s uppdaterades"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__writeoff_label
 msgid "Journal Item Label"
-msgstr "Etikett för affärshändelser"
+msgstr "Etikett för verifikationsrader"
 
 #. module: account
 #. odoo-python
@@ -11741,7 +11743,7 @@ msgstr "Etikett för affärshändelser"
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_pivot
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Journal Items"
-msgstr "Affärshändelser"
+msgstr "Verifikationsrader"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__name
@@ -11767,12 +11769,12 @@ msgstr "Journalkoder måste vara unika för varje företag."
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__line_ids
 msgid "Journal items"
-msgstr "Affärshändelser"
+msgstr "Verifikationsrader"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Journal items where matching number isn't set"
-msgstr "Affärshändelser där det matchande numret inte har fastställts"
+msgstr "Verifikationsrader utan angivna matchande nummer"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
@@ -11780,13 +11782,15 @@ msgid ""
 "Journal items where the account allows reconciliation no matter the residual "
 "amount"
 msgstr ""
-"Affärshändelser där kontot tillåter avstämning oavsett återstående belopp"
+"Verifikationsrader där kontot tillåter avstämning oavsett återstående belopp"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/wizard/account_move_reversal.py:0
 msgid "Journal should be the same type as the reversed entry."
-msgstr "Journalen bör vara av samma typ som den återkallade bokföringsposten."
+msgstr ""
+"Journalen bör vara av samma typ som journalen kopplad till det verifikat som "
+"ska återkallas."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__automatic_entry_default_journal_id
@@ -11804,7 +11808,7 @@ msgstr "Journal där företagets ingående balans har bokförts."
 #. module: account
 #: model:ir.model.fields,help:account.field_account_automatic_entry_wizard__journal_id
 msgid "Journal where to create the entry."
-msgstr "Journal där bokföringsposten ska skapas."
+msgstr "Journal där verifikatet ska skapas."
 
 #. module: account
 #. odoo-javascript
@@ -11902,7 +11906,7 @@ msgstr "Totala intäkter för KPI-konto"
 #: model:ir.model.fields,field_description:account.field_account_report_expression__label
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "Label"
-msgstr "Etikett"
+msgstr "Beskrivning"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__match_label_param
@@ -12161,8 +12165,7 @@ msgstr "Minskad betalning"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Let artificial intelligence scan your bill. Pay easily."
-msgstr ""
-"Låt AI läsa av din leverantörsfaktura. Skicka betalningar snabbt och enkelt."
+msgstr "Använd AI för att läsa av din faktura. Enkla betalningar."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -12327,7 +12330,8 @@ msgstr "Lås tillförlitlighetsfält"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Log changes to posted journal entries immutably"
-msgstr "Registrera ändringar av bokförda verifikat så att de är oföränderliga"
+msgstr ""
+"Registrera ändringar av bokförda verifikationer så att de är oföränderliga"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.bill_preview
@@ -12437,7 +12441,7 @@ msgstr "Analyser"
 #: model:ir.model.fields.selection,name:account.selection__res_partner__invoice_sending_method__manual
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 msgid "Manual"
-msgstr "Manuella"
+msgstr "Manuell"
 
 #. module: account
 #: model:account.payment.method,name:account.account_payment_method_manual_in
@@ -12641,7 +12645,7 @@ msgstr "Matchade debiteringar"
 #: model:ir.model.fields,field_description:account.field_account_full_reconcile__reconciled_line_ids
 #: model_terms:ir.ui.view,arch_db:account.view_full_reconcile_form
 msgid "Matched Journal Items"
-msgstr "Matchade affärshändelser"
+msgstr "Matchade verifikationsrader"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__matched_payment_ids
@@ -12708,7 +12712,7 @@ msgstr "Medlemsavgifter för branschgrupper, yrkesföreningar, osv."
 #: model:ir.model.fields,field_description:account.field_account_payment_register__communication
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_form
 msgid "Memo"
-msgstr "Memo"
+msgstr "Meddelande"
 
 #. module: account
 #. odoo-javascript
@@ -12755,7 +12759,7 @@ msgstr "Meddelande"
 #: model:ir.model.fields,field_description:account.field_res_company__message_has_error
 #: model:ir.model.fields,field_description:account.field_res_partner_bank__message_has_error
 msgid "Message Delivery error"
-msgstr "Leveransfel för meddelande"
+msgstr "Leveransfel för meddelanden"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__message_ids
@@ -12798,7 +12802,7 @@ msgstr "Övrig verksamhet"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Miscellaneous"
-msgstr "Diverse"
+msgstr "Övrigt"
 
 #. module: account
 #: model:account.account,name:account.2_account_account_us_expense
@@ -12889,7 +12893,7 @@ msgstr "Håll koll på produktmarginaler direkt från fakturor"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move__auto_post__monthly
 msgid "Monthly"
-msgstr "Månadsvis"
+msgstr "Per månad"
 
 #. module: account
 #. odoo-javascript
@@ -13095,7 +13099,7 @@ msgstr "Aldrig för denna leverantör"
 #: code:addons/account/models/account_tax.py:0
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "New"
-msgstr "Skapa ny"
+msgstr "Ny"
 
 #. module: account
 #: model:mail.template,subject:account.mail_template_einvoice_notification
@@ -13243,7 +13247,7 @@ msgstr ""
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_account_moves_email_preview
 msgid "No journal entries selected"
-msgstr "Inget verifikat valt"
+msgstr "Ingen verifikation vald"
 
 #. module: account
 #. odoo-python
@@ -13264,7 +13268,7 @@ msgstr "Inget utestående konto kunde hittas för att genomföra betalningen"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "No payment journal entries"
-msgstr "Inga verifikat för betalningar"
+msgstr "Inga betalningsverifikationer"
 
 #. module: account
 #. odoo-python
@@ -13384,7 +13388,7 @@ msgstr "Ej säkrad"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 msgid "Not Sent"
-msgstr "Ej skickad"
+msgstr "Ej skickat"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_secure_entries_wizard
@@ -13625,7 +13629,7 @@ msgstr "Kontorsbord, stolar, hyllor, osv."
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_term__early_pay_discount_computation__included
 msgid "On early payment"
-msgstr "Vid förtidsbetalning"
+msgstr "Vid tidig betalning"
 
 #. module: account
 #: model:onboarding.onboarding.step,step_image_alt:account.onboarding_onboarding_step_fiscal_year
@@ -13689,7 +13693,8 @@ msgstr "En eller flera fakturor kunde inte behandlas."
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "One or more lines require a 100% analytic distribution."
-msgstr "En eller flera rader kräver en analytisk fördelning på 100 %."
+msgstr ""
+"En eller flera rader kräver en fördelning i kostnadsredovisningen på 100 %."
 
 #. module: account
 #: model:ir.ui.menu,name:account.root_payment_menu
@@ -13726,7 +13731,7 @@ msgstr "Endast administratörer kan installera kontoplansmallar"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Only draft journal entries can be cancelled."
-msgstr "Endast utkast till verifikat kan avbrytas."
+msgstr "Endast verifikationsutkast kan avbrytas."
 
 #. module: account
 #. odoo-python
@@ -13746,7 +13751,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Only posted/cancelled journal entries can be reset to draft."
-msgstr "Endast bokförda/avbrutna verifikat kan återställas till utkast."
+msgstr "Endast bokförda/avbrutna verifikationer kan återställas till utkast."
 
 #. module: account
 #. odoo-python
@@ -13767,9 +13772,9 @@ msgid ""
 "Oops! You can only change the period or account for items that are not yet "
 "reconciled! Other ones aren't up for an adventure like that!"
 msgstr ""
-"Ojdå! Det är bara möjligt att ändra period eller konto för affärshändelser "
-"som ännu inte är avstämda! Övriga affärshändelser är inte redo för sådana "
-"åtgärder!"
+"Ojdå! Det är bara möjligt att ändra period eller konto för "
+"verifikationsrader som ännu inte är avstämda! Övriga verifikationsrader är "
+"inte redo för sådana åtgärder!"
 
 #. module: account
 #. odoo-python
@@ -13834,7 +13839,7 @@ msgstr "Ingående bokföringsjournal"
 #: code:addons/account/models/company.py:0
 #: model:ir.model.fields,field_description:account.field_res_company__account_opening_move_id
 msgid "Opening Journal Entry"
-msgstr "Ingående bokföringspost"
+msgstr "Ingående saldo"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_financial_year_op__opening_move_posted
@@ -14055,20 +14060,20 @@ msgstr "Konto för pågående inbetalningar"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Outstanding credits"
-msgstr "Utestående krediteringar"
+msgstr "Obetalda fordringar"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Outstanding debits"
-msgstr "Utestående debiteringar"
+msgstr "Obetalda skulder"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_invoice_page
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Overdue"
-msgstr "Förfallen"
+msgstr "Förfallet"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_register__installments_mode__overdue
@@ -14455,7 +14460,7 @@ msgstr "Betalningsmetod"
 #: model:ir.model,name:account.model_account_payment_method_line
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 msgid "Payment Method Line"
-msgstr "Rad för betalningsmetod"
+msgstr "Betalningsmetod"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_method_line_tree
@@ -14484,7 +14489,7 @@ msgstr "Betalning med QR-kod"
 #: model:ir.actions.report,name:account.action_report_payment_receipt
 #: model_terms:ir.ui.view,arch_db:account.report_payment_receipt_document
 msgid "Payment Receipt"
-msgstr "Betalningskvitto"
+msgstr "Kvitto"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__payment_receipt_title
@@ -14544,7 +14549,7 @@ msgstr "Rad för betalningsvillkor"
 #: model:ir.model.fields,field_description:account.field_account_payment_method_line__payment_type
 #: model:ir.model.fields,field_description:account.field_account_payment_register__payment_type
 msgid "Payment Type"
-msgstr "Typ av betalning"
+msgstr "Betalningstyp"
 
 #. module: account
 #. odoo-python
@@ -14582,7 +14587,7 @@ msgstr "Betalningsvillkor: 30 dagar"
 #: model_terms:account.payment.term,note:account.account_payment_term_30days_early_discount
 msgid "Payment terms: 30 Days, 2% Early Payment Discount under 7 days"
 msgstr ""
-"Betalningsvillkor: 30 dagar, 2% rabatt vid förskottsbetalning inom 7 dagar"
+"Betalningsvillkor: 30 dagar, 2 % rabatt vid förskottsbetalning inom 7 dagar"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_advance
@@ -14602,7 +14607,7 @@ msgstr "Betalningsvillkor: 45 dagar"
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_90days_on_the_10th
 msgid "Payment terms: 90 days, on the 10th"
-msgstr "Betalningsvillkor: inom 90 dagar, på den 10:e"
+msgstr "Betalningsvillkor: Om 90 dagar, på den 10:e"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_end_following_month
@@ -14923,7 +14928,7 @@ msgstr "Porto och leverans"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Posted"
-msgstr "Publicerad"
+msgstr "Bokfört"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__posted_before
@@ -14934,13 +14939,13 @@ msgstr "Bokförd innan"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 msgid "Posted Journal Entries"
-msgstr "Bokförda verifikat"
+msgstr "Bokförda verifikationer"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Posted Journal Items"
-msgstr "Bokförda affärshändelser"
+msgstr "Bokförda verifikationsrader"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax_group__preceding_subtotal
@@ -14951,7 +14956,7 @@ msgstr "Föregående delbelopp"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__preferred_payment_method_line_id
 #: model:ir.model.fields,field_description:account.field_account_move__preferred_payment_method_line_id
 msgid "Preferred Payment Method Line"
-msgstr "Rad med föredragen betalningsmetod"
+msgstr "Föredragen betalningsmetod"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_analytic_distribution_model__prefix_placeholder
@@ -15019,7 +15024,7 @@ msgstr "Förskottsbetalningar"
 msgid ""
 "Preset to create journal entries during a invoices and payments matching"
 msgstr ""
-"Ställ in för att skapa verifikat vid matchning av fakturor och betalningar"
+"Ställ in att skapa verifikationer vid matchning av fakturor och betalningar"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -15411,7 +15416,7 @@ msgstr "Antal:"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move__auto_post__quarterly
 msgid "Quarterly"
-msgstr "Kvartalsvis"
+msgstr "Per kvartal"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__quick_edit_mode
@@ -15475,7 +15480,7 @@ msgstr "Motivering som anges på kreditfakturan"
 #: code:addons/account/static/src/components/receipt_selector/receipt_selector.js:0
 #: model_terms:ir.ui.view,arch_db:account.view_account_bill_filter
 msgid "Receipt"
-msgstr "Kvitto"
+msgstr "Kvitton"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
@@ -15493,7 +15498,7 @@ msgstr "Fordringar"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment__payment_type__inbound
 msgid "Receive"
-msgstr "Ta emot"
+msgstr "Utgående"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_register__payment_type__inbound
@@ -15626,7 +15631,7 @@ msgstr "Referens"
 #: model:ir.model.fields,field_description:account.field_account_move__ref
 #: model:ir.model.fields,field_description:account.field_account_move_line__ref
 msgid "Reference"
-msgstr "Referensnummer"
+msgstr "Beskrivning"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_payment__payment_reference
@@ -15666,7 +15671,7 @@ msgstr "Återbetalningsvaluta"
 #: model_terms:ir.ui.view,arch_db:account.view_account_bill_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Refunds"
-msgstr "Återbetalningar"
+msgstr "Kreditfakturor"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_bank_statement_tree
@@ -15740,7 +15745,7 @@ msgstr ""
 #. module: account
 #: model:ir.model,name:account.model_account_resequence_wizard
 msgid "Remake the sequence of Journal Entries."
-msgstr "Gör om verifikatens sekvens."
+msgstr "Gör om verifikationens sekvens."
 
 #. module: account
 #. odoo-python
@@ -16023,7 +16028,7 @@ msgstr "Bokföringsorder"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_reversal
 msgid "Reverse Journal Entry"
-msgstr "Återkalla bokföringspost"
+msgstr "Rätta verifikat"
 
 #. module: account
 #. odoo-python
@@ -16043,14 +16048,14 @@ msgstr "Rätta och skapa faktura"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Reversed"
-msgstr "Rättad"
+msgstr "Återkallade"
 
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/account_payment_field/account_payment.xml:0
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Reversed on"
-msgstr "Rättad den"
+msgstr "Återkallad den"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__review_state
@@ -16058,7 +16063,7 @@ msgstr "Rättad den"
 #: model:ir.ui.menu,name:account.account_audit_menu
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Review"
-msgstr "Granskningar"
+msgstr "Granskning"
 
 #. module: account
 #: model:onboarding.onboarding.step,button_text:account.onboarding_onboarding_step_chart_of_accounts
@@ -16075,7 +16080,7 @@ msgstr "Visa kontoplan"
 #: code:addons/account/wizard/account_secure_entries_wizard.py:0
 #: model:ir.actions.server,name:account.accountant_confirm_entries_action
 msgid "Review Entries"
-msgstr "Granska verifikationer"
+msgstr "Granska verifikat"
 
 #. module: account
 #. odoo-python
@@ -16333,7 +16338,7 @@ msgstr "Sanerat kontonummer"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "Sanerat bankkontonummer"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -16399,7 +16404,7 @@ msgstr "Sök efter faktura"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Search Journal Items"
-msgstr "Sök bland affärshändelser"
+msgstr "Sök efter verifikationsrader"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
@@ -16420,7 +16425,7 @@ msgstr "Sök efter skatter"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Search a name or Tax ID..."
-msgstr "Sök efter namn eller skatteregistreringsnummer..."
+msgstr "Sök efter namn eller skattenummer..."
 
 #. module: account
 #. odoo-javascript
@@ -16452,7 +16457,7 @@ msgstr "Sektioner"
 #: model:ir.ui.menu,name:account.menu_action_secure_entries
 #: model_terms:ir.ui.view,arch_db:account.view_account_secure_entries_wizard
 msgid "Secure Entries"
-msgstr "Lås verifikationer"
+msgstr "Säkra verifikationer"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_secure_entries_wizard
@@ -16516,10 +16521,10 @@ msgid ""
 "analytic default (e.g. create new customer invoice or Sales order if we "
 "select this product, it will automatically take this as an analytic account)"
 msgstr ""
-"Välj ett specifikt analytiskt konto för en viss produktkategori, baserat på "
-"den analytiska standarden (vilket t.ex. innebär att när en ny kundfaktura "
-"eller försäljningsorder skapas och en produkt från den här kategorin "
-"inkluderas, så kopplas det automatiskt till rätt analytiska konto)"
+"Välj ett specifikt kostnadsredovisningskonto för en viss produktkategori, "
+"baserat på standarden (vilket t.ex. innebär att när en ny kundfaktura eller "
+"försäljningsorder skapas och en produkt från den här kategorin inkluderas, "
+"så kopplas det automatiskt till rätt kostnadsredovisningskonto)"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_analytic_distribution_model__product_id
@@ -16528,10 +16533,10 @@ msgid ""
 "create new customer invoice or Sales order if we select this product, it "
 "will automatically take this as an analytic account)"
 msgstr ""
-"Välj en specifik produkt för vilken den analytiska fördelningen kommer att "
+"Välj en specifik produkt för vilken kostnadsredovisningen kommer att "
 "användas (vilket t.ex. innebär att när en ny kundfaktura eller "
 "försäljningsorder skapas och en produkt från den här kategorin inkluderas, "
-"så kopplas det automatiskt till rätt analytiska konto)"
+"så kopplas det automatiskt till rätt kostnadsredovisningskonto)"
 
 #. module: account
 #. odoo-python
@@ -16736,7 +16741,7 @@ msgstr "Skickar fakturor"
 #: model_terms:ir.ui.view,arch_db:account.view_invoice_tree
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Sent"
-msgstr "Skickad"
+msgstr "Skickat"
 
 #. module: account
 #. odoo-python
@@ -16963,7 +16968,7 @@ msgstr "Skapa konto för kreditkort"
 #. module: account
 #: model:ir.actions.server,name:account.model_account_move_action_share
 msgid "Share"
-msgstr "Andel"
+msgstr "Dela"
 
 #. module: account
 #: model:ir.model,name:account.model_account_move_send
@@ -17129,7 +17134,7 @@ msgstr "Visa inaktiva skatter"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_term__display_on_invoice
 msgid "Show installment dates"
-msgstr "Visa delbetalningsdatum"
+msgstr "Visa datum för delbetalningar"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__show_on_dashboard
@@ -17206,7 +17211,7 @@ msgstr "Ursprungsvaluta"
 #: model_terms:ir.ui.view,arch_db:account.view_invoice_tree
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Source Document"
-msgstr "Källdokument"
+msgstr "Ursprungsdokument"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__invoice_source_email
@@ -17231,8 +17236,8 @@ msgid ""
 "Specify whether this entry is posted automatically on its accounting date, "
 "and any similar recurring invoices."
 msgstr ""
-"Ange om detta verifikat ska bokföras automatiskt på dess bokföringsdatum, "
-"samt eventuella liknande återkommande fakturor."
+"Ange om verifikationen ska bokföras automatiskt på dess bokföringsdatum, "
+"samt eventuella länkade återkommande fakturor."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_cash_rounding__strategy
@@ -17375,7 +17380,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account/static/src/components/account_statusbar_secured/account_move_statusbar_secured.js:0
 msgid "Status with secured indicator for Journal Entries"
-msgstr "Status med säkerhetsindikator för verifikat"
+msgstr "Status med säkerhetsindikator för verifikationer"
 
 #. module: account
 #: model:onboarding.onboarding.step,done_text:account.onboarding_onboarding_step_sales_tax
@@ -17535,7 +17540,7 @@ msgstr ""
 msgid ""
 "Tags to be set on the base and tax journal items created for this product."
 msgstr ""
-"Taggar som ska anges på de affärshändelser som skapats för denna produkt."
+"Taggar som ska anges på de verifikationsrader som skapats för denna produkt."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_external_value__target_report_expression_id
@@ -17814,7 +17819,7 @@ msgstr "Skattetabell"
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Tax Grids"
-msgstr "Skattetabeller"
+msgstr "Skattetaggar"
 
 #. module: account
 #: model:ir.model,name:account.model_account_tax_group
@@ -17832,7 +17837,7 @@ msgstr "Skattegrupper"
 #: model:ir.model.fields,field_description:account.field_base_document_layout__vat
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Tax ID"
-msgstr "Momsregistreringsnummer"
+msgstr "Skattenummer"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_fiscal_position__vat_required
@@ -18055,7 +18060,7 @@ msgid ""
 "item if they share some tag."
 msgstr ""
 "Skatter som befriats från en betalning eller en faktura kan inte sammanföras "
-"i samma affärshändelse om de delar samma tag."
+"i samma verifikationsrad om de delar samma tag."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__display_invoice_tax_company_currency
@@ -18351,8 +18356,8 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
-"ISO-kod med två tecken.\n"
-"Fältet används för snabbsökning."
+"ISO-landskod angiven med två tecken.\n"
+"Fältet kan användas för snabbsökning."
 
 #. module: account
 #. odoo-python
@@ -18718,7 +18723,7 @@ msgstr "Avdragsvärdet måste vara mellan 0 och 100."
 #: model:ir.model.fields,help:account.field_account_move__partner_shipping_id
 msgid ""
 "The delivery address will be used in the computation of the fiscal position."
-msgstr "Leveransadressen kommer att användas vid beräkningen av skatteområdet."
+msgstr "Leveransadressen kommer att användas för att avgöra skatteområde."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__invoice_origin
@@ -18801,7 +18806,7 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_automatic_entry_wizard_form
 msgid "The following Journal Entries will be generated"
-msgstr "Följande verifikat kommer att skapas"
+msgstr "Följande verifikation kommer att skapas"
 
 #. module: account
 #. odoo-python
@@ -18915,7 +18920,7 @@ msgstr "Det anges inte i vilken journal fakturan ska laddas upp. "
 #. odoo-python
 #: code:addons/account/models/account_analytic_line.py:0
 msgid "The journal item is not linked to the correct financial account"
-msgstr "Affärshändelsen är inte kopplad till rätt finansiellt konto"
+msgstr "Verifikationsraden är inte kopplad till rätt finansiellt konto"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_financial_year_op__fiscalyear_last_day
@@ -19000,7 +19005,7 @@ msgstr "Betalningsbeloppet får inte vara negativt."
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__payment_reference
 #: model:ir.model.fields,help:account.field_account_move__payment_reference
 msgid "The payment reference to set on journal items."
-msgstr "Betalningsreferensen att angiva för affärshändelser."
+msgstr "Betalningsreferensen att angiva för verifikationsrader."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__payment_id
@@ -19069,8 +19074,8 @@ msgstr ""
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
-msgid "The recurrence will end on %s (included)."
-msgstr "Upprepningen kommer att ske fram till %s (till och med)."
+msgid "The recurrence will end on %(date)s (included)."
+msgstr ""
 
 #. module: account
 #. odoo-python
@@ -19121,7 +19126,7 @@ msgid ""
 "The residual amount on a journal item expressed in its currency (possibly "
 "not the company currency)."
 msgstr ""
-"Det återstående beloppet för en affärshändelse uttryckt i dess angivna "
+"Det återstående beloppet för en verifikationsrad uttryckt i dess angivna "
 "valuta (inte nödvändigtvis samma som företagets valuta)."
 
 #. module: account
@@ -19129,7 +19134,7 @@ msgstr ""
 msgid ""
 "The residual amount on a journal item expressed in the company currency."
 msgstr ""
-"Det återstående beloppet för en affärshändelse angivet i företagets valuta."
+"Det återstående beloppet för en verifikationsrad angivet i företagets valuta."
 
 #. module: account
 #. odoo-python
@@ -19386,14 +19391,14 @@ msgstr ""
 #: code:addons/account/models/account_move.py:0
 #: code:addons/account/wizard/account_validate_account_move.py:0
 msgid "There are no journal items in the draft state to post."
-msgstr "Det finns inga utkast till affärshändelser kvar att bokföra."
+msgstr "Det finns inga utkast till verifikationsrader kvar att bokföra."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/wizard/account_secure_entries_wizard.py:0
 msgid "There are still draft entries before the selected date."
 msgstr ""
-"Det finns utkast till verifikat som är daterade innan det valda datumet."
+"Det finns utkast till verifikationer som är daterade innan det valda datumet."
 
 #. module: account
 #. odoo-python
@@ -19509,7 +19514,7 @@ msgid ""
 "registration is necessary. You've got your finances under control like a "
 "boss!"
 msgstr ""
-"Det finns inget kvar att betala för de valda affärshändelserna, så ingen "
+"Det finns inget kvar att betala för de valda verifikationsraderna, så ingen "
 "betalningsregistrering är nödvändig för tillfället. Du har koll på din "
 "ekonomi!"
 
@@ -19596,9 +19601,10 @@ msgid ""
 "master budgets and the budgets are defined, the project managers can set the "
 "planned amount on each analytic account."
 msgstr ""
-"Detta gör det möjligt för revisorer att hantera analytiska budgetar och "
-"samlingsbudgetar. När flera olika budgetar har definierats kan "
-"projektledarna ställa in det planerade beloppet för varje analytiskt konto."
+"Detta gör det möjligt för revisorer att hantera kostnadsredovisningsbudgetar "
+"och samlingsbudgetar. När flera olika budgetar har definierats kan "
+"projektledarna ställa in det planerade beloppet för varje "
+"kostnadsredovisningskonto."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_config_settings__module_account_batch_payment
@@ -19617,8 +19623,8 @@ msgid ""
 "This analytic distribution will apply to all financial accounts sharing the "
 "prefix specified."
 msgstr ""
-"Den analytiska fördelningen gäller för alla finansiella konton som delar det "
-"angivna prefixet."
+"Fördelningen i kostnadsredovisningen gäller för alla finansiella konton som "
+"delar det angivna prefixet."
 
 #. module: account
 #. odoo-python
@@ -19630,7 +19636,7 @@ msgstr "Detta kan endast användas för konton."
 #. odoo-python
 #: code:addons/account/wizard/account_automatic_entry_wizard.py:0
 msgid "This can only be used on journal items"
-msgstr "Detta kan endast användas för affärshändelser"
+msgstr "Detta kan endast användas för verifikationsrader"
 
 #. module: account
 #. odoo-python
@@ -19770,7 +19776,7 @@ msgstr "Detta är det förfallna beloppet."
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "This journal entry has been secured."
-msgstr "Den här bokföringsposten har säkrats."
+msgstr "Detta verifikat har säkrats."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__is_self_billing
@@ -19811,11 +19817,9 @@ msgstr "Flytten är konfigurerad att automatiskt bokföras den %(date)s"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid ""
-"This move is configured to be posted automatically at the accounting date: "
-"%s."
+"This move is configured to be posted automatically at the accounting date: %"
+"(date)s."
 msgstr ""
-"Den här rörelsen är konfigurerad för att bokföras automatiskt vid "
-"bokföringsdatumet: %s."
 
 #. module: account
 #. odoo-python
@@ -19887,13 +19891,13 @@ msgid ""
 "Those can be used to quickly create a journal items when reconciling\n"
 "                a bank statement or an account."
 msgstr ""
-"Dessa kan användas för att snabbt skapa affärshändelser vid avstämning\n"
+"Dessa kan användas för att snabbt skapa verifikationsrader vid avstämning\n"
 "                 med ett kontoutdrag eller ett konto."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_country_group__exclude_state_ids
 msgid "Those states are ignored by the fiscal positions"
-msgstr "Dessa stater ignoreras av skattepositionerna"
+msgstr "Dessa statusar ignoreras av gällande skatteområden"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_merge_wizard__is_group_by_name
@@ -20023,7 +20027,7 @@ msgstr "Dagens aktiviteter"
 #: model_terms:ir.ui.view,arch_db:account.view_invoice_tree
 #: model_terms:ir.ui.view,arch_db:account.view_move_tree
 msgid "Total"
-msgstr "Totalbelopp"
+msgstr "Totalt"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__quick_edit_total_amount
@@ -20232,7 +20236,7 @@ msgstr "Överföringsdatum"
 #. module: account
 #: model:ir.actions.act_window,name:account.account_automatic_entry_wizard_action
 msgid "Transfer Journal Items"
-msgstr "Överför affärshändelser"
+msgstr "Överför verifikationsrader"
 
 #. module: account
 #. odoo-python
@@ -20421,12 +20425,12 @@ msgstr "Enhet"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__price_unit
 msgid "Unit Price"
-msgstr "Enhetspris"
+msgstr "Styckpris"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Unit Price:"
-msgstr "Enhetspris:"
+msgstr "Styckpris:"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
@@ -20463,17 +20467,17 @@ msgstr "Att betala"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Unposted"
-msgstr "Ej bokförda"
+msgstr "Ej bokfört"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 msgid "Unposted Journal Entries"
-msgstr "Icke-bokförda verifikat"
+msgstr "Icke-bokförda verifikationer"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Unposted Journal Items"
-msgstr "Icke-bokförda affärshändelser"
+msgstr "Icke-bokförda verifikationsrader"
 
 #. module: account
 #. odoo-javascript
@@ -20716,8 +20720,8 @@ msgid ""
 "should be reset to zero at each new fiscal year (like expenses, revenue..) "
 "should not have this option set."
 msgstr ""
-"Används i rapporter för att avgöra om affärshändelser ska tas med i "
-"beräkningen från den första affärshändelsen eller endast för nuvarande "
+"Används i rapporter för att avgöra om verifikationsrader ska tas med i "
+"beräkningen från den första verifikationsraden eller endast för nuvarande "
 "räkenskapsår. Kontotyper som bör nollställas vid varje nytt räkenskapsår "
 "(som utgifter, intäkter...) ska inte ha detta alternativ angivet."
 
@@ -20810,7 +20814,8 @@ msgid ""
 "Utility field to express whether the journal item is subject to storno "
 "accounting"
 msgstr ""
-"Verktygsfält för att ange om affärshändelsen behandlas med Storno-bokföring"
+"Verktygsfält för att ange om verifikationsraden behandlas med Storno-"
+"bokföring"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -21055,7 +21060,7 @@ msgstr "Visa partner(s)"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_form
 msgid "Visible to all"
-msgstr "Synlig för alla"
+msgstr "Synligt för alla"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.autopost_bills_wizard
@@ -21240,7 +21245,7 @@ msgstr "Avskrivning är konto för valutaomvandling"
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_move_line_check_credit_debit
 msgid "Wrong credit or debit value in accounting entry!"
-msgstr "Fel kredit- eller debetvärde i verifikatet!"
+msgstr "Fel kredit- eller debetvärde i verifikationen!"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_partner_property_form
@@ -21250,7 +21255,7 @@ msgstr "XML-format"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move__auto_post__yearly
 msgid "Yearly"
-msgstr "Årsvis"
+msgstr "Per år"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
@@ -21350,7 +21355,7 @@ msgstr "Det är bara möjligt att skapa försäljningsdokument."
 #: code:addons/account/models/account_move.py:0
 msgid "You can only register payment for posted journal entries."
 msgstr ""
-"Det är endast möjligt att registrera betalningar för bokförda verifikat."
+"Det är endast möjligt att registrera betalningar för bokförda verifikationer."
 
 #. module: account
 #. odoo-python
@@ -21365,7 +21370,7 @@ msgstr ""
 #: code:addons/account/wizard/account_resequence.py:0
 msgid "You can only resequence items from the same journal"
 msgstr ""
-"Det är endast möjligt att återställa affärshändelser från samma journal"
+"Det är endast möjligt att återställa verifikationsrader från samma journal"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__invoice_reference_type
@@ -21407,7 +21412,7 @@ msgid ""
 "entries linked to it."
 msgstr ""
 "Det är inte möjligt att byta journalens angivna företag eftersom journalen "
-"redan har aktiva verifikat."
+"redan har aktiva verifikationer."
 
 #. module: account
 #. odoo-python
@@ -21466,9 +21471,9 @@ msgid ""
 "You can't delete a posted journal item. Don’t play games with your "
 "accounting records; reset the journal entry to draft before deleting it."
 msgstr ""
-"Det är inte möjligt att radera en bokförd affärshändelse. Bokföring är inte "
-"att leka med; återställ relaterade verifikat till utkast innan du raderar "
-"affärshändelsen."
+"Det är inte möjligt att radera en bokförd verifikationsrad. Bokföring är "
+"inte att leka med; återställ relaterade verifikation till utkast innan du "
+"raderar verifikationsraden."
 
 #. module: account
 #. odoo-python
@@ -21550,7 +21555,7 @@ msgid ""
 "items linked to it."
 msgstr ""
 "Det är inte möjligt att koppla bort det här företaget från det här kontot "
-"eftersom det finns några affärshändelser kopplade till det."
+"eftersom det finns några verifikationsrader kopplade till det."
 
 #. module: account
 #. odoo-python
@@ -21578,7 +21583,7 @@ msgid ""
 "already exist"
 msgstr ""
 "Det är inte möjligt att ändra företagets valuta eftersom vissa "
-"affärshändelser redan skapats"
+"verifikationsrader redan skapats"
 
 #. module: account
 #. odoo-python
@@ -21650,7 +21655,7 @@ msgstr ""
 #: code:addons/account/models/account_move_line.py:0
 msgid "You cannot delete journal items belonging to a locked journal entry."
 msgstr ""
-"Det är inte möjligt att radera affärshändelser kopplade till ett låst "
+"Det är inte möjligt att radera verifikationsrader kopplade till ett låst "
 "verifikat."
 
 #. module: account
@@ -21824,7 +21829,7 @@ msgid ""
 "entries."
 msgstr ""
 "Det är inte möjligt att redigera fältet %s för en journal som redan har "
-"skapade verifikat."
+"skapade verifikationer."
 
 #. module: account
 #. odoo-python
@@ -21844,7 +21849,7 @@ msgid ""
 "reset the journal entry to draft to do so."
 msgstr ""
 "Det är inte möjligt att redigera skatter relaterade till bokförda "
-"affärshändelser, du bör först återställa verifikatet till utkast."
+"verifikationsrader, du bör först återställa verifikatet till utkast."
 
 #. module: account
 #. odoo-python
@@ -21853,14 +21858,14 @@ msgid ""
 "You cannot perform this action on an account that contains journal items."
 msgstr ""
 "Det är inte möjligt att genomföra den här åtgärden på ett konto som "
-"innehåller bokförda affärshändelser."
+"innehåller bokförda verifikationsrader."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot post an entry in an archived journal (%(journal)s)"
 msgstr ""
-"Det är inte möjligt att skapa en bokföringspost i en arkiverad journal (%"
+"Det är inte möjligt att bokföra ett verifikat i en arkiverad journal (%"
 "(journal)s)"
 
 #. module: account
@@ -21868,8 +21873,8 @@ msgstr ""
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot post an entry with an archived analytic account: %s"
 msgstr ""
-"Det är inte möjligt att bokföra ett verifikat kopplat till ett arkiverat "
-"analytiskt konto: %s"
+"Det är inte möjligt att bokföra en verifikation kopplad till ett arkiverat "
+"kostnadsredovisningskonto: %s"
 
 #. module: account
 #. odoo-python
@@ -21936,7 +21941,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot reset to draft a locked journal entry."
-msgstr "Det är inte möjligt att återställa en låst bokföringspost till utkast."
+msgstr "Det är inte möjligt att återställa ett låst verifikat till utkast."
 
 #. module: account
 #. odoo-python
@@ -21951,8 +21956,8 @@ msgstr ""
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot reset to draft an exchange difference journal entry."
 msgstr ""
-"Det är inte möjligt återställa en bokföringspost för en växlingsskillnad "
-"till utkast."
+"Det är inte möjligt att återställa ett verifikat för en växelskillnad till "
+"utkast."
 
 #. module: account
 #. odoo-python
@@ -22039,8 +22044,8 @@ msgid ""
 "You cannot use this wizard on journal entries belonging to different "
 "companies."
 msgstr ""
-"Det är inte möjligt att använda den här guiden med verifikat som tillhör "
-"olika företag."
+"Det är inte möjligt att använda den här guiden med verifikationer som "
+"tillhör olika företag."
 
 #. module: account
 #. odoo-python
@@ -22101,7 +22106,7 @@ msgstr "Du har inte behörighet att publicera en faktura."
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "You have"
-msgstr "Du har"
+msgstr "Det finns"
 
 #. module: account
 #. odoo-python
@@ -22546,7 +22551,7 @@ msgstr "lag."
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "listed below for this customer."
-msgstr "som anges nedan för denna kund."
+msgstr "för denna kund, se nedan."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22584,7 +22589,7 @@ msgstr "av skatt"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_form
 msgid "on"
-msgstr "på"
+msgstr "den"
 
 #. module: account
 #. odoo-javascript
@@ -22606,12 +22611,12 @@ msgstr "out_invoice"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "outstanding credits"
-msgstr "utestående krediteringar"
+msgstr "obetalda fordringar"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "outstanding debits"
-msgstr "utestående debiteringar"
+msgstr "obetalda skulder"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
@@ -22690,7 +22695,7 @@ msgstr "att skapa skatter för det här landet."
 #. odoo-javascript
 #: code:addons/account/static/src/components/bill_guide/bill_guide.xml:0
 msgid "try our sample"
-msgstr "testa ett smakprov"
+msgstr "visa ett exempel"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
@@ -22812,6 +22817,23 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Egenutfärdad faktura (Referensnummer "
 "{{ object.name or 'n/a' }})"
+
+#~ msgid ""
+#~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"
+#~ "(move_date)s."
+#~ msgstr ""
+#~ "%(auto_post_name)s automatisk bokföring aktiverad. Nästa bokföringsdatum: "
+#~ "%(move_date)s."
+
+#~ msgid "The recurrence will end on %s (included)."
+#~ msgstr "Upprepningen kommer att ske fram till %s (till och med)."
+
+#~ msgid ""
+#~ "This move is configured to be posted automatically at the accounting "
+#~ "date: %s."
+#~ msgstr ""
+#~ "Den här rörelsen är konfigurerad för att bokföras automatiskt vid "
+#~ "bokföringsdatumet: %s."
 
 #~ msgid ""
 #~ "Email addresses that will receive copy for sent and received invoices. "
