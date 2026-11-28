@@ -18,13 +18,14 @@
 # "Manon Rondou (ronm)" <ronm@odoo.com>, 2025, 2026.
 # Camille Dantinne <cmd@odoo.com>, 2025.
 # Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# "Cécile Collart (cco)" <cco@odoo.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-07-01 18:02+0000\n"
-"Last-Translator: \"Manon Rondou (ronm)\" <ronm@odoo.com>\n"
+"POT-Creation-Date: 2026-11-27 18:37+0000\n"
+"PO-Revision-Date: 2026-11-25 13:51+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-s19-3/mail/"
 "fr/>\n"
 "Language: fr\n"
@@ -33,7 +34,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__followers_type
@@ -587,7 +588,7 @@ msgstr "1 élément marqué comme lu"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_message_result.js:0
 msgid "1 message found"
-msgstr ""
+msgstr "1 message trouvé"
 
 #. module: mail
 #. odoo-javascript
@@ -2036,6 +2037,8 @@ msgstr "Assignation"
 
 #. module: mail
 #. odoo-javascript
+#. odoo-python
+#: code:addons/mail/models/mail_poll.py:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "At least two options are required"
 msgstr "Au moins deux options sont requises"
@@ -2297,7 +2300,7 @@ msgstr "Avertissement sur les performances du flou d’arrière-plan"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
 msgid "Background blur could not be loaded"
-msgstr ""
+msgstr "Impossible de charger le flou d'arrière-plan"
 
 #. module: mail
 #. odoo-javascript
@@ -5753,19 +5756,19 @@ msgstr "Retour au vote"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/attachment_panel.xml:0
 msgid "Go online to load attachments."
-msgstr ""
+msgstr "Connectez-vous pour charger les pièces jointes."
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/pinned_messages_panel.js:0
 msgid "Go online to load pinned messages."
-msgstr ""
+msgstr "Connectez-vous pour charger les messages épinglés."
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/sub_channel_list.xml:0
 msgid "Go online to load threads."
-msgstr ""
+msgstr "Connectez-vous pour charger les fils de discussion."
 
 #. module: mail
 #. odoo-javascript
@@ -6427,6 +6430,8 @@ msgstr ""
 #: model:ir.model.fields,help:mail.field_res_config_settings__use_tenor_api
 msgid "If you want to use Klipy API to share GIFs in conversations."
 msgstr ""
+"Si vous souhaitez utiliser l'API Klipy pour partager des GIF dans les "
+"conversations."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__use_twilio_rtc_servers
@@ -6448,6 +6453,8 @@ msgid ""
 "If you were using a Tenor API key, please replace it with a Klipy API key in "
 "the General Settings."
 msgstr ""
+"Si vous utilisiez une clé API Tenor, remplacez-la par une clé API Klipy dans "
+"les paramètres généraux."
 
 #. module: mail
 #. odoo-javascript
@@ -7152,7 +7159,7 @@ msgstr "Cordialement"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__tenor_api_key
 msgid "Klipy API key"
-msgstr ""
+msgstr "Clé API Klipy"
 
 #. module: mail
 #. odoo-javascript
@@ -7174,6 +7181,7 @@ msgstr "Langue"
 #: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
 msgid "Language code used as the target for the translation request."
 msgstr ""
+"Code de langue utilisé comme langue cible pour la demande de traduction."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__last_interest_dt
@@ -9133,9 +9141,9 @@ msgstr "Seuls les administrateurs sont autorisés à exporter l'e-mail"
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
-"Seuls les administrateurs peuvent modifier les champs 'model' et 'res_id'."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10055,6 +10063,7 @@ msgstr "Pièce-jointes pop-out"
 #: code:addons/mail/static/src/core/common/attachment_view.js:0
 msgid "Pop out is not supported on mobile."
 msgstr ""
+"L'ouverture dans une fenêtre séparée n'est pas prise en charge sur mobile."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
@@ -11175,7 +11184,7 @@ msgstr "Recherche des serveurs de messagerie entrants"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/gif_picker/common/gif_picker.xml:0
 msgid "Search Klipy"
-msgstr ""
+msgstr "Rechercher dans Klipy"
 
 #. module: mail
 #. odoo-javascript
@@ -11844,6 +11853,8 @@ msgid ""
 "Showing the first %(count)s messages found. Narrow your search or scroll to "
 "see more."
 msgstr ""
+"Affichage des %(count)s premiers messages trouvés. Affinez votre recherche "
+"ou faites défiler la liste pour en voir davantage."
 
 #. module: mail
 #. odoo-javascript
@@ -13258,6 +13269,9 @@ msgid ""
 "Too many messages to be processed.\n"
 "Please apply additional filters to reduce the number of potential messages."
 msgstr ""
+"Trop de messages à traiter.\n"
+"Veuillez appliquer des filtres supplémentaires pour réduire le nombre de "
+"messages potentiels."
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.discuss_channel_view_search
@@ -13783,7 +13797,7 @@ msgstr "Utiliser l'API Google Translate"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__use_tenor_api
 msgid "Use Klipy API"
-msgstr ""
+msgstr "Utiliser l'API Klipy"
 
 #. module: mail
 #. odoo-javascript
@@ -14710,12 +14724,14 @@ msgstr "Vous pouvez toujours désactiver votre %s à tout moment."
 #: model:ir.model.fields,help:mail.field_res_users__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
 msgstr ""
+"Vous pouvez utiliser '/' pour indiquer que le client ne possède pas de "
+"numéro d'identification fiscale."
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_alias_domain.py:0
 msgid "You cannot assign an empty domain name."
-msgstr ""
+msgstr "Vous ne pouvez pas attribuer un nom de domaine vide."
 
 #. module: mail
 #. odoo-python
@@ -14803,6 +14819,8 @@ msgid ""
 "You do not have the rights to change the name, description or avatar as a "
 "regular member of these read-only channels: %(channels)s."
 msgstr ""
+"En tant que simple membre, vous n'avez pas le droit de modifier le nom, la "
+"description ou l'avatar de ces canaux en lecture seule : %(channels)s."
 
 #. module: mail
 #. odoo-python
@@ -15654,6 +15672,10 @@ msgstr "\"%s\""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Privé"
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr ""
+#~ "Seuls les administrateurs peuvent modifier les champs 'model' et 'res_id'."
 
 #~ msgid "Cannot search, too many messages"
 #~ msgstr "Recherche impossible, trop de messages"
