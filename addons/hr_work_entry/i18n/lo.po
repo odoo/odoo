@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.4a1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
 "PO-Revision-Date: 2026-11-15 23:33+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/"
@@ -304,11 +304,6 @@ msgid "Absence during notice"
 msgstr "ການຂາດວຽກໃນລະຫວ່າງແຈ້ງເຕືອນລ່ວງໜ້າ"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_foster_care
-msgid "Absence equated foster care (Days 1 - 6 / NES)"
-msgstr "ການຂາດວຽກທຽບເທົ່າການລ້ຽງດູເດັກ (ມື້ 1 - 6 / NES)"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_unpaid
 msgid "Accident de travail-après jour 30"
 msgstr "ອຸບັດຕິເຫດແຮງງານຫຼັງຈາກວັນທີ 30"
@@ -490,7 +485,6 @@ msgstr "ຈຳນວນໄຟລ໌ຄັດຕິດ"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.za_work_entry_type_attendance
-#: model_terms:ir.ui.view,arch_db:hr_work_entry.view_resource_calendar_multi_create_form
 msgid "Attendance"
 msgstr "ການເຂົ້າວຽກ"
 
@@ -578,6 +572,16 @@ msgstr "ລາພັກງານສົບ"
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_death_close_family
 msgid "Bereavement leave-Spouse/Child"
 msgstr "ລາພັກງານສົບ-ຄູ່ສົມລົດ/ລູກ"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_company
+msgid "Birth Leave (days 1-3)"
+msgstr ""
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_legal
+msgid "Birth Leave (days 4-20)"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_breast_feeding
@@ -958,9 +962,10 @@ msgid "December"
 msgstr "ທັນວາ"
 
 #. module: hr_work_entry
+#: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_form
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_tree
-msgid "Default: Attendance"
-msgstr "ຄ່າມາດຕະຖານ: ການເຂົ້າວຽກ"
+msgid "Default: Work"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_time_rule__working_hours_mode
@@ -1105,8 +1110,8 @@ msgstr "ການຫວ່າງງານຍ້ອນສະພາບເສດຖ
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off
-msgid "Educational leave (unlimited)"
-msgstr "ລາພັກເພື່ອການສຶກສາ (ບໍ່ຈຳກັດ)"
+msgid "Educational leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off_with_meal_voucher
@@ -1176,8 +1181,8 @@ msgstr "ໄລຍະເວລາຜ່ອນຜັນສຳລັບນາຍຈ
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_european
-msgid "European Time Off"
-msgstr "ການລາພັກຕາມລະບຽບເອີຣົບ"
+msgid "European Leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_examination_leave
@@ -1313,8 +1318,8 @@ msgstr "ມື້ທຳອິດທີ່ຂາດວຽກຍ້ອນສະພ
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off
-msgid "Flemish Training Leave (unlimited)"
-msgstr "ລາພັກຝຶກອົບຮົມຕາມລະບຽບ Flemish (ບໍ່ຈຳກັດ)"
+msgid "Flemish Training Leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off_with_meal_voucher
@@ -1330,6 +1335,11 @@ msgstr "ຜູ້ຕິດຕາມ"
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_type__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "ຜູ້ຕິດຕາມ (ຄູ່ຮ່ວມງານ)"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_foster_care
+msgid "Foster Care Leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_time_rule_view_form
@@ -1439,7 +1449,6 @@ msgstr "ຄ່າຈ້າງລາຍເດືອນຮັບປະກັນກ
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.au_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.bd_work_entry_type_sick_leave
-#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ch_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.fr_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.generic_work_entry_type_sick_leave
@@ -1743,8 +1752,8 @@ msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_unassimilated
-msgid "Industrial accident 31st day - 6 month"
-msgstr "ອຸບັດຕິເຫດແຮງງານວັນທີ 31 - 6 ເດືອນ"
+msgid "Industrial accident (31d-6m)"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_second_week
@@ -1856,16 +1865,6 @@ msgid "Leave as it is"
 msgstr "ປະໄວ້ຄືເກົ່າ"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_company
-msgid "Leave for Birth (days 1-3)"
-msgstr "ລາພັກເກີດລູກ (ມື້ທີ 1-3)"
-
-#. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_legal
-msgid "Leave for birth (days 4-20)"
-msgstr "ລາພັກເກີດລູກ (ມື້ທີ 4-20)"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_leave_palliative_care
 msgid "Leave palliative care"
 msgstr "ລາພັກເບິ່ງແຍງຜູ້ປ່ວຍໄລຍະສຸດທ້າຍ"
@@ -1873,7 +1872,6 @@ msgstr "ລາພັກເບິ່ງແຍງຜູ້ປ່ວຍໄລຍະ
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.au_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.bd_work_entry_type_unpaid_leave
-#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ch_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.eg_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.fr_work_entry_type_unpaid_leave
@@ -3132,11 +3130,6 @@ msgid "Removal maternity protection"
 msgstr "ການຍົກເລີກການປົກປ້ອງການເກີດລູກ"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_sectoral_compensatory_rest
-msgid "Repos comp. (RTT) payé par tiers"
-msgstr "ການພັກຊົດເຊີຍ (RTT) ທີ່ຈ່າຍໂດຍບຸກຄົນທີສາມ"
-
-#. module: hr_work_entry
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_work_entry_type__resource_calendar_attendance_ids
 msgid "Resource Calendar Attendance"
 msgstr "ການເຂົ້າວຽກຕາມປະຕິທິນຊັບພະຍາກອນ"
@@ -3415,6 +3408,7 @@ msgid "Seventh Day"
 msgstr "ມື້ທີເຈັດ"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_sick_leave
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_kw_work_entry_type_sick_leave
 msgid "Sick Leave"
@@ -3563,8 +3557,8 @@ msgstr "ວັນພັກຕາມກົດໝາຍກຳນົດ"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_strike
-msgid "Strike recognized by trade union Or Lock-out"
-msgstr "ການປະທ້ວງຢຸດວຽກທີ່ຮັບຮອງໂດຍກຳມະບານ ຫຼື ການປິດປະຕູໂຮງງານ"
+msgid "Strike Absence"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_jo_work_entry_type_study
@@ -3796,6 +3790,11 @@ msgid "Thursday"
 msgstr "ວັນພະຫັດ"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_credit_time
+msgid "Time Credit"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_compensatory
 msgid "Time Off in Lieu of Overtime"
 msgstr "ເວລາພັກຊົດເຊີຍແທນການເຮັດວຽກລ່ວງເວລາ"
@@ -3827,11 +3826,6 @@ msgstr "ປະເພດເວລາ"
 #: model:ir.ui.menu,name:hr_work_entry.menu_hr_work_entry_type_view_employee
 msgid "Time Types"
 msgstr "ປະເພດເວລາຕ່າງໆ"
-
-#. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_credit_time
-msgid "Time credit (with/no motif)"
-msgstr "ສິນເຊື່ອເວລາ (ມີ/ບໍ່ມີເຫດຜົນ)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_time_credit_not_equated
@@ -3992,6 +3986,16 @@ msgstr "ພັນທະກຳມະບານ (ບໍ່ໄດ້ຮັບຄ່�
 #: model:hr.work.entry.type,name:hr_work_entry.za_work_entry_type_unpaid_leave
 msgid "Unpaid"
 msgstr "ບໍ່ໄດ້ຮັບຄ່າຈ້າງ"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_sectoral_compensatory_rest
+msgid "Unpaid Compensatory Rest"
+msgstr ""
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_unpaid_leave
+msgid "Unpaid Leave"
+msgstr ""
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_ch_swissdec_unpaid_wt
@@ -4208,6 +4212,7 @@ msgstr "ຕາຕະລາງເວລາໃດທີ່ຈະໃຊ້ເປັ
 #: model:hr.work.entry.type,name:hr_work_entry.us_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.uz_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.vn_work_entry_type_attendance
+#: model_terms:ir.ui.view,arch_db:hr_work_entry.view_resource_calendar_multi_create_form
 msgid "Work"
 msgstr "ວຽກ"
 
@@ -4449,6 +4454,39 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… ແລະ ອີກ %d ລາຍການ"
+
+#~ msgid "Absence equated foster care (Days 1 - 6 / NES)"
+#~ msgstr "ການຂາດວຽກທຽບເທົ່າການລ້ຽງດູເດັກ (ມື້ 1 - 6 / NES)"
+
+#~ msgid "Default: Attendance"
+#~ msgstr "ຄ່າມາດຕະຖານ: ການເຂົ້າວຽກ"
+
+#~ msgid "Educational leave (unlimited)"
+#~ msgstr "ລາພັກເພື່ອການສຶກສາ (ບໍ່ຈຳກັດ)"
+
+#~ msgid "European Time Off"
+#~ msgstr "ການລາພັກຕາມລະບຽບເອີຣົບ"
+
+#~ msgid "Flemish Training Leave (unlimited)"
+#~ msgstr "ລາພັກຝຶກອົບຮົມຕາມລະບຽບ Flemish (ບໍ່ຈຳກັດ)"
+
+#~ msgid "Industrial accident 31st day - 6 month"
+#~ msgstr "ອຸບັດຕິເຫດແຮງງານວັນທີ 31 - 6 ເດືອນ"
+
+#~ msgid "Leave for Birth (days 1-3)"
+#~ msgstr "ລາພັກເກີດລູກ (ມື້ທີ 1-3)"
+
+#~ msgid "Leave for birth (days 4-20)"
+#~ msgstr "ລາພັກເກີດລູກ (ມື້ທີ 4-20)"
+
+#~ msgid "Repos comp. (RTT) payé par tiers"
+#~ msgstr "ການພັກຊົດເຊີຍ (RTT) ທີ່ຈ່າຍໂດຍບຸກຄົນທີສາມ"
+
+#~ msgid "Strike recognized by trade union Or Lock-out"
+#~ msgstr "ການປະທ້ວງຢຸດວຽກທີ່ຮັບຮອງໂດຍກຳມະບານ ຫຼື ການປິດປະຕູໂຮງງານ"
+
+#~ msgid "Time credit (with/no motif)"
+#~ msgstr "ສິນເຊື່ອເວລາ (ມີ/ບໍ່ມີເຫດຜົນ)"
 
 #~ msgid "<span class=\"fw-bold\">Availability</span>"
 #~ msgstr "<span class=\"fw-bold\">ຄວາມພ້ອມປະຕິບັດວຽກ</span>"

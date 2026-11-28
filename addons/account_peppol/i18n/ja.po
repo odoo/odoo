@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:39+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
 "PO-Revision-Date: 2026-11-16 03:33+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/"
@@ -2460,6 +2460,14 @@ msgid "There is no message available for pulling from this MPC at this moment."
 msgstr "現在、このMPCから引き出せるメッセージはありません。"
 
 #. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/account_edi_proxy_user.py:0
+msgid ""
+"There was an error while importing the bill, you can find attached the "
+"incoming XML"
+msgstr ""
+
+#. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_move_form
 msgid "There was an error while sending this invoice via Peppol."
 msgstr "Peppolでこの顧客請求書を送信する際にエラーが発生しました。"
@@ -2787,17 +2795,6 @@ msgstr ""
 "は、クレジットノートまたはデビットノートを発行する必要があります。"
 
 #. module: account_peppol
-#. odoo-python
-#: code:addons/account_peppol/models/account_move.py:0
-msgid ""
-"You cannot reset to draft invoices that were sent via Peppol / PDP. If you "
-"need to modify them, you must issue a credit or debit note."
-msgstr ""
-"Peppol / PDP経由で送信された請求書を下書きに戻すことはできません。変更する必"
-"要がある場合は、クレジットノートまたはデビットノートを発行する必要がありま"
-"す。"
-
-#. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
 msgid ""
 "You confirm that you are authorized to register this company on the Peppol "
@@ -3006,6 +3003,14 @@ msgstr "請求書を送信するには、しかし、この請求書は"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "ユーザー"
+
+#~ msgid ""
+#~ "You cannot reset to draft invoices that were sent via Peppol / PDP. If "
+#~ "you need to modify them, you must issue a credit or debit note."
+#~ msgstr ""
+#~ "Peppol / PDP経由で送信された請求書を下書きに戻すことはできません。変更する"
+#~ "必要がある場合は、クレジットノートまたはデビットノートを発行する必要があり"
+#~ "ます。"
 
 #~ msgid ""
 #~ "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-"

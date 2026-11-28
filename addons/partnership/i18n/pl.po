@@ -7,10 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 17:17+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
+"POT-Creation-Date: 2026-11-27 18:24+0000\n"
+"PO-Revision-Date: 2026-11-26 10:09+0000\n"
+"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
+"Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/"
 "partnership/pl/>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: partnership
 #: model:ir.module.module,description:base.module_partnership
@@ -30,6 +30,13 @@ msgid ""
 "\n"
 "You can easily assign grade to members/partners, with a specific pricelist.\n"
 msgstr ""
+"\n"
+"Ten moduł umożliwia zarządzanie wszystkimi operacjami związanymi z "
+"zarządzaniem członkostwem i partnerstwem.\n"
+"==========================================================================================\n"
+"\n"
+"Możesz z łatwością przypisać rangę członkom/partnerom, z konkretnym "
+"cennikiem.\n"
 
 #. module: partnership
 #: model:ir.model.fields,field_description:partnership.field_res_partner_grade__active
@@ -193,10 +200,8 @@ msgid "Name given to affiliates:"
 msgstr "Nazwa nadana podmiotom stowarzyszonym:"
 
 #. module: partnership
-#: model:ir.model.fields,help:partnership.field_product_pricelist__partners_label
 #: model:ir.model.fields,help:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,help:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,help:partnership.field_res_partner_grade__partners_label
 msgid "Name used to refer to affiliates: partners, members, alumnis, etc..."
 msgstr ""
 "Nazwa używana w odniesieniu do podmiotów stowarzyszonych: partnerów, "
@@ -236,15 +241,19 @@ msgid "Partners Count"
 msgstr "Ilość partnerów"
 
 #. module: partnership
-#: model:ir.module.module,shortdesc:base.module_partnership
-msgid "Partnership / Membership"
+#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
+msgid "Partners Label"
 msgstr ""
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.module.module,shortdesc:base.module_partnership
+msgid "Partnership / Membership"
+msgstr "Partnerstwo / Członkostwo"
+
+#. module: partnership
 #: model:ir.model.fields,field_description:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,field_description:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
 msgid "Partnership Label"
 msgstr "Etykieta partnerstwa"
 

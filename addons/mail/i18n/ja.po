@@ -20,8 +20,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-11 07:33+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-26 08:23+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/mail/ja/"
 ">\n"
@@ -30,7 +30,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #: model:ir.module.module,description:base.module_mail
@@ -1982,8 +1982,8 @@ msgid ""
 "Aliases %(alias_names)s is already used as bounce or catchall address. "
 "Please choose another alias."
 msgstr ""
-"エイリアス%(alias_names)sはすでにバウンスまたはキャッチオールアドレスとして使"
-"用されています。他のエイリアスを選択して下さい。"
+"エイリアス%(alias_names)sはすでに不達またはキャッチオールアドレスとして使用さ"
+"れています。他のエイリアスを選択して下さい。"
 
 #. module: mail
 #. odoo-javascript
@@ -2318,6 +2318,8 @@ msgstr "割当"
 
 #. module: mail
 #. odoo-javascript
+#. odoo-python
+#: code:addons/mail/models/mail_poll.py:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "At least two options are required"
 msgstr "少なくとも2つの選択肢が必要です"
@@ -2773,18 +2775,18 @@ msgstr "ブール値ラベル"
 #: model:ir.model.fields,field_description:mail.field_res_users__message_bounce
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__failure_type__mail_bounce
 msgid "Bounce"
-msgstr "バウンス"
+msgstr "不達"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias_domain__bounce_alias
 msgid "Bounce Alias"
-msgstr "バウンスエイリアス"
+msgstr "不達エイリアス"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias_domain__bounce_email
 #: model:ir.model.fields,field_description:mail.field_res_company__bounce_email
 msgid "Bounce Email"
-msgstr "バウンスEメール"
+msgstr "不達Eメール"
 
 #. module: mail
 #. odoo-python
@@ -2793,13 +2795,13 @@ msgid ""
 "Bounce alias %(bounce)s is already used for another domain with same name. "
 "Use another bounce or simply use the other alias domain."
 msgstr ""
-"バウンスエイリアス %(bounce)sは同じ名前で別のドメインに既に使用されています。"
-"他のバウンスを使用するか他のエイリアスドメインを使用して下さい。"
+"不達エイリアス %(bounce)sは同じ名前で別のドメインに既に使用されています。他の"
+"不達を使用するか他のエイリアスドメインを使用して下さい。"
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_mail_alias_domain_bounce_email_uniques
 msgid "Bounce emails should be unique"
-msgstr "バウンスEメールは一意である必要があります。"
+msgstr "不達Eメールは一意である必要があります。"
 
 #. module: mail
 #. odoo-python
@@ -2808,9 +2810,9 @@ msgid ""
 "Bounce/Catchall '%(matching_alias_name)s' is already used by %"
 "(document_name)s. Choose another alias or change it on the other document."
 msgstr ""
-"バウンス/キャッチオール '%(matching_alias_name)s' は既に %(document_name)sに"
-"よって使用されています。他のエイリアスを選択するか、他のドキュメントで変更し"
-"て下さい。"
+"不達/キャッチオール '%(matching_alias_name)s' は既に %(document_name)sによっ"
+"て使用されています。他のエイリアスを選択するか、他のドキュメントで変更して下"
+"さい。"
 
 #. module: mail
 #. odoo-python
@@ -2819,8 +2821,8 @@ msgid ""
 "Bounce/Catchall '%(matching_alias_name)s' is already used. Choose another "
 "alias or change it on the linked model."
 msgstr ""
-"バウンス/キャッチオール '%(matching_alias_name)s' は既に使用されています。他"
-"のエイリアスを選択するか、リンクしたモデルで変更して下さい。"
+"不達/キャッチオール '%(matching_alias_name)s' は既に使用されています。他のエ"
+"イリアスを選択するか、リンクしたモデルで変更して下さい。"
 
 #. module: mail
 #. odoo-javascript
@@ -4341,7 +4343,7 @@ msgstr "現在のユーザはこのメッセージをブックマークしてい
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_bounced_content
 msgid "Custom Bounced Message"
-msgstr "カスタムバウンスメッセージ"
+msgstr "カスタム不達メッセージ"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
@@ -8207,8 +8209,8 @@ msgid ""
 "Local-part of email used for Return-Path used when emails bounce e.g. "
 "'bounce' in 'bounce@example.com'"
 msgstr ""
-"'bounce@example.com'内の'bounce'など、メールがバウンスしたときに使用される返"
-"信パスに使用されるメールのローカルパート。"
+"'bounce@example.com'内の'bounce'など、メールが不達したときに使用される返信パ"
+"スに使用されるメールのローカルパート。"
 
 #. module: mail
 #. odoo-javascript
@@ -11231,12 +11233,12 @@ msgstr "公開チャネル"
 #. module: mail
 #: model:ir.model,name:mail.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr "出版社保証契約"
+msgstr "パブリッシャー保証契約"
 
 #. module: mail
 #: model:ir.actions.server,name:mail.ir_cron_module_update_notification_ir_actions_server
 msgid "Publisher: Update Notification"
-msgstr "出版社:更新通知"
+msgstr "パブリッシャー:更新通知"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_push
@@ -12005,7 +12007,7 @@ msgstr "着信セッション"
 #: model_terms:ir.ui.view,arch_db:mail.res_role_view_search
 #: model_terms:ir.ui.view,arch_db:mail.res_role_view_tree
 msgid "Role"
-msgstr "役職"
+msgstr "役割"
 
 #. module: mail
 #. odoo-javascript
@@ -14544,6 +14546,12 @@ msgid "Translation Failure"
 msgstr "翻訳失敗"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/google_translate.py:0
+msgid "Translation service unavailable"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
 msgid "Trigger"
 msgstr "トリガー"
@@ -16554,7 +16562,7 @@ msgstr ""
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_form
 msgid "e.g. \"bounce\""
-msgstr "例 \"bounce\""
+msgstr "例 \"不達\""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_form

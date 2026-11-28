@@ -8,14 +8,15 @@
 # Jolien De Paepe, 2023
 # "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
 # "Manon Rondou (ronm)" <ronm@odoo.com>, 2025, 2026.
+# "Cécile Collart (cco)" <cco@odoo.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:40+0000\n"
-"PO-Revision-Date: 2026-08-31 13:58+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: French <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-11-25 11:28+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-20/"
 "website_profile/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -23,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.email_validation_banner
@@ -166,6 +167,25 @@ msgid ""
 "                            Thanks for your participation!\n"
 "            </t>"
 msgstr ""
+"<t>\n"
+"                            Bonjour <t t-out=\"object.name or ''\">Marc "
+"Demo</t>,<br><br>\n"
+"                            Vous avez été invité à valider votre adresse e-"
+"mail afin d’accéder au Site Web de « <t t-out=\"object.company_id.name or "
+"''\">YourCompany</t> ».\n"
+"                            Pour valider votre adresse e-mail, veuillez "
+"cliquer sur le bouton ci-dessous :\n"
+"                            <div style=\"margin: 32px 0px 32px 0px;\">\n"
+"                                <a t-att-href=\"ctx.get('token_url')\" t-"
+"attf-style=\"background-color: {{object.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{object.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"font-size:13px;\">\n"
+"                                    Valider mon compte\n"
+"                                </a>\n"
+"                            </div>\n"
+"                            Merci pour votre participation !\n"
+"            </t>"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.email_validation_banner
@@ -190,7 +210,7 @@ msgstr "À propos"
 #. module: website_profile
 #: model:ir.module.module,summary:base.module_website_profile
 msgid "Access the website profile of the users"
-msgstr ""
+msgstr "Accéder au profil des utilisateurs sur le Site Web"
 
 #. module: website_profile
 #. odoo-python
@@ -215,6 +235,8 @@ msgid ""
 "Allows to access the website profile of the users and see their statistics "
 "(karma, badges, etc..)"
 msgstr ""
+"Permet d’accéder au profil des utilisateurs sur le Site Web et de consulter "
+"leurs statistiques (karma, badges, etc.)."
 
 #. module: website_profile
 #: model:ir.model.fields,field_description:website_profile.field_gamification_badge__publish_on
@@ -590,7 +612,7 @@ msgstr "URL de site web"
 #. module: website_profile
 #: model:ir.module.module,shortdesc:base.module_website_profile
 msgid "Website profile"
-msgstr ""
+msgstr "Profil du Site Web"
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.rank_badge_main
@@ -623,6 +645,8 @@ msgid ""
 "You can score more points by answering quizzes at the end of each course "
 "content. Points can also be earned on the forum."
 msgstr ""
+"Vous pouvez gagner plus de points en répondant aux quiz à la fin de chaque "
+"contenu de cours. Vous pouvez également gagner des points sur le forum."
 
 #. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.email_validation_banner

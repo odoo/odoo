@@ -17,8 +17,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-20 14:17+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-27 14:33+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/"
 "hr_holidays/de/>\n"
@@ -81,6 +81,35 @@ msgid ""
 "also possible in order to automatically create a meeting when a time off "
 "request is accepted by setting up a type of meeting in the time type.\n"
 msgstr ""
+"\n"
+"Abwesenheitsanträge und -ansprüche verwalten\n"
+"============================================\n"
+"\n"
+"Diese App verwaltet den Abwesenheitsplan Ihres Unternehmens. Sie ermöglicht "
+"es Mitarbeitern, Abwesenheiten zu beantragen. Anschließend können Manager "
+"Anträge auf Abwesenheiten prüfen und diese genehmigen oder ablehnen. Auf "
+"diese Weise steuern Sie die gesamte Abwesenheitsplanung für das Unternehmen "
+"oder eine Abteilung.\n"
+"\n"
+"Sie können verschiedene Arten von Abwesenheiten (Krankheit, bezahlte Tage …) "
+"konfigurieren und einem Mitarbeiter oder einer Abteilung über einen "
+"Abwesenheitsanspruch schnell Abwesenheiten zuweisen. Ein Mitarbeiter kann "
+"außerdem zusätzliche freie Tage beantragen, indem er einen neuen "
+"Abwesenheitsanspruch erstellt. Dadurch erhöht sich die Gesamtzahl der "
+"verfügbaren Tage für diese Abwesenheitsart (sofern der Antrag genehmigt "
+"wird).\n"
+"\n"
+"Mit den folgenden Berichten können Sie Abwesenheiten auf verschiedene Weise "
+"verfolgen:\n"
+"\n"
+"* Zusammenfassung der Abwesenheiten\n"
+"* Abwesenheiten nach Abteilung\n"
+"* Analyse der Abwesenheiten\n"
+"\n"
+"Eine Synchronisierung mit einem internen Kalender (Meetings des Moduls CRM) "
+"ist ebenfalls möglich, um bei der Genehmigung eines Abwesenheitsantrags "
+"automatisch ein Meeting zu erstellen, indem Sie in der Abwesenheitsart einen "
+"Meeting-Typ festlegen.\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -265,6 +294,12 @@ msgstr "%(person)s: %(duration)s (%(start)s)"
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(start_date)s → %(end_date)s (%(duration)s)"
 msgstr "%(start_date)s → %(end_date)s (%(duration)s)"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "%(success_count)s time off request(s) created successfully."
+msgstr ""
 
 #. module: hr_holidays
 #. odoo-python
@@ -529,14 +564,15 @@ msgstr ""
 "title=\"Mitarbeiter\" name=\"employee_id\"/>"
 
 #. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"to\" title=\"To\"/>"
+msgstr ""
+
+#. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
 msgid "<i class=\"oi\" data-icon=\"attach_file\" title=\"Attachments\"/>"
 msgstr "<i class=\"oi\" data-icon=\"attach_file\" title=\"Dateianhänge\"/>"
-
-#. module: hr_holidays
-#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
-msgid "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"To\"/>"
-msgstr "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"Bis\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_activity
@@ -2326,6 +2362,7 @@ msgstr "Anspruch auf Rückstellungsrate"
 #: model:res.groups,name:hr_holidays.group_hr_holidays_employee
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_employee_report_filter
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_calendar_view_search
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_dashboard_manager_new_time_off
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_manager
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter_report
@@ -2407,8 +2444,8 @@ msgstr "Abgelehnte ausschließen"
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
-msgid "External ID (update only)"
-msgstr "Externe ID (nur Aktualisierung)"
+msgid "External ID"
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__employee_requests
@@ -3837,7 +3874,7 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr ""
+msgstr "Herausgeber-Garantievertrag"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__rating_ids
@@ -4783,6 +4820,12 @@ msgstr "Abwesenheitsdashboard"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__private_name
 msgid "Time Off Description"
 msgstr "Abwesenheitsbeschreibung"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "Time Off Generated"
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__leave_notif_subtype_id
@@ -6211,6 +6254,13 @@ msgstr "validieren"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "Jahr(e)"
+
+#~ msgid "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"To\"/>"
+#~ msgstr ""
+#~ "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"Bis\"/>"
+
+#~ msgid "External ID (update only)"
+#~ msgstr "Externe ID (nur Aktualisierung)"
 
 #~ msgid ""
 #~ "\n"

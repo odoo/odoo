@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-10-20 10:33+0000\n"
+"PO-Revision-Date: 2026-11-25 10:34+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/"
 "website_slides/fr/>\n"
@@ -28,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_slides
 #: model:ir.module.module,description:base.module_website_slides
@@ -46,6 +46,19 @@ msgid ""
 " * Filter and Tag\n"
 " * Statistics\n"
 msgstr ""
+"\n"
+"Créez des cours en ligne\n"
+"=====================\n"
+"\n"
+"Fonctionnalités\n"
+"\n"
+" * Gestion intégrée des cours et des leçons\n"
+" * Navigation en plein écran\n"
+" * Prise en charge des vidéos YouTube, des documents Google, des PDF, des "
+"images et des articles\n"
+" * Évaluation des connaissances avec des quiz\n"
+" * Filtres et étiquettes\n"
+" * Statistiques\n"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__members_engaged_count
@@ -273,6 +286,26 @@ msgid ""
 "<div>&amp;nbsp;</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Bonjour<br><br>\n"
+"        Vous avez été inscrit à un nouveau cours : <t t-"
+"out=\"object.channel_id.name or ''\">Notions de base du jardinage</t>.\n"
+"    </p>\n"
+"</div>\n"
+"<div style=\"margin: 32px 0px 32px 0px;\">\n"
+"    <a t-att-href=\"object.invitation_link\" style=\"background-color: "
+"#875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; "
+"border-radius: 5px; font-size:13px;\">\n"
+"        <t t-if=\"enroll_mode\"> Cliquez ici pour commencer le cours </t> <t "
+"t-else=\"\"> Cliquez ici pour commencer </t>\n"
+"    </a>\n"
+"</div>\n"
+"<div style=\"margin: 0px; padding: 0px; font-size:13px;\">\n"
+"    Profitez de ce contenu exclusif !\n"
+"</div>\n"
+"<div>&amp;nbsp;</div>\n"
+"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_slide_channel_invite
@@ -298,6 +331,26 @@ msgid ""
 "<div>&amp;nbsp;</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Bonjour<br><br>\n"
+"        Vous avez été invité à découvrir ce cours : <t t-"
+"out=\"object.channel_id.name or ''\">Notions de base du jardinage</t>.\n"
+"    </p>\n"
+"</div>\n"
+"<div style=\"margin: 32px 0px 32px 0px;\">\n"
+"    <a t-att-href=\"object.invitation_link\" style=\"background-color: "
+"#875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff; "
+"border-radius: 5px; font-size:13px;\">\n"
+"        <t t-if=\"enroll_mode\"> Cliquez ici pour commencer le cours </t> <t "
+"t-else=\"\"> Cliquez ici pour commencer </t>\n"
+"    </a>\n"
+"</div>\n"
+"<div style=\"margin: 0px; padding: 0px; font-size:13px;\">\n"
+"    Profitez de ce contenu exclusif !\n"
+"</div>\n"
+"<div>&amp;nbsp;</div>\n"
+"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_channel_completed
@@ -333,6 +386,36 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                    <div style=\"margin: 0px; padding: 0px; font-size: "
+"13px;\">\n"
+"                        <p style=\"margin: 0px;\">Bonjour <t t-"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br>\n"
+"                        <p><b>Félicitations !</b></p>\n"
+"                        <p>Vous avez terminé le cours <b t-"
+"out=\"object.channel_id.name or ''\">Notions de base du jardinage</b></p>\n"
+"                        <p>Découvrez les autres cours disponibles.</p><br>\n"
+"\n"
+"                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
+"center;\">\n"
+"                            <a href=\"/slides\" t-attf-style=\"background-"
+"color: {{object.channel_id.user_id.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{object.channel_id.user_id.company_id.email_primary_color or '#FFFFFF'}}; "
+"border-radius: 5px;\">\n"
+"                                Explorer les cours\n"
+"                            </a>\n"
+"                        </div>\n"
+"                        Profitez de ce contenu exclusif !\n"
+"                        <t t-if=\"object.channel_id.user_id.signature\">\n"
+"                            <br>\n"
+"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"object.channel_id.user_id.signature or ''\">Mitchell "
+"Admin</t></div>\n"
+"                        </t>\n"
+"                    </div>\n"
+"                </div>\n"
+"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.mail_template_channel_shared
@@ -370,6 +453,39 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">"
+"\n"
+"                        Bonjour<br><br>\n"
+"                        <t t-out=\"user.name or ''\">Mitchell Admin</t> a "
+"partagé le <strong t-out=\"object.name or ''\">document</strong> avec vous "
+"!\n"
+"                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
+"align: center;\">\n"
+"                            <a t-att-href=\"object.website_absolute_url\">\n"
+"                                <img t-att-alt=\"object.name\" t-attf-src=\"{"
+"{ ctx.get('base_url') }}/web/image/slide.channel/{{ object.id }}/image_256\" "
+"style=\"height:auto; width:150px; margin: 16px;\">\n"
+"                            </a>\n"
+"                        </div>\n"
+"                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
+"center;\">\n"
+"                            <a t-att-href=\"object.website_absolute_url\" t-"
+"attf-style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px;                                 "
+"text-decoration: none; color: {{user.company_id.email_primary_color or "
+"'#FFFFFF'}}; border-radius: 5px;\">\n"
+"                                Voir <strong t-out=\"object.name or ''\">"
+"Document</strong></a>\n"
+"                        </div>\n"
+"                        <t t-if=\"user.signature\">\n"
+"                            <br>\n"
+"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"                        </t>\n"
+"                    \n"
+"                </div>\n"
+"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.slide_template_shared
@@ -408,6 +524,39 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">"
+"\n"
+"                        Bonjour<br><br>\n"
+"                        <t t-out=\"user.name or ''\">Mitchell Admin</t> a "
+"partagé le <t t-out=\"object.slide_category or ''\">document</t> <strong t-"
+"out=\"object.name or ''\">Arbres</strong> avec vous !\n"
+"                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
+"align: center;\">\n"
+"                            <a t-att-href=\"(object.website_share_url + "
+"'?fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\">\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
+"                            </a>\n"
+"                        </div>\n"
+"                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
+"center;\">\n"
+"                            <a t-att-href=\"(object.website_share_url + "
+"'?fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\" t-"
+"attf-style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;\">"
+"Voir <strong t-out=\"object.name or ''\">Arbres</strong></a>\n"
+"                        </div>\n"
+"                        <t t-if=\"user.signature\">\n"
+"                            <br>\n"
+"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"                        </t>\n"
+"                    \n"
+"                </div>\n"
+"            "
 
 #. module: website_slides
 #: model:mail.template,body_html:website_slides.slide_template_published
@@ -450,6 +599,43 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">"
+"\n"
+"                        Bonjour<br><br>\n"
+"                        Il y a du nouveau dans le cours <strong t-"
+"out=\"object.channel_id.name or ''\">Arbres, bois et jardins</strong> que "
+"vous suivez :<br><br>\n"
+"                        </p><center><strong t-out=\"object.name or ''\">"
+"Arbres</strong></center>\n"
+"                        <t t-if=\"object.image_1024\">\n"
+"                            <div style=\"padding: 16px 8px 16px 8px; text-"
+"align: center;\">\n"
+"                                <a t-att-href=\"object.website_share_url\">\n"
+"                                <img t-att-alt=\"object.name\" t-att-"
+"src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
+"margin: 16px;\">\n"
+"                            </a>\n"
+"                        </div>\n"
+"                        </t>\n"
+"                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
+"center;\">\n"
+"                            <a t-att-href=\"object.website_share_url\" t-"
+"attf-style=\"background-color: {"
+"{object.user_id.company_id.email_secondary_color or '#875A7B'}}; padding: "
+"8px 16px 8px 16px; text-decoration: none; color: {"
+"{object.user_id.company_id.email_primary_color or '#FFFFFF'}}; border-"
+"radius: 5px;\">Voir le contenu</a>\n"
+"                        </div>\n"
+"                        Profitez de ce contenu exclusif !\n"
+"                        <t t-if=\"user.signature\">\n"
+"                            <br>\n"
+"                            <div data-o-mail-quote=\"1\">--<br data-o-mail-"
+"quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div>\n"
+"                        </t>\n"
+"                    \n"
+"                </div>\n"
+"            "
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
@@ -1287,7 +1473,7 @@ msgstr "Droits d'accès"
 #. module: website_slides
 #: model:portal.entry,description:website_slides.portal_slides_client
 msgid "Access all your e-learning courses"
-msgstr ""
+msgstr "Accédez à tous vos cours eLearning"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_slide_partner_view_tree
@@ -2533,12 +2719,12 @@ msgstr "Type de cours"
 #: model:ir.model.fields,field_description:website_slides.field_website_visitor__visitor_slide_channel_count
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_view_form
 msgid "Course Views"
-msgstr ""
+msgstr "Vues des cours"
 
 #. module: website_slides
 #: model:ir.actions.act_window,name:website_slides.website_slides_visitor_slide_channel_action
 msgid "Course Views History"
-msgstr ""
+msgstr "Historique des vues des cours"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__karma_gen_channel_finish
@@ -4107,7 +4293,7 @@ msgstr "Derniers exploits"
 #. module: website_slides
 #: model:website.snippet.filter,name:website_slides.dynamic_filter_latest_courses
 msgid "Latest eLearning Courses"
-msgstr ""
+msgstr "Derniers cours eLearning"
 
 #. module: website_slides
 #. odoo-javascript
@@ -4136,6 +4322,7 @@ msgstr "Apprenez les bases du jardinage !"
 #: model_terms:slide.slide,description:website_slides.slide_slide_demo_5_1
 msgid "Learn to identify quality wood in order to create solid furniture."
 msgstr ""
+"Apprenez à reconnaître le bois de qualité pour fabriquer des meubles solides."
 
 #. module: website_slides
 #. odoo-javascript
@@ -4252,7 +4439,7 @@ msgstr "Catégories principales d'arbres"
 #. module: website_slides
 #: model:ir.module.module,summary:base.module_website_slides
 msgid "Manage and publish an eLearning platform"
-msgstr ""
+msgstr "Gérez et publiez une plateforme eLearning"
 
 #. module: website_slides
 #: model:res.groups,name:website_slides.group_website_slides_manager
@@ -4294,7 +4481,7 @@ msgstr "Marquez la bonne réponse en cochant la case <b>correcte</b>."
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Icône Material Symbols, par exemple checklist"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_sidebar
@@ -4568,7 +4755,7 @@ msgstr "Aucun contenu n'a été trouvé lors de votre recherche"
 #. module: website_slides
 #: model_terms:ir.actions.act_window,help:website_slides.website_slides_visitor_slide_channel_action
 msgid "No course views yet for this visitor"
-msgstr ""
+msgstr "Aucune vue de cours pour ce visiteur"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.courses_search_results
@@ -4624,7 +4811,7 @@ msgstr "Non publié"
 #: model:ir.model.fields.selection,name:website_slides.selection__slide_channel_partner__member_status__joined
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_partner_view_search
 msgid "Not Started"
-msgstr ""
+msgstr "Non commencé"
 
 #. module: website_slides
 #. odoo-python
@@ -5688,12 +5875,12 @@ msgstr "Diapositive / Partenaire décoré m2m"
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_website_track__slide_channel_id
 msgid "Slide Channel"
-msgstr ""
+msgstr "Canal de cours"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__slide_icon_class
 msgid "Slide Icon oi-class"
-msgstr ""
+msgstr "Icône de contenu oi-class"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_slide_answer
@@ -6266,7 +6453,7 @@ msgstr "Total des vues"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_website_visitor__visitor_slide_channel_count
 msgid "Total number of views on courses"
-msgstr ""
+msgstr "Nombre total de vues des cours"
 
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_gamification_karma_tracking
@@ -6533,7 +6720,7 @@ msgstr "Voir le cours"
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.dynamic_filter_template_slide_channel_card
 msgid "View {{0}}"
-msgstr ""
+msgstr "Voir {{0}}"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -6574,12 +6761,12 @@ msgstr "Visible sur le site web actuel"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_track
 msgid "Visited Page"
-msgstr ""
+msgstr "Page visitée"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.website_slides_visitor_page_view_tree
 msgid "Visitor Course Views History"
-msgstr ""
+msgstr "Historique des vues des cours du visiteur"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__total_views
@@ -6660,7 +6847,7 @@ msgstr "URL de site web"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_website_visitor
 msgid "Website Visitor"
-msgstr ""
+msgstr "Visiteur du Site Web"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_channel__website_meta_description

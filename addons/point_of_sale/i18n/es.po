@@ -15,8 +15,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-19 15:33+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-27 14:33+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/es/>\n"
@@ -623,7 +623,7 @@ msgstr "? Si hace clic en \"confirmar\" validará el pago."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "A customer is required on the order to create an invoice."
-msgstr ""
+msgstr "Es necesario un cliente en el pedido para crear una factura."
 
 #. module: point_of_sale
 #. odoo-python
@@ -1406,6 +1406,18 @@ msgstr "¿Estás seguro de que el cliente quiere pagar?"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Are you sure you want to cancel the ongoing payment?"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
+msgid "Are you sure you want to force the ongoing payment?"
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/tip_screen/tip_screen.js:0
 msgid "Are you sure?"
 msgstr "¿Estás seguro?"
@@ -1766,7 +1778,7 @@ msgstr "Antes de la versión 19.1:"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Bill"
-msgstr ""
+msgstr "Factura"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__iface_printbill
@@ -1837,7 +1849,7 @@ msgstr "Panes"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Break Combo"
-msgstr ""
+msgstr "Desglosar combo"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -3637,6 +3649,7 @@ msgstr "Desc:"
 #: code:addons/point_of_sale/static/src/app/components/popups/text_input_popup/text_input_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/customer_display/customer_display_qr_code_popup.xml:0
 #: code:addons/point_of_sale/static/src/app/screens/partner_list/partner_list.xml:0
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_price_inclusion_wizard_form
 msgid "Discard"
 msgstr "Descartar"
@@ -4060,6 +4073,7 @@ msgstr "Exportar datos del TPV"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Export data"
 msgstr "Exportar datos"
@@ -4779,7 +4793,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/product_screen/control_buttons/control_buttons.xml:0
 msgid "Info"
-msgstr ""
+msgstr "Información"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_form_view
@@ -10532,6 +10546,9 @@ msgid ""
 "to %(total)s because they were changed on another device. The order stays "
 "open until the difference is settled."
 msgstr ""
+"El pedido se validó con un total de %(paid)s, pero sus líneas ascienden "
+"ahora a %(total)s porque se modificaron en otro dispositivo. El pedido "
+"permanecerá abierto hasta que se liquide la diferencia."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10567,6 +10584,9 @@ msgid ""
 "payments cannot be posted.\n"
 "Set an outstanding account on it."
 msgstr ""
+"El método de pago %(payment_method)s no tiene ninguna cuenta pendiente "
+"configurada, por lo que no se pueden contabilizar sus pagos.\n"
+"Configura una cuenta pendiente en dicho método de pago."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10752,6 +10772,7 @@ msgstr "El tiempo de inicio debe ser antes del tiempo de finalización."
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "The time at which the POS will post its accounting entries."
 msgstr ""
+"La hora a la que el punto de venta contabilizará sus asientos contables."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11088,6 +11109,19 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "This order is being cancelled, please wait a moment."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid ""
+"This order is currently syncing, please wait a moment before cancelling it."
+msgstr ""
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid ""
 "This order is currently syncing, please wait a moment before loading it."
 msgstr ""
@@ -11116,7 +11150,7 @@ msgstr "Este pedido ya se ha enviado a la cocina y no se puede modificar."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/pos_payment_method.js:0
 msgid "This payment method is currently in use."
-msgstr ""
+msgstr "Este método de pago se está usando ahora mismo."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11709,6 +11743,7 @@ msgstr "NIF:"
 
 #. module: point_of_sale
 #. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.xml:0
 msgid "Validate"
 msgstr "Validar"
@@ -11791,6 +11826,7 @@ msgstr "Estantería de pared"
 #. module: point_of_sale
 #. odoo-javascript
 #. odoo-python
+#: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 #: code:addons/point_of_sale/wizard/pos_make_invoice.py:0
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_confirm_action_wizard

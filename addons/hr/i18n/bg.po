@@ -18,27 +18,28 @@
 # Weblate <noreply-mt-weblate@weblate.org>, 2025.
 # Odoo Translation Bot <c3p@odoo.com>, 2026.
 # Martin Dinovski <martin.dinovski@industria.tech>, 2026.
+# Toma Tomov <toma.tomov@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 20:39+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/hr/"
-"bg/>\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-28 22:41+0000\n"
+"Last-Translator: Toma Tomov <toma.tomov@gmail.com>\n"
+"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-20/hr/bg/>"
+"\n"
 "Language: bg\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid " Records"
-msgstr ""
+msgstr " Записи"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__hr_presence_control_email_amount
@@ -83,11 +84,19 @@ msgid ""
 "- Create a new employee if this employee should have multiple active "
 "contracts."
 msgstr ""
+"%s вече има действащ договор през избрания период.\n"
+"\n"
+"Моля, или:\n"
+"\n"
+"- Променете началната дата, така че да не се припокрива със съществуващия "
+"договор, или\n"
+"- Създайте нов служител, ако този служител трябва да има няколко активни "
+"договора."
 
 #. module: hr
 #: model:ir.actions.report,print_report_name:hr.hr_employee_print_badge
 msgid "'Badge - %s' % (object.name).replace('/', '')"
-msgstr ""
+msgstr "'Badge - %s' % (object.name).replace('/', '')"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -131,7 +140,7 @@ msgstr "12 дни годишно, включвайки <br>6 по ваш изб�
 #: model_terms:hr.job,job_details:hr.job_marketing
 #: model_terms:hr.job,job_details:hr.job_trainee
 msgid "2 open days"
-msgstr ""
+msgstr "2 свободни позиции"
 
 #. module: hr
 #: model_terms:hr.job,job_details:hr.job_consultant
@@ -154,6 +163,8 @@ msgid ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
 "target=\"_blank\"><small><b>READ</b></small></a>"
 msgstr ""
+"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" target=\"_blank\">"
+"<small><b>ПРОЧЕТИ</b></small></a>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
@@ -322,6 +333,13 @@ msgid ""
 "is_trusted_bank_account\" class=\"text-success\">Trusted</span>\n"
 "                                                </span>"
 msgstr ""
+"<span class=\"d-flex w-50\">\n"
+"                                                    <span "
+"invisible=\"is_trusted_bank_account\" class=\"text-muted\">Недоверена</span>"
+"\n"
+"                                                    <span invisible=\"not "
+"is_trusted_bank_account\" class=\"text-success\">Доверена</span>\n"
+"                                                </span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -336,7 +354,7 @@ msgstr "<span class=\"flex-shrink-0 ml8 me-2\">Изпратени имейли</
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
 msgid "<span class=\"o_stat_text\">Contact</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Контакт</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form_smartbutton_inherited
@@ -388,12 +406,12 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "<span invisible=\"not contract_date_start\">to</span>"
-msgstr ""
+msgstr "<span invisible=\"not contract_date_start\">до</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "<span>Contract Overview</span>"
-msgstr ""
+msgstr "<span>Преглед на договора</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -418,120 +436,120 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Adaptability</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Адаптивност</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_cto
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Administrative Work</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Административна работа</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 #: model_terms:hr.job,website_rating:hr.job_marketing
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Autonomy</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Самостоятелност</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Be enthusiastic</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Бъдете ентусиазирани</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Client Interaction</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Взаимодействие с клиенти</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Collaboration</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Сътрудничество</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Compliance and Regulations</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Съответствие и регулации</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Conflict Resolution</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Разрешаване на конфликти</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Customer Relationship</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Взаимоотношения с клиенти</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Cybersecurity</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Киберсигурност</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Diversity and Inclusion</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Многообразие и приобщаване</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 msgid "<strong class=\"s_rating_title\">Innovation</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Иновации</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Leadership</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Лидерство</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Learning</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Учене</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Management</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Управление</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Personal Evolution</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Личностно развитие</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_trainee
 msgid "<strong class=\"s_rating_title\">Problem-Solving</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Решаване на проблеми</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Problem-solving</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Решаване на проблеми</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Skill Development</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Развитие на умения</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Talent Acquisition</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Привличане на таланти</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_consultant
 #: model_terms:hr.job,website_rating:hr.job_hrm
 #: model_terms:hr.job,website_rating:hr.job_marketing
 msgid "<strong class=\"s_rating_title\">Technical Expertise</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Технически опит</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_cto
 msgid "<strong class=\"s_rating_title\">Technology Strategy</strong>"
-msgstr ""
+msgstr "<strong class=\"s_rating_title\">Технологична стратегия</strong>"
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_hrm
@@ -551,6 +569,21 @@ msgid ""
 "                aligning the workforce with the organization's goals and "
 "objectives."
 msgstr ""
+"Мениджърът „Човешки ресурси“ (ЧР) отговаря за управлението на персонала на "
+"организацията и за гарантирането,\n"
+"                че всички ЧР функции се управляват ефективно. Това включва "
+"набиране, наемане, въвеждане и\n"
+"                обучение на нови служители, както и управление на "
+"отношенията със служителите, представянето и възнагражденията. Мениджърът по "
+"ЧР\n"
+"                също така осигурява спазването на трудовото законодателство "
+"и фирмените политики, като същевременно насърчава положителна работна\n"
+"                среда. Той може да се занимава с разрешаване на конфликти, "
+"да провежда оценки на служителите и да въвежда програми\n"
+"                за подобряване на ангажираността и задържането на "
+"служителите. Освен това мениджърите по ЧР играят стратегическа роля в\n"
+"                съгласуването на персонала с целите и задачите на "
+"организацията."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -564,7 +597,7 @@ msgstr "На пълно работно време <br>Атрактивна за�
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "A good company embraces technological innovation"
-msgstr ""
+msgstr "Добрата дружество възприема технологичните иновации"
 
 #. module: hr
 #. odoo-python
@@ -612,17 +645,17 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Ability to build client relationships."
-msgstr ""
+msgstr "Способност за изграждане на взаимоотношения с клиенти."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Ability to handle confidential information"
-msgstr ""
+msgstr "Способност за работа с поверителна информация"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Ability to manage multiple tasks"
-msgstr ""
+msgstr "Способност за управление на множество задачи"
 
 #. module: hr
 #. odoo-javascript
@@ -704,7 +737,7 @@ msgstr "Декорация за изключение на дейност"
 #. module: hr
 #: model:ir.model,name:hr.model_mail_activity_plan
 msgid "Activity Plan"
-msgstr ""
+msgstr "План за дейности"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__activity_plans_ids
@@ -735,7 +768,7 @@ msgstr "Активност от"
 #. module: hr
 #: model:ir.model,name:hr.model_mail_activity_plan_template
 msgid "Activity plan template"
-msgstr ""
+msgstr "Шаблон за план за дейности"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.mail_activity_plan_action
@@ -743,11 +776,14 @@ msgid ""
 "Activity plans are used to assign a list of activities in just a few clicks\n"
 "                    (e.g. \"Onboarding\", \"Offboarding\", ...)"
 msgstr ""
+"Плановете за дейности се използват за възлагане на списък от дейности само с "
+"няколко кликвания\n"
+"                    (напр. \"Въвеждане в работата\", \"Освобождаване\", ...)"
 
 #. module: hr
 #: model:ir.model,name:hr.model_mail_activity_schedule
 msgid "Activity schedule plan Wizard"
-msgstr ""
+msgstr "Помощник за планиране на дейности"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__departure_description
@@ -827,7 +863,7 @@ msgstr "Псевдноним контакт Сигурност"
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_hr_employee_all_activities
 msgid "All activities"
-msgstr ""
+msgstr "Всички дейности"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard__allocation_ids
@@ -838,7 +874,7 @@ msgstr "Разпределения"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__allowed_country_state_ids
 #: model:ir.model.fields,field_description:hr.field_hr_version__allowed_country_state_ids
 msgid "Allowed Country State"
-msgstr ""
+msgstr "Разрешена област"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__amount
@@ -855,7 +891,7 @@ msgstr "Вид Сума"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/radio_followed_by_element.js:0
 msgid "An element name parent of the radio to observe updates"
-msgstr ""
+msgstr "Име на елемент, родител на радиобутона, за наблюдение на актуализациите"
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_version_check_unique_date_version
@@ -863,6 +899,8 @@ msgid ""
 "An employee cannot have multiple active versions sharing the same effective "
 "date."
 msgstr ""
+"Служителят не може да има няколко активни версии с една и съща дата на "
+"влизане в сила."
 
 #. module: hr
 #. odoo-python
@@ -877,11 +915,13 @@ msgstr ""
 #: code:addons/hr/static/src/fields/radio_followed_by_element.js:0
 msgid "An object to link select options and element id to move"
 msgstr ""
+"Обект за свързване на опции за избор и идентификатор на елемент за "
+"преместване"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Application Settings"
-msgstr ""
+msgstr "Настройки на приложението"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_departure_view_form
@@ -905,7 +945,7 @@ msgstr ""
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_apprenticeship
 msgid "Apprenticeship"
-msgstr ""
+msgstr "Чиракуване"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -955,19 +995,19 @@ msgstr ""
 
 #. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
+#: code:addons/hr/models/hr_employee.py:0 code:addons/hr/models/hr_version.py:0
 msgid "As of"
 msgstr ""
 
 #. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
+#: code:addons/hr/models/hr_employee.py:0 code:addons/hr/models/hr_version.py:0
 msgid "As of %(start)s to %(end)s"
 msgstr ""
 
 #. module: hr
 #. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
+#: code:addons/hr/models/hr_employee.py:0 code:addons/hr/models/hr_version.py:0
 msgid "As of %s"
 msgstr ""
 
@@ -979,12 +1019,12 @@ msgstr "Задание"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Assist in organizing company events"
-msgstr ""
+msgstr "Съдействие при организирането на корпоративни събития"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Assist with daily project tasks"
-msgstr ""
+msgstr "Съдействие при ежедневните задачи по проекта"
 
 #. module: hr
 #. odoo-javascript
@@ -1030,12 +1070,12 @@ msgstr "Брой Прикачени Файлове"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Attendance PIN"
-msgstr ""
+msgstr "ПИН за присъствие"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Attendance/Point of Sale"
-msgstr ""
+msgstr "Присъствие/Точка на продажба"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__8
@@ -1108,7 +1148,7 @@ msgstr "Бакалавърска или по-висока степен"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Background in project management"
-msgstr ""
+msgstr "Опит в управлението на проекти"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__barcode
@@ -1127,22 +1167,22 @@ msgstr "Банкова Сметка"
 #: code:addons/hr/models/hr_employee.py:0
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_wizard
 msgid "Bank Account Allocation"
-msgstr ""
+msgstr "Разпределение на банкова сметка"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_bank_account_allocation_wizard_line
 msgid "Bank Account Allocation Line (Wizard)"
-msgstr ""
+msgstr "Ред за разпределение по банкова сметка (Помощник)"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_bank_account_allocation_wizard
 msgid "Bank Account Allocation Wizard"
-msgstr ""
+msgstr "Помощник за разпределение по банкова сметка"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_bank_account_allocation_wizard
 msgid "Bank Account Allocations"
-msgstr ""
+msgstr "Разпределения по банкова сметка"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__bank_account_ids
@@ -1156,6 +1196,7 @@ msgstr "Банкови Сметки"
 msgid ""
 "Bank account %s not found within the salary distribution of the employee"
 msgstr ""
+"Банкова сметка %s не е намерена в разпределението на заплатата на служителя"
 
 #. module: hr
 #: model:ir.model,name:hr.model_base
@@ -1192,6 +1233,8 @@ msgstr "Въз основа на потребителски статус в си
 msgid ""
 "Before creating a new contract, close the current one by setting an end date."
 msgstr ""
+"Преди да създадете нов договор, приключете текущия, като зададете крайна "
+"дата."
 
 #. module: hr
 #. odoo-javascript
@@ -1203,7 +1246,7 @@ msgstr "Двоичен файл"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday
 #: model:ir.model.fields,field_description:hr.field_res_users__birthday
 msgid "Birthday"
-msgstr ""
+msgstr "Дата на раждане"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday_month
@@ -1219,7 +1262,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "Boolean display as radio field with translatable labels"
-msgstr ""
+msgstr "Булева стойност, показвана като радио поле с преводими етикети"
 
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_company_executive
@@ -1230,7 +1273,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/views/form/multi_version_update_confirmation_dialog.xml:0
 msgid "Cancel"
-msgstr ""
+msgstr "Отказ"
 
 #. module: hr
 #. odoo-javascript
@@ -1247,7 +1290,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "Cannot archive all the active versions of an employee."
-msgstr ""
+msgstr "Не могат да се архивират всички активни версии на служител."
 
 #. module: hr
 #. odoo-python
@@ -1264,6 +1307,8 @@ msgid ""
 "Cannot modify multiple versions contract dates with different contracts at "
 "once."
 msgstr ""
+"Не могат да се променят датите на договора за няколко версии с различни "
+"договори едновременно."
 
 #. module: hr
 #. odoo-python
@@ -1276,6 +1321,7 @@ msgstr ""
 #: code:addons/hr/models/hr_version.py:0
 msgid "Cannot unassign all the active versions of an employee."
 msgstr ""
+"Не могат да се отменят назначенията на всички активни версии на служител."
 
 #. module: hr
 #: model:ir.module.module,summary:base.module_hr
@@ -1290,7 +1336,7 @@ msgstr "Ниво на сертификат"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Challenge the customer idea"
-msgstr ""
+msgstr "Предизвикайте идеята на клиента"
 
 #. module: hr
 #. odoo-javascript
@@ -1326,7 +1372,7 @@ msgstr "Подотдели"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_department_view_kanban
 msgid "Child departments"
-msgstr ""
+msgstr "Подотдели"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_create_version_wizard_view_form
@@ -1358,12 +1404,12 @@ msgstr "Код"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Collaborate with cross-functional departments"
-msgstr ""
+msgstr "Сътрудничество с междуфункционални отдели"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Collaboration across teams is encouraged"
-msgstr ""
+msgstr "Насърчава се сътрудничеството между екипите"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__color
@@ -1406,7 +1452,7 @@ msgstr "Държава на компанията"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__company_country_code
 msgid "Company Country Code"
-msgstr ""
+msgstr "Код на държавата на фирмата"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.print_employee_badge
@@ -1441,7 +1487,7 @@ msgstr "Пълно име"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Conduct thorough business needs assessments"
-msgstr ""
+msgstr "Извършване на задълбочени оценки на бизнес нуждите"
 
 #. module: hr
 #: model:ir.model,name:hr.model_res_config_settings
@@ -1505,7 +1551,7 @@ msgstr "Име на контакт"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Contact Phone"
-msgstr ""
+msgstr "Телефон за контакт"
 
 #. module: hr
 #. odoo-python
@@ -1538,18 +1584,18 @@ msgstr "Крайна дата на договора"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Contract Expiration Notice Period"
-msgstr ""
+msgstr "Срок на предизвестие за изтичане на договор"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__contract_expiration_notice_period
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__contract_expiration_notice_period
 msgid "Contract Expiry Notice Period"
-msgstr ""
+msgstr "Срок на предизвестие за изтичане на договора"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 msgid "Contract Overview"
-msgstr ""
+msgstr "Преглед на договорите"
 
 #. module: hr
 #. odoo-javascript
@@ -1584,7 +1630,7 @@ msgstr "Шаблон за договор"
 #: model:ir.ui.menu,name:hr.menu_hr_employee_contract_templates
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_list_view
 msgid "Contract Templates"
-msgstr ""
+msgstr "Шаблони за договори"
 
 #. module: hr
 #: model:mail.message.subtype,description:hr.mt_contract_pending
@@ -1675,7 +1721,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model,website_form_label:hr.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Създаване на клиент"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_create_job_position
@@ -1696,12 +1742,12 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_work_location_action
 msgid "Create a new work location"
-msgstr ""
+msgstr "Създаване на ново работно местоположение"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.mail_activity_plan_action
 msgid "Create an Activity Plan"
-msgstr ""
+msgstr "Създаване на план за дейности"
 
 #. module: hr
 #. odoo-javascript
@@ -1804,7 +1850,7 @@ msgstr "Текущ брой служители"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Currently enrolled in final study years"
-msgstr ""
+msgstr "В момента в последните години на обучение"
 
 #. module: hr
 #. odoo-javascript
@@ -1888,7 +1934,7 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Debug and resolve software issues"
-msgstr ""
+msgstr "Отстраняване и разрешаване на софтуерни проблеми"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__12
@@ -1898,13 +1944,13 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Deep understanding of technology trends"
-msgstr ""
+msgstr "Задълбочено разбиране на технологичните тенденции"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_departure_reason.py:0
 msgid "Default departure reasons cannot be deleted."
-msgstr ""
+msgstr "Причините за напускане по подразбиране не могат да бъдат изтрити."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -1912,11 +1958,14 @@ msgid ""
 "Define the allowed IP to be displayed as Present. In case of multiple "
 "addresses, separate them by a coma."
 msgstr ""
+"Задайте разрешения IP адрес, който да се показва като Присъства. При няколко "
+"адреса ги разделете със запетая."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Define the minimum number of sent emails to be displayed as Present."
 msgstr ""
+"Задайте минималния брой изпратени имейли, за да се показва като Присъства."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_resource_resource__calendar_id
@@ -1953,7 +2002,7 @@ msgstr "Отдел"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_mail_activity_plan__department_assignable
 msgid "Department Assignable"
-msgstr ""
+msgstr "Назначаем отдел"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__department_color
@@ -2024,7 +2073,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee__children
 #: model:ir.model.fields,field_description:hr.field_hr_version__children
 msgid "Dependent Children"
-msgstr ""
+msgstr "Деца на издръжка"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
@@ -2034,17 +2083,17 @@ msgstr "Данни"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Develop and implement training programs"
-msgstr ""
+msgstr "Разработване и въвеждане на програми за обучение"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Develop customized strategies and solutions"
-msgstr ""
+msgstr "Разработване на персонализирани стратегии и решения"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Develop technology strategy and vision"
-msgstr ""
+msgstr "Разработване на технологична стратегия и визия"
 
 #. module: hr
 #. odoo-javascript
@@ -2074,7 +2123,7 @@ msgstr "Директно подчинени"
 #. module: hr
 #: model:ir.ui.menu,name:hr.menu_hr_employee
 msgid "Directory"
-msgstr ""
+msgstr "Директория"
 
 #. module: hr
 #. odoo-javascript
@@ -2150,7 +2199,7 @@ msgstr "Име за показване"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/fields/many2one_avatar_employee_field/kanban_many2one_avatar_employee_field.js:0
 msgid "Display avatar name"
-msgstr ""
+msgstr "Показване на име на аватара"
 
 #. module: hr
 #. odoo-python
@@ -2174,7 +2223,7 @@ msgstr "Документ"
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Documents"
-msgstr ""
+msgstr "Документи"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__driving_license
@@ -2195,7 +2244,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Each amount percentage must be a number between 0 and 100."
-msgstr ""
+msgstr "Всеки процент от сумата трябва да е число между 0 и 100."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2225,7 +2274,7 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Eagerness to learn and adapt"
-msgstr ""
+msgstr "Желание за учене и адаптиране"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2254,13 +2303,13 @@ msgstr "Реална дата"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/radio_followed_by_element.js:0
 msgid "Element association"
-msgstr ""
+msgstr "Асоциация на елемент"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/radio_followed_by_element.js:0
 msgid "Element to observe"
-msgstr ""
+msgstr "Елемент за наблюдение"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__email
@@ -2280,13 +2329,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Emergency Contact"
-msgstr ""
+msgstr "Контакт при спешен случай"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__emergency_phone
 #: model:ir.model.fields,field_description:hr.field_res_users__emergency_phone
 msgid "Emergency Phone"
-msgstr ""
+msgstr "Телефон при спешен случай"
 
 #. module: hr
 #. odoo-python
@@ -2369,7 +2418,7 @@ msgstr "Планове на служителите"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__employee_properties_definition
 msgid "Employee Properties"
-msgstr ""
+msgstr "Свойства на служител"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__version_id
@@ -2382,7 +2431,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_graph_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_pivot_view
 msgid "Employee Records"
-msgstr ""
+msgstr "Записи на служители"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__versions_count
@@ -2393,7 +2442,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_account_setup_bank_manual_config__employee_salary_amount_is_percentage
 #: model:ir.model.fields,field_description:hr.field_res_partner_bank__employee_salary_amount_is_percentage
 msgid "Employee Salary Amount Is Percentage"
-msgstr ""
+msgstr "Сумата на заплатата на служителя е процент"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.open_view_categ_form
@@ -2426,12 +2475,12 @@ msgstr ""
 #: model:ir.model.fields,help:hr.field_res_users__bank_account_ids
 #: model:ir.model.fields,help:hr.field_res_users__employee_bank_account_ids
 msgid "Employee bank accounts to pay salaries"
-msgstr ""
+msgstr "Банкови сметки на служителите за изплащане на заплати"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Employee development is a core focus"
-msgstr ""
+msgstr "Развитието на служителите е основен приоритет"
 
 #. module: hr
 #. odoo-python
@@ -2445,12 +2494,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Employee will be excluded from Pay Runs"
-msgstr ""
+msgstr "Служителят ще бъде изключен от обработките на заплати"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__employee_bank_account_ids
 msgid "Employee's Bank Accounts"
-msgstr ""
+msgstr "Банкови сметки на служителя"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
@@ -2474,7 +2523,7 @@ msgstr "Работно време на служителя"
 #: model:ir.model.fields,help:hr.field_hr_employee__wage
 #: model:ir.model.fields,help:hr.field_hr_version__wage
 msgid "Employee's monthly gross wage."
-msgstr ""
+msgstr "Брутна месечна заплата на служителя."
 
 #. module: hr
 #. odoo-javascript
@@ -2527,12 +2576,12 @@ msgstr "Маркери на служители"
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Employees profile"
-msgstr ""
+msgstr "Профил на служителите"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
 msgid "End"
-msgstr ""
+msgstr "Край"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -2550,13 +2599,13 @@ msgstr ""
 #: model:ir.model.fields,help:hr.field_hr_employee__contract_date_end
 #: model:ir.model.fields,help:hr.field_hr_version__contract_date_end
 msgid "End date of the contract (if it's a fixed-term contract)."
-msgstr ""
+msgstr "Крайна дата на договора (ако е срочен договор)."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__trial_date_end
 #: model:ir.model.fields,help:hr.field_hr_version__trial_date_end
 msgid "End date of the trial period (if there is one)."
-msgstr ""
+msgstr "Крайна дата на изпитателния срок (ако има такъв)."
 
 #. module: hr
 #. odoo-javascript
@@ -2604,7 +2653,7 @@ msgstr "Обогати профилите на служителите с уме�
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Ensure compliance with labor laws"
-msgstr ""
+msgstr "Осигуряване на съответствие с трудовото законодателство"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__identification_id
@@ -2614,16 +2663,19 @@ msgid ""
 "(e.g., Aadhaar, SIN, NIN). This is used for official records and statutory "
 "compliance."
 msgstr ""
+"Въведете националния идентификационен номер на служителя, издаден от "
+"държавата (напр. Aadhaar, SIN, NIN). Той се използва за официални документи "
+"и нормативно съответствие."
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Ethical practices guide all operations"
-msgstr ""
+msgstr "Етичните практики направляват всички операции"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Excellent problem-solving abilities"
-msgstr ""
+msgstr "Отлични умения за решаване на проблеми"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -2645,12 +2697,12 @@ msgstr "Очакван брой служители за тази длъжнос�
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Experience"
-msgstr ""
+msgstr "Опит"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Experience in prioritizing product features"
-msgstr ""
+msgstr "Опит в приоритизирането на продуктови функции"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -2660,17 +2712,17 @@ msgstr "Опит в писането на онлайн съдържание"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Experience with agile methodologies"
-msgstr ""
+msgstr "Опит с гъвкави методологии"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Experience with open-source technologies"
-msgstr ""
+msgstr "Опит с технологии с отворен код"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Experience with our HR software systems"
-msgstr ""
+msgstr "Опит с нашите системи за управление на човешки ресурси"
 
 #. module: hr
 #: model:hr.job,name:hr.job_developer
@@ -2685,12 +2737,12 @@ msgstr "Изтекло"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Expired Contracts"
-msgstr ""
+msgstr "Изтекли договори"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Expires on"
-msgstr ""
+msgstr "Изтича на"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__mail_activity__technical_usage__hr_expiring_contract
@@ -2715,48 +2767,48 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Facilitate workshops and stakeholder meetings"
-msgstr ""
+msgstr "Водене на работни срещи и срещи със заинтересованите страни"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "False association"
-msgstr ""
+msgstr "Невярна асоциация"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Familiarity with Agile methodologies"
-msgstr ""
+msgstr "Познаване на гъвкавите методологии (Agile)"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Familiarity with DevOps practices"
-msgstr ""
+msgstr "Познаване на практиките DevOps"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Familiarity with employee wellness programs"
-msgstr ""
+msgstr "Познаване на програмите за благополучие на служителите"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Familiarity with industry-specific tools"
-msgstr ""
+msgstr "Познаване на специфични за бранша инструменти"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Familiarity with user experience (UX) principles"
-msgstr ""
+msgstr "Познаване на принципите за потребителско изживяване (UX)"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Familiarity with web development frameworks"
-msgstr ""
+msgstr "Познаване на рамки за уеб разработка"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Family"
-msgstr ""
+msgstr "Семейство"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__2
@@ -2850,6 +2902,8 @@ msgid ""
 "For %(channels)s, channel_type should be 'channel' to have the department "
 "auto-subscription."
 msgstr ""
+"За %(channels)s, channel_type трябва да е 'channel', за да има автоматичен "
+"абонамент на отдела."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__phone_formatted
@@ -2859,12 +2913,12 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Foster a positive workplace cultures"
-msgstr ""
+msgstr "Изграждане на позитивна работна култура"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Foster innovation and new solutions"
-msgstr ""
+msgstr "Насърчаване на иновациите и новите решения"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__friday_location_id
@@ -2895,7 +2949,7 @@ msgstr "Бъдещи дейности"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Future Contracts"
-msgstr ""
+msgstr "Бъдещи договори"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -2906,7 +2960,7 @@ msgstr "Създайте"
 #. odoo-python
 #: code:addons/hr/models/res_partner.py:0
 msgid "Go to contact"
-msgstr ""
+msgstr "Към контакт"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -2936,12 +2990,12 @@ msgstr "Отдел човешки ресурси"
 #. module: hr
 #: model:ir.actions.server,name:hr.ir_cron_data_employee_notify_expiring_contract_work_permit_ir_actions_server
 msgid "HR Employee: Notify Expiring Contract or Work Permit"
-msgstr ""
+msgstr "Служител: Известяване за изтичащ договор или разрешение за работа"
 
 #. module: hr
 #: model:ir.actions.server,name:hr.ir_cron_data_employee_update_current_version_ir_actions_server
 msgid "HR Employee: Update Current Version"
-msgstr ""
+msgstr "Служител: Актуализиране на текущата версия"
 
 #. module: hr
 #. odoo-javascript
@@ -2953,7 +3007,7 @@ msgstr "ЧР Статус на присъствие"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__hr_responsible_id
 #: model:ir.model.fields,field_description:hr.field_hr_version__hr_responsible_id
 msgid "HR Responsible"
-msgstr ""
+msgstr "Отговорник ЧР"
 
 #. module: hr
 #. odoo-python
@@ -2984,7 +3038,7 @@ msgstr "Има съобщение"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__has_multiple_bank_accounts
 #: model:ir.model.fields,field_description:hr.field_res_partner_bank__employee_has_multiple_bank_accounts
 msgid "Has Multiple Bank Accounts"
-msgstr ""
+msgstr "Има няколко банкови сметки"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
@@ -2996,12 +3050,12 @@ msgstr "Силно креативен и автономен"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/onboarding_helper_blocks.xml:0
 msgid "Hiring"
-msgstr ""
+msgstr "Назначаване"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_hr_job_form
 msgid "Hiring Process"
-msgstr ""
+msgstr "Процес на наемане"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -3221,14 +3275,14 @@ msgstr "Изображение 512"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "In-depth knowledge of labor laws"
-msgstr ""
+msgstr "Задълбочени познания за трудовото законодателство"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/versions_timeline/versions_timeline.js:0
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Indefinite"
-msgstr ""
+msgstr "Безсрочно"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__phone_blacklisted
@@ -3289,13 +3343,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_current
 #: model:ir.model.fields,field_description:hr.field_hr_version__is_current
 msgid "Is Current"
-msgstr ""
+msgstr "Текущ ли е"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_custom_job_title
 #: model:ir.model.fields,field_description:hr.field_hr_version__is_custom_job_title
 msgid "Is Custom Job Title"
-msgstr ""
+msgstr "Персонализирана длъжност ли е"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_is_follower
@@ -3309,18 +3363,18 @@ msgstr "е последовател"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_future
 #: model:ir.model.fields,field_description:hr.field_hr_version__is_future
 msgid "Is Future"
-msgstr ""
+msgstr "Бъдещ ли е"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_users__is_hr_user
 msgid "Is Hr User"
-msgstr ""
+msgstr "Потребител на човешки ресурси ли е"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_in_contract
 #: model:ir.model.fields,field_description:hr.field_hr_version__is_in_contract
 msgid "Is In Contract"
-msgstr ""
+msgstr "В договор ли е"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__is_manager
@@ -3331,7 +3385,7 @@ msgstr "е Ръководител"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_past
 #: model:ir.model.fields,field_description:hr.field_hr_version__is_past
 msgid "Is Past"
-msgstr ""
+msgstr "Минал ли е"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_subordinate
@@ -3347,12 +3401,12 @@ msgstr "Е система"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_trusted_bank_account
 msgid "Is Trusted Bank Account"
-msgstr ""
+msgstr "Доверена банкова сметка ли е"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__is_user
 msgid "Is User"
-msgstr ""
+msgstr "Потребител ли е"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -3362,7 +3416,7 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "It prioritizes data-driven decision-making"
-msgstr ""
+msgstr "Дава приоритет на вземането на решения, основано на данни"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__birthday_month__1
@@ -3432,7 +3486,7 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Knowledge of diversity and inclusion initiatives"
-msgstr ""
+msgstr "Познаване на инициативите за многообразие и приобщаване"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__lang
@@ -3460,7 +3514,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr.field_hr_employee__last_modified_uid
 #: model:ir.model.fields,field_description:hr.field_hr_version__last_modified_uid
 msgid "Last Modified by"
-msgstr ""
+msgstr "Последно променено от"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__last_modified_date
@@ -3522,7 +3576,7 @@ msgstr "Начален план"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Lead engineering and development teams"
-msgstr ""
+msgstr "Ръководене на инженерни и развойни екипи"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_marketing
@@ -3532,7 +3586,7 @@ msgstr "Водене на целия цикъл на продажбите"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Learn company processes and tools"
-msgstr ""
+msgstr "Запознаване с процесите и инструментите на дружествота"
 
 #. module: hr
 #. odoo-javascript
@@ -3549,29 +3603,29 @@ msgstr "Правен сътрудник"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__legal_name
 msgid "Legal Name"
-msgstr ""
+msgstr "Юридическо наименование"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_job
 msgid "Let's create a job position"
-msgstr ""
+msgstr "Нека създадем работна позиция"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_contract_templates
 msgid "Let's create one"
-msgstr ""
+msgstr "Нека създадем един"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "Link an element with the boolean False value."
-msgstr ""
+msgstr "Свържете елемент с булевата стойност False."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "Link an element with the boolean True value."
-msgstr ""
+msgstr "Свържете елемент с булевата стойност True."
 
 #. module: hr
 #. odoo-javascript
@@ -3589,7 +3643,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr/static/src/xml/contract_template_button.xml:0
 msgid "Load a Template"
-msgstr ""
+msgstr "Зареждане на шаблон"
 
 #. module: hr
 #. odoo-javascript
@@ -3640,12 +3694,12 @@ msgstr "Основен прикачен Файл"
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Main Work Location"
-msgstr ""
+msgstr "Основна месторабота"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Maintain and update existing systems"
-msgstr ""
+msgstr "Поддръжка и актуализиране на съществуващи системи"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__sex__male
@@ -3655,12 +3709,12 @@ msgstr "Мъж"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Manage employee performance evaluations"
-msgstr ""
+msgstr "Управление на оценките за представянето на служителите"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Manage technology budget and resources"
-msgstr ""
+msgstr "Управление на технологичния бюджет и ресурси"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_management
@@ -3709,7 +3763,7 @@ msgstr "Главен"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__master_department_id
 msgid "Master Department"
-msgstr ""
+msgstr "Главен отдел"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -3748,7 +3802,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__member_of_department
 msgid "Member Of Department"
-msgstr ""
+msgstr "Член на отдел"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__member_of_department
@@ -3795,7 +3849,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__mobile_phone
 msgid "Mobile Phone"
-msgstr ""
+msgstr "Мобилен телефон"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__mobile_phone_formatted
@@ -3876,13 +3930,13 @@ msgstr "Преговор и договор"
 #: code:addons/hr/static/src/components/button_new_contract/button_new_contract.xml:0
 #: code:addons/hr/static/src/components/contract_end_dialog/contract_end_dialog.xml:0
 msgid "New Contract"
-msgstr ""
+msgstr "Нов договор"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/versions_timeline/versions_timeline.xml:0
 msgid "New Employee Record"
-msgstr ""
+msgstr "Нов запис на служител"
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_open_hr_employee_create_version_wizard
@@ -3954,13 +4008,13 @@ msgstr "Няма намерени етикети! Нека създадем ед
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.action_hr_contract_templates
 msgid "No Template found"
-msgstr ""
+msgstr "Не е намерен шаблон"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/components/versions_timeline/versions_timeline.js:0
 msgid "No contract"
-msgstr ""
+msgstr "Няма договор"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -3976,7 +4030,7 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "No user linked"
-msgstr ""
+msgstr "Няма свързан потребител"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -3992,7 +4046,7 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Not Employed"
-msgstr ""
+msgstr "Не е нает"
 
 #. module: hr
 #. odoo-javascript
@@ -4049,6 +4103,8 @@ msgid ""
 "Number of days prior to the work permit expiration date that a warning is "
 "triggered."
 msgstr ""
+"Брой дни преди датата на изтичане на разрешителното за работа, при които се "
+"задейства предупреждение."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_job__no_of_employee
@@ -4210,7 +4266,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_presence_state__out_of_working_hour
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee_public__hr_presence_state__out_of_working_hour
 msgid "Off-Hours"
-msgstr ""
+msgstr "Извън работно време"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__work_location_type__office
@@ -4221,18 +4277,19 @@ msgstr "Офис"
 #. module: hr
 #: model:res.groups,name:hr.group_hr_user
 msgid "Officer: Manage all employees"
-msgstr ""
+msgstr "Служител: Управление на всички служители"
 
 #. module: hr
 #: model:ir.ui.menu,name:hr.menu_config_plan_plan
 msgid "Onboarding / Offboarding"
-msgstr ""
+msgstr "Въвеждане / Освобождаване"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Only HR users can access first version date on an employee."
 msgstr ""
+"Само HR потребители могат да достъпват датата на първата версия на служител."
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_employee_location_uniq_exceptional_per_day
@@ -4250,24 +4307,28 @@ msgid ""
 "one in that loop is linked to a user.                        Please double-"
 "check that everyone reports to the correct manager."
 msgstr ""
+"Опа! Изглежда, че има проблем със структурата на екипа "
+"ви.                        Открихме циклична верига на подчиненост и никой в "
+"тази верига не е свързан с потребител.                        Моля, "
+"проверете отново дали всеки се подчинява на правилния мениджър."
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "Open Contact Profile"
-msgstr ""
+msgstr "Отваряне на профил на контакт"
 
 #. module: hr
 #. odoo-javascript
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 msgid "Open Employee Profile (activates company)"
-msgstr ""
+msgstr "Отваряне на профил на служител (активира фирмата)"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_department.py:0
 msgid "Operation not Supported."
-msgstr ""
+msgstr "Операцията не се поддържа."
 
 #. module: hr
 #: model:ir.actions.act_window,name:hr.action_hr_employee_org_chart
@@ -4301,12 +4362,12 @@ msgstr "Нашия продукт"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_filter
 msgid "Out of Contract"
-msgstr ""
+msgstr "Без договор"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Oversee recruitment and hiring processes"
-msgstr ""
+msgstr "Надзор на процесите по подбор и наемане"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__pin
@@ -4327,6 +4388,9 @@ msgid ""
 "enabled in Configuration) and to change the cashier in the Point of Sale "
 "application."
 msgstr ""
+"ПИН, използван за регистриране на влизане/излизане в режим Kiosk на "
+"приложението Присъствие (ако е разрешено в Конфигурация) и за смяна на "
+"касиера в приложението POS."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__parent_company_id
@@ -4346,7 +4410,7 @@ msgstr "Основен"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Participate in team meetings and discussions"
-msgstr ""
+msgstr "Участие в екипни срещи и обсъждания"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__user_partner_id
@@ -4363,7 +4427,7 @@ msgstr "Страст към софтуерните продукти"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__passport_expiration_date
 #: model:ir.model.fields,field_description:hr.field_hr_version__passport_expiration_date
 msgid "Passport Expiration Date"
-msgstr ""
+msgstr "Дата на изтичане на паспорта"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__passport_id
@@ -4375,7 +4439,7 @@ msgstr "Паспорт №"
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Pay Category"
-msgstr ""
+msgstr "Категория на заплащане"
 
 #. module: hr
 #. odoo-javascript
@@ -4418,12 +4482,12 @@ msgstr ""
 #: model:ir.model.fields,help:hr.field_hr_employee__hr_responsible_id
 #: model:ir.model.fields,help:hr.field_hr_version__hr_responsible_id
 msgid "Person responsible for validating the employee's contracts."
-msgstr ""
+msgstr "Лице, отговорно за валидиране на договорите на служителя."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Personal"
-msgstr ""
+msgstr "Личен"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -4433,7 +4497,7 @@ msgstr "Лична информация"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Personal Project"
-msgstr ""
+msgstr "Личен проект"
 
 #. module: hr
 #. odoo-python
@@ -4486,7 +4550,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_mail_activity_schedule__plan_department_filterable
 msgid "Plan Department Filterable"
-msgstr ""
+msgstr "Планът е филтрируем по отдел"
 
 #. module: hr
 #. odoo-python
@@ -4495,6 +4559,9 @@ msgid ""
 "Plan activities %(template_names)s cannot use coach, manager or employee "
 "responsible as it is used only for employee plans."
 msgstr ""
+"Планираните дейности %(template_names)s не могат да използват обучител, "
+"мениджър или отговорен служител, тъй като се използват само за планове на "
+"служители."
 
 #. module: hr
 #. odoo-javascript
@@ -4510,7 +4577,7 @@ msgstr "Планове"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__plans_count
 msgid "Plans Count"
-msgstr ""
+msgstr "Брой планове"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4552,7 +4619,7 @@ msgstr "Условие за присъствие"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Presence Display"
-msgstr ""
+msgstr "Показване на присъствие"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -4576,12 +4643,12 @@ msgstr "Присъства"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Previous internship or project experience"
-msgstr ""
+msgstr "Предишен стаж или опит по проекти"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__primary_bank_account_id
 msgid "Primary Bank Account"
-msgstr ""
+msgstr "Основна банкова сметка"
 
 #. module: hr
 #: model:ir.actions.report,name:hr.hr_employee_print_badge
@@ -4605,7 +4672,7 @@ msgstr "Личен адрес"
 #: model:ir.model.fields,field_description:hr.field_hr_version__private_city
 #: model:ir.model.fields,field_description:hr.field_res_users__private_city
 msgid "Private City"
-msgstr ""
+msgstr "Личен град"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -4617,7 +4684,7 @@ msgstr "Личен контакт"
 #: model:ir.model.fields,field_description:hr.field_hr_version__private_country_id
 #: model:ir.model.fields,field_description:hr.field_res_users__private_country_id
 msgid "Private Country"
-msgstr ""
+msgstr "Лична държава"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_email
@@ -4629,7 +4696,7 @@ msgstr "Личен имейл"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
 msgid "Private Information"
-msgstr ""
+msgstr "Лична информация"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_phone
@@ -4643,28 +4710,28 @@ msgstr "Личен телефон"
 #: model:ir.model.fields,field_description:hr.field_hr_version__private_state_id
 #: model:ir.model.fields,field_description:hr.field_res_users__private_state_id
 msgid "Private State"
-msgstr ""
+msgstr "Лична област"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_street
 #: model:ir.model.fields,field_description:hr.field_hr_version__private_street
 #: model:ir.model.fields,field_description:hr.field_res_users__private_street
 msgid "Private Street"
-msgstr ""
+msgstr "Лична улица"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_street2
 #: model:ir.model.fields,field_description:hr.field_hr_version__private_street2
 #: model:ir.model.fields,field_description:hr.field_res_users__private_street2
 msgid "Private Street2"
-msgstr ""
+msgstr "Лична улица 2"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__private_zip
 #: model:ir.model.fields,field_description:hr.field_hr_version__private_zip
 #: model:ir.model.fields,field_description:hr.field_res_users__private_zip
 msgid "Private Zip"
-msgstr ""
+msgstr "Личен пощенски код"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_ps
@@ -4674,12 +4741,12 @@ msgstr "Професионални услуги"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Proficiency in data analytics tools"
-msgstr ""
+msgstr "Владеене на инструменти за анализ на данни"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Proficiency in relevant industry tools"
-msgstr ""
+msgstr "Владеене на релевантни инструменти за бранша"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__employee_properties
@@ -4690,7 +4757,7 @@ msgstr "Свойства"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_cto
 msgid "Proven track record in innovation"
-msgstr ""
+msgstr "Доказан опит в иновациите"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -4700,13 +4767,13 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Provide ongoing support and guidance"
-msgstr ""
+msgstr "Осигуряване на текуща подкрепа и насоки"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__birthday_public_display_string
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__birthday_public_display_string
 msgid "Public Date of Birth"
-msgstr ""
+msgstr "Публична дата на раждане"
 
 #. module: hr
 #: model:ir.model,name:hr.model_hr_employee_public
@@ -4728,7 +4795,7 @@ msgstr "Квалифицирайте нуждите на клиента"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/radio_followed_by_element.js:0
 msgid "Radio followed by element"
-msgstr ""
+msgstr "Радио бутон, последван от елемент"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__rating_ids
@@ -4753,7 +4820,7 @@ msgstr "Готови ли сте да набирате по-ефективно?"
 #. odoo-javascript
 #: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
 msgid "Ready to start your experience?"
-msgstr ""
+msgstr "Готови ли сте да започнете своето изживяване?"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4780,7 +4847,7 @@ msgstr "Записи"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_job__recruiter_id
 msgid "Recruiter"
-msgstr ""
+msgstr "Отговорник по подбора"
 
 #. module: hr
 #: model:ir.ui.menu,name:hr.menu_config_recruitment
@@ -4804,7 +4871,7 @@ msgstr ""
 #: code:addons/hr/models/res_users.py:0
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
 msgid "Related Contact"
-msgstr ""
+msgstr "Свързан контакт"
 
 #. module: hr
 #. odoo-python
@@ -4904,12 +4971,12 @@ msgstr "Ресурсен календар"
 #. module: hr
 #: model:ir.model,name:hr.model_resource_calendar_leaves
 msgid "Resource Time Off Detail"
-msgstr ""
+msgstr "Детайл за отсъствие на ресурс"
 
 #. module: hr
 #: model:ir.model,name:hr.model_resource_calendar
 msgid "Resource Working Time"
-msgstr ""
+msgstr "Работно време на ресурс"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
@@ -4942,7 +5009,7 @@ msgstr "Пенсионер"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Running Contract"
-msgstr ""
+msgstr "Действащ договор"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_department__message_has_sms_error
@@ -4958,12 +5025,12 @@ msgstr "SMS грешка при доставка"
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_partner_bank_form_inherit_hr
 msgid "Salary Allocation"
-msgstr ""
+msgstr "Разпределение на заплата"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__salary_distribution
 msgid "Salary Distribution"
-msgstr ""
+msgstr "Разпределение на заплатата"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -4977,7 +5044,7 @@ msgstr "Информация за заплата"
 #: model:ir.model.fields,field_description:hr.field_hr_version__structure_type_id
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Salary Structure Type"
-msgstr ""
+msgstr "Тип на структурата на заплатата"
 
 #. module: hr
 #: model:hr.department,name:hr.dep_sales
@@ -5031,6 +5098,9 @@ msgid ""
 "Select a contract template to auto-fill the contract form with predefined "
 "values. You can still edit the fields as needed after applying the template."
 msgstr ""
+"Изберете шаблон за договор, за да попълните автоматично формуляра на "
+"договора с предварително зададени стойности. Все още можете да редактирате "
+"полетата при необходимост след прилагане на шаблона."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_template_form_view
@@ -5118,7 +5188,7 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "Покажи всички записи, чиято дата на следваща дейност е в миналото"
 
 #. module: hr
 #. odoo-javascript
@@ -5182,7 +5252,7 @@ msgstr "Дата на раждане на съпруга / съпругата"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__spouse_complete_name
 #: model:ir.model.fields,field_description:hr.field_hr_version__spouse_complete_name
 msgid "Spouse Legal Name"
-msgstr ""
+msgstr "Законно име на съпруг/а"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
@@ -5212,6 +5282,8 @@ msgstr ""
 msgid ""
 "Start date (%(start)s) must be earlier than contract end date (%(end)s)."
 msgstr ""
+"Началната дата (%(start)s) трябва да е по-ранна от крайната дата на договора "
+"(%(end)s)."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -5254,7 +5326,7 @@ msgstr "Силни аналитични умения"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Strong communication and interpersonal skills"
-msgstr ""
+msgstr "Силни комуникационни и междуличностни умения"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_department_kanban_action
@@ -5337,7 +5409,7 @@ msgstr ""
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Team-oriented mindset"
-msgstr ""
+msgstr "Екипно ориентирано мислене"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_mail_activity__technical_usage
@@ -5415,6 +5487,13 @@ msgid ""
 "plan. This mission requires strong\n"
 "                collaboration with Technical Service and Sales."
 msgstr ""
+"Маркетинг мениджърът определя средно- до дългосрочната маркетингова "
+"стратегия за обслужваните от него пазарни сегменти\n"
+"                в света. Той разработва и следи годишния бюджет в "
+"сътрудничество с отдел Продажби. Той определя\n"
+"                продуктовото и клиентското портфолио съгласно маркетинговия "
+"план. Тази мисия изисква силно\n"
+"                сътрудничество с Техническия отдел и Продажби."
 
 #. module: hr
 #. odoo-python
@@ -5429,6 +5508,8 @@ msgid ""
 "job             position. The Recruiter is automatically added to all "
 "meetings with the Applicant."
 msgstr ""
+"Назначаващият ще бъде стойността по подразбиране за всички кандидати за тази "
+"длъжност. Назначаващият автоматично се добавя към всички срещи с кандидата."
 
 #. module: hr
 #. odoo-python
@@ -5439,7 +5520,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_version_check_contract_start_date_defined
 msgid "The contract must have a start date."
-msgstr ""
+msgstr "Договорът трябва да има начална дата."
 
 #. module: hr
 #. odoo-python
@@ -5476,6 +5557,8 @@ msgid ""
 "The employee is already in contract on %s. Please select a date outside "
 "existing contracts"
 msgstr ""
+"Служителят вече е на договор на %s. Моля, изберете дата извън съществуващите "
+"договори"
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__legal_name
@@ -5508,7 +5591,7 @@ msgstr "Следните полета бяха променени от %s"
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "The following users have been archived: %s"
-msgstr ""
+msgstr "Следните потребители бяха архивирани: %s"
 
 #. module: hr
 #. odoo-python
@@ -5517,6 +5600,8 @@ msgid ""
 "The following users have not been archived as they are still linked to "
 "another active employees: %s"
 msgstr ""
+"Следните потребители не бяха архивирани, тъй като все още са свързани с "
+"други активни служители: %s"
 
 #. module: hr
 #: model:ir.model.constraint,message:hr.constraint_hr_job_name_company_uniq
@@ -5526,7 +5611,7 @@ msgstr "Името наработната позиция трябва да е у
 #. module: hr
 #: model:res.groups,comment:hr.group_hr_user
 msgid "The user will be able to create and edit employees."
-msgstr ""
+msgstr "Потребителят ще може да създава и редактира служители."
 
 #. module: hr
 #: model:res.groups,comment:hr.group_hr_manager
@@ -5594,7 +5679,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "This field %(field_name)s doesn't exist on this model (hr.version)."
-msgstr ""
+msgstr "Това поле %(field_name)s не съществува в този модел (hr.version)."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_employee__tz
@@ -5704,6 +5789,9 @@ msgid ""
 "To avoid multi company issues (losing the access to your previous contracts, "
 "leaves, ...), you should create another employee in the new company instead."
 msgstr ""
+"За да избегнете проблеми с множество фирми (загуба на достъп до предишните "
+"ви договори, отпуски, ...), трябва да създадете друг служител в новата фирма "
+"вместо това."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
@@ -5732,13 +5820,15 @@ msgstr "Общ прогнозен брой на служителите"
 #. odoo-python
 #: code:addons/hr/wizard/hr_bank_account_wizard.py:0
 msgid "Total percentage allocation must equal 100%."
-msgstr ""
+msgstr "Общият процент на разпределение трябва да е равен на 100%."
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "Total salary distribution on bank accounts must be exactly 100%."
 msgstr ""
+"Общото разпределение на заплатата по банкови сметки трябва да бъде точно "
+"100%."
 
 #. module: hr
 #: model:hr.job,name:hr.job_trainee
@@ -5760,18 +5850,18 @@ msgstr "Обучения"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/boolean_radio.js:0
 msgid "True association"
-msgstr ""
+msgstr "Истинско сдружение"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Trust Bank Account"
-msgstr ""
+msgstr "Доверяване на банкова сметка"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_bank_account_allocation_wizard_line__trusted
 #: model_terms:ir.ui.view,arch_db:hr.view_bank_account_allocation_line_list
 msgid "Trusted"
-msgstr ""
+msgstr "Доверен"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__tuesday_location_id
@@ -5804,12 +5894,12 @@ msgstr "Разархивирайте"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_consultant
 msgid "Understanding of IT strategy development"
-msgstr ""
+msgstr "Разбиране на разработването на ИТ стратегия"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_developer
 msgid "Understanding of user experience (UX) principles"
-msgstr ""
+msgstr "Разбиране на принципите на потребителското изживяване (UX)"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_employee__hr_icon_display__presence_undetermined
@@ -5835,12 +5925,12 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Untrust Bank Account"
-msgstr ""
+msgstr "Премахване на доверие към банкова сметка"
 
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_trainee
 msgid "Update and maintain project documentation"
-msgstr ""
+msgstr "Актуализиране и поддържане на проектната документация"
 
 #. module: hr
 #. odoo-javascript
@@ -5866,7 +5956,7 @@ msgstr "Потребител"
 #. odoo-python
 #: code:addons/hr/models/hr_employee_departure.py:0
 msgid "User Archive Notification"
-msgstr ""
+msgstr "Известие за архивиране на потребител"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__user_state
@@ -6003,17 +6093,17 @@ msgstr "Валидно разрешение за работа за Белгия"
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_resource_calendar__version_ids
 msgid "Version"
-msgstr ""
+msgstr "Версия"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__version_revision
 msgid "Version Revision"
-msgstr ""
+msgstr "Ревизия на версия"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_list_view
 msgid "View"
-msgstr ""
+msgstr "Преглед"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_contract_type_view_tree
@@ -6025,7 +6115,7 @@ msgstr ""
 #: code:addons/hr/static/src/core/web/avatar_card/avatar_card_patch.xml:0
 #: code:addons/hr/static/src/core/web/thread_actions.js:0
 msgid "View Profile"
-msgstr ""
+msgstr "Преглед на профил"
 
 #. module: hr
 #. odoo-javascript
@@ -6036,7 +6126,7 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "Visa & Work Permit"
-msgstr ""
+msgstr "Виза и разрешително за работа"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__visa_expire
@@ -6052,7 +6142,7 @@ msgstr "Виза №"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "Visible to all"
-msgstr ""
+msgstr "Видимо за всички"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__wage
@@ -6075,6 +6165,11 @@ msgid ""
 "proven track record in delivering results are\n"
 "                essential."
 msgstr ""
+"Търсим Консултант, който да предоставя експертни съвети и стратегически "
+"решения,\n"
+"                стимулирайки растежа на бизнеса. Силни аналитични умения и "
+"доказан опит в постигането на резултати са\n"
+"                от съществено значение."
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_developer
@@ -6084,6 +6179,10 @@ msgid ""
 "meet clients to explain the technical\n"
 "                possibilities that can meet their needs."
 msgstr ""
+"Търсим опитен разработчик, който да се присъедини към нашия Уеб екип.\n"
+"                Някой, който може да излезе от кодирането и да извършва "
+"анализ или да се среща с клиенти, за да обяснява техническите\n"
+"                възможности, които могат да отговорят на нуждите им."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__wednesday_location_id
@@ -6128,7 +6227,7 @@ msgstr ""
 #: model:ir.model.fields,help:hr.field_res_partner__employee
 #: model:ir.model.fields,help:hr.field_res_users__employee
 msgid "Whether this contact is an Employee."
-msgstr ""
+msgstr "Дали този контакт е служител."
 
 #. module: hr
 #. odoo-javascript
@@ -6240,13 +6339,13 @@ msgstr "Дата на изтичане на разрешението за раб
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
 msgid "Work Permit Expiration Notice Period"
-msgstr ""
+msgstr "Срок за предизвестие при изтичане на разрешителното за работа"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_res_company__work_permit_expiration_notice_period
 #: model:ir.model.fields,field_description:hr.field_res_config_settings__work_permit_expiration_notice_period
 msgid "Work Permit Expiry Notice Period"
-msgstr ""
+msgstr "Срок на предизвестие за изтичане на разрешителното за работа"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__permit_no
@@ -6334,6 +6433,8 @@ msgid ""
 "You are receiving this message because you are the HR Responsible of this "
 "employee."
 msgstr ""
+"Получавате това съобщение, защото сте отговорникът по човешки ресурси на "
+"този служител."
 
 #. module: hr
 #. odoo-javascript
@@ -6372,6 +6473,8 @@ msgid ""
 "You cannot delete contact that are linked to an employee, please archive "
 "them instead."
 msgstr ""
+"Не можете да изтриете контакт, свързан със служител, моля, архивирайте го "
+"вместо това."
 
 #. module: hr
 #. odoo-python
@@ -6382,6 +6485,10 @@ msgid ""
 "\n"
 "Affected contact(s): %(names)s"
 msgstr ""
+"Не можете да изтриете контакт(и), свързан(и) със служител(и).\n"
+"Моля, вместо това ги архивирайте.\n"
+"\n"
+"Засегнат(и) контакт(и): %(names)s"
 
 #. module: hr
 #. odoo-python
@@ -6439,6 +6546,28 @@ msgid ""
 "being involved into satisfaction surveys in order to have a better knowledge "
 "of how the support given is seen by the customers."
 msgstr ""
+"Ще участвате в актуализацията на нашите обучителни и предпродажбени "
+"инструменти след пускането на нова версия на Odoo. Действително, всяка нова "
+"версия на софтуера носи значителни подобрения по отношение на "
+"функционалности, ергономичност и конфигуриране.\n"
+"Ще трябва да се запознаете със съществуващите инструменти (книги, учебни "
+"материали, презентационни слайдове на Odoo, търговски инструменти),\n"
+"да участвате в актуализацията на тези инструменти, за да ги направите "
+"подходящи за новата версия на софтуера и, разбира се,\n"
+"да предлагате подобрения, за да покриете новите области на софтуера.\n"
+"Присъединявате се към отдела за съдействие при внедряване. Този екип от 3 "
+"души съпровожда клиентите на Odoo при настройката на софтуера. Вашата роля "
+"ще бъде\n"
+"да водите уебинари, за да представите различните функционалности на "
+"софтуера,\n"
+"да участвате в поддръжката на клиентите и\n"
+"да отговаряте на техните въпроси.\n"
+"Помагате на мениджъра по поддръжката да изгражда нови услуги по поддръжка "
+"чрез\n"
+"участие в обработката на нови казуси,\n"
+"принос към изграждането на нова политика,\n"
+"участие в проучвания на удовлетвореността, за да имате по-добра представа "
+"как предоставяната поддръжка се възприема от клиентите."
 
 #. module: hr
 #: model_terms:hr.job,description:hr.job_cto
@@ -6454,6 +6583,17 @@ msgid ""
 "The job is located in Grand-Rosière (1367), Belgium (between Louvain-La-"
 "Neuve and Namur)."
 msgstr ""
+"Ще вземете участие в консултантските услуги, които предоставяме на нашите "
+"партньори и клиенти: проектиране, анализ, разработка, тестване, управление "
+"на проекти, поддръжка/коучинг. Ще работите самостоятелно, както и ще "
+"координирате и ръководите малки разпределени екипи за разработка по някои "
+"проекти. По избор ще провеждате обучения по Odoo за партньори и клиенти (8-"
+"10 души/сесия). Ще се отчитате пред ръководителя на отдел „Професионални "
+"услуги“ и ще работите в тясно сътрудничество с всички разработчици и "
+"консултанти.\n"
+"\n"
+"Работното място се намира в Гран-Розиер (1367), Белгия (между Лувен-ла-Ньов "
+"и Намюр)."
 
 #. module: hr
 #. odoo-python
@@ -6477,13 +6617,13 @@ msgstr "адреси свързани с регистрирани потреби
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "bachelor"
-msgstr ""
+msgstr "ерген"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "cohabitant"
-msgstr ""
+msgstr "съжителстващ"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
@@ -6494,13 +6634,13 @@ msgstr "отдел"
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "divorced"
-msgstr ""
+msgstr "разведен"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "doctor"
-msgstr ""
+msgstr "доктор"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6520,7 +6660,7 @@ msgstr ""
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "e.g. Founder, Motorized, Building B, ..."
-msgstr ""
+msgstr "напр. Основател, Моторизиран, Сграда Б, ..."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form_preferences
@@ -6575,7 +6715,7 @@ msgstr ""
 #. module: hr
 #: model:ir.model,name:hr.model_hr_mixin
 msgid "hr.mixin"
-msgstr ""
+msgstr "hr.mixin"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__kilometers
@@ -6586,13 +6726,13 @@ msgstr "км"
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "married"
-msgstr ""
+msgstr "семеен"
 
 #. module: hr
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "master"
-msgstr ""
+msgstr "master"
 
 #. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
@@ -6615,7 +6755,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_employee.py:0
 msgid "other"
-msgstr ""
+msgstr "друго"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
@@ -6651,13 +6791,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr/models/hr_version.py:0
 msgid "widower"
-msgstr ""
+msgstr "вдовец"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "work"
-msgstr ""
+msgstr "работа"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name

@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
 "PO-Revision-Date: 2026-08-31 16:00+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Uzbek <https://translate.odoo.com/projects/odoo-s19-4/account/"
@@ -187,16 +187,6 @@ msgid ""
 msgstr ""
 "%(attachment_name)s (%(user)s tomonidan %(date)s sanasida ajratilgan)%"
 "(attachment_extension)s"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-#, fuzzy
-msgid ""
-"%(auto_post_name)s auto-posting enabled. Next accounting date: %(move_date)s."
-msgstr ""
-"%(auto_post_name)s uchun avtomatik joylashtirish yoqilgan. Keyingi hisob-"
-"kitob sanasi: %(move_date)s."
 
 #. module: account
 #. odoo-python
@@ -4096,6 +4086,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_form
+#: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_form
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_search
@@ -4321,6 +4312,14 @@ msgid ""
 msgstr ""
 "Ehtimoliy takror aniqlangani sababli bu hisob-fakturada avtomatik "
 "joylashtirish o‘chirildi."
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/account_move.py:0
+msgid ""
+"Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
+"(move_date)s."
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -7878,11 +7877,25 @@ msgid "Default Purchase Tax"
 msgstr "Standart xarid solig‘i"
 
 #. module: account
+#. odoo-python
+#: code:addons/account/models/account_tax.py:0
+#: code:addons/account/models/company.py:0
+msgid "Default Purchase Tax must be a tax with 'Purchases' type."
+msgstr ""
+
+#. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
 #: model:ir.model.fields,field_description:account.field_res_config_settings__sale_tax_id
 #, fuzzy
 msgid "Default Sale Tax"
 msgstr "Standart sotish solig‘i"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/account_tax.py:0
+#: code:addons/account/models/company.py:0
+msgid "Default Sale Tax must be a tax with 'Sales' type."
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -18557,6 +18570,11 @@ msgid "Sanitized Account Number"
 msgstr "Xavfsizlashtirilgan hisob raqami"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
+msgid "Sanitized Bank Account Number"
+msgstr ""
+
+#. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
 #: model_terms:ir.ui.view,arch_db:account.res_company_view_form_terms
 #, fuzzy
@@ -21748,9 +21766,8 @@ msgstr "Muvofiqlashtirish modeli faqat tanlangan jurnallardan foydalaniladi."
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
-#, fuzzy
-msgid "The recurrence will end on %s (included)."
-msgstr "Takrorlanish %s da tugaydi (shu kun ham kiradi)."
+msgid "The recurrence will end on %(date)s (included)."
+msgstr ""
 
 #. module: account
 #. odoo-python
@@ -22514,13 +22531,10 @@ msgstr "Bu harakat %(date)s da avtomatik joylashtirilishi uchun sozlangan"
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
-#, fuzzy
 msgid ""
-"This move is configured to be posted automatically at the accounting date: "
-"%s."
+"This move is configured to be posted automatically at the accounting date: %"
+"(date)s."
 msgstr ""
-"Bu harakat buxgalteriya sanasida avtomatik joylashtirilishi uchun sozlangan: "
-"%s."
 
 #. module: account
 #. odoo-python
@@ -25916,6 +25930,26 @@ msgid ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref "
 "{{ object.name or 'n/a' }})"
 msgstr ""
+
+#, fuzzy
+#~ msgid ""
+#~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"
+#~ "(move_date)s."
+#~ msgstr ""
+#~ "%(auto_post_name)s uchun avtomatik joylashtirish yoqilgan. Keyingi hisob-"
+#~ "kitob sanasi: %(move_date)s."
+
+#, fuzzy
+#~ msgid "The recurrence will end on %s (included)."
+#~ msgstr "Takrorlanish %s da tugaydi (shu kun ham kiradi)."
+
+#, fuzzy
+#~ msgid ""
+#~ "This move is configured to be posted automatically at the accounting "
+#~ "date: %s."
+#~ msgstr ""
+#~ "Bu harakat buxgalteriya sanasida avtomatik joylashtirilishi uchun "
+#~ "sozlangan: %s."
 
 #, fuzzy
 #~ msgid ""

@@ -17,21 +17,22 @@
 # Георги Пехливанов <sonaris@gmail.com>, 2023
 # "Tiffany Chang (tic)" <tic@odoo.com>, 2025.
 # Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# Toma Tomov <toma.tomov@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 14:37+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/"
-"event/bg/>\n"
+"PO-Revision-Date: 2026-11-28 22:41+0000\n"
+"Last-Translator: Toma Tomov <toma.tomov@gmail.com>\n"
+"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-20/event/"
+"bg/>\n"
 "Language: bg\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: event
 #: model:ir.module.module,description:base.module_event
@@ -92,19 +93,19 @@ msgstr "%(event_name)s - Регистрация за %(attendee_name)s"
 #. odoo-python
 #: code:addons/event/models/event_slot.py:0
 msgid "%(slot_name)s (%(count)s seats remaining)"
-msgstr ""
+msgstr "%(slot_name)s (%(count)s оставащи места)"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_slot.py:0
 msgid "%(slot_name)s (Sold out)"
-msgstr ""
+msgstr "%(slot_name)s (Разпродадено)"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "%(slot_name)s: missing %(count)s seat(s)"
-msgstr ""
+msgstr "%(slot_name)s: липсващи места: %(count)s"
 
 #. module: event
 #. odoo-python
@@ -155,6 +156,7 @@ msgstr ""
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_full_page_ticket
 msgid "'Full Page Ticket - %s' % (object.name or 'Event').replace('/','')"
 msgstr ""
+"'Билет на цяла страница - %s' % (object.name or 'Event').replace('/','')"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_formatted_event_address
@@ -172,6 +174,7 @@ msgstr "4 на страница"
 msgid ""
 "<a href=\"#\" class=\"btn btn-primary o_translate_inline\">Discover more</a>"
 msgstr ""
+"<a href=\"#\" class=\"btn btn-primary o_translate_inline\">Научете повече</a>"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -197,6 +200,9 @@ msgid ""
 "<b>The Design Fair is preceded by 2 days of Training Sessions for experts!</"
 "b><br> We propose 3 different training sessions, 2 days each."
 msgstr ""
+"<b>Преди изложението за дизайн се провеждат 2-дневни обучителни сесии за "
+"експерти!</b><br> Предлагаме 3 различни обучителни сесии, всяка с "
+"продължителност 2 дни."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -205,6 +211,9 @@ msgid ""
 "more time for thematical meetings, conferences, workshops and tutorial "
 "sessions in the afternoon."
 msgstr ""
+"<b>Пленарните сесии сутрин ще бъдат по-кратки</b>, а следобед ще отделим "
+"повече време за тематични срещи, конференции, работни групи и обучителни "
+"сесии."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -231,6 +240,8 @@ msgid ""
 "<br/>\n"
 "                                            <span class=\"me-1\">from</span>"
 msgstr ""
+"<br/>\n"
+"                                            <span class=\"me-1\">от</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
@@ -238,6 +249,8 @@ msgid ""
 "<br/>\n"
 "                                            <span class=\"me-1\">to</span>"
 msgstr ""
+"<br/>\n"
+"                                            <span class=\"me-1\">до</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -246,6 +259,9 @@ msgid ""
 "                                        <span class=\"text-muted\">Air your "
 "tracks online through a Youtube integration</span>"
 msgstr ""
+"<br/>\n"
+"                                        <span class=\"text-muted\">"
+"Излъчвайте сесиите си онлайн чрез интеграция с Youtube</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -267,6 +283,11 @@ msgid ""
 "community module, a case study, methodology feedback, technical, etc. Each "
 "presentation must be in English.</em>"
 msgstr ""
+"<em>Ако желаете да изнесете презентация, моля, изпратете предложението си за "
+"тема възможно най-скоро за одобрение до г-н Famke Jenssens на ngh [at] "
+"yourcompany [dot] com. Презентациите могат да бъдат например представяне на "
+"модул на общността, казус, обратна връзка за методология, техническа тема и "
+"др. Всяка презентация трябва да бъде на английски език.</em>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_kanban
@@ -368,12 +389,12 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
 msgid "<span class=\"me-1\">to</span>"
-msgstr ""
+msgstr "<span class=\"me-1\">до</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_badge_card
 msgid "<span class=\"o_event_badge_font_faded\">My Placeholder Company</span>"
-msgstr ""
+msgstr "<span class=\"o_event_badge_font_faded\">Моята примерна фирма</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
@@ -382,6 +403,9 @@ msgid ""
 "                                    Attendee answers\n"
 "                                </span>"
 msgstr ""
+"<span class=\"o_stat_text\">\n"
+"                                    Отговори на присъстващи\n"
+"                                </span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -398,7 +422,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_badge_card
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
 msgid "<span>John Doe</span>"
-msgstr ""
+msgstr "<span>John Doe</span>"
 
 #. module: event
 #: model:mail.template,body_html:event.event_registration_mail_template_badge
@@ -1609,7 +1633,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.constraint,message:event.constraint_event_question_check_default_question_is_reusable
 msgid "A default question must be reusable."
-msgstr ""
+msgstr "Въпрос по подразбиране трябва да е за многократна употреба."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__description
@@ -1636,17 +1660,19 @@ msgid ""
 "A slot end hour must be later than its start hour.\n"
 "%s"
 msgstr ""
+"Крайният час на слота трябва да е по-късен от началния му час.\n"
+"%s"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_slot.py:0
 msgid "A slot hour must be between 0:00 and 23:59."
-msgstr ""
+msgstr "Часът на слота трябва да е между 0:00 и 23:59."
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__badge_format__a4_french_fold
 msgid "A4 foldable"
-msgstr ""
+msgstr "A4 сгъваем"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__badge_format__a6
@@ -1680,7 +1706,7 @@ msgstr "Дейности"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 msgid "Activities of"
-msgstr ""
+msgstr "Дейности на"
 
 #. module: event
 #: model:event.tag.category,name:event.event_tag_category_2
@@ -1719,7 +1745,7 @@ msgstr "Вид дейност"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 msgid "Add a description that will appear as a tooltip for this stage"
-msgstr ""
+msgstr "Добавете описание, което ще се показва като подсказка за този етап"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
@@ -1740,6 +1766,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Add some internal notes (to do lists, contact info, ...)"
 msgstr ""
+"Добавете някои вътрешни бележки (списъци със задачи, контактна информация и "
+"др.)"
 
 #. module: event
 #. odoo-javascript
@@ -1765,7 +1793,7 @@ msgstr "Администратор"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_exhibitor
 msgid "Advanced Sponsors"
-msgstr ""
+msgstr "Разширени спонсори"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_type__after_sub
@@ -1777,18 +1805,18 @@ msgstr "След всяка регистрация"
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_type__after_event
 #: model:ir.model.fields.selection,name:event.selection__event_type_mail__interval_type__after_event
 msgid "After the event ended"
-msgstr ""
+msgstr "След края на събитието"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_type__after_event_start
 #: model:ir.model.fields.selection,name:event.selection__event_type_mail__interval_type__after_event_start
 msgid "After the event started"
-msgstr ""
+msgstr "След началото на събитието"
 
 #. module: event
 #: model:event.tag.category,name:event.event_tag_category_1
 msgid "Age"
-msgstr ""
+msgstr "Възраст"
 
 #. module: event
 #. odoo-python
@@ -1799,7 +1827,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
 msgid "All Events"
-msgstr ""
+msgstr "Всички събития"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__lang
@@ -1807,6 +1835,8 @@ msgid ""
 "All the communication emails sent to attendees will be translated in this "
 "language."
 msgstr ""
+"Всички комуникационни имейли, изпратени до присъстващите, ще бъдат преведени "
+"на този език."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__is_multi_slots
@@ -1816,6 +1846,9 @@ msgid ""
 "attendees and the maximum number of tickets registrations are defined for "
 "each time slot instead of the whole event."
 msgstr ""
+"Разрешава няколко времеви слота. Комуникациите, максималният брой "
+"присъстващи и максималният брой регистрации с билети се определят за всеки "
+"времеви слот поотделно, а не за цялото събитие."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_question__is_reusable
@@ -1823,6 +1856,8 @@ msgid ""
 "Allow this question to be selected and reused for any future event. Always "
 "true for default questions."
 msgstr ""
+"Позволява този въпрос да бъде избиран и използван повторно за всяко бъдещо "
+"събитие. Винаги е вярно за въпросите по подразбиране."
 
 #. module: event
 #: model:event.event,name:event.event_6
@@ -1837,6 +1872,10 @@ msgid ""
 "        Special discount codes will be handed out during the various "
 "streams, make sure to be there on time."
 msgstr ""
+"И този път сме изцяло ОНЛАЙН! Срещнете се с нас в живите ни излъчвания от "
+"комфорта на своя дом.<br>\n"
+"        По време на различните излъчвания ще бъдат раздавани специални "
+"кодове за отстъпка — погрижете се да сте там навреме."
 
 #. module: event
 #: model:event.stage,name:event.event_stage_announced
@@ -1875,7 +1914,7 @@ msgstr "Архивирано"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__is_launched
 msgid "Are sales launched"
-msgstr ""
+msgstr "Продажбите са стартирали"
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
@@ -1883,6 +1922,8 @@ msgid ""
 "Around one hundred ballons will simultaneously take flight and turn the sky "
 "into a beautiful canvas of colours."
 msgstr ""
+"Около сто балона ще излетят едновременно и ще превърнат небето в красиво "
+"платно от цветове."
 
 #. module: event
 #: model_terms:res.partner,website_description:event.res_partner_event_1
@@ -1894,7 +1935,7 @@ msgstr "Екипът ни се радва да допринесе за това 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__once_per_order
 msgid "Ask once per order"
-msgstr ""
+msgstr "Питане веднъж на поръчка"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -1904,6 +1945,10 @@ msgid ""
 "founded TinyERP. This was the first phase of OpenERP which would later "
 "became Odoo, the most installed open-source business software worldwide."
 msgstr ""
+"Едва на 13 години John DOE вече започва да разработва първите си бизнес "
+"приложения за клиенти. След като завършва строително инженерство, той "
+"основава TinyERP. Това е първата фаза на OpenERP, който по-късно се превръща "
+"в Odoo — най-инсталираният бизнес софтуер с отворен код в света."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_attachment_count
@@ -1933,7 +1978,7 @@ msgstr "Дата на посещение"
 #. odoo-python
 #: code:addons/event/models/event_registration.py:0
 msgid "Attended on %(attended_date)s"
-msgstr ""
+msgstr "Присъствал на %(attended_date)s"
 
 #. module: event
 #. odoo-python
@@ -1947,13 +1992,13 @@ msgstr "Присъстващ"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__registration_answer_ids
 msgid "Attendee Answers"
-msgstr ""
+msgstr "Отговори на присъстващите"
 
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_event_attendee_list
 #: model:ir.actions.report,name:event.action_report_event_registration_attendee_list
 msgid "Attendee List"
-msgstr ""
+msgstr "Списък на присъстващите"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__name
@@ -1963,12 +2008,12 @@ msgstr "Име на присъстващ"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__registration_answer_choice_ids
 msgid "Attendee Selection Answers"
-msgstr ""
+msgstr "Избрани отговори на присъстващите"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.attendee_list
 msgid "Attendee list"
-msgstr ""
+msgstr "Списък на присъстващите"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.act_event_registration_from_event
@@ -1991,6 +2036,9 @@ msgid ""
 "                                    <span invisible=\"not is_multi_slots\"> "
 "per slot</span>"
 msgstr ""
+"Присъстващи\n"
+"                                    <span invisible=\"not is_multi_slots\"> "
+"на слот</span>"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_available
@@ -2007,17 +2055,17 @@ msgstr "Значка"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__badge_image
 msgid "Badge Background"
-msgstr ""
+msgstr "Фон на значката"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__badge_format
 msgid "Badge Dimension"
-msgstr ""
+msgstr "Размер на значката"
 
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_event_badge
 msgid "Badge Example"
-msgstr ""
+msgstr "Пример за значка"
 
 #. module: event
 #. odoo-python
@@ -2031,6 +2079,8 @@ msgid ""
 "Bands like Bar Fighters, Led Slippers and Link Floyd will offer you the show "
 "of the century during our three day event."
 msgstr ""
+"Групи като Bar Fighters, Led Slippers и Link Floyd ще ви предложат шоуто на "
+"века по време на нашето тридневно събитие."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__barcode
@@ -2051,19 +2101,19 @@ msgstr "Баркодова номенклатура"
 #. module: event
 #: model:ir.model.constraint,message:event.constraint_event_registration_barcode_event_uniq
 msgid "Barcode should be unique"
-msgstr ""
+msgstr "Баркодът трябва да е уникален"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_type__before_event_end
 #: model:ir.model.fields.selection,name:event.selection__event_type_mail__interval_type__before_event_end
 msgid "Before the event ends"
-msgstr ""
+msgstr "Преди края на събитието"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_type__before_event
 #: model:ir.model.fields.selection,name:event.selection__event_type_mail__interval_type__before_event
 msgid "Before the event starts"
-msgstr ""
+msgstr "Преди началото на събитието"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__kanban_state__blocked
@@ -2076,6 +2126,8 @@ msgid ""
 "Bloem brings honesty and seriousness to wood industry while helping "
 "customers deal with trees, flowers and fungi."
 msgstr ""
+"Bloem внася честност и сериозност в дървообработващата индустрия, като "
+"помага на клиентите си да се справят с дървета, цветя и гъби."
 
 #. module: event
 #: model:event.stage,name:event.event_stage_booked
@@ -2092,7 +2144,7 @@ msgstr "Резервирано от"
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_event_booth
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Booth Management"
-msgstr ""
+msgstr "Управление на щандове"
 
 #. module: event
 #: model:event.event,subtitle:event.event_5
@@ -2100,11 +2152,13 @@ msgid ""
 "Bring your outdoor field hockey season to the next level by taking the field "
 "at this 9th annual Field Hockey tournament."
 msgstr ""
+"Изведете сезона си по хокей на трева на следващото ниво, като излезете на "
+"терена в този 9-и годишен турнир по хокей на трева."
 
 #. module: event
 #: model:event.event,name:event.event_4
 msgid "Business workshops"
-msgstr ""
+msgstr "Бизнес работилници"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__utm_campaign_id
@@ -2133,7 +2187,7 @@ msgstr "Отменен"
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Cancelled registration"
-msgstr ""
+msgstr "Отменена регистрация"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_tag__category_id
@@ -2143,7 +2197,7 @@ msgstr "Категория"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_tag__category_sequence
 msgid "Category Sequence"
-msgstr ""
+msgstr "Последователност на категорията"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -2151,6 +2205,8 @@ msgid ""
 "Chamber Works reserves the right to cancel, re-name or re-locate the event "
 "or change the dates on which it is held."
 msgstr ""
+"Chamber Works си запазва правото да отмени, преименува или премести "
+"събитието, както и да промени датите, на които то се провежда."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_question__once_per_order
@@ -2158,6 +2214,8 @@ msgid ""
 "Check this for order-level questions (e.g., 'Company Name') where the answer "
 "is the same for everyone."
 msgstr ""
+"Отметнете това за въпроси на ниво поръчка (напр. „Име на фирмата“), при "
+"които отговорът е един и същ за всички."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__event_type_id
@@ -2165,6 +2223,8 @@ msgid ""
 "Choose a template to auto-fill tickets, communications, descriptions and "
 "other fields."
 msgstr ""
+"Изберете шаблон за автоматично попълване на билети, комуникации, описания и "
+"други полета."
 
 #. module: event
 #. odoo-javascript
@@ -2186,14 +2246,14 @@ msgstr "Цветен индекс"
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_registration_report
 msgid "Come back once you have registrations to overview answers."
-msgstr ""
+msgstr "Върнете се, след като имате регистрации, за да прегледате отговорите."
 
 #. module: event
 #: model_terms:res.partner,website_description:event.res_partner_event_1
 #: model_terms:res.partner,website_description:event.res_partner_event_3
 #: model_terms:res.partner,website_description:event.res_partner_event_4
 msgid "Come see us live, we hope to meet you!"
-msgstr ""
+msgstr "Елате да ни видите на живо, надяваме се да се срещнем!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -2207,11 +2267,13 @@ msgstr "Комуникация"
 msgid ""
 "Communication for %(event_name)s scheduled on %(scheduled_date)s failed."
 msgstr ""
+"Комуникацията за %(event_name)s, насрочена за %(scheduled_date)s, е "
+"неуспешна."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_mail__mail_registration_ids
 msgid "Communication related to event registrations"
-msgstr ""
+msgstr "Комуникация, свързана с регистрациите за събитието"
 
 #. module: event
 #. odoo-javascript
@@ -2245,12 +2307,12 @@ msgstr "Конференция"
 #: model:event.event,name:event.event_2
 #: model_terms:event.event,description:event.event_2
 msgid "Conference for Architects"
-msgstr ""
+msgstr "Конференция за архитекти"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
 msgid "Conferences, workshops and trainings will be organized in 6 rooms:"
-msgstr ""
+msgstr "Конференции, работилници и обучения ще бъдат организирани в 6 зали:"
 
 #. module: event
 #: model:ir.model,name:event.model_res_config_settings
@@ -2266,7 +2328,7 @@ msgstr "Конфигурация"
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Confirm attendance?"
-msgstr ""
+msgstr "Потвърждаване на присъствието?"
 
 #. module: event
 #. odoo-javascript
@@ -2293,32 +2355,32 @@ msgstr "Държава"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Create Booths and manage their reservations"
-msgstr ""
+msgstr "Създаване на щандове и управление на резервациите им"
 
 #. module: event
 #: model:ir.model,website_form_label:event.model_res_partner
 msgid "Create a Customer"
-msgstr ""
+msgstr "Създаване на клиент"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_view
 msgid "Create an Event"
-msgstr ""
+msgstr "Създаване на събитие"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_stage_action
 msgid "Create an Event Stage"
-msgstr ""
+msgstr "Създаване на етап на събитие"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_tag_category_action_tree
 msgid "Create an Event Tag Category"
-msgstr ""
+msgstr "Създаване на категория маркери за събития"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_type
 msgid "Create an Event Template"
-msgstr ""
+msgstr "Създаване на шаблон за събитие"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__create_uid
@@ -2363,7 +2425,7 @@ msgstr "Създадено на"
 #. module: event
 #: model:event.tag,name:event.event_tag_category_2_tag_1
 msgid "Culture"
-msgstr ""
+msgstr "Култура"
 
 #. module: event
 #. odoo-python
@@ -2389,12 +2451,12 @@ msgstr "Дни"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Default Questions"
-msgstr ""
+msgstr "Въпроси по подразбиране"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__is_default
 msgid "Default question"
-msgstr ""
+msgstr "Въпрос по подразбиране"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__seats_max
@@ -2404,6 +2466,9 @@ msgid ""
 "you will not be able to sell tickets anymore. Set 0 to ignore this rule set "
 "as unlimited."
 msgstr ""
+"Определете броя на наличните билети. Ако регистрациите са твърде много, вече "
+"няма да можете да продавате билети. Задайте 0, за да игнорирате това правило "
+"и броят да е неограничен."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__description
@@ -2415,7 +2480,7 @@ msgstr "Описание"
 #. module: event
 #: model:event.event,name:event.event_0
 msgid "Design Fair Los Angeles"
-msgstr ""
+msgstr "Дизайн панаир Лос Анджелис"
 
 #. module: event
 #: model:ir.model,name:event.model_digest_digest
@@ -2425,7 +2490,7 @@ msgstr ""
 #. module: event
 #: model:event.event,subtitle:event.event_4
 msgid "Discover how to grow a sustainable business with our experts."
-msgstr ""
+msgstr "Открийте как да развиете устойчив бизнес с помощта на нашите експерти."
 
 #. module: event
 #: model_terms:res.partner,website_description:event.res_partner_event_1
@@ -2459,13 +2524,13 @@ msgstr "Име за показване"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Display Sponsors and Exhibitors on your event pages"
-msgstr ""
+msgstr "Показване на спонсори и изложители на страниците на събитието"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__date_tz
 #: model:ir.model.fields,field_description:event.field_event_slot__date_tz
 msgid "Display Timezone"
-msgstr ""
+msgstr "Показван часови пояс"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__sequence
@@ -2475,7 +2540,7 @@ msgstr "Ред на показване"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
 msgid "Download Tickets"
-msgstr ""
+msgstr "Изтегляне на билетите"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
@@ -2512,7 +2577,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Enable barcode scanning"
-msgstr ""
+msgstr "Разрешаване на сканирането на баркодове"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__entry_limit
@@ -2526,7 +2591,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.fields,help:event.field_res_config_settings__use_event_barcode
 msgid "Enable or Disable Event Barcode functionality."
-msgstr ""
+msgstr "Разрешаване или забраняване на функционалността за баркод на събития."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__date_end
@@ -2541,7 +2606,7 @@ msgstr "Крайна дата и час"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_stage__pipe_end
 msgid "End Stage"
-msgstr ""
+msgstr "Краен етап"
 
 #. module: event
 #: model:event.stage,name:event.event_stage_done
@@ -2556,7 +2621,7 @@ msgstr "Краен час"
 #. module: event
 #: model:event.event,subtitle:event.event_2
 msgid "Enhance your architectural business and improve professional skills."
-msgstr ""
+msgstr "Развийте архитектурния си бизнес и подобрете професионалните си умения."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__entry_limit
@@ -2606,7 +2671,7 @@ msgstr "Категория на събитие"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_tag_view_form
 msgid "Event Category Tag"
-msgstr ""
+msgstr "Маркер за категория на събитие"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__event_end_date
@@ -2616,7 +2681,7 @@ msgstr "Крайна дата на събитие"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Event Gamification"
-msgstr ""
+msgstr "Игровизация на събития"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
@@ -2637,7 +2702,7 @@ msgstr "Пощенски планьори на събития"
 #. odoo-javascript
 #: code:addons/event/static/src/template_reference_field/field_event_mail_template_reference.js:0
 msgid "Event Mail Template Reference"
-msgstr ""
+msgstr "Референция към имейл шаблон за събитие"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_view_activity
@@ -2653,23 +2718,23 @@ msgstr "Организация на събитие"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__event_organizer_id
 msgid "Event Organizer"
-msgstr ""
+msgstr "Организатор на събитието"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.event_question_action
 #: model:ir.model,name:event.model_event_question
 msgid "Event Question"
-msgstr ""
+msgstr "Въпрос за събитие"
 
 #. module: event
 #: model:ir.model,name:event.model_event_question_answer
 msgid "Event Question Answer"
-msgstr ""
+msgstr "Отговор на въпрос за събитие"
 
 #. module: event
 #: model:ir.ui.menu,name:event.event_question_menu
 msgid "Event Questions"
-msgstr ""
+msgstr "Въпроси за събития"
 
 #. module: event
 #: model:ir.model,name:event.model_event_registration
@@ -2682,7 +2747,7 @@ msgstr "Регистрация на събитие"
 #. module: event
 #: model:ir.model,name:event.model_event_registration_answer
 msgid "Event Registration Answer"
-msgstr ""
+msgstr "Отговор при регистрация за събитие"
 
 #. module: event
 #. odoo-python
@@ -2693,17 +2758,17 @@ msgstr "Регистрация на събития"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__event_user_id
 msgid "Event Responsible"
-msgstr ""
+msgstr "Отговорник за събитието"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_share_url
 msgid "Event Share URL"
-msgstr ""
+msgstr "URL за споделяне на събитието"
 
 #. module: event
 #: model:ir.model,name:event.model_event_slot
 msgid "Event Slot"
-msgstr ""
+msgstr "Слот на събитие"
 
 #. module: event
 #: model:ir.model,name:event.model_event_stage
@@ -2791,7 +2856,7 @@ msgstr "Вид събитие"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__event_type_ids
 msgid "Event Types"
-msgstr ""
+msgstr "Видове събития"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.event_registration_action_tree
@@ -2804,6 +2869,8 @@ msgid ""
 "Event stages are used to track the progress of an Event from its origin "
 "until its conclusion."
 msgstr ""
+"Етапите се използват за проследяване на напредъка на дадено събитие от "
+"създаването до приключването му."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
@@ -2818,12 +2885,12 @@ msgstr "Събитие: Планиране на пощата"
 #. module: event
 #: model:mail.template,name:event.event_registration_mail_template_badge
 msgid "Event: Registration Badge"
-msgstr ""
+msgstr "Събитие: Значка за регистрация"
 
 #. module: event
 #: model:mail.template,name:event.event_subscription
 msgid "Event: Registration Confirmation"
-msgstr ""
+msgstr "Събитие: Потвърждение на регистрацията"
 
 #. module: event
 #: model:mail.template,name:event.event_reminder
@@ -2860,7 +2927,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_tree
 msgid "Events Stage"
-msgstr ""
+msgstr "Етап на събитията"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_stage__pipe_end
@@ -2868,6 +2935,8 @@ msgid ""
 "Events will automatically be moved into this stage when they are finished. "
 "The event moved into this stage will automatically be set as green."
 msgstr ""
+"Събитията автоматично ще бъдат преместени в този етап, когато приключат. "
+"Събитие, преместено в този етап, автоматично ще бъде отбелязано в зелено."
 
 #. module: event
 #: model_terms:event.event,description:event.event_4
@@ -2882,6 +2951,13 @@ msgid ""
 "studies, methodology or developments. Be there and see directly from the "
 "source the features of the new version!"
 msgstr ""
+"Всяка година каним нашата общност, партньорите и крайните потребители да "
+"дойдат и да се срещнат с нас! Това е идеалното събитие, на което да се "
+"съберем и да представим нови функции, пътна карта за бъдещи версии, "
+"постиженията на софтуера, работни групи, обучителни сесии и т.н...\n"
+"            Това събитие е и възможност да покажем казусите, методологията "
+"или разработките на нашите партньори. Присъединете се към нас и вижте "
+"директно от източника функциите на новата версия!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -2891,6 +2967,10 @@ msgid ""
 "of future versions, achievements of the software, workshops, training "
 "sessions, etc...."
 msgstr ""
+"Всяка година каним нашата общност, партньорите и крайните потребители да "
+"дойдат и да се срещнат с нас! Това е идеалното събитие, на което да се "
+"съберем и да представим нови функции, план за развитие на бъдещи версии, "
+"постиженията на софтуера, работилници, обучителни сесии и др...."
 
 #. module: event
 #: model:event.type,name:event.event_type_0
@@ -2900,13 +2980,13 @@ msgstr "Изложба"
 #. module: event
 #: model:event.event,subtitle:event.event_3
 msgid "Experience live music, local food and beverages."
-msgstr ""
+msgstr "Насладете се на музика на живо, местна храна и напитки."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_slot__end_hour
 #: model:ir.model.fields,help:event.field_event_slot__start_hour
 msgid "Expressed in the event timezone."
-msgstr ""
+msgstr "Изразено в часовия пояс на събитието."
 
 #. module: event
 #: model:event.stage,description:event.event_stage_done
@@ -2914,6 +2994,8 @@ msgid ""
 "Finished events. Odoo will automatically move them to this stage once their "
 "end date has passed."
 msgstr ""
+"Приключили събития. Odoo автоматично ще ги премести в този етап, след като "
+"крайната им дата отмине."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_stage__fold
@@ -2939,6 +3021,9 @@ msgid ""
 "class=\"o_translate_inline\" "
 "href=\"mailto:events@odoo.com\">events@odoo.com</a>"
 msgstr ""
+"За допълнителна информация, моля, свържете се с нас на <a "
+"class=\"o_translate_inline\" href=\"mailto:events@odoo.com\">"
+"events@odoo.com</a>"
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -2947,6 +3032,9 @@ msgid ""
 "class=\"o_translate_inline\" "
 "href=\"mailto:events@openwood.example.com\">events@penwood.example.com</a>."
 msgstr ""
+"За допълнителна информация, моля, свържете се с нас на <a "
+"class=\"o_translate_inline\" href=\"mailto:events@openwood.example.com\">"
+"events@penwood.example.com</a>."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -2958,11 +3046,14 @@ msgid ""
 "class=\"o_translate_inline\" "
 "href=\"mailto:events@yourcompany.com\">events@yourcompany.com</a>."
 msgstr ""
+"За допълнителна информация, моля, свържете се с нас на <a "
+"class=\"o_translate_inline\" href=\"mailto:events@yourcompany.com\">"
+"events@yourcompany.com</a>."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "For each attendee"
-msgstr ""
+msgstr "За всеки присъстващ"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__seats_max
@@ -2971,11 +3062,14 @@ msgid ""
 "attendees), above this number the registrations are not accepted. If the "
 "event has multiple slots, this maximum number is applied per slot."
 msgstr ""
+"За всяко събитие можете да зададете максимален брой места за регистрация "
+"(брой присъстващи), над който регистрациите не се приемат. Ако събитието има "
+"няколко слота, този максимален брой се прилага за всеки слот."
 
 #. module: event
 #: model:event.event.ticket,description:event.event_0_ticket_1
 msgid "For only 10, you gain access to catering. Yum yum."
-msgstr ""
+msgstr "Само за 10 получавате достъп до кетъринга. Ммм."
 
 #. module: event
 #: model:event.event.ticket,name:event.event_0_ticket_0
@@ -2985,12 +3079,12 @@ msgstr "Безплатен"
 #. module: event
 #: model:event.event.ticket,description:event.event_0_ticket_0
 msgid "Free entrance, no food!"
-msgstr ""
+msgstr "Безплатен вход, без храна!"
 
 #. module: event
 #: model:event.stage,description:event.event_stage_new
 msgid "Freshly created"
-msgstr ""
+msgstr "Току-що създадено"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_tree
@@ -3004,16 +3098,18 @@ msgid ""
 "From this dashboard you can report, analyze and detect trends regarding your "
 "event registrations."
 msgstr ""
+"От това табло можете да отчитате, анализирате и откривате тенденции относно "
+"регистрациите за вашите събития."
 
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_registration_full_page_ticket
 msgid "Full Page Ticket"
-msgstr ""
+msgstr "Билет на цяла страница"
 
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_event_full_page_ticket
 msgid "Full Page Ticket Example"
-msgstr ""
+msgstr "Пример за билет на цяла страница"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -3029,7 +3125,7 @@ msgstr "Бъдещи дейности"
 #. module: event
 #: model:event.event.ticket,name:event.event_4_ticket_0
 msgid "General Admission"
-msgstr ""
+msgstr "Общ вход"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__general_question_ids
@@ -3039,12 +3135,12 @@ msgstr "Въпроси от общ характер"
 #. module: event
 #: model:event.event,subtitle:event.event_0
 msgid "Get Inspired • Stay Connected • Have Fun"
-msgstr ""
+msgstr "Вдъхновете се • Останете свързани • Забавлявайте се"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__mail_state
 msgid "Global communication Status"
-msgstr ""
+msgstr "Общо състояние на комуникацията"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -3054,40 +3150,40 @@ msgstr "Google Maps"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__google_maps_static_api_key
 msgid "Google Maps API key"
-msgstr ""
+msgstr "API ключ за Google Maps"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__google_maps_static_api_secret
 msgid "Google Maps API secret"
-msgstr ""
+msgstr "API секрет за Google Maps"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__use_google_maps_static_api
 msgid "Google Maps static API"
-msgstr ""
+msgstr "Статичен API на Google Maps"
 
 #. module: event
 #: model:event.event,name:event.event_1
 msgid "Great Reno Ballon Race"
-msgstr ""
+msgstr "Голямото балонно състезание в Рино"
 
 #. module: event
 #: model_terms:web_tour.tour,rainbow_man_message:event.event_tour
 msgid "Great! Now all you have to do is wait for your attendees to show up!"
-msgstr ""
+msgstr "Чудесно! Сега остава само да изчакате присъстващите да се появят!"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Guest #"
-msgstr ""
+msgstr "Гост №"
 
 #. module: event
 #: model_terms:res.partner,website_description:event.res_partner_event_1
 #: model_terms:res.partner,website_description:event.res_partner_event_3
 #: model_terms:res.partner,website_description:event.res_partner_event_4
 msgid "Happy to be Sponsor"
-msgstr ""
+msgstr "Радваме се, че сме спонсор"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__has_message
@@ -3103,12 +3199,12 @@ msgstr "Посещавайки тази конференция, участниц
 #. module: event
 #: model_terms:event.event,description:event.event_3
 msgid "Here it is, the 12th edition of our Live Musical Festival!"
-msgstr ""
+msgstr "Ето го, 12-ото издание на нашия музикален фестивал на живо!"
 
 #. module: event
 #: model:event.event,name:event.event_5
 msgid "Hockey Tournament"
-msgstr ""
+msgstr "Турнир по хокей"
 
 #. module: event
 #. odoo-javascript
@@ -3119,7 +3215,7 @@ msgstr "Начало"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_form
 msgid "Hour range"
-msgstr ""
+msgstr "Часови диапазон"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_unit__hours
@@ -3130,22 +3226,22 @@ msgstr "Часове"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_foldable_badge
 msgid "How to Fold (1)"
-msgstr ""
+msgstr "Как да сгънете (1)"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_foldable_badge
 msgid "How to Fold (2)"
-msgstr ""
+msgstr "Как да сгънете (2)"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_foldable_badge
 msgid "How to Fold (3)"
-msgstr ""
+msgstr "Как да сгънете (3)"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_foldable_badge
 msgid "How to Fold (4)"
-msgstr ""
+msgstr "Как да сгънете (4)"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_digest_digest__id
@@ -3187,7 +3283,7 @@ msgstr "Икона"
 #. odoo-javascript
 #: code:addons/event/static/src/icon_selection_field/icon_selection_field.js:0
 msgid "Icon Selection"
-msgstr ""
+msgstr "Избор на икона"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__activity_exception_icon
@@ -3214,11 +3310,13 @@ msgstr "Ако е отметнато, някои съобщения имат г�
 msgid ""
 "If ticketing is used, contains the earliest starting sale date of tickets."
 msgstr ""
+"Ако се използват билети, съдържа най-ранната начална дата за продажба на "
+"билети."
 
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
 msgid "If you don't have this ticket, you will <b>not</b> be allowed entry!"
-msgstr ""
+msgstr "Ако нямате този билет, <b>няма</b> да бъдете допуснати!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_5
@@ -3229,6 +3327,10 @@ msgid ""
 "                to chat with experienced players and trainers once the "
 "tournament is over!"
 msgstr ""
+"Ако не знаете нищо за хокея, това е чудесно въведение в този прекрасен спорт "
+"— ще можете да видите част от тренировъчния процес, а след края на турнира "
+"ще имате време\n"
+"                и да поговорите с опитни играчи и треньори!"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_unit__now
@@ -3239,7 +3341,7 @@ msgstr "Незабавно"
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
 msgid "Important ticket information"
-msgstr ""
+msgstr "Важна информация за билета"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__kanban_state__normal
@@ -3249,7 +3351,7 @@ msgstr "В процес"
 #. module: event
 #: model:ir.model.fields,help:event.field_event_question__is_default
 msgid "Include by default in new events."
-msgstr ""
+msgstr "Включване по подразбиране в новите събития."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__date_tz
@@ -3258,6 +3360,8 @@ msgid ""
 "Indicates the timezone in which the event dates/times will be displayed on "
 "the website."
 msgstr ""
+"Посочва часовия пояс, в който датите/часовете на събитието ще се показват на "
+"уебсайта."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_mail__interval_type
@@ -3265,6 +3369,8 @@ msgid ""
 "Indicates when the communication is sent. If the event has multiple slots, "
 "the interval is related to each time slot instead of the whole event."
 msgstr ""
+"Посочва кога се изпраща комуникацията. Ако събитието има няколко слота, "
+"интервалът се отнася за всеки времеви слот поотделно, а не за цялото събитие."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__ticket_entry_limit
@@ -3274,7 +3380,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Insert dynamic Google Maps in your email templates"
-msgstr ""
+msgstr "Вмъкване на динамични карти Google Maps в имейл шаблоните ви"
 
 #. module: event
 #. odoo-javascript
@@ -3297,29 +3403,29 @@ msgstr "Въведение, CRM, управление на продажби"
 #. odoo-python
 #: code:addons/event/models/event_registration.py:0
 msgid "Invalid event / slot choice"
-msgstr ""
+msgstr "Невалиден избор на събитие/слот"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_registration.py:0
 msgid "Invalid event / ticket choice"
-msgstr ""
+msgstr "Невалиден избор на събитие/билет"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_barcode.js:0
 msgid "Invalid ticket"
-msgstr ""
+msgstr "Невалиден билет"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__sale_available
 msgid "Is Available"
-msgstr ""
+msgstr "Наличен"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__is_multi_slots
 msgid "Is Event Multi Slots"
-msgstr ""
+msgstr "Събитието е с няколко слота"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__is_expired
@@ -3329,7 +3435,7 @@ msgstr "Е изтекъл"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_finished
 msgid "Is Finished"
-msgstr ""
+msgstr "Приключило"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_is_follower
@@ -3340,28 +3446,28 @@ msgstr "е последовател"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_multi_slots
 msgid "Is Multi Slots"
-msgstr ""
+msgstr "С няколко слота"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_one_day
 msgid "Is One Day"
-msgstr ""
+msgstr "Еднодневно"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__is_ongoing
 msgid "Is Ongoing"
-msgstr ""
+msgstr "В ход"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__is_reusable
 msgid "Is Reusable"
-msgstr ""
+msgstr "За многократна употреба"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_mail.py:0
 msgid "It failed with error %(error)s."
-msgstr ""
+msgstr "Неуспешно с грешка %(error)s."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_type__seats_max
@@ -3372,34 +3478,35 @@ msgstr ""
 #. module: event
 #: model_terms:event.event,description:event.event_2
 msgid "John DOE"
-msgstr ""
+msgstr "John DOE"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_foldable_badge
 msgid "John Doe"
-msgstr ""
+msgstr "John Doe"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
 msgid "John Doe's avatar"
-msgstr ""
+msgstr "Аватар на John Doe"
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
 msgid "Join us for the greatest ballon race of all times!"
 msgstr ""
+"Присъединете се към нас за най-великото балонно състезание на всички времена!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_4
 #: model_terms:event.event,description:event.event_6
 #: model_terms:ir.ui.view,arch_db:event.event_default_descripton
 msgid "Join us for this 24 hours Event"
-msgstr ""
+msgstr "Присъединете се към нас за това 24-часово събитие"
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
 msgid "Join us for this 3-day Event"
-msgstr ""
+msgstr "Присъединете се към нас за това 3-дневно събитие"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__kanban_state
@@ -3425,12 +3532,12 @@ msgstr "Последните 30 дни"
 #: model:ir.model.fields,field_description:event.field_event_mail__last_registration_id
 #: model:ir.model.fields,field_description:event.field_event_mail_slot__last_registration_id
 msgid "Last Attendee"
-msgstr ""
+msgstr "Последен присъстващ"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__error_datetime
 msgid "Last Error"
-msgstr ""
+msgstr "Последна грешка"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__write_uid
@@ -3482,13 +3589,13 @@ msgstr "Последни дейности"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Let's create your first <b>event</b>."
-msgstr ""
+msgstr "Нека създадем първото ви <b>събитие</b>."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_limited
 #: model:ir.model.fields,field_description:event.field_event_type_ticket__seats_limited
 msgid "Limit Attendees"
-msgstr ""
+msgstr "Ограничаване на присъстващите"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_limited
@@ -3496,32 +3603,32 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Limit Registrations"
-msgstr ""
+msgstr "Ограничаване на регистрациите"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__limit_max_per_order
 msgid "Limit per Order"
-msgstr ""
+msgstr "Ограничение на поръчка"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__event_url
 msgid "Link where the online event will take place."
-msgstr ""
+msgstr "Връзка, на която ще се проведе онлайн събитието."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Live Broadcast"
-msgstr ""
+msgstr "Излъчване на живо"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_track_live
 msgid "Live Mode"
-msgstr ""
+msgstr "Режим на живо"
 
 #. module: event
 #: model:event.event,name:event.event_3
 msgid "Live Music Festival"
-msgstr ""
+msgstr "Фестивал на живата музика"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__notification_type__mail
@@ -3556,7 +3663,7 @@ msgstr "Пощенски планьори"
 #. module: event
 #: model:ir.model,name:event.model_event_type_mail
 msgid "Mail Scheduling on Event Category"
-msgstr ""
+msgstr "Планиране на имейли по категория на събитие"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail_registration__mail_sent
@@ -3566,7 +3673,7 @@ msgstr "Изпратен мейл"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__mail_slot_ids
 msgid "Mail Slot"
-msgstr ""
+msgstr "Слот за имейл"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__main_registration_id
@@ -3577,7 +3684,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Manage & publish a schedule with tracks"
-msgstr ""
+msgstr "Управление и публикуване на програма със сесии"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_list
@@ -3600,7 +3707,7 @@ msgstr "Марк Демо"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_tree
 msgid "Mark as Attending"
-msgstr ""
+msgstr "Отбелязване като присъствал"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
@@ -3616,7 +3723,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
 msgid "Maximum"
-msgstr ""
+msgstr "Максимум"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_max
@@ -3629,7 +3736,7 @@ msgstr "Максимален брой присъстващи"
 #: model:ir.model.fields,field_description:event.field_event_type__seats_max
 #: model_terms:ir.ui.view,arch_db:event.view_event_tree
 msgid "Maximum Seats"
-msgstr ""
+msgstr "Максимален брой места"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__limit_max_per_order
@@ -3637,11 +3744,13 @@ msgid ""
 "Maximum of this product per order.\n"
 "Set to 0 to ignore this rule"
 msgstr ""
+"Максимално количество от този продукт на поръчка.\n"
+"Задайте 0, за да игнорирате това правило"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
 msgid "Maximum per slot"
-msgstr ""
+msgstr "Максимум на слот"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__utm_medium_id
@@ -3670,12 +3779,12 @@ msgstr "Месеци"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Multiple Slots"
-msgstr ""
+msgstr "Няколко слота"
 
 #. module: event
 #: model:event.tag,name:event.event_tag_category_2_tag_2
 msgid "Music"
-msgstr ""
+msgstr "Музика"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
@@ -3719,7 +3828,7 @@ msgstr "Нов"
 #: code:addons/event/static/src/views/event_slot/calendar/event_slot_calendar_controller.js:0
 #: code:addons/event/static/src/views/event_slot/list/event_slot_list_controller.js:0
 msgid "New Slot"
-msgstr ""
+msgstr "Нов слот"
 
 #. module: event
 #. odoo-python
@@ -3766,7 +3875,7 @@ msgstr "Няма отговори!"
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_registration_action
 msgid "No Attendees expected yet!"
-msgstr ""
+msgstr "Все още не се очакват присъстващи!"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.act_event_registration_from_event
@@ -3774,12 +3883,12 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:event.event_registration_action_kanban
 #: model_terms:ir.actions.act_window,help:event.event_registration_action_stats_from_event
 msgid "No Attendees yet!"
-msgstr ""
+msgstr "Все още няма присъстващи!"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_question_action
 msgid "No questions yet! Please create one."
-msgstr ""
+msgstr "Все още няма въпроси! Моля, създайте такъв."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__barcode_nomenclature_id
@@ -3795,12 +3904,12 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Not Reusable"
-msgstr ""
+msgstr "Не е за многократна употреба"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Not mandatory"
-msgstr ""
+msgstr "Не е задължителен"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__note
@@ -3818,18 +3927,20 @@ msgstr "Бележки"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Notes & Documents"
-msgstr ""
+msgstr "Бележки и документи"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_mail
 msgid "Nothing Scheduled yet!"
-msgstr ""
+msgstr "Все още няма нищо насрочено!"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Now that your event is ready, click here to move it to another stage."
 msgstr ""
+"Сега, когато събитието ви е готово, щракнете тук, за да го преместите в друг "
+"етап."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction_counter
@@ -3841,19 +3952,19 @@ msgstr "Брой действия"
 #: model:ir.model.fields,field_description:event.field_event_event__seats_used
 #: model:ir.model.fields,field_description:event.field_event_slot__seats_used
 msgid "Number of Attendees"
-msgstr ""
+msgstr "Брой присъстващи"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_reserved
 #: model:ir.model.fields,field_description:event.field_event_slot__seats_reserved
 msgid "Number of Registrations"
-msgstr ""
+msgstr "Брой регистрации"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__seats_taken
 #: model:ir.model.fields,field_description:event.field_event_slot__seats_taken
 msgid "Number of Taken Seats"
-msgstr ""
+msgstr "Брой заети места"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_has_error_counter
@@ -3881,29 +3992,29 @@ msgstr "Поставени цели"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_full_page_ticket_layout
 msgid "Odoo Community Days"
-msgstr ""
+msgstr "Odoo Community Days"
 
 #. module: event
 #: model_terms:event.event,description:event.event_3
 msgid "Once again we assembled the most legendary bands in Rock history."
-msgstr ""
+msgstr "Отново събрахме най-легендарните групи в историята на рока."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_list
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Once per Order"
-msgstr ""
+msgstr "Веднъж на поръчка"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Once per order"
-msgstr ""
+msgstr "Веднъж на поръчка"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Ongoing Events"
-msgstr ""
+msgstr "Текущи събития"
 
 #. module: event
 #: model:event.tag,name:event.event_tag_category_3_tag_1
@@ -3914,17 +4025,17 @@ msgstr "Онлайн"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_kanban
 msgid "Online Event"
-msgstr ""
+msgstr "Онлайн събитие"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_url
 msgid "Online Event URL"
-msgstr ""
+msgstr "URL на онлайн събитието"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Online Exhibitors"
-msgstr ""
+msgstr "Онлайн изложители"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_sale
@@ -3934,13 +4045,15 @@ msgstr "Онлайн Билети"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Online if not set"
-msgstr ""
+msgstr "Онлайн, ако не е зададено"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Open date range picker.<br/>Pick a Start and End date for your event."
 msgstr ""
+"Отворете избора на период.<br/>Изберете начална и крайна дата за вашето "
+"събитие."
 
 #. module: event
 #. odoo-javascript
@@ -3954,11 +4067,13 @@ msgid ""
 "OpenElec Applications reserves the right to cancel, re-name or re-locate the "
 "event or change the dates on which it is held."
 msgstr ""
+"OpenElec Applications си запазва правото да отмени, преименува или премести "
+"събитието, както и да промени датите, на които то се провежда."
 
 #. module: event
 #: model:event.event,name:event.event_7
 msgid "OpenWood Collection Online Reveal"
-msgstr ""
+msgstr "Онлайн премиера на колекция OpenWood"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__organizer_id
@@ -3972,6 +4087,8 @@ msgid ""
 "Our newest collection will be revealed online! Interact with us on our live "
 "streams!"
 msgstr ""
+"Най-новата ни колекция ще бъде представена онлайн! Общувайте с нас в "
+"излъчванията ни на живо!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
@@ -3999,7 +4116,7 @@ msgstr "Телефон"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.attendee_list
 msgid "Phone number"
-msgstr ""
+msgstr "Телефонен номер"
 
 #. module: event
 #. odoo-javascript
@@ -4017,25 +4134,25 @@ msgstr ""
 #: model_terms:event.event,ticket_instructions:event.event_0
 msgid ""
 "Please come <b>at least</b> 30 minutes before the beginning of the event."
-msgstr ""
+msgstr "Моля, елате <b>поне</b> 30 минути преди началото на събитието."
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/res_config_settings.py:0
 msgid "Please enter a valid base64 secret"
-msgstr ""
+msgstr "Моля, въведете валиден base64 секрет"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "Please enter a valid event URL."
-msgstr ""
+msgstr "Моля, въведете валиден URL на събитието."
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_barcode.js:0
 msgid "Please, Scan again!"
-msgstr ""
+msgstr "Моля, сканирайте отново!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -4076,7 +4193,7 @@ msgstr "Покупки, продажби &amp; Управление на пок�
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_foldable_badge
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_full_page_ticket
 msgid "QR Code"
-msgstr ""
+msgstr "QR код"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question_answer__question_id
@@ -4090,7 +4207,7 @@ msgstr "Въпрос"
 #: model:ir.model.fields,field_description:event.field_event_question__question_type
 #: model:ir.model.fields,field_description:event.field_event_registration_answer__question_type
 msgid "Question Type"
-msgstr ""
+msgstr "Вид въпрос"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__question_ids
@@ -4104,7 +4221,7 @@ msgstr "Въпроси"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_website_event_track_quiz
 msgid "Quiz on Tracks"
-msgstr ""
+msgstr "Тест към сесиите"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__rating_ids
@@ -4115,13 +4232,14 @@ msgstr "Оценявания"
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_event__kanban_state__done
 msgid "Ready for Next Stage"
-msgstr ""
+msgstr "Готово за следващия етап"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Ready to <b>organize events</b> in a few minutes? Let's get started!"
 msgstr ""
+"Готови ли сте да <b>организирате събития</b> за няколко минути? Да започваме!"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_registration__state__open
@@ -4157,12 +4275,12 @@ msgstr "Дата на регистрация"
 #: model:res.groups,name:event.group_event_registration_desk
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Registration Desk"
-msgstr ""
+msgstr "Гише за регистрация"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__end_sale_datetime
 msgid "Registration End"
-msgstr ""
+msgstr "Край на регистрацията"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
@@ -4182,12 +4300,12 @@ msgstr "Регистрация по пощата"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__registration_properties_definition
 msgid "Registration Properties"
-msgstr ""
+msgstr "Свойства на регистрацията"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__start_sale_datetime
 msgid "Registration Start"
-msgstr ""
+msgstr "Начало на регистрацията"
 
 #. module: event
 #. odoo-python
@@ -4203,12 +4321,12 @@ msgstr "Регистрация по пощата"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_registrations_open
 msgid "Registration open"
-msgstr ""
+msgstr "Регистрацията е отворена"
 
 #. module: event
 #: model:ir.actions.act_window,name:event.event_registration_action_stats_from_event
 msgid "Registration statistics"
-msgstr ""
+msgstr "Статистика на регистрациите"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_digest_digest__kpi_nbr_of_registrations
@@ -4224,11 +4342,15 @@ msgid ""
 "- there are seats available on event\n"
 "- the tickets are sellable (if ticketing is used)"
 msgstr ""
+"Регистрациите са отворени, ако:\n"
+"- събитието не е приключило и не е отменено\n"
+"- има свободни места за събитието\n"
+"- билетите могат да се продават (ако се използват билети)"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_registrations_started
 msgid "Registrations started"
-msgstr ""
+msgstr "Регистрациите са започнали"
 
 #. module: event
 #. odoo-javascript
@@ -4241,7 +4363,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/event/models/event_mail.py:0
 msgid "Rendering of template failed with error: %(error)s."
-msgstr ""
+msgstr "Изобразяването на шаблона е неуспешно с грешка: %(error)s."
 
 #. module: event
 #: model:ir.ui.menu,name:event.menu_reporting_events
@@ -4269,17 +4391,17 @@ msgstr "Отговорник"
 #. module: event
 #: model:ir.actions.report,name:event.action_report_event_registration_responsive_html_ticket
 msgid "Responsive Html Full Page Ticket"
-msgstr ""
+msgstr "Адаптивен HTML билет на цяла страница"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Reusable"
-msgstr ""
+msgstr "За многократна употреба"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_template_formatted_event_address
 msgid "Rue de la Paix 123"
-msgstr ""
+msgstr "Rue de la Paix 123"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__mail_state__running
@@ -4302,7 +4424,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_barcode.xml:0
 msgid "Scan or Tap"
-msgstr ""
+msgstr "Сканирайте или докоснете"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -4321,6 +4443,8 @@ msgid ""
 "Schedule and organize your events: handle registrations, send automated "
 "confirmation emails, sell tickets, etc."
 msgstr ""
+"Насрочвайте и организирайте своите събития: обработвайте регистрации, "
+"изпращайте автоматични имейли за потвърждение, продавайте билети и др."
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__mail_state__scheduled
@@ -4335,17 +4459,17 @@ msgstr "Планирано време"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__mail_registration_ids
 msgid "Scheduler Emails"
-msgstr ""
+msgstr "Имейли на планировчика"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
 msgid "Search Event Question"
-msgstr ""
+msgstr "Търсене на въпрос за събитие"
 
 #. module: event
 #: model_terms:event.event,description:event.event_5
 msgid "Seasoned Hockey Fans and curious people, this tournament is for you!"
-msgstr ""
+msgstr "Запалени фенове на хокея и любопитни хора, този турнир е за вас!"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -4361,7 +4485,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_barcode.xml:0
 msgid "Select Attendee"
-msgstr ""
+msgstr "Избор на присъстващ"
 
 #. module: event
 #. odoo-javascript
@@ -4372,7 +4496,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_tree
 msgid "Selected answer"
-msgstr ""
+msgstr "Избран отговор"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_question__question_type__simple_choice
@@ -4387,7 +4511,7 @@ msgstr "Продайте билети на уебсайта си"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Sell tickets with Point of Sale"
-msgstr ""
+msgstr "Продажба на билети чрез Център за продажби"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -4418,16 +4542,18 @@ msgstr "Изпратен"
 msgid ""
 "Sent automatically to attendees if there is a reminder defined on the event"
 msgstr ""
+"Изпраща се автоматично на присъстващите, ако за събитието е зададено "
+"напомняне"
 
 #. module: event
 #: model:mail.template,description:event.event_registration_mail_template_badge
 msgid "Sent automatically to someone after they registered to an event"
-msgstr ""
+msgstr "Изпраща се автоматично на всеки, който се е регистрирал за събитие"
 
 #. module: event
 #: model:mail.template,description:event.event_subscription
 msgid "Sent to attendees after registering to an event"
-msgstr ""
+msgstr "Изпраща се на присъстващите след регистрация за събитие"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__sequence
@@ -4453,12 +4579,15 @@ msgid ""
 "Shangai Pterocarpus Furniture brings honesty and seriousness to wood "
 "industry while helping customers deal with trees, flowers and fungi."
 msgstr ""
+"Shangai Pterocarpus Furniture внася честност и сериозност в "
+"дървообработващата индустрия, като помага на клиентите си да се справят с "
+"дървета, цветя и гъби."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Show all records whose next activity date is past"
-msgstr ""
+msgstr "Показване на всички записи, чиято дата на следваща дейност е в миналото"
 
 #. module: event
 #. odoo-javascript
@@ -4467,28 +4596,28 @@ msgstr ""
 #: model:ir.model.fields,field_description:event.field_event_registration__event_slot_id
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Slot"
-msgstr ""
+msgstr "Слот"
 
 #. module: event
 #: model:ir.model,name:event.model_event_mail_slot
 msgid "Slot Mail Scheduler"
-msgstr ""
+msgstr "Планировчик на имейли за слот"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_registration.py:0
 msgid "Slot choice is mandatory on multi-slots events."
-msgstr ""
+msgstr "Изборът на слот е задължителен при събития с няколко слота."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Slot(s)"
-msgstr ""
+msgstr "Слот(ове)"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_mail__mail_slot_ids
 msgid "Slot-based communication"
-msgstr ""
+msgstr "Комуникация на ниво слот"
 
 #. module: event
 #. odoo-python
@@ -4499,12 +4628,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_calendar
 #: model_terms:ir.ui.view,arch_db:event.view_event_slot_tree
 msgid "Slots"
-msgstr ""
+msgstr "Слотове"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_slot_count
 msgid "Slots Count"
-msgstr ""
+msgstr "Брой слотове"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_registrations_sold_out
@@ -4528,7 +4657,7 @@ msgstr "Специфични въпроси"
 #: model:event.tag,name:event.event_tag_category_2_tag_3
 #: model:event.type,name:event.event_type_2
 msgid "Sport"
-msgstr ""
+msgstr "Спорт"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__stage_id
@@ -4544,7 +4673,7 @@ msgstr "Име на етап"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_stage__description
 msgid "Stage description"
-msgstr ""
+msgstr "Описание на етапа"
 
 #. module: event
 #: model:event.event.ticket,name:event.event_0_ticket_1
@@ -4563,29 +4692,29 @@ msgstr "Начална Дата"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_slot__start_datetime
 msgid "Start Datetime"
-msgstr ""
+msgstr "Начални дата и час"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__start_sale_datetime
 msgid "Start sale date"
-msgstr ""
+msgstr "Начална дата на продажбата"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_slot__start_hour
 msgid "Starting Hour"
-msgstr ""
+msgstr "Начален час"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_partner__static_map_url
 #: model:ir.model.fields,field_description:event.field_res_users__static_map_url
 msgid "Static Map Url"
-msgstr ""
+msgstr "URL на статична карта"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_partner__static_map_url_is_valid
 #: model:ir.model.fields,field_description:event.field_res_users__static_map_url_is_valid
 msgid "Static Map Url Is Valid"
-msgstr ""
+msgstr "URL на статичната карта е валиден"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_list
@@ -4620,7 +4749,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Successfully registered!"
-msgstr ""
+msgstr "Успешна регистрация!"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration_answer__value_answer_id
@@ -4633,6 +4762,9 @@ msgid ""
 "Tag color. No color means no display in kanban or front-end, to distinguish "
 "internal tags from public categorization tags."
 msgstr ""
+"Цвят на маркера. Липсата на цвят означава, че той не се показва в канбан "
+"изгледа или в публичната част — така вътрешните маркери се различават от "
+"публичните маркери за категоризация."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__tag_ids
@@ -4645,12 +4777,12 @@ msgstr "Маркери"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Taken"
-msgstr ""
+msgstr "Заети"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_taken
 msgid "Taken Seats"
-msgstr ""
+msgstr "Заети места"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__event_type_id
@@ -4664,7 +4796,7 @@ msgstr "Шаблон"
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_question__question_type__text_box
 msgid "Text Input"
-msgstr ""
+msgstr "Текстово поле"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration_answer__value_text_box
@@ -4684,6 +4816,8 @@ msgid ""
 "The Great Reno Balloon Race is the world's largest free hot-air ballooning "
 "event."
 msgstr ""
+"Голямото балонно състезание в Рино е най-голямото безплатно събитие с балони "
+"с горещ въздух в света."
 
 #. module: event
 #: model_terms:event.event,description:event.event_5
@@ -4691,6 +4825,8 @@ msgid ""
 "The best Hockey teams of the country will compete for the national Hockey "
 "trophy."
 msgstr ""
+"Най-добрите хокейни отбори в страната ще се борят за националната купа по "
+"хокей."
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
@@ -4698,17 +4834,19 @@ msgid ""
 "The best aeronauts of the world will gather on this event to offer you the "
 "most spectacular show."
 msgstr ""
+"Най-добрите аеронавти в света ще се съберат на това събитие, за да ви "
+"предложат най-зрелищното шоу."
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "The closing date cannot be earlier than the beginning date."
-msgstr ""
+msgstr "Крайната дата не може да бъде по-рано от началната дата."
 
 #. module: event
 #: model:event.stage,description:event.event_stage_announced
 msgid "The event has been publicly announced"
-msgstr ""
+msgstr "Събитието е обявено публично"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__event_registrations_sold_out
@@ -4716,6 +4854,9 @@ msgid ""
 "The event is sold out if no more seats are available on event. If ticketing "
 "is used and all tickets are sold out, the event will be sold out."
 msgstr ""
+"Събитието е разпродадено, ако вече няма свободни места за него. Ако се "
+"използват билети и всички билети са разпродадени, събитието ще бъде "
+"разпродадено."
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -4732,6 +4873,9 @@ msgid ""
 "registrations linked to them:\n"
 "- %s"
 msgstr ""
+"Следните слотове не могат да бъдат изтрити, докато към тях има свързани една "
+"или повече регистрации:\n"
+"- %s"
 
 #. module: event
 #. odoo-python
@@ -4741,6 +4885,9 @@ msgid ""
 "registrations linked to them:\n"
 "- %s"
 msgstr ""
+"Следните билети не могат да бъдат изтрити, докато към тях има свързани една "
+"или повече регистрации:\n"
+"- %s"
 
 #. module: event
 #. odoo-python
@@ -4749,6 +4896,8 @@ msgid ""
 "The limit per order cannot be greater than %(limit_orderable)s. Please check "
 "ticket %(ticket_name)s"
 msgstr ""
+"Ограничението на поръчка не може да бъде по-голямо от %(limit_orderable)s. "
+"Моля, проверете билет %(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -4757,6 +4906,8 @@ msgid ""
 "The limit per order cannot be greater than the maximum seats number. Please "
 "check ticket %(ticket_name)s"
 msgstr ""
+"Ограничението на поръчка не може да бъде по-голямо от максималния брой "
+"места. Моля, проверете билет %(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -4764,6 +4915,8 @@ msgstr ""
 msgid ""
 "The limit per order must be positive. Please check ticket %(ticket_name)s"
 msgstr ""
+"Ограничението на поръчка трябва да бъде положително. Моля, проверете билет %"
+"(ticket_name)s"
 
 #. module: event
 #. odoo-javascript
@@ -4776,7 +4929,7 @@ msgstr ""
 #. module: event
 #: model_terms:event.event,description:event.event_1
 msgid "The safety of our attendees and our aeronauts comes first!"
-msgstr ""
+msgstr "Безопасността на присъстващите и на нашите аеронавти е на първо място!"
 
 #. module: event
 #. odoo-python
@@ -4785,6 +4938,8 @@ msgid ""
 "The stop date cannot be earlier than the start date. Please check ticket %"
 "(ticket_name)s"
 msgstr ""
+"Крайната дата не може да бъде по-рано от началната дата. Моля, проверете "
+"билет %(ticket_name)s"
 
 #. module: event
 #. odoo-python
@@ -4793,6 +4948,8 @@ msgid ""
 "There are more registrations than this limit, the event will be sold out and "
 "the extra registrations will remain."
 msgstr ""
+"Регистрациите са повече от това ограничение — събитието ще бъде "
+"разпродадено, а излишните регистрации ще останат."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -4806,6 +4963,8 @@ msgid ""
 "There are not enough seats available for %(event_name)s:\n"
 "%(sold_out_info)s"
 msgstr ""
+"Няма достатъчно свободни места за %(event_name)s:\n"
+"%(sold_out_info)s"
 
 #. module: event
 #. odoo-python
@@ -4813,12 +4972,12 @@ msgstr ""
 msgid ""
 "There is an issue with dynamic placeholder. Actual error received is: %"
 "(error)s."
-msgstr ""
+msgstr "Има проблем с динамичния заместител. Получената грешка е: %(error)s."
 
 #. module: event
 #: model:ir.model.constraint,message:event.constraint_event_registration_answer_value_check
 msgid "There must be a suggested value or a text value."
-msgstr ""
+msgstr "Трябва да има предложена стойност или текстова стойност."
 
 #. module: event
 #. odoo-python
@@ -4827,6 +4986,9 @@ msgid ""
 "These events cannot have slots scheduled outside of their time range:\n"
 "%(event_names)s"
 msgstr ""
+"Тези събития не могат да имат слотове, насрочени извън техния времеви "
+"диапазон:\n"
+"%(event_names)s"
 
 #. module: event
 #. odoo-javascript
@@ -4841,6 +5003,9 @@ msgid ""
 "methodology or developments. Be there and see directly from the source the "
 "features of the version 12!"
 msgstr ""
+"Това събитие е и възможност да представим казуси, методология и разработки "
+"на нашите партньори. Бъдете там и вижте директно от източника "
+"функционалностите на версия 12!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -4850,24 +5015,28 @@ msgid ""
 "        It will require a good Internet connection to get the best video "
 "quality."
 msgstr ""
+"Това събитие е изцяло онлайн и БЕЗПЛАТНО; ако сте платили за билети, ще "
+"получите възстановяване на сумата.<br>\n"
+"        Ще ви е необходима добра интернет връзка за най-добро качество на "
+"видеото."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__ticket_instructions
 #: model:ir.model.fields,help:event.field_event_type__ticket_instructions
 msgid "This information will be printed on your tickets."
-msgstr ""
+msgstr "Тази информация ще бъде отпечатана върху вашите билети."
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_mail.py:0
 msgid "This is due to an error in template %(template_link)s."
-msgstr ""
+msgstr "Това се дължи на грешка в шаблон %(template_link)s."
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "This is the <b>name</b> your guests will see when registering."
-msgstr ""
+msgstr "Това е <b>името</b>, което гостите ви ще виждат при регистрация."
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
@@ -4875,6 +5044,8 @@ msgid ""
 "This is the perfect place for spending a nice day with your family, we "
 "guarantee you will be leaving with beautiful everlasting memories!"
 msgstr ""
+"Това е идеалното място да прекарате чудесен ден със семейството си — "
+"гарантираме ви, че ще си тръгнете с красиви и незабравими спомени!"
 
 #. module: event
 #: model_terms:event.event,description:event.event_3
@@ -4882,29 +5053,31 @@ msgid ""
 "This is the perfect place for spending a nice time with your friends while "
 "listening to some of the most iconic rock songs of all times!"
 msgstr ""
+"Това е идеалното място да прекарате приятно време с приятели, докато слушате "
+"някои от най-емблематичните рок песни на всички времена!"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_mail.py:0
 msgid "This may be linked to template %(template_link)s."
-msgstr ""
+msgstr "Това може да е свързано с шаблон %(template_link)s."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
 msgid "This question is used by"
-msgstr ""
+msgstr "Този въпрос се използва от"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "This ticket is for another event!"
-msgstr ""
+msgstr "Този билет е за друго събитие!"
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "This ticket is not for an ongoing event"
-msgstr ""
+msgstr "Този билет не е за текущо събитие"
 
 #. module: event
 #. odoo-python
@@ -4920,7 +5093,7 @@ msgstr "Тикет"
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "Ticket Instructions"
-msgstr ""
+msgstr "Указания за билета"
 
 #. module: event
 #. odoo-javascript
@@ -4935,7 +5108,7 @@ msgstr "Вид билет"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.attendee_list
 msgid "Ticket type"
-msgstr ""
+msgstr "Вид билет"
 
 #. module: event
 #. odoo-javascript
@@ -4944,6 +5117,8 @@ msgid ""
 "Ticket types allow you to distinguish your attendees. Let's <b>create</b> a "
 "new one."
 msgstr ""
+"Видовете билети ви позволяват да разграничавате присъстващите. Нека <b>"
+"създадем</b> нов."
 
 #. module: event
 #. odoo-javascript
@@ -4956,7 +5131,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Ticket was first scanned on"
-msgstr ""
+msgstr "Билетът е сканиран за първи път на"
 
 #. module: event
 #. odoo-python
@@ -4972,16 +5147,17 @@ msgstr "Тикети"
 #: model_terms:event.event,ticket_instructions:event.event_0
 msgid "Tickets can be printed or scanned directly from your phone."
 msgstr ""
+"Билетите могат да бъдат разпечатани или сканирани директно от телефона ви."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_pos_event
 msgid "Tickets with PoS"
-msgstr ""
+msgstr "Билети чрез PoS"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__module_event_sale
 msgid "Tickets with Sale"
-msgstr ""
+msgstr "Билети чрез Продажби"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_type__default_timezone
@@ -5015,12 +5191,12 @@ msgstr "Общ"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_tree
 msgid "Total Attendees"
-msgstr ""
+msgstr "Общо присъстващи"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
 msgid "Total Registration"
-msgstr ""
+msgstr "Общо регистрации"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -5053,6 +5229,8 @@ msgid ""
 "Tree Dealers brings honesty and seriousness to wood industry while helping "
 "customers deal with trees, flowers and fungi."
 msgstr ""
+"Tree Dealers внася честност и сериозност в дървообработващата индустрия, "
+"като помага на клиентите си да се справят с дървета, цветя и гъби."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_type_mail__interval_type
@@ -5105,6 +5283,8 @@ msgid ""
 "Under this technical menu you will find all scheduled communication related "
 "to your events."
 msgstr ""
+"В това техническо меню ще намерите цялата насрочена комуникация, свързана с "
+"вашите събития."
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -5115,7 +5295,7 @@ msgstr "Проумейте различните модули;"
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Undo"
-msgstr ""
+msgstr "Отменете"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_mail__interval_unit
@@ -5154,22 +5334,24 @@ msgstr ""
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "Update the limit of registrations?"
-msgstr ""
+msgstr "Актуализиране на ограничението за регистрации?"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__use_barcode
 msgid "Use Barcode"
-msgstr ""
+msgstr "Използване на баркод"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_res_config_settings__use_event_barcode
 msgid "Use Event Barcode"
-msgstr ""
+msgstr "Използване на баркод за събития"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.event_tag_category_action_tree
 msgid "Use Event Tag Categories to classify and organize your event tags."
 msgstr ""
+"Използвайте категориите маркери за събития, за да класифицирате и "
+"организирате маркерите на своите събития."
 
 #. module: event
 #. odoo-javascript
@@ -5180,7 +5362,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_used
 msgid "Used Seats"
-msgstr ""
+msgstr "Използвани места"
 
 #. module: event
 #: model:res.groups,name:event.group_event_user
@@ -5204,12 +5386,12 @@ msgstr "Събитие"
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__contact_address_inline
 msgid "Venue (formatted for one line uses)"
-msgstr ""
+msgstr "Място на провеждане (форматирано за изписване на един ред)"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "Visible to all"
-msgstr ""
+msgstr "Видимо за всички"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.act_event_registration_from_event
@@ -5219,6 +5401,8 @@ msgid ""
 "Wait until Attendees register to your Event or create their registrations "
 "manually."
 msgstr ""
+"Изчакайте присъстващите да се регистрират за вашето събитие или създайте "
+"регистрациите им ръчно."
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -5233,6 +5417,8 @@ msgid ""
 "We reserve the right to cancel, re-name or re-locate the event or change the "
 "dates on which it is held in case the weather fails us."
 msgstr ""
+"Запазваме си правото да отменим, преименуваме или преместим събитието, както "
+"и да променим датите на провеждането му, в случай че времето ни изневери."
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__interval_unit__weeks
@@ -5243,7 +5429,7 @@ msgstr "Седмици"
 #. module: event
 #: model_terms:event.event,description:event.event_0
 msgid "What's new?"
-msgstr ""
+msgstr "Какво ново?"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__date_begin
@@ -5251,31 +5437,33 @@ msgid ""
 "When the event is scheduled to take place (expressed in your local timezone "
 "on the form view)."
 msgstr ""
+"Кога е насрочено да се проведе събитието (изразено във вашия локален часови "
+"пояс във формуляра)."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__is_ongoing
 msgid "Whether event has begun"
-msgstr ""
+msgstr "Дали събитието е започнало"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__sale_available
 msgid "Whether it is possible to sell these tickets"
-msgstr ""
+msgstr "Дали е възможно тези билети да се продават"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event_ticket__is_sold_out
 msgid "Whether seats are not available for this ticket."
-msgstr ""
+msgstr "Дали за този билет няма свободни места."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_slot__is_sold_out
 msgid "Whether seats are sold out for this slot."
-msgstr ""
+msgstr "Дали местата за този слот са разпродадени."
 
 #. module: event
 #: model:event.event.ticket,description:event.event_0_ticket_2
 msgid "You are truly among the best."
-msgstr ""
+msgstr "Вие наистина сте сред най-добрите."
 
 #. module: event
 #. odoo-python
@@ -5291,13 +5479,13 @@ msgstr ""
 #: code:addons/event/models/event_question.py:0
 msgid ""
 "You cannot change the question type of a question that already has answers!"
-msgstr ""
+msgstr "Не можете да промените вида на въпрос, който вече има отговори!"
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_question.py:0
 msgid "You cannot delete a default question."
-msgstr ""
+msgstr "Не можете да изтриете въпрос по подразбиране."
 
 #. module: event
 #. odoo-python
@@ -5306,75 +5494,77 @@ msgid ""
 "You cannot delete a question that has already been answered by attendees. "
 "You can archive it instead."
 msgstr ""
+"Не можете да изтриете въпрос, на който вече са отговорили присъстващи. "
+"Вместо това можете да го архивирате."
 
 #. module: event
 #. odoo-python
 #: code:addons/event/models/event_question_answer.py:0
 msgid ""
 "You cannot delete an answer that has already been selected by attendees."
-msgstr ""
+msgstr "Не можете да изтриете отговор, който вече е избран от присъстващи."
 
 #. module: event
 #: model:mail.template,subject:event.event_registration_mail_template_badge
 msgid "Your badge for {{ object.event_id.name }}"
-msgstr ""
+msgstr "Вашата значка за {{ object.event_id.name }}"
 
 #. module: event
 #: model:mail.template,subject:event.event_subscription
 msgid "Your registration at {{ object.event_id.name }}"
-msgstr ""
+msgstr "Вашата регистрация за {{ object.event_id.name }}"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_tag_category_view_form
 msgid "e.g. \"12-16 years old\""
-msgstr ""
+msgstr "напр. „12-16 години“"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_tag_category_view_form
 msgid "e.g. \"Age Category\""
-msgstr ""
+msgstr "напр. „Възрастова категория“"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
 msgid "e.g. \"Azure Interior\""
-msgstr ""
+msgstr "напр. „Azure Interior“"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
 msgid "e.g. \"Do you have any diet restrictions?\""
-msgstr ""
+msgstr "напр. „Имате ли хранителни ограничения?“"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 msgid "e.g. \"Promoting\""
-msgstr ""
+msgstr "напр. „Промотиране“"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "e.g. \"https://www.odoo.com\""
-msgstr ""
+msgstr "напр. „https://www.odoo.com“"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_view_form_quick_create
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 msgid "e.g. Conference for Architects"
-msgstr ""
+msgstr "напр. Конференция за архитекти"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "e.g. How to get to your event, door closing time, ..."
-msgstr ""
+msgstr "напр. как да стигнете до събитието, час на затваряне на вратите, ..."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_type_form
 msgid "e.g. Online Conferences"
-msgstr ""
+msgstr "напр. Онлайн конференции"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
 msgid "e.g. VIP Ticket"
-msgstr ""
+msgstr "напр. VIP билет"
 
 #. module: event
 #. odoo-python
@@ -5386,7 +5576,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "event_id"
-msgstr ""
+msgstr "event_id"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
@@ -5396,7 +5586,7 @@ msgstr "събития"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_full_page_ticket_layout
 msgid "https://www.example.com"
-msgstr ""
+msgstr "https://www.example.com"
 
 #. module: event
 #. odoo-python
@@ -5420,12 +5610,12 @@ msgstr "следващата седмица"
 #. odoo-python
 #: code:addons/event/models/event_event.py:0
 msgid "on %(date)s"
-msgstr ""
+msgstr "на %(date)s"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_report_full_page_ticket_layout
 msgid "organizer@email.com"
-msgstr ""
+msgstr "organizer@email.com"
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_event__event_registrations_started
@@ -5433,11 +5623,13 @@ msgid ""
 "registrations have started if the current datetime is after the earliest "
 "starting date of tickets."
 msgstr ""
+"регистрациите са започнали, ако текущата дата и час са след най-ранната "
+"начална дата на билетите."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_kanban_from_event
 msgid "reserved"
-msgstr ""
+msgstr "резервирани"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_form
@@ -5460,7 +5652,7 @@ msgstr "утре"
 #. module: event
 #: model:mail.template,subject:event.event_reminder
 msgid "{{ object.event_id.name }}: {{ object.event_date_range }}"
-msgstr ""
+msgstr "{{ object.event_id.name }}: {{ object.event_date_range }}"
 
 #~ msgid ""
 #~ "<i class=\"oi mt-1 me-2 text-center ps-1\" data-icon=\"location_on\" "

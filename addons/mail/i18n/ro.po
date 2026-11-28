@@ -19,11 +19,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-21 18:59+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-27 07:31+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
-"Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/mail/"
-"ro/>\n"
+"Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/mail/ro/"
+">\n"
 "Language: ro\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2425,6 +2425,8 @@ msgstr "Alocare"
 
 #. module: mail
 #. odoo-javascript
+#. odoo-python
+#: code:addons/mail/models/mail_poll.py:0
 #: code:addons/mail/static/src/core/common/create_poll_dialog.xml:0
 msgid "At least two options are required"
 msgstr "Sunt necesare cel puțin două opțiuni"
@@ -6122,7 +6124,7 @@ msgstr ""
 #: model:ir.model.fields,help:mail.field_template_reset_mixin__template_fs
 msgid "File from where the template originates. Used to reset broken template."
 msgstr ""
-"Fișierul din care provine șablonul. Utilizat pentru a reseta șabloanele"
+"Fișierul din care provine șablonul. Utilizat pentru a reseta șabloanele."
 
 #. module: mail
 #. odoo-javascript
@@ -7498,7 +7500,7 @@ msgid ""
 "\"{'field': 'value'}\""
 msgstr ""
 "Expresie invalidă, trebuie să fie o definiție literală a dicționarului "
-"Python, de exemplu „{'field': 'value'}”."
+"Python, de exemplu „{'field': 'value'}”"
 
 #. module: mail
 #. odoo-python
@@ -9585,7 +9587,7 @@ msgstr "Nicio conversație nu corespunde acestui filtru."
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/discuss_content.xml:0
 msgid "No conversation selected."
-msgstr "Nicio conversație selectată"
+msgstr "Nicio conversație selectată."
 
 #. module: mail
 #. odoo-python
@@ -11854,7 +11856,7 @@ msgstr "Elimină din apel"
 msgid "Remove the contextual action to use this template on related documents"
 msgstr ""
 "Scoateți acțiunea contextuală pentru a utiliza acest șablon de pe "
-"documentele conexe."
+"documentele conexe"
 
 #. module: mail
 #. odoo-javascript
@@ -14335,7 +14337,7 @@ msgid ""
 msgstr ""
 "Această opțiune elimină definitiv orice urmă de e-mail după ce a fost "
 "trimisă, inclusiv din meniul Tehnic din Setări, pentru a păstra spațiul de "
-"stocare al bazei de date Odoo"
+"stocare al bazei de date Odoo."
 
 #. module: mail
 #. odoo-javascript
@@ -14748,6 +14750,12 @@ msgstr "Traducător"
 #: code:addons/mail/static/src/core/common/message.xml:0
 msgid "Translation Failure"
 msgstr "Eroare traducere"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/google_translate.py:0
+msgid "Translation service unavailable"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -15997,7 +16005,7 @@ msgid ""
 "will be stripped of any attachments before being processed"
 msgstr ""
 "Daca ar trebui descarcate atasamentele. Daca nu este activat, e-mail-urilor "
-"primite li se vor indeparta orice atasamente inainte de a fi procesate."
+"primite li se vor indeparta orice atasamente inainte de a fi procesate"
 
 #. module: mail
 #. odoo-javascript

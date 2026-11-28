@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-11-17 13:19+0000\n"
+"PO-Revision-Date: 2026-11-27 09:18+0000\n"
 "Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "account_update_tax_tags/pt/>\n"
@@ -31,16 +31,24 @@ msgid ""
 "report,\n"
 "requiring a new tax configuration.\n"
 msgstr ""
+"\n"
+"Este módulo permite atualizar as grelhas de impostos nos lançamentos "
+"contabilísticos existentes.\n"
+"No modo de depuração, fica disponível um botão nas definições de "
+"Contabilidade para atualizar as grelhas de impostos dos seus lançamentos.\n"
+"Esta funcionalidade é normalmente útil após alterações legislativas no "
+"relatório fiscal que exijam uma nova configuração de impostos.\n"
 
 #. module: account_update_tax_tags
 #: model:ir.module.module,shortdesc:base.module_account_update_tax_tags
 msgid "Account - Allow updating tax grids"
-msgstr ""
+msgstr "Contabilidade - Permitir a atualização das grelhas de impostos"
 
 #. module: account_update_tax_tags
 #: model:ir.module.module,summary:base.module_account_update_tax_tags
 msgid "Allow updating tax grids on existing entries"
 msgstr ""
+"Permitir a atualização das grelhas de impostos nos lançamentos existentes"
 
 #. module: account_update_tax_tags
 #: model:ir.model.fields,field_description:account_update_tax_tags.field_account_update_tax_tags_wizard__company_id
@@ -65,7 +73,7 @@ msgstr "Data a partir da qual os itens do diário serão atualizados."
 #. module: account_update_tax_tags
 #: model:ir.model.fields,field_description:account_update_tax_tags.field_account_update_tax_tags_wizard__display_lock_date_warning
 msgid "Display Lock Date Warning"
-msgstr "Exibir aviso de data de travamento"
+msgstr "Apresentar aviso relativo à data de bloqueio"
 
 #. module: account_update_tax_tags
 #: model:ir.model.fields,field_description:account_update_tax_tags.field_account_update_tax_tags_wizard__display_name
@@ -90,15 +98,15 @@ msgstr "Última atualização em"
 #. module: account_update_tax_tags
 #: model:ir.model.fields,field_description:account_update_tax_tags.field_account_update_tax_tags_wizard__date_from
 msgid "Starting from"
-msgstr "Começar a partir de"
+msgstr "A partir de"
 
 #. module: account_update_tax_tags
 #: model_terms:ir.ui.view,arch_db:account_update_tax_tags.view_account_update_tax_tags_wizard_form
 msgid ""
 "The date you chose is violating the tax lock date, do this at your own risk."
 msgstr ""
-"A data que você escolheu viola a data de travamento do imposto; faça isso "
-"por sua própria conta e risco."
+"A data selecionada ultrapassa a data de bloqueio dos impostos. Prossiga por "
+"sua conta e risco."
 
 #. module: account_update_tax_tags
 #: model_terms:ir.ui.view,arch_db:account_update_tax_tags.view_account_update_tax_tags_wizard_form
@@ -108,13 +116,14 @@ msgstr "Atualizar"
 #. module: account_update_tax_tags
 #: model:ir.model,name:account_update_tax_tags.model_account_update_tax_tags_wizard
 msgid "Update Tax Tags Wizard"
-msgstr "Assistente de atualização de marcadores fiscais"
+msgstr "Assistente de atualização das etiquetas de impostos"
 
 #. module: account_update_tax_tags
 #: model:ir.actions.act_window,name:account_update_tax_tags.action_open_wizard
 #: model_terms:ir.ui.view,arch_db:account_update_tax_tags.res_config_settings_view_form
 msgid "Update tax tags on existing Journal Entries"
-msgstr "Atualizar marcadores de impostos em lançamentos de diário existentes"
+msgstr ""
+"Atualizar as etiquetas de impostos nos lançamentos contabilísticos existentes"
 
 #. module: account_update_tax_tags
 #. odoo-python
@@ -123,8 +132,8 @@ msgid ""
 "Update with children taxes that are child of multiple parents is not "
 "supported."
 msgstr ""
-"Não há suporte para atualização com impostos dependentes que sejam "
-"dependentes de vários principais."
+"Não é possível atualizar impostos subordinados que dependam de vários "
+"impostos principais."
 
 #. module: account_update_tax_tags
 #: model_terms:ir.ui.view,arch_db:account_update_tax_tags.view_account_update_tax_tags_wizard_form
@@ -139,12 +148,12 @@ msgid ""
 "                    so that it matches with the current configuration of "
 "your taxes.<br/>"
 msgstr ""
-"A atualização de marcadores de impostos em lançamentos de diário manuais "
+"A atualização das etiquetas de impostos nos lançamentos contabilísticos "
 "existentes é uma ação <b>irreversível</b> que terá impacto\n"
-"                    seus relatórios.<br/>\n"
-"                    É altamente recomendável fazer backup da sua base de "
-"dados com antecedência.<br/>\n"
-"                    A atualização alterará os marcadores de impostos em seu "
-"histórico contábil, começando e incluindo a data selecionada,\n"
-"                    para que corresponda à configuração atual de seus "
+" nos seus relatórios.<br/>\n"
+"                    Recomenda-se vivamente que faça uma cópia de segurança "
+"da sua base de dados antes de continuar.<br/>\n"
+"                    A atualização irá alterar as etiquetas de impostos no "
+"histórico contabilístico, a partir da data selecionada,\n"
+" inclusive, de modo a corresponderem à configuração atual dos seus "
 "impostos.<br/>"

@@ -16,7 +16,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-11-11 09:33+0000\n"
+"PO-Revision-Date: 2026-11-26 08:23+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/"
 "mass_mailing/ja/>\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mass_mailing
 #. odoo-python
@@ -121,7 +121,7 @@ msgstr "% ブラックリスト"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
 msgid "% Bounce"
-msgstr "% バウンス"
+msgstr "% 不達"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_form
@@ -455,8 +455,7 @@ msgid ""
 "                                    <span class=\"text-muted\">Bounce</span>"
 msgstr ""
 "<br/>\n"
-"                                    <span class=\"text-muted\">バウンス</"
-"span>"
+"                                    <span class=\"text-muted\">不達</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_kanban
@@ -1548,12 +1547,12 @@ msgstr "下"
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_subscription__message_bounce
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_bounce
 msgid "Bounce"
-msgstr "バウンス"
+msgstr "不達"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_list_view_tree
 msgid "Bounce (%)"
-msgstr "バウンス (%)"
+msgstr "不達 (%)"
 
 #. module: mass_mailing
 #. odoo-python
@@ -1562,8 +1561,8 @@ msgid ""
 "Bounce happens when a mailing cannot be delivered (fake address, server "
 "issues, ...). Check each record to see what went wrong."
 msgstr ""
-"バウンスは、メールが配信できなかった場合に発生します（偽のアドレス、サーバの"
-"問題など）。各レコードをチェックして、何が問題だったのかを確認しましょう。"
+"不達は、メールが配信できなかった場合に発生します（偽のアドレス、サーバの問題"
+"など）。各レコードをチェックして、何が問題だったのかを確認しましょう。"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_mailing__bounced
@@ -2128,7 +2127,7 @@ msgstr "URLを取得できませんでした: %s"
 #: model:ir.model.fields,help:mass_mailing.field_mailing_contact__message_bounce
 #: model:ir.model.fields,help:mass_mailing.field_mailing_subscription__message_bounce
 msgid "Counter of the number of bounced emails for this contact"
-msgstr "この連絡先に反響のあった電子メールの数のカウンター"
+msgstr "この連絡先の不達Eメール数のカウンター"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_mailing_contact__country_id
@@ -4545,7 +4544,7 @@ msgstr "メーリングデータがまだありません!"
 #. odoo-python
 #: code:addons/mass_mailing/models/mailing_trace.py:0
 msgid "No Recipient address bounced yet!"
-msgstr ""
+msgstr "メッセージが不達の受信アドレスはまだありません!"
 
 #. module: mass_mailing
 #. odoo-python
@@ -6560,8 +6559,7 @@ msgstr ""
 msgid ""
 "This email has been automatically added in blocklist because of too much "
 "bounced."
-msgstr ""
-"このEメールはバウンスが多すぎるため、自動的にブロックリストに追加されました。"
+msgstr "このEメールは不達が多すぎるため、自動的にブロックリストに追加されました。"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_subscription_view_form
@@ -6716,7 +6714,7 @@ msgstr "合計<br/>連絡先"
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "Total Bounces"
-msgstr "バウンス合計"
+msgstr "不達合計"
 
 #. module: mass_mailing
 #: model:ir.model.constraint,message:mass_mailing.constraint_mailing_trace_check_res_id_is_set
@@ -6939,8 +6937,8 @@ msgid ""
 "replies, clicks, bounces..."
 msgstr ""
 "このメニューを使用して、メール配信の結果を追跡します。<br>\n"
-"                    ここから、返信率、クリック率、バウンス率...を把握すること"
-"ができます。"
+"                    ここから、返信率、クリック率、不達率...を把握することがで"
+"きます。"
 
 #. module: mass_mailing
 #. odoo-javascript

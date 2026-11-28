@@ -41,7 +41,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-10-16 10:03+0000\n"
+"PO-Revision-Date: 2026-11-26 10:08+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/project/"
 "pl/>\n"
@@ -52,7 +52,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__rating_count
@@ -671,7 +671,7 @@ msgstr "<span class=\"o_stat_text\">Kamienie milowe</span>"
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
 #: model_terms:ir.ui.view,arch_db:project.view_task_form2
 msgid "<span class=\"o_stat_text\">Parent Task</span>"
-msgstr "<span class=\"o_stat_text\">Zadanie rodzica</span>"
+msgstr "<span class=\"o_stat_text\">Zadanie nadrzędne</span>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -807,12 +807,12 @@ msgstr "Akceptuj wiadomości od"
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_share_collaborator_wizard__access_mode
 msgid "Access"
-msgstr ""
+msgstr "Uzyskaj dostęp"
 
 #. module: project
 #: model:ir.model,name:project.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupy dostępu"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_collaborator__access_mode
@@ -856,7 +856,7 @@ msgstr "Aktywności"
 #. module: project
 #: model:ir.model,name:project.model_mail_activity
 msgid "Activity"
-msgstr ""
+msgstr "Aktywność"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__activity_exception_decoration
@@ -912,7 +912,7 @@ msgstr "Typ aktywności"
 #. odoo-javascript
 #: code:addons/project/static/src/components/subtask_kanban_list/subtask_kanban_create/subtask_kanban_create.xml:0
 msgid "Add"
-msgstr ""
+msgstr "Dodaj"
 
 #. module: project
 #. odoo-javascript
@@ -1117,7 +1117,7 @@ msgstr "Konto analityczne"
 #. module: project
 #: model:ir.model,name:project.model_account_analytic_line
 msgid "Analytic Line"
-msgstr ""
+msgstr "Wiersz analityczny"
 
 #. module: project
 #: model_terms:ir.actions.act_window,help:project.action_project_task_burndown_chart_report
@@ -3934,6 +3934,92 @@ msgid ""
 "accurate reports on your team's performance.\n"
 "\n"
 msgstr ""
+"Zarządzanie projektami\n"
+"------------------\n"
+"\n"
+"### Nieskończona elastyczność. Niezwykle łatwy w użyciu.\n"
+"\n"
+"\n"
+"Współpraca i<a href=\"https://www.odoo.com/app/project\"> otwartoźródłowe "
+"zarządzanie projektami Odoo</a> w czasie rzeczywistym\n"
+"pomaga zespołowi wykonywać pracę. Śledź wszystko, od ogólnego obrazu\n"
+"po najdrobniejsze szczegóły, od umowy z klientem po rozliczenia.\n"
+"\n"
+"Zaprojektowany tak, aby pasował do Twojego własnego procesu\n"
+"--------------------------------\n"
+"\n"
+"Organizuj projekty w oparciu o własne procesy. Pracuj nad zadaniami i "
+"sprawami za pomocą widoku\n"
+"kanban, planuj zadania za pomocą wykresu Gantta i kontroluj terminy w widoku "
+"kalendarza.\n"
+"w widoku kalendarza. Każdy projekt może mieć swoje własne etapy, pozwalając "
+"zespołom na\n"
+"zoptymalizować swoją pracę.\n"
+"\n"
+"Łatwy w użyciu\n"
+"-----------\n"
+"\n"
+"Zorganizuj się tak szybko, jak myślisz. Łatwy w użyciu interfejs nie wymaga "
+"czasu\n"
+"na naukę, a każda czynność jest natychmiastowa, więc nic nie stoi\n"
+"między Tobą a Twoim słodkim, produktywnym flow.\n"
+"\n"
+"Work Together\n"
+"-------------\n"
+"\n"
+"### Czaty w czasie rzeczywistym, udostępnianie dokumentów, integracja z "
+"pocztą e-mail\n"
+"\n"
+"Użyj czatu, aby komunikować się z zespołem lub klientami i udostępniać "
+"komentarze\n"
+"i dokumentami dotyczącymi zadań i spraw. Szybko integruj dyskusje dzięki "
+"integracji\n"
+"integracji z pocztą e-mail.\n"
+"\n"
+"Rozmawiaj z innymi użytkownikami lub klientami za pomocą funkcji czatu na "
+"żywo.\n"
+"\n"
+"Wspólne pisanie\n"
+"---------------------\n"
+"\n"
+"### Moc etherpada, wewnątrz Twoich zadań\n"
+"\n"
+"Wspólnie edytuj te same specyfikacje lub protokoły spotkań bezpośrednio w "
+"aplikacji.\n"
+"aplikacji. Zintegrowana funkcja etherpad umożliwia kilku osobom\n"
+"pracować nad tymi samymi zadaniami w tym samym czasie.\n"
+"\n"
+"Jest to bardzo wydajne w przypadku spotkań scrumowych, protokołów ze spotkań "
+"lub złożonych specyfikacji.\n"
+"specyfikacji. Każdy użytkownik ma swój własny kolor i można odtworzyć cały "
+"proces tworzenia treści.\n"
+"tworzenia treści.\n"
+"\n"
+"Get Work Done\n"
+"-------------\n"
+"\n"
+"Otrzymuj powiadomienia o śledzonych wydarzeniach, aby być na bieżąco z tym, "
+"co Cię interesuje. Używaj\n"
+"natychmiastowych zielonych/czerwonych wskaźników wizualnych do przeglądania "
+"tego, co zostało zrobione i co\n"
+"wymaga Twojej uwagi.\n"
+"\n"
+"Arkusze czasu pracy, umowy i fakturowanie\n"
+"---------------------------------\n"
+"\n"
+"Projekty są automatycznie integrowane z umowami z klientami, umożliwiając\n"
+"fakturowanie w oparciu o czas i materiały oraz łatwe rejestrowanie kart "
+"czasu pracy.\n"
+"\n"
+"Śledzenie spraw\n"
+"------------\n"
+"\n"
+"Wyodrębnij problemy, które pojawiają się w projekcie, aby lepiej skupić się "
+"na ich rozwiązywaniu.\n"
+"na ich rozwiązywaniu. Zintegruj interakcję z klientem w każdej sprawie i "
+"uzyskaj\n"
+"dokładne raporty na temat wydajności zespołu.\n"
+"\n"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__user_id
@@ -6379,7 +6465,7 @@ msgstr "analityczny"
 #. odoo-javascript
 #: code:addons/project/static/src/xml/project_task_kanban_examples.xml:0
 msgid "and"
-msgstr ""
+msgstr "oraz"
 
 #. module: project
 #. odoo-javascript

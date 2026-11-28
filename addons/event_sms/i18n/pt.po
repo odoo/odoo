@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~15.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-11-10 10:07+0000\n"
+"PO-Revision-Date: 2026-11-25 13:54+0000\n"
 "Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "event_sms/pt/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: event_sms
 #: model:ir.model.fields,field_description:event_sms.field_event_mail__display_name
@@ -36,7 +36,7 @@ msgstr "Nome a apresentar"
 #. module: event_sms
 #: model:ir.model,name:event_sms.model_event_mail
 msgid "Event Automated Mailing"
-msgstr "Envio de Email Automático do Evento"
+msgstr "Envio automático de e-mails de eventos"
 
 #. module: event_sms
 #: model:sms.template,name:event_sms.sms_template_data_event_registration
@@ -59,7 +59,7 @@ msgstr "ID"
 #. module: event_sms
 #: model:ir.model,name:event_sms.model_event_type_mail
 msgid "Mail Scheduling on Event Category"
-msgstr "Agendamento de Emails em Categoria de Evento"
+msgstr "Agendamento de e-mails na categoria de eventos"
 
 #. module: event_sms
 #: model:sms.template,body:event_sms.sms_template_data_event_reminder
@@ -74,11 +74,20 @@ msgid ""
 "object.event_id._fields else 'Join us on %s/event/%i!' % "
 "(object.get_base_url(), object.event_id.id) }}"
 msgstr ""
+"Pronto para \"{{ object.event_id.name }}\"{{ object.event_date_range }}?\n"
+"{{ 'It starts at %s' % format_time(time=object.event_begin_date, "
+"tz=object.event_id.date_tz, time_format='short', "
+"lang_code=object.partner_id.lang) + (', at %s' % "
+"object.event_id.contact_address_inline if "
+"object.event_id.contact_address_inline else '') + '.\\n"
+"See you there!' if object.event_id.contact_address_inline or "
+"'website_published' not in object.event_id._fields else 'Join us on %s/event/"
+"%i!' % (object.get_base_url(), object.event_id.id) }}"
 
 #. module: event_sms
 #: model:ir.model,name:event_sms.model_event_mail_registration
 msgid "Registration Mail Scheduler"
-msgstr "Agendador de e-mail de inscrição"
+msgstr "Agendador de e-mails de inscrição"
 
 #. module: event_sms
 #. odoo-javascript
@@ -98,12 +107,12 @@ msgstr "Modelos de SMS"
 #. module: event_sms
 #: model:ir.module.module,shortdesc:base.module_event_sms
 msgid "SMS on Events"
-msgstr ""
+msgstr "SMS em Eventos"
 
 #. module: event_sms
 #: model:ir.module.module,description:base.module_event_sms
 msgid "Schedule SMS in event management"
-msgstr ""
+msgstr "Agendar SMS na gestão de eventos"
 
 #. module: event_sms
 #: model:ir.model.fields,field_description:event_sms.field_event_mail__notification_type
@@ -125,5 +134,5 @@ msgid ""
 "{{ object.event_id.name }} event."
 msgstr ""
 "{{ object.event_id.organizer_id.name or object.event_id.company_id.name or "
-"user.env.company.name }}: Confirmamos a sua participação no evento "
-"{{ object.event_id.name }}."
+"user.env.company.name }}: Temos o prazer de confirmar a sua inscrição no "
+"evento {{ object.event_id.name }}."

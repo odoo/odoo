@@ -11,13 +11,14 @@
 # "Tiffany Chang (tic)" <tic@odoo.com>, 2025.
 # Cristina Paniagua Ramiro <crpan@odoo.com>, 2026.
 # OpenAI <noreply-mt-openai@weblate.org>, 2026.
+# Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-19 09:22+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"PO-Revision-Date: 2026-11-27 12:33+0000\n"
+"Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "hr_presence/pt/>\n"
 "Language: pt\n"
@@ -42,6 +43,17 @@ msgid ""
 "\n"
 "Allows to contact directly the employee in case of unjustified absence.\n"
 msgstr ""
+"\n"
+"Controle a presença dos colaboradores\n"
+"==========================\n"
+"\n"
+"Com base em:\n"
+"    * O endereço IP\n"
+"    * A sessão do utilizador\n"
+"    * Os e-mails enviados\n"
+"\n"
+"Permite contactar diretamente o colaborador em caso de ausência "
+"injustificada.\n"
 
 #. module: hr_presence
 #: model:mail.template,body_html:hr_presence.mail_template_presence
@@ -61,6 +73,20 @@ msgid ""
 "                </div>\n"
 "            "
 msgstr ""
+"<div>\n"
+"                    Caro(a) <t t-out=\"object.name or ''\">Abigail Peterson</"
+"t>,<br><br>\n"
+"Esperamos que se encontre bem. Verificámos que não se encontra atualmente no "
+"local de trabalho e que não existe qualquer registo de um pedido de ausência "
+"da sua parte. Se esta ausência se dever a um lapso da nossa parte, "
+"apresentamos as nossas sinceras desculpas por qualquer mal-entendido.\n"
+"Pedimos que tome as medidas necessárias para regularizar esta ausência não "
+"planeada. Se tiver alguma dúvida ou precisar de ajuda, não hesite em "
+"contactar o seu gestor ou o departamento de Recursos Humanos logo que "
+"possível.\n"
+"Agradecemos a sua atenção e resposta a este assunto.\n"
+"                    <br>Com os melhores cumprimentos,<br><br>\n"
+"                </div>"
 
 #. module: hr_presence
 #: model_terms:ir.ui.view,arch_db:hr_presence.hr_employee_view_search
@@ -75,12 +101,12 @@ msgstr "Empresa"
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_config_settings
 msgid "Config Settings"
-msgstr ""
+msgstr "Definições"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_time_off
 msgid "Create a Time Off"
-msgstr ""
+msgstr "Criar uma ausência"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__display_name
@@ -106,12 +132,12 @@ msgstr "Colaborador"
 #. module: hr_presence
 #: model:ir.module.module,shortdesc:base.module_hr_presence
 msgid "Employee Presence Control"
-msgstr ""
+msgstr "Controlo de presença dos colaboradores"
 
 #. module: hr_presence
 #: model:sms.template,name:hr_presence.sms_template_data_hr_presence
 msgid "Employee: Presence Reminder"
-msgstr "Funcionário: Lembrete de presença"
+msgstr "Colaborador: lembrete de presença"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.ir_cron_presence_control_ir_actions_server
@@ -121,7 +147,7 @@ msgstr "Presença – RH: cron"
 #. module: hr_presence
 #: model:mail.template,name:hr_presence.mail_template_presence
 msgid "HR: Employee Absence email"
-msgstr "RH: E-mail de ausência do funcionário"
+msgstr "RH: e-mail de ausência do colaborador"
 
 #. module: hr_presence
 #: model:sms.template,body:hr_presence.sms_template_data_hr_presence
@@ -130,11 +156,15 @@ msgid ""
 "an oversight from us, we apologize. Please contact your manager or HR ASAP. "
 "Thanks"
 msgstr ""
+"Olá, verificámos que não se encontra no local de trabalho e que não foi "
+"apresentado qualquer pedido de ausência. Se se tratar de um lapso da nossa "
+"parte, pedimos desculpa. Contacte o seu gestor ou o departamento de Recursos "
+"Humanos assim que possível. Obrigado"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_res_company__hr_presence_last_compute_date
 msgid "Hr Presence Last Compute Date"
-msgstr "Data de registro da última presença"
+msgstr "Data do último cálculo da presença"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__id
@@ -155,13 +185,13 @@ msgstr "Endereço IP"
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__ip_connected
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__ip_connected
 msgid "Ip Connected"
-msgstr "IP conectado"
+msgstr "IP ligado"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee_public__manually_set_presence
 msgid "Manually Set Presence"
-msgstr ""
+msgstr "Definir presença manualmente"
 
 #. module: hr_presence
 #: model:ir.model.fields,field_description:hr_presence.field_hr_employee__manually_set_present
@@ -173,19 +203,19 @@ msgstr "Definir presença manualmente"
 #. odoo-javascript
 #: code:addons/hr_presence/static/src/presence_cog_menu/presence_cog_menu.xml:0
 msgid "Presence Control"
-msgstr ""
+msgstr "Controlo de presença"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_hr_employee_public
 msgid "Public Employee"
-msgstr ""
+msgstr "Funcionário público"
 
 #. module: hr_presence
 #. odoo-python
 #: code:addons/hr_presence/models/hr_employee.py:0
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_sms
 msgid "Send SMS"
-msgstr ""
+msgstr "Enviar SMS"
 
 #. module: hr_presence
 #: model:mail.template,description:hr_presence.mail_template_presence
@@ -193,18 +223,18 @@ msgid ""
 "Sent manually in presence module when an employee wasn't working despite not "
 "being off"
 msgstr ""
-"Enviar manualmente no módulo de controle de presença quando um funcionário "
-"não estiver trabalhando apesar de não estar de folga"
+"Enviado manualmente no módulo de presenças quando um colaborador não está a "
+"trabalhar, apesar de não estar ausente"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_absent
 msgid "Set Absent"
-msgstr ""
+msgstr "Definir como ausente"
 
 #. module: hr_presence
 #: model:ir.actions.server,name:hr_presence.action_hr_employee_presence_present
 msgid "Set Present"
-msgstr ""
+msgstr "Definir como presente"
 
 #. module: hr_presence
 #: model:mail.template,subject:hr_presence.mail_template_presence
@@ -215,12 +245,12 @@ msgstr "Ausência inesperada"
 #. odoo-python
 #: code:addons/hr_presence/models/hr_employee.py:0
 msgid "Unplanned Absence"
-msgstr ""
+msgstr "Ausência não planeada"
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_res_users_log
 msgid "Users Log"
-msgstr "Log de Utilizadores"
+msgstr "Registo de utilizadores"
 
 #. module: hr_presence
 #. odoo-python
@@ -235,19 +265,27 @@ msgid ""
 "your manager or the HR department at your earliest convenience.\n"
 "Thank you for your prompt attention to this matter."
 msgstr ""
+"Esperamos que se encontre bem. Verificámos que não se encontra atualmente no "
+"local de trabalho e que não existe qualquer registo de um pedido de ausência "
+"da sua parte. Se esta ausência se dever a um lapso da nossa parte, "
+"apresentamos as nossas sinceras desculpas por qualquer mal-entendido.\n"
+"Pedimos que tome as medidas necessárias para regularizar esta ausência não "
+"planeada. Se tiver alguma dúvida ou precisar de ajuda, não hesite em "
+"contactar o seu gestor ou o departamento de Recursos Humanos logo que "
+"possível.\n"
+"Agradecemos a sua atenção e resposta a este assunto."
 
 #. module: hr_presence
 #. odoo-python
 #: code:addons/hr_presence/models/hr_employee.py:0
 msgid "You don't have the right to do this. Please contact an Administrator."
 msgstr ""
-"Você não tem permissão para fazer isso. Entre em contato com um "
-"administrador."
+"Não tem autorização para efetuar esta operação. Contacte um administrador."
 
 #. module: hr_presence
 #: model:ir.model,name:hr_presence.model_ir_websocket
 msgid "websocket message handling"
-msgstr "Tratamento de mensagens via WebSocket"
+msgstr "Gestão de mensagens via WebSocket"
 
 #~ msgid ""
 #~ "<div>\n"

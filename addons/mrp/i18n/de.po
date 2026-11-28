@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-02 14:17+0000\n"
+"PO-Revision-Date: 2026-11-27 07:31+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/mrp/de/>\n"
 "Language: de\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__state
@@ -429,7 +429,7 @@ msgstr "<span class=\"o_stat_text\">Vorgang hinzufügen</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Backorders</span>"
-msgstr "<span class=\"o_stat_text\">Lieferrückstände</span>"
+msgstr "<span class=\"o_stat_text\">Fertigungsrückstände</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -1281,13 +1281,13 @@ msgstr "Rückstandsbestätigungszeilen"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Backorder MO"
-msgstr "Lieferrückstand bei Fertigungsauftrag"
+msgstr "Fertigungsauftrag für Rückstand"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Backorder MO's"
-msgstr "Lieferrückstand bei Fertigungsaufträgen"
+msgstr "Fertigungsaufträge für Rückstand"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__backorder_sequence
@@ -1299,7 +1299,7 @@ msgstr "Rückstandsreihenfolge"
 msgid "Backorder sequence, if equals to 0 means there is not related backorder"
 msgstr ""
 "Rückstandsreihenfolge, wenn gleich 0 bedeutet dies, dass es keinen "
-"Lieferrückstand gibt"
+"Fertigungsrückstand gibt"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__barcode
@@ -1994,12 +1994,12 @@ msgstr "Anzahl generierter Fertigungsaufträge"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_backorder_count
 msgid "Count of linked backorder"
-msgstr "Anzahl verbundener Lieferrückstände"
+msgstr "Anzahl verbundener Fertigungsrückstände"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__backorder_count
 msgid "Count of linked backorders"
-msgstr "Anzahl verbundener Lieferrückstände"
+msgstr "Anzahl verbundener Fertigungsrückstände"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__serial_numbers_count
@@ -2009,7 +2009,7 @@ msgstr "Anzahl Seriennummern"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Create Backorder"
-msgstr "Lieferrückstand erstellen"
+msgstr "Fertigungsrückstand erstellen"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__use_create_components_lots
@@ -2020,7 +2020,7 @@ msgstr "Neue Los-/Seriennummern für Komponenten erstellen"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Create a Backorder"
-msgstr "Einen Lieferrückstand erstellen"
+msgstr "Fertigungsrückstand erstellen"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
@@ -2028,10 +2028,10 @@ msgid ""
 "Create a backorder if you expect to process the remaining products later. Do "
 "not create a backorder if you will not process the remaining products."
 msgstr ""
-"Legen Sie einen Lieferrückstand an, wenn Sie davon ausgehen, dass Sie die "
-"verbleibenden Produkte später verarbeiten werden. Legen Sie keinen "
-"Lieferrückstand an, wenn Sie die verbleibenden Produkte nicht verarbeiten "
-"werden."
+"Legen Sie einen Fertigungsrückstand an, wenn Sie davon ausgehen, dass Sie "
+"die verbleibenden Produkte später verarbeiten werden. Legen Sie keinen "
+"Fertigungsrückstand an, wenn Sie die verbleibenden Produkte nicht "
+"verarbeiten werden."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_action
@@ -3563,7 +3563,7 @@ msgstr "Los-/Seriennummern"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__mrp_production_backorder_id
 msgid "MO Backorder"
-msgstr "Lieferrückstand bei Fertigungsauftrag"
+msgstr "Fertigungsrückstand bei Fertigungsauftrag"
 
 #. module: mrp
 #. odoo-javascript
@@ -5903,7 +5903,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__show_backorder_lines
 msgid "Show backorder lines"
-msgstr "Lieferrückstandposten anzeigen"
+msgstr "Fertigunfsrückstandposten anzeigen"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__leave_id
@@ -6282,7 +6282,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The backorder %s has been created."
-msgstr "Der Lieferrückstand %s wurde erstellt."
+msgstr "Der Fertigungsrückstand %s wurde erstellt."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_barcode_company_uniq
@@ -6409,7 +6409,7 @@ msgstr "Die produzierte Menge muss ein positiver Wert sein."
 msgid "The quantity to produce in this workorder in the backorders chain."
 msgstr ""
 "Die zu produzierende Menge in diesem Arbeitsauftrag in der Kette der "
-"Lieferrückstände."
+"Fertigungsrückstände."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_bom_qty_positive
@@ -6684,7 +6684,7 @@ msgstr "Bis"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__to_backorder
 msgid "To Backorder"
-msgstr "Zum Lieferrückstand"
+msgstr "Zum Fertigungsrückstand"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__state__to_close

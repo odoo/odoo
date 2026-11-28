@@ -24,7 +24,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
 "PO-Revision-Date: 2026-08-31 15:57+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Slovak <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -202,16 +202,6 @@ msgid ""
 msgstr ""
 "%(attachment_name)s (oddelený používateľom %(user)s dňa %(date)s)%"
 "(attachment_extension)s"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-#, fuzzy
-msgid ""
-"%(auto_post_name)s auto-posting enabled. Next accounting date: %(move_date)s."
-msgstr ""
-"%(auto_post_name)s - automatické zaúčtovanie povolené. Nasledujúci dátum "
-"zaúčtovanie: %(move_date)s."
 
 #. module: account
 #. odoo-python
@@ -3963,6 +3953,7 @@ msgstr "Archivovať"
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_form
+#: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_form
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_search
@@ -4180,6 +4171,14 @@ msgid ""
 msgstr ""
 "Automatické zaúčtovanie bolo na tejto faktúre deaktivované, pretože bola "
 "zistená možná duplicita."
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/account_move.py:0
+msgid ""
+"Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
+"(move_date)s."
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -7520,10 +7519,24 @@ msgid "Default Purchase Tax"
 msgstr "Predvolená nákupná daň"
 
 #. module: account
+#. odoo-python
+#: code:addons/account/models/account_tax.py:0
+#: code:addons/account/models/company.py:0
+msgid "Default Purchase Tax must be a tax with 'Purchases' type."
+msgstr ""
+
+#. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
 #: model:ir.model.fields,field_description:account.field_res_config_settings__sale_tax_id
 msgid "Default Sale Tax"
 msgstr "Predvolená daň predaja"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/account_tax.py:0
+#: code:addons/account/models/company.py:0
+msgid "Default Sale Tax must be a tax with 'Sales' type."
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -17618,6 +17631,11 @@ msgid "Sanitized Account Number"
 msgstr "Vylepšené číslo účtu"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
+msgid "Sanitized Bank Account Number"
+msgstr ""
+
+#. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
 #: model_terms:ir.ui.view,arch_db:account.res_company_view_form_terms
 msgid "Save"
@@ -20670,9 +20688,8 @@ msgstr "Model párovania bude dostupný pre vybrané účtovné denníky."
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
-#, fuzzy
-msgid "The recurrence will end on %s (included)."
-msgstr "Opakovanie sa skončí %s (vrátane)."
+msgid "The recurrence will end on %(date)s (included)."
+msgstr ""
 
 #. module: account
 #. odoo-python
@@ -21418,13 +21435,10 @@ msgstr "Tento pohyb je nakonfigurovaný na automatické zverejňovanie %(date)s"
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
-#, fuzzy
 msgid ""
-"This move is configured to be posted automatically at the accounting date: "
-"%s."
+"This move is configured to be posted automatically at the accounting date: %"
+"(date)s."
 msgstr ""
-"Tento záznam je nastavený tak, aby bol automaticky zaúčtovaný v deň "
-"účtovania: %s."
 
 #. module: account
 #. odoo-python
@@ -24693,6 +24707,26 @@ msgid ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref "
 "{{ object.name or 'n/a' }})"
 msgstr ""
+
+#, fuzzy
+#~ msgid ""
+#~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"
+#~ "(move_date)s."
+#~ msgstr ""
+#~ "%(auto_post_name)s - automatické zaúčtovanie povolené. Nasledujúci dátum "
+#~ "zaúčtovanie: %(move_date)s."
+
+#, fuzzy
+#~ msgid "The recurrence will end on %s (included)."
+#~ msgstr "Opakovanie sa skončí %s (vrátane)."
+
+#, fuzzy
+#~ msgid ""
+#~ "This move is configured to be posted automatically at the accounting "
+#~ "date: %s."
+#~ msgstr ""
+#~ "Tento záznam je nastavený tak, aby bol automaticky zaúčtovaný v deň "
+#~ "účtovania: %s."
 
 #, fuzzy
 #~ msgid ""
