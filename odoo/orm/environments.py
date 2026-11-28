@@ -388,7 +388,8 @@ class Environment(Mapping[str, "BaseModel"]):
             if not fields_:
                 break
             for field in fields_:
-                self[field.model_name]._recompute_field(field)
+                if ids := self.transaction.tocompute.get(field):
+                    field.recompute(self[field.model_name].browse(id_ for id_ in ids if id_))
         else:
             _logger.warning("Too many iterations for recomputing fields!")
 
@@ -452,9 +453,9 @@ class Environment(Mapping[str, "BaseModel"]):
         return self.transaction.tocompute.keys()
 
     def records_to_compute(self, field: Field) -> BaseModel:
-        """ Return the records to compute for ``field``. """
+        """ Return the records to compute for ``field``, only the real ones. """
         ids = self.transaction.tocompute.get(field, ())
-        return self[field.model_name].browse(ids)
+        return self[field.model_name].browse(id_ for id_ in ids if id_)
 
     def is_to_compute(self, field: Field, record: BaseModel) -> bool:
         """ Return whether ``field`` must be computed on ``record``. """
