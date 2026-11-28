@@ -221,6 +221,8 @@ class AccountTestInvoicingCommon(ProductCommon):
     def change_company_country(cls, company, country):
         company.country_id = country
         company.account_fiscal_country_id = country
+        # not mark_to_compute(): only refresh the country, without recomputing
+        # dependent fields like the tax group of the taxes
         for model in ('account.tax', 'account.tax.group'):
             cls.env.add_to_compute(
                 cls.env[model]._fields['country_id'],
