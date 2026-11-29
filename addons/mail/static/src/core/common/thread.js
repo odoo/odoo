@@ -116,25 +116,23 @@ export class Thread extends Component {
          * scrollable (in other cases).
          */
         this.scrollableRef = computed(() => this.props.scrollRef?.() ?? this.rootRef());
-        this.loadOlderState = useVisible(
-            this.loadOlderRef,
-            async () => {
-                await this.scroll.waitForIdle();
-                if (
-                    (await this.loadOlderState.readVisibility()) &&
-                    this.shouldTriggerLoadOnVisible
-                ) {
-                    this.props.thread.fetchMoreMessages();
-                }
-            },
-            { ready: false }
-        );
-        const loadNewerIfVisible = async () => {
+        const loadIfVisible = async (visibleState, epoch) => {
             await this.scroll.waitForIdle();
-            if ((await this.loadNewerState.readVisibility()) && this.shouldTriggerLoadOnVisible) {
-                this.props.thread.fetchMoreMessages({ epoch: LIST_LOADER_EPOCH.NEWER });
+            const isVisible = await visibleState.readVisibility();
+            if (isVisible && !this.scroll.isApplied()) {
+                await this.scroll.waitForApply();
+                loadIfVisible(visibleState, epoch);
+            } else if (isVisible && this.shouldTriggerLoadOnVisible) {
+                this.props.thread.fetchMoreMessages({ epoch });
             }
         };
+        this.loadOlderState = useVisible(
+            this.loadOlderRef,
+            () => loadIfVisible(this.loadOlderState, LIST_LOADER_EPOCH.OLDER),
+            { ready: false }
+        );
+        const loadNewerIfVisible = () =>
+            loadIfVisible(this.loadNewerState, LIST_LOADER_EPOCH.NEWER);
         this.loadNewerState = useVisible(this.present, loadNewerIfVisible, { ready: false });
         this.messageSelection = useMessageSelection();
         this.presentThresholdState = useVisible(this.presentThresholdRef, () =>
