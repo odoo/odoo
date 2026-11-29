@@ -22,8 +22,10 @@ import {
 import { mail_store } from "@mail/../tests/mock_server/mail_mock_server";
 import { Store } from "@mail/../tests/mock_server/store";
 
+import { Message as MessageComponent } from "@mail/core/common/message";
 import { Message } from "@mail/core/common/message_model";
 import { Thread } from "@mail/core/common/thread";
+import { Thread as ThreadModel } from "@mail/core/common/thread_model";
 import { ScrollManager } from "@mail/utils/common/scroll";
 import { UseForwardRefsToParent } from "@mail/utils/common/hooks";
 
@@ -32,13 +34,16 @@ import {
     advanceFrame,
     advanceTime,
     animationFrame,
+    manuallyDispatchProgrammaticEvent,
     press,
     queryFirst,
     queryOne,
     waitFor,
     waitForNone,
+    waitUntil,
 } from "@odoo/hoot-dom";
 import { mockDate, tick } from "@odoo/hoot-mock";
+import { onWillStart } from "@odoo/owl";
 import {
     Command,
     contains,
@@ -173,6 +178,125 @@ test("load more messages from channel (auto-load on scroll)", async () => {
     await mailContains(".o-mail-Message:has(:text('30'))", {
         after: [".o-mail-Message:has(:text('29'))"],
     });
+});
+
+test("load more messages again only once the loaded ones are rendered", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "General",
+    });
+    const attachmentId = pyEnv["ir.attachment"].create({
+        mimetype: "image/png",
+        name: "test.png",
+    });
+    const messageIds = pyEnv["mail.message"].create(
+        range(90).map((i) => ({
+            attachment_ids: i === 89 ? [attachmentId] : [],
+            body: `message ${i}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        }))
+    );
+    const [selfMember] = pyEnv["discuss.channel.member"].search_read([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMember.id], {
+        new_message_separator: messageIds.at(-1) + 1,
+    });
+    let renderDeferred;
+    // Simulate a slow render of the loaded messages.
+    patch(MessageComponent.prototype, {
+        setup() {
+            super.setup();
+            onWillStart(() => renderDeferred?.promise);
+        },
+    });
+    listenStoreFetch("/discuss/channel/messages");
+    await start();
+    await openDiscuss(channelId);
+    await waitStoreFetch("/discuss/channel/messages");
+    await waitFor(".o-mail-Message:count(30)");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
+    renderDeferred = Promise.withResolvers();
+    await scroll(".o-mail-Thread", 0);
+    await waitStoreFetch("/discuss/channel/messages");
+    await waitFor(".o-mail-Message:count(30)");
+    await scroll(".o-mail-Thread", "bottom");
+    await scroll(".o-mail-Thread", 0);
+    await animationFrame();
+    await animationFrame();
+    await manuallyDispatchProgrammaticEvent(queryFirst(".o-mail-AttachmentImage"), "load");
+    await animationFrame();
+    await animationFrame();
+    renderDeferred.resolve();
+    await waitFor(".o-mail-Message:count(60)");
+    await isInViewportOf(".o-mail-Message:has(:text('message 60'))", ".o-mail-Thread");
+    await animationFrame();
+    await animationFrame();
+    expect.verifySteps([]);
+});
+
+test("load more messages once the loaded ones are rendered if still visible", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_type: "channel",
+        name: "General",
+    });
+    const messageIds = pyEnv["mail.message"].create(
+        range(6).map((i) => ({
+            body: `message ${i}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        }))
+    );
+    const [selfMember] = pyEnv["discuss.channel.member"].search_read([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMember.id], {
+        new_message_separator: messageIds.at(-1) + 1,
+    });
+    patch(ThreadModel.prototype, {
+        get initialFetchLimit() {
+            return 2;
+        },
+        get moreFetchLimit() {
+            return 2;
+        },
+    });
+    let thread;
+    patch(Thread.prototype, {
+        setup() {
+            super.setup();
+            thread = this;
+        },
+    });
+    const renderDeferred = Promise.withResolvers();
+    // Simulate a slow render of the loaded messages.
+    patch(MessageComponent.prototype, {
+        setup() {
+            super.setup();
+            onWillStart(() => this.props.message.id < messageIds[4] && renderDeferred.promise);
+        },
+    });
+    listenStoreFetch("/discuss/channel/messages");
+    await start();
+    await openDiscuss(channelId);
+    await waitStoreFetch(["/discuss/channel/messages", "/discuss/channel/messages"]);
+    await waitFor(".o-mail-Message:count(2)");
+    // Simulate "Load More" hidden then shown again while the loaded messages render.
+    queryOne(".o-mail-Thread").style.setProperty("display", "none", "important");
+    await waitUntil(() => thread.loadOlderState.isVisible === false);
+    queryOne(".o-mail-Thread").style.removeProperty("display");
+    await waitUntil(() => thread.loadOlderState.isVisible);
+    await animationFrame();
+    expect.verifySteps([]);
+    renderDeferred.resolve();
+    await waitFor(".o-mail-Message:count(4)");
+    await waitStoreFetch("/discuss/channel/messages");
+    await waitFor(".o-mail-Message:count(6)");
 });
 
 test("show message subject when subject is not the same as the thread name", async () => {
