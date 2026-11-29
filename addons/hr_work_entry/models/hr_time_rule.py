@@ -234,6 +234,17 @@ class HrTimeRule(models.Model):
         help="If set, only the selected types will be considered by this rule.",
     )
 
+    threshold_work_entry_type_ids = fields.Many2many(
+        'hr.work.entry.type',
+        'hr_time_rule_threshold_work_entry_type_rel',
+        string="Counted Absences",
+        domain="[('id', 'in', country_work_entry_type_ids)]",
+        help="The scheduled hours of the absences of these types (time off, public holidays) count toward the "
+             "fixed threshold of the period without being reclassified, e.g. the paid leave for the French weekly "
+             "overtime (Cass. soc. 10/09/2025). Not used by the rules based on a schedule, whose expected hours "
+             "already leave out the absences.",
+    )
+
     work_entry_type_id = fields.Many2one(
         'hr.work.entry.type',
         string="Set Excess to",
@@ -527,6 +538,49 @@ class HrTimeRule(models.Model):
             for emp, rid, _, _, period in items:
                 result['leave'][emp] |= _naivify(leave_batch.get(rid, [])) & period
 
+        return result
+
+    def _get_counted_absence_intervals(self, employees, start_dt, end_dt, work_intervals):
+        """Return the scheduled time of the absences counted toward the threshold, per employee.
+
+        The time off of the types ``threshold_work_entry_type_ids`` (without the public holidays they
+        cover) and the public holidays of these types, restricted to the schedule of the employee.
+        Nothing for the rules based on a schedule (``calendar_source``): their expected hours already
+        leave out the time off and the public holidays.
+
+        :param employees: ``hr.employee`` recordset
+        :param datetime start_dt: period start (only the date is used)
+        :param datetime end_dt: period end (only the date is used)
+        :param dict work_intervals: result of :meth:`_get_work_intervals` for the rule's schedule
+        :return: ``{employee: Intervals}`` of naive local datetimes
+        :rtype: dict
+        """
+        self.ensure_one()
+        result = defaultdict(Intervals)
+        types = self.sudo().threshold_work_entry_type_ids
+        if not types or self.calendar_source:
+            return result
+        version_periods_by_employee = employees.sudo()._get_version_periods(start_dt.date(), end_dt.date())
+        for emp, periods in version_periods_by_employee.items():
+            tz = ZoneInfo(emp.tz or 'UTC')
+            leaves = Intervals()
+            for p_start, p_stop, version in periods:
+                calendar = version.resource_calendar_id
+                if not calendar:
+                    continue
+                p_dt_start = datetime.combine(p_start, time.min, tzinfo=tz)
+                p_dt_end = datetime.combine(p_stop + timedelta(days=1), time.min, tzinfo=tz)
+                leave_batch = calendar._leave_intervals_batch(
+                    p_dt_start, p_dt_end, resources_per_tz={tz: emp.resource_id},
+                    domain=[('resource_id', '!=', False), ('work_entry_type_id', 'in', types.ids)],
+                )
+                leaves |= _naivify(leave_batch.get(emp.resource_id.id, []))
+            public_leave = work_intervals['public_leave'][emp]
+            counted_public_leave = Intervals([
+                (start, stop, leave) for start, stop, leave in public_leave
+                if leave.sudo().work_entry_type_id & types
+            ])
+            result[emp] = ((leaves - public_leave) | counted_public_leave) & work_intervals['schedule'][emp]
         return result
 
     def _dates_to_day_intervals(self, intervals):
@@ -950,12 +1004,14 @@ class HrTimeRule(models.Model):
             deficit_alloc[alloc_idx][4] = new_records[create_idx]
         return new_records, all_source_ids, excess_alloc, deficit_alloc
 
-    def _evaluate_period(self, start, stop, record_intervals, schedule):
+    def _evaluate_period(self, start, stop, record_intervals, schedule, counted_hours=0.0):
         """Compare the time worked in one period (day or week) with the rule's threshold.
 
         Expected hours: the schedule in the period if ``calendar_source`` is set, else
         ``expected_hours``. Worked hours: union of the source intervals minus their breaks
-        (prorated to the part of the source in the period).
+        (prorated to the part of the source in the period), plus ``counted_hours`` (absences
+        counted toward the threshold, see :meth:`_get_counted_absence_intervals`), which consume
+        the expected hours first and are never part of the excess.
 
         - ``exceed``: when the excess is above ``employer_tolerance``, the expected hours are
           consumed in chronological order and what remains is the excess, taken from the end of
@@ -968,6 +1024,7 @@ class HrTimeRule(models.Model):
         :param datetime stop: period end, naive local
         :param list record_intervals: ``(start, stop, source)`` tuples of the period
         :param Intervals schedule: schedule restricted to the rule window and the period
+        :param float counted_hours: hours of the absences counted toward the threshold
         :return: ``(excess_by_source, deficit_by_source)``, each ``{source: [(start, stop,
             rule)]}``; at most one of them is non-empty
         :rtype: tuple
@@ -1011,7 +1068,7 @@ class HrTimeRule(models.Model):
                 total_break += (iv_e - iv_s).total_seconds() / span_secs * break_hours
 
         effective_worked = sum_intervals(total_worked) - total_break
-        excess_amount = effective_worked - expected_duration
+        excess_amount = effective_worked + counted_hours - expected_duration
 
         if self.threshold_operator == 'less_than':
             deficit_amount = -excess_amount
@@ -1062,7 +1119,7 @@ class HrTimeRule(models.Model):
             return {}, {}
 
         excess_by_source = defaultdict(list)
-        remaining_expected = expected_duration
+        remaining_expected = max(expected_duration - counted_hours, 0.0)
         remaining_excess = excess_amount
         sorted_sources = sorted(
             intervals_by_source.keys(),
@@ -1172,6 +1229,7 @@ class HrTimeRule(models.Model):
             # explicit expected_hours > 0); false means any matching interval is implicitly
             # "excess" and we can skip _evaluate_period entirely for pp/alloc-only rules.
             uses_schedule = bool(rule.calendar_source or rule.expected_hours)
+            counted_by_emp = rule._get_counted_absence_intervals(employees, start_dt, end_dt, work_intervals)
 
             for employee in rule._get_applicable_employees(employees):
                 emp_pipeline = pipeline_by_emp[employee]
@@ -1231,7 +1289,10 @@ class HrTimeRule(models.Model):
                     if rule.calendar_source == 'employee' and not (period_window_iv - fully_flex):
                         continue
                     schedule_in_window = schedule & rule_window & period_window_iv
-                    ex, df = rule._evaluate_period(period_start, period_stop, period_items, schedule_in_window)
+                    counted_hours = sum_intervals(counted_by_emp[employee] & rule_window & period_window_iv)
+                    ex, df = rule._evaluate_period(
+                        period_start, period_stop, period_items, schedule_in_window, counted_hours=counted_hours,
+                    )
                     for source, items in df.items():
                         deficit[employee][source].extend(items)
                     for source, items in ex.items():

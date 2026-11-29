@@ -520,7 +520,10 @@
              Weekly overtime (C. trav. L3121-27, L3121-36): the hours worked
              beyond 35 hours a week are overtime at 25%, the overtime hours
              beyond the eighth of the week (from the 44th hour) at 50%. The
-             second rule splits the output of the first one.
+             second rule splits the output of the first one. The paid leave
+             of the week counts toward the 35 hours (Cass. soc. 10/09/2025
+             n° 23-14.455, directive 2003/88/EC art. 7); the public holidays
+             not worked can be added by a company agreement.
              ================================================================ -->
         <record id="hr_time_rule_l10n_fr_overtime_25" model="hr.time.rule">
             <field name="name">Weekly Overtime (Hours 36 to 43)</field>
@@ -531,6 +534,7 @@
             <field name="expected_hours">35.0</field>
             <field name="amount_rate">1.25</field>
             <field name="condition_work_entry_type_ids" eval="[(4, ref('hr_work_entry.fr_work_entry_type_attendance')), (4, ref('hr_work_entry.fr_work_entry_type_home_working'))]"/>
+            <field name="threshold_work_entry_type_ids" eval="[(4, ref('hr_work_entry.fr_work_entry_type_legal_leave'))]"/>
             <field name="work_entry_type_id" ref="hr_work_entry.fr_work_entry_type_overtime"/>
         </record>
         <record id="hr_time_rule_l10n_fr_overtime_50" model="hr.time.rule">
