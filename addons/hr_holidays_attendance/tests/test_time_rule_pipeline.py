@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import unittest
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
@@ -4519,3 +4519,47 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             wet=comp_type,
         )
         self.assertTrue(comp_leave.exists(), "1h leave from 0.125d allocation succeeds")
+
+    def test_counted_time_off_validated_after_the_week(self):
+        """A paid leave validated after the weekly overtime of its week was evaluated: the weekly rules
+        of that week are run again with the leave counted toward the 35 hours (French rules); refused
+        afterwards, the outputs of the week are flagged for review."""
+        rule_25 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_25')
+        rule_50 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_50')
+        legal_leave = self.env.ref('hr_work_entry.fr_work_entry_type_legal_leave')
+        legal_leave.write({'requires_allocation': False, 'leave_validation_type': 'hr'})
+        (rule_25 | rule_50).write({'active': True, 'employee_domain': '[]', 'country_id': False})
+        rule_25.condition_work_entry_type_ids |= self.env.company._get_default_attendance_work_entry_type()
+        monday = date(2026, 6, 8)
+
+        def overtime_hours():
+            outputs = self.env['hr.attendance'].search([
+                ('employee_id', '=', self.emp.id),
+                ('time_rule_id', '!=', False),
+                ('check_in', '>=', datetime.combine(monday, time.min)),
+                ('check_in', '<', datetime.combine(monday + timedelta(days=7), time.min)),
+            ])
+            hours = {}
+            for output in outputs:
+                hours[output.work_entry_type_id] = hours.get(output.work_entry_type_id, 0.0) + output.worked_hours
+            return (round(hours.get(rule_25.work_entry_type_id, 0.0), 2), round(hours.get(rule_50.work_entry_type_id, 0.0), 2))
+
+        # 9.5 hours a day from Tuesday to Friday (38 hours): 3 hours at 25%
+        self.env['hr.attendance'].create([{
+            'employee_id': self.emp.id,
+            'check_in': datetime.combine(monday + timedelta(days=day), time(8, 0)),
+            'check_out': datetime.combine(monday + timedelta(days=day), time(17, 30)),
+        } for day in range(1, 5)])
+        self.assertEqual(overtime_hours(), (3.0, 0.0))
+        # Paid leave on Monday validated afterwards: 38 + 8 = 46 hours -> 8 hours at 25% and 3 at 50%
+        leave = self._make_leave(datetime.combine(monday, time(8, 0)), datetime.combine(monday, time(17, 0)), state='confirm', wet=legal_leave)
+        leave.sudo().action_approve(check_state=False)
+        self.assertEqual(leave.state, 'validate')
+        self.assertEqual(overtime_hours(), (8.0, 3.0))
+        # Refused afterwards: the outputs already written are kept and flagged for review, like the outputs of a
+        # removed attendance
+        leave.sudo().action_refuse()
+        self.assertEqual(overtime_hours(), (8.0, 3.0))
+        outputs = self.env['hr.attendance'].search([('employee_id', '=', self.emp.id), ('time_rule_id', '!=', False)])
+        self.assertTrue(outputs)
+        self.assertTrue(all(outputs.mapped('source_stale')))
