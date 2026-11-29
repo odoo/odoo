@@ -1821,6 +1821,27 @@ class GroupsView(models.Model):
             new_context.pop('install_filename', None)  # don't set arch_fs for this computed view
             new_context['lang'] = None
             view.with_context(new_context).write({'arch': xml_content})
+            if not (self._context.get('install_filename') or self._context.get(MODULE_UNINSTALL_FLAG)):
+                self._update_user_groups_view_translations(view)
+
+    def _update_user_groups_view_translations(self, view):
+        """ Translate the headings of the generated user groups view. Writing
+            the arch in en_US only keeps the translations of the terms that
+            the previous arch already contained.
+        """
+        langs = [code for code, _name in self.env['res.lang'].get_installed() if code != 'en_US']
+        if not langs:
+            return
+        categories = self.env['ir.module.category'].with_context(lang=None).search([])
+        translations = {}
+        for lang in langs:
+            lang_env = self.with_context(lang=lang).env
+            terms = dict(zip(categories.mapped('name'), categories.with_env(lang_env).mapped('name')))
+            terms['User Type'] = lang_env._("User Type")
+            terms['Other'] = lang_env._("Other")
+            terms['Access Rights Mismatch'] = lang_env._("Access Rights Mismatch")
+            translations[lang] = {term: value for term, value in terms.items() if value != term}
+        view.update_field_translations('arch_db', translations)
 
     def get_application_groups(self, domain):
         """ Return the non-share groups that satisfy ``domain``. """

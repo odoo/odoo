@@ -10,6 +10,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.http import _request_stack
 from odoo.tests import Form, TransactionCase, new_test_user, tagged, HttpCase, users
 from odoo.tools import mute_logger
+from odoo.tools.translate import code_translations
 from odoo import Command
 
 
@@ -434,6 +435,33 @@ class TestUsers2(TransactionCase):
         with Form(my_user, view='base.view_users_form_simple_modif') as UserForm:
             UserForm.email = "foo@bar.com"
         self.assertEqual(my_user.email, "foo@bar.com")
+
+    def test_user_groups_view_headings_translated(self):
+        """ The headings of the access rights in the user form are shown in the
+        language of the user, also those added when the view is regenerated.
+        """
+        self.env['res.lang']._activate_lang('fr_FR')
+        other_fr = code_translations.get_python_translations('base', 'fr_FR').get('Other')
+        self.assertTrue(other_fr, "This test needs a French translation of 'Other'")
+
+        application = self.env['ir.module.category'].create({'name': 'Test Application'})
+        application.with_context(lang='fr_FR').name = 'Application de test'
+        category = self.env['ir.module.category'].create({
+            'name': 'Test Category',
+            'parent_id': application.id,
+        })
+        standalone = self.env['ir.module.category'].create({'name': 'Test Standalone'})
+        self.env['res.groups'].create([
+            {'name': 'Test User', 'category_id': category.id},
+            {'name': 'Test Standalone User', 'category_id': standalone.id},
+        ])
+
+        arch = self.env['res.users'].with_context(lang='fr_FR').get_view(
+            self.env.ref('base.view_users_form').id)['arch']
+        self.assertIn('string="Application de test"', arch)
+        self.assertIn(f'string="{other_fr}"', arch)
+        self.assertNotIn('string="Test Application"', arch)
+        self.assertNotIn('string="Other"', arch)
 
 
 @tagged('post_install', '-at_install', 'res_groups')
