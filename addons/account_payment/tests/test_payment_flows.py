@@ -3,7 +3,15 @@
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
+<<<<<<< 82f6b4675db56be3328e5450885d823023339017
 from odoo import Command, fields
+||||||| ce66dca9d4fe8fdc853e831ba2ec15836403bcca
+from odoo import Command
+=======
+from lxml import html
+
+from odoo import Command
+>>>>>>> 7b32b58be76cd4f89f0c6243bda9e15f69d5f39c
 from odoo.exceptions import AccessError
 from odoo.tests import tagged, JsonRpcException
 from odoo.tools import mute_logger
@@ -257,7 +265,179 @@ class TestFlows(AccountPaymentCommon, PaymentHttpCommon):
         invoice.invoice_payment_term_id = payment_term
         invoice.action_post()
 
+<<<<<<< 82f6b4675db56be3328e5450885d823023339017
         # Simulate the opening of the payment link wizard from the invoice QR code.
         link = invoice._get_portal_payment_link()
         self.assertIsNotNone(link, "A payment link should be generated for the invoice.")
         self.assertIn('amount=300.0', link)  # 30% of 1000 first installment
+||||||| ce66dca9d4fe8fdc853e831ba2ec15836403bcca
+        # Create a payment to partially pay the overdue invoice
+        payment = self.env['account.payment'].create({
+            'amount': invoice.amount_residual / 2,
+            'payment_type': 'inbound',
+            'partner_id': partner.id,
+            'partner_type': 'customer',
+            'invoice_ids': [invoice.id],
+        })
+        payment.action_post()
+        (payment.move_id.line_ids + invoice.line_ids).filtered(
+                lambda line: line.account_id == payment.destination_account_id
+                and not line.reconciled
+            ).reconcile()
+
+        self.assertEqual(invoice.payment_state, 'partial')
+
+        # Must be authenticated before making an http resqest
+        self.authenticate('TestUser', 'Odoo@123')
+        overdue_url = self._build_url('/my/invoices/overdue')
+        resp = self._make_http_get_request(overdue_url, {})
+
+        # Validate the response status code
+        self.assertEqual(resp.status_code, 200)
+
+        tx_context = self._get_payment_context(resp)
+
+        # Validate the transaction context amount and payment_reference
+        self.assertEqual(tx_context.get('amount'), invoice.amount_residual)
+        self.assertEqual(tx_context['payment_reference'], invoice.payment_reference)
+
+        # Prepare the transaction route values
+        tx_route_values = {
+            'provider_id': self.provider.id,
+            'payment_method_id': self.payment_method_id,
+            'token_id': None,
+            'amount': tx_context.get('amount'),
+            'flow': 'direct',
+            'tokenization_requested': False,
+            'landing_route': tx_context['landing_route'],
+            'payment_reference': tx_context['payment_reference'],
+        }
+        with mute_logger('odoo.addons.payment.models.payment_transaction'):
+            processing_values = self._get_processing_values(
+                tx_route=tx_context['transaction_route'], **tx_route_values
+            )
+        tx_sudo = self._get_tx(processing_values['reference'])
+        tx_sudo._set_done()
+
+        # Validate the transaction amount is equal to the invoice amount
+        self.assertEqual(tx_sudo.amount, invoice.amount_residual)
+
+        url = self._build_url('/payment/status/poll')
+        resp = self.make_jsonrpc_request(url, {})
+        self.assertTrue(tx_sudo.is_post_processed)
+
+        self.assertEqual(resp['state'], 'done')
+        self.assertTrue(invoice.payment_state == invoice._get_invoice_in_payment_state())
+=======
+        # Create a payment to partially pay the overdue invoice
+        payment = self.env['account.payment'].create({
+            'amount': invoice.amount_residual / 2,
+            'payment_type': 'inbound',
+            'partner_id': partner.id,
+            'partner_type': 'customer',
+            'invoice_ids': [invoice.id],
+        })
+        payment.action_post()
+        (payment.move_id.line_ids + invoice.line_ids).filtered(
+                lambda line: line.account_id == payment.destination_account_id
+                and not line.reconciled
+            ).reconcile()
+
+        self.assertEqual(invoice.payment_state, 'partial')
+
+        # Must be authenticated before making an http resqest
+        self.authenticate('TestUser', 'Odoo@123')
+        overdue_url = self._build_url('/my/invoices/overdue')
+        resp = self._make_http_get_request(overdue_url, {})
+
+        # Validate the response status code
+        self.assertEqual(resp.status_code, 200)
+
+        tx_context = self._get_payment_context(resp)
+
+        # Validate the transaction context amount and payment_reference
+        self.assertEqual(tx_context.get('amount'), invoice.amount_residual)
+        self.assertEqual(tx_context['payment_reference'], invoice.payment_reference)
+
+        # Prepare the transaction route values
+        tx_route_values = {
+            'provider_id': self.provider.id,
+            'payment_method_id': self.payment_method_id,
+            'token_id': None,
+            'amount': tx_context.get('amount'),
+            'flow': 'direct',
+            'tokenization_requested': False,
+            'landing_route': tx_context['landing_route'],
+            'payment_reference': tx_context['payment_reference'],
+        }
+        with mute_logger('odoo.addons.payment.models.payment_transaction'):
+            processing_values = self._get_processing_values(
+                tx_route=tx_context['transaction_route'], **tx_route_values
+            )
+        tx_sudo = self._get_tx(processing_values['reference'])
+        tx_sudo._set_done()
+
+        # Validate the transaction amount is equal to the invoice amount
+        self.assertEqual(tx_sudo.amount, invoice.amount_residual)
+
+        url = self._build_url('/payment/status/poll')
+        resp = self.make_jsonrpc_request(url, {})
+        self.assertTrue(tx_sudo.is_post_processed)
+
+        self.assertEqual(resp['state'], 'done')
+        self.assertTrue(invoice.payment_state == invoice._get_invoice_in_payment_state())
+
+    def _get_invoice_with_pending_transaction(self):
+        self.provider.pending_msg = '<p>Transfer the amount to our bank account</p>'
+        invoice = self._create_invoice_one_line(
+            price_unit=100.0, partner_id=self.partner, currency_id=self.currency, post=True,
+        )
+        self._create_transaction(
+            flow='redirect',
+            state='pending',
+            amount=invoice.amount_total,
+            invoice_ids=[Command.set(invoice.ids)],
+        )
+        return invoice
+
+    def _get_portal_payment_status_blocks(self, invoice):
+        """ Return the payment status blocks of the portal page of the invoice. """
+        invoice._portal_ensure_token()
+        url = self._build_url(f'/my/invoices/{invoice.id}')
+        response = self._make_http_get_request(url, {'access_token': invoice.access_token})
+        self.assertEqual(response.status_code, 200)
+        return html.fromstring(response.content).xpath(
+            "//div[contains(concat(' ', normalize-space(@class), ' '), ' o_account_payment_tx_status ')]"
+        )
+
+    def test_portal_invoice_shows_pending_transaction_message(self):
+        """ While a transaction of an unpaid invoice is pending, the customer sees the instructions
+        of the provider to finalize the payment. """
+        invoice = self._get_invoice_with_pending_transaction()
+        self.assertEqual(invoice.payment_state, 'not_paid')
+
+        blocks = self._get_portal_payment_status_blocks(invoice)
+
+        self.assertEqual(len(blocks), 1)
+        self.assertIn('Transfer the amount to our bank account', blocks[0].text_content())
+
+    def test_portal_invoice_hides_pending_transaction_message_once_paid(self):
+        """ An invoice paid by another payment no longer invites the customer to finalize a pending
+        transaction. """
+        invoice = self._get_invoice_with_pending_transaction()
+        self.env['account.payment.register'].with_context(
+            active_model='account.move', active_ids=invoice.ids,
+        ).create({})._create_payments()
+        self.assertTrue(invoice.currency_id.is_zero(invoice.amount_residual))
+
+        self.assertFalse(self._get_portal_payment_status_blocks(invoice))
+
+    def test_portal_invoice_hides_pending_transaction_message_when_not_posted(self):
+        """ An invoice that is no longer posted does not invite the customer to finalize a payment. """
+        invoice = self._get_invoice_with_pending_transaction()
+        invoice.button_draft()
+        invoice.button_cancel()
+        self.assertEqual(invoice.state, 'cancel')
+
+        self.assertFalse(self._get_portal_payment_status_blocks(invoice))
+>>>>>>> 7b32b58be76cd4f89f0c6243bda9e15f69d5f39c
