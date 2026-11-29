@@ -566,7 +566,8 @@ class TestTimeRulePipeline(TransactionCase):
         """The paid leave of the week counts toward the 35 hours of the French weekly overtime (Cass. soc.
         10/09/2025 n° 23-14.455) without being reclassified: 8 hours of paid leave on Monday and 38 hours worked
         from Tuesday to Friday give 11 overtime hours, 8 at 25% and 3 at 50% (3 hours at 25% if the leave did not
-        count). A public holiday inside the leave is not counted unless its type is added to the rule."""
+        count). A public holiday inside the leave (company-wide or given to the employee) is not counted unless its
+        type is added to the rule."""
         rule_25 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_25')
         rule_50 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_50')
         legal_leave = self.env.ref('hr_work_entry.fr_work_entry_type_legal_leave')
@@ -625,6 +626,18 @@ class TestTimeRulePipeline(TransactionCase):
         leave(date(2026, 6, 22), date(2026, 6, 23), legal_leave)
         leave(date(2026, 6, 22), date(2026, 6, 22), public_holiday, resource=False)
         self.assertEqual(overtime_hours(date(2026, 6, 22), range(2, 5), time(6, 0), time(18, 0)), (8.0, 9.0))
+        # An employee's own public holiday (e.g. the Alsace-Moselle holidays, given per employee) inside the paid leave
+        # is not counted either (29 June 2026: 36 + 8 = 44 hours -> 8 hours at 25% and 1 at 50%), unless its type is
+        # counted (6 July 2026: 52 hours -> 8 hours at 25% and 9 at 50%)
+        rule_25.threshold_work_entry_type_ids = legal_leave
+        leave(date(2026, 6, 29), date(2026, 6, 30), legal_leave)
+        leave(date(2026, 6, 29), date(2026, 6, 29), public_holiday)
+        self.assertEqual(overtime_hours(date(2026, 6, 29), range(2, 5), time(6, 0), time(18, 0)), (8.0, 1.0))
+        rule_25.threshold_work_entry_type_ids |= public_holiday
+        leave(date(2026, 7, 6), date(2026, 7, 7), legal_leave)
+        leave(date(2026, 7, 6), date(2026, 7, 6), public_holiday)
+        self.assertEqual(overtime_hours(date(2026, 7, 6), range(2, 5), time(6, 0), time(18, 0)), (8.0, 9.0))
+        rule_25.threshold_work_entry_type_ids = legal_leave
         # A rule based on the schedule already leaves the absences out of its expected hours: nothing counted twice
         self.rule.threshold_work_entry_type_ids = legal_leave
         work_intervals = self.rule._get_work_intervals(employee, datetime(2026, 6, 8), datetime(2026, 6, 14))

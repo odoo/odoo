@@ -543,8 +543,9 @@ class HrTimeRule(models.Model):
     def _get_counted_absence_intervals(self, employees, start_dt, end_dt, work_intervals):
         """Return the scheduled time of the absences counted toward the threshold, per employee.
 
-        The time off of the types ``threshold_work_entry_type_ids`` (without the public holidays they
-        cover) and the public holidays of these types, restricted to the schedule of the employee.
+        The time off of the types ``threshold_work_entry_type_ids`` (without the public holidays and
+        the employee's leaves of other types they cover) and the public holidays of these types,
+        restricted to the schedule of the employee.
         Nothing for the rules based on a schedule (``calendar_source``): their expected hours already
         leave out the time off and the public holidays.
 
@@ -564,6 +565,7 @@ class HrTimeRule(models.Model):
         for emp, periods in version_periods_by_employee.items():
             tz = ZoneInfo(emp.tz or 'UTC')
             leaves = Intervals()
+            other_leaves = Intervals()
             for p_start, p_stop, version in periods:
                 calendar = version.resource_calendar_id
                 if not calendar:
@@ -575,12 +577,19 @@ class HrTimeRule(models.Model):
                     domain=[('resource_id', '!=', False), ('work_entry_type_id', 'in', types.ids)],
                 )
                 leaves |= _naivify(leave_batch.get(emp.resource_id.id, []))
+                # the employee's own leaves of the other types (e.g. a local public holiday given to the
+                # employee) are not part of the counted time off they overlap
+                other_batch = calendar._leave_intervals_batch(
+                    p_dt_start, p_dt_end, resources_per_tz={tz: emp.resource_id},
+                    domain=[('resource_id', '!=', False), ('work_entry_type_id', 'not in', types.ids)],
+                )
+                other_leaves |= _naivify(other_batch.get(emp.resource_id.id, []))
             public_leave = work_intervals['public_leave'][emp]
             counted_public_leave = Intervals([
                 (start, stop, leave) for start, stop, leave in public_leave
                 if leave.sudo().work_entry_type_id & types
             ])
-            result[emp] = ((leaves - public_leave) | counted_public_leave) & work_intervals['schedule'][emp]
+            result[emp] = ((leaves - public_leave - other_leaves) | counted_public_leave) & work_intervals['schedule'][emp]
         return result
 
     def _dates_to_day_intervals(self, intervals):
