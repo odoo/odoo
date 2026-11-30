@@ -16,6 +16,9 @@ class TestExportPintAe(TestUblCiiCommon):
     @TestUblCiiCommon.setup_country('ae')
     def setUpClass(cls):
         super().setUpClass()
+        # Peppol's demo mode, whatever the database's: the partners are not looked up on the Peppol network
+        # when created, so the buyer is not on Peppol.
+        cls.env['ir.config_parameter'].set_param('account_peppol.edi.mode', 'demo')
 
         cls.company_data['company'].partner_id.write({
             'peppol_endpoint': '9900000097',
