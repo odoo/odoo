@@ -41,6 +41,14 @@
         > .o_renderer {
             flex: none;
 
+            /* On desktop, scroll the renderer instead of .o_content to keep */
+            /* the dashboard visible and avoid a double scroll. */
+            @media screen and (min-width: 768px), print and (min-width: 188mm) {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow: auto;
+            }
+
             &.o_sale_dashboard_nocontent {
                 position: relative;
                 flex: 1 1 0;
