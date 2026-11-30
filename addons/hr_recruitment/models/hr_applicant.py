@@ -680,9 +680,11 @@ class HrApplicant(models.Model):
             vals['date_last_stage_update'] = fields.Datetime.now()
         res = super().write(vals)
 
-        if not self.env.context.get('fields_synced', False):
-            sync_fields_in_vals = {field: vals[field] for field in self._get_sync_fields() if field in vals}
-            (self.pool_applicant_id.linked_applicant_ids - self).with_context(fields_synced=True).write(sync_fields_in_vals)
+        sync_fields_in_vals = {field: vals[field] for field in self._get_sync_fields() if field in vals}
+        if sync_fields_in_vals and not self.env.context.get('fields_synced', False):
+            # sudo: the user (e.g. an interviewer) may not have access to the talent and its other applications
+            linked_applicants = self.sudo().pool_applicant_id.linked_applicant_ids - self
+            linked_applicants.with_context(fields_synced=True).write(sync_fields_in_vals)
 
         if 'interviewer_ids' in vals:
             interviewers_to_clean = old_interviewers - self.interviewer_ids
