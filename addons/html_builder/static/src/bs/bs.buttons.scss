@@ -28,12 +28,12 @@
         --btn-focus-box-shadow: inset 0 0 0 var(--o-we-border-width) var(--o-hb-btn-active-color, var(--o-we-color-accent));
 
         @include button-variant(
-            $background: $o-we-item-clickable-bg,
+            $background: $o-we-bg-lightest,
             $border: $o-we-bg-light,
-            $color: $o-we-item-clickable-color,
-            $hover-background: $o-we-item-clickable-hover-bg,
+            $color: $o-we-fg-light,
+            $hover-background: $o-we-bg-lighter,
             $hover-border: $o-we-bg-light,
-            $hover-color: $o-we-item-clickable-color,
+            $hover-color: $o-we-fg-light,
             $active-background: var(--o-hb-btn-secondary-active-bg, RGBA(#{to-rgb($o-we-color-accent)}, 0.4)),
             $active-border: $o-we-bg-light,
             $active-color: $o-we-fg-lighter,

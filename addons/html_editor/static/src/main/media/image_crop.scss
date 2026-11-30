@@ -60,9 +60,9 @@
         button:not(.btn), label, label:active {
             margin: 0;
             border: none;
-            border-right: 1px solid $o-we-bg;
-            background-color: $o-we-bg;
-            color: $o-we-color;
+            border-right: 1px solid $o-we-bg-light;
+            background-color: $o-we-bg-light;
+            color: $o-we-fg-light;
 
             &:first-child {
                 border-top-left-radius: 0.25rem;
@@ -78,7 +78,7 @@
 
         button:focus-visible, label:focus-within {
             box-shadow: unset;
-            outline: 1px solid $o-we-color;
+            outline: 1px solid $o-we-fg-light;
             z-index: 1;
         }
     }
