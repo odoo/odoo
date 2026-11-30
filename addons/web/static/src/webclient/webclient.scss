@@ -1,6 +1,4 @@
 :root {
-  --o-webclient-color-scheme:#{$o-webclient-color-scheme};
-
   font-size: var(--o-root-font-size);
 }
 
@@ -43,7 +41,7 @@ tfoot {
 /* User input typically entered via keyboard */
 kbd {
   border: 1px solid var(--o-gray-200);
-  box-shadow: $kbd-box-shadow;
+  box-shadow: var(--o-bs-kbd-box-shadow);
 }  
 
 /* == Backgound light colors variations (bootstrap extensions) */
@@ -112,13 +110,14 @@ kbd {
         position: absolute;
         inset: 0 auto auto;
         transform: translate(-1.25em, 50%);
+        /* eslint-disable-next-line css/font-family-fallbacks -- icon font */
         font: 1em/1 "Material Symbols Outlined";
         color: var(--link-color);
         content: "check";
       }
 
       &.disabled:before {
-        color: $dropdown-link-disabled-color;
+        color: var(--dropdown-link-disabled-color, var(--o-bs-dropdown-link-disabled-color));
       }
     }
   }
@@ -134,6 +133,7 @@ kbd {
       bottom: auto;
       right: auto;
       transform: translate(0, 50%);
+      /* eslint-disable-next-line css/font-family-fallbacks -- icon font */
       font: 1em/1 "Material Symbols Outlined";
       color: var(--link-color);
       display: inline-block;
@@ -142,7 +142,7 @@ kbd {
     }
 
     &.disabled:after {
-      color: $dropdown-link-disabled-color;
+      color: var(--dropdown-link-disabled-color, var(--o-bs-dropdown-link-disabled-color));
     }
   }
 }
@@ -235,21 +235,8 @@ select {
   }
 }
 
-@mixin o-placeholder {
-  /* Rules below need to be separeted. Otherwise all browsers will discard the whole rule. */
+::placeholder {
   color: var(--o-bs-input-placeholder-color);
-}
-::-webkit-input-placeholder {
-  /* WebKit, Blink, Edge */
-  @include o-placeholder;
-}
-::-moz-placeholder {
-  /* Mozilla Firefox 19+ */
-  @include o-placeholder;
-}
-:-ms-input-placeholder {
-  /* Internet Explorer 10-11 */
-  @include o-placeholder;
 }
 
 /* ------------------------------------------------------------------------------ */
@@ -258,14 +245,14 @@ select {
 
 /* == Titles */
 @media screen and (max-width: 767.98px), print and (max-width: 187.98mm) {
-  h1 {
+  h1, .h1 {
     font-size: calc(var(--o-bs-h1-font-size) * 3 / 4);
   }
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h2, .h2,
+  h3, .h3,
+  h4, .h4,
+  h5, .h5,
+  h6, .h6 {
     font-size: var(--o-font-size-base-touch);
   }
 }

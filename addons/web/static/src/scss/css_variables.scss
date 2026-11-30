@@ -243,6 +243,7 @@
     --o-bs-dropdown-border-radius: #{$dropdown-border-radius};
     --o-bs-dropdown-item-padding-y: #{$dropdown-item-padding-y};
     --o-bs-dropdown-link-color: #{$dropdown-link-color};
+    --o-bs-dropdown-link-disabled-color: #{$dropdown-link-disabled-color};
     --o-bs-dropdown-link-hover-bg: #{$dropdown-link-hover-bg};
     --o-bs-dropdown-link-hover-color: #{$dropdown-link-hover-color};
     --o-bs-dropdown-padding-x: #{$dropdown-padding-x};
@@ -301,6 +302,10 @@
     --o-bs-input-padding-y: #{$input-padding-y};
     --o-bs-input-placeholder-color: #{$input-placeholder-color};
     --o-bs-input-transition: #{$input-transition};
+    /* Only the backend defines it */
+    @if variable-exists(kbd-box-shadow) {
+        --o-bs-kbd-box-shadow: #{$kbd-box-shadow};
+    }
     --o-bs-lead-font-size: #{$lead-font-size};
     --o-bs-lead-font-weight: #{$lead-font-weight};
     --o-bs-line-height-base: #{$line-height-base};
