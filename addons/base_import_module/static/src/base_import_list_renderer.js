@@ -11,7 +11,7 @@ export class ImportModuleListRenderer extends ListRenderer {
             const re_action = {
                 name: "more_info",
                 res_model: "ir.module.module",
-                res_id: -1,
+                res_id: record.resId,
                 type: "ir.actions.act_window",
                 views: [[false, "form"]],
                 context: {
