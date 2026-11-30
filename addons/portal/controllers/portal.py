@@ -7,7 +7,7 @@ import re
 from werkzeug import urls
 from werkzeug.exceptions import Forbidden
 
-from odoo import SUPERUSER_ID, _, http
+from odoo import _, http
 from odoo.exceptions import AccessDenied, AccessError, MissingError, UserError, ValidationError
 from odoo.http import Controller, content_disposition, request, route
 from odoo.tools import clean_context, consteq, single_email_re, str2bool
@@ -969,7 +969,7 @@ class CustomerPortal(Controller):
         :raise AccessError: current user isn't allowed to read requested document (and no valid token was given)
         """
         document = request.env[model_name].browse([document_id])
-        document_sudo = document.with_user(SUPERUSER_ID).exists()
+        document_sudo = document.sudo().exists()
         if not document_sudo:
             raise MissingError(_("This document does not exist."))
         try:
