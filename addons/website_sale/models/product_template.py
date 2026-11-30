@@ -397,14 +397,14 @@ class ProductTemplate(models.Model):
         fiscal_position_sudo = request.fiscal_position
         date = fields.Date.context_today(self)
 
-        pricelist_prices = pricelist._compute_price_rule(self, 1.0)
+        pricelist_prices = self._get_sales_prices_pricelist_prices(pricelist)
         comparison_prices_enabled = self.env['res.groups']._is_feature_enabled(
             'website_sale.group_product_price_comparison'
         )
 
         res = {}
         for template in self:
-            pricelist_price, pricelist_rule_id = pricelist_prices[template.id]
+            product, pricelist_price, pricelist_rule_id = pricelist_prices[template.id]
 
             product_taxes = template.sudo().taxes_id._filter_taxes_by_company(self.env.company)
             taxes = fiscal_position_sudo.map_tax(product_taxes)
@@ -418,10 +418,10 @@ class ProductTemplate(models.Model):
             pricelist_item = template.env['product.pricelist.item'].browse(pricelist_rule_id)
             if pricelist_item._show_discount_on_shop():
                 pricelist_base_price = pricelist_item._compute_price_before_discount(
-                    product=template,
+                    product=product,
                     quantity=1.0,
                     date=date,
-                    uom=template.uom_id,
+                    uom=product.uom_id,
                     currency=currency,
                 )
                 if currency.compare_amounts(pricelist_base_price, pricelist_price) == 1:
@@ -441,6 +441,33 @@ class ProductTemplate(models.Model):
 
             res[template.id] = template_price_vals
 
+        return res
+
+    def _get_sales_prices_pricelist_prices(self, pricelist):
+        """Compute the shop pricelist price of each template.
+
+        Pricelist rules may target variants, so price the variant the product page opens on, or the
+        template if that variant does not exist.
+
+        :param pricelist: `product.pricelist` record, possibly empty
+        :return: {template_id: (priced variant or template, price, pricelist rule id)}
+        :rtype: dict
+        """
+        product_by_template = {}
+        for template in self:
+            variant_id = template._get_first_possible_variant_id()
+            product_by_template[template] = (
+                template.env['product.product'].browse(variant_id) if variant_id else template
+            )
+        variants = self.env['product.product'].concat(*(
+            product for product in product_by_template.values() if product.is_product_variant
+        ))
+        template_prices = pricelist._compute_price_rule(self - variants.product_tmpl_id, 1.0)
+        variant_prices = pricelist._compute_price_rule(variants, 1.0)
+        res = {}
+        for template, product in product_by_template.items():
+            prices = variant_prices if product.is_product_variant else template_prices
+            res[template.id] = (product, *prices[product.id])
         return res
 
     def _can_be_added_to_cart(self):
@@ -938,7 +965,7 @@ class ProductTemplate(models.Model):
         for product, data in zip(self, results_data):
             categ_ids = product.public_categ_ids.filtered(lambda c: not c.website_id or c.website_id == current_website)
             if with_price:
-                combination_info = product._get_combination_info(only_template=True)
+                combination_info = product._get_combination_info()
                 data['price'], list_price = self._search_render_results_prices(
                     mapping, combination_info
                 )

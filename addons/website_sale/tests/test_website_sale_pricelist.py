@@ -737,6 +737,70 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
 
 
 @tagged('post_install', '-at_install')
+class TestWebsitePriceListVariantRule(WebsiteSaleCommon):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._enable_pricelists()
+        attribute = cls.env['product.attribute'].create({'name': 'Size'})
+        small, large = cls.env['product.attribute.value'].create([
+            {'name': 'Small', 'attribute_id': attribute.id},
+            {'name': 'Large', 'attribute_id': attribute.id},
+        ])
+        cls.template = cls.env['product.template'].create({
+            'name': 'Two Variants',
+            'list_price': 100.0,
+            'taxes_id': [Command.clear()],
+            'website_published': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id,
+                'value_ids': [Command.set([small.id, large.id])],
+            })],
+        })
+        # The variant the product page opens on
+        cls.default_variant = cls.template._get_variant_for_combination(
+            cls.template._get_first_possible_combination(),
+        )
+        cls.pricelist.item_ids = [Command.create({
+            'applied_on': '0_product_variant',
+            'product_id': cls.default_variant.id,
+            'compute_price': 'fixed',
+            'fixed_price': 80.0,
+        })]
+
+    def _get_product_page_price(self, request):
+        self.assertEqual(request.pricelist, self.pricelist)
+        return self.template._get_combination_info(product_id=self.default_variant.id)['price']
+
+    def test_shop_price_uses_variant_rule(self):
+        """The shop shows the price of the variant the product page opens on."""
+        with MockRequest(
+            self.env, website=self.website, website_sale_current_pl=self.pricelist.id,
+        ) as request:
+            page_price = self._get_product_page_price(request)
+            shop_price = self.template._get_sales_prices(self.website)[self.template.id]['price_reduce']
+        self.assertEqual(page_price, 80.0)
+        self.assertEqual(shop_price, page_price)
+
+    def test_search_suggestion_price_uses_variant_rule(self):
+        """The search suggestions show the price of the variant the product page opens on."""
+        mapping = {
+            'name': {'name': 'name', 'type': 'text', 'match': True},
+            'detail': {'name': 'price', 'type': 'html', 'display_currency': self.website.currency_id},
+        }
+        with MockRequest(
+            self.env, website=self.website, website_sale_current_pl=self.pricelist.id,
+        ) as request:
+            page_price = self._get_product_page_price(request)
+            [suggestion] = self.template._search_render_results(
+                ['id', 'name'], mapping, 'fa-shopping-cart', 5,
+            )
+        self.assertEqual(page_price, 80.0)
+        self.assertIn('80.00', suggestion['price'])
+
+
+@tagged('post_install', '-at_install')
 class TestWebsitePriceListHttp(HttpCaseWithUserPortal):
     def test_get_pricelist_available_multi_company(self):
         ''' Test that the `property_product_pricelist` of `res.partner` is not
