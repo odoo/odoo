@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from lxml import etree
+from requests import PreparedRequest, Response, Session
 
 from odoo import Command
 from odoo.tests import freeze_time, tagged
@@ -16,7 +17,6 @@ class TestExportPintAe(TestUblCiiCommon):
     @TestUblCiiCommon.setup_country('ae')
     def setUpClass(cls):
         super().setUpClass()
-
         cls.company_data['company'].partner_id.write({
             'peppol_endpoint': '9900000097',
             'peppol_eas': '0235',
@@ -75,6 +75,19 @@ class TestExportPintAe(TestUblCiiCommon):
         # EXTENDS 'account_edi_ubl_cii': keep the AED of the AE chart instead of its EUR default.
         create_values.setdefault('currency_id', cls.env.ref('base.AED').id)
         return super()._create_company(**create_values)
+
+    @classmethod
+    def _request_handler(cls, s: Session, r: PreparedRequest, /, **kw):
+        """ The buyer is on Peppol, for PINT AE billing and self-billing: it keeps its own endpoint. """
+        if r.path_url.startswith('/api/peppol/1/lookup?peppol_identifier=0235%3A1005010990'):
+            response = Response()
+            response.status_code = 200
+            response.json = lambda: {'result': {
+                'identifier': '0235:1005010990',
+                'services': [{'formats': ['urn:peppol:pint:billing-1@ae-1', 'urn:peppol:pint:selfbilling-1@ae-1']}],
+            }}
+            return response
+        return super()._request_handler(s, r, **kw)
 
     @classmethod
     def subfolders(cls):
