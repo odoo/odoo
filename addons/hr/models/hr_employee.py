@@ -567,14 +567,22 @@ class HrEmployee(models.Model):
 
         The ORM creates the delegated ``hr.version`` before the employee, so its
         ``employee_id`` can only be set (together with the inherited values) once
-        the employee row exists.
+        the employee row exists. Without other versions, it is the only version of
+        the employee: its contract starts with it, as ``hr.version.write`` does.
         """
         versions = [vals['stored'].pop('version_id', None) for vals in data_list]
         result = super()._create(data_list)
         for (employee, version_id, vals) in zip(result, versions, data_list):
             version = self.env['hr.version'].browse(version_id)
-            version.employee_id = employee.id
-            version.write({**vals.get('inherited', {})['hr.version'], 'employee_id': employee.id})
+            version_vals = {**vals.get('inherited', {})['hr.version'], 'employee_id': employee.id}
+            if vals['stored'].get('version_ids'):
+                # hr.version.write aligns the contract dates of the other versions on this one
+                version.employee_id = employee.id
+                version.write(version_vals)
+                continue
+            if version_vals.get('contract_date_start'):
+                version_vals['date_version'] = version_vals['contract_date_start']
+            version.with_context(sync_contract_dates=True).write(version_vals)
         return result
 
     def _has_field_access(self, field, operation):
