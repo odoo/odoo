@@ -15,14 +15,14 @@ class ResourceCalendarLeaves(models.Model):
     allowed_work_entry_type_ids = fields.Many2many(
         'hr.work.entry.type', compute='_compute_allowed_work_entry_type_ids')
 
-    @api.depends('calendar_id.company_id', 'company_id')
+    @api.depends('calendar_id.country_id', 'company_id')
     def _compute_work_entry_type_id(self):
         """Default the type of global leaves to the public holiday type (``006.00``).
 
         The type of the leave's country is used, else the generic public holiday type. Leaves
         of a resource keep their type (set from the time off by ``hr_holidays``).
         """
-        countries = self.calendar_id.company_id.country_id | self.company_id.country_id | self.env.company.country_id
+        countries = self.calendar_id.country_id | self.company_id.country_id | self.env.company.country_id
         public_holiday_types_by_country = dict(self.env['hr.work.entry.type']._read_group(
             domain=[('code', '=', '006.00'), ('country_id', 'in', countries.ids + [False])],
             groupby=['country_id'],
@@ -32,19 +32,19 @@ class ResourceCalendarLeaves(models.Model):
         for leave in self:
             if leave.resource_id:
                 continue
-            country = leave.calendar_id.company_id.country_id or leave.company_id.country_id or self.env.company.country_id
+            country = leave.calendar_id.country_id or leave.company_id.country_id or self.env.company.country_id
             leave.work_entry_type_id = (public_holiday_types_by_country.get(country) or generic_public_holiday)[:1]
 
-    @api.depends('calendar_id.company_id', 'company_id')
+    @api.depends('calendar_id.country_id', 'company_id')
     def _compute_allowed_work_entry_type_ids(self):
-        countries = self.calendar_id.company_id.country_id | self.company_id.country_id | self.env.company.country_id
+        countries = self.calendar_id.country_id | self.company_id.country_id | self.env.company.country_id
         work_entry_types_by_country = dict(self.env['hr.work.entry.type']._read_group(
             domain=[('country_id', 'in', countries.ids + [False])],
             groupby=['country_id'],
             aggregates=['id:recordset'],
         ))
         for leave in self:
-            country = leave.calendar_id.company_id.country_id or leave.company_id.country_id or self.env.company.country_id
+            country = leave.calendar_id.country_id or leave.company_id.country_id or self.env.company.country_id
             leave.allowed_work_entry_type_ids = work_entry_types_by_country.get(country, self.env['hr.work.entry.type'])
 
     def _copy_leave_vals(self):
