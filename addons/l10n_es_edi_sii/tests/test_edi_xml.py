@@ -1468,3 +1468,40 @@ class TestEdiXmls(TestEsEdiCommon):
         ):
             json_file = self._send_sii_and_get_json(invoice)
             self.assertEqual(json_file.get('PeriodoLiquidacion'), {'Periodo': '2T', 'Ejercicio': '2019'})
+
+    def test_foreign_vat_excluded_from_importe_total(self):
+        """ Foreign VAT (no_sujeto_loc taxes, e.g. OSS) has no field in the tax breakdown (TipoDesglose),
+        so it must not be part of the ImporteTotal either.
+        """
+        partner_pt_b2c = self.env['res.partner'].create({
+            'name': 'partner_pt_b2c',
+            'country_id': self.env.ref('base.pt').id,
+        })
+        taxes = self.env['account.tax'].create([
+            {
+                'name': f'PT VAT 23% {tax_scope}',
+                'amount': 23.0,
+                'type_tax_use': 'sale',
+                'l10n_es_type': 'no_sujeto_loc',
+                'tax_scope': tax_scope,
+            }
+            for tax_scope in ('service', 'consu')
+        ])
+        with patch(
+            'odoo.addons.l10n_es_edi_sii.models.l10n_es_edi_sii_document.L10nEsEdiSiiDocument._post_to_agency',
+            autospec=True,
+            side_effect=self._mock_sii_webservice,
+        ):
+            for partner, invoice_type in ((partner_pt_b2c, 'F2'), (self.partner_a, 'F1')):
+                with self.subTest(partner=partner.name):
+                    invoice = self._create_invoice_es(
+                        partner_id=partner.id,
+                        invoice_line_ids=[
+                            {'price_unit': 100.0, 'tax_ids': [Command.set(tax.ids)]}
+                            for tax in taxes
+                        ],
+                    )
+                    self.assertEqual(invoice.l10n_es_invoice_type, invoice_type)
+
+                    json_file = self._send_sii_and_get_json(invoice)
+                    self.assertEqual(json_file['FacturaExpedida']['ImporteTotal'], 200.0)
