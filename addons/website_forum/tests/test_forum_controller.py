@@ -192,6 +192,32 @@ class TestForumController(TestForumCommon, HttpCase):
                 self.assertEqual(res.status_code, 301)
                 self.assertURLEqual(res.headers['Location'], expected_location)
 
+    def test_legacy_question_url_redirects_to_localized_question(self):
+        """ Pre-v14 question URLs (/forum/<forum>/question/<question>) must
+        redirect to the question page in a single hop, keeping the visitor's
+        language. """
+        self.add_french_localization_to_forum()
+
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/question/{slug(self.post)}',
+                f'/forum/{forum_slug}/{slug(self.post)}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/question/{slug(self.post)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(self.post)}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
+
     def test_question_page_jsonld_answer_urls(self):
         """ Answers' JSON-LD `url` must point there (with an anchor on the answer), and
         their `@id` must derive from the question URL like the other `@id` of the page. """
