@@ -171,7 +171,13 @@ export class Message extends Record {
     /** @type {Object[]} */
     trackingValues = [];
     /** @type {string|undefined} */
-    translationValue;
+    translationValue = fields.Attr(undefined, {
+        onUpdate() {
+            if (!this.translationValue) {
+                this.showTranslation = false;
+            }
+        },
+    });
     /** @type {string|undefined} */
     translationSource;
     /** @type {string|undefined} */

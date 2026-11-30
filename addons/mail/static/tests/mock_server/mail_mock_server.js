@@ -795,6 +795,9 @@ async function mail_message_update_content(request) {
     if ("subject" in update_data) {
         res.subject = message.subject;
     }
+    if (update_data.body !== null) {
+        res.translationValue = false;
+    }
     BusBus._sendone(
         MailMessage._bus_notification_target(message.id),
         "mail.record/insert",
