@@ -270,6 +270,7 @@
     --o-bs-h3-font-size-fluid: #{rfs-fluid-value($h3-font-size)};
     --o-bs-h4-font-size: #{$h4-font-size};
     --o-bs-h5-font-size: #{$h5-font-size};
+    --o-bs-h5-font-size-fluid: #{rfs-fluid-value($h5-font-size)};
     --o-bs-h6-font-size: #{$h6-font-size};
     --o-bs-headings-font-weight: #{$headings-font-weight};
     --o-bs-headings-line-height: #{$headings-line-height};
@@ -373,6 +374,8 @@
     --o-bs-tooltip-padding-x: #{$tooltip-padding-x};
     --o-bs-tooltip-padding-y: #{$tooltip-padding-y};
     --o-bs-transition-base: #{$transition-base};
+    --o-bs-transition-base-duration: #{nth($transition-base, 2)};
+    --o-bs-transition-base-timing-function: #{nth($transition-base, 3)};
     --o-bs-transition-collapse: #{$transition-collapse};
     --o-bs-transition-collapse-width: #{$transition-collapse-width};
     --o-bs-transition-fade: #{$transition-fade};
