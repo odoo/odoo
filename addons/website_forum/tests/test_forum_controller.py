@@ -202,6 +202,42 @@ class TestForumController(TestForumCommon, HttpCase):
                 self.assertEqual(res.status_code, 301)
                 self.assertURLEqual(res.headers['Location'], expected_location)
 
+    def test_legacy_question_url_redirects_to_localized_question(self):
+        """ Pre-v14 question URLs (/forum/<forum>/question/<question>) must
+        redirect to the question page in a single hop, keeping the visitor's
+        language (they used to drop it, causing a second redirect to the
+        default one). """
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.base_website.language_ids = self.env.ref('base.lang_en') + lang_fr
+        self.forum.with_context(lang='fr_FR').name = 'Super forum'
+
+        user = self.user_employee_2
+        user.karma = KARMA['post']
+        question = self.env['forum.post'].with_user(user).create({
+            'name': 'Here a good question',
+            'content': 'How?',
+            'forum_id': self.forum.id,
+        })
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/question/{slug(question)}',
+                f'/forum/{forum_slug}/{slug(question)}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/question/{slug(question)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(question)}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
+
     def test_question_page_jsonld_answer_urls(self):
         """ Answers' JSON-LD `url` must point there (with an anchor on the answer), and
         their `@id` must derive from the question URL like the other `@id` of the page. """
