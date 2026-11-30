@@ -499,8 +499,19 @@ export class CartPage extends Component {
             state_id: partner.state_id,
             zip: partner.zip,
         });
+        const slotExpired =
+            useTiming &&
+            !order.isSynced &&
+            order.preset_time &&
+            order.preset_time <= DateTime.now();
 
+<<<<<<< 6755646acba75d8bc54027614d6ad8c14649658f
         if (!isValidRequiredInfo && !isTableService) {
+||||||| 9120672103fd90432c12bed8d8d8b11f88b5ee11
+        if (!isValidRequiredInfo && orderingMode !== "table") {
+=======
+        if ((!isValidRequiredInfo || slotExpired) && orderingMode !== "table") {
+>>>>>>> 9df64ab8eff721446590f05f5896b1e19a0101f3
             let result = null;
 
             // Show timing selection popup only if preset uses timing
@@ -511,12 +522,20 @@ export class CartPage extends Component {
                 result = await makeAwaitable(this.dialog, PillsSelectionPopup, {
                     options: this.presetTimingOptions,
                     title: _t("Select a hour"),
+<<<<<<< 6755646acba75d8bc54027614d6ad8c14649658f
                     subtitle: slotUnavailable
                         ? _t(
                               "It seems that the slot you selected is no longer available. Please select another one."
                           )
                         : _t("Please choose a time slot for your order."),
                     isError: slotUnavailable,
+||||||| 9120672103fd90432c12bed8d8d8b11f88b5ee11
+                    subtitle: _t("Please choose a time slot for your order."),
+=======
+                    subtitle: slotExpired
+                        ? _t("The selected time slot has passed. Please choose another one.")
+                        : _t("Please choose a time slot for your order."),
+>>>>>>> 9df64ab8eff721446590f05f5896b1e19a0101f3
                     selectionType: "time",
                 });
                 if (!result) {
@@ -527,15 +546,19 @@ export class CartPage extends Component {
             }
 
             // Always show preset info popup when requirements aren't filled
-            const infos = await makeAwaitable(this.dialog, PresetInfoPopup, {});
-            if (!infos) {
-                return;
-            }
+            if (!isValidRequiredInfo) {
+                const infos = await makeAwaitable(this.dialog, PresetInfoPopup, {});
+                if (!infos) {
+                    return;
+                }
 
-            const email = this.selfOrder.currentOrder.partner_id?.email || infos.email;
-            const mobile = this.selfOrder.currentOrder.mobile || infos.phone;
-            this.selfOrder.currentOrder.email = email;
-            this.selfOrder.currentOrder.mobile = mobile;
+                const email = this.selfOrder.currentOrder.partner_id?.email || infos.email;
+                const mobile = this.selfOrder.currentOrder.mobile || infos.phone;
+                this.selfOrder.currentOrder.email = email;
+                this.selfOrder.currentOrder.mobile = mobile;
+            }
+            // Check again, the slot may have passed while a popup was open
+            return this.pay();
         }
 
         if (

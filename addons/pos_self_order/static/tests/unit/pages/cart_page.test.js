@@ -1,6 +1,16 @@
+<<<<<<< 6755646acba75d8bc54027614d6ad8c14649658f
 import { test, expect, mockUserAgent } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
 import { contains, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+||||||| 9120672103fd90432c12bed8d8d8b11f88b5ee11
+import { test, expect } from "@odoo/hoot";
+import { queryFirst, animationFrame } from "@odoo/hoot-dom";
+import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+=======
+import { test, expect } from "@odoo/hoot";
+import { queryFirst, queryAll, animationFrame, click, waitFor, waitUntil } from "@odoo/hoot-dom";
+import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+>>>>>>> 9df64ab8eff721446590f05f5896b1e19a0101f3
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 import { EatingLocationPage } from "@pos_self_order/app/pages/eating_location_page/eating_location_page";
 import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct, setServiceFee } from "../utils";
@@ -557,4 +567,35 @@ test("no service fee row without a service fee", async () => {
     await mountWithCleanup(CartPage, {});
 
     expect(".o_self_service_fee").toHaveCount(0);
+});
+
+test("expired slot asks for a new one only while the order is not sent", async () => {
+    const store = await setupSelfPosEnv("mobile", "counter", "meal");
+    const order = await getFilledSelfOrder(store);
+    order.preset_id = store.models["pos.preset"].get(2);
+    order.partner_id = false;
+    order.preset_time = luxon.DateTime.now().minus({ minutes: 1 });
+    const comp = await mountWithCleanup(CartPage, {});
+
+    // Order not sent yet: an expired slot must be replaced
+    comp.pay();
+    await waitFor(".self_order_pills_selection_popup");
+    expect(".self_order_pills_selection_popup").toHaveText(/time slot has passed/);
+    const slot = queryAll(".self_order_pills_selection_popup .option-item").find(
+        (el) => !el.disabled
+    );
+    await click(slot);
+    await animationFrame();
+    await click(".self_order_pills_selection_popup button:contains('Confirm')");
+    await waitUntil(() => order.isSynced && !store.rpcLoading);
+    expect(order.id).toBeOfType("number");
+
+    // Order already sent (pay after meal): its slot passing must not ask again
+    const sentOrder = store.currentOrder;
+    sentOrder.preset_time = luxon.DateTime.now().minus({ minutes: 1 });
+    expect(store.rpcLoading).toBe(false);
+    expect(sentOrder.isSynced).toBe(true);
+    comp.pay();
+    await animationFrame();
+    expect(".self_order_pills_selection_popup").toHaveCount(0);
 });
