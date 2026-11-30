@@ -144,11 +144,16 @@ class HrAttendance(models.Model):
             tz = ZoneInfo(attendance.employee_id._get_tz())
             attendance.date = attendance.check_in.replace(tzinfo=UTC).astimezone(tz).date()
 
-    @api.depends('state')
+    @api.depends('state', 'check_out', 'worked_hours')
     def _compute_color(self):
-        """Color index of the review state: orange to review, green reviewed, red refused."""
+        """Color index of the review state: orange to review, green reviewed, red refused.
+        A closed attendance without any worked minute ("0h") is red too, whatever its state."""
         for attendance in self:
-            attendance.color = _STATE_COLORS[attendance.state]
+            # Check that the minutes are 0 (instead of the hours), allow it if its 15 minutes for example.
+            if attendance.check_out and not round(attendance.worked_hours * 60):
+                attendance.color = _STATE_COLORS['refused']
+            else:
+                attendance.color = _STATE_COLORS[attendance.state]
 
     @api.depends("worked_hours", "check_out")
     def _compute_display_name(self):
@@ -282,12 +287,10 @@ class HrAttendance(models.Model):
     @api.depends('employee_id', 'check_in', 'check_out', 'break_duration', 'in_mode', 'out_mode')
     def _compute_attendance_issues(self):
         """Flag the late check-ins and the early check-outs, see :meth:`_get_issues`."""
-        # In a form, the attendances are new records, which _get_issues cannot find in the database. Their _origin is
-        # the saved attendance.
-        issues = self._origin._get_issues()
+        issues = self.filtered(lambda a: a.employee_id and a.check_in)._get_issues()
         for attendance in self:
             attendance.update({
-                field_name: attendance._origin in flagged_attendances
+                field_name: attendance in flagged_attendances
                 for field_name, flagged_attendances in issues.items()
             })
 
@@ -350,7 +353,11 @@ class HrAttendance(models.Model):
         :rtype: dict[str, hr.attendance]
         """
         issues = dict.fromkeys(("is_late_check_in", "is_early_check_out"), self.env["hr.attendance"])
-        worked_attendances = self._search_same_day_attendances(self._get_worked_time_domain())
+        worked_time_domain = self._get_worked_time_domain()
+        worked_attendances = self._search_same_day_attendances(worked_time_domain)
+        new_attendances = self.filtered(lambda a: not a.id)
+        if new_attendances:
+            worked_attendances = worked_attendances - new_attendances._origin | new_attendances.filtered_domain(worked_time_domain)
         for employee, employee_attendances in worked_attendances.grouped("employee_id").items():
             tolerance = timedelta(minutes=employee.company_id.attendance_validation_tolerance)
             attendances_by_day = employee_attendances.grouped("date")
@@ -969,8 +976,9 @@ class HrAttendance(models.Model):
         day since the last call of the cron, up to yesterday. A refused attendance did not happen:
         a day with only refused attendances is an absence.
 
-        Only for the employees whose current version takes its work entries from the attendances
-        and is in contract that day, and for the days expecting hours
+        Only for the employees using the attendances (at least one attendance, kiosk included), whose
+        current version takes its work entries from the attendances, or whose user is an attendance
+        user (``group_hr_attendance_own``), in contract that day, and for the days expecting hours
         (``hr.employee._get_expected_attendances_batch``). The attendance starts and ends when the
         first expected shift of the day starts, so that it has no worked hours and its overtime is
         the opposite of the expected hours of the day.
@@ -980,7 +988,10 @@ class HrAttendance(models.Model):
         first_day = min(lastcall.date(), yesterday) if lastcall else yesterday
 
         employees = self.env['hr.employee'].search([
-            ('current_version_id.work_entry_source', '=', 'attendance'),
+            '|', '|',
+                ('attendance_ids', '!=', False),
+                ('current_version_id.work_entry_source', '=', 'attendance'),
+                ('user_id.all_group_ids', 'in', self.env.ref('hr_attendance.group_hr_attendance_own').id),
             ('current_version_id.contract_date_start', '<=', yesterday),
             '|',
                 ('current_version_id.contract_date_end', '=', False),
@@ -1229,7 +1240,7 @@ class HrAttendance(models.Model):
             'no_check_out': [('out_mode', '=', 'auto_check_out')],
             'overtime': [('overtime_hours', '>', 0)],
             'undertime': [('overtime_hours', '<', 0)],
-            'at_work': [('check_out', '=', False)],
+            'at_work': ['|', ('check_out', '=', False), '&', ('check_in', '<=', 'now'), ('check_out', '>', 'now')],
         }
         # like the attendance list, the counters ignore the archived employees
         action_domain = Domain(domain or Domain.TRUE) & Domain('employee_id.active', '=', True)
