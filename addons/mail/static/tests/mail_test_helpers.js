@@ -56,7 +56,7 @@ import { MailPopoutPlugin } from "@mail/core/common/mail_popout_plugin";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
 import { Store as StoreService } from "@mail/core/common/store_plugin";
 import { UPDATE_EVENT } from "@mail/discuss/call/common/peer_to_peer";
-import { Network, Rtc } from "@mail/discuss/call/common/rtc_service";
+import { Network, Rtc } from "@mail/discuss/call/common/rtc_model";
 import { authenticateGuest, DISCUSS_ACTION_ID } from "./mock_server/mail_mock_server";
 import { Base } from "./mock_server/mock_models/base";
 import { DiscussCallHistory } from "./mock_server/mock_models/discuss_call_history";
@@ -716,7 +716,7 @@ export function mockPipWindow() {
  * @typedef {Object} MockRemote
  * @property {number} sessionId
  * @property {function(string):Promise} updateConnectionState (emits "update" event)
- * @property {function(import("@mail/discuss/call/common/rtc_service").streamType,MediaStreamTrack):Promise} updateUpload (emits "update" event)
+ * @property {function(import("@mail/discuss/call/common/rtc_model").streamType,MediaStreamTrack):Promise} updateUpload (emits "update" event)
  * @property {function(import("@mail/discuss/call/common/rtc_session_model").SessionInfo):Promise} updateInfo (emits "update" event)
  */
 
@@ -726,7 +726,7 @@ export function mockPipWindow() {
  */
 
 /**
- * Mocks {import("@mail/discuss/call/common/rtc_service").Network} and allows testing of features that rely on network behavior, such
+ * Mocks {import("@mail/discuss/call/common/rtc_model").Network} and allows testing of features that rely on network behavior, such
  * as other participants changing the state of their microphone, sharing screen,...
  *
  * @param {Object} param0

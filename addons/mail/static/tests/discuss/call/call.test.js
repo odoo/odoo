@@ -36,7 +36,7 @@ import {
     CROSS_TAB_HOST_MESSAGE,
     CROSS_TAB_INIT_TIMEOUT,
     Rtc,
-} from "@mail/discuss/call/common/rtc_service";
+} from "@mail/discuss/call/common/rtc_model";
 import { ChannelMember } from "@mail/discuss/core/common/channel_member_model";
 import { Meeting } from "@mail/discuss/call/common/meeting";
 import { POLL_CLOSE_WINDOW_TIMEOUT } from "@mail/core/common/mail_popout_plugin";
