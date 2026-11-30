@@ -495,9 +495,22 @@ class HrLeaveAllocation(models.Model):
             level_ids = allocation.accrual_plan_id.level_ids.sorted('sequence')
             if not level_ids:
                 continue
+<<<<<<< 2c188948e41cec824633bd4aeef9a79634319017
             if not date_to:
                 employee_tz = ZoneInfo(allocation.employee_id.tz or 'UTC')
                 date_to = datetime.now(employee_tz).date()
+||||||| adcfdd19a8da3b62fca29608f3fbf2079e6c74ea
+            if not date_to:
+                employee_tz = timezone(allocation.employee_id.tz or 'UTC')
+                date_to = datetime.now(employee_tz).date()
+=======
+            if date_to:
+                alloc_date_to = date_to
+            else:
+                employee_tz = timezone(allocation.employee_id.tz or 'UTC')
+                alloc_date_to = datetime.now(employee_tz).date()
+
+>>>>>>> b6da53bd76de8dfdc14a6311043ad7dd70f307fc
             # "cache" leaves taken, as it gets recomputed every time allocation.number_of_days is assigned to. Without this,
             # every loop will take 1+ second. It can be removed if computes don't chain in a way to always reassign accrual plan
             # even if the value doesn't change. This is the best performance atm.
@@ -507,7 +520,7 @@ class HrLeaveAllocation(models.Model):
             # first time the plan is run, initialize nextcall and take carryover / level transition into account
             if not allocation.nextcall:
                 # Accrual plan is not configured properly or has not started
-                if date_to < first_level_start_date:
+                if alloc_date_to < first_level_start_date:
                     continue
                 allocation.lastcall = max(allocation.lastcall, first_level_start_date) if allocation.lastcall else first_level_start_date
                 allocation.actual_lastcall = allocation.lastcall
@@ -526,8 +539,16 @@ class HrLeaveAllocation(models.Model):
             # all subsequent runs, at every loop:
             # get current level and normal period boundaries, then set nextcall, adjusted for level transition and carryover
             # add days, trimmed if there is a maximum_leave
+<<<<<<< 2c188948e41cec824633bd4aeef9a79634319017
             while allocation.nextcall <= date_to:
                 if allocation.work_entry_type_id.unit_of_measure == 'day':
+||||||| adcfdd19a8da3b62fca29608f3fbf2079e6c74ea
+            while allocation.nextcall <= date_to:
+                if allocation.holiday_status_id.request_unit in ["day", "half_day"]:
+=======
+            while allocation.nextcall <= alloc_date_to:
+                if allocation.holiday_status_id.request_unit in ["day", "half_day"]:
+>>>>>>> b6da53bd76de8dfdc14a6311043ad7dd70f307fc
                     leaves_taken = _get_leaves_taken(allocation)
                 else:
                     leaves_taken = _get_leaves_taken(allocation) / allocation.employee_id._get_hours_per_day(allocation.nextcall or allocation.date_from)
@@ -664,8 +685,8 @@ class HrLeaveAllocation(models.Model):
                 allocation.actual_lastcall = allocation.nextcall
                 allocation.nextcall = nextcall
                 allocation.already_accrued = False
-                if force_period and allocation.nextcall > date_to:
-                    allocation.nextcall = date_to
+                if force_period and allocation.nextcall > alloc_date_to:
+                    allocation.nextcall = alloc_date_to
                     force_period = False
 
             # if plan.accrued_gain_time == 'start', process next period and set flag 'already_accrued', this will skip adding days
