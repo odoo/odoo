@@ -63,7 +63,7 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         # If you change this method, please change the corresponding new helper (at the end of this file).
         vals_list = super()._get_partner_party_tax_scheme_vals_list(partner, role)
 
-        if not partner.vat or partner.vat == '/':
+        if not vals_list:
             return [{
                 'company_id': partner.peppol_endpoint,
                 'tax_scheme_vals': {'id': partner.peppol_eas},
@@ -322,7 +322,8 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         # EXTENDS account.edi.xml.ubl_21
         # Old helper not used by default (see _export_invoice override)
         # If you change this method, please change the corresponding new helper (at the end of this file).
-        vals = super()._export_invoice_vals(invoice)
+        builder = self.with_context(ubl_supplier_foreign_vat=invoice.fiscal_position_id.foreign_vat)
+        vals = super(AccountEdiXmlUBLBIS3, builder)._export_invoice_vals(invoice)
 
         vals['vals'].update({
             'customization_id': self._get_customization_ids()['ubl_bis3'],

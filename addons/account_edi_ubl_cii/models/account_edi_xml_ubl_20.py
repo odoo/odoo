@@ -61,7 +61,8 @@ class AccountEdiXmlUBL20(models.AbstractModel):
     def _get_partner_party_tax_scheme_vals_list(self, partner, role):
         # Old helper used only for non-BIS3 UBLs, removed in saas-18.4.
         # If you change this method, please change the corresponding new helper as well (at the end of this file).
-        if not partner.vat or partner.vat == '/':
+        vat = (role == 'supplier' and self.env.context.get('ubl_supplier_foreign_vat')) or partner.vat
+        if not vat or vat == '/':
             return []
 
         # [BR-CO-09] if the PartyTaxScheme/TaxScheme/ID == 'VAT', CompanyID must start with a country code prefix.
@@ -72,12 +73,12 @@ class AccountEdiXmlUBL20(models.AbstractModel):
         tax_scheme_id = 'VAT'
         if (
             partner.country_id
-            and partner.vat and not partner.vat[:2].isalpha()
+            and not vat[:2].isalpha()
         ):
             tax_scheme_id = 'NOT_EU_VAT'
         return [{
             'registration_name': partner.name,
-            'company_id': partner.vat,
+            'company_id': vat,
             'registration_address_vals': self._get_partner_address_vals(partner),
             'tax_scheme_vals': {'id': tax_scheme_id},
         }]

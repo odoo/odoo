@@ -983,7 +983,14 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         )
 
     def test_ubl_use_correct_vat(self):
-        """Test that UBL use the foreign VAT when available, else the company VAT."""
+        self._assert_ubl_supplier_vat()
+
+    def test_legacy_ubl_use_correct_vat(self):
+        self.env['ir.config_parameter'].set_param('account_edi_ubl_cii.use_new_dict_to_xml_helpers', 'False')
+        self._assert_ubl_supplier_vat()
+
+    def _assert_ubl_supplier_vat(self):
+        """Use the foreign VAT when available and the company VAT otherwise."""
         germany = self.env.ref("base.de")
         tax_group = self.env['account.tax.group'].create({
             'name': 'German Taxes',
