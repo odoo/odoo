@@ -402,7 +402,7 @@
             <field name="view_mode">list,form,kanban,pivot,graph</field>
             <field name="domain">[('project_id', '!=', False), ('user_id', '=', uid)]</field>
             <field name="context">{
-                "search_default_week":1,
+                "search_default_month": "this_week",
                 "is_timesheet": 1,
                 "is_my_timesheets": 1,
             }</field>
@@ -489,7 +489,7 @@
             <field name="search_view_id" ref="hr_timesheet_line_search"/>
             <field name="domain">[('project_id', '!=', False)]</field>
             <field name="context">{
-                'search_default_week':1,
+                'search_default_month': 'this_week',
                 'is_timesheet': 1,
             }</field>
             <field name="help" type="html">
