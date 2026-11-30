@@ -23,6 +23,7 @@ class OverlayItem extends Component {
     componentClass = useProps.static("component", t.component());
     componentProps = useProps.static("props", t.object());
     parentScope = useProps.static("scope", t.object().optional());
+    zIndex = useProps.static("zIndex", t.function());
 
     rootRef = signal.ref();
 
