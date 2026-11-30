@@ -1,22 +1,25 @@
-import { Plugin, usePlugin } from "@odoo/owl";
+import { Plugin, useListener, usePlugin } from "@odoo/owl";
 import { DropzonePlugin } from "@web/core/dropzone/dropzone_plugin";
 import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { services } from "@web/core/services";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { uploadButtons } from "@web/views/view_button/view_button";
 import { ActionPlugin, clearUncommittedChanges } from "@web/webclient/actions/action_plugin";
 
 /**
  * Adds a dropzone to the content of the view whose control panel has an upload
  * button (`<button type="upload"/>`): the dropped files are uploaded as if they
- * were picked after a click on the button.
+ * were picked after a click on the button. Files pasted in that view are
+ * uploaded the same way.
  * `uploadWithButton` does the same for the other dropzones of upload buttons.
  */
 export class UploadDropzonePlugin extends Plugin {
     #action = usePlugin(ActionPlugin);
     #bus = usePlugin(GlobalBusPlugin).bus;
     #notification = usePlugin(NotificationPlugin);
+    #ui = usePlugin(UIPlugin);
 
     setup() {
         const action = this.#action;
@@ -26,6 +29,19 @@ export class UploadDropzonePlugin extends Plugin {
             },
             onDrop: (files) => this.uploadWithButton(this.#getButton(), files),
         });
+        useListener(document, "paste", (ev) => this.#onPaste(ev));
+    }
+
+    #onPaste(ev) {
+        const files = [...(ev.clipboardData?.files || [])];
+        const target = this.#getTarget();
+        // inputs and editors (e.g. the composer) handle the pasted files themselves
+        const inEditor = ev.target.closest?.("input, textarea, [contenteditable]");
+        if (!files.length || !target || inEditor || !this.#ui.activeElement().contains(target)) {
+            return;
+        }
+        ev.preventDefault();
+        this.uploadWithButton(this.#getButton(), files);
     }
 
     #getButton() {
