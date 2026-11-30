@@ -1643,26 +1643,25 @@ class AccountGroup(models.Model):
 
         self.flush_model()
         query = SQL("""
-            WITH relation AS (
-                SELECT DISTINCT ON (child.id)
-                       child.id AS child_id,
-                       parent.id AS parent_id
-                  FROM account_group parent
-            RIGHT JOIN account_group child
-                    ON char_length(parent.code_prefix_start) < char_length(child.code_prefix_start)
-                   AND parent.code_prefix_start <= LEFT(child.code_prefix_start, char_length(parent.code_prefix_start))
-                   AND parent.code_prefix_end >= LEFT(child.code_prefix_end, char_length(parent.code_prefix_end))
-                   AND parent.id != child.id
-                   AND parent.company_id = child.company_id
-                 WHERE child.company_id IN %s
-              ORDER BY child.id, char_length(parent.code_prefix_start) DESC
-            )
             UPDATE account_group child
-               SET parent_id = relation.parent_id
-              FROM relation
-             WHERE child.id = relation.child_id
-               AND child.parent_id IS DISTINCT FROM relation.parent_id
-         RETURNING child.id
+            SET parent_id = rel.parent_id
+            FROM (
+                    SELECT c.id AS child_id,
+                        (SELECT p.id
+                            FROM account_group p
+                            WHERE p.company_id = c.company_id
+                            AND p.id != c.id
+                            AND char_length(p.code_prefix_start) < char_length(c.code_prefix_start)
+                            AND p.code_prefix_start <= LEFT(c.code_prefix_start, char_length(p.code_prefix_start))
+                            AND p.code_prefix_end >= LEFT(c.code_prefix_end, char_length(p.code_prefix_end))
+                            ORDER BY char_length(p.code_prefix_start) DESC, p.id
+                            LIMIT 1) AS parent_id
+                    FROM account_group c
+                    WHERE c.company_id IN %s
+                ) rel
+            WHERE child.id = rel.child_id
+            AND child.parent_id IS DISTINCT FROM rel.parent_id
+            RETURNING child.id
         """, tuple(company_ids))
         self.env.cr.execute(query)
 
