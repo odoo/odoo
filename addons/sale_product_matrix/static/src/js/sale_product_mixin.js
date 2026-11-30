@@ -1,4 +1,4 @@
-import { useMatrixConfigurator } from "@product_matrix/js/matrix_configurator_hook";
+import { useMatrixConfigurator } from "@product_matrix/matrix_configurator_hook";
 import {
     SaleOrderLineProductField,
     saleOrderLineProductField,

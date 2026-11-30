@@ -1,5 +1,5 @@
 import { useService } from "@web/core/utils/hooks";
-import { ProductMatrixDialog } from "./product_matrix_dialog";
+import { ProductMatrixDialog } from "./components/product_matrix_dialog/product_matrix_dialog";
 
 export function useMatrixConfigurator() {
     const dialog = useService("dialog");
