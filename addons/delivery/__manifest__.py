@@ -37,11 +37,11 @@ The system is able to add and compute the shipping line.
     ],
     "demo": ["data/delivery_demo.xml"],
     "assets": {
-        "web.assets_frontend": [
-            "delivery/static/src/**/*",
-            ("remove", "delivery/static/src/backend/**/*"),
+        "web.assets_frontend": ["delivery/static/src/interactions/**/*"],
+        "web.assets_backend": [
+            "delivery/static/src/scss/delivery_carrier_form.css",
+            "delivery/static/src/views/**/*",
         ],
-        "web.assets_backend": ["delivery/static/src/backend/**/*"],
         'web.assets_tests': ["delivery/static/tests/tours/*.js"],
     },
     "post_init_hook": "post_init_hook",
