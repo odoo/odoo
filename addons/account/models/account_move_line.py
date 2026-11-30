@@ -3886,6 +3886,13 @@ class AccountMoveLine(models.Model):
                 qties[aml.product_id] -= qty
         return qties
 
+    def _is_qty_available_updatable(self):
+        """ Whether posting (or resetting) this line's invoice should update the quantity on hand
+        of its product. Overridden by `sale_renting`, as rented products come back to stock.
+        """
+        self.ensure_one()
+        return self.display_type == 'product' and self.product_id.is_storable
+
     def _get_cogs_value(self):
         """ Get the COGS price unit in the product's default unit of measure.
         """
