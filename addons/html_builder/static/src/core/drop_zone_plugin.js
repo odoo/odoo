@@ -22,6 +22,9 @@ import { _t } from "@web/core/l10n/translation";
  * @typedef {CSSSelector[]} ignored_sibling_selectors
  * Selectors of elements that should not be considered as siblings when moving
  * elements (with the drag and drop and the overlay arrows)
+ * @typedef {((selectorEls: HTMLElement[], draggedEl: HTMLElement) => HTMLElement[])[]} dropzone_selector_processors
+ * Filter the elements next to which (or inside which) the dragged element can
+ * be dropped: receive the current list and return the kept elements.
  */
 
 export class DropZonePlugin extends Plugin {
@@ -155,6 +158,17 @@ export class DropZonePlugin extends Plugin {
         // Remove the dragged element from the selectors.
         selectorSiblings = selectorSiblings.filter((el) => !snippetEl.contains(el));
         selectorChildren = selectorChildren.filter((el) => !snippetEl.contains(el));
+
+        selectorSiblings = this.processThrough(
+            "dropzone_selector_processors",
+            selectorSiblings,
+            snippetEl
+        );
+        selectorChildren = this.processThrough(
+            "dropzone_selector_processors",
+            selectorChildren,
+            snippetEl
+        );
 
         // Prevent dropping an element into another one.
         // (e.g. ToC inside another ToC)
