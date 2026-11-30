@@ -589,6 +589,7 @@ class BaseCase(case.TestCase):
     registry: Registry = None
     env: api.Environment = None
     cr: Cursor = None
+    chrome_pool: ChromePool | None = None
 
     longMessage = True      # more verbose error message by default: https://www.odoo.com/r/Vmh
     warm = True             # False during warm-up phase (see :func:`warmup`)
@@ -640,7 +641,8 @@ class BaseCase(case.TestCase):
     def setUpClass(cls):
         def check_remaining_processes():
             current_process = psutil.Process()
-            children = current_process.children(recursive=False)
+            shared_pid = cls.chrome_pool and cls.chrome_pool.pid
+            children = [child for child in current_process.children(recursive=False) if child.pid != shared_pid]
             for child in children:
                 _logger.warning('A child process was found, terminating it: %s', child)
                 child.terminate()
@@ -1697,14 +1699,257 @@ else:
     _preexec = None
 
 
+class ChromeProcess:
+    """ A Chrome process, possibly shared by successive :class:`ChromeBrowser`. """
+
+    def __init__(self, logger: logging.Logger, touch_enabled: bool = False, headless: bool = True, debug: bool = False):
+        self._logger = logger
+        self.touch_enabled = touch_enabled
+        self.reusable = True
+        self.killed = False
+        self.proc = None
+        self._profile = tempfile.TemporaryDirectory(suffix='_chrome_odoo', ignore_cleanup_errors=True)
+        self.user_data_dir = self._profile.name
+        try:
+            self.proc, self.devtools_port = self._spawn_chrome(self._command(touch_enabled, headless, debug))
+        except BaseException:
+            self.stop()
+            raise
+        self._logger.info('Chrome pid: %s', self.proc.pid)
+        self._logger.info('Chrome headless temporary user profile dir: %s', self.user_data_dir)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.stop()
+
+    def is_alive(self) -> bool:
+        return self.proc is not None and self.proc.poll() is None
+
+    def stop(self):
+        self.terminate()
+        self.remove_profile()
+
+    def terminate(self):
+        if not self.is_alive():
+            return
+        self._logger.info("Terminating chrome headless with pid %s", self.proc.pid)
+        main = psutil.Process(self.proc.pid)
+        procs = [main] + main.children(recursive=True)
+        self.proc.terminate()
+        _, alive = psutil.wait_procs(procs, 5)
+        if alive:
+            self._logger.warning(
+                "Killing chrome descendants-or-self of %s: %d remaining%s",
+                self.proc.pid,
+                len(alive),
+                "".join(f"\n- {p.name()} ({p.status()})" for p in alive),
+            )
+            for p in alive:
+                p.kill()
+            psutil.wait_procs(alive, 1)
+            self.killed = True
+
+    def remove_profile(self):
+        self._logger.info('Removing chrome user profile "%s"', self.user_data_dir)
+        self._profile.cleanup()
+
+    @property
+    def log_path(self) -> pathlib.Path:
+        return pathlib.Path(self.user_data_dir, 'chrome_debug.log')
+
+    def log_size(self) -> int:
+        try:
+            return self.log_path.stat().st_size
+        except FileNotFoundError:
+            return 0
+
+    def read_log(self, offset: int = 0) -> bytes:
+        try:
+            with self.log_path.open('rb') as f:
+                f.seek(offset)
+                return f.read()
+        except FileNotFoundError:
+            return b''
+
+    @property
+    def executable(self):
+        try:
+            return _find_executable()
+        except Exception:
+            self._logger.warning('Chrome executable not found')
+            raise
+
+    def _spawn_chrome(self, cmd):
+        try:
+            # pylint: disable=subprocess-popen-preexec-fn
+            proc = subprocess.Popen(
+                cmd,
+                stderr=subprocess.DEVNULL,
+                preexec_fn=_preexec,  # noqa: PLW1509
+                env={**os.environ, 'TMPDIR': self.user_data_dir},
+            )
+        except OSError:
+            raise unittest.SkipTest("%s not found" % cmd[0])
+
+        port_file = pathlib.Path(self.user_data_dir, 'DevToolsActivePort')
+        for _ in range(CHECK_BROWSER_ITERATIONS):
+            time.sleep(CHECK_BROWSER_SLEEP)
+            if port_file.is_file() and port_file.stat().st_size >= 5:
+                with port_file.open('r', encoding='utf-8') as f:
+                    return proc, int(f.readline())
+
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        self._logger.warning(
+            'Chrome headless failed to start:\n%s',
+            self.read_log().decode(),
+        )
+        if port_file.is_file():
+            content = port_file.read_text('utf-8')
+            _logger.warning('DevToolsActivePort content: %r', content)
+        else:
+            _logger.warning('DevToolsActivePort not found')
+
+        raise unittest.SkipTest(f'Failed to detect chrome devtools port after {BROWSER_WAIT:.1f}s.')
+
+    def _command(self, touch_enabled: bool, headless: bool, debug: bool) -> list[str]:
+        headless_switches = {
+            '--headless': '',
+            '--disable-extensions': '',  # Disable all chrome extensions
+            '--disable-component-extensions-with-background-pages': '',  # Disable built-in extensions (e.g., PDF viewer, Hangouts...)
+            '--disable-background-networking': '',  # Stop background requests (telemetry, updates, safe browsing)
+            '--disable-background-timer-throttling': '',  # Prevent Chrome from slowing down JS in inactive tabs
+            '--disable-backgrounding-occluded-windows': '',  # Prevent Chrome from suspending hidden windows
+            '--disable-renderer-backgrounding': '',  # Keep background rendering processes running at normal priority
+            '--disable-breakpad': '',  # Disable the Breakpad crash reporting system
+            '--disable-client-side-phishing-detection': '',  # Disable local machine-learning phishing analysis
+            '--disable-crash-reporter': '',  # Disable crash report generation
+            '--disable-dev-shm-usage': '',  # Use /tmp instead of /dev/shm
+            '--disable-namespace-sandbox': '',  # Disable Linux namespace sandboxing
+            '--disable-sync': '',  # Completely disable Google account synchronization engine
+            '--no-crash-upload': '',  # Prevent uploading crash dumps to Google servers
+            '--no-sandbox': '',  # Disable OS-level sandboxing
+            '--disable-gpu': '',  # Disable hardware GPU acceleration
+            '--enable-unsafe-swiftshader': '',  # Allow software rendering fallback for WebGL when GPU is disabled
+            '--mute-audio': '',  # Prevent audio playback from allocating system resources
+            '--font-render-hinting': 'none',  # Disable sub-pixel font rendering calculations
+            '--disable-gpu-early-init': '',  # Disable proactive early init of GPU process
+            '--disable-gpu-sandbox': '',  # Disables the GPU process sandbox
+            '--disable-gpu-driver-bug-workarounds': '',  # Disable workarounds for various GPU driver bugs
+        }
+        switches = {
+            # required for tours that use Youtube autoplay conditions (namely website_slides' "course_tour")
+            '--autoplay-policy': 'no-user-gesture-required',  # Allow media autoplay without requiring a user click
+            '--disable-default-apps': '',  # Disable installation of default apps
+            '--disable-domain-reliability': '',  # Stop tracking and sending telemetry for failed network requests
+            '--disable-search-engine-choice-screen': '',  # Bypass the EU search engine selection prompt on startup
+            '--disable-features': (
+                'Translate,'  # Disables Chrome translation
+                'MediaRouter,'  # Stop scanning for local Cast or media devices
+                'InterestFeedContentSuggestions'  # Disables the Discover feed on NTP
+            ),
+            '--ash-no-nudges': '',  # Avoids blue bubble "user education" nudges (eg., "… give your browser a new look", Memory Saver)
+            '--propagate-iph-for-testing': '',  # Disable all in-product help (IPH) features
+            '--no-default-browser-check': '',  # Bypass the prompt asking to make Chrome the default browser
+            '--no-first-run': '',  # Skip the welcome screen and first-run setup wizards
+            '--proxy-server': '"direct://"',  # Force a direct connection, bypassing any system proxies
+            '--proxy-bypass-list': '*',  # Bypass proxy for all domains (eliminates local resolution delays)
+            '--remote-debugging-address': HOST,
+            '--remote-debugging-port': str(ChromeBrowser.remote_debugging_port),
+            '--user-data-dir': self.user_data_dir,
+            '--disk-cache-size': str(100 * 1024 * 1024),  # Bound the shared HTTP cache
+            '--enable-logging': '',
+            '--v': str(int(os.environ.get("ODOO_BROWSER_LOG_VERBOSITY", "0"))),
+            # FIXME: these next 2 flags are temporarily uncommented to allow client
+            # code to manually run garbage collection. This is done as currently
+            # the Chrome unit test process doesn't have access to its available
+            # memory, so it cannot run the GC efficiently and may run out of memory
+            # and crash. These should be re-commented when the process is correctly
+            # configured.
+            '--enable-precise-memory-info': '',
+            '--js-flags': '--expose-gc',
+        }
+        if headless:
+            switches.update(headless_switches)
+            if ChromeBrowser._disk_cache_dir is None:
+                ChromeBrowser._disk_cache_dir = tempfile.TemporaryDirectory(
+                    suffix='_chrome_odoo_cache',
+                    ignore_cleanup_errors=True,
+                )
+            switches['--disk-cache-dir'] = ChromeBrowser._disk_cache_dir.name
+        if touch_enabled:
+            # enable Chrome's Touch mode, useful to detect touch capabilities using
+            # "'ontouchstart' in window"
+            switches['--touch-events'] = ''
+        if debug is not False:
+            switches['--auto-open-devtools-for-tabs'] = ''
+            switches['--start-fullscreen'] = ''
+
+        cmd = [self.executable]
+        cmd += ['%s=%s' % (k, v) if v else k for k, v in switches.items()]
+        cmd.append('about:blank')
+        return cmd
+
+
+class ChromePool:
+    """ Keeps a headless Chrome process alive between successive tests. """
+    # restarting the process from time to time bounds its memory usage
+    MAX_TABS = 50
+
+    def __init__(self):
+        self.process: ChromeProcess | None = None
+        self.tab_count = 0
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
+
+    def get(self, touch_enabled: bool) -> ChromeProcess:
+        process = self.process
+        if process and not (
+            process.reusable
+            and process.is_alive()
+            and process.touch_enabled == touch_enabled
+            and self.tab_count < self.MAX_TABS
+        ):
+            self.close()
+        if self.process is None:
+            self.process = ChromeProcess(_logger, touch_enabled=touch_enabled)
+            self.tab_count = 0
+        self.tab_count += 1
+        return self.process
+
+    @property
+    def pid(self) -> int | None:
+        return self.process.proc.pid if self.process and self.process.is_alive() else None
+
+    def close(self):
+        if self.process:
+            process, self.process = self.process, None
+            process.stop()
+
+
 class ChromeBrowser:
-    """ Helper object to control a Chrome headless process. """
+    """ Helper object to control a Chrome tab, in its own Chrome process or in
+    the one of ``chrome_pool``. """
     remote_debugging_port = 0  # 9222, change it in a non-git-tracked file
     # HTTP and compiled code cache shared by all the browsers of this process,
     # so that each test does not download and compile the assets again.
     _disk_cache_dir = None
 
-    def __init__(self, test_case: HttpCase, success_signal: str = DEFAULT_SUCCESS_SIGNAL, headless: bool = True, debug: bool = False):
+    # cookies are cleared for all origins, HTTP cache is kept on purpose
+    CLEARED_STORAGE_TYPES = 'local_storage,indexeddb,websql,service_workers,cache_storage,file_systems,shared_storage,storage_buckets'
+
+    def __init__(self, test_case: HttpCase, success_signal: str = DEFAULT_SUCCESS_SIGNAL, headless: bool = True, debug: bool = False, chrome_pool: ChromePool | None = None):
         self.cleanup = ExitStack()
         self.throttling_factor = 1
         self._logger = test_case._logger
@@ -1713,17 +1958,26 @@ class ChromeBrowser:
         if websocket is None:
             self._logger.warning("websocket-client module is not installed")
             raise unittest.SkipTest("websocket-client module is not installed")
-        self.user_data_dir = self.cleanup.enter_context(
-            tempfile.TemporaryDirectory(
-                suffix='_chrome_odoo',
-                ignore_cleanup_errors=True,
-            )
-        )
-        self.cleanup.callback(
-            self._logger.info,
-            'Removing chrome user profile "%s"',
-            self.user_data_dir,
-        )
+        try:
+            self._setup(headless, debug, chrome_pool)
+        except BaseException:
+            if process := getattr(self, 'process', None):
+                process.reusable = False
+            self.stop()
+            raise
+
+    def _setup(self, headless, debug, chrome_pool):
+        test_case = self.test_case
+        self._owns_process = chrome_pool is None or not headless or debug is not False
+        if self._owns_process:
+            self.process = ChromeProcess(self._logger, touch_enabled=test_case.touch_enabled, headless=headless, debug=debug)
+            self.cleanup.callback(self.process.remove_profile)
+        else:
+            self.process = chrome_pool.get(test_case.touch_enabled)
+        self.chrome = self.process.proc
+        self.devtools_port = self.process.devtools_port
+        self._log_offset = self.process.log_size()
+
         self.chrome_log_level = logging.RUNBOT
         self.cleanup.callback(
             lambda: save_test_file(
@@ -1733,7 +1987,7 @@ class ChromeBrowser:
                 extension='txt',
                 document_type="Chrome Log",
                 logger=self._logger,
-                loglevel=self.chrome_log_level,
+                loglevel=logging.RUNBOT if self.process.killed else self.chrome_log_level,
                 directory='chrome_logs',
             )
         )
@@ -1745,12 +1999,10 @@ class ChromeBrowser:
 
         test_case.browser_size = test_case.browser_size.replace('x', ',')
 
-        self.chrome, self.devtools_port = self.cleanup.enter_context(self._chrome_start(
-            user_data_dir=self.user_data_dir,
-            touch_enabled=test_case.touch_enabled,
-            headless=headless,
-            debug=debug,
-        ))
+        if self._owns_process:
+            self.cleanup.callback(self.process.terminate)
+        self._origins = set()
+        self._block_requests = False
         self.ws = self.cleanup.enter_context(self._open_websocket())
         if scs := odoo.tools.config['screencasts']:
             self.screencaster = self.cleanup.enter_context(Screencaster(self, scs))
@@ -1771,6 +2023,7 @@ class ChromeBrowser:
             'Runtime.consoleAPICalled': self._handle_console,
             'Runtime.exceptionThrown': self._handle_exception,
             'Page.frameStoppedLoading': self._handle_frame_stopped_loading,
+            'Page.javascriptDialogOpening': self._handle_dialog_opening,
             'Page.screencastFrame': self.screencaster,
         }
         self._receiver = threading.Thread(
@@ -1802,16 +2055,22 @@ class ChromeBrowser:
     def _ws_winddown(self):
         try:
             self._websocket_request('Page.stopLoading')
-            self._websocket_request('Runtime.evaluate', params={'expression': """
-            ('serviceWorker' in navigator) &&
-                navigator.serviceWorker.getRegistrations().then(
-                    registrations => Promise.all(registrations.map(r => r.unregister()))
-                )
-            """, 'awaitPromise': True})
+            # a failed page may be hung, and its process is discarded anyway
+            if self.process.reusable:
+                self._websocket_request('Runtime.evaluate', params={'expression': """
+                ('serviceWorker' in navigator) &&
+                    navigator.serviceWorker.getRegistrations().then(
+                        registrations => Promise.all(registrations.map(r => r.unregister()))
+                    )
+                """, 'awaitPromise': True})
             # wait for the screenshot or whatever
             wait(self._responses.values(), 10)
             self._result.cancel()
 
+            if not self._owns_process:
+                if self.process.reusable:
+                    self._clear_browsing_data()
+                return
             self._logger.info("Closing chrome headless with pid %s", self.chrome.pid)
             try:
                 self._websocket_request("Browser.close")
@@ -1820,9 +2079,44 @@ class ChromeBrowser:
         except ChromeBrowserException as e:
             _logger.runbot("WS error during browser shutdown: %s", e)
             self.chrome_log_level = logging.RUNBOT
+            self.process.reusable = False
         except Exception:  # noqa: BLE001
             _logger.warning("Error during browser shutdown", exc_info=True)
             self.chrome_log_level = logging.RUNBOT
+            self.process.reusable = False
+
+    def _list_tabs(self):
+        return [target for target in self._json_command('list') if target['type'] == 'page']
+
+    def _close_popups(self):
+        # tabs opened by the test (window.open, target="_blank") would survive it
+        for target in self._list_tabs():
+            if target['id'] not in self._initial_tabs and target['id'] != self._target_id:
+                self._close_tab(target['id'])
+
+    def _clear_browsing_data(self):
+        self._close_popups()
+        # leave the page first so that its unload handlers can't write anything after the cleanup
+        self._websocket_request('Runtime.disable')
+        # unload handlers send beacons, they would reach the server after the test
+        self._block_requests = True
+        # Page.navigate returns before the page is left: wait for it, or the
+        # beacons would be sent once the tab is closed, without interception
+        self.navigate_to('about:blank', wait_stop=True)
+        self._websocket_request('Network.clearBrowserCookies')
+        for origin in self._origins.copy():
+            self._websocket_request('Storage.clearDataForOrigin', params={
+                'origin': origin,
+                'storageTypes': self.CLEARED_STORAGE_TYPES,
+            })
+
+    def _close_tab(self, target_id):
+        url = f'http://{HOST}:{self.devtools_port}/json/close/{target_id}'
+        try:
+            requests.get(url, timeout=3).raise_for_status()
+        except requests.RequestException as e:
+            _logger.runbot("Could not close chrome tab %s: %s", target_id, e)
+            self.process.reusable = False
 
     def signal_handler(self, sig, frame):
         if sig == signal.SIGXCPU:
@@ -1841,167 +2135,18 @@ class ChromeBrowser:
     def stop(self):
         self.cleanup.close()
 
-    @property
-    def executable(self):
+    @contextlib.contextmanager
+    def discard_process_on_error(self):
         try:
-            return _find_executable()
-        except Exception:
-            self._logger.warning('Chrome executable not found')
+            yield
+        except BaseException:
+            self.process.reusable = False
             raise
 
-    def _spawn_chrome(self, cmd):
-        # pylint: disable=subprocess-popen-preexec-fn
-        proc = subprocess.Popen(
-            cmd,
-            stderr=subprocess.DEVNULL,
-            preexec_fn=_preexec,
-            env={**os.environ, 'TMPDIR': self.user_data_dir},
-        )  # noqa: PLW1509
-
-        port_file = pathlib.Path(self.user_data_dir, 'DevToolsActivePort')
-        for _ in range(CHECK_BROWSER_ITERATIONS):
-            time.sleep(CHECK_BROWSER_SLEEP)
-            if port_file.is_file() and port_file.stat().st_size >= 5:
-                with port_file.open('r', encoding='utf-8') as f:
-                    return proc, int(f.readline())
-
-        if proc.poll() is None:
-            proc.terminate()
-            try:
-                proc.wait(5)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
-        self._logger.warning(
-            'Chrome headless failed to start:\n%s',
-            self.read_log().decode(),
-        )
-        if port_file.is_file():
-            content = port_file.read_text('utf-8')
-            _logger.warning('DevToolsActivePort content: %r', content)
-        else:
-            _logger.warning('DevToolsActivePort not found')
-        self.stop()
-
-        raise unittest.SkipTest(f'Failed to detect chrome devtools port after {BROWSER_WAIT :.1f}s.')
-
-    @contextlib.contextmanager
-    def _chrome_start(
-            self,
-            user_data_dir: str,
-            touch_enabled: bool,
-            headless=True,
-            debug=False,
-    ):
-        headless_switches = {
-            '--headless': '',
-            '--disable-extensions': '',  # Disable all chrome extensions
-            '--disable-component-extensions-with-background-pages': '',  # Disable built-in extensions (e.g., PDF viewer, Hangouts...)
-            '--disable-background-networking': '',  # Stop background requests (telemetry, updates, safe browsing)
-            '--disable-background-timer-throttling': '',  # Prevent Chrome from slowing down JS in inactive tabs
-            '--disable-backgrounding-occluded-windows': '',  # Prevent Chrome from suspending hidden windows
-            '--disable-renderer-backgrounding': '',  # Keep background rendering processes running at normal priority
-            '--disable-breakpad': '',  # Disable the Breakpad crash reporting system
-            '--disable-client-side-phishing-detection': '',  # Disable local machine-learning phishing analysis
-            '--disable-crash-reporter': '',  # Disable crash report generation
-            '--disable-dev-shm-usage': '',  # Use /tmp instead of /dev/shm
-            '--disable-namespace-sandbox': '',  # Disable Linux namespace sandboxing
-            '--disable-sync': '',  # Completely disable Google account synchronization engine
-            '--no-crash-upload': '',  # Prevent uploading crash dumps to Google servers
-            '--no-sandbox': '',  # Disable OS-level sandboxing
-            '--disable-gpu': '',  # Disable hardware GPU acceleration
-            '--enable-unsafe-swiftshader': '',  # Allow software rendering fallback for WebGL when GPU is disabled
-            '--mute-audio': '',  # Prevent audio playback from allocating system resources
-            '--font-render-hinting': 'none',  # Disable sub-pixel font rendering calculations
-            '--disable-gpu-early-init': '',  # Disable proactive early init of GPU process
-            '--disable-gpu-sandbox': '',  # Disables the GPU process sandbox
-            '--disable-gpu-driver-bug-workarounds': '',  # Disable workarounds for various GPU driver bugs
-        }
-        switches = {
-            # required for tours that use Youtube autoplay conditions (namely website_slides' "course_tour")
-            '--autoplay-policy': 'no-user-gesture-required',  # Allow media autoplay without requiring a user click
-            '--disable-default-apps': '',  # Disable installation of default apps
-            '--disable-domain-reliability': '',  # Stop tracking and sending telemetry for failed network requests
-            '--disable-search-engine-choice-screen': '',  # Bypass the EU search engine selection prompt on startup
-            '--disable-features': ','.join([
-                'Translate',  # Disables Chrome translation
-                'MediaRouter',  # Stop scanning for local Cast or media devices
-                'InterestFeedContentSuggestions',  # Disables the Discover feed on NTP
-            ]),
-            '--ash-no-nudges': '',  # Avoids blue bubble "user education" nudges (eg., "… give your browser a new look", Memory Saver)
-            '--propagate-iph-for-testing': '',  # Disable all in-product help (IPH) features
-            '--no-default-browser-check': '',  # Bypass the prompt asking to make Chrome the default browser
-            '--no-first-run': '',  # Skip the welcome screen and first-run setup wizards
-            '--proxy-server': '"direct://"',  # Force a direct connection, bypassing any system proxies
-            '--proxy-bypass-list': '*',  # Bypass proxy for all domains (eliminates local resolution delays)
-            '--remote-debugging-address': HOST,
-            '--remote-debugging-port': str(self.remote_debugging_port),
-            '--user-data-dir': user_data_dir,
-            '--enable-logging': '',
-            '--v': str(int(os.environ.get("ODOO_BROWSER_LOG_VERBOSITY", "0"))),
-            # FIXME: these next 2 flags are temporarily uncommented to allow client
-            # code to manually run garbage collection. This is done as currently
-            # the Chrome unit test process doesn't have access to its available
-            # memory, so it cannot run the GC efficiently and may run out of memory
-            # and crash. These should be re-commented when the process is correctly
-            # configured.
-            '--enable-precise-memory-info': '',
-            '--js-flags': '--expose-gc',
-        }
-        if headless:
-            switches.update(headless_switches)
-            if ChromeBrowser._disk_cache_dir is None:
-                ChromeBrowser._disk_cache_dir = tempfile.TemporaryDirectory(
-                    suffix='_chrome_odoo_cache',
-                    ignore_cleanup_errors=True,
-                )
-            switches['--disk-cache-dir'] = ChromeBrowser._disk_cache_dir.name
-        if touch_enabled:
-            # enable Chrome's Touch mode, useful to detect touch capabilities using
-            # "'ontouchstart' in window"
-            switches['--touch-events'] = ''
-        if debug is not False:
-            switches['--auto-open-devtools-for-tabs'] = ''
-            switches['--start-fullscreen'] = ''
-
-        cmd = [self.executable]
-        cmd += ['%s=%s' % (k, v) if v else k for k, v in switches.items()]
-        url = 'about:blank'
-        cmd.append(url)
-        try:
-            proc, devtools_port = self._spawn_chrome(cmd)
-        except OSError:
-            raise unittest.SkipTest("%s not found" % cmd[0])
-        self._logger.info('Chrome pid: %s', proc.pid)
-        self._logger.info('Chrome headless temporary user profile dir: %s', self.user_data_dir)
-        try:
-            yield proc, devtools_port
-        finally:
-            if proc.poll() is None:
-                self._logger.info("Terminating chrome headless with pid %s", proc.pid)
-                main = psutil.Process(proc.pid)
-                procs = [main] + main.children(recursive=True)
-                proc.terminate()
-                _, alive = psutil.wait_procs(procs, 5)
-                if alive:  # can't early exit, it suppresses the finally'd exception if any
-                    self._logger.warning(
-                        "Killing chrome descendants-or-self of %s: %d remaining%s",
-                        proc.pid,
-                        len(alive),
-                        "".join(f"\n- {p.name()} ({p.status()})" for p in alive),
-                    )
-                    for p in alive:
-                        p.kill()
-                    psutil.wait_procs(alive, 1)
-                    self.chrome_log_level = logging.RUNBOT
-
     def read_log(self) -> bytes:
-        try:
-            return pathlib.Path(self.user_data_dir, 'chrome_debug.log').read_bytes()
-        except FileNotFoundError:
-            return b''
+        return self.process.read_log(self._log_offset)
 
-    def _json_command(self, command, timeout=3):
+    def _json_command(self, command, timeout=3, method='GET'):
         """Queries browser state using JSON
 
         Available commands:
@@ -2032,7 +2177,7 @@ class ChromeBrowser:
                 message = 'Chrome crashed at startup'
                 break
             try:
-                r = requests.get(url, timeout=3)
+                r = requests.request(method, url, timeout=3)
                 if r.ok:
                     return r.json()
             except requests.ConnectionError as e:
@@ -2058,32 +2203,25 @@ class ChromeBrowser:
         version = self._json_command('version')
         self._logger.info('Browser version: %s', version['Browser'])
 
-        start = time.time()
-        while (time.time() - start) < 5.0:
-            ws_url = next((
-                target['webSocketDebuggerUrl']
-                for target in self._json_command('')
-                if target['type'] == 'page'
-                if target['url'] == 'about:blank'
-            ), None)
-            if ws_url:
-                break
-
-            time.sleep(0.1)
-        else:
-            self.stop()
-            raise unittest.SkipTest("Error during Chrome connection: never found 'page' target")
-
+        if not self._owns_process:
+            self._initial_tabs = {target['id'] for target in self._list_tabs()}
+        target = self._json_command('new?about:blank', method='PUT')
+        self._target_id = target['id']
+        ws_url = target['webSocketDebuggerUrl']
         self._logger.info('Websocket url found: %s', ws_url)
-        ws = websocket.create_connection(ws_url, enable_multithread=True, suppress_origin=True)
-        if ws.getstatus() != 101:
-            raise unittest.SkipTest("Cannot connect to chrome dev tools")
-        ws.settimeout(0.01)
+        ws = None
         try:
+            ws = websocket.create_connection(ws_url, enable_multithread=True, suppress_origin=True)
+            if ws.getstatus() != 101:
+                raise unittest.SkipTest("Cannot connect to chrome dev tools")
+            ws.settimeout(0.01)
             yield ws
         finally:
-            self._logger.info("Closing websocket connection")
-            ws.close()
+            if ws is not None:
+                self._logger.info("Closing websocket connection")
+                ws.close()
+            if not self._owns_process:
+                self._close_tab(target['id'])
 
     def _receive(self, dbname):
         threading.current_thread().dbname = dbname
@@ -2185,7 +2323,12 @@ class ChromeBrowser:
 
     def _handle_request_paused(self, **params):
         url = params['request']['url']
-        if url.startswith(f'http://{HOST}'):
+        parsed_url = urlsplit(url)
+        self._origins.add(f'{parsed_url.scheme}://{parsed_url.netloc}')
+        if self._block_requests:
+            cmd = 'Fetch.failRequest'
+            response = {'errorReason': 'Aborted'}
+        elif url.startswith(f'http://{HOST}'):
             cmd = 'Fetch.continueRequest'
             response = {}
         else:
@@ -2316,6 +2459,11 @@ which leads to stray network requests and inconsistencies."""
         wait = self._frames.pop(frameId, None)
         if wait:
             wait()
+
+    def _handle_dialog_opening(self, type, **kw):  # pylint: disable=redefined-builtin
+        # e.g. a call in progress would keep the cleanup from leaving the page
+        if type == 'beforeunload' and self._block_requests:
+            self._websocket_send('Page.handleJavaScriptDialog', params={'accept': True})
 
     _TO_LEVEL = {
         'debug': logging.DEBUG,
@@ -3069,7 +3217,7 @@ class HttpCase(TransactionCase):
         if watch:
             self._logger.warning('watch mode is only suitable for local testing')
 
-        browser = ChromeBrowser(self, headless=not watch, success_signal=success_signal, debug=debug)
+        browser = ChromeBrowser(self, headless=not watch, success_signal=success_signal, debug=debug, chrome_pool=self.chrome_pool)
         with self.collect_stats(stat_name), self.allow_requests(browser=browser), contextlib.ExitStack() as atexit:
             # Flush and clear the current transaction.  This is useful in case
             # we make requests to the server, as these requests are made with
@@ -3078,6 +3226,8 @@ class HttpCase(TransactionCase):
             atexit.enter_context(flushing_cursor(self.cr))
             atexit.callback(self._wait_remaining_requests)
             atexit.enter_context(browser.cleanup)
+            # exits before the cleanup, so that it knows the process is discarded
+            atexit.enter_context(browser.discard_process_on_error())
             if "bus.bus" in self.env.registry:
                 from odoo.addons.base.models.ir_http import IrHttp  # noqa: PLC0415
                 from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler, _kick_all  # noqa: PLC0415
