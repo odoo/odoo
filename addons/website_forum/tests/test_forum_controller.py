@@ -213,3 +213,56 @@ class TestForumController(TestForumCommon, HttpCase):
                 self.assertEqual(reply['url'], f'{question_url}#answer-{self.answer.id}')
                 self.assertEqual(reply['@id'], f'{question_url}#{reply_type}-{self.answer.id}')
                 self.assertEqual(page_node.get('mainEntity', page_node)['@id'], f'{question_url}#{page_id}')
+
+    def test_profile_page_post_links(self):
+        """ Links to forum posts from the profile page (answers and votes tabs)
+        must be the canonical URL of the post: answers link to their question
+        page, with an anchor on the answer. """
+        self.user_admin.karma = KARMA['upv']
+        admin_answer = self.env['forum.post'].with_user(self.user_admin).create({
+            'name': 'Admin answer',
+            'content': '42',
+            'forum_id': self.forum.id,
+            'parent_id': self.post.id,
+        })
+        self.env['forum.post.vote'].with_user(self.user_admin).create([
+            {'post_id': post.id, 'vote': '1'} for post in (self.post, self.answer)
+        ])
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(f'/profile/user/{self.user_admin.id}')
+        res.raise_for_status()
+
+        hrefs = html.fromstring(res.content).xpath('//a[contains(@href, "/forum/")]/@href')
+        question_url = self.post.website_url
+        self.assertLessEqual({
+            question_url,  # vote on the question
+            f'{question_url}#answer-{self.answer.id}',  # vote on an answer
+            f'{question_url}#answer-{admin_answer.id}',  # own answer
+        }, set(hrefs))
+
+    def test_mark_as_offensive_redirects_to_localized_answer(self):
+        """ Marking an answer as offensive must redirect to the answer on its
+        question page, in the moderator's language, in a single hop. """
+        self.add_french_localization_to_forum()
+        self.user_admin.karma = KARMA['moderate']
+
+        slug = self.env['ir.http']._slug
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(slug(self.forum), forum_slug_fr)
+
+        self.authenticate('admin', 'admin')
+        res = self.url_open(
+            f'/fr/forum/{forum_slug_fr}/post/{slug(self.answer)}/mark_as_offensive',
+            data={
+                'reason_id': self.env.ref('website_forum.reason_8').id,
+                'csrf_token': self.csrf_token(),
+            },
+            allow_redirects=False,
+        )
+        self.assertEqual(res.status_code, 303)
+        self.assertURLEqual(
+            res.headers['Location'],
+            f'/fr/forum/{forum_slug_fr}/{slug(self.post)}#answer-{self.answer.id}',
+        )
+        self.assertEqual(self.answer.state, 'offensive')

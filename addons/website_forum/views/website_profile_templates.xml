@@ -237,8 +237,8 @@
                 <span t-if="vote.vote == '1'" class="oi oi-filled text-success me-2" data-icon="thumb_up" role="img" aria-label="Positive vote" title="Positive vote"/>
                 <span t-if="vote.vote == '-1'" class="oi oi-filled text-warning me-2" data-icon="thumb_down" role="img" aria-label="Negative vote" title="Negative vote"/>
                 <span t-field="vote.post_id.create_date"/>
-                <a t-if="vote.post_id.parent_id" class="ms-2" t-attf-href="/forum/#{ slug(vote.post_id.forum_id) }/#{ vote.post_id.parent_id.id }/#answer-#{ vote.post_id.id }" t-out="vote.post_id.parent_id.name"/>
-                <a t-else="" class="text-black ms-2" t-attf-href="/forum/#{ slug(vote.post_id.forum_id) }/#{ vote.post_id.id }" t-out="vote.post_id.name"/>
+                <a t-if="vote.post_id.parent_id" class="ms-2" t-att-href="vote.post_id.website_url" t-out="vote.post_id.parent_id.name"/>
+                <a t-else="" class="text-black ms-2" t-att-href="vote.post_id.website_url" t-out="vote.post_id.name"/>
             </div>
         </div>
         <div class="mb16" t-if="not vote_post">
