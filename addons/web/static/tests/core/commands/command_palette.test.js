@@ -1586,3 +1586,25 @@ test("display spinner while loading results from providers", async () => {
     expect(".o_command_palette_search i[data-icon='search']").toHaveCount(1);
     expect(".o_command_palette_search i[data-icon='autorenew']").toHaveCount(0);
 });
+
+test("closing the palette cancels a pending search", async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    const provide = () => {
+        expect.step("provide");
+        return [];
+    };
+    getService("dialog").add(CommandPalette, {
+        config: {
+            configByNamespace: { "@": { debounceDelay: 500 } },
+            providers: [{ namespace: "@", provide }],
+        },
+    });
+    await animationFrame();
+    await click(".o_command_palette_search input");
+    await edit("@user");
+    await press("escape");
+    await animationFrame();
+    expect(".o_command_palette").toHaveCount(0);
+    await advanceTime(500);
+    expect.verifySteps([]);
+});

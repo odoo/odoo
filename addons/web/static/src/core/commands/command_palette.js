@@ -152,6 +152,7 @@ export class CommandPalette extends Component {
         this.state = proxy({});
 
         onWillStart(() => this.setCommandPaletteConfig(this.props.config));
+        onWillDestroy(() => this.lastDebounceSearch?.cancel());
     }
 
     get commandsByCategory() {
