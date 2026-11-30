@@ -778,3 +778,19 @@ class TestRelatedTranslation(odoo.tests.TransactionCase):
         }
         self._check_translation_value(record, expected)
         self._check_translation_value(record.related_id, expected)
+
+    def test_write_translated_dict_partial_langs_from_related(self):
+        # Writing a dict of translations that does not contain the current
+        # language through a non-stored related field must only update the
+        # given languages on the target, and keep the other ones.
+        self.env['res.lang']._activate_lang('nl_NL')
+        test2_en = self.test2.with_context(lang='en_US')
+        test2_en.name = {'fr_FR': 'Couteau 3', 'nl_NL': 'Mes 3'}
+
+        expected_name = {
+            'en_US': 'Knife',
+            'fr_FR': 'Couteau 3',
+            'nl_NL': 'Mes 3',
+        }
+        self._check_translation_value(self.test1, {'name': expected_name})
+        self._check_translation_value(test2_en, {'name': expected_name})
