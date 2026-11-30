@@ -1,4 +1,5 @@
-import { Component, t, useProps } from "@odoo/owl";
+import { DependencyManager } from "@html_builder/core/dependency_manager";
+import { Component, t, usePlugin, useProps } from "@odoo/owl";
 import { useAsyncComputed, useService } from "@web/core/utils/hooks";
 import { useCachedModel } from "../cached_model_utils";
 import {
@@ -32,6 +33,7 @@ export class BuilderMany2Many extends Component {
         useBuilderComponent(this.props);
         const { getAllActions, callOperation } = getAllActionsAndOperations(this.props);
         this.cachedModel = useCachedModel();
+        this.dependencyManager = usePlugin(DependencyManager);
         this.callOperation = callOperation;
         this.applyOperation = this.env.editor.shared.history.makePreviewableAsyncOperation(
             this.callApply.bind(this)
@@ -88,7 +90,7 @@ export class BuilderMany2Many extends Component {
                     params: applySpec.actionParam,
                     value: applySpec.actionValue,
                     loadResult: applySpec.loadResult,
-                    dependencyManager: this.env.dependencyManager,
+                    dependencyManager: this.dependencyManager,
                 })
             );
         }

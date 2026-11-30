@@ -5,9 +5,10 @@ import {
     useColorPicker,
 } from "@html_editor/components/color_picker/color_picker";
 import { ColorSelector } from "@html_editor/main/font/color_selector";
-import { Component, signal, t, useProps } from "@odoo/owl";
+import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { isCSSColor, isColorGradient } from "@web/core/utils/colors";
 import { useEnv } from "@web/owl2/utils";
+import { DependencyManager } from "@html_builder/core/dependency_manager";
 import {
     basicContainerBuilderComponentProps,
     getAllActionsAndOperations,
@@ -21,6 +22,7 @@ import { BuilderComponent } from "./builder_component";
 // TODO replace by useInputBuilderComponent after extract unit by AGAU
 function useColorPickerBuilderComponent(props) {
     const env = useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
     const { getAllActions, callOperation } = getAllActionsAndOperations(props);
     const getAction = env.editor.shared.builderActions.getAction;
     let selectedTab;
@@ -36,7 +38,7 @@ function useColorPickerBuilderComponent(props) {
                         params: applySpec.actionParam,
                         value: applySpec.actionValue,
                         loadResult: applySpec.loadResult,
-                        dependencyManager: env.dependencyManager,
+                        dependencyManager,
                     })
                 );
             }
