@@ -17,7 +17,10 @@ Also:
     - activates a number of regional currencies.
     - sets up Australian taxes.
     """,
-    'depends': ['account'],
+    'depends': [
+        'account',
+        'account_edi_ubl_cii',
+    ],
     'auto_install': ['account'],
     'data': [
         'data/account_tax_template_data.xml',
