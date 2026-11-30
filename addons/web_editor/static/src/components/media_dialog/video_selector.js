@@ -240,6 +240,9 @@ export class VideoSelector extends Component {
         return Promise.all(this.props.vimeoPreviewIds.map(async (videoId) => {
             try {
                 const { thumbnail_url: thumbnailSrc } = await this.http.get(`https://vimeo.com/api/oembed.json?url=http%3A//vimeo.com/${encodeURIComponent(videoId)}`);
+                if (!thumbnailSrc) {
+                    return;
+                }
                 this.state.vimeoPreviews.push({
                     id: videoId,
                     thumbnailSrc,
