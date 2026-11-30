@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo auto_sequence="1">
+    <record id="tax_report_withholding" model="account.report">
+        <field name="name">Withholding Tax Report</field>
+        <field name="name@fr">Déclaration des retenues à la source</field>
+        <field name="root_report_id" ref="account.generic_tax_report"/>
+        <field name="country_id" ref="base.ma"/>
+        <field name="availability_condition">country</field>
+        <field name="column_ids">
+            <record id="tax_report_withholding_column_base" model="account.report.column">
+                <field name="name">Base</field>
+                <field name="name@fr">Base</field>
+                <field name="expression_label">base</field>
+            </record>
+            <record id="tax_report_withholding_column_tax" model="account.report.column">
+                <field name="name">Tax</field>
+                <field name="name@fr">Retenue</field>
+                <field name="expression_label">tax</field>
+            </record>
+        </field>
+        <field name="line_ids">
+            <record id="tax_report_wht_vat" model="account.report.line">
+                <field name="name">VAT withheld at source (art. 117-V)</field>
+                <field name="name@fr">TVA retenue à la source (art. 117-V)</field>
+                <field name="code">l10n_ma_wht_vat</field>
+                <field name="expression_ids">
+                    <record id="tax_report_wht_vat_base" model="account.report.expression">
+                        <field name="label">base</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_ma_wht_vat_75_20.base + l10n_ma_wht_vat_75_10.base + l10n_ma_wht_vat_100_20.base + l10n_ma_wht_vat_100_10.base</field>
+                    </record>
+                    <record id="tax_report_wht_vat_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_ma_wht_vat_75_20.tax + l10n_ma_wht_vat_75_10.tax + l10n_ma_wht_vat_100_20.tax + l10n_ma_wht_vat_100_10.tax</field>
+                    </record>
+                </field>
+                <field name="children_ids">
+                    <record id="tax_report_wht_vat_75_20" model="account.report.line">
+                        <field name="name">75% of the 20% VAT</field>
+                        <field name="name@fr">75% de la TVA à 20%</field>
+                        <field name="code">l10n_ma_wht_vat_75_20</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_wht_vat_75_20_base" model="account.report.expression">
+                                <field name="label">base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">RAS_TVA_75_20_B</field>
+                            </record>
+                            <record id="tax_report_wht_vat_75_20_tax" model="account.report.expression">
+                                <field name="label">tax</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-RAS_TVA_75_20_T</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_wht_vat_75_10" model="account.report.line">
+                        <field name="name">75% of the 10% VAT</field>
+                        <field name="name@fr">75% de la TVA à 10%</field>
+                        <field name="code">l10n_ma_wht_vat_75_10</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_wht_vat_75_10_base" model="account.report.expression">
+                                <field name="label">base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">RAS_TVA_75_10_B</field>
+                            </record>
+                            <record id="tax_report_wht_vat_75_10_tax" model="account.report.expression">
+                                <field name="label">tax</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-RAS_TVA_75_10_T</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_wht_vat_100_20" model="account.report.line">
+                        <field name="name">100% of the 20% VAT</field>
+                        <field name="name@fr">100% de la TVA à 20%</field>
+                        <field name="code">l10n_ma_wht_vat_100_20</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_wht_vat_100_20_base" model="account.report.expression">
+                                <field name="label">base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">RAS_TVA_100_20_B</field>
+                            </record>
+                            <record id="tax_report_wht_vat_100_20_tax" model="account.report.expression">
+                                <field name="label">tax</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-RAS_TVA_100_20_T</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_wht_vat_100_10" model="account.report.line">
+                        <field name="name">100% of the 10% VAT</field>
+                        <field name="name@fr">100% de la TVA à 10%</field>
+                        <field name="code">l10n_ma_wht_vat_100_10</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_wht_vat_100_10_base" model="account.report.expression">
+                                <field name="label">base</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">RAS_TVA_100_10_B</field>
+                            </record>
+                            <record id="tax_report_wht_vat_100_10_tax" model="account.report.expression">
+                                <field name="label">tax</field>
+                                <field name="engine">tax_tags</field>
+                                <field name="formula">-RAS_TVA_100_10_T</field>
+                            </record>
+                        </field>
+                    </record>
+                </field>
+            </record>
+        </field>
+    </record>
+</odoo>
