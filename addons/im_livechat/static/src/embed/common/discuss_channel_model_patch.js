@@ -102,7 +102,10 @@ const discussChannelPatch = {
         );
     },
     shouldNotifyMessageToUser() {
-        return this.channel_type === "livechat" || super.shouldNotifyMessageToUser(...arguments);
+        return (
+            (this.channel_type === "livechat" && !this.self_member_id?.mute_until_dt) ||
+            super.shouldNotifyMessageToUser(...arguments)
+        );
     },
 };
 patch(DiscussChannel.prototype, discussChannelPatch);
