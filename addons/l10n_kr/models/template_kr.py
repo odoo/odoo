@@ -39,6 +39,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'default_cash_difference_income_account_id': 'l10n_kr_914000',
                 'deferred_expense_account_id': 'l10n_kr_104110',
                 'deferred_revenue_account_id': 'l10n_kr_210960',
+                'withholding_tax_base_account_id': 'l10n_kr_104980',
             },
         }
 

@@ -8,7 +8,10 @@ Accounting Module for the Republic of Korea
 ===========================================
 This provides a base chart of accounts and taxes template for use in Odoo.
     """,
-    'depends': ['account'],
+    'depends': [
+        'account',
+        'l10n_account_withholding_tax',
+    ],
     'auto_install': ['account'],
     'data': [
         'data/account.account.tag.csv',
