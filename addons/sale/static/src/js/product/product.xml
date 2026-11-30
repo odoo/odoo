@@ -50,8 +50,7 @@
                 >
                     <t t-call="sale.product_price" name="sale_product_configurator_price"/>
                 </div>
-                <t t-set="isComboProduct" t-value="!!this.props.selectedComboItems?.length"/>
-                <t t-if="this.env.showQuantity &amp;&amp; !(isMainProduct &amp;&amp; isComboProduct)">
+                <t t-if="this.env.showQuantity &amp;&amp; !this.isQuantityReadonly()">
                     <QuantityButtons
                         quantity="this.props.quantity"
                         setQuantity="quantity => this.env.setQuantity(this.props.product_tmpl_id, quantity)"
@@ -59,7 +58,7 @@
                     />
                 </t>
                 <span
-                    t-elif="this.env.showQuantity &amp;&amp; isMainProduct &amp;&amp; isComboProduct"
+                    t-elif="this.env.showQuantity"
                     t-out="this.props.quantity"
                     class="h5"
                 />
