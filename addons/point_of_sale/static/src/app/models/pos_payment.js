@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { Base } from "./related_models";
-import { formatCurrency } from "@point_of_sale/app/models/utils/currency";
+import { formatMonetary } from "@web/views/fields/formatters";
 const { DateTime } = luxon;
 
 export class PosPayment extends Base {
@@ -38,7 +38,9 @@ export class PosPayment extends Base {
     getQrPopupProps() {
         return {
             qrCode: this.qr_code,
-            amount: formatCurrency(this.amount_currency || this.getAmount(), this.currency),
+            amount: formatMonetary(this.amount_currency || this.getAmount(), {
+                currencyId: this.currency.id,
+            }),
             provider: this.payment_provider,
         };
     }
