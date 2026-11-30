@@ -480,6 +480,8 @@ test("customize a gradient color filter made of palette colors", async () => {
     await contains(":iframe section").click();
     await contains("[data-label='Color Filter'] .o_we_color_preview").click();
     expect(".gradient-tab.active").toHaveCount(1);
+    // The filter is listed once among the used gradients.
+    expect(".o_colorpicker_gradient_section:first-child .o_gradient_color_button").toHaveCount(1);
     await contains(".o_custom_gradient_button").click();
     expect(".gradient-colors input[type='range']").toHaveCount(2);
     expect(".gradient-preview").toHaveAttribute(
