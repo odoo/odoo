@@ -380,23 +380,24 @@ class StockMove(models.Model):
         moves_to_explode = self.filtered(lambda m: m.product_id.is_kits and m.state not in ('draft', 'cancel'))
         exploded_moves = moves_to_explode.action_explode()
         moves = (self - moves_to_explode) | exploded_moves
-        done_moves = super(StockMove, moves)._action_done(cancel_backorder)
-        done_moves._assign_raw_moves_from_done_orig()
-        return done_moves
 
-    def _assign_raw_moves_from_done_orig(self):
-        """ The components brought by done moves are added to the MO components moves.
-        The standard reservation of the destination moves skips the components moves
-        which are picked or whose quantity was set from the quantity producing.
-        """
-        raw_moves = self.move_dest_ids.filtered(lambda m:
+        # unpick destination moves to make sure their quuantity gets updates once these moves are done
+        raw_moves = moves.move_dest_ids.filtered(lambda m:
             m.raw_material_production_id.state in ('confirmed', 'progress', 'to_close')
             and m.state not in ('done', 'cancel')
         )
-        for move in raw_moves:
-            missing_qty = move.product_uom_qty - move.quantity
-            if move.uom_id.compare(missing_qty, 0) > 0:
-                move.sudo().with_company(move.company_id).with_context(skip_mo_check=True)._action_assign(force_qty=missing_qty)
+        if not raw_moves:
+            return super(StockMove, moves)._action_done(cancel_backorder)
+
+        picked_raw_moves = raw_moves.filtered('picked')
+        # make sure to unpick move lines that were not picked before
+        unpicked_lines = picked_raw_moves.move_line_ids.filtered(lambda ml: not ml.picked)
+        picked_raw_moves.picked = False
+        done_moves = super(StockMove, moves.with_context(skip_mo_check=True))._action_done(cancel_backorder)
+        # pick them back
+        picked_raw_moves.picked = True
+        unpicked_lines.picked = False
+        return done_moves.with_env(self.env)
 
     def _should_bypass_reservation(self, forced_location=False):
         return super()._should_bypass_reservation(forced_location) or self.product_id.with_company(self.company_id).is_kits
