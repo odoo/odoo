@@ -1583,6 +1583,9 @@ export class SearchModel extends EventBus {
                         this.toggleParentFilter(f.id);
                     } else if (f.type === "relativeFilter") {
                         this.toggleRelativeFilter(f.id, f.defaultOptionId);
+                        if (f.defaultOffset) {
+                            this.shiftRelativeFilter(f.groupId, f.defaultOffset);
+                        }
                     } else if (f.type === "dateGroupBy") {
                         this.toggleDateGroupBy(f.id);
                     } else if (f.type === "field") {
@@ -1785,6 +1788,7 @@ export class SearchModel extends EventBus {
             };
             if (dateFilterItem.defaultRelativeOptionId) {
                 relativeFilterItem.defaultOptionId = dateFilterItem.defaultRelativeOptionId;
+                relativeFilterItem.defaultOffset = dateFilterItem.defaultRelativeOffset;
                 if (dateFilterItem.isDefault) {
                     // The default targets a relative option: it is the relative
                     // filter that must be activated, not a period of the date

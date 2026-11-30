@@ -525,6 +525,64 @@ test("date filter with a relative option as search_default value in the context"
     ]);
 });
 
+test("date filter with a shifted relative option as search_default value in the context", async () => {
+    mockDate("2017-03-22T01:00:00"); // Wednesday
+
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchViewId: false,
+        searchMenuTypes: ["filter"],
+        searchViewArch: `
+            <search>
+                <filter string="Date" name="date_field" date="date_field"/>
+            </search>
+        `,
+        context: { search_default_date_field: "this_week-1" },
+    });
+    await toggleSearchBarMenu();
+
+    expect(isOptionSelected("Date", "This Week")).toBe(false);
+    expect(isOptionSelected("Date", "March")).toBe(false);
+    expect(getFacetTexts()).toEqual(["Date: Week 11, Mar 12 - Mar 18"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["date_field", ">=", "today =week_start -1w"],
+        ["date_field", "<", "today =week_start"],
+    ]);
+
+    // Should also be able to navigate
+    await contains(`.o_searchview_facet [aria-label="Next period"]`).click();
+    expect(getFacetTexts()).toEqual(["Date: Week 12, Mar 19 - Mar 25"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["date_field", ">=", "today =week_start"],
+        ["date_field", "<", "today =week_start +1w"],
+    ]);
+});
+
+test("date filter with a shifted relative option set as default_period", async () => {
+    mockDate("2017-03-22T01:00:00"); // Wednesday
+
+    const searchBar = await mountWithSearch(SearchBar, {
+        resModel: "foo",
+        searchViewId: false,
+        searchMenuTypes: ["filter"],
+        searchViewArch: `
+            <search>
+                <filter string="Date" name="date_field" date="date_field" default_period="today+1"/>
+            </search>
+        `,
+        context: { search_default_date_field: true },
+    });
+
+    expect(getFacetTexts()).toEqual(["Date: Mar 23"]);
+    expect(searchBar.env.searchModel.domain).toEqual([
+        "&",
+        ["date_field", ">=", "today +1d"],
+        ["date_field", "<", "today +2d"],
+    ]);
+});
+
 test("relative option wins over the period options declared with it", async () => {
     mockDate("2017-03-22T01:00:00"); // Wednesday
 

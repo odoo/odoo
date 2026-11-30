@@ -309,12 +309,16 @@ export class SearchArchParser {
             }
         }
         if (preSearchItem.type === "dateFilter") {
-            const relativeOptionId = preSearchItem.defaultGeneratorIds.find((id) =>
-                Object.hasOwn(RELATIVE_FILTER_OPTIONS, id)
-            );
-            if (relativeOptionId) {
-                preSearchItem.defaultRelativeOptionId = relativeOptionId;
-                preSearchItem.defaultGeneratorIds = [];
+            // A relative option may be shifted by a number of its periods, e.g.
+            // "this_week-1" for the previous week.
+            for (const generatorId of preSearchItem.defaultGeneratorIds) {
+                const [, optionId, offset] = generatorId.match(/^(\w+?)([+-]\d+)?$/) || [];
+                if (Object.hasOwn(RELATIVE_FILTER_OPTIONS, optionId)) {
+                    preSearchItem.defaultRelativeOptionId = optionId;
+                    preSearchItem.defaultRelativeOffset = Number(offset || 0);
+                    preSearchItem.defaultGeneratorIds = [];
+                    break;
+                }
             }
         }
         if (node.hasAttribute("string")) {
