@@ -1136,7 +1136,7 @@ class AccountChartTemplate(models.AbstractModel):
                             reconcilable=True,
                         ).id
 
-                    elif account_ids := [rep_line['account_id'] for _command, _id, rep_line in tax_template.get('repartition_line_ids', []) if rep_line.get('account_id')]:
+                    elif (account_ids := [rep_line['account_id'] for _command, _id, rep_line in tax_template.get('repartition_line_ids', []) if rep_line.get('account_id')]) and existing_accounts.get(account_ids[0]):
                         local_account = self.env['account.account'].browse(existing_accounts[account_ids[0]])
                         existing_accounts[account_xml_id] = create_foreign_tax_account(local_account, _("Cash basis transition account"), reconcilable=True).id
 
@@ -1167,7 +1167,7 @@ class AccountChartTemplate(models.AbstractModel):
 
             account_xml_id = tax_template.get('cash_basis_transition_account_id')
             if account_xml_id:
-                tax_template['cash_basis_transition_account_id'] = existing_accounts[account_xml_id]
+                tax_template['cash_basis_transition_account_id'] = existing_accounts.get(account_xml_id)
 
         data = {
             'account.tax.group': tax_group_data,
@@ -1189,7 +1189,7 @@ class AccountChartTemplate(models.AbstractModel):
                 for idx, child_tax in enumerate(children_taxes):
                     children_taxes[idx] = f"{chart_template_code}_{child_tax}"
                 tax_data['children_tax_ids'] = ','.join(children_taxes)
-        return self._load_data(data)
+        return self.with_context(chart_template_load=True)._load_data(data)
 
     # --------------------------------------------------------------------------------
     # Root template functions
