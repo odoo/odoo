@@ -1,6 +1,6 @@
 import { Component, t, useProps } from '@odoo/owl';
 import { formatCurrency } from '@web/core/currency';
-import comparisonUtils from '@website_sale/js/comparison_utils';
+import comparisonUtils from '@website_sale/comparison_utils';
 
 export class ProductRow extends Component {
     static template = 'website_sale.ProductRow';

@@ -8,10 +8,10 @@ import {
 } from '@website/client_actions/configurator/configurator';
 import {
     ProductPageSelectionScreen,
-} from '@website_sale/js/client_actions/configurator/productPageSelectionScreen';
+} from '@website_sale/client_actions/configurator/productPageSelectionScreen';
 import {
     ShopPageSelectionScreen,
-} from '@website_sale/js/client_actions/configurator/shopPageSelectionScreen';
+} from '@website_sale/client_actions/configurator/shopPageSelectionScreen';
 
 ROUTES.shopPageSelectionScreen = 50;
 ROUTES.productPageSelectionScreen = 55;

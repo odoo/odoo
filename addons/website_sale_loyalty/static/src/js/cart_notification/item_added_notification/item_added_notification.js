@@ -1,7 +1,7 @@
 import { t, useProps } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { ItemAddedNotification } from
-    "@website_sale/js/cart_notification/item_added_notification/item_added_notification";
+    "@website_sale/components/cart_notification/item_added_notification/item_added_notification";
 import { PromotionProgressBar } from
     "@website_sale_loyalty/js/promotion_progress_bar/promotion_progress_bar";
 

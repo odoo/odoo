@@ -1,7 +1,7 @@
 import { Component, onMounted, onWillUnmount, proxy, t, usePlugin, useProps } from '@odoo/owl';
 import { WebsiteMenusPlugin } from "@website/core/website_menus_plugin";
-import { ItemAddedNotification } from '@website_sale/js/cart_notification/item_added_notification/item_added_notification';
-import { WarningNotification } from '@website_sale/js/cart_notification/warning_notification/warning_notification';
+import { ItemAddedNotification } from '@website_sale/components/cart_notification/item_added_notification/item_added_notification';
+import { WarningNotification } from '@website_sale/components/cart_notification/warning_notification/warning_notification';
 
 export class CartNotificationContainer extends Component {
     static components = { ItemAddedNotification, WarningNotification };

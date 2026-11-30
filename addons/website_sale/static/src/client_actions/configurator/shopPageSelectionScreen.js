@@ -2,7 +2,7 @@ import { Component, onWillStart, t, useProps } from '@odoo/owl';
 import { useService } from '@web/core/utils/hooks';
 
 import { ROUTES, useStore } from '@website/client_actions/configurator/configurator';
-import { usePagePreviews } from '@website_sale/js/client_actions/configurator/pagePreview';
+import { usePagePreviews } from '@website_sale/client_actions/configurator/pagePreview';
 
 export class ShopPageSelectionScreen extends Component {
     static template = 'website_sale.Configurator.ShopPageSelectionScreen';
