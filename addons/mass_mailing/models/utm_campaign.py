@@ -46,7 +46,7 @@ class UtmCampaign(models.Model):
     @api.depends('ab_testing_winner_mailing_id')
     def _compute_ab_testing_completed(self):
         for campaign in self:
-            campaign.ab_testing_completed = bool(self.ab_testing_winner_mailing_id)
+            campaign.ab_testing_completed = bool(campaign.ab_testing_winner_mailing_id)
 
     @api.depends('mailing_mail_ids')
     def _compute_mailing_mail_count(self):
