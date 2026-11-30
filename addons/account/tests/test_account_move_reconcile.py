@@ -52,6 +52,7 @@ class TestAccountMoveReconcile(AccountTestInvoicingCommon):
             'code': 'cash.basis.transfer.account',
             'name': 'cash_basis_transfer_account',
             'account_type': 'income',
+            'reconcile': True,
         })
 
         cls.tax_account_1 = cls.env['account.account'].create({
