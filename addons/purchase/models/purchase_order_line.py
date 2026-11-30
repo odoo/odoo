@@ -97,7 +97,7 @@ class PurchaseOrderLine(models.Model):
         digits='Product Unit'
     )
 
-    amount_to_invoice_at_date = fields.Float(string='Amount', compute='_compute_amount_to_invoice_at_date')
+    amount_to_invoice_at_date = fields.Monetary(string='Amount', compute='_compute_amount_to_invoice_at_date')
 
     accrual_move_ids = fields.Many2many(
         comodel_name='account.move',

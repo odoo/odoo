@@ -395,7 +395,7 @@ class SaleOrderLine(models.Model):
         compute="_compute_amount_to_invoice",
         compute_sudo=True,  # ensure same access as `untaxed_amount_to_invoice`
     )
-    amount_to_invoice_at_date = fields.Float(
+    amount_to_invoice_at_date = fields.Monetary(
         string="Amount", compute="_compute_amount_to_invoice_at_date"
     )
     accrual_move_ids = fields.Many2many(
