@@ -101,6 +101,18 @@ class TestImLivechatChannel(TestImLivechatCommon, TestGetOperator):
         self.livechat_channel.review_link = "https://www.odoo.com"
         self.assertEqual(self.livechat_channel.review_link, "https://www.odoo.com")
 
+    def test_transcript_color(self):
+        session = self.env["discuss.channel"].create({
+            "name": "Visitor",
+            "channel_type": "livechat",
+            "livechat_channel_id": self.livechat_channel.id,
+        })
+        self.livechat_channel.primary_color = "#1a1a6e"
+        self.assertEqual(session._get_livechat_transcript_color(), "#1a1a6e")
+        # Under 4.5:1 on white: the names fall back to the default text color.
+        self.livechat_channel.primary_color = "#ffd700"
+        self.assertEqual(session._get_livechat_transcript_color(), "#212529")
+
     def test_ongoing_session_count(self):
         self.authenticate(None, None)
         john = self._create_operator("fr_FR")

@@ -1466,7 +1466,7 @@ class Website(models.CachedModel):
         server needs to build the <head> as custom properties."""
         try:
             bundle = self.env['ir.qweb']._get_asset_bundle(
-                'website.font_urls_export',
+                'website.scss_exports',
                 js=False,
                 css=True,
                 assets_params=self.env['ir.asset']._get_asset_params(),

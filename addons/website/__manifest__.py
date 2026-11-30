@@ -462,13 +462,13 @@
         'web._assets_bootstrap_frontend': [
             ('after', 'web/static/src/scss/utilities_custom.scss', 'html_builder/static/src/scss/utilities_custom.scss'),
         ],
-        'website.font_urls_export': [
+        'website.scss_exports': [
             # A minimal bundle that includes all the variable/function files
-            # needed to compile font_urls_export.scss.
+            # needed to compile scss_exports.scss.
             ('include', 'web._assets_helpers'),
             ('include', 'web._assets_primary_variables'),
             ('include', 'web._assets_secondary_variables'),
-            'website/static/src/scss/options/font_urls_export.scss',
+            'website/static/src/scss/options/scss_exports.scss',
         ],
         'html_editor.assets_link_popover': [
             'html_builder/static/src/utils/utils_css.js',
