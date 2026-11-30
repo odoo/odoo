@@ -1,3 +1,5 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { VoiceMessagePlugin } from "@mail/discuss/voice_message/common/voice_message_plugin";
 import {
     Component,
     computed,
@@ -14,7 +16,6 @@ import {
 } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { clamp } from "@web/core/utils/numbers";
 import { setRecurringAnimationFrame } from "@web/core/utils/timing";
 import { url } from "@web/core/utils/urls";
@@ -61,11 +62,11 @@ export class VoicePlayer extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             attachment: types.instanceOf(this.store["ir.attachment"]),
         });
-        this.voiceMessageService = useService("discuss.voice_message");
+        this.voiceMessage = usePlugin(VoiceMessagePlugin);
         this.notification = usePlugin(NotificationPlugin);
         this.state = proxy({
             playing: false,
@@ -255,9 +256,9 @@ export class VoicePlayer extends Component {
     }
 
     onAudioPlay() {
-        if (this.voiceMessageService.activePlayer !== this) {
-            this.voiceMessageService.activePlayer?.pause();
-            this.voiceMessageService.activePlayer = this;
+        if (this.voiceMessage.activePlayer !== this) {
+            this.voiceMessage.activePlayer?.pause();
+            this.voiceMessage.activePlayer = this;
         }
         this.state.repeat = false;
         this.state.playing = true;
@@ -315,8 +316,8 @@ export class VoicePlayer extends Component {
 
     destroyAudio() {
         this.pause();
-        if (this.voiceMessageService.activePlayer === this) {
-            this.voiceMessageService.activePlayer = null;
+        if (this.voiceMessage.activePlayer === this) {
+            this.voiceMessage.activePlayer = null;
         }
         this.audioEl.removeAttribute("src");
         this.audioEl.load();

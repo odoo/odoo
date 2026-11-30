@@ -9,6 +9,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { waitFor, waitForNone } from "@odoo/hoot-dom";
 import { disableAnimations } from "@odoo/hoot-mock";
@@ -218,7 +219,7 @@ test("advanced composer: reply to logged note in chatter keeps prefilled mention
         ])[0],
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openFormView("res.partner", serverState.partnerId);
     await hover(".o-mail-Message:contains('Test message from B')");
     await click(".o-mail-Message:contains('Test message from B') [title='Expand']");
@@ -390,7 +391,7 @@ test("advanced composer: Click reply to note again preserves composer content an
         },
     ]);
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openFormView("res.partner", serverState.partnerId);
     await hover(".o-mail-Message:contains(I am Justice)");
     await click(".o-mail-Message:contains(I am Justice) [title='Expand']");

@@ -11,6 +11,7 @@ import {
     startServer,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 
 import { makeRecordFieldLocalId } from "@mail/model/misc";
 import { PEEK_DELAY } from "@mail/utils/common/hooks";
@@ -183,7 +184,7 @@ test("Looking for help section folds and lists 5 chats before showing the others
     await click(".o-mail-MessagingMenu-sectionTitle[aria-expanded='true']");
     await contains(".o-mail-MessagingMenu-sectionTitle[aria-expanded='false']");
     await contains(".o-mail-MessagingMenuItem", { count: 0 });
-    const livechatTab = getService("mail.store").messagingMenu.livechatTab;
+    const livechatTab = getService(StorePlugin).store.messagingMenu.livechatTab;
     expect(
         localStorage.getItem(makeRecordFieldLocalId(livechatTab.localId, "foldedChannelSectionIds"))
     ).toBe(toRawValue(["looking_for_help"]));

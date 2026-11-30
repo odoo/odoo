@@ -1,6 +1,7 @@
 import { ActionList } from "@mail/core/common/action_list";
 import { useMessageActions } from "@mail/core/common/message_actions";
 import { Priority } from "@mail/core/common/priority";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
 import { MessagingMenuItemContextMenu } from "@mail/core/public_web/messaging_menu/messaging_menu_item_context_menu";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
@@ -13,12 +14,11 @@ import {
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, computed, signal, types } from "@odoo/owl";
+import { Component, computed, signal, types, usePlugin } from "@odoo/owl";
 
 import { hasTouch, isMobileOS } from "@web/core/browser/feature_detection";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 const EXCLUDED_ACTIONS = new Set(["reaction", "reply-to"]);
 const BOOKMARK_TAB_ACTIONS = new Set(["add-bookmark", "remove-bookmark", "copy-link"]);
@@ -39,7 +39,7 @@ export class MessagingMenuItem extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors({ inMessagingMenu: true });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             activeTab: propStatic(types.signal(types.instanceOf(this.store["MessagingMenuTab"]))),
             message: propStatic(types.instanceOf(this.store["mail.message"]).optional()),

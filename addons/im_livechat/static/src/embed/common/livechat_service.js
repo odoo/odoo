@@ -1,6 +1,7 @@
 import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 
-import { proxy } from "@odoo/owl";
+import { proxy, usePlugin } from "@odoo/owl";
 
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
@@ -27,14 +28,13 @@ export class LivechatService {
      * @param {import("@web/env").OdooEnv} env
      * @param {{
      * bus_service: ReturnType<typeof import("@bus/services/bus_plugin").busService.start>,
-     * "mail.store": import("@mail/core/common/store_plugin").Store
      * }} services
      */
     setup(env, services) {
         this.env = env;
         this.busService = services.bus_service;
-        this.store = services["mail.store"];
-        this.notificationService = this.store.notification;
+        this.store = usePlugin(StorePlugin);
+        this.notification = this.store.notification;
         this.initializedPromise = new Promise((r) => (this._resolveInitializedPromise = r));
         expirableStorage.onChange(
             GUEST_TOKEN_STORAGE_KEY,
@@ -104,7 +104,7 @@ export class LivechatService {
                 return;
             }
             savedChannel.fetchNewMessages();
-            this.env.services["mail.store"].ensureInitialized();
+            this.store.ensureInitialized();
             savedChannel.readyToSwapPromise.then(() => {
                 if (!savedChannel?.exists()) {
                     return;
@@ -156,7 +156,7 @@ export class LivechatService {
         );
         session.bus_info = bus_info;
         if (!channel_id) {
-            this.notificationService.add(_t("No available collaborator, please try again later."));
+            this.notification.add(_t("No available collaborator, please try again later."));
             return;
         }
         this.store.insert(store_data);
@@ -186,7 +186,7 @@ export class LivechatService {
 }
 
 export const livechatService = {
-    dependencies: ["bus_service", "mail.store"],
+    dependencies: ["bus_service"],
     start(env, services) {
         const livechat = proxy(new LivechatService(env, services));
         if (canLoadLivechat()) {

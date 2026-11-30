@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useSubEnv } from "@web/owl2/utils";
 import {
     deleteBackward,
@@ -181,7 +182,7 @@ test("advanced composer: press Enter with emoji suggestions inserts emoji and do
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "swamp-safari" });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", ":smil");
@@ -278,7 +279,7 @@ for (const [text, cursor] of [
         const pyEnv = await startServer();
         const channelId = pyEnv["discuss.channel"].create({ name: "pétanque-tournament-14" });
         await start();
-        getService("mail.store").hasCannedResponses = true;
+        getService(StorePlugin).store.hasCannedResponses = true;
         await openDiscuss(channelId);
         await insertTextInComposer(".o-mail-Composer", text);
         await setSelectionInComposer(".o-mail-Composer", { start: cursor, end: cursor });
@@ -577,7 +578,7 @@ async function openAdvancedComposer() {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     return {
@@ -1260,7 +1261,7 @@ test("composer reply-to message is restored on thread change", async () => {
     await click(".o-mail-NotificationItem:has(:text('General'))");
     await waitFor(".o-mail-Message:count(1)");
     await waitFor(".o-mail-Composer:contains('Replying to'):count(1)");
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     expect(
         JSON.stringify(
             await getIndexedDB("composer", store["discuss.channel"].get(channelId).composer.localId)
@@ -1452,7 +1453,7 @@ test("mentioned partners are saved with the composer content", async () => {
     await click(".o-mail-Composer-suggestion strong:text('Mitchell Admin')");
     await waitFor(".o-mail-Composer-html a.o_mail_redirect:text('@Mitchell Admin'):count(1)");
     await advanceTime(5000);
-    const composer = getService("mail.store")["discuss.channel"].get(channelId).composer;
+    const composer = getService(StorePlugin).store["discuss.channel"].get(channelId).composer;
     const { mentionedPartners } = await getIndexedDB("composer", composer.localId);
     expect(mentionedPartners.map(({ id, name }) => ({ id, name }))).toEqual([
         { id: serverState.partnerId, name: serverState.partnerName },
@@ -1543,7 +1544,7 @@ test("pasted message url in a link is not a message link", async () => {
         res_id: channelId,
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     const editor = getEditorFromComposerEl(".o-mail-Composer");
@@ -1633,7 +1634,7 @@ test("pasted message link with its own label keeps it", async () => {
         expect(args.post_data.body).toInclude(`>this discussion</a>`);
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     pasteHtml(
@@ -1716,7 +1717,7 @@ test.tags("advanced composer");
 test("advanced composer: send a message with styling", async () => {
     await startServer();
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openFormView("res.partner", serverState.partnerId);
     await click("button:text('Send message')");
     await focus(".o-mail-Composer-html");
@@ -1759,7 +1760,7 @@ test("portal user keeps the standard composer even when the advanced one is stor
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     pyEnv["res.users"].write([serverState.userId], { share: true });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await insertTextInComposer(".o-mail-Composer", "`World`");
     await waitFor(".o-mail-Composer-html:contains('`World`'):count(1)");
@@ -1779,7 +1780,7 @@ test("parse link correctly in advanced composer", async () => {
         name: "General",
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "www.google.com");
@@ -1798,7 +1799,7 @@ test("pasted code keeps its line breaks and indentation, pasted text its formatt
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -1817,7 +1818,7 @@ test("pasted code copied with its white-space keeps its line breaks", async () =
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -1850,7 +1851,7 @@ for (const [action, useAdvancedComposer] of [
             name: "General",
         });
         await start();
-        getService("mail.store").settings.useAdvancedComposer = useAdvancedComposer;
+        getService(StorePlugin).store.settings.useAdvancedComposer = useAdvancedComposer;
         await openDiscuss(channelId);
         // partner at the beginning, in the middle and at the end of the message
         for (const [textBefore, textAfter] of [
@@ -1884,7 +1885,7 @@ test("composer should not restore sent content when unmounted during pending pos
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Partner" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const thread = await store["mail.thread"].getOrFetch({ model: "res.partner", id: partnerId });
     await mountWithCleanup(Composer, { props: { composer: thread.composer, type: "message" } });
     await insertTextInComposer(".o-mail-Composer", "One");
@@ -1905,7 +1906,7 @@ test("composer destroyed before being mounted keeps the saved content", async ()
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Partner" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const thread = await store["mail.thread"].getOrFetch({ model: "res.partner", id: partnerId });
     await setIndexedDB("composer", thread.composer.localId, { composerHtml: "Draft" });
     patch(Composer.prototype, {
@@ -2053,7 +2054,7 @@ test("message link is rendered in the composer like in the message body", async 
         expect(args.post_data.body).toInclude(`>${url}</a>`);
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(generalId);
     await focus(".o-mail-Composer-html");
     const editor = getEditorFromComposerEl(".o-mail-Composer");
@@ -2202,7 +2203,7 @@ test("advanced composer: pasted record link is rendered in the composer and once
         expect(args.post_data.body).toInclude(`>${url}</a>`);
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
@@ -2301,7 +2302,7 @@ for (const kind of ["message", "record"]) {
             expect(args.post_data.body).toInclude(`<a href="${url}"`);
         });
         await start();
-        getService("mail.store").settings.useAdvancedComposer = true;
+        getService(StorePlugin).store.settings.useAdvancedComposer = true;
         await openDiscuss(generalId);
         await focus(".o-mail-Composer-html");
         await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
@@ -2464,7 +2465,7 @@ test("message link to a message known by its id only is rendered once fetched", 
         res_id: salesId,
     });
     await start();
-    getService("mail.store")["mail.message"].insert({ id: messageId });
+    getService(StorePlugin).store["mail.message"].insert({ id: messageId });
     await openDiscuss(generalId);
     await focus(".o-mail-Composer-html");
     pasteText(
@@ -2493,7 +2494,7 @@ test("editing a message keeps the mention of a renamed partner", async () => {
     await waitFor(".o-mail-Message .o-mail-Composer-html a.o_mail_redirect:text('@Zara'):count(1)");
     // the mention is checked once its partner is fetched
     await waitUntil(
-        () => getService("mail.store")["res.partner"].get(partnerId)?.name === "Zara Smith"
+        () => getService(StorePlugin).store["res.partner"].get(partnerId)?.name === "Zara Smith"
     );
     await insertTextInComposer(".o-mail-Message .o-mail-Composer", " again");
     await waitFor(".o-mail-Message .o-mail-Composer-html:contains('again'):count(1)");

@@ -1,8 +1,9 @@
 import { BusMonitoringPlugin } from "@bus/services/bus_monitoring_plugin";
 import { ActionList } from "@mail/core/common/action_list";
 import { ChatWindow } from "@mail/core/common/chat_window";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useHover, useMovable } from "@mail/utils/common/hooks";
-import { Component, computed, proxy, signal, useListener, usePlugin } from "@odoo/owl";
+import { Component, computed, Plugin, proxy, signal, useListener, usePlugin } from "@odoo/owl";
 
 import { Action } from "@mail/core/common/action";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
@@ -11,7 +12,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { services } from "@web/core/services";
 import { ChatBubble } from "./chat_bubble";
 
 export class ChatHub extends Component {
@@ -30,7 +31,7 @@ export class ChatHub extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.busMonitoring = usePlugin(BusMonitoringPlugin);
         this.bubblesHover = useHover(this.bubblesRef);
         this.moreHover = useHover([this.moreButtonRef, this.hiddenMenuRef], {
@@ -167,10 +168,9 @@ export class ChatHub extends Component {
     }
 }
 
-export const chatHubService = {
-    dependencies: ["mail.store"],
-    start() {
+export class ChatHubPlugin extends Plugin {
+    setup() {
         registry.category("main_components").add("mail.ChatHub", { Component: ChatHub });
-    },
-};
-registry.category("services").add("mail.chat_hub", chatHubService);
+    }
+}
+services.add(ChatHubPlugin);

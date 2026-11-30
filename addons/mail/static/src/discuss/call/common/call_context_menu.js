@@ -1,9 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, onMounted, onWillUnmount, proxy, types, usePlugin, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 import { CONNECTION_TYPES } from "@mail/discuss/call/common/connection_types";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
@@ -22,12 +22,12 @@ export class CallContextMenu extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.ui = usePlugin(UIPlugin);
         this.props = useProps({
             rtcSession: types.instanceOf(this.store["discuss.channel.rtc.session"]),
         });
-        this.rtc = useService("discuss.rtc");
         this.state = proxy({
             downloadStats: {},
             uploadStats: {},
@@ -189,9 +189,7 @@ export class CallContextMenu extends Component {
             }
             return;
         }
-        this.state.peerStats = await this.rtc.p2pService.getFormattedStats(
-            this.props.rtcSession.id
-        );
+        this.state.peerStats = await this.rtc.p2p.getFormattedStats(this.props.rtcSession.id);
     }
 
     onChangeVolume(ev) {

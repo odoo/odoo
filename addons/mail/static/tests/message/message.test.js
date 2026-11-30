@@ -31,6 +31,7 @@ import { mail_store } from "@mail/../tests/mock_server/mail_mock_server";
 import { MailMessage } from "@mail/../tests/mock_server/mock_models/mail_message";
 import { Gif } from "@mail/core/common/gif";
 import { Message } from "@mail/core/common/message";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { LONG_PRESS_DELAY } from "@mail/utils/common/hooks";
 import { describe, expect, queryAll, test } from "@odoo/hoot";
 import {
@@ -130,7 +131,7 @@ test("edit a message styling", async () => {
         message_type: "comment",
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message[data-persistent] strong:contains(Hello world):count(1)");
     await waitForNone(".o-mail-Message[data-persistent] em:contains(Hello world)");
@@ -726,7 +727,7 @@ test("advanced composer: mentions and special mentions are kept when editing mes
         message_type: "comment",
     });
     await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
+    getService(StorePlugin).store.settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
         contains: [
@@ -2875,7 +2876,7 @@ test("display the notification message's posting date and time", async () => {
     await start();
     await openDiscuss(channelId);
     await withUser(userId, () =>
-        getService("mail.store").fetchStoreData("/discuss/channel/add_members", {
+        getService(StorePlugin).store.fetchStoreData("/discuss/channel/add_members", {
             channel_id: channelId,
             user_ids: [userId],
         })

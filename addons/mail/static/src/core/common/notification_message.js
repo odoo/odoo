@@ -1,8 +1,8 @@
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useForwardRefsToParent, useMaybePlugin } from "@mail/utils/common/hooks";
-import { Component, htmlEscape, markup, signal, t, useProps } from "@odoo/owl";
+import { Component, htmlEscape, markup, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class NotificationMessage extends Component {
     static template = "mail.NotificationMessage";
@@ -12,7 +12,7 @@ export class NotificationMessage extends Component {
         this.rootRef = signal();
         useForwardRefsToParent("messageRefs", (props) => props.message.id, this.rootRef);
         this.htmlEscape = htmlEscape;
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.messageHighlight = useMaybePlugin(MessageHighlightPlugin);
         this.props = useProps({
             message: t.instanceOf(this.store["mail.message"]),

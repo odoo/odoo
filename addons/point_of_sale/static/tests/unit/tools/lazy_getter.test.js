@@ -15,11 +15,6 @@ import {
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { zip } from "@web/core/utils/arrays";
-import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
-import { PosTicketPrinterPlugin } from "@point_of_sale/app/plugins/pos_ticket_printer_plugin";
-import { RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
-import { StorePlugin } from "@mail/core/common/store_plugin";
-import { CameraPreviewPlugin } from "@mail/discuss/call/common/camera_preview_plugin";
 
 /**
  * @param {string} value
@@ -50,6 +45,16 @@ function verifyUnorderedSteps(expectedSteps, stepOrders = []) {
 }
 
 let unorderedSteps = [];
+
+function clearServices() {
+    const plugins = services.items();
+    services.clear();
+    after(() => {
+        for (const plugin of plugins) {
+            services.add(plugin);
+        }
+    });
+}
 
 allowTranslations();
 afterEach(clearGettersCache);
@@ -148,30 +153,9 @@ class Root extends Component {
 
 test("each getter should only be called once and only when needed", async () => {
     clearRegistry(registry.category("services"));
-    // these plugins need the legacy services that were just cleared
-    services.delete(CameraPreviewPlugin);
-    services.delete(RecordLinkPlugin);
-    services.delete(StorePlugin);
-    after(() => {
-        services.add(CameraPreviewPlugin);
-        services.add(RecordLinkPlugin);
-        services.add(StorePlugin);
-    });
-
-    patchWithCleanup(PosDataPlugin.prototype, {
-        _onWillStart() {
-            return false;
-        },
-    });
-
-    patchWithCleanup(PosTicketPrinterPlugin.prototype, {
-        initDefaultPrinter() {
-            return false;
-        },
-        initPrinters() {
-            return false;
-        },
-    });
+    // the plugins started by the framework need the legacy services that were just cleared,
+    // and none is needed to render these components
+    clearServices();
 
     patchWithCleanup(AppStore.prototype, {
         get ab() {
@@ -228,30 +212,9 @@ test("each getter should only be called once and only when needed", async () => 
 
 test("only dependent components rerender", async () => {
     clearRegistry(registry.category("services"));
-    // these plugins need the legacy services that were just cleared
-    services.delete(CameraPreviewPlugin);
-    services.delete(RecordLinkPlugin);
-    services.delete(StorePlugin);
-    after(() => {
-        services.add(CameraPreviewPlugin);
-        services.add(RecordLinkPlugin);
-        services.add(StorePlugin);
-    });
-
-    patchWithCleanup(PosDataPlugin.prototype, {
-        _onWillStart() {
-            return false;
-        },
-    });
-
-    patchWithCleanup(PosTicketPrinterPlugin.prototype, {
-        initDefaultPrinter() {
-            return false;
-        },
-        initPrinters() {
-            return false;
-        },
-    });
+    // the plugins started by the framework need the legacy services that were just cleared,
+    // and none is needed to render these components
+    clearServices();
 
     patchWithCleanup(WithStore.prototype, {
         trackRender() {

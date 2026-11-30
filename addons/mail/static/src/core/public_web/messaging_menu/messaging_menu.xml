@@ -59,7 +59,7 @@
                     t-if="this.showPushPermissionRequest"
                     className="'bg-info o-my-0_5'"
                     important="1"
-                    onClick="() => this.notification.requestPermission()"
+                    onClick="() => this.notificationPermission.requestPermission()"
                     persona="this.notificationRequest.partner"
                 >
                     <t t-set-slot="body" t-out="this.notificationRequest.body"/>

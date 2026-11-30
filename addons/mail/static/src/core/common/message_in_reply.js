@@ -1,8 +1,8 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, t } from "@odoo/owl";
+import { Component, t, usePlugin } from "@odoo/owl";
 
-import { useService } from "@web/core/utils/hooks";
 import { url } from "@web/core/utils/urls";
 
 /** @param {import("models").Store} store */
@@ -17,7 +17,7 @@ export class MessageInReply extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             class: propComputed(t.string().optional("")),
             message: propComputed(t.instanceOf(this.store["mail.message"])),
