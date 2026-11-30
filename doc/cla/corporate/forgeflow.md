@@ -24,3 +24,4 @@ Laura Cazorla laura.cazorla@forgeflow.com https://github.com/LauraCForgeFlow
 Arnau Cruz arnau.cruz@forgeflow.com https://github.com/ArnauCForgeFlow
 Ricard Calvo ricard.calvo@forgeflow.com https://github.com/RicardCForgeFlow
 Marina Alapont marina.alapont@forgeflow.com https://github.com/MarinaAForgeFlow
+Laura Valls laura.valls@forgeflow.com https://github.com/LauraVForgeFlow
