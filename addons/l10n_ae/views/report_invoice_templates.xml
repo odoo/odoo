@@ -51,7 +51,7 @@
             </t>
         </td>
         <td name="td_subtotal_grouped" position="before">
-            <td name="td_vat_amount_grouped" t-attf-class="text-end">
+            <td name="td_vat_amount_grouped" t-attf-class="text-end" t-if="display_taxes">
                 <span t-if="(grouped_line.get('display_type') in ('line_section', 'line_subsection') or hide_details)" t-out="grouped_line['l10n_gcc_invoice_tax_amount']"  t-options='{"widget": "monetary", "display_currency": o.currency_id}' class="text-nowrap">4.05</span>
             </td>
         </td>
@@ -62,7 +62,7 @@
             </td>
         </td>
         <xpath expr="//span[@t-out='section_subtotal']/.." position="attributes">
-            <attribute name="colspan">2</attribute>
+            <attribute name="t-att-colspan">2 if display_taxes else 1</attribute>
         </xpath>
         <xpath expr="//t[@t-elif=&quot;line.display_type in ('line_section', 'line_subsection')&quot;]//span[@t-out='section_subtotal']/.." position="after">
             <td colspan="1" class="text-end o_price_total" t-if="o.currency_id != o.company_currency_id">
