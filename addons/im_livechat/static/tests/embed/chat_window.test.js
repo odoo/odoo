@@ -9,9 +9,13 @@ import {
     assertChatBubbleAndWindowImStatus,
     click,
     contains,
+    dragBy,
+    expectRectInFixture,
+    getRectInFixture,
     inputFiles,
     mockGetMedia,
     onRpcBefore,
+    patchUiSize,
     setupChatHub,
     start,
     startServer,
@@ -539,4 +543,29 @@ test("Portal users cannot mute a transient livechat conversation", async () => {
     await waitFor(".o-mail-Thread:not([data-transient])");
     await click("[title='Open Actions Menu']");
     await waitFor(".o-dropdown-item:text('Mute Conversation')");
+});
+
+test("visitor can move and resize the live chat window", async () => {
+    await startServer();
+    await loadDefaultEmbedConfig();
+    await patchUiSize({ width: 1366, height: 768 });
+    await start({ authenticateAs: false, waitUntilSubscribe: false });
+    await click(".o-livechat-LivechatButton");
+    await waitFor(".o-mail-ChatWindow .o-mail-ResizeHandles-handle:count(3)");
+    const inRow = getRectInFixture(".o-mail-ChatWindow");
+    await dragBy(".o-mail-ChatWindow-header", -600, -50);
+    await waitFor(".o-mail-ChatWindow .o-mail-ResizeHandles-handle:count(8)");
+    const moved = { ...inRow, left: inRow.left - 600, top: inRow.top - 50 };
+    expectRectInFixture(".o-mail-ChatWindow", moved);
+    await dragBy(".o-mail-ResizeHandles-handle.o-se", -40, -60);
+    const resized = { ...moved, width: moved.width - 40, height: moved.height - 60 };
+    expectRectInFixture(".o-mail-ChatWindow", resized);
+    // the first message replaces the temporary conversation
+    const [temporaryWindow] = getService("mail.store").chatHub.opened;
+    const subscribed = waitUntilSubscribe();
+    await postLivechatMessage("Hello World!");
+    await subscribed;
+    await waitUntil(() => !temporaryWindow.exists());
+    await waitFor(".o-mail-ChatWindow .o-mail-ResizeHandles-handle:count(8)");
+    expectRectInFixture(".o-mail-ChatWindow", resized);
 });

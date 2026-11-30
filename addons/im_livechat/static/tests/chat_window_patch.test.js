@@ -1,6 +1,7 @@
 import {
     click,
     contains,
+    dragBy,
     onRpcBefore,
     openDiscuss,
     openFormView,
@@ -13,7 +14,7 @@ import {
     actionPanel,
 } from "@mail/../tests/mail_test_helpers";
 import { withGuest } from "@mail/../tests/mock_server/mail_mock_server";
-import { test, waitFor, waitForNone } from "@odoo/hoot";
+import { expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { Command, serverState } from "@web/../tests/web_test_helpers";
 import { rpc } from "@web/core/network/rpc";
@@ -330,4 +331,55 @@ test("Change livechat status from the actions menu of the chat window", async ()
         ".o-dropdown--menu button[name='livechat-status'] .o-mail-ActionList-actionLabel:text('In progress'):count(1)"
     );
     await waitForNone(actionPanel("Information"));
+});
+
+test.tags("desktop");
+test("new livechat opens only when the row has room for it", async () => {
+    const pyEnv = await startServer();
+    const guestIds = pyEnv["mail.guest"].create([{ name: "Visitor 1" }, { name: "Visitor 2" }]);
+    const [generalId, salesId, ...livechatIds] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+        ...guestIds.map((guestId) => ({
+            channel_member_ids: [
+                Command.create({
+                    partner_id: serverState.partnerId,
+                    livechat_member_type: "agent",
+                }),
+                Command.create({ guest_id: guestId, livechat_member_type: "visitor" }),
+            ],
+            channel_type: "livechat",
+        })),
+    ]);
+    const postAsVisitor = (index) =>
+        withGuest(guestIds[index], () =>
+            rpc("/mail/message/post", {
+                post_data: {
+                    body: "Hello, I need help!",
+                    message_type: "comment",
+                    subtype_xmlid: "mail.mt_comment",
+                },
+                thread_id: livechatIds[index],
+                thread_model: "discuss.channel",
+            })
+        );
+    await patchUiSize({ width: 1366, height: 768 });
+    setupChatHub({ opened: [generalId, salesId] });
+    await start();
+    await waitFor(".o-mail-ChatWindow:count(2)");
+    const chatWindow = (name) =>
+        `.o-mail-ChatWindow:has(.o-mail-ChatWindow-displayName:text('${name}'))`;
+    await dragBy(`${chatWindow("Sales")} .o-mail-ResizeHandles-handle.o-w`, -400, 0);
+    await postAsVisitor(0);
+    await waitFor(".o-mail-ChatBubble[name='Visitor 1']:count(1)");
+    expect(".o-mail-ChatWindow").toHaveCount(2);
+    // the windows moved out of the row leave their room
+    await dragBy(`${chatWindow("Sales")} .o-mail-ChatWindow-header`, -300, -200);
+    await dragBy(`${chatWindow("General")} .o-mail-ChatWindow-header`, -300, -100);
+    await click(".o-mail-ChatBubble");
+    await waitFor(`${chatWindow("Visitor 1")}:count(1)`);
+    await postAsVisitor(1);
+    await waitFor(`${chatWindow("Visitor 2")}:count(1)`);
+    expect(".o-mail-ChatWindow").toHaveCount(4);
+    expect(".o-mail-ChatBubble").toHaveCount(0);
 });

@@ -168,7 +168,7 @@ const discussChannelPatch = {
                     const chatWindow = this.store.ChatWindow.insert({ channel: this });
                     if (
                         this.autoOpenChatWindowOnNewMessage &&
-                        this.store.chatHub.opened.length < this.store.chatHub.maxOpened
+                        this.store.chatHub.hasRoomInRow(chatWindow)
                     ) {
                         chatWindow.open();
                     } else {

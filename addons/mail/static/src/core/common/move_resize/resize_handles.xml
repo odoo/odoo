@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+<t t-name="mail.ResizeHandles">
+    <div t-foreach="this.props.edges" t-as="edges" t-key="edges"
+        class="o-mail-ResizeHandles-handle position-absolute pe-auto"
+        t-att-class="'o-' + edges"
+        t-att-style="'cursor: ' + this.cursors[edges]"
+        t-on-pointerdown="(ev) => this.props.onResizeStart(ev, edges)"
+    />
+</t>
+
+</templates>
