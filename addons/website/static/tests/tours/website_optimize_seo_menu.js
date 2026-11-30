@@ -34,38 +34,47 @@ const saveSeoModal = () => [
     },
 ];
 
-registerWebsitePreviewTour(
-    "website.test_website_seo_with_duplicate_images_across_html_fields",
-    {},
-    () => [
-        ...openSeoModal(),
-        {
-            content: "check that the image from s_banner has been loaded in the modal",
-            trigger:
-                ".oe_seo_configuration .o_seo_images_check img[src='/web/image/website.s_banner_default_image']",
+registerWebsitePreviewTour("website.test_website_seo_content_checks", {}, () => [
+    ...openSeoModal(),
+    {
+        content: "The skipped heading level is reported in the overview",
+        trigger: ".oe_seo_configuration .o_seo_overview .alert-warning:contains('Headings')",
+    },
+    {
+        content: "The skipped heading level is reported in the content checks",
+        trigger:
+            ".oe_seo_configuration .o_seo_headings_issues:contains('Heading elements should appear in a sequentially-descending order')",
+    },
+    {
+        content: "There is only one H1, which is not reported",
+        trigger: ".oe_seo_configuration .o_seo_headings_issues:not(:contains('H1'))",
+    },
+    {
+        content: "check that the image from s_banner has been loaded in the modal",
+        trigger:
+            ".oe_seo_configuration .o_seo_images_check img[src='/web/image/website.s_banner_default_image']",
+    },
+    {
+        content: "Add an alt to one of the images",
+        trigger: ".oe_seo_configuration .o_seo_images_check input.form-control.is-invalid",
+        run: "edit A very good description",
+    },
+    ...saveSeoModal(),
+    {
+        content: "Check that the image's alt was properly edited",
+        trigger: ":iframe #wrapwrap #zone_left img[alt='A very good description']",
+    },
+    ...openSeoModal(),
+    {
+        content: "Check the modifications are still present in the modal",
+        trigger: ".oe_seo_configuration .o_seo_images_check input.form-control.is-valid",
+        run() {
+            if (this.anchor.value !== "A very good description") {
+                throw new Error("The input should have the image's alt as a value");
+            }
         },
-        {
-            content: "Add an alt to one of the images",
-            trigger: ".oe_seo_configuration .o_seo_images_check input.form-control.is-invalid",
-            run: "edit A very good description",
-        },
-        ...saveSeoModal(),
-        {
-            content: "Check that the image's alt was properly edited",
-            trigger: ":iframe #wrapwrap #zone_left img[alt='A very good description']",
-        },
-        ...openSeoModal(),
-        {
-            content: "Check the modifications are still present in the modal",
-            trigger: ".oe_seo_configuration .o_seo_images_check input.form-control.is-valid",
-            run() {
-                if (this.anchor.value !== "A very good description") {
-                    throw new Error("The input should have the image's alt as a value");
-                }
-            },
-        },
-    ]
-);
+    },
+]);
 
 registerWebsitePreviewTour(
     "seo_multilang_alt_check",
