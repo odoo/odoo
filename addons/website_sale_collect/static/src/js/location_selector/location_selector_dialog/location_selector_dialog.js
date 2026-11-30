@@ -6,7 +6,7 @@ import { _t } from '@web/core/l10n/translation';
 import {
     LocationSelectorDialog,
     locationSelectorDialogProps,
-} from '@website_sale_stock/js/location_selector/location_selector_dialog/location_selector_dialog';
+} from '@website_sale_stock/components/location_selector/location_selector_dialog/location_selector_dialog';
 
 patch(LocationSelectorDialog, {
     components: {
