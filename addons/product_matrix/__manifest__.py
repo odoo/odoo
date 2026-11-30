@@ -12,10 +12,9 @@ Please refer to Sale Matrix or Purchase Matrix for the use of this module.
     "demo": ["data/product_matrix_demo.xml"],
     "assets": {
         "web.assets_backend": [
-            "product_matrix/static/src/js/matrix_configurator_hook.js",
-            "product_matrix/static/src/js/product_matrix_dialog.js",
+            "product_matrix/static/src/matrix_configurator_hook.js",
+            "product_matrix/static/src/components/**/*",
             "product_matrix/static/src/scss/product_matrix.css",
-            "product_matrix/static/src/xml/**/*",
         ]
     },
     "author": "Odoo S.A.",
