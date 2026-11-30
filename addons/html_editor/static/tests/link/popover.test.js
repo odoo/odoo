@@ -9,6 +9,7 @@ import { getContent, setContent, setSelection } from "../_helpers/selection";
 import { expectElementCount } from "../_helpers/ui_expectations";
 import { insertText } from "../_helpers/user_actions";
 import { execCommand } from "../_helpers/userCommands";
+import { expandToolbar } from "../_helpers/toolbar";
 
 describe("should open a popover", () => {
     test("should open a popover when the selection is inside a link and close outside of a link", async () => {
@@ -1271,5 +1272,32 @@ test("Should change selection when clicking inside a contenteditable under non e
     await waitFor(".o-we-linkpopover");
     expect(getContent(el)).toBe(
         '<p><a contenteditable="false" href="/link"><span contenteditable="true">abc[]</span></a></p>'
+    );
+});
+
+test("when editing the link url of a whole block, the popover should not reposition", async () => {
+    const { el } = await setupEditor("<p>[Hello]</p>");
+    await waitFor(".o-we-toolbar");
+    await expandToolbar();
+    await click(`.o-we-toolbar button[name="link"]`);
+    await animationFrame();
+    await waitFor(".o-we-linkpopover");
+    const popoverEl = queryOne(".o-we-linkpopover").parentElement;
+    const initialPopoverBox = popoverEl.getBoundingClientRect();
+
+    queryOne(".o-we-linkpopover input.o_we_href_input_link").focus();
+    await fill("test.com");
+    await animationFrame();
+    const newPopoverBox = popoverEl.getBoundingClientRect();
+
+    // Once the link is created, the popover is anchored to the block
+    // instead of the selected text: allow the small vertical gap.
+    expect(newPopoverBox.top).toBeCloseTo(initialPopoverBox.top, { margin: 10 });
+    expect(Math.floor(newPopoverBox.left)).toBe(Math.floor(initialPopoverBox.left));
+
+    await waitFor(".o_we_apply_link:not([disabled])");
+    await click(".o_we_apply_link");
+    expect(cleanLinkArtifacts(getContent(el))).toBe(
+        '<p><a href="https://test.com">Hello[]</a></p>'
     );
 });
