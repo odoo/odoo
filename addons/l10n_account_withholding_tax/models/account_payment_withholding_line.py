@@ -31,13 +31,15 @@ class AccountPaymentWithholdingLine(models.Model):
         """ Adds a dependency to the payment amount to ensure recomputation when necessary. """
         super()._compute_original_amounts()
 
-    @api.depends('payment_id.payment_type')
+    @api.depends('payment_id.payment_type', 'tax_id')
     def _compute_type_tax_use(self):
         for line in self:
-            if line.tax_id:
-                line.type_tax_use = line.tax_id.type_tax_use
-            else:
-                line.type_tax_use = 'sale' if line.payment_id.payment_type == 'inbound' else 'purchase'
+            type_tax_use = line.tax_id.type_tax_use
+            if type_tax_use == 'none':
+                # Taxes of type 'none' can only be used inside a group, so they take the type of their group.
+                parent_types = set(line.tax_id.parent_tax_ids.mapped('type_tax_use'))
+                type_tax_use = parent_types.pop() if len(parent_types) == 1 else False
+            line.type_tax_use = type_tax_use or ('sale' if line.payment_id.payment_type == 'inbound' else 'purchase')
 
     @api.depends('payment_id.date')
     def _compute_comodel_date(self):
