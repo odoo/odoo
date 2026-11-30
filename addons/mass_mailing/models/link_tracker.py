@@ -56,12 +56,11 @@ class LinkTrackerClick(models.Model):
         views = [(self.env.ref('mass_mailing.link_tracker_click_view_list_simplified').id, 'list')]
         view_mode = 'list'
         if graph_mode:
-            context = {**self.env.context, 'graph_mode': 'pie', 'stacked': False}
+            context = {**context, 'graph_mode': 'pie', 'stacked': False}
             views.append((False, 'graph'))
             view_mode = f'{view_mode},graph'
         if group_by_field:
-            group_by = f'search_default_groupby_{group_by_field}'
-            context = {**self.env.context, f'{group_by}': True}
+            context = {**context, f'search_default_groupby_{group_by_field}': True}
         helper_header = _("No Recipient clicked your mailing yet!")
         helper_message = _(
             "Come back once your mailing has been sent to track who clicked on the embedded links.")
