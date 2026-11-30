@@ -12,10 +12,12 @@ import {
     hover as hootHover,
     mockPermission,
     queryFirst,
+    queryOne,
     registerDebugInfo,
     resize,
     rightClick as hootRightClick,
     test,
+    waitFor,
 } from "@odoo/hoot";
 import {
     assignTestEnv,
@@ -996,6 +998,48 @@ export function setupChatHub({ opened = [], folded = [] } = {}) {
 
 export function assertChatHub({ opened = [], folded = [] }) {
     expect(localStorage.getItem(CHAT_HUB_KEY)).toEqual(toChatHubData(opened, folded));
+}
+
+/**
+ * Checks that the element matching `topSelector` shows above the one matching `bottomSelector`, at
+ * the center of the area they both cover.
+ *
+ * @param {string} topSelector
+ * @param {string} bottomSelector
+ */
+export async function expectShownAbove(topSelector, bottomSelector) {
+    await waitFor(`${topSelector}:count(1)`);
+    await waitFor(`${bottomSelector}:count(1)`);
+    const top = queryOne(topSelector);
+    const topRect = top.getBoundingClientRect();
+    const bottomRect = queryOne(bottomSelector).getBoundingClientRect();
+    const left = Math.max(topRect.left, bottomRect.left);
+    const right = Math.min(topRect.right, bottomRect.right);
+    const upper = Math.max(topRect.top, bottomRect.top);
+    const lower = Math.min(topRect.bottom, bottomRect.bottom);
+    expect(left < right && upper < lower).toBe(true, {
+        message: `${topSelector} and ${bottomSelector} overlap`,
+    });
+    const element = document.elementFromPoint((left + right) / 2, (upper + lower) / 2);
+    expect(top.contains(element)).toBe(true, {
+        message: `${topSelector} shows above ${bottomSelector}`,
+    });
+}
+
+/**
+ * Checks that nothing covers the center of the element matching `selector`.
+ *
+ * @param {string} selector
+ */
+export async function expectShownOnTop(selector) {
+    await waitFor(`${selector}:count(1)`);
+    const target = queryOne(selector);
+    const rect = target.getBoundingClientRect();
+    const element = document.elementFromPoint(
+        (rect.left + rect.right) / 2,
+        (rect.top + rect.bottom) / 2
+    );
+    expect(target.contains(element)).toBe(true, { message: `${selector} shows on top` });
 }
 
 export const STORE_FETCH_ROUTES = ["/mail/store"];

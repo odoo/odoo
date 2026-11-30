@@ -165,6 +165,9 @@ export class ChatHub extends Component {
         return {
             "o-liftUp": this.busMonitoring.isConnectionLost(),
             "o-mobile": this.isMobileOS,
+            "o-abovePageLayers":
+                !this.store.ui.isSmall() &&
+                this.chatHub.folded.some((chatWindow) => chatWindow.staysAbovePageLayers),
         };
     }
 }

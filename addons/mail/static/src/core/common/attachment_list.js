@@ -197,6 +197,9 @@ export class AttachmentList extends Component {
             onUnlink: (file) => this.onClickUnlink(file),
             canUnlink: (file) => this.showDelete(file),
         });
+        if (this.ancestors.inChatWindow?.staysAboveOwnFileViewer) {
+            this.ancestors.inChatWindow.raise();
+        }
     }
 
     /**

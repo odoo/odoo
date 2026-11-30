@@ -20,6 +20,7 @@ import { normalize } from "@web/core/l10n/utils";
 import { rpc } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { ORM } from "@web/core/orm_plugin";
+import { OverlayPlugin } from "@web/core/overlay/overlay_plugin";
 import { PopoverPlugin } from "@web/core/popover/popover_plugin";
 import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
@@ -206,6 +207,8 @@ export class Store extends BaseStore {
     soundEffects;
     /** @type {ImStatusPlugin} */
     imStatus;
+    /** @type {OverlayPlugin} */
+    overlay;
 
     /** @param {Readonly<Record<string, any>>} [ancestors] @see useAncestors */
     discussDropdownMenuClass(ancestors) {
@@ -942,6 +945,7 @@ export class StorePlugin extends Plugin {
     orm = usePlugin(ORM);
     soundEffects = usePlugin(SoundEffectsPlugin);
     imStatus = usePlugin(ImStatusPlugin);
+    overlay = usePlugin(OverlayPlugin);
 
     setup() {
         /** @type {import("models").Store} */
@@ -951,6 +955,7 @@ export class StorePlugin extends Plugin {
         this.store.orm = this.orm;
         this.store.soundEffects = this.soundEffects;
         this.store.imStatus = this.imStatus;
+        this.store.overlay = this.overlay;
         this.store.insert(session.storeData);
         /**
          * Add a default for `self` because in livechat there could be no user and no guest yet
