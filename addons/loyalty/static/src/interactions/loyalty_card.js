@@ -2,7 +2,7 @@ import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 
 import { rpc } from '@web/core/network/rpc';
-import { PortalLoyaltyCardDialog } from '../js/portal/loyalty_card_dialog/loyalty_card_dialog';
+import { PortalLoyaltyCardDialog } from '../components/loyalty_card_dialog/loyalty_card_dialog';
 
 export class LoyaltyCard extends Interaction {
     static selector = ".o_loyalty_container .o_loyalty_card";
