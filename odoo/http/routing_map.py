@@ -209,7 +209,10 @@ def route(
                 "save_session=False must be set for auth='force_guest'"
 
         @functools.wraps(endpoint)
-        def route_wrapper(self, *args, **params):
+        def route_wrapper(self, /, *args, **params):
+            # A "self" request parameter (e.g. ?self=x) would clash with the
+            # controller instance and raise TypeError, so it is never passed on.
+            params.pop('self', None)
             params_ok = filter_kwargs(endpoint, params)
             params_ko = set(params) - set(params_ok)
             if params_ko:

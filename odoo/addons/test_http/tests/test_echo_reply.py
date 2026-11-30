@@ -22,6 +22,11 @@ class TestHttpEchoReplyHttpNoDB(TestHttpBase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.text, "{'race': 'Asgard'}")
 
+    def test_echohttp0_get_qs_self_nodb(self):
+        res = self.nodb_url_open('/test_http/echo-http-get?race=Asgard&self=Loki')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.text, "{'race': 'Asgard'}")
+
     def test_echohttp1_get_form_nodb(self):
         res = self.nodb_url_open('/test_http/echo-http-get', data={'commander': 'Thor'})
         self.assertEqual(res.status_code, 405)
@@ -122,6 +127,11 @@ class TestHttpEchoReplyHttpWithDB(TestHttpBase):
 
     def test_echohttp0_get_qs_db(self):
         res = self.db_url_open('/test_http/echo-http-get?race=Asgard')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.text, "{'race': 'Asgard'}")
+
+    def test_echohttp0_get_qs_self_db(self):
+        res = self.db_url_open('/test_http/echo-http-get?race=Asgard&self=Loki')
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.text, "{'race': 'Asgard'}")
 
