@@ -2542,6 +2542,59 @@ class AccountMove(models.Model):
                     lambda line: line.account_type in ('asset_receivable', 'liability_payable'),
                 ).no_followup = move.no_followup
 
+    def _get_unreconciled_paid_payments(self):
+        return self.sudo().reconciled_payment_ids.filtered(
+            lambda p: not p.is_reconciled and not p.is_matched and p.state == 'paid'
+        )
+
+    def _get_unreconciled_paid_amount(self, currency=None, company=None):
+        """ Amount of the registered payments not yet reconciled, converted in `currency`. """
+        currency = currency or self.currency_id
+        company = company or self.company_id[:1]
+        return sum(
+            payment.currency_id._convert(payment.amount, currency, company, payment.date)
+            for payment in self._get_unreconciled_paid_payments()
+        )
+
+    def _get_unreconciled_payment_epd_discount(self):
+        """
+        Early payment discount of the non-reconciled payments.
+        The discount holds only if a single payment, made before the discount deadline,
+        covers the discounted amount. A payment in several parts loses the discount.
+        """
+        self.ensure_one()
+        payments = self._get_unreconciled_paid_payments()
+        if len(payments) != 1:
+            return 0.0
+        discounted = self._get_amount_residual_with_epd(payments.currency_id, payments.date)
+        paid = payments.currency_id._convert(payments.amount, self.currency_id, self.company_id, payments.date)
+        if self.currency_id.compare_amounts(paid, discounted) < 0:
+            return 0.0
+        return self.amount_residual - discounted
+
+    def _get_unreconciled_paid_amount_with_epd(self, currency=None, company=None, date=None):
+        """ Amount of the registered payments not yet reconciled, plus the early payment discount they got.
+        The discount is lost for a payment in several parts.
+        """
+        currency = currency or self.currency_id
+        company = company or self.company_id[:1]
+        paid = self._get_unreconciled_paid_amount(currency, company)
+        if not paid:
+            return 0.0
+        date = date or fields.Date.context_today(self)
+        return paid + sum(
+            move.currency_id._convert(move._get_unreconciled_payment_epd_discount(), currency, company, date)
+            for move in self
+        )
+
+    def _get_amount_residual_with_epd(self, currency, date):
+        """ Amount left to pay when paying in `currency` on `date`, early payment discount included. """
+        self.ensure_one()
+        if not self._is_eligible_for_early_payment_discount(currency, date):
+            return self.amount_residual
+        term_lines = self.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+        return -self.direction_sign * sum(term_lines.mapped('discount_amount_currency'))
+
     # -------------------------------------------------------------------------
     # ALERTS
     # -------------------------------------------------------------------------
@@ -6987,21 +7040,8 @@ class AccountMove(models.Model):
         term_lines = self.line_ids.filtered(lambda line: line.display_type == 'payment_term')
         if not term_lines:
             return {}
-        unreconciled_paid_amount = sum(
-            payment.currency_id._convert(
-                payment.amount,
-                self.currency_id,
-                self.company_id,
-                payment.date
-            )
-            for payment in self.sudo().reconciled_payment_ids.filtered(
-                lambda p: (
-                    not p.is_reconciled
-                    and not p.is_matched
-                    and p.state == 'paid'
-                )
-            )
-        )
+        unreconciled_paid_amount = self._get_unreconciled_paid_amount()
+        already_paid = self._get_unreconciled_paid_amount_with_epd()
         installments = term_lines._get_installments_data()
         not_reconciled_installments = [x for x in installments if not x['reconciled']]
         overdue_installments = [x for x in not_reconciled_installments if x['type'] == 'overdue']
@@ -7012,17 +7052,17 @@ class AccountMove(models.Model):
 
         if show_installments and overdue_installments:
             installment_state = 'overdue'
-            amount_due = self.amount_residual
-            next_amount_to_pay = sum(x['amount_residual_currency_unsigned'] for x in overdue_installments)
+            amount_due = max(0.0, self.amount_residual - already_paid)
+            next_amount_to_pay = max(0.0, sum(x['amount_residual_currency_unsigned'] for x in overdue_installments) - already_paid)
             next_payment_reference = f"{self.name}-{overdue_installments[0]['number']}"
             next_due_date = overdue_installments[0]['date_maturity']
         elif show_installments and not_reconciled_installments:
             installment_state = 'next'
-            amount_due = self.amount_residual
-            next_amount_to_pay = not_reconciled_installments[0]['amount_residual_currency_unsigned']
+            amount_due = max(0.0, self.amount_residual - already_paid)
+            next_amount_to_pay = max(0.0, not_reconciled_installments[0]['amount_residual_currency_unsigned'] - already_paid)
             next_payment_reference = f"{self.name}-{not_reconciled_installments[0]['number']}"
             next_due_date = not_reconciled_installments[0]['date_maturity']
-        elif epd_installment:
+        elif epd_installment and not unreconciled_paid_amount:
             installment_state = 'epd'
             amount_due = epd_installment['amount_residual_currency_unsigned']
             next_amount_to_pay = self.amount_residual
@@ -7053,8 +7093,8 @@ class AccountMove(models.Model):
             })
         else:
             installment_state = None
-            amount_due = self.amount_residual - unreconciled_paid_amount
-            next_amount_to_pay = self.amount_residual - unreconciled_paid_amount
+            amount_due = max(0.0, self.amount_residual - already_paid)
+            next_amount_to_pay = amount_due
             next_payment_reference = self.name
             next_due_date = self.invoice_date_due
 

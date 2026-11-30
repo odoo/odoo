@@ -2338,3 +2338,272 @@ class TestAccountPaymentRegister(AccountTestInvoicingWithBanksCommon, PaymentCom
         ).create({})
 
         self.assertEqual(register_wizard.currency_id, self.company_data['currency'])
+
+    def test_wizard_amount_early_payment_discount(self):
+        invoice = self._create_invoice_one_line(
+            price_unit=100,
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.invoice_payment_term_1,
+        )
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice.id,
+        ).create({})
+
+        # Check the normal behavior of EPD
+        self.assertRecordValues(wizard, [{
+            'early_payment_discount_mode': True,
+            'amount': 98.0,
+            'payment_difference': 2.0,
+        }])
+
+        # Register a full non-reconciled payment
+        self.bank_journal_1.inbound_payment_method_line_ids.payment_account_id = False
+        wizard._create_payments()
+
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice.id,
+        ).create({})
+
+        # Check that the unreconciled payment is taken into account
+        self.assertRecordValues(wizard, [{
+            'early_payment_discount_mode': False,
+            'amount': 0.0,
+            'payment_difference': 0.0,
+        }])
+
+    def test_wizard_amount_early_payment_discount_lost(self):
+        invoice = self._create_invoice_one_line(
+            price_unit=100,
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.invoice_payment_term_1,
+        )
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice.id,
+        ).create({})
+
+        # Check the normal behavior of EPD
+        self.assertRecordValues(wizard, [{
+            'early_payment_discount_mode': True,
+            'amount': 98.0,
+            'payment_difference': 2.0,
+        }])
+
+        # Register a non-reconciled payment of 50€
+        self.bank_journal_1.inbound_payment_method_line_ids.payment_account_id = False
+        wizard.amount = 50
+        wizard._create_payments()
+
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice.id,
+        ).create({})
+
+        # Check that the unreconciled payment is taken into account
+        # And that the EPD is lost with several payments
+        self.assertRecordValues(wizard, [{
+            'early_payment_discount_mode': False,
+            'amount': 50.0,
+            'payment_difference': 0.0,
+        }])
+
+    def test_register_payment_multiple_invoices_with_non_reconciled_payments(self):
+        invoice1 = self._create_invoice_one_line(
+            price_unit=100,
+            partner_id=self.partner_a,
+        )
+
+        # Pay part of the invoice and do not reconcile the payment
+        self.inbound_payment_method_line.payment_account_id = False
+        self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice1.id,
+        ).create({
+            'amount': 50,
+            'payment_method_line_id': self.inbound_payment_method_line.id,
+        })._create_payments()
+
+        invoice2 = self._create_invoice_one_line(
+            price_unit=100,
+            partner_id=self.partner_a,
+        )
+
+        # Pay both invoices
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=(invoice1 + invoice2).ids,
+        ).create({'payment_method_line_id': self.inbound_payment_method_line.id})
+        self.assertEqual(wizard.amount, 150.0)
+
+        # Check that two payments have been created, one linked to each invoice with the right amounts
+        payments = wizard._create_payments()
+        self.assertEqual(len(payments), 2)
+
+        payment_invoice_1 = payments.filtered(lambda p: p.invoice_ids.id == invoice1.id)
+        self.assertEqual(len(payment_invoice_1), 1)
+        self.assertEqual(payment_invoice_1.amount, 50.0)
+
+        payment_invoice_2 = payments.filtered(lambda p: p.invoice_ids.id == invoice2.id)
+        self.assertEqual(len(payment_invoice_2), 1)
+        self.assertEqual(payment_invoice_2.amount, 100.0)
+
+    def test_register_payment_multiple_invoices_with_non_reconciled_payments_and_epd(self):
+        invoice1 = self._create_invoice_one_line(
+            price_unit=100,
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.invoice_payment_term_1,
+        )
+
+        # Pay part of the invoice and not reconciling the payment
+        self.inbound_payment_method_line.payment_account_id = False
+        self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice1.id,
+        ).create({
+            'amount': 50,
+            'payment_method_line_id': self.inbound_payment_method_line.id,
+        })._create_payments()
+
+        invoice2 = self._create_invoice_one_line(
+            price_unit=100,
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.invoice_payment_term_1,
+        )
+
+        # Pay both invoices
+        wizard = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=(invoice1 + invoice2).ids,
+        ).create({'payment_method_line_id': self.inbound_payment_method_line.id})
+        self.assertEqual(wizard.amount, 148.0)
+
+        # Check that two payments have been created, one linked to each invoice with the right amounts
+        payments = wizard._create_payments()
+        self.assertEqual(len(payments), 2)
+
+        payment_invoice_1 = payments.filtered(lambda p: p.invoice_ids.id == invoice1.id)
+        self.assertEqual(len(payment_invoice_1), 1)
+        self.assertEqual(payment_invoice_1.amount, 50.0)
+
+        payment_invoice_2 = payments.filtered(lambda p: p.invoice_ids.id == invoice2.id)
+        self.assertEqual(len(payment_invoice_2), 1)
+        self.assertEqual(payment_invoice_2.amount, 98.0)
+
+    def test_installment_mode_with_unreconciled_payment_next(self):
+        invoice = self._create_invoice_one_line(
+            product_id=self.product_a,  # Price = 1150
+            invoice_date='2016-01-01',
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.term_0_5_10_days.id,
+            post=True,
+        )
+        term_lines = invoice.line_ids.filtered('date_maturity').sorted('date_maturity')
+
+        # Pay the first installment (115) without reconciling it.
+        self.inbound_payment_method_line.payment_account_id = False
+        self.env['account.payment.register'] \
+            .with_context(active_model='account.move', active_ids=invoice.ids) \
+            .create({
+                'payment_date': '2015-12-31',
+                'payment_method_line_id': self.inbound_payment_method_line.id,
+            })._create_payments()
+
+        # The installment lines remain untouched: nothing is reconciled yet.
+        self.assertRecordValues(term_lines, [
+            {'reconciled': False, 'amount_residual': 115.0},
+            {'reconciled': False, 'amount_residual': 345.0},
+            {'reconciled': False, 'amount_residual': 690.0},
+        ])
+
+        # The first installment is already paid: nothing remains to pay for it,
+        # but the switch to the (remaining) full amount must still be proposed.
+        wizard = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice.ids)\
+            .create({
+                'payment_date': '2015-12-31',
+                'payment_method_line_id': self.inbound_payment_method_line.id,
+            })
+        self.assertRecordValues(wizard, [{
+            'unreconciled_paid_amount': 115.0,
+            'amount': 0.0,
+            'payment_difference': 0.0,
+            'installments_mode': 'next',
+            'installments_switch_amount': 1035.0,  # full amount - already paid
+        }])
+        self.assertTrue(wizard.installments_switch_html, "The switch to the full amount must be proposed")
+
+        # Switch to the full amount.
+        wizard.amount = wizard.installments_switch_amount
+        self.assertRecordValues(wizard, [{
+            'amount': 1035.0,
+            'payment_difference': 0.0,
+            'installments_mode': 'full',
+            'installments_switch_amount': 0.0,  # installment amount - already paid
+        }])
+
+    def test_installment_mode_with_unreconciled_payment_overdue(self):
+        invoice = self._create_invoice_one_line(
+            product_id=self.product_a,  # Price = 1150
+            invoice_date='2016-01-01',
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.term_0_5_10_days.id,
+            post=True,
+        )
+
+        # Pay the first installment before it is due, without reconciling it.
+        self.inbound_payment_method_line.payment_account_id = False
+        self.env['account.payment.register'] \
+            .with_context(active_model='account.move', active_ids=invoice.ids) \
+            .create({
+                'payment_date': '2015-12-31',
+                'payment_method_line_id': self.inbound_payment_method_line.id,
+            })._create_payments()
+
+        # Two installments are now overdue (115 + 345), the first one is already covered.
+        wizard = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice.ids)\
+            .create({
+                'payment_date': '2016-01-07',
+                'payment_method_line_id': self.inbound_payment_method_line.id,
+            })
+        self.assertRecordValues(wizard, [{
+            'amount': 345.0,
+            'payment_difference': 0.0,
+            'installments_mode': 'overdue',
+            'installments_switch_amount': 1035.0,
+        }])
+
+    def test_installment_mode_with_unreconciled_partial_payment(self):
+        invoice = self._create_invoice_one_line(
+            product_id=self.product_a,  # Price = 1150
+            invoice_date='2016-01-01',
+            partner_id=self.partner_a,
+            invoice_payment_term_id=self.term_0_5_10_days.id,
+            post=True,
+        )
+
+        # Pay only part of the first installment (100 out of 115).
+        self.inbound_payment_method_line.payment_account_id = False
+        self.env['account.payment.register'] \
+            .with_context(active_model='account.move', active_ids=invoice.ids) \
+            .create({
+                'payment_date': '2015-12-31',
+                'payment_method_line_id': self.inbound_payment_method_line.id,
+                'amount': 100.0,
+            })._create_payments()
+
+        # The remainder of the first installment is proposed.
+        wizard = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice.ids)\
+            .create({
+                'payment_date': '2015-12-31',
+                'payment_method_line_id': self.inbound_payment_method_line.id,
+            })
+        self.assertRecordValues(wizard, [{
+            'amount': 15.0,
+            'payment_difference': 0.0,
+            'installments_mode': 'next',
+            'installments_switch_amount': 1050.0,
+        }])
