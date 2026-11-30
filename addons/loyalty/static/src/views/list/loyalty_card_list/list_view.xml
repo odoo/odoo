@@ -1,20 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <t t-name="loyalty.LoyaltyX2ManyField" t-inherit-mode="primary" t-inherit="web.X2ManyField">
-        <t t-if="this.displayControlPanelButtons" position="replace">
-            <h4 t-out="this.field.string or ''"/>
-            <t t-if="this.displayControlPanelButtons">
-                <div class="o_cp_buttons me-0 ms-auto" role="toolbar" aria-label="Control panel buttons">
-                    <div>
-                        <button type="button" class="btn btn-secondary o-kanban-button-new" title="Create record" accesskey="c" t-on-click="() => this.onAdd()">
-                            Add
-                        </button>
-                    </div>
-                </div>
-            </t>
-        </t>
-    </t>
-
     <t t-name="loyalty.LoyaltyCardListView.buttons" t-inherit-mode="primary" t-inherit="web.ListView.Buttons">
         <xpath expr="." position="inside">
             <t t-set="supportedProgramTypes" t-value="['coupons', 'gift_card', 'ewallet']"/>
