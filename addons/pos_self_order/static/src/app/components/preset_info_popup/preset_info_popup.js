@@ -131,6 +131,11 @@ export class PresetInfoPopup extends Component {
         });
     }
 
+    get isSlotExpired() {
+        const slot = this.state.selectedSlot ?? this.selfOrder.currentOrder.preset_time?.toSQL();
+        return Boolean(slot) && DateTime.fromSQL(slot) <= DateTime.now();
+    }
+
     formatDate(date) {
         const dateObj = DateTime.fromFormat(date, "yyyy-MM-dd");
         return dateObj.toFormat(localization.dateFormat);
