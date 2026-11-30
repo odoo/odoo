@@ -625,6 +625,10 @@ class ResPartner(models.Model):
         if has_duplicate:
             raise ValidationError(_('Another partner already has this barcode'))
 
+    @api.constrains('email')
+    def _check_users_email(self):
+        self.user_ids.filtered('active')._check_email()
+
     def _convert_fields_to_values(self, field_names):
         """ Returns dict of write() values for synchronizing ``field_names`` """
         if any(self._fields[fname].type == 'one2many' for fname in field_names):
