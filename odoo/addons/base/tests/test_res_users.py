@@ -289,8 +289,11 @@ class TestUsers(UsersCommonCase):
         for user in portal_user | public_user:
             with self.subTest(user=user.login), self.assertRaises(ValidationError):
                 user.email = multiple_emails
+            with self.subTest(partner=user.login), self.assertRaises(ValidationError):
+                user.partner_id.email = multiple_emails
 
         internal_user = new_test_user(self.env, 'internal_user', email=multiple_emails)
+        internal_user.partner_id.email = multiple_emails
         with self.assertRaises(ValidationError):
             internal_user.group_ids = self.env.ref('base.group_portal')
 
