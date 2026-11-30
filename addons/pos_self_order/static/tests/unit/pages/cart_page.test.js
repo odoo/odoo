@@ -1,9 +1,9 @@
 import { test, expect } from "@odoo/hoot";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { mountWithCleanup, contains } from "@web/../tests/web_test_helpers";
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
-import { animationFrame } from "@odoo/hoot-dom";
+import { animationFrame, waitFor, queryAll } from "@odoo/hoot-dom";
 import * as Utils from "@pos_self_order/../tests/unit/ui_utils";
 
 definePosSelfModels();
@@ -95,4 +95,29 @@ test("slots at capacity should disabled in self order", async () => {
     await mountWithCleanup(CartPage, {});
     await Utils.clickCartButton("Order");
     await Utils.checkSlotDisabled("12:00");
+});
+
+test("expired slot disables continue and keeps the order unsent", async () => {
+    const store = await setupSelfPosEnv();
+    store.config.company_id.country_id.state_ids = [];
+    const order = await getFilledSelfOrder(store);
+    order.preset_id = store.models["pos.preset"].get(2);
+    order.partner_id = false;
+    order.preset_time = luxon.DateTime.now().minus({ minutes: 1 });
+    const comp = await mountWithCleanup(CartPage, {});
+
+    await comp.pay();
+    expect(comp.state.fillInformations).toBe(true);
+    expect(order.id).not.toBeOfType("number");
+    await waitFor(".select_popup_preset_info");
+    expect(".select_popup_preset_info .btn-primary").toHaveClass("disabled");
+
+    const slot = queryAll(".select_popup_preset_info .slot-select option")[2];
+    await contains(".select_popup_preset_info .slot-select").select(slot.value);
+    expect(".select_popup_preset_info .btn-primary").not.toHaveClass("disabled");
+
+    await contains(".select_popup_preset_info .btn-primary").click();
+    await animationFrame();
+
+    expect(order.id).toBeOfType("number");
 });
