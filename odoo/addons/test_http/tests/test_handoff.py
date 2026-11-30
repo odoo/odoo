@@ -256,7 +256,9 @@ class TestRegistryHandoff(BaseCase):
         self.handoff.publish(1, ['db'])
         self.handoff.send('db', self.server, 0)
         self.server.close()
-        self.handoff.release_slot(1)
+        with self.assertLogs('odoo.http.handoff', 'WARNING') as capture:
+            self.handoff.release_slot(1)
+        self.assertEqual(capture.output, ['WARNING:odoo.http.handoff:Closing a connection for db left by slot 1'])
         self.client.settimeout(5)
         self.assertEqual(self.client.recv(1), b'')  # no client is left hanging
         self.assertEqual(self.handoff.free_slots, [0, 1])
