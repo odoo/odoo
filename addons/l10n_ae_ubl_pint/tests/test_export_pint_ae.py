@@ -506,6 +506,29 @@ class TestExportPintAe(TestUblCiiCommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'line_discount')
 
+    def test_export_final_invoice_of_down_payment(self):
+        """ A final invoice is for what is left after the advance payment: the advance is deducted from
+        the lines of the same tax, not kept as a line, and its invoice is referenced.
+        """
+        self.ensure_installed('sale')
+        self.env.user.groups_id |= self.env.ref('sales_team.group_sale_salesman')
+        sale_order = self._create_sale_order(partner_id=self.partner_ae.id, order_line=[
+            self._prepare_order_line(product_id=self.product_a, price_unit=2000.0, tax_id=self.tax_sale_a),
+            self._prepare_order_line(product_id=self.product_a, price_unit=1000.0, tax_id=self.tax_zero_rated),
+        ])
+        down_payment_invoice = self._create_down_payment_invoice(sale_order, 'percent', 20.0, post=True)
+        invoice = self._create_final_invoice(sale_order, post=True)
+        self.assertRecordValues(down_payment_invoice, [{'amount_untaxed': 600.0, 'amount_total': 620.0}])
+        self.assertRecordValues(invoice, [{'amount_untaxed': 2400.0, 'amount_total': 2480.0}])
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'final_invoice_of_down_payment')
+
+        # The advance invoice itself is an invoice like another.
+        self._generate_invoice_ubl_file(down_payment_invoice)
+        tree = etree.fromstring(down_payment_invoice.ubl_cii_xml_id.raw)
+        self.assertIsNone(tree.find('{*}BillingReference'))
+        self.assertEqual(tree.findtext('{*}LegalMonetaryTotal/{*}PayableAmount'), '620.00')
+
     def test_export_global_discount(self):
         """ A global discount is exported as document level allowance, not as a line with a negative price (ibr-027). """
         self.ensure_installed('sale')

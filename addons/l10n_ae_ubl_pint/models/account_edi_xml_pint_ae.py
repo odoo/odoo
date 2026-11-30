@@ -40,6 +40,33 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         vals['l10n_ae_transaction_type_code'] = vals['invoice'].l10n_ae_transaction_type_ids._get_flags_code()
         return vals
 
+    def _l10n_ae_get_down_payment_invoices(self, invoice, lines):
+        """ The advance payment invoices the lines deduct. """
+        return (lines._get_downpayment_lines().move_id - invoice).filtered(
+            lambda move: move.state == 'posted' and move.move_type == invoice.move_type)
+
+    def _ubl_turn_emptying_taxes_as_new_base_lines(self, base_lines, company, vals):
+        """ A final invoice is only for what is left after the advance payments already invoiced:
+        they are deducted from the amounts of its lines, not kept as negative lines. Guidelines, appendix 5:
+        https://mof.gov.ae/wp-content/uploads/2026/10/UAE-Electronic-Invoicing-Guidelines_En.pdf
+
+        The deductions are spread like a global discount is: over the lines of the same taxes, by
+        their amounts. The global discounts themselves stay what they are.
+        """
+        # EXTENDS account.edi.ubl: the base lines pass here before their amounts are rounded.
+        AccountTax = self.env['account.tax']
+        invoice = vals['invoice']
+        global_discount_base_lines = [base_line for base_line in base_lines if base_line['special_type'] == 'global_discount']
+        base_lines = AccountTax._dispatch_global_discount_lines([
+            {**base_line, 'special_type': 'global_discount'}
+            if self._l10n_ae_get_down_payment_invoices(invoice, base_line['record'])
+            else base_line
+            for base_line in base_lines
+            if base_line not in global_discount_base_lines
+        ], company)
+        AccountTax._squash_global_discount_lines(base_lines, company)
+        return super()._ubl_turn_emptying_taxes_as_new_base_lines(base_lines + global_discount_base_lines, company, vals)
+
     def _get_customization_id(self, process_type='billing'):
         """ Specification identifier (IBT-024).
 
@@ -217,6 +244,15 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_billing_reference_nodes(vals)
         if not self._is_document(vals, 'credit_note', 'self_credit_note'):
+            # A final invoice references the invoices of the advance payments it deducts.
+            invoice = vals['invoice']
+            vals['document_node']['cac:BillingReference'] = [
+                {'cac:InvoiceDocumentReference': {
+                    'cbc:ID': {'_text': down_payment_invoice.name},
+                    'cbc:IssueDate': {'_text': down_payment_invoice.invoice_date},
+                }}
+                for down_payment_invoice in self._l10n_ae_get_down_payment_invoices(invoice, invoice.invoice_line_ids)
+            ]
             return
         credit_note = vals['invoice']
         if credit_note.l10n_ae_credit_note_reason == 'VD':
@@ -380,6 +416,7 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         super()._fill_document_values_invoice(vals)
         vals['document_node']['cbc:UUID'] = {'_text': vals['invoice']._l10n_ae_get_uuid()}
         vals['document_node']['cbc:ProfileExecutionID'] = {'_text': vals['l10n_ae_transaction_type_code'] or '00000000'}
+        self._ubl_add_billing_reference_nodes(vals)
         self._ubl_add_invoice_period_nodes(vals)  # No such hook in the base on 18.0.
         self._ubl_add_ae_buyer_customer_party_node(vals)
         self._ubl_add_ae_seller_supplier_party_node(vals)
