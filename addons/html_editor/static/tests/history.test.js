@@ -540,6 +540,37 @@ describe("makeSavePoint", () => {
 });
 
 describe("makePreviewableOperation", () => {
+    for (const method of ["makePreviewableOperation", "makePreviewableAsyncOperation"]) {
+        test(`${method} captures the live cursor without losing pending mutations`, async () => {
+            const { editor, el } = await setupEditor("<p>a[]bcd</p>");
+            const p = el.querySelector("p");
+
+            // Uncommitted change: <p>a[]bcd</p> -> <p data-pending="1">abc[]d</p>
+            p.dataset.pending = "1";
+            setSelection({ anchorNode: p.firstChild, anchorOffset: 3 });
+
+            // Preview: <p data-pending="1">abc[]d</p> -> <p data-pending="1" data-preview="2">[]abcd</p>
+            const operation = editor.shared.history[method](() => {
+                p.dataset.preview = "2";
+                setSelection({ anchorNode: p.firstChild, anchorOffset: 0 });
+            });
+            await operation.preview();
+            expect(getContent(el)).toBe('<p data-pending="1" data-preview="2">[]abcd</p>');
+
+            // A commit was made with the previewed selection and all the mutations.
+            const { data } = editor.shared.history.getCommits().at(-1);
+            expect(data.selection.anchorOffset).toBe(3);
+            expect(data.selection.focusOffset).toBe(3);
+            const changedAttributes = data.mutations.map((mutation) => mutation.attributeName);
+            expect(changedAttributes.includes("data-pending")).toBe(true);
+            expect(changedAttributes.includes("data-preview")).toBe(true);
+
+            // Reverting the operation restores the state before the preview.
+            await operation.revert();
+            expect(getContent(el)).toBe('<p data-pending="1">abc[]d</p>');
+        });
+    }
+
     test("makePreviewableOperation correctly revert previews", async () => {
         const { plugins } = await setupEditor(`<div id="test"></div>`);
 
