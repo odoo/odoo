@@ -32,8 +32,11 @@ class BaseDocumentLayout(models.TransientModel):
 
     @api.model
     def _default_company_details(self):
+        """ Company name followed by its address: the partner address only
+        starts with a name when the partner has a parent. """
         company = self.env.company
-        return nl2br_enclose(company.partner_id.contact_address, 'div')
+        address = company.partner_id._display_address(without_name=True)
+        return nl2br_enclose('\n'.join(filter(None, [company.name, address])), 'div')
 
     company_id = fields.Many2one(
         'res.company', default=lambda self: self.env.company, required=True)
