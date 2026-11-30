@@ -27,15 +27,11 @@ export class CustomContentKanbanLikeWidget extends Component {
         useLayoutEffect((saleOrderTemplate) => {
             this.updateState();
         }, () => [this.props.record.data.sale_order_template_id]);
+    }
 
-        // Make quotation tab readonly on confirmation
-        useLayoutEffect((saleOrderState) => {
-            if (saleOrderState === 'sale') {
-                this.props.readonly = true;
-                this.props.record.save(); // trigger refresh to update form
-            }
-        }, () => [this.props.record.data.state]);
-
+    // Make quotation tab readonly on confirmation
+    get isReadonly() {
+        return this.props.readonly || this.props.record.data.state === 'sale';
     }
 
     async updateState() {
@@ -89,7 +85,7 @@ export class CustomContentKanbanLikeWidget extends Component {
     }
 
     async saveProductDocument(lineId, docId, isSelected) {
-        if (this.props.readonly) {
+        if (this.isReadonly) {
             return;
         }
         const sol = this.props.record.data.order_line.records.find(
@@ -108,7 +104,7 @@ export class CustomContentKanbanLikeWidget extends Component {
     };
 
     async saveQuotationDocument(docId, isSelected) {
-        if (this.props.readonly) {
+        if (this.isReadonly) {
             return;
         }
         if (isSelected) {
