@@ -488,6 +488,11 @@ test("customize a gradient color filter made of palette colors", async () => {
         "style",
         /rgba\(255, 0, 0, 0\.5\) 0%, rgba\(0, 0, 255, 0\.5\) 100%/
     );
+    // Closing the picker without any change keeps the palette colors.
+    await press("escape");
+    await animationFrame();
+    expect(".gradient-colors").toHaveCount(0);
+    expect(":iframe .o_we_bg_filter").toHaveAttribute("style", /var\(--o-color-1\)/);
 });
 
 test("change background size", async () => {
