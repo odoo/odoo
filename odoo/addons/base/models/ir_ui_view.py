@@ -2659,7 +2659,13 @@ actual arch.
         return node.tag == 't'\
             or node.get('t-out') == '0'\
             or 't-call' in node.attrib\
-            or any(self.is_node_branded(child) for child in node.iterdescendants())
+            or any(self.is_node_branded(child) or self._is_node_field_scope(child) for child in node.iterdescendants())
+
+    def _is_node_field_scope(self, node):
+        return any(
+            (attr == 'data-field-scope')
+            for attr in node.attrib
+        )
 
     def _pop_view_branding(self, element):
         distributed_branding = dict(
