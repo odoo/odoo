@@ -205,7 +205,7 @@ class TestUi(HttpCaseWithUserDemo, HttpCaseWithUserPortal):
             'name': 'Event With Menu',
             'website_menu': True,
             'website_id': self.env.ref('base.default_website').id,
-        })
+        }).with_context(website_id=self.env.ref('base.default_website').id)
         with MockRequest(self.env, website=self.env.ref('base.default_website'), url_root='http://example.com'):
             event.cover_properties = """{"background-image": "url('/1.jpg')"}"""
             meta = event.get_website_meta()

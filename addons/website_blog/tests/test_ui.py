@@ -66,16 +66,17 @@ class TestWebsiteBlogUi(TestWebsiteBlogCommon, odoo.tests.HttpCase):
         self.start_tour(self.env["website"].get_client_action_url("/blog"), "blog_context_and_social_media", login="admin")
 
     def test_blog_social_image(self):
+        blog_post = self.blog_post.with_context(website_id=self.env.ref('base.default_website').id)
         with MockRequest(self.env, website=self.env.ref('base.default_website'), url_root='http://example.com'):
-            meta = self.blog_post.get_website_meta()
+            meta = blog_post.get_website_meta()
             self.assertEqual(meta['opengraph_meta']['og:image'], 'http://example.com/website_blog/static/src/img/cover_1.webp')
             self.assertEqual(meta['twitter_meta']['twitter:image'], 'http://example.com/website_blog/static/src/img/cover_1.webp')
-            self.blog_post.cover_properties = """{"background-image": "url(\\"/2.webp\\")"}"""
-            meta = self.blog_post.get_website_meta()
+            blog_post.cover_properties = """{"background-image": "url(\\"/2.webp\\")"}"""
+            meta = blog_post.get_website_meta()
             self.assertEqual(meta['opengraph_meta']['og:image'], 'http://example.com/2.webp')
             self.assertEqual(meta['twitter_meta']['twitter:image'], 'http://example.com/2.webp')
-            self.blog_post.cover_properties = """{"background-image": "url(/3.webp)"}"""
-            meta = self.blog_post.get_website_meta()
+            blog_post.cover_properties = """{"background-image": "url(/3.webp)"}"""
+            meta = blog_post.get_website_meta()
             self.assertEqual(meta['opengraph_meta']['og:image'], 'http://example.com/3.webp')
             self.assertEqual(meta['twitter_meta']['twitter:image'], 'http://example.com/3.webp')
 
