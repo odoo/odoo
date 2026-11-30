@@ -5,8 +5,8 @@ registry.category("web_tour.tours").add('tour_shop_deleted_archived_variants', {
     url: '/shop?search=Test Product 2',
     steps: () => [
     {
-        content: "check price on /shop (template price)",
-        trigger: '.oe_product_cart .oe_currency_value:contains("1.00")',
+        content: "check price on /shop (first possible variant)",
+        trigger: '.oe_product_cart .oe_currency_value:text(31.00)',
         run: "click",
     },
     {
