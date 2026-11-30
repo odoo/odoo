@@ -52,6 +52,8 @@
 
 .o-mail-ChatWindow-header {
     --o-btn-circle-height: 0;
+    color: var(--mail-ChatWindow-headerColor, inherit);
+    background-color: var(--mail-ChatWindow-headerBg, inherit);
 
     .o-mail-ActionList-group {
         gap: var(--o-bs-spacer-3);
@@ -72,6 +74,10 @@
 
     button:not(.o-tag-JOIN_LEAVE_CALL) {
         --gradient: transparent;
+        /* The color of the header, also when --mail-ChatWindow-headerColor sets it. */
+        --btn-color: currentColor;
+        --btn-hover-color: currentColor;
+        --btn-active-color: currentColor;
         padding: 0;
     }
 
