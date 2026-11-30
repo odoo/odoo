@@ -126,6 +126,31 @@ class ResourceMixin(models.AbstractModel):
         # convert "resource: result" into "employee: result"
         return {mapped_employees[r.id]: result[r.id] for r in resources}
 
+    def _get_work_time_per_day_and_days_data_batch(self, from_datetime, to_datetime, calendar, compute_leaves=True, domain=None):
+        """
+            Combines _list_work_time_per_day and _get_work_days_data_batch for the given
+            calendar, from a single computation of the work intervals.
+
+            Returns two dicts by record id: the list of tuples (day, hours) for each day containing
+            at least an attendance, and the dict {'days': n, 'hours': h}.
+        """
+        from_datetime = timezone_datetime(from_datetime)
+        to_datetime = timezone_datetime(to_datetime)
+        all_intervals = calendar._work_intervals_batch(from_datetime, to_datetime, self.resource_id, domain, compute_leaves=compute_leaves)
+        work_time_per_day = {}
+        work_days_data = {}
+        for record in self:
+            intervals = all_intervals[record.resource_id.id]
+            record_work_time = defaultdict(float)
+            for start, stop, meta in intervals:
+                if calendar.flexible_hours:
+                    record_work_time[start.date()] = meta.duration_hours
+                else:
+                    record_work_time[start.date()] += (stop - start).total_seconds() / 3600
+            work_time_per_day[record.id] = sorted(record_work_time.items())
+            work_days_data[record.id] = calendar._get_attendance_intervals_days_data(intervals)
+        return work_time_per_day, work_days_data
+
     def _get_leave_days_data_batch(self, from_datetime, to_datetime, calendar=None, domain=None):
         """
             By default the resource calendar is used, but it can be
