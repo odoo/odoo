@@ -37,7 +37,6 @@ import { OrderDisplay } from "@point_of_sale/app/components/order_display/order_
 import { BarcodeVideoScanner } from "@web/core/barcode/barcode_video_scanner";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
-import { ConnectionLostError } from "@web/core/network/rpc";
 import { TipCell } from "@point_of_sale/app/screens/ticket_screen/tip_cell/tip_cell";
 import { ProgressBar } from "@point_of_sale/app/screens/ticket_screen/progress_bar/progress_bar";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -127,17 +126,9 @@ export class TicketScreen extends Component {
             if (!this.pos.loadingOrderState) {
                 this.pos.loadingOrderState = true;
                 // Start fetching orders without blocking screen rendering
-                this.pos
-                    .getServerOrders()
-                    .catch((error) => {
-                        if (error instanceof ConnectionLostError) {
-                            return;
-                        }
-                        throw error;
-                    })
-                    .finally(() => {
-                        this.pos.loadingOrderState = false;
-                    });
+                this.pos.deviceSync.readDataFromServer().finally(() => {
+                    this.pos.loadingOrderState = false;
+                });
             }
         });
     }

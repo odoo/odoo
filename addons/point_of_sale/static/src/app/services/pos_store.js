@@ -45,7 +45,6 @@ import { logPosMessage } from "../utils/pretty_console_log";
 import { initLNA } from "../utils/init_lna";
 import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { ScaleScreen } from "@point_of_sale/app/screens/scale_screen/scale_screen";
-import { Domain } from "@web/core/domain";
 import { PosOrderAccounting } from "@point_of_sale/app/models/accounting/pos_order_accounting";
 import { PosOrderlineAccounting } from "@point_of_sale/app/models/accounting/pos_order_line_accounting";
 import { GeneratePrinterData } from "../utils/printer/generate_printer_data";
@@ -1873,16 +1872,6 @@ export class PosStore extends WithLazyGetterTrap {
         this.navigate("PaymentScreen", {
             orderUuid: this.selectedOrderUuid,
         });
-    }
-    async getServerOrders() {
-        await this.syncAllOrders();
-        return await this.data.loadServerOrders(this.getServerOrdersDomain().toList());
-    }
-    getServerOrdersDomain() {
-        return new Domain([
-            ["config_id", "in", [...this.config.raw.trusted_config_ids, this.config.id]],
-            ["state", "=", "draft"],
-        ]);
     }
     async getProductInfo(productTemplate, quantity, priceExtra = 0, productProduct = false) {
         const order = this.getOrder();
