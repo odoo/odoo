@@ -130,7 +130,11 @@ paymentForm.include({
         // Trigger form validation and wallet collection.
         const _super = this._super.bind(this);
         try {
-            await this.stripeElements[paymentOptionId].submit();
+            // Stripe resolves the promise with an error instead of rejecting it.
+            const { error } = await this.stripeElements[paymentOptionId].submit();
+            if (error) {
+                throw error;
+            }
         } catch (error) {
             this._displayErrorDialog(_t("Incorrect payment details"), error.message);
             this._enableButton();
