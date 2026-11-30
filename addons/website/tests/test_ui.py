@@ -839,9 +839,6 @@ class TestUi(HttpCaseWithWebsiteUser):
         with patch.object(self, 'fetch_proxy', fetch_proxy):
             self.start_tour(self.env['website'].get_client_action_url('/', True), "website_font_family", login="admin")
 
-    def test_website_seo_notification(self):
-        self.start_tour(self.env['website'].get_client_action_url("/", False), "website_seo_notification", login="admin")
-
     def test_website_add_snippet_dialog(self):
         self.start_tour(self.env['website'].get_client_action_url("/", True), "website_add_snippet_dialog", login="admin")
 
@@ -914,7 +911,7 @@ class TestUi(HttpCaseWithWebsiteUser):
         )
         self.start_tour(self.env["website"].get_client_action_url('/', True), 'background_color_gradient_precedence', login='admin')
 
-    def test_website_optimize_seo_with_multiple_fields(self):
+    def test_website_seo_content_checks(self):
         model_id = self.env["ir.model"]._get_id("website")
 
         self.env["ir.model.fields"].create(
@@ -946,6 +943,7 @@ class TestUi(HttpCaseWithWebsiteUser):
         arch = """
             <t t-name="website.seo_test_page">
                 <t t-call="website.layout">
+                    <h1>Title</h1><h3>Skipped level</h3><h2>Section</h2>
                     <div class="container"><div class="row">
                         <div class="col-6"><div id="zone_left"  t-field="website.x_zone_left"/></div>
                         <div class="col-6"><div id="zone_right" t-field="website.x_zone_right"/></div>
@@ -971,7 +969,7 @@ class TestUi(HttpCaseWithWebsiteUser):
         )
         self.start_tour(
             self.env["website"].get_client_action_url("/optimize_seo_test_page"),
-            "website.test_website_seo_with_duplicate_images_across_html_fields",
+            "website.test_website_seo_content_checks",
             login="admin",
         )
 
