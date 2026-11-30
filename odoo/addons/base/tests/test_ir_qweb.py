@@ -2649,9 +2649,9 @@ class TestQwebPerformance(TransactionCaseWithUserDemo):
         counter = itertools.count()
         o_generate_code_uncached = self.env['ir.qweb']._generate_code_uncached
 
-        def generate_code_uncached(template):
+        def generate_code_uncached(template, **kwargs):
             next(counter)
-            return o_generate_code_uncached(template)
+            return o_generate_code_uncached(template, **kwargs)
 
         def check(template, expected, queries, cachemiss=0):
             init = env.cr.sql_log_count

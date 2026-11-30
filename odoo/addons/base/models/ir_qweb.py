@@ -1067,15 +1067,34 @@ class IrQweb(models.AbstractModel):
         cache = self.env.registry._template_code__
         code = cache.get(memo_key)
         if code is None:
-            code = self._generate_code_uncached(ref)
+            code = self._generate_code_uncached(ref, shared=True)
             cache[memo_key] = code
         return code
 
-    def _generate_code_uncached(self, template: int | str | etree._Element):
-        assert isinstance(self, IrQweb)
-        ref = self._get_template_info(template)['id'] if isinstance(template, (int, str)) else None
+    @api.ormcache_shared('ref', 'tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())', cache='templates')
+    def _compile_code_shared(self, ref: int):
+        """ The compiled code of the template, shared by the workers. """
+        compiled = self._compile_code(ref)
+        return None if compiled[3] else compiled
 
+    def _compile_code(self, template: int | str | etree._Element):
+        """ Return ``(code, options, def_name, error, compiled code object)``. """
         code, options, def_name, error = self._generate_code(template)
+        if error:
+            return code, options, def_name, error, None
+        ref = self._get_template_info(template)['id'] if isinstance(template, (int, str)) else None
+        wrap_code = '\n'.join([
+            "def generate_functions(code):",
+            indent_code(code, 1),
+            "    return template_functions",
+        ])
+        return code, dict(options), def_name, None, compile(wrap_code, f"<{ref}>", 'exec')
+
+    def _generate_code_uncached(self, template: int | str | etree._Element, shared: bool = False):
+        assert isinstance(self, IrQweb)
+        code, options, def_name, error, compiled = (
+            shared and self._compile_code_shared(template)
+        ) or self._compile_code(template)
 
         if error:
             Error, message, stack = error
@@ -1090,12 +1109,6 @@ class IrQweb(models.AbstractModel):
 
             return {'not_found_template': not_found_template}, 'not_found_template', frozendict(options), ''
 
-        wrap_code = '\n'.join([
-            "def generate_functions(code):",
-            indent_code(code, 1),
-            "    return template_functions",
-        ])
-        compiled = compile(wrap_code, f"<{ref}>", 'exec')
         globals_dict = self.__prepare_globals()
         globals_dict['__builtins__'] = globals_dict  # So that unknown/unsafe builtins are never added.
         unsafe_eval(compiled, globals_dict)

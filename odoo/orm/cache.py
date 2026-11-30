@@ -5,13 +5,16 @@ from __future__ import annotations
 from collections import defaultdict
 from inspect import signature, Parameter
 import functools
+import hashlib
 import logging
+import marshal
 import signal
 import threading
 import time
 import typing
 
 from odoo.tools.misc import get_object_size
+from odoo.tools.shared_memory import get_shared_memory
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -173,12 +176,64 @@ class ormcache:
 
         if miss:
             start = time.monotonic()
-            value = self.method(*args, **kwargs)
+            value = self.compute(model, key, args, kwargs)
             counter.gen_time += time.monotonic() - start
             d[key] = value
             return value
         else:
             return self.method(*args, **kwargs)
+
+    def compute(self, model: BaseModel, key: tuple, args: tuple, kwargs: dict):
+        """ Compute the value missing in the cache. """
+        return self.method(*args, **kwargs)
+
+
+class ormcache_shared(ormcache):
+    """ Like :class:`ormcache`, and the values are also shared by the workers
+    of the server when the option ``--shared-memory`` gives a size to the cache:
+    a worker that misses its own cache gets the value computed by another one.
+    The values must be marshallable, and the key arguments must have a ``repr``
+    that is stable between processes.
+    """
+
+    def __init__(self, *args: str, cache: str = 'default', **kwargs):
+        from .registry import _CACHES_BY_KEY  # noqa: PLC0415
+        super().__init__(*args, cache=cache, **kwargs)
+        # the signaling sequences that invalidate the cache
+        self.signals = tuple(key for key, names in _CACHES_BY_KEY.items() if cache in names)
+        if not self.signals:
+            raise ValueError(f"ormcache_shared: unknown cache {cache!r}")
+
+    def compute(self, model: BaseModel, key: tuple, args: tuple, kwargs: dict):
+        shm = get_shared_memory()
+        shm_key = shm and self.cache_name in shm.sizes and self.shared_key(model, key)
+        if shm_key and (data := shm.get(self.cache_name, shm_key)) is not None:
+            return marshal.loads(data)
+        value = self.method(*args, **kwargs)
+        # the transaction may see data that is not committed
+        if shm_key and not model.env.transaction._wrote__:
+            shm.set(self.cache_name, shm_key, marshal.dumps(value))
+        return value
+
+    def shared_key(self, model: BaseModel, key: tuple) -> bytes | None:
+        """ Return the key of the value in the shared memory, or ``None`` if
+        the shared memory must not be used. """
+        transaction = model.env.transaction
+        if not transaction.registry.ready or transaction._registry_invalidated:
+            return None  # the sequences may not be up to date
+        if not transaction._registry_caches__:
+            return None  # the signaling was not checked
+        layer = transaction.ormcaches__[self.cache_name]
+        while hasattr(layer, 'parent'):  # CacheLayer
+            layer = layer.parent
+        if layer is None:
+            return None  # invalidated in this transaction
+        seq = tuple(transaction._registry_caches__[name][0] for name in self.signals)
+        # key[1] is the method, its repr is not stable between processes
+        rest = repr((transaction.registry.db_name, seq, self.method.__module__, self.method.__qualname__, key[0], key[2:]))
+        if ' at 0x' in rest:
+            raise ValueError(f"ormcache_shared: the repr of the key is not stable between processes: {rest}")
+        return hashlib.blake2b(rest.encode(), digest_size=16).digest()
 
 
 def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are there for signals)
@@ -252,6 +307,8 @@ def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are t
 
             # Output the stats
             log_msgs = ['Caches stats:']
+            if shm := get_shared_memory():
+                log_msgs.extend(f" * shared memory {line}" for line in shm.report())
             size_column_info = (
                 f"{'Memory %':>10},"
                 f"{'Memory SUM':>12},"
