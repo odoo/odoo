@@ -1,3 +1,4 @@
+import { providePlugins } from "@odoo/owl";
 import { useSubEnv } from "@web/owl2/utils";
 import { DependencyManager } from "../core/dependency_manager";
 import { _t } from "@web/core/l10n/translation";
@@ -88,8 +89,8 @@ export function getElementsWithOption(rootEl, selector, exclude = false, applyTo
 }
 
 export function useOptionsSubEnv(getEditingElements) {
+    providePlugins([DependencyManager]);
     useSubEnv({
-        dependencyManager: new DependencyManager(),
         getEditingElement: () => getEditingElements()[0],
         getEditingElements: getEditingElements,
         weContext: {},

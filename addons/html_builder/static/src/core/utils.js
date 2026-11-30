@@ -1,3 +1,4 @@
+import { DependencyManager } from "@html_builder/core/dependency_manager";
 import { isElement, isTextNode } from "@html_editor/utils/dom_info";
 import { convertNumericToUnit, getHtmlStyle } from "@html_editor/utils/formatting";
 import {
@@ -10,6 +11,7 @@ import {
     useEffect,
     useListener,
     useOnChange,
+    usePlugin,
     useScope,
 } from "@odoo/owl";
 import { localization } from "@web/core/l10n/localization";
@@ -221,20 +223,21 @@ export function useBuilderComponent(props) {
  */
 export function useDependencyDefinition(props, item, { onReady } = {}) {
     const env = useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
     const scope = useScope();
     const ignore = env.ignoreBuilderItem;
     if (onReady) {
         onReady().then(() => {
             if (!scope.isDestroyed()) {
-                env.dependencyManager.add(props.id, item, ignore);
+                dependencyManager.add(props.id, item, ignore);
             }
         });
     } else {
-        env.dependencyManager.add(props.id, item, ignore);
+        dependencyManager.add(props.id, item, ignore);
     }
     onWillDestroy(() => {
         if (scope.status === 1 /* mounted/started */) {
-            env.dependencyManager.removeByValue(item);
+            dependencyManager.removeByValue(item);
         } else {
             // A component destroyed before being mounted was cancelled by a
             // new render of an ancestor, which usually recreates a
@@ -243,17 +246,17 @@ export function useDependencyDefinition(props, item, { onReady } = {}) {
             // dependents observe a transient hole and flip their state back
             // and forth on each recreation, up to an infinite render loop:
             // keep serving this entry until the replacement supersedes it.
-            env.dependencyManager.retireByValue(item);
+            dependencyManager.retireByValue(item);
         }
     });
 }
 
 export function useGetItemValue() {
-    const env = useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
     const listenedKeys = new Set();
 
     function getValue(itemId) {
-        const getValueFn = env.dependencyManager.get(itemId)?.getValue;
+        const getValueFn = dependencyManager.get(itemId)?.getValue;
         if (!getValueFn) {
             return null;
         }
@@ -272,10 +275,7 @@ export function useGetItemValue() {
         const newState = getState();
         Object.assign(state, newState);
     };
-    env.dependencyManager.addEventListener("dependency-updated", listener);
-    onWillDestroy(() => {
-        env.dependencyManager.removeEventListener("dependency-updated", listener);
-    });
+    useListener(dependencyManager.bus, "dependency-updated", listener);
     return function getItemValue(itemId) {
         listenedKeys.add(itemId);
         if (!(itemId in state)) {
@@ -298,6 +298,7 @@ export function useSelectableComponent(props, { onItemChange, extraContext = {} 
     const ltrRtlMappedItems = new Map();
     const refreshCurrentItemDebounced = useDebounced(refreshCurrentItem, 0, { immediate: true });
     const env = useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
 
     const state = proxy({
         currentSelectedItem: null,
@@ -317,7 +318,7 @@ export function useSelectableComponent(props, { onItemChange, extraContext = {} 
         }
         if (currentItem && currentItem !== toRaw(state.currentSelectedItem)) {
             state.currentSelectedItem = currentItem;
-            env.dependencyManager.triggerDependencyUpdated();
+            dependencyManager.triggerDependencyUpdated();
         }
         if (currentItem) {
             onItemChange?.(currentItem);
@@ -685,6 +686,7 @@ export function revertPreview(editor) {
 export function useClickableBuilderComponent(props) {
     useBuilderComponent(props);
     const env = props.useItemEnv?.() || useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
     const { getAllActions, callOperation, isApplied } = getAllActionsAndOperations(props);
     const getAction = env.editor.shared.builderActions.getAction;
 
@@ -755,7 +757,7 @@ export function useClickableBuilderComponent(props) {
                         editingElement,
                         params: actionParam,
                         value: actionValue,
-                        dependencyManager: env.dependencyManager,
+                        dependencyManager,
                         selectableContext: env.selectableContext,
                         get nextAction() {
                             nextAction =
@@ -778,7 +780,7 @@ export function useClickableBuilderComponent(props) {
         await env.selectableContext?.cleanSelectedItem(applySpecs, isPreviewing);
         await env.selectableContext?.cleanCustomInput?.(isPreviewing);
         const cleans = inheritedActionIds
-            .map((actionId) => env.dependencyManager.get(actionId).cleanSelectedItem)
+            .map((actionId) => dependencyManager.get(actionId).cleanSelectedItem)
             .filter(Boolean);
         const cleanPromises = [];
         for (const clean of new Set(cleans)) {
@@ -798,7 +800,7 @@ export function useClickableBuilderComponent(props) {
                         params: applySpec.actionParam,
                         value: applySpec.actionValue,
                         loadResult: applySpec.loadOnClean ? applySpec.loadResult : null,
-                        dependencyManager: env.dependencyManager,
+                        dependencyManager,
                         selectableContext: env.selectableContext,
                     })
                 );
@@ -810,7 +812,7 @@ export function useClickableBuilderComponent(props) {
                         params: applySpec.actionParam,
                         value: applySpec.actionValue,
                         loadResult: applySpec.loadResult,
-                        dependencyManager: env.dependencyManager,
+                        dependencyManager,
                         selectableContext: env.selectableContext,
                     })
                 );
@@ -1032,7 +1034,7 @@ export function useInputBuilderComponent(
                     params: applySpec.actionParam,
                     value: applySpec.actionValue,
                     loadResult: applySpec.loadResult,
-                    dependencyManager: env.dependencyManager,
+                    dependencyManager,
                 })
             );
         }
@@ -1127,6 +1129,7 @@ export function useInputBuilderComponent(
     }
 
     const env = useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
     const { getAllActions, callOperation } = getAllActionsAndOperations(props);
     const getAction = env.editor.shared.builderActions.getAction;
     const state = useDomState(getState);
@@ -1323,7 +1326,7 @@ export function getAllActionsAndOperations(props) {
         const inheritedActionIds = props.inheritedActions || env.weContext.inheritedActions || [];
         const inheritedActions = inheritedActionIds.flatMap(
             // The dependency might not be loaded yet.
-            (actionId) => env.dependencyManager.get(actionId)?.getActions?.() || []
+            (actionId) => dependencyManager.get(actionId)?.getActions?.() || []
         );
         return actions.concat(inheritedActions);
     }
@@ -1410,6 +1413,7 @@ export function getAllActionsAndOperations(props) {
     }
 
     const env = useEnv();
+    const dependencyManager = usePlugin(DependencyManager);
 
     return {
         getAllActions,

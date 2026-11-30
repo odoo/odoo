@@ -1,4 +1,4 @@
-import { EventBus } from "@odoo/owl";
+import { EventBus, Plugin } from "@odoo/owl";
 import { batched } from "@web/core/utils/timing";
 
 /**
@@ -10,19 +10,15 @@ import { batched } from "@web/core/utils/timing";
  * @property { string } [type]
  */
 
-export class DependencyManager extends EventBus {
-    constructor() {
-        super();
-        this.dependencies = [];
-        this.dependenciesMap = {};
-        this.count = 0;
-        this.dirty = false;
-        this.retired = new Set();
-        this.sweepScheduled = false;
-        this.triggerDependencyUpdated = batched(() => {
-            this.trigger("dependency-updated");
-        });
-    }
+export class DependencyManager extends Plugin {
+    bus = new EventBus();
+    dependencies = [];
+    dependenciesMap = {};
+    dirty = false;
+    retired = new Set();
+    sweepScheduled = false;
+    triggerDependencyUpdated = batched(() => this.bus.trigger("dependency-updated"));
+
     update() {
         this.dependenciesMap = {};
         for (const [id, value, ignored] of this.dependencies.slice().reverse()) {

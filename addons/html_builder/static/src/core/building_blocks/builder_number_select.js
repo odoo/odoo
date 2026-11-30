@@ -1,7 +1,8 @@
 import { builderSelectProps, useBuilderSelect, builderSelectComponents } from "./builder_select";
 import { BuilderNumberInput, builderNumberInputProps } from "./builder_number_input";
-import { Component, useProps, t, onMounted, signal } from "@odoo/owl";
+import { Component, useProps, t, onMounted, signal, usePlugin } from "@odoo/owl";
 import { useBus } from "@web/core/utils/hooks";
+import { DependencyManager } from "@html_builder/core/dependency_manager";
 
 export class BuilderNumberSelect extends Component {
     static components = {
@@ -26,6 +27,7 @@ export class BuilderNumberSelect extends Component {
 
         let customInputActions = [];
         const getAction = this.env.editor.shared.builderActions.getAction;
+        const dependencyManager = usePlugin(DependencyManager);
 
         const customInputContext = {
             addCustomInputConfig: (actions) => {
@@ -40,7 +42,7 @@ export class BuilderNumberSelect extends Component {
                                 isPreviewing,
                                 editingElement,
                                 params: actionParam,
-                                dependencyManager: this.env.dependencyManager,
+                                dependencyManager,
                             })
                         );
                     }
