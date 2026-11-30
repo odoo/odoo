@@ -448,9 +448,17 @@ export class PosTicketPrinterPlugin extends Plugin {
         if (printer.paper_size === "label") {
             return renderToString("point_of_sale.pos_order_change_receipt_zpl", ticket);
         }
-        const iframe = await this.generateIframe(template, ticket);
-        this.setIframeSizeFromPrinter(iframe, printer);
-        return await this.generateImage(iframe);
+        // Dedicated container: the shared one can be emptied by a concurrent generateIframe
+        const container = document.createElement("div");
+        container.style.cssText = "position: absolute; left: -9999px; top: 0; height: 100%;";
+        document.body.appendChild(container);
+        try {
+            const iframe = await this.generateIframe(template, ticket, container);
+            this.setIframeSizeFromPrinter(iframe, printer);
+            return await this.generateImage(iframe);
+        } finally {
+            container.remove();
+        }
     }
 
     /**
@@ -574,8 +582,11 @@ export class PosTicketPrinterPlugin extends Plugin {
         return result;
     }
 
-    async generateIframe(template, data) {
-        const container = document.getElementById("receipt-iframe-container");
+    async generateIframe(
+        template,
+        data,
+        container = document.getElementById("receipt-iframe-container")
+    ) {
         const iframe = document.createElement("iframe");
         const el = renderToElement(template, data);
         iframe.style.width = "100%";
