@@ -1,9 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { _t } from "@web/core/l10n/translation";
 
 import { Component, proxy, t, usePlugin, useProps } from "@odoo/owl";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { useModelWithSampleData } from "@web/model/model";
 import { extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
@@ -33,7 +33,7 @@ export class ActivityController extends Component {
 
         this.dialog = usePlugin(DialogPlugin);
         this.action = usePlugin(ActionPlugin);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.ui = usePlugin(UIPlugin);
         usePager(() => {
             const { count, hasLimitedCount, limit, offset } = this.model.root;

@@ -1,9 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { parseEmail } from "@mail/utils/common/format";
 import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { _t } from "@web/core/l10n/translation";
 import { isEmail } from "@web/core/utils/strings";
 import { highlightText, odoomark } from "@web/core/utils/html";
-import { useService } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { useSelectCreate } from "@web/views/fields/relational_utils";
 import { BadgeTag } from "@web/core/tags_list/badge_tag";
@@ -23,7 +23,7 @@ export class RecipientsInput extends Component {
 
     setup() {
         this.orm = usePlugin(ORM);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             thread: types.instanceOf(this.store["mail.thread"]),
             recipientType: types.string(),

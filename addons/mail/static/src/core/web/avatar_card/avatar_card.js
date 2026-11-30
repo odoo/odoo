@@ -2,13 +2,13 @@ import { ActionList } from "@mail/core/common/action_list";
 import { ImStatus } from "@mail/core/common/im_status";
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, computed, signal, t, useListener, usePlugin, useProps } from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Tooltip } from "@web/core/tooltip/tooltip";
-import { useService } from "@web/core/utils/hooks";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
@@ -22,7 +22,7 @@ export class AvatarCard extends Component {
     viewProfileBtnRef = signal.ref();
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: t.function([]),
             id: t.number(),

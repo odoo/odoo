@@ -1,9 +1,18 @@
-import { Component, computed, onWillDestroy, onWillStart, signal, t, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import {
+    Component,
+    computed,
+    onWillDestroy,
+    onWillStart,
+    signal,
+    t,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 import { isBrowserChrome } from "@web/core/browser/feature_detection";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
@@ -29,7 +38,7 @@ export class DeviceSelect extends Component {
                 })
                 .optional(),
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         /** @type {import("@odoo/owl").Signal<Element>} */
         this.rootRef = signal();
         this.userDevices = signal.Array([], { type: t.instanceOf(MediaDeviceInfo) });

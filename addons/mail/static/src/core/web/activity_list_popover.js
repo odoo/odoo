@@ -1,9 +1,8 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ActivityListPopoverItem } from "@mail/core/web/activity_list_popover_item";
 import { compareDatetime } from "@mail/utils/common/misc";
 
-import { Component, signal, types, useOnChange, useProps } from "@odoo/owl";
-
-import { useService } from "@web/core/utils/hooks";
+import { Component, signal, types, useOnChange, usePlugin, useProps } from "@odoo/owl";
 
 export class ActivityListPopover extends Component {
     static components = { ActivityListPopoverItem };
@@ -23,7 +22,7 @@ export class ActivityListPopover extends Component {
             resIds: types.array(types.number()).optional(),
             resModel: types.string(),
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         useOnChange(
             () => [this.props.activityIds],
             (activityIds) => this.store.fetchStoreData("mail.activity", { ids: activityIds })

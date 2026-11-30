@@ -1,4 +1,5 @@
-import { Component, signal, t, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
@@ -26,7 +27,7 @@ export class ExpertiseTagsAutocomplete extends Component {
     setup() {
         super.setup(...arguments);
         this.orm = useService("orm");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         useTagNavigation(this.rootRef, {
             delete: (index) => {
                 const expertise = this.props.channel.livechat_expertise_ids[index];

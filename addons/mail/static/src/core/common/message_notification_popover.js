@@ -1,13 +1,13 @@
-import { Component, types, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, types, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class MessageNotificationPopover extends Component {
     static template = "mail.MessageNotificationPopover";
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             message: types.instanceOf(this.store["mail.message"]),
         });

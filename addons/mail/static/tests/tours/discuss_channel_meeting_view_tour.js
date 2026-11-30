@@ -1,9 +1,10 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { registry } from "@web/core/registry";
 
 /** Pathname of the channel invitation link, which holds the channel secret token. */
 function getInvitationPathname() {
-    /** @type {import("models").Store} */
-    const store = odoo.__WOWL_DEBUG__.root.env.services["mail.store"];
+    const { pluginManager } = odoo.__WOWL_DEBUG__.root.__owl__;
+    const store = pluginManager.getPlugin(StorePlugin).store;
     return new URL(store.discuss.thread.channel.invitationLink).pathname;
 }
 

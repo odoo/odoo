@@ -15,6 +15,7 @@ import {
     waitStoreFetch,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Thread } from "@mail/core/common/thread_model";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import { ChannelMember } from "@mail/discuss/core/common/channel_member_model";
@@ -381,7 +382,7 @@ test("new member's separator should be at the bottom of existing messages after 
     });
     const demoPartnerId = pyEnv["res.partner"].create({ name: "Newbie" });
     await start();
-    await getService("mail.store").fetchStoreData("/discuss/channel/add_members", {
+    await getService(StorePlugin).store.fetchStoreData("/discuss/channel/add_members", {
         channel_id: channelId,
         partner_ids: [demoPartnerId],
     });
@@ -526,7 +527,7 @@ test("mark as unread waits for the mark as read in flight", async () => {
 });
 
 async function waitForChannelRead(channelId) {
-    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    const channel = getService(StorePlugin).store["discuss.channel"].get(channelId);
     await waitUntil(
         () =>
             channel.self_member_id.message_unread_counter === 0 &&

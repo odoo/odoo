@@ -1,8 +1,7 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { openChannelInvitationDialog } from "@mail/discuss/core/common/channel_invitation";
 
-import { Component } from "@odoo/owl";
-
-import { useService } from "@web/core/utils/hooks";
+import { Component, usePlugin } from "@odoo/owl";
 
 /**
  * Bottom-left "Your Meeting is Ready" banner shown while the current user is alone in the
@@ -16,8 +15,8 @@ export class MeetingReadyBanner extends Component {
     setup() {
         super.setup();
         this.openChannelInvitationDialog = openChannelInvitationDialog;
-        this.store = useService("mail.store");
-        this.rtc = useService("discuss.rtc");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
     }
 
     /** @returns {import("models").DiscussChannel|undefined} channel hosting the call. */

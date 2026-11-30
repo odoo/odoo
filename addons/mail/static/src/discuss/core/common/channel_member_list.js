@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { ChannelMember } from "@mail/discuss/core/common/channel_member";
 import { openChannelInvitationDialog } from "@mail/discuss/core/common/channel_invitation";
@@ -8,7 +9,6 @@ import { computedShallowEqual } from "@mail/utils/common/signal";
 import { Component, providePlugins, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
-import { useService } from "@web/core/utils/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
@@ -55,7 +55,7 @@ export class ChannelMemberList extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]),
             close: t.function([]).optional(),

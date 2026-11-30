@@ -1,5 +1,5 @@
-import { Component, signal } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, signal, usePlugin } from "@odoo/owl";
 import { useNavigation } from "@web/core/navigation/navigation";
 
 export class DiscussNotificationSettings extends Component {
@@ -8,7 +8,7 @@ export class DiscussNotificationSettings extends Component {
     notificationsRef = signal.ref();
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.focusedLabel = signal(this.store.self_user.res_users_settings_id.channelNotifications);
         useNavigation(this.notificationsRef, {
             shouldFocusChildInput: false,

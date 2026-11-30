@@ -3,8 +3,8 @@ import { MultiTabPlugin } from "@bus/multi_tab_plugin";
 import { PresencePlugin } from "@bus/services/presence_plugin";
 import { ImStatusPlugin } from "@mail/core/common/im_status_plugin";
 import { partnerCompareRegistry } from "@mail/core/common/partner_compare";
-import { renderPartnerMention } from "@mail/core/common/plugin/partner_mention_plugin";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
+import { DiscussUpgradePlugin } from "@mail/core/common/upgrade/upgrade_plugin";
 import { Store as BaseStore, fields, makeStore } from "@mail/model/export";
 import { formatLocalDateTime, resolveTimeZoneName } from "@mail/utils/common/dates";
 import {
@@ -12,6 +12,7 @@ import {
     generateEmojisOnHtml,
     getPartnerMentionName,
     PARTNER_MENTION_SELECTOR,
+    renderPartnerMention,
 } from "@mail/utils/common/format";
 
 import { Plugin, proxy, usePlugin } from "@odoo/owl";
@@ -27,7 +28,6 @@ import { rpc, RPCError } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { ORM } from "@web/core/orm_plugin";
 import { PopoverPlugin } from "@web/core/popover/popover_plugin";
-import { registry } from "@web/core/registry";
 import { services } from "@web/core/services";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { user } from "@web/core/user";
@@ -224,6 +224,14 @@ export class Store extends BaseStore {
     imStatus;
     /** @type {PresencePlugin} */
     presence;
+    /** @type {import("@mail/core/common/out_of_focus_plugin").OutOfFocusPlugin} */
+    outOfFocus;
+    /** @type {import("@mail/core/common/attachment_upload_plugin").AttachmentUploadPlugin} */
+    attachmentUpload;
+    /** @type {import("@mail/core/common/notification_permission_plugin").NotificationPermissionPlugin} */
+    notificationPermission;
+    /** @type {import("@mail/discuss/voice_message/common/voice_message_plugin").VoiceMessagePlugin} */
+    voiceMessage;
 
     /** @param {Readonly<Record<string, any>>} [ancestors] @see useAncestors */
     discussDropdownMenuClass(ancestors) {
@@ -433,41 +441,6 @@ export class Store extends BaseStore {
         );
     }
 
-    async requestStartMeeting() {
-        const rtc = this.env.services["discuss.rtc"];
-        if (rtc.channel) {
-            const hasConfirmed = await rtc.askCallSwitchConfirmation({
-                confirmIcon: "videocam",
-                confirmLabel: _t("Start Meeting"),
-                description: _t(
-                    "You will leave the ongoing call and automatically join the new meeting."
-                ),
-                message: _t("Start a new Meeting?"),
-                title: _t("New Meeting Confirmation"),
-            });
-            if (!hasConfirmed) {
-                return;
-            }
-        }
-        await this.startMeeting();
-    }
-
-    async startMeeting() {
-        const localizedDatetime = this.store.self?.tz
-            ? DateTime.now().setZone(this.store.self?.tz)
-            : DateTime.now().toLocal();
-        const formatDate = localizedDatetime.toLocaleString({ month: "short", day: "numeric" });
-        /** @type {import("models").DiscussChannel} */
-        const channel = await this.createGroupChat({
-            name: _t("Meeting, %(date)s", { date: formatDate }),
-            default_display_mode: "video_full_screen",
-            users_to: [this.self_user.id],
-        });
-        await this.chatHub.initPromise;
-        channel.chatWindow?.update({ autofocus: 0 });
-        await this.env.services["discuss.rtc"].startMeetingCall(channel, { fullscreen: true });
-    }
-
     handleClickOnLink(ev, thread, message) {
         const link = ev.composedPath()[0].closest("a");
         if (!link) {
@@ -554,7 +527,7 @@ export class Store extends BaseStore {
 
     onPushNotificationDisplayed(payload) {
         if (["mail.thread", "discuss.channel"].includes(payload.model)) {
-            this.env.services["mail.out_of_focus"]._playSound();
+            this.outOfFocus._playSound();
         }
     }
 
@@ -809,16 +782,16 @@ export class Store extends BaseStore {
      *  the messages of that record.
      */
     async removeAttachments(attachments, { keepOnMessages = false } = {}) {
-        const uploadService = this.env.services["mail.attachment_upload"];
+        const attachmentUpload = this.attachmentUpload;
         const uploading = [];
-        if (uploadService) {
+        if (attachmentUpload) {
             for (const att of attachments) {
-                if (uploadService.uploadingAttachmentIds.has(att.id)) {
+                if (attachmentUpload.uploadingAttachmentIds.has(att.id)) {
                     uploading.push(att);
                 }
             }
             if (uploading.length) {
-                uploadService.cancelUploads(uploading);
+                attachmentUpload.cancelUploads(uploading);
             }
         }
         const stored = attachments.filter(({ id }) => id > 0);
@@ -967,13 +940,13 @@ Store.register();
 export class StorePlugin extends Plugin {
     /**
      * The store still reads legacy services from `env.services` while it starts: start it after
-     * the legacy services (see `LegacyServiceStarterPlugin`).
+     * the legacy services (see `LegacyServiceStarterPlugin`). A legacy service that uses the store
+     * starts it earlier, so it must depend on `bus_service`.
      */
     static sequence = 110;
 
     /**
-     * Consumers get the store itself, so that `usePlugin(StorePlugin)` can replace
-     * `useService("mail.store")` as is.
+     * Consumers get the store itself.
      *
      * @param {StorePlugin} self
      * @returns {import("models").Store}
@@ -997,6 +970,8 @@ export class StorePlugin extends Plugin {
     presence = usePlugin(PresencePlugin);
 
     setup() {
+        // the store reads the local storage that the upgrade migrates
+        usePlugin(DiscussUpgradePlugin);
         /** @type {import("models").Store} */
         this.store = makeStore(this.env);
         this.store.ui = this.ui;
@@ -1023,22 +998,3 @@ export class StorePlugin extends Plugin {
 }
 
 services.add(StorePlugin);
-
-/**
- * -----------------------------------------------------------------------------
- * @todo owl3 migration
- * temporary - to remove when all use of the mail.store service are removed
- * -----------------------------------------------------------------------------
- */
-export const storeService = {
-    // "bus_service" only makes the store start after "action", which computes read once.
-    dependencies: ["bus_service", "discuss.upgrade"],
-    /**
-     * @returns {import("models").Store}
-     */
-    start() {
-        return usePlugin(StorePlugin);
-    },
-};
-
-registry.category("services").add("mail.store", storeService);

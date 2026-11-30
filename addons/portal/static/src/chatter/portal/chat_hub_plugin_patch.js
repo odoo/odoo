@@ -1,7 +1,7 @@
-import { chatHubService } from "@mail/core/common/chat_hub";
+import { ChatHubPlugin } from "@mail/core/common/chat_hub";
 import { patch } from "@web/core/utils/patch";
 
-patch(chatHubService, {
+patch(ChatHubPlugin.prototype, {
     // Chathub should not be started in portal chatter
-    start() {},
+    setup() {},
 });

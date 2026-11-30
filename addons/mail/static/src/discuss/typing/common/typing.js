@@ -1,7 +1,7 @@
-import { Component, markup, t, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, markup, t, usePlugin, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 import { createDocumentFragmentFromContent } from "@web/core/utils/html";
 
 export class Typing extends Component {
@@ -9,7 +9,7 @@ export class Typing extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]).optional(),
             displayText: t.boolean().optional(true),

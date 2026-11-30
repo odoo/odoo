@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { patch } from "@web/core/utils/patch";
 import { registry } from "@web/core/registry";
 
@@ -7,7 +8,8 @@ registry.category("web_tour.tours").add("im_livechat_session_history_open", {
         {
             trigger: ".o_switch_view[data-tooltip='List']",
             async run() {
-                const bus = odoo.__WOWL_DEBUG__.root.env.services["mail.store"].bus;
+                const { pluginManager } = odoo.__WOWL_DEBUG__.root.__owl__;
+                const bus = pluginManager.getPlugin(StorePlugin).store.bus;
                 patch(bus, {
                     addChannel(channel) {
                         document.body.classList.add(`o-bus-channel-${channel}`);

@@ -1,13 +1,16 @@
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { convertLineBreakToBr } from "@mail/utils/common/format";
+import { usePlugin } from "@odoo/owl";
 import { renderToMarkup } from "@web/core/utils/render";
 
 export const livechatRatingNotificationService = {
-    dependencies: ["bus_service", "mail.store"],
+    dependencies: ["bus_service"],
 
-    start(_env, { bus_service, ["mail.store"]: store }) {
+    start(_env, { bus_service }) {
+        const store = usePlugin(StorePlugin);
         bus_service.subscribe(
             "livechat_rating_notification",
             ({ guest_id, user_id, feedback, rating_image_url, channel_id, store_data }) => {

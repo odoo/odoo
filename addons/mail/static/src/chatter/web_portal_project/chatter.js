@@ -1,14 +1,24 @@
 import { Composer } from "@mail/core/common/composer";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Thread } from "@mail/core/common/thread";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, onMounted, providePlugins, proxy, signal, t, useOnChange } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    providePlugins,
+    proxy,
+    signal,
+    t,
+    useOnChange,
+    usePlugin,
+} from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { router } from "@web/core/browser/router";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useBus } from "@web/core/utils/hooks";
 import { useThrottleForAnimation } from "@web/core/utils/timing";
 
 export class Chatter extends Component {
@@ -16,7 +26,7 @@ export class Chatter extends Component {
     static components = { Thread, Composer };
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             composer: propComputed(t.boolean().optional(true)),
             threadId: propComputed(t.or([t.number(), t.literal(false)]).optional(false)),

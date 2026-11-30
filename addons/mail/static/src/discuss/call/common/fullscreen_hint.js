@@ -1,6 +1,6 @@
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-import { Component, types as t } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, types as t, usePlugin } from "@odoo/owl";
 
 export class FullscreenHint extends Component {
     static template = "discuss.FullscreenHint";
@@ -8,7 +8,7 @@ export class FullscreenHint extends Component {
     setup() {
         super.setup();
         this.props = usePropsPlus({ close: propStatic(t.function()) });
-        this.rtc = useService("discuss.rtc");
+        this.rtc = usePlugin(StorePlugin).rtc;
     }
 
     onClickClose() {

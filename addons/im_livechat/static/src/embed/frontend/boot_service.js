@@ -2,11 +2,13 @@ import { makeRoot, makeShadow } from "@im_livechat/embed/common/boot_helpers";
 import { canLoadLivechat } from "@im_livechat/embed/common/misc";
 import { livechatStarted } from "@im_livechat/embed/frontend_loader";
 import { LivechatRoot } from "@im_livechat/embed/frontend/livechat_root";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useRootCreator } from "@web/core/utils/hooks";
 
 export const livechatBootService = {
-    dependencies: ["discuss.rtc", "mail.store", "im_livechat.livechat"],
+    dependencies: ["im_livechat.livechat"],
 
     /**
      * To be overriden in tests.
@@ -15,7 +17,7 @@ export const livechatBootService = {
         return document.body;
     },
 
-    start(env, services) {
+    start(env) {
         livechatStarted.resolve();
         if (!canLoadLivechat()) {
             return;
@@ -23,8 +25,9 @@ export const livechatBootService = {
         const target = this.getTarget();
         const rootEl = makeRoot(target);
         const createRoot = useRootCreator();
+        const store = usePlugin(StorePlugin);
         makeShadow(rootEl).then((shadow) => {
-            services["discuss.rtc"].rootEl = shadow;
+            store.rtc.rootEl = shadow;
             const root = createRoot(LivechatRoot, {
                 env: Object.assign(Object.create(env), {
                     rootId: rootEl.getAttribute("id"),
