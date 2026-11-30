@@ -15,6 +15,7 @@ from stdnum.jp import cn as jp_en
 from stdnum.lv import pvn as lv_en
 from stdnum.ma import ice as ma_ice
 from stdnum.no import orgnr as no_en
+from stdnum.pl import regon as pl_regon
 from stdnum.ro import cui as ro_cui
 from stdnum.se import orgnr as se_en
 from stdnum.si import maticna as si_en
@@ -32,6 +33,8 @@ from odoo.tools.partner_identifier_validation import (
     at_en_validate,
     at_steuernummer_validate,
     hr_en_validate,
+    pl_bdo_validate,
+    pl_krs_validate,
 )
 
 from odoo.addons.base.models.res_country import (
@@ -877,6 +880,29 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'category': 'CN',
         'validation_function': pk_cn_validate,
         'countries': ['PK'],
+    },
+    'PL_KRS': {
+        'label': _lt('KRS'),
+        'category': 'EN',
+        'help': _lt('National Court Register number (Krajowy Rejestr Sądowy)'),
+        'placeholder': '0000216571',
+        'validation_function': pl_krs_validate,
+        'countries': ['PL'],
+    },
+    'PL_REGON': {
+        'label': _lt('REGON'),
+        'category': 'EN',
+        'help': _lt('Statistical business identifier issued by the Central Statistical Office (GUS)'),
+        'placeholder': '634608854',
+        'validation_function': pl_regon.validate,
+        'countries': ['PL'],
+    },
+    'PL_BDO': {
+        'label': _lt('BDO'),
+        'help': _lt('Registration number in the national waste and packaging database (Baza Danych o Odpadach)'),
+        'placeholder': '000520356',
+        'validation_function': pl_bdo_validate,
+        'countries': ['PL'],
     },
     'PT_EN': {
         'label': _lt('Company ID'),
