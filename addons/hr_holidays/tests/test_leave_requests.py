@@ -3743,3 +3743,14 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.env.invalidate_all()
         leave = leave.with_user(self.user_hrmanager).with_context(hide_employee_name=True, group_by=['employee_id'])
         self.assertEqual(leave.display_name, "1d NotLimitedHR")
+
+    def test_display_name_follows_the_user(self):
+        leave = self.env['hr.leave'].create({
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': self.holidays_type_1.id,
+            'request_date_from': date(2024, 1, 8),
+            'request_date_to': date(2024, 1, 8),
+        }).with_context(hide_employee_name=True, group_by=['employee_id'])
+        self.assertIn(self.holidays_type_1.name, leave.with_user(self.user_hrmanager).display_name)
+        self.assertNotIn(self.holidays_type_1.name, leave.with_user(self.user_employee).display_name,
+                         "the time type is only shown to the time off officers")
