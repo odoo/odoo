@@ -21,6 +21,9 @@
                             t-esc="s.datetime.toFormat('HH:mm')" />
                     </t>
                 </select>
+                <p t-if="preset.needsSlot and isSlotExpired" class="text-danger mb-0">
+                    The selected time slot has passed. Please choose another one.
+                </p>
                 <input t-if="preset.needsName || preset.needsPartner"
                     type="text"
                     class="form-control form-control-lg"

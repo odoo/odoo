@@ -334,6 +334,18 @@ test("sendDraftOrderToServer", async () => {
     expect(store.models["pos.order"].length).toBe(1);
 });
 
+test("isValidSelection accepts an expired slot once the order is sent", async () => {
+    const store = await setupSelfPosEnv();
+    const order = await getFilledSelfOrder(store);
+    order.preset_id = store.models["pos.preset"].get(2);
+    const expiredSlot = luxon.DateTime.now().minus({ minutes: 1 }).toSQL();
+    const partner = { id: 1 };
+
+    expect(store.isValidSelection(expiredSlot, partner)).toBe(false);
+    await store.sendDraftOrderToServer();
+    expect(store.isValidSelection(expiredSlot, partner)).toBe(true);
+});
+
 test("sendDraftOrderToServer updateLastOrderChange", async () => {
     const store = await setupSelfPosEnv();
     const order = await getFilledSelfOrder(store);
