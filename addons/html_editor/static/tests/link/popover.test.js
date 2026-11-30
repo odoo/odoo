@@ -347,6 +347,19 @@ describe("popover should edit,copy,remove the link", () => {
             '<p>this is a <a class="text-wrap o_link_in_selection" href="http://test.com/">linknew[]</a></p>'
         );
     });
+    test("applying a link whose text contains template line breaks should not add <br> in the link", async () => {
+        const { el } = await setupEditor(`<p><a href="http://test.com/">
+    Go to My Acc[]ount
+</a></p>`);
+        await waitFor(".o-we-linkpopover");
+        await click(".o_we_edit_link");
+        await waitFor(".o_we_apply_link");
+        await click(".o_we_apply_link");
+        expect(el.querySelector("a br")).toBe(null);
+        expect(cleanLinkArtifacts(getContent(el))).toBe(`<p><a href="http://test.com/">
+    Go to My Account
+[]</a></p>`);
+    });
     test("when the label is empty, it should be set as the URL", async () => {
         const { el } = await setupEditor('<p>this is a <a href="http://test.com/">li[]nk</a></p>');
         await waitFor(".o-we-linkpopover");
