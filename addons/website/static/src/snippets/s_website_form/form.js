@@ -708,11 +708,17 @@ export class Form extends Interaction {
             }
             if (invalidInputs.length || errorFields[fieldName]) {
                 fieldEl.classList.add("o_has_error");
+                const isCheckboxGroup =
+                    inputEls.filter((el) => el.required && el.type === "checkbox").length > 1;
                 for (const controlEl of controlEls) {
                     controlEl.classList.add("is-invalid");
                     controlEl.setAttribute("aria-invalid", "true");
                     if (!controlEl.hasAttribute("aria-errormessage")) {
-                        this.updateStatusInline(controlEl.validationMessage, controlEl, true);
+                        const message =
+                            isCheckboxGroup && controlEl.type === "checkbox"
+                                ? _t("Please select at least one option.")
+                                : controlEl.validationMessage;
+                        this.updateStatusInline(message, controlEl, true);
                     }
                 }
                 if (typeof errorFields[fieldName] === "string") {
