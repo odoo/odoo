@@ -1,10 +1,5 @@
 :root {
-    /* Override css variables to influence the default style of the editor */
-    /* without duplicating the css. */
-    @include print-variable('o-we-toolbar-height', $o-navbar-height);
-
     /* Need the colors, name, menu background color and footer background color of each color palette */
-    $o-palette-names: ();
     $-default-cc: ();
     $-bg-attrs: 'menu', 'footer';
     @each $attr in $-bg-attrs {
