@@ -1,8 +1,8 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, t, usePlugin, useProps } from "@odoo/owl";
 import { MessageCardList } from "./message_card_list";
 import { MessageSearchPlugin } from "@mail/core/common/message_search_plugin";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class SearchMessageResult extends Component {
     static template = "mail.SearchMessageResult";
@@ -10,7 +10,7 @@ export class SearchMessageResult extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.messageSearch = usePlugin(MessageSearchPlugin);
         this.props = useProps({
             onClickJump: t.function([]).optional(),

@@ -15,6 +15,7 @@ import {
     MENU_ACTIVE_IDS,
     mockGetMedia,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     MENU_TABS,
     MessagingMenu,
@@ -214,7 +215,7 @@ test("plugin filter narrows a tab's content, ANDed with the chip filter", async 
     await contains("button:text(All):count(1)").click();
     await waitFor("button.o-active:text(All):count(1)");
     await waitFor(".o-mail-MessagingMenuItem:count(3)");
-    getService("mail.store").messagingMenuSystrayState.setPluginFilter("test.author", {
+    getService(StorePlugin).store.messagingMenuSystrayState.setPluginFilter("test.author", {
         id: "test_author_alice",
         includesMessage: (msg) => msg.author_id?.id === aliceId,
     });
@@ -666,7 +667,7 @@ test("undo a bookmark removed from the bookmark tab", async () => {
 
 test("active tab is assigned again when another flow writes it", async () => {
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const state = store.messagingMenuSystrayState;
     const [firstTab, secondTab] = store.messagingMenu.sortedVisibleTabs;
     expect(store.messagingMenu.bookmarkTab.canBeShown).toBe(false);
@@ -760,7 +761,7 @@ test("push notification request stays on the chat tab regardless of user notific
         ".o-mail-MessagingMenu-tab:has(:text('Chats')) .o-mail-MessagingMenu-tabCounter:text(1):count(1)"
     );
     await waitFor(".o-mail-NotificationItem-name:text('Turn on notifications'):count(1)");
-    getService("mail.store").self_user.notification_type = "inbox";
+    getService(StorePlugin).store.self_user.notification_type = "inbox";
     await waitFor(
         ".o-mail-MessagingMenu-tab:has(:text('Chats')) .o-mail-MessagingMenu-tabCounter:text(1):count(1)"
     );
@@ -826,7 +827,7 @@ test("sync the meeting when another member converts it to a group chat", async (
     await waitFor(".o-mail-MessagingMenu-tab:has(:text('Meetings')).active:count(1)");
     await waitFor(".o-mail-MessagingMenuItem .o-active:has(:text('Meeting 1')):count(1)");
     await withUser(userId, () =>
-        getService("mail.store").fetchStoreData("/discuss/channel/meeting_to_group_chat", {
+        getService(StorePlugin).store.fetchStoreData("/discuss/channel/meeting_to_group_chat", {
             channel_id: channelId,
         })
     );
@@ -875,7 +876,7 @@ test("non app wide tab tracks its own counter but doesn't participate to the glo
         },
     });
     await start();
-    const messagingMenu = getService("mail.store").messagingMenu;
+    const messagingMenu = getService(StorePlugin).store.messagingMenu;
     await waitUntil(() => messagingMenu.testTab.counter === 1);
     expect(messagingMenu.globalCounter).toBe(0);
 });
@@ -938,7 +939,7 @@ test("tab added after boot fetches its own counter without re-fetching the other
             },
         })}`,
     ]);
-    getService("mail.store").messagingMenu.testDynamicOn = true;
+    getService(StorePlugin).store.messagingMenu.testDynamicOn = true;
     await waitFor(
         ".o-mail-MessagingMenu-tab:has(:text('Dynamic Tab')):has(.badge:text(1)):count(1)"
     );

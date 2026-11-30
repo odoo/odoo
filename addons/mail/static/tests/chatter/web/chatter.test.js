@@ -30,6 +30,7 @@ import {
 } from "@mail/../tests/mail_test_helpers_composer";
 import { Message } from "@mail/core/common/message";
 import { HIGHLIGHT_CLASS } from "@mail/core/common/message_search_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Thread } from "@mail/core/common/thread";
 import { describe, expect, mockUserAgent, rightClick, test } from "@odoo/hoot";
 import { advanceTime, animationFrame } from "@odoo/hoot-mock";
@@ -1213,7 +1214,7 @@ test("loading more messages excludes the known messages older than the loaded on
         ["/mail/thread/messages", { ...threadParams, fetch_params: { limit: 30 } }],
     ]);
     // Known out of band, older than the loaded messages.
-    const thread = getService("mail.store")["mail.thread"].get({
+    const thread = getService(StorePlugin).store["mail.thread"].get({
         model: "res.partner",
         id: partnerId,
     });

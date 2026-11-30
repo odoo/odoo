@@ -1,4 +1,5 @@
 import { Composer } from "@mail/core/common/composer";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Thread } from "@mail/core/common/thread";
 import { Call } from "@mail/discuss/call/common/call";
 import { CallActionList } from "@mail/discuss/call/common/call_action_list";
@@ -16,7 +17,6 @@ import {
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { MeetingReadyBanner } from "./meeting_ready_banner";
 import { meetingMoreActionGroups, MeetingSideActions } from "./meeting_side_actions";
@@ -46,9 +46,9 @@ export class Meeting extends Component {
             autoOpenAction: types.string().optional(),
             isPip: types.boolean().optional(),
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.ui = usePlugin(UIPlugin);
-        this.rtc = useService("discuss.rtc");
         useAncestors({
             inDiscussCallTheme: true,
             inDiscussCallView: true,

@@ -1,12 +1,12 @@
-import { AttachmentUploadService } from "@mail/core/common/attachment_upload_plugin";
+import { AttachmentUploadPlugin } from "@mail/core/common/attachment_upload_plugin";
 
 import { patch } from "@web/core/utils/patch";
 import { session } from "@web/session";
 import { _t } from "@web/core/l10n/translation";
 
-patch(AttachmentUploadService.prototype, {
-    setup(env, services) {
-        super.setup(env, services);
+patch(AttachmentUploadPlugin.prototype, {
+    setup() {
+        super.setup();
         this.uploadingCloudFiles = new Map();
         window.addEventListener('beforeunload', () =>
             this.abortByAttachmentId.forEach(abort => abort())
@@ -40,7 +40,7 @@ patch(AttachmentUploadService.prototype, {
             }
             if (xhr.status === 403) {
                 // usually it is because the token of the server for the cloud storage is expired
-                this.notificationService.add(
+                this.notification.add(
                     _t("You are not allowed to upload file to the cloud storage"),
                     { type: "danger" }
                 );
@@ -51,7 +51,7 @@ patch(AttachmentUploadService.prototype, {
             }
             // google returns 200, azure returns 201
             if (xhr.status !== upload_info.response_status) {
-                this.notificationService.add(_t("Cloud storage error"), { type: "danger" });
+                this.notification.add(_t("Cloud storage error"), { type: "danger" });
                 removeAttachment();
                 resolveUpload();
                 this._cleanupUploading(tmpId);
@@ -65,7 +65,7 @@ patch(AttachmentUploadService.prototype, {
                 return;
             }
             // usually it is because the CORS config for PUT is disallowed for the cloud storage
-            this.notificationService.add(_t("Cloud storage error"), { type: "danger" });
+            this.notification.add(_t("Cloud storage error"), { type: "danger" });
             removeAttachment();
             this._cleanupUploading(tmpId);
         };

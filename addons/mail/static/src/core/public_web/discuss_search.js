@@ -1,4 +1,5 @@
 import { SearchInput } from "@mail/core/common/search_input";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import {
@@ -11,7 +12,6 @@ import {
     usePlugin,
 } from "@odoo/owl";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
-import { useService } from "@web/core/utils/hooks";
 
 export class DiscussSearch extends Component {
     static template = "mail.DiscussSearch";
@@ -20,7 +20,7 @@ export class DiscussSearch extends Component {
     searchInput = signal.ref();
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             autofocus: propStatic(types.signal(types.number()).optional(() => signal(null))),
             class: types.or([types.string(), types.object()]).optional(),

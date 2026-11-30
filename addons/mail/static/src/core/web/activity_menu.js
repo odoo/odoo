@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, usePlugin } from "@odoo/owl";
 
 import { useDiscussSystray } from "@mail/utils/common/hooks";
@@ -5,7 +6,6 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { registry } from "@web/core/registry";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { Domain } from "@web/core/domain";
 import { user } from "@web/core/user";
 import { useCommand } from "@web/core/commands/command_hook";
@@ -18,7 +18,7 @@ export class ActivityMenu extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.action = usePlugin(ActionPlugin);
         this.userId = user.userId;
         this.ui = usePlugin(UIPlugin);

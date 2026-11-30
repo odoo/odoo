@@ -55,7 +55,7 @@ export { SIZES } from "@web/core/ui/ui_utils";
 
 import { MailPopoutPlugin } from "@mail/core/common/mail_popout_plugin";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
-import { Store as StoreService } from "@mail/core/common/store_plugin";
+import { Store as StoreService, StorePlugin } from "@mail/core/common/store_plugin";
 import { UPDATE_EVENT } from "@mail/discuss/call/common/peer_to_peer";
 import { Network, Rtc } from "@mail/discuss/call/common/rtc_model";
 import { authenticateGuest, DISCUSS_ACTION_ID } from "./mock_server/mail_mock_server";
@@ -147,7 +147,7 @@ export function defineMailModels() {
 }
 
 export function getChannelCommandsForThread(threadId) {
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const thread = store["mail.thread"].get({ model: "discuss.channel", id: threadId });
     return thread.channel.getCommands();
 }
@@ -712,7 +712,7 @@ export function mockPipWindow() {
 
 /**
  * A MockRemote represents the network API of a remote user, for example calling remote.updateUpload() behaves as if that remote user
- * had called this function on their own rtc_service.network
+ * had called this function on their own rtc.network
  *
  * @typedef {Object} MockRemote
  * @property {number} sessionId
@@ -731,23 +731,21 @@ export function mockPipWindow() {
  * as other participants changing the state of their microphone, sharing screen,...
  *
  * @param {Object} param0
- * @param {Partial<OdooEnv>} param0.env
  * @param {number} param0.channelId
  * @returns {Promise<MockNetwork>}
  */
-export async function makeMockRtcNetwork({ env, channelId }) {
+export async function makeMockRtcNetwork({ channelId }) {
     const mockNetwork = new EventTarget();
     const pyEnv = MockServer.current.env;
-    const rtc = env.services["discuss.rtc"];
+    const rtc = getService(StorePlugin).store.rtc;
     const dispatchUpdate = (payload) => {
         mockNetwork.dispatchEvent(new CustomEvent("update", { detail: payload }));
     };
-    const { promise: rtcServiceIsListening, resolve: resolveRtcServiceIsListening } =
-        Promise.withResolvers();
+    const { promise: rtcIsListening, resolve: resolveRtcIsListening } = Promise.withResolvers();
     patch(Network.prototype, {
         addEventListener(name, f) {
             if (name === "update") {
-                resolveRtcServiceIsListening();
+                resolveRtcIsListening();
                 // disabling the p2p network so that it does not try to send webRTC events like candidates and offers.
                 rtc.network.p2p.disconnect();
             }
@@ -765,7 +763,7 @@ export async function makeMockRtcNetwork({ env, channelId }) {
             return {
                 sessionId,
                 async updateConnectionState(state) {
-                    await rtcServiceIsListening;
+                    await rtcIsListening;
                     dispatchUpdate({
                         name: UPDATE_EVENT.CONNECTION_CHANGE,
                         payload: {
@@ -775,7 +773,7 @@ export async function makeMockRtcNetwork({ env, channelId }) {
                     });
                 },
                 async updateInfo(info) {
-                    await rtcServiceIsListening;
+                    await rtcIsListening;
                     // This helper calls the remote update functions directly, so it bypasses
                     // the updateAndBroadcastDebounce() that a real participant goes through.
                     // Write the values it would have stored, otherwise a store fetch brings the
@@ -796,7 +794,7 @@ export async function makeMockRtcNetwork({ env, channelId }) {
                     });
                 },
                 async updateUpload(type, track) {
-                    await rtcServiceIsListening;
+                    await rtcIsListening;
                     dispatchUpdate({
                         name: UPDATE_EVENT.TRACK,
                         payload: {

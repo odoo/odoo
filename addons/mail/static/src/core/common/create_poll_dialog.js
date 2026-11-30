@@ -1,11 +1,12 @@
 import { CreatePollOptionDialog } from "@mail/core/common/create_poll_option_dialog";
 
-import { Component, proxy, signal, types, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, proxy, signal, types, usePlugin, useProps } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { EmojiPicker } from "@web/core/emoji_picker/emoji_picker";
 import { rpc } from "@web/core/network/rpc";
-import { useAutofocus, useService } from "@web/core/utils/hooks";
+import { useAutofocus } from "@web/core/utils/hooks";
 
 export class CreatePollDialog extends Component {
     static template = "mail.CreatePollDialog";
@@ -15,7 +16,7 @@ export class CreatePollDialog extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: types.function([types.instanceOf(MouseEvent)]),
             thread: types.instanceOf(this.store["mail.thread"]),

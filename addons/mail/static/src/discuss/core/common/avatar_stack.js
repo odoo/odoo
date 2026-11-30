@@ -1,13 +1,12 @@
-import { Component, t, useProps } from "@odoo/owl";
-
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, t, usePlugin, useProps } from "@odoo/owl";
 
 export class AvatarStack extends Component {
     static template = "mail.AvatarStack";
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             avatarClass: t
                 .function(

@@ -1,4 +1,6 @@
 import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { usePlugin } from "@odoo/owl";
 import { location } from "@web/core/browser/browser";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
@@ -10,8 +12,7 @@ export class HistoryService {
     constructor(env, services) {
         /** @type {ReturnType<typeof import("@bus/services/bus_plugin").busService.start>} */
         this.busService = services.bus_service;
-        /** @type {import("models").Store} */
-        this.store = services["mail.store"];
+        this.store = usePlugin(StorePlugin);
     }
 
     setup() {
@@ -50,7 +51,7 @@ export class HistoryService {
 }
 
 export const historyService = {
-    dependencies: ["bus_service", "mail.store"],
+    dependencies: ["bus_service"],
     start(env, services) {
         const history = new HistoryService(env, services);
         history.setup();

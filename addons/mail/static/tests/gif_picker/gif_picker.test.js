@@ -13,6 +13,7 @@ import {
     startServer,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { contains, getService, onRpc, preloadBundle } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
@@ -149,7 +150,7 @@ test("Not loading of GIF categories when feature is not available", async () => 
     });
     await start();
     await openDiscuss(channelId);
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.hasGifPickerFeature = false;
     isFeatureEnabled = false;
     await contains("button[title='Send GIF']:count(1)").click();

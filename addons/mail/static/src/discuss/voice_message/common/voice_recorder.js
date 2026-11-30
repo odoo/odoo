@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     Component,
     onWillUnmount,
@@ -16,7 +17,6 @@ import { loadLamejs } from "@mail/discuss/voice_message/common/voice_message_plu
 import { monitorAudio } from "@mail/utils/common/media_monitoring";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { Mp3Encoder } from "./mp3_encoder";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
@@ -27,7 +27,7 @@ export class VoiceRecorder extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             composer: types.instanceOf(this.store["Composer"]),
             state: types.object({
@@ -111,7 +111,7 @@ export function useVoiceRecorder(params = {}, options = {}) {
     });
     const dialog = usePlugin(DialogPlugin);
     const notification = usePlugin(NotificationPlugin);
-    const store = useService("mail.store");
+    const store = usePlugin(StorePlugin);
     const config = { bitRate: 128 }; // 128 or 160 kbit/s – mid-range bitrate quality
     onWillUnmount(() => {
         if (state.recording) {

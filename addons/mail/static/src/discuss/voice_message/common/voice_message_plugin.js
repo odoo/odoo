@@ -1,5 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
+
+import { Plugin, usePlugin } from "@odoo/owl";
+
 import { loadBundle } from "@web/core/assets";
-import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 import { memoize } from "@web/core/utils/functions";
 
 const loader = {
@@ -14,17 +18,17 @@ export async function loadLamejs() {
     }
 }
 
-export class VoiceMessageService {
-    constructor(env) {
-        /** @type {import("@mail/discuss/voice_message/common/voice_player").VoicePlayer} */
-        this.activePlayer = null;
+/** Records reach this plugin as `store.voiceMessage`. */
+export class VoiceMessagePlugin extends Plugin {
+    /** Started with the store it is reached from (see `StorePlugin`). */
+    static sequence = 110;
+
+    /** @type {import("@mail/discuss/voice_message/common/voice_player").VoicePlayer} */
+    activePlayer = null;
+
+    setup() {
+        usePlugin(StorePlugin).voiceMessage = this;
     }
 }
 
-export const voiceMessageService = {
-    start(env) {
-        return new VoiceMessageService(env);
-    },
-};
-
-registry.category("services").add("discuss.voice_message", voiceMessageService);
+services.add(VoiceMessagePlugin);

@@ -6,6 +6,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { getService } from "@web/../tests/web_test_helpers";
 import { Attachment } from "@mail/core/common/attachment_model";
@@ -16,7 +17,7 @@ defineMailModels();
 
 test("Attachment model properties", async () => {
     await start();
-    const attachment = getService("mail.store")["ir.attachment"].insert({
+    const attachment = getService(StorePlugin).store["ir.attachment"].insert({
         id: 750,
         mimetype: "text/plain",
         name: "test.txt",

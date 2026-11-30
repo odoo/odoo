@@ -1,17 +1,17 @@
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { MessagingMenu } from "@mail/core/public_web/messaging_menu/messaging_menu";
 import { useDiscussSystray, useHover } from "@mail/utils/common/hooks";
 import { incrementFn } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, computed, signal, useEffect } from "@odoo/owl";
+import { Component, computed, signal, useEffect, usePlugin } from "@odoo/owl";
 
 import { useCommand } from "@web/core/commands/command_hook";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import { getVisibleElements } from "@web/core/utils/ui";
 
 export class MessagingMenuInDropdown extends Component {
@@ -24,7 +24,7 @@ export class MessagingMenuInDropdown extends Component {
         this.dropdown = useDropdownState();
         this.buttonRef = signal.ref();
         this.discussSystray = useDiscussSystray(this.dropdown);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.menuState = computed(() => this.store.messagingMenuSystrayState);
         const isHotkeyFree = () =>
             !getVisibleElements(this.store.ui.activeElement(), "[data-hotkey='shift+d' i]").length;

@@ -1,5 +1,8 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { generatePartnerMentionElement } from "@mail/utils/common/format";
+
+import { usePlugin } from "@odoo/owl";
 
 export const MENTION_SELECTOR = "a.o_mail_redirect, a.o-discuss-mention";
 /** Fields needed to know whether a record can be mentioned. */
@@ -25,6 +28,7 @@ export class MentionPlugin extends Plugin {
     static id = "mention";
     static dependencies = ["history"];
     static shared = shared(["syncPartnerMentions", "whenMentionsChecked"]);
+    store = usePlugin(StorePlugin);
     /** @type {import("plugins").EditorResources} */
     resources = {
         fragment_to_insert_processors: (fragment) => {
@@ -70,7 +74,7 @@ export class MentionPlugin extends Plugin {
     insertMention(mentionEl) {
         const { oeId, oeModel } = mentionEl.dataset;
         const record = isRecordMention(mentionEl)
-            ? this.services["mail.store"][oeModel].get(Number(oeId))
+            ? this.store[oeModel].get(Number(oeId))
             : undefined;
         const isKnown = !isRecordMention(mentionEl) || record?.name !== undefined;
         if (isKnown && !this.isNotifyingMention(mentionEl, record)) {
@@ -127,7 +131,7 @@ export class MentionPlugin extends Plugin {
      * @param {import("models").ResPartner|import("models").ResRole} [record]
      */
     isNotifyingMention(mentionEl, record) {
-        const store = this.services["mail.store"];
+        const store = this.store;
         const thread = this.config.composerPluginDependencies.getThread();
         const text = mentionEl.textContent;
         const { oeModel } = mentionEl.dataset;
@@ -156,7 +160,7 @@ export class MentionPlugin extends Plugin {
         if (!isRecordMention(mentionEl)) {
             return Promise.resolve();
         }
-        const store = this.services["mail.store"];
+        const store = this.store;
         // only internal users can fetch roles
         if (oeModel === "res.role" && store.self_user?.share !== false) {
             return Promise.resolve(store["res.role"].get(Number(oeId)));

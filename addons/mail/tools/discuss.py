@@ -214,7 +214,7 @@ class Store:
     @store_enqueue
     def add_global_values(self, field_fn=None, /, **values):
         """Add global values to the store. Global values are stored in the Store singleton
-        (mail.store service) in the client side.
+        (StorePlugin) in the client side.
 
         Use case: to add global values."""
         assert not field_fn or not values

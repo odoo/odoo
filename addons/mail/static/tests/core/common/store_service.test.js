@@ -2,6 +2,7 @@ import { Message } from "@mail/core/common/message_model";
 
 import { defineMailModels, start, startServer } from "@mail/../tests/mail_test_helpers";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { expect, test } from "@odoo/hoot";
 
 import { destroyApp, getService, serverState } from "@web/../tests/web_test_helpers";
@@ -11,7 +12,7 @@ defineMailModels();
 
 test("destroying the app disposes the store", async () => {
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.onChange(
         () => [],
         () => () => expect.step("store disposed")
@@ -23,7 +24,7 @@ test("destroying the app disposes the store", async () => {
 
 test("store.insert can delete record", async () => {
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.insert({ "mail.message": [{ id: 1 }] });
     expect(store["mail.message"].get({ id: 1 })?.id).toBe(1);
     store.insert({ "mail.message": [{ id: 1, _DELETE: true }] });
@@ -39,7 +40,7 @@ test("store.insert deletes record without creating it", async () => {
         },
     });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.insert({ "mail.message": [{ id: 1, _DELETE: true }] });
     await expect.waitForSteps([]);
     expect(store["mail.message"].get({ id: 1 })?.id).toBe(undefined);
@@ -56,7 +57,7 @@ test("store.insert deletes record after relation created it", async () => {
         },
     });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.insert({
         "mail.message": [{ id: 1, _DELETE: true }],
         // they key coverage of the test is to have the relation listed after the delete
@@ -69,7 +70,7 @@ test("store.insert deletes record after relation created it", async () => {
 
 test("store.insert different PY model having same JS model", async () => {
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const data = {
         "discuss.channel": [
             { id: 1, name: "General" },
@@ -106,7 +107,7 @@ test("no push notification while user is busy", async () => {
         },
     });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     await store.isReady;
     const requestDisplay = () =>
         navigator.serviceWorker.dispatchEvent(

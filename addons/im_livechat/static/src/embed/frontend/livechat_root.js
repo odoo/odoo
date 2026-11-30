@@ -17,6 +17,6 @@ export class LivechatRoot extends Component {
 
     setup() {
         useAncestors({ inLivechatRoot: true });
-        this.overlayService = usePlugin(OverlayPlugin);
+        this.overlay = usePlugin(OverlayPlugin);
     }
 }

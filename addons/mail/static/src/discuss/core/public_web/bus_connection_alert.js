@@ -1,5 +1,7 @@
-import { Component } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, Plugin, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 import { useService } from "@web/core/utils/hooks";
 
 export class BusConnectionAlert extends Component {
@@ -7,16 +9,15 @@ export class BusConnectionAlert extends Component {
 
     setup() {
         this.busMonitoring = useService("bus.monitoring_service");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
     }
 }
 
-export const connectionAlertService = {
-    dependencies: ["bus.monitoring_service", "mail.store"],
-    start() {
+export class BusConnectionAlertPlugin extends Plugin {
+    setup() {
         registry
             .category("main_components")
             .add("bus.ConnectionAlert", { Component: BusConnectionAlert });
-    },
-};
-registry.category("services").add("bus.connection_alert", connectionAlertService);
+    }
+}
+services.add(BusConnectionAlertPlugin);

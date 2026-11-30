@@ -1,9 +1,8 @@
-import { usePlugin } from "@odoo/owl";
 import { Store, StorePlugin } from "@mail/core/common/store_plugin";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
@@ -244,7 +243,7 @@ patch(StorePlugin.prototype, {
 });
 
 registry.category("actions").add("mail.store_insert", function storeInsertAction(action) {
-    const store = useService("mail.store");
+    const store = usePlugin(StorePlugin);
     store.insert(action.params.store_values);
     return action.params.next_action;
 });

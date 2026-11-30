@@ -1,12 +1,12 @@
 import { Message } from "@mail/core/common/message";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, t } from "@odoo/owl";
+import { Component, t, usePlugin } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class MessageInDialog extends Component {
     static components = { Dialog, Message };
@@ -14,7 +14,7 @@ export class MessageInDialog extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             close: propStatic(t.function([])),
             message: propComputed(t.instanceOf(this.store["mail.message"])),

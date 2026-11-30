@@ -2,6 +2,7 @@ import { DateSection } from "@mail/core/common/date_section";
 import { Message } from "@mail/core/common/message";
 import { NotificationMessage } from "./notification_message";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     useChildRefs,
     useMaybePlugin,
@@ -34,7 +35,7 @@ import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { _t } from "@web/core/l10n/translation";
 import { Transition } from "@web/core/transition";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useBus } from "@web/core/utils/hooks";
 import { escape } from "@web/core/utils/strings";
 
 export const PRESENT_VIEWPORT_THRESHOLD = 1;
@@ -72,7 +73,7 @@ export class Thread extends Component {
         this.onParentMessageClick = this.onParentMessageClick.bind(this);
         this.startMessageAvatarRef = signal.ref(HTMLDivElement);
         this.messageRefs = useChildRefs();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             autofocus: t.or([t.number(), t.boolean()]).optional(),
             jumpPresent: t.number().optional(0),

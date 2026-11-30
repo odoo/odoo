@@ -1,7 +1,6 @@
 import { EventBus, t, usePlugin } from "@odoo/owl";
 
 import { x2ManyCommands } from "@web/core/orm_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { createDocumentFragmentFromContent, isHtmlEmpty } from "@web/core/utils/html";
 import { patch } from "@web/core/utils/patch";
 import { FormController, formControllerProps } from "@web/views/form/form_controller";
@@ -9,6 +8,8 @@ import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { discussComponentRegistry } from "@mail/core/common/discuss_component_registry";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { useMaybePlugin } from "@mail/utils/common/hooks";
 
 Object.assign(formControllerProps, {
     fullComposerBus: t.instanceOf(EventBus).optional(),
@@ -18,9 +19,7 @@ patch(FormController.prototype, {
     setup() {
         super.setup(...arguments);
         this.action = usePlugin(ActionPlugin);
-        if (this.env.services["mail.store"]) {
-            this.mailStore = useService("mail.store");
-        }
+        this.mailStore = useMaybePlugin(StorePlugin);
         this.ancestors = useAncestors({ inFormController: { fetchThreadData: true } });
     },
     onWillLoadRoot(nextConfiguration) {

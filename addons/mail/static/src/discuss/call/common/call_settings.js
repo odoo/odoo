@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     Component,
     onWillUnmount,
@@ -11,7 +12,6 @@ import {
 
 import { _t } from "@web/core/l10n/translation";
 import { isMobileOS } from "@web/core/browser/feature_detection";
-import { useService } from "@web/core/utils/hooks";
 import { Tabs, Tab } from "@mail/core/common/tabs";
 import { useMicrophoneVolume } from "@mail/utils/common/hooks";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
@@ -38,8 +38,8 @@ export class CallSettings extends Component {
         });
         this.notification = usePlugin(NotificationPlugin);
         this.showCameraPreview = signal(false);
-        this.store = useService("mail.store");
-        this.rtc = useService("discuss.rtc");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.microphoneVolume = useMicrophoneVolume();
         this.pttExtension = usePlugin(PttExtensionPlugin);
         useListener(window, "keydown", (ev) => this._onKeyDown(ev), { capture: true });

@@ -1,5 +1,7 @@
 import { dataUrlToBlob } from "@mail/core/common/attachment_uploader_hook";
-import { onWillStart, Component, signal, useProps } from "@odoo/owl";
+import { AttachmentUploadPlugin } from "@mail/core/common/attachment_upload_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { onWillStart, Component, signal, usePlugin, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
@@ -21,8 +23,8 @@ export class AccountMoveSendAttachmentsSelector extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.mailStore = useService("mail.store");
-        this.attachmentUploadService = useService("mail.attachment_upload");
+        this.mailStore = usePlugin(StorePlugin);
+        this.attachmentUpload = usePlugin(AttachmentUploadPlugin);
 
         onWillStart(async () => {
             const moveAttachments = await this.orm.searchRead(
@@ -68,7 +70,7 @@ export class AccountMoveSendAttachmentsSelector extends Component {
         });
 
         const file = new File([dataUrlToBlob(data, type)], name, { type });
-        const attachment = await this.attachmentUploadService.upload(thread, thread.composer, file);
+        const attachment = await this.attachmentUpload.upload(thread, thread.composer, file);
 
         const fileDict = {
             id: attachment.id,

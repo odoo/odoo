@@ -1,6 +1,7 @@
 import { AttachmentList } from "@mail/core/common/attachment_list";
 import { useSearchHighlight } from "@mail/core/common/message_search_plugin";
 import { RelativeTime } from "@mail/core/common/relative_time";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 import { groupAttachments } from "@mail/utils/common/attachments";
 import { toggleFn } from "@mail/utils/common/signal";
@@ -10,7 +11,6 @@ import { Component, signal, types, usePlugin, useProps } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { useService } from "@web/core/utils/hooks";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export const SCHEDULED_MESSAGE_TRUNCATE_THRESHOLD = 50; // arbitrary, ~ 1 line on large screen
@@ -24,7 +24,7 @@ export class ScheduledMessage extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             onScheduledMessageChanged: types.function([
                 types.instanceOf(this.store["mail.thread"]),

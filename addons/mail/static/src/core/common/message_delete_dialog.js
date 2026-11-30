@@ -1,9 +1,9 @@
 import { discussComponentRegistry } from "./discuss_component_registry";
 
-import { Component, types, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, types, usePlugin, useProps } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
-import { useService } from "@web/core/utils/hooks";
 
 export class MessageDeleteDialog extends Component {
     static components = { Dialog };
@@ -11,7 +11,7 @@ export class MessageDeleteDialog extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: types.function([types.instanceOf(MouseEvent)]),
             message: types.instanceOf(this.store["mail.message"]),

@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useSubEnv } from "@web/owl2/utils";
 import {
     deleteBackward,
@@ -69,6 +70,7 @@ import {
     waitUntil,
 } from "@odoo/hoot-dom";
 import { MailComposerFormController } from "@mail/chatter/web/mail_composer_form";
+import { ComposerPlugin } from "@mail/core/common/composer_plugin";
 import { getIndexedDB } from "../mail_test_helpers";
 import { waitNotifications } from "@bus/../tests/bus_test_helpers";
 
@@ -146,7 +148,7 @@ test("composer text input placeholder should contain channel name when thread do
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await waitFor(
         ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message #General…']:count(1)"
@@ -180,7 +182,7 @@ test("composer input placeholder in channel thread", async () => {
         parent_channel_id: channelId,
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(subchannelID);
     await waitFor(
         ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message \"ThreadFromGeneral\"']:count(1)"
@@ -202,7 +204,7 @@ test("add an emoji", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "swamp-safari" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await contains("button[title='Add Emojis']:count(1)").click();
     await contains(".o-Emoji:text('😤'):count(1)").click();
@@ -214,7 +216,7 @@ test("press Enter with emoji suggestions inserts emoji and does not send", async
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "swamp-safari" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", ":smil");
@@ -248,7 +250,7 @@ test("emojis are auto-substituted from text", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", ":)");
@@ -282,7 +284,7 @@ test("Exiting emoji picker brings the focus back to the Composer textarea", asyn
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await contains("button[title='Add Emojis']:count(1)").click();
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:not(:focus):count(1)");
@@ -308,7 +310,7 @@ test("add an emoji after some text", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "beyblade-room" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "Blabla");
@@ -357,7 +359,7 @@ test("canned response delimiter from the More dropdown is inserted at the cursor
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "pétanque-tournament-14" });
     await start();
-    getService("mail.store").hasCannedResponses = true;
+    getService(StorePlugin).store.hasCannedResponses = true;
     await openDiscuss(channelId);
     await insertTextInComposer(".o-mail-Composer", "Blabla");
     await setSelectionInComposer(".o-mail-Composer", { start: 2, end: 2 });
@@ -371,7 +373,7 @@ test("canned response delimiter is inserted without extra space after a space", 
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "pétanque-tournament-14" });
     await start();
-    getService("mail.store").hasCannedResponses = true;
+    getService(StorePlugin).store.hasCannedResponses = true;
     await openDiscuss(channelId);
     await insertTextInComposer(".o-mail-Composer", "Bl abla");
     await setSelectionInComposer(".o-mail-Composer", { start: 3, end: 3 });
@@ -531,7 +533,7 @@ test("send message only once when ENTER twice quickly", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "nether-picnic" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "test message");
@@ -657,7 +659,7 @@ test("do not post message on channel with 'SHIFT-Enter' keyboard shortcut", asyn
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "Test");
@@ -688,7 +690,7 @@ test("post message on channel with 'Enter' keyboard shortcut", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "Test");
@@ -715,8 +717,7 @@ test("Shift+Enter adds a list item or leaves the list from an empty one, Enter p
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -746,8 +747,7 @@ test("Backspace right after a list shorthand keeps the typed text", async () => 
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -767,8 +767,7 @@ test("Backspace right after a list shorthand on a later line keeps the typed tex
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -790,8 +789,7 @@ test("Backspace in an empty list item leaves the list", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -814,8 +812,7 @@ test("a list can be started again after posting a message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -838,8 +835,7 @@ test("Backspace after turning a shorthand list into a numbered one leaves the li
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -918,7 +914,7 @@ test("composer text input placeholder should contain correspondent name when thr
         channel_type: "chat",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await waitFor(
         ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message Marc Demo…']:count(1)"
@@ -1000,7 +996,7 @@ test("quick edit last self-message from UP arrow", async () => {
         res_id: channelId,
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message-content:text('Test'):count(1)");
     await waitForNone(".o-mail-Message .o-mail-Composer");
@@ -1108,7 +1104,7 @@ test("composer: paste attachments", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:count(1)");
     await waitForNone(".o-mail-AttachmentList .o-mail-AttachmentContainer");
@@ -1299,7 +1295,7 @@ test('display canned response suggestions on typing "::"', async () => {
         substitution: "Hello! How are you?",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "::");
@@ -1345,7 +1341,7 @@ test("select a canned response suggestion", async () => {
         substitution: "Hello! How are you?",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "::");
@@ -1393,7 +1389,7 @@ test("select a canned response suggestion with some text", async () => {
         substitution: "Hello! How are you?",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "bluhbluh ");
@@ -1612,7 +1608,7 @@ test("can quickly add emoji with ':' keyword", async () => {
         ],
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", ":sweat");
@@ -1692,7 +1688,7 @@ test("composer reply-to message is restored on thread change", async () => {
     await click(".o-mail-NotificationItem:has(:text('General'))");
     await waitFor(".o-mail-Message:count(1)");
     await waitFor(".o-mail-Composer:contains('Replying to'):count(1)");
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     expect(
         JSON.stringify(
             await getIndexedDB("composer", store["discuss.channel"].get(channelId).composer.localId)
@@ -1884,7 +1880,7 @@ test("mentioned partners are saved with the composer content", async () => {
     await click(".o-mail-Composer-suggestion strong:text('Mitchell Admin')");
     await waitFor(".o-mail-Composer-html a.o_mail_redirect:text('@Mitchell Admin'):count(1)");
     await advanceTime(5000);
-    const composer = getService("mail.store")["discuss.channel"].get(channelId).composer;
+    const composer = getService(StorePlugin).store["discuss.channel"].get(channelId).composer;
     const { mentionedPartners } = await getIndexedDB("composer", composer.localId);
     expect(mentionedPartners.map(({ id, name }) => ({ id, name }))).toEqual([
         { id: serverState.partnerId, name: serverState.partnerName },
@@ -1974,7 +1970,7 @@ test("pasted message url in a link is not a message link", async () => {
         res_id: channelId,
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     const editor = getEditorFromComposerEl(".o-mail-Composer");
@@ -2017,7 +2013,7 @@ test("pasted link to a message of another database is not a message link", async
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     pasteHtml(
@@ -2065,7 +2061,7 @@ test("pasted message link with its own label keeps it", async () => {
         expect(args.post_data.body).toInclude(`>this discussion</a>`);
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     pasteHtml(
@@ -2137,7 +2133,7 @@ test.tags("html composer");
 test("html composer: send a message in a chatter", async () => {
     await startServer();
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openFormView("res.partner", serverState.partnerId);
     await click("button:text('Send message')");
     await focus(".o-mail-Composer-html");
@@ -2150,7 +2146,7 @@ test.tags("html composer");
 test("html composer: send a message with styling", async () => {
     await startServer();
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openFormView("res.partner", serverState.partnerId);
     await click("button:text('Send message')");
     await focus(".o-mail-Composer-html");
@@ -2170,13 +2166,13 @@ test("switching between text and html composer keeps the content", async () => {
     await insertTextInComposer(".o-mail-Composer", "Hello");
     // The plugins of the editor are set at its creation: it is re-created on a switch.
     let editor = getEditorFromComposerEl(".o-mail-Composer");
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await waitUntil(() => editor.isDestroyed);
     await containsTextInComposer(".o-mail-Composer", "Hello");
     await insertTextInComposer(".o-mail-Composer", " `World`");
     await waitFor(".o-mail-Composer-html code.o_inline_code:text('World'):count(1)");
     editor = getEditorFromComposerEl(".o-mail-Composer");
-    getService("mail.composer").setTextComposer();
+    getService(ComposerPlugin).setTextComposer();
     await waitUntil(() => editor.isDestroyed);
     await waitFor(
         ".o-mail-Composer-html:contains('Hello') code.o_inline_code:text('World'):count(1)"
@@ -2209,7 +2205,7 @@ test("send a message end with a space clears the composer", async () => {
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "Hello ");
@@ -2226,7 +2222,7 @@ test("parse link correctly in html composer", async () => {
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "www.google.com");
@@ -2245,7 +2241,7 @@ test("pasted code keeps its line breaks and indentation, pasted text its formatt
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -2264,7 +2260,7 @@ test("pasted code copied with its white-space keeps its line breaks", async () =
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -2289,7 +2285,7 @@ test("mention insertion adds FEFF markers for safe cursor placement", async () =
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "@admin");
@@ -2305,7 +2301,7 @@ test("mentions can be correctly selected with ctrl+A and deleted", async () => {
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     // partner beginning of the message
@@ -2357,7 +2353,7 @@ test("mentions can be correctly cut with ctrl+A and ctrl+X", async () => {
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await openDiscuss(channelId);
     await insertTextInComposer(".o-mail-Composer", "@admin");
     await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
@@ -2403,7 +2399,7 @@ test("composer should not restore sent content when unmounted during pending pos
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Partner" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const thread = await store["mail.thread"].getOrFetch({ model: "res.partner", id: partnerId });
     await mountWithCleanup(Composer, { props: { composer: thread.composer, type: "message" } });
     await insertTextInComposer(".o-mail-Composer", "One");
@@ -2424,7 +2420,7 @@ test("composer destroyed before being mounted keeps the saved content", async ()
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Partner" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const thread = await store["mail.thread"].getOrFetch({ model: "res.partner", id: partnerId });
     await setIndexedDB("composer", thread.composer.localId, { composerHtml: "Draft" });
     patch(Composer.prototype, {
@@ -2573,7 +2569,7 @@ for (const htmlEnabled of [false, true]) {
         });
         await start();
         if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
+            getService(ComposerPlugin).setHtmlComposer();
         }
         await openDiscuss(generalId);
         await focus(".o-mail-Composer-html");
@@ -2606,7 +2602,7 @@ for (const htmlEnabled of [false, true]) {
         });
         await start();
         if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
+            getService(ComposerPlugin).setHtmlComposer();
         }
         await openDiscuss(generalId);
         await focus(".o-mail-Composer-html");
@@ -2632,7 +2628,7 @@ for (const htmlEnabled of [false, true]) {
         });
         await start();
         if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
+            getService(ComposerPlugin).setHtmlComposer();
         }
         await openDiscuss(channelId);
         await focus(".o-mail-Composer-html");
@@ -2664,7 +2660,7 @@ for (const htmlEnabled of [false, true]) {
         });
         await start();
         if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
+            getService(ComposerPlugin).setHtmlComposer();
         }
         await openDiscuss(generalId);
         await focus(".o-mail-Composer-html");
@@ -2706,7 +2702,7 @@ for (const htmlEnabled of [false, true]) {
         });
         await start();
         if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
+            getService(ComposerPlugin).setHtmlComposer();
         }
         await openDiscuss(channelId);
         await focus(".o-mail-Composer-html");
@@ -2752,7 +2748,7 @@ for (const htmlEnabled of [false, true]) {
             });
             await start();
             if (htmlEnabled) {
-                getService("mail.composer").setHtmlComposer();
+                getService(ComposerPlugin).setHtmlComposer();
             }
             await openDiscuss(generalId);
             await focus(".o-mail-Composer-html");
@@ -2816,7 +2812,7 @@ for (const htmlEnabled of [false, true]) {
             });
             await start();
             if (htmlEnabled) {
-                getService("mail.composer").setHtmlComposer();
+                getService(ComposerPlugin).setHtmlComposer();
             }
             await openDiscuss(generalId);
             await hover(".o-mail-Message");
@@ -2920,7 +2916,7 @@ test("message link to a message known by its id only is rendered once fetched", 
         res_id: salesId,
     });
     await start();
-    getService("mail.store")["mail.message"].insert({ id: messageId });
+    getService(StorePlugin).store["mail.message"].insert({ id: messageId });
     await openDiscuss(generalId);
     await focus(".o-mail-Composer-html");
     pasteText(
@@ -2949,7 +2945,7 @@ test("editing a message keeps the mention of a renamed partner", async () => {
     await waitFor(".o-mail-Message .o-mail-Composer-html a.o_mail_redirect:text('@Zara'):count(1)");
     // the mention is checked once its partner is fetched
     await waitUntil(
-        () => getService("mail.store")["res.partner"].get(partnerId)?.name === "Zara Smith"
+        () => getService(StorePlugin).store["res.partner"].get(partnerId)?.name === "Zara Smith"
     );
     await insertTextInComposer(".o-mail-Message .o-mail-Composer", " again");
     await waitFor(".o-mail-Message .o-mail-Composer-html:contains('again'):count(1)");

@@ -29,6 +29,8 @@ import {
     insertTextInComposer,
     setSelectionInComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
+import { ComposerPlugin } from "@mail/core/common/composer_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockDate, tick } from "@odoo/hoot-mock";
 import {
@@ -92,7 +94,7 @@ for (const htmlEnabled of [false, true]) {
         setupChatHub({ opened: [channelId] });
         await start();
         if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
+            getService(ComposerPlugin).setHtmlComposer();
         }
         await insertTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
         await press(["control", "z"]);
@@ -108,7 +110,7 @@ test("chat window: format the composer text with a hotkey", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     setupChatHub({ opened: [channelId] });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService(ComposerPlugin).setHtmlComposer();
     await insertTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
     await setSelectionInComposer(".o-mail-ChatWindow .o-mail-Composer", { start: 0, end: 5 });
     await press(["control", "5"]);
@@ -326,7 +328,7 @@ test("open chat on very narrow device should work", async () => {
     patchUiSize({ width: 200 });
     pyEnv["discuss.channel"].create({});
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     expect(store.chatHub.WINDOW).toBeGreaterThan(200, {
         message: "Device is narrower than usual chat window width",
     }); // scenario where this might fail
@@ -484,7 +486,7 @@ test("open 2 different chat windows: enough screen width", async () => {
     pyEnv["discuss.channel"].create([{ name: "Channel_1" }, { name: "Channel_2" }]);
     patchUiSize({ width: 1920 });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     expect(
         store.chatHub.WINDOW_GAP * 2 + store.chatHub.WINDOW * 2 + store.chatHub.WINDOW_INBETWEEN
     ).toBeLessThan(1920, {
@@ -511,7 +513,7 @@ test("focus next visible chat window when closing current chat window with ESCAP
     patchUiSize({ width: 1920 });
     setupChatHub({ opened: channelIds });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     expect(
         store.chatHub.WINDOW_GAP * 2 + store.chatHub.WINDOW * 2 + store.chatHub.WINDOW_INBETWEEN
     ).toBeLessThan(1920, {
@@ -534,7 +536,7 @@ test("chat window: switch on TAB", async () => {
     pyEnv["discuss.channel"].create([{ name: "channel1" }, { name: "channel2" }]);
     patchUiSize({ width: 1920 });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     expect(
         store.chatHub.WINDOW_GAP * 2 + store.chatHub.WINDOW * 2 + store.chatHub.WINDOW_INBETWEEN
     ).toBeLessThan(1920, {
@@ -573,7 +575,7 @@ test("chat window: TAB cycle with 3 open chat windows", async () => {
     patchUiSize({ width: 1920 });
     setupChatHub({ opened: channelIds.reverse() });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     expect(
         store.chatHub.WINDOW_GAP * 3 + store.chatHub.WINDOW * 3 + store.chatHub.WINDOW_INBETWEEN * 2
     ).toBeLessThan(1920, {

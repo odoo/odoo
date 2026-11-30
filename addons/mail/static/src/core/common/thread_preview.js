@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { MessageSeenIndicator } from "@mail/discuss/core/common/message_seen_indicator";
 import { useHover } from "@mail/utils/common/hooks";
 
@@ -15,7 +16,6 @@ import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { reverseForRTL } from "@web/core/position/utils";
-import { useService } from "@web/core/utils/hooks";
 
 export class ThreadPreview extends Component {
     static components = { MessageSeenIndicator };
@@ -23,7 +23,7 @@ export class ThreadPreview extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             channel: types.instanceOf(this.store["discuss.channel"]),
             className: types.string().optional(""),

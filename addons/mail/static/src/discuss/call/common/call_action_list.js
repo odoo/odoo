@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     Component,
     computed,
@@ -12,7 +13,6 @@ import {
 
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { useCallActions } from "@mail/discuss/call/common/call_actions";
 import { usePopover } from "@web/core/popover/popover_hook";
 import {
@@ -291,7 +291,8 @@ export class CallActionList extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.props = useProps({
             channel: types.instanceOf(this.store["discuss.channel"]),
             className: types.string().optional(),
@@ -300,7 +301,6 @@ export class CallActionList extends Component {
             extraMoreActionGroups: types.array().optional(),
             pipExtraActions: types.array().optional(),
         });
-        this.rtc = useService("discuss.rtc");
         this.ui = usePlugin(UIPlugin);
         this.callActions = useCallActions(this.callActionsParams);
         this.fullscreenHintPopover = usePopover(FullscreenHint, {

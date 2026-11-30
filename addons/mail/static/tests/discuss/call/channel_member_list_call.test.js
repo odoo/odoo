@@ -5,6 +5,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, test, waitFor } from "@odoo/hoot";
 
 import { Command, contains, getService, serverState } from "@web/../tests/web_test_helpers";
@@ -106,7 +107,7 @@ test("can see who is talking among call participants", async () => {
     await openDiscuss(channelId);
     await contains("[title='Join Call']:count(1)").click();
     // Talking indicator shows up while Alice is actually talking.
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store["discuss.channel.rtc.session"].get(aliceSessionId).isTalking = true;
     await waitFor(
         ".o-discuss-ChannelMember:has(:text('Alice')) .o-discuss-TalkingAudioBars:count(1)"
