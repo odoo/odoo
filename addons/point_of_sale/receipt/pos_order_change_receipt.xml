@@ -47,13 +47,13 @@
                             <t t-if="changes.get('groupedData') and len(changes['groupedData'])">
                                 <div t-foreach="changes['groupedData']" t-as="group">
                                     <div style="border-bottom: 2px dashed black;" class="mb-2 pb-1 text-bold mt-1 text-huge" t-out="group['name']" />
-                                    <div t-foreach="group['data']" t-as="line">
+                                    <div t-foreach="group['data']" t-as="line" t-att-class="line_index and not line['combo_parent_uuid'] and not len(line['combo_line_ids']) and group['data'][line_index - 1]['combo_parent_uuid'] and 'mt-3' or ''">
                                         <t t-call="point_of_sale.pos_order_change_receipt_line" />
                                     </div>
                                 </div>
                             </t>
                             <t t-else="">
-                                <div t-foreach="changes['data']" t-as="line">
+                                <div t-foreach="changes['data']" t-as="line" t-att-class="line_index and not line['combo_parent_uuid'] and not len(line['combo_line_ids']) and changes['data'][line_index - 1]['combo_parent_uuid'] and 'mt-3' or ''">
                                     <t t-call="point_of_sale.pos_order_change_receipt_line" />
                                 </div>
                             </t>
@@ -79,10 +79,12 @@
         </template>
 
         <template id="point_of_sale.pos_order_change_receipt_line">
-            <t t-if="line['combo_parent_uuid']" t-set="extraComboLineClass" t-value="'ps-5'"/>
+            <t t-if="line['combo_parent_uuid']" t-set="extraComboLineClass" t-value="'ps-5 ms-4'"/>
             <t t-else="" t-set="extraComboLineClass" t-value="''"/>
+            <t t-if="len(line['combo_line_ids'])" t-set="extraComboProductClass" t-value="'text-bold text-italic text-condensed'"/>
+            <t t-else="" t-set="extraComboProductClass" t-value="''"/>
             <div t-attf-class="orderline text-large {{extraComboLineClass}}">
-                <div class="text-huge">
+                <div t-attf-class="text-huge {{extraComboProductClass}}">
                     <span class="me-3 font-monospace" t-out="line['quantity']"/>
                     <span class="product-name text-break" t-out="line['basic_name']"/>
                 </div>
