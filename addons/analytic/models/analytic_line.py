@@ -17,7 +17,7 @@ class AnalyticPlanFieldsMixin(models.AbstractModel):
         'account.analytic.account',
         'Project Account',
         ondelete='restrict',
-        index=True,
+        index='btree_not_null',
         check_company=True,
     )
     # Magic column that represents all the plans at the same time, except for the compute
