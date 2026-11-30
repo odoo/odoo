@@ -234,17 +234,6 @@ class HrTimeRule(models.Model):
         help="If set, only the selected types will be considered by this rule.",
     )
 
-    threshold_work_entry_type_ids = fields.Many2many(
-        'hr.work.entry.type',
-        'hr_time_rule_threshold_work_entry_type_rel',
-        string="Counted Absences",
-        domain="[('id', 'in', country_work_entry_type_ids)]",
-        help="The scheduled hours of the absences of these types (time off, public holidays) count toward the "
-             "fixed threshold of the period without being reclassified, e.g. the paid leave for the French weekly "
-             "overtime (Cass. soc. 10/09/2025). Not used by the rules based on a schedule, whose expected hours "
-             "already leave out the absences.",
-    )
-
     work_entry_type_id = fields.Many2one(
         'hr.work.entry.type',
         string="Set Excess to",
@@ -540,10 +529,22 @@ class HrTimeRule(models.Model):
 
         return result
 
+    def _get_threshold_work_entry_types(self):
+        """Return the work entry types of the absences counted toward the fixed threshold of the rule.
+
+        The scheduled hours of these absences (time off, public holidays) count toward the threshold without
+        being reclassified, e.g. the paid leave for the French weekly overtime. None by default: a localisation
+        can extend it.
+
+        :rtype: hr.work.entry.type recordset
+        """
+        self.ensure_one()
+        return self.env['hr.work.entry.type']
+
     def _get_counted_absence_intervals(self, employees, start_dt, end_dt, work_intervals):
         """Return the scheduled time of the absences counted toward the threshold, per employee.
 
-        The time off of the types ``threshold_work_entry_type_ids`` (without the public holidays and
+        The time off of the types :meth:`_get_threshold_work_entry_types` (without the public holidays and
         the employee's leaves of other types they cover) and the public holidays of these types,
         restricted to the schedule of the employee.
         Nothing for the rules based on a schedule (``calendar_source``): their expected hours already
@@ -558,7 +559,7 @@ class HrTimeRule(models.Model):
         """
         self.ensure_one()
         result = defaultdict(Intervals)
-        types = self.sudo().threshold_work_entry_type_ids
+        types = self.sudo()._get_threshold_work_entry_types()
         if not types or self.calendar_source:
             return result
         version_periods_by_employee = employees.sudo()._get_version_periods(start_dt.date(), end_dt.date())

@@ -2,6 +2,7 @@
 
 import unittest
 from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
@@ -4531,6 +4532,10 @@ class TestTimeRulePipelineLeaves(TransactionCase):
         (rule_25 | rule_50).write({'active': True, 'employee_domain': '[]', 'country_id': False})
         rule_25.condition_work_entry_type_ids |= self.env.company._get_default_attendance_work_entry_type()
         monday = date(2026, 6, 8)
+        # Paid leave counted by the French rule (l10n_fr_hr_attendance)
+        self.startPatcher(patch.object(
+            self.registry['hr.time.rule'], '_get_threshold_work_entry_types',
+            lambda rule: legal_leave if rule == rule_25 else rule.env['hr.work.entry.type']))
 
         def overtime_hours():
             outputs = self.env['hr.attendance'].search([

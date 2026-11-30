@@ -54,7 +54,7 @@ class ResourceCalendarLeaves(models.Model):
 
     def _get_counted_absence_affected(self):
         """Return the past weeks of the employees whose time off of ``self`` is counted toward the
-        threshold of an active weekly rule (``threshold_work_entry_type_ids``).
+        threshold of an active weekly rule (``hr.time.rule._get_threshold_work_entry_types``).
 
         The attendances of a week are evaluated by the weekly rules once the week is over: a time
         off validated, refused or moved afterwards changes the hours counted for that week. Only
@@ -66,24 +66,26 @@ class ResourceCalendarLeaves(models.Model):
         :rtype: tuple
         """
         week_rules = self.env['hr.time.rule']
-        leaves = self.filtered(lambda l: l.resource_id and l.date_from and l.date_to and l.work_entry_type_id)
+        leaves = self.filtered(lambda leave: leave.resource_id and leave.date_from and leave.date_to and leave.work_entry_type_id)
         if not leaves:
             return [], week_rules
+        leave_types = leaves.sudo().work_entry_type_id
         week_rules = week_rules.sudo().search([
             ('active', '=', True),
             ('quantity_period', '=', 'week'),
-            ('threshold_work_entry_type_ids', 'in', leaves.sudo().work_entry_type_id.ids),
             '|', ('company_id', '=', False), ('company_id', 'in', self.env.companies.ids),
-        ])
+        ]).filtered(lambda rule: rule._get_threshold_work_entry_types() & leave_types)
         if not week_rules:
             return [], week_rules
-        counted_types = week_rules.threshold_work_entry_type_ids
+        counted_types = self.env['hr.work.entry.type']
+        for rule in week_rules:
+            counted_types |= rule._get_threshold_work_entry_types()
         today = date.today()
         current_week_start = min(
             today - timedelta(days=(today.weekday() - int(rule.week_start or '0')) % 7)
             for rule in week_rules
         )
-        leaves = leaves.filtered(lambda l: l.sudo().work_entry_type_id & counted_types)
+        leaves = leaves.filtered(lambda leave: leave.sudo().work_entry_type_id & counted_types)
         employees = self.env['hr.employee'].sudo().search([('resource_id', 'in', leaves.resource_id.ids)])
         employee_by_resource = {employee.resource_id: employee for employee in employees}
         affected = []
