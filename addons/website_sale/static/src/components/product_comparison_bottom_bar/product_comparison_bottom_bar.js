@@ -1,7 +1,7 @@
 import { Component, onWillStart, proxy } from '@odoo/owl';
 import { rpc } from '@web/core/network/rpc';
 import { useBus } from '@web/core/utils/hooks';
-import comparisonUtils from '@website_sale/js/comparison_utils';
+import comparisonUtils from '@website_sale/comparison_utils';
 import { ProductRow } from '../product_row/product_row';
 
 export class ProductComparisonBottomBar extends Component {

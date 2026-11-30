@@ -2,7 +2,7 @@ import { registry } from '@web/core/registry';
 import { ListRenderer } from '@web/views/list/list_renderer';
 import { DashboardListController } from '@sale/views/list/dashboard_list/list_view';
 import { saleListView } from '@sale/views/list/sale_onboarding_list/list_view';
-import { WebsiteSaleDashboard } from '../../js/dashboard/dashboard';
+import { WebsiteSaleDashboard } from '../../../dashboard/dashboard';
 
 export class DashboardListRenderer extends ListRenderer {
     static template = 'website_sale.ListRenderer';

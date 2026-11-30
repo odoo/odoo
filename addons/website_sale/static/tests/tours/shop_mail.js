@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { redirect } from "@web/core/utils/urls";
-import * as tourUtils from "@website_sale/js/tours/tour_utils";
+import * as tourUtils from "@website_sale/tours/tour_utils";
 
 registry.category("web_tour.tours").add('website_sale.so_mail', {
     steps: () => [

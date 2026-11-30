@@ -14,8 +14,8 @@ import { registry } from '@web/core/registry';
 import { redirect } from '@web/core/utils/urls';
 import {
     CartNotificationContainer
-} from '@website_sale/js/cart_notification/cart_notification_container/cart_notification_container';
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+} from '@website_sale/components/cart_notification/cart_notification_container/cart_notification_container';
+import wSaleUtils from "@website_sale/website_sale_utils";
 
 const { DateTime } = luxon;
 const AUTOCLOSE_NOTIFICATION_DELAY = 4000;

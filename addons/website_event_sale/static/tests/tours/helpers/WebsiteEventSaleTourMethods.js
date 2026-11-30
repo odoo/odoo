@@ -1,4 +1,4 @@
-import * as wsTourUtils from '@website_sale/js/tours/tour_utils';
+import * as wsTourUtils from '@website_sale/tours/tour_utils';
 
 const closeModal = {
     content: "Close the ticket picking modal",

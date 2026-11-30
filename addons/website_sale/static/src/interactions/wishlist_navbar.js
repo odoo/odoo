@@ -1,7 +1,7 @@
 import { Interaction } from '@web/public/interaction';
 import { registry } from '@web/core/registry';
 import { rpc } from '@web/core/network/rpc';
-import wishlistUtils from '@website_sale/js/wishlist_utils';
+import wishlistUtils from '@website_sale/wishlist_utils';
 
 export class WishlistNavbar extends Interaction {
     static selector = '.o_wsale_my_wish';

@@ -1,6 +1,6 @@
 import { registry } from "@web/core/registry";
 import { patch } from "@web/core/utils/patch";
-import * as tourUtils from "@website_sale/js/tours/tour_utils";
+import * as tourUtils from "@website_sale/tours/tour_utils";
 
 /**
  * Patch tracking to avoid third party calls during tests.

@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import * as tourUtils from "@website_sale/js/tours/wishlist_tour_utils";
+import * as tourUtils from "@website_sale/tours/wishlist_tour_utils";
 
 registry.category("web_tour.tours").add('website_sale.wishlist_updates', {
     steps: () => [

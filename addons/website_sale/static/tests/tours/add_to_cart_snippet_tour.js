@@ -8,7 +8,7 @@ import {
     changeOptionInPopover,
     waitForEditMode,
 } from "@website/js/tours/tour_utils";
-import { assertCartContains } from '@website_sale/js/tours/tour_utils';
+import { assertCartContains } from '@website_sale/tours/tour_utils';
 
 
 function editAddToCartSnippet() {

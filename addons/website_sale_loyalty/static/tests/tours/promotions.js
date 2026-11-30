@@ -1,6 +1,6 @@
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
-import * as wsTourUtils from "@website_sale/js/tours/tour_utils";
+import * as wsTourUtils from "@website_sale/tours/tour_utils";
 import { submitCouponCode } from "@website_sale_loyalty/../tests/tours/tour_utils";
 
 registry.category("web_tour.tours").add('website_sale_loyalty.promotions', {
