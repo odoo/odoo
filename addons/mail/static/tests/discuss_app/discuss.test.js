@@ -1,6 +1,6 @@
 import { waitUntilSubscribe } from "@bus/../tests/bus_test_helpers";
 
-import { OutOfFocusService } from "@mail/core/common/out_of_focus_service";
+import { OutOfFocusService } from "@mail/core/common/out_of_focus_plugin";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
 import { DiscussApp } from "@mail/core/public_web/discuss_app/discuss_app_model";
 import {

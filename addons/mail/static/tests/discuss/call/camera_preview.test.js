@@ -1,6 +1,6 @@
 import { createVideoStream, defineMailModels, start } from "@mail/../tests/mail_test_helpers";
 import { CameraPreview } from "@mail/discuss/call/common/camera_preview";
-import { Rtc } from "@mail/discuss/call/common/rtc_service";
+import { Rtc } from "@mail/discuss/call/common/rtc_model";
 
 import { describe, expect, getFixture, test, waitFor, waitUntil } from "@odoo/hoot";
 
