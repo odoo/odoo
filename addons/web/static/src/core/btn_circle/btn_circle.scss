@@ -53,12 +53,7 @@
     &:focus-visible:before {
         @include gradient-bg(var(--btn-hover-bg));
         border-color: var(--btn-hover-border-color);
-
-        @if $enable-shadows {
-            box-shadow: var(--btn-box-shadow), var(--btn-focus-box-shadow);
-        } @else {
-            box-shadow: var(--btn-focus-box-shadow);
-        }
+        box-shadow: inherit;
     }
 
     &.active, &.show {
