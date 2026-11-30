@@ -98,10 +98,11 @@ test("should make qweb tag bold with one commit that only changes its style", as
     const historyCommits = editor.shared.history.getCommits();
     expect(historyCommits.length).toBe(2);
     const lastCommit = historyCommits.at(-1);
-    expect(lastCommit.data.mutations.length).toBe(1);
-    expect(lastCommit.data.mutations[0].type).toBe(EDITOR_MUTATION_TYPES.ATTRIBUTES);
-    expect(lastCommit.data.mutations[0].attributeName).toBe("style");
-    expect(lastCommit.data.mutations[0].value).toBe("font-weight: bolder;");
+    const mutations = lastCommit.data.mutations.flat();
+    expect(mutations.length).toBe(1);
+    expect(mutations[0].type).toBe(EDITOR_MUTATION_TYPES.ATTRIBUTES);
+    expect(mutations[0].attributeName).toBe("style");
+    expect(mutations[0].value).toBe("font-weight: bolder;");
 });
 
 test("should make dynamic field bold after selecting it with a single click", async () => {

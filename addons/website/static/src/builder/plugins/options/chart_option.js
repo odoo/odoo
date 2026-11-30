@@ -383,7 +383,7 @@ export class ChartOption extends BaseOptionComponent {
                 return;
             }
             editingElement.dataset.data = JSON.stringify(data);
-            this.dependencies.history.commit({ batchable: true });
+            this.dependencies.history.commit({ is_batchable: true });
         });
     }
 }
