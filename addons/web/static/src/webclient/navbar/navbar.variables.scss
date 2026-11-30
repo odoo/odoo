@@ -25,35 +25,3 @@ $o-navbar-badge-padding: 4px !default;
 $o-navbar-badge-bg: $o-success !default;
 $o-navbar-badge-color: inherit !default;
 $o-navbar-badge-text-shadow: 1px 1px 0 rgba($o-black, .3) !default;
-
-// = % PseudoClasses
-//
-// Regroup and expose rules shared across components
-// --------------------------------------------------------------------------
-%-main-navbar-entry-base {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: auto;
-    height: var(--Navbar-entry-height, calc(var(--o-navbar-height) - #{$o-navbar-padding-v} * 2));
-    border-radius: var(--NavBar-entry-borderRadius, #{$o-navbar-entry-border-radius});
-    user-select: none;
-    background-color: inherit;
-    font-size: $o-navbar-entry-font-size;
-
-    color: var(--NavBar-entry-color, #{$o-navbar-entry-color});
-
-    &:hover, &:focus, &.focus {
-        color: var(--NavBar-entry-color--hover, #{$o-navbar-entry-color--hover});
-    }
-}
-
-%-main-navbar-entry-spacing {
-    margin: var(--Navbar-entry-margin, 0);
-    margin-left: var(--NavBar-entry-margin-left, #{$o-navbar-entry-margin-h});
-    margin-right: var(--NavBar-entry-margin-right, #{$o-navbar-entry-margin-h});
-    padding: 0;
-    padding-left: var(--NavBar-entry-padding-left, #{$o-navbar-entry-padding-h});
-    padding-right: var(--NavBar-entry-padding-right, #{$o-navbar-entry-padding-h});
-    line-height: calc(var(--o-navbar-height) - #{$o-navbar-padding-v * 2});
-}

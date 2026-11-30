@@ -15,6 +15,49 @@
         min-width: min-content;
     }
 
+    /* = Entries, base and spacing */
+    /* -------------------------------------------------------------------------- */
+    .o_menu_toggle,
+    .o_nav_entry,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo),
+    .o_navbar_apps_menu .dropdown-toggle,
+    .o_menu_brand {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: auto;
+        height: var(--Navbar-entry-height, calc(var(--o-navbar-height) - var(--o-navbar-padding-v) * 2));
+        border-radius: var(--NavBar-entry-borderRadius, var(--o-navbar-entry-border-radius));
+        user-select: none;
+        background-color: inherit;
+        font-size: var(--o-navbar-entry-font-size);
+
+        color: var(--NavBar-entry-color, var(--o-navbar-entry-color));
+    }
+
+    .o_menu_toggle:hover, .o_menu_toggle:focus, .o_menu_toggle.focus,
+    .o_nav_entry:hover, .o_nav_entry:focus, .o_nav_entry.focus,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo):hover,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo):focus,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo).focus,
+    .o_navbar_apps_menu .dropdown-toggle:hover, .o_navbar_apps_menu .dropdown-toggle:focus, .o_navbar_apps_menu .dropdown-toggle.focus,
+    .o_menu_brand:hover, .o_menu_brand:focus, .o_menu_brand.focus {
+        color: var(--NavBar-entry-color--hover, var(--o-navbar-entry-color--hover));
+    }
+
+    .o_menu_toggle,
+    .o_nav_entry,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo),
+    .o_menu_brand {
+        margin: var(--Navbar-entry-margin, 0);
+        margin-left: var(--NavBar-entry-margin-left, var(--o-navbar-entry-margin-h));
+        margin-right: var(--NavBar-entry-margin-right, var(--o-navbar-entry-margin-h));
+        padding: 0;
+        padding-left: var(--NavBar-entry-padding-left, var(--o-navbar-entry-padding-h));
+        padding-right: var(--NavBar-entry-padding-right, var(--o-navbar-entry-padding-h));
+        line-height: calc(var(--o-navbar-height) - var(--o-navbar-padding-v) * 2);
+    }
+
     /* = Reset browsers defaults */
     /* -------------------------------------------------------------------------- */
     > ul {
@@ -30,8 +73,6 @@
         --NavBar-entry-padding-left: var(--o-horizontal-padding);
         --NavBar-entry-padding-right: calc(var(--o-horizontal-padding) * .5);
 
-        @extend %-main-navbar-entry-base;
-        @extend %-main-navbar-entry-spacing;
         color: var(--NavBar-entry-color, var(--o-navbar-entry-color));
 
         rect, g {
@@ -151,8 +192,6 @@
     }
 
     .o_nav_entry, .dropdown-toggle:not(.o_dropdown_toggle_custo) {
-        @extend %-main-navbar-entry-base;
-        @extend %-main-navbar-entry-spacing;
         border-color: transparent;
     }
 
@@ -206,13 +245,10 @@
     .o_navbar_apps_menu .dropdown-toggle {
         --NavBar-entry-padding-left: var(--o-horizontal-padding);
 
-        @extend %-main-navbar-entry-base;
         font-size: var(--o-navbar-brand-font-size);
     }
 
     .o_menu_brand {
-        @extend %-main-navbar-entry-base;
-        @extend %-main-navbar-entry-spacing;
         padding-left: 0;
         font-size: var(--o-navbar-brand-font-size);
 
