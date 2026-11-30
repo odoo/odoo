@@ -1246,6 +1246,7 @@ class PurchaseOrder(models.Model):
             'is_purchase_document': True,
             'search_default_sold_by_vendor_id': self.partner_id.id,
             'partner_id': self.partner_id.id,
+            'display_stock': True,
         }
 
     def _get_catalog_currency(self):
