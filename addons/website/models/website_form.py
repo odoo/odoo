@@ -115,7 +115,8 @@ class IrModel(models.Model):
                         # (e.g. res.partner and mailing.contact), In that case
                         # property definitions must be taken from properties.base.definition,
                         # which stores property definitions for models without a parent.
-                        properties_definitions = self.env['properties.base.definition'] \
+                        self.env[model_name].check_access('read')
+                        properties_definitions = self.env['properties.base.definition'].sudo() \
                             ._get_definition_for_property_field(model_name, field) \
                             .properties_definition
                     for property_definition in properties_definitions:
