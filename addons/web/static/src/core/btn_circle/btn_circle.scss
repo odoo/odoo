@@ -42,7 +42,8 @@
         /* Apply button rules to the pseudoelement itself */
         background: var(--btn-bg);
         border: var(--btn-border-width) solid var(--btn-border-color);
-        @include transition($btn-transition);
+        /* The states copy what Bootstrap gives the button, with or without its shadows */
+        transition: inherit;
     }
 
     &:hover:before {
@@ -51,7 +52,8 @@
     }
 
     &:focus-visible:before {
-        @include gradient-bg(var(--btn-hover-bg));
+        background-color: var(--btn-hover-bg);
+        background-image: var(--o-bs-btn-gradient-off, var(--gradient));
         border-color: var(--btn-hover-border-color);
         box-shadow: inherit;
     }
@@ -59,17 +61,9 @@
     &.active, &.show {
         &:before {
             background-color: var(--btn-active-bg);
-            background-image: if($enable-gradients, none, null);
+            background-image: none;
             border-color: var(--btn-active-border-color);
-            @include box-shadow(var(--btn-active-shadow));
-        }
-
-        &:focus-visible:before {
-            @if $enable-shadows {
-                box-shadow: var(--btn-active-shadow), var(--btn-focus-box-shadow);
-            } @else {
-                box-shadow: var(--btn-focus-box-shadow);
-            }
+            box-shadow: inherit;
         }
     }
 
@@ -78,9 +72,9 @@
 
         &:before {
             background-color: var(--btn-disabled-bg);
-            background-image: if($enable-gradients, none, null);
+            background-image: none;
             border-color: var(--btn-disabled-border-color);
-            @include box-shadow(none);
+            box-shadow: inherit;
         }
     }
 }
