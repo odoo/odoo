@@ -445,6 +445,10 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
 
             self.assertEqual(invoice.l10n_id_kode_transaksi, expected)
 
+        invoice.l10n_id_kode_transaksi = '05'
+        invoice.invoice_line_ids.tax_ids = self.zero_tax
+        self.assertEqual(invoice.l10n_id_kode_transaksi, '05', "manual code is kept")
+
     def test_efaktur_xml_other_tax_base_per_tax_group(self):
         """ Test that OtherTaxBase is reduced to 11/12 of the tax base for non-luxury goods """
 

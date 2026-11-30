@@ -169,10 +169,14 @@ class AccountMove(models.Model):
         compute="_compute_kode_transaksi",
         store=True,
     )
+    l10n_id_kode_transaksi_manual = fields.Boolean(copy=False)
 
     @api.depends('partner_id', 'fiscal_position_id', 'invoice_line_ids.tax_ids', 'l10n_id_coretax_efaktur_available')
     def _compute_kode_transaksi(self):
         for move in self:
+            if move.l10n_id_kode_transaksi_manual:
+                continue
+
             if not move.l10n_id_coretax_efaktur_available:
                 move.l10n_id_kode_transaksi = False
                 continue
@@ -214,6 +218,34 @@ class AccountMove(models.Model):
                 and move.move_type == 'out_invoice'
                 and move.invoice_line_ids.tax_ids
             )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        provided_codes = [vals.pop('l10n_id_kode_transaksi', False) for vals in vals_list]
+        moves = super().create(vals_list)
+        for move, code in zip(moves, provided_codes):
+            if code and move.l10n_id_kode_transaksi != code:
+                move.with_context(skip_l10n_id_kode_transaksi_manual=True).write({
+                    'l10n_id_kode_transaksi': code,
+                    'l10n_id_kode_transaksi_manual': True,
+                })
+
+        return moves
+
+    def write(self, vals):
+        if 'l10n_id_kode_transaksi' not in vals or self.env.context.get('skip_l10n_id_kode_transaksi_manual'):
+            return super().write(vals)
+
+        code = vals.pop('l10n_id_kode_transaksi')
+        res = super().write(vals)
+        moves_to_flag = self.filtered(lambda move: move.l10n_id_kode_transaksi != code)
+        if moves_to_flag:
+            moves_to_flag.with_context(skip_l10n_id_kode_transaksi_manual=True).write({
+                'l10n_id_kode_transaksi': code,
+                'l10n_id_kode_transaksi_manual': True,
+            })
+
+        return res
 
     # Interactions that is triggered when choosing kode 07 or 08
     # as they require additional information
