@@ -143,6 +143,7 @@ export const listRendererProps = {
     list: t.any(),
     archInfo: t.any(),
     openRecord: t.any(),
+    canOpenRecords: t.boolean().optional(),
     onAdd: t.any().optional(),
     cycleOnTab: t.any().optional(true),
     allowSelectors: t.any().optional(false),
@@ -252,6 +253,7 @@ export class ListRenderer extends Component {
             this.columns = this.getActiveColumns();
             this.withHandleColumn = this.columns.some((col) => col.widget === "handle");
             this.aggregates = this.computeAggregates();
+            this.hasSelectedRecords = this.props.list.selection.length > 0;
         });
         this.multiCurrencyPopover = usePopover(MultiCurrencyPopover, {
             position: "right",
@@ -556,6 +558,10 @@ export class ListRenderer extends Component {
                 this.isRecordReadonly(record) ||
                 (column.widget === "handle" && !this.canResequenceRows),
         };
+    }
+
+    get canOpenRecords() {
+        return !this.props.archInfo.noOpen && !!this.props.canOpenRecords;
     }
 
     get activeActions() {
@@ -1248,20 +1254,46 @@ export class ListRenderer extends Component {
     }
 
     /**
-     * Where a click edits the cell, the cursor tells whether it can be edited,
-     * as clicking a readonly cell does nothing (see onCellClicked). Elsewhere,
-     * a click opens the record.
+     * What a click on a cell of the record does: "select" or "edit" the
+     * record, "leave" the edition of another row, "open" the record, or
+     * nothing.
+     *
+     * @param {RelationalRecord} record
+     * @param {boolean} hasSelection
+     * @returns {"select"|"edit"|"leave"|"open"|"none"}
+     */
+    getCellClickAction(record, hasSelection) {
+        const multiEdit = this.props.list.model.multiEdit;
+        if (hasSelection && this.canSelectRecord && (!multiEdit || !record.selected)) {
+            return "select";
+        }
+        if ((multiEdit && record.selected) || (this.isInlineEditable(record) && !hasSelection)) {
+            return "edit";
+        }
+        if (this.editedRecord() && this.editedRecord() !== record) {
+            return "leave";
+        }
+        return this.props.archInfo.noOpen ? "none" : "open";
+    }
+
+    /**
+     * The cursor tells what a click does (see getCellClickAction): where it
+     * edits the cell it tells whether the cell can be edited (a readonly
+     * cell does nothing).
      *
      * @param {Column} column
      * @param {RelationalRecord} record
      */
     getCellCursorClass(column, record) {
-        const clickEdits =
-            this.isRecordAvailable(record) && (record.selected || this.isInlineEditable(record));
-        if (!clickEdits) {
+        const action = this.getCellClickAction(record, this.hasSelectedRecords);
+        const available = this.isRecordAvailable(record);
+        if (available && action === "select") {
             return "cursor-pointer";
         }
-        return this.isCellReadonly(column, record) ? "cursor-default" : "o_cursor_text";
+        if (available && action === "edit") {
+            return this.isCellReadonly(column, record) ? "cursor-default" : "o_cursor_text";
+        }
+        return this.canOpenRecords ? "cursor-pointer" : "cursor-default";
     }
 
     /**
@@ -1638,16 +1670,13 @@ export class ListRenderer extends Component {
             return;
         }
 
-        const multiEdit = this.props.list.model.multiEdit;
         const hasSelection = !!this.props.list.selection.length;
+        const action = this.getCellClickAction(record, hasSelection);
         const clickedSubFieldName = ev.target.closest("[data-field-name]")?.dataset.fieldName;
         const isCurrentCellReadonly = column && this.isCellReadonly(column, record);
-        if (hasSelection && this.canSelectRecord && (!multiEdit || !record.selected)) {
+        if (action === "select") {
             this.toggleRecordSelection(record);
-        } else if (
-            (multiEdit && record.selected) ||
-            (this.isInlineEditable(record) && !hasSelection)
-        ) {
+        } else if (action === "edit") {
             if (record.isInEdition && this.editedRecord() === record) {
                 const cell = this.tableRef().querySelector(
                     `.o_selected_row td[name='${column.name}']`
@@ -1685,9 +1714,9 @@ export class ListRenderer extends Component {
                     }
                 }
             }
-        } else if (this.editedRecord() && this.editedRecord() !== record) {
+        } else if (action === "leave") {
             this.props.list.leaveEditMode();
-        } else if (!this.props.archInfo.noOpen) {
+        } else if (action === "open") {
             this.props.openRecord(record, { newWindow });
         }
     }
