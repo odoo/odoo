@@ -1270,7 +1270,7 @@ actual arch.
                 view_by_id[id_or_xmlid] = info['error']
         return view_by_id
 
-    @api.ormcache(cache='templates')
+    @api.ormcache(cache='templates.unshare')
     def _clear_preload_views_cache_if_needed(self):
         """ Invalidate the local cache when the orm cache is cleared
         """
