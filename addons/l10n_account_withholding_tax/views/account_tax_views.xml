@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="account.view_tax_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/group//group[last()]" position="inside">
-                <field name="is_withholding_tax" invisible="type_tax_use not in ['sale', 'purchase']"/>
+                <field name="is_withholding_tax" invisible="amount_type in ('group', 'division') or (type_tax_use == 'none' and id and not parent_tax_ids)"/>
             </xpath>
             <field name="hide_tax_exigibility" position="after">
                 <field name="withholding_sequence_id" context="{'default_name': name}" invisible="type_tax_use == 'sale' or not is_withholding_tax"/>

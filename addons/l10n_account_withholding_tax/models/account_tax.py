@@ -21,6 +21,14 @@ class AccountTax(models.Model):
         copy=False,
         check_company=True,
     )
+    parent_tax_ids = fields.Many2many(
+        string='Parent Taxes',
+        comodel_name='account.tax',
+        relation='account_tax_filiation_rel',
+        column1='child_tax',
+        column2='parent_tax',
+        copy=False,
+    )
 
     # ----------------------------
     # Onchange, Constraint methods
@@ -40,6 +48,12 @@ class AccountTax(models.Model):
     def _onchange_amount(self):
         """ Reset the is_withholding_tax field when the amount is set to positive; as the field will be hidden. """
         if self.amount > 0:
+            self.is_withholding_tax = False
+
+    @api.onchange('amount_type', 'type_tax_use')
+    def _onchange_withholding_visibility(self):
+        """ Reset the is_withholding_tax field when it gets hidden. """
+        if self.amount_type in ('group', 'division') or (self.type_tax_use == 'none' and self._origin.id and not self.parent_tax_ids):
             self.is_withholding_tax = False
 
     @api.constrains('amount_type', 'is_withholding_tax')

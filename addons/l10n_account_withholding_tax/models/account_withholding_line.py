@@ -49,7 +49,7 @@ class AccountWithholdingLine(models.AbstractModel):
         check_company=True,
         required=True,
         index=True,
-        ui_domain="[('type_tax_use', '=', type_tax_use), ('is_withholding_tax', '=', True)]",
+        ui_domain="[('is_withholding_tax', '=', True), '|', ('type_tax_use', '=', type_tax_use), ('parent_tax_ids.type_tax_use', '=', type_tax_use)]",
     )
     withholding_sequence_id = fields.Many2one(related='tax_id.withholding_sequence_id')
     source_base_amount_currency = fields.Monetary(currency_field='source_currency_id')
@@ -428,10 +428,16 @@ class AccountWithholdingLine(models.AbstractModel):
 
     @api.model
     def _get_withholding_tax_domain(self, company, payment_type):
-        """ Construct and return a domain that will filter withholding taxes available for this company and payment type. """
+        """ Construct and return a domain that will filter withholding taxes available for this company and payment type.
+        Withholding taxes of type 'none' are included when they are a component of a group tax of the matching type.
+        """
         filter_domain = models.check_company_domain_parent_of(self, company)
         payment_type = 'purchase' if payment_type == 'outbound' else 'sale'
-        return Domain.AND([filter_domain, Domain('type_tax_use', '=', payment_type), Domain('is_withholding_tax', '=', True)])
+        return Domain.AND([
+            filter_domain,
+            Domain('is_withholding_tax', '=', True),
+            Domain('type_tax_use', '=', payment_type) | Domain('parent_tax_ids.type_tax_use', '=', payment_type),
+        ])
 
     def _need_update_withholding_lines_placeholder(self):
         """ Determines if the lines' placeholders needs update or not. """

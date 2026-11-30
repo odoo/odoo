@@ -864,6 +864,80 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
         })
         self.assertFalse(payment.display_withholding)
 
+        # A withholding tax of type 'none' is only available as a component of a group matching the payment type.
+        wth_tax = self.percent_tax(-1, type_tax_use='none', is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        payment_vals = {'amount': 50.0, 'payment_type': 'inbound', 'partner_type': 'customer'}
+        self.assertFalse(self.env['account.payment'].create(payment_vals).display_withholding)
+        self.group_of_taxes(wth_tax, type_tax_use='sale')
+        self.assertTrue(self.env['account.payment'].create(payment_vals).display_withholding)
+        self.assertFalse(self.env['account.payment'].create({**payment_vals, 'payment_type': 'outbound', 'partner_type': 'supplier'}).display_withholding)
+
+    def test_withholding_tax_in_group(self):
+        """ The withholding lines of a tax of type 'none' used in a group should take the type of the group. """
+        wth_tax = self.percent_tax(-1, type_tax_use='none', is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        group_tax = self.group_of_taxes(wth_tax + self.percent_tax(15), type_tax_use='sale')
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 1000.0,
+                'tax_ids': [Command.set(group_tax.ids)],
+            })],
+        })
+        invoice.action_post()
+
+        payment_register = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=invoice.ids)\
+            .create({})
+        self.assertRecordValues(payment_register.withholding_line_ids, [{'tax_id': wth_tax.id, 'type_tax_use': 'sale'}])
+
+        payment = payment_register._create_payments()
+        self.assertRecordValues(payment.withholding_line_ids, [{'tax_id': wth_tax.id, 'type_tax_use': 'sale'}])
+        self.assertRecordValues(payment.move_id.line_ids, [
+            # Liquidity line:
+            {'balance': 1140.0},
+            # Receivable line:
+            {'balance': -1150.0},
+            # withholding line:
+            {'balance': 10.0},
+            # base lines:
+            {'balance': 1000.0},
+            {'balance': -1000.0},
+        ])
+
+    def test_withholding_visibility_reset(self):
+        """ Hiding the withholding option on a tax should reset it. """
+        for amount_type in ('group', 'division'):
+            with Form(self.env['account.tax']) as tax_form:
+                tax_form.name = f'Withholding {amount_type}'
+                tax_form.amount = 1.0
+                tax_form.is_withholding_tax = True
+                tax_form.amount_type = amount_type
+                self.assertFalse(tax_form.is_withholding_tax)
+
+        # A draft tax of type 'none' keeps the withholding option, as it may be created from a group.
+        with Form(self.env['account.tax']) as tax_form:
+            tax_form.name = 'Withholding none draft'
+            tax_form.amount = 1.0
+            tax_form.is_withholding_tax = True
+            tax_form.type_tax_use = 'none'
+            self.assertTrue(tax_form.is_withholding_tax)
+
+        # A saved standalone tax of type 'none' cannot be a withholding tax.
+        standalone_tax = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        with Form(standalone_tax) as tax_form:
+            tax_form.type_tax_use = 'none'
+            self.assertFalse(tax_form.is_withholding_tax)
+
+        # A child tax of type 'none' can be a withholding tax.
+        wth_tax = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
+        group = self.group_of_taxes(wth_tax, type_tax_use='sale')
+        self.assertEqual(wth_tax.parent_tax_ids, group)
+        with Form(wth_tax) as tax_form:
+            tax_form.type_tax_use = 'none'
+            self.assertTrue(tax_form.is_withholding_tax)
+
     def test_withholding_line_base_amount(self):
         """ Test that a withholding line base amount cannot be less than or equal to 0 """
         self.product_a.taxes_id = self.percent_tax(-1, is_withholding_tax=True, withholding_sequence_id=self.withholding_sequence.id)
