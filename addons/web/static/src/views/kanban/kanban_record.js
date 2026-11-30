@@ -43,6 +43,7 @@ export const kanbanRecordProps = {
     archInfo: t.any(),
     archiveRecord: t.function().optional(),
     canOpenRecords: t.any().optional(),
+    openable: t.any().optional(),
     canResequence: t.any().optional(),
     cardColorField: t.any().optional(),
     colors: t.any().optional(COLORS),
@@ -50,6 +51,7 @@ export const kanbanRecordProps = {
     deleteRecord: t.function().optional(() => () => {}),
     forceGlobalClick: t.any().optional(),
     getSelection: t.function().optional(() => () => []),
+    hasSelection: t.any().optional(),
     groupByField: t.any().optional(),
     openAction: t.any().optional(),
     openRecord: t.function().optional(() => () => {}),
@@ -118,16 +120,20 @@ export class KanbanRecord extends CardRenderer {
         }
     }
 
+    get isOpenable() {
+        return !!this.props.openable;
+    }
+
     getCardClasses() {
         const classes = super.getCardClasses().split(" ");
 
         classes.push("o_kanban_record", "o_sample_data_disabled");
 
         const {
-            canOpenRecords,
             canResequence,
             cardColorField,
             forceGlobalClick,
+            hasSelection,
             openAction,
             record,
             progressBarState,
@@ -135,7 +141,7 @@ export class KanbanRecord extends CardRenderer {
         if (canResequence) {
             classes.push("o_draggable");
         }
-        if (forceGlobalClick || openAction || canOpenRecords) {
+        if (forceGlobalClick || openAction || this.isOpenable || hasSelection) {
             classes.push("cursor-pointer");
         }
         if (progressBarState) {

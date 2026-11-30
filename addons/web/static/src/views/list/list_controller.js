@@ -398,6 +398,12 @@ export class ListController extends Component {
         }
     }
 
+    get canOpenRecords() {
+        return (
+            this.props.canOpenRecords || !!(this.props.allowOpenAction && this.archInfo.openAction)
+        );
+    }
+
     async openRecord(record, { force, newWindow } = { force: false }) {
         const dirty = await record.isDirty();
         if (dirty) {

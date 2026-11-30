@@ -829,6 +829,7 @@ export class ActionPlugin extends Plugin {
             resModel: action.res_model,
             type: view.type,
             selectRecord: openFormView,
+            canOpenRecords: target !== "new" && views.some((v) => v.type === "form"),
             createRecord: (newWindow) => openFormView(false, { newWindow }),
         });
         if (view.type === "form") {

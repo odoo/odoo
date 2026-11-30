@@ -156,6 +156,7 @@ test("image url fields in kanban don't stop opening record", async () => {
     await mountView({
         type: "kanban",
         resModel: "partner",
+        canOpenRecords: true,
         arch: /* xml */ `
             <kanban>
                 <templates>

@@ -871,6 +871,7 @@ test("domain field in kanban view", async function () {
                     </t>
                 </templates>
             </kanban>`,
+        canOpenRecords: true,
         selectRecord: (resId) => {
             expect.step(`open record ${resId}`);
         },
