@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- reporting -> pivot custom -->
+    <record id="account_payment_promise_action_report" model="ir.actions.act_window">
+        <field name="name">Promise Analysis</field>
+        <field name="res_model">account.payment.promise</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+
+    <record id="account_payment_promise_view_pivot" model="ir.ui.view">
+        <field name="name">account.payment.promise.pivot</field>
+        <field name="model">account.payment.promise</field>
+        <field name="arch" type="xml">
+            <pivot string="Promise Analysis">
+                <field name="date_promised" type="row" interval="month"/>
+                <field name="state" type="col"/>
+                <field name="collector_id" type="row"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- list view for reporting -> customer reliability -->
+    <record id="action_customer_promise_reliability" model="ir.actions.act_window">
+        <field name="name">Customer Reliability</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('promise_count', '>', 0)]</field>
+    </record>
+
+    <record id="res_partner_view_promise_reliability_list" model="ir.ui.view">
+        <field name="name">res.partner.promise.reliability.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Customer Reliability">
+                <field name="name"/>
+                <field name="promise_count"/>
+                <field name="promise_reliability"/>
+                <field name="last_broken_date_of_promise"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- promise list + form -->
+    <record id="account_payment_promise_action" model="ir.actions.act_window">
+        <field name="name">Customer Promises</field>
+        <field name="res_model">account.payment.promise</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_account_payment_promise_list" model="ir.ui.view">
+        <field name="name">account.payment.promise.list</field>
+        <field name="model">account.payment.promise</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="collector_id" />
+                <field name="invoice_ids" widget="many2many_tags"/>
+                <field name="date_promised" />
+                <field name="promise_method" />
+                <field name="amount" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_account_payment_promise_form" model="ir.ui.view">
+        <field name="name">account.payment.promise.form</field>
+        <field name="model">account.payment.promise</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="open,partially_kept,kept,broken,cancelled" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id" />
+                            <field name="collector_id" />
+                        </group>
+                        <group>
+                            <field name="amount" />
+                            <field name="date_promised" />
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="promise_method"/>
+                            <field name="grace_period"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="currency_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="invoice_ids" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

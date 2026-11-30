@@ -8,6 +8,16 @@
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="%(action_account_payment_promise_wizard_customer)d" type="action" string="Promises" class="oe_stat_button" />
             </xpath>
+
+            <xpath expr="//page[@name='internal_notes']" position="after">
+                <page name="Promise Stats">
+                    <group>
+                        <field name="promise_reliability" widget="percentage"/>
+                        <field name="promise_count" />
+                        <field name="last_broken_date_of_promise" />
+                    </group>
+                </page>
+            </xpath>
         </field>
     </record>
 </odoo>

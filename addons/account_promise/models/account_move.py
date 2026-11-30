@@ -1,8 +1,41 @@
-from odoo import models
+from odoo import api, models, fields
 
 
 class AccountMove(models.Model):
     _inherit = "account.move"
+
+    payment_promise_ids = fields.Many2many(
+        "account.payment.promise",
+        relation="account_payment_promise_invoice_rel",
+        column1="invoice_id",
+        column2="promise_id",
+    )
+
+    has_open_promise = fields.Boolean(
+        compute="_compute_has_open_promise",
+    )
+
+    promise_amount = fields.Monetary(
+        compute="_compute_has_open_promise",
+        currency_field="currency_id",
+    )
+
+    promise_date = fields.Date(
+        compute="_compute_has_open_promise",
+    )
+
+    @api.depends(
+        "payment_promise_ids.state",
+        "payment_promise_ids.amount",
+        "payment_promise_ids.date_promised",
+    )
+    def _compute_has_open_promise(self):
+        for move in self:
+            promise = move.payment_promise_ids.filtered(lambda p: p.state == "open")[:1]
+
+            move.has_open_promise = bool(promise)
+            move.promise_amount = promise.amount
+            move.promise_date = promise.date_promised
 
     def button_cancel(self):
         result = super().button_cancel()
