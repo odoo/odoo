@@ -428,10 +428,22 @@ class AccountWithholdingLine(models.AbstractModel):
 
     @api.model
     def _get_withholding_tax_domain(self, company, payment_type):
-        """ Construct and return a domain that will filter withholding taxes available for this company and payment type. """
+        """ Construct and return a domain that will filter withholding taxes available for this company and payment type.
+        Withholding taxes of type 'none' are included when they are a component of a group tax of the matching type.
+        """
         filter_domain = models.check_company_domain_parent_of(self, company)
         payment_type = 'purchase' if payment_type == 'outbound' else 'sale'
-        return Domain.AND([filter_domain, Domain('type_tax_use', '=', payment_type), Domain('is_withholding_tax', '=', True)])
+        parent_group_domain = Domain.AND([
+            filter_domain,
+            Domain('amount_type', '=', 'group'),
+            Domain('type_tax_use', '=', payment_type),
+        ])
+        return Domain.AND([
+            filter_domain,
+            Domain('is_withholding_tax', '=', True),
+            Domain('type_tax_use', '=', payment_type)
+            | (Domain('type_tax_use', '=', 'none') & Domain('parent_tax_ids', 'any', parent_group_domain)),
+        ])
 
     def _need_update_withholding_lines_placeholder(self):
         """ Determines if the lines' placeholders needs update or not. """
