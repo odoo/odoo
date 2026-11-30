@@ -6,7 +6,7 @@ import {
     ROUTES,
     useStore,
 } from '@website/client_actions/configurator/configurator';
-import { usePagePreviews } from '@website_sale/js/client_actions/configurator/pagePreview';
+import { usePagePreviews } from '@website_sale/client_actions/configurator/pagePreview';
 
 export class ProductPageSelectionScreen extends ApplyConfiguratorScreen {
     static template = 'website_sale.Configurator.ProductPageSelectionScreen';

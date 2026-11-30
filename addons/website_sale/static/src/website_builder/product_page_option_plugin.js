@@ -8,7 +8,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 import { generateImageVariants } from "@web/core/utils/image_library";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+import wSaleUtils from "@website_sale/website_sale_utils";
 import { getDataURLFromFile } from "@web/core/utils/urls";
 
 export class ProductPageOptionPlugin extends Plugin {

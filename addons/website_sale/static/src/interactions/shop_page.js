@@ -4,7 +4,7 @@ import { hasTouch, isBrowserFirefox } from '@web/core/browser/feature_detection'
 import { redirect } from '@web/core/utils/urls';
 import { setElementContent } from "@web/core/utils/html";
 import { _t } from "@web/core/l10n/translation";
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+import wSaleUtils from "@website_sale/website_sale_utils";
 
 export class ShopPage extends Interaction {
     static selector = '.o_wsale_products_page';

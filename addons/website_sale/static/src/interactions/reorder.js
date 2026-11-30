@@ -3,7 +3,7 @@ import { rpc } from '@web/core/network/rpc';
 import { registry } from '@web/core/registry';
 import { redirect } from '@web/core/utils/urls';
 import { Interaction } from '@web/public/interaction';
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+import wSaleUtils from "@website_sale/website_sale_utils";
 
 export class SaleOrderPortalReorder extends Interaction {
     static selector = '#sale_order_sidebar_button';

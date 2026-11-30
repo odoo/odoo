@@ -1,6 +1,6 @@
 import { Interaction } from '@web/public/interaction';
 import { registry } from '@web/core/registry';
-import comparisonUtils from '@website_sale/js/comparison_utils';
+import comparisonUtils from '@website_sale/comparison_utils';
 import { redirect } from '@web/core/utils/urls';
 
 export class ComparisonPage extends Interaction {
