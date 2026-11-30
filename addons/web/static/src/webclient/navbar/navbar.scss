@@ -2,8 +2,6 @@
 /* = Main Navbar */
 /* ============================================================================ */
 .o_main_navbar {
-    @include print-variable(o-navbar-height, $o-navbar-height);
-
     display: flex;
     height: var(--o-navbar-height);
     padding-top: var(--o-navbar-padding-v);
@@ -79,21 +77,21 @@
             transform-origin: 0 50%;
         }
 
-        /* Define a local mixin to handle the toggle state */
-        /* -------------------------------------------------------------------- */
-        @mixin o_main_navbar_toggler_toggled() {
+        &.o_menu_toggle_back {
+            transform: translateX(25%) rotateY(-180deg);
+
             rect {
                 width: 6px;
                 height: 3px;
 
                 &:first-child {
-                    transform: translate(12%,0) #{"/* rtl:translate(-6%, 0) */"};
+                    transform: translate(12%, 0) /* rtl:translate(-6%, 0) */;
                     rx: 100%;
                 }
             }
 
             #o_menu_toggle_row_0 {
-                transform:  scale3d(.5, 1, 1) translate(0, 45%) skewY(-22deg) #{"/* rtl:scale3d(.5, 1, 1) translate(0, 41%) skewY(22deg) */"};
+                transform: scale3d(.5, 1, 1) translate(0, 45%) skewY(-22deg) /* rtl:scale3d(.5, 1, 1) translate(0, 41%) skewY(22deg) */;
 
                 + g rect {
                     width: 0;
@@ -102,13 +100,8 @@
             }
 
             #o_menu_toggle_row_2 {
-                transform:  scale3d(.5, 1, 1) translate(0, -37%) skewY(22deg) #{"/* rtl:scale3d(.5, 1, 1) translate(0, -35%) skewY(-22deg) */"};
+                transform: scale3d(.5, 1, 1) translate(0, -37%) skewY(22deg) /* rtl:scale3d(.5, 1, 1) translate(0, -35%) skewY(-22deg) */;
             }
-        }
-
-        &.o_menu_toggle_back {
-            @include o_main_navbar_toggler_toggled();
-            transform: translateX(25%) rotateY(-180deg);
         }
 
         /* Animate on large screen without 'reduced-motion' only. */
@@ -133,7 +126,28 @@
 
             @media screen and (prefers-reduced-motion: no-preference) {
                 &:hover {
-                    @include o_main_navbar_toggler_toggled();
+                    rect {
+                        width: 6px;
+                        height: 3px;
+
+                        &:first-child {
+                            transform: translate(12%, 0) /* rtl:translate(-6%, 0) */;
+                            rx: 100%;
+                        }
+                    }
+
+                    #o_menu_toggle_row_0 {
+                        transform: scale3d(.5, 1, 1) translate(0, 45%) skewY(-22deg) /* rtl:scale3d(.5, 1, 1) translate(0, 41%) skewY(22deg) */;
+
+                        + g rect {
+                            width: 0;
+                            height: 0;
+                        }
+                    }
+
+                    #o_menu_toggle_row_2 {
+                        transform: scale3d(.5, 1, 1) translate(0, -37%) skewY(22deg) /* rtl:scale3d(.5, 1, 1) translate(0, -35%) skewY(-22deg) */;
+                    }
                 }
 
                 &, g {
@@ -170,7 +184,7 @@
                         }
 
                         .o_menu_brand {
-                            transform: translateX(calc(var(--o-bs-spacer-2) * -1)) #{"/*rtl:translateX(var(--o-bs-spacer-2))*/"};
+                            transform: translateX(calc(var(--o-bs-spacer-2) * -1)) /*rtl:translateX(var(--o-bs-spacer-2))*/;
                             transition: all .4s;
                         }
                     }
@@ -283,7 +297,7 @@
             background-color: var(--o-navbar-badge-bg);
             font-size: var(--o-navbar-badge-size);
             color: var(--o-navbar-badge-color);
-            text-shadow: var(--o-navbar-badge-text-shadow, #{$o-navbar-badge-text-shadow});
+            text-shadow: var(--o-navbar-badge-text-shadow);
             transform: translate(-0.2em, -48%);
         }
     }
@@ -309,5 +323,5 @@ body.o_is_superuser .o_menu_systray {
 .o-navbar-section {
     color: var(--o-bs-dropdown-header-color);
     font-weight: 500;
-    @include font-size($font-size-sm);
+    font-size: var(--o-bs-font-size-sm);
 }
