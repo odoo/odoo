@@ -2,6 +2,7 @@
 
 import os
 import socket
+import warnings
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -38,10 +39,13 @@ class TestRegistryHandoff(BaseCase):
 
     def in_child(self, func):
         """ Run ``func`` in another process, keep it alive until the returned
-        function is called. """
+        function is called. ``func`` must not take locks (logging, imports):
+        the tests run in a multi-threaded process. """
         ready_r, ready_w = os.pipe()
         done_r, done_w = os.pipe()
-        pid = os.fork()
+        with warnings.catch_warnings():
+            warnings.filterwarnings('ignore', r'This process .* is multi-threaded', DeprecationWarning)
+            pid = os.fork()
         if not pid:
             try:
                 func()
