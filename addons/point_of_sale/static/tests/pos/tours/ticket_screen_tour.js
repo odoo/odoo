@@ -303,9 +303,26 @@ registry.category("web_tour.tours").add("test_order_refund_flow", {
             Chrome.createFloatingOrder(),
             ProductScreen.clickRefund(),
             TicketScreen.selectOrder("001"),
+<<<<<<< 9d6046a471edb926e92ba87dbf98318ae38e8f04
             inLeftSide([...ProductScreen.clickLine("Letter Tray", "3")]),
+||||||| 82f6b4675db56be3328e5450885d823023339017
+            TicketScreen.toRefundTextContains("Refunding"),
+            inLeftSide([...ProductScreen.clickLine("Letter Tray", "3.0")]),
+=======
+            TicketScreen.toRefundTextContains("Refunding"),
+            inLeftSide(Order.hasLine({ productName: "Desk Pad", withClass: ".selected" })),
+            ProductScreen.clickNumpad("2"),
+            inLeftSide([...ProductScreen.clickLine("Letter Tray", "3.0")]),
+>>>>>>> 8db1d289f5df1275b3e2981ea5c72383d6617d84
             ProductScreen.clickNumpad("1"),
+<<<<<<< 9d6046a471edb926e92ba87dbf98318ae38e8f04
             TicketScreen.toRefundTextContains("1"),
+||||||| 82f6b4675db56be3328e5450885d823023339017
+            TicketScreen.toRefundTextContains("To Refund: 1.00"),
+=======
+            TicketScreen.toRefundTextContains("To Refund: 1.00"),
+            TicketScreen.toRefundTextContains("Refunding 1.00"),
+>>>>>>> 8db1d289f5df1275b3e2981ea5c72383d6617d84
             TicketScreen.confirmRefund(),
             PaymentScreen.isShown(),
             PaymentScreen.clickBack(),
