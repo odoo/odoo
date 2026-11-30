@@ -84,6 +84,50 @@ test("Should remove all shape related dataset items when removing the shape", as
     expect(":iframe .test-options-target img").not.toHaveAttribute("aspect-ratio");
 });
 
+test("Should remove shape from an image with an image_shape src and no data-original-src", async () => {
+    onRpcImg("/html_builder/static/image_shapes/composite/composite_double_pill.svg");
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <div class="test-options-target">
+            <img class="img img-fluid"
+                data-shape="html_builder/composite/composite_double_pill"
+                data-file-name="s_shape_image_default_image.jpg"
+                data-format-mimetype="image/jpeg"
+                src="/html_editor/image_shape/website.landscape_md_1/html_builder/composite/composite_double_pill.svg"
+                alt=""/>
+        </div>
+    `);
+    onRpc("/html_editor/get_image_info", async (request) => {
+        const { params } = await request.json();
+        expect.step(params.src);
+        return {
+            attachment: { id: 1 },
+            original: {
+                id: 1,
+                image_src: "/website/static/src/img/snippets_demo/s_text_image.webp",
+                mimetype: "image/webp",
+            },
+        };
+    });
+    await contains(":iframe .test-options-target img").click();
+    await waitSidebarUpdated();
+    expect(":iframe .test-options-target img").toHaveAttribute(
+        "data-shape",
+        "html_builder/composite/composite_double_pill"
+    );
+
+    await contains(
+        "[data-label='Shape'] button[data-action-id='setImageShape'] i[data-icon='close_small']"
+    ).click();
+    await waitSidebarUpdated();
+
+    expect.verifySteps(["/web/image/website.landscape_md_1"]);
+    expect(":iframe .test-options-target img").not.toHaveAttribute("data-shape");
+    expect(":iframe .test-options-target img").toHaveAttribute(
+        "data-original-src",
+        "/website/static/src/img/snippets_demo/s_text_image.webp"
+    );
+});
+
 test("Changing the shape, from the one that has an animation speed to the one that doesn't, removes the speed attribute", async () => {
     onRpcImg("/html_builder/static/image_shapes/composition/composition_line_2.svg");
     const { waitSidebarUpdated } = await setupWebsiteBuilder(`
