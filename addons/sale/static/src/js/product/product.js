@@ -58,6 +58,10 @@ export class Product extends Component {
         return this.env.mainProductTmplId === this.props.product_tmpl_id;
     }
 
+    isQuantityReadonly() {
+        return this.isMainProduct && !!this.props.selectedComboItems?.length;
+    }
+
     /**
      * Return this product's image URL.
      *
