@@ -193,6 +193,10 @@
     --o-bs-btn-font-size: #{$btn-font-size};
     --o-bs-btn-font-size-lg: #{$btn-font-size-lg};
     --o-bs-btn-font-size-sm: #{$btn-font-size-sm};
+    @if not $enable-gradients {
+        /* Only where buttons have no gradient: elsewhere, readers fall back on the one of their context */
+        --o-bs-btn-gradient-off: none;
+    }
     --o-bs-btn-line-height: #{$btn-line-height};
     --o-bs-btn-link-disabled-color: #{$btn-link-disabled-color};
     --o-bs-btn-link-focus-shadow-rgb: #{$btn-link-focus-shadow-rgb};
