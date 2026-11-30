@@ -4,7 +4,7 @@ import { _t } from '@web/core/l10n/translation';
 import { rpc } from '@web/core/network/rpc';
 import { setElementContent } from '@web/core/utils/html';
 import { markup, useListener } from '@odoo/owl';
-import wSaleUtils from '@website_sale/js/website_sale_utils';
+import wSaleUtils from '@website_sale/website_sale_utils';
 
 export class Checkout extends Interaction {
     static selector = '#shop_checkout';

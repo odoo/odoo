@@ -1,6 +1,6 @@
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { expect, test } from "@odoo/hoot";
-import { CartService } from "@website_sale/js/cart_service";
+import { CartService } from "@website_sale/services/cart_service";
 import { getService, onRpc, patchWithCleanup, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { WebClient } from "@web/webclient/webclient";
 

@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 import { Interaction } from "@web/public/interaction";
-import { CartQuickReorder } from "@website_sale/js/cart_quick_reorder/cart_quick_reorder";
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+import { CartQuickReorder } from "@website_sale/components/cart_quick_reorder/cart_quick_reorder";
+import wSaleUtils from "@website_sale/website_sale_utils";
 
 export class QuickReorder extends Interaction {
     static selector = "#quick_reorder";

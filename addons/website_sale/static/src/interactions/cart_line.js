@@ -1,7 +1,7 @@
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
-import { CartLines as CartLinesComponent } from "@website_sale/js/cart_lines/cart_lines";
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+import { CartLines as CartLinesComponent } from "@website_sale/components/cart_lines/cart_lines";
+import wSaleUtils from "@website_sale/website_sale_utils";
 
 export class CartLine extends Interaction {
     static selector = "#cart_products";

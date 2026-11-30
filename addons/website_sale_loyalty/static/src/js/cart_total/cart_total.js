@@ -1,4 +1,4 @@
-import { CartTotal } from "@website_sale/js/cart_total/cart_total";
+import { CartTotal } from "@website_sale/components/cart_total/cart_total";
 import { patch } from "@web/core/utils/patch";
 import { PromotionProgressBar } from "../promotion_progress_bar/promotion_progress_bar";
 import { CartRewards } from "./cart_rewards";

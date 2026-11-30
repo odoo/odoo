@@ -2,7 +2,7 @@ import { Component, onWillUpdateProps, t, useProps, proxy, usePlugin } from "@od
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
-import { CartPlugin } from "@website_sale/js/cart_plugin";
+import { CartPlugin } from "@website_sale/services/cart_plugin";
 
 export class CartRewards extends Component {
     static template = "website_sale_loyalty.CartRewards";

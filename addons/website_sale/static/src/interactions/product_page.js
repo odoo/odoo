@@ -12,8 +12,8 @@ import { renderToFragment } from '@web/core/utils/render';
 import { isEmail } from '@web/core/utils/strings';
 import { throttleForAnimation } from '@web/core/utils/timing';
 import { markup, usePlugin } from '@odoo/owl';
-import wSaleUtils from '@website_sale/js/website_sale_utils';
-import { ProductImageViewer } from '@website_sale/js/components/website_sale_image_viewer';
+import wSaleUtils from '@website_sale/website_sale_utils';
+import { ProductImageViewer } from '@website_sale/components/website_sale_image_viewer/website_sale_image_viewer';
 import { BootstrapInstance } from '@web/core/utils/bootstrap_plugin';
 
 export class ProductPage extends Interaction {

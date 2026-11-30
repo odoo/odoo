@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import { pickPills } from "@website_sale/js/tours/tour_utils";
+import { pickPills } from "@website_sale/../tests/tours/tour_utils";
 
 // This tour relies on a data created from the python test.
 registry.category("web_tour.tours").add("website_sale.deleted_archived_variants", {

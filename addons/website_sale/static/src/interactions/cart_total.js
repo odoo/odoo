@@ -1,7 +1,7 @@
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
-import { CartTotal as CartTotalComponent } from "@website_sale/js/cart_total/cart_total";
-import wSaleUtils from "@website_sale/js/website_sale_utils";
+import { CartTotal as CartTotalComponent } from "@website_sale/components/cart_total/cart_total";
+import wSaleUtils from "@website_sale/website_sale_utils";
 
 export class CartTotal extends Interaction {
     static selector = "#cart_totals";
