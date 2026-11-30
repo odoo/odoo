@@ -45,9 +45,49 @@ kbd {
 }  
 
 /* == Backgound light colors variations (bootstrap extensions) */
-@each $-name, $-bg-color in $theme-colors {
-  $-safe-text-color: color-contrast(mix($-bg-color, $o-view-background-color));
-  @include bg-variant(".bg-#{$-name}-light", rgba(map-get($theme-colors, $-name), 0.5), $-safe-text-color);
+.bg-primary-light {
+  --background-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  --color: var(--o-bg-primary-light-contrast);
+}
+
+.bg-info-light {
+  --background-color: color-mix(in srgb, var(--info) 50%, transparent);
+  --color: var(--o-bg-info-light-contrast);
+}
+
+.bg-success-light {
+  --background-color: color-mix(in srgb, var(--success) 50%, transparent);
+  --color: var(--o-bg-success-light-contrast);
+}
+
+.bg-warning-light {
+  --background-color: color-mix(in srgb, var(--warning) 50%, transparent);
+  --color: var(--o-bg-warning-light-contrast);
+}
+
+.bg-danger-light {
+  --background-color: color-mix(in srgb, var(--danger) 50%, transparent);
+  --color: var(--o-bg-danger-light-contrast);
+}
+
+.bg-dark-light {
+  --background-color: color-mix(in srgb, var(--dark) 50%, transparent);
+  --color: var(--o-bg-dark-light-contrast);
+}
+
+.bg-primary-light,
+.bg-info-light,
+.bg-success-light,
+.bg-warning-light,
+.bg-danger-light,
+.bg-dark-light {
+  background-color: var(--background-color) !important;
+  color: var(--color);
+
+  .text-muted,
+  .o_colored_level & .text-muted {
+    color: color-mix(in srgb, var(--color) 70%, transparent) !important;
+  }
 }
 
 /* == Badges */
