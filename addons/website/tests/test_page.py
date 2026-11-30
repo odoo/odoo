@@ -485,6 +485,12 @@ class WithContext(HttpCase):
         root_html = html.fromstring(r.content)
         canonical_url = root_html.xpath('//link[@rel="canonical"]')[0].attrib['href']
         self.assertIn(canonical_url, [f"{website.domain}/", f"{website.domain}/page_1"])
+        self.assertEqual(root_html.xpath('//head/meta[@property="og:url"]/@content'), [canonical_url])
+
+    def test_default_og_url_without_website(self):
+        with MockRequest(self.env, path=self.page.url, url_root='http://example.com/') as mock_request:
+            meta = self.page.view_id.with_env(mock_request.env)._default_website_meta()
+        self.assertEqual(meta['default_opengraph']['og:url'], f'http://example.com{self.page.url}')
 
     def test_opengraph_image_with_absolute_url(self):
         base_url = self.base_url()
