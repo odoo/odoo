@@ -3435,7 +3435,6 @@ class AccountMove(models.Model):
                 for field in ('currency_id', 'partner_id', 'move_type', 'invoice_currency_rate', 'invoice_date', 'document_tax_mode')
             }
             for move in container['records']
-            if move.state == 'draft'
         }
         base_lines_values_before = {
             move: {
