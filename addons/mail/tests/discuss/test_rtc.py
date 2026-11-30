@@ -5,6 +5,7 @@ from freezegun import freeze_time
 from unittest.mock import patch
 
 from odoo import fields
+from odoo.exceptions import ValidationError
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.addons.mail.tools import discuss
 from odoo.addons.mail.tools.discuss import Store
@@ -1300,3 +1301,26 @@ class TestChannelRTC(MailCommon, HttpCase):
         channel.with_user(bob).self_member_id.sudo()._rtc_join_call()
         self._reset_bus()
         self.start_tour("/odoo", "discuss_call_invitation.js", login="john")
+
+    @users("employee")
+    def test_70_call_invitation_must_belong_to_member_channel(self):
+        admin_channels = self.env["discuss.channel"].with_user(self.user_admin)
+        private_channel = admin_channels.create({"name": "Private call", "channel_type": "group"})
+        # sudo: discuss.channel.rtc.session - a session in a channel the employee cannot access
+        Session = self.env["discuss.channel.rtc.session"].sudo()
+        session = Session.create({"channel_member_id": private_channel.channel_member_ids.id})
+        channel = self.env["discuss.channel"]._create_channel(
+            name="Accessible channel",
+            group_id=self.env.ref("base.group_user").id,
+        )
+        self_member = channel.channel_member_ids.filtered(lambda m: m.is_self)
+        with self.assertRaises(ValidationError):
+            self_member.write({"rtc_inviting_session_id": session.id})
+        with self.assertRaises(ValidationError):
+            self.env["discuss.channel.member"].create(
+                {
+                    "channel_id": channel.id,
+                    "partner_id": self.partner_admin.id,
+                    "rtc_inviting_session_id": session.id,
+                },
+            )
