@@ -24,7 +24,7 @@
             margin: 0;
             border: none;
             font-weight: var(--o-bs-font-weight-normal);
-            color: $dropdown-link-hover-color;
+            color: var(--dropdown-link-hover-color, var(--o-bs-dropdown-link-hover-color));
             background-color: var(--o-bs-dropdown-link-hover-bg);
         }
 
@@ -49,7 +49,7 @@
         }
 
         &.o_m2o_start_typing > a.ui-state-active {
-            color: $dropdown-link-color;
+            color: var(--dropdown-link-color, var(--o-bs-dropdown-link-color));
         }
     }
 }
