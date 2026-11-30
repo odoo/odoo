@@ -735,6 +735,7 @@ export class HistoryPlugin extends Plugin {
                     revertSavePoint();
                 };
                 this.isPreviewing = true;
+                this.trigger("on_will_preview_handlers");
                 try {
                     await operation(...args);
                 } catch (error) {
