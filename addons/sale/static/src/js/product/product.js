@@ -59,6 +59,15 @@ export class Product extends Component {
     }
 
     /**
+     * Check whether the quantity of this product can't be changed.
+     *
+     * @return {Boolean} - Whether the quantity is read-only.
+     */
+    isQuantityReadonly() {
+        return this.isMainProduct && !!this.props.selectedComboItems?.length;
+    }
+
+    /**
      * Return this product's image URL.
      *
      * @return {String} This product's image URL.
