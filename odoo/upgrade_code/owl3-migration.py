@@ -1141,6 +1141,7 @@ SERVICES_MAPPING = {
     "notification": ['NotificationPlugin', '@web/core/notifications/notification_plugin'],
     "mobile": ['MobilePlugin', '@web_mobile/js/mobile_plugin'],
     "multi_tab": ['MultiTabPlugin', '@bus/multi_tab_plugin'],
+    "order_tracking_display": ['OrderTrackingDisplayPlugin', '@pos_order_tracking_display/app/services/order_tracking_display_plugin'],
     "orm": ['ORM', '@web/core/orm_plugin'],
     "overlay": ['OverlayPlugin', '@web/core/overlay/overlay_plugin'],
     "partner_autocomplete.companyAutocomplete": ['CompanyAutocompletePlugin', '@partner_autocomplete/js/company_autocomplete_plugin'],
