@@ -1,6 +1,47 @@
+/**
+ * The blockdom functions a compiled template uses to build its blocks.
+ */
+export interface TemplateBlockDom {
+	text(value: string): any;
+	createBlock(template: string): (data?: any[], children?: any[]) => any;
+	list(children: any[]): any;
+	multi(children: any[]): any;
+	html(value: string): any;
+	toggler(key: string, child: any): any;
+}
+/**
+ * The helpers a compiled template calls at render time.
+ */
+export interface TemplateHelpers {
+	__globals__: object;
+	zero: symbol;
+	OwlError: new (message?: string) => Error;
+	withDefault(value: any, defaultValue: any): any;
+	withKey(elem: any, key: string): any;
+	prepareList(collection: any): [
+		any[],
+		any[],
+		number,
+		undefined[]
+	];
+	toNumber(value: string): number | string;
+	LazyValue: new (fn: any, ctx: any, component: any, node: any, key: any) => {
+		evaluate(): any;
+	};
+	safeOutput(value: any, defaultValue?: any): any;
+	markRaw<T extends object>(value: T): T;
+	createCatcher(eventsSpec: Record<string, number>): (child: any, handlers: any[]) => any;
+	callHandler(fn: any, ctx: any, ev: Event): void;
+	modelExpr(value: any): any;
+	createRef(ref: any, node: any): (el: any, previousEl: any) => void;
+	toSignal(node: any, cacheKey: string, value: any): any;
+	callTemplate(name: string, owner: any, app: any, ctx: any, parent: any, key: string): any;
+	callSlot(ctx: any, parent: any, key: string, name: string, dynamic: boolean, extra: any, defaultContent?: (ctx: any, node: any, key: string) => any): any;
+	createComponent(app: any, name: string | null, isStatic: boolean, hasSlotsProp: boolean, hasDynamicPropList: boolean, propList: string[]): (props: any, key: string, node: any, parent: any, C: any) => any;
+}
 export type CustomDirectives = Record<string, (node: Element, value: string, modifier: string[]) => void>;
 export type Template = (context: any, vnode: any, key?: string) => any;
-export type TemplateFunction = (app: any, bdom: any, helpers: any) => Template;
+export type TemplateFunction = (app: any, bdom: TemplateBlockDom, helpers: TemplateHelpers) => Template;
 declare class VToggler {
 	key: string;
 	child: VNode;
@@ -377,7 +418,7 @@ declare class PluginManager extends Scope {
 	plugins: Record<string, Plugin$1>;
 	ready: Promise<void>;
 	private hasPendingReady;
-	constructor(app: any, options?: PluginManagerOptions);
+	constructor(app: ScopeApp, options?: PluginManagerOptions);
 	destroy(): void;
 	getPluginById<T extends Plugin$1>(id: string): T | null;
 	getPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null;
@@ -389,15 +430,22 @@ declare class PluginManager extends Scope {
  * hooks and setup functions where the caller is expected to be in a scope.
  */
 export declare function useScope(): Scope;
+/**
+ * What core needs from the application a scope belongs to.
+ */
+export interface ScopeApp {
+	readonly pluginManager?: PluginManager;
+	readonly dev?: boolean;
+}
 export declare abstract class Scope {
-	app: any;
+	app: ScopeApp;
 	pluginManager: PluginManager;
 	status: StatusValue;
 	computations: ComputationAtom[];
 	willStart: Array<() => any>;
 	private _controller;
 	private _destroyCbs;
-	constructor(app: any);
+	constructor(app: ScopeApp);
 	/**
 	 * Pushes this scope on the stack for the duration of `fn`, invoking it with
 	 * the given arguments. Any code executed synchronously inside `fn` can reach
@@ -686,10 +734,10 @@ export type Args<T extends unknown[]> = {
  * By default the callback also runs on the initial execution. Pass
  * `{ initialRun: false }` to only react to subsequent changes.
  *
- * Example — refetch a record whenever its id changes, without subscribing to
- * everything `loadRecord` happens to read:
+ * Example — refetch a record whenever its id (a signal prop) changes, without
+ * subscribing to everything `loadRecord` happens to read:
  *   useOnChange(
- *     () => [this.props.recordId],
+ *     () => [this.props.recordId()],
  *     (recordId) => {
  *       this.loadRecord(recordId);
  *     }
@@ -784,6 +832,7 @@ declare class MountFiber extends RootFiber {
 }
 export type LifecycleHook = Function;
 declare class ComponentNode extends Scope implements VNode<ComponentNode> {
+	app: App;
 	fiber: Fiber | null;
 	component: Component;
 	bdom: BDom | null;
@@ -956,7 +1005,7 @@ export declare class TemplateSet {
 	translateFn?: (s: string, translationCtx: string) => string;
 	translatableAttributes?: string[];
 	customDirectives: CustomDirectives;
-	runtimeUtils: object;
+	runtimeUtils: TemplateHelpers;
 	hasGlobalValues: boolean;
 	constructor(config?: TemplateSetConfig);
 	addTemplate(name: string, template: string | Element | TemplateFunction): void;
@@ -1038,7 +1087,13 @@ export declare class Suspense extends Component {
 	private subRootMounted;
 	setup(): void;
 }
-export declare const useApp: () => App;
+export declare function useApp(): App;
+/**
+ * @deprecated will be removed in a future version. A prop that the component
+ * must react to should be given as a signal (validated with `t.signal(...)`):
+ * derive state from it with `computed`, or run code when it changes with
+ * `useEffect` or `useOnChange`.
+ */
 export declare function onWillUpdateProps(fn: (nextProps: any, scope: ComponentNode) => Promise<void> | void | any): void;
 export declare function onMounted(fn: (scope: ComponentNode) => void | any): void;
 export declare function onWillPatch(fn: (scope: ComponentNode) => any | void): void;

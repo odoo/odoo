@@ -65,7 +65,9 @@ export class FormCompiler extends ViewCompiler {
 
     compile(key, params = {}) {
         const compiled = super.compile(...arguments);
-        if (!params.isSubView) {
+        // a <t> root (e.g. the footer of a form in a dialog) renders no element
+        // the ref could point to, and Owl does not accept t-ref on it
+        if (!params.isSubView && compiled.children[0].tagName !== "t") {
             compiled.children[0].setAttribute("t-ref", "__comp__.rootRef");
         }
         return compiled;
