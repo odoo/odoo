@@ -25,7 +25,8 @@
                 Url or Email
             </label>
             <div class="col-md-9">
-                <div class="position-relative" t-att-class="{ 'o_page_not_found': this.state.pageNotFound }">
+                <div class="position-relative" t-att-class="{ 'o_page_not_found': this.state.pageNotFound, 'input-group': this.props.urlPrefix }">
+                    <span t-if="this.props.urlPrefix" class="input-group-text" t-att-title="this.props.urlPrefix" t-out="this.shortUrlPrefix"/>
                     <input id="url_input" t-on-input="this.onUrlInput" t-ref="this.urlInputRef" type="text"
                         t-model.proxy="this.state.url" class="form-control" t-att-class="{ 'is-invalid': this.state.invalidUrl }" autocomplete="off"/>
                     <i t-if="this.state.pageNotFound and !this.state.invalidUrl"
@@ -36,7 +37,7 @@
                         aria-label="Page not found">
                     </i>
                 </div>
-                <small class="form-text">Hint: Type '/' to search an existing page and '#' to link to an anchor.</small>
+                <small t-if="!this.props.urlPrefix" class="form-text">Hint: Type '/' to search an existing page and '#' to link to an anchor.</small>
             </div>
         </div>
     </WebsiteDialog>
