@@ -206,7 +206,8 @@ class HrApplicant(models.Model):
                 for pool_applicant, current_applicants in self.grouped('pool_applicant_id').items():
                     # Modify the skill values for the remaining applicants in the talent pool
                     source_applicant = current_applicants[0]
-                    other_applicants = pool_applicant.linked_applicant_ids - current_applicants
+                    # sudo: the user (e.g. an interviewer) may not have access to the talent and its other applications
+                    other_applicants = pool_applicant.sudo().linked_applicant_ids - current_applicants
                     for applicant in other_applicants:
                         mapped_skills = source_applicant._map_applicant_skill_ids_to_other_applicant_skill_ids(applicant, original_vals)
                         applicant.with_context(skills_synced=True).write({"applicant_skill_ids": mapped_skills})
