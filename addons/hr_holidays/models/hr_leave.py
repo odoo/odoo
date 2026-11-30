@@ -2057,6 +2057,8 @@ class HrLeave(models.Model):
     def _remove_resource_leave(self):
         """Delete the ``resource.calendar.leaves`` of the requests (on refusal, cancellation, ...).
         """
+        if not self:
+            return
         self.env.flush_all()  # mimic old behaviour of unlink
         leaves = self.env['resource.calendar.leaves'].search([('holiday_id', 'in', self.ids)])
         if self.has_access('write'):
