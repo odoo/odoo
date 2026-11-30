@@ -1086,12 +1086,20 @@ class TestApiKeys(UsersCommonCase):
         with RecordCapturer(self.env['res.users.apikeys'], []) as capture:
             self.env['res.users.apikeys'].with_user(self.user_internal).generate(
                 self.api_key, 'scope', 'A readonly key', self.tomorrow, readonly=True)
+<<<<<<< 414a3bda60c2105a2e4b362384588905d36ef25b
         self.assertTrue(capture.records.readonly)
 
     def test_generate_apikey_updates_api_key_ids(self):
         self.assertEqual(len(self.user_internal.api_key_ids), 1)  # load the keys in cache
         self.env['res.users.apikeys'].with_user(self.user_internal)._generate('scope', 'Another key', self.tomorrow)
         self.assertEqual(len(self.user_internal.api_key_ids), 2)
+||||||| 599423c9973e54c4403b4401a3f3048e09a6c00e
+        index = self.env.execute_query(SQL("SELECT index FROM %s WHERE id = %s", capture.records._table_sql, capture.records.id))[0][0]
+        self.assertStartsWith(index, api_key.READONLY_PREFIX)
+=======
+        index = self.env.execute_query(SQL("SELECT index FROM %s WHERE id = %s", capture.records._table_sql, capture.records.id))[0][0]
+        self.assertTrue(index.startswith(api_key.READONLY_PREFIX))
+>>>>>>> c8f124c84cf3623f481884d21facc5a137d3b304
 
 
 class TestResUsersForm(TransactionCase):
