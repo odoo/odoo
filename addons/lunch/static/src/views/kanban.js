@@ -12,6 +12,10 @@ import { LunchSearchModel } from './search_model';
 import { LunchSearchPanel } from './search_panel';
 
 export class LunchKanbanRecord extends KanbanRecord {
+    get isOpenable() {
+        return true;
+    }
+
     onGlobalClick(ev) {
         this.env.bus.trigger('lunch_open_order', {productId: this.props.record.resId});
     }
