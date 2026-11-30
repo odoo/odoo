@@ -86,6 +86,7 @@ class AccountEdiFormat(models.Model):
         tax_amount_retention = 0.0
         base_amount_not_subject = 0.0
         base_amount_not_subject_loc = 0.0
+        tax_amount_not_subject_loc = 0.0
         tax_subject_info_list = []
         tax_subject_isp_info_list = []
         for tax_values in tax_details['tax_details'].values():
@@ -124,6 +125,7 @@ class AccountEdiFormat(models.Model):
                     base_amount_not_subject += tax_values['base_amount']
                 elif tax_values['l10n_es_type'] == 'no_sujeto_loc':
                     base_amount_not_subject_loc += tax_values['base_amount']
+                    tax_amount_not_subject_loc += tax_values['tax_amount']
                 elif tax_values['l10n_es_type'] == 'ignore':
                     continue
 
@@ -195,6 +197,7 @@ class AccountEdiFormat(models.Model):
             'tax_amount_deductible': tax_amount_deductible,
             'tax_amount_retention': tax_amount_retention,
             'base_amount_not_subject': base_amount_not_subject,
+            'tax_amount_not_subject_loc': tax_amount_not_subject_loc,
             'S1_list': tax_subject_info_list, #TBAI has separate sections for S1 and S2
             'S2_list': tax_subject_isp_info_list, #TBAI has separate sections for S1 and S2
         }
@@ -310,6 +313,7 @@ class AccountEdiFormat(models.Model):
                         tax_details_info_vals['tax_details']['base_amount']
                         + tax_details_info_vals['tax_details']['tax_amount']
                         - tax_details_info_vals['tax_amount_retention']
+                        - tax_details_info_vals['tax_amount_not_subject_loc']
                     ), 2)
                 else:
                     tax_details_info_service_vals = self._l10n_es_edi_get_invoices_tax_details_info(
@@ -334,9 +338,11 @@ class AccountEdiFormat(models.Model):
                         tax_details_info_service_vals['tax_details']['base_amount']
                         + tax_details_info_service_vals['tax_details']['tax_amount']
                         - tax_details_info_service_vals['tax_amount_retention']
+                        - tax_details_info_service_vals['tax_amount_not_subject_loc']
                         + tax_details_info_consu_vals['tax_details']['base_amount']
                         + tax_details_info_consu_vals['tax_details']['tax_amount']
                         - tax_details_info_consu_vals['tax_amount_retention']
+                        - tax_details_info_consu_vals['tax_amount_not_subject_loc']
                     ), 2)
 
             else:
