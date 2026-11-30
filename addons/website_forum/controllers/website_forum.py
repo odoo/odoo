@@ -337,9 +337,7 @@ class WebsiteForum(WebsiteProfile):
             raise werkzeug.exceptions.NotFound()
 
         if question.parent_id:
-            slug = request.env['ir.http']._slug
-            redirect_url = f"/forum/{slug(forum)}/{slug(question.parent_id)}#answer-{question.id}"
-            return request.redirect(redirect_url, 301)
+            return request.redirect(request.env['ir.http']._url_for(question.website_url), 301)
         values = self._prepare_question_template_vals(forum, post, question)
 
         return request.render("website_forum.post_description_full", values)

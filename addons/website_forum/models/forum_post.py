@@ -217,12 +217,14 @@ class ForumPost(models.Model):
         for post in self:
             post.plain_content = tools.html2plaintext(post.content)[0:500] if post.content else False
 
-    @api.depends('name')
+    @api.depends('name', 'parent_id', 'parent_id.name')
     def _compute_website_url(self):
         self.website_url = False
-        for post in self.filtered(lambda post: post.id):
-            anchor = f'#answer_{post.id}' if post.parent_id else ''
-            post.website_url = f'/forum/{self.env["ir.http"]._slug(post.forum_id)}/{self.env["ir.http"]._slug(post)}{anchor}'
+        slug = self.env['ir.http']._slug
+        for post in self.filtered('id'):
+            question = post.parent_id or post
+            anchor = f'#answer-{post.id}' if post.parent_id else ''
+            post.website_url = f'/forum/{slug(post.forum_id)}/{slug(question)}{anchor}'
 
     @api.depends('vote_count', 'forum_id.relevancy_post_vote', 'forum_id.relevancy_time_decay')
     def _compute_relevancy(self):
@@ -845,7 +847,7 @@ class ForumPost(models.Model):
         post_url = self._get_localized_absolute_url()
         vals = {
             '@type': 'Question',
-            '@id': f'{post_url}/#question',
+            '@id': f'{post_url}#question',
             'name': self.name,
             'answerCount': self.child_count,
             'upvoteCount': self.vote_count,
@@ -863,7 +865,7 @@ class ForumPost(models.Model):
         post_url = self._get_localized_absolute_url()
         vals = {
             '@type': schema_type,
-            '@id': f'{post_url}/#{schema_type.lower()}-{self.id}',
+            '@id': f'{self.parent_id._get_localized_absolute_url()}#{schema_type.lower()}-{self.id}',
             'upvoteCount': self.vote_count,
             'datePublished': self._to_iso_datetime(self.create_date),
             'url': post_url,
@@ -906,7 +908,7 @@ class ForumPost(models.Model):
         post_url = self._get_localized_absolute_url()
         vals = {
             '@type': 'DiscussionForumPosting',
-            '@id': f'{post_url}/#discussionforumposting',
+            '@id': f'{post_url}#discussionforumposting',
             'headline': self.name,
             'text': self.plain_content or self.name,
             'commentCount': self.child_count,
