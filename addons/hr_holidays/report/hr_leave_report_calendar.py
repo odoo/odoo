@@ -99,7 +99,7 @@ class HrLeaveReportCalendar(models.Model):
         'leave_id.work_entry_type_id', 'leave_id.number_of_hours',
         'leave_id.work_entry_type_request_unit', 'leave_id.number_of_days',
     )
-    @api.depends_context('short_name', 'hide_employee_name', 'group_by', 'scale')
+    @api.depends_context('uid', 'short_name', 'hide_employee_name', 'group_by', 'scale')
     def _compute_display_name(self):
         is_hr_user = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         for record in self:
