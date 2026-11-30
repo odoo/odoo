@@ -6305,7 +6305,7 @@ class AccountMove(models.Model):
             if reverse:
                 sign = -sign
             for line in move.invoice_line_ids:
-                if line.display_type != 'product' or not line.product_id.is_storable:
+                if not line._is_qty_available_updatable():
                     continue
                 qty = line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)
                 line.product_id.sudo().with_company(move.company_id).with_context(
