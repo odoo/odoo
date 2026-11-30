@@ -16,6 +16,9 @@
     --o-avatar-size: #{$o-avatar-size};
     --o-badge-min-width: #{$o-badge-min-width};
     --o-black: #{$o-black};
+    @each $-name in primary, info, success, warning, danger, dark {
+        --o-bg-#{$-name}-light-contrast: #{color-contrast(mix(map-get($theme-colors, $-name), $o-view-background-color))};
+    }
     --o-border-radius-lg: #{$o-border-radius-lg};
     --o-border-radius-xl: #{$o-border-radius-xl};
     --o-brand-lightsecondary: #{$o-brand-lightsecondary};
