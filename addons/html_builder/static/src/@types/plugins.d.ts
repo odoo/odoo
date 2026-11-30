@@ -1,7 +1,7 @@
 declare module "plugins" {
     import { anchor_allowed_selectors, anchor_excluded_selectors, AnchorPlugin } from "@html_builder/core/anchor/anchor_plugin";
     import { builder_components, BuilderComponentPlugin } from "@html_builder/core/builder_component_plugin";
-    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, should_keep_overlay_options_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, auto_unfold_container_providers } from "@html_builder/core/builder_options_plugin";
+    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, should_keep_overlay_options_predicates, should_target_not_selectable_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, auto_unfold_container_providers } from "@html_builder/core/builder_options_plugin";
     import { BuilderOverlayPlugin } from "@html_builder/core/builder_overlay/builder_overlay_plugin";
     import { CachedModelPlugin } from "@html_builder/core/cached_model_plugin";
     import { ClonePlugin, on_cloned_handlers, on_will_clone_handlers } from "@html_builder/core/clone_plugin";
@@ -125,6 +125,7 @@ declare module "plugins" {
 
         // Predicates
         should_keep_overlay_options_predicates: should_keep_overlay_options_predicates;
+        should_target_not_selectable_predicates: should_target_not_selectable_predicates;
         is_element_in_invisible_panel_predicates: is_element_in_invisible_panel_predicates;
         should_ignore_background_color_for_shapes_predicates: should_ignore_background_color_for_shapes_predicates;
         is_node_empty_predicates: is_node_empty_predicates;

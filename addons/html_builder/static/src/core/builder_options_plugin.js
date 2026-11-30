@@ -77,6 +77,10 @@ import { omit } from "@web/core/utils/objects";
  * }[]} has_overlay_options
  * @typedef {CSSSelector[]} no_parent_containers
  * @typedef {((el: HTMLElement) => boolean | undefined)[]} should_keep_overlay_options_predicates
+ * @typedef {((el: HTMLElement) => boolean | undefined)[]} should_target_not_selectable_predicates
+ * Cases where an element marked with `o_snippet_not_selectable` can still be
+ * the target of options.
+ *
  * @typedef {{[key: string]: string}[]} builder_options_render_context
  */
 /**
@@ -241,8 +245,13 @@ export class BuilderOptionsPlugin extends Plugin {
             return false;
         }
         // Check that the element is not to be excluded.
-        exclude += `${exclude && ", "}.o_snippet_not_selectable`;
-        if (el.matches(exclude)) {
+        if (exclude && el.matches(exclude)) {
+            return false;
+        }
+        if (
+            el.matches(".o_snippet_not_selectable") &&
+            !this.checkPredicates("should_target_not_selectable_predicates", el)
+        ) {
             return false;
         }
         // If an editable is not required, do not check anything else.
