@@ -129,17 +129,24 @@ const discussChannelPatch = {
         }
     },
     shouldNotifyMessageToUser(message) {
-        return (
-            ((!this.self_member_id?.mute_until_dt ||
-                message.partner_ids?.includes(this.store.self)) &&
-                this.store.self_user?.im_status !== "busy" &&
-                (this.channel_type !== "channel" ||
-                    (this.channel_type === "channel" &&
-                        (this.channelNotifications === "all" ||
-                            (this.channelNotifications === "mentions" &&
-                                message.partner_ids?.includes(this.store.self)))))) ||
-            (this.store.self_guest && !this.store.self_user)
-        );
+        if (this.store.self_guest && !this.store.self_user) {
+            return true;
+        }
+        const shouldNotify = super.shouldNotifyMessageToUser(...arguments);
+        const isMentioned = message.partner_ids?.includes(this.store.self);
+        if (!shouldNotify && !isMentioned) {
+            return false;
+        }
+        if (this.store.self_user?.im_status === "busy") {
+            return false;
+        }
+        if (this.channel_type === "channel") {
+            return (
+                this.channelNotifications === "all" ||
+                (this.channelNotifications === "mentions" && isMentioned)
+            );
+        }
+        return true;
     },
     /**
      * Handle the notification of a new message based on the notification setting of the user.

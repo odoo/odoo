@@ -759,7 +759,7 @@ export class DiscussChannel extends Record {
 
     /** @param {import("models").Message} message */
     shouldNotifyMessageToUser(message) {
-        return false;
+        return !this.self_member_id?.mute_until_dt;
     }
 
     /** @param {import("models").Message} message */
