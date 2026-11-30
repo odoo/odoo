@@ -48,6 +48,12 @@ class BaseString(Field[str | typing.Literal[False], dict[str, str] | str | Store
         return bool(self.translate)
 
     def _setup(self, model):
+        # check before the setup of related fields sets their compute and
+        # copies translate from their target
+        if self.translate and self.compute and not self.store and not self.inverse:
+            # stored computed fields keep their translations, and an inverse may
+            # write translations on another field: translate is useful in both cases
+            setup_warning(self, "translate attribute has no effect on a non-stored computed field without inverse, use @api.depends_context('lang')")
         super()._setup(model)
         if self.related and self.store and self.translate:
             setup_warning(self, "translated stored related field will not be computed correctly in all languages")
