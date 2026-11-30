@@ -811,7 +811,7 @@ test("elements marked as o_dirty should not be translated with 'Translate to' bu
     expect(":iframe main:nth-child(2) .o_savable").toHaveText("Au revoir");
 });
 
-test("it should be possible to translate the attribute of an image that has the o_editable_media even if it is inside a o_not_editable area", async () => {
+test("it should be possible to translate the attribute of an image that has the o_editable_media inside a o_not_editable area, or that is not selectable", async () => {
     await setupSidebarBuilderForTranslation({
         websiteContent: `
             <div class="o_not_editable">
@@ -822,14 +822,21 @@ test("it should be possible to translate the attribute of an image that has the 
                     data-oe-translate-src="<span data-oe-model=&quot;ir.ui.view&quot; data-oe-id=&quot;544&quot; data-oe-field=&quot;arch_db&quot; data-oe-translation-state=&quot;to_translate&quot; data-oe-translation-source-sha=&quot;sourceSha&quot;>/web/image/website.landscape_md_9</span>"
                     title="<span data-oe-model=&quot;ir.ui.view&quot; data-oe-id=&quot;544&quot; data-oe-field=&quot;arch_db&quot; data-oe-translation-state=&quot;to_translate&quot; data-oe-translation-source-sha=&quot;sourceSha&quot;>title</span>"
                     style="">
-            <div/>
+            </div>
+            <img
+                src="/web/image/website.landscape_md_9"
+                class="img img-fluid o_snippet_not_selectable"
+                title="<span data-oe-model=&quot;ir.ui.view&quot; data-oe-id=&quot;544&quot; data-oe-field=&quot;arch_db&quot; data-oe-translation-state=&quot;to_translate&quot; data-oe-translation-source-sha=&quot;sourceSha&quot;>title</span>">
         `,
     });
+    const titleInputSelector =
+        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input";
     await contains(".modal .btn:contains(Ok, never show me this again)").click();
-    await contains(":iframe img").click();
-    expect(
-        ".o_hb_options_container [data-action-id='translateAttribute'][data-action-param='title'] input"
-    ).toHaveCount(1);
+    await contains(":iframe img.o_snippet_not_selectable").click();
+    expect(titleInputSelector).toHaveCount(1);
+
+    await contains(":iframe .o_not_editable img").click();
+    expect(titleInputSelector).toHaveCount(1);
 });
 
 test("placeholders aren't translated on elements that aren't input or textarea", async () => {

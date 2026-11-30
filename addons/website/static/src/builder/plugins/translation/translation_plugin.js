@@ -100,6 +100,10 @@ export class TranslationPlugin extends Plugin {
             this.prepareTranslation();
         }),
         system_classes: ["o_savable_attribute"],
+        // A non-selectable element keeps the options translating its
+        // attributes.
+        should_target_not_selectable_predicates: (el) =>
+            el.matches(".o_translatable_attribute") || undefined,
         fragment_to_insert_processors: withSequence(20, (fragment) => {
             makeContentsInline(fragment);
             for (const el of fragment.querySelectorAll(this.nonTranslatedSelector)) {
