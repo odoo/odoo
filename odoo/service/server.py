@@ -57,8 +57,9 @@ except ImportError:
 
 from odoo import api, sql_db
 from odoo.http.server import HTTPSocket
-from odoo.modules.registry import _REGISTRY_CACHES, Registry
+from odoo.modules.registry import _REGISTRY_CACHES, _REGISTRY_SHM_CACHES, Registry
 from odoo.orm.cache import log_ormcache_stats
+from odoo.tools.shared_memory import init_shared_memory, shared_memory_size
 from odoo.release import nt_service_name
 from odoo.tools import OrderedSet, config, gc, osutil, profiler
 from odoo.tools.misc import dumpstacks, mute_logger, stripped_sys_argv
@@ -78,6 +79,8 @@ def set_limit_memory_hard():
     if odoo.evented and config['limit_memory_hard_gevent']:
         limit_memory_hard = config['limit_memory_hard_gevent']
     if limit_memory_hard:
+        # the shared memory is mapped in every worker, it is not their own
+        limit_memory_hard += shared_memory_size()
         rlimit = resource.RLIMIT_AS
         _soft, hard = resource.getrlimit(rlimit)
         resource.setrlimit(rlimit, (limit_memory_hard, hard))
@@ -1124,7 +1127,6 @@ class PreforkServer(CommonServer):
 
     def run(self, preload, stop):
         self.start()
-
         rc = preload_registries(preload)
 
         if stop:
@@ -1217,7 +1219,8 @@ class Worker:
             self.logger.info("Max request (%s) reached.", self.request_count)
             self.alive = False
         # Reset the worker if it consumes too much memory (e.g. caused by a memory leak).
-        memory = memory_info(psutil.Process(os.getpid()))  # TODO: optimize this line
+        # the shared memory is mapped in every worker, it is not their own
+        memory = memory_info(psutil.Process(os.getpid())) - shared_memory_size()  # TODO: optimize this line
         if config['limit_memory_soft'] and memory > config['limit_memory_soft']:
             self.logger.info("Virtual memory limit (%s) reached.", memory)
             self.alive = False      # Commit suicide after the request.
@@ -1578,6 +1581,21 @@ def preload_registries(dbnames):
     return rc
 
 
+def _init_shared_memory():
+    """ Create the shared memory of the caches, before forking the workers;
+    also with a single process and in tests, for the same behavior. """
+    sizes = dict(_REGISTRY_SHM_CACHES)
+    for name, size in config['shared_memory'].items():
+        if name not in _REGISTRY_SHM_CACHES:
+            _logger.warning("cannot use shared memory for cache: %r", name)
+            continue
+        sizes[name] = size
+    sizes = {name: size for name, size in sizes.items() if size}
+    if sizes:
+        _logger.info("shared memory: %s", sizes)
+        init_shared_memory({name: size << 20 for name, size in sizes.items()})  # MB
+
+
 def start(preload=None, stop=False):
     """ Start the odoo http server and cron processor.
     """
@@ -1618,6 +1636,9 @@ def start(preload=None, stop=False):
             except Exception:  # noqa: BLE001
                 _logger.warning("Could not set ARENA_MAX through mallopt()", exc_info=True)
         server = ThreadedServer(root)
+
+    if not odoo.evented:  # the gevent server is another process: not forked, no shared mapping
+        _init_shared_memory()
 
     watcher = None
     if 'reload' in config['dev_mode'] and not odoo.evented:

@@ -359,7 +359,7 @@ class ResLang(models.CachedModel):
             for lang in self.sudo()._get_active_langs().sorted('name')
         ]
 
-    @api.ormcache('field', cache='stable')
+    @api.ormcache('field', cache='stable.unshare')
     def _get_active_by(self, field: str) -> LangDataDict:
         """ Return a LangDataDict mapping active languages' **unique**
         **required** ``self._cached_data_fields`` values to their LangData.

@@ -8,7 +8,9 @@ BINARY_EXTENSIONS = FONT_EXTENSIONS
 ASSET_EXTENSIONS = SCRIPT_EXTENSIONS + STYLE_EXTENSIONS + TEMPLATE_EXTENSIONS + BINARY_EXTENSIONS
 
 SUPPORTED_DEBUGGER = {'pdb', 'ipdb', 'wdb', 'pudb'}
-EXTERNAL_ASSET = object()
+# the full path of an external asset (an url) in the asset paths: a string that
+# is not a path, so that the asset paths are marshallable (shared memory)
+EXTERNAL_ASSET = ':external:'
 
 IN_MAX = 1000
 """Maximum number of records in an IN clause"""

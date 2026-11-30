@@ -54,22 +54,32 @@ _REGISTRY_CACHES = {
     'default': 8192,
     'assets': 512,
     'stable': 1024,
-    'templates': 1024,
+    'stable.unshare': 64,
     'routing': 1024,  # 2 entries per website
     'routing.rewrites': 8192,  # url_rewrite entries
-    'templates.cached_values': 2048, # arbitrary
+    'templates': 1024,  # templates digest and the pages by url (website.page)
+    'templates.unshare': 64,
+    'templates.code': 128,  # code by version of the template, see ir.qweb
     'groups': 64,  # see res.groups
+}
+# shared memory per cache (see odoo.tools.shared_memory): its default size in
+# MB (overridden by --shared-memory, 0 disables it)
+_REGISTRY_SHM_CACHES = {
+    'assets': 16,  # ~650 bytes per value
+    'stable': 16,  # ~800 bytes per value
+    'templates': 64,  # ~250 bytes per value: ~42k values, the rest for the urls of the requests (404, variants)
+    'templates.code': 256,  # ~3.5 KB per value: compiled code, ~8.8k templates
 }
 
 # cache invalidation dependencies, as follows:
 # { 'cache_key': ('cache_container_1', 'cache_container_3', ...) }
 _CACHES_BY_KEY = {
-    'default': ('default', 'templates.cached_values'),
-    'assets': ('assets', 'templates.cached_values'),
-    'stable': ('stable', 'default', 'templates.cached_values'),
-    'templates': ('templates', 'templates.cached_values'),
-    'routing': ('routing', 'routing.rewrites', 'templates.cached_values'),
-    'groups': ('groups', 'default', 'templates', 'templates.cached_values'),  # The processing of groups is saved in the view
+    'default': ('default',),
+    'assets': ('assets',),
+    'stable': ('stable', 'default', 'stable.unshare'),
+    'templates': ('templates', 'templates.unshare'),
+    'routing': ('routing', 'routing.rewrites'),
+    'groups': ('groups', 'default', 'templates'),  # The processing of groups is saved in the view
 }
 
 _REPLICA_RETRY_TIME = 20 * 60  # 20 minutes
@@ -353,7 +363,6 @@ class Registry(Mapping[str, type["BaseModel"]]):
         self.registry_sequence: int = -1
         self.registry_caches__: dict[str, tuple[int, MutableMapping]] = {}
         self.registry_cache_lock = threading.RLock()
-        self._template_code__ = LRU(_REGISTRY_CACHES['templates'])  # memo for code templates
 
         from odoo.modules import db  # noqa: PLC0415
         with closing(self.cursor()) as cr:

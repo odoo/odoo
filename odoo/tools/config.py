@@ -486,9 +486,6 @@ class configmanager:
                          help="Maximum time a cron thread/worker stays alive before it is restarted. "
                               "Set to 0 to disable. (default: 0)",
                          type="int")
-        group.add_option("--ormcache-sizes", dest="ormcache_sizes", type='sizes', metavar="CACHE:SIZE,...", my_default={},
-                         help="Override the maximum number of entries of the ormcache containers "
-                              "(comma-separated list, e.g. templates:64,stable:999).")
         group.add_option("--unaccent", dest="unaccent", my_default=False, action="store_true",
                          help="Try to enable the unaccent extension when creating new databases.")
         group.add_option("--geoip-city-db", "--geoip-db", dest="geoip_city_db", type='path', my_default='/usr/share/GeoIP/GeoLite2-City.mmdb',
@@ -507,6 +504,15 @@ class configmanager:
                          "--gevent-workers", dest="gevent_workers", my_default=1,
                          help="Specify the number of gevent workers in prefork mode. (requires SO_REUSEPORT)",
                          type="int"))
+        group.add_option("--ormcache-sizes", dest="ormcache_sizes", type='sizes', metavar="CACHE:SIZE,...", my_default={},
+                         help="Override the maximum number of entries of the ormcache containers "
+                              "(comma-separated list, e.g. templates:64,stable:999).")
+        group.add_option(PosixOnlyOption(
+                         "--shared-memory", dest="shared_memory", my_default={},
+                         help="With workers, size in MB of the memory shared between workers, per cache "
+                        "(comma-separated list, e.g. templates:64,stable:32). "
+                        "Set a cache to 0 to disable its shared memory.",
+                         type="sizes"))
         group.add_option("--limit-memory-soft", dest="limit_memory_soft", my_default=2048 * 1024 * 1024,
                          help="Maximum allowed virtual memory per worker (in bytes), when reached the worker be "
                          "reset after the current request (default 2048MiB).",

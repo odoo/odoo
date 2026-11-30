@@ -79,6 +79,7 @@ from odoo.tools.lru import LRU
 from odoo.tools.mail import single_email_re
 from odoo.tools.misc import diff_zip, find_in_path, real_time, str2bool
 from odoo.tools.safe_eval import safe_whitelist
+from odoo.tools.shared_memory import reset_shared_memory
 from odoo.tools.xml_utils import _validate_xml
 
 import odoo.addons.base
@@ -1413,6 +1414,7 @@ class TransactionCase(BaseCase):
         def reset_registry(registry, *, registry_sequence, caches):
             registry.registry_sequence = registry_sequence
             registry.registry_caches__ = caches
+            reset_shared_memory()  # shared with the sequences set back
 
         cls.addClassCleanup(
             reset_registry, cls.registry,
@@ -1525,6 +1527,7 @@ class TransactionCase(BaseCase):
         def reset_registry(registry, *, registry_sequence, caches):
             registry.registry_sequence = registry_sequence
             registry.registry_caches__ = caches
+            reset_shared_memory()  # shared with the sequences set back
 
         self.addCleanup(
             # for flushing cursor
