@@ -5,7 +5,7 @@ from PIL import Image
 from functools import partial
 
 from odoo.tests import TransactionCase, tagged, Form
-from odoo.tools import frozendict
+from odoo.tools import frozendict, html2plaintext
 from odoo.tools.image import image_apply_opt, hex_to_rgb
 
 
@@ -240,6 +240,12 @@ class TestBaseDocumentLayout(TestBaseDocumentLayoutHelpers):
         self.company.write({'street2': 'street_2_detail'})
         doc_layout_2 = self.env['base.document.layout'].create({'company_id': self.company.id})
         self.assertTrue('street_2_detail' in doc_layout_2.company_details)
+
+    def test_default_company_details_start_with_company_name(self):
+        self.company.write({'street': 'Rue du Test 1', 'street2': False})
+        doc_layout = self.env['base.document.layout'].create({'company_id': self.company.id})
+        lines = html2plaintext(doc_layout.company_details).splitlines()
+        self.assertEqual(lines[:2], [self.company.name, 'Rue du Test 1'])
 
     def test_extract_primary_secondary_on_svg(self):
         svg_b64 = base64.b64encode(b'<svg xmlns="http://www.w3.org/2000/svg"/>')
