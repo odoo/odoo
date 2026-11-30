@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="im_livechat.LivechatColorsSource">
+        <button t-if="this.isCustom" type="button" class="btn btn-link p-0 border-0 align-baseline" t-att-disabled="this.props.readonly" t-on-click="this.onReset">
+            <span class="oi me-1" data-icon="undo"/><t t-out="this.labels.reset"/>
+        </button>
+        <span t-else="" class="text-muted"><span class="oi me-1" t-att-data-icon="this.labels.icon"/><t t-out="this.labels.status"/></span>
+    </t>
+</templates>
