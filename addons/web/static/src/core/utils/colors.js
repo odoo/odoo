@@ -403,6 +403,15 @@ export function extractGradientData(gradient) {
         return;
     }
     gradient = standardizeGradient(gradient);
+    // Computed styles serialize colors which are not plain sRGB values, such
+    // as a `color-mix()` of palette colors, as `color(srgb r g b / alpha)`.
+    gradient = gradient.replace(
+        /color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/g,
+        (match, red, green, blue, alpha = 1) => {
+            const channels = [red, green, blue].map((channel) => Math.round(channel * 255));
+            return `rgba(${channels.join(", ")}, ${alpha})`;
+        }
+    );
     const data = { colors: [] };
     const colors = [
         ...gradient.matchAll(

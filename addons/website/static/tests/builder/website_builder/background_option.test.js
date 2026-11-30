@@ -467,6 +467,27 @@ test("remove background image removes gradient color filter", async () => {
     expect(":iframe section .o_we_bg_filter").not.toHaveCount();
 });
 
+test("customize a gradient color filter made of palette colors", async () => {
+    await setupWebsiteBuilder(
+        `
+        <section style="background-image: url('/web/image/123/transparent.png');">
+            <div class="o_we_bg_filter"
+                style="background-image: linear-gradient(135deg, color-mix(in srgb, var(--o-color-1) 50%, transparent) 0%, color-mix(in srgb, var(--o-color-2) 50%, transparent) 100%);"></div>
+            AAAA
+        </section>`,
+        { styleContent: ":root { --o-color-1: #ff0000; --o-color-2: #0000ff; }" }
+    );
+    await contains(":iframe section").click();
+    await contains("[data-label='Color Filter'] .o_we_color_preview").click();
+    expect(".gradient-tab.active").toHaveCount(1);
+    await contains(".o_custom_gradient_button").click();
+    expect(".gradient-colors input[type='range']").toHaveCount(2);
+    expect(".gradient-preview").toHaveAttribute(
+        "style",
+        /rgba\(255, 0, 0, 0\.5\) 0%, rgba\(0, 0, 255, 0\.5\) 100%/
+    );
+});
+
 test("change background size", async () => {
     const { waitSidebarUpdated } = await setupWebsiteBuilder(`
         <section class="o_bg_img_opt_repeat" style="background-image: url('/web/image/123/transparent.png'); width: 500px; height:500px; background-size: 100px;">
