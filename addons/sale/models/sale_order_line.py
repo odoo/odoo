@@ -182,7 +182,7 @@ class SaleOrderLine(models.Model):
         ondelete="cascade",
         domain="[('order_id', '=', order_id)]",
         copy=False,
-        index=True,
+        index="btree_not_null",
     )
     linked_line_ids = fields.One2many(
         string="Linked Order Lines", comodel_name="sale.order.line", inverse_name="linked_line_id"
