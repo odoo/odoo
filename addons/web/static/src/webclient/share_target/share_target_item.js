@@ -1,10 +1,11 @@
-import { Component, onWillDestroy, proxy, t, useProps } from "@odoo/owl";
+import { Component, onWillDestroy, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { checkFileSize } from "@web/core/utils/files";
 import { Record } from "@web/model/record";
 import { Field } from "@web/views/fields/field";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
+import { ShareTargetHooksPlugin } from "@web/webclient/share_target/share_target_hooks_plugin";
 
 export class ShareTargetItem extends Component {
     static template = "web.ShareTargetItem";
@@ -23,9 +24,9 @@ export class ShareTargetItem extends Component {
         this.notification = useService("notification");
         this.orm = useService("orm");
 
-        const shareTarget = useService("share_target");
+        const shareTargetHooks = usePlugin(ShareTargetHooksPlugin);
         onWillDestroy(
-            shareTarget.setHook("save", async () => {
+            shareTargetHooks.setHook("save", async () => {
                 await this.checkAndActiveIfNeededUserCompany();
                 await this.process();
             })
