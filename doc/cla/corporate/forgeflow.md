@@ -23,3 +23,4 @@ Joan Sisquella joan.sisquella@forgeflow.com https://github.com/JoanSForgeFlow
 Laura Cazorla laura.cazorla@forgeflow.com https://github.com/LauraCForgeFlow
 Arnau Cruz arnau.cruz@forgeflow.com https://github.com/ArnauCForgeFlow
 Marina Alapont marina.alapont@forgeflow.com https://github.com/MarinaAForgeFlow
+Laura Valls laura.valls@forgeflow.com https://github.com/LauraVForgeFlow
