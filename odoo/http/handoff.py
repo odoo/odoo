@@ -23,7 +23,8 @@ The workers share the following, all created by the master before forking:
   anything was read from it, and the database guessed for its request.
   Connections left in the inbox of a worker that died are given to another one.
 
-Enabled for the HTTP workers of the prefork server.
+Enabled for the HTTP workers of the prefork server when ODOO_REGISTRY_HANDOFF
+is set to a true value (1, true, yes, on).
 """
 
 import contextlib

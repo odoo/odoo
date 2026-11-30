@@ -61,7 +61,7 @@ from odoo.modules.registry import Registry
 from odoo.orm.cache import log_ormcache_stats
 from odoo.release import nt_service_name
 from odoo.tools import OrderedSet, config, gc, osutil, profiler
-from odoo.tools.misc import dumpstacks, mute_logger, stripped_sys_argv
+from odoo.tools.misc import dumpstacks, mute_logger, str2bool, stripped_sys_argv
 from odoo.tools.osutil import memory_info
 
 _logger = logging.getLogger(__name__)
@@ -796,7 +796,7 @@ class PreforkServer(CommonServer):
         self.queue = collections.deque()
         self.servers_gevent = {}
         self.handoff = None
-        if config['http_enable']:
+        if config['http_enable'] and str2bool(os.environ.get('ODOO_REGISTRY_HANDOFF', '0')):
             self.handoff = RegistryHandoff(self.population)
 
     def signal_handler(self, sig, frame):
