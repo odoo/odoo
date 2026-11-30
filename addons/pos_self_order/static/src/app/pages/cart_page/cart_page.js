@@ -120,8 +120,13 @@ export class CartPage extends Component {
             state_id: partner.state_id,
             zip: partner.zip,
         });
+        const slotExpired =
+            useTiming &&
+            !order.isSynced &&
+            order.preset_time &&
+            order.preset_time <= DateTime.now();
 
-        if (!isValidRequiredInfo && orderingMode !== "table") {
+        if ((!isValidRequiredInfo || slotExpired) && orderingMode !== "table") {
             let result = null;
 
             // Show timing selection popup only if preset uses timing
@@ -130,7 +135,9 @@ export class CartPage extends Component {
                 result = await makeAwaitable(this.dialog, PillsSelectionPopup, {
                     options: this.presetTimingOptions,
                     title: _t("Select a hour"),
-                    subtitle: _t("Please choose a time slot for your order."),
+                    subtitle: slotExpired
+                        ? _t("The selected time slot has passed. Please choose another one.")
+                        : _t("Please choose a time slot for your order."),
                     selectionType: "time",
                 });
                 if (!result) {
@@ -140,15 +147,19 @@ export class CartPage extends Component {
             }
 
             // Always show preset info popup when requirements aren't filled
-            const infos = await makeAwaitable(this.dialog, PresetInfoPopup, {});
-            if (!infos) {
-                return;
-            }
+            if (!isValidRequiredInfo) {
+                const infos = await makeAwaitable(this.dialog, PresetInfoPopup, {});
+                if (!infos) {
+                    return;
+                }
 
-            const email = this.selfOrder.currentOrder.partner_id?.email || infos.email;
-            const mobile = this.selfOrder.currentOrder.mobile || infos.phone;
-            this.selfOrder.currentOrder.email = email;
-            this.selfOrder.currentOrder.mobile = mobile;
+                const email = this.selfOrder.currentOrder.partner_id?.email || infos.email;
+                const mobile = this.selfOrder.currentOrder.mobile || infos.phone;
+                this.selfOrder.currentOrder.email = email;
+                this.selfOrder.currentOrder.mobile = mobile;
+            }
+            // Check again, the slot may have passed while a popup was open
+            return this.pay();
         }
 
         if (
