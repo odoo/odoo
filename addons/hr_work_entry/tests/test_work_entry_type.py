@@ -2,8 +2,8 @@
 
 from lxml import etree
 
-from odoo.exceptions import UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import Form, TransactionCase, tagged
 
 
 @tagged('-at_install', 'post_install')
@@ -254,7 +254,7 @@ class TestWorkEntryType(TransactionCase):
         ]:
             domain = view_domain('resource.calendar.attendance', view_xmlid, view_type)
             self.assertIn('resource_calendar_selectable', domain, view_xmlid)
-            self.assertIn('allowed_work_entry_type_ids', domain, view_xmlid)
+            self.assertIn('calendar_country_id', domain, view_xmlid)
 
         for view_xmlid, view_type in [
             ('resource.resource_calendar_leave_tree', 'list'),
@@ -275,3 +275,122 @@ class TestWorkEntryType(TransactionCase):
         })
         self.assertEqual(public_holiday.work_entry_type_id.code, '006.00')
         self.assertIn(public_holiday.work_entry_type_id, public_holiday.allowed_work_entry_type_ids)
+
+    def _offered_time_types(self, attendance):
+        """ The time types offered on an attendance, by the domain of its views. """
+        return self.env['hr.work.entry.type'].search([
+            ('resource_calendar_selectable', '=', True),
+            ('country_id', '=', attendance.calendar_country_id.id),
+        ])
+
+    def _create_country_time_types(self):
+        country_be = self.env.ref('base.be')
+        country_fr = self.env.ref('base.fr')
+        generic_type, be_type, fr_type = self.env['hr.work.entry.type'].create([
+            {'code': 'GENSCHED', 'name': "Generic", 'country_id': False},
+            {'code': 'BESCHED', 'name': "Belgian", 'country_id': country_be.id},
+            {'code': 'FRSCHED', 'name': "French", 'country_id': country_fr.id},
+        ])
+        return generic_type, be_type, fr_type
+
+    def test_schedule_country_time_types_without_company(self):
+        """ The time types offered on the attendances of a working schedule follow the country of
+        the schedule, even when the schedule is not linked to a company. """
+        country_be = self.env.ref('base.be')
+        generic_type, be_type, fr_type = self._create_country_time_types()
+        be_company = self.env['res.company'].create({'name': 'BE Co', 'country_id': country_be.id})
+
+        be_calendar, generic_calendar, company_calendar = self.env['resource.calendar'].create([
+            {'name': 'BE Calendar', 'company_id': False, 'country_id': country_be.id},
+            {'name': 'Generic Calendar', 'company_id': False, 'country_id': False},
+            {'name': 'BE Company Calendar', 'company_id': be_company.id},
+        ])
+        self.assertEqual(be_calendar.country_id, country_be)
+        self.assertFalse(generic_calendar.country_id)
+
+        be_allowed = self._offered_time_types(be_calendar.attendance_ids[:1])
+        self.assertIn(be_type, be_allowed)
+        self.assertNotIn(generic_type, be_allowed)
+        self.assertNotIn(fr_type, be_allowed)
+        self.assertFalse(be_allowed.filtered(lambda t: t.country_id != country_be))
+
+        generic_allowed = self._offered_time_types(generic_calendar.attendance_ids[:1])
+        self.assertIn(generic_type, generic_allowed)
+        self.assertFalse(generic_allowed.country_id)
+
+        company_allowed = self._offered_time_types(company_calendar.attendance_ids[:1])
+        self.assertIn(be_type, company_allowed)
+        self.assertNotIn(generic_type, company_allowed)
+
+    def test_schedule_country_time_types_constraint(self):
+        """ A working schedule without company accepts the time types of its own country only. """
+        country_be = self.env.ref('base.be')
+        generic_type, be_type, fr_type = self._create_country_time_types()
+        be_calendar, generic_calendar = self.env['resource.calendar'].create([
+            {'name': 'BE Calendar', 'company_id': False, 'country_id': country_be.id},
+            {'name': 'Generic Calendar', 'company_id': False, 'country_id': False},
+        ])
+
+        be_calendar.attendance_ids[:1].work_entry_type_id = be_type
+        self.assertEqual(be_calendar.attendance_ids[:1].work_entry_type_id, be_type)
+
+        with self.assertRaises(ValidationError):
+            be_calendar.attendance_ids[:1].work_entry_type_id = fr_type
+
+        with self.assertRaises(ValidationError):
+            generic_calendar.attendance_ids[:1].work_entry_type_id = be_type
+
+        generic_calendar.attendance_ids[:1].work_entry_type_id = generic_type
+        self.assertEqual(generic_calendar.attendance_ids[:1].work_entry_type_id, generic_type)
+
+    def test_schedule_country_time_types_form(self):
+        """ Setting the country of a working schedule without company updates the time types
+        offered on its attendances while editing. """
+        country_be = self.env.ref('base.be')
+        _generic_type, be_type, _fr_type = self._create_country_time_types()
+        with Form(self.env['resource.calendar']) as calendar_form:
+            calendar_form.name = 'BE Calendar'
+            calendar_form.company_id = self.env['res.company']
+            calendar_form.country_id = country_be
+            with calendar_form.attendance_ids.new() as attendance:
+                attendance.dayofweek = '5'
+                attendance.hour_from = 8
+                attendance.hour_to = 12
+                self.assertEqual(attendance.calendar_country_id, country_be)
+                attendance.work_entry_type_id = be_type
+        calendar = calendar_form.record
+        self.assertEqual(calendar.country_id, country_be)
+        self.assertIn(be_type, calendar.attendance_ids.work_entry_type_id)
+
+    def test_schedule_country_public_holiday_type(self):
+        """ The time type of a public holiday follows the country of its working schedule before
+        the country of the current company. """
+        country_be = self.env.ref('base.be')
+        fr_company = self.env['res.company'].create({'name': 'FR Co', 'country_id': self.env.ref('base.fr').id})
+        be_company = self.env['res.company'].create({'name': 'BE Co', 'country_id': country_be.id})
+        be_calendar = self.env['resource.calendar'].create({
+            'name': 'BE Calendar', 'company_id': False, 'country_id': country_be.id,
+        })
+
+        Leaves = self.env['resource.calendar.leaves'].with_company(fr_company)
+        public_holiday = Leaves.create({
+            'name': 'Public Holiday',
+            'calendar_id': be_calendar.id,
+            'company_id': False,
+            'date_from': '2031-12-26 00:00:00',
+            'date_to': '2031-12-26 23:59:59',
+        })
+        self.assertEqual(public_holiday.work_entry_type_id.code, '006.00')
+        self.assertEqual(public_holiday.work_entry_type_id.country_id, country_be)
+        self.assertTrue(public_holiday.allowed_work_entry_type_ids)
+        self.assertFalse(public_holiday.allowed_work_entry_type_ids.filtered(lambda t: t.country_id != country_be))
+
+        company_holiday = Leaves.create({
+            'name': 'Company Public Holiday',
+            'calendar_id': False,
+            'company_id': be_company.id,
+            'date_from': '2031-12-25 00:00:00',
+            'date_to': '2031-12-25 23:59:59',
+        })
+        self.assertEqual(company_holiday.work_entry_type_id.code, '006.00')
+        self.assertEqual(company_holiday.work_entry_type_id.country_id, country_be)
