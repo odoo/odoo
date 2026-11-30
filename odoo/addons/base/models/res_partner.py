@@ -566,6 +566,10 @@ class Partner(models.Model):
             if partner.barcode and self.env['res.partner'].search_count([('barcode', '=', partner.barcode)]) > 1:
                 raise ValidationError(_('Another partner already has this barcode'))
 
+    @api.constrains('email')
+    def _check_users_email(self):
+        self.user_ids.filtered('active')._check_email()
+
     def _update_fields_values(self, fields):
         """ Returns dict of write() values for synchronizing ``fields`` """
         values = {}
