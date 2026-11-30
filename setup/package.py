@@ -242,7 +242,7 @@ class DockerTgz(Docker):
         _logger.info('Start testing python tgz package')
         cmds = [
             'service postgresql start',
-            'su postgres -s /bin/bash -c "createuser -s odoo"',
+            'su postgres -s /bin/bash -c "createuser -d odoo"',
             'su odoo -s /bin/bash -c "python3 -m venv /var/lib/odoo/odoovenv"',
             'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/python3 -m pip install --upgrade pip"',
             'su odoo -s /bin/bash -c "/var/lib/odoo/odoovenv/bin/python3 -m pip install -r /opt/release/requirements.txt"',
@@ -315,8 +315,6 @@ class DockerRpm(Docker):
         cmds = [
             'su postgres -c "/usr/bin/pg_ctl -D /var/lib/postgres/data start"',
             'sleep 5',
-            'su postgres -c "createuser -s odoo"',
-            'su odoo -c "createdb mycompany"',
             'dnf install -q /data/src/odoo_%s.%s.rpm -y' % (VERSION, TSTAMP),
             'su odoo -s /bin/bash -c "odoo -c /etc/odoo/odoo.conf -d mycompany -i base --stop-after-init --test-tags packaging"',
         ]
