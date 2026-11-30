@@ -2908,3 +2908,30 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
                 line_form.name = 'edited line'
         bill.action_post()
         self.assertRecordValues(bill, [{'amount_untaxed': 90004.0, 'amount_tax': 18900.84, 'amount_total': 108904.84}])
+
+    def test_in_invoice_manual_tax_amount_kept_after_reset_to_draft(self):
+        """ A manually edited tax amount must survive a post / reset to draft cycle. """
+        tax_21 = self.percent_tax(21.0)
+        bill = self._create_invoice_one_line(move_type='in_invoice', price_unit=1000.0, tax_ids=tax_21)
+        lines = bill.line_ids.sorted()
+        self.assertRecordValues(lines, [
+            {'display_type': 'product', 'amount_currency': 1000.0},
+            {'display_type': 'tax', 'amount_currency': 210.0},
+            {'display_type': 'payment_term', 'amount_currency': -1210.0},
+        ])
+
+        # Add an extra cent on the tax.
+        bill.line_ids = [
+            Command.update(lines[1].id, {'amount_currency': 210.05}),
+            Command.update(lines[2].id, {'amount_currency': -1210.05}),
+        ]
+        expected_values = [
+            {'display_type': 'product', 'amount_currency': 1000.0},
+            {'display_type': 'tax', 'amount_currency': 210.05},
+            {'display_type': 'payment_term', 'amount_currency': -1210.05},
+        ]
+        self.assertRecordValues(lines, expected_values)
+
+        bill.action_post()
+        bill.button_draft()
+        self.assertRecordValues(bill.line_ids.sorted(), expected_values)
