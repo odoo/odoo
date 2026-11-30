@@ -1,5 +1,5 @@
 import { test, expect } from "@odoo/hoot";
-import { queryFirst, animationFrame } from "@odoo/hoot-dom";
+import { queryFirst, queryAll, animationFrame, click, waitFor, waitUntil } from "@odoo/hoot-dom";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
@@ -103,4 +103,35 @@ test("slots at capacity should disabled in self order", async () => {
     await mountWithCleanup(CartPage, {});
     await Utils.clickCartButton("Order");
     await Utils.checkSlotDisabled("12:00");
+});
+
+test("expired slot asks for a new one only while the order is not sent", async () => {
+    const store = await setupSelfPosEnv("mobile", "counter", "meal");
+    const order = await getFilledSelfOrder(store);
+    order.preset_id = store.models["pos.preset"].get(2);
+    order.partner_id = false;
+    order.preset_time = luxon.DateTime.now().minus({ minutes: 1 });
+    const comp = await mountWithCleanup(CartPage, {});
+
+    // Order not sent yet: an expired slot must be replaced
+    comp.pay();
+    await waitFor(".self_order_pills_selection_popup");
+    expect(".self_order_pills_selection_popup").toHaveText(/time slot has passed/);
+    const slot = queryAll(".self_order_pills_selection_popup .option-item").find(
+        (el) => !el.disabled
+    );
+    await click(slot);
+    await animationFrame();
+    await click(".self_order_pills_selection_popup button:contains('Confirm')");
+    await waitUntil(() => order.isSynced && !store.rpcLoading);
+    expect(order.id).toBeOfType("number");
+
+    // Order already sent (pay after meal): its slot passing must not ask again
+    const sentOrder = store.currentOrder;
+    sentOrder.preset_time = luxon.DateTime.now().minus({ minutes: 1 });
+    expect(store.rpcLoading).toBe(false);
+    expect(sentOrder.isSynced).toBe(true);
+    comp.pay();
+    await animationFrame();
+    expect(".self_order_pills_selection_popup").toHaveCount(0);
 });
