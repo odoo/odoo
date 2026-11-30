@@ -17,7 +17,7 @@
         <field name="inherit_id" ref="resource.view_resource_calendar_attendance_tree"/>
         <field name="arch" type="xml">
             <field name="hour_to" position="after">
-                <field name="work_entry_type_id" widget="many2one_work_entry_type" options="{'no_open': True}" placeholder="Default: Work" optional="hidden" domain="[('resource_calendar_selectable', '=', True), ('id', 'in', allowed_work_entry_type_ids)]"/>
+                <field name="work_entry_type_id" widget="many2one_work_entry_type" options="{'no_open': True}" placeholder="Default: Work" optional="hidden" domain="[('resource_calendar_selectable', '=', True), ('country_id', '=', parent.country_id)]"/>
             </field>
         </field>
     </record>
