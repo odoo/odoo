@@ -11,6 +11,34 @@ export class LoyaltyCard extends models.ServerModel {
         return ["partner_id", "code", "points", "program_id", "expiration_date", "write_date"];
     }
 
+    get_card_status(code, config_id) {
+        const cardIds = this.search([["code", "=", code]]).slice(0, 1);
+        if (!cardIds.length) {
+            return { status: true, "loyalty.card": [], has_source_order: false };
+        }
+        const [card] = this.read(cardIds, ["source_pos_order_id"], false);
+        const [cardData] = this.read(cardIds, this._load_pos_data_fields(config_id), false);
+        const [program] = this.env["loyalty.program"].read(
+            this.env["loyalty.program"].search([["id", "=", cardData.program_id]]),
+            ["program_type"],
+            false
+        );
+        const inConfig = Boolean(program);
+        const today = DateTime.now().toISODate();
+        const isValidGiftCard =
+            inConfig &&
+            program.program_type === "gift_card" &&
+            !cardData.partner_id &&
+            cardData.points > 0 &&
+            (!cardData.expiration_date || cardData.expiration_date >= today) &&
+            !card.source_pos_order_id;
+        return {
+            status: isValidGiftCard,
+            "loyalty.card": inConfig ? [cardData] : [],
+            has_source_order: inConfig && Boolean(card.source_pos_order_id),
+        };
+    }
+
     _records = [
         {
             id: 1,
