@@ -867,7 +867,7 @@ class ResPartner(models.Model):
                 with self.env.registry.cursor() as cr:
                     partners = (
                         self.env(cr=cr)[self._name]
-                        .sudo().browse(data)
+                        .sudo().browse(data).exists()
                         .with_context(prefetch_fields=False)
                     )
                     for partner in partners:
