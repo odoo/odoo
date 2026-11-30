@@ -8,7 +8,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import {
     LocationSelectorDialog
-} from "@website_sale_stock/js/location_selector/location_selector_dialog/location_selector_dialog";
+} from "@website_sale_stock/components/location_selector/location_selector_dialog/location_selector_dialog";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 
