@@ -1,0 +1,29 @@
+// ------------------------------------------------------------------
+// Odoo Unicode Support Symbols
+// ------------------------------------------------------------------
+// Recent symbols that most systems cannot render yet. Each font file only
+// contains the glyphs of its unicode-range and has reduced vertical metrics,
+// so that it never changes the font or the line height of anything else.
+// See `o-add-unicode-support-font`.
+//
+// wkhtmltopdf ignores `unicode-range` and would use this font-family as the
+// main font of the stacks it starts. It does not know `@supports` either,
+// which hides the font-family from it: it gets its own one, see `report.scss`.
+
+// Saudi Riyal Sign (Noto Naskh Arabic v2.021, OFL-1.1)
+@each $type, $weight in ('Regular': 400, 'Bold': 700) {
+    @supports (display: grid) {
+        @font-face {
+            font-family: 'Odoo Unicode Support Symbols';
+            src: url('/web/static/fonts/saudi_riyal_sign/SaudiRiyalSign-#{$type}.woff2') format('woff2'),
+                 url('/web/static/fonts/saudi_riyal_sign/SaudiRiyalSign-#{$type}.ttf') format('truetype');
+            font-weight: $weight;
+            unicode-range: U+20C1;
+        }
+    }
+    @font-face {
+        font-family: 'Odoo Unicode Support Symbols wkhtmltopdf';
+        src: url('/web/static/fonts/saudi_riyal_sign/SaudiRiyalSign-#{$type}.ttf') format('truetype');
+        font-weight: $weight;
+    }
+}

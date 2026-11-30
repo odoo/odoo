@@ -10,10 +10,20 @@ html, body {
     direction: ltr;
 }
 
+// wkhtmltopdf only downloads the first @font-face family of a font stack, but
+// then uses it for the glyphs missing from the other fonts of the document.
+// Use the support symbols alone on an empty element to get them downloaded
+// without making them the font of any text.
+html::before {
+    content: "";
+    position: absolute;
+    font-family: 'Odoo Unicode Support Symbols wkhtmltopdf';
+}
+
 body {
     color: $o-default-report-primary-color;
     word-wrap: break-word;
-    font-family: $o-default-report-font;
+    font-family: $o-default-report-font, 'Odoo Unicode Support Symbols';
     line-height: 1.5;
 }
 

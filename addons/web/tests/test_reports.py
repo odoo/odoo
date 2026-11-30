@@ -141,6 +141,43 @@ class TestReports(odoo.tests.HttpCase):
             "the font loaded, but its ligatures were not applied",
         )
 
+    def test_report_saudi_riyal_sign_is_a_glyph(self):
+        """The Saudi Riyal Sign must reach a PDF report as its glyph.
+
+        No font of the report stack and hardly any system font has it yet, so
+        wkhtmltopdf must download the support font shipped for it.
+        """
+        self.env['ir.ui.view'].create({
+            'type': 'qweb',
+            'name': 'base.test_report',
+            'key': 'base.test_report',
+            'arch': '''
+                <t t-call="web.basic_layout">
+                    <span>⃁ 1,234.56</span>
+                </t>
+            ''',
+        })
+        report = self.env['ir.actions.report'].create({
+            'name': 'test report',
+            'report_name': 'base.test_report',
+            'model': 'res.partner',
+        })
+        admin = self.env.ref('base.user_admin')
+        report = report.with_user(admin)
+        with MockRequest(report.env) as mock_request:
+            mock_request.session = self.authenticate(admin.login, admin.login)
+            pdf, _report_type = report.with_context(force_report_rendering=True)._render_qweb_pdf(
+                report.id, [admin.partner_id.id],
+            )
+
+        page = PdfReader(io.BytesIO(pdf)).pages[0]
+        fonts = page['/Resources'].get_object().get('/Font') or {}
+        base_fonts = {str(font.get_object().get('/BaseFont')) for font in fonts.values()}
+        self.assertTrue(
+            any('NotoNaskhArabic' in base_font for base_font in base_fonts),
+            f"the Saudi Riyal Sign font is missing from the report, which embeds only {sorted(base_fonts)}",
+        )
+
     @mute_logger('odoo.addons.base_report_wkhtmltox.models.ir_actions_report')
     @no_retry
     def test_report_error_cleanup(self):

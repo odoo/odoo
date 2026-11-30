@@ -229,11 +229,15 @@
 // but not properly readable. This function allows to add this font family in a
 // given font list.
 //
+// The Symbols font-family (see `unicode_support_symbols.scss`) is always
+// added first: some browsers never reach the fonts following a system one for
+// the characters it lacks.
+//
 // @param {list} $font - a list of font names ending with the generic one.
 // @param {integer} [$index] - the position where to add the support font, if
 //        not given, it will be placed before the generic one.
 @function o-add-unicode-support-font($font, $index: false) {
-    $-with-support-font: ();
+    $-with-support-font: ('Odoo Unicode Support Symbols',);
     @for $i from 1 through length($font) {
         $-part: nth($font, $i);
         @if $i == $index or $-part == serif or $-part == sans-serif {
