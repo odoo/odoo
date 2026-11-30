@@ -1,7 +1,8 @@
 import { MessageCardList } from "@mail/core/common/message_card_list";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 
-import { Component, t, useOnChange, useProps } from "@odoo/owl";
+import { Component, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 
@@ -14,7 +15,7 @@ export class PinnedMessagesPanel extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.offlineService = useService("offline");
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]),

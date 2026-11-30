@@ -1,10 +1,10 @@
-import { Component, t } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, t, usePlugin } from "@odoo/owl";
 import { Typing } from "@mail/discuss/typing/common/typing";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 
 /** @typedef {import("registries").ImStatusData} ImStatusData */
 
@@ -83,7 +83,7 @@ export class ImStatus extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             className: propComputed(t.string().optional("")),
             member: propComputed(t.instanceOf(this.store["discuss.channel.member"]).optional()),

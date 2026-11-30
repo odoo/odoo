@@ -1,5 +1,6 @@
 import { Action, ACTION_TAGS } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     acceptWithCamera,
     CallAction,
@@ -10,10 +11,9 @@ import { getCallActionComponent } from "@mail/discuss/call/common/call_action_li
 import { CallPreview } from "@mail/discuss/call/common/call_preview";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, computed, proxy, signal, types, useProps } from "@odoo/owl";
+import { Component, computed, proxy, signal, types, usePlugin, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class CallInvitation extends Component {
     static template = "discuss.CallInvitation";
@@ -24,8 +24,8 @@ export class CallInvitation extends Component {
     setup() {
         super.setup();
         this.getCallActionComponent = getCallActionComponent;
-        this.rtc = useService("discuss.rtc");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.props = useProps({
             channel: types.instanceOf(this.store["discuss.channel"]),
         });

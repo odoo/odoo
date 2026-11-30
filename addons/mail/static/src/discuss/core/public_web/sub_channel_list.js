@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { SearchInput } from "@mail/core/common/search_input";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
@@ -23,7 +24,7 @@ export class SubChannelList extends Component {
     loadMoreRef = signal.ref();
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.offlineService = useService("offline");
         // bound once so `onClickSubChannel` is a stable (static prop) handler
         this.onClickSubChannel = this.onClickSubChannel.bind(this);

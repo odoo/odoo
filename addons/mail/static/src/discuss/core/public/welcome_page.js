@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     Component,
     onMounted,
@@ -15,7 +16,6 @@ import { AvatarStack } from "@mail/discuss/core/common/avatar_stack";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 export class WelcomePage extends Component {
     static template = "mail.WelcomePage";
@@ -27,9 +27,9 @@ export class WelcomePage extends Component {
         super.setup();
         this.props = useProps({ proceed: types.function([]).optional() });
         this.description = signal();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.ui = usePlugin(UIPlugin);
-        this.rtc = useService("discuss.rtc");
         useAncestors({ inDiscussCallTheme: true, inWelcomePage: true });
         this.state = proxy({
             userName: this.store.discuss.thread.getPersonaName(this.store.self) ?? "",

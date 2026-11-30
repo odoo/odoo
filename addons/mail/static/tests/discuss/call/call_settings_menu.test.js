@@ -9,6 +9,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { CallSettings } from "@mail/discuss/call/common/call_settings";
 import { parseRawValue, toRawValue } from "@mail/utils/common/local_storage";
 import { Settings } from "@mail/core/common/settings_model";
@@ -47,7 +48,7 @@ test("Device selectors match a selected device by ID and kind", async () => {
         ],
     });
     const env = await start();
-    const store = env.services["mail.store"];
+    const store = getService(StorePlugin).store;
     store.settings.audioInputDeviceId = "default";
     store.settings.audioOutputDeviceId = "default";
     store.rtc.microphonePermission = "granted";
@@ -98,7 +99,7 @@ test("Renders the call settings", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     patchUiSize({ size: SIZES.SM });
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     await openDiscuss(channelId);
     // dropdown requires an extra delay before click (because handler is registered in useEffect)
     await waitFor("[title='Open Actions Menu']:count(1)");
@@ -251,7 +252,7 @@ test("Adjust view dialog: each layout option and the prioritize-video toggle per
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     await openDiscuss(channelId);
     await contains(".o-mail-MessagingMenu-tab[data-id='meeting']:count(1)").click();
     await contains("button:text('Meeting'):count(1)").click();
@@ -314,7 +315,7 @@ test("Changing inputs in Call Settings should pre-ask for browser permission", a
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     patchUiSize({ size: SIZES.SM });
     await start();
-    getService("discuss.rtc").microphonePermission = "granted";
+    getService(StorePlugin).store.rtc.microphonePermission = "granted";
     await openDiscuss(channelId);
     await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
@@ -337,7 +338,7 @@ test("Can preview camera in the video settings tab", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     patchUiSize({ size: SIZES.SM });
     await start();
-    getService("discuss.rtc").cameraPermission = "granted";
+    getService(StorePlugin).store.rtc.cameraPermission = "granted";
     await openDiscuss(channelId);
     await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
@@ -348,7 +349,7 @@ test("Can preview camera in the video settings tab", async () => {
     await waitUntil(() => video.srcObject);
     await contains(".o-discuss-CallSettings-item[aria-label='Preview Camera']:count(1)").click();
     await waitForNone(".o-discuss-CallSettings video");
-    getService("discuss.rtc").cameraPermission = "denied";
+    getService(StorePlugin).store.rtc.cameraPermission = "denied";
     await waitForNone(".o-discuss-CallSettings-item[aria-label='Preview Camera']");
 });
 
@@ -360,7 +361,7 @@ test("Disables camera preview when camera capture fails", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     patchUiSize({ size: SIZES.SM });
     await start();
-    getService("discuss.rtc").cameraPermission = "granted";
+    getService(StorePlugin).store.rtc.cameraPermission = "granted";
     await openDiscuss(channelId);
     await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();

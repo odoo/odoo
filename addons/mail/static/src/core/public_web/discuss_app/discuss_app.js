@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { EffectPlugin } from "@web/core/effects/effect_plugin";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
@@ -23,7 +24,6 @@ import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 /**
  * Ends the toggling when no `transitionend` does. Longer than the 150ms width transition, set by
@@ -52,7 +52,7 @@ export class Discuss extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             channel: propStatic(
                 t.signal(t.instanceOf(this.store["discuss.channel"])).optional(() => signal(null))

@@ -2,6 +2,7 @@ import { AttachmentDeleteDialog } from "@mail/core/common/attachment_delete_dial
 import { Gif } from "@mail/core/common/gif";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import { useSearchHighlight } from "@mail/core/common/message_search_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propStatic, useMaybePlugin, usePropsPlus } from "@mail/utils/common/hooks";
 
 import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
@@ -51,7 +52,7 @@ export class AttachmentList extends Component {
         super.setup();
         this.ancestors = useAncestors();
         Object.assign(this, { attClassObjectToString, formatDate, formatDateTime });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.messageHighlight = useMaybePlugin(MessageHighlightPlugin);
         this.maybeHighlight = useSearchHighlight();
         this.props = usePropsPlus({

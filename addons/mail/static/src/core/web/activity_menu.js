@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, usePlugin } from "@odoo/owl";
 
 import { useDiscussSystray } from "@mail/utils/common/hooks";
@@ -17,7 +18,7 @@ export class ActivityMenu extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.action = useService("action");
         this.userId = user.userId;
         this.ui = usePlugin(UIPlugin);

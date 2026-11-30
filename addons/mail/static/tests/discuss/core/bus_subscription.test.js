@@ -10,6 +10,7 @@ import {
     startServer,
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     describe,
     edit,
@@ -97,7 +98,7 @@ test("bus subscription is refreshed when channel is joined", async () => {
     await openDiscuss();
     await runAllTimers(); // settle the bus subscriptions from start/openDiscuss
     await triggerHotkey("control+k");
-    patch(getService("mail.store"), {
+    patch(getService(StorePlugin).store, {
         updateBusSubscription: () => expect.step("update_bus_subscription"),
     });
     await contains(".o-mail-DiscussCommand:has(:text('Sales')):count(1)").click();
@@ -118,7 +119,7 @@ test("bus subscription is refreshed when channel is left", async () => {
     await waitFor(".o-mail-Discuss[data-active]:count(1)");
     await runAllTimers(); // settle the bus subscriptions from start/openDiscuss
     await openDiscuss();
-    patch(getService("mail.store"), {
+    patch(getService(StorePlugin).store, {
         updateBusSubscription: () => expect.step("update_bus_subscription"),
     });
     await waitFor(".o-mail-MessagingMenuItem:count(1)");

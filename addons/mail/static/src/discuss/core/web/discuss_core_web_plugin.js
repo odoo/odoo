@@ -1,59 +1,48 @@
-import { proxy, usePlugin } from "@odoo/owl";
+import { MultiTabPlugin } from "@bus/multi_tab_plugin";
+import { BusPlugin } from "@bus/services/bus_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 
+import { Plugin, usePlugin } from "@odoo/owl";
+
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
-import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 
-export class DiscussCoreWeb {
-    /**
-     * @param {import("@web/env").OdooEnv} env
-     * @param {import("services").ServiceFactories} services
-     */
-    constructor(env, services) {
-        this.env = env;
-        this.busService = services.bus_service;
-        this.notificationService = usePlugin(NotificationPlugin);
-        this.store = services["mail.store"];
-        this.ui = this.store.ui;
-        this.multiTab = services.multi_tab;
-    }
+export class DiscussCoreWebPlugin extends Plugin {
+    /** Started with the store it uses (see `StorePlugin`). */
+    static sequence = 110;
+
+    #bus = usePlugin(BusPlugin);
+    #globalBus = usePlugin(GlobalBusPlugin).bus;
+    #notification = usePlugin(NotificationPlugin);
+    #store = usePlugin(StorePlugin);
+    #ui = this.#store.ui;
+    #multiTab = usePlugin(MultiTabPlugin);
 
     setup() {
-        this.env.bus.addEventListener("discuss.channel/delete", ({ detail: { channel } }) => {
-            for (const tab of this.store.messagingMenu?.visibleTabs ?? []) {
+        this.#globalBus.addEventListener("discuss.channel/delete", ({ detail: { channel } }) => {
+            for (const tab of this.#store.messagingMenu?.visibleTabs ?? []) {
                 tab.init_counter_ids = tab.init_counter_ids.filter((id) => id !== channel.id);
             }
         });
-        this.busService.subscribe("res.users/connection", async ({ partnerId, username }) => {
+        this.#bus.subscribe("res.users/connection", async ({ partnerId, username }) => {
             // If the current user invited a new user, and the new user is
             // connecting for the first time while the current user is present
             // then open a chat for the current user with the new user.
             const notification = _t("%(user)s just connected for the first time. Wish them luck!", {
                 user: username,
             });
-            this.notificationService.add(notification, { type: "info" });
-            if (!(await this.multiTab.isOnMainTab())) {
+            this.#notification.add(notification, { type: "info" });
+            if (!(await this.#multiTab.isOnMainTab())) {
                 return;
             }
-            const chat = await this.store.getChat({ partnerId });
-            if (chat && !this.ui.isSmall()) {
+            const chat = await this.#store.getChat({ partnerId });
+            if (chat && !this.#ui.isSmall()) {
                 chat.openChatWindow({ focus: false });
             }
         });
     }
 }
 
-export const discussCoreWeb = {
-    dependencies: ["bus_service", "mail.store", "multi_tab"],
-    /**
-     * @param {import("@web/env").OdooEnv} env
-     * @param {import("services").ServiceFactories} services
-     */
-    start(env, services) {
-        const discussCoreWeb = proxy(new DiscussCoreWeb(env, services));
-        discussCoreWeb.setup();
-        return discussCoreWeb;
-    },
-};
-
-registry.category("services").add("discuss.core.web", discussCoreWeb);
+services.add(DiscussCoreWebPlugin);

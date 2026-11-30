@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messaging_menu_empty";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
@@ -5,7 +6,6 @@ import { Component, types, untrack, useEffect, usePlugin } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 export class MessagingMenuEmptyChannel extends Component {
     static template = "mail.MessagingMenuEmptyChannel";
@@ -18,7 +18,7 @@ export class MessagingMenuEmptyChannel extends Component {
             subtitle: types.string().optional(),
             title: types.string(),
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.ui = usePlugin(UIPlugin);
         useEffect(() => {
             untrack(() => this.store.fetchMostPopularChannelsFetcher.fetch());

@@ -1,10 +1,10 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { parseVersion } from "@mail/utils/common/misc";
 
-import { markup, Plugin, signal, useListener } from "@odoo/owl";
+import { markup, Plugin, signal, useListener, usePlugin } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { services } from "@web/core/services";
-import { useEnv } from "@web/owl2/utils";
 
 const INITIAL_RELEASE_TIMEOUT = 750;
 const COMMON_RELEASE_TIMEOUT = 200;
@@ -12,13 +12,10 @@ const COMMON_RELEASE_TIMEOUT = 200;
 const EXT_ID = "mdiacebcbkmjjlpclnbcgiepgifcnpmg";
 
 export class PttExtensionPlugin extends Plugin {
-    /**
-     * `discuss.rtc` is a legacy service that depends on this plugin: read it lazily from
-     * `env.services`.
-     *
-     * @private
-     */
-    env = useEnv();
+    /** Starts after StorePlugin, whose `rtc` record it drives. */
+    static sequence = 110;
+
+    #store = usePlugin(StorePlugin);
     isEnabled = signal(false);
     voiceActivated = signal(false);
     downloadURL = `https://chromewebstore.google.com/detail/discuss-push-to-talk/${EXT_ID}`;
@@ -64,11 +61,7 @@ export class PttExtensionPlugin extends Plugin {
         ) {
             return;
         }
-        // Plugins start before the legacy services: `env.services` is unset until then.
-        const rtc = this.env.services?.["discuss.rtc"];
-        if (!rtc && data.type !== "answer-is-enabled") {
-            return;
-        }
+        const rtc = this.#store.rtc;
         switch (data.type) {
             case "push-to-talk-pressed":
                 {

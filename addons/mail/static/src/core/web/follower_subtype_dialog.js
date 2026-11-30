@@ -1,10 +1,10 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { rpc } from "@web/core/network/rpc";
-import { Component, markup, onWillStart, signal, types, useProps } from "@odoo/owl";
+import { Component, markup, onWillStart, signal, types, usePlugin, useProps } from "@odoo/owl";
 
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class FollowerSubtypeDialog extends Component {
     static components = { Dialog };
@@ -12,7 +12,7 @@ export class FollowerSubtypeDialog extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: types.function([types.instanceOf(MouseEvent)]),
             follower: types.instanceOf(this.store["mail.followers"]),

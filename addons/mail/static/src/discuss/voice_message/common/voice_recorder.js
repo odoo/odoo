@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     Component,
     onWillUnmount,
@@ -26,7 +27,7 @@ export class VoiceRecorder extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             composer: types.instanceOf(this.store["Composer"]),
             state: types.object({
@@ -110,7 +111,7 @@ export function useVoiceRecorder(params = {}, options = {}) {
     });
     const dialog = useService("dialog");
     const notification = usePlugin(NotificationPlugin);
-    const store = useService("mail.store");
+    const store = usePlugin(StorePlugin);
     const config = { bitRate: 128 }; // 128 or 160 kbit/s – mid-range bitrate quality
     onWillUnmount(() => {
         if (state.recording) {

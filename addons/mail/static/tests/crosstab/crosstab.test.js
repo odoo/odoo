@@ -11,6 +11,7 @@ import {
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, setInputFiles, test } from "@odoo/hoot";
 import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
@@ -100,7 +101,7 @@ test.skip("Channel subscription is renewed when channel is added from invite", a
     });
     await openDiscuss();
     await waitFor(".o-mail-MessagingMenuItem:count(1)");
-    getService("mail.store").fetchStoreData("/discuss/channel/add_members", {
+    getService(StorePlugin).store.fetchStoreData("/discuss/channel/add_members", {
         channel_id: channelId,
         user_ids: [serverState.userId],
     });

@@ -1,5 +1,6 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { _t } from "@web/core/l10n/translation";
-import { Component, proxy, signal, useEffect } from "@odoo/owl";
+import { Component, proxy, signal, useEffect, usePlugin } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 import { debounce } from "@web/core/utils/timing";
@@ -11,7 +12,7 @@ export class LivechatButton extends Component {
     buttonRef = signal.ref();
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         /** @type {import('@im_livechat/embed/common/livechat_service').LivechatService} */
         this.livechatService = useService("im_livechat.livechat");
         this.onClick = debounce(this.onClick.bind(this), LivechatButton.DEBOUNCE_DELAY, {

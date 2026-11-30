@@ -1,10 +1,10 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Discuss } from "@mail/core/public_web/discuss_app/discuss_app";
 import { propComputed, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, onMounted, onWillUnmount, t, useOnChange } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, t, useOnChange, usePlugin } from "@odoo/owl";
 
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import { router } from "@web/core/browser/router";
 
 export class DiscussClientAction extends Component {
@@ -33,7 +33,7 @@ export class DiscussClientAction extends Component {
                     .optional()
             ),
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         useOnChange(
             () => [this.props.action()],
             (action) => this.restoreDiscussThread(action)

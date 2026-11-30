@@ -1,10 +1,21 @@
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { isRecord, STORE_SYM } from "@mail/model/misc";
 import { computedShallowEqual } from "@mail/utils/common/signal";
-import { Component, computed, markRaw, proxy, signal, t, useProps, useScope, xml } from "@odoo/owl";
+import {
+    Component,
+    computed,
+    markRaw,
+    proxy,
+    signal,
+    t,
+    usePlugin,
+    useProps,
+    useScope,
+    xml,
+} from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { DropdownState } from "@web/core/dropdown/dropdown_hooks";
-import { useService } from "@web/core/utils/hooks";
 import { markEventHandled } from "@web/core/utils/misc";
 
 export const ACTION_TAGS = Object.freeze({
@@ -215,7 +226,7 @@ export class Action {
         this.rootRef = rootRef;
         this.store =
             store ??
-            (owner[STORE_SYM] ? owner : isRecord(owner) ? owner.store : useService("mail.store"));
+            (owner[STORE_SYM] ? owner : isRecord(owner) ? owner.store : usePlugin(StorePlugin));
         // Memoize the hot per-action getters as owl computeds: a reactive
         // change then only re-evaluates the actions that actually read it,
         // instead of every action of the owner on every render.
@@ -835,7 +846,7 @@ export class UseActions {
  * @returns {InstanceType<UseActionClass_T>}
  */
 function useActionState({ UseActionClass, component }) {
-    return proxy(new UseActionClass(component, useService("mail.store")));
+    return proxy(new UseActionClass(component, usePlugin(StorePlugin)));
 }
 
 /**

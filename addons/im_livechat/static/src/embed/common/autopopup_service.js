@@ -1,4 +1,6 @@
 import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { usePlugin } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 
@@ -9,10 +11,10 @@ export class AutopopupService {
      * @param {import("@web/env").OdooEnv} env
      * @param {{
      * "im_livechat.livechat": import("@im_livechat/embed/common/livechat_service").LivechatService,
-     * "mail.store": import("@mail/core/common/store_plugin").Store,
      * }} services
      */
-    constructor(env, { "im_livechat.livechat": livechatService, "mail.store": store }) {
+    constructor(env, { "im_livechat.livechat": livechatService }) {
+        const store = usePlugin(StorePlugin);
         this.store = store;
         this.livechatService = livechatService;
         this.ui = store.ui;
@@ -40,7 +42,7 @@ export class AutopopupService {
 }
 
 export const autoPopupService = {
-    dependencies: ["im_livechat.livechat", "mail.store"],
+    dependencies: ["im_livechat.livechat"],
 
     start(env, services) {
         return new AutopopupService(env, services);

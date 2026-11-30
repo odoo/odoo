@@ -7,6 +7,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Call } from "@mail/discuss/call/common/call";
 import { CALL_GRID_LAYOUT } from "@mail/discuss/call/common/call_layout";
 import { CALL_PROFILE_TYPE } from "@mail/discuss/call/common/call_profile";
@@ -83,7 +84,7 @@ async function joinCall({
         mockUserAgent("android");
     }
     const env = await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     store.settings.callLayout = layout;
     store.settings.showOnlyVideo = showOnlyVideo;
     await openDiscuss(channelId);

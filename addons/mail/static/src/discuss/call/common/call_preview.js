@@ -1,5 +1,6 @@
 import { Action, ACTION_TAGS, PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     cameraOnAction,
     muteAction,
@@ -67,8 +68,8 @@ export class CallPreview extends Component {
                 .optional(),
         });
         this.dialog = useService("dialog");
-        this.rtc = useService("discuss.rtc");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.ui = usePlugin(UIPlugin);
         this.state = proxy({ audioStream: null, isCameraActive: false });
         useOnChange(

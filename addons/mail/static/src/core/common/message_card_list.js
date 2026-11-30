@@ -1,12 +1,12 @@
 import { Message } from "@mail/core/common/message";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useMaybePlugin, useVisible } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 export class MessageCardList extends Component {
     static components = { Message };
@@ -18,7 +18,7 @@ export class MessageCardList extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors({ inMessageCardList: true });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.messageHighlight = useMaybePlugin(MessageHighlightPlugin);
         this.props = useProps({
             emptyText: t.string().optional(),

@@ -1,10 +1,10 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { CALL_GRID_LAYOUT } from "@mail/discuss/call/common/call_layout";
 
-import { Component, t, useEffect, useProps } from "@odoo/owl";
+import { Component, t, useEffect, usePlugin, useProps } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 /** @typedef {import("@mail/discuss/call/common/call_layout").CallLayout} CallLayout */
 
@@ -27,12 +27,12 @@ export class ChangeLayoutDialog extends Component {
     setup() {
         super.setup();
         this.CALL_GRID_LAYOUT = CALL_GRID_LAYOUT;
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]),
             close: t.function([]).optional(),
         });
-        this.rtc = useService("discuss.rtc");
         useEffect(() => {
             if (!this.props.channel.isSelfInCall) {
                 this.props.close?.();

@@ -1,8 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 
-import { Component, proxy, signal, t, useProps } from "@odoo/owl";
+import { Component, proxy, signal, t, usePlugin, useProps } from "@odoo/owl";
 
-import { useAutofocus, useService } from "@web/core/utils/hooks";
+import { useAutofocus } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 
 const commandRegistry = registry.category("discuss.channel_commands");
@@ -25,7 +26,7 @@ export class LivechatCommandDialog extends Component {
 
     setup() {
         this.state = proxy({ inputText: "" });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         useAutofocus({ ref: this.autofocusRef });
     }
 

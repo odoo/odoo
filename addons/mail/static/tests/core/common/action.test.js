@@ -2,10 +2,10 @@ import { defineMailModels, start } from "@mail/../tests/mail_test_helpers";
 import { Action } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
-import { Component, signal, xml } from "@odoo/owl";
+import { Component, signal, usePlugin, xml } from "@odoo/owl";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
-import { useService } from "@web/core/utils/hooks";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -32,7 +32,7 @@ test("actions available offline are tagged in default inline and dropdown action
         `;
 
         setup() {
-            const store = useService("mail.store");
+            const store = usePlugin(StorePlugin);
             this.actions = signal([
                 new Action({
                     owner: this,

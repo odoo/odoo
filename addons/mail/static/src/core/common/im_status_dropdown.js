@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, usePlugin } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -5,7 +6,6 @@ import { ImStatus } from "./im_status";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 
 export class ImStatusDropdown extends Component {
@@ -13,8 +13,8 @@ export class ImStatusDropdown extends Component {
     static template = "mail.ImStatusDropdown";
 
     setup() {
-        this.store = useService("mail.store");
-        this.uiService = usePlugin(UIPlugin);
+        this.store = usePlugin(StorePlugin);
+        this.ui = usePlugin(UIPlugin);
         this.readableImStatusByCode = {
             online: _t("Online"),
             away: _t("Away"),

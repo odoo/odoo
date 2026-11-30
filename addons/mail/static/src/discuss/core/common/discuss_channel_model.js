@@ -769,7 +769,7 @@ export class DiscussChannel extends Record {
     /** @param {import("models").Message} message */
     async notifyMessageToUser(message) {
         if (this.shouldNotifyMessageToUser(message)) {
-            this.store.env.services["mail.out_of_focus"].notify(message, this.thread);
+            this.store.outOfFocus.notify(message, this.thread);
         }
     }
 

@@ -1,4 +1,5 @@
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useHover } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
@@ -6,7 +7,6 @@ import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 
 import { ActionSwiper, onSwipeType } from "@web/core/action_swiper/action_swiper";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 const { DateTime } = luxon;
 
@@ -24,7 +24,7 @@ export class NotificationItem extends Component {
         this.ancestors = useAncestors({ inNotificationItem: true });
         this.DateTime = DateTime;
         this.ui = usePlugin(UIPlugin);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             className: t.string().optional(""),
             counter: t.number().optional(0),

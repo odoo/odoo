@@ -1,9 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { PttExtensionPlugin } from "@mail/discuss/call/common/ptt_extension_plugin";
 
 import { Component, signal, usePlugin } from "@odoo/owl";
 
 import { isMobileOS } from "@web/core/browser/feature_detection";
-import { useService } from "@web/core/utils/hooks";
 
 export class PttAdBanner extends Component {
     static template = "discuss.pttAdBanner";
@@ -11,8 +11,8 @@ export class PttAdBanner extends Component {
 
     setup() {
         super.setup();
-        this.pttExtService = usePlugin(PttExtensionPlugin);
-        this.store = useService("mail.store");
+        this.pttExtension = usePlugin(PttExtensionPlugin);
+        this.store = usePlugin(StorePlugin);
         this.wasDiscarded = signal(window.localStorage.getItem(PttAdBanner.LOCAL_STORAGE_KEY));
     }
 
@@ -23,7 +23,7 @@ export class PttAdBanner extends Component {
 
     get isVisible() {
         return (
-            !this.pttExtService.isEnabled() &&
+            !this.pttExtension.isEnabled() &&
             this.store.settings.usePushToTalk &&
             !isMobileOS() &&
             !this.wasDiscarded()

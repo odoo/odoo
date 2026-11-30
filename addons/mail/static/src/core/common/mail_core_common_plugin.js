@@ -1,44 +1,45 @@
-import { proxy } from "@odoo/owl";
+import { BusPlugin } from "@bus/services/bus_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 
-import { registry } from "@web/core/registry";
+import { Plugin, usePlugin } from "@odoo/owl";
 
-export class MailCoreCommon {
-    /**
-     * @param {import("@web/env").OdooEnv} env
-     * @param {import("services").ServiceFactories} services
-     */
-    constructor(env, services) {
-        this.env = env;
-        this.busService = services.bus_service;
-        this.store = services["mail.store"];
-    }
+import { GlobalBusPlugin } from "@web/core/global_bus_plugin";
+import { services } from "@web/core/services";
+
+export class MailCoreCommonPlugin extends Plugin {
+    /** Started with the store it uses (see `StorePlugin`). */
+    static sequence = 110;
+
+    #bus = usePlugin(BusPlugin);
+    #globalBus = usePlugin(GlobalBusPlugin).bus;
+    #store = usePlugin(StorePlugin);
 
     setup() {
-        this.busService.subscribe("ir.attachment/delete", (payload) => {
+        this.#bus.subscribe("ir.attachment/delete", (payload) => {
             const { id: attachmentId, message: messageData } = payload;
             if (messageData) {
-                this.store["mail.message"].insert(messageData);
+                this.#store["mail.message"].insert(messageData);
             }
-            const attachment = this.store["ir.attachment"].get(attachmentId);
+            const attachment = this.#store["ir.attachment"].get(attachmentId);
             attachment?.delete();
         });
-        this.busService.subscribe("mail.message/delete", (payload, { id: notifId }) => {
+        this.#bus.subscribe("mail.message/delete", (payload, { id: notifId }) => {
             for (const messageId of payload.message_ids) {
-                const message = this.store["mail.message"].get(messageId);
+                const message = this.#store["mail.message"].get(messageId);
                 if (!message) {
                     continue;
                 }
-                this.env.bus.trigger("mail.message/delete", { message, notifId });
+                this.#globalBus.trigger("mail.message/delete", { message, notifId });
                 message.delete();
             }
         });
-        this.busService.subscribe("mail.record/insert", (payload) => {
-            this.store.insert(payload);
+        this.#bus.subscribe("mail.record/insert", (payload) => {
+            this.#store.insert(payload);
         });
-        this.env.bus.addEventListener(
+        this.#globalBus.addEventListener(
             "discuss.channel/new_message",
             ({ detail: { channel, message, silent } }) => {
-                if (this.store.ui.isSmall() || message.isSelfAuthored || silent) {
+                if (this.#store.ui.isSmall() || message.isSelfAuthored || silent) {
                     return;
                 }
                 channel.notifyMessageToUser(message);
@@ -47,17 +48,4 @@ export class MailCoreCommon {
     }
 }
 
-export const mailCoreCommon = {
-    dependencies: ["bus_service", "mail.store"],
-    /**
-     * @param {import("@web/env").OdooEnv} env
-     * @param {import("services").ServiceFactories} services
-     */
-    start(env, services) {
-        const mailCoreCommon = proxy(new MailCoreCommon(env, services));
-        mailCoreCommon.setup();
-        return mailCoreCommon;
-    },
-};
-
-registry.category("services").add("mail.core.common", mailCoreCommon);
+services.add(MailCoreCommonPlugin);

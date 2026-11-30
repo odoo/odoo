@@ -1,5 +1,6 @@
 import { useSearchHighlight } from "@mail/core/common/message_search_plugin";
 import { PollVotesPanel } from "@mail/core/common/poll_votes_panel";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { computedUntilStale } from "@mail/utils/common/signal";
 
 import {
@@ -10,12 +11,12 @@ import {
     signal,
     types,
     useEffect,
+    usePlugin,
     useProps,
 } from "@odoo/owl";
 
 import { hasTouch } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 const { DateTime } = luxon;
 
@@ -24,7 +25,7 @@ export class Poll extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             poll: types.instanceOf(this.store["mail.poll"]),
         });

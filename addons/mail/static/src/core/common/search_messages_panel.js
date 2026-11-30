@@ -1,8 +1,8 @@
 import { MessageSearchPlugin } from "@mail/core/common/message_search_plugin";
-import { Component, providePlugins, t, useOnChange, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, providePlugins, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 import { SearchMessageInput } from "@mail/core/common/search_message_input";
 import { SearchMessageResult } from "@mail/core/common/search_message_result";
 
@@ -12,7 +12,7 @@ export class SearchMessagesPanel extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: t.function([]).optional(),
             thread: t.instanceOf(this.store["mail.thread"]),

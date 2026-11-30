@@ -1,4 +1,5 @@
 import { defineMailModels, start } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
 import { getService } from "@web/../tests/web_test_helpers";
@@ -31,7 +32,7 @@ test("Retries when closed", async () => {
     // when idb is idle, browser can auto-close it.
     mockIdbKeyval();
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     let open = false;
     patch(window.idbKeyval, {
         set() {
@@ -54,7 +55,7 @@ test("Retries when closed", async () => {
 test("Retries only once (ignored if failed again)", async () => {
     mockIdbKeyval();
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     let open = false;
     patch(window.idbKeyval, {
         set() {
@@ -79,7 +80,7 @@ test("Retries only once (ignored if failed again)", async () => {
 test("No crash on idb unavailable", async () => {
     mockIdbKeyval();
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     patch(window.idbKeyval, {
         set() {
             expect.step("set");

@@ -2,6 +2,8 @@ import { AttachmentView } from "@mail/core/common/attachment_view";
 import { Chatter } from "@mail/chatter/web_portal_project/chatter";
 import { MailPopoutPlugin } from "@mail/core/common/mail_popout_plugin";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { useMaybePlugin } from "@mail/utils/common/hooks";
 import { signal, types, usePlugin } from "@odoo/owl";
 
 import { SIZES } from "@web/core/ui/ui_utils";
@@ -16,8 +18,8 @@ patch(FormRenderer.prototype, {
             AttachmentView,
             Chatter,
         };
-        if (this.env.services["mail.store"]) {
-            this.mailStore = useService("mail.store");
+        this.mailStore = useMaybePlugin(StorePlugin);
+        if (this.mailStore) {
             this.thread = signal(null, {
                 type: types.instanceOf(this.mailStore["mail.thread"]),
             });

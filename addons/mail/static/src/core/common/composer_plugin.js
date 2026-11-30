@@ -1,46 +1,43 @@
 import { subscribeToStorage } from "@mail/utils/common/local_storage";
 
-import { signal } from "@odoo/owl";
+import { onWillDestroy, Plugin, signal } from "@odoo/owl";
 
-import { registry } from "@web/core/registry";
+import { services } from "@web/core/services";
 
-export const composerService = {
-    dependencies: ["mail.store"],
-    /**
-     * Enable Html composer with: odoo.__WOWL_DEBUG__.root.env.services["mail.composer"].setHtmlComposer()
-     */
-    start(env, services) {
-        const store = services["mail.store"];
-        const htmlEnabled = signal(
-            JSON.parse(window.localStorage.getItem("mail.html_composer.enabled"))
+/**
+ * Enable Html composer with:
+ * odoo.__WOWL_DEBUG__.root.__owl__.pluginManager.getPluginById("ComposerPlugin").setHtmlComposer()
+ */
+export class ComposerPlugin extends Plugin {
+    #htmlEnabled = signal(JSON.parse(window.localStorage.getItem("mail.html_composer.enabled")));
+
+    setup() {
+        onWillDestroy(
+            subscribeToStorage("mail.html_composer.enabled", ({ newValue }) =>
+                this.#htmlEnabled.set(JSON.parse(newValue))
+            )
         );
-        store.onChange(
-            () => [],
-            () =>
-                subscribeToStorage("mail.html_composer.enabled", ({ newValue }) =>
-                    htmlEnabled.set(JSON.parse(newValue))
-                )
-        );
-        return {
-            get htmlEnabled() {
-                return htmlEnabled();
-            },
-            setHtmlComposer() {
-                if (htmlEnabled()) {
-                    return;
-                }
-                htmlEnabled.set(true);
-                window.localStorage.setItem("mail.html_composer.enabled", true);
-            },
-            setTextComposer() {
-                if (!htmlEnabled()) {
-                    return;
-                }
-                htmlEnabled.set(false);
-                window.localStorage.setItem("mail.html_composer.enabled", false);
-            },
-        };
-    },
-};
+    }
 
-registry.category("services").add("mail.composer", composerService);
+    get htmlEnabled() {
+        return this.#htmlEnabled();
+    }
+
+    setHtmlComposer() {
+        if (this.#htmlEnabled()) {
+            return;
+        }
+        this.#htmlEnabled.set(true);
+        window.localStorage.setItem("mail.html_composer.enabled", true);
+    }
+
+    setTextComposer() {
+        if (!this.#htmlEnabled()) {
+            return;
+        }
+        this.#htmlEnabled.set(false);
+        window.localStorage.setItem("mail.html_composer.enabled", false);
+    }
+}
+
+services.add(ComposerPlugin);

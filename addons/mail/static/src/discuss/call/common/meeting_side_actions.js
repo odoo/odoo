@@ -1,12 +1,12 @@
 import { ActionList } from "@mail/core/common/action_list";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { UseThreadActions } from "@mail/core/common/thread_actions";
 import { getCallControlComponent } from "@mail/discuss/call/common/call_action_list";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, types, useProps } from "@odoo/owl";
+import { Component, types, usePlugin, useProps } from "@odoo/owl";
 
-import { useService } from "@web/core/utils/hooks";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 
@@ -41,7 +41,7 @@ export class MeetingSideActions extends Component {
 
     setup() {
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             threadActions: types.instanceOf(UseThreadActions),
         });

@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { CallContextMenu } from "@mail/discuss/call/common/call_context_menu";
 import { CallParticipantVideo } from "@mail/discuss/call/common/call_participant_video";
 import { CONNECTION_TYPES } from "@mail/discuss/call/common/connection_types";
@@ -18,7 +19,6 @@ import {
     useProps,
 } from "@odoo/owl";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -41,8 +41,8 @@ export class CallParticipantCard extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.cardBgColor = signal();
-        this.rtc = useService("discuss.rtc");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.attClassObjectToString = attClassObjectToString;
         this.props = useProps({
             cardData: types.object({
@@ -277,7 +277,7 @@ export class CallParticipantCard extends Component {
     }
 
     async onClickReplay() {
-        this.env.bus.trigger("RTC-SERVICE:PLAY_MEDIA");
+        this.env.bus.trigger("RTC:PLAY_MEDIA");
     }
 
     onMouseDown() {

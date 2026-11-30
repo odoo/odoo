@@ -13,6 +13,7 @@ import { Poll } from "@mail/core/common/poll";
 import { PollResult } from "@mail/core/common/poll_result";
 import { RECORD_LINK_SELECTOR, RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
 import { RelativeTime } from "@mail/core/common/relative_time";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { groupAttachments } from "@mail/utils/common/attachments";
 
 import {
@@ -108,7 +109,7 @@ export class Message extends Component {
             ),
         });
         this.nbsp = nbsp;
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             className: t.string().optional(),
             hasActions: t.boolean().optional(true),

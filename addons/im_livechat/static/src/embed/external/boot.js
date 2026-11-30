@@ -1,5 +1,6 @@
 import { makeRoot, makeShadow } from "@im_livechat/embed/common/boot_helpers";
 import { canLoadLivechat } from "@im_livechat/embed/common/misc";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 
 import { whenReady } from "@odoo/owl";
 
@@ -19,10 +20,10 @@ import { session } from "@web/session";
     }
     const root = makeRoot(document.body);
     const target = await makeShadow(root);
-    const { env } = await mountComponent(MainComponentsContainer, target, {
+    const { env, app } = await mountComponent(MainComponentsContainer, target, {
         name: "Odoo livechat",
     });
     env.rootId = root.getAttribute("id");
-    env.services["discuss.rtc"].rootEl = target;
+    app.pluginManager.getPlugin(StorePlugin).store.rtc.rootEl = target;
     odoo.isReady = true;
 })();
