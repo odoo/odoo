@@ -17,7 +17,7 @@
                 data-bs-toggle="tooltip"
                 class="oi oi-filled"
                 data-icon="notifications"/>
-            <a t-attf-href="/forum/#{slug(question.forum_id)}/#{slug(question)}#{ ('/#answer-%s' % answer.id) if answer else '' }"
+            <a t-att-href="question.website_url"
                 t-attf-title="Read: #{question.name}"
                 t-attf-class="stretched-link text-body #{_link_classes}">
                 <span t-out="question.name" t-if="question.name"/>

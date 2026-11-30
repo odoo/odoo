@@ -655,12 +655,7 @@ class WebsiteForum(WebsiteProfile):
         type='http', auth="user", methods=["POST"], website=True)
     def post_mark_as_offensive(self, forum, post, **kwargs):
         post._mark_as_offensive(reason_id=int(kwargs.get('reason_id', False)))
-        slug = request.env['ir.http']._slug
-        if post.parent_id:
-            url = f'/forum/{slug(forum)}/{post.parent_id.id}/#answer-{post.id}'
-        else:
-            url = f'/forum/{slug(forum)}/{slug(post)}'
-        return request.redirect(url)
+        return request.redirect(request.env['ir.http']._url_for(post.website_url))
 
     # User
     # --------------------------------------------------
