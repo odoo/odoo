@@ -12,11 +12,22 @@ export class DynamicSnippetEventsOption extends BaseOptionComponent {
         this.templateKeyState = useDomState((el) => ({
             templateKey: el.dataset.templateKey,
         }));
+        this.coverState = useDomState((el) => ({
+            coverActive:
+                JSON.parse(el.dataset.customTemplateData || "{}").events_event_cover_active !==
+                false,
+        }));
     }
     showCoverImage() {
         return (
             this.templateKeyState.templateKey ===
             "website_event.dynamic_filter_template_event_event_single_aside"
         );
+    }
+    coverImageActiveParam() {
+        return "events_event_cover_active";
+    }
+    isCoverImageActive() {
+        return this.coverState.coverActive;
     }
 }

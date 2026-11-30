@@ -19,6 +19,16 @@ export class DynamicSnippetBlogPostsOption extends BaseOptionComponent {
         this.templateKeyState = useDomState((el) => ({
             templateKey: el.dataset.templateKey,
         }));
+        this.coverState = useDomState((el) => ({
+            coverActive:
+                JSON.parse(el.dataset.customTemplateData || "{}").blog_posts_post_cover_active !== false,
+        }));
+    }
+    coverImageActiveParam() {
+        return "blog_posts_post_cover_active";
+    }
+    isCoverImageActive() {
+        return this.coverState.coverActive;
     }
     showPictureSizeOption() {
         return [
