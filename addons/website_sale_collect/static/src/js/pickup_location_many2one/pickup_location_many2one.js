@@ -2,7 +2,7 @@ import { patch } from "@web/core/utils/patch";
 
 import {
     PickupLocationMany2OneField
-} from "@website_sale_stock/js/pickup_location_many2one/pickup_location_many2one";
+} from "@website_sale_stock/views/fields/pickup_location_many2one/pickup_location_many2one";
 
 patch(PickupLocationMany2OneField.prototype, {
     _getLocationSelectorDialogProps() {

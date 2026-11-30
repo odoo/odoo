@@ -7,7 +7,7 @@ import { useBus, useService } from '@web/core/utils/hooks';
 
 import {
     LocationSelectorDialog
-} from '@website_sale_stock/js/location_selector/location_selector_dialog/location_selector_dialog';
+} from '@website_sale_stock/components/location_selector/location_selector_dialog/location_selector_dialog';
 
 export class ClickAndCollectAvailability extends Component {
     static template = 'website_sale_collect.ClickAndCollectAvailability';
