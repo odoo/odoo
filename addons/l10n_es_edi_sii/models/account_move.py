@@ -517,6 +517,7 @@ class AccountMove(models.Model):
                         tax_details_info_vals['tax_details']['base_amount']
                         + tax_details_info_vals['tax_details']['tax_amount']
                         - tax_details_info_vals['tax_amount_retention']
+                        - tax_details_info_vals['tax_amount_not_subject_loc']
                     )
                     invoice_node['ImporteTotal'] = float_round(sign * total_amount, 2)
                 else:
@@ -540,11 +541,13 @@ class AccountMove(models.Model):
                         tax_details_info_service_vals['tax_details']['base_amount']
                         + tax_details_info_service_vals['tax_details']['tax_amount']
                         - tax_details_info_service_vals['tax_amount_retention']
+                        - tax_details_info_service_vals['tax_amount_not_subject_loc']
                     )
                     consu_total = (
                         tax_details_info_consu_vals['tax_details']['base_amount']
                         + tax_details_info_consu_vals['tax_details']['tax_amount']
                         - tax_details_info_consu_vals['tax_amount_retention']
+                        - tax_details_info_consu_vals['tax_amount_not_subject_loc']
                     )
                     invoice_node['ImporteTotal'] = float_round(sign * (service_total + consu_total), 2)
             else:
@@ -649,6 +652,7 @@ class AccountMove(models.Model):
         tax_amount_retention = 0.0
         base_amount_not_subject = 0.0
         base_amount_not_subject_loc = 0.0
+        tax_amount_not_subject_loc = 0.0
         tax_subject_info_list = []
         tax_subject_isp_info_list = []
 
@@ -688,6 +692,7 @@ class AccountMove(models.Model):
                         base_amount_not_subject += tax_values['base_amount']
                     case 'no_sujeto_loc':
                         base_amount_not_subject_loc += tax_values['base_amount']
+                        tax_amount_not_subject_loc += tax_values['tax_amount']
 
             else:
                 match tax_values['l10n_es_type']:
@@ -764,6 +769,7 @@ class AccountMove(models.Model):
             'tax_amount_deductible': tax_amount_deductible,
             'tax_amount_retention': tax_amount_retention,
             'base_amount_not_subject': base_amount_not_subject,
+            'tax_amount_not_subject_loc': tax_amount_not_subject_loc,
             'S1_list': tax_subject_info_list,
             'S2_list': tax_subject_isp_info_list,
         }
