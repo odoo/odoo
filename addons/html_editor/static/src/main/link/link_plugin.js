@@ -689,7 +689,7 @@ export class LinkPlugin extends Plugin {
                         this.linkInDocument.childElementCount == 0 &&
                         cleanZWChars(this.linkInDocument.innerText) !== label
                     ) {
-                        this.linkInDocument.innerText = label;
+                        this.linkInDocument.textContent = label;
                         cursorsToRestore = null;
                     }
                 }
