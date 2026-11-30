@@ -39,7 +39,7 @@
                             t-on-change="(ev) => state.xmlId = ev.target.value">
                         <option value="">All apps</option>
                         <t t-foreach="this.props.state.apps" t-as="app" t-key="app.xmlid">
-                            <option t-att-value="app.xmlid" t-esc="app.name"
+                            <option t-att-value="app.xmlid" t-out="app.name"
                                     t-att-selected="app.xmlid === state.xmlId"/>
                         </t>
                     </select>

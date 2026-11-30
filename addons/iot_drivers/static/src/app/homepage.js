@@ -116,7 +116,7 @@ export class Homepage extends Component {
                         <div
                             class="btn btn-sm btn-secondary"
                             t-on-click="this.toggleAdvanced"
-                            t-esc="this.store.advanced() ? 'Show less' : 'Show more'"
+                            t-out="this.store.advanced() ? 'Show less' : 'Show more'"
                         />
                         <div class="d-flex align-items-center justify-content-center btn btn-sm btn-primary" t-on-click="this.restartOdooService">
                             <i class="oi oi-fw me-1" t-att-data-icon="'power_settings_new'" aria-hidden="true"></i> Restart
