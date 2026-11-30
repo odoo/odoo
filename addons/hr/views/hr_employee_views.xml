@@ -190,14 +190,14 @@
                             <page name="payroll_information" string="Payroll" groups="hr.group_hr_manager">
                                 <field name="currency_id" invisible="1"/> <!-- currency of the wage monetary field below -->
                                 <group name="payroll_group">
+                                    <div colspan="2" class="mt-4 mb-3 o_horizontal_separator text-uppercase fw-bolder small d-flex" groups="hr.group_hr_user">
+                                        <span>Contract Overview</span>
+                                        <field name="contract_template_id"
+                                            widget="contract_template_button"
+                                            class="ms-auto text-end w-auto p-0 mb-0 border-0 lh-1"
+                                            nolabel="1"/>
+                                    </div>
                                     <group name="contract" groups="hr.group_hr_user">
-                                        <div colspan="2" class="col-lg-6 w-100 mt-4 mb-3 o_horizontal_separator text-uppercase fw-bolder small d-flex">
-                                            <span>Contract Overview</span>
-                                            <field name="contract_template_id"
-                                                widget="contract_template_button"
-                                                class="ms-auto text-end w-auto p-0 mb-0 border-0 lh-1"
-                                                nolabel="1"/>
-                                            </div>
                                         <field name="employee_type_id" string="Employee Type" placeholder="Select employee type"
                                                 domain="[('country_id', 'in', [company_country_id, False]), '|', ('company_id', 'in', [company_id, False]), ('company_id', '=', parent_company_id)]"/>
                                         <label for="contract_date_start" string="Contract"/>
@@ -214,7 +214,7 @@
                                             <field name="wage" class="oe_inline o_hr_narrow_field" nolabel="1"/>
                                         </div>
                                     </group>
-                                    <group name="schedule" string="Schedule">
+                                    <group name="schedule">
                                         <field name="resource_calendar_id" placeholder="Fully Flexible" help="The default working hours are set in configuration." context="{'employee_id': id}"/>
                                     </group>
                                 </group>
