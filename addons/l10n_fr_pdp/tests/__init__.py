@@ -9,3 +9,4 @@ from . import test_pdp_notes
 from . import test_pos_flow_lifecycle
 from . import test_user
 from . import test_xml_ubl_21_fr
+from . import test_xml_ubl_21_fr_optional_fields
