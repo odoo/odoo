@@ -1,5 +1,10 @@
 .o_text_effect_popover {
     --o-hb-text-effect-border-radius: .25rem; /* Bootstrap's, not the backend's */
+    /* Bootstrap's too: the dark backend inverts its own */
+    --o-hb-text-effect-white: #fff;
+    --o-hb-text-effect-black: #000;
+    --o-hb-text-effect-gray-900: #212529;
+    --o-hb-text-effect-border-color: #dee2e6;
 
     max-height: 440px !important;
     min-width: unset;
@@ -9,10 +14,10 @@
         overflow: hidden;
         height: 40px;
         width: 48px;
-        border: var(--o-bs-border-width) solid $border-color;
+        border: var(--o-bs-border-width) solid var(--o-hb-text-effect-border-color);
         border-radius: var(--o-hb-text-effect-border-radius);
-        background-color: $white;
-        color: $black;
+        background-color: var(--o-hb-text-effect-white);
+        color: var(--o-hb-text-effect-black);
 
         .o_hb_text_effect_preview_sample {
             font-size: 32px;
@@ -21,13 +26,13 @@
         }
 
         &.o_hb_text_effect_preview_dark {
-            background-color: $gray-900;
-            color: $white;
+            background-color: var(--o-hb-text-effect-gray-900);
+            color: var(--o-hb-text-effect-white);
         }
     }
 
     .o_hb_text_effect_options {
-        --o-hb-text-effect-option-bg: #{$white};
+        --o-hb-text-effect-option-bg: var(--o-hb-text-effect-white);
         --o-hb-text-effect-shadow-bg: rgba(0, 0, 0, 0.05);
 
         width: 330px;
