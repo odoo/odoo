@@ -4699,7 +4699,7 @@ class AccountMove(models.Model):
 
         sequence_number_reset = last_move_in_chain._deduce_sequence_number_reset(last_move_in_chain.name)
         date_start, date_end, _, _ = last_move_in_chain._get_sequence_date_range(sequence_number_reset)
-        last_move_hashed = self.env['account.move'].search_fetch([
+        last_move_hashed = self.env['account.move'].sudo().search_fetch([
             *common_domain,
             ('inalterable_hash', '!=', False),
             ('date', '>=', date_start),
