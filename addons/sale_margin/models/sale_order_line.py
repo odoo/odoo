@@ -104,7 +104,10 @@ class SaleOrderLine(models.Model):
                 self.env._("If the cost is not 0, it is not possible to set the margin to 100%")
             )
         if self.margin_percent != 1:
-            discount = self._get_discount()
+            if not (discount := self._get_discount()):
+                raise UserError(
+                    self.env._("You cannot change the margin of a line with a 100% discount.")
+                )
             computed_price = (self.purchase_price) / ((1 - self.margin_percent) * discount)
             self._set_price_incl_taxes(computed_price)
 

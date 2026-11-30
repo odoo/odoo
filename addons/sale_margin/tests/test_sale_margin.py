@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 
+from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import Form, tagged
 
@@ -350,3 +351,19 @@ class TestSaleMargin(SaleCommon):
             self.assertEqual(sol_form.price_unit, 77200.0)
             self.assertEqual(sol_form.margin, 2700.0)
             self.assertEqual(sol_form.margin_percent, 0.035)
+
+    def test_margin_percent_full_discount_delivered_line(self):
+        """A line added from a delivery has no ordered quantity: its subtotal ignores the discount,
+        so changing its margin % with a 100% discount must raise instead of dividing by zero."""
+        line = self.env['sale.order.line'].new({
+            'order_id': self.so.id,
+            'product_id': self.product.id,
+            'product_uom_qty': 0,
+            'qty_delivered': 2,
+            'price_unit': 100,
+            'purchase_price': 40,
+            'discount': 100,
+        })
+        line.margin_percent = 0.25
+        with self.assertRaises(UserError):
+            line._onchange_margin_percent()
