@@ -7,7 +7,7 @@
 //------------------------------------------------------------------------------
 
 $o-we-colors: (
-    "primary": $o-we-color-primary,
+    "primary": $o-brand-primary,
     "global": $o-we-color-global,
     "accent": $o-we-color-accent,
 
@@ -42,19 +42,14 @@ $o-we-contrast-border-color: mix(white, $o-we-color-accent, 40%) !default;
 // has a page with a lot of content (10000px was proven to be too small)
 $o-we-handles-offset-to-hide: 100000px !default;
 $o-we-handles-btn-size: 14px !default;
-$o-we-handles-accent-color: $o-we-color-accent !default;
-$o-we-handle-edge-size: $o-we-handles-btn-size !default;
 $o-we-handle-border-width: 2px !default;
 $o-we-handle-contrast-border: 1px solid $o-we-contrast-border-color !default;
-
-$o-we-hover-overlay-color: $o-we-contrast-border-color !default;
 
 $o-we-dropzone-size: 30px !default; // $grid-gutter-width (todo: allow to use the variable)
 $o-we-dropzone-border-width: 1px !default;
 $o-we-dropzone-border: $o-we-dropzone-border-width dashed $o-we-contrast-border-color !default;
 $o-we-dropzone-border-radius: 3px !default;
-$o-we-dropzone-accent-color: $o-we-color-accent !default;
-$o-we-dropzone-bg-color: rgba($o-we-dropzone-accent-color, .5) !default;
+$o-we-dropzone-bg-color: rgba($o-we-color-accent, .5) !default;
 $o-we-dropzone-z-index: 1029 !default;
 $o-we-dropzone-font-size: 18px !default;
 $o-we-dropzone-text-color: white !default;
@@ -67,7 +62,7 @@ $o-we-inner-content-dropzone-border: $o-we-inner-content-dropzone-size/2 solid $
     background: $o-we-dropzone-bg-color;
     outline: $o-we-dropzone-border;
     outline-offset: -$o-we-dropzone-border-width;
-    border: 1px solid $o-we-dropzone-accent-color;
+    border: 1px solid $o-we-color-accent;
     border-radius: $o-we-dropzone-border-radius;
 }
 
@@ -75,15 +70,10 @@ $o-we-toolbar-color-accent: #018597 !default;
 
 $o-we-item-standup-top: inset 0 1px 0;
 
-$o-we-dropdown-spacing: $o-we-item-spacing !default;
-$o-we-dropdown-bg: $o-we-bg-darker !default;
 $o-we-dropdown-border-width: 1px !default;
-$o-we-dropdown-border-color: $o-we-bg-darkest !default;
 $o-we-dropdown-shadow: 0 2px 8px 0 rgba(black, 0.5) !default;
 $o-we-dropdown-item-height: 34px !default;
-$o-we-dropdown-item-bg-hover: $o-we-bg-light !default;
 
-$o-we-sidebar-bg: $o-we-bg !default;
 $o-we-sidebar-font-size: 12px !default;
 
 // This sidebar width cannot be increased at the moment, it is at the maximum
@@ -116,51 +106,21 @@ $o-we-sidebar-width: 288px !default; // This includes the border of the sidebar
 
 $o-we-sidebar-tabs-size-ratio: 1 !default;
 $o-we-sidebar-tabs-active-border-width: 2px !default;
-$o-we-sidebar-tabs-active-border-color: $o-we-color-accent !default;
 $o-we-sidebar-tabs-active-background-color: rgba($o-we-color-accent, .15) !default;
 
-$o-we-sidebar-blocks-content-bg: $o-we-bg-dark !default;
 $o-we-sidebar-blocks-content-spacing: 10px !default;
-$o-we-sidebar-blocks-content-snippet-bg: $o-we-bg-lighter !default;
 
 $o-we-sidebar-content-backdrop-bg: rgba(black, 0.2) !default;
 
-$o-we-sidebar-content-field-spacing: $o-we-item-spacing !default;
-$o-we-sidebar-content-field-color: $o-we-fg-darker !default;
 $o-we-sidebar-content-field-label-spacing: 6px !default;
 
 $o-we-sidebar-content-field-height: 22px !default;
 
-$o-we-sidebar-content-field-border-width: $o-we-item-border-width !default;
-$o-we-sidebar-content-field-border-color:$o-we-item-border-color !default;
-$o-we-sidebar-content-field-border-radius: $o-we-item-border-radius !default;
-$o-we-sidebar-content-field-clickable-bg: $o-we-item-clickable-bg !default;
-$o-we-sidebar-content-field-clickable-color: $o-we-item-clickable-color !default;
-$o-we-sidebar-content-field-clickable-spacing: $o-we-sidebar-content-field-label-spacing !default;
-
-$o-we-sidebar-content-field-dropdown-spacing: $o-we-dropdown-spacing !default;
-$o-we-sidebar-content-field-dropdown-bg: $o-we-dropdown-bg !default;
-$o-we-sidebar-content-field-dropdown-border-width: $o-we-dropdown-border-width !default;
-$o-we-sidebar-content-field-dropdown-border-color: $o-we-dropdown-border-color !default;
-$o-we-sidebar-content-field-dropdown-shadow: $o-we-dropdown-shadow !default;
-$o-we-sidebar-content-field-dropdown-item-height: $o-we-dropdown-item-height !default;
-$o-we-sidebar-content-field-dropdown-item-bg-hover: $o-we-dropdown-item-bg-hover !default;
-
 $o-we-sidebar-content-field-colorpicker-size: 20px !default;
 $o-we-sidebar-content-field-colorpicker-shadow: inset 0 0 0 1px rgba(white, 0.5) !default;
-$o-we-sidebar-content-field-colorpicker-dropdown-active-color: $o-we-fg-lighter !default;
-
-$o-we-sidebar-content-field-input-bg: $o-we-bg-light !default;
-$o-we-sidebar-content-field-input-border-color: $o-we-color-accent !default;
-
-$o-we-sidebar-content-field-button-group-button-spacing: $o-we-sidebar-content-field-clickable-spacing;
 
 $o-we-sidebar-content-field-progress-height: 4px !default;
 $o-we-sidebar-content-field-progress-control-height: 10px !default;
-$o-we-sidebar-content-field-progress-color: $o-we-fg-darker !default;
-$o-we-sidebar-content-field-progress-active-color: $o-we-color-accent !default;
-
-$o-we-sidebar-content-field-toggle-active-bg: $o-we-color-accent !default;
 
 // Apply colors according to the given identifier. Can either be a preset
 // number, a color name or a css color.
@@ -648,6 +608,6 @@ $-editor-messages-margin-x: 2%;
     }
 
     &::before, &::after {
-        text-shadow: 0 0 5px $o-we-dropzone-accent-color;
+        text-shadow: 0 0 5px $o-we-color-accent;
     }
 }
