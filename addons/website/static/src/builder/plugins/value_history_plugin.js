@@ -1,16 +1,39 @@
 import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 
+/**
+ * @typedef { Object } ValueHistoryHistoryData
+ * @property {{
+ *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
+ *     before: string,
+ *     after: string,
+ * }} form_value
+ */
+
 export class ValueHistoryPlugin extends Plugin {
     static id = "valueHistory";
-    static dependencies = ["history"];
+    static dependencies = ["history", "domReferenceMap"];
     static shared = shared(["setValue"]);
+
+    resources = {
+        history_data_properties: {
+            form_value: {
+                apply: ({ nodeId, after }) => {
+                    this.dependencies.domReferenceMap.getNodeById(nodeId).value = after;
+                },
+                revert: ({ nodeId, before }) => {
+                    this.dependencies.domReferenceMap.getNodeById(nodeId).value = before;
+                },
+            },
+        },
+    };
 
     setValue(el, value) {
         const oldValue = el.value;
-        this.dependencies.history.stageCustomOperation({
-            apply: () => (el.value = value),
-            revert: () => (el.value = oldValue),
+        this.dependencies.history.apply("form_value", {
+            nodeId: this.dependencies.domReferenceMap.register(el),
+            before: oldValue,
+            after: value,
         });
     }
 }

@@ -57,7 +57,7 @@ export class InputPlugin extends Plugin {
     }
 
     onInput(ev) {
-        this.dependencies.history.commit({ batchable: ev.inputType === "insertText" });
+        this.dependencies.history.commit({ is_batchable: ev.inputType === "insertText" });
         this.trigger("on_input_handlers", ev);
     }
 
