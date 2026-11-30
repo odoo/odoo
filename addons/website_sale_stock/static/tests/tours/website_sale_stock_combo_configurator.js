@@ -1,7 +1,7 @@
 import { registry } from '@web/core/registry';
 import configuratorTourUtils from '@sale/tours/combo_configurator_tour_utils';
 import * as wsTourUtils from '@website_sale/tours/tour_utils';
-import stockConfiguratorTourUtils from '@website_sale_stock/js/tours/combo_configurator_tour_utils';
+import stockConfiguratorTourUtils from '@website_sale_stock/tours/combo_configurator_tour_utils';
 
 registry
     .category('web_tour.tours')

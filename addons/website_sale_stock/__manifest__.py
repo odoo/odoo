@@ -25,18 +25,18 @@ Then it can be made specific at the product level.
     "assets": {
         "web.assets_frontend": [
             "website_sale_stock/static/src/interactions/**/*",
-            "website_sale_stock/static/src/js/combo_configurator_dialog/*",
-            "website_sale_stock/static/src/js/models/*",
-            "website_sale_stock/static/src/js/product_card/*",
-            "website_sale_stock/static/src/js/location_selector/location_selector_dialog/*",
+            "website_sale_stock/static/src/configurator/combo/*",
+            "website_sale_stock/static/src/model/*",
+            "website_sale_stock/static/src/components/product_card/*",
+            "website_sale_stock/static/src/components/location_selector/location_selector_dialog/*",
         ],
         "web.assets_backend": [
-            "website_sale_stock/static/src/js/location_selector/**/*",
-            "website_sale_stock/static/src/js/pickup_location_many2one/**/*",
+            "website_sale_stock/static/src/components/location_selector/**/*",
+            "website_sale_stock/static/src/views/fields/pickup_location_many2one/**/*",
         ],
         "web.assets_tests": [
             "website_sale_stock/static/tests/tours/*",
-            "website_sale_stock/static/src/js/tours/*",
+            "website_sale_stock/static/src/tours/*",
         ],
     },
     "author": "Odoo S.A.",
