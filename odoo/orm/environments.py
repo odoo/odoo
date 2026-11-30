@@ -990,12 +990,18 @@ class Transaction:
             # avoid potential memory leaks that may not be handled correctly by
             # the transaction.
             self._registry_invalidated = 0
+            if registry._lock is lock:
+                self.reset()
+                if cr._closing:
+                    # We are closing, reset() did not check signaling, force it so
+                    # that the next transaction is ready.
+                    self._registry_caches__.clear()
+                    self._check_signaling(cr)
+        if registry._lock is not lock:
+            # reset() acquires Registry._lock, so it must not run while holding
+            # registry_cache_lock: the registry branch above acquires them in the
+            # opposite order, which would deadlock.
             self.reset()
-            if registry._lock is lock and cr._closing:
-                # We are closing, reset() did not check signaling, force it so
-                # that the next transaction is ready.
-                self._registry_caches__.clear()
-                self._check_signaling(cr)
         self._wrote__ = False
 
     @contextmanager
