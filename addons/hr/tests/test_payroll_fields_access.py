@@ -2,6 +2,7 @@
 
 from lxml import etree
 
+from odoo import models
 from odoo.tests import TransactionCase, tagged
 
 
@@ -38,6 +39,52 @@ class TestPayrollFieldsAccess(TransactionCase):
         self.assertFalse(fields_without_group, "Inconsistency between some employee fields and version ones (those employees fields should have the same groups than related one in version")
         self.assertFalse(fields_without_related, "Some employee fields have the same name than the version ones but they are not related")
         self.assertFalse(fields_readonly, "(Readonly) Inconsistency between some employee fields and version ones, the both fields (in version and employee) have to be readonly or editable")
+
+    def test_version_fields_redefined_on_employee_stay_linked(self):
+        """ A field defined on hr.employee with the name of an hr.version field replaces the field
+            inherited through _inherits. If it is not related to the version field (e.g. an override
+            with only `groups` of a field hr does not redefine), it silently becomes a standalone field
+            and the data is split between the employee and its version.
+        """
+        Employee = self.env['hr.employee']
+        Version = self.env['hr.version']
+        # fields that exist on both models on purpose, with a different meaning
+        independent_field_names = {
+            'display_name', 'name', 'active', 'company_id', 'currency_id', 'company_country_id',
+            'member_of_department', 'contract_template_id',
+            # hr_payroll
+            'date_to_review', 'review_state',
+            # hr_sign
+            'sign_request_ids', 'sign_request_count',
+        }
+
+        # fields of the abstract models both inherit (mail.thread, documents.mixin...): the registry class of every
+        # parent model is in the MRO of the registry class of the model
+        def parent_model_names(model):
+            # `getattr(cls, 'pool', None) is not None` is exactly odoo.orm.model_classes.is_model_class
+            # avoiding the import which triggers a linting error.
+            return {cls._name for cls in type(model).__mro__ if getattr(cls, 'pool', None) is not None}
+
+        independent_field_names.update(models.MAGIC_COLUMNS)
+        for model_name in parent_model_names(Employee) & parent_model_names(Version):
+            if self.env[model_name]._abstract:
+                independent_field_names.update(self.env[model_name]._fields)
+
+        unlinked_field_names = [
+            f_name
+            for f_name, field in Employee._fields.items()
+            if f_name in Version._fields
+            and f_name not in independent_field_names
+            and not field.inherited
+            and field.related != f'version_id.{f_name}'
+            # the other way around: the employee holds the data, e.g. the documents in l10n_be_hr_contract_salary
+            and Version._fields[f_name].related != f'employee_id.{f_name}'
+        ]
+        self.assertFalse(
+            unlinked_field_names,
+            "These employee fields have the name of a version field but are not linked to it. Redefine them in hr "
+            "with related='version_id.<field>' and inherited=True, see the notes on inherited fields in hr.employee.",
+        )
 
     def _test_payroll_fields_are_hidden_to_non_payroll_users(self, model_name, view_id, payroll_page_name):
         form_view = self.env.ref(view_id)
