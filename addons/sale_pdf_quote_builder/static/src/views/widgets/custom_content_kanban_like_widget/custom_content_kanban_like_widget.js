@@ -2,7 +2,7 @@ import { useLayoutEffect } from "@web/owl2/utils";
 import { Component, proxy, useProps } from "@odoo/owl";
 import {
     CustomFieldCard
-} from "@sale_pdf_quote_builder/js/custom_content_kanban_like_widget/custom_field_card/custom_field_card";
+} from "@sale_pdf_quote_builder/views/widgets/custom_content_kanban_like_widget/custom_field_card/custom_field_card";
 import { x2ManyCommands } from "@web/core/orm_plugin";
 import { registry } from '@web/core/registry';
 import { useService } from "@web/core/utils/hooks";

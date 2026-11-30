@@ -21,7 +21,7 @@
     "demo": ["data/sale_pdf_quote_builder_demo.xml"],
     "auto_install": True,
     "assets": {
-        "web.assets_backend": ["sale_pdf_quote_builder/static/src/js/**/*"],
+        "web.assets_backend": ["sale_pdf_quote_builder/static/src/views/**/*"],
         "web.assets_tests": ["sale_pdf_quote_builder/static/tests/tours/**/*"],
     },
     "author": "Odoo S.A.",
