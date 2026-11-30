@@ -100,6 +100,16 @@ test("removeOrderline", async () => {
     expect(order.general_customer_note).toBe("");
 });
 
+test("removeOrderline with tips enabled and no tip product loaded", async () => {
+    const store = await setupPosEnv();
+    store.config.iface_tipproduct = true;
+    store.config.tip_product_id = false;
+    const order = await getFilledOrder(store);
+    const line = order.lines[0];
+    order.removeOrderline(line);
+    expect(order.lines).not.toInclude(line);
+});
+
 test("addPaymentline", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);

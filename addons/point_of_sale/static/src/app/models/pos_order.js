@@ -429,7 +429,7 @@ export class PosOrder extends PosOrderAccounting {
      */
     removeOrderline(line, deep = true) {
         // Remove tip
-        if (this.config.iface_tipproduct && this.config.tip_product_id.id === line.product_id.id) {
+        if (this.config.iface_tipproduct && line.isTipLine()) {
             this.setTip(false);
         }
 
