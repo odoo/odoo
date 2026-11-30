@@ -3,9 +3,9 @@ import { ListRenderer } from "@web/views/list/list_renderer";
 import { listView } from "@web/views/list/list_view";
 
 export class AccountAccountHierarchyListRenderer extends ListRenderer {
-    getCellClass(column, record) {
-        let classNames = super.getCellClass(column, record);
+    static recordRowTemplate = "account.AccountAccountHierarchyListRenderer.RecordRow";
 
+    getCellStyle(column, record) {
         // adds indentation to child accounts based on hierarchy depth in list view
         if (
             this.props.list.domain.length === 0 && // avoid indentation in case of filtering
@@ -15,9 +15,10 @@ export class AccountAccountHierarchyListRenderer extends ListRenderer {
             column.name === "name"
         ) {
             const depth = record.data.parent_path.split("/").length - 2;
-            classNames = `${classNames} o_list_indent_${depth}`;
+            if (depth > 0) {
+                return `padding-inline-start: ${depth * 1.5}%;`;
+            }
         }
-        return classNames;
     }
 }
 
