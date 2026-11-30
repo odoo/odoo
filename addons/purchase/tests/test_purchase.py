@@ -1664,3 +1664,18 @@ class TestPurchaseWithoutStock(AccountTestInvoicingCommon):
         po.button_confirm()
         po.action_receive()
         self.assertEqual(po.order_line.qty_received, 1)
+
+    def test_action_receive_with_section_and_note(self):
+        """Section and note lines have no product, hence no receiving method:
+        they must not prevent receiving the order."""
+        po = self.env['purchase.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [
+                Command.create({'display_type': 'line_section', 'name': 'Section', 'product_qty': 0}),
+                Command.create({'product_id': self.product.id, 'product_qty': 3}),
+                Command.create({'display_type': 'line_note', 'name': 'Note', 'product_qty': 0}),
+            ],
+        })
+        po.button_confirm()
+        po.action_receive()
+        self.assertEqual(po.order_line.filtered(lambda l: not l.display_type).qty_received, 3)
