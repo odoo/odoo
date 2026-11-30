@@ -48,6 +48,12 @@ function fileDragEvent(type, files = []) {
     return ev;
 }
 
+function filePasteEvent(files) {
+    const ev = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "clipboardData", { value: { files } });
+    return ev;
+}
+
 async function clickUploadButton(name = "upload_it") {
     if (isSmall()) {
         await contains(".btn.dropdown-toggle").click();
@@ -406,6 +412,46 @@ test("list view: the dropped files are not uploaded when the edited row cannot b
         "Missing required fields",
         "The files were not uploaded: the changes could not be saved.",
     ]);
+    expect(uploads).toHaveLength(0);
+});
+
+test("list view: the pasted files are uploaded with the upload button", async () => {
+    const uploads = mockFileUpload();
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list>
+                <header>
+                    <button type="upload" name="upload_it" string="Upload"/>
+                </header>
+                <field name="foo"/>
+            </list>`,
+    });
+    queryOne(".o_list_renderer").dispatchEvent(filePasteEvent([pdf()]));
+    await animationFrame();
+    await animationFrame();
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0].route).toBe("/web/dataset/call_upload/foo/upload_it");
+});
+
+test.tags("desktop");
+test("list view: the files pasted in an input are not uploaded", async () => {
+    const uploads = mockFileUpload();
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list>
+                <header>
+                    <button type="upload" name="upload_it" string="Upload"/>
+                </header>
+                <field name="foo"/>
+            </list>`,
+    });
+    queryOne(".o_searchview_input").dispatchEvent(filePasteEvent([pdf()]));
+    await animationFrame();
+    await animationFrame();
     expect(uploads).toHaveLength(0);
 });
 
