@@ -48,7 +48,7 @@
             'web/static/lib/bootstrap/scss/_maps.scss',
 
             ('include', 'web.icons_fonts'),
-            'web/static/src/webclient/navbar/navbar.scss',
+            'web/static/src/webclient/navbar/navbar.css',
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/mimetypes.scss',
             'web/static/src/scss/ui.scss',
