@@ -1,4 +1,4 @@
-import { Component, t, useProps } from "@odoo/owl";
+import { Component, computed, t, useProps } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -25,17 +25,23 @@ export class GroupConfigMenu extends Component {
         this.dialog = useService("dialog");
     }
 
+    items = computed(() => this.configItems);
+
     get configItems() {
         const args = { permissions: this.permissions };
-        return this.props.configItems.map(([key, desc]) => ({
-            key,
-            label: desc.label,
-            class: typeof desc.class === "function" ? desc.class(args) : desc.class,
-            icon: desc.icon,
-            iconClass: desc.iconClass,
-            isVisible: typeof desc.isVisible === "function" ? desc.isVisible(args) : desc.isVisible,
-            method: typeof desc.method === "function" ? desc.method : this[desc.method].bind(this),
-        }));
+        return this.props.configItems
+            .filter(([, desc]) =>
+                typeof desc.isVisible === "function" ? desc.isVisible(args) : desc.isVisible
+            )
+            .map(([key, desc]) => ({
+                key,
+                label: desc.label,
+                class: typeof desc.class === "function" ? desc.class(args) : desc.class,
+                icon: desc.icon,
+                iconClass: desc.iconClass,
+                method:
+                    typeof desc.method === "function" ? desc.method : this[desc.method].bind(this),
+            }));
     }
 
     get group() {
