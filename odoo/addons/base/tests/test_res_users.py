@@ -1034,7 +1034,7 @@ class TestApiKeys(UsersCommonCase):
             self.env['res.users.apikeys'].with_user(self.user_internal).generate(
                 self.api_key, 'scope', 'A readonly key', self.tomorrow, readonly=True)
         index = self.env.execute_query(SQL("SELECT index FROM %s WHERE id = %s", capture.records._table_sql, capture.records.id))[0][0]
-        self.assertStartsWith(index, api_key.READONLY_PREFIX)
+        self.assertTrue(index.startswith(api_key.READONLY_PREFIX))
 
 
 class TestResUsersForm(TransactionCase):
