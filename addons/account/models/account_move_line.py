@@ -3545,6 +3545,7 @@ class AccountMoveLine(models.Model):
         installments = []
         first_installment_mode = False
         current_installment_mode = False
+        paid_to_allocate = move._get_unreconciled_paid_amount(move.currency_id, move.company_id, payment_date, with_epd=True)
         for i, line in enumerate(term_lines, start=1):
             installment = {
                 'number': i,
@@ -3556,12 +3557,21 @@ class AccountMoveLine(models.Model):
                 'amount_residual_unsigned': -sign * line.amount_residual,
                 'type': 'other',
                 'reconciled': line.reconciled,
+                'pay_but_not_reconciled_currency': 0.0,
+                'pay_but_not_reconciled': 0.0,
             }
             installments.append(installment)
 
             # Already reconciled.
             if line.reconciled:
                 continue
+
+            # Part of the installment already paid by a payment not yet reconciled
+            if paid_to_allocate > 0.0:
+                paid = min(paid_to_allocate, max(0.0, -sign * line.amount_residual_currency))
+                paid_to_allocate -= paid
+                installment['pay_but_not_reconciled_currency'] = -sign * paid
+                installment['pay_but_not_reconciled'] = move.company_currency_id.round(-sign * paid / line.currency_rate)
 
             # Early payment discount.
             # In that case, we want to report the difference of the epd and display it on the UI.

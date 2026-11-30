@@ -610,7 +610,7 @@ class AccountPaymentRegister(models.TransientModel):
     def _compute_actionable_errors(self):
         for wizard in self:
             actionable_errors = {}
-            if unreconciled_matched_payments := wizard.line_ids.move_id.reconciled_payment_ids.filtered(lambda p: not p.is_reconciled and not p.is_matched and p.state == 'paid'):
+            if unreconciled_matched_payments := wizard.line_ids.move_id._get_unreconciled_paid_payments():
                 actionable_errors['unreconciled_matched_payments'] = {
                     'message': self.env._("Amount of %(amount).2f %(currency)s is already paid. Make sure you don't pay twice.",
                         amount=wizard.unreconciled_paid_amount,
@@ -672,13 +672,18 @@ class AccountPaymentRegister(models.TransientModel):
             for installment in installments:
                 line = installment['line']
                 if installment['type'] == 'early_payment_discount':
-                    epd_applied = True
-                    amount_per_line_by_default.append(installment)
-                    amount_per_line_for_difference.append({
+                    full_installment = {
                         **installment,
                         'amount_residual_currency': line.amount_residual_currency,
                         'amount_residual': line.amount_residual,
-                    })
+                    }
+                    # A payment in several parts loses the early payment discount
+                    if self.unreconciled_paid_amount and installment['pay_but_not_reconciled_currency']:
+                        amount_per_line_common.append(full_installment)
+                    else:
+                        epd_applied = True
+                        amount_per_line_by_default.append(installment)
+                        amount_per_line_for_difference.append(full_installment)
                     continue
 
                 # Installments.
@@ -712,6 +717,21 @@ class AccountPaymentRegister(models.TransientModel):
         for_difference = self._convert_to_wizard_currency(amount_per_line_for_difference)
         full_amount = self._convert_to_wizard_currency(amount_per_line_full_amount)
 
+        # Part of the installments already paid by payments not yet reconciled.
+        def convert_paid_to_wizard_currency(installments):
+            if not self.unreconciled_paid_amount:
+                return 0.0
+            return self._convert_to_wizard_currency([{
+                'line': installment['line'],
+                'amount_residual': installment.get('pay_but_not_reconciled', 0.0),
+                'amount_residual_currency': installment.get('pay_but_not_reconciled_currency', 0.0),
+            } for installment in installments])
+
+        paid_common = convert_paid_to_wizard_currency(amount_per_line_common)
+        paid_by_default = convert_paid_to_wizard_currency(amount_per_line_by_default)
+        paid_for_difference = convert_paid_to_wizard_currency(amount_per_line_for_difference)
+        paid_full_amount = convert_paid_to_wizard_currency(amount_per_line_full_amount)
+
         lines = self.env['account.move.line']
         for value in amount_per_line_common + amount_per_line_by_default:
             lines |= value['line']
@@ -723,6 +743,11 @@ class AccountPaymentRegister(models.TransientModel):
             # for_difference is used to compute the difference for the Early Payment Discount
             'amount_for_difference': abs(common + for_difference),
             'full_amount_for_difference': abs(common + for_difference + full_amount),
+            # same amounts, minus the registered payments not yet reconciled
+            'remaining_amount_by_default': abs(common + by_default - paid_common - paid_by_default),
+            'remaining_full_amount': abs(common + by_default + full_amount - paid_common - paid_by_default - paid_full_amount),
+            'remaining_amount_for_difference': abs(common + for_difference - paid_common - paid_for_difference),
+            'remaining_full_amount_for_difference': abs(common + for_difference + full_amount - paid_common - paid_for_difference - paid_full_amount),
             'epd_applied': epd_applied,
             'installment_mode': first_installment_mode,
             'lines': lines,
@@ -733,7 +758,7 @@ class AccountPaymentRegister(models.TransientModel):
         if not self.can_edit_wizard or not self.currency_id:
             return
 
-        total_amount_values = self._get_total_amounts_to_pay(self._get_batches())
+        total_amount_values = self._get_remaining_amounts_to_pay()
         is_custom_user_amount = all(
             not self.currency_id.is_zero(self.amount - total_amount_values[amount_field])
             for amount_field in ('amount_by_default', 'amount_for_difference', 'full_amount', 'full_amount_for_difference')
@@ -771,11 +796,15 @@ class AccountPaymentRegister(models.TransientModel):
             if not wizard.journal_id or not wizard.currency_id or not wizard.payment_date or wizard.custom_user_amount:
                 wizard.amount = wizard.amount
             else:
-                total_amount_values = wizard._get_total_amounts_to_pay(wizard._get_batches())
-                if total_amount_values['epd_applied']:
-                    wizard.amount = total_amount_values['amount_by_default']
-                else:
-                    wizard.amount = max(0.0, total_amount_values['amount_by_default'] - wizard.unreconciled_paid_amount)
+                wizard.amount = wizard._get_remaining_amounts_to_pay()['amount_by_default']
+
+    def _get_remaining_amounts_to_pay(self):
+        """ Same as '_get_total_amounts_to_pay' for the whole wizard, minus the registered payments not yet reconciled. """
+        self.ensure_one()
+        total_amount_values = self._get_total_amounts_to_pay(self._get_batches())
+        for amount_field in ('amount_by_default', 'amount_for_difference', 'full_amount', 'full_amount_for_difference'):
+            total_amount_values[amount_field] = total_amount_values[f'remaining_{amount_field}']
+        return total_amount_values
 
     @api.depends('amount')
     def _compute_installments_mode(self):
@@ -783,7 +812,7 @@ class AccountPaymentRegister(models.TransientModel):
             if not wizard.journal_id or not wizard.currency_id:
                 wizard.installments_mode = wizard.installments_mode
             else:
-                total_amount_values = wizard._get_total_amounts_to_pay(wizard._get_batches())
+                total_amount_values = wizard._get_remaining_amounts_to_pay()
                 if wizard.currency_id.compare_amounts(wizard.amount, total_amount_values['full_amount']) == 0:
                     wizard.installments_mode = 'full'
                 elif wizard.currency_id.compare_amounts(wizard.amount, total_amount_values['amount_by_default']) == 0:
@@ -798,7 +827,7 @@ class AccountPaymentRegister(models.TransientModel):
                 wizard.installments_switch_amount = wizard.installments_switch_amount
                 wizard.installments_switch_html = wizard.installments_switch_html
             else:
-                total_amount_values = wizard._get_total_amounts_to_pay(wizard._get_batches())
+                total_amount_values = wizard._get_remaining_amounts_to_pay()
                 html_lines = []
                 if wizard.installments_mode == 'full':
                     is_full_match = (
@@ -846,7 +875,7 @@ class AccountPaymentRegister(models.TransientModel):
                         'btn_end': markupsafe.Markup('</span>'),
                     }
 
-    @api.depends('can_edit_wizard', 'payment_date', 'currency_id', 'amount')
+    @api.depends('can_edit_wizard', 'payment_date', 'currency_id', 'amount', 'unreconciled_paid_amount')
     def _compute_early_payment_discount_mode(self):
         for wizard in self:
             if not wizard.journal_id or not wizard.currency_id or not wizard.payment_date:
@@ -855,17 +884,19 @@ class AccountPaymentRegister(models.TransientModel):
                 total_amount_values = wizard._get_total_amounts_to_pay(wizard._get_batches())
                 wizard.early_payment_discount_mode = (
                     total_amount_values['epd_applied']
+                    # A payment in several parts loses the early payment discount.
+                    and not wizard.unreconciled_paid_amount
                     and (
                         wizard.currency_id.compare_amounts(wizard.amount, total_amount_values['amount_by_default']) == 0
                         or wizard.currency_id.compare_amounts(wizard.amount, total_amount_values['full_amount']) == 0
                     )
                 )
 
-    @api.depends('can_edit_wizard', 'amount', 'installments_mode')
+    @api.depends('can_edit_wizard', 'amount', 'installments_mode', 'payment_date')
     def _compute_payment_difference(self):
         for wizard in self:
             if wizard.payment_date:
-                total_amount_values = wizard._get_total_amounts_to_pay(wizard._get_batches())
+                total_amount_values = wizard._get_remaining_amounts_to_pay()
                 if wizard.installments_mode in ('overdue', 'next', 'before_date'):
                     wizard.payment_difference = total_amount_values['amount_for_difference'] - wizard.amount
                 elif wizard.installments_mode == 'full':
@@ -943,22 +974,12 @@ class AccountPaymentRegister(models.TransientModel):
     @api.depends('line_ids.move_id.reconciled_payment_ids', 'company_id', 'currency_id')
     def _compute_unreconciled_paid_amount(self):
         for wizard in self:
-            paid_payments = wizard.line_ids.move_id.reconciled_payment_ids.filtered(
-                lambda p: (
-                    not p.is_reconciled
-                    and not p.is_matched
-                    and p.state == 'paid'
-                )
-            )
-            wizard.unreconciled_paid_amount = sum(
-                payment.currency_id._convert(
-                    payment.amount,
-                    wizard.currency_id,
-                    wizard.company_id,
-                    payment.date
-                )
-                for payment in paid_payments
-            )
+            if self.env.context.get('force_payment_move'):
+                # The payment being created replaces the existing unreconciled ones
+                # (e.g. bank reconciliation with EPD and exchange difference).
+                wizard.unreconciled_paid_amount = 0.0
+            else:
+                wizard.unreconciled_paid_amount = wizard.line_ids.move_id._get_unreconciled_paid_amount(wizard.currency_id, wizard.company_id)
 
     @api.depends('company_currency_id', 'source_currency_id', 'currency_id', 'payment_date', 'company_id')
     def _compute_exchange_rate(self):
@@ -1154,7 +1175,12 @@ class AccountPaymentRegister(models.TransientModel):
         total_amount_values = self._get_total_amounts_to_pay([batch_result])
         total_amount = total_amount_values['amount_by_default']
         currency = self.env['res.currency'].browse(batch_values['source_currency_id'])
-        if total_amount_values['epd_applied']:
+        already_paid = batch_result['lines'].move_id._get_unreconciled_paid_amount(
+            currency, self.company_id, self.payment_date, with_epd=True
+        )
+        if already_paid:
+            payment_vals['amount'] = max(0.0, batch_values['source_amount_currency'] - already_paid)
+        elif total_amount_values['epd_applied']:
             payment_vals['amount'] = total_amount
 
             epd_aml_values_list = []
@@ -1343,12 +1369,18 @@ class AccountPaymentRegister(models.TransientModel):
 
             for batch_result in batches:
                 batch_result['lines'] &= lines_to_pay
-
-            to_process.extend({
-                    'create_vals': self._create_payment_vals_from_batch(batch_result),
+                payment_vals = self._create_payment_vals_from_batch(batch_result)
+                # Skip the batches fully paid
+                if self.env['res.currency'].browse(payment_vals['currency_id']).is_zero(payment_vals['amount']):
+                    continue
+                to_process.append({
+                    'create_vals': payment_vals,
                     'to_reconcile': batch_result['lines'],
                     'batch': batch_result,
-                } for batch_result in batches)
+                })
+
+        if not to_process:
+            raise UserError(self.env._("Everything is already paid (payments might not be reconciled yet), so no payment registration is necessary."))
 
         lines = self.env['account.move.line'].union(batch_result['lines'] for batch_result in batches)
         from_sibling_companies = self._from_sibling_companies(lines)
