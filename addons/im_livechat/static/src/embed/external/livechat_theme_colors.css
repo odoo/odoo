@@ -1,0 +1,91 @@
+/*
+ * Every override that makes the embed's UI follow the livechat channel's configured
+ * colors (see `im_livechat.channel`'s primary/secondary color fields).
+ */
+
+:host {
+    --o-livechat-variant: var(--o-livechat-primary);
+}
+
+.btn-secondary, .btn-outline-secondary {
+    --o-livechat-variant: var(--o-livechat-secondary);
+}
+
+/* Applied on host with primary variant, and recomputed for secondary. */
+:host, .btn-secondary, .btn-outline-secondary {
+    /*
+        1 if white text is readable on the variant (2.9:1, as the website buttons), else 0:
+        - https://www.w3.org/TR/WCAG22/#dfn-relative-luminance formula = how bright is the variant?
+        - https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio indicates we need to reach 0.312 for
+          white text to reach 2.9:1 ratio, which is used by the website.
+    */
+
+    --o-livechat-should-use-white-text: clamp(0, (0.312 - 0.2126 * r - 0.7152 * g - 0.0722 * b) * 1000000, 1);
+    /* dark + (white - dark) * 0|1 acts as a condition. */
+    --o-livechat-text-on-variant: color(from var(--o-livechat-variant) srgb-linear
+        calc(0.0152 + 0.9848 * var(--o-livechat-should-use-white-text))
+        calc(0.0185 + 0.9815 * var(--o-livechat-should-use-white-text))
+        calc(0.0222 + 0.9778 * var(--o-livechat-should-use-white-text)));
+    /* Color of variant text on a white background (4.5:1). */
+    --o-livechat-variant-text-on-white: oklch(from var(--o-livechat-variant) min(l, 0.5) c h);
+}
+
+.btn-primary, .btn-secondary {
+    --btn-color: var(--o-livechat-text-on-variant);
+    --btn-bg: var(--o-livechat-variant);
+    --btn-border-color: var(--o-livechat-variant);
+}
+
+.btn-outline-primary, .btn-outline-secondary {
+    --btn-color: var(--o-livechat-variant-text-on-white);
+    --btn-border-color: var(--o-livechat-variant-text-on-white);
+}
+
+.btn-primary, .btn-secondary, .btn-outline-primary, .btn-outline-secondary {
+    --btn-hover-color: var(--o-livechat-text-on-variant);
+    --btn-hover-bg: var(--o-livechat-variant);
+    --btn-hover-border-color: var(--o-livechat-variant);
+    --btn-active-color: var(--o-livechat-text-on-variant);
+    --btn-active-bg: var(--o-livechat-variant);
+    --btn-active-border-color: var(--o-livechat-variant);
+
+    &:is(:hover, :active) {
+        filter: brightness(90%);
+    }
+}
+
+.btn-link {
+    color: var(--o-livechat-variant-text-on-white);
+}
+
+:host .o-mail-ChatWindow {
+    --primary: var(--o-livechat-variant-text-on-white);
+    --o-action: var(--o-livechat-variant-text-on-white);
+    --o-component-active-border: oklch(from var(--o-livechat-primary) 0.55 c h);
+    --mail-ChatWindow-headerBg: var(--o-livechat-primary);
+    --mail-ChatWindow-headerColor: var(--o-livechat-text-on-variant);
+    --mail-ChatWindow-moreActionsHoverColor: var(--o-livechat-text-on-variant);
+    --mail-Composer-sendBg: var(--o-livechat-primary);
+    --mail-Composer-sendColor: var(--o-livechat-text-on-variant);
+
+    /*
+     * The visitor sees its own messages in primary, the others in secondary. Pastel with
+     * one lightness per role so that the two always look different.
+     */
+    --o-mail-bubble-green-bg: oklch(from var(--o-livechat-primary) 0.87 min(c, 0.06) h);
+    --o-mail-bubble-green-border-color: oklch(from var(--o-livechat-primary) 0.79 min(c, 0.09) h);
+    --o-mail-bubble-green-color-base: var(--o-mail-bubble-green-border-color);
+    --o-mail-bubble-green-bg-muted: color-mix(in srgb, var(--o-view-background-color) 97.5%, var(--o-mail-bubble-green-border-color));
+    --o-mail-bubble-blue-bg: oklch(from var(--o-livechat-secondary) 0.95 min(c, 0.04) h);
+    --o-mail-bubble-blue-border-color: oklch(from var(--o-livechat-secondary) 0.87 min(c, 0.06) h);
+    --o-mail-bubble-blue-color-base: var(--o-mail-bubble-blue-border-color);
+    --o-mail-bubble-blue-bg-muted: color-mix(in srgb, var(--o-view-background-color) 97.5%, var(--o-mail-bubble-blue-border-color));
+
+    --o-mail-mention-color: var(--o-livechat-variant-text-on-white);
+    --o-mail-mention-bg: color-mix(in srgb, var(--o-livechat-primary) 15%, transparent);
+    --o-mail-mention-outline-color: color-mix(in srgb, var(--o-livechat-primary) 25%, transparent);
+    --o-mail-mention-active-bg: color-mix(in srgb, var(--o-livechat-primary) 25%, transparent);
+    --o-mail-mention-active-outline-color: color-mix(in srgb, var(--o-livechat-primary) 35%, transparent);
+    --o-mail-redirect-hover-bg: color-mix(in srgb, var(--o-livechat-primary) 25%, transparent);
+    --o-mail-redirect-hover-outline-color: color-mix(in srgb, var(--o-livechat-primary) 50%, transparent);
+}
