@@ -9,9 +9,13 @@ import {
     assertChatBubbleAndWindowImStatus,
     click,
     contains,
+    dragBy,
+    expectRectInFixture,
+    getRectInFixture,
     inputFiles,
     mockGetMedia,
     onRpcBefore,
+    patchUiSize,
     setupChatHub,
     start,
     startServer,
@@ -506,4 +510,24 @@ test("Portal users can mute the livechat conversation from the embed chat window
     );
     await contains(".o-mail-Message-body:text('Not Muted')");
     await expect.waitForSteps(["should notify: true"]);
+});
+
+test("visitor can move and resize the live chat window", async () => {
+    await startServer();
+    await loadDefaultEmbedConfig();
+    await patchUiSize({ width: 1366, height: 768 });
+    await start({ authenticateAs: false, waitUntilSubscribe: false });
+    await click(".o-livechat-LivechatButton");
+    await waitFor(".o-mail-ChatWindow .o-mail-ResizeHandles-handle:count(3)");
+    const inRow = getRectInFixture(".o-mail-ChatWindow");
+    await dragBy(".o-mail-ChatWindow-header", -600, -50);
+    await waitFor(".o-mail-ChatWindow .o-mail-ResizeHandles-handle:count(8)");
+    const moved = { ...inRow, left: inRow.left - 600, top: inRow.top - 50 };
+    expectRectInFixture(".o-mail-ChatWindow", moved);
+    await dragBy(".o-mail-ResizeHandles-handle.o-se", -40, -60);
+    expectRectInFixture(".o-mail-ChatWindow", {
+        ...moved,
+        width: moved.width - 40,
+        height: moved.height - 60,
+    });
 });

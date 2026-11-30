@@ -7,6 +7,9 @@ import { CountryFlag } from "@mail/core/common/country_flag";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import { RenameThreadPlugin } from "@mail/core/common/rename_thread_plugin";
 import { useThreadActions } from "@mail/core/common/thread_actions";
+import { CHAT_WINDOW_LIMITS } from "@mail/core/common/chat_window_model";
+import { useMoveResize } from "@mail/core/common/move_resize/move_resize";
+import { ResizeHandles } from "@mail/core/common/move_resize/resize_handles";
 import { useHover } from "@mail/utils/common/hooks";
 import { isEventHandled } from "@web/core/utils/misc";
 
@@ -31,6 +34,9 @@ import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { getActiveHotkey, isEditableTarget } from "@web/core/hotkeys/hotkey_utils";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 
+/** @typedef {import("@mail/core/common/move_resize/move_resize").Rect} Rect */
+/** @typedef {import("@mail/core/common/move_resize/move_resize").ResizeEdges} ResizeEdges */
+
 export class ChatWindow extends Component {
     static components = {
         ActionList,
@@ -40,6 +46,7 @@ export class ChatWindow extends Component {
         Thread,
         Composer,
         AutoresizeInput,
+        ResizeHandles,
         Typing,
     };
     static template = "mail.ChatWindow";
@@ -48,6 +55,8 @@ export class ChatWindow extends Component {
     parentChannelRef = signal.ref();
     needactionCounterRef = signal.ref();
     composerHiddenContainerRef = signal.ref();
+    rootRef = signal.ref();
+    resizeFrameRef = signal.ref();
 
     setup() {
         super.setup(...arguments);
@@ -80,6 +89,27 @@ export class ChatWindow extends Component {
         this.isMobileOS = isMobileOS();
         this.channelDisplayName = computed(() => this.props.chatWindow.channel?.displayName);
         useBackButton(() => this.close());
+        this.moveResize = useMoveResize({
+            ref: this.rootRef,
+            limits: CHAT_WINDOW_LIMITS,
+            onChange: (rect, { edges }) => this.onMoveResizeChange(rect, edges),
+            onEnd: (rect, { edges }) => this.onMoveResizeEnd(rect, edges),
+        });
+        /**
+         * A window in the row keeps its bottom on the screen edge and its side next to its
+         * neighbour.
+         *
+         * @type {() => ResizeEdges[]}
+         */
+        this.resizeEdges = computed(() => {
+            if (this.ui.isSmall()) {
+                return [];
+            }
+            if (this.props.chatWindow.isMovedOutOfRow) {
+                return ["n", "e", "s", "w", "ne", "nw", "se", "sw"];
+            }
+            return localization.direction === "rtl" ? ["n", "e", "ne"] : ["n", "w", "nw"];
+        });
     }
 
     /** @type {import("@mail/core/common/action_list").GetActionComponent} */
@@ -116,7 +146,8 @@ export class ChatWindow extends Component {
     get attClass() {
         return {
             "w-100 h-100 o-mobile": this.ui.isSmall(),
-            "mb-2": !this.ui.isSmall(),
+            "mb-2": !this.ui.isSmall() && !this.props.chatWindow.isMovedOutOfRow,
+            "o-movedOutOfRow": this.props.chatWindow.isMovedOutOfRow,
             "o-highlighted": this.props.chatWindow.highlighted,
         };
     }
@@ -142,11 +173,84 @@ export class ChatWindow extends Component {
     }
 
     get style() {
+        const chatWindow = this.props.chatWindow;
+        if (chatWindow.isMovedOutOfRow) {
+            const { left, top, width, height } = chatWindow.rectOutOfRow;
+            const zIndexOffset = chatWindow.eq(this.store.chatHub.frontWindow) ? 2 : 1;
+            return `left: ${left}px; top: ${top}px; width: ${width}px; height: ${height}px; right: auto; bottom: auto; z-index: calc(var(--o-bs-zindex-sticky) + ${zIndexOffset});`;
+        }
         const textDirection = localization.direction;
         const offsetFrom = textDirection === "rtl" ? "left" : "right";
         const visibleOffset = this.ui.isSmall() ? 0 : this.props.right;
         const oppositeFrom = offsetFrom === "right" ? "left" : "right";
-        return `${offsetFrom}: ${visibleOffset}px; ${oppositeFrom}: auto;`;
+        let style = `${offsetFrom}: ${visibleOffset}px; ${oppositeFrom}: auto;`;
+        if (chatWindow.sizeOnScreen && !this.ui.isSmall()) {
+            const { width, height } = chatWindow.sizeOnScreen;
+            style += ` width: ${width}px; height: ${height}px;`;
+        }
+        return style;
+    }
+
+    /** @param {PointerEvent} ev */
+    onHeaderPointerdown(ev) {
+        if (
+            this.ui.isSmall() ||
+            this.editingName() ||
+            this.props.chatWindow.actionsDisabled ||
+            ev.target.closest("input, textarea, [contenteditable]")
+        ) {
+            return;
+        }
+        this.moveResize.move(ev);
+    }
+
+    /**
+     * @param {PointerEvent} ev
+     * @param {ResizeEdges} edges
+     */
+    onResizeStart(ev, edges) {
+        this.moveResize.resize(ev, edges);
+    }
+
+    /**
+     * @param {Rect} rect
+     * @param {ResizeEdges|null} edges
+     */
+    onMoveResizeChange(rect, edges) {
+        if (edges && !this.props.chatWindow.isMovedOutOfRow) {
+            // the neighbours in the row follow the new width
+            this.props.chatWindow.size = { width: rect.width, height: rect.height };
+            return;
+        }
+        for (const el of [this.rootRef(), this.resizeFrameRef()]) {
+            Object.assign(el?.style ?? {}, {
+                left: `${rect.left}px`,
+                top: `${rect.top}px`,
+                width: `${rect.width}px`,
+                height: `${rect.height}px`,
+                right: "auto",
+                bottom: "auto",
+                zIndex: "calc(var(--o-bs-zindex-sticky) + 3)",
+            });
+        }
+    }
+
+    /**
+     * @param {Rect} rect
+     * @param {ResizeEdges|null} edges
+     */
+    onMoveResizeEnd(rect, edges) {
+        if (edges) {
+            this.props.chatWindow.resizeTo(rect);
+        } else {
+            this.props.chatWindow.moveTo(rect);
+        }
+    }
+
+    bringToFront() {
+        if (this.props.chatWindow.isMovedOutOfRow) {
+            this.store.chatHub.frontWindow = this.props.chatWindow;
+        }
     }
 
     onKeydown(ev) {

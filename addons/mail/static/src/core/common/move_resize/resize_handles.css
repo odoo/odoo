@@ -1,0 +1,32 @@
+.o-mail-ResizeHandles-handle {
+    --mail-ResizeHandles-outside: -5px;
+    --mail-ResizeHandles-thickness: 8px;
+    --mail-ResizeHandles-cornerSize: 18px;
+
+    &.o-n, &.o-s {
+        right: 12px;
+        left: 12px;
+        height: var(--mail-ResizeHandles-thickness);
+    }
+    &.o-e, &.o-w {
+        top: 12px;
+        bottom: 12px;
+        width: var(--mail-ResizeHandles-thickness);
+    }
+    &.o-ne, &.o-nw, &.o-se, &.o-sw {
+        width: var(--mail-ResizeHandles-cornerSize);
+        height: var(--mail-ResizeHandles-cornerSize);
+    }
+    &.o-n, &.o-ne, &.o-nw {
+        top: var(--mail-ResizeHandles-outside);
+    }
+    &.o-s, &.o-se, &.o-sw {
+        bottom: var(--mail-ResizeHandles-outside);
+    }
+    &.o-e, &.o-ne, &.o-se {
+        right: var(--mail-ResizeHandles-outside);
+    }
+    &.o-w, &.o-nw, &.o-sw {
+        left: var(--mail-ResizeHandles-outside);
+    }
+}
