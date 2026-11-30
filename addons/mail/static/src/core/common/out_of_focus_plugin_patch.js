@@ -1,4 +1,4 @@
-import { OutOfFocusService } from "./out_of_focus_service";
+import { OutOfFocusService } from "./out_of_focus_plugin";
 import { usePlugin } from "@odoo/owl";
 import { TitlePlugin } from "@web/core/browser/title_plugin";
 import { patch } from "@web/core/utils/patch";

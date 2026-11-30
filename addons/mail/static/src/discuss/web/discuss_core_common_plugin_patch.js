@@ -1,4 +1,4 @@
-import { DiscussCoreCommon } from "@mail/discuss/core/common/discuss_core_common_service";
+import { DiscussCoreCommon } from "@mail/discuss/core/common/discuss_core_common_plugin";
 import { patch } from "@web/core/utils/patch";
 
 patch(DiscussCoreCommon.prototype, {

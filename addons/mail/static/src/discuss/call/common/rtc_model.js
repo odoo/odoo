@@ -2928,7 +2928,7 @@ export class Rtc extends Record {
     /**
      * @param {import("models").RtcSession} session
      * @param {Object} [param1]
-     * @param {import("@mail/discuss/call/common/rtc_service").VideoType} [param1.type]
+     * @param {import("@mail/discuss/call/common/rtc_model").VideoType} [param1.type]
      * @param {boolean} [param1.cleanup] when removing streams from the local session, we may still want to keep
      * them alive, set to false to prevent the streams from being closed.
      */
