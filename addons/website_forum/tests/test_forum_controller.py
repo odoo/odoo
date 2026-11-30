@@ -154,3 +154,84 @@ class TestForumController(TestForumCommon, HttpCase):
         self.assertNotIn(hidden_question.name, [item['name'] for item in items])
         for item in items:
             self.assertTrue(item['url'].startswith(f'{self.base_url()}/fr/forum/'))
+
+    def test_answer_url_redirects_to_localized_question(self):
+        """ Answers have no page of their own: their URL is the question's one,
+        with an anchor on the answer. Former answer URLs (using the answer's own
+        slug) must redirect there in a single hop, keeping the visitor's language
+        (they used to drop it, causing a second redirect to the default one). """
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.base_website.language_ids = self.env.ref('base.lang_en') + lang_fr
+        self.forum.with_context(lang='fr_FR').name = 'Super forum'
+
+        user = self.user_employee_2
+        user.karma = KARMA['post']
+        question = self.env['forum.post'].with_user(user).create({
+            'name': 'Here a good question',
+            'content': 'How?',
+            'forum_id': self.forum.id,
+        })
+        answer = self.env['forum.post'].with_user(user).create({
+            'name': 'Here is an even greater answer',
+            'content': '42',
+            'forum_id': self.forum.id,
+            'parent_id': question.id,
+        })
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+
+        self.assertEqual(
+            answer.website_url,
+            f'/forum/{forum_slug}/{slug(question)}#answer-{answer.id}',
+        )
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/{slug(answer)}',
+                f'/forum/{forum_slug}/{slug(question)}#answer-{answer.id}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/{slug(answer)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(question)}#answer-{answer.id}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
+
+    def test_question_page_jsonld_answer_urls(self):
+        """ Answers' JSON-LD `url` must point there (with an anchor on the answer), and
+        their `@id` must derive from the question URL like the other `@id` of the page. """
+        user = self.user_employee_2
+        user.karma = KARMA['post']
+        question = self.env['forum.post'].with_user(user).create({
+            'name': 'Here a good question',
+            'content': 'How?',
+            'forum_id': self.forum.id,
+        })
+        answer = self.env['forum.post'].with_user(user).create({
+            'name': 'Here is an even greater answer',
+            'content': '42',
+            'forum_id': self.forum.id,
+            'parent_id': question.id,
+        })
+        slug = self.env['ir.http']._slug
+        question_url = f'{self.base_url()}/forum/{slug(self.forum)}/{slug(question)}'
+
+        for mode, page_type, get_reply, reply_type in [
+            ('questions', 'QAPage', lambda node: node['mainEntity']['suggestedAnswer'][0], 'answer'),
+            ('discussions', 'DiscussionForumPosting', lambda node: node['comment'][0], 'comment'),
+        ]:
+            with self.subTest(mode=mode):
+                self.forum.mode = mode
+                res = self.url_open(question_url)
+                res.raise_for_status()
+                root = html.fromstring(res.content)
+                jsonld = json.loads(root.xpath('//script[@type="application/ld+json"]')[0].text)
+                page_node = next(node for node in jsonld['@graph'] if node['@type'] == page_type)
+                reply = get_reply(page_node)
+                self.assertEqual(reply['url'], f'{question_url}#answer-{answer.id}')
+                self.assertEqual(reply['@id'], f'{question_url}/#{reply_type}-{answer.id}')
