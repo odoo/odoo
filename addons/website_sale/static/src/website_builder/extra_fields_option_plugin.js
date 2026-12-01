@@ -14,9 +14,7 @@ export class ExtraFieldsOptionPlugin extends Plugin {
         fieldId: false,
         categoryId: false,
         newCategoryName: "",
-        rowCategoryId: null,
         categoryCreateMode: false,
-        rowCategoryCreateMode: false,
     });
     _specificationsProm = null;
 
@@ -24,13 +22,10 @@ export class ExtraFieldsOptionPlugin extends Plugin {
         builder_actions: {
             AddExtraFieldAction,
             CreateCategoryAction,
-            CreateRowCategoryAction,
             DeleteExtraFieldAction,
-            ChangeExtraFieldCategoryAction,
             SelectExtraFieldAction,
             SelectExtraFieldCategoryAction,
             SetExtraFieldCategoryNameAction,
-            SelectExtraFieldRowCategoryAction,
         },
     };
 
@@ -42,19 +37,15 @@ export class ExtraFieldsOptionPlugin extends Plugin {
         if (!this._specificationsProm) {
             const websiteId = this.services.website.currentWebsite.id;
             this._specificationsProm = Promise.all([
-                this.services.orm.searchRead(
-                    "ir.model.fields",
-                    [
-                        ["model", "=", "product.template"],
-                        ["ttype", "in", ["binary", "char", "float"]],
-                    ],
-                    ["id", "name", "field_description"]
+                this.services.orm.call(
+                    "website.sale.extra.field",
+                    "get_product_fields_for_extra_fields"
                 ),
                 this.services.orm.searchRead("product.attribute.category", [], ["id", "name"]),
                 this.services.orm.searchRead(
                     "website.sale.extra.field",
                     [["website_id", "=", websiteId]],
-                    ["id", "field_id", "category_id"]
+                    ["id", "field_id"]
                 ),
             ]).then(([fields, categories, extraFields]) => {
                 Object.assign(this._state, { fields, categories, extraFields });
@@ -123,18 +114,6 @@ export class CreateCategoryAction extends BuilderAction {
     }
 }
 
-export class CreateRowCategoryAction extends BuilderAction {
-    static id = "createRowCategory";
-    static dependencies = ["extraFieldsOptionPlugin"];
-
-    async apply() {
-        await this.dependencies.extraFieldsOptionPlugin.createAndSelectCategory({
-            selectedCategoryKey: "rowCategoryId",
-            createModeKey: "rowCategoryCreateMode",
-        });
-    }
-}
-
 export class DeleteExtraFieldAction extends BuilderAction {
     static id = "deleteExtraField";
     static dependencies = ["extraFieldsOptionPlugin"];
@@ -151,32 +130,6 @@ export class DeleteExtraFieldAction extends BuilderAction {
         }
 
         await this.services.orm.unlink("website.sale.extra.field", [extraFieldId]);
-    }
-}
-
-export class ChangeExtraFieldCategoryAction extends BuilderAction {
-    static id = "changeExtraFieldCategory";
-    static dependencies = ["extraFieldsOptionPlugin"];
-
-    setup() {
-        // Reload so the server-rendered specifications reflect the database change
-        this.reload = {};
-    }
-
-    async apply({ editingElement }) {
-        const extraFieldId = parseInt(editingElement.dataset.extraFieldId);
-        if (!extraFieldId) {
-            return;
-        }
-
-        const state = this.dependencies.extraFieldsOptionPlugin.getState();
-        if (state.rowCategoryId === null) {
-            return;
-        }
-
-        await this.services.orm.write("website.sale.extra.field", [extraFieldId], {
-            category_id: state.rowCategoryId,
-        });
     }
 }
 
@@ -216,19 +169,6 @@ export class SetExtraFieldCategoryNameAction extends BuilderAction {
 
     apply({ value }) {
         this.dependencies.extraFieldsOptionPlugin.getState().newCategoryName = value || "";
-    }
-}
-
-export class SelectExtraFieldRowCategoryAction extends BuilderAction {
-    static id = "selectExtraFieldRowCategory";
-    static dependencies = ["extraFieldsOptionPlugin"];
-
-    isApplied({ value }) {
-        return this.dependencies.extraFieldsOptionPlugin.getState().rowCategoryId === value;
-    }
-
-    apply({ value }) {
-        this.dependencies.extraFieldsOptionPlugin.getState().rowCategoryId = value;
     }
 }
 

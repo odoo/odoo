@@ -1627,23 +1627,15 @@
 
             <t t-foreach="visible_extra_fields" t-as="extra_field">
                 <t t-set="field_value" t-value="extra_field_values[extra_field]"/>
-                <tr class="o_wsale_extra_field" t-att-data-extra-field-id="extra_field.id">
+                <tr class="o_wsale_extra_field" t-att-data-extra-field-id="extra_field.id" t-att-data-name="extra_field.label">
                     <td t-attf-class="col-4 ps-0 pe-3 {{extra_field_last and is_accordion and 'border-bottom-0' or ''}}">
                         <span t-out="extra_field.label"/>
                     </td>
                     <td t-attf-class="col-8 pe-0 text-muted text-end text-break {{extra_field_last and is_accordion and 'border-bottom-0' or ''}}">
-                        <t t-if="extra_field.field_id.ttype == 'binary'">
-                            <t t-set="binary_record" t-value="product_variant or product"/>
-                            <a
-                                aria-label="Download"
-                                target="_blank"
-                                t-attf-href="/web/content/#{binary_record._name}/#{binary_record.id}/#{extra_field.name}?download=1"
-                            >
-                                <i class="oi" data-icon="download"/>
-                            </a>
-                        </t>
-                        <t t-elif="extra_field.field_id.ttype == 'float'">
+                        <t t-if="extra_field.field_id.ttype == 'float'">
+                            <t t-set="unit_field" t-value="extra_field.name + '_uom_name'"/>
                             <span t-out="field_value" t-options="{'widget': 'float'}"/>
+                            <t t-if="unit_field in product" t-out="product[unit_field]"/>
                         </t>
                         <t t-else="">
                             <span t-out="field_value"/>

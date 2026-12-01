@@ -13,8 +13,7 @@ registerWebsitePreviewTour("website_sale_add_extra_field", {}, () => [
     },
     {
         content: "Open the extra field selector",
-        trigger:
-            "[data-container-title='Specifications'] [data-label='Add Field'] .o_hb_select_toggle",
+        trigger: "[data-container-title='Specifications'] [data-label='Add'] .o_hb_select_toggle",
         run: "click",
     },
     {
@@ -48,4 +47,20 @@ registerWebsitePreviewTour("website_sale_add_extra_field", {}, () => [
         trigger:
             ":iframe .o_wsale_extra_field:has(td:contains('Internal Reference')) td:contains('SOFA-BLUE')",
     },
+    ...clickOnEditAndWaitEditMode(),
+    {
+        content: "Select the extra field",
+        trigger: ":iframe .o_wsale_extra_field:has(td:contains('Internal Reference'))",
+        run: "click",
+    },
+    {
+        content: "Remove the extra field from its option, titled with the field name",
+        trigger: "[data-container-title='Internal Reference'] [data-action-id='deleteExtraField']",
+        run: "click",
+    },
+    {
+        content: "Check that the extra field is removed",
+        trigger: ":iframe .o_wsale_specs:not(:has(.o_wsale_extra_field))",
+    },
+    ...clickOnSave(),
 ]);
