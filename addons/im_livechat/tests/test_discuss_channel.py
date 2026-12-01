@@ -189,6 +189,7 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
             {"channel_id": self.livechat_channel.id},
         )
         channel = self.env["discuss.channel"].browse(data["channel_id"])
+        message = channel.message_post(body="I need help", message_type="comment")
         group = self.env.ref("im_livechat.im_livechat_group_user")
 
         with self.assertBus(
@@ -204,10 +205,11 @@ class TestDiscussChannel(TestImLivechatCommon, TestGetOperatorCommon, MailCase):
                 BusResult(
                     (group, "LOOKING_FOR_HELP"),
                     "mail.record/insert",
-                    Store(bus_channel=group, bus_subchannel="LOOKING_FOR_HELP").add(
-                        channel,
-                        "_store_channel_fields",
-                    )._build_result(),
+                    Store(bus_channel=group, bus_subchannel="LOOKING_FOR_HELP")
+                    .add(channel, "_store_channel_fields")
+                    .add(message, "_store_message_fields")
+                    .add(channel, {"last_message_fetched": True})
+                    ._build_result(),
                 ),
             ],
         ):
