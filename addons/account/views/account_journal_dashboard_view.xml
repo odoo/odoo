@@ -1,9 +1,26 @@
 <odoo>
+    <record id="account_journal_view_banner" model="ir.ui.view">
+        <field name="name">account.journal.banner.kpis</field>
+        <field name="model">account.journal</field>
+        <field name="arch" type="xml">
+            <banner data_method="get_account_dashboard_kpis">
+                <div t-if="data.length" class="o_account_dashboard_kpis_wrapper">
+                    <div class="o_account_dashboard_kpis scrollbar-width-none"
+                         t-att-class="{ 'o_account_dashboard_kpis_without_invoice_layout': !data.some((card) => card.is_invoice_layout_card) }">
+                        <widget t-foreach="data" t-as="card" t-key="card.id"
+                                name="account_dashboard_kpi_card" t-att-card="card"/>
+                    </div>
+                </div>
+            </banner>
+        </field>
+    </record>
+
     <record id="account_journal_dashboard_kanban_view" model="ir.ui.view">
         <field name="name">account.journal.dashboard.kanban</field>
         <field name="model">account.journal</field>
         <field name="arch" type="xml">
-            <kanban can_open="0" highlight_color="color" class="o_account_kanban" js_class="account_dashboard_kanban">
+            <kanban can_open="0" highlight_color="color" class="o_account_kanban" js_class="account_dashboard_kanban"
+                    banner_id="%(account.account_journal_view_banner)d">
                 <field name="id"/>
                 <field name="type"/>
                 <field name="color"/>
