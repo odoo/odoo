@@ -3,6 +3,7 @@ import { browser } from "@web/core/browser/browser";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { exprToBoolean } from "@web/core/utils/strings";
+import { localization } from "@web/core/l10n/localization";
 import { render } from "@web/owl2/utils";
 import { useSetupAction } from "@web/search/action_hook";
 
@@ -397,7 +398,7 @@ export class SearchPanel extends Component {
             ev.preventDefault();
             ev.stopPropagation();
             const maxWidth = Math.max(0.5 * window.innerWidth, initialWidth);
-            const delta = ev.pageX - initialX;
+            const delta = localization.direction === "rtl" ? initialX - ev.pageX : ev.pageX - initialX;
             const newWidth = Math.min(maxWidth, Math.max(10, initialWidth + delta));
             this.width = `${newWidth}px`;
             this.root().style["min-width"] = this.width;
