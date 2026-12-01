@@ -4,7 +4,7 @@ export class ProductPricelist extends models.ServerModel {
     _name = "product.pricelist";
 
     _load_pos_data_fields() {
-        return ["id", "name", "display_name", "currency_id", "item_ids"];
+        return ["id", "name", "display_name", "currency_id", "item_ids", "write_date"];
     }
 
     _records = [
@@ -27,6 +27,7 @@ export class ProductPricelist extends models.ServerModel {
             name: "Test Pricelist 90%",
             display_name: "Test Pricelist 90% (USD)",
             item_ids: [2],
+            write_date: "2025-01-01 10:00:00",
         },
     ];
 }
