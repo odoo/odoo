@@ -216,6 +216,7 @@ class HrLeave(models.Model):
     attachment_is_visible = fields.Boolean(compute='_compute_attachment_is_visible', compute_sudo=True)
     # UX fields
     work_entry_type_request_unit = fields.Selection(related='work_entry_type_id.request_unit', readonly=True)
+    work_entry_type_unit_of_measure = fields.Selection(related='work_entry_type_id.unit_of_measure', readonly=True)
     work_entry_type_support_document = fields.Boolean(related="work_entry_type_id.support_document")
     # Interface fields used when not using hour-based computation
     # These are the fields that should be used to manipulate the start- and
@@ -353,7 +354,7 @@ class HrLeave(models.Model):
             if request_amount > (remaining + max_excess):
                 if is_hour:
                     leave.allocation_display_warning = self.env._(
-                        "Only %(remaining)s hour(s) available", remaining=float_round(remaining, precision_digits=2))
+                        "Only %(remaining)s available", remaining=leave.work_entry_type_id._format_hours(remaining))
                 else:
                     leave.allocation_display_warning = self.env._(
                         "Only %(remaining)s day(s) available", remaining=float_round(remaining, precision_digits=2))
@@ -1168,27 +1169,20 @@ class HrLeave(models.Model):
                 tz = leave.employee_id._get_tz(leave.date_from) or tz
             leave.tz = tz
 
-    @api.depends('number_of_hours', 'number_of_days')
+    @api.depends('number_of_hours', 'number_of_days', 'work_entry_type_id.unit_of_measure')
     def _compute_duration_display(self):
         for leave in self:
             duration = float_round(leave.number_of_days, precision_digits=2)
             unit = _('day') if duration == 1 else _('days')
             display = "%g %s" % (duration, unit)
-            if leave.work_entry_type_request_unit == "hour" \
+            if leave.work_entry_type_unit_of_measure == "hour" \
                     or (leave.work_entry_type_request_unit in ('day', 'half_day')
                         and (leave.is_time_rule_trimmed or leave.source_leave_id)
                         and leave.number_of_hours > 0
                         and leave.number_of_days < 1):
-                # hour-type leaves, and sub-day rule-split segments of day/half-day type,
-                # show H:MM hours for clarity instead of a fractional day count
-                hours, minutes = divmod(abs(leave.number_of_hours) * 60, 60)
-                minutes = round(minutes)
-                if minutes == 60:
-                    minutes = 0
-                    hours += 1
-                duration = '%d:%02d' % (hours, minutes)
-                unit = _("hours")
-                display = f"{duration} {unit}"
+                # sub-day rule-split segments of day/half-day type show hours for clarity
+                # instead of a fractional day count
+                display = leave.work_entry_type_id._format_hours(abs(leave.number_of_hours))
             leave.duration_display = display
 
     @api.model

@@ -1595,7 +1595,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         })
 
         self.assertEqual(sick_leave.duration_display, '3 days')
-        self.assertEqual(comp_leave.duration_display, '4:00 hours')
+        self.assertEqual(comp_leave.duration_display, '4h')
 
         calendar.global_leave_ids = [(0, 0, {
             'name': 'Winter Holidays',
@@ -1606,7 +1606,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
         msg = "hr_holidays: duration_display should update after adding an overlapping holiday"
         self.assertEqual(sick_leave.duration_display, '2 days', msg)
-        self.assertEqual(comp_leave.duration_display, '0:00 hours', msg)
+        self.assertEqual(comp_leave.duration_display, '0h', msg)
 
     def test_duration_display_public_leave_include(self):
         """
@@ -2181,7 +2181,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_from': 11,
             'request_hour_to': 15,
         })
-        self.assertEqual(leave_hours_day_mid_break.duration_display, '3:00 hours')
+        self.assertEqual(leave_hours_day_mid_break.duration_display, '3h')
 
         leave_hours_day_end = self.env['hr.leave'].with_user(self.user_employee_id).create({
             'name': 'Leave at end of day',
@@ -2192,7 +2192,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_from': 16,
             'request_hour_to': 23,
         })
-        self.assertEqual(leave_hours_day_end.duration_display, '1:00 hours')
+        self.assertEqual(leave_hours_day_end.duration_display, '1h')
 
         leave_hours_multi = self.env['hr.leave'].with_user(self.user_employee_id).create({
             'name': 'Leave Spanning 2 days',
@@ -2203,7 +2203,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_from': 8,
             'request_hour_to': 9,
         })
-        self.assertEqual(leave_hours_multi.duration_display, '9:00 hours')
+        self.assertEqual(leave_hours_multi.duration_display, '9h')
 
         leave_hours_multi2 = self.env['hr.leave'].with_user(self.user_employee_id).create({
             'name': 'Leave at the end of a day spanning 3 days',
@@ -2214,7 +2214,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_from': 22,
             'request_hour_to': 14,
         })
-        self.assertEqual(leave_hours_multi2.duration_display, '13:00 hours')
+        self.assertEqual(leave_hours_multi2.duration_display, '13h')
 
     def test_unified_time_off_hours_scenarios_irregular_calendar(self):
 
@@ -2231,7 +2231,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_from': 17,
             'request_hour_to': 20,
         })
-        self.assertEqual(irregular_leave.duration_display, '6:12 hours')
+        self.assertEqual(irregular_leave.duration_display, '6h 12m')
 
         irregular_leave2 = self.env['hr.leave'].with_user(self.user_employee_id).create({
             'name': 'Wednesday To Friday',
@@ -2242,7 +2242,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_from': 14.6,
             'request_hour_to': 9,
         })
-        self.assertEqual(irregular_leave2.duration_display, '8:36 hours')
+        self.assertEqual(irregular_leave2.duration_display, '8h 36m')
 
     def test_time_off_creation_without_allocation(self):
         work_entry_type = self.env['hr.work.entry.type'].create({

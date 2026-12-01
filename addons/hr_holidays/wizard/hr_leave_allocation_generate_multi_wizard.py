@@ -68,6 +68,12 @@ class HrLeaveAllocationGenerateMultiWizard(models.TransientModel):
         self.ensure_one()
         if not self.work_entry_type_id:
             return self.env._("Allocation Request")
+        if self.unit_of_measure == 'hour':
+            return self.env._(
+                '%(name)s (%(duration)s)',
+                name=self.work_entry_type_id.name,
+                duration=self.work_entry_type_id._format_hours(self.duration),
+            )
         return self.env._(
             '%(name)s (%(duration)s %(unit_of_measure)s(s))',
             name=self.work_entry_type_id.name,

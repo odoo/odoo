@@ -125,6 +125,7 @@
                 <field name="state"/>
                 <field name="employee_id"/>
                 <field name="work_entry_type_request_unit"/>
+                <field name="work_entry_type_unit_of_measure"/>
                 <field name="request_date_from"/>
                 <field name="request_hour_from"/>
                 <field name="request_hour_to"/>
@@ -205,7 +206,12 @@
                                             </div>
                                             <div class="col-2 o_hr_holidays_card">
                                                 <div t-if="record.work_entry_type_requires_allocation.raw_value"> <!-- To keep the same space-->
-                                                    <div class="fw-bold d-flex gap-1 me-1">
+                                                    <div t-if="record.work_entry_type_unit_of_measure.raw_value == 'hour'" class="fw-bold d-flex gap-1 me-1">
+                                                        <field name="virtual_remaining_leaves" widget="float_time"/>
+                                                        /
+                                                        <field name="max_leaves" widget="float_time"/>
+                                                    </div>
+                                                    <div t-else="" class="fw-bold d-flex gap-1 me-1">
                                                         <field name="virtual_remaining_leaves" widget="float" digits="[3,2]"/>
                                                         /
                                                         <field name="max_leaves" widget="float" digits="[3,2]"/>
@@ -335,7 +341,7 @@
                         <div class="ms-2 flex-grow-1">
                             <div class="d-flex justify-content-between">
                                 <field name="name" class="o_text_block o_text_bold"/>
-                                <div class="text-muted text-nowrap">(<field name="number_of_days"/> days)</div>
+                                <div class="text-muted text-nowrap">(<field name="duration_display"/>)</div>
                             </div>
                             <div class="text-muted">
                                 <field name="work_entry_type_id" display="full"/>
@@ -453,13 +459,14 @@
                                     <field name="time_rule_time_range" nolabel="1" readonly="1" class="text-muted"
                                            invisible="not time_rule_time_range"/>
                                     <div class="d-flex gap-2" invisible="work_entry_type_request_unit == 'half_day' and not last_several_days">
+                                        <field name="work_entry_type_unit_of_measure" invisible="1"/> <!-- Needed -->
                                         <field name="number_of_hours" widget="float_time" nolabel="1"
                                                readonly="state != 'confirm' or work_entry_type_request_unit != 'hour'"
-                                               invisible="work_entry_type_request_unit != 'hour'"/>
+                                               invisible="work_entry_type_request_unit != 'hour' and work_entry_type_unit_of_measure != 'hour'"/>
                                         <field name="number_of_days" readonly="1" nolabel="1"
-                                               invisible="work_entry_type_request_unit == 'hour'"
+                                               invisible="work_entry_type_request_unit == 'hour' or work_entry_type_unit_of_measure == 'hour'"
                                                class="text-muted w-auto"/>
-                                        <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
+                                        <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour' or work_entry_type_unit_of_measure == 'hour'">day(s)</span>
                                     </div>
                                     <div class="mt-1" invisible="work_entry_type_request_unit != 'half_day' or last_several_days">
                                         <field name="work_entry_type_request_unit" invisible="1"/> <!-- Needed -->
@@ -534,7 +541,7 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//field[@name='number_of_hours']" position="attributes">
-                <attribute name="invisible">1</attribute>
+                <attribute name="invisible">work_entry_type_request_unit == 'hour' or work_entry_type_unit_of_measure != 'hour'</attribute>
             </xpath>
             <xpath expr="//div[@name='support_document_alert']" position="attributes">
                 <attribute name="invisible">1</attribute>

@@ -387,11 +387,28 @@ been taken for this time type. Changing it now would affect existing employee ba
         )
         return {work_entry_type.id: count for work_entry_type, count in allocations_count}
 
+    @api.model
+    def _format_hours(self, hours):
+        """Format an amount of hours as hours and minutes (e.g. 17.37 as "17h 22m").
+
+        Users read a decimal amount of hours as hours and minutes (17.37 as 17h 37m),
+        hence this format, matching the ``float_time`` widget of the web client.
+
+        :param float hours: amount of hours
+        :rtype: str
+        """
+        total_minutes = round((hours or 0) * 60)
+        sign = '-' if total_minutes < 0 else ''
+        hours, minutes = divmod(abs(total_minutes), 60)
+        if minutes:
+            return sign + self.env._("%(hours)sh %(minutes)sm", hours=hours, minutes=minutes)
+        return sign + self.env._("%(hours)sh", hours=hours)
+
     def requested_display_name(self):
         return self.env.context.get('work_entry_type_display_name', True) and self.env.context.get('employee_id')
 
     @api.depends('requires_allocation', 'virtual_remaining_leaves', 'max_leaves', 'unit_of_measure', 'country_id')
-    @api.depends_context('work_entry_type_display_name', 'employee_id', 'company')
+    @api.depends_context('work_entry_type_display_name', 'employee_id', 'company', 'is_popover')
     def _compute_display_name(self):
         display_country_name = not bool(self.env.companies and len(self.env.companies.mapped('country_id')) == 1)
         for record in self:
@@ -410,11 +427,16 @@ been taken for this time type. Changing it now would affect existing employee ba
                 is_popover = self.env.context.get("is_popover", False)
                 is_hour = record.unit_of_measure == "hour"
                 if is_popover and is_hour:
-                    name = self.env._("%(name)s (%(time)g hours left)", name=record.name, time=remaining_time)
+                    name = self.env._("%(name)s (%(time)s left)", name=record.name, time=self._format_hours(record.virtual_remaining_leaves))
                 elif is_popover:
                     name = self.env._("%(name)s (%(time)g days left)", name=record.name, time=remaining_time)
                 elif is_hour:
-                    name = self.env._("%(name)s (%(time)g remaining out of %(maximum)g hours)", name=record.name, time=remaining_time, maximum=maximum)
+                    name = self.env._(
+                        "%(name)s (%(time)s remaining out of %(maximum)s)",
+                        name=record.name,
+                        time=self._format_hours(record.virtual_remaining_leaves),
+                        maximum=self._format_hours(record.max_leaves),
+                    )
                 else:
                     name = self.env._("%(name)s (%(time)g remaining out of %(maximum)g days)", name=record.name, time=remaining_time, maximum=maximum)
             if display_country_name:

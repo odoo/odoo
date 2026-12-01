@@ -27,9 +27,9 @@
                             <label for="duration"/>
                         </div>
                         <div name="duration_display">
-                            <field name="duration" nolabel="1" style="width: 5rem;"/>
+                            <field name="duration" nolabel="1" style="width: 5rem;" invisible="unit_of_measure == 'hour'"/>
+                            <field name="duration" nolabel="1" style="width: 9ch;" widget="float_time" invisible="unit_of_measure != 'hour'"/>
                             <span class="ml8" invisible="unit_of_measure == 'hour'">Days</span>
-                            <span class="ml8" invisible="unit_of_measure != 'hour'">Hours</span>
                         </div>
                 </group>
                 <field name="notes" placeholder="Add a reason..." nolabel="1"/>
