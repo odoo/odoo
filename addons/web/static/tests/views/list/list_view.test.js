@@ -12416,12 +12416,14 @@ test(`editable grouped list with handle widget (multiple group by)`, async () =>
     expect(`.o_field_handle:first span`).not.toBeEnabled();
 });
 
-test(`editable target, handle widget locks and unlocks on sort`, async () => {
-    // resequence makes sense on a sequence field, not on arbitrary fields
+test(`editable list with handle widget: resequence whatever the orderBy`, async () => {
     Foo._records[0].int_field = 0;
     Foo._records[1].int_field = 1;
     Foo._records[2].int_field = 2;
     Foo._records[3].int_field = 3;
+    onRpc("web_resequence", ({ args }) => {
+        expect.step(["web_resequence", args[0]]);
+    });
 
     await mountView({
         resModel: "foo",
@@ -12434,62 +12436,33 @@ test(`editable target, handle widget locks and unlocks on sort`, async () => {
         `,
     });
     expect(`.o_row_handle.o_disabled`).toHaveCount(0);
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "500.00", "300.00", "0.00"],
-        {
-            message: "default should be sorted by int_field",
-        }
-    );
+    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual([
+        "1,200.00",
+        "500.00",
+        "300.00",
+        "0.00",
+    ]);
 
-    // Drag and drop the fourth line in second position
-    await contains(`tbody tr:eq(3) .o_row_handle`).dragAndDrop(`tbody tr:eq(1)`);
-    // Handle should be unlocked at this point
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "0.00", "500.00", "300.00"],
-        {
-            message: "drag and drop should have succeeded, as the handle is unlocked",
-        }
-    );
-
-    // Sorting by a field different for int_field should lock the handle
+    // Sorting by another field doesn't prevent resequencing
     await contains(`.o_column_sortable:eq(1)`).click();
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["0.00", "300.00", "500.00", "1,200.00"],
-        {
-            message: "should have been sorted by amount",
-        }
-    );
-    expect(`.o_row_handle.o_disabled`).toHaveCount(4, {
-        message: "handle fields should now be readonly and therefore disabled",
-    });
-
-    // Drag and drop the fourth line in second position (not)
-    await contains(`tbody tr:eq(3) .o_row_handle`).dragAndDrop(`tbody tr:eq(1)`);
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["0.00", "300.00", "500.00", "1,200.00"],
-        {
-            message: "drag and drop should have failed as the handle is locked",
-        }
-    );
-
-    // Sorting by int_field should unlock the handle
-    await contains(`.o_column_sortable`).click();
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "0.00", "500.00", "300.00"],
-        {
-            message: "records should be ordered as per the previous resequence",
-        }
-    );
+    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual([
+        "0.00",
+        "300.00",
+        "500.00",
+        "1,200.00",
+    ]);
     expect(`.o_row_handle.o_disabled`).toHaveCount(0);
+    expect(`.o_data_row.o_row_draggable`).toHaveCount(4);
 
     // Drag and drop the fourth line in second position
     await contains(`tbody tr:eq(3) .o_row_handle`).dragAndDrop(`tbody tr:eq(1)`);
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "300.00", "0.00", "500.00"],
-        {
-            message: "drag and drop should have worked as the handle is unlocked",
-        }
-    );
+    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual([
+        "0.00",
+        "1,200.00",
+        "300.00",
+        "500.00",
+    ]);
+    expect.verifySteps([["web_resequence", [4, 1, 3, 2]]]);
 });
 
 test.tags("desktop");
