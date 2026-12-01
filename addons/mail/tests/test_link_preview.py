@@ -2,6 +2,7 @@
 
 from markupsafe import Markup
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 import io
 import requests
@@ -134,6 +135,16 @@ class TestLinkPreview(MailCommon):
             with self.subTest(get_patch=get_patch, url=url, expected=expected), patch.object(requests.Session, 'get', get_patch):
                 preview = link_preview.get_link_preview_from_url(url, session)
                 self.assertEqual(preview, expected)
+
+    def test_get_link_preview_from_youtube_consent_redirect(self):
+        redirect = requests.Response()
+        redirect.status_code = 302
+        redirect.url = 'https://www.youtube.com/@SBS_Radio?si=abc'
+        response = self._patch_without_og_properties()
+        response.url = 'https://consent.youtube.com/m?' + urlencode({'continue': redirect.url + '&cbrd=1'})
+        response.history = [redirect]
+        with patch.object(requests, 'get', return_value=response):
+            self.assertFalse(link_preview.get_link_preview_from_url(redirect.url))
 
     def test_link_preview(self):
         with patch.object(requests.Session, 'get', self._patch_with_og_properties), patch.object(requests.Session, 'head', self._patch_head_html):
