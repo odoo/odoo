@@ -1,11 +1,11 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 from freezegun import freeze_time
 from lxml import etree
 
 from odoo.exceptions import ValidationError
-from odoo.fields import Date, Datetime
+from odoo.fields import Command, Date, Datetime
 from odoo.tests import Form, tagged, users
 from odoo.tools import format_date
 from odoo.tools.float_utils import float_compare
@@ -1346,3 +1346,32 @@ class TestAllocations(TestHrHolidaysCommon):
             allocation_form.number_of_days_display = 5
             self.assertEqual(allocation_form.name, 'Custom name')
         self.assertEqual(allocation.name, 'Custom name', "kept when the duration changes after reopening")
+
+    @freeze_time('2026-08-17')
+    def test_consumed_leaves_no_recursion_on_tz_boundary(self):
+        """An employee in Riyadh (UTC+3) starts work at 08:00, which Odoo stores
+        as 05:00 UTC. For a user in Mexico City (UTC-6), searching leaves up to
+        Dec 1 covers everything before Dec 2 06:00 UTC, so the search keeps the
+        Dec 2 leave while Python sees its UTC date (Dec 2) as future."""
+        self.employee.write({'tz': 'Asia/Riyadh', 'resource_calendar_id': self.calendar_35h.id})
+        plan = self.env['hr.leave.accrual.plan'].create({
+            'name': 'Monthly',
+            'work_entry_type_id': self.work_entry_type.id,
+            'level_ids': [Command.create({'added_value': 1, 'frequency': 'monthly'})],
+        })
+        self.env['hr.leave.allocation'].create({
+            'employee_id': self.employee.id,
+            'work_entry_type_id': self.work_entry_type.id,
+            'accrual_plan_id': plan.id,
+            'date_from': date(2026, 1, 1),
+        })
+        leave = self.env['hr.leave'].create({
+            'employee_id': self.employee.id,
+            'work_entry_type_id': self.work_entry_type.id,
+            'request_date_from': date(2026, 12, 2),
+            'request_date_to': date(2026, 12, 2),
+        })
+        self.assertEqual(leave.date_from, datetime(2026, 12, 2, 5, 0))
+
+        # RecursionError before the fix
+        self.employee.with_context(tz='America/Mexico_City')._get_consumed_leaves(self.work_entry_type)
