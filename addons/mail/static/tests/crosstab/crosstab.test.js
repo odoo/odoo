@@ -1,3 +1,4 @@
+import { BusPlugin } from "@bus/services/bus_plugin";
 import {
     click,
     contains as mailContains,
@@ -15,7 +16,8 @@ import { describe, expect, setInputFiles, test } from "@odoo/hoot";
 import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
 
-import { Command, getService, mockService, serverState } from "@web/../tests/web_test_helpers";
+import { Command, getService, serverState } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -93,9 +95,10 @@ test.skip("Channel subscription is renewed when channel is added from invite", a
         `${later.year}-${later.month}-${later.day} ${later.hour}:${later.minute}:${later.second}`
     );
     await start();
-    mockService("bus_service", {
+    patch(BusPlugin.prototype, {
         forceUpdateChannels() {
             expect.step("update-channels");
+            return super.forceUpdateChannels(...arguments);
         },
     });
     await openDiscuss();

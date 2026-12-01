@@ -1,3 +1,4 @@
+import { BusPlugin } from "@bus/services/bus_plugin";
 import {
     actionPanel,
     defineMailModels,
@@ -6,7 +7,8 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test, waitFor } from "@odoo/hoot";
-import { contains, mockService } from "@web/../tests/web_test_helpers";
+import { contains } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -15,9 +17,10 @@ test("Channel subscription is renewed when channel is manually added", async () 
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General", channel_member_ids: [] });
     await start();
-    mockService("bus_service", {
+    patch(BusPlugin.prototype, {
         forceUpdateChannels() {
             expect.step("update-channels");
+            return super.forceUpdateChannels(...arguments);
         },
     });
     await openDiscuss(channelId);
