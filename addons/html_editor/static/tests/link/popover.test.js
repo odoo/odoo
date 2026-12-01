@@ -314,6 +314,19 @@ describe("popover should edit,copy,remove the link", () => {
             '<p>this is a <a href="http://test.com/">li[]nk</a></p>'
         );
     });
+    test("link popover should hide the url input of a link with a t-attf-href", async () => {
+        const { el } = await setupEditor(
+            '<p>this is a <a t-attf-href="/web/login?auth_login={{object.email}}">li[]nk</a></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+        expect(".o_we_label_link").toBeVisible();
+        expect(".o_we_href_input_link").not.toBeVisible();
+
+        await contains(".o-we-linkpopover input.o_we_label_link").edit("new");
+        const link = el.querySelector("a");
+        expect(link).toHaveText("new");
+        expect(link).toHaveAttribute("t-attf-href", "/web/login?auth_login={{object.email}}");
+    });
     test("after clicking on remove button, the link element should be unwrapped", async () => {
         const { el } = await setupEditor('<p>this is a <a href="http://test.com/">li[]nk</a></p>');
         await waitFor(".o-we-linkpopover");
