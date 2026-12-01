@@ -1154,6 +1154,40 @@ class TestAssetsManifest(AddonManifestPatched):
         self.assertFalse(bundle.javascripts)
         self.assertFalse(bundle.get_links())
 
+    def test_09_1_remove_bundle(self):
+        self.env['ir.asset'].create({
+            'name': 'remove manifest6',
+            'bundle': 'test_assetsbundle.manifest5',
+            'directive': 'remove',
+            'path': 'test_assetsbundle.manifest6',
+        })
+        files = self.env['ir.asset']._get_asset_paths('test_assetsbundle.manifest5', {})
+        self.assertEqual([path for path, *_ in files], [
+            '/test_assetsbundle/static/src/js/test_jsfile1.js',
+            '/test_assetsbundle/static/src/js/test_jsfile2.js',
+            '/test_assetsbundle/static/src/js/test_jsfile4.js',
+        ])
+
+    def test_09_2_remove_bundle_not_included(self):
+        self.env['ir.asset'].create({
+            'name': 'remove bundle2',
+            'bundle': 'test_assetsbundle.manifest4',
+            'directive': 'remove',
+            'path': 'test_assetsbundle.bundle2',
+        })
+        with self.assertRaisesRegex(ValueError, "not found in bundle test_assetsbundle.manifest4"):
+            self.env['ir.asset']._get_asset_paths('test_assetsbundle.manifest4', {})
+
+    def test_09_3_remove_bundle_circular(self):
+        self.env['ir.asset'].create({
+            'name': 'remove manifest6',
+            'bundle': 'test_assetsbundle.manifest4',
+            'directive': 'remove',
+            'path': 'test_assetsbundle.manifest6',
+        })
+        with self.assertRaisesRegex(Exception, "Circular assets bundle declaration"):
+            self.env['ir.asset']._get_asset_paths('test_assetsbundle.manifest4', {})
+
     def test_10_prepend(self):
         self.env['ir.asset'].create({
             'name': 'test_jsfile4',
