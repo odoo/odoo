@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections import defaultdict
 from inspect import signature, Parameter
 import functools
-import hashlib
 import logging
 import marshal
 import signal
@@ -14,7 +13,7 @@ import time
 import typing
 
 from odoo.tools.misc import get_object_size
-from odoo.tools.shared_memory import get_shared_memory
+from odoo.tools.shared_memory import entry_key, get_shared_memory
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -230,10 +229,10 @@ class ormcache_shared(ormcache):
             return None  # invalidated in this transaction
         seq = tuple(transaction._registry_caches__[name][0] for name in self.signals)
         # key[1] is the method, its repr is not stable between processes
-        rest = repr((transaction.registry.db_name, seq, self.method.__module__, self.method.__qualname__, key[0], key[2:]))
+        rest = repr((self.method.__module__, self.method.__qualname__, key[0], key[2:]))
         if ' at 0x' in rest:
             raise ValueError(f"ormcache_shared: the repr of the key is not stable between processes: {rest}")
-        return hashlib.blake2b(rest.encode(), digest_size=16).digest()
+        return entry_key(transaction.registry.db_name, seq, rest)
 
 
 def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are there for signals)
