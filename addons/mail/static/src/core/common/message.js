@@ -62,6 +62,7 @@ import { renderToElement } from "@web/core/utils/render";
 import { computedShallowEqual } from "@mail/utils/common/signal";
 import { PANEL_CONTAINER_TYPE } from "@mail/core/common/action";
 import { QuickReactionAction } from "@mail/core/common/quick_reaction_menu";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 /** Button of the dropdown of the actions that do not fit in the quick actions of a message. */
 class MoreMessageInlineAction extends CircleInlineAction {
@@ -150,7 +151,7 @@ export class Message extends Component {
         this.messageActions = useMessageActions(this.messageActionsParams);
         this.shadowBody = signal.ref(HTMLDivElement);
         this.shadowRoot = signal(null, { type: t.ref(ShadowRoot) });
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.ui = usePlugin(UIPlugin);
         this.recordLink = usePlugin(RecordLinkPlugin);
         this.messageSearch = useMaybePlugin(MessageSearchPlugin);

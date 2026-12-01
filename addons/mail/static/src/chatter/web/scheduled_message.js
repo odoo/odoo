@@ -5,12 +5,13 @@ import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 import { groupAttachments } from "@mail/utils/common/attachments";
 import { toggleFn } from "@mail/utils/common/signal";
 
-import { Component, signal, types, useProps } from "@odoo/owl";
+import { Component, signal, types, usePlugin, useProps } from "@odoo/owl";
 
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export const SCHEDULED_MESSAGE_TRUNCATE_THRESHOLD = 50; // arbitrary, ~ 1 line on large screen
 
@@ -33,7 +34,7 @@ export class ScheduledMessage extends Component {
         this.readMore = signal(false);
         this.toggleFn = toggleFn;
         this.avatarCard = usePopover(AvatarCard);
-        this.dialogService = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.maybeHighlight = useSearchHighlight();
     }
 
@@ -87,7 +88,7 @@ export class ScheduledMessage extends Component {
     }
 
     onClickCancel() {
-        this.dialogService.add(ConfirmationDialog, {
+        this.dialog.add(ConfirmationDialog, {
             body: _t("Are you sure you want to cancel the scheduled message?"),
             cancel: () => {},
             cancelLabel: _t("Close"),

@@ -18,6 +18,7 @@ import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { Mp3Encoder } from "./mp3_encoder";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 /** @typedef {import("@mail/discuss/call/common/rtc_service").ContextOptions} ContextOptions */
 
@@ -108,7 +109,7 @@ export function useVoiceRecorder(params = {}, options = {}) {
             }
         },
     });
-    const dialog = useService("dialog");
+    const dialog = usePlugin(DialogPlugin);
     const notification = usePlugin(NotificationPlugin);
     const store = useService("mail.store");
     const config = { bitRate: 128 }; // 128 or 160 kbit/s – mid-range bitrate quality

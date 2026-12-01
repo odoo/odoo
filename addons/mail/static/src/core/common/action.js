@@ -334,7 +334,7 @@ export class Action {
      * @returns {(() => void)|undefined} closes what was opened
      */
     _openOverlay(container) {
-        const { popover, dialog } = this.store.env.services;
+        const { popover, dialog } = this.store;
         const panel = this.getPanel();
         const onClose = () => {
             if (this.overlayState.isOpen) {

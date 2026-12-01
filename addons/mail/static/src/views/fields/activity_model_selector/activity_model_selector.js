@@ -2,12 +2,12 @@ import { Component, proxy, types, usePlugin, useProps } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { memoize } from "@web/core/utils/functions";
-import { useService } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { ModelSelector } from "@web/core/model_selector/model_selector";
 import { registry } from "@web/core/registry";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { Record } from "@web/model/relational_model/record";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 /** largely taken from documents' DocumentsDetailPanel, which selects arbitrary models and records
  * through two interactions:
@@ -28,7 +28,7 @@ class ActivityModelSelector extends Component {
         this.props = useProps({ record: types.instanceOf(Record) });
         // Use a state for the model to not write on the record the model without record id
         this.orm = usePlugin(ORM);
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.state = proxy({
             resModel: this.props.record.data.res_model,
             resModelName: this.props.record.data.res_model_name || "",
