@@ -725,6 +725,9 @@ class StockMoveLine(models.Model):
         if not self.env.context.get('ignore_dest_packages'):
             mls_todo.result_package_id._apply_dest_to_package()
 
+        # Packages whose content was moved out are not supposed to keep their former shipping weight.
+        (mls_todo.package_id - mls_todo.result_package_id)._reset_shipping_weight_if_empty()
+
         # Reset the reserved quantity as we just moved it to the destination location.
         mls_todo.write({
             'date': fields.Datetime.now(),

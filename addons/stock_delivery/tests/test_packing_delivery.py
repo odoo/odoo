@@ -35,6 +35,25 @@ class TestPacking(TestPackingCommon):
             'product_id': test_carrier_product.id,
         })
 
+    def _create_picking(self, picking_type, product, location=False, location_dest=False, quantity=False, carrier=False):
+        location = location or picking_type.default_location_src_id
+        location_dest = location_dest or picking_type.default_location_dest_id
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': picking_type.id,
+            'location_id': location.id,
+            'location_dest_id': location_dest.id,
+            'carrier_id': carrier.id if carrier else False,
+            'move_ids': [Command.create({
+                'product_id': product.id,
+                'product_uom_qty': quantity or 1.0,
+                'location_id': location.id,
+                'location_dest_id': location_dest.id,
+            })],
+        })
+        picking.action_confirm()
+        picking.action_assign()
+        return picking
+
     def test_put_in_pack_weight_wizard(self):
         """ Check that de default weight is correctly set by default when using the 'stock.put.in.pack' wizard.
         This purpose of this wizard is to set the delivery package type and weight before validating the package.
@@ -547,3 +566,48 @@ class TestPacking(TestPackingCommon):
         return_picking.button_validate()
         self.test_carrier.can_generate_return = True
         self.assertFalse(return_picking.is_return_picking)
+
+    def test_put_in_pack_reused_package_shipping_weight(self):
+        """
+        Ensure a reusable package emptied in previous transfer does not keep its previous weight
+        when reused.
+        """
+        self.env['stock.quant']._update_available_quantity(self.product_aw, self.stock_location, 10)
+        reusable_type = self.env['stock.package.type'].create({
+            'name': 'Tote',
+            'package_use': 'reusable',
+        })
+        tote = self.env['stock.package'].create({
+            'name': 'Tote 1',
+            'package_type_id': reusable_type.id,
+        })
+
+        def put_in_tote_with_wizard(picking):
+            pack_action = picking.action_put_in_pack()
+            self.assertEqual(pack_action['res_model'], 'stock.put.in.pack')
+            pack_wiz = self.env['stock.put.in.pack'].with_context(pack_action['context']).create({
+                'result_package_id': tote.id,
+            })
+            pack_wiz.action_put_in_pack()
+
+        # PICK-PACK-SHIP flow. 3 units of product are put in the reusable pack. They will then be
+        # packed into another package. The next PICK uses the same reusable pack, where we check the
+        # weight doesn't include the previous PICK's quantities.
+        pick_1 = self._create_picking(self.warehouse.pick_type_id, self.product_aw, quantity=3, carrier=self.test_carrier)
+        put_in_tote_with_wizard(pick_1)
+        pick_1.button_validate()
+        self.assertAlmostEqual(tote.shipping_weight, 7.2)
+
+        pack_1 = pick_1.move_ids.move_dest_ids.picking_id
+        self.assertEqual(pack_1.picking_type_id, self.warehouse.pack_type_id)
+        self.assertEqual(pack_1.move_line_ids.package_id, tote)
+        pack_1.action_put_in_pack(package_type_id=self.pack_type_box.id)
+        pack_1.button_validate()
+        self.assertFalse(tote.quant_ids, "The tote should be empty after the pack step.")
+        self.assertFalse(tote.shipping_weight, "An emptied package should not keep its previous shipping weight.")
+
+        pick_2 = self._create_picking(self.warehouse.pick_type_id, self.product_aw, quantity=4, carrier=self.test_carrier)
+        put_in_tote_with_wizard(pick_2)
+        pick_2.button_validate()
+        self.assertAlmostEqual(tote.shipping_weight, 9.6)
+        self.assertAlmostEqual(pick_2.shipping_weight, 9.6)
