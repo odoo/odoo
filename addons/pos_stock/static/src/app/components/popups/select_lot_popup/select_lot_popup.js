@@ -1,5 +1,5 @@
 import { Component, onMounted, proxy, signal, t, useProps, useScope } from "@odoo/owl";
-import { useAutoFocusToLast } from "@point_of_sale/app/hooks/hooks";
+import { useAutoFocusToLast } from "@point_of_sale/app/hooks/use_auto_focus_to_last";
 import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
