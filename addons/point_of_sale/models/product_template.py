@@ -207,12 +207,12 @@ class ProductTemplate(models.Model):
                 comp = comp.parent_id
             return taxes
 
-        taxes = self.env['account.tax'].search(self.env['account.tax']._check_company_domain(self.env.company))
         # group all taxes by company in a dict where:
         # - key: ID of the company
         # - values: list of tax ids
         taxes_by_company = defaultdict(set)
         if self.env.company.parent_id:
+            taxes = self.env['account.tax'].search(self.env['account.tax']._check_company_domain(self.env.company))
             for tax in taxes:
                 taxes_by_company[tax.company_id.id].add(tax.id)
 
@@ -229,7 +229,12 @@ class ProductTemplate(models.Model):
 
     def _add_archived_combinations(self, products):
         """ Add archived combinations to the product template data. """
-        product_data = {product['id']: product for product in products}
+        product_data = {}
+        for product in products:
+            if 'attribute_line_ids' in product and not product['attribute_line_ids']:
+                product['_archived_combinations'] = []
+            else:
+                product_data[product['id']] = product
         for product_tmpl in self.browse(product_data.keys()):
             product = product_data[product_tmpl.id]
             attribute_exclusions = product_tmpl._get_attribute_exclusions()
