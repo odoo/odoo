@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="hr_holidays.HrLeaveBalanceForecastGraphView.Buttons">
+        <div class="d-flex gap-1" role="toolbar" aria-label="Main actions">
+            <!-- Display the measures without the 'Count' option -->
+            <ReportViewMeasures
+                measures="this.model.metaData.measures"
+                activeMeasures="this.displayedMeasures"
+                multiSelect="false"
+                onMeasureSelected.bind="this.onMeasureSelected"
+            />
+            <!-- Add a "frequency" dropwon button (defines the interval between each measure) -->
+            <Dropdown>
+                <button class="btn btn-secondary o_time_off_forecast_frequency">
+                    <t t-out="this.frequencySelection[this.model.metaData.frequency]"/>
+                    <i class="oi ms-1" data-icon="arrow_drop_down"/>
+                </button>
+                <t t-set-slot="content">
+                    <t t-foreach="this.frequencySelection" t-as="frequency" t-key="frequency">
+                        <DropdownItem
+                            class="{ o_menu_item: true, selected: this.model.metaData.frequency === frequency }"
+                            t-out="frequency_value"
+                            onSelected="() => this.onFrequencySelected(frequency)"
+                        />
+                    </t>
+                </t>
+            </Dropdown>
+        </div>
+        <div t-if="this.model.metaData.employeeCount" class="ms-auto d-flex align-items-center gap-1 o_time_off_forecast_pager" role="toolbar" aria-label="Employees pager">
+            <span class="text-muted small">Employees</span>
+            <Pager
+                offset="this.model.metaData.employeeOffset"
+                limit="this.model.metaData.employeeLimit"
+                total="this.model.metaData.employeeCount"
+                onUpdate.bind="this.onEmployeePagerUpdate"
+            />
+        </div>
+    </t>
+
+</templates>

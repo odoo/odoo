@@ -1469,6 +1469,17 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
                 'action_with_unused_accruals': 'all',
             })],
         })
+        cls.monthly_accrual_plan = _create_accrual_plan(accrual_plan_by_signature, {
+            'name': 'Monthly Accrual Plan',
+            'work_entry_type_id': cls.work_entry_type_day.id,
+            'accrued_gain_time': 'start',
+            'level_ids': [(0, 0, {
+                'added_value': 2,
+                'added_value_type': 'day',
+                'frequency': 'monthly',
+                'first_day': '1',
+            })],
+        })
 
     def _run_update_accrual_cron(self, target_date=None):
         self.env['hr.leave.allocation']._get_to_update_accrual_allocations()._update_accrual(target_date)
@@ -4555,3 +4566,115 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
                     expected_query_count,
                     "The number of queries should not depend on how far in the future the balance is computed",
                 )
+
+    def test_logs_accrual_allocation_and_leave(self):
+        """ Assert the logs computation works properly for accrual allocation """
+        with freeze_time('2025-05-15'):
+            allocation = self.env['hr.leave.allocation'].create({
+                'name': 'Accrual Allocation',
+                'work_entry_type_id': self.work_entry_type_day.id,
+                'accrual_plan_id': self.monthly_accrual_plan.id,
+                'number_of_days': 0,
+                'employee_id': self.employee_emp.id,
+                'date_from': '2026-01-01',
+                'date_to': '2026-05-01',
+            })
+            self._create_leave(self.employee_emp, self.work_entry_type_day, '2026-03-02', '2026-03-03')
+            # The allocation hasn't started yet, no logs expected
+            logs = allocation._process_accrual_plans(date(2025, 12, 1), return_logs=True)[1]
+            self.assertEqual(logs[allocation], {})
+
+        # 2 days accrued at the start of each month
+        expected_logs = {
+            date(2026, 1, 1): {'allocated_duration': 2, 'leaves_taken': 0},
+            date(2026, 2, 1): {'allocated_duration': 4, 'leaves_taken': 0},
+            date(2026, 3, 1): {'allocated_duration': 6, 'leaves_taken': 0},
+            date(2026, 3, 2): {'allocated_duration': 6, 'leaves_taken': 2},
+            date(2026, 4, 1): {'allocated_duration': 8, 'leaves_taken': 2},
+            date(2026, 5, 1): {'allocated_duration': 0, 'leaves_taken': 0},
+        }
+        with freeze_time('2026-01-15'):
+            result = allocation._process_accrual_plans(date(2026, 12, 1))
+            data, logs = allocation._process_accrual_plans(date(2026, 12, 1), return_logs=True)
+            self.assertEqual(data, result)
+            self.assertEqual(logs[allocation], expected_logs)
+
+        with freeze_time('2026-06-01'):
+            self._run_update_accrual_cron()
+            logs = allocation._process_accrual_plans(date(2026, 12, 1), return_logs=True)[1]
+            self.assertEqual(logs[allocation], expected_logs)
+
+    def test_logs_accrual_carryover(self):
+        """ Assert the logs follow the accruals of a whole year, the limited carry-over and the expiration
+            of the carried over days """
+        with freeze_time('2026-01-01'):
+            accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+                'name': 'Monthly Accrual Plan with Carry-Over',
+                'work_entry_type_id': self.work_entry_type_day.id,
+                'accrued_gain_time': 'start',
+                'can_be_carryover': True,
+                'carryover_date': 'year_start',
+                'level_ids': [(0, 0, {
+                    'added_value': 2,
+                    'added_value_type': 'day',
+                    'frequency': 'monthly',
+                    'first_day': '1',
+                    'action_with_unused_accruals': 'all',
+                    'carryover_options': 'limited',
+                    'max_carriedover_duration': 5,
+                    'accrual_validity': True,
+                    'accrual_validity_count': 3,
+                    'accrual_validity_type': 'month',
+                })],
+            })
+            allocation = self.env['hr.leave.allocation'].create({
+                'name': 'Accrual Allocation',
+                'work_entry_type_id': self.work_entry_type_day.id,
+                'accrual_plan_id': accrual_plan.id,
+                'number_of_days': 0,
+                'employee_id': self.employee_emp.id,
+                'date_from': '2026-01-01',
+            })
+            self._create_leave(self.employee_emp, self.work_entry_type_day, '2026-03-02', '2026-03-03')
+            self._create_leave(self.employee_emp, self.work_entry_type_day, '2027-02-01', '2027-02-01')
+
+        # 2 days accrued at the start of each month
+        expected_logs = {
+            date(2026, month, 1): {
+                'allocated_duration': 2 * month,
+                'leaves_taken': 0 if month <= 3 else 2,
+            }
+            for month in range(1, 13)
+        }
+        # First leave log
+        expected_logs[date(2026, 3, 2)] = {'allocated_duration': 6, 'leaves_taken': 2}
+        # Logs for year 2027
+        expected_logs.update({
+            # 22 days left: 5 are carried over, valid for 3 months
+            date(2027, 1, 1): {'allocated_duration': 9, 'leaves_taken': 2},
+            # The leave is taken from the allocation
+            date(2027, 2, 1): {'allocated_duration': 11, 'leaves_taken': 3},
+            date(2027, 3, 1): {'allocated_duration': 13, 'leaves_taken': 3},
+            # Only 4 carried over days expire (1 leave was taken in the meantime) + 2 days accrual (13 - 4 + 2)
+            date(2027, 4, 1): {'allocated_duration': 11, 'leaves_taken': 3},
+            date(2027, 5, 1): {'allocated_duration': 13, 'leaves_taken': 3},
+            date(2027, 6, 1): {'allocated_duration': 15, 'leaves_taken': 3},
+        })
+        with freeze_time('2026-01-15'):
+            result = allocation._process_accrual_plans(date(2027, 6, 1))
+            data, logs = allocation._process_accrual_plans(date(2027, 6, 1), return_logs=True)
+            self.assertEqual(data, result)
+            self.assertEqual(logs[allocation], dict(sorted(expected_logs.items())))
+
+        with freeze_time('2026-10-15'):
+            self._run_update_accrual_cron()
+            self.assertEqual(allocation.number_of_days, 20)
+            logs = allocation._process_accrual_plans(date(2027, 6, 1), return_logs=True)[1]
+            # The accruals are computed from the current values of the allocation: the past accruals are not logged
+            self.assertEqual(logs[allocation][date(2026, 1, 1)], {'allocated_duration': 20, 'leaves_taken': 0})
+            self.assertEqual(
+                {log_date: log for log_date, log in logs[allocation].items() if log_date > date(2026, 10, 15)},
+                {log_date: log for log_date, log in expected_logs.items() if log_date > date(2026, 10, 15)})
+            # Check setting rewind=True returns all the logs from the very start
+            logs = allocation._process_accrual_plans(date(2027, 6, 1), rewind=True, return_logs=True)[1]
+            self.assertEqual(logs[allocation], dict(sorted(expected_logs.items())))
