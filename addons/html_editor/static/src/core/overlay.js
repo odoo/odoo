@@ -143,7 +143,7 @@ export class EditorOverlay extends Component {
             this.lastSelection.rect ||
             range.getBoundingClientRect();
         if (rect.x === 0 && rect.width === 0 && rect.height === 0) {
-            rect = this.getRectForCollapsedRange(selection, range);
+            rect = this.getRectForCollapsedRange(selectionData.editableSelection, range);
         }
         // Html element with a patched getBoundingClientRect method. It
         // represents the range as a (HTMLElement) target for the usePosition
