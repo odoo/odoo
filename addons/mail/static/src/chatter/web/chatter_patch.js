@@ -119,7 +119,6 @@ const chatterPatch = {
         /** @type {number|null} */
         this.loadingAttachmentTimeout = null;
         /** @type {Map<string, Function>} */
-        this.uploadHandlers = new Map();
         this.isMobileOS = isMobileOS();
         const removeDropzone = usePlugin(DropzonePlugin).add(this.rootRef, {
             extraClass: "o-mail-Chatter-dropzone",
@@ -464,32 +463,26 @@ const chatterPatch = {
         this.reloadParentView();
     },
 
-    /** @param {import("models").Thread} thread */
-    onUploaded({ thread } = {}) {
-        const threadLocalId = thread.localId;
-        if (!this.uploadHandlers.has(threadLocalId)) {
-            const self = this;
-            this.uploadHandlers.set(threadLocalId, async function handleUpload(data) {
-                try {
-                    await self.attachmentUploader.uploadData(data, { thread });
-                    if (!thread.eq(self.state.thread)) {
-                        return;
-                    }
-                    if (self.hasParentReloadOnAttachmentsChanged) {
-                        self.reloadParentView();
-                    }
-                    self.closeSearch();
-                    self.state.activePanel = CHATTER_PANEL.ATTACHMENT;
-                    if (self.rootRef()) {
-                        self.rootRef().scrollTop = 0;
-                    }
-                    self.state.thread.scrollTop = "bottom";
-                } finally {
-                    self.uploadHandlers.delete(threadLocalId);
-                }
-            });
+    /**
+     * @param {File[]} files
+     * @param {import("models").Thread} thread
+     */
+    async uploadFiles(files, thread) {
+        await Promise.all(
+            files.map((file) => this.attachmentUploader.uploadFile(file, { thread }))
+        );
+        if (!thread.eq(this.state.thread)) {
+            return;
         }
-        return this.uploadHandlers.get(threadLocalId);
+        if (this.hasParentReloadOnAttachmentsChanged) {
+            this.reloadParentView();
+        }
+        this.closeSearch();
+        this.state.activePanel = CHATTER_PANEL.ATTACHMENT;
+        if (this.rootRef()) {
+            this.rootRef().scrollTop = 0;
+        }
+        this.state.thread.scrollTop = "bottom";
     },
 
     async reloadParentView() {

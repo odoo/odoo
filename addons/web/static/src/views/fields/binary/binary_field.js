@@ -2,7 +2,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { DropzonePlugin } from "@web/core/dropzone/dropzone_plugin";
 import { checkFileSize } from "@web/core/utils/files";
-import { getDataURLFromFile } from "@web/core/utils/urls";
+import { FileUploadPlugin } from "@web/core/file_upload/file_upload_plugin";
 import { download } from "@web/core/network/download";
 import { standardFieldProps } from "../standard_field_props";
 import { FileUploader } from "../file_handler";
@@ -31,6 +31,7 @@ export class BinaryField extends Component {
     props = useProps(binaryFieldProps);
 
     root = signal.ref();
+    fileUpload = usePlugin(FileUploadPlugin);
 
     setup() {
         this.notification = useService("notification");
@@ -56,8 +57,9 @@ export class BinaryField extends Component {
             );
             return;
         }
-        const data = await getDataURLFromFile(file);
-        await this.update({ name: file.name, data: data.split(",")[1] });
+        await this.fileUpload.readFile(file, (data) =>
+            this.update({ name: file.name, data: data.split(",")[1] })
+        );
     }
 
     get fileName() {

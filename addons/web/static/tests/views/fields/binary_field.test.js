@@ -309,6 +309,22 @@ test("input value is empty when clearing after uploading", async () => {
     expect(`.o_field_char input`).toHaveValue("");
 });
 
+test("the picked file is shown in the progress card until the field displays it", async () => {
+    await mountView({
+        resModel: "res.partner",
+        resId: 1,
+        type: "form",
+        arch: `<form><field name="document" filename="foo"/><field name="foo"/></form>`,
+    });
+
+    await click(`.o_select_file_button`);
+    await animationFrame();
+    await setInputFiles([new File(["test"], "fake_file.txt", { type: "text/plain" })]);
+    await waitFor(`.o_upload_progress`);
+    expect(`.o_upload_progress`).toHaveText("Uploaded fake_file.txt");
+    expect(`.o_field_binary input[type=text]`).toHaveValue("fake_file.txt");
+});
+
 test("option accepted_file_extensions", async () => {
     await mountView({
         resModel: "res.partner",

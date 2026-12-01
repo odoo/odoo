@@ -1,33 +1,32 @@
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
-import { getDataURLFromFile } from "@web/core/utils/urls";
 import { checkFileSize } from "@web/core/utils/files";
 
-import { Component, proxy, signal, t, useProps } from "@odoo/owl";
+import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
+import { FileUploadPlugin } from "@web/core/file_upload/file_upload_plugin";
 
 export class FileUploader extends Component {
     static template = "web.FileUploader";
     props = useProps({
         onClick: t.function().optional(),
-        onUploaded: t.function(),
-        onUploadComplete: t.function().optional(),
+        // given the read file, shown in the progress card until it is done
+        onUploaded: t.function().optional(),
+        // given the picked files, not read, e.g. to send them to the server
+        onPicked: t.function().optional(),
         multiUpload: t.boolean().optional(),
         checkSize: t.boolean().optional(true),
         inputName: t.string().optional(),
         fileUploadClass: t.string().optional(),
         acceptedFileExtensions: t.string().optional(),
-        showUploadingText: t.boolean().optional(true),
         // See https://www.iana.org/assignments/media-types/media-t.xhtml
         allowedMIMETypes: t.string().optional(),
     });
 
     fileInputRef = signal.ref();
+    fileUpload = usePlugin(FileUploadPlugin);
 
     setup() {
         this.notification = useService("notification");
-        this.state = proxy({
-            isUploading: false,
-        });
     }
 
     /**
@@ -39,34 +38,40 @@ export class FileUploader extends Component {
             return;
         }
         const { target } = ev;
-        for (const file of files) {
-            if (this.props.checkSize && !checkFileSize(file.size, this.notification)) {
-                return null;
-            }
-            this.state.isUploading = true;
-            const data = await getDataURLFromFile(file);
-            if (!file.size) {
-                console.warn(`Error while uploading file : ${file.name}`);
-                this.notification.add(_t("There was a problem while uploading your file."), {
-                    type: "danger",
-                });
-            }
-            try {
-                await this.props.onUploaded({
-                    name: file.name,
-                    size: file.size,
-                    type: file.type,
-                    data: data.split(",")[1],
-                    objectUrl: file.type === "application/pdf" ? URL.createObjectURL(file) : null,
-                });
-            } finally {
-                this.state.isUploading = false;
-            }
+        if (
+            this.props.checkSize &&
+            !files.every((file) => checkFileSize(file.size, this.notification))
+        ) {
+            return;
         }
         target.value = null;
-        if (this.props.multiUpload && this.props.onUploadComplete) {
-            this.props.onUploadComplete({});
+        if (this.props.onPicked) {
+            await this.props.onPicked(files);
+            return;
         }
+        for (const file of files) {
+            await this.fileUpload.readFile(file, (data) => this.onRead(file, data));
+        }
+    }
+
+    /**
+     * @param {File} file
+     * @param {string} data the data URL of the file
+     */
+    async onRead(file, data) {
+        if (!file.size) {
+            console.warn(`Error while uploading file : ${file.name}`);
+            this.notification.add(_t("There was a problem while uploading your file."), {
+                type: "danger",
+            });
+        }
+        await this.props.onUploaded({
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            data: data.split(",")[1],
+            objectUrl: file.type === "application/pdf" ? URL.createObjectURL(file) : null,
+        });
     }
 
     /**

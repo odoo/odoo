@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates>
     <t t-name="account.AccountMoveSendAttachmentsSelector">
-        <FileUploader multiUpload="true" onUploaded.bind="this.onFileUploaded">
+        <FileUploader multiUpload="true" onPicked.bind="this.onFilesPicked">
             <t t-set-slot="toggler">
                 <span class="d-none" t-ref="this.fileUploadTriggerRef"/>
             </t>

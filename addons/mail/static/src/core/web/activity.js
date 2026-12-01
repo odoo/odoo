@@ -153,10 +153,11 @@ export class Activity extends Component {
         });
     }
 
-    async onFileUploaded(data) {
+    /** @param {File[]} files */
+    async onFilesPicked([file]) {
         const activity = this.props.activity();
         const thread = this.thread();
-        const attachment = await this.attachmentUploader.uploadData(data, { activity });
+        const attachment = await this.attachmentUploader.uploadFile(file, { activity });
         if (!attachment) {
             return;
         }

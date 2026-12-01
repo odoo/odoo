@@ -12,6 +12,9 @@ import { session } from "@web/session";
  * The file uploads of the web client, with `usePlugin(FileUploadPlugin)`:
  * - `sendFiles(route, params, options)`: posts files to a route, showing the
  *   progress card, e.g. `FileInput`, `<button type="upload"/>`.
+ * - `readFile(file, onRead)`: reads a file in the browser, showing the
+ *   progress card, e.g. the file of a binary field, sent with its record.
+ * - `addUpload(title, abort)`: shows the progress card of another upload.
  * - `pickFiles(options)`: opens the file picker of the browser.
  *
  * The upload options (`options` of `<button type="upload"/>`, as an object or a
@@ -26,6 +29,7 @@ import { session } from "@web/session";
 export class FileUploadPlugin extends Plugin {
     #notification = usePlugin(NotificationPlugin);
     #nextId = 1;
+    #clearTimeout;
     /**
      * The uploads shown by `UploadProgress`: the running ones, and the ones
      * just done. The plugin being global, they survive the navigation.
@@ -78,6 +82,40 @@ export class FileUploadPlugin extends Plugin {
             throw new Error(upload.error || _t("An error occurred while uploading."));
         }
         return upload.response;
+    }
+
+    /**
+     * Reads the file in the browser, showing the progress card until `onRead`,
+     * given its data URL, is done (e.g. until the field displays the file).
+     *
+     * @param {File} file
+     * @param {(dataURL: string) => any} onRead
+     * @returns {Promise<void>} once done, `onRead` not called if cancelled
+     */
+    async readFile(file, onRead) {
+        const reader = new FileReader();
+        const upload = this.addUpload(file.name, () => reader.abort());
+        const { promise, resolve, reject } = Promise.withResolvers();
+        reader.addEventListener("progress", (ev) => {
+            if (ev.lengthComputable) {
+                upload.progress.set(ev.loaded / ev.total);
+            }
+        });
+        reader.addEventListener("load", () => resolve(reader.result));
+        reader.addEventListener("abort", () => resolve(null));
+        reader.addEventListener("error", () => reject(reader.error));
+        reader.readAsDataURL(file);
+        let done = false;
+        try {
+            const dataURL = await promise;
+            if (dataURL !== null) {
+                upload.progress.set(1);
+                await onRead(dataURL);
+                done = true;
+            }
+        } finally {
+            upload.end(done);
+        }
     }
 
     /**
@@ -163,6 +201,68 @@ export class FileUploadPlugin extends Plugin {
     }
 
     /**
+     * Adds a progress card, for an upload not made by `sendFiles` (e.g. a
+     * JSON-RPC): set its `progress` (0 to 1) then call `end(done)`, which
+     * shows it as done, or removes it at once (only the first call counts).
+     *
+     * @param {string} title
+     * @param {() => void} abort called when the user cancels in the card
+     * @returns {{ progress: Signal<number>, end: (done: boolean) => void }}
+     */
+    addUpload(title, abort) {
+        const upload = {
+            id: this.#nextId++,
+            title,
+            progress: signal(0),
+            done: signal(false),
+            abort,
+            end: (done) => {
+                if (upload.ended) {
+                    return;
+                }
+                upload.ended = true;
+                if (done) {
+                    upload.progress.set(1);
+                    upload.done.set(true);
+                    this.#clearWhenAllDone();
+                } else {
+                    this.removeUpload(upload);
+                }
+            },
+        };
+        this.uploads().push(upload);
+        return upload;
+    }
+
+    /**
+     * Removes the card of the upload, without cancelling it.
+     *
+     * @param {Object} upload as returned by `addUpload`
+     */
+    removeUpload(upload) {
+        const uploads = this.uploads();
+        const index = uploads.indexOf(upload);
+        if (index >= 0) {
+            uploads.splice(index, 1);
+        }
+        this.#clearWhenAllDone();
+    }
+
+    /**
+     * The done uploads stay listed while others run, so that the list does not
+     * move under the user; they are all removed a few seconds after the last.
+     */
+    #clearWhenAllDone() {
+        clearTimeout(this.#clearTimeout);
+        this.#clearTimeout = setTimeout(() => {
+            const uploads = this.uploads();
+            if (uploads.every((upload) => upload.done())) {
+                uploads.splice(0, uploads.length);
+            }
+        }, 3000);
+    }
+
+    /**
      * Sends the request, shown in the progress card until it ends.
      *
      * @returns {Promise<Object>} once ended: `state` is "loaded", "error" or
@@ -182,27 +282,11 @@ export class FileUploadPlugin extends Plugin {
                 formData.append(name, value);
             }
         }
-        const upload = {
-            id: this.#nextId++,
-            title: files.length === 1 ? files[0].name : _t("%s Files", files.length),
-            progress: signal(0),
-            done: signal(false),
-            abort: () => xhr.abort(),
-        };
-        this.uploads().push(upload);
-        const remove = () => {
-            const uploads = this.uploads();
-            uploads.splice(uploads.indexOf(upload), 1);
-        };
+        const title = files.length === 1 ? files[0].name : _t("%s Files", files.length);
+        const upload = this.addUpload(title, () => xhr.abort());
         const { promise, resolve } = Promise.withResolvers();
         const end = (result) => {
-            if (result.state === "loaded") {
-                upload.progress.set(1);
-                upload.done.set(true);
-                setTimeout(remove, 3000);
-            } else {
-                remove();
-            }
+            upload.end(result.state === "loaded");
             resolve(result);
         };
         xhr.upload.addEventListener("progress", (ev) => {

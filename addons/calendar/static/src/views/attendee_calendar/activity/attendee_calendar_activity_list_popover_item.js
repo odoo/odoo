@@ -96,9 +96,9 @@ export class AttendeeCalendarActivityListPopoverItem extends ActivityListPopover
      * Remove the activity from the list when uploading a document
      * (i.e. when an activity of type Document is marked as done).
      */
-    async onFileUploaded(data) {
+    async onFilesPicked(files) {
         const activity = this.props.activity();
-        await super.onFileUploaded(data);
+        await super.onFilesPicked(files);
         activity.remove();
         this.props.onRemoveActivityItem(activity.id);
     }

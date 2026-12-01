@@ -32,6 +32,85 @@ test("sendFiles: the upload is shown until a while after it ends", async () => {
     expect(".o_upload_progress").toHaveCount(0);
 });
 
+test("several uploads: the done ones stay listed until the last ends", async () => {
+    await mountWithCleanup(UploadProgress, { noMainContainer: true });
+    const fileUpload = getService(FileUploadPlugin);
+    const a = fileUpload.addUpload("a.txt", () => {});
+    const b = fileUpload.addUpload("b.txt", () => {});
+    await animationFrame();
+    expect(".o_upload_progress_header").toHaveText("0 of 2 uploaded");
+    expect(".o_upload_progress_item").toHaveCount(2);
+
+    a.end(true);
+    await advanceTime(3000);
+    expect(".o_upload_progress_header").toHaveText("1 of 2 uploaded");
+    expect(".o_upload_progress_item:first").toHaveText("Uploaded a.txt");
+
+    b.end(true);
+    await advanceTime(3000);
+    expect(".o_upload_progress").toHaveCount(0);
+});
+
+test("several uploads: a done one can be removed", async () => {
+    await mountWithCleanup(UploadProgress, { noMainContainer: true });
+    const fileUpload = getService(FileUploadPlugin);
+    fileUpload.addUpload("a.txt", () => {}).end(true);
+    fileUpload.addUpload("b.txt", () => {});
+    await animationFrame();
+    await contains(".o_upload_progress_item:first .o_upload_progress_remove").click();
+    expect(".o_upload_progress_item").toHaveText("Uploading b.txt");
+});
+
+test("several uploads: the list can be minimized", async () => {
+    await mountWithCleanup(UploadProgress, { noMainContainer: true });
+    const fileUpload = getService(FileUploadPlugin);
+    fileUpload.addUpload("a.txt", () => {});
+    fileUpload.addUpload("b.txt", () => {});
+    await animationFrame();
+    await contains(".o_upload_progress_toggle").click();
+    expect(".o_upload_progress_item").toHaveCount(0);
+
+    await contains(".o_upload_progress_toggle").click();
+    expect(".o_upload_progress_item").toHaveCount(2);
+});
+
+test("several uploads: closing cancels the running ones", async () => {
+    mockService("dialog", {
+        add(Component, { confirm }) {
+            expect.step("confirm");
+            confirm();
+        },
+    });
+    await mountWithCleanup(UploadProgress, { noMainContainer: true });
+    const fileUpload = getService(FileUploadPlugin);
+    fileUpload.addUpload("a.txt", () => {}).end(true);
+    const b = fileUpload.addUpload("b.txt", () => {
+        expect.step("abort b.txt");
+        b.end(false);
+    });
+    await animationFrame();
+    await contains(".o_upload_progress_close").click();
+    expect.verifySteps(["confirm", "abort b.txt"]);
+    expect(".o_upload_progress").toHaveCount(0);
+});
+
+test("readFile: the file is shown until onRead is done", async () => {
+    await mountWithCleanup(UploadProgress);
+    const { promise, resolve } = Promise.withResolvers();
+    const done = getService(FileUploadPlugin).readFile(file(), (dataURL) => {
+        expect.step(dataURL);
+        return promise;
+    });
+    await expect.waitForSteps(["data:application/octet-stream;base64,eA=="]);
+    await animationFrame();
+    expect(".o_upload_progress").toHaveText("Processing a.txt");
+
+    resolve();
+    await done;
+    await animationFrame();
+    expect(".o_upload_progress").toHaveText("Uploaded a.txt");
+});
+
 test("sendFiles: the fields are posted with the files", async () => {
     await mountWithCleanup(UploadProgress);
     onRpc("/test/", async (request) => {
@@ -72,7 +151,7 @@ test("sendFiles: the upload can be cancelled from its card", async () => {
     await mountWithCleanup(UploadProgress);
     const done = getService(FileUploadPlugin).sendFiles("/test/", { ufile: [file()] });
     await animationFrame();
-    await contains(".o-file-upload-progress-bar-abort", { visible: false }).click();
+    await contains(".o_upload_progress_cancel").click();
     expect(await done).toBe(null);
     await animationFrame();
     expect(".o_upload_progress").toHaveCount(0);
