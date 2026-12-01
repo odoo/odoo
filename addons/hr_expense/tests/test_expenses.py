@@ -5,6 +5,7 @@ from lxml import etree
 from odoo import Command, fields
 from odoo.exceptions import RedirectWarning, UserError
 from odoo.tests import Form, tagged
+from odoo.tools import format_amount
 
 from odoo.addons.hr_expense.tests.common import TestExpenseCommon, account_less_only
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -299,7 +300,7 @@ class TestExpenses(TestExpenseCommon):
             },
         ])
         expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
-        self.assertEqual(expense_data['draft']['amount'], 3000.00)
+        self.assertEqual(expense_data['draft']['amount'], format_amount(self.env, 3000.00, self.env.company.currency_id))
 
     def test_dashboard_cards_are_search_filters(self):
         """ Clicking on a card of the dashboard toggles the search filter named after the key of the card """

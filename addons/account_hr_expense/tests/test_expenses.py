@@ -7,6 +7,7 @@ from freezegun import freeze_time
 from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
+from odoo.tools import format_amount
 
 from odoo.addons.base.tests.files import GIF_RAW
 from odoo.addons.account_hr_expense.tests.common import TestAccountExpenseCommon
@@ -696,13 +697,13 @@ class TestAccountExpenses(TestAccountExpenseCommon):
 
         self.assertEqual(expense.state, 'approved')
         expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
-        self.assertEqual(expense_data['to_pay']['amount'], 1000.00)
+        self.assertEqual(expense_data['to_pay']['amount'], format_amount(self.env, 1000.00, self.env.company.currency_id))
 
         self.get_new_payment(expense, 1000.00)
 
         self.assertIn(expense.state, ('in_payment', 'paid'))
         expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
-        self.assertEqual(expense_data['to_pay']['amount'], 0.00)
+        self.assertEqual(expense_data['to_pay']['amount'], format_amount(self.env, 0.00, self.env.company.currency_id))
 
     def test_expense_multi_company(self):
         main_company = self.company_data['company']
