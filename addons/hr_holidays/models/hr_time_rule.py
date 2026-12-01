@@ -56,14 +56,17 @@ class HrTimeRule(models.Model):
         """
         resolved = super()._resolve_output_intervals(intervals)
         merged = []
-        for iv in resolved:
-            mk = iv.rule._get_output_leave_merge_key(accumulated_pp=iv.pp)
-            if merged and merged[-1][0].end == iv.start and merged[-1][1] == mk:
-                prev, _ = merged[-1]
-                merged[-1] = (prev._replace(end=iv.end, pp=prev.pp | iv.pp), mk)
+        for interval in resolved:
+            merge_key = interval.rule._get_output_leave_merge_key(accumulated_pp=interval.premium_pay_ids)
+            if merged and merged[-1][0].end == interval.start and merged[-1][1] == merge_key:
+                previous, _ = merged[-1]
+                merged[-1] = (
+                    previous._replace(end=interval.end, premium_pay_ids=previous.premium_pay_ids | interval.premium_pay_ids),
+                    merge_key,
+                )
             else:
-                merged.append((iv, mk))
-        return [iv for iv, _mk in merged]
+                merged.append((interval, merge_key))
+        return [interval for interval, _merge_key in merged]
 
     def _get_output_leave_vals(self, employee, rule, date_from, date_to, source_leave, accumulated_pp=frozenset()):
         """Return the creation values of a validated time off output by ``rule``.
@@ -80,17 +83,17 @@ class HrTimeRule(models.Model):
         :rtype: dict
         """
         tz = ZoneInfo(employee._get_tz())
-        df_local = date_from.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
-        dt_local = date_to.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
+        date_from_local = date_from.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
+        date_to_local = date_to.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
         return {
             'employee_id': employee.id,
             'work_entry_type_id': rule.work_entry_type_id.id,
             'date_from': date_from,
             'date_to': date_to,
-            'request_date_from': df_local.date(),
-            'request_date_to': dt_local.date(),
-            'request_hour_from': df_local.hour + df_local.minute / 60,
-            'request_hour_to': dt_local.hour + dt_local.minute / 60,
+            'request_date_from': date_from_local.date(),
+            'request_date_to': date_to_local.date(),
+            'request_hour_from': date_from_local.hour + date_from_local.minute / 60,
+            'request_hour_to': date_to_local.hour + date_to_local.minute / 60,
             'time_rule_id': rule.id,
             'source_leave_id': source_leave.id,
             'resource_calendar_id': source_leave.resource_calendar_id.id,
@@ -120,15 +123,15 @@ class HrTimeRule(models.Model):
         approve_ctx = approve_ctx or {}
 
         # pre-fetch version-aware hours_per_day for all (employee, source_date) pairs
-        emps_by_date = defaultdict(lambda: self.env['hr.employee'])
+        employees_by_date = defaultdict(lambda: self.env['hr.employee'])
         for employee, rule, _hours, source, _log in (*excess_alloc, *deficit_alloc):
             if rule.leave_compensation_rate > 0 and rule.allocation_type_id:
-                dt = source[source._time_rule_span_start_field]
-                emps_by_date[dt.date() if hasattr(dt, 'date') else dt] |= employee
+                source_start = source[source._time_rule_span_start_field]
+                employees_by_date[source_start.date() if hasattr(source_start, 'date') else source_start] |= employee
         hours_per_day_cache = {}
-        for source_date, employees in emps_by_date.items():
-            for emp_id, hours_per_day in employees._get_hours_per_day_batch(source_date).items():
-                hours_per_day_cache[emp_id, source_date] = hours_per_day or 8.0
+        for source_date, employees in employees_by_date.items():
+            for employee_id, hours_per_day in employees._get_hours_per_day_batch(source_date).items():
+                hours_per_day_cache[employee_id, source_date] = hours_per_day or 8.0
 
         excess_by_key = defaultdict(float)
         log_by_source = defaultdict(float)
@@ -137,8 +140,8 @@ class HrTimeRule(models.Model):
         for employee, rule, excess_hours, source, log_source in excess_alloc:
             if not (rule.leave_compensation_rate > 0 and rule.allocation_type_id):
                 continue
-            dt = source[source._time_rule_span_start_field]
-            source_date = dt.date() if hasattr(dt, 'date') else dt
+            source_start = source[source._time_rule_span_start_field]
+            source_date = source_start.date() if hasattr(source_start, 'date') else source_start
             hours_per_day = hours_per_day_cache[employee.id, source_date]
             alloc_days = excess_hours * rule.leave_compensation_rate / hours_per_day
             if alloc_days > 0:
@@ -152,8 +155,8 @@ class HrTimeRule(models.Model):
         for employee, rule, deficit_hours, source, log_source in deficit_alloc:
             if not (rule.leave_compensation_rate > 0 and rule.allocation_type_id):
                 continue
-            dt = source[source._time_rule_span_start_field]
-            source_date = dt.date() if hasattr(dt, 'date') else dt
+            source_start = source[source._time_rule_span_start_field]
+            source_date = source_start.date() if hasattr(source_start, 'date') else source_start
             hours_per_day = hours_per_day_cache[employee.id, source_date]
             deduct = deficit_hours * rule.leave_compensation_rate / hours_per_day
             if deduct > 0:
@@ -167,24 +170,24 @@ class HrTimeRule(models.Model):
         if not all_keys:
             return
 
-        Alloc = self.env['hr.leave.allocation'].sudo()
-        alloc_cache = {key: Alloc for key in all_keys}
-        for employee, alloc_type, allocs in Alloc.with_context(active_test=False)._read_group(
-            [('employee_id', 'in', [e.id for e, _ in all_keys]),
-             ('work_entry_type_id', 'in', [t.id for _, t in all_keys]),
+        Allocation = self.env['hr.leave.allocation'].sudo()
+        alloc_cache = {key: Allocation for key in all_keys}
+        for employee, alloc_type, allocations in Allocation.with_context(active_test=False)._read_group(
+            [('employee_id', 'in', [employee.id for employee, _alloc_type in all_keys]),
+             ('work_entry_type_id', 'in', [alloc_type.id for _employee, alloc_type in all_keys]),
              ('state', '=', 'validate')],
             groupby=['employee_id', 'work_entry_type_id'],
             aggregates=['id:recordset'],
         ):
             key = (employee, alloc_type)
             if key in alloc_cache:
-                alloc_cache[key] = allocs.sorted(key=lambda a: (a.date_to or date.max,))
+                alloc_cache[key] = allocations.sorted(key=lambda allocation: (allocation.date_to or date.max,))
 
         alloc_by_key = {}
         alloc_create_vals = []
         alloc_create_keys = []
         for (employee, alloc_type), alloc_days in excess_by_key.items():
-            open_ended = [a for a in alloc_cache.get((employee, alloc_type), []) if not a.date_to]
+            open_ended = [allocation for allocation in alloc_cache.get((employee, alloc_type), []) if not allocation.date_to]
             if open_ended:
                 open_ended[0].with_context(time_rule_deduction=True).number_of_days += alloc_days
                 alloc_by_key[employee, alloc_type] = open_ended[0]
@@ -240,18 +243,20 @@ class HrTimeRule(models.Model):
         if log_vals:
             self.env['hr.time.rule.allocation.log'].sudo().create(log_vals)
 
-    def _apply_leave_output(self, excess, deficit, active_iv=None):
+    def _apply_leave_output(self, excess, deficit, active_intervals=None):
         """Apply the time rule result on time off sources.
 
         Creates the outputs (``_apply_output``, defined by ``hr_work_entry``), credits the
         allocations (:meth:`_apply_allocation_credits`) and recreates the resource leaves of the
         sources and outputs.
 
-        :param dict excess: ``{employee: {source: [_Iv]}}``
+        :param dict excess: ``{employee: {source: [_PipelineInterval]}}``
         :param dict deficit: ``{employee: {source: [(start, stop, rule)]}}``
-        :param dict active_iv: ``{employee: {source: Intervals}}``
+        :param dict active_intervals: ``{employee: {source: Intervals}}``
         """
-        new_records, all_source_ids, excess_alloc, deficit_alloc = self._apply_output(excess, deficit, active_iv=active_iv)
+        new_records, all_source_ids, excess_alloc, deficit_alloc = self._apply_output(
+            excess, deficit, active_intervals=active_intervals,
+        )
         self._apply_allocation_credits(
             excess_alloc, deficit_alloc,
             approve_ctx={'leave_skip_state_check': True},
@@ -277,10 +282,10 @@ class HrTimeRule(models.Model):
         ])
         if not logs:
             return
-        by_alloc = defaultdict(float)
+        days_by_allocation = defaultdict(float)
         for log in logs:
-            by_alloc[log.allocation_id] += log.days
-        for allocation, days in by_alloc.items():
+            days_by_allocation[log.allocation_id] += log.days
+        for allocation, days in days_by_allocation.items():
             if not allocation.exists() or not days:
                 continue
             allocation.with_context(time_rule_deduction=True).number_of_days -= days

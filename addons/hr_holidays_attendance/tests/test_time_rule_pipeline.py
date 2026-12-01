@@ -19,9 +19,9 @@ class TestTimeRulePipeline(TransactionCase):
         cls.calendar = cls.env['resource.calendar'].create({
             'name': '40h/week',
             'attendance_ids': [
-                (0, 0, {'dayofweek': wd, 'hour_from': h, 'hour_to': h + 4})
-                for wd in ['0', '1', '2', '3', '4']
-                for h in [8, 13]
+                (0, 0, {'dayofweek': weekday, 'hour_from': start_hour, 'hour_to': start_hour + 4})
+                for weekday in ['0', '1', '2', '3', '4']
+                for start_hour in [8, 13]
             ],
         })
         cls.env.company.resource_calendar_id = cls.calendar
@@ -31,7 +31,7 @@ class TestTimeRulePipeline(TransactionCase):
             'attendance_ids': [],
         })
         # the time rules see the attendances as Work
-        cls.att_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
+        cls.attendance_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
         cls.overtime_type = cls.env.ref('hr_work_entry.l10n_us_work_entry_type_overtime')
 
         # Disable all data-file time rules so tests are self-contained.
@@ -41,11 +41,11 @@ class TestTimeRulePipeline(TransactionCase):
             'calendar_source': 'employee',
             'quantity_period': 'day',
             'work_entry_type_id': cls.overtime_type.id,
-            'condition_work_entry_type_ids': [cls.att_type.id],
+            'condition_work_entry_type_ids': [cls.attendance_type.id],
         })
 
         # paid from the schedule and the time off written by the time rules on the attendances
-        cls.cal_emp = cls.env['hr.employee'].create({
+        cls.calendar_employee = cls.env['hr.employee'].create({
             'name': 'Cal Employee',
             'tz': 'UTC',
             'work_entry_source': 'attendance',
@@ -53,9 +53,9 @@ class TestTimeRulePipeline(TransactionCase):
             'contract_date_start': '2020-01-01',
             'wage': 3500,
         })
-        cls.cal_version = cls.cal_emp.version_id
+        cls.calendar_version = cls.calendar_employee.version_id
 
-        cls.flex_emp = cls.env['hr.employee'].create({
+        cls.flex_employee = cls.env['hr.employee'].create({
             'name': 'Flex Employee',
             'tz': 'UTC',
             'work_entry_source': 'attendance',
@@ -64,76 +64,76 @@ class TestTimeRulePipeline(TransactionCase):
             'contract_date_start': '2020-01-01',
             'wage': 3000,
         })
-        cls.flex_version = cls.flex_emp.version_id
+        cls.flex_version = cls.flex_employee.version_id
 
     def _check_work_entries(self, entries, expected):
-        entries = sorted(entries, key=lambda v: (v['date'], v['work_entry_type_id'].code))
-        expected = sorted(expected, key=lambda e: (e[0], e[2].code))
+        entries = sorted(entries, key=lambda entry: (entry['date'], entry['work_entry_type_id'].code))
+        expected = sorted(expected, key=lambda expected_entry: (expected_entry[0], expected_entry[2].code))
         self.assertEqual(len(entries), len(expected),
                          f"Expected {len(expected)} entries, got {len(entries)}: "
-                         f"{[(v['date'], v['duration'], v['work_entry_type_id'].code) for v in entries]}")
-        for entry, (exp_date, exp_dur, exp_type) in zip(entries, expected):
-            self.assertEqual(entry['date'], exp_date)
-            self.assertAlmostEqual(entry['duration'], exp_dur, places=5)
-            self.assertEqual(entry['work_entry_type_id'].code, exp_type.code)
+                         f"{[(entry['date'], entry['duration'], entry['work_entry_type_id'].code) for entry in entries]}")
+        for entry, (expected_date, expected_duration, expected_type) in zip(entries, expected):
+            self.assertEqual(entry['date'], expected_date)
+            self.assertAlmostEqual(entry['duration'], expected_duration, places=5)
+            self.assertEqual(entry['work_entry_type_id'].code, expected_type.code)
 
     def _leaves_hours(self, leaves):
         return sum((leave.date_to - leave.date_from).total_seconds() / 3600 for leave in leaves)
 
     def test_no_overtime(self):
 
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
         ])
 
     def test_overtime_before_and_after(self):
         """Attendance 06:00-20:00 (14h) on an 8h day -> 8h att + 6h overtime."""
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
             (date(2022, 12, 12), 6, self.overtime_type),
         ])
 
     def test_overtime_before_only(self):
         """Attendance 06:00-16:00 (10h) on an 8h day -> 8h att + 2h overtime."""
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 16),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
             (date(2022, 12, 12), 2, self.overtime_type),
         ])
 
     def test_overtime_after_only(self):
         """Attendance 10:00-20:00 (10h) on an 8h day -> 8h att + 2h overtime."""
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 10),
             'check_out': datetime(2022, 12, 12, 20),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
             (date(2022, 12, 12), 2, self.overtime_type),
         ])
 
     def test_overtime_weekend(self):
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 11),   # Saturday
             'check_out': datetime(2022, 12, 10, 17),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 10), date(2022, 12, 10))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 10), date(2022, 12, 10))
         self._check_work_entries(vals, [
             (date(2022, 12, 10), 6, self.overtime_type),
         ])
@@ -141,52 +141,52 @@ class TestTimeRulePipeline(TransactionCase):
     def test_no_overtime_under_schedule(self):
         """3h worked on 8h day (under threshold) -> no output, the schedule gives the 8h att."""
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 9),
             'check_out': datetime(2022, 12, 12, 12),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
         ])
 
     def test_flex_basic(self):
 
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.flex_employee.id,
             'check_in': datetime(2022, 12, 12, 9),
             'check_out': datetime(2022, 12, 12, 13),
         })
         vals = self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 4, self.att_type),
+            (date(2022, 12, 12), 4, self.attendance_type),
         ])
 
     def test_flex_multiple_attendances_same_day(self):
 
         self.env['hr.attendance'].create([
-            {'employee_id': self.flex_emp.id, 'check_in': datetime(2022, 12, 12, 8), 'check_out': datetime(2022, 12, 12, 12)},
-            {'employee_id': self.flex_emp.id, 'check_in': datetime(2022, 12, 12, 13), 'check_out': datetime(2022, 12, 12, 17)},
+            {'employee_id': self.flex_employee.id, 'check_in': datetime(2022, 12, 12, 8), 'check_out': datetime(2022, 12, 12, 12)},
+            {'employee_id': self.flex_employee.id, 'check_in': datetime(2022, 12, 12, 13), 'check_out': datetime(2022, 12, 12, 17)},
         ])
         vals = self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
         ])
 
     def test_attendance_unlink_removes_outputs(self):
         """Saturday attendance gives an OT time off; unlinking the attendance deletes it."""
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        saturday_attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 11),  # Saturday -> all excess
             'check_out': datetime(2022, 12, 10, 17),
         })
-        output = att.related_leave_ids
+        output = saturday_attendance.related_leave_ids
         self.assertEqual(output.work_entry_type_id, self.overtime_type,
                          "The output time off has the overtime type")
-        att_id = att.id
-        att.unlink()
+        saturday_attendance_id = saturday_attendance.id
+        saturday_attendance.unlink()
         self.assertFalse(
-            self.env['hr.attendance'].search([('id', '=', att_id)]),
+            self.env['hr.attendance'].search([('id', '=', saturday_attendance_id)]),
             "Record deleted",
         )
         self.assertFalse(output.exists(), "No orphan output time off remains")
@@ -214,7 +214,7 @@ class TestTimeRulePipeline(TransactionCase):
         self._make_public_holiday(
             datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
         )
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
         self._check_work_entries(vals, [
             (date(2022, 12, 26), 8, public_type),
         ])
@@ -228,18 +228,18 @@ class TestTimeRulePipeline(TransactionCase):
             datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
         )
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 26, 6),
             'check_out': datetime(2022, 12, 26, 20),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
         self._check_work_entries(vals, [
             (date(2022, 12, 26), 14, self.overtime_type),
         ])
 
     def test_public_holiday_intuitive_with_timing_rule(self):
         """No-threshold timing rule scoped only to public holidays captures all 14h attendance as PH-worked type."""
-        ph_worked_type = self.env['hr.work.entry.type'].create({
+        public_holiday_worked_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday Worked', 'code': 'PHWORK', 'requires_allocation': False,
         })
         # disable the main time rule on public holidays so it does not also fire.
@@ -258,8 +258,8 @@ class TestTimeRulePipeline(TransactionCase):
             'apply_saturday': False,
             'apply_sunday': False,
             'apply_on_public_holidays': True,
-            'work_entry_type_id': ph_worked_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': public_holiday_worked_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         public_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday', 'code': 'PUBTEST', 'count_as': 'absence',
@@ -268,15 +268,15 @@ class TestTimeRulePipeline(TransactionCase):
             datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
         )
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 26, 6),
             'check_out': datetime(2022, 12, 26, 20),  # 14h
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
 
         # all 14h captured as PH-worked.
         self._check_work_entries(vals, [
-            (date(2022, 12, 26), 14, ph_worked_type),
+            (date(2022, 12, 26), 14, public_holiday_worked_type),
         ])
 
     def test_public_holiday_partial_attendance(self):
@@ -288,11 +288,11 @@ class TestTimeRulePipeline(TransactionCase):
             datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
         )
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 26, 9),
             'check_out': datetime(2022, 12, 26, 12),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
         self._check_work_entries(vals, [
             (date(2022, 12, 26), 3, self.overtime_type),
             (date(2022, 12, 26), 5, public_type),
@@ -302,20 +302,20 @@ class TestTimeRulePipeline(TransactionCase):
         """8h30min worked, 1h employer tolerance: 30min excess < tolerance -> no overtime."""
         self.time_rule.employer_tolerance = 1.0
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 16, 30),  # 8.5h
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         # 8.5h worked, 8h expected, 0.5h excess < 1h tolerance -> no overtime, only the schedule
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
         ])
 
     def test_employer_tolerance_non_working_day(self):
         """Weekend rule, 1h tolerance: 10min below (no OT), 1h equal (no OT), 4h above -> full 4h OT."""
         self.time_rule.active = False
-        ot_type = self.env['hr.work.entry.type'].create({
+        weekend_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Weekend OT', 'code': 'WKENDOTR', 'requires_allocation': False,
         })
         self.env['hr.time.rule'].create({
@@ -328,11 +328,11 @@ class TestTimeRulePipeline(TransactionCase):
             'apply_thursday': False,
             'apply_friday': False,
             'employer_tolerance': 1.0,
-            'work_entry_type_id': ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': weekend_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
-        def _ot_atts(employee):
+        def _overtime_leaves(employee):
             return self.env['hr.leave'].search([
                 ('employee_id', '=', employee.id),
                 ('time_rule_id', '!=', False),
@@ -341,32 +341,32 @@ class TestTimeRulePipeline(TransactionCase):
         # jan 2, 9, 16 2021 are all saturdays
         # 10 min: below 1h tolerance → no overtime created
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2021, 1, 2, 8, 0),
             'check_out': datetime(2021, 1, 2, 8, 10),
         })
-        self.assertFalse(_ot_atts(self.cal_emp),
+        self.assertFalse(_overtime_leaves(self.calendar_employee),
             "10 min < 1h tolerance: no overtime attendance expected")
 
         # 1h: equal to tolerance → still no overtime (must be strictly greater)
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2021, 1, 9, 8, 0),
             'check_out': datetime(2021, 1, 9, 9, 0),
         })
-        self.assertFalse(_ot_atts(self.cal_emp),
+        self.assertFalse(_overtime_leaves(self.calendar_employee),
             "1h == 1h tolerance: no overtime attendance expected")
 
         # 4h: above tolerance → full 4h overtime (not 4 - 1 = 3)
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2021, 1, 16, 8, 0),
             'check_out': datetime(2021, 1, 16, 12, 0),
         })
-        ot = _ot_atts(self.cal_emp)
-        self.assertTrue(ot, "4h > 1h tolerance: overtime attendance expected")
+        overtime_leaves = _overtime_leaves(self.calendar_employee)
+        self.assertTrue(overtime_leaves, "4h > 1h tolerance: overtime attendance expected")
         self.assertAlmostEqual(
-            self._leaves_hours(ot), 4.0, places=5,
+            self._leaves_hours(overtime_leaves), 4.0, places=5,
             msg="overtime is the full 4h worked, not 4 - 1 = 3h",
         )
 
@@ -374,20 +374,20 @@ class TestTimeRulePipeline(TransactionCase):
 
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 12, 7, 30),
                 'check_out': datetime(2022, 12, 12, 12, 30),
             },
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 12, 12, 30),
                 'check_out': datetime(2022, 12, 12, 17, 30),
             },
         ])
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         # Total 10h, schedule 8h -> 2h overtime.
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
             (date(2022, 12, 12), 2, self.overtime_type),
         ])
 
@@ -401,29 +401,29 @@ class TestTimeRulePipeline(TransactionCase):
             'timing_start': 0.0,
             'timing_stop': 24.0,
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 12, 5, 59, 58),
                 'check_out': datetime(2022, 12, 12, 7, 6, 13),
             },
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 12, 7, 6, 13),
                 'check_out': datetime(2022, 12, 12, 14, 24, 5),
             },
         ])
         outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', self.overtime_type.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertEqual(len(outputs), 2, "Expected 2 distinct OT records for two touching attendances")
-        sorted_out = sorted(outputs, key=lambda a: a.date_from)
+        sorted_outputs = sorted(outputs, key=lambda output: output.date_from)
         self.assertLessEqual(
-            sorted_out[0].date_to, sorted_out[1].date_from,
+            sorted_outputs[0].date_to, sorted_outputs[1].date_from,
             "OT outputs must not overlap at the shared boundary",
         )
 
@@ -458,17 +458,17 @@ class TestTimeRulePipeline(TransactionCase):
             },
         ])
         vals = flex_brussels.version_id.generate_work_entries(date(2018, 1, 1), date(2018, 1, 1))
-        time_off_entries = [v for v in vals if v['work_entry_type_id'] == public_type]
-        other_entries = [v for v in vals if v['work_entry_type_id'] != public_type]
+        time_off_entries = [entry for entry in vals if entry['work_entry_type_id'] == public_type]
+        other_entries = [entry for entry in vals if entry['work_entry_type_id'] != public_type]
         self.assertFalse(time_off_entries)
-        self.assertAlmostEqual(sum(v['duration'] for v in other_entries), 4, places=5)
+        self.assertAlmostEqual(sum(entry['duration'] for entry in other_entries), 4, places=5)
 
     def test_flex_absence_leave_and_attendance(self):
 
         leave_type = self.env['hr.work.entry.type'].create({
             'name': 'Sick', 'code': 'SICKFLEX', 'count_as': 'absence',
         })
-        flex_emp = self.env['hr.employee'].create({
+        flex_employee = self.env['hr.employee'].create({
             'name': 'Flex Sick',
             'tz': 'Europe/Brussels',
             'work_entry_source': 'attendance',
@@ -478,20 +478,20 @@ class TestTimeRulePipeline(TransactionCase):
             'wage': 5000,
         })
         self.env['resource.calendar.leaves'].sudo().create({
-            'resource_id': flex_emp.resource_id.id,
+            'resource_id': flex_employee.resource_id.id,
             'date_from': datetime(2024, 9, 2),
             'date_to': datetime(2024, 9, 3),
             'work_entry_type_id': leave_type.id,
         })
-        vals = flex_emp.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
+        vals = flex_employee.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
         self.assertEqual(len(vals), 2)
 
         self.env['hr.attendance'].create({
-            'employee_id': flex_emp.id,
+            'employee_id': flex_employee.id,
             'check_in': datetime(2024, 9, 14, 14, 0, 0),
             'check_out': datetime(2024, 9, 14, 17, 0, 0),
         })
-        vals = flex_emp.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
+        vals = flex_employee.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
         self.assertEqual(len(vals), 3)
 
     def test_public_holiday_preshift_attendance(self):
@@ -503,11 +503,11 @@ class TestTimeRulePipeline(TransactionCase):
             datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
         )
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 26, 6),
             'check_out': datetime(2022, 12, 26, 11),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
         self._check_work_entries(vals, [
             (date(2022, 12, 26), 5, self.overtime_type),
             (date(2022, 12, 26), 5, public_type),
@@ -522,11 +522,11 @@ class TestTimeRulePipeline(TransactionCase):
             datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
         )
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 26, 10),
             'check_out': datetime(2022, 12, 26, 11),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
         self._check_work_entries(vals, [
             (date(2022, 12, 26), 1, self.overtime_type),
             (date(2022, 12, 26), 7, public_type),
@@ -542,11 +542,11 @@ class TestTimeRulePipeline(TransactionCase):
             datetime(2022, 12, 26, 0, 0, 0), datetime(2022, 12, 26, 23, 59, 59), public_type,
         )
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 26, 6),
             'check_out': datetime(2022, 12, 26, 20),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 26), date(2022, 12, 26))
         self._check_work_entries(vals, [
             (date(2022, 12, 26), 8, public_type),
         ])
@@ -554,7 +554,7 @@ class TestTimeRulePipeline(TransactionCase):
     def test_timing_window_overtime(self):
         """Three out-of-schedule timing rules (morning/lunch/afternoon): 6h total OT, 8h att."""
         self.time_rule.active = False
-        for name, t_start, t_stop in [
+        for name, timing_start, timing_stop in [
             ('Morning OT', 0.0, 8.0),
             ('Lunch OT', 12.0, 13.0),
             ('Afternoon OT', 17.0, 23.99),
@@ -562,27 +562,27 @@ class TestTimeRulePipeline(TransactionCase):
             self.env['hr.time.rule'].create({
                 'name': name,
                 'working_hours_mode': 'schedule_day',
-                'timing_start': t_start,
-                'timing_stop': t_stop,
+                'timing_start': timing_start,
+                'timing_stop': timing_stop,
                 'work_entry_type_id': self.overtime_type.id,
-                'condition_work_entry_type_ids': [self.att_type.id],
+                'condition_work_entry_type_ids': [self.attendance_type.id],
             })
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
-        att_dur = sum(v['duration'] for v in vals if v['work_entry_type_id'].code == self.att_type.code)
-        ot_dur = sum(v['duration'] for v in vals if v['work_entry_type_id'] == self.overtime_type)
-        self.assertAlmostEqual(att_dur, 8, places=5,
-                               msg=f"Expected 8h att, got {att_dur}h")
-        self.assertAlmostEqual(ot_dur, 6, places=5,
-                               msg=f"Expected 6h overtime, got {ot_dur}h")
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        attendance_duration = sum(entry['duration'] for entry in vals if entry['work_entry_type_id'].code == self.attendance_type.code)
+        overtime_duration = sum(entry['duration'] for entry in vals if entry['work_entry_type_id'] == self.overtime_type)
+        self.assertAlmostEqual(attendance_duration, 8, places=5,
+                               msg=f"Expected 8h att, got {attendance_duration}h")
+        self.assertAlmostEqual(overtime_duration, 6, places=5,
+                               msg=f"Expected 6h overtime, got {overtime_duration}h")
 
     def test_timezone_generation_boundary(self):
         """Tokyo employee: attendance at Sun 22:00 UTC (= Mon 07:00 Tokyo) is attributed to Monday."""
-        emp_tokyo = self.env['hr.employee'].create({
+        tokyo_employee = self.env['hr.employee'].create({
             'name': 'Tokyo Employee',
             'tz': 'Asia/Tokyo',
             'work_entry_source': 'attendance',
@@ -593,12 +593,12 @@ class TestTimeRulePipeline(TransactionCase):
         })
         monday_morning_tokyo = datetime(2024, 10, 20, 22, 0, 0)  # 22:00 Sun UTC = 07:00 Mon Tokyo
         self.env['hr.attendance'].create({
-            'employee_id': emp_tokyo.id,
+            'employee_id': tokyo_employee.id,
             'check_in': monday_morning_tokyo,
             'check_out': datetime(2024, 10, 21, 6, 0, 0),  # 15:00 Mon Tokyo
         })
-        vals = emp_tokyo.version_id.generate_work_entries(date(2024, 10, 21), date(2024, 10, 21))
-        vals = [v for v in vals if v['date'] >= date(2024, 10, 21)]
+        vals = tokyo_employee.version_id.generate_work_entries(date(2024, 10, 21), date(2024, 10, 21))
+        vals = [entry for entry in vals if entry['date'] >= date(2024, 10, 21)]
         self.assertEqual(len(vals), 1)
         self.assertEqual(vals[0]['date'], date(2024, 10, 21))
         self.assertAlmostEqual(vals[0]['duration'], 8, places=5)
@@ -606,12 +606,12 @@ class TestTimeRulePipeline(TransactionCase):
     def test_attendance_spanning_midnight(self):
         """Flex UTC: midnight-crossing attendance (Mon 22:00 - Tue 06:00) split into Mon 2h + Tue 6h."""
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.flex_employee.id,
             'check_in': datetime(2022, 12, 12, 22, 0),   # Monday
             'check_out': datetime(2022, 12, 13, 6, 0),    # Tuesday
         })
         vals = self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 13))
-        vals = sorted(vals, key=lambda v: v['date'])
+        vals = sorted(vals, key=lambda entry: entry['date'])
         self.assertEqual(len(vals), 2)
         self.assertEqual(vals[0]['date'], date(2022, 12, 12))
         self.assertAlmostEqual(vals[0]['duration'], 2, places=5)
@@ -622,12 +622,12 @@ class TestTimeRulePipeline(TransactionCase):
         """Regression: consecutive midnight-crossing attendances sharing a boundary point must not crash."""
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.flex_employee.id,
                 'check_in': datetime(2022, 12, 12, 22, 0),
                 'check_out': datetime(2022, 12, 13, 6, 0),
             },
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.flex_employee.id,
                 'check_in': datetime(2022, 12, 13, 6, 0),
                 'check_out': datetime(2022, 12, 14, 6, 0),
             },
@@ -638,14 +638,14 @@ class TestTimeRulePipeline(TransactionCase):
     def test_output_attendance_counts_in_overtime(self):
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
         start = datetime(2022, 12, 12, 0, 0)
         stop = datetime(2022, 12, 12, 23, 59, 59)
-        data = self.cal_emp.get_attendance_data_by_employee(start, stop)
-        self.assertAlmostEqual(data[self.cal_emp.id]['overtime_hours'], 6.0, places=5,
+        data = self.calendar_employee.get_attendance_data_by_employee(start, stop)
+        self.assertAlmostEqual(data[self.calendar_employee.id]['overtime_hours'], 6.0, places=5,
                                msg="6h excess should show in overtime_hours")
 
     def test_flex_overlapping_leaves_no_singleton(self):
@@ -654,7 +654,7 @@ class TestTimeRulePipeline(TransactionCase):
         public_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday', 'code': 'PUBTESTOV', 'count_as': 'absence',
         })
-        flex_emp = self.env['hr.employee'].create({
+        flex_employee = self.env['hr.employee'].create({
             'name': 'Flex Overlap',
             'work_entry_source': 'attendance',
             'resource_calendar_id': self.flex_calendar.id,
@@ -667,7 +667,7 @@ class TestTimeRulePipeline(TransactionCase):
                 'name': 'Sick Leave',
                 'date_from': datetime(2025, 6, 25),
                 'date_to': datetime(2025, 6, 29),
-                'resource_id': flex_emp.resource_id.id,
+                'resource_id': flex_employee.resource_id.id,
                 'work_entry_type_id': sick_type.id,
             },
             {
@@ -678,44 +678,44 @@ class TestTimeRulePipeline(TransactionCase):
                 'work_entry_type_id': public_type.id,
             },
         ])
-        flex_emp.generate_work_entries(date(2025, 6, 25), date(2025, 6, 29))
+        flex_employee.generate_work_entries(date(2025, 6, 25), date(2025, 6, 29))
 
     # Rule with no work_entry_type_id : detect excess but produce no output
     def test_no_output_when_rule_has_no_work_entry_type(self):
 
         self.time_rule.work_entry_type_id = False
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),  # 14h, 6h excess vs 8h schedule
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         # No work_entry_type_id -> no output; only the schedule gives the 8h
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
         ])
 
     def test_incomplete_attendance_no_outputs(self):
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertFalse(output_atts, "No check_out -> no output attendances from time rules")
+        self.assertFalse(output_leaves, "No check_out -> no output attendances from time rules")
 
     def test_attendance_write_triggers_time_rule_recompute(self):
         """Extending check_out after manually deleting the stale OT output creates a correctly-sized new one."""
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 18),  # 10h -> 2h overtime
         })
         output_before = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertEqual(len(output_before), 1)
@@ -723,10 +723,10 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="Initial overtime should be 2h")
 
         output_before.unlink()
-        att.write({'check_out': datetime(2022, 12, 12, 20)})  # 12h worked -> 4h excess
+        attendance.write({'check_out': datetime(2022, 12, 12, 20)})  # 12h worked -> 4h excess
 
         output_after = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertEqual(len(output_after), 1, "One new OT output after extending and re-evaluating")
@@ -736,26 +736,26 @@ class TestTimeRulePipeline(TransactionCase):
     def test_source_output_cleared_when_excess_drops(self):
         """Shrinking check_out re-evaluates the attendance: the OT output is replaced, and removed when the excess
         drops to zero."""
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 18),  # 10h -> 2h excess -> output time off 16:00-18:00
         })
         # the attendance is never shrunk
-        self.assertEqual(att.check_out, datetime(2022, 12, 12, 18))
-        output = att.related_leave_ids
+        self.assertEqual(attendance.check_out, datetime(2022, 12, 12, 18))
+        output = attendance.related_leave_ids
         self.assertEqual(len(output), 1)
         self.assertEqual(output.date_from, datetime(2022, 12, 12, 16))
         self.assertEqual(output.date_to, datetime(2022, 12, 12, 18))
 
-        att.write({'check_out': datetime(2022, 12, 12, 17)})  # 9h -> 1h excess
+        attendance.write({'check_out': datetime(2022, 12, 12, 17)})  # 9h -> 1h excess
 
-        self.assertEqual(att.related_leave_ids.date_from, datetime(2022, 12, 12, 16))
-        self.assertEqual(att.related_leave_ids.date_to, datetime(2022, 12, 12, 17))
+        self.assertEqual(attendance.related_leave_ids.date_from, datetime(2022, 12, 12, 16))
+        self.assertEqual(attendance.related_leave_ids.date_to, datetime(2022, 12, 12, 17))
 
-        att.write({'check_out': datetime(2022, 12, 12, 16)})  # 8h -> no excess
+        attendance.write({'check_out': datetime(2022, 12, 12, 16)})  # 8h -> no excess
 
-        self.assertFalse(att.related_leave_ids, "No excess -> no output")
+        self.assertFalse(attendance.related_leave_ids, "No excess -> no output")
 
     def test_weekly_output_removed_when_week_excess_drops(self):
         """Reducing Mon so the weekly total drops to threshold: the weekly output is removed."""
@@ -765,22 +765,22 @@ class TestTimeRulePipeline(TransactionCase):
             'working_hours_mode': 'week',
             'expected_hours': 40.0,
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         # Mon-Fri: Mon 10h, Tue-Fri 8h each -> 42h total -> 2h weekly excess
         mon = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 18),  # 10h
         })
         for day in range(13, 17):
             self.env['hr.attendance'].create({
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, day, 8),
                 'check_out': datetime(2022, 12, day, 16),  # 8h
             })
         weekly_outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('time_rule_id', '=', weekly_rule.id),
         ])
@@ -791,7 +791,7 @@ class TestTimeRulePipeline(TransactionCase):
         mon.write({'check_out': datetime(2022, 12, 12, 16)})
 
         weekly_outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('time_rule_id', '=', weekly_rule.id),
         ])
@@ -801,49 +801,49 @@ class TestTimeRulePipeline(TransactionCase):
 
         # Day A: 14h -> 6h overtime output
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
-        ot_day_a = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        day_a_overtime = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('date_from', '>=', datetime(2022, 12, 12)),
             ('date_to', '<=', datetime(2022, 12, 12, 23, 59, 59)),
         ])
-        self.assertEqual(len(ot_day_a), 1, "Day A should produce one output time off")
+        self.assertEqual(len(day_a_overtime), 1, "Day A should produce one output time off")
 
         # Day B: exactly 8h -> no overtime, but rule recompute runs for Day B
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 13, 8),
             'check_out': datetime(2022, 12, 13, 16),
         })
         # Day A's output must survive the Day B recompute
-        self.assertTrue(ot_day_a.exists(),
+        self.assertTrue(day_a_overtime.exists(),
                         "Day A output time off must not be deleted by Day B recompute")
 
     def test_source_attendance_split_and_remainder(self):
         """The attendance is never split: the excess is a time off linked to it."""
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),  # 14h: 8h on schedule + 6h excess
         })
-        output_atts = self.env['hr.leave'].search([
-            ('attendance_id', '=', att.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('attendance_id', '=', attendance.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 1, "One output time off for the excess")
-        self.assertEqual(output_atts, att.related_leave_ids)
-        self.assertEqual(output_atts.time_rule_id, self.time_rule)
-        self.assertEqual(output_atts.work_entry_type_id, self.overtime_type)
-        self.assertEqual(output_atts.date_from, datetime(2022, 12, 12, 14))
-        self.assertEqual(output_atts.date_to, datetime(2022, 12, 12, 20))
+        self.assertEqual(len(output_leaves), 1, "One output time off for the excess")
+        self.assertEqual(output_leaves, attendance.related_leave_ids)
+        self.assertEqual(output_leaves.time_rule_id, self.time_rule)
+        self.assertEqual(output_leaves.work_entry_type_id, self.overtime_type)
+        self.assertEqual(output_leaves.date_from, datetime(2022, 12, 12, 14))
+        self.assertEqual(output_leaves.date_to, datetime(2022, 12, 12, 20))
 
-        self.assertEqual(att.check_in, datetime(2022, 12, 12, 6))
-        self.assertEqual(att.check_out, datetime(2022, 12, 12, 20))
-        self.assertAlmostEqual(att.worked_hours, 14.0, places=5, msg="The attendance is unchanged")
+        self.assertEqual(attendance.check_in, datetime(2022, 12, 12, 6))
+        self.assertEqual(attendance.check_out, datetime(2022, 12, 12, 20))
+        self.assertAlmostEqual(attendance.worked_hours, 14.0, places=5, msg="The attendance is unchanged")
 
     def test_deficit_rule(self):
 
@@ -856,18 +856,18 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # Work only the morning block (4h) on an 8h day; gap = afternoon block [13:00-17:00]
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 1)
-        self.assertAlmostEqual(self._leaves_hours(output_atts), 4.0, places=5,
+        self.assertEqual(len(output_leaves), 1)
+        self.assertAlmostEqual(self._leaves_hours(output_leaves), 4.0, places=5,
                                msg="Deficit output should cover the unworked 4h afternoon slot")
-        self.assertEqual(output_atts.work_entry_type_id, gap_type)
+        self.assertEqual(output_leaves.work_entry_type_id, gap_type)
 
     def test_deficit_rule_break(self):
         """The rules see the break at the end of the attendance: 08:00-17:00 with a 2h break on an
@@ -880,13 +880,13 @@ class TestTimeRulePipeline(TransactionCase):
             'work_entry_type_id': gap_type.id,
         })
         att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 17),
             'break_duration': 2,
         })
         output = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertRecordValues(output, [{
@@ -895,9 +895,9 @@ class TestTimeRulePipeline(TransactionCase):
             'date_from': datetime(2022, 12, 12, 16),
             'date_to': datetime(2022, 12, 12, 17),
         }])
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 7, self.att_type),
+            (date(2022, 12, 12), 7, self.attendance_type),
             (date(2022, 12, 12), 1, gap_type),
         ])
 
@@ -913,7 +913,7 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # as created by hr.attendance._cron_absence_detection, at the start of the first shift
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 8),
             'in_mode': 'technical',
@@ -921,7 +921,7 @@ class TestTimeRulePipeline(TransactionCase):
             'state': 'validated',
         })
         outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertAlmostEqual(self._leaves_hours(outputs), 8.0, places=5,
@@ -940,12 +940,12 @@ class TestTimeRulePipeline(TransactionCase):
         })
         self.flex_calendar.write({'hours_per_day': 7.6, 'hours_per_week': 38})
         att = self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.flex_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
         output = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.flex_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertRecordValues(output, [{
@@ -968,12 +968,12 @@ class TestTimeRulePipeline(TransactionCase):
         })
         self.flex_calendar.write({'hours_per_day': 7.6, 'hours_per_week': 38})
         wednesday, _saturday, monday = self.env['hr.attendance'].create([{
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.flex_employee.id,
             'check_in': datetime(2022, 12, day, 8),
             'check_out': datetime(2022, 12, day, 12),
         } for day in (14, 17, 19)])
         outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.flex_employee.id),
             ('time_rule_id', '!=', False),
         ], order='date_from')
         self.assertEqual(outputs.attendance_id, wednesday | monday)
@@ -987,29 +987,29 @@ class TestTimeRulePipeline(TransactionCase):
             'working_hours_mode': 'week',
             'expected_hours': 16.0,  # expect 16h/week
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
         # Two days x 9h = 18h total for the week -> 2h overtime
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 12, 8),   # Monday
                 'check_out': datetime(2022, 12, 12, 17),  # 9h
             },
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 13, 8),   # Tuesday
                 'check_out': datetime(2022, 12, 13, 17),  # 9h
             },
         ])
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('time_rule_id', '=', weekly_rule.id),
         ])
-        self.assertEqual(len(output_atts), 1)
-        self.assertAlmostEqual(self._leaves_hours(output_atts), 2.0, places=5,
+        self.assertEqual(len(output_leaves), 1)
+        self.assertAlmostEqual(self._leaves_hours(output_leaves), 2.0, places=5,
                                msg="2h excess over the 16h weekly limit")
 
     def test_leave_compensation_allocation_on_excess(self):
@@ -1027,12 +1027,12 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # 14h on 8h day -> 6h excess -> 6h * 50% / 8h_per_day = 0.375 allocation days
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
         allocation = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
         ])
         self.assertEqual(len(allocation), 1, "Allocation should be auto-created")
@@ -1042,13 +1042,13 @@ class TestTimeRulePipeline(TransactionCase):
     def test_apply_attendance_output_returns_result(self):
         """Applying the output returns the created time off."""
         att = self.env['hr.attendance'].with_context(skip_time_rules=True).create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
-        excess, deficit, active_iv = self.time_rule._evaluate_rules(
+        excess, deficit, active_intervals = self.time_rule._evaluate_rules(
             att, datetime(2022, 12, 12), datetime(2022, 12, 12, 23, 59, 59))
-        result = self.time_rule._apply_attendance_output(excess, deficit, active_iv=active_iv)
+        result = self.time_rule._apply_attendance_output(excess, deficit, active_intervals=active_intervals)
         self.assertEqual(result._name, 'hr.leave')
         self.assertEqual(len(result), 1)
         self.assertEqual(result.attendance_id, att)
@@ -1070,27 +1070,27 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # 14h on an 8h day: the 6h excess (14:00-20:00) is an output time off
         att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
         outputs = att.related_leave_ids
         self.assertEqual(outputs.work_entry_type_id, self.overtime_type)
         allocation = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
         ])
         self.assertAlmostEqual(allocation.number_of_days, 0.375, places=5)
-        self.assertAlmostEqual(self.cal_emp.total_overtime, 6, places=5)
+        self.assertAlmostEqual(self.calendar_employee.total_overtime, 6, places=5)
 
         att.action_refuse()
 
         self.assertFalse(outputs.exists())
         self.assertFalse(att.related_leave_ids)
         self.assertAlmostEqual(allocation.number_of_days, 0, places=5)
-        self.cal_emp.invalidate_recordset(['total_overtime'])
-        self.assertAlmostEqual(self.cal_emp.total_overtime, 0, places=5)
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        self.calendar_employee.invalidate_recordset(['total_overtime'])
+        self.assertAlmostEqual(self.calendar_employee.total_overtime, 0, places=5)
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self.assertNotIn(self.overtime_type, [v['work_entry_type_id'] for v in vals])
 
     def test_allocation_no_wet_rule(self):
@@ -1114,12 +1114,12 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # Saturday: 0h scheduled -> all 4h are excess
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 10),   # Saturday
             'check_out': datetime(2022, 12, 10, 14),   # 4h
         })
         allocation = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
         ])
         self.assertEqual(len(allocation), 1,
@@ -1149,18 +1149,18 @@ class TestTimeRulePipeline(TransactionCase):
             'allocation_type_id': comp_type.id,
         })
         # Saturday: 0h scheduled -> all 6h excess -> output time off over the whole attendance
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        saturday_attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 10),   # Saturday
             'check_out': datetime(2022, 12, 10, 16),   # 6h
         })
-        self.assertEqual(att.related_leave_ids.work_entry_type_id, self.overtime_type,
+        self.assertEqual(saturday_attendance.related_leave_ids.work_entry_type_id, self.overtime_type,
                          "The output time off has the type of the rule (prerequisite)")
-        self.assertEqual(att.related_leave_ids.date_from, att.check_in)
-        self.assertEqual(att.related_leave_ids.date_to, att.check_out)
+        self.assertEqual(saturday_attendance.related_leave_ids.date_from, saturday_attendance.check_in)
+        self.assertEqual(saturday_attendance.related_leave_ids.date_to, saturday_attendance.check_out)
 
         allocation = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
         ])
         self.assertEqual(len(allocation), 1,
@@ -1196,12 +1196,12 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # monday 8h-11h: 3h worked, 2h fixed threshold -> 1h excess
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 11),
         })
         allocation = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
         ])
         self.assertEqual(len(allocation), 1,
@@ -1238,22 +1238,22 @@ class TestTimeRulePipeline(TransactionCase):
             'allocation_type_id': comp_type.id,
         })
         # monday 8h-11h: 3h worked, 2h threshold -> 1h excess -> premium OT output + 0.0625d
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 11),
         })
         # 1h of the attendance should be written as premium OT time off
-        ot_output = att.related_leave_ids
-        self.assertEqual(len(ot_output), 1, "1h excess must produce one OT time off")
+        overtime_output = attendance.related_leave_ids
+        self.assertEqual(len(overtime_output), 1, "1h excess must produce one OT time off")
         self.assertAlmostEqual(
-            (ot_output.date_to - ot_output.date_from).total_seconds() / 3600, 1.0, places=5,
+            (overtime_output.date_to - overtime_output.date_from).total_seconds() / 3600, 1.0, places=5,
             msg="OT output must be exactly 1h",
         )
-        self.assertEqual(ot_output.work_entry_type_id, premium_type,
+        self.assertEqual(overtime_output.work_entry_type_id, premium_type,
                          "Excess classified to the premium OT type")
         allocation = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
         ])
         self.assertEqual(len(allocation), 1,
@@ -1285,7 +1285,7 @@ class TestTimeRulePipeline(TransactionCase):
             'requires_allocation': True, 'time_off_selectable': True,
             'leave_validation_type': 'no_validation',
         })
-        ot_r2 = self.env['hr.work.entry.type'].create({'name': 'OT R2', 'code': 'OTR2'})
+        overtime_type_r2 = self.env['hr.work.entry.type'].create({'name': 'OT R2', 'code': 'OTR2'})
 
         self.time_rule.active = False
 
@@ -1299,7 +1299,7 @@ class TestTimeRulePipeline(TransactionCase):
             'work_entry_type_id': False,
             'leave_compensation_rate': 0.5,
             'allocation_type_id': alloc_r1.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         # R2: output WET, Saturday all-day, no threshold, same condition
         self.env['hr.time.rule'].create({
@@ -1308,23 +1308,23 @@ class TestTimeRulePipeline(TransactionCase):
             'apply_monday': False, 'apply_tuesday': False, 'apply_wednesday': False,
             'apply_thursday': False, 'apply_friday': False,
             'apply_saturday': True, 'apply_sunday': False,
-            'work_entry_type_id': ot_r2.id,
+            'work_entry_type_id': overtime_type_r2.id,
             'leave_compensation_rate': 0.5,
             'allocation_type_id': alloc_r2.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         # 6h Saturday: both R1 and R2 claim all 6h -> both should allocate 0.375d
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 10),   # Saturday
             'check_out': datetime(2022, 12, 10, 16),   # 6h
         })
         found_r1 = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', alloc_r1.id),
         ])
         found_r2 = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', alloc_r2.id),
         ])
         self.assertEqual(len(found_r1), 1,
@@ -1345,8 +1345,8 @@ class TestTimeRulePipeline(TransactionCase):
 
         Expected: ALLOC_R1 and ALLOC_R2 each allocated for 4h (0.25d at 50%).
         """
-        sat_type = self.env['hr.work.entry.type'].create({'name': 'Saturday', 'code': 'SAT'})
-        over_type = self.env['hr.work.entry.type'].create({'name': 'Override', 'code': 'OVER'})
+        saturday_type = self.env['hr.work.entry.type'].create({'name': 'Saturday', 'code': 'SAT'})
+        override_type = self.env['hr.work.entry.type'].create({'name': 'Override', 'code': 'OVER'})
         alloc_r1 = self.env['hr.work.entry.type'].create({
             'name': 'Rest SAT', 'code': 'RSAT',
             'requires_allocation': True, 'time_off_selectable': True,
@@ -1359,17 +1359,17 @@ class TestTimeRulePipeline(TransactionCase):
         })
         self.time_rule.active = False
 
-        # R1: matches att_type -> outputs SAT_TYPE for all Saturday time
+        # R1: matches attendance_type -> outputs SAT_TYPE for all Saturday time
         self.env['hr.time.rule'].create({
             'name': 'R1 Saturday',
             'sequence': 10,
             'apply_monday': False, 'apply_tuesday': False, 'apply_wednesday': False,
             'apply_thursday': False, 'apply_friday': False,
             'apply_saturday': True, 'apply_sunday': False,
-            'work_entry_type_id': sat_type.id,
+            'work_entry_type_id': saturday_type.id,
             'leave_compensation_rate': 0.5,
             'allocation_type_id': alloc_r1.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         # R2: matches SAT_TYPE (R1's output) -> outputs OVER_TYPE for all of it
         self.env['hr.time.rule'].create({
@@ -1378,23 +1378,23 @@ class TestTimeRulePipeline(TransactionCase):
             'apply_monday': False, 'apply_tuesday': False, 'apply_wednesday': False,
             'apply_thursday': False, 'apply_friday': False,
             'apply_saturday': True, 'apply_sunday': False,
-            'work_entry_type_id': over_type.id,
+            'work_entry_type_id': override_type.id,
             'leave_compensation_rate': 0.5,
             'allocation_type_id': alloc_r2.id,
-            'condition_work_entry_type_ids': [sat_type.id],
+            'condition_work_entry_type_ids': [saturday_type.id],
         })
         # 4h Saturday attendance -> R1 claims all 4h, R2 reclassifies all 4h
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 10),   # Saturday
             'check_out': datetime(2022, 12, 10, 14),   # 4h
         })
         found_r1 = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', alloc_r1.id),
         ])
         found_r2 = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', alloc_r2.id),
         ])
         self.assertEqual(len(found_r1), 1,
@@ -1407,9 +1407,9 @@ class TestTimeRulePipeline(TransactionCase):
 
     def test_employee_domain_filters_rule(self):
 
-        self.time_rule.employee_domain = f"[('id', '=', {self.cal_emp.id})]"
+        self.time_rule.employee_domain = f"[('id', '=', {self.calendar_employee.id})]"
 
-        other_emp = self.env['hr.employee'].create({
+        other_employee = self.env['hr.employee'].create({
             'name': 'Excluded Employee',
             'tz': 'UTC',
             'work_entry_source': False,
@@ -1417,25 +1417,25 @@ class TestTimeRulePipeline(TransactionCase):
             'contract_date_start': '2020-01-01',
             'wage': 3000,
         })
-        # Both employees work 14h on an 8h day : rule only applies to cal_emp
+        # Both employees work 14h on an 8h day : rule only applies to calendar_employee
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
         self.env['hr.attendance'].create({
-            'employee_id': other_emp.id,
+            'employee_id': other_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
-        cal_outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        calendar_employee_outputs = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(cal_outputs), 1, "Rule should fire for the matching employee")
+        self.assertEqual(len(calendar_employee_outputs), 1, "Rule should fire for the matching employee")
 
         other_outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', other_emp.id),
+            ('employee_id', '=', other_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertFalse(other_outputs, "Rule should not fire for the excluded employee")
@@ -1445,9 +1445,9 @@ class TestTimeRulePipeline(TransactionCase):
         ref_calendar = self.env['resource.calendar'].create({
             'name': '12h Reference',
             'attendance_ids': [
-                (0, 0, {'dayofweek': wd, 'hour_from': h, 'hour_to': h + 6})
-                for wd in ['0', '1', '2', '3', '4']
-                for h in [6, 13]
+                (0, 0, {'dayofweek': weekday, 'hour_from': start_hour, 'hour_to': start_hour + 6})
+                for weekday in ['0', '1', '2', '3', '4']
+                for start_hour in [6, 13]
             ],
         })
         self.time_rule.write({
@@ -1457,15 +1457,15 @@ class TestTimeRulePipeline(TransactionCase):
         # Employee (8h/day schedule) works 10h.  With employee calendar -> 2h excess.
         # With reference calendar (12h/day) -> 10h < 12h -> no overtime output.
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 18),  # 10h
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertFalse(output_atts,
+        self.assertFalse(output_leaves,
                          "10h worked < 12h reference baseline -> no overtime output")
 
     def test_reference_calendar_fires_for_fully_flexible_employee(self):
@@ -1474,13 +1474,13 @@ class TestTimeRulePipeline(TransactionCase):
         ref_calendar = self.env['resource.calendar'].create({
             'name': '8h Reference',
             'attendance_ids': [
-                (0, 0, {'dayofweek': wd, 'hour_from': h, 'hour_to': h + 4})
-                for wd in ['0', '1', '2', '3', '4']
-                for h in [8, 13]
+                (0, 0, {'dayofweek': weekday, 'hour_from': start_hour, 'hour_to': start_hour + 4})
+                for weekday in ['0', '1', '2', '3', '4']
+                for start_hour in [8, 13]
             ],
         })
         self.time_rule.active = False
-        ot_type = self.env['hr.work.entry.type'].create({
+        flex_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Flex OT', 'code': 'FLXOT',
         })
         self.env['hr.time.rule'].create({
@@ -1488,54 +1488,54 @@ class TestTimeRulePipeline(TransactionCase):
             'calendar_source': 'reference',
             'resource_calendar_id': ref_calendar.id,
             'quantity_period': 'day',
-            'work_entry_type_id': ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': flex_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
-        # flex_emp has no own schedule; works 10h - 2h above the 8h reference baseline.
+        # flex_employee has no own schedule; works 10h - 2h above the 8h reference baseline.
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.flex_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 18),  # 10h
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
-            ('work_entry_type_id', '=', ot_type.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.flex_employee.id),
+            ('work_entry_type_id', '=', flex_overtime_type.id),
         ])
-        self.assertTrue(output_atts,
+        self.assertTrue(output_leaves,
                         "reference-calendar rule must fire for fully-flexible employee")
-        total_ot = self._leaves_hours(output_atts)
-        self.assertAlmostEqual(total_ot, 2.0, places=4,
+        total_overtime = self._leaves_hours(output_leaves)
+        self.assertAlmostEqual(total_overtime, 2.0, places=4,
                                msg="2h excess above 8h reference baseline expected")
 
     def test_sequential_rules_second_rule_finds_no_excess(self):
         """Sequential pipeline: R2 with the same threshold sees 0h excess after R1 already claimed it."""
-        second_ot_type = self.env['hr.work.entry.type'].create({
+        second_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Double Overtime', 'code': 'DBLOVT',
         })
         self.env['hr.time.rule'].create({
             'name': 'Lower Priority Rule',
             'sequence': self.time_rule.sequence + 10,
-            'work_entry_type_id': second_ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': second_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),  # 14h -> 6h excess
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 1, "Only R1 should produce output; R2 sees 0h excess after R1 fires")
+        self.assertEqual(len(output_leaves), 1, "Only R1 should produce output; R2 sees 0h excess after R1 fires")
         self.assertEqual(
-            output_atts.work_entry_type_id, self.overtime_type,
+            output_leaves.work_entry_type_id, self.overtime_type,
             "The single output must be R1's overtime record",
         )
 
     def test_sequential_r2_targets_r1_excess(self):
         """R2 (condition=[OT]) fires on R1's 6h OT output, reclassifying the top 3h as DoubleOT."""
-        double_ot_type = self.env['hr.work.entry.type'].create({
+        double_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Double Overtime', 'code': 'DBLOT2',
         })
         self.env['hr.time.rule'].create({
@@ -1543,31 +1543,31 @@ class TestTimeRulePipeline(TransactionCase):
             'sequence': self.time_rule.sequence + 10,
             'working_hours_mode': 'day',
             'expected_hours': 3.0,
-            'work_entry_type_id': double_ot_type.id,
+            'work_entry_type_id': double_overtime_type.id,
             'condition_work_entry_type_ids': [self.overtime_type.id],
         })
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),  # 14h -> 6h OT -> top 3h DoubleOT
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ], order='date_from')
-        self.assertEqual(len(output_atts), 2, "R1 produces OT(3h); R2 reclassifies the top 3h as DoubleOT")
-        ot_att = output_atts.filtered(lambda a: a.work_entry_type_id == self.overtime_type)
-        dbl_att = output_atts.filtered(lambda a: a.work_entry_type_id == double_ot_type)
-        self.assertTrue(ot_att, "R1 must produce an OT output record")
-        self.assertTrue(dbl_att, "R2 must produce a DoubleOT output record")
-        ot_hours = self._leaves_hours(ot_att)
-        dbl_hours = self._leaves_hours(dbl_att)
-        self.assertAlmostEqual(ot_hours, 3.0, places=4, msg="OT output must be 3h (6h excess - 3h threshold)")
-        self.assertAlmostEqual(dbl_hours, 3.0, places=4, msg="DoubleOT output must be 3h (top 3h of the 6h excess)")
+        self.assertEqual(len(output_leaves), 2, "R1 produces OT(3h); R2 reclassifies the top 3h as DoubleOT")
+        overtime_output = output_leaves.filtered(lambda output: output.work_entry_type_id == self.overtime_type)
+        double_overtime_output = output_leaves.filtered(lambda output: output.work_entry_type_id == double_overtime_type)
+        self.assertTrue(overtime_output, "R1 must produce an OT output record")
+        self.assertTrue(double_overtime_output, "R2 must produce a DoubleOT output record")
+        overtime_hours = self._leaves_hours(overtime_output)
+        double_overtime_hours = self._leaves_hours(double_overtime_output)
+        self.assertAlmostEqual(overtime_hours, 3.0, places=4, msg="OT output must be 3h (6h excess - 3h threshold)")
+        self.assertAlmostEqual(double_overtime_hours, 3.0, places=4, msg="DoubleOT output must be 3h (top 3h of the 6h excess)")
 
     def test_sequential_no_threshold_r2_classifies_att_remainder(self):
         """R2 (no threshold, condition=[ATT]) reclassifies the entire 8h ATT remainder after R1 takes 6h OT."""
-        dblovt_type = self.env['hr.work.entry.type'].create({
+        double_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Double Overtime Alt', 'code': 'DBLA',
         })
         self.env['hr.time.rule'].create({
@@ -1575,32 +1575,32 @@ class TestTimeRulePipeline(TransactionCase):
             'sequence': self.time_rule.sequence + 10,
             'working_hours_mode': 'day',
             # expected_hours=0 (default for 'day' mode) -> no threshold
-            'work_entry_type_id': dblovt_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': double_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),  # 14h -> 6h OT + 8h DBLOVT
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 2, "R1 produces OT(6h); R2 produces DBLOVT(8h) for the remaining ATT")
-        ot_att = output_atts.filtered(lambda a: a.work_entry_type_id == self.overtime_type)
-        dblovt_att = output_atts.filtered(lambda a: a.work_entry_type_id == dblovt_type)
-        self.assertTrue(ot_att, "R1 must produce an OT output record")
-        self.assertTrue(dblovt_att, "R2 must produce a DBLOVT output record for the ATT remainder")
-        ot_hours = self._leaves_hours(ot_att)
-        dblovt_hours = self._leaves_hours(dblovt_att)
-        self.assertAlmostEqual(ot_hours, 6.0, places=4, msg="OT must be 6h (14h worked - 8h schedule)")
-        self.assertAlmostEqual(dblovt_hours, 8.0, places=4, msg="DBLOVT must cover the full 8h ATT remainder")
+        self.assertEqual(len(output_leaves), 2, "R1 produces OT(6h); R2 produces DBLOVT(8h) for the remaining ATT")
+        overtime_output = output_leaves.filtered(lambda output: output.work_entry_type_id == self.overtime_type)
+        double_overtime_output = output_leaves.filtered(lambda output: output.work_entry_type_id == double_overtime_type)
+        self.assertTrue(overtime_output, "R1 must produce an OT output record")
+        self.assertTrue(double_overtime_output, "R2 must produce a DBLOVT output record for the ATT remainder")
+        overtime_hours = self._leaves_hours(overtime_output)
+        double_overtime_hours = self._leaves_hours(double_overtime_output)
+        self.assertAlmostEqual(overtime_hours, 6.0, places=4, msg="OT must be 6h (14h worked - 8h schedule)")
+        self.assertAlmostEqual(double_overtime_hours, 8.0, places=4, msg="DBLOVT must cover the full 8h ATT remainder")
 
     def test_sequential_pipeline_chained_thresholds(self):
         """R1 (>7h) -> OT1(3h); R2 (>5h, condition=[ATT]) -> OT2(2h); ATT remainder = 5h."""
-        ot1_type = self.env['hr.work.entry.type'].create({'name': 'OT1', 'code': 'CCOT1'})
-        ot2_type = self.env['hr.work.entry.type'].create({'name': 'OT2', 'code': 'CCOT2'})
+        first_overtime_type = self.env['hr.work.entry.type'].create({'name': 'OT1', 'code': 'CCOT1'})
+        second_overtime_type = self.env['hr.work.entry.type'].create({'name': 'OT2', 'code': 'CCOT2'})
         self.time_rule.active = False
 
         self.env['hr.time.rule'].create({
@@ -1608,45 +1608,45 @@ class TestTimeRulePipeline(TransactionCase):
             'sequence': 10,
             'working_hours_mode': 'day',
             'expected_hours': 7.0,
-            'work_entry_type_id': ot1_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': first_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         self.env['hr.time.rule'].create({
             'name': 'R2 >5h',
             'sequence': 20,
             'working_hours_mode': 'day',
             'expected_hours': 5.0,
-            'work_entry_type_id': ot2_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': second_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
         # Sunday 08:00-18:00 UTC = 10h ATT
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 11, 8),
             'check_out': datetime(2022, 12, 11, 18),
         })
 
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 2, "R1->OT1(3h) and R2->OT2(2h); two output records")
+        self.assertEqual(len(output_leaves), 2, "R1->OT1(3h) and R2->OT2(2h); two output records")
 
-        ot1_att = output_atts.filtered(lambda a: a.work_entry_type_id == ot1_type)
-        ot2_att = output_atts.filtered(lambda a: a.work_entry_type_id == ot2_type)
-        self.assertTrue(ot1_att, "R1 must produce an OT1 record")
-        self.assertTrue(ot2_att, "R2 must produce an OT2 record")
+        first_overtime_output = output_leaves.filtered(lambda output: output.work_entry_type_id == first_overtime_type)
+        second_overtime_output = output_leaves.filtered(lambda output: output.work_entry_type_id == second_overtime_type)
+        self.assertTrue(first_overtime_output, "R1 must produce an OT1 record")
+        self.assertTrue(second_overtime_output, "R2 must produce an OT2 record")
 
-        ot1_hours = self._leaves_hours(ot1_att)
-        ot2_hours = self._leaves_hours(ot2_att)
-        self.assertAlmostEqual(ot1_hours, 3.0, places=4,
+        first_overtime_hours = self._leaves_hours(first_overtime_output)
+        second_overtime_hours = self._leaves_hours(second_overtime_output)
+        self.assertAlmostEqual(first_overtime_hours, 3.0, places=4,
                                msg="OT1 = 10h worked - 7h threshold")
-        self.assertAlmostEqual(ot2_hours, 2.0, places=4,
+        self.assertAlmostEqual(second_overtime_hours, 2.0, places=4,
                                msg="OT2 = 7h ATT remainder - 5h threshold")
 
         # OT1 and OT2 must not overlap, the attendance is unchanged (the 5h remainder is not a record)
-        self.assertLessEqual(ot2_att.date_to, ot1_att.date_from,
+        self.assertLessEqual(second_overtime_output.date_to, first_overtime_output.date_from,
                              "OT2 must end where OT1 begins (no gap between the two excess bands)")
 
     def test_rule_skips_excluded_weekday(self):
@@ -1654,15 +1654,15 @@ class TestTimeRulePipeline(TransactionCase):
         self.time_rule.apply_saturday = False
         # Saturday: no schedule -> would all be excess if rule fired
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 11),   # Saturday
             'check_out': datetime(2022, 12, 10, 17),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertFalse(output_atts, "Rule must not fire on excluded Saturday")
+        self.assertFalse(output_leaves, "Rule must not fire on excluded Saturday")
 
     def test_rule_skips_public_holiday_when_excluded(self):
 
@@ -1675,15 +1675,15 @@ class TestTimeRulePipeline(TransactionCase):
         )
         # 14h on a Monday public holiday : would fire without the exclusion flag
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 26, 6),
             'check_out': datetime(2022, 12, 26, 20),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertFalse(output_atts, "Rule must not fire on excluded public holiday")
+        self.assertFalse(output_leaves, "Rule must not fire on excluded public holiday")
 
     def test_employee_tolerance_prevents_small_deficit(self):
 
@@ -1697,21 +1697,21 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # Works 7.5h -> 0.5h deficit < 1h tolerance -> no output
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 15, 30),  # 7h30m
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertFalse(output_atts, "0.5h deficit < 1h employee_tolerance -> no output")
+        self.assertFalse(output_leaves, "0.5h deficit < 1h employee_tolerance -> no output")
 
     def test_employer_tolerance_expected_hours(self):
         """employer_tolerance applies to expected_hours rules (no calendar_source).
         """
         self.time_rule.active = False
-        ot_type = self.env['hr.work.entry.type'].create({
+        tolerance_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'OT Tol EH', 'code': 'OTTOLEH',
         })
         rule = self.env['hr.time.rule'].create({
@@ -1719,32 +1719,32 @@ class TestTimeRulePipeline(TransactionCase):
             'working_hours_mode': 'day',
             'expected_hours': 8.0,
             'employer_tolerance': 0.5,
-            'work_entry_type_id': ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': tolerance_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
-        def _ot_atts(check_in, check_out):
+        def _create_attendance(check_in, check_out):
             return self.env['hr.attendance'].create({
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': check_in,
                 'check_out': check_out,
             })
 
         # 8.3h worked: 0.3h excess < 0.5h employer_tolerance → no overtime
-        att1 = _ot_atts(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 16, 18))
+        first_attendance = _create_attendance(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 16, 18))
         output1 = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
-            ('work_entry_type_id', '=', ot_type.id),
+            ('employee_id', '=', self.calendar_employee.id),
+            ('work_entry_type_id', '=', tolerance_overtime_type.id),
         ])
         self.assertFalse(output1, "0.3h excess < 0.5h employer_tolerance → no overtime")
 
-        att1.with_context(skip_time_rules=True).unlink()
+        first_attendance.with_context(skip_time_rules=True).unlink()
 
         # 9h worked: 1h excess > 0.5h employer_tolerance → overtime created
-        _ot_atts(datetime(2022, 12, 19, 8), datetime(2022, 12, 19, 17))
+        _create_attendance(datetime(2022, 12, 19, 8), datetime(2022, 12, 19, 17))
         output2 = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
-            ('work_entry_type_id', '=', ot_type.id),
+            ('employee_id', '=', self.calendar_employee.id),
+            ('work_entry_type_id', '=', tolerance_overtime_type.id),
         ])
         self.assertTrue(output2, "1h excess > 0.5h employer_tolerance → overtime expected")
         rule.active = False
@@ -1763,17 +1763,17 @@ class TestTimeRulePipeline(TransactionCase):
             'employee_tolerance': 0.5,
             'threshold_operator': 'less_than',
             'work_entry_type_id': gap_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
         # 7.7h worked: 0.3h deficit < 0.5h employee_tolerance → no output
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 15, 42),  # 7h42m
         })
         output = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', gap_type.id),
         ])
         self.assertFalse(output, "0.3h deficit < 0.5h employee_tolerance → no output")
@@ -1789,50 +1789,50 @@ class TestTimeRulePipeline(TransactionCase):
             'timing_start': 12.0,
             'timing_stop': 13.0,
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         # 8:00-20:00: lunch [12:00-13:00] = 1h excess cut from the middle
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 20),
         })
 
         # Output: 1h lunch window [12:00-13:00]
-        output_atts = att.related_leave_ids
-        self.assertEqual(len(output_atts), 1, "One output time off for the lunch window")
-        self.assertAlmostEqual(self._leaves_hours(output_atts), 1.0, places=5, msg="1h lunch excess")
-        self.assertEqual(output_atts.date_from, datetime(2022, 12, 12, 12))
-        self.assertEqual(output_atts.date_to, datetime(2022, 12, 12, 13))
+        output_leaves = attendance.related_leave_ids
+        self.assertEqual(len(output_leaves), 1, "One output time off for the lunch window")
+        self.assertAlmostEqual(self._leaves_hours(output_leaves), 1.0, places=5, msg="1h lunch excess")
+        self.assertEqual(output_leaves.date_from, datetime(2022, 12, 12, 12))
+        self.assertEqual(output_leaves.date_to, datetime(2022, 12, 12, 13))
 
         # The attendance is neither shrunk nor split
-        self.assertEqual(att.check_in, datetime(2022, 12, 12, 8))
-        self.assertEqual(att.check_out, datetime(2022, 12, 12, 20))
-        self.assertEqual(self.env['hr.attendance'].search_count([('employee_id', '=', self.cal_emp.id)]), 1)
+        self.assertEqual(attendance.check_in, datetime(2022, 12, 12, 8))
+        self.assertEqual(attendance.check_out, datetime(2022, 12, 12, 20))
+        self.assertEqual(self.env['hr.attendance'].search_count([('employee_id', '=', self.calendar_employee.id)]), 1)
 
     def test_source_zeroed_when_entire_attendance_is_excess(self):
         """The whole attendance is excess: one output time off over it, the attendance is unchanged."""
 
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        saturday_attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 11),   # Saturday
             'check_out': datetime(2022, 12, 10, 17),
         })
-        output = att.related_leave_ids
+        output = saturday_attendance.related_leave_ids
         self.assertEqual(output.work_entry_type_id, self.overtime_type,
                          "The output time off has the overtime type")
         self.assertEqual(output.time_rule_id, self.time_rule,
                          "The output time off is linked to the firing rule")
-        self.assertEqual((output.date_from, output.date_to), (att.check_in, att.check_out),
+        self.assertEqual((output.date_from, output.date_to), (saturday_attendance.check_in, saturday_attendance.check_out),
                          "The output covers the whole attendance")
-        self.assertAlmostEqual(att.worked_hours, 6.0, places=5, msg="The attendance is unchanged")
+        self.assertAlmostEqual(saturday_attendance.worked_hours, 6.0, places=5, msg="The attendance is unchanged")
 
     def test_multiple_timing_windows_create_separate_outputs(self):
 
         self.time_rule.active = False
         morning_type = self.env['hr.work.entry.type'].create({'name': 'Morning OT', 'code': 'MOROT2', 'requires_allocation': False, 'count_as': 'working_time'})
         evening_type = self.env['hr.work.entry.type'].create({'name': 'Evening OT', 'code': 'EVOT2', 'requires_allocation': False, 'count_as': 'working_time'})
-        for name, t_start, t_stop, wet in [
+        for name, timing_start, timing_stop, work_entry_type in [
             ('Pre-Schedule', 0.0, 8.0, morning_type),
             ('Post-Schedule', 17.0, 24.0, evening_type),
         ]:
@@ -1840,32 +1840,32 @@ class TestTimeRulePipeline(TransactionCase):
                 'name': name,
                 'working_hours_mode': 'day',
                 'expected_hours': 0.0,
-                'timing_start': t_start,
-                'timing_stop': t_stop,
-                'work_entry_type_id': wet.id,
-                'condition_work_entry_type_ids': [self.att_type.id],
+                'timing_start': timing_start,
+                'timing_stop': timing_stop,
+                'work_entry_type_id': work_entry_type.id,
+                'condition_work_entry_type_ids': [self.attendance_type.id],
             })
         # 6:00-20:00: [6:00-8:00]=2h morning, [8:00-17:00]=9h on-schedule, [17:00-20:00]=3h evening
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
-        morning_out = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        morning_outputs = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', morning_type.id),
             ('time_rule_id', '!=', False),
         ])
-        evening_out = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        evening_outputs = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', evening_type.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(morning_out), 1)
-        self.assertEqual(len(evening_out), 1)
-        self.assertAlmostEqual(self._leaves_hours(morning_out), 2.0, places=5,
+        self.assertEqual(len(morning_outputs), 1)
+        self.assertEqual(len(evening_outputs), 1)
+        self.assertAlmostEqual(self._leaves_hours(morning_outputs), 2.0, places=5,
                                msg="2h before schedule [6:00-8:00]")
-        self.assertAlmostEqual(self._leaves_hours(evening_out), 3.0, places=5,
+        self.assertAlmostEqual(self._leaves_hours(evening_outputs), 3.0, places=5,
                                msg="3h after schedule [17:00-20:00]")
 
     def test_pure_timing_window_no_threshold(self):
@@ -1878,20 +1878,20 @@ class TestTimeRulePipeline(TransactionCase):
             'timing_start': 0.0,
             'timing_stop': 6.0,
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         # Mon 22:00 -> Tue 04:00 (6h total): Tue window [00:00-06:00] captures [00:00-04:00] = 4h
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.flex_employee.id,
             'check_in': datetime(2022, 12, 12, 22),
             'check_out': datetime(2022, 12, 13, 4),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.flex_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 1)
-        self.assertAlmostEqual(self._leaves_hours(output_atts), 4.0, places=5,
+        self.assertEqual(len(output_leaves), 1)
+        self.assertAlmostEqual(self._leaves_hours(output_leaves), 4.0, places=5,
                                msg="4h in [Tue 00:00-04:00] is excess with no threshold check")
 
     def test_deficit_compensation_deducts_from_allocation(self):
@@ -1903,7 +1903,7 @@ class TestTimeRulePipeline(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
         allocation = self.env['hr.leave.allocation'].sudo().create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'work_entry_type_id': comp_type.id,
             'number_of_days': 10.0,
             'state': 'confirm',
@@ -1920,7 +1920,7 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # Morning block only [8:00-12:00] -> gap [13:00-17:00] = 4h -> 4h * 100% / 8h_per_day = 0.5 days deducted
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
@@ -1939,7 +1939,7 @@ class TestTimeRulePipeline(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
         allocation = self.env['hr.leave.allocation'].sudo().create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'work_entry_type_id': comp_type.id,
             'number_of_days': 10.0,
             'state': 'confirm',
@@ -1953,7 +1953,7 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # 4h worked on an 8h day -> 4h deficit -> 4h / 8h_per_day = 0.5 days deducted
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
@@ -1974,33 +1974,33 @@ class TestTimeRulePipeline(TransactionCase):
             'expected_hours': 40.0,
             'work_entry_type_id': weekly_type.id,
             # include daily OT type so Mon_OT(2h) counts toward the weekly 40h total
-            'condition_work_entry_type_ids': [self.att_type.id, self.overtime_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id, self.overtime_type.id],
         })
         # Create one at a time to mirror real usage and exercise incremental rule firing.
         for day, check_out_hour in [(12, 18), (13, 16), (14, 16), (15, 16), (16, 16)]:
             self.env['hr.attendance'].create({
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, day, 8),
                 'check_out': datetime(2022, 12, day, check_out_hour),
             })
-        daily_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        daily_outputs = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('time_rule_id', '=', self.time_rule.id),
         ])
-        weekly_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        weekly_outputs = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('time_rule_id', '=', weekly_rule.id),
         ])
-        daily_total = self._leaves_hours(daily_atts)
-        weekly_total = self._leaves_hours(weekly_atts)
+        daily_total = self._leaves_hours(daily_outputs)
+        weekly_total = self._leaves_hours(weekly_outputs)
         self.assertAlmostEqual(daily_total, 2.0, places=5, msg="Mon 10h - 8h = 2h daily OT")
         self.assertAlmostEqual(weekly_total, 2.0, places=5, msg="42h - 40h = 2h weekly OT")
 
     def test_calendar_employee_cross_midnight_timezone(self):
         """Tokyo employee (UTC+9): midnight-crossing attendance attributed to Monday, 2h OT on Monday."""
-        tokyo_emp = self.env['hr.employee'].create({
+        tokyo_employee = self.env['hr.employee'].create({
             'name': 'Tokyo Cal Employee',
             'tz': 'Asia/Tokyo',
             'work_entry_source': 'attendance',
@@ -2010,14 +2010,14 @@ class TestTimeRulePipeline(TransactionCase):
             'wage': 3500,
         })
         self.env['hr.attendance'].create({
-            'employee_id': tokyo_emp.id,
+            'employee_id': tokyo_employee.id,
             'check_in': datetime(2022, 12, 11, 22, 0),  # Sun 22:00 UTC = Mon 07:00 Tokyo
             'check_out': datetime(2022, 12, 12, 8, 0),   # Mon 08:00 UTC = Mon 17:00 Tokyo
         })
-        vals = tokyo_emp.version_id.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = tokyo_employee.version_id.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         # All 10h land on Monday in Tokyo; 8h expected -> 2h OT, no Sunday entry.
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 8, self.att_type),
+            (date(2022, 12, 12), 8, self.attendance_type),
             (date(2022, 12, 12), 2, self.overtime_type),
         ])
 
@@ -2040,22 +2040,22 @@ class TestTimeRulePipeline(TransactionCase):
             'working_hours_mode': 'day',
             'expected_hours': 10.0,
             'work_entry_type_id': gap_type_b.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
             'sequence': 20,
         })
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 13),  # 5h
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 1,
+        self.assertEqual(len(output_leaves), 1,
                          "Only the lowest-sequence deficit rule should produce an output")
-        self.assertEqual(output_atts.work_entry_type_id, gap_type_a)
-        self.assertAlmostEqual(self._leaves_hours(output_atts), 3.0, places=5)
+        self.assertEqual(output_leaves.work_entry_type_id, gap_type_a)
+        self.assertAlmostEqual(self._leaves_hours(output_leaves), 3.0, places=5)
 
     def test_deficit_builds_and_clears_with_incremental_attendances(self):
         """Incremental attendance: 4h deficit -> +4h -> no deficit (output replaced), +1h -> 1h OT."""
@@ -2068,19 +2068,19 @@ class TestTimeRulePipeline(TransactionCase):
             'calendar_source': 'employee',
             'quantity_period': 'day',
             'work_entry_type_id': gap_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
         def _deficit_hours():
-            atts = self.env['hr.leave'].search([
-                ('employee_id', '=', self.cal_emp.id),
+            deficit_leaves = self.env['hr.leave'].search([
+                ('employee_id', '=', self.calendar_employee.id),
                 ('time_rule_id', '!=', False),
                 ('work_entry_type_id', '=', gap_type.id),
             ])
-            return self._leaves_hours(atts)
+            return self._leaves_hours(deficit_leaves)
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),  # 4h
         })
@@ -2088,7 +2088,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # the deficit output is replaced when the afternoon attendance is created
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 13),
             'check_out': datetime(2022, 12, 12, 17),  # +4h = 8h total
         })
@@ -2096,18 +2096,18 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="8h worked -> no deficit output created")
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 17),
             'check_out': datetime(2022, 12, 12, 18),  # +1h = 9h total
         })
         self.assertAlmostEqual(_deficit_hours(), 0.0, places=5, msg="9h worked -> no deficit, only OT")
-        ot_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        overtime_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('work_entry_type_id', '=', self.overtime_type.id),
         ])
-        ot_hours = self._leaves_hours(ot_atts)
-        self.assertAlmostEqual(ot_hours, 1.0, places=5, msg="1h excess -> 1h overtime output")
+        overtime_hours = self._leaves_hours(overtime_leaves)
+        self.assertAlmostEqual(overtime_hours, 1.0, places=5, msg="1h excess -> 1h overtime output")
 
     def test_deficit_follows_refused_and_deleted_attendances(self):
         """An 8h day worked in two 4h attendances has no deficit. Refusing or deleting the afternoon one evaluates
@@ -2121,17 +2121,17 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # Refused afternoon
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
         afternoon = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 13),
             'check_out': datetime(2022, 12, 12, 17),
         })
         deficit_domain = [
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', gap_type.id),
             ('date_from', '>=', datetime(2022, 12, 12)),
             ('date_from', '<', datetime(2022, 12, 13)),
@@ -2145,17 +2145,17 @@ class TestTimeRulePipeline(TransactionCase):
 
         # Deleted afternoon
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 13, 8),
             'check_out': datetime(2022, 12, 13, 12),
         })
         afternoon = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 13, 13),
             'check_out': datetime(2022, 12, 13, 17),
         })
         deficit_domain = [
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', gap_type.id),
             ('date_from', '>=', datetime(2022, 12, 13)),
             ('date_from', '<', datetime(2022, 12, 14)),
@@ -2170,47 +2170,47 @@ class TestTimeRulePipeline(TransactionCase):
     def test_calendar_employee_overtime_spanning_midnight(self):
         """Fri-Sat midnight crossing: Fri 8h OT + Sat 3h OT = 11h total."""
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 9, 8),    # Friday
             'check_out': datetime(2022, 12, 10, 3),   # Saturday 03:00
         })
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 9), date(2022, 12, 10))
-        ot_vals = [v for v in vals if v['work_entry_type_id'] == self.overtime_type]
-        total_ot = sum(v['duration'] for v in ot_vals)
-        self.assertAlmostEqual(total_ot, 11.0, places=5,
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 9), date(2022, 12, 10))
+        overtime_entries = [entry for entry in vals if entry['work_entry_type_id'] == self.overtime_type]
+        total_overtime = sum(entry['duration'] for entry in overtime_entries)
+        self.assertAlmostEqual(total_overtime, 11.0, places=5,
                                msg="8h Fri OT + 3h Sat OT = 11h total")
 
     def test_midnight_crossing_with_same_day_followup(self):
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 12, 22, 0),   # Monday
                 'check_out': datetime(2022, 12, 13, 10, 0),   # Tuesday
             },
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, 13, 14, 0),
                 'check_out': datetime(2022, 12, 13, 18, 0),
             },
         ])
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 13))
-        monday_ot = [v for v in vals if v['date'] == date(2022, 12, 12) and v['work_entry_type_id'] == self.overtime_type]
-        self.assertFalse(monday_ot, "2h worked on Mon (below 8h schedule) must not produce overtime")
-        tuesday_ot = [v for v in vals if v['date'] == date(2022, 12, 13) and v['work_entry_type_id'] == self.overtime_type]
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 13))
+        monday_overtime = [entry for entry in vals if entry['date'] == date(2022, 12, 12) and entry['work_entry_type_id'] == self.overtime_type]
+        self.assertFalse(monday_overtime, "2h worked on Mon (below 8h schedule) must not produce overtime")
+        tuesday_overtime = [entry for entry in vals if entry['date'] == date(2022, 12, 13) and entry['work_entry_type_id'] == self.overtime_type]
         self.assertAlmostEqual(
-            sum(v['duration'] for v in tuesday_ot), 6.0, places=5,
+            sum(entry['duration'] for entry in tuesday_overtime), 6.0, places=5,
             msg="midnight-10:00 (10h) + 14:00-18:00 (4h) - 8h schedule = 6h OT on Tue",
         )
 
     def test_total_overtime_reflects_output_attendances(self):
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 11),   # Saturday
             'check_out': datetime(2022, 12, 10, 17),   # 6h, no schedule -> 6h OT
         })
-        self.cal_emp.invalidate_recordset(['total_overtime'])
-        self.assertAlmostEqual(self.cal_emp.total_overtime, 6.0, places=5,
+        self.calendar_employee.invalidate_recordset(['total_overtime'])
+        self.assertAlmostEqual(self.calendar_employee.total_overtime, 6.0, places=5,
                                msg="6h on Saturday -> 6h OT output -> total_overtime=6")
 
     @unittest.skip("cross-trigger (absence leave validated -> time rule re-evaluate) not yet implemented")
@@ -2222,37 +2222,37 @@ class TestTimeRulePipeline(TransactionCase):
         """Jan: 11h Fri + 16h Sat = 27h worked, 3h+16h = 19h OT; Feb attendance outside window excluded."""
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2021, 1, 1, 8),
                 'check_out': datetime(2021, 1, 1, 12),
             },
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2021, 1, 1, 13),
                 'check_out': datetime(2021, 1, 1, 20),
             },
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2021, 1, 2, 4),
                 'check_out': datetime(2021, 1, 2, 20),
             },
             {
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2021, 2, 2, 8),
                 'check_out': datetime(2021, 2, 2, 13),   # outside Jan window
             },
         ])
-        data = self.cal_emp.get_attendance_data_by_employee(
+        data = self.calendar_employee.get_attendance_data_by_employee(
             datetime(2021, 1, 1, 0, 0), datetime(2021, 1, 31, 23, 59),
         )
-        emp_data = data[self.cal_emp.id]
-        self.assertAlmostEqual(emp_data['worked_hours'], 27.0, places=5,
+        employee_data = data[self.calendar_employee.id]
+        self.assertAlmostEqual(employee_data['worked_hours'], 27.0, places=5,
                                msg="11h + 16h from Jan attendances")
-        self.assertAlmostEqual(emp_data['overtime_hours'], 19.0, places=5,
+        self.assertAlmostEqual(employee_data['overtime_hours'], 19.0, places=5,
                                msg="3h (Fri excess) + 16h (Sat, no schedule) = 19h OT")
 
     def _make_working_time_leave(self, date_from, date_to):
-        wt_type = self.env['hr.work.entry.type'].create({
+        working_time_type = self.env['hr.work.entry.type'].create({
             'name': 'Training Day', 'code': f'TRAIN{date_from.day}', 'requires_allocation': False,
             'count_as': 'working_time',
             'request_unit': 'hour',
@@ -2263,40 +2263,40 @@ class TestTimeRulePipeline(TransactionCase):
             leave_skip_date_from_to_computation=True,
             leave_skip_state_check=True,
         ).sudo().create({
-            'employee_id': self.cal_emp.id,
-            'work_entry_type_id': wt_type.id,
+            'employee_id': self.calendar_employee.id,
+            'work_entry_type_id': working_time_type.id,
             'date_from': date_from,
             'date_to': date_to,
             'request_date_from': date_from.date(),
             'request_date_to': date_to.date(),
             'state': 'validate',
         })
-        return leave, wt_type
+        return leave, working_time_type
 
     def test_working_time_leave_before_attendance_overlapping(self):
-        _, wt_type = self._make_working_time_leave(
+        _, working_time_type = self._make_working_time_leave(
             datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 17),
         )
 
         # must not raise despite overlapping working_time leave already existing.
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),  # 14h
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        ot_duration = self._leaves_hours(output_atts)
-        self.assertAlmostEqual(ot_duration, 6.0, places=5,
+        overtime_duration = self._leaves_hours(output_leaves)
+        self.assertAlmostEqual(overtime_duration, 6.0, places=5,
                                msg="working_time leave does not reduce the time rule's expected hours")
 
-        vals = self.cal_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.calendar_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
 
         # the working time leave replaces the schedule and wins over the 14:00-17:00 of the OT output
         self._check_work_entries(vals, [
-            (date(2022, 12, 12), 9, wt_type),
+            (date(2022, 12, 12), 9, working_time_type),
             (date(2022, 12, 12), 3, self.overtime_type),
         ])
 
@@ -2304,13 +2304,13 @@ class TestTimeRulePipeline(TransactionCase):
         """Sum of output time off hours whose date_from falls on `day` (datetime.date)."""
         day_start = datetime.combine(day, datetime.min.time())
         day_end = day_start + timedelta(days=1)
-        atts = self.env['hr.leave'].search([
+        output_leaves = self.env['hr.leave'].search([
             ('employee_id', '=', employee.id),
             ('time_rule_id', '!=', False),
             ('date_from', '>=', day_start),
             ('date_from', '<', day_end),
         ])
-        return self._leaves_hours(atts)
+        return self._leaves_hours(output_leaves)
 
     def test_public_holiday_create_clears_overtime(self):
         """Adding a PH after OT exists re-evaluates the day: the rule excludes PHs, so the OT output is removed."""
@@ -2319,19 +2319,19 @@ class TestTimeRulePipeline(TransactionCase):
             'name': 'Public Holiday', 'code': 'PHCLEAR', 'count_as': 'absence',
         })
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 6.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 12)), 6.0, places=5,
             msg="6h OT before PH is added",
         )
         self._make_public_holiday(
             datetime(2022, 12, 12, 0, 0, 0), datetime(2022, 12, 12, 23, 59, 59), public_type,
         )
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 0.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 12)), 0.0, places=5,
             msg="OT output removed after PH added",
         )
 
@@ -2341,21 +2341,21 @@ class TestTimeRulePipeline(TransactionCase):
         public_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday', 'code': 'PHRESTORE', 'count_as': 'absence',
         })
-        ph = self._make_public_holiday(
+        public_holiday = self._make_public_holiday(
             datetime(2022, 12, 12, 0, 0, 0), datetime(2022, 12, 12, 23, 59, 59), public_type,
         )
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 0.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 12)), 0.0, places=5,
             msg="No OT while PH active and rule excludes PHs",
         )
-        ph.unlink()
+        public_holiday.unlink()
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 6.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 12)), 6.0, places=5,
             msg="6h OT restored after PH deleted",
         )
 
@@ -2367,41 +2367,41 @@ class TestTimeRulePipeline(TransactionCase):
         })
         for day in (12, 13):
             self.env['hr.attendance'].create({
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'check_in': datetime(2022, 12, day, 6),
                 'check_out': datetime(2022, 12, day, 20),
             })
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 6.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 12)), 6.0, places=5,
             msg="Mon: 6h OT before PH",
         )
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 13)), 6.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 13)), 6.0, places=5,
             msg="Tue: 6h OT before PH",
         )
 
-        ph = self._make_public_holiday(
+        public_holiday = self._make_public_holiday(
             datetime(2022, 12, 12, 0, 0, 0), datetime(2022, 12, 12, 23, 59, 59), public_type,
         )
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 0.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 12)), 0.0, places=5,
             msg="Mon OT removed by the PH",
         )
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 13)), 6.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 13)), 6.0, places=5,
             msg="Tue OT unaffected by Mon PH",
         )
 
-        ph.write({
+        public_holiday.write({
             'date_from': datetime(2022, 12, 13, 0, 0, 0),
             'date_to': datetime(2022, 12, 13, 23, 59, 59),
         })
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 12)), 6.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 12)), 6.0, places=5,
             msg="Mon OT restored after PH moved to Tue",
         )
         self.assertAlmostEqual(
-            self._ot_hours_on_day(self.cal_emp, date(2022, 12, 13)), 0.0, places=5,
+            self._ot_hours_on_day(self.calendar_employee, date(2022, 12, 13)), 0.0, places=5,
             msg="Tue OT removed by the PH moved there",
         )
 
@@ -2412,26 +2412,26 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # Monday 2022-12-12: employee works 14h -> 6h overtime output leave created
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 6),
             'check_out': datetime(2022, 12, 12, 20),
         })
         output_before = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertEqual(len(output_before), 1,
                          "Overtime output time off should exist before PH update")
 
         # Create a public holiday on that same day, then update it
-        ph = self._make_public_holiday(
+        public_holiday = self._make_public_holiday(
             datetime(2022, 12, 12, 0, 0, 0), datetime(2022, 12, 12, 23, 59, 59), public_type,
         )
-        ph.write({'name': 'Updated Holiday'})   # this must not raise
+        public_holiday.write({'name': 'Updated Holiday'})   # this must not raise
 
     def test_multiple_attendances_overtime_spanning_utc_day(self):
         """Brussels employee: two back-to-back Sat attendances -> 10h Sat OT + 2h Sun OT."""
-        emp = self.env['hr.employee'].create({
+        brussels_employee = self.env['hr.employee'].create({
             'name': 'Brussels Overtime Employee',
             'tz': 'Europe/Brussels',
             'work_entry_source': 'attendance',
@@ -2441,58 +2441,58 @@ class TestTimeRulePipeline(TransactionCase):
             'wage': 3000,
         })
         self.env['hr.attendance'].create([{
-            'employee_id': emp.id,
+            'employee_id': brussels_employee.id,
             'check_in': datetime(2026, 4, 11, 12, 0, 0),
             'check_out': datetime(2026, 4, 11, 18, 0, 0),
         }, {
-            'employee_id': emp.id,
+            'employee_id': brussels_employee.id,
             'check_in': datetime(2026, 4, 11, 18, 0, 0),
             'check_out': datetime(2026, 4, 12, 0, 0, 0),
         }])
 
-        vals = emp.version_id.generate_work_entries(date(2026, 4, 11), date(2026, 4, 12))
-        vals = [v for v in vals if v['duration'] > 0]
+        vals = brussels_employee.version_id.generate_work_entries(date(2026, 4, 11), date(2026, 4, 12))
+        vals = [entry for entry in vals if entry['duration'] > 0]
 
-        sat_total = sum(v['duration'] for v in vals if v['date'] == date(2026, 4, 11))
-        sun_total = sum(v['duration'] for v in vals if v['date'] == date(2026, 4, 12))
+        saturday_total = sum(entry['duration'] for entry in vals if entry['date'] == date(2026, 4, 11))
+        sunday_total = sum(entry['duration'] for entry in vals if entry['date'] == date(2026, 4, 12))
 
-        self.assertAlmostEqual(sat_total, 10.0, places=5,
+        self.assertAlmostEqual(saturday_total, 10.0, places=5,
             msg="Saturday Brussels: att0 6h + att1 Sat portion 4h = 10h overtime (0h schedule)")
-        self.assertAlmostEqual(sun_total, 2.0, places=5,
+        self.assertAlmostEqual(sunday_total, 2.0, places=5,
             msg="Sunday Brussels: att1 Sun portion 00:00-02:00 Brussels = 2h overtime (0h schedule)")
 
         # check the output time off
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', brussels_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertTrue(
-            all(a.work_entry_type_id == self.overtime_type for a in output_atts),
+            all(output.work_entry_type_id == self.overtime_type for output in output_leaves),
             "All output time off must be of the overtime type",
         )
-        total_ot = self._leaves_hours(output_atts)
-        self.assertAlmostEqual(total_ot, 12.0, places=5,
+        total_overtime = self._leaves_hours(output_leaves)
+        self.assertAlmostEqual(total_overtime, 12.0, places=5,
             msg="Total output time off hours: 10h Sat + 2h Sun = 12h")
 
         # Saturday Brussels = [2026-04-10 22:00 UTC, 2026-04-11 22:00 UTC)
-        sat_atts = output_atts.filtered(
-            lambda a: datetime(2026, 4, 10, 22) <= a.date_from < datetime(2026, 4, 11, 22)
+        saturday_outputs = output_leaves.filtered(
+            lambda output: datetime(2026, 4, 10, 22) <= output.date_from < datetime(2026, 4, 11, 22)
         )
-        sat_ot = self._leaves_hours(sat_atts)
-        self.assertAlmostEqual(sat_ot, 10.0, places=5,
+        saturday_overtime = self._leaves_hours(saturday_outputs)
+        self.assertAlmostEqual(saturday_overtime, 10.0, places=5,
             msg="Output time off attributed to Saturday Brussels must total 10h")
 
         # Sunday Brussels = [2026-04-11 22:00 UTC, 2026-04-12 22:00 UTC)
-        sun_atts = output_atts.filtered(
-            lambda a: datetime(2026, 4, 11, 22) <= a.date_from < datetime(2026, 4, 12, 22)
+        sunday_outputs = output_leaves.filtered(
+            lambda output: datetime(2026, 4, 11, 22) <= output.date_from < datetime(2026, 4, 12, 22)
         )
-        sun_ot = self._leaves_hours(sun_atts)
-        self.assertAlmostEqual(sun_ot, 2.0, places=5,
+        sunday_overtime = self._leaves_hours(sunday_outputs)
+        self.assertAlmostEqual(sunday_overtime, 2.0, places=5,
             msg="Output time off attributed to Sunday Brussels must total 2h")
 
         # the Sunday Brussels output must end at exactly UTC midnight
         self.assertTrue(
-            any(a.date_to == datetime(2026, 4, 12, 0, 0, 0) for a in sun_atts),
+            any(output.date_to == datetime(2026, 4, 12, 0, 0, 0) for output in sunday_outputs),
             "The Sunday Brussels output time off must end at 00:00 UTC Apr 12",
         )
 
@@ -2508,32 +2508,32 @@ class TestTimeRulePipeline(TransactionCase):
         self.env['resource.calendar.leaves'].create({
             'name': 'Time Off',
             'calendar_id': self.calendar.id,
-            'resource_id': self.cal_emp.resource_id.id,
+            'resource_id': self.calendar_employee.resource_id.id,
             'date_from': datetime(2024, 1, 1, 15, 0),
             'date_to': datetime(2024, 1, 1, 17, 0),
         })
 
         attendance = Attendance.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2024, 1, 1, 8, 0),
         })
 
         with freeze_time('2024-01-01 17:06:00'):
             Attendance._cron_auto_check_out()
 
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('date_from', '>=', datetime(2024, 1, 1)),
             ('date_from', '<', datetime(2024, 1, 2)),
         ])
-        self.assertFalse(output_atts, "The tolerance must not create overtime")
-        all_atts = Attendance.search([
-            ('employee_id', '=', self.cal_emp.id),
+        self.assertFalse(output_leaves, "The tolerance must not create overtime")
+        all_attendances = Attendance.search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('check_in', '>=', datetime(2024, 1, 1)),
             ('check_in', '<', datetime(2024, 1, 2)),
         ])
-        self.assertEqual(all_atts, attendance)
+        self.assertEqual(all_attendances, attendance)
         self.assertEqual(attendance.check_out, datetime(2024, 1, 1, 14, 0))
         self.assertAlmostEqual(attendance.worked_hours, 6, places=4)
         self.assertEqual(
@@ -2554,41 +2554,41 @@ class TestTimeRulePipeline(TransactionCase):
             'working_hours_mode': 'day',
             'expected_hours': 4,
             'work_entry_type_id': type2.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
             'sequence': 10,
         })
-        # seq=20 -> fires second; expected_hours=0 (has_threshold=False) -> reclassifies remaining att_type -> type1
+        # seq=20 -> fires second; expected_hours=0 (has_threshold=False) -> reclassifies remaining attendance_type -> type1
         self.env['hr.time.rule'].create({
             'name': 'Any OT',
             'working_hours_mode': 'day',
             'expected_hours': 0,
             'work_entry_type_id': type1.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
             'sequence': 20,
         })
 
         # batch create: engine evaluates both attendances together (5h combined)
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.flex_employee.id,
                 'check_in': datetime(2022, 12, 12, 8),
                 'check_out': datetime(2022, 12, 12, 11),  # 3h
             },
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.flex_employee.id,
                 'check_in': datetime(2022, 12, 12, 12),
                 'check_out': datetime(2022, 12, 12, 14),  # 2h
             },
         ])
 
         all_outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.flex_employee.id),
             ('time_rule_id', '!=', False),
             ('date_from', '>=', datetime(2022, 12, 12, 0)),
             ('date_to', '<=', datetime(2022, 12, 13, 0)),
         ])
-        type1_hours = self._leaves_hours(all_outputs.filtered(lambda a: a.work_entry_type_id == type1))
-        type2_hours = self._leaves_hours(all_outputs.filtered(lambda a: a.work_entry_type_id == type2))
+        type1_hours = self._leaves_hours(all_outputs.filtered(lambda output: output.work_entry_type_id == type1))
+        type2_hours = self._leaves_hours(all_outputs.filtered(lambda output: output.work_entry_type_id == type2))
 
         self.assertAlmostEqual(type1_hours, 4.0, places=5,
             msg="4h classified by 'Any OT' rule (hours at or below the 4h mark)")
@@ -2606,41 +2606,41 @@ class TestTimeRulePipeline(TransactionCase):
             'calendar_source': 'employee',
             'quantity_period': 'day',
             'work_entry_type_id': undertime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
-        att1 = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        first_attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),   # Mon
             'check_out': datetime(2022, 12, 12, 18),  # Mon 18:00 - 10h, 2h above threshold
         })
-        att2 = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        second_attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 22),   # Mon 22:00
             'check_out': datetime(2022, 12, 13, 6),   # Tue 06:00
         })
 
-        att1_ot = att1.related_leave_ids.filtered(
-            lambda a: a.time_rule_id == self.time_rule
+        first_attendance_overtime = first_attendance.related_leave_ids.filtered(
+            lambda output: output.time_rule_id == self.time_rule
         )
-        att2_ot = att2.related_leave_ids.filtered(
-            lambda a: a.time_rule_id == self.time_rule
+        second_attendance_overtime = second_attendance.related_leave_ids.filtered(
+            lambda output: output.time_rule_id == self.time_rule
         )
-        att2_deficit = att2.related_leave_ids.filtered(
-            lambda a: a.time_rule_id == deficit_rule
+        second_attendance_deficit = second_attendance.related_leave_ids.filtered(
+            lambda output: output.time_rule_id == deficit_rule
         )
 
         self.assertAlmostEqual(
-            self._leaves_hours(att1_ot), 2.0, places=5,
+            self._leaves_hours(first_attendance_overtime), 2.0, places=5,
             msg="att1: 10h worked, 8h threshold -> 2h OT output",
         )
         # att2's Mon portion (22:00-24:00) is the 2h excess tail (Mon ATT total = att1(8h)+att2(2h)=10h)
-        self.assertEqual(att2_ot.work_entry_type_id, self.overtime_type)
-        self.assertEqual(att2_ot.date_from, datetime(2022, 12, 12, 22), "Mon 22:00-24:00 is the 2h OT tail of att2")
-        self.assertAlmostEqual(self._leaves_hours(att2_ot), 2.0, places=3)
-        self.assertAlmostEqual(att2.worked_hours, 8.0, places=5, msg="att2 is unchanged")
+        self.assertEqual(second_attendance_overtime.work_entry_type_id, self.overtime_type)
+        self.assertEqual(second_attendance_overtime.date_from, datetime(2022, 12, 12, 22), "Mon 22:00-24:00 is the 2h OT tail of att2")
+        self.assertAlmostEqual(self._leaves_hours(second_attendance_overtime), 2.0, places=3)
+        self.assertAlmostEqual(second_attendance.worked_hours, 8.0, places=5, msg="att2 is unchanged")
         self.assertAlmostEqual(
-            self._leaves_hours(att2_deficit), 2.0, places=5,
+            self._leaves_hours(second_attendance_deficit), 2.0, places=5,
             msg="att2 Tue portion (00:00-06:00, 6h) < 8h threshold -> 2h deficit output",
         )
 
@@ -2652,45 +2652,45 @@ class TestTimeRulePipeline(TransactionCase):
             'working_hours_mode': 'day',
             'expected_hours': 9.0,
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
-        att = self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 1, 3, 8, 0, 0),
             'check_out': datetime(2022, 1, 3, 17, 0, 5),
         })
 
-        expected_ot_hours = 5 / 3600  # 0.001388..
+        expected_overtime_hours = 5 / 3600  # 0.001388..
 
         # pipeline output: the attendance is unchanged; the OT time off holds the 5-second tail
-        ot_atts = att.related_leave_ids.filtered(
-            lambda a: a.work_entry_type_id == self.overtime_type
+        overtime_leaves = attendance.related_leave_ids.filtered(
+            lambda output: output.work_entry_type_id == self.overtime_type
         )
         self.assertAlmostEqual(
-            self._leaves_hours(ot_atts), expected_ot_hours, places=5,
+            self._leaves_hours(overtime_leaves), expected_overtime_hours, places=5,
             msg="5-second OT must survive the pipeline without being rounded to zero",
         )
 
         # payslip path: generate_work_entries must also carry the 5-second OT entry
-        vals = self.cal_version.generate_work_entries(date(2022, 1, 3), date(2022, 1, 3))
-        ot_total = sum(v['duration'] for v in vals if v['work_entry_type_id'] == self.overtime_type)
+        vals = self.calendar_version.generate_work_entries(date(2022, 1, 3), date(2022, 1, 3))
+        overtime_total = sum(entry['duration'] for entry in vals if entry['work_entry_type_id'] == self.overtime_type)
         self.assertAlmostEqual(
-            ot_total, expected_ot_hours, places=5,
+            overtime_total, expected_overtime_hours, places=5,
             msg="generate_work_entries must not truncate 5-second OT to zero",
         )
         # sanity: the schedule work entries must carry exactly 8 h (the OT replaces the 5 seconds after 17:00 only)
-        att_total = sum(v['duration'] for v in vals if v['work_entry_type_id'].code == self.att_type.code)
-        self.assertAlmostEqual(att_total, 8.0, places=5)
+        attendance_total = sum(entry['duration'] for entry in vals if entry['work_entry_type_id'].code == self.attendance_type.code)
+        self.assertAlmostEqual(attendance_total, 8.0, places=5)
 
     def test_multiple_overlapping_overtimes_rounding(self):
         """Brussels midnight crossing with weekday+weekend rules: Fri 2h30m28s OT + Sat 1h29m44s OT."""
         self.time_rule.active = False
 
-        weekday_ot_type = self.env['hr.work.entry.type'].create({
+        weekday_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Weekday Overtime', 'code': 'WDOTR', 'requires_allocation': False,
         })
-        weekend_ot_type = self.env['hr.work.entry.type'].create({
+        weekend_overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Weekend Overtime', 'code': 'WEOTR', 'requires_allocation': False,
         })
         self.env['hr.time.rule'].create({
@@ -2699,8 +2699,8 @@ class TestTimeRulePipeline(TransactionCase):
             'quantity_period': 'day',
             'apply_saturday': False,
             'apply_sunday': False,
-            'work_entry_type_id': weekday_ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': weekday_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         self.env['hr.time.rule'].create({
             'name': 'Weekend Rule',
@@ -2711,11 +2711,11 @@ class TestTimeRulePipeline(TransactionCase):
             'apply_wednesday': False,
             'apply_thursday': False,
             'apply_friday': False,
-            'work_entry_type_id': weekend_ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': weekend_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
 
-        emp = self.env['hr.employee'].create({
+        brussels_employee = self.env['hr.employee'].create({
             'name': 'Brussels Employee',
             'tz': 'Europe/Brussels',
             'work_entry_source': 'attendance',
@@ -2724,24 +2724,24 @@ class TestTimeRulePipeline(TransactionCase):
             'contract_date_start': '2026-01-01',
             'wage': 3500,
         })
-        att = self.env['hr.attendance'].create({
-            'employee_id': emp.id,
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': brussels_employee.id,
             'check_in': datetime(2026, 1, 23, 12, 29, 32),
             'check_out': datetime(2026, 1, 24, 0, 29, 44),
         })
 
-        weekday_ot = att.related_leave_ids.filtered(
-            lambda a: a.work_entry_type_id == weekday_ot_type
+        weekday_overtime = attendance.related_leave_ids.filtered(
+            lambda output: output.work_entry_type_id == weekday_overtime_type
         )
-        weekend_ot = att.related_leave_ids.filtered(
-            lambda a: a.work_entry_type_id == weekend_ot_type
+        weekend_overtime = attendance.related_leave_ids.filtered(
+            lambda output: output.work_entry_type_id == weekend_overtime_type
         )
         self.assertAlmostEqual(
-            self._leaves_hours(weekday_ot), 9028 / 3600, places=4,
+            self._leaves_hours(weekday_overtime), 9028 / 3600, places=4,
             msg="2h 30m 28s weekday OT on Friday (Brussels)",
         )
         self.assertAlmostEqual(
-            self._leaves_hours(weekend_ot), 5384 / 3600, places=4,
+            self._leaves_hours(weekend_overtime), 5384 / 3600, places=4,
             msg="1h 29m 44s weekend OT on Saturday (Brussels)",
         )
 
@@ -2761,13 +2761,13 @@ class TestTimeRulePipeline(TransactionCase):
 
         def _alloc():
             return self.env['hr.leave.allocation'].sudo().search([
-                ('employee_id', '=', self.cal_emp.id),
+                ('employee_id', '=', self.calendar_employee.id),
                 ('work_entry_type_id', '=', comp_type.id),
             ])
 
         # att_a: 2h Saturday, no scheduled hours -> all excess → 2h / 8h = 0.25d
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 10),   # Saturday
             'check_out': datetime(2022, 12, 10, 12),   # 2h
         })
@@ -2778,7 +2778,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # att_b: 4h same Saturday → pipeline re-runs with both -> combined 6h excess
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 10, 12),
             'check_out': datetime(2022, 12, 10, 16),   # 4h
         })
@@ -2823,19 +2823,19 @@ class TestTimeRulePipeline(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
         self._make_deficit_alloc_rule(gap_type, comp_type)
-        alloc = self._make_validated_allocation(self.cal_emp, comp_type, 0.3)
+        alloc = self._make_validated_allocation(self.calendar_employee, comp_type, 0.3)
 
         # work morning only (4h) on 8h day → 4h deficit → needs 0.5d, only 0.3d available
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertTrue(output_atts,
+        self.assertTrue(output_leaves,
                         "Deficit always proceeds: output attendance created")
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, -0.2, places=5,
@@ -2858,22 +2858,22 @@ class TestTimeRulePipeline(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
         self._make_deficit_alloc_rule(gap_type, comp_type)
-        alloc = self._make_validated_allocation(self.cal_emp, comp_type, 1.0)
+        alloc = self._make_validated_allocation(self.calendar_employee, comp_type, 1.0)
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertEqual(len(output_atts), 1,
+        self.assertEqual(len(output_leaves), 1,
                          "Deficit within allocation: output attendance must be created")
-        self.assertAlmostEqual(self._leaves_hours(output_atts), 4.0, places=5,
+        self.assertAlmostEqual(self._leaves_hours(output_leaves), 4.0, places=5,
                                msg="Output covers the full 4h unworked afternoon slot")
-        self.assertEqual(output_atts.work_entry_type_id, gap_type)
+        self.assertEqual(output_leaves.work_entry_type_id, gap_type)
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, 0.5, places=5,
                                msg="1.0d - (4h * 100% / 8h_per_day) = 0.5d remaining")
@@ -2891,18 +2891,18 @@ class TestTimeRulePipeline(TransactionCase):
         self._make_deficit_alloc_rule(gap_type, comp_type)
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
-        output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+        output_leaves = self.env['hr.leave'].search([
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
-        self.assertTrue(output_atts,
+        self.assertTrue(output_leaves,
                         "Deficit always proceeds: output attendance created")
         alloc = self.env['hr.leave.allocation'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
             ('state', '=', 'validate'),
         ])
@@ -2931,19 +2931,19 @@ class TestTimeRulePipeline(TransactionCase):
         self._make_deficit_alloc_rule(gap_type, comp_type)
 
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
         output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
             ('work_entry_type_id', '=', gap_type.id),
         ])
         self.assertTrue(output_atts,
                         "deficit output must be created even without prior allocation")
         alloc = self.env['hr.leave.allocation'].sudo().search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('work_entry_type_id', '=', comp_type.id),
         ])
         self.assertEqual(len(alloc), 1, "a new negative allocation should be auto-created")
@@ -2979,7 +2979,7 @@ class TestTimeRulePipeline(TransactionCase):
             'quantity_period': 'day',
             'threshold_operator': 'less_than',
             'work_entry_type_id': gap_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
             'allocation_type_id': comp_type.id,
             'leave_compensation_rate': 1.0,
         })
@@ -2989,12 +2989,12 @@ class TestTimeRulePipeline(TransactionCase):
             'quantity_period': 'day',
             'threshold_operator': 'exceed',
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
             'allocation_type_id': comp_type.id,
             'leave_compensation_rate': 1.0,
         })
         alloc = self.env['hr.leave.allocation'].sudo().with_context(skip_time_rules=True).create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'work_entry_type_id': comp_type.id,
             'number_of_days': 0.25,
             'date_from': '2022-01-01',
@@ -3007,7 +3007,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 1: 4h work -> 4h deficit -> 0.5d deducted
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
@@ -3017,7 +3017,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 2: 14h work -> 6h excess -> 0.75d credited
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 13, 6),
             'check_out': datetime(2022, 12, 13, 20),
         })
@@ -3027,7 +3027,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 3: 4h work -> 4h deficit -> 0.5d deducted
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 14, 8),
             'check_out': datetime(2022, 12, 14, 12),
         })
@@ -3037,7 +3037,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 4: 1h work -> 7h deficit -> 0.875d deducted (within cap)
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 15, 8),
             'check_out': datetime(2022, 12, 15, 9),
         })
@@ -3047,7 +3047,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 5: 7h work -> 1h deficit -> 0.125d deducted
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 16, 8),
             'check_out': datetime(2022, 12, 16, 15),
         })
@@ -3057,7 +3057,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 6: 7h work -> 1h deficit -> 0.125d deducted (no cap in pipeline)
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 19, 8),
             'check_out': datetime(2022, 12, 19, 15),
         })
@@ -3067,7 +3067,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 7: 10h work -> 2h excess -> 0.25d credited
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 20, 7),
             'check_out': datetime(2022, 12, 20, 17),
         })
@@ -3101,7 +3101,7 @@ class TestTimeRulePipeline(TransactionCase):
             'quantity_period': 'day',
             'threshold_operator': 'less_than',
             'work_entry_type_id': gap_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
             'allocation_type_id': comp_type.id,
             'leave_compensation_rate': 1.0,
         })
@@ -3111,7 +3111,7 @@ class TestTimeRulePipeline(TransactionCase):
             'quantity_period': 'day',
             'threshold_operator': 'exceed',
             'work_entry_type_id': self.overtime_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'condition_work_entry_type_ids': [self.attendance_type.id],
             'allocation_type_id': comp_type.id,
             'leave_compensation_rate': 1.0,
         })
@@ -3121,7 +3121,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         def _comp_alloc():
             return Alloc.with_context(active_test=False).search([
-                ('employee_id', '=', self.cal_emp.id),
+                ('employee_id', '=', self.calendar_employee.id),
                 ('work_entry_type_id', '=', comp_type.id),
                 ('state', '=', 'validate'),
             ])
@@ -3130,7 +3130,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 1
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 9),
         })
@@ -3144,7 +3144,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 2
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 13, 6),
             'check_out': datetime(2022, 12, 13, 19),
         })
@@ -3154,7 +3154,7 @@ class TestTimeRulePipeline(TransactionCase):
 
         # day 3
         Att.create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 14, 6),
             'check_out': datetime(2022, 12, 14, 19),
         })
@@ -3169,7 +3169,7 @@ class TestTimeRulePipeline(TransactionCase):
             leave_skip_state_check=True,
             skip_time_rules=True,
         ).sudo().create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'work_entry_type_id': comp_type.id,
             'date_from': datetime(2022, 12, 15, 8),
             'date_to': datetime(2022, 12, 15, 11),
@@ -3196,7 +3196,7 @@ class TestTimeRulePipeline(TransactionCase):
             'unit_of_measure': 'day',
         })
         self._make_deficit_alloc_rule(gap_type, comp_type)
-        alloc = self._make_validated_allocation(self.cal_emp, comp_type, 1.0)
+        alloc = self._make_validated_allocation(self.calendar_employee, comp_type, 1.0)
         alloc.date_from = date(2022, 1, 1)
 
         # employee takes a full-day leave consuming 1.0 day from the allocation
@@ -3206,7 +3206,7 @@ class TestTimeRulePipeline(TransactionCase):
             skip_time_rules=True,
             skip_allocation_check=True,
         ).sudo().create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'work_entry_type_id': comp_type.id,
             'request_date_from': date(2022, 12, 5),
             'request_date_to': date(2022, 12, 5),
@@ -3215,12 +3215,12 @@ class TestTimeRulePipeline(TransactionCase):
 
         # 4h worked on 8h day -> 4h deficit -> needs 0.5d, 0.0d available -> pushed negative
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
         output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertTrue(output_atts,
@@ -3243,7 +3243,7 @@ class TestTimeRulePipeline(TransactionCase):
         self._make_deficit_alloc_rule(gap_type, comp_type)
 
         # expired allocation: 5 days, fully consumed by old leaves
-        expired_alloc = self._make_validated_allocation(self.cal_emp, comp_type, 5.0)
+        expired_alloc = self._make_validated_allocation(self.calendar_employee, comp_type, 5.0)
         expired_alloc.write({'date_from': date(2022, 1, 1), 'date_to': date(2022, 6, 30)})
         for day in range(5):
             self.env['hr.leave'].with_context(
@@ -3251,7 +3251,7 @@ class TestTimeRulePipeline(TransactionCase):
                 skip_time_rules=True,
                 skip_allocation_check=True,
             ).sudo().create({
-                'employee_id': self.cal_emp.id,
+                'employee_id': self.calendar_employee.id,
                 'work_entry_type_id': comp_type.id,
                 'request_date_from': date(2022, 3, 7 + day),
                 'request_date_to': date(2022, 3, 7 + day),
@@ -3259,17 +3259,17 @@ class TestTimeRulePipeline(TransactionCase):
             })
 
         # current allocation: 1 day, open-ended, fully available
-        current_alloc = self._make_validated_allocation(self.cal_emp, comp_type, 1.0)
+        current_alloc = self._make_validated_allocation(self.calendar_employee, comp_type, 1.0)
         current_alloc.date_from = date(2022, 7, 1)
 
         # 4h worked on 8h day -> 0.5d deficit, current allocation has 1.0d
         self.env['hr.attendance'].create({
-            'employee_id': self.cal_emp.id,
+            'employee_id': self.calendar_employee.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
         output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.cal_emp.id),
+            ('employee_id', '=', self.calendar_employee.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertTrue(output_atts,
@@ -3298,27 +3298,27 @@ class TestTimeRuleCronBehavior(TransactionCase):
         cls.calendar = cls.env['resource.calendar'].create({
             'name': '40h/week (cron tests)',
             'attendance_ids': [
-                (0, 0, {'dayofweek': wd, 'hour_from': h, 'hour_to': h + 4})
-                for wd in ['0', '1', '2', '3', '4']
-                for h in [8, 13]
+                (0, 0, {'dayofweek': weekday, 'hour_from': start_hour, 'hour_to': start_hour + 4})
+                for weekday in ['0', '1', '2', '3', '4']
+                for start_hour in [8, 13]
             ],
         })
         cls.env.company.resource_calendar_id = cls.calendar
         # the time rules see the attendances as Work
-        cls.att_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
+        cls.attendance_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
 
         cls.env['hr.time.rule'].search([]).write({'active': False})
 
-        cls.day_ot_type = cls.env['hr.work.entry.type'].create({
+        cls.day_overtime_type = cls.env['hr.work.entry.type'].create({
             'name': 'Daily OT (cron)', 'code': 'CRNDAYOT', 'requires_allocation': False,
             'request_unit': 'hour',
         })
-        cls.week_ot_type = cls.env['hr.work.entry.type'].create({
+        cls.week_overtime_type = cls.env['hr.work.entry.type'].create({
             'name': 'Weekly OT (cron)', 'code': 'CRNWKOT', 'requires_allocation': False,
             'request_unit': 'hour',
         })
 
-        cls.emp = cls.env['hr.employee'].create({
+        cls.employee = cls.env['hr.employee'].create({
             'name': 'Cron Test Employee',
             'tz': 'UTC',
             'work_entry_source': 'attendance',
@@ -3327,10 +3327,10 @@ class TestTimeRuleCronBehavior(TransactionCase):
             'wage': 3500,
         })
 
-    def _outputs_for(self, att_id, ot_type=None):
-        all_outputs = self.env['hr.attendance'].browse(att_id).related_leave_ids
-        if ot_type:
-            all_outputs = all_outputs.filtered(lambda a: a.work_entry_type_id == ot_type)
+    def _outputs_for(self, attendance_id, overtime_type=None):
+        all_outputs = self.env['hr.attendance'].browse(attendance_id).related_leave_ids
+        if overtime_type:
+            all_outputs = all_outputs.filtered(lambda output: output.work_entry_type_id == overtime_type)
         return all_outputs
 
     def _hours(self, outputs):
@@ -3342,23 +3342,23 @@ class TestTimeRuleCronBehavior(TransactionCase):
             'name': 'All hours -> daily OT',
             'working_hours_mode': 'day',
             'expected_hours': 0,
-            'work_entry_type_id': self.day_ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': self.day_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         try:
             with freeze_time('2022-12-12'):
-                att = self.env['hr.attendance'].create({
-                    'employee_id': self.emp.id,
+                attendance = self.env['hr.attendance'].create({
+                    'employee_id': self.employee.id,
                     'check_in': datetime(2022, 12, 12, 8),
                     'check_out': datetime(2022, 12, 12, 14),  # 6h
                 })
 
-                self.assertFalse(self._outputs_for(att.id), "today's attendance is deferred to the cron")
+                self.assertFalse(self._outputs_for(attendance.id), "today's attendance is deferred to the cron")
 
             with freeze_time('2022-12-13'):
                 self.env['hr.attendance']._cron_process_day_time_rules()
 
-                outputs = self._outputs_for(att.id)
+                outputs = self._outputs_for(attendance.id)
                 self.assertTrue(outputs, "overtime output should be created by the day cron")
                 self.assertAlmostEqual(
                     self._hours(outputs), 6.0, places=5,
@@ -3372,41 +3372,41 @@ class TestTimeRuleCronBehavior(TransactionCase):
             'name': 'Daily > 4h',
             'working_hours_mode': 'day',
             'expected_hours': 4,
-            'work_entry_type_id': self.day_ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': self.day_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         week_rule = self.env['hr.time.rule'].create({
             'name': 'Weekly > 5h',
             'working_hours_mode': 'week',
             'expected_hours': 5,
-            'work_entry_type_id': self.week_ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id, self.day_ot_type.id],
+            'work_entry_type_id': self.week_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id, self.day_overtime_type.id],
         })
         try:
             with freeze_time('2022-12-12'):
-                att = self.env['hr.attendance'].create({
-                    'employee_id': self.emp.id,
+                attendance = self.env['hr.attendance'].create({
+                    'employee_id': self.employee.id,
                     'check_in': datetime(2022, 12, 12, 8),
                     'check_out': datetime(2022, 12, 12, 14),  # 6h
                 })
-                self.assertFalse(self._outputs_for(att.id), "today's attendance is deferred to the cron")
+                self.assertFalse(self._outputs_for(attendance.id), "today's attendance is deferred to the cron")
 
             with freeze_time('2022-12-13'):
                 self.env['hr.attendance']._cron_process_day_time_rules()
-                day_h = self._hours(self._outputs_for(att.id, self.day_ot_type))
-                week_h = self._hours(self._outputs_for(att.id, self.week_ot_type))
-                self.assertAlmostEqual(day_h, 2.0, places=5, msg="2h daily OT created by the day cron")
-                self.assertAlmostEqual(week_h, 0.0, places=5, msg="week rules wait for the cron")
+                day_hours = self._hours(self._outputs_for(attendance.id, self.day_overtime_type))
+                week_hours = self._hours(self._outputs_for(attendance.id, self.week_overtime_type))
+                self.assertAlmostEqual(day_hours, 2.0, places=5, msg="2h daily OT created by the day cron")
+                self.assertAlmostEqual(week_hours, 0.0, places=5, msg="week rules wait for the cron")
 
             with freeze_time('2022-12-19'):
                 # Mon 2022-12-19: week cron processes Mon 12 - Sun 18.
                 self.env['hr.attendance']._cron_process_week_time_rules()
 
-            day_h = self._hours(self._outputs_for(att.id, self.day_ot_type))
-            week_h = self._hours(self._outputs_for(att.id, self.week_ot_type))
-            self.assertAlmostEqual(day_h, 1.0, places=5,
+            day_hours = self._hours(self._outputs_for(attendance.id, self.day_overtime_type))
+            week_hours = self._hours(self._outputs_for(attendance.id, self.week_overtime_type))
+            self.assertAlmostEqual(day_hours, 1.0, places=5,
                 msg="Day OT cut by weekly rule (last 1 hour is converted into weekly overtime)")
-            self.assertAlmostEqual(week_h, 1.0, places=5,
+            self.assertAlmostEqual(week_hours, 1.0, places=5,
                 msg="1h weekly OT by week cron (6h - 5h threshold)")
         finally:
             day_rule.write({'active': False})
@@ -3417,17 +3417,17 @@ class TestTimeRuleCronBehavior(TransactionCase):
             'name': 'All hours -> daily OT (retro)',
             'working_hours_mode': 'day',
             'expected_hours': 0,
-            'work_entry_type_id': self.day_ot_type.id,
-            'condition_work_entry_type_ids': [self.att_type.id],
+            'work_entry_type_id': self.day_overtime_type.id,
+            'condition_work_entry_type_ids': [self.attendance_type.id],
         })
         try:
             # date.today() is well past 2022-12-12 -> create() triggers immediately
-            att = self.env['hr.attendance'].create({
-                'employee_id': self.emp.id,
+            attendance = self.env['hr.attendance'].create({
+                'employee_id': self.employee.id,
                 'check_in': datetime(2022, 12, 12, 8),
                 'check_out': datetime(2022, 12, 12, 14),  # 6h
             })
-            outputs = self._outputs_for(att.id)
+            outputs = self._outputs_for(attendance.id)
             self.assertTrue(outputs, "Past-date attendance should produce output immediately")
             self.assertAlmostEqual(
                 self._hours(outputs), 6.0, places=5,
@@ -3458,18 +3458,18 @@ class TestTimeRulePipelineLeaves(TransactionCase):
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.env['hr.time.rule'].search([]).write({'active': False})
 
-        cls.src_type = cls.env['hr.work.entry.type'].create({
+        cls.source_type = cls.env['hr.work.entry.type'].create({
             'name': 'Leave Src (pipeline)', 'code': 'LVSRC',
             'count_as': 'absence', 'requires_allocation': False, 'time_off_selectable': False,
             'request_unit': 'hour',
         })
-        cls.out_type = cls.env['hr.work.entry.type'].create({
+        cls.output_type = cls.env['hr.work.entry.type'].create({
             'name': 'Leave Out (pipeline)', 'code': 'LVOUT',
             'count_as': 'absence', 'requires_allocation': False, 'time_off_selectable': False,
             'request_unit': 'hour',
         })
 
-        cls.emp = cls.env['hr.employee'].create({
+        cls.employee = cls.env['hr.employee'].create({
             'name': 'Leave Pipeline Employee',
             'tz': 'UTC',
             'work_entry_source': False,
@@ -3478,29 +3478,29 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'wage': 3000,
         })
 
-    def _make_leave(self, date_from_dt, date_to_dt, *, state='validate', skip_rules=False, emp=None, wet=None):
+    def _make_leave(self, date_from, date_to, *, state='validate', skip_rules=False, employee=None, work_entry_type=None):
         ctx = dict(leave_fast_create=True, leave_skip_date_from_to_computation=True, leave_skip_state_check=True)
         if skip_rules:
             ctx['skip_time_rules'] = True
         leave = self.env['hr.leave'].with_context(**ctx).sudo().create({
-            'employee_id': (emp or self.emp).id,
-            'work_entry_type_id': (wet or self.src_type).id,
-            'date_from': date_from_dt,
-            'date_to': date_to_dt,
-            'request_date_from': date_from_dt.date(),
-            'request_date_to': date_to_dt.date(),
+            'employee_id': (employee or self.employee).id,
+            'work_entry_type_id': (work_entry_type or self.source_type).id,
+            'date_from': date_from,
+            'date_to': date_to,
+            'request_date_from': date_from.date(),
+            'request_date_to': date_to.date(),
             'state': state,
         })
         return leave.with_context({})
 
-    def _outputs(self, leave, out_type=None):
+    def _outputs(self, leave, output_type=None):
         domain = [('source_leave_id', '=', leave.id)]
-        if out_type:
-            domain.append(('work_entry_type_id', '=', out_type.id))
+        if output_type:
+            domain.append(('work_entry_type_id', '=', output_type.id))
         return self.env['hr.leave'].sudo().search(domain)
 
-    def _output_hours(self, leave, out_type=None):
-        return sum((l.date_to - l.date_from).total_seconds() / 3600 for l in self._outputs(leave, out_type))
+    def _output_hours(self, leave, output_type=None):
+        return sum((output.date_to - output.date_from).total_seconds() / 3600 for output in self._outputs(leave, output_type))
 
     def test_past_leave_exceed_creates_output(self):
 
@@ -3509,8 +3509,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))  # 6h past
@@ -3526,8 +3526,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 8,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))  # 6h past
@@ -3550,7 +3550,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'threshold_operator': 'exceed',
             'expected_hours': 2.0,
             'work_entry_type_id': False,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'condition_work_entry_type_ids': [self.source_type.id],
             'leave_compensation_rate': 1.0,
             'allocation_type_id': comp_type.id,
         })
@@ -3558,7 +3558,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             # 3h past leave: 2h fixed threshold -> 1h excess -> 0.125d allocated
             self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 11))
             allocation = self.env['hr.leave.allocation'].sudo().search([
-                ('employee_id', '=', self.emp.id),
+                ('employee_id', '=', self.employee.id),
                 ('work_entry_type_id', '=', comp_type.id),
             ])
             self.assertEqual(len(allocation), 1,
@@ -3587,8 +3587,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 2.0,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
             'leave_compensation_rate': 0.5,
             'allocation_type_id': comp_type.id,
         })
@@ -3601,10 +3601,10 @@ class TestTimeRulePipelineLeaves(TransactionCase):
                 (outputs.date_to - outputs.date_from).total_seconds() / 3600, 1.0, places=5,
                 msg="Output leave must span exactly 1h",
             )
-            self.assertEqual(outputs.work_entry_type_id, self.out_type,
+            self.assertEqual(outputs.work_entry_type_id, self.output_type,
                              "Output leave classified to out_type (premium pay WET)")
             allocation = self.env['hr.leave.allocation'].sudo().search([
-                ('employee_id', '=', self.emp.id),
+                ('employee_id', '=', self.employee.id),
                 ('work_entry_type_id', '=', comp_type.id),
             ])
             self.assertEqual(len(allocation), 1,
@@ -3623,8 +3623,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-12'):
@@ -3641,8 +3641,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 8,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-12'):
@@ -3654,8 +3654,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
     def test_write_check_out_extended_triggers_reprocess(self):
 
         # the time rules see the attendances as Work
-        att_src_wet = self.env.ref('hr_work_entry.generic_work_entry_type_attendance')
-        att_emp = self.env['hr.employee'].create({
+        attendance_type = self.env.ref('hr_work_entry.generic_work_entry_type_attendance')
+        attendance_employee = self.env['hr.employee'].create({
             'name': 'Attendance Pipeline Employee',
             'tz': 'UTC',
             'work_entry_source': 'attendance',
@@ -3663,34 +3663,34 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'contract_date_start': '2020-01-01',
             'wage': 3000,
         })
-        ot_type = self.env['hr.work.entry.type'].create({
+        overtime_type = self.env['hr.work.entry.type'].create({
             'name': 'Write Extend OT', 'code': 'LVWEXT', 'requires_allocation': False,
         })
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (write extend att)',
             'working_hours_mode': 'day',
             'expected_hours': 4,
-            'work_entry_type_id': ot_type.id,
-            'condition_work_entry_type_ids': [att_src_wet.id],
+            'work_entry_type_id': overtime_type.id,
+            'condition_work_entry_type_ids': [attendance_type.id],
         })
         try:
-            att = self.env['hr.attendance'].with_context(skip_time_rules=True).create({
-                'employee_id': att_emp.id,
+            attendance = self.env['hr.attendance'].with_context(skip_time_rules=True).create({
+                'employee_id': attendance_employee.id,
                 'check_in': datetime(2022, 12, 12, 8),
                 'check_out': datetime(2022, 12, 12, 12),  # 4h, at threshold, no excess
                 'state': 'validated',
             }).with_context(skip_time_rules=False)
             outputs = self.env['hr.leave'].search([
-                ('attendance_id', '=', att.id), ('time_rule_id', '!=', False),
+                ('attendance_id', '=', attendance.id), ('time_rule_id', '!=', False),
             ])
             self.assertFalse(outputs, "4h at 4h threshold: no excess")
 
-            att.write({'check_out': datetime(2022, 12, 12, 16)})  # extend to 8h
+            attendance.write({'check_out': datetime(2022, 12, 12, 16)})  # extend to 8h
             outputs = self.env['hr.leave'].search([
-                ('attendance_id', '=', att.id), ('time_rule_id', '!=', False),
+                ('attendance_id', '=', attendance.id), ('time_rule_id', '!=', False),
             ])
             self.assertAlmostEqual(
-                sum((o.date_to - o.date_from).total_seconds() / 3600 for o in outputs), 4.0, places=5,
+                sum((output.date_to - output.date_from).total_seconds() / 3600 for output in outputs), 4.0, places=5,
                 msg="Extended to 8h -> 4h excess output",
             )
         finally:
@@ -3703,8 +3703,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(
@@ -3728,8 +3728,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave_a = self._make_leave(
@@ -3751,8 +3751,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(
@@ -3772,8 +3772,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))
@@ -3791,16 +3791,16 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id, self.out_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id, self.output_type.id],
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))
             first_level = self._outputs(leave)
             self.assertTrue(first_level, "Source leave must produce outputs")
-            for out in first_level:
+            for output in first_level:
                 self.assertFalse(
-                    self._outputs(out),
+                    self._outputs(output),
                     "Output leave must not produce nested outputs",
                 )
         finally:
@@ -3818,8 +3818,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'week',
             'threshold_operator': 'exceed',
             'expected_hours': 20,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             # Mon 2022-12-12 to Fri 2022-12-16 (past complete week): 5 days x 6h = 30h > 20h
@@ -3835,8 +3835,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'week',
             'threshold_operator': 'exceed',
             'expected_hours': 20,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-14'):  # Wednesday inside Mon Dec 12 - Sun Dec 18
@@ -3853,8 +3853,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'week_start': '4',  # Friday
             'threshold_operator': 'exceed',
             'expected_hours': 5,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-14'):  # Wednesday; current Fri-week: Dec 9 - Dec 15
@@ -3874,8 +3874,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'week_start': '4',  # Friday
             'threshold_operator': 'exceed',
             'expected_hours': 5,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-14'):  # Wednesday; current Fri-week: Dec 9 - Dec 15
@@ -3894,8 +3894,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 8,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-12'):
@@ -3916,8 +3916,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'week',
             'threshold_operator': 'exceed',
             'expected_hours': 20,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-14'):  # Wednesday, current week Mon Dec 12-Sun Dec 18
@@ -3938,8 +3938,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(
@@ -3956,10 +3956,10 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
-        emp2 = self.env['hr.employee'].create({
+        second_employee = self.env['hr.employee'].create({
             'name': 'Leave Pipeline Emp2',
             'tz': 'UTC',
             'work_entry_source': False,
@@ -3969,7 +3969,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
         })
         try:
             leave1 = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))             # 6h
-            leave2 = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 11), emp=emp2)   # 3h
+            leave2 = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 11), employee=second_employee)   # 3h
 
             self.assertAlmostEqual(self._output_hours(leave1), 2.0, places=5,
                                    msg="emp: 6h - 4h = 2h output")
@@ -3979,7 +3979,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
 
     def test_sequential_rules_priority(self):
         """Rule1 (seq=10, >4h) takes 4h; remaining 4h src < 6h Rule2 threshold -> no Rule2 output."""
-        out_type2 = self.env['hr.work.entry.type'].create({
+        second_output_type = self.env['hr.work.entry.type'].create({
             'name': 'Leave Out Seq2', 'code': 'LVOUTSEQ2',
             'count_as': 'absence', 'requires_allocation': False, 'time_off_selectable': False,
         })
@@ -3988,8 +3988,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
             'sequence': 10,
         })
         rule2 = self.env['hr.time.rule'].create({
@@ -3997,17 +3997,17 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 6,
-            'work_entry_type_id': out_type2.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': second_output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
             'sequence': 20,
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 16))  # 8h
-            # rule1 (seq=10): 8h - 4h = 4h → out_type  (hours 4-8 classified)
-            # rule2 (seq=20): remaining src_type is hours 0-4 (4h) → 4h < 6h threshold → no excess
-            self.assertAlmostEqual(self._output_hours(leave, self.out_type), 4.0, places=5,
+            # rule1 (seq=10): 8h - 4h = 4h → output_type  (hours 4-8 classified)
+            # rule2 (seq=20): remaining source_type is hours 0-4 (4h) → 4h < 6h threshold → no excess
+            self.assertAlmostEqual(self._output_hours(leave, self.output_type), 4.0, places=5,
                                    msg="Rule1 (seq=10): 8h - 4h = 4h output")
-            self.assertAlmostEqual(self._output_hours(leave, out_type2), 0.0, places=5,
+            self.assertAlmostEqual(self._output_hours(leave, second_output_type), 0.0, places=5,
                                    msg="Rule2 (seq=20): remaining 4h < 6h threshold")
         finally:
             rule1.write({'active': False})
@@ -4020,10 +4020,10 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 8,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
-        out_type_week = self.env['hr.work.entry.type'].create({
+        week_output_type = self.env['hr.work.entry.type'].create({
             'name': 'Leave Week Out (indep)', 'code': 'LVWKINDEP',
             'count_as': 'absence', 'requires_allocation': False, 'time_off_selectable': False,
         })
@@ -4032,8 +4032,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'week',
             'threshold_operator': 'exceed',
             'expected_hours': 3,
-            'work_entry_type_id': out_type_week.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': week_output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             with freeze_time('2022-12-12'):
@@ -4043,14 +4043,14 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             with freeze_time('2022-12-13'):
                 self.env['hr.leave']._cron_process_day_undertime_rules()
 
-            self.assertTrue(self._outputs(leave, self.out_type), "Day cron must fire the undertime day rule")
-            self.assertFalse(self._outputs(leave, out_type_week), "Day cron must not fire the week rule")
+            self.assertTrue(self._outputs(leave, self.output_type), "Day cron must fire the undertime day rule")
+            self.assertFalse(self._outputs(leave, week_output_type), "Day cron must not fire the week rule")
 
             with freeze_time('2022-12-19'):  # Monday: week Dec 12-18 complete
                 self.env['hr.leave']._cron_process_week_time_rules()
 
-            self.assertTrue(self._outputs(leave, out_type_week), "Week cron must fire the week rule")
-            self.assertTrue(self._outputs(leave, self.out_type), "Week cron must not clear the day output")
+            self.assertTrue(self._outputs(leave, week_output_type), "Week cron must fire the week rule")
+            self.assertTrue(self._outputs(leave, self.output_type), "Week cron must not clear the day output")
         finally:
             day_rule.write({'active': False})
             week_rule.write({'active': False})
@@ -4066,12 +4066,12 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],  # only src_type, not other_type
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],  # only source_type, not other_type
         })
         try:
             leave = self._make_leave(
-                datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14), wet=other_type,
+                datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14), work_entry_type=other_type,
             )
             self.assertFalse(self._outputs(leave), "Wrong WET: rule conditions not matched, no output")
         finally:
@@ -4084,8 +4084,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
             'employee_domain': '[("id", "=", -1)]',  # matches no employee
         })
         try:
@@ -4101,13 +4101,13 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 0,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 14))  # 6h
             leave.invalidate_recordset()
-            self.assertEqual(leave.work_entry_type_id, self.out_type, "Source WET changed to output type")
+            self.assertEqual(leave.work_entry_type_id, self.output_type, "Source WET changed to output type")
             self.assertEqual(leave.time_rule_id, rule, "Source time_rule_id set to the firing rule")
             self.assertFalse(leave.source_leave_id, "Source is still top-level (no source_leave_id)")
             self.assertFalse(leave.output_leave_ids, "No child records; source IS the output")
@@ -4121,8 +4121,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 2,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave_a = self._make_leave(
@@ -4133,7 +4133,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             )
             leave_b.invalidate_recordset()
             self.assertFalse(self._outputs(leave_a), "leave_a exactly at threshold: no excess, no child")
-            self.assertEqual(leave_b.work_entry_type_id, self.out_type,
+            self.assertEqual(leave_b.work_entry_type_id, self.output_type,
                              "leave_b entirely excess: type-changed in-place")
             self.assertEqual(leave_b.time_rule_id, rule)
             self.assertFalse(leave_b.source_leave_id)
@@ -4148,8 +4148,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 14))  # 6h -> 2h child
@@ -4172,13 +4172,13 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 0,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 14, 8), datetime(2022, 12, 14, 14))
             leave.invalidate_recordset()
-            self.assertEqual(leave.work_entry_type_id, self.out_type,
+            self.assertEqual(leave.work_entry_type_id, self.output_type,
                              "Precondition: source type-changed in-place -> time_rule_id set")
 
             with self.assertRaises(ValidationError):
@@ -4189,8 +4189,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
     def test_day_and_week_cron_independence_undertime_attendance(self):
 
         # the time rules see the attendances as Work
-        src_wet = self.env.ref('hr_work_entry.generic_work_entry_type_attendance')
-        att_emp = self.env['hr.employee'].create({
+        attendance_type = self.env.ref('hr_work_entry.generic_work_entry_type_attendance')
+        attendance_employee = self.env['hr.employee'].create({
             'name': 'Attendance Pipeline Employee',
             'tz': 'UTC',
             'work_entry_source': 'attendance',
@@ -4198,10 +4198,10 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'contract_date_start': '2020-01-01',
             'wage': 3000,
         })
-        day_out_type = self.env['hr.work.entry.type'].create({
+        day_output_type = self.env['hr.work.entry.type'].create({
             'name': 'Att Day Out (indep)', 'code': 'ATDAYINDEP', 'requires_allocation': False,
         })
-        week_out_type = self.env['hr.work.entry.type'].create({
+        week_output_type = self.env['hr.work.entry.type'].create({
             'name': 'Att Week Out (indep)', 'code': 'ATWKINDEP', 'requires_allocation': False,
         })
         day_rule = self.env['hr.time.rule'].create({
@@ -4209,45 +4209,45 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 8,
-            'work_entry_type_id': day_out_type.id,
-            'condition_work_entry_type_ids': [src_wet.id],
+            'work_entry_type_id': day_output_type.id,
+            'condition_work_entry_type_ids': [attendance_type.id],
         })
         week_rule = self.env['hr.time.rule'].create({
             'name': 'Week exceed 3h (att cron indep)',
             'working_hours_mode': 'week',
             'threshold_operator': 'exceed',
             'expected_hours': 3,
-            'work_entry_type_id': week_out_type.id,
-            'condition_work_entry_type_ids': [src_wet.id],
+            'work_entry_type_id': week_output_type.id,
+            'condition_work_entry_type_ids': [attendance_type.id],
         })
 
-        def _att_outputs(att, wet=None):
-            domain = [('attendance_id', '=', att.id), ('time_rule_id', '!=', False)]
-            if wet:
-                domain.append(('work_entry_type_id', '=', wet.id))
+        def _attendance_outputs(attendance, work_entry_type=None):
+            domain = [('attendance_id', '=', attendance.id), ('time_rule_id', '!=', False)]
+            if work_entry_type:
+                domain.append(('work_entry_type_id', '=', work_entry_type.id))
             return self.env['hr.leave'].sudo().search(domain)
 
         try:
             with freeze_time('2022-12-12'):
-                att = self.env['hr.attendance'].create({
-                    'employee_id': att_emp.id,
+                attendance = self.env['hr.attendance'].create({
+                    'employee_id': attendance_employee.id,
                     'check_in': datetime(2022, 12, 12, 8),
                     'check_out': datetime(2022, 12, 12, 14),  # 6h, today: both rules deferred
                     'state': 'validated',
                 })
-                self.assertFalse(_att_outputs(att), "Today: both rules deferred")
+                self.assertFalse(_attendance_outputs(attendance), "Today: both rules deferred")
 
             with freeze_time('2022-12-13'):
                 self.env['hr.attendance']._cron_process_day_undertime_rules()
 
-            self.assertTrue(_att_outputs(att, day_out_type), "Day cron must fire the day rule")
-            self.assertFalse(_att_outputs(att, week_out_type), "Day cron must not fire the week rule")
+            self.assertTrue(_attendance_outputs(attendance, day_output_type), "Day cron must fire the day rule")
+            self.assertFalse(_attendance_outputs(attendance, week_output_type), "Day cron must not fire the week rule")
 
             with freeze_time('2022-12-19'):  # Monday: week Dec 12-18 complete
                 self.env['hr.attendance']._cron_process_week_time_rules()
 
-            self.assertTrue(_att_outputs(att, week_out_type), "Week cron must fire the week rule")
-            self.assertTrue(_att_outputs(att, day_out_type), "Week cron must not clear the day output")
+            self.assertTrue(_attendance_outputs(attendance, week_output_type), "Week cron must fire the week rule")
+            self.assertTrue(_attendance_outputs(attendance, day_output_type), "Week cron must not clear the day output")
         finally:
             day_rule.write({'active': False})
             week_rule.write({'active': False})
@@ -4255,18 +4255,18 @@ class TestTimeRulePipelineLeaves(TransactionCase):
     def test_deficit_goes_around_non_matching_type_leave(self):
         """A validated leave that is invisible to the evaluator (wrong type, count_as=working_time)
         still blocks deficit placement; the engine routes around it in two separate output records."""
-        cal = self.env['resource.calendar'].create({
+        calendar = self.env['resource.calendar'].create({
             'name': 'Deficit Go-Around Calendar',
             'attendance_ids': [
-                (0, 0, {'dayofweek': str(d), 'hour_from': 8.0, 'hour_to': 14.0})
-                for d in range(5)
+                (0, 0, {'dayofweek': str(weekday), 'hour_from': 8.0, 'hour_to': 14.0})
+                for weekday in range(5)
             ],
         })
-        emp = self.env['hr.employee'].create({
+        go_around_employee = self.env['hr.employee'].create({
             'name': 'Deficit Go-Around Employee',
             'tz': 'UTC',
             'work_entry_source': False,
-            'resource_calendar_id': cal.id,
+            'resource_calendar_id': calendar.id,
             'date_version': '2022-12-01',
             'contract_date_start': '2022-12-01',
             'wage': 3000,
@@ -4286,33 +4286,33 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'schedule_day',
             'threshold_operator': 'less_than',
             'work_entry_type_id': undertime_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             self._make_leave(
                 datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 10),
-                emp=emp, skip_rules=True,
+                employee=go_around_employee, skip_rules=True,
             )
             blocker = self._make_leave(
                 datetime(2022, 12, 12, 13), datetime(2022, 12, 12, 14),
-                emp=emp, wet=blocker_type, skip_rules=True,
+                employee=go_around_employee, work_entry_type=blocker_type, skip_rules=True,
             )
             with freeze_time('2022-12-13'):
                 self.env['hr.leave']._cron_process_day_undertime_rules()
 
             outputs = self.env['hr.leave'].sudo().search([
-                ('employee_id', '=', emp.id),
+                ('employee_id', '=', go_around_employee.id),
                 ('work_entry_type_id', '=', undertime_type.id),
             ])
-            total_hours = sum((o.date_to - o.date_from).total_seconds() / 3600 for o in outputs)
+            total_hours = sum((output.date_to - output.date_from).total_seconds() / 3600 for output in outputs)
             self.assertAlmostEqual(total_hours, 2.0, places=5,
                                    msg="Full 2h deficit must be placed (split around the blocker)")
             self.assertEqual(len(outputs), 2,
                              "Two output records expected: one before and one after the blocker")
-            for out in outputs:
+            for output in outputs:
                 self.assertFalse(
-                    out.date_from < blocker.date_to and out.date_to > blocker.date_from,
-                    f"Output {out.date_from}-{out.date_to} must not overlap with blocker",
+                    output.date_from < blocker.date_to and output.date_to > blocker.date_from,
+                    f"Output {output.date_from}-{output.date_to} must not overlap with blocker",
                 )
         finally:
             rule.write({'active': False})
@@ -4339,7 +4339,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'threshold_operator': 'less_than',
             'expected_hours': 3,
             'work_entry_type_id': undertime_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             self._make_leave(
@@ -4349,16 +4349,16 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             # blocker within working hours but before the deficit window
             self._make_leave(
                 datetime(2022, 12, 12, 10), datetime(2022, 12, 12, 11),
-                wet=self.out_type, skip_rules=True,
+                work_entry_type=self.output_type, skip_rules=True,
             )
             with freeze_time('2022-12-13'):
                 self.env['hr.leave']._cron_process_day_undertime_rules()
 
             outputs = self.env['hr.leave'].sudo().search([
-                ('employee_id', '=', self.emp.id),
+                ('employee_id', '=', self.employee.id),
                 ('work_entry_type_id', '=', undertime_type.id),
             ])
-            total_hours = sum((o.date_to - o.date_from).total_seconds() / 3600 for o in outputs)
+            total_hours = sum((output.date_to - output.date_from).total_seconds() / 3600 for output in outputs)
             self.assertAlmostEqual(total_hours, 2.0, places=5,
                 msg="Full 2h deficit placed at 14:00-16:00; blocker at 10:00-11:00 ends before the gap")
             self.assertEqual(len(outputs), 1, "Single contiguous output record expected")
@@ -4380,11 +4380,11 @@ class TestTimeRulePipelineLeaves(TransactionCase):
         calendar = self.env['resource.calendar'].create({
             'name': '8h/day Mon-Fri (multi-day test)',
             'attendance_ids': [
-                (0, 0, {'dayofweek': wd, 'hour_from': 8, 'hour_to': 16})
-                for wd in ['0', '1', '2', '3', '4']
+                (0, 0, {'dayofweek': weekday, 'hour_from': 8, 'hour_to': 16})
+                for weekday in ['0', '1', '2', '3', '4']
             ],
         })
-        emp = self.env['hr.employee'].create({
+        multi_day_employee = self.env['hr.employee'].create({
             'name': 'Multi-Day Leave Employee',
             'tz': 'UTC',
             'work_entry_source': False,
@@ -4392,23 +4392,23 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'contract_date_start': '2020-01-01',
             'wage': 3000,
         })
-        emp.sudo().version_id.write({'resource_calendar_id': calendar.id})
+        multi_day_employee.sudo().version_id.write({'resource_calendar_id': calendar.id})
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h/day (multi-day)',
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
         })
         try:
             leave = self._make_leave(
                 datetime(2022, 12, 12, 8), datetime(2022, 12, 14, 16),
-                emp=emp,
+                employee=multi_day_employee,
             )
             self.assertAlmostEqual(
-                self._output_hours(leave, self.out_type), 12.0, places=5,
+                self._output_hours(leave, self.output_type), 12.0, places=5,
                 msg="3-day absence leave: 8h/day - 4h threshold = 4h excess * 3 days = 12h total",
             )
         finally:
@@ -4440,7 +4440,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'name': 'PP Only #1',
             'sequence': 1,
             'working_hours_mode': 'day',
-            'condition_work_entry_type_ids': [(4, self.src_type.id)],
+            'condition_work_entry_type_ids': [(4, self.source_type.id)],
             'leave_compensation_rate': 1.0,
             'allocation_type_id': comp_type.id,
         })
@@ -4448,14 +4448,14 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'name': 'PP Only #2',
             'sequence': 2,
             'working_hours_mode': 'day',
-            'condition_work_entry_type_ids': [(4, self.src_type.id)],
+            'condition_work_entry_type_ids': [(4, self.source_type.id)],
             'leave_compensation_rate': 1.0,
             'allocation_type_id': comp_type.id,
         })
         try:
             leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))  # 6h
 
-            self.assertEqual(leave.work_entry_type_id, self.src_type)
+            self.assertEqual(leave.work_entry_type_id, self.source_type)
 
             # each rule must earn allocation credit for the full 6h interval:
             # rule1 via alloc_acc credit loop, rule2 via pp-only excess branch -> 2 credits total.
@@ -4471,7 +4471,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             # 6h x 1.0 rate / hours_per_day x 2 rules
             expected_days = 2 * 6.0 / hours_per_day
             self.assertAlmostEqual(
-                sum(a.number_of_days for a in allocations), expected_days, places=4,
+                sum(allocation.number_of_days for allocation in allocations), expected_days, places=4,
                 msg="alloc_acc must stack rule1 + rule2: both rules credited for the 6h interval",
             )
         finally:
@@ -4487,7 +4487,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
         allocation = self.env['hr.leave.allocation'].sudo().create({
-            'employee_id': self.emp.id,
+            'employee_id': self.employee.id,
             'work_entry_type_id': comp_type.id,
             'number_of_days': 10.0,
             'state': 'confirm',
@@ -4499,8 +4499,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 8.0,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
             'leave_compensation_rate': 1.0,
             'allocation_type_id': comp_type.id,
         })
@@ -4513,8 +4513,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
 
             # delete the stale deficit output leave so leave_b can occupy the same slot
             self.env['hr.leave'].sudo().search([
-                ('employee_id', '=', self.emp.id),
-                ('work_entry_type_id', '=', self.out_type.id),
+                ('employee_id', '=', self.employee.id),
+                ('work_entry_type_id', '=', self.output_type.id),
                 ('time_rule_id', '=', rule.id),
             ]).with_context(skip_time_rules=True).unlink()
 
@@ -4538,7 +4538,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
         alloc = self.env['hr.leave.allocation'].sudo().with_context(skip_time_rules=True).create({
-            'employee_id': self.emp.id,
+            'employee_id': self.employee.id,
             'work_entry_type_id': comp_type.id,
             'number_of_days': 0.1,
             'date_to': False,
@@ -4551,8 +4551,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 8.0,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
             'leave_compensation_rate': 1.0,
             'allocation_type_id': comp_type.id,
         })
@@ -4577,7 +4577,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
         alloc = self.env['hr.leave.allocation'].sudo().with_context(skip_time_rules=True).create({
-            'employee_id': self.emp.id,
+            'employee_id': self.employee.id,
             'work_entry_type_id': comp_type.id,
             'number_of_days': 0,
             'date_from': '2022-01-01',
@@ -4591,8 +4591,8 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'less_than',
             'expected_hours': 4,
-            'work_entry_type_id': self.out_type.id,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'work_entry_type_id': self.output_type.id,
+            'condition_work_entry_type_ids': [self.source_type.id],
             'allocation_type_id': comp_type.id,
             'leave_compensation_rate': 1.0,
         })
@@ -4601,7 +4601,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             'working_hours_mode': 'day',
             'threshold_operator': 'exceed',
             'expected_hours': 4,
-            'condition_work_entry_type_ids': [self.src_type.id],
+            'condition_work_entry_type_ids': [self.source_type.id],
             'allocation_type_id': comp_type.id,
             'leave_compensation_rate': 1.0,
         })
@@ -4629,6 +4629,6 @@ class TestTimeRulePipelineLeaves(TransactionCase):
         # take a 1h leave from the comp allocation (0.125d = 1h at 8h/day)
         comp_leave = self._make_leave(
             datetime(2022, 12, 14, 8), datetime(2022, 12, 14, 9),
-            wet=comp_type,
+            work_entry_type=comp_type,
         )
         self.assertTrue(comp_leave.exists(), "1h leave from 0.125d allocation succeeds")

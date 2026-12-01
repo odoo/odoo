@@ -669,7 +669,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             'calendar_id': self.richard_emp.resource_calendar_id.id,
             'count_as': 'absence',
         })
-        public_holiday_wet = public_holiday_leave.work_entry_type_id
+        public_holiday_type = public_holiday_leave.work_entry_type_id
         leave = self.env['hr.leave'].create({
             'name': 'Worked time leave',
             'employee_id': self.richard_emp.id,
@@ -698,4 +698,4 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(len(public_holiday_entries_vals), 1)
         self.assertEqual(public_holiday_entries_vals[0]['date'], date(2026, 1, 6))
         # the public holiday wet is auto-computed from the resource.calendar.leaves
-        self.assertEqual(public_holiday_entries_vals[0]['work_entry_type_id'], public_holiday_wet)
+        self.assertEqual(public_holiday_entries_vals[0]['work_entry_type_id'], public_holiday_type)

@@ -282,10 +282,10 @@ class HrLeave(models.Model):
     def _compute_time_rule_time_range(self):
         for leave in self:
             if leave.is_time_rule_trimmed or leave.source_leave_id:
-                def fmt(h):
-                    return float_to_time(h).strftime('%H:%M')
+                def format_hour(hour):
+                    return float_to_time(hour).strftime('%H:%M')
                 leave.time_rule_time_range = '%s → %s' % (
-                    fmt(leave.request_hour_from), fmt(leave.request_hour_to))
+                    format_hour(leave.request_hour_from), format_hour(leave.request_hour_to))
             else:
                 leave.time_rule_time_range = False
 
@@ -713,7 +713,7 @@ class HrLeave(models.Model):
         """
         if self.env.context.get('skip_leave_version_check'):
             return
-        for holiday in self.filtered(lambda h: h.employee_id and not h.time_rule_id):
+        for holiday in self.filtered(lambda holiday: holiday.employee_id and not holiday.time_rule_id):
             versions = holiday._get_overlapping_contracts()
             if len(versions.resource_calendar_id) > 1:
                 raise ValidationError(
@@ -1719,7 +1719,7 @@ class HrLeave(models.Model):
         if not self.env.context.get('skip_check_validity'):
             real_holidays = holidays.filtered(lambda leave: leave.work_entry_type_id.time_off_selectable)
             employees_without_allocation, zero_duration_employees = real_holidays.with_context(multi_leave_request=self.env.context.get('multi_leave_request'))._check_validity()
-            invalid_holidays = real_holidays.filtered(lambda l: l.employee_id in (employees_without_allocation | zero_duration_employees))
+            invalid_holidays = real_holidays.filtered(lambda leave: leave.employee_id in (employees_without_allocation | zero_duration_employees))
             holidays -= invalid_holidays
             # sudo: drop the time off just created, the creator (e.g. the time off manager of the
             # employee) is not always allowed to delete them
@@ -1818,13 +1818,13 @@ class HrLeave(models.Model):
 
         skip_leave_version_check = False
         if {'date_from', 'date_to'} & values.keys():
-            new_df = fields.Datetime.to_datetime(values.get('date_from'))
-            new_dt = fields.Datetime.to_datetime(values.get('date_to'))
+            new_date_from = fields.Datetime.to_datetime(values.get('date_from'))
+            new_date_to = fields.Datetime.to_datetime(values.get('date_to'))
             skip_leave_version_check = all(
-                r.date_from and r.date_to
-                and (not new_df or new_df.date() >= r.date_from.date())
-                and (not new_dt or new_dt.date() <= r.date_to.date())
-                for r in self
+                leave.date_from and leave.date_to
+                and (not new_date_from or new_date_from.date() >= leave.date_from.date())
+                and (not new_date_to or new_date_to.date() <= leave.date_to.date())
+                for leave in self
             )
 
         write_self = self.with_context(skip_leave_version_check=True) if skip_leave_version_check else self
@@ -1881,12 +1881,12 @@ class HrLeave(models.Model):
         self.env['hr.time.rule']._reverse_allocation_credits('hr.leave', self.ids)
         self.sudo()._post_leave_cancel()
 
-    def _apply_record_output(self, rules, excess, deficit, active_iv=None):
+    def _apply_record_output(self, rules, excess, deficit, active_intervals=None):
         """Apply the result of the time rules on the requests.
 
         See :meth:`~odoo.addons.hr_holidays.models.hr_time_rule.HrTimeRule._apply_leave_output`.
         """
-        rules._apply_leave_output(excess, deficit, active_iv=active_iv)
+        rules._apply_leave_output(excess, deficit, active_intervals=active_intervals)
 
     def _get_pipeline_intervals_local(self, schedule):
         """Return the parts of the request that the time rules consider.
@@ -1904,9 +1904,9 @@ class HrLeave(models.Model):
         stop = self.date_to.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
         if self.work_entry_type_id.count_as != 'absence':
             return [(start, stop)]
-        raw_iv = Intervals([(start, stop, self.env['resource.calendar'])])
-        clipped = raw_iv & schedule
-        return [(s, e) for s, e, _ in clipped] if clipped else [(start, stop)]
+        raw_intervals = Intervals([(start, stop, self.env['resource.calendar'])])
+        clipped = raw_intervals & schedule
+        return [(clipped_start, clipped_stop) for clipped_start, clipped_stop, _ in clipped] if clipped else [(start, stop)]
 
     def _get_source_extra_fields_domain(self):
         """Only validated requests are time rule sources.
@@ -1962,35 +1962,35 @@ class HrLeave(models.Model):
             ('date_to', '>', start_utc),
             ('state', '=', 'validate'),
         ])
-        return Intervals([(l.date_from, l.date_to, dummy) for l in existing], keep_distinct=True)
+        return Intervals([(leave.date_from, leave.date_to, dummy) for leave in existing], keep_distinct=True)
 
-    def _get_time_rule_output_vals(self, rule, df, dt, pp):
+    def _get_time_rule_output_vals(self, rule, date_from, date_to, premium_pay_ids):
         """Return the creation values of an output time off.
 
         See :meth:`~odoo.addons.hr_holidays.models.hr_time_rule.HrTimeRule._get_output_leave_vals`.
 
         :rtype: dict
         """
-        return rule._get_output_leave_vals(self.employee_id, rule, df, dt, self, accumulated_pp=pp)
+        return rule._get_output_leave_vals(self.employee_id, rule, date_from, date_to, self, accumulated_pp=premium_pay_ids)
 
-    def _get_time_rule_remainder_vals(self, df, dt):
+    def _get_time_rule_remainder_vals(self, date_from, date_to):
         """Return the creation values of a remainder: a validated time off linked to the source.
 
-        :param datetime df: start, naive UTC
-        :param datetime dt: end, naive UTC
+        :param datetime date_from: start, naive UTC
+        :param datetime date_to: end, naive UTC
         :rtype: dict
         """
         tz = ZoneInfo(self.employee_id._get_tz())
-        df_local = df.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
-        dt_local = dt.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
+        date_from_local = date_from.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
+        date_to_local = date_to.replace(tzinfo=UTC).astimezone(tz).replace(tzinfo=None)
         return {
             'employee_id': self.employee_id.id,
-            'date_from': df,
-            'date_to': dt,
-            'request_date_from': df_local.date(),
-            'request_date_to': dt_local.date(),
-            'request_hour_from': df_local.hour + df_local.minute / 60,
-            'request_hour_to': dt_local.hour + dt_local.minute / 60,
+            'date_from': date_from,
+            'date_to': date_to,
+            'request_date_from': date_from_local.date(),
+            'request_date_to': date_to_local.date(),
+            'request_hour_from': date_from_local.hour + date_from_local.minute / 60,
+            'request_hour_to': date_to_local.hour + date_to_local.minute / 60,
             'source_leave_id': self.id,
             'resource_calendar_id': self.resource_calendar_id.id,
             'state': 'validate',
@@ -2050,7 +2050,7 @@ class HrLeave(models.Model):
         self.env['resource.calendar.leaves'].sudo().search([('holiday_id', 'in', self.ids)]).unlink()
         vals_list = [
             leave._prepare_resource_leave_vals()
-            for leave in self.filtered(lambda l: l.date_from and l.date_to and l.date_from != l.date_to)
+            for leave in self.filtered(lambda leave: leave.date_from and leave.date_to and leave.date_from != leave.date_to)
         ]
         return self.env['resource.calendar.leaves'].sudo().create(vals_list)
 

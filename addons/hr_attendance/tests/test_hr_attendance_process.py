@@ -455,22 +455,22 @@ class TestHrAttendance(HttpCase, TransactionCase):
         })
 
         with freeze_time("2025-03-05 22:00:00"):
-            att = self.env['hr.attendance'].create({
+            attendance = self.env['hr.attendance'].create({
                 'employee_id': self.employee.id,
                 'check_in': datetime(2025, 3, 5, 8, 0)
             })
             self.env['hr.attendance']._cron_auto_check_out()
-            self.assertEqual(att.worked_hours, 4)
-            self.assertEqual(att.check_out, datetime(2025, 3, 5, 12, 0))
+            self.assertEqual(attendance.worked_hours, 4)
+            self.assertEqual(attendance.check_out, datetime(2025, 3, 5, 12, 0))
 
         with freeze_time("2025-03-12 22:00:00"):
-            att = self.env['hr.attendance'].create({
+            attendance = self.env['hr.attendance'].create({
                 'employee_id': self.employee.id,
                 'check_in': datetime(2025, 3, 12, 8, 0),
             })
             self.env['hr.attendance']._cron_auto_check_out()
-            self.assertEqual(att.worked_hours, 8)
-            self.assertEqual(att.check_out, datetime(2025, 3, 12, 16, 0))
+            self.assertEqual(attendance.worked_hours, 8)
+            self.assertEqual(attendance.check_out, datetime(2025, 3, 12, 16, 0))
 
     def test_check_in_out_tolerance(self):
         """ Within the tolerance, a check-in or a check-out is recorded at the planned time, the time of the
@@ -581,9 +581,9 @@ class TestAbsenceDetectionCron(TransactionCase):
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'name': '40h/week',
             'attendance_ids': [
-                (0, 0, {'dayofweek': wd, 'hour_from': h, 'hour_to': h + 4})
-                for wd in ['0', '1', '2', '3', '4']
-                for h in [8, 13]
+                (0, 0, {'dayofweek': weekday, 'hour_from': hour, 'hour_to': hour + 4})
+                for weekday in ['0', '1', '2', '3', '4']
+                for hour in [8, 13]
             ],
         })
 
@@ -605,8 +605,8 @@ class TestAbsenceDetectionCron(TransactionCase):
         hr_holidays_attendance."""
         self.env['hr.attendance']._cron_absence_detection()
 
-        atts = self.env['hr.attendance'].search([('employee_id', '=', self.absent_employee.id)])
-        self.assertRecordValues(atts, [{
+        attendances = self.env['hr.attendance'].search([('employee_id', '=', self.absent_employee.id)])
+        self.assertRecordValues(attendances, [{
             'check_in': datetime(2024, 1, 1, 8, 0),
             'check_out': datetime(2024, 1, 1, 8, 0),
             'in_mode': 'technical',

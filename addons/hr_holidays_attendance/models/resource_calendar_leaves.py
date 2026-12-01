@@ -23,11 +23,11 @@ class ResourceCalendarLeaves(models.Model):
         :return: ``[(employee, date_from, date_to)]``, aware UTC datetimes
         :rtype: list
         """
-        ph_leaves = self.filtered(lambda l: not l.resource_id and l.date_from and l.date_to)
-        if not ph_leaves:
+        public_holiday_leaves = self.filtered(lambda leave: not leave.resource_id and leave.date_from and leave.date_to)
+        if not public_holiday_leaves:
             return []
 
-        calendar_leaves, global_leaves = ph_leaves.partitioned('calendar_id')
+        calendar_leaves, global_leaves = public_holiday_leaves.partitioned('calendar_id')
 
         domains = []
         if global_leaves:
@@ -43,16 +43,16 @@ class ResourceCalendarLeaves(models.Model):
             return []
 
         affected = []
-        for leave in ph_leaves:
-            df = leave.date_from.replace(tzinfo=UTC)
-            dt = leave.date_to.replace(tzinfo=UTC)
+        for leave in public_holiday_leaves:
+            date_from = leave.date_from.replace(tzinfo=UTC)
+            date_to = leave.date_to.replace(tzinfo=UTC)
             if leave.calendar_id:
-                emps = all_employees.filtered(lambda e, c=leave.calendar_id: e.resource_calendar_id == c)
+                employees = all_employees.filtered(lambda employee, calendar=leave.calendar_id: employee.resource_calendar_id == calendar)
             elif leave.company_id:
-                emps = all_employees.filtered(lambda e, cid=leave.company_id.id: e.company_id.id == cid)
+                employees = all_employees.filtered(lambda employee, company_id=leave.company_id.id: employee.company_id.id == company_id)
             else:
-                emps = all_employees
-            affected.extend((emp, df, dt) for emp in emps)
+                employees = all_employees
+            affected.extend((employee, date_from, date_to) for employee in employees)
         return affected
 
     def _retrigger_time_rules(self):

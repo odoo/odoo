@@ -15,8 +15,8 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
     def test_basic_generation(self):
         # Create an attendance for each afternoon of september
         attendance_vals_list = []
-        for i in range(1, 31):
-            new_date = datetime(2021, 9, i, 13, 0, 0)
+        for day in range(1, 31):
+            new_date = datetime(2021, 9, day, 13, 0, 0)
             if new_date.weekday() >= 5:
                 continue
             attendance_vals_list.append({
@@ -273,7 +273,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
             'calendar_type': 'undefined',
             'attendance_ids': [],
         })
-        fully_flexible_emp = self.env['hr.employee'].create({
+        fully_flexible_employee = self.env['hr.employee'].create({
             'name': 'Flexible Employee',
             'date_version': datetime(2025, 6, 1).date(),
             'contract_date_start': datetime(2025, 6, 1).date(),
@@ -289,7 +289,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
                 'name': 'Sick Leave',
                 'date_from': datetime(2025, 6, 25),
                 'date_to': datetime(2025, 6, 29),
-                'resource_id': fully_flexible_emp.resource_id.id,
+                'resource_id': fully_flexible_employee.resource_id.id,
                 'work_entry_type_id': sick_work_entry_type.id,
             },
             {
@@ -302,7 +302,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
         ])
 
         # This should NOT raise singleton errors
-        fully_flexible_emp.generate_work_entries(
+        fully_flexible_employee.generate_work_entries(
             datetime(2025, 6, 25).date(),
             datetime(2025, 6, 29).date()
         )

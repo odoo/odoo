@@ -17,9 +17,9 @@ class HrHolidaysOvertimeCommon(TransactionCase):
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'name': 'Standard 40h/week',
             'attendance_ids': [
-                Command.create({'dayofweek': wd, 'hour_from': h, 'hour_to': h + 4})
-                for wd in ['0', '1', '2', '3', '4']
-                for h in [8, 13]
+                Command.create({'dayofweek': weekday, 'hour_from': hour, 'hour_to': hour + 4})
+                for weekday in ['0', '1', '2', '3', '4']
+                for hour in [8, 13]
             ],
         })
         cls.env.company.tz = 'UTC'
@@ -64,8 +64,8 @@ class HrHolidaysOvertimeCommon(TransactionCase):
             domain.append(('time_rule_id', '=', rule.id))
         return self.env['hr.leave'].search(domain)
 
-    def _output_hours(self, atts):
-        return sum((a.date_to - a.date_from).total_seconds() / 3600 for a in atts)
+    def _output_hours(self, outputs):
+        return sum((output.date_to - output.date_from).total_seconds() / 3600 for output in outputs)
 
     def new_attendance(self, check_in, check_out):
         return self.env['hr.attendance'].create({
@@ -83,7 +83,7 @@ class TestHolidaysOvertimeRules(HrHolidaysOvertimeCommon):
 
         Mon 8h, Tue 10h, Wed 5h, Thu 15h, Fri 12h = 50h total; schedule = 40h → 10h excess.
         """
-        flex_emp = self.env['hr.employee'].create({
+        flex_employee = self.env['hr.employee'].create({
             'name': 'Flex OT Employee',
             'tz': 'UTC',
             'work_entry_source': 'attendance',
@@ -107,13 +107,13 @@ class TestHolidaysOvertimeRules(HrHolidaysOvertimeCommon):
             (datetime(2026, 5, 8, 8, 15), datetime(2026, 5, 8, 20, 15)),   # Fri 12h
         ]:
             self.env['hr.attendance'].create({
-                'employee_id': flex_emp.id,
+                'employee_id': flex_employee.id,
                 'check_in': check_in,
                 'check_out': check_out,
             })
 
-        output_atts = self._output_atts(flex_emp, weekly_rule)
-        total_hours = self._output_hours(output_atts)
+        outputs = self._output_atts(flex_employee, weekly_rule)
+        total_hours = self._output_hours(outputs)
         self.assertAlmostEqual(total_hours, 10.0, places=1,
                                msg="50h worked - 40h scheduled = 10h weekly overtime")
 
@@ -128,10 +128,10 @@ class TestHolidaysOvertimeRules(HrHolidaysOvertimeCommon):
         """
         self.daily_rule.active = False
 
-        daytime_wet = self.env['hr.work.entry.type'].create({
+        daytime_type = self.env['hr.work.entry.type'].create({
             'name': 'Daytime OT', 'code': 'OTEST_DAY', 'requires_allocation': False,
         })
-        nighttime_wet = self.env['hr.work.entry.type'].create({
+        nighttime_type = self.env['hr.work.entry.type'].create({
             'name': 'Nighttime OT', 'code': 'OTEST_NIGHT', 'requires_allocation': False,
         })
         daytime_rule = self.env['hr.time.rule'].create({
@@ -139,7 +139,7 @@ class TestHolidaysOvertimeRules(HrHolidaysOvertimeCommon):
             'working_hours_mode': 'schedule_day',
             'timing_start': 17.0,
             'timing_stop': 21.0,
-            'work_entry_type_id': daytime_wet.id,
+            'work_entry_type_id': daytime_type.id,
             'condition_work_entry_type_ids': [Command.set([self.att_wet.id])],
         })
         nighttime_rule = self.env['hr.time.rule'].create({
@@ -147,7 +147,7 @@ class TestHolidaysOvertimeRules(HrHolidaysOvertimeCommon):
             'working_hours_mode': 'schedule_day',
             'timing_start': 21.0,
             'timing_stop': 24.0,
-            'work_entry_type_id': nighttime_wet.id,
+            'work_entry_type_id': nighttime_type.id,
             'condition_work_entry_type_ids': [Command.set([self.att_wet.id])],
         })
         # Monday 17:00-23:59:59 UTC; schedule has 0h after 17:00 → all hours are OT
@@ -157,16 +157,16 @@ class TestHolidaysOvertimeRules(HrHolidaysOvertimeCommon):
             'check_out': datetime(2021, 1, 4, 23, 59, 59),
         })
 
-        daytime_atts = self._output_atts(self.employee, rule=daytime_rule)
-        nighttime_atts = self._output_atts(self.employee, rule=nighttime_rule)
+        daytime_outputs = self._output_atts(self.employee, rule=daytime_rule)
+        nighttime_outputs = self._output_atts(self.employee, rule=nighttime_rule)
 
-        self.assertEqual(len(daytime_atts), 1,
+        self.assertEqual(len(daytime_outputs), 1,
                          "Exactly one daytime output attendance should be created.")
-        self.assertEqual(len(nighttime_atts), 1,
+        self.assertEqual(len(nighttime_outputs), 1,
                          "Exactly one nighttime output attendance should be created.")
-        self.assertAlmostEqual(self._output_hours(daytime_atts), 4.0, places=2,
+        self.assertAlmostEqual(self._output_hours(daytime_outputs), 4.0, places=2,
                                msg="Daytime OT window 17:00-21:00 = 4h")
-        self.assertAlmostEqual(self._output_hours(nighttime_atts), 3.0, places=2,
+        self.assertAlmostEqual(self._output_hours(nighttime_outputs), 3.0, places=2,
                                msg="Nighttime OT window 21:00-23:59:59 ≈ 3h")
 
 
