@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from datetime import UTC
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -147,6 +148,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                     },
                 ),
                 BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": True}]},
+                ),
+                BusResult(
                     self.user_employee,
                     "mail.record/insert",
                     {
@@ -191,6 +197,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                         ),
                     },
                 ),
+                BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": True}]},
+                ),
             ]
 
         with self.assertBus(notifications):
@@ -233,6 +244,23 @@ class TestChannelRTC(MailCommon, HttpCase):
                 },
             },
         )
+
+    def test_channel_delete_during_call_sends_not_in_call(self):
+        channel = self.env["discuss.channel"].with_user(self.user_employee)._create_group(
+            users_to=self.user_employee, name="call group"
+        )
+        channel.self_member_id.sudo()._rtc_join_call()
+        self.env.cr.precommit.run()
+        last_id = self.env["bus.bus"].sudo().search([], order="id desc", limit=1).id
+        channel.sudo().unlink()
+        self.env.cr.precommit.run()
+        sent = [
+            json.loads(n.message)["payload"]["res.users"][0].get("is_in_call")
+            for n in self.env["bus.bus"].sudo().search(
+                [("id", ">", last_id), ("channel", "ilike", "presence")]
+            )
+        ]
+        self.assertEqual(sent, [False])
 
     def test_02_recording_permissions_internal_only(self):
         self.patch(
@@ -647,6 +675,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                     },
                 ),
                 BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": True}]},
+                ),
+                BusResult(
                     # incoming invitation
                     self.test_user,
                     "mail.record/insert",
@@ -787,6 +820,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                             self._res_for_user(self.user_employee, internal=True),
                         ),
                     },
+                ),
+                BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": True}]},
                 ),
                 BusResult(
                     # incoming invitation
@@ -968,6 +1006,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                             self._res_for_user(self.test_user, internal=True),
                         ),
                     },
+                ),
+                BusResult(
+                    (self.test_user, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.test_user.id, "is_in_call": True}]},
                 ),
             ]
 
@@ -1258,6 +1301,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                         ],
                     },
                 ),
+                BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": False}]},
+                ),
             ],
         ):
             self.member_of_employee_in_group_a.sudo()._rtc_leave_call()
@@ -1418,6 +1466,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                         ],
                     },
                 ),
+                BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": False}]},
+                ),
             ],
         ):
             now = fields.Datetime.now()
@@ -1460,6 +1513,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                         ],
                     },
                 ),
+                BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": False}]},
+                ),
             ],
         ):
             self.env["discuss.channel.rtc.session"].sudo()._gc_inactive_sessions()
@@ -1496,6 +1554,11 @@ class TestChannelRTC(MailCommon, HttpCase):
                             },
                         ],
                     },
+                ),
+                BusResult(
+                    (self.user_employee, "presence"),
+                    "mail.record/insert",
+                    {"res.users": [{"id": self.user_employee.id, "is_in_call": False}]},
                 ),
             ],
         ):
@@ -1644,4 +1707,6 @@ class TestChannelRTC(MailCommon, HttpCase):
         if internal:
             res["im_status"] = user.im_status
             res["im_status_access_token"] = user._get_im_status_access_token()
+            res["is_in_call"] = user.partner_id.sudo().is_in_call
+            res["is_in_meeting"] = False
         return res

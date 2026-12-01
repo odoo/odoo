@@ -64,6 +64,8 @@ class DiscussChannelRtcSession(models.Model):
                 "_store_rtc_update_fields",
                 fields_params={"added": rtc_session},
             )
+        for user in rtc_sessions.partner_id.user_ids:
+            stores[user, "presence"].add(user, "_store_is_in_call_fields")
         return rtc_sessions
 
     def unlink(self):
@@ -96,6 +98,13 @@ class DiscussChannelRtcSession(models.Model):
             history.end_dt = fields.Datetime.now()
             stores[history.channel_id].add(history, ["duration_hour", "end_dt"])
         return super().unlink()
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_send_is_in_call(self):
+        # an ondelete method also runs for sessions deleted by cascade (channel, partner)
+        stores = Store.Stores()
+        for user in self.partner_id.user_ids:
+            stores[user, "presence"].add(user, "_store_is_in_call_fields")
 
     def _bus_channels(self):
         return self.channel_member_id._bus_channels()

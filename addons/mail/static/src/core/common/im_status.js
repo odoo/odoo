@@ -158,6 +158,6 @@ export class ImStatus extends Component {
     }
 
     get user() {
-        return this.props.user() || this.persona?.main_user_id;
+        return this.props.user() || this.persona?.main_user_id || this.persona?.user_ids?.[0];
     }
 }

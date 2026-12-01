@@ -24,6 +24,7 @@ test("change icon on change partner im_status for leave variants", async () => {
     pyEnv["hr.employee"].create({
         user_id: serverState.userId,
         leave_date_to: DateTime.now().plus({ days: 3 }).toISODate(),
+        is_absent: true,
     });
     const channelId = pyEnv["discuss.channel"].create({ channel_type: "chat" });
     patchWithCleanup(ImStatusMixin, { IM_STATUS_DEBOUNCE_DELAY: 0 });
