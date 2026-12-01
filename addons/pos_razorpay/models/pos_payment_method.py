@@ -1,5 +1,10 @@
-from odoo.exceptions import UserError
-from odoo import fields, models, api, _
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+import time
+import uuid
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
 
 from .razorpay_pos_request import RazorpayPosRequest
 
@@ -15,6 +20,49 @@ class PosPaymentMethod(models.Model):
 
     def _get_terminal_provider_selection(self):
         return super()._get_terminal_provider_selection() + [('razorpay', 'Razorpay')]
+
+    def action_razorpay_test_credentials(self):
+        """Test the username, API key and device serial number.
+
+        No read-only endpoint validates the device (status and cancel answer the
+        same for any serial number, and pay checks the amount before the device),
+        so push a 1 INR payment request to the device and cancel it.
+        """
+        self.ensure_one()
+        if not self.env.user.has_group('point_of_sale.group_pos_manager'):
+            raise AccessError(self.env._('Only Point of Sale administrators can test the Razorpay credentials.'))
+        razorpay = RazorpayPosRequest(self)
+        body = razorpay._razorpay_get_payment_request_body(payment_mode=True)
+        body.update({'amount': 1, 'externalRefNumber': f'odoo-test-{uuid.uuid4().hex[:16]}'})
+        response = razorpay._call_razorpay(endpoint='pay', payload=body)
+        error_msg = response.get('errorMessage') or self.env._('unknown error')
+        if 'success' not in response:
+            raise UserError(self.env._('Could not reach Razorpay! \n%(error)s', error=error_msg))
+        if not response.get('success') or response.get('errorCode'):
+            if response.get('realCode') == 'AUTH_FAILED':
+                raise UserError(self.env._('It seems the Razorpay API key is incorrect! \n%(error)s', error=error_msg))
+            raise UserError(self.env._(
+                'It seems the Razorpay Device Serial Number is incorrect! \n%(error)s',
+                error=error_msg,
+            ))
+
+        # Let the device receive the request first, an earlier cancel is lost
+        time.sleep(5)
+        cancel_result = self.razorpay_cancel_payment_request({'p2pRequestId': str(response.get('p2pRequestId'))})
+        has_cancel_error = 'errorMessage' in cancel_result
+        message = (
+            self.env._('Credentials are valid, but the test request of ₹1.00 could not be cancelled automatically. Please cancel it from the device')
+            if has_cancel_error
+            else self.env._('Credentials are valid! A test request was sent to the device and cancelled.')
+        )
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'warning' if has_cancel_error else 'success',
+                'message': message,
+            },
+        }
 
     def razorpay_make_refund_request(self, data):
         razorpay = RazorpayPosRequest(self)
