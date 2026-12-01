@@ -30,6 +30,7 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class CallPreview extends Component {
     static template = "mail.CallPreview";
@@ -66,7 +67,7 @@ export class CallPreview extends Component {
                 ])
                 .optional(),
         });
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.rtc = useService("discuss.rtc");
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);

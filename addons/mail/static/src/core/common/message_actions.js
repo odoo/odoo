@@ -131,7 +131,7 @@ registerMessageAction("reactions", {
     icon: "sentiment_satisfied",
     name: _t("View Reactions"),
     onSelected: ({ message, rootRef, store }) => {
-        store.env.services.dialog.add(MessageReactionMenu, { message }, { rootRef });
+        store.dialog.add(MessageReactionMenu, { message }, { rootRef });
     },
     sequence: 60,
 });

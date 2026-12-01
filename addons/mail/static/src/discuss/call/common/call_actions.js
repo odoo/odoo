@@ -227,7 +227,7 @@ registerCallAction("record-call", {
     icon: ({ action }) => (action.isActive ? "radio_button_checked" : "circle"),
     iconClass: ({ action }) => (action.isActive ? "" : "oi-filled text-danger"),
     onSelected: ({ store }) => {
-        store.env.services.dialog.add(RecordingDialog, {});
+        store.dialog.add(RecordingDialog, {});
     },
     sequence: 50,
     tags: ACTION_TAGS.CALL_LAYOUT,
@@ -293,8 +293,7 @@ registerCallAction("change-layout", {
         channel?.isSelfInCall && !ancestors.inCallMenu && !owner.env.pipWindow,
     name: _t("Change Layout"),
     icon: "view_module",
-    onSelected: ({ channel, store }) =>
-        store.env.services.dialog.add(ChangeLayoutDialog, { channel }),
+    onSelected: ({ channel, store }) => store.dialog.add(ChangeLayoutDialog, { channel }),
     sequence: 60,
     tags: ACTION_TAGS.CALL_LAYOUT,
 });

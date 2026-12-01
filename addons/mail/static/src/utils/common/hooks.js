@@ -604,7 +604,7 @@ export function useMicrophoneVolume() {
                 });
                 track = audioStream.getAudioTracks()[0];
             } catch {
-                store.env.services.dialog.add(CallPermissionDeniedDialog, {
+                store.dialog.add(CallPermissionDeniedDialog, {
                     permissionType: "microphone",
                 });
                 return;

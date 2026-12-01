@@ -77,7 +77,7 @@ const discussChannelPatch = {
     },
     async leaveChannel() {
         if (this.livechatShouldAskLeaveConfirmation) {
-            this.store.env.services.dialog.add(LivechatLeaveDialog, {
+            this.store.dialog.add(LivechatLeaveDialog, {
                 channel: this,
                 onConfirm: async () => await super.leaveChannel(...arguments),
             });

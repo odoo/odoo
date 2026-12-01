@@ -40,7 +40,7 @@ patch(FormController.prototype, {
             if (messageId && changes.attachment_ids?.length === 0 && isHtmlEmpty(changes.body)) {
                 const message = this.mailStore?.["mail.message"].get(messageId);
                 if (message) {
-                    this.env.services.dialog.add(
+                    this.dialogService.add(
                         discussComponentRegistry.get("MessageDeleteDialog"),
                         {
                             message,

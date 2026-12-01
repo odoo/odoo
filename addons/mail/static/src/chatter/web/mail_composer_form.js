@@ -5,7 +5,7 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { formControllerProps } from "@web/views/form/form_controller";
 import { useCustomDropzone } from "@web/core/dropzone/dropzone_hook";
 import { _t } from "@web/core/l10n/translation";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useBus } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { MailAttachmentDropzone } from "@mail/core/common/mail_attachment_dropzone";
 import { FullComposerBusPlugin } from "@mail/core/web/full_composer_bus_plugin";
@@ -25,7 +25,6 @@ export class MailComposerFormController extends formView.Controller {
             this.cannedResponseIds.add(ev.detail.cannedResponse.id)
         );
         if (this.props.context.default_message_id) {
-            this.dialogService = useService("dialog");
             this.stopEditingConfirmation();
         }
     }

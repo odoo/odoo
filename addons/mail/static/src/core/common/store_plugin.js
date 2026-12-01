@@ -15,6 +15,7 @@ import { location } from "@web/core/browser/browser";
 import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { normalize } from "@web/core/l10n/utils";
 import { rpc } from "@web/core/network/rpc";
@@ -198,6 +199,8 @@ export class Store extends BaseStore {
     popover;
     /** @type {UIPlugin} */
     ui;
+    /** @type {DialogPlugin} */
+    dialog;
     /** @type {NotificationPlugin} */
     notification;
     /** @type {ORM} */
@@ -938,6 +941,7 @@ export class StorePlugin extends Plugin {
     debugMode = usePlugin(DebugModePlugin);
     popover = usePlugin(PopoverPlugin);
     ui = usePlugin(UIPlugin);
+    dialog = usePlugin(DialogPlugin);
     notification = usePlugin(NotificationPlugin);
     orm = usePlugin(ORM);
     soundEffects = usePlugin(SoundEffectsPlugin);
@@ -947,6 +951,7 @@ export class StorePlugin extends Plugin {
         /** @type {import("models").Store} */
         this.store = makeStore(this.env);
         this.store.ui = this.ui;
+        this.store.dialog = this.dialog;
         this.store.notification = this.notification;
         this.store.orm = this.orm;
         this.store.soundEffects = this.soundEffects;

@@ -10,6 +10,7 @@ import { _t } from "@web/core/l10n/translation";
 
 import { useService } from "@web/core/utils/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 const SEARCH_RESULT_LIMIT = 100;
 
@@ -59,7 +60,7 @@ export class ChannelMemberList extends Component {
             channel: t.instanceOf(this.store["discuss.channel"]),
             close: t.function([]).optional(),
         });
-        this.dialogService = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.openChannelInvitationDialog = openChannelInvitationDialog;
         providePlugins([SearchStatePlugin], {
             fetch: async (term) => {

@@ -21,6 +21,7 @@ import { url } from "@web/core/utils/urls";
 
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 class Actions extends Component {
     static components = { Dropdown, DropdownItem };
@@ -73,7 +74,7 @@ export class AttachmentList extends Component {
             ),
         });
         this.ui = usePlugin(UIPlugin);
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.fileViewer = useFileViewer(this.rootRef);
         this.actionsMenuState = useDropdownState();
         this.isMobileOS = isMobileOS();

@@ -67,7 +67,7 @@ export class FollowerSubtypeDialog extends Component {
     }
 
     async onClickUpdateAll() {
-        this.store.env.services.dialog.add(ConfirmationDialog, {
+        this.store.dialog.add(ConfirmationDialog, {
             body: _t(
                 'Are you sure you want to mass-update notifications preferences of all existing records of the %(parent_model_name)s "%(parent_record_name)s"?',
                 {

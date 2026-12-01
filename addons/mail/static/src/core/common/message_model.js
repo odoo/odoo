@@ -808,7 +808,7 @@ export class Message extends Record {
      * @param {Readonly<Record<string, any>>} [ancestors] named ancestors of the caller, @see useAncestors
      */
     showDeleteConfirm(rootRef, ancestors) {
-        this.store.env.services.dialog.add(
+        this.store.dialog.add(
             discussComponentRegistry.get("MessageDeleteDialog"),
             { message: this, onConfirm: () => this.onShowDeleteConfirm(ancestors) },
             { rootRef }

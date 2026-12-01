@@ -9,6 +9,7 @@ import { Component, onWillStart, proxy, types, usePlugin, useProps } from "@odoo
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class MailComposerTemplateSelector extends Component {
     static template = "mail.MailComposerTemplateSelector";
@@ -18,6 +19,7 @@ export class MailComposerTemplateSelector extends Component {
         this.props = useProps({ record: types.instanceOf(Record) });
         this.action = useService("action");
         this.orm = usePlugin(ORM);
+        this.dialog = usePlugin(DialogPlugin);
         this.limit = 80;
 
         const { context } = this.props.record.evalContext;
@@ -93,7 +95,7 @@ export class MailComposerTemplateSelector extends Component {
     }
 
     onSelectTemplateSearchMoreBtnClick() {
-        this.env.services.dialog.add(SelectCreateDialog, {
+        this.dialog.add(SelectCreateDialog, {
             resModel: "mail.template",
             title: _t("Select a Template"),
             multiSelect: false,

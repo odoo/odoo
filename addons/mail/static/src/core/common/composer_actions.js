@@ -1,3 +1,4 @@
+import { usePlugin } from "@odoo/owl";
 import { CreatePollDialog } from "@mail/core/common/create_poll_dialog";
 
 import { EmojiPicker, useEmojiPickerStoreScroll } from "@web/core/emoji_picker/emoji_picker";
@@ -13,7 +14,7 @@ import {
 import { CannedResponseSuggestionPlugin } from "@mail/core/common/plugin/suggestion/canned_response_suggestion_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export const composerActionsRegistry = registry.category("mail.composer/actions");
 
@@ -153,14 +154,14 @@ registerComposerAction("create-poll", {
         return ["channel", "group"].includes(composer.targetThread?.channel?.channel_type);
     },
     onSelected: ({ action, composer }) => {
-        action.dialogService.add(
+        action.dialog.add(
             CreatePollDialog,
             { thread: composer.targetThread },
             { rootRef: action.actionRef }
         );
     },
     setup: ({ action }) => {
-        action.dialogService = useService("dialog");
+        action.dialog = usePlugin(DialogPlugin);
     },
 });
 

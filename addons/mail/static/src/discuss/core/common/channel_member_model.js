@@ -356,7 +356,7 @@ export class ChannelMember extends Record {
     /** @param {string} role */
     setChannelRole(role) {
         if (!this.store.self_user?.is_admin && (this.channelAsSelf || role === "owner")) {
-            this.store.env.services.dialog.add(ConfirmationDialog, {
+            this.store.dialog.add(ConfirmationDialog, {
                 body: this.channelAsSelf
                     ? _t(
                           "Do you want to remove owner from yourself? You will no longer have full control over the channel and its settings."

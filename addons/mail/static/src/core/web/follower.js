@@ -1,9 +1,10 @@
 import { useService } from "@web/core/utils/hooks";
-import { Component, types, useProps } from "@odoo/owl";
+import { Component, types, usePlugin, useProps } from "@odoo/owl";
 import { FollowerSubtypeDialog } from "@mail/core/web/follower_subtype_dialog";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { usePopover } from "@web/core/popover/popover_hook";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class Follower extends Component {
     static template = "mail.Follower";
@@ -11,6 +12,7 @@ export class Follower extends Component {
 
     setup() {
         this.store = useService("mail.store");
+        this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({
             close: types.function([]).optional(),
             follower: types.instanceOf(this.store["mail.followers"]),
@@ -30,7 +32,7 @@ export class Follower extends Component {
     }
 
     async onClickEdit() {
-        this.env.services.dialog.add(FollowerSubtypeDialog, {
+        this.dialog.add(FollowerSubtypeDialog, {
             follower: this.props.follower,
             onFollowerChanged: (thread) => this.props.onFollowerChanged?.(thread),
         });

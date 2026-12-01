@@ -8,6 +8,7 @@ import { DROPDOWN_NESTING } from "@web/core/dropdown/_behaviours/dropdown_nestin
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { useHover } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class NotificationSettings extends Component {
     static components = { ActionPanel, Dropdown, DropdownItem };
@@ -23,7 +24,7 @@ export class NotificationSettings extends Component {
             channel: t.instanceOf(this.store["discuss.channel"]),
             close: t.function([t.instanceOf(MouseEvent)]).optional(),
         });
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.ui = usePlugin(UIPlugin);
         this.DROPDOWN_NESTING = DROPDOWN_NESTING;
         this.muteConversationDropdownState = useDropdownState();

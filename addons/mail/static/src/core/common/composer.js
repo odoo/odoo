@@ -1108,7 +1108,7 @@ export class Composer extends Component {
         const rolesMentionAmount = roles.reduce((sum, role) => sum + (role.user_ids_count || 0), 0);
         if (hasEveryoneBigMention || rolesMentionAmount > MENTION_AMOUNT_WARNING) {
             const confirmDef = Promise.withResolvers();
-            this.store.env.services.dialog.add(ConfirmationDialog, {
+            this.store.dialog.add(ConfirmationDialog, {
                 body: _t(
                     "You're about to notify %(amount)s people with %(mention)s. Do you want to continue?",
                     {

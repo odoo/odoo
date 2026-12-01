@@ -1,4 +1,4 @@
-import { openChannelInvitationDialog } from "../common/channel_invitation";
+import { openChannelInvitationDialog } from "@mail/discuss/core/common/channel_invitation";
 import {
     MENU_TABS,
     MessagingMenu,
@@ -55,7 +55,7 @@ const messagingMenuPatch = {
                                       id: "new_chat",
                                       icon: "add",
                                       text: _t("Chat"),
-                                      onClick: () => openChannelInvitationDialog(this.store.env),
+                                      onClick: () => openChannelInvitationDialog(this.store.dialog),
                                   },
                               ]
                             : [],
