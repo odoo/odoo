@@ -3599,6 +3599,9 @@ class BaseModel(metaclass=MetaModel):
                 else:
                     restrictions.append(domain)
 
+        # add the restrictions of the API key used to authenticate the user
+        restrictions.append(self.env['res.users.apikeys']._get_restriction_domain(self._name, operation))
+
         return Domain.OR(permissions) & Domain.AND(restrictions)
 
     def _make_access_error_message(self, operation: str, domain: Domain) -> AccessError:

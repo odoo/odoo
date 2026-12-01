@@ -363,7 +363,46 @@
                             <field name="scope" class="oe_inline" widget="badges_selection" invisible="available_scopes_count == 1"/>
                             <field name="duration" string="Expires" class="oe_inline" widget="badges_selection"/>
                             <field name="readonly" string="Readonly"/>
+                            <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"
+                                placeholder="Same access rights as you"/>
                         </group>
+                        <label for="access_ids" groups="base.group_no_one"/>
+                        <field name="access_ids" groups="base.group_no_one">
+                            <list>
+                                <field name="model"/>
+                                <field name="for_create"/>
+                                <field name="for_read"/>
+                                <field name="for_write"/>
+                                <field name="for_unlink"/>
+                                <field name="domain"/>
+                            </list>
+                            <form>
+                                <group>
+                                    <field name="model"/>
+                                </group>
+                                <group>
+                                    <group>
+                                        <field name="for_create"/>
+                                        <field name="for_read"/>
+                                    </group>
+                                    <group>
+                                        <field name="for_write"/>
+                                        <field name="for_unlink"/>
+                                    </group>
+                                </group>
+                                <group>
+                                    <field name="domain" widget="domain" options="{'model': 'model'}" invisible="not model"/>
+                                </group>
+                            </form>
+                        </field>
+                        <div class="alert alert-info d-flex flex-column gap-1 mt-3 mb-0" role="status">
+                            <p class="mb-0">By default, the key can do everything you can do.
+                                A key can never do more than you.</p>
+                            <p class="mb-0"><strong>Groups</strong>: pick some of your groups to only
+                                give the key the access rights of these groups.</p>
+                            <p class="mb-0" groups="base.group_no_one"><strong>Restrictions</strong>: on a model, only let the key
+                                perform the selected operations on the records matching the filter.</p>
+                        </div>
                         <footer>
                             <button name="make_key" type="object" string="Create Key" class="btn-primary" data-hotkey="q"/>
                             <button special="cancel" data-hotkey="x" class="btn-secondary"/>
@@ -552,6 +591,8 @@
                     <field name="name"/>
                     <field name="scope"/>
                     <field name="readonly"/>
+                    <field name="group_ids" widget="many2many_tags"/>
+                    <field name="access_ids" widget="many2many_tags" groups="base.group_no_one"/>
                     <field name="create_date"/>
                     <button type="object" name="remove" title="Delete API key." icon="delete" icon_class="oi-filled"/>
                 </list>
