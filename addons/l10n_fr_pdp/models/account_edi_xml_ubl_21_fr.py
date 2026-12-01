@@ -127,7 +127,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
 
         # Profile ID X4 - Final invoice with downpayments
         if profile_id in ('B4', 'S4', 'M4'):
-            downpayment_moves = invoice.invoice_line_ids._get_downpayment_lines().move_id.filtered(lambda m: m != invoice)
+            downpayment_moves = invoice.invoice_line_ids._get_downpayment_lines().move_id.filtered(lambda m: m != invoice and m.state == "posted")
             document_node['cac:BillingReference'] = []
             for downpayment_move in downpayment_moves:
                 document_node['cac:BillingReference'].append({

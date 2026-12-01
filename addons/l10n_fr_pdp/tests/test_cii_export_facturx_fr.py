@@ -197,6 +197,20 @@ class TestL10nFrPdpXmlCii(TestL10nFrPdpCommon):
         self._send_patched(downpayment_credit_note)
         self._assert_invoice_ubl_file(downpayment_credit_note, "facturx_fr_out_downpayment_credit_note")
 
+        # A cancelled credit note without invoice date must not be referenced by the final invoice.
+        self.env['account.move.reversal'].with_company(self.company).create(
+            {
+                'move_ids': [Command.set((downpayment_invoice.id,))],
+                'date': self.fakenow.date(),
+                'journal_id': downpayment_invoice.journal_id.id,
+            },
+        ).reverse_moves()
+        cancelled_downpayment_credit_note = downpayment_invoice.reversal_move_ids - downpayment_credit_note
+        cancelled_downpayment_credit_note.action_post()
+        cancelled_downpayment_credit_note.button_draft()
+        cancelled_downpayment_credit_note.invoice_date = False
+        cancelled_downpayment_credit_note.button_cancel()
+
         wizard = (
             self.env["sale.advance.payment.inv"]
                 .with_context(**payment_ctx)
@@ -205,9 +219,7 @@ class TestL10nFrPdpXmlCii(TestL10nFrPdpCommon):
                 })
         )
         wizard.sudo().create_invoices()
-        final_invoice = order.invoice_ids.filtered(
-            lambda m: m.id not in downpayment_invoice.ids + downpayment_credit_note.ids
-        )
+        final_invoice = order.invoice_ids - downpayment_invoice - downpayment_credit_note - cancelled_downpayment_credit_note
         final_invoice.narration = "Test narration"
         final_invoice.action_post()
         self._send_patched(final_invoice)
