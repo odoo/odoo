@@ -258,7 +258,11 @@ class DiscussChannel(models.Model):
         need_help_after = self.filtered(lambda c: c.livechat_status == "need_help")
         group_livechat_user = self.env.ref("im_livechat.im_livechat_group_user")
         store = Store(bus_channel=group_livechat_user, bus_subchannel="LOOKING_FOR_HELP")
-        store.add(need_help_after - need_help_before, "_store_channel_fields")
+        new_need_help = need_help_after - need_help_before
+        store.add(new_need_help, "_store_channel_fields")
+        # the last message gives the chat its time and preview in the messaging menu
+        store.add(new_need_help._get_last_messages(), "_store_message_fields")
+        store.add(new_need_help, {"last_message_fetched": True})
         store.add(need_help_before - need_help_after, ["livechat_status"])
         if "livechat_expertise_ids" in vals:
             store.add(need_help_after, lambda res: res.many("livechat_expertise_ids", ["name", "color"]))
