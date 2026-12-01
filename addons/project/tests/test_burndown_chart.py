@@ -305,18 +305,104 @@ class TestBurndownChart(TestBurndownChartCommon):
 
     def test_burndown_chart_stage_delete_stage_3(self):
         """
-        We assume that the timeline is based on the duration spent in each specific stage. Therefore, if a stage is deleted, the related
-        time spent in that stage will also be removed.
+        If a stage is deleted, its duration is ignored. Remaining stages are dated from the
+        current stage backwards using only the durations that still exist.
         """
         with self.mock_datetime_and_now(datetime(self.current_year - 1, 1, 15)):
             self.stage_3.unlink()
             self.env.cr.flush()
         expected_dict = {
-            ('January %s' % (self.current_year - 1), self.stage_1.id): 1,
-            ('February %s' % (self.current_year - 1), self.stage_2.id): 1,
-            ('March %s' % (self.current_year - 1), self.stage_4.id): 1,
+            ('February %s' % (self.current_year - 1), self.stage_1.id): 1,
+            ('March %s' % (self.current_year - 1), self.stage_2.id): 1,
+            ('April %s' % (self.current_year - 1), self.stage_4.id): 1,
         }
         self.check_read_group_results(self.deleted_domain, expected_dict)
+
+    def test_burndown_chart_groupby_stage_only(self):
+        """Grouping by stage only must be allowed for `cumulated_start` starting totals."""
+        self.env['project.task.burndown.chart.report'].formatted_read_group(
+            [('project_id', '=', self.project.id)], ['stage_id'], ['__count'],
+        )
+
+    def test_burndown_chart_last_month_does_not_decrease(self):
+        """Reopen via Cancelled must not decrease a later month; a new Done task must increase it."""
+        year = self.current_year - 1
+        with self.mock_datetime_and_now(datetime(year, 10, 1)):
+            done, cancelled = self.env['project.task.type'].create([{
+                'sequence': 1,
+                'name': 'Done',
+            }, {
+                'sequence': 2,
+                'name': 'Cancelled',
+            }])
+            project = self.env['project.project'].create({
+                'name': 'Burndown Last Month Decrease',
+                'type_ids': [Command.link(stage_id) for stage_id in (done | cancelled).ids],
+            })
+            task = self.env['project.task'].create({
+                'name': 'T1',
+                'project_id': project.id,
+                'stage_id': done.id,
+            })
+            self.env.cr.flush()
+
+        with self.mock_datetime_and_now(datetime(year, 10, 4)):
+            task.stage_id = cancelled
+            self.env.cr.flush()
+
+        with self.mock_datetime_and_now(datetime(year, 10, 6)):
+            task.stage_id = done
+            self.env.cr.flush()
+
+        with self.mock_datetime_and_now(datetime(year, 11, 15)):
+            self.env['project.task'].create({
+                'name': 'T2',
+                'project_id': project.id,
+                'stage_id': done.id,
+            })
+            self.env.cr.flush()
+
+        self.check_read_group_results(Domain('project_id', '=', project.id), {
+            ('October %s' % year, done.id): 1,
+            ('November %s' % year, done.id): 2,
+        })
+
+    def test_burndown_chart_deleted_stage_does_not_shift_later_move(self):
+        """Deleted stage minutes must be ignored so later moves keep their real month."""
+        year = self.current_year - 1
+        with self.mock_datetime_and_now(datetime(year, 8, 26)):
+            temporary, stage_s2 = self.env['project.task.type'].create([{
+                'sequence': 1,
+                'name': 'Temporary',
+            }, {
+                'sequence': 2,
+                'name': 'S2',
+            }])
+            project = self.env['project.project'].create({
+                'name': 'Burndown Deleted Temporary',
+                'type_ids': [Command.link(stage_id) for stage_id in (temporary | stage_s2).ids],
+            })
+            self.env['project.task'].create({
+                'name': 'S2 task',
+                'project_id': project.id,
+                'stage_id': stage_s2.id,
+            })
+            task_temp = self.env['project.task'].create({
+                'name': 'Temp task',
+                'project_id': project.id,
+                'stage_id': temporary.id,
+            })
+            self.env.cr.flush()
+
+        with self.mock_datetime_and_now(datetime(year, 10, 26)):
+            task_temp.stage_id = stage_s2
+            temporary.unlink()
+            self.env.cr.flush()
+
+        self.check_read_group_results(Domain('project_id', '=', project.id), {
+            ('August %s' % year, stage_s2.id): 1,
+            ('October %s' % year, stage_s2.id): 2,
+        })
 
     def burndown_chart_all_stage_deleted(self):
         """
