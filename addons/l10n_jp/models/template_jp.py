@@ -39,7 +39,8 @@ class AccountChartTemplate(models.AbstractModel):
                 'deferred_expense_account_id': 'l10n_jp_10A100540',
                 'deferred_revenue_account_id': 'l10n_jp_10B100170',
                 'account_production_wip_account_id': 'l10n_jp_10A100400',
-                'account_production_wip_overhead_account_id': 'l10n_jp_10E110660',
+                'account_production_wip_overhead_account_id': 'l10n_jp_10E140030',
+                'account_cost_of_production_account_id': 'l10n_jp_10E100230',
                 'external_report_layout_id': 'l10n_jp.external_layout_jp_standard',
             },
         }
@@ -66,6 +67,9 @@ class AccountChartTemplate(models.AbstractModel):
         return {
             'l10n_jp_10A100280': {'account_stock_variation_id': 'l10n_jp_10E100030'},
             'l10n_jp_10A100310': {'account_stock_variation_id': 'l10n_jp_10E100030'},
+            'l10n_jp_10A100360': {'account_stock_variation_id': 'l10n_jp_10E140010'},
+            'l10n_jp_10A100340': {'account_stock_variation_id': 'l10n_jp_10E140020'},
+            'l10n_jp_10A100400': {'account_stock_variation_id': 'l10n_jp_10E140030'},
             'l10n_jp_10A210080': {'asset_depreciation_account_id': 'l10n_jp_10A210090', 'asset_expense_account_id': 'l10n_jp_10E200220'},
             'l10n_jp_10A210180': {'asset_depreciation_account_id': 'l10n_jp_10A210190', 'asset_expense_account_id': 'l10n_jp_10E200220'},
             'l10n_jp_10A210240': {'asset_depreciation_account_id': 'l10n_jp_10A210250', 'asset_expense_account_id': 'l10n_jp_10E200220'},
