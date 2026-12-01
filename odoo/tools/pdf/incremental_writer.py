@@ -97,7 +97,7 @@ class IncrementalWriter:
         xref_entries = {}
         for (obj_id, obj_gen), obj_data in sorted(incremented_objects.items()):
             xref_entries[obj_id, obj_gen] = output.tell()
-            output.write(f"{obj_id} {obj_gen} obj".encode("latin-1"))
+            output.write(f"{obj_id} {obj_gen} obj\n".encode("latin-1"))
             obj_data.write_to_stream(output, None)
             output.write(b"\nendobj\n")
 

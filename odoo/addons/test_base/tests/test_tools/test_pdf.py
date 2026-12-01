@@ -4,6 +4,7 @@ import base64
 import datetime
 import hashlib
 import io
+import re
 from unittest.mock import patch
 
 from asn1crypto import algos, cms, tsp
@@ -512,6 +513,24 @@ class TestSignature(TransactionCase):
 
         self.assertEqual(second[:len(first)], first)
         self.assertEqual(self._verify_pdf_signatures(second), 2)
+
+    def test_invisible_signature_pdfa_structure(self):
+        """ PDF/A requires an EOL after each 'obj' keyword (ISO 19005-1 6.1.8, -2 6.1.9),
+        and PDF/A-1 an appearance on every form field, even an invisible one (6.9). """
+        with file_open(self.pdf_path, "rb") as stream:
+            raw = stream.read()
+
+        with patch.object(PdfSigner, "_load_key_and_certificates",
+                          return_value=(self.private_key, self.certificate, None)):
+            signed = PdfSigner(raw, self.env).sign_pdf()
+
+        increment = signed[len(raw):]
+        self.assertTrue(re.search(rb"\d+ \d+ obj", increment))
+        self.assertFalse(re.search(rb"\d+ \d+ obj[^\r\n]", increment))
+        widget = pdf.PdfFileReader(io.BytesIO(signed), strict=False).pages[0]["/Annots"][-1].get_object()
+        self.assertEqual(widget["/FT"], "/Sig")
+        self.assertEqual([float(value) for value in widget["/Rect"]], [0, 0, 0, 0])
+        self.assertEqual(widget["/AP"]["/N"].get_object()["/Subtype"], "/Form")
 
     def _build_nested_xobject_overlay(self, width, height):
         """ Builds a one-page PDF whose content draws through two levels of nested

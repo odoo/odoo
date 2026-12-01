@@ -778,9 +778,17 @@ class PdfSigner:
                 NameObject("/AP"): signature_appearance
             })
         else:
-            # Invisible signature (Zero-width rect)
+            # Invisible signature (Zero-width rect). PDF/A-1 requires an appearance on every form field.
+            empty_appearance = StreamObject()
+            empty_appearance.update({
+                NameObject("/Type"): NameObject("/XObject"),
+                NameObject("/Subtype"): NameObject("/Form"),
+                NameObject("/BBox"): ArrayObject([NumberObject(0), NumberObject(0), NumberObject(0), NumberObject(0)]),
+            })
+            empty_appearance._data = b""
             signature_annotation.update({
-                NameObject("/Rect"): ArrayObject([NumberObject(0), NumberObject(0), NumberObject(0), NumberObject(0)])
+                NameObject("/Rect"): ArrayObject([NumberObject(0), NumberObject(0), NumberObject(0), NumberObject(0)]),
+                NameObject("/AP"): DictionaryObject({NameObject("/N"): empty_appearance}),
             })
 
         # 4. Prepare the signature object placeholders.
