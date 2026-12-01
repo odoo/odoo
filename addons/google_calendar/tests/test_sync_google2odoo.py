@@ -161,6 +161,29 @@ class TestSyncGoogle2Odoo(TestSyncGoogle, MockEmail):
         self.assertGoogleAPINotCalled()
 
     @patch_api
+    def test_link_google_id_when_odoo_event_is_more_recent(self):
+        """Test that an Odoo event found through its id stored in Google gets the Google id, even when Odoo is more recent."""
+        event = self.env['calendar.event'].create({
+            'name': "Odoo name",
+            'start': datetime(2020, 1, 13, 15, 55),
+            'stop': datetime(2020, 1, 13, 18, 55),
+            'need_sync': False,
+        })
+        values = {
+            'id': 'oj44nep1ldf8a3ll02uip0c9aa',
+            'summary': "Google name",
+            'organizer': {'email': 'odoocalendarref@gmail.com', 'self': True},
+            'updated': '2020-01-01T00:00:00.000Z',
+            'extendedProperties': {'shared': {'%s_odoo_id' % self.env.cr.dbname: event.id}},
+            'reminders': {'useDefault': True},
+            'start': {'dateTime': '2020-01-13T16:55:00+01:00', 'timeZone': 'Europe/Brussels'},
+            'end': {'dateTime': '2020-01-13T19:55:00+01:00', 'timeZone': 'Europe/Brussels'},
+        }
+        self.env['calendar.event']._sync_google2odoo(GoogleEvent([values]), write_dates={})
+        self.assertEqual(event.google_id, values['id'])
+        self.assertEqual(event.name, "Odoo name")
+
+    @patch_api
     def test_invalid_owner_property(self):
         values = {
             'id': 'oj44nep1ldf8a3ll02uip0c9aa',
