@@ -8,6 +8,19 @@ const threadPatch = {
     get recipientsFullyLoaded() {
         return this.recipientsCount === this.recipients.length;
     },
+<<<<<<< ad70c6a4d468c4cb506cf479942e1ee2498a88ac
+||||||| ad82dc1e4823deb3b50ddcec71b9325045a4e653
+    computeIsDisplayed() {
+        return this.isDisplayedInDiscussAppDesktop || super.computeIsDisplayed();
+    },
+=======
+    computeIsDisplayed() {
+        if (this.store.discuss.isActive && !this.store.env.services.ui.isSmall) {
+            return this.eq(this.store.discuss.thread);
+        }
+        return super.computeIsDisplayed();
+    },
+>>>>>>> 4ab24706d1e11eadc4ea5da37028800236e4cf02
     async loadMoreFollowers() {
         const data = await this.store.env.services.orm.call(this.model, "message_get_followers", [
             [this.id],
