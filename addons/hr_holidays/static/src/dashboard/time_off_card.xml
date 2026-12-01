@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
     <div t-name="hr_holidays.TimeOffCard" class="o_timeoff_card d-flex justify-content-center">
         <t t-set="data" t-value="this.props.data"/>
-        <t t-set="duration" t-value="this.props.requires_allocation ? data.virtual_remaining_leaves : data.virtual_leaves_taken"/>
+        <t t-set="duration" t-value="this.props.requiresAllocation ? data.virtual_remaining_leaves : data.virtual_leaves_taken"/>
         <t t-set="parsed_duration" t-value="this.formatDuration(duration)"/>
         <div class="d-inline-flex flex-row align-items-baseline align-items-md-center justify-content-center rounded px-2 px-md-3 px-lg-4 py-2 py-md-3 gap-1 gap-md-2 cursor-pointer o_timeoff_card_inner"
              t-attf-class="{{this.getColor()}} bg-gradient-{{this.isDarkTheme ? 'sm' : 'lg'}}"
@@ -17,13 +17,13 @@
                 <span class="o_timeoff_name mb-md-1 fw-semibold">
                     <t t-out="this.props.name"/>
                 </span>
-                <span t-if="this.props.requires_allocation and data.closest_allocation_expire !== false"
+                <span t-if="this.props.requiresAllocation and data.closest_allocation_expire !== false"
                     t-att-class="'o_timeoff_validity d-none d-md-block' + (this.warning() ? ' text-warning' : '')">
                     Validity <t t-out="data.closest_allocation_expire"/>
                     <i t-if="this.warning()" class="oi ms-1" data-icon="warning"/>
                 </span>
                 <span t-else="" class="o_timeoff_validity d-none d-md-block">
-                    <t t-if="this.props.requires_allocation" name="duration_type">Available</t>
+                    <t t-if="this.props.requiresAllocation" name="duration_type">Available</t>
                     <t t-else="">Taken</t>
                 </span>
             </div>
