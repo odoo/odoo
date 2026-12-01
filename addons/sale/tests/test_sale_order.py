@@ -895,6 +895,18 @@ class TestSaleOrder(SaleCommon):
         self.assertEqual(so.order_line[0].price_unit, 1200)
         self.assertEqual(so.order_line[0].amount_to_invoice_at_date, 2400)
 
+    def test_update_line_quantity_message_formats_quantities(self):
+        """ The message posted when the ordered quantity of a confirmed order line
+        changes shows the quantities formatted like on the order, not as raw floats
+        ("Ordered Quantity: 5.0 -> 7"). """
+        self.sale_order.action_confirm()
+        line = self.sale_order.order_line.filtered(lambda sol: sol.product_id == self.product)
+        line.product_uom_qty = 7
+        body = next(m.body for m in self.sale_order.message_ids if "Ordered Quantity" in (m.body or ""))
+        self.assertIn("Ordered Quantity: 5.00 -&gt; 7.00", body)
+        self.assertIn("Delivered Quantity: 0.00", body)
+        self.assertIn("Invoiced Quantity: 0.00", body)
+
 
 @tagged("post_install", "-at_install")
 class TestSaleOrderInvoicing(AccountTestInvoicingCommon, SaleCommon):
