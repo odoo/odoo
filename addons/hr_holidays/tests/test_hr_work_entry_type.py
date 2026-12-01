@@ -342,6 +342,21 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         self.assertEqual(days, 5, "Working days should exclude weekends")
         self.assertEqual(hours, 40, "Working hours should be 5 * 8 hours")
 
+    def test_belgian_compensatory_rest_counts_working_days(self):
+        """A compensatory rest day of the reduction of working time (019.00, 181.00) is a whole planned day: from
+        Friday to Monday, the weekend is not taken."""
+        for xmlid in ('l10n_be_work_entry_type_paid_compensatory_rest', 'l10n_be_work_entry_type_unpaid_compensatory_rest'):
+            with self.subTest(xmlid=xmlid):
+                work_entry_type = self.env.ref(f'hr_work_entry.{xmlid}')
+                leave = self.env['hr.leave'].new({
+                    'employee_id': self.employee_hruser_id,
+                    'work_entry_type_id': work_entry_type.id,
+                    'request_date_from': date(2024, 6, 7),
+                    'request_date_to': date(2024, 6, 10),
+                })
+                days, hours = leave._get_durations()[leave.id]
+                self.assertEqual((days, hours), (2, 16), "Two working days of 8 hours, the weekend excluded")
+
     def test_change_count_days_as(self):
         """Changing count_days_as after leave is validated should raise ValidationError"""
         work_entry_type = self.env['hr.work.entry.type'].create({
