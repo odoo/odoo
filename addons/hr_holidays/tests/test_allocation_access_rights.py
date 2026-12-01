@@ -113,6 +113,22 @@ class TestAccessRightsSimpleUser(TestAllocationRights):
             allocation.invalidate_recordset([field_name])
             self.assertEqual([allocation.with_user(user)[field_name] for user in users], values, field_name)
 
+    def test_allocation_approval_flags_need_write_access(self):
+        """ The approval flags of an allocation are only set for the users who can write it """
+        work_entry_types = self.lt_validation_hr | self.lt_validation_manager | self.lt_allocation_no_validation
+        for user in (self.user_employee, self.user_hruser, self.user_hrmanager):
+            for employee in user.employee_id | self.employee_emp:
+                for work_entry_type in work_entry_types:
+                    allocation = self.request_allocation(self.env.user.id, {
+                        'employee_id': employee.id,
+                        'work_entry_type_id': work_entry_type.id,
+                    }).with_user(user)
+                    can_write = allocation.has_access('write')
+                    for field_name in ('can_approve', 'can_validate', 'can_refuse'):
+                        with self.subTest(user=user.login, employee=employee.name,
+                                          work_entry_type=work_entry_type.name, field_name=field_name):
+                            self.assertFalse(allocation[field_name] and not can_write)
+
     def test_allocation_request_approval_activity(self):
         """ The approval activity of an allocation follows the allocation validation type """
         work_entry_type = self.env['hr.work.entry.type'].create({
