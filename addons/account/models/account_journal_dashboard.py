@@ -182,7 +182,7 @@ class AccountJournal(models.Model):
         return cash_in - cash_out
 
     @api.model
-    def get_account_dashboard_kpis(self):
+    def get_account_dashboard_kpis(self, domain=None):
         if not self.env.user.has_groups('account.group_account_basic,account.group_account_readonly'):
             raise AccessError(self.env._("You do not have access to the Accounting Dashboard."))
         if self.env['ir.config_parameter'].sudo().get_bool('account.disable_dashboard_kpis'):
