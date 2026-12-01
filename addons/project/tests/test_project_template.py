@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from odoo import Command
 from odoo.tests import tagged, freeze_time
@@ -392,3 +392,33 @@ class TestProjectTemplates(TestProjectCommon):
         self.assertFalse(new_project.is_template)
         task = new_project.task_ids.filtered(lambda t: t.name == self.task_inside_template.name)
         self.assertFalse(task.user_ids)
+
+    def test_action_view_tasks_template_focus_calendar(self):
+        """
+        Opening the tasks of a project template should focus the calendar view on the first deadline of the tasks it
+        displays, i.e. ignoring task templates and closed tasks.
+        """
+        self.task_template_inside_template.date_deadline = datetime(2025, 1, 6, 16)
+        context = self.project_template.action_view_tasks()['context']
+        self.assertNotIn('initial_date', context, "Only a task template has a deadline, it is not displayed by the action")
+
+        self.env['project.task'].create([
+            {
+                'name': 'Closed task',
+                'project_id': self.project_template.id,
+                'state': '1_done',
+                'date_deadline': datetime(2025, 2, 3, 16),
+            },
+            {
+                'name': 'Second task',
+                'project_id': self.project_template.id,
+                'date_deadline': datetime(2025, 4, 7, 16),
+            },
+            {
+                'name': 'First task',
+                'project_id': self.project_template.id,
+                'date_deadline': datetime(2025, 3, 10, 16),
+            },
+        ])
+        context = self.project_template.action_view_tasks()['context']
+        self.assertEqual(context['initial_date'], datetime(2025, 3, 10, 16), "The calendar view should focus on the first displayed deadline")
