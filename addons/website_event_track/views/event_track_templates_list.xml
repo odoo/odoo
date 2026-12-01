@@ -117,12 +117,12 @@
                             <button class="accordion-button collapsed"
                                 type="button"
                                 data-bs-toggle="collapse"
-                                t-att-data-bs-target="'.o_wevent_offcanvas_tag_%s' % tag_category.name"
+                                t-att-data-bs-target="'.o_wevent_offcanvas_tag_%s' % tag_category.id"
                                 aria-expanded="false">
                                 <t t-out="tag_category.name"/>
                             </button>
                         </h2>
-                        <div t-attf-class="o_wevent_offcanvas_tag_#{tag_category.name} accordion-collapse collapse">
+                        <div t-attf-class="o_wevent_offcanvas_tag_#{tag_category.id} accordion-collapse collapse">
                             <div class="accordion-body pt-0">
                                 <ul class="list-group list-group-flush">
                                     <t t-if="tag_category.tag_ids and any(tag.color for tag in tag_category.tag_ids)" t-foreach="tag_category.tag_ids" t-as="tag">
