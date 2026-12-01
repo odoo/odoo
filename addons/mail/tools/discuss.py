@@ -209,7 +209,8 @@ class Store:
                 Store._deep_freeze(fields_params),
                 as_thread,
             )
-        if key is not None and cache.get(key):
+        share = key is not None and bool(cache.get(key))
+        if share:
             field_list, identifier = cache[key]
         else:
             # call _format_fields before checking identifier to always compare the final shape
@@ -232,7 +233,12 @@ class Store:
         field_lists_in_progress.append(field_list)
         self.add_depth += 1
         try:
-            self._add_field_list(field_list, as_thread=as_thread, ignore_empty=ignore_empty)
+            self._add_field_list(
+                field_list,
+                as_thread=as_thread,
+                ignore_empty=ignore_empty,
+                share=share,
+            )
             return self
         finally:
             field_lists_in_progress.pop()
@@ -277,34 +283,56 @@ class Store:
             del self.data[model_name][index]["_DELETE"]
         return self
 
-    def _add_field_list(self, field_list, *, as_thread=False, ignore_empty):
+    def _add_field_list(self, field_list, *, as_thread=False, ignore_empty, share=False):
         """Add the given field list to the store, with its target blocks evaluated for the target
         of this store. This is an internal implementation method.
         In business code, Store.add() should be called instead.
+        With share, the values of the fields outside target blocks are read once for the stores
+        of the bus batch that share the cached field list.
         """
         records = field_list.records
+        fields = field_list.data
+        records_data_list = {}
+        cache = records.env.cr.precommit.data.get("mail.store.field_lists") if share else None
+        if cache is not None:
+            key = ("__data__", Store.ObjectIdentity(field_list), ignore_empty)
+            if key not in cache:
+                shared_list = Store.FieldList(records)
+                shared_list.extend(
+                    field for field in fields if not isinstance(field, Store.TargetBlock)
+                )
+                cache[key] = (
+                    self._get_records_data_list(shared_list, ignore_empty=ignore_empty)
+                    if shared_list
+                    else {}
+                )
+            records_data_list = {record: list(data) for record, data in cache[key].items()}
+            fields = [field for field in fields if isinstance(field, Store.TargetBlock)]
         internal_blocks = []
-        if any(isinstance(field, Store.TargetBlock) for field in field_list.data):
-            fields, internal_blocks = self._resolve_target_blocks(records, field_list.data)
+        if any(isinstance(field, Store.TargetBlock) for field in fields):
+            fields, internal_blocks = self._resolve_target_blocks(records, fields)
+        if fields is not field_list.data:
             field_list = Store.FieldList(records)
             field_list.extend(fields)
-        if field_list and field_list.records:
-            for record, record_data_list in self._get_records_data_list(
+        if field_list and records:
+            for record, data in self._get_records_data_list(
                 field_list,
-                ignore_empty=ignore_empty,
+                ignore_empty=ignore_empty or bool(records_data_list),
             ).items():
-                for record_data in record_data_list:
-                    model_name = record._name
-                    id_data = {"id": record.id}
-                    if as_thread:
-                        model_name = "mail.thread"
-                        id_data["model"] = record._name
-                    self.add_model_values(
-                        model_name,
-                        record_data,
-                        id_data=id_data,
-                        ignore_empty=ignore_empty,
-                    )
+                records_data_list.setdefault(record, []).extend(data)
+        for record, record_data_list in records_data_list.items():
+            for record_data in record_data_list:
+                model_name = record._name
+                id_data = {"id": record.id}
+                if as_thread:
+                    model_name = "mail.thread"
+                    id_data["model"] = record._name
+                self.add_model_values(
+                    model_name,
+                    record_data,
+                    id_data=id_data,
+                    ignore_empty=ignore_empty,
+                )
         if internal_blocks:
             internal_field_list = Store.FieldList(records)
             internal_field_list.extend(internal_blocks)
