@@ -147,6 +147,7 @@ class HrEmployee(models.Model):
         ('present', 'Present'),
         ('absent', 'Absent'),
         ('out_of_working_hour', 'Off-Hours')], compute='_compute_presence_state', compute_sql='_compute_sql_presence_state', compute_sudo=False, default='out_of_working_hour')
+    is_off_hours = fields.Boolean(compute='_compute_is_off_hours')
     last_activity = fields.Date(compute="_compute_last_activity")
     last_activity_time = fields.Char(compute="_compute_last_activity")
     hr_icon_display = fields.Selection([
@@ -1496,6 +1497,11 @@ class HrEmployee(models.Model):
                     # The employees should be working now according to their work schedule
                     working_now += res_employee_ids.ids
         return working_now
+
+    def _compute_is_off_hours(self):
+        working_now = set(self._get_employee_working_now())
+        for employee in self:
+            employee.is_off_hours = employee.id not in working_now
 
     @api.depends('user_id.im_status')
     def _compute_presence_state(self):
@@ -3580,6 +3586,7 @@ class HrEmployee(models.Model):
         res.one("user_id", "_store_im_status_fields")
         res.extend(["active", "company_id"])
         res.attr("work_location_type", version=False)
+        res.attr("is_off_hours", version=False)
 
     @api.depends('bank_account_ids')
     def _compute_primary_bank_account_id(self):

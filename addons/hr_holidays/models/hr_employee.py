@@ -36,6 +36,7 @@ class HrEmployee(models.Model):
                                        groups="hr.group_hr_user")
     show_leaves = fields.Boolean('Able to see Remaining Time Off', compute='_compute_show_leaves')
     is_absent = fields.Boolean('Absent Today', compute='_compute_leave_status', search='_search_absent_employee')
+    is_on_public_holiday = fields.Boolean(compute='_compute_leave_status')
     allocation_display = fields.Char(compute='_compute_allocation_remaining_display')
     allocation_remaining_display = fields.Char(compute='_compute_allocation_remaining_display')
     hr_icon_display = fields.Selection(selection_add=[
@@ -261,6 +262,7 @@ class HrEmployee(models.Model):
             'leave_date_from': False,
             'current_leave_state': False,
             'is_absent': False,
+            'is_on_public_holiday': False,
         })
 
         employees_with_leave_end = self.browse(leave_end_by_employee_id)
@@ -271,6 +273,7 @@ class HrEmployee(models.Model):
             back_on = back_on_by_employee_id.get(employee.id, leave_end_by_employee_id[employee.id])
             employee.leave_date_to = back_on.date()
             emp_holidays = holidays_by_employee_id.get(employee.id)
+            employee.is_on_public_holiday = not emp_holidays
             if not emp_holidays:  # the employee is off because of a public holiday
                 continue
             employee.leave_date_from = min(emp_holidays.mapped('date_from')).date()
@@ -952,6 +955,8 @@ class HrEmployee(models.Model):
     def _store_im_status_fields(self, res: Store.FieldList):
         super()._store_im_status_fields(res)
         res.attr("leave_date_to", version=False)
+        res.attr("is_absent", version=False)
+        res.attr("is_on_public_holiday", version=False)
 
     def _get_hours_for_date(self, target_date, day_period=None, count_non_working_days=False):
         """Return the local hours a working day of the employee starts and ends at.

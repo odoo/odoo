@@ -514,6 +514,11 @@ class ResUsers(models.Model):
             "im_status_access_token", lambda p: p._get_im_status_access_token(), version=False,
         )
         res.one("partner_id", "_store_im_status_fields")
+        res.from_method("_store_is_in_call_fields")
+
+    def _store_is_in_call_fields(self, res: Store.FieldList):
+        # sudo: res.partner - is_in_call is restricted to group_system
+        res.attr("is_in_call", lambda u: u.partner_id.sudo().is_in_call, version=False)
 
     def _store_manual_im_status_fields(self, res: Store.FieldList):
         res.attr("im_status", version=lambda u: u._get_im_status_version())
