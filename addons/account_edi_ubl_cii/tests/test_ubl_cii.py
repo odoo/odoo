@@ -428,6 +428,26 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
         actual_delivery_date = xml_tree.find('.//ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime/udt:DateTimeString', self.namespaces)
         self.assertEqual(actual_delivery_date.text, '20241231')
 
+    def test_price_unit_precision_in_ubl_20_xml(self):
+        invoice = self.env['account.move'].create({
+            'partner_id': self.partner_a.id,
+            'move_type': 'out_invoice',
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'quantity': 3000.0,
+                'price_unit': 0.051,
+            })],
+        })
+        invoice.action_post()
+
+        xml_attachment = self.env['ir.attachment'].create({
+            'raw': self.env['account.edi.xml.ubl_20']._export_invoice(invoice)[0],
+            'name': 'test_invoice.xml',
+        })
+        xml_tree = etree.fromstring(xml_attachment.raw)
+        price_amount = xml_tree.find('.//cac:Price/cbc:PriceAmount', self.ubl_namespaces)
+        self.assertEqual(price_amount.text, '0.051')
+
     def test_get_invoice_legal_documents_fallback(self):
         company = self.company_data['company']
         company.phone = '11111111111'

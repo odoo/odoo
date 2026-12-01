@@ -1,6 +1,5 @@
 from odoo import _, models, tools
 from odoo.tools import html2plaintext
-from odoo.tools.float_utils import float_round
 
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import FloatFmt
 
@@ -268,15 +267,14 @@ class AccountEdiXmlOIOUBL21(models.AbstractModel):
         # Override 'account.edi.xml.ubl_20' to accomodate to oioubl_21 specific rules
         currency_suffix = vals['currency_suffix']
         base_line = vals['base_line']
-        product_price_dp = self.env['decimal.precision'].precision_get('Product Price')
 
         line_node['cac:Price'] = {
             # Rule F-INV348 enforces that lineExtensionAmount equals directly PriceAmount * Quantity, while other
             # rules enforce that lineExtensionAmount should not change compared to what we do in ubl_20
             'cbc:PriceAmount': {
-                '_text': float_round(
+                '_text': FloatFmt(
                     vals[f'gross_price_unit{currency_suffix}'] * (1 - base_line['discount'] / 100),
-                    precision_digits=product_price_dp,
+                    min_dp=1, max_dp=10
                 ),
                 'currencyID': vals['currency_name'],
             },
