@@ -64,6 +64,7 @@ _ref_vat = frozendict({
     'ar': '20055361682',
     'at': 'ATU12345675',
     'au': '83 914 571 673',
+    'ba': '400853190007',
     'be': 'BE0477472701',
     'bg': 'BG1234567892',
     'br': _lt('either 11 digits for CPF or 14 characters for CNPJ'),
@@ -2230,6 +2231,11 @@ class ResPartner(models.Model):
     def check_vat_rs(self, vat):
         vat = vat.removeprefix('RS')
         return stdnum.util.get_cc_module('rs', 'vat').is_valid(vat)
+
+    # VAT validation in Bosnia and Herzegovina: the 12-digit PDV number, alone or prefixed with BA
+    def check_vat_ba(self, vat):
+        vat = vat.upper().removeprefix('BA')
+        return len(vat) == 12 and vat.isdigit()
 
     _check_vat_sa_re = re.compile(r"^3[0-9]{13}3$")
 

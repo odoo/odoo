@@ -122,6 +122,23 @@ class TestVatNumbers(TransactionCase):
         test_partner_1 = self.env['res.partner'].create({'name': 'Roman', 'country_id': gr_country, 'vat': 'EL123456783'})
         self.assertEqual(test_partner_1.vat, 'EL123456783')
 
+    def test_vat_ba(self):
+        """ A Bosnian and Herzegovinian VAT number is the 12-digit PDV number, alone or prefixed with BA. """
+        ba_country = self.env.ref('base.ba')
+        partner = self.env['res.partner'].create({'name': 'BA partner', 'country_id': ba_country.id})
+
+        for vat in ('400853190007', 'BA400853190007', 'ba400853190007'):
+            with self.subTest(vat=vat):
+                partner.vat = vat
+                self.assertTrue(partner.vat)
+
+        partner.vat = '400853190007'
+        self.assertEqual(partner.vat, '400853190007', "The PDV number alone is accepted and not prefixed.")
+
+        for vat in ('40085319000', '4008531900071', 'BA40085319000', '40085319000A', 'RS400853190007'):
+            with self.subTest(vat=vat), self.assertRaises(ValidationError):
+                partner.vat = vat
+
     def test_weird_roro_input(self):
         be_country = self.env.ref('base.be').id
         with self.assertRaises(ValidationError):
