@@ -136,6 +136,7 @@
             "point_of_sale/static/src/app/utils/pretty_console_log.js",
             "point_of_sale/static/src/app/utils/devices_identifier_sequence.js",
             "point_of_sale/static/src/app/hooks/hooks.js",
+            "point_of_sale/static/src/app/hooks/use_async_locked_method.js",
             "point_of_sale/static/src/app/utils/debug-formatter.js",
 
             ('include', 'point_of_sale.payment_terminals'),

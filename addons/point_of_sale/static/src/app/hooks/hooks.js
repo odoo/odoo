@@ -1,4 +1,5 @@
 import { onMounted, onPatched, proxy, signal, useListener } from "@odoo/owl";
+import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/use_async_locked_method";
 import { ConnectionLostError } from "@web/core/network/rpc";
 import { KeepLast } from "@web/core/utils/concurrency";
 
@@ -21,21 +22,6 @@ export function useAutoFocusToLast(rootRef) {
     }
     onMounted(autofocus);
     onPatched(autofocus);
-}
-
-export function useAsyncLockedMethod(method) {
-    let called = false;
-    return async (...args) => {
-        if (called) {
-            return;
-        }
-        try {
-            called = true;
-            return await method(...args);
-        } finally {
-            called = false;
-        }
-    };
 }
 
 /**

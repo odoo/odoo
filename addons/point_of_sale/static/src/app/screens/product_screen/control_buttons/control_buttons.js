@@ -9,7 +9,7 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { SelectPartnerButton } from "@point_of_sale/app/screens/product_screen/control_buttons/select_partner_button/select_partner_button";
-import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
+import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/use_async_locked_method";
 
 export class ControlButtons extends Component {
     static template = "point_of_sale.ControlButtons";

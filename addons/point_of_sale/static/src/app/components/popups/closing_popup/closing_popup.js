@@ -6,7 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 import { Component, proxy, useProps, t } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
+import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/use_async_locked_method";
 import { ask, makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { PaymentMethodBreakdown } from "@point_of_sale/app/components/payment_method_breakdown/payment_method_breakdown";
 import { CashInput } from "@point_of_sale/app/components/inputs/input/cash_input/cash_input";

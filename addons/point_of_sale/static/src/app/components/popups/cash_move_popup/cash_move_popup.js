@@ -4,7 +4,7 @@ import { Component, onWillStart, proxy, useProps, t } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { CashMoveListPopup } from "@point_of_sale/app/components/popups/cash_move_popup/cash_move_list_popup/cash_move_list_popup";
 import { Dialog } from "@web/core/dialog/dialog";
-import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
+import { useAsyncLockedMethod } from "@point_of_sale/app/hooks/use_async_locked_method";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
 import { CashInput } from "@point_of_sale/app/components/inputs/input/cash_input/cash_input";
