@@ -7,7 +7,7 @@ from freezegun import freeze_time
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import L10nCnEdiTestCommon
 from odoo.addons.l10n_cn_edi_yunshui.tools import L10nCnEdiProviderUnreachable
@@ -404,6 +404,22 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         invoice.partner_id.invoice_sending_method = 'email'
         self.assertEqual(send_model._get_default_sending_methods(invoice), ['email'])
+
+    def test_fapiao_type_and_fiscal_position_follow_each_other(self):
+        fp_special = self.env['account.chart.template'].ref('l10n_cn_fp_special')
+        fp_other = self.env['account.chart.template'].ref('l10n_cn_fp_other')
+        move_form = Form(self.env['account.move'].with_context(default_move_type='out_invoice'))
+        move_form.partner_id = self.partner_a
+        with move_form.invoice_line_ids.new() as line:
+            line.product_id = self.product_a
+        move_form.l10n_cn_edi_invoice_type_code = '01'
+        self.assertEqual(move_form.fiscal_position_id, fp_special)
+
+        move_form.l10n_cn_edi_invoice_type_code = '02'
+        self.assertEqual(move_form.fiscal_position_id, fp_other)
+
+        move_form.fiscal_position_id = fp_special
+        self.assertEqual(move_form.l10n_cn_edi_invoice_type_code, '01')
 
     def test_send_print_stops_on_pending_fapiao(self):
         invoice = self._create_posted_invoice()

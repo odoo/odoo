@@ -50,7 +50,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         request = next(request for request in self.gateway.requests if request['interface_code'] == SIMPLE_ISSUE)
         self.assertEqual(request['interface_code'], SIMPLE_ISSUE)
         payload = request['inner']
-        self.assertEqual(payload['invoiceKind'], '82')
+        self.assertEqual(payload['invoiceKind'], '81')
         self.assertEqual(payload['invoiceType'], '1')
         self.assertEqual(payload['deliverType'], '0')
         self.assertEqual(payload['payerRegisterNo'], self.partner_a.vat)
