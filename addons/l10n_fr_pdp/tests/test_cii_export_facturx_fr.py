@@ -5,6 +5,8 @@ from .common import TestL10nFrPdpCommon
 
 from freezegun import freeze_time
 
+from lxml import etree
+
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestL10nFrPdpXmlCii(TestL10nFrPdpCommon):
@@ -195,3 +197,37 @@ class TestL10nFrPdpXmlCii(TestL10nFrPdpCommon):
         final_invoice.action_post()
         self._send_patched(final_invoice)
         self._assert_invoice_ubl_file(final_invoice, "facturx_fr_out_final_invoice")
+
+    def test_export_final_invoice_only_references_posted_downpayments(self):
+        """ A final invoice (profile B4/S4/M4) must only reference posted down payments.
+        A cancelled credit note without invoice date, linked to the same down payment line,
+        must be ignored. """
+        self.product_b.taxes_id = self.percent_tax(20.0).ids
+        order = self._create_sale_order()
+        payment_wizard = self.env['sale.advance.payment.inv'].with_context(active_model='sale.order', active_ids=order.ids)
+
+        payment_wizard.create({'advance_payment_method': 'percentage', 'amount': 30}).sudo().create_invoices()
+        downpayment = order.invoice_ids
+        downpayment.action_post()
+
+        self.env['account.move.reversal'].create({
+            'move_ids': [Command.set(downpayment.ids)],
+            'journal_id': downpayment.journal_id.id,
+        }).reverse_moves()
+        credit_note = downpayment.reversal_move_ids
+        credit_note.action_post()
+        credit_note.button_draft()
+        credit_note.invoice_date = False
+        credit_note.button_cancel()
+
+        payment_wizard.create({'advance_payment_method': 'delivered'}).sudo().create_invoices()
+        final_invoice = order.invoice_ids - downpayment - credit_note
+        final_invoice.narration = "Test narration"
+        final_invoice.action_post()
+        self._send_patched(final_invoice)
+
+        tree = etree.fromstring(final_invoice.ubl_cii_xml_id.raw.content)
+        referenced_ids = tree.xpath(
+            "//*[local-name()='InvoiceReferencedDocument']/*[local-name()='IssuerAssignedID']/text()",
+        )
+        self.assertEqual(referenced_ids, [downpayment.name])
