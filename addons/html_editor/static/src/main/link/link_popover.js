@@ -127,8 +127,17 @@ export class LinkPopover extends Component {
             buttonShape: getButtonShape(linkElement),
             isImage: this.props.isImage,
             showReplaceTitleBanner: this.props.showReplaceTitleBanner,
+<<<<<<< 3c13df3f55f213771ef059c38f89f05fc254bc3d
             canReplaceTitle: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
             showLabel: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
+||||||| 864a830e84bc67bcb25171336cadf6e0dab8b3ea
+            canReplaceTitle: !linkElement.querySelector("img,.fa"),
+            showLabel: !linkElement.childElementCount,
+=======
+            canReplaceTitle: !linkElement.querySelector("img,.fa"),
+            showLabel: !linkElement.childElementCount,
+            showUrl: !linkElement.hasAttribute("t-attf-href"),
+>>>>>>> 5c85f76b6f2c5b7df082a117d1ec7edfbef215c0
             stripDomain: true,
             showAdvancedOptions: false,
             advancedAttributeOptions,
