@@ -1,4 +1,3 @@
-# Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     'name': 'United Arab Emirates - Accounting',
     'author': 'Odoo S.A.',
@@ -27,6 +26,7 @@ Activates:
         'data/l10n_ae_data.xml',
         'data/account_tax_report_data.xml',
         'data/res.bank.csv',
+        'data/report_paperformat_data.xml',
         'views/report_invoice_templates.xml',
         'views/account_move.xml',
     ],
