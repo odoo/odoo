@@ -2026,19 +2026,14 @@ export const accountTaxHelpers = {
         for (const base_line of base_lines) {
             const price_unit_after_discount =
                 base_line.price_unit * (1 - base_line.discount / 100.0);
-            const new_base_line = this.prepare_base_line_for_taxes_computation(base_line, {
+            const new_base_line = {
+                ...base_line,
                 price_unit: base_line.quantity * price_unit_after_discount,
                 quantity: 1.0,
                 discount: 0.0,
-            });
-            const raw_grouping_key = {
-                tax_ids: new_base_line.tax_ids.map((tax) => tax.id),
-                computation_key: base_line.computation_key,
             };
-            const grouping_key = {
-                tax_ids: new_base_line.tax_ids.map((tax) => tax),
-                computation_key: base_line.computation_key,
-            };
+            const raw_grouping_key = { tax_ids: new_base_line.tax_ids.map((tax) => tax.id) };
+            const grouping_key = { tax_ids: new_base_line.tax_ids.map((tax) => tax) };
             if (grouping_function) {
                 const generated_grouping_key = grouping_function(new_base_line);
 

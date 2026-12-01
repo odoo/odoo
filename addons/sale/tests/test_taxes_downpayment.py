@@ -1074,7 +1074,9 @@ class TestTaxesDownPaymentSale(TestTaxCommonSale, TestTaxesDownPayment):
             },
         )
 
-        self.assertAlmostEqual(dp_lines[0]['price_unit'], 1000.0, 2)
+        self.assertEqual(len(dp_lines), 2)
+        self.assertAlmostEqual(dp_lines[0]['price_unit'], 1070.71, 2)
+        self.assertAlmostEqual(dp_lines[1]['price_unit'], -70.71, 2)
 
     def test_down_payment_account_prediction(self):
         """ The down payment account prediction should be determined by the db history and shouldn't
