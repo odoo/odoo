@@ -190,7 +190,11 @@ export class Action {
      */
     actionPanelClose({ nextActiveAction, closeAll = false } = {}) {
         this.popover?.close();
-        if (this.actions) {
+        if (this.actions && this.popover) {
+            if (this.actions.activePopoverAction?.id === this.id) {
+                this.actions.activePopoverAction = null;
+            }
+        } else if (this.actions) {
             if (closeAll) {
                 this.actions.actionStack = [];
                 this.actions.activeAction = null;
@@ -243,7 +247,14 @@ export class Action {
      * to the previous one.
      * */
     actionPanelOpen({ keepPrevious } = {}) {
-        if (this.actions) {
+        if (this.actions && this.popover) {
+            const previous = this.actions.activePopoverAction;
+            if (previous?.id === this.id) {
+                return;
+            }
+            this.actions.activePopoverAction = this;
+            previous?.actionPanelClose({ nextActiveAction: this });
+        } else if (this.actions) {
             if (this.actions.activeAction) {
                 if (this.actions.activeAction.id === this.id) {
                     // Panel already open, do nothing.
@@ -582,7 +593,10 @@ export class Action {
     /** States whether this action is currently active. */
     get isActive() {
         if (this.actions && this.actionPanel) {
-            return this.id === this.actions.activeAction?.id;
+            const activeAction = this.popover
+                ? this.actions.activePopoverAction
+                : this.actions.activeAction;
+            return this.id === activeAction?.id;
         }
         return (
             this._isActive(this.params) ??
@@ -723,6 +737,8 @@ export class UseActions extends Reactive {
     actionStack = [];
     /** @type {Action_T} */
     activeAction = null;
+    /** @type {Action} Displayed in a popover on top of `activeAction` */
+    activePopoverAction = null;
 
     /**
      * @param {Component} component
