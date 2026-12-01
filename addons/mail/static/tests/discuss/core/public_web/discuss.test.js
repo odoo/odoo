@@ -133,6 +133,7 @@ test("discard push notification of already seen channel message", async () => {
     }
     await expect.waitForSteps(["notification-display-response seen"]);
 });
+<<<<<<< a7040006d363f3d14c51f99eae2383ee2239177c
 
 test("show push notification of a channel whose open chat window Discuss hides", async () => {
     const pyEnv = await startServer();
@@ -192,3 +193,70 @@ test("show push notification of a channel whose open chat window Discuss hides",
     requestDisplay("displayed in Discuss", messageId);
     await expect.waitForSteps(["notification-display-response displayed in Discuss"]);
 });
+||||||| abc102da06c3c2cbffe1e030a00f028c7d480ae3
+=======
+
+test("show push notification of channel in chat window hidden by Discuss", async () => {
+    const pyEnv = await startServer();
+    const johnUser = pyEnv["res.users"].create({ name: "John" });
+    const johnPartner = pyEnv["res.partner"].create({ name: "John", user_ids: [johnUser] });
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "General",
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: johnPartner }),
+        ],
+    });
+    patchWithCleanup(parent.document, { hasFocus: () => true });
+    patchWithCleanup(navigator.serviceWorker, {
+        controller: {
+            postMessage: ({ type, payload }) => expect.step(`${type} ${payload.correlationId}`),
+        },
+    });
+    const requestDisplay = (correlationId, messageId) =>
+        navigator.serviceWorker.dispatchEvent(
+            new MessageEvent("message", {
+                data: {
+                    type: "notification-display-request",
+                    payload: {
+                        correlationId,
+                        model: "discuss.channel",
+                        res_id: channelId,
+                        message_id: messageId,
+                    },
+                },
+            })
+        );
+    const subscribed = waitUntilSubscribe();
+    await start();
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await click(".o-mail-NotificationItem", { text: "General" });
+    await contains(".o-mail-ChatWindow", { text: "General" });
+    await contains(".o-mail-ChatWindow .o-mail-Thread-empty", {
+        text: "This is the start of the #General channel",
+    });
+    await openDiscuss("mail.box_inbox");
+    await contains(".o-mail-DiscussContent-threadName[title='Inbox']");
+    await contains(".o-mail-ChatWindow", { count: 0 });
+    await subscribed;
+    await withUser(johnUser, () =>
+        rpc("/mail/message/post", {
+            post_data: { body: "Hello!", message_type: "comment" },
+            thread_id: channelId,
+            thread_model: "discuss.channel",
+        })
+    );
+    await contains(".o-mail-DiscussSidebarChannel.o-unread", { text: "General" });
+    const messageId = Math.max(
+        ...pyEnv["mail.message"].search([
+            ["model", "=", "discuss.channel"],
+            ["res_id", "=", channelId],
+        ])
+    );
+    requestDisplay("hidden chat window", messageId);
+    await click(".o-mail-DiscussSidebarChannel", { text: "General" });
+    await contains(".o-mail-DiscussSidebarChannel.o-active", { text: "General" });
+    requestDisplay("displayed in Discuss", messageId);
+    await expect.waitForSteps(["notification-display-response displayed in Discuss"]);
+});
+>>>>>>> 47edb87408fd1c1fff0e8e01910f7eab8ab82ca5
