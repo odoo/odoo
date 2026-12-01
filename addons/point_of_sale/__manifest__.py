@@ -274,7 +274,7 @@
             "point_of_sale/static/src/scss/pos_variables_extra.scss",
             "point_of_sale/static/src/scss/css_variables.scss",
             "point_of_sale/static/src/customer_display/**/*",
-            "point_of_sale/static/src/app/hooks/time_hook.js",
+            "point_of_sale/static/src/app/hooks/use_time.js",
             "point_of_sale/static/src/app/pos_app.css",
             "point_of_sale/static/src/app/screens/login_screen/login_screen.css",
             "point_of_sale/static/src/app/components/price_formatter/**/*",

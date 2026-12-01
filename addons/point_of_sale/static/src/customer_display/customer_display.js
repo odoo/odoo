@@ -5,7 +5,7 @@ import { session } from "@web/session";
 import { useService } from "@web/core/utils/hooks";
 import { CustomerDisplayPlugin } from "@point_of_sale/customer_display/customer_display_plugin";
 import { BadgeTag } from "@web/core/tags_list/badge_tag";
-import { useTime } from "@point_of_sale/app/hooks/time_hook";
+import { useTime } from "@point_of_sale/app/hooks/use_time";
 import { FeedbackPaymentSummary } from "@point_of_sale/app/components/feedback_payment_summary/feedback_payment_summary";
 import { _t } from "@web/core/l10n/translation";
 
