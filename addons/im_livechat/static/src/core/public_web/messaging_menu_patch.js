@@ -12,9 +12,14 @@ const messagingMenuPatch = {
         const ensureLookingForHelpBusSubscription = memoize(() => {
             this.env.services.bus_service.addChannel("im_livechat.looking_for_help");
         });
+        // The empty tab only invites to join a live chat channel when none is joined yet.
+        const ensureLivechatChannelsFetched = memoize(() => this.store.livechatChannels?.fetch());
         useEffect(() => {
             if (this.state().activeTab.eq(this.store.messagingMenu.livechatTab)) {
                 ensureLookingForHelpBusSubscription();
+                if (this.store.has_access_livechat) {
+                    ensureLivechatChannelsFetched();
+                }
             }
         });
     },
