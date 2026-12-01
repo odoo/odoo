@@ -129,6 +129,7 @@ export class LinkPopover extends Component {
             showReplaceTitleBanner: this.props.showReplaceTitleBanner,
             canReplaceTitle: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
             showLabel: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
+            showUrl: !linkElement.hasAttribute("t-attf-href"),
             stripDomain: true,
             showAdvancedOptions: false,
             advancedAttributeOptions,

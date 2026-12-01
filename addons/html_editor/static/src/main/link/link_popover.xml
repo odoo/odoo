@@ -50,7 +50,7 @@
                                 placeholder="Add a label for your link"
                                 t-on-input="this.onChange"/>
                         </div>
-                        <div class="input-group mb-2">
+                        <div class="input-group mb-2"  t-att-class="{'d-none': !this.state.showUrl}">
                             <label for="o_linkpopover_url" class="o_we_input_label">
                                 <span class="oi" data-icon="link" role="img" aria-label="URL"></span>
                             </label>
