@@ -4,6 +4,7 @@ import os
 import warnings
 from unittest.mock import patch
 
+from lxml import etree
 from markupsafe import Markup
 
 from odoo.orm import cache as orm_cache
@@ -173,7 +174,6 @@ class TestSharedQwebCode(TransactionCase):
             cache.data.clear()
             cache = cache.parent
         cache.clear()
-        self.env.registry._template_code__.clear()
         self.env.registry._ormcache_shared__.clear()
         self.env.cr.cache.pop('_ormcache_shared', None)
 
@@ -283,6 +283,16 @@ class TestSharedQwebCode(TransactionCase):
             qweb._load_code(code, -1)[0][def_name](qweb, {}, {}, None)
         self.assertIs(type(shared.exception), type(local.exception))
         self.assertNotEqual(type(shared.exception), Exception)
+
+    def test_render_without_registry(self):
+        """ The rendering outside a registry does not use the shared memory. """
+        def loader(template_name):
+            return etree.fromstring('<p t-out="name"/>'), template_name
+        self.assertEqual(str(ir_qweb.render('abc', {'name': 'World'}, loader)), '<p>World</p>')
+        self.assertEqual(self.count_shared(), 0)
+
+    def count_shared(self):
+        return self.shm.env('templates').stat()['entries']
 
     def test_not_shareable(self):
         """ Unmarshallable value or unstable key: an error of the developer. """

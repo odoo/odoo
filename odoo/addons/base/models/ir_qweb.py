@@ -1057,26 +1057,7 @@ class IrQweb(models.AbstractModel):
     )
     def _generate_code_cached(self, ref: int):
         """ The compiled code of the template (see :meth:`_compile_code`), shared by the workers. """
-        # The method preloads templates to put information into the transaction
-        # cache in addition to browse records. It also loads in batch the
-        # template from directives (like: t-call and t-snippet).
-        try:
-            document = self._get_template(ref)[1]
-        except Exception:  # noqa: BLE001
-            return self._compile_code(ref)
-
-        view_hash = hash(document)
-        cache_key = tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())
-
-        if 'xml' in tools.config['dev_mode']:
-            return self._compile_code(ref)
-        memo_key = (ref, view_hash, cache_key)
-        cache = self.env.registry._template_code__
-        code = cache.get(memo_key)
-        if code is None:
-            code = self._compile_code(ref)
-            cache[memo_key] = code
-        return code
+        return self._compile_code(ref)
 
     def _compile_code(self, template: int | str | etree._Element):
         """ Return the marshallable ``(code, options, def_name, error, compiled code object)``. """
@@ -3174,7 +3155,7 @@ def render(template_name: str | int, values: dict, load: Callable[[str], tuple[e
     class MockRegistry:
         def __init__(self):
             self.db_name = None
-            self._template_code__ = LRU(_REGISTRY_CACHES['templates'])
+            self.ready = False  # no shared memory
 
     registry = MockRegistry()
 
