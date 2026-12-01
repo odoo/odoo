@@ -6,6 +6,7 @@ import requests
 from odoo import _
 from odoo.addons.mail.tools.discuss import mail_route
 from odoo.http import request, Controller
+from odoo.tools import SQL
 
 # Google Translate rejects an unlisted region instead of falling back to the language.
 GOOGLE_LANG_CODES = {
@@ -43,13 +44,22 @@ class GoogleTranslateController(Controller):
         # sudo: mail.message.translation - searching translations of a message that can be read with standard ACL
         translation = request.env["mail.message.translation"].sudo().search(domain)
         if not translation:
+            # Paid API calls: a concurrent request waits for the translation and reads it.
+            request.env.cr.execute(SQL(
+                "SELECT pg_advisory_xact_lock(hashtext(%s))",
+                f"mail.message.translation({message.id}, {target_lang})",
+            ))
+            translation = self._get_committed_translation(message, target_lang)
+        if not translation:
             try:
                 source_lang = self._detect_source_lang(message)
-                if source_lang == target_lang:
-                    return
+                # A message already in the target language is stored as is, so its language is detected once.
+                body = message.body
+                if source_lang != target_lang:
+                    body = self._get_translation(str(message.body), source_lang, target_lang)
                 # sudo: mail.message.translation - create translation of a message that can be read with standard ACL
                 vals = {
-                    "body": self._get_translation(str(message.body), source_lang, target_lang),
+                    "body": body,
                     "message_id": message.id,
                     "source_lang": source_lang,
                     "target_lang": target_lang,
@@ -57,14 +67,26 @@ class GoogleTranslateController(Controller):
                 translation = request.env["mail.message.translation"].sudo().create(vals)
             except requests.exceptions.RequestException:
                 return {"error": _("Translation service unavailable")}
+        if translation["source_lang"] == target_lang:
+            return
         try:
-            lang_name = babel.Locale(translation.source_lang).get_display_name(request_lang)
+            lang_name = babel.Locale(translation["source_lang"]).get_display_name(request_lang)
         except babel.UnknownLocaleError:
-            lang_name = translation.source_lang
+            lang_name = translation["source_lang"]
         return {
-            "body": translation.body,
+            "body": translation["body"],
             "lang_name": lang_name,
         }
+
+    def _get_committed_translation(self, message, target_lang):
+        # A new transaction sees the translations stored after the request's transaction started.
+        with request.env.registry.cursor() as cr:
+            cr.execute(SQL(
+                "SELECT body, source_lang FROM mail_message_translation WHERE message_id = %s AND target_lang = %s",
+                message.id,
+                target_lang,
+            ))
+            return cr.dictfetchone()
 
     def _detect_source_lang(self, message):
         # sudo: mail.message.translation - searching translations of a message that can be read with standard ACL
