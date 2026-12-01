@@ -64,7 +64,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
             'street': '上海市浦东新区',
             'phone': '+86 138 0000 0000',
             'country_id': self.env.ref('base.cn').id,
-            'bank_ids': [Command.create({'bank_name': '中国工商银行上海分行', 'account_number': '6222020200001234567'})],
+            'bank_ids': [Command.create({'bank_name': '中国工商银行上海分行', 'account_number': '6222 0202-0000 1234 567'})],
         })
         invoice = self._post_invoice()
 

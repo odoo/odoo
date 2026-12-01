@@ -702,7 +702,8 @@ class AccountMove(models.Model):
         if bank.bank_name:
             values['payerBank'] = bank.bank_name
         if bank.account_number:
-            values['payerBankaccount'] = bank.account_number
+            # The bureau refuses the spaces and hyphens people type in account numbers.
+            values['payerBankaccount'] = bank.sanitized_account_number
         if bank.bank_name or bank.account_number:
             values['sfzsgmfyhzh'] = 'Y'
         values['bz'] = remark
