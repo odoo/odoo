@@ -219,6 +219,18 @@ class TestAccessRightsHolidayUser(TestAllocationRights):
         with self.assertRaises(UserError):
             allocation.action_approve()
 
+    def test_officer_cannot_refuse_own_approved_allocation(self):
+        """ Refuse is only offered to the users who can write the allocation """
+        own, other = (
+            self.request_allocation(self.env.user.id, {
+                'employee_id': employee.id,
+                'work_entry_type_id': self.lt_allocation_no_validation.id,
+            }).with_user(self.user_hruser)
+            for employee in (self.employee_hruser, self.employee_emp)
+        )
+        self.assertFalse(own.can_refuse)
+        self.assertTrue(other.can_refuse)
+
     def test_holiday_user_cannot_approve_external_company(self):
         """A holidy user can validate but not approve allocations for employees in external company"""
 
