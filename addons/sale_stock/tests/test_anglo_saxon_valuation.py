@@ -484,6 +484,28 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(income_aml.debit, 0)
         self.assertEqual(income_aml.credit, 24)
 
+    def test_avco_cogs_ignores_receipt_linked_to_sale_line(self):
+        """A supplier receipt can share the sale line of its customer delivery."""
+        self.env['decimal.precision'].search([('name', '=', 'Product Unit')]).digits = 8
+        product = self.product_avco_auto
+        product.invoice_policy = 'delivery'
+
+        receipt = self._make_in_move(product, 3, 44.5)
+        product.standard_price = 45
+        sale_order = self._so_deliver(product, 2.99999999, 15)
+        delivery = sale_order.picking_ids.move_ids
+        receipt.sale_line_id = sale_order.order_line.id
+        self.assertNotEqual(delivery.value, receipt.value)
+
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+
+        cogs_line = invoice.line_ids.filtered(
+            lambda line: line.display_type == 'cogs' and line.account_id == self.account_expense
+        )
+        self.assertEqual(len(cogs_line), 1)
+        self.assertAlmostEqual(cogs_line.debit, delivery.value, places=2)
+
     def test_avco_partially_owned_and_delivered_invoice_post_delivery(self):
         """
         Standard price set to 10. Sale order 2@12. One of the delivered
