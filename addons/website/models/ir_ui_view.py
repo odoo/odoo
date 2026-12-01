@@ -730,7 +730,7 @@ class IrUiView(models.Model):
     def _get_allowed_root_attrs(self):
         # Related to these options:
         # background-video, background-shapes, parallax, visibility
-        return ['style', 'class', 'target', 'href'] + [
+        return ['style', 'class', 'target', 'href', 'data-oe-zws-empty-inline'] + [
             'data-bg-video-src', 'data-bg-video-is-file', 'data-shape', 'data-scroll-background-ratio',
             'data-visibility', 'data-visibility-id', 'data-visibility-selectors',
         ] + [
