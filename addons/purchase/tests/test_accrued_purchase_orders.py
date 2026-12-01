@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import Form, tagged
@@ -268,3 +270,36 @@ class TestAccruedPurchaseOrders(AccountTestInvoicingCommon):
 
         accrued_entry = wizard.create_entries()
         self.assertTrue(accrued_entry)
+
+    def test_no_accrual_in_stock_closing_without_stock(self):
+        """ Without stock, the quantity on hand follows the bills: a billed line whose received
+        quantity was never set must not be suggested as an accrual in the inventory closing.
+        """
+        company = self.env.company
+        company.inventory_valuation = 'real_time'
+        product = self.env['product.product'].create({
+            'name': "Storable",
+            'is_storable': True,
+            'purchase_method': 'purchase',
+            'standard_price': 10.0,
+        })
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': product.id,
+                'product_qty': 10.0,
+                'price_unit': 10.0,
+                'tax_ids': False,
+            })],
+        })
+        purchase_order.button_confirm()
+        purchase_order.action_create_invoice()
+        bill = purchase_order.invoice_ids
+        bill.invoice_date = bill.date
+        bill.action_post()
+        self.assertEqual(company._get_accrual_candidate_lines()['billed_not_received'], purchase_order.order_line)
+
+        with patch.object(self.env.registry['res.company'], 'use_stock_account', return_value=False):
+            self.assertFalse(company._get_accrual_data(post=False))
+            report_data = self.env['account.stock.valuation.report']._get_report_data()
+            self.assertNotIn('accrual', report_data)
