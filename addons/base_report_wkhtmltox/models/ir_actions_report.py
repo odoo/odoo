@@ -19,7 +19,7 @@ from odoo import api, fields, models, modules
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.http.session import session_store, update_session_token
-from odoo.tools import config, find_in_path, parse_version, split_every
+from odoo.tools import config, file_path, find_in_path, parse_version, split_every
 
 _logger = logging.getLogger(__name__)
 
@@ -124,6 +124,15 @@ def _wkhtml() -> WkhtmlInfo:
     )
 
 
+def _wkhtml_env() -> dict[str, str] | None:
+    """Hide the installed fonts of the families shipped by Odoo from wkhtmltopdf,
+    as it would mix them with ours (e.g. use Roboto Medium for normal text).
+    """
+    if 'FONTCONFIG_FILE' in os.environ:
+        return None
+    return {**os.environ, 'FONTCONFIG_FILE': file_path('base_report_wkhtmltox/data/fonts.conf')}
+
+
 class IrActionsReport(models.Model):
     _inherit = 'ir.actions.report'
 
@@ -145,6 +154,7 @@ class IrActionsReport(models.Model):
             capture_output=True,
             encoding='utf-8',
             check=False,
+            env=_wkhtml_env(),
         )
 
     @api.model
@@ -347,7 +357,7 @@ class IrActionsReport(models.Model):
             for (input_path, output_path) in files:
                 wkhtmltoimage = [_wkhtml().wkhtmltoimage_bin, *command_args, input_path, output_path]
                 # start and block, no need for parallelism for now
-                completed_process = subprocess.run(wkhtmltoimage, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=False, encoding='utf-8')
+                completed_process = subprocess.run(wkhtmltoimage, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=False, encoding='utf-8', env=_wkhtml_env())
                 if completed_process.returncode:
                     message = self.env._(
                         'Wkhtmltoimage failed (error code: %(error_code)s). Message: %(error_message_end)s',
