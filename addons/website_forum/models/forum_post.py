@@ -491,7 +491,7 @@ class ForumPost(models.Model):
             return super()._get_access_action(access_uid=access_uid, force_website=force_website)
         return {
             'type': 'ir.actions.act_url',
-            'url': '/forum/%s/%s' % (self.forum_id.id, self.id),
+            'url': self.website_url,
             'target': 'self',
             'target_type': 'public',
             'res_id': self.id,
