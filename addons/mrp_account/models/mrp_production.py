@@ -48,7 +48,7 @@ class MrpProduction(models.Model):
                 production.move_raw_ids.analytic_account_line_ids.ref = production.display_name
                 for workorder in production.workorder_ids:
                     workorder.mo_analytic_account_line_ids.ref = production.display_name
-                    workorder.mo_analytic_account_line_ids.name = _("[WC] %s", workorder.display_name)
+                    workorder.mo_analytic_account_line_ids.name = _("[WC] %(production)s - %(workcenter)s", production=production.name, workcenter=workorder.workcenter_id.name)
         return res
 
     def action_cancel(self):
