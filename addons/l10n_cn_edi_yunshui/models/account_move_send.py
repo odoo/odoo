@@ -15,6 +15,15 @@ class AccountMoveSend(models.AbstractModel):
             and move.l10n_cn_edi_state not in ('issued', 'sent')
         )
 
+    @api.model
+    def _get_default_sending_methods(self, move) -> list:
+        # EXTENDS 'account'
+        # The e-Fapiao is the invoice in China: only email Odoo's PDF when the customer asks for it.
+        partner = move.commercial_partner_id.with_company(move.company_id)
+        if self._is_cn_edi_applicable(move) and not partner.invoice_sending_method:
+            return []
+        return super()._get_default_sending_methods(move)
+
     def _get_all_extra_edis(self):
         # EXTENDS 'account'
         res = super()._get_all_extra_edis()
