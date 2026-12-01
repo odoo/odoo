@@ -10,6 +10,7 @@ from markupsafe import Markup
 from odoo.orm import cache as orm_cache
 from odoo.orm.cache import get_cache_key_counter, ormcache
 from odoo.addons.base.models import ir_qweb
+from odoo.exceptions import MissingError, ValidationError
 from odoo.tests.common import BaseCase, TransactionCase
 from odoo.tools.lru import LRU
 from odoo.tools.shared_memory import SharedMemory, entry_key
@@ -204,6 +205,15 @@ class TestSharedQwebCode(TransactionCase):
         self.assertEqual(self.render(), '<span>World</span>')
         self.assertEqual(self.compiled, [self.view.id, self.view.id])
 
+    def test_other_database(self):
+        """ Same template id and same signaling sequences in another database:
+        the shared entry of a database is never used by another one. """
+        self.render()
+        self.cold_worker()
+        self.patch(self.env.registry, 'db_name', 'other_database')
+        self.render()
+        self.assertEqual(self.compiled, [self.view.id, self.view.id])
+
     def test_not_shared_when_wrote(self):
         self.wrote = True
         self.render()
@@ -264,9 +274,9 @@ class TestSharedQwebCode(TransactionCase):
     def test_loaded_once_per_code_object(self):
         qweb = self.env['ir.qweb']
         code = qweb._compile_code(self.view.id)
-        self.assertIs(qweb._load_code(code, 'x'), qweb._load_code(code, 'x'))
+        self.assertIs(qweb._IrQweb__load_code(code, 'x')[0], qweb._IrQweb__load_code(code, 'x')[0])
         copy = marshal.loads(marshal.dumps(code))
-        self.assertIsNot(qweb._load_code(copy, 'x')[0], qweb._load_code(code, 'x')[0])
+        self.assertIsNot(qweb._IrQweb__load_code(copy, 'x')[0], qweb._IrQweb__load_code(code, 'x')[0])
         key = id(copy[4])
         self.assertIn(key, ir_qweb._LOADED_CODE)
         del copy
@@ -276,11 +286,11 @@ class TestSharedQwebCode(TransactionCase):
         qweb = self.env['ir.qweb']
         code = qweb._compile_code(-1)
         self.assertIsNone(code[4])
-        functions, def_name, _options, _code = qweb._load_code(marshal.loads(marshal.dumps(code)), -1)
+        functions, def_name, _options, _code = qweb._IrQweb__load_code(marshal.loads(marshal.dumps(code)), -1)
         with self.assertRaises(Exception) as shared:
             functions[def_name](qweb, {}, {}, None)
         with self.assertRaises(Exception) as local:
-            qweb._load_code(code, -1)[0][def_name](qweb, {}, {}, None)
+            qweb._IrQweb__load_code(code, -1)[0][def_name](qweb, {}, {}, None)
         self.assertIs(type(shared.exception), type(local.exception))
         self.assertNotEqual(type(shared.exception), Exception)
 
@@ -293,6 +303,32 @@ class TestSharedQwebCode(TransactionCase):
 
     def count_shared(self):
         return self.shm.env('templates').stat()['entries']
+
+    def test_error_class_by_name(self):
+        """ The class of an error is one of the known exceptions, never a name
+        resolved from the data (which a process may have written). """
+        qweb = self.env['ir.qweb']
+        for name in ('posix:system', 'system', 'Exception', 'ConcurrencyError'):
+            code = ('', {}, 'not_found_template', (name, 'echo', ''), None)
+            functions, def_name, _options, _code = qweb._IrQweb__load_code(code, 'x')
+            with self.assertRaises(ValueError):
+                functions[def_name](qweb, {}, {}, None)
+        code = ('', {}, 'not_found_template', ('MissingError', 'missing', ''), None)
+        functions, def_name, _options, _code = qweb._IrQweb__load_code(code, 'x')
+        with self.assertRaises(MissingError):
+            functions[def_name](qweb, {}, {}, None)
+
+    def test_server_action_cannot_load_code(self):
+        action_values = {'name': 'load', 'model_id': self.env.ref('base.model_res_partner').id, 'state': 'code'}
+        with self.assertRaises((NameError, ValidationError)):
+            self.env['ir.actions.server'].create({
+                **action_values, 'code': "env['ir.qweb']._IrQweb__load_code(('', {}, 'x', None, None), 'x')",
+            })
+        action = self.env['ir.actions.server'].create({
+            **action_values, 'code': "env['ir.qweb']._load_code(('', {}, 'x', ('ValueError', 'm', ''), None), 'x')",
+        })
+        with self.assertRaises(ValueError):  # AttributeError in safe_eval
+            action.run()
 
     def test_not_shareable(self):
         """ Unmarshallable value or unstable key: an error of the developer. """

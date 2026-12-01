@@ -354,9 +354,7 @@ from __future__ import annotations
 
 import ast
 import fnmatch
-import functools
 import glob
-import importlib
 import io
 import logging
 import math
@@ -407,6 +405,7 @@ from odoo.tools.profiler import ExecutionContext
 from odoo.tools.translate import FORMAT_REGEX
 from odoo.http import request
 from odoo.tools.profiler import QwebTracker
+from odoo import exceptions
 from odoo.exceptions import UserError
 
 from odoo.addons.base.models.assetsbundle import AssetsBundle
@@ -417,6 +416,14 @@ _logger = logging.getLogger(__name__)
 
 # {id(code object): (weakref of the code object, its loaded functions)}
 _LOADED_CODE = {}
+# the exceptions of the templates that cannot be loaded, by name
+_TEMPLATE_ERRORS = {
+    'ValueError': ValueError,
+    **{
+        name: cls for name, cls in vars(exceptions).items()
+        if isinstance(cls, type) and issubclass(cls, UserError)
+    },
+}
 
 
 # QWeb token usefull for generate expression used in `_compile_expr_tokens` method
@@ -1025,7 +1032,7 @@ class IrQweb(models.AbstractModel):
             ref = self._get_template_info(template)['id']
 
         if ref:
-            template_functions, def_name, options, code = self._load_code(self._generate_code_cached(ref), ref)
+            template_functions, def_name, options, code = self.__load_code(self._generate_code_cached(ref), ref)
         else:
             template_functions, def_name, options, code = self._generate_code_uncached(template)
 
@@ -1064,7 +1071,10 @@ class IrQweb(models.AbstractModel):
         code, options, def_name, error = self._generate_code(template)
         if error:
             Error, message, stack = error
-            return code, dict(options), def_name, (f'{Error.__module__}:{Error.__qualname__}', message, stack), None
+            # the class by name, among known ones: the shared values are data
+            if _TEMPLATE_ERRORS.get(Error.__name__) is not Error:
+                Error = UserError if issubclass(Error, UserError) else ValueError
+            return code, dict(options), def_name, (Error.__name__, message, stack), None
         ref = self._get_template_info(template)['id'] if isinstance(template, (int, str)) else None
         wrap_code = '\n'.join([
             "def generate_functions(code):",
@@ -1075,17 +1085,16 @@ class IrQweb(models.AbstractModel):
 
     def _generate_code_uncached(self, template: int | str | etree._Element):
         assert isinstance(self, IrQweb)
-        return self._load_code(self._compile_code(template), template)
+        return self.__load_code(self._compile_code(template), template)
 
-    def _load_code(self, compiled_code: tuple, template):
+    def __load_code(self, compiled_code: tuple, template):
         """ Return the functions of the compiled code, they are loaded once per
-        code object. """
+        code object. Private (name-mangled): ``safe_eval`` cannot call it. """
         code, options, def_name, error, compiled = compiled_code
 
         if error:
-            error_class, message, stack = error
-            module, qualname = error_class.split(':')
-            Error = functools.reduce(getattr, qualname.split('.'), importlib.import_module(module))
+            error_name, message, stack = error
+            Error = _TEMPLATE_ERRORS.get(error_name, ValueError)
 
             def not_found_template(self, values, root_values, process):
                 if tools.config['dev_mode']:
@@ -1102,14 +1111,13 @@ class IrQweb(models.AbstractModel):
             globals_dict = self.__prepare_globals()
             globals_dict['__builtins__'] = globals_dict  # So that unknown/unsafe builtins are never added.
             unsafe_eval(compiled, globals_dict)
-            template_functions = globals_dict['generate_functions'](code)
             key = id(compiled)
             # forget the functions with the code object (e.g. out of the LRU)
             loaded = _LOADED_CODE[key] = (
                 weakref.ref(compiled, lambda _ref, key=key: _LOADED_CODE.pop(key, None)),
-                (template_functions, def_name, frozendict(options), code),
+                globals_dict['generate_functions'](code),
             )
-        return loaded[1]
+        return loaded[1], def_name, frozendict(options), code
 
     def _generate_code(self, template: int | str | etree._Element):
         """ Compile the given template into a rendering function (generator)::
