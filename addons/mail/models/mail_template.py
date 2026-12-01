@@ -418,8 +418,10 @@ class MailTemplate(models.Model):
             email_to_company = {}
             for res_id in res_ids:
                 record_values = render_results.setdefault(res_id, {})
-                mails = tools.email_split(record_values.pop('email_to', '')) + \
-                        tools.email_split(record_values.pop('email_cc', ''))
+                # Keep email_cc as a Cc header; only email_to becomes partners.
+                # Turning Cc into partners caused a separate SMTP send per Cc
+                # address, which defeats carbon-copy and confuses gateways.
+                mails = tools.email_split(record_values.pop('email_to', ''))
                 all_emails += mails
                 record_company = res_id_to_company.get(res_id)
                 for mail in mails:

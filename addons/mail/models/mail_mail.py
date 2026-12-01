@@ -538,7 +538,100 @@ class MailMail(models.Model):
                 'subject': self.subject,
             })
 
-        return results
+        return self._mail_batch_outgoing_list(results)
+
+    def _mail_batch_outgoing_list(self, results):
+        """Collapse identical-body partner sends and keep Cc as a shared header.
+
+        Partner recipients used to get one SMTP message each (often with the same
+        Message-Id). Combined with email_cc turned into extra partners, that meant
+        Cc recipients received a separate message — which defeats Cc and breaks
+        signature gateways that key off a single outbound copy.
+
+        - Identical bodies → one SMTP with all To partners; email_cc as Cc
+        - Differing bodies → one SMTP per To; repeat the same Cc on each
+        - Never emit a Cc-only SMTP when partner To copies exist
+        - When multiple SMTP messages remain, give each a unique Message-Id and
+          put the canonical mail.message Message-Id in References for threading
+        """
+        self.ensure_one()
+
+        def _unique_emails(addresses):
+            seen = set()
+            unique = []
+            for address in addresses:
+                normalized = (tools.email_normalize(address) or address or "").lower()
+                if not normalized or normalized in seen:
+                    continue
+                seen.add(normalized)
+                unique.append(address)
+            return unique
+
+        def _extend_normalized_with_cc(entry):
+            cc = entry.get('email_cc') or []
+            if not cc:
+                return
+            entry['email_to_normalized'] = list(entry.get('email_to_normalized') or []) + tools.mail.email_normalize_all(
+                ','.join(cc)
+            )
+
+        partner_results = [entry for entry in results if entry.get('partner_id')]
+        other_results = [entry for entry in results if not entry.get('partner_id')]
+
+        cc_addresses = tools.mail.email_split_and_format_normalize(self.email_cc or '')
+        leftover_others = []
+        for entry in other_results:
+            if not entry.get('email_to') and entry.get('email_cc'):
+                cc_addresses = _unique_emails(cc_addresses + list(entry['email_cc']))
+                continue
+            leftover_others.append(entry)
+
+        if not partner_results:
+            final_results = leftover_others
+        elif len(partner_results) == 1:
+            partner_results[0]['email_cc'] = _unique_emails(
+                list(partner_results[0].get('email_cc') or []) + cc_addresses
+            )
+            _extend_normalized_with_cc(partner_results[0])
+            final_results = leftover_others + partner_results
+        else:
+            bodies = {entry['body'] for entry in partner_results}
+            if len(bodies) == 1:
+                first = dict(partner_results[0])
+                all_to = []
+                all_to_normalized = []
+                for entry in partner_results:
+                    all_to.extend(entry.get('email_to') or [])
+                    all_to_normalized.extend(entry.get('email_to_normalized') or [])
+                first.update({
+                    'email_to': all_to,
+                    'email_to_normalized': all_to_normalized,
+                    'email_to_raw': ', '.join(all_to_normalized),
+                    'email_cc': _unique_emails(list(first.get('email_cc') or []) + cc_addresses),
+                    'partner_id': False,
+                })
+                _extend_normalized_with_cc(first)
+                final_results = leftover_others + [first]
+            else:
+                for entry in partner_results:
+                    entry['email_cc'] = _unique_emails(
+                        list(entry.get('email_cc') or []) + cc_addresses
+                    )
+                    _extend_normalized_with_cc(entry)
+                final_results = leftover_others + partner_results
+
+        if len(final_results) > 1:
+            canonical_message_id = self.message_id
+            base_references = self.references or ''
+            for idx, entry in enumerate(final_results):
+                partner = entry.get('partner_id')
+                token = partner.id if partner else f'raw-{idx}'
+                entry['message_id'] = tools.mail.generate_tracking_message_id(f'split-{token}')
+                entry['references'] = ' '.join(
+                    part for part in (base_references, canonical_message_id) if part
+                )
+
+        return final_results
 
     def _split_by_mail_configuration(self):
         """Group the <mail.mail> based on their "email_from", their "alias domain"

@@ -172,6 +172,9 @@ class MailComposer(models.TransientModel):
         'res.partner', 'mail_compose_message_res_partner_rel',
         'wizard_id', 'partner_id', 'Additional Contacts',
         compute='_compute_partner_ids', readonly=False, store=True)
+    email_cc = fields.Char(
+        'Cc', compute='_compute_email_cc', readonly=False, store=True,
+        help='Carbon copy recipients (kept as Cc on the outgoing mail).')
     # sending
     auto_delete = fields.Boolean(
         'Delete Emails',
@@ -520,10 +523,11 @@ class MailComposer(models.TransientModel):
                  'res_ids', 'template_id')
     def _compute_partner_ids(self):
         """ Computation is coming either from template, either from context.
-        When having a template it uses its 3 fields 'email_cc', 'email_to' and
-        'partner_to', in monorecord comment mode. Emails are converted into
-        partners, creating new ones when the email does not match any existing
-        partner. Composer does not deal with emails but only with partners.
+        When having a template it uses its fields 'email_to' and 'partner_to'
+        in monorecord comment mode. To emails are converted into partners,
+        creating new ones when the email does not match any existing partner.
+        Template email_cc stays on the composer email_cc field (see
+        ``_compute_email_cc``) so it can be kept as a Cc header.
         When having a template in other modes, no recipients are computed
         as it is done at sending time. When removing the template, reset it.
 
@@ -544,6 +548,35 @@ class MailComposer(models.TransientModel):
                 composer.partner_ids = composer.parent_id.partner_ids
             elif not composer.template_id:
                 composer.partner_ids = False
+
+    @api.depends('composition_mode', 'model', 'res_domain', 'res_ids', 'template_id')
+    def _compute_email_cc(self):
+        """Load template Cc in monorecord comment mode; keep it as a Cc string.
+
+        Avoid rendering while the registry is still loading modules: leftover
+        composer rows may point at models that are not registered yet.
+        """
+        for composer in self:
+            if (composer.template_id and composer.composition_mode == 'comment'
+                and not composer.composition_batch):
+                template = composer.template_id
+                static_cc = template.email_cc or ''
+                if static_cc and '{{' not in static_cc and '}}' not in static_cc:
+                    composer.email_cc = static_cc
+                    continue
+                model_name = template.model or composer.model
+                if not model_name or model_name not in self.env:
+                    composer.email_cc = False
+                    continue
+                res_ids = composer._evaluate_res_ids() or [0]
+                rendered_values = composer._generate_template_for_composer(
+                    res_ids,
+                    {'email_cc'},
+                    find_or_create_partners=False,
+                )[res_ids[0]]
+                composer.email_cc = rendered_values.get('email_cc') or False
+            elif not composer.template_id:
+                composer.email_cc = False
 
     @api.depends('composition_mode', 'template_id')
     def _compute_auto_delete(self):
@@ -1219,6 +1252,8 @@ class MailComposer(models.TransientModel):
                         'force_email_lang': self.lang,
                     } if not email_mode else {}
                 ),
+                # comment mode: email_cc is forwarded as a notify kwarg onto mail.mail
+                **({'email_cc': self.email_cc} if self.email_cc else {}),
             }
             for res_id in res_ids
         }
@@ -1319,7 +1354,8 @@ class MailComposer(models.TransientModel):
             find_or_create_partners=find_or_create_partners,
         )
 
-        exclusion_list = ('email_cc', 'email_to') if find_or_create_partners else ()
+        # email_to is converted to partners; keep email_cc for mail.mail Cc.
+        exclusion_list = ('email_to',) if find_or_create_partners else ()
         mapping = {'body_html': 'body'}
         render_results = {}
         for res_id in res_ids:
