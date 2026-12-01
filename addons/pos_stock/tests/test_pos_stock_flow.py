@@ -905,6 +905,13 @@ class TestPosStockFlow(CommonPosStockTest):
         order_payment.with_context(**payment_context).check()
         self.assertAlmostEqual(order.amount_total, order.amount_paid, msg='Order should be fully paid.')
 
+        # Editing the printed order refunds it and copies it: the copy keeps the lots
+        order.nb_print = 1
+        _reversal, replacement = order._replace_printed_order({})
+        self.assertEqual(replacement.lines.pack_lot_ids.mapped('lot_name'), ['1001'])
+        self.assertEqual(order.lines.pack_lot_ids.mapped('lot_name'), ['1001'])
+        order = replacement
+
         # I create a refund
         refund_action = order.refund()
         refund = self.env['pos.order'].browse(refund_action['res_id'])
@@ -918,7 +925,7 @@ class TestPosStockFlow(CommonPosStockTest):
         # I click on the validate button to register the payment.
         refund_payment.with_context(**payment_context).check()
         current_session.close_session_from_ui()
-        self.assertEqual(current_session.picking_ids.mapped('state'), ['done', 'done'])
+        self.assertEqual(current_session.picking_ids.mapped('state'), ['done'] * 4)
 
     def test_invoiced_lot_values_use_stock_lot_for_pos_lot(self):
         self.stock_location = self.company_data['default_warehouse'].lot_stock_id
