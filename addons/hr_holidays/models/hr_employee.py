@@ -668,7 +668,7 @@ class HrEmployee(models.Model):
         if not target_date:
             target_date = fields.Date.today()
         if ignore_future:
-            leaves_domain.append(('date_from', '<=', target_date))
+            leaves_domain.append(('date_from', '<', datetime.combine(target_date + timedelta(days=1), time.min)))
         if same_year_only:
             leaves_domain.append(('date_from', '>=', datetime.combine(date(target_date.year, 1, 1), time.min)))
             leaves_domain.append(('date_from', '<=', datetime.combine(date(target_date.year, 12, 31), time.max)))
