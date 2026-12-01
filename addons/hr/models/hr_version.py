@@ -357,6 +357,17 @@ class HrVersion(models.Model):
                     all_versions_to_sync |= next(iter(contract_versions.values()))
 
                 if all_versions_to_sync:
+                    # The first version of the contract keeps starting with it, unless it would cross another version
+                    new_start, old_start = dates_vals['contract_date_start'], first_version.contract_date_start
+                    first_contract_version = all_versions_to_sync.filtered(lambda v: v.date_version == old_start)
+                    is_start_moved = bool(first_contract_version and new_start) and new_start != old_start
+                    # Use sudo so versions in companies the user can't access also block the move
+                    crosses_other_version = is_start_moved and any(
+                        min(old_start, new_start) <= version_date <= max(old_start, new_start)
+                        for version_date in (employee.sudo().version_ids - first_contract_version).mapped('date_version')
+                    )
+                    if is_start_moved and not crosses_other_version:
+                        first_contract_version.with_context(sync_contract_dates=True).write({'date_version': new_start})
                     all_versions_to_sync.with_context(sync_contract_dates=True).write(dates_vals)
 
             else:
