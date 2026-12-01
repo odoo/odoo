@@ -1216,6 +1216,7 @@
         <field name="arch" type="xml">
             <list position="attributes">
                 <attribute name="js_class">sale_dashboard_list</attribute>
+                <attribute name="banner_id">%(sale.sale_order_banner)d</attribute>
                 <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </list>
         </field>
@@ -1229,6 +1230,7 @@
         <field name="arch" type="xml">
             <kanban position="attributes">
                 <attribute name="js_class">sale_dashboard_kanban</attribute>
+                <attribute name="banner_id">%(sale.sale_order_banner)d</attribute>
                 <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </kanban>
         </field>
