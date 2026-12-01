@@ -304,7 +304,7 @@ class Meeting(models.Model):
         self.ensure_one()
         google_service = GoogleCalendarService(self.env['google.service'])
         archive_future_events = recurrence_update_setting == 'future_events' and self == self.recurrence_id.base_event_id
-        if recurrence_update_setting == 'all_events' or archive_future_events:
+        if self.recurrence_id and (recurrence_update_setting == 'all_events' or archive_future_events):
             self.recurrence_id.with_context(is_recurrence=True)._google_delete(google_service, self.recurrence_id.google_id)
             # Increase performance handling 'future_events' edge case as it was an 'all_events' update.
             if archive_future_events:
