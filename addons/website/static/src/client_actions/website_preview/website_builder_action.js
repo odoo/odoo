@@ -487,7 +487,10 @@ export class WebsiteBuilderClientAction extends Component {
                 // as to avoid DOM changes not handled by the editor.
                 // (Such as clicking on a link that triggers navigating to
                 // another page.)
-                ev.preventDefault();
+                // Don't prevent the click in the error dialog.
+                if (!ev.target.closest(".o_error_dialog summary")) {
+                    ev.preventDefault();
+                }
                 return;
             }
 
