@@ -200,6 +200,14 @@ class WebsiteVisitor(models.Model):
         :return: a tuple containing the visitor id and the upsert result (either
             `inserted` or `updated).
         """
+        visitor = self.env['website.visitor'].sudo().search_fetch(
+            [('access_token', '=', access_token)], ['last_connection_datetime'], limit=1
+        )
+        if visitor and visitor.last_connection_datetime > datetime.now() - timedelta(minutes=1):
+            if force_track_values:
+                self.env['website.track'].sudo().create({**force_track_values, 'visitor_id': visitor.id})
+            return visitor.id, 'updated'
+
         create_values = {
             'access_token': access_token,
             'lang_id': request.lang.id,
@@ -370,6 +378,9 @@ class WebsiteVisitor(models.Model):
 
     def _update_visitor_last_visit(self):
         date_now = datetime.now()
+        if self.last_connection_datetime > date_now - timedelta(minutes=1):
+            return
+
         query = "UPDATE website_visitor SET "
         if self.last_connection_datetime < (date_now - timedelta(hours=8)):
             query += "visit_count = visit_count + 1,"
