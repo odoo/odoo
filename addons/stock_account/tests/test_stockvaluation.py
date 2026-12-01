@@ -1295,6 +1295,39 @@ class TestStockValuation(TestStockValuationCommon):
         # increase the receipt to 15
         move1.move_line_ids.quantity = 15
 
+    def test_average_non_storable(self):
+        """ Receipts of an AVCO product without 'Track Inventory' are averaged like for a storable
+        product, although it has no quants to compute the opening quantity from.
+        """
+        product = self.product_avco
+        product.is_storable = False
+        self._make_in_move(product, 10, unit_cost=20)
+        self.assertEqual(product.standard_price, 20)
+        self._make_in_move(product, 10, unit_cost=40)
+        self.assertEqual(product.standard_price, 30)
+
+    def test_average_non_storable_manual_cost(self):
+        """ A cost set by hand on an AVCO product without 'Track Inventory' applies to the quantity
+        received minus delivered before it, like the quants of a storable product, so the next
+        receipt is averaged with it instead of replacing it.
+        """
+        product = self.product_avco
+        product.is_storable = False
+
+        # Dates are truncated to the second: do everything up to the cost update one second
+        # earlier, so that the next receipt is dated after the update.
+        with freeze_time(Datetime.now() - timedelta(seconds=1)):
+            self._make_in_move(product, 10, unit_cost=10)
+            self.assertEqual(product.standard_price, 10)
+            self._make_out_move(product, 4)
+            self.assertEqual(product.standard_price, 10)
+            product.standard_price = 20
+            self.assertEqual(product.standard_price, 20)
+
+        self._make_in_move(product, 4, unit_cost=35)
+        # 6 units left at the cost set by hand: (6 * 20 + 4 * 35) / 10
+        self.assertEqual(product.standard_price, 26)
+
     def test_average_stock_user(self):
         """ deliver an average product as a stock user. """
         product = self.product_avco
