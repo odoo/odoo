@@ -4,7 +4,7 @@ import { Navbar } from "@point_of_sale/app/components/navbar/navbar";
 import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { Component, onMounted, useProps, t, usePlugin } from "@odoo/owl";
 import { useOwnDebugContext } from "@web/core/debug/debug_context";
-import { useIdleTimer } from "./utils/use_idle_timer";
+import { useIdleTimer } from "./hooks/use_idle_timer";
 import useTours from "./hooks/use_tours";
 import { init as initDebugFormatters } from "./utils/debug-formatter";
 import { PosRouterPlugin } from "./plugins/pos_router_plugin";
