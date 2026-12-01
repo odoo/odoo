@@ -209,7 +209,8 @@ class Store:
                 Store._deep_freeze(fields_params),
                 as_thread,
             )
-        if key is not None and cache.get(key):
+        share = key is not None and bool(cache.get(key))
+        if share:
             field_list, identifier = cache[key]
         else:
             # call _format_fields before checking identifier to always compare the final shape
@@ -232,7 +233,12 @@ class Store:
         field_lists_in_progress.append(field_list)
         self.add_depth += 1
         try:
-            self._add_field_list(field_list, as_thread=as_thread, ignore_empty=ignore_empty)
+            self._add_field_list(
+                field_list,
+                as_thread=as_thread,
+                ignore_empty=ignore_empty,
+                share=share,
+            )
             return self
         finally:
             field_lists_in_progress.pop()
@@ -277,34 +283,77 @@ class Store:
             del self.data[model_name][index]["_DELETE"]
         return self
 
-    def _add_field_list(self, field_list, *, as_thread=False, ignore_empty):
+    def _add_field_list(self, field_list, *, as_thread=False, ignore_empty, share=False):
         """Add the given field list to the store, with its target blocks evaluated for the target
         of this store. This is an internal implementation method.
         In business code, Store.add() should be called instead.
+        With share, the values of the fields outside target blocks are read once for the stores
+        of the bus batch that share the cached field list, and each target block is read in its
+        place between them.
         """
         records = field_list.records
+        records_parts = {}
         internal_blocks = []
-        if any(isinstance(field, Store.TargetBlock) for field in field_list.data):
-            fields, internal_blocks = self._resolve_target_blocks(records, field_list.data)
-            field_list = Store.FieldList(records)
-            field_list.extend(fields)
-        if field_list and field_list.records:
-            for record, record_data_list in self._get_records_data_list(
-                field_list,
-                ignore_empty=ignore_empty,
-            ).items():
-                for record_data in record_data_list:
-                    model_name = record._name
-                    id_data = {"id": record.id}
-                    if as_thread:
-                        model_name = "mail.thread"
-                        id_data["model"] = record._name
-                    self.add_model_values(
-                        model_name,
-                        record_data,
-                        id_data=id_data,
-                        ignore_empty=ignore_empty,
+        cache = records.env.cr.precommit.data.get("mail.store.field_lists") if share else None
+        if cache is not None:
+            key = ("__data__", Store.ObjectIdentity(field_list), ignore_empty)
+            if key not in cache:
+                segments = []
+                for field in field_list.data:
+                    if isinstance(field, Store.TargetBlock):
+                        segments.append((field, None))
+                    elif segments and segments[-1][0] is None:
+                        segments[-1][1].append(field)
+                    else:
+                        run = Store.FieldList(records)
+                        run.append(field)
+                        segments.append((None, run))
+                cache[key] = [
+                    (
+                        block,
+                        self._get_records_data_list(run, ignore_empty=ignore_empty or index > 0)
+                        if run is not None
+                        else None,
                     )
+                    for index, (block, run) in enumerate(segments)
+                ]
+            segments = cache[key]
+        else:
+            segments = [(None, None)]
+        for block, shared_data in segments:
+            if shared_data is None:
+                resolved_list = field_list
+                fields = field_list.data if block is None else [block]
+                if any(isinstance(field, Store.TargetBlock) for field in fields):
+                    fields, block_internal_blocks = self._resolve_target_blocks(records, fields)
+                    internal_blocks += block_internal_blocks
+                    resolved_list = Store.FieldList(records)
+                    resolved_list.extend(fields)
+                shared_data = (
+                    self._get_records_data_list(
+                        resolved_list,
+                        ignore_empty=ignore_empty or bool(records_parts),
+                    )
+                    if resolved_list and records
+                    else {}
+                )
+            for record, data_parts in shared_data.items():
+                for record_part, data in zip(records_parts.setdefault(record, ([], [], [])), data_parts):
+                    record_part.extend(data)
+        for record, (standard, abstract, versions) in records_parts.items():
+            record_data_list = standard + abstract + versions
+            for record_data in record_data_list:
+                model_name = record._name
+                id_data = {"id": record.id}
+                if as_thread:
+                    model_name = "mail.thread"
+                    id_data["model"] = record._name
+                self.add_model_values(
+                    model_name,
+                    record_data,
+                    id_data=id_data,
+                    ignore_empty=ignore_empty,
+                )
         if internal_blocks:
             internal_field_list = Store.FieldList(records)
             internal_field_list.extend(internal_blocks)
@@ -459,10 +508,15 @@ class Store:
         return None
 
     def _get_records_data_list(self, field_list, *, ignore_empty):
+        """Return the data list of each record, split in 3 lists: the values of the standard
+        fields, the values of the abstract fields, and the versions of the standard fields."""
         abstract_fields = [field for field in field_list if isinstance(field, (dict, Store.Attr))]
         standard_fields = [f for f in field_list if f not in abstract_fields]
         records_data_list = {record: [] for record in field_list.records}
+        abstract_end_by_record = {}
+        standard_end = 0
         if standard_fields or not ignore_empty:
+            standard_end = 1
             for record, data in zip(
                 field_list.records,
                 field_list.records._read_format(standard_fields, load=False),
@@ -472,6 +526,7 @@ class Store:
         unversioned = set()
         for record, record_data_list in records_data_list.items():
             self._add_abstract_fields_value(abstract_fields, record_data_list, record, unversioned)
+            abstract_end_by_record[record] = len(record_data_list)
             record_version = None
             if has_write_date:
                 with suppress(MissingError):
@@ -496,7 +551,14 @@ class Store:
                     record_data_list.append({"__field_versions__": field_versions})
         for model_name, name in sorted(unversioned):
             Store._warn_unversioned(model_name, name)
-        return records_data_list
+        return {
+            record: (
+                record_data_list[:standard_end],
+                record_data_list[standard_end : abstract_end_by_record[record]],
+                record_data_list[abstract_end_by_record[record] :],
+            )
+            for record, record_data_list in records_data_list.items()
+        }
 
     @staticmethod
     def _format_version(version):

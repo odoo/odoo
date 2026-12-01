@@ -590,6 +590,141 @@ class TestDiscussTools(MailCase):
             channel.group_ids = group
         self.assertEqual(store_channel_fields.call_count, 2)
 
+    def test_371_bus_batch_reads_shared_values_once(self):
+        """Test that the stores of a bus batch read the values of the same records once they are
+        added to a second store."""
+        group = self.env["res.groups"].create({"name": "Group 371"})
+        users = (
+            mail_new_test_user(self.env, "user_371_a")
+            | mail_new_test_user(self.env, "user_371_b")
+            | mail_new_test_user(self.env, "user_371_c")
+            | mail_new_test_user(self.env, "user_371_d")
+        )
+        users.group_ids = [Command.link(group.id)]
+        channel = self.env["discuss.channel"].create({"name": "Channel 371"})
+        token_reads_in_bus_batch = []
+        origin_get_avatar_128_access_token = DiscussChannel._get_avatar_128_access_token
+
+        def get_avatar_128_access_token(channel):
+            if channel.env.cr.precommit.data.get("mail.store.field_lists") is not None:
+                token_reads_in_bus_batch.append(channel)
+            return origin_get_avatar_128_access_token(channel)
+
+        self.patch(DiscussChannel, "_get_avatar_128_access_token", get_avatar_128_access_token)
+        self._reset_bus()
+        with self.mock_bus():
+            channel.group_ids = group
+        channel_data_by_user = [
+            json.loads(notif.message)["payload"]["discuss.channel"]
+            for notif in self._new_bus_notifs
+            if json.loads(notif.channel)[1:] in (["res.users", user.id] for user in users)
+        ]
+        self.assertEqual(len(channel_data_by_user), 4)
+        self.assertEqual(channel_data_by_user[0][0]["name"], "Channel 371")
+        self.assertEqual(channel_data_by_user[1], channel_data_by_user[0])
+        self.assertEqual(channel_data_by_user[2], channel_data_by_user[0])
+        self.assertEqual(channel_data_by_user[3], channel_data_by_user[0])
+        self.assertEqual(len(token_reads_in_bus_batch), 3)
+
+    def test_372_bus_batch_target_blocks_per_target(self):
+        """Test that the stores of a bus batch evaluate the target blocks of shared records for
+        each target, internal and portal users mixed."""
+        partner = self.env["res.partner"].create({"email": "emma@example.com", "name": "Emma"})
+        internal_a = mail_new_test_user(self.env, "internal_372_a")
+        internal_b = mail_new_test_user(self.env, "internal_372_b")
+        internal_c = mail_new_test_user(self.env, "internal_372_c")
+        portal_a = mail_new_test_user(self.env, "portal_372_a", groups="base.group_portal")
+        portal_b = mail_new_test_user(self.env, "portal_372_b", groups="base.group_portal")
+        targets = [internal_a, internal_b, portal_a, internal_c, portal_b]
+        with self.mock_bus():
+            for user in targets:
+                Store(bus_channel=user).add(partner, "_store_avatar_card_fields")
+        partner_data_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"]["res.partner"]
+            for notif in self._new_bus_notifs
+        }
+        for user in targets:
+            data = next(p for p in partner_data_by_user[user.id] if p["id"] == partner.id)
+            self.assertEqual(data["name"], "Emma")
+            if user.share:
+                self.assertNotIn("email_normalized", data)
+            else:
+                self.assertEqual(data.get("email_normalized"), "emma@example.com")
+
+    def test_373_bus_batch_mixed_targets_equal_independent_stores(self):
+        """Test that each store of a bus batch gets the notifications of a store built alone, with
+        the acting user and a channel with its internal store among the targets."""
+        alice_user = mail_new_test_user(self.env, "alice_user_373")
+        emma_user = mail_new_test_user(self.env, "emma_user_373")
+        portal_user = mail_new_test_user(self.env, "portal_user_373", groups="base.group_portal")
+        channel = self.env["discuss.channel"].create({"group_public_id": False, "name": "Channel 373"})
+        channel._add_members(users=alice_user | emma_user | portal_user)
+        channel = channel.with_user(alice_user)
+        targets = [emma_user, alice_user, channel, portal_user]
+
+        self.patch(self.registry["bus.bus"], "_bus_last_id", lambda bus: 0)
+
+        def add_channel(store):
+            store.add(channel, "_store_channel_fields").add(emma_user.partner_id, "_store_avatar_card_fields")
+
+        def notifs_by_channel():
+            return {notif.channel: json.loads(notif.message)["payload"] for notif in self._new_bus_notifs}
+
+        self._reset_bus()
+        expected = {}
+        for target in targets:
+            with self.mock_bus():
+                add_channel(Store(bus_channel=target))
+            expected.update(notifs_by_channel())
+        with self.mock_bus():
+            for target in targets:
+                add_channel(Store(bus_channel=target))
+        self.assertIn(
+            ["discuss.channel", channel.id, "internal_users"],
+            [json.loads(bus_channel)[1:] for bus_channel in expected],
+        )
+        self.assertEqual(notifs_by_channel(), expected)
+
+    def test_374_bus_batch_keeps_target_block_place(self):
+        """Test that each store of a bus batch gets the result of a store built alone, when a
+        target block is next to fields with the same key and the same related model."""
+        partner, first, second = self.env["res.partner"].create(
+            [{"name": "Emma"}, {"name": "First"}, {"name": "Second"}],
+        )
+        users = [mail_new_test_user(self.env, f"user_374_{i}") for i in range(4)]
+        origin_store_avatar_card_fields = ResPartner._store_avatar_card_fields
+
+        def store_avatar_card_fields(partner, res):
+            origin_store_avatar_card_fields(partner, res)
+            res.for_internal_users(
+                lambda res: (
+                    res.attr("test_key", "from block", version=False),
+                    res.many("test_block_ids", ["name"], value=lambda p: first, version=False),
+                ),
+            )
+            res.attr("test_key", "after block", version=False)
+            res.many("test_after_ids", ["name"], value=lambda p: second, version=False)
+            res.for_internal_users(lambda res: res.attr("name", "from block", version=False))
+            res.extend(["name"])
+            res.attr("email", "attr before", version=False)
+            res.for_internal_users(["email"])
+
+        self.patch(ResPartner, "_store_avatar_card_fields", store_avatar_card_fields)
+
+        def add_partner(store):
+            return store.add(partner, "_store_avatar_card_fields")
+
+        expected_by_user = {
+            user.id: json.loads(json.dumps(add_partner(Store(bus_channel=user))._build_result())) for user in users
+        }
+        with self.mock_bus():
+            for user in users:
+                add_partner(Store(bus_channel=user))
+        result_by_user = {
+            json.loads(notif.channel)[2]: json.loads(notif.message)["payload"] for notif in self._new_bus_notifs
+        }
+        self.assertEqual(result_by_user, expected_by_user)
+
     def test_390_add_no_loop(self):
         """Test that store.add() does not loop indefinitely but it is still allowed to process
         consecutive calls."""
