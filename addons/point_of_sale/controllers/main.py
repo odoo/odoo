@@ -6,6 +6,7 @@ import json
 from odoo import http, _
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.http.session import touch
 from odoo.tools import format_amount, file_open
 from odoo.addons.account.controllers.portal import PortalAccount
 from odoo.exceptions import UserError
@@ -56,6 +57,11 @@ class PosController(PortalAccount):
         pos_config = False
         if not is_internal_user:
             return request.not_found()
+
+        # Touch the session to update its last activity timestamp.
+        # Without this a POS user session could be considered inactive even if the user is actively using the POS.
+        touch(request.session)
+
         domain = [
                 ('state', 'in', ['opening_control', 'opened']),
                 ('user_id', '=', request.session.uid),
@@ -107,6 +113,9 @@ class PosController(PortalAccount):
 
     @http.route(['/pos/ping'], type='jsonrpc', auth='user', replica=True)
     def pos_ping(self):
+        # Touch the session to update its last activity timestamp.
+        # Without this a POS user session could be considered inactive even if the user is actively using the POS.
+        touch(request.session)
         return {'response': 'pong'}
 
     @http.route('/pos/sale_details_report', type='http', auth='user')
