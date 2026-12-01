@@ -1,7 +1,7 @@
 import { Component, onWillStart, proxy } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { useBarcodeReader } from "@point_of_sale/app/hooks/barcode_reader_hook";
+import { useBarcodeReader } from "@point_of_sale/app/hooks/use_barcode_reader";
 import publicKiosk from "@hr_attendance/public_kiosk/public_kiosk_app";
 
 export class PosAttendanceKiosk extends publicKiosk.kioskAttendanceApp {
