@@ -9,8 +9,7 @@ definePosStockModels();
 test("Print stock report on validation", async () => {
     mockService("action", {
         doAction: async (action) => {
-            expect(action.type).toBe("ir.actions.report");
-            expect(action.report_name).toBe("stock.report_return_document");
+            expect.step(`${action.type}: ${action.report_name}`);
         },
     });
     const store = await setupPosEnv();
@@ -23,6 +22,8 @@ test("Print stock report on validation", async () => {
     const firstPm = store.models["pos.payment.method"].getFirst();
     await comp.addNewPaymentLine(firstPm);
     await comp.onClickValidate();
+    // The validation ends in the background, after the preparation tickets are printed
+    await expect.waitForSteps(["ir.actions.report: stock.report_return_document"]);
 });
 
 test("Do not print stock report if not configured", async () => {

@@ -13,6 +13,10 @@ export class ZebraPrinter extends BasePrinter {
         return `http://${this.printer_ip}/pstprnt`;
     }
 
+    getDeviceKey() {
+        return this.printer_ip;
+    }
+
     /**
      * @override
      * Zebra printers host a web server that accepts print jobs

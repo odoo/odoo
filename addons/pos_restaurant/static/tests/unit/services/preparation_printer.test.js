@@ -8,6 +8,8 @@ import {
     setupAndMountPosApp,
 } from "@point_of_sale/../tests/unit/utils";
 import { patch } from "@web/core/utils/patch";
+import { BasePrinter } from "@point_of_sale/app/utils/printer/base_printer";
+import { EpsonPrinter } from "@point_of_sale/app/utils/printer/epson_printer";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
 import * as ResUiUtils from "@pos_restaurant/../tests/unit/ui_utils";
 const Utils = { ...PosUiUtils, ...ResUiUtils };
@@ -111,8 +113,8 @@ test("only printers with matching categories are used", async () => {
         product_categories_ids: [category2],
     });
 
-    printer1._instance = {};
-    printer2._instance = {};
+    printer1._instance = new BasePrinter({ printer: printer1 });
+    printer2._instance = new BasePrinter({ printer: printer2 });
 
     let printedBy = [];
     store.ticketPrinter.generateIframe = async () => ({
@@ -242,8 +244,8 @@ test("preparation printers print in parallel, each printer in order", async () =
         printer_type: "epson_epos",
         product_categories_ids: [store.models["pos.category"].get(2)],
     });
-    kitchen._instance = {};
-    bar._instance = {};
+    kitchen._instance = new BasePrinter({ printer: kitchen });
+    bar._instance = new BasePrinter({ printer: bar });
 
     // Prints hang until finishPrints() is called
     const { promise: printsDone, resolve: finishPrints } = Promise.withResolvers();
@@ -281,7 +283,7 @@ test("identical preparation tickets are rendered once", async () => {
     const smallKitchen = createPrinter("Small Kitchen");
     smallKitchen.paper_size = 58; // same ticket, but a different image size
     for (const printer of [kitchen, bar, smallKitchen]) {
-        printer._instance = {};
+        printer._instance = new BasePrinter({ printer });
     }
 
     let renderCount = 0;
@@ -302,7 +304,26 @@ test("identical preparation tickets are rendered once", async () => {
     ]);
 });
 
-test("printers sharing the same device print one ticket at a time", async () => {
+/**
+ * Mocks one physical printer device shared by the given printers: records who printed, in
+ * which order, and the highest number of jobs the device received at the same time.
+ */
+function mockPrinterDevice(printers) {
+    const device = { printedBy: [], inFlight: 0, maxInFlight: 0 };
+    for (const printer of printers) {
+        printer._instance = new EpsonPrinter({ printer });
+        printer._instance.print = async () => {
+            device.maxInFlight = Math.max(device.maxInFlight, ++device.inFlight);
+            device.printedBy.push(printer.name);
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            device.inFlight--;
+            return { successful: true };
+        };
+    }
+    return device;
+}
+
+test("printers sharing a device print one ticket at a time, printer after printer", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
     const createPrinter = (name, categoryId) =>
@@ -313,27 +334,87 @@ test("printers sharing the same device print one ticket at a time", async () => 
             product_categories_ids: [store.models["pos.category"].get(categoryId)],
         });
     const kitchen = createPrinter("Kitchen", 1);
+    kitchen.is_split_per_product = true; // 3 tickets: one per product unit
     const bar = createPrinter("Bar", 2);
-
-    let printing = 0;
-    let maxPrinting = 0;
-    const printedBy = [];
-    for (const printer of [kitchen, bar]) {
-        printer._instance = {
-            print: async () => {
-                maxPrinting = Math.max(maxPrinting, ++printing);
-                printedBy.push(printer.name);
-                await new Promise((resolve) => setTimeout(resolve, 10));
-                printing--;
-                return { successful: true };
-            },
-        };
-    }
+    const device = mockPrinterDevice([kitchen, bar]);
     store.ticketPrinter.generateIframe = async () => ({});
     store.ticketPrinter.setIframeSizeFromPrinter = () => {};
     store.ticketPrinter.generateImage = async () => "image";
 
     await store.ticketPrinter.printOrderChanges({ order, printers: [kitchen, bar] });
-    expect(printedBy).toEqual(["Kitchen", "Bar"]);
-    expect(maxPrinting).toBe(1);
+    // Kitchen tickets are not interleaved with Bar ones on the shared paper roll
+    expect(device.printedBy).toEqual(["Kitchen", "Kitchen", "Kitchen", "Bar"]);
+    expect(device.maxInFlight).toBe(1);
+});
+
+test("separate print flows on the same device never print at the same time", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const createPrinter = (name, categories) =>
+        store.models["pos.printer"].create({
+            name,
+            printer_type: "epson_epos",
+            printer_ip: "192.168.1.10",
+            product_categories_ids: categories,
+        });
+    const kitchen = createPrinter("Kitchen", [store.models["pos.category"].get(1)]);
+    const receiptPrinter = createPrinter("Receipt", []);
+    const device = mockPrinterDevice([kitchen, receiptPrinter]);
+    store.ticketPrinter.generateIframe = async () => ({});
+    store.ticketPrinter.setIframeSizeFromPrinter = () => {};
+    store.ticketPrinter.generateImage = async () => "image";
+
+    // e.g. a customer receipt printed while the order is sent to the kitchen
+    await Promise.all([
+        store.ticketPrinter.printOrderChanges({ order, printers: [kitchen] }),
+        store.ticketPrinter.print({ printer: receiptPrinter, image: "receipt" }),
+    ]);
+    expect(device.printedBy.sort()).toEqual(["Kitchen", "Receipt"]);
+    expect(device.maxInFlight).toBe(1);
+});
+
+test("a ticket that fails to render is reported, the other tickets still print", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const createPrinter = (name, categoryId) =>
+        store.models["pos.printer"].create({
+            name,
+            printer_type: "epson_epos",
+            product_categories_ids: [store.models["pos.category"].get(categoryId)],
+        });
+    const kitchen = createPrinter("Kitchen", 1);
+    const bar = createPrinter("Bar", 2);
+    kitchen._instance = new BasePrinter({ printer: kitchen });
+    bar._instance = new BasePrinter({ printer: bar });
+
+    let failRender = true; // the 1st render (Kitchen's ticket) fails
+    const printedBy = [];
+    let errorDialog;
+    store.ticketPrinter.generateIframe = async () => ({});
+    store.ticketPrinter.setIframeSizeFromPrinter = () => {};
+    store.ticketPrinter.generateImage = async () => {
+        if (failRender) {
+            failRender = false;
+            throw new Error("Render failed");
+        }
+        return "image";
+    };
+    store.ticketPrinter.print = async ({ printer }) => {
+        printedBy.push(printer.name);
+        return { successful: true };
+    };
+    store.ticketPrinter.showPrinterErrorDialog = (message, retry) => {
+        errorDialog = { message, retry };
+    };
+    patch(console, { error: (_message, error) => expect.step(error.message) });
+
+    const result = await store.ticketPrinter.printOrderChanges({ order, printers: [kitchen, bar] });
+    expect(result).toBe(true);
+    expect(printedBy).toEqual(["Bar"]);
+    expect(errorDialog.message.body).toBe("Kitchen: An unexpected error occurred while printing.");
+    expect.verifySteps(["Render failed"]);
+
+    // Retrying prints the failed ticket on Kitchen only
+    await errorDialog.retry();
+    expect(printedBy).toEqual(["Bar", "Kitchen"]);
 });

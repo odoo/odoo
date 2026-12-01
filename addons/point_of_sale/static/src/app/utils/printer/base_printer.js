@@ -29,6 +29,11 @@ export class BasePrinter {
         return this.STYLE_MAPPING[this.paperSize];
     }
 
+    // Identifies the physical device: printers sharing a device print one job at a time
+    getDeviceKey() {
+        return `pos.printer_${this.id}`;
+    }
+
     async print(image) {
         try {
             const result = await this.sendPrintingJob(image);
