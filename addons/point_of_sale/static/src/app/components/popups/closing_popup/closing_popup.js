@@ -223,12 +223,18 @@ export class ClosePosPopup extends Component {
                 },
                 {}
             );
-            const response = await this.pos.data.call(
-                "pos.session",
-                "close_session_from_ui",
-                [this.pos.session.id, amountByPaymentMethod],
-                { context }
-            );
+            let response;
+            this.ui.block();
+            try {
+                response = await this.pos.data.call(
+                    "pos.session",
+                    "close_session_from_ui",
+                    [this.pos.session.id, amountByPaymentMethod],
+                    { context }
+                );
+            } finally {
+                this.ui.unblock();
+            }
             if (!response.status) {
                 return this.handleClosingError(response);
             }
