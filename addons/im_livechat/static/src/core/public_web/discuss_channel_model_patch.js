@@ -16,6 +16,16 @@ const discussChannelPatch = {
             },
         });
         this.shadowedBySelf = 0;
+        this.onChange(
+            () => [this.thread?.discussAppAsThread, this.self_member_id],
+            function onChangeDiscussAppAsThread(discussAppAsThread, selfMember) {
+                // Another operator's live chat is only listed while it is displayed, or
+                // while it is looking for help.
+                if (this.channel_type === "livechat" && !discussAppAsThread && !selfMember) {
+                    this.isLocallyPinned = false;
+                }
+            }
+        );
     },
     get autoOpenChatWindowOnNewMessage() {
         return (
