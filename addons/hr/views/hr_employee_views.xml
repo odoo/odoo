@@ -328,6 +328,10 @@
                                 </field>
                             </page>
                             <page name="personal_information" string="Personal" groups="hr.group_hr_user">
+                                <div class="d-flex justify-content-end">
+                                    <button name="action_request_personal_info_review" type="object" class="btn btn-secondary"
+                                        string="Request Review" help="Ask the employee to check their personal information in My Profile"/>
+                                </div>
                                 <group string="Personal Information">
                                     <group name="hr_birth_group">
                                         <field name="legal_name" invisible="split_legal_name"/>
@@ -379,7 +383,7 @@
                                         </div>
                                     </group>
                                 </group>
-                                
+
                                 <group name="hr_personal_sections">
                                     <group string="Address" name="hr_location_group">
                                         <label for="private_street" string="Private Address"/>
