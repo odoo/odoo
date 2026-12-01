@@ -9,7 +9,7 @@ import psycopg2
 from markupsafe import Markup
 
 from odoo import Command, SUPERUSER_ID, _, api, fields, models, tools
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.modules.registry import Registry
 from odoo.tools import BinaryBytes, email_normalize, format_list, html_escape
@@ -1827,7 +1827,7 @@ class DiscussChannel(models.Model):
             raise UserError(_("A chat should not be created with more than 2 persons. Create a group instead."))
         other_partner = partners - self.env.user.partner_id
         # sudo: discuss.channel - a chat of the current user is not readable while its members are gone
-        channel = self.env["discuss.channel"].sudo().search_fetch(
+        channel = self.env["discuss.channel"].with_context(active_test=False).sudo().search_fetch(
             Domain("member_indices", "=", self._member_indices(partners, self.env["mail.guest"]))
             & Domain("channel_type", "=", "chat"),
         )
@@ -1854,24 +1854,26 @@ class DiscussChannel(models.Model):
         if other_partner and other_partner not in channel.channel_member_ids.partner_id:
             create_members.append(other_data)
         if channel:
+            if not channel.active:
+                channel.action_unarchive()
             if create_members:
                 channel.channel_member_ids = [Command.create(data) for data in create_members]
             channel = channel.with_env(self.env)
             channel._broadcast(self.env.user)
             return channel
         try:
-            with self.env.cr.savepoint():
-                channel = self.create(
-                    {
-                        "channel_member_ids": [Command.create(data) for data in create_members],
-                        "channel_type": "chat",
-                        "last_interest_dt": last_interest_dt,
-                        "name": ", ".join(partners.mapped("name")),
-                    },
-                )
-        except psycopg2.errors.UniqueViolation:
-            # the chat was created concurrently, join it rather than failing on its unique index
-            return self._get_or_create_chat(partners_to)
+            channel = self.create(
+                {
+                    "channel_member_ids": [Command.create(data) for data in create_members],
+                    "channel_type": "chat",
+                    "last_interest_dt": last_interest_dt,
+                    "name": ", ".join(partners.mapped("name")),
+                },
+            )
+        except psycopg2.errors.UniqueViolation as e:
+            # the chat was created concurrently, let the request be retried to join
+            # the chat instead.
+            raise ConcurrencyError("chat created concurrently") from e
         channel._broadcast(partners.with_context(active_test=True).user_ids)
         return channel
 
