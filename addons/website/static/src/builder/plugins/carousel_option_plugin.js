@@ -90,6 +90,7 @@ export class CarouselOptionPlugin extends Plugin {
         reorder_items_handlers: this.reorderCarouselItems.bind(this),
         before_save_handlers: this.restoreCarousels.bind(this),
         is_unremovable_selector: carouselItemOptionSelector,
+        content_not_editable_selectors: ".carousel-indicators",
     };
 
     /**
