@@ -43,6 +43,7 @@ A synchronization with an internal agenda (Meetings of the CRM module) is also p
         'wizard/load_public_holiday_wizard_views.xml',
 
         'views/resource_views.xml',
+        'views/hr_leave_banner_views.xml',
         'views/hr_leave_views.xml',
         'views/hr_work_entry_type_views.xml',
         'views/hr_leave_allocation_views.xml',

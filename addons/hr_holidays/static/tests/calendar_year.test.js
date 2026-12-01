@@ -14,10 +14,6 @@ async function mountYearCalendar(context = {}, getUnusualDays = () => ({})) {
     onRpc("get_mandatory_days", () => ({}));
     onRpc("get_unusual_days", getUnusualDays);
     onRpc("get_special_days_data", () => ({ bankHolidays: [], mandatoryDays: [] }));
-    onRpc("hr.employee", "get_time_off_dashboard_data", () => ({
-        allocation_data: {},
-        allocations_number: "",
-    }));
     await mountView({
         type: "calendar",
         resModel: "hr.leave",

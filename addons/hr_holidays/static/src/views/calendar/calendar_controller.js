@@ -7,9 +7,8 @@ import { CalendarController } from "@web/views/calendar/calendar_controller";
 
 import { serializeDate } from "@web/core/l10n/dates";
 
-import { onWillStart, usePlugin, providePlugins } from "@odoo/owl";
+import { onWillStart } from "@odoo/owl";
 import { useLeaveCancelWizard, useNewAllocationRequest } from "../hooks";
-import { TimeOffPlugin } from "../time_off_plugin";
 import { TimeOffFormViewDialog } from "../view_dialog/form_view_dialog";
 import { TimeOffCalendarMobileFilterPanel } from "./calendar_filter_panel/calendar_mobile_filter_panel";
 import { TimeOffCalendarSidePanel } from "./calendar_side_panel/calendar_side_panel";
@@ -25,10 +24,6 @@ export class TimeOffCalendarController extends CalendarController {
 
     setup() {
         super.setup();
-
-        providePlugins([TimeOffPlugin]);
-
-        this.timeOffPlugin = usePlugin(TimeOffPlugin);
 
         this.leaveCancelWizard = useLeaveCancelWizard();
         this.newAllocRequest = useNewAllocationRequest();
@@ -81,10 +76,7 @@ export class TimeOffCalendarController extends CalendarController {
             resModel: "hr.leave",
             title: _t("New Time Off"),
             viewId: this.model.formViewId,
-            onRecordSaved: () => {
-                this.model.load();
-                this.timeOffPlugin.updateDashboard();
-            },
+            onRecordSaved: () => this.model.load(),
             onRecordDeleted: (record) => {},
             onLeaveCancelled: (record) => {},
             size: "md",
@@ -121,15 +113,11 @@ export class TimeOffCalendarController extends CalendarController {
                 body: _t("Are you sure you want to delete this record?"),
                 confirm: async () => {
                     await this.model.unlinkRecord(resId);
-                    this.timeOffPlugin.updateDashboard();
                 },
                 cancel: () => {},
             });
         } else {
-            this.leaveCancelWizard(resId, () => {
-                this.model.load();
-                this.timeOffPlugin.updateDashboard();
-            });
+            this.leaveCancelWizard(resId, () => this.model.load());
         }
     }
 
@@ -147,10 +135,7 @@ export class TimeOffCalendarController extends CalendarController {
             });
             return;
         }
-        const onDialogClosed = () => {
-            this.model.load();
-            this.timeOffPlugin.updateDashboard();
-        };
+        const onDialogClosed = () => this.model.load();
 
         return new Promise((resolve) => {
             this.displayDialog(
