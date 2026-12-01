@@ -403,8 +403,21 @@ class AutomaticEntryWizard(models.TransientModel):
     def _do_action_change_period(self, move_vals):
         accrual_account = self.revenue_accrual_account if self.account_type == 'income' else self.expense_accrual_account
 
+        # Key the accrual entries by the date used to build `move_vals` (the line
+        # date, see `_get_move_dict_vals_change_period`), computed before calling
+        # create()/_post(): posting the entries renames them and can change the
+        # journal sequence and the entries' dates, so recomputing the accounting
+        # dates afterwards may not find the accrual entry anymore.
+        accrual_move_dates = {
+            move: self._get_lock_safe_date((self.move_line_ids._origin & move.line_ids)[:1].date)
+            for move in self.move_line_ids.move_id
+        }
         created_moves = self.env['account.move'].create(move_vals)
         created_moves._post()
+        accrual_moves = {
+            fields.Date.to_date(vals['date']): move
+            for vals, move in zip(move_vals[1:], created_moves[1:])
+        }
 
         destination_move = created_moves[0]
         destination_move_offset = 0
@@ -413,7 +426,7 @@ class AutomaticEntryWizard(models.TransientModel):
         accrual_move_offsets = defaultdict(int)
         for move in self.move_line_ids.move_id:
             amount = sum((self.move_line_ids._origin & move.line_ids).mapped('balance'))
-            accrual_move = created_moves[1:].filtered(lambda m: m.date == self._get_lock_safe_date(move.date))
+            accrual_move = accrual_moves[accrual_move_dates[move]]
 
             if accrual_account.reconcile and accrual_move.state == 'posted' and destination_move.state == 'posted':
                 destination_move_lines = destination_move.mapped('line_ids').filtered(lambda line: line.account_id == accrual_account)[destination_move_offset:destination_move_offset+2]

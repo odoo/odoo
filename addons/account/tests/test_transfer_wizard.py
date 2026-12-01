@@ -566,3 +566,47 @@ class TestTransferWizard(AccountTestInvoicingCommon):
             {'balance': 2000, 'analytic_distribution': {str(self.analytic_account_1.id): 50, str(self.analytic_account_2.id): 50}},
             {'balance': 1000, 'analytic_distribution': False},
         ])
+
+    def test_period_change_line_date_differs_from_move_date(self):
+        """The accrual entries are dated according to the selected lines' dates used
+        to build the wizard's move values; recomputing that date after the entries
+        are posted must not make the accrual entry unfindable.
+        """
+        self.company_data['company'].expense_accrual_account_id = self.env['account.account'].create({
+            'name': 'Expense Accrual Account',
+            'code': '113230',
+            'account_type': 'asset_prepayments',
+            'reconcile': True,
+        })
+        move = self.env['account.move'].create({
+            'journal_id': self.company_data['default_journal_misc'].id,
+            'date': '2019-01-15',
+            'line_ids': [
+                Command.create({'account_id': self.company_data['default_account_expense'].id, 'debit': 100.0}),
+                Command.create({'account_id': self.company_data['default_account_payable'].id, 'credit': 100.0}),
+            ],
+        })
+        move.action_post()
+        expense_line = move.line_ids.filtered(
+            lambda line: line.account_id == self.company_data['default_account_expense'])
+        # `account.move.line.date` is a store related to `move_id.date` so they can
+        # diverge in some particular cases (after a migration or data fix), and there is
+        # no way to re-create this condition in a current version from the UI.
+        expense_line.write({'date': fields.Date.to_date('2019-02-15')})
+        self.assertEqual(expense_line.date, fields.Date.to_date('2019-02-15'))
+        self.assertEqual(expense_line.move_id.date, fields.Date.to_date('2019-01-15'))
+
+        wizard = self.env['account.automatic.entry.wizard'].with_context(
+            active_model='account.move.line',
+            active_ids=expense_line.ids,
+        ).create({
+            'action': 'change_period',
+            'date': '2019-05-01',
+            'journal_id': self.company_data['default_journal_misc'].id,
+        })
+
+        created_moves = self.env['account.move'].browse(wizard.do_action()['domain'][0][2])
+        self.assertRecordValues(created_moves, [
+            {'date': fields.Date.to_date('2019-05-01')},
+            {'date': fields.Date.to_date('2019-02-28')},
+        ])
