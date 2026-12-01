@@ -1,10 +1,10 @@
-import { proxy, signal, t, useEffect, useOnChange, useProps } from "@odoo/owl";
+import { proxy, signal, t, useEffect, useOnChange } from "@odoo/owl";
 
 import { patch } from "@web/core/utils/patch";
 
 import { Composer } from "@mail/core/common/composer";
 import { RecipientsInput } from "@mail/core/web/recipients_input";
-import { mergeProps } from "@mail/utils/common/hooks";
+import { mergeProps, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 Object.assign(Composer.components, {
     RecipientsInput,
@@ -15,9 +15,9 @@ patch(Composer.prototype, {
         super.setup(...arguments);
         mergeProps(
             this.props,
-            useProps({
-                thread: t.instanceOf(this.store["mail.thread"]).optional(),
-                withMessageFields: t.boolean().optional(),
+            usePropsPlus({
+                thread: propStatic(t.instanceOf(this.store["mail.thread"]).optional()),
+                withMessageFields: propStatic(t.boolean().optional()),
             })
         );
         this.subjectInputRef = signal.ref();
@@ -69,10 +69,7 @@ patch(Composer.prototype, {
 
     async onClickFullComposerGetAction() {
         const res = await super.onClickFullComposerGetAction();
-        if (
-            this.props.withMessageFields &&
-            this.props.thread.showSubjectInSmallComposer
-        ) {
+        if (this.props.withMessageFields && this.props.thread.showSubjectInSmallComposer) {
             res.action.context.default_subject = this.subject;
         }
         return res;

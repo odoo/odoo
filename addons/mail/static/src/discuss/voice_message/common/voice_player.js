@@ -1,3 +1,4 @@
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import {
     Component,
     computed,
@@ -9,7 +10,6 @@ import {
     useEffect,
     useOnChange,
     usePlugin,
-    useProps,
     useScope,
 } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
@@ -62,8 +62,8 @@ export class VoicePlayer extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.props = useProps({
-            attachment: types.instanceOf(this.store["ir.attachment"]),
+        this.props = usePropsPlus({
+            attachment: propStatic(types.instanceOf(this.store["ir.attachment"])),
         });
         this.voiceMessageService = useService("discuss.voice_message");
         this.notification = usePlugin(NotificationPlugin);

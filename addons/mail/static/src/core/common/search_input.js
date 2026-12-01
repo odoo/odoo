@@ -31,11 +31,11 @@ export class SearchInput extends Component {
             inputClassNames: t.string().optional(""),
             /** Input element, either owned by the parent (`inputRef` prop) or local. */
             inputRef: propStatic(t.signal(t.instanceOf(HTMLElement)).optional(() => signal.ref())),
-            loadingDelay: t.number().optional(200),
+            loadingDelay: propStatic(t.number().optional(200)),
             onClear: t.function([t.instanceOf(MouseEvent)]).optional(),
             onKeydown: t.function([t.instanceOf(KeyboardEvent)]).optional(),
             placeholder: t.string().optional(),
-            search: t.instanceOf(SearchStatePlugin),
+            search: propStatic(t.instanceOf(SearchStatePlugin)),
         });
         this.uniqueId = `mail.SearchInput.${nextId++}`;
         this.spinner = signal(false);
