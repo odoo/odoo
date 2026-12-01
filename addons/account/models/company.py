@@ -903,10 +903,10 @@ class ResCompany(models.Model):
                 if template_code != 'generic_coa':
                     @self.env.cr.precommit.add
                     def try_loading(template_code=template_code, company=company):
-                        env['account.chart.template'].try_loading(
-                            template_code,
-                            env['res.company'].browse(company.id),
-                        )
+                        company = env['res.company'].browse(company.id)
+                        # A chart template may have been loaded since, e.g. when the country was set by `_load`
+                        if not company.chart_template:
+                            env['account.chart.template'].try_loading(template_code, company)
         return res
 
     def _existing_accounting(self) -> bool:
