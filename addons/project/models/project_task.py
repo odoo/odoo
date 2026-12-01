@@ -291,6 +291,7 @@ class ProjectTask(models.Model):
     project_sharing_portal_user_ids = fields.Many2many(
         'res.users',
         compute='_compute_project_sharing_portal_user_ids',
+        compute_sudo=True,
         string="Assignable Portal Users"
     )
     # recurrence fields
