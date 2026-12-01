@@ -1026,6 +1026,12 @@ export class OdooPivotModel extends PivotModel {
                 if (measure.type === "boolean" && measurement instanceof Boolean) {
                     measurement = measurement ? 1 : 0;
                 }
+                if (
+                    ["date", "datetime"].includes(measure.type) &&
+                    typeof measurement === "string"
+                ) {
+                    measurement = toNumber(measurement, this.getters.getLocale());
+                }
                 measurements[measurementId] = measurement;
                 return measurements;
             }, {});
