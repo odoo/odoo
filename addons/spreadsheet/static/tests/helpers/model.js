@@ -159,3 +159,14 @@ export function createModelFromGrid(grid) {
     }
     return model;
 }
+
+export async function makeOwlPluginManagerWithNewModel(
+    providedPlugins = [],
+    owlPluginsConfig = {}
+) {
+    if (!owlPluginsConfig.model) {
+        const { model } = await createModelWithDataSource({ createMockApp: false });
+        owlPluginsConfig.model = model;
+    }
+    return makeOwlPluginManager(providedPlugins, owlPluginsConfig);
+}
