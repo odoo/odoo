@@ -58,7 +58,7 @@ const discussChannelPatch = {
         return Boolean(super._computeCanHide() || this?.isLocallyPinned);
     },
     delete() {
-        this.store.env.services.bus_service.deleteChannel(this.busChannel);
+        this.store.bus.deleteChannel(this.busChannel);
         super.delete(...arguments);
     },
     get allowCalls() {

@@ -43,14 +43,11 @@ export class ImStatusMixin extends Record {
             }
         );
         this.onChange(
-            () => [
-                this.monitorPresence ? this.presenceChannel : undefined,
-                this.store.env.services.bus_service,
-            ],
-            function subscribeToPresenceChannel(presenceChannel, busService) {
+            () => [this.monitorPresence ? this.presenceChannel : undefined],
+            function subscribeToPresenceChannel(presenceChannel) {
                 if (presenceChannel) {
-                    busService.addChannel(presenceChannel);
-                    return () => busService.deleteChannel(presenceChannel);
+                    this.store.bus.addChannel(presenceChannel);
+                    return () => this.store.bus.deleteChannel(presenceChannel);
                 }
             }
         );
@@ -104,7 +101,7 @@ export class ImStatusMixin extends Record {
     });
 
     _computeMonitorPresence() {
-        return this.store.env.services.bus_service.isActive && this.id > 0;
+        return this.store.bus.isActive() && this.id > 0;
     }
 
     forceImStatus(status) {

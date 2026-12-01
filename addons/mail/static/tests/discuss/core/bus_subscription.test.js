@@ -97,15 +97,15 @@ test("bus subscription is refreshed when channel is joined", async () => {
     await openDiscuss();
     await runAllTimers(); // settle the bus subscriptions from start/openDiscuss
     await triggerHotkey("control+k");
-    patch(getService("mail.store"), {
-        updateBusSubscription: () => expect.step("update_bus_subscription"),
+    patch(getService("mail.store").bus, {
+        forceUpdateChannels: () => expect.step("update-channels"),
     });
     await contains(".o-mail-DiscussCommand:has(:text('Sales')):count(1)").click();
     await waitFor(".o-mail-DiscussContent-threadName[title='Sales']:count(1)");
     await contains("button:text('Add People'):count(1)").click();
     await contains("[name='selectablePartnerName']:text('Mitchell Admin'):count(1)").click();
     await contains("button:text('Invite'):count(1)").click();
-    await expect.waitForSteps(["update_bus_subscription"]);
+    await expect.waitForSteps(["update-channels"]);
 });
 
 test("bus subscription is refreshed when channel is left", async () => {
@@ -118,8 +118,8 @@ test("bus subscription is refreshed when channel is left", async () => {
     await waitFor(".o-mail-Discuss[data-active]:count(1)");
     await runAllTimers(); // settle the bus subscriptions from start/openDiscuss
     await openDiscuss();
-    patch(getService("mail.store"), {
-        updateBusSubscription: () => expect.step("update_bus_subscription"),
+    patch(getService("mail.store").bus, {
+        forceUpdateChannels: () => expect.step("update-channels"),
     });
     await waitFor(".o-mail-MessagingMenuItem:count(1)");
     await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
@@ -127,5 +127,5 @@ test("bus subscription is refreshed when channel is left", async () => {
     await click(".o-dropdown-item:contains('Leave Conversation')");
     await click(".o_dialog button:text('Leave Conversation')");
     await waitForNone(".o-mail-MessagingMenuItem");
-    await expect.waitForSteps(["update_bus_subscription"]);
+    await expect.waitForSteps(["update-channels"]);
 });

@@ -60,15 +60,12 @@ export class DiscussChannel extends Record {
             () => {
                 const shouldSubscribe =
                     !this.isTransient && !this.self_member_id && this.shouldSubscribeToBusChannel;
-                return [
-                    shouldSubscribe ? this.busChannel : undefined,
-                    this.store.env.services.bus_service,
-                ];
+                return [shouldSubscribe ? this.busChannel : undefined];
             },
-            function subscribeToBusChannel(busChannel, busService) {
-                if (busService && busChannel) {
-                    busService.addChannel(busChannel);
-                    return () => busService.deleteChannel(busChannel);
+            function subscribeToBusChannel(busChannel) {
+                if (busChannel) {
+                    this.store.bus.addChannel(busChannel);
+                    return () => this.store.bus.deleteChannel(busChannel);
                 }
             }
         );
@@ -82,7 +79,7 @@ export class DiscussChannel extends Record {
                     subscription === "member_after_start" ||
                     (wasMember && subscription === "not_member")
                 ) {
-                    this.store.updateBusSubscription();
+                    this.store.bus.forceUpdateChannels();
                 }
             },
             { immediate: true }
@@ -111,9 +108,8 @@ export class DiscussChannel extends Record {
         this.onChange(
             () => [this.id],
             function onChangeId() {
-                const busService = this.store.env.services.bus_service;
-                if (!busService.isActive && !this.isTransient) {
-                    busService.start();
+                if (!this.store.bus.isActive() && !this.isTransient) {
+                    this.store.bus.start();
                 }
             },
             { immediate: true }
@@ -224,7 +220,7 @@ export class DiscussChannel extends Record {
         if (!member) {
             return "not_member";
         }
-        const { startedAt } = this.store.env.services.bus_service;
+        const { startedAt } = this.store.bus;
         return member.memberSince >= startedAt ? "member_after_start" : "member_before_start";
     }
     get avatarUrl() {

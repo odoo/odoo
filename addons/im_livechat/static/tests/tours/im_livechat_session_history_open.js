@@ -7,8 +7,8 @@ registry.category("web_tour.tours").add("im_livechat_session_history_open", {
         {
             trigger: ".o_switch_view[data-tooltip='List']",
             async run() {
-                const busService = odoo.__WOWL_DEBUG__.root.env.services.bus_service;
-                patch(busService, {
+                const bus = odoo.__WOWL_DEBUG__.root.env.services["mail.store"].bus;
+                patch(bus, {
                     addChannel(channel) {
                         document.body.classList.add(`o-bus-channel-${channel}`);
                         return super.addChannel(...arguments);
@@ -48,7 +48,7 @@ registry.category("web_tour.tours").add("im_livechat_session_history_open", {
                 const channelId =
                     odoo.__WOWL_DEBUG__.root.env.services.action.currentController.state.resId;
                 await waitFor(`body.o-bus-channel-discuss\\.channel_${channelId}`, {
-                    trimeout: 3000,
+                    timeout: 3000,
                 });
             },
         },
