@@ -23,4 +23,22 @@ action['domain'] = [('department_id', '=', record.id)]
 action = env['ir.actions.act_window']._for_xml_id('hr.action_hr_employee_cv_wizard')
         </field>
     </record>
+
+    <record id="action_request_personal_info_review" model="ir.actions.server">
+        <field name="name">Request personal information review</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,kanban</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_request_personal_info_review()</field>
+    </record>
+
+    <record id="action_open_my_profile" model="ir.actions.server">
+        <field name="name">My Profile</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="path">my-profile</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_my_profile()</field>
+    </record>
 </odoo>

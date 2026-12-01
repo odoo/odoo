@@ -7,3 +7,4 @@ from . import hr_employee_create_version_wizard
 from . import hr_employee_cv_wizard
 from . import hr_resource_calendar_clear_wizard
 from . import hr_employee_company_change_wizard
+from . import mail_compose_message

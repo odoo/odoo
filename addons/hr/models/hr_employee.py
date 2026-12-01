@@ -1175,7 +1175,7 @@ class HrEmployee(models.Model):
             for k, v in version_to_copy.sudo().copy_data()[0].items()
             if not (k in new_version_vals and version_fields[k].type in ['one2many', 'many2many'])
         } | copy_vals
-        new_version = self.env['hr.version'].sudo().create(copy_vals).sudo(False)
+        new_version = self.env['hr.version'].sudo().create(copy_vals).sudo(self.env.su)
         with self.env.protecting([f for f_name, f in version_fields.items() if f_name not in new_version_vals and f.copy], new_version):
             new_version.write(new_version_vals)
         # Force recompute of fields possibly left stale by protecting() above (e.g. final_yearly_costs)
@@ -1638,6 +1638,61 @@ class HrEmployee(models.Model):
         """
         return self.work_contact_id | self.user_id.partner_id
 
+    def _write_version_values_from_today(self, values):
+        """Write ``values`` (``hr.version`` fields) on the employee from today on, without changing the past.
+
+        Used when employees update their own data from My Profile (see
+        ``res.users.write``). Only the values that differ from the version in
+        effect today are written, all of them on the same version:
+
+        - a new version starting today (:meth:`create_version`) if the version
+          in effect started before today;
+        - otherwise the version starting today (e.g. a second update on the
+          same day), or the first version if all versions start after today;
+        - versions starting after today (e.g. a planned wage change) also get
+          the new values, for the fields still holding the old value.
+
+        Access rights are left to the caller: the employee updating their own
+        data calls it in sudo. Single employee only.
+
+        :param dict values: ``hr.version`` values
+        :return: the version created, or an empty recordset if none was created
+        :rtype: hr.version
+        """
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        version = self._get_version(today)
+        new_version = self.env['hr.version']
+        if not version:
+            return new_version
+
+        def convert(fname, value):
+            field = version._fields[fname]
+            return field.convert_to_record(field.convert_to_cache(value, version), version) or False
+
+        changed_values = {
+            fname: value
+            for fname, value in values.items()
+            if convert(fname, value) != (version[fname] or False)
+        }
+        if not changed_values:
+            return new_version
+        old_values = {fname: version[fname] for fname in changed_values}
+        if version.date_version < today:
+            new_version = self.create_version({'date_version': today, **changed_values})
+        else:
+            version.write(changed_values)
+        future_versions = self.version_ids.filtered(lambda v: v.date_version > today) - version
+        for future_version in future_versions.sorted('date_version'):
+            future_values = {
+                fname: value
+                for fname, value in changed_values.items()
+                if future_version[fname] == old_values[fname]
+            }
+            if future_values:
+                future_version.write(future_values)
+        return new_version
+
     def action_related_contacts(self):
         related_partners = self._get_related_partners()
         action = {
@@ -1673,6 +1728,93 @@ class HrEmployee(models.Model):
             }
         # called when resending invitation to existing user
         return self.user_id.with_context({'create_user': 1}).action_reset_password()
+
+    def action_request_personal_info_review(self):
+        """Open the composer asking the employees to review their personal information in My Profile.
+
+        The message (template ``hr.mail_template_personal_info_review``) is
+        posted in the chatter of each employee with a user, and sent by e-mail
+        to that user only (not to the followers). Are skipped and listed in a
+        notification: the employees without an active user, and the ones whose
+        user never logged in (invitation not accepted yet), as the request
+        opens My Profile, which needs an account.
+
+        :return: the composer action, or a notification if some employees are skipped
+        :rtype: dict
+        """
+        # sudo: res.users - the state of the user is computed from their logins
+        employees = self.filtered(lambda employee: employee.user_id.sudo().state == 'active')
+        employees_not_signed_up = (self - employees).filtered(lambda employee: employee.user_id.sudo().state == 'new')
+        employees_without_user = self - employees - employees_not_signed_up
+        action = False
+        if employees:
+            action = {
+                'type': 'ir.actions.act_window',
+                'name': self.env._("Request personal information review"),
+                'res_model': 'mail.compose.message',
+                'view_mode': 'form',
+                'views': [(False, 'form')],
+                'target': 'new',
+                'context': {
+                    'default_model': 'hr.employee',
+                    'default_res_ids': employees.ids,
+                    'default_template_id': self.env.ref('hr.mail_template_personal_info_review').id,
+                    'default_composition_mode': 'comment',
+                    'default_notify_skip_followers': True,
+                    'default_email_layout_xmlid': 'mail.mail_notification_light',
+                    # the recipients come from the template, for each employee: "To" must not be required
+                    'is_full_composer': True,
+                },
+            }
+        messages = []
+        if len(employees_without_user) > 1:
+            messages.append(self.env._(
+                "%(count)s employees have no user and were not sent the request: %(names)s. Send them an invitation first.",
+                count=len(employees_without_user),
+                names=", ".join(employees_without_user.mapped('name')),
+            ))
+        elif employees_without_user:
+            messages.append(self.env._(
+                "%(name)s has no user and was not sent the request. Send them an invitation first.",
+                name=employees_without_user.name,
+            ))
+        if len(employees_not_signed_up) > 1:
+            messages.append(self.env._(
+                "%(count)s employees have not accepted their invitation yet and were not sent the request: %(names)s. Send them the invitation again first.",
+                count=len(employees_not_signed_up),
+                names=", ".join(employees_not_signed_up.mapped('name')),
+            ))
+        elif employees_not_signed_up:
+            messages.append(self.env._(
+                "%(name)s has not accepted their invitation yet and was not sent the request. Send them the invitation again first.",
+                name=employees_not_signed_up.name,
+            ))
+        if not messages:
+            return action
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'warning',
+                'message': "\n".join(messages),
+                'sticky': False,
+                'next': action,
+            },
+        }
+
+    def _notify_get_recipients(self, message, **kwargs):
+        """Notify the personal information review request by e-mail, even to the users notified in Odoo.
+
+        The employees cannot open their employee record from their Odoo inbox.
+        The other recipients keep their preference.
+        """
+        recipients = super()._notify_get_recipients(message, **kwargs)
+        if self.env.context.get('hr_notify_force_email'):
+            employee_partner_ids = self.user_id.partner_id.ids
+            for recipient in recipients:
+                if recipient['notif'] == 'inbox' and recipient['id'] in employee_partner_ids:
+                    recipient['notif'] = 'email'
+        return recipients
 
     def action_reset_password(self):
         """Send a password-reset e-mail to the linked user."""

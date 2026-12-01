@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Only uses expressions allowed to all users (object.name, see mail_allowed_qweb_expressions), so that
+             every HR officer can edit it in the composer. The link holds no signup token: the message is kept
+             in the chatter of the employee (see hr.employee.action_request_personal_info_review). -->
+        <record id="mail_template_personal_info_review" model="mail.template">
+            <field name="name">Employee: Personal Information Review</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="subject">Please review your personal information</field>
+            <field name="partner_to">{{ object.user_id.partner_id.id }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="description">Sent to employees to ask them to check that their personal information is up to date</field>
+            <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.name"/>,</p>
+    <p>Please take a moment to check that your personal information is still up to date:
+    private address and contact, bank account, emergency contact, ...</p>
+    <p>If something changed, update it in your profile. If everything is correct, there is nothing else to do.</p>
+    <div style="margin: 16px 0px 16px 0px;">
+        <a href="/odoo/my-profile" style="display: inline-block; background-color: #875A7B; color: #FFFFFF; padding: 8px 16px 8px 16px; text-decoration: none; border-radius: 5px; font-size: 13px; font-weight: bold;">Review my information</a>
+    </div>
+    <p>Thank you!</p>
+</div>
+            </field>
+            <field name="lang">{{ object.user_id.lang }}</field>
+        </record>
+    </data>
+</odoo>
