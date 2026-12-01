@@ -2,7 +2,7 @@ import { Component, onMounted, onWillStart, onWillUnmount, signal, useProps, t }
 import { FeedbackPaymentSummary } from "@point_of_sale/app/components/feedback_payment_summary/feedback_payment_summary";
 import { PrintPopup } from "@point_of_sale/app/components/popups/print_popup/print_popup";
 import { SendReceiptPopup } from "@point_of_sale/app/components/popups/send_receipt_popup/send_receipt_popup";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/use_router_params_checker";
 import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_validation";
 import { registry } from "@web/core/registry";
