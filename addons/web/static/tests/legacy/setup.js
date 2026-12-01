@@ -9,9 +9,11 @@ import { registerCleanup } from "./helpers/cleanup";
 import { prepareRegistriesWithCleanup } from "./helpers/mock_env";
 import { session as sessionInfo } from "@web/session";
 import { config as transitionConfig } from "@web/core/transition";
+import { config as scrollingConfig } from "@web/core/utils/scrolling";
 import { loadLanguages } from "@web/core/l10n/translation";
 
 transitionConfig.disabled = true;
+scrollingConfig.disabled = true;
 
 import { patch } from "@web/core/utils/patch";
 import { App, EventBus, whenReady } from "@odoo/owl";
