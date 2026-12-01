@@ -244,7 +244,8 @@ class ResUsers(models.Model):
         self.env.user.res_users_settings_id.write({
             'google_calendar_sync_token': False,
         })
-        self.env.user.calendar_ids.write({
+        # sudo needed to allow writing fields outside `_get_writeable_fields` even for the owner
+        self.env.user.calendar_user_ids.sudo().write({
             'google_sync_token': False,
         })
         # Unlink all calendars that have not been imported and don't belong to any other user.
