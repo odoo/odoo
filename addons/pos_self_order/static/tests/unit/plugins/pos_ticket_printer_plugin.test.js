@@ -26,6 +26,7 @@ function addPrinter(store, name, paperSize, { successful = true } = {}) {
     });
     printer.paper_size = paperSize;
     printer._instance = {
+        getDeviceKey: () => name,
         print: async (data) => {
             store.printed.push({ printer: name, data });
             return { successful, message: { body: "Error" } };
