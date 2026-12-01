@@ -21,7 +21,7 @@
             <textarea t-model="state.feedback" class="form-control my-2" placeholder="Explain your note"/>
             <button class="btn btn-primary align-self-end" t-on-click="onClickSendFeedback">Send</button>
         </div>
-        <div class="mb-5">
+        <div t-if="props.thread.store.self.isInternalUser" class="mb-5">
             <TranscriptSender thread="props.thread"/>
         </div>
         <button class="btn btn-link text-muted text-decoration-underline fw-normal w-100" t-on-click="props.onClickClose">Close conversation</button>

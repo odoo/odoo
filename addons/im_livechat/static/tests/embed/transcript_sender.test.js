@@ -26,7 +26,7 @@ test("send", async () => {
     onRpcBefore("/im_livechat/email_livechat_transcript", (args) =>
         step(`send_transcript - ${args.email}`)
     );
-    await start({ authenticateAs: false });
+    await start();
     await mountWithCleanup(LivechatButton);
     await click(".o-livechat-LivechatButton");
     await insertText(".o-mail-Composer-input", "Hello World!");
@@ -48,7 +48,7 @@ test("send failed", async () => {
     onRpc("/im_livechat/email_livechat_transcript", () => {
         throw new Error();
     });
-    await start({ authenticateAs: false });
+    await start();
     await mountWithCleanup(LivechatButton);
     await click(".o-livechat-LivechatButton");
     await insertText(".o-mail-Composer-input", "Hello World!");
@@ -59,4 +59,19 @@ test("send failed", async () => {
     await insertText("input[placeholder='mail@example.com']", "odoobot@odoo.com");
     await click("button[data-action='sendTranscript']:enabled");
     await contains(".form-text", { text: "An error occurred. Please try again." });
+});
+
+test("visitor cannot send", async () => {
+    await startServer();
+    await loadDefaultEmbedConfig();
+    await start({ authenticateAs: false });
+    await mountWithCleanup(LivechatButton);
+    await click(".o-livechat-LivechatButton");
+    await insertText(".o-mail-Composer-input", "Hello World!");
+    triggerHotkey("Enter");
+    await contains(".o-mail-Message-content", { text: "Hello World!" });
+    await click(".o-mail-ChatWindow-command[title*='Close']");
+    await click(".o-livechat-CloseConfirmation-leave");
+    await contains("p", { text: "Did we correctly answer your question?" });
+    await contains("button[data-action='sendTranscript']", { count: 0 });
 });

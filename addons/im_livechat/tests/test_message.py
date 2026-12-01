@@ -5,9 +5,10 @@ from markupsafe import Markup
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError
+from odoo.tools import mute_logger
 from odoo.tools.misc import limited_field_access_token
-from odoo.tests.common import users, tagged
-from odoo.addons.mail.tests.common import MailCommon
+from odoo.tests.common import JsonRpcException, users, tagged
+from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.im_livechat.tests.chatbot_common import ChatbotCase
 
@@ -347,3 +348,110 @@ class TestImLivechatMessage(ChatbotCase, MailCommon):
                     "reason": "Good service",
                 },
             )
+
+    def test_livechat_routes_only_on_own_livechat_conversation(self):
+        channel = self.env["discuss.channel"].create({"name": "General", "group_public_id": False})
+        self.assertEqual(channel.channel_type, "channel")
+        self.assertFalse(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": channel.id, "rate": 5},
+            ),
+        )
+        self.assertFalse(channel.rating_ids)
+        self.make_jsonrpc_request(
+            "/chatbot/restart",
+            {"channel_id": channel.id, "chatbot_script_id": self.chatbot_script.id},
+        )
+        self.make_jsonrpc_request(
+            "/chatbot/step/trigger",
+            {"channel_id": channel.id, "chatbot_script_id": self.chatbot_script.id},
+        )
+        self.assertFalse(channel.message_ids)
+        im_livechat_channel = self.env["im_livechat.channel"].create({
+            "name": "support",
+            "user_ids": [Command.link(self.users[0].id)],
+        })
+        self.env["bus.presence"].create({"user_id": self.users[0].id, "status": "online"})
+        livechat = self.env["discuss.channel"].browse(
+            self.make_jsonrpc_request(
+                "/im_livechat/get_session",
+                {"anonymous_name": "Visitor", "channel_id": im_livechat_channel.id},
+            )["discuss.channel"][0]["id"],
+        )
+        self.assertEqual(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": livechat.id, "rate": 5},
+            ),
+            livechat.rating_ids.id,
+        )
+        with (
+            self.mock_mail_gateway(),
+            mute_logger("odoo.http"),
+            self.assertRaisesRegex(JsonRpcException, "werkzeug.exceptions.NotFound"),
+        ):
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": livechat.id, "email": "visitor@example.com"},
+            )
+        self.assertFalse(self._new_mails)
+        self.assertTrue(self.user_portal.share)
+        self.authenticate(self.user_portal.login, self.user_portal.login)
+        portal_livechat_id = self.make_jsonrpc_request(
+            "/im_livechat/get_session",
+            {"anonymous_name": "Visitor", "channel_id": im_livechat_channel.id},
+        )["discuss.channel"][0]["id"]
+        with (
+            self.mock_mail_gateway(),
+            mute_logger("odoo.http"),
+            self.assertRaisesRegex(JsonRpcException, "werkzeug.exceptions.NotFound"),
+        ):
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": portal_livechat_id, "email": "visitor@example.com"},
+            )
+        self.assertFalse(self._new_mails)
+        channel._add_members(users=self.users[0])
+        self.authenticate(self.users[0].login, self.password)
+        self.assertFalse(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": channel.id, "rate": 5},
+            ),
+        )
+        self.assertFalse(channel.rating_ids)
+        with self.mock_mail_gateway():
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": channel.id, "email": "visitor@example.com"},
+            )
+        self.assertFalse(self._new_mails)
+        with self.mock_mail_gateway():
+            self.make_jsonrpc_request(
+                "/im_livechat/email_livechat_transcript",
+                {"channel_id": livechat.id, "email": "visitor@example.com"},
+            )
+        self.assertEqual(len(self._new_mails), 1)
+        manager = mail_new_test_user(
+            self.env,
+            login="manager",
+            groups="base.group_user,im_livechat.im_livechat_group_manager",
+        )
+        self.assertTrue(manager.has_group("im_livechat.im_livechat_group_manager"))
+        self.authenticate(manager.login, manager.login)
+        self.assertFalse(
+            self.make_jsonrpc_request(
+                "/im_livechat/feedback",
+                {"channel_id": livechat.id, "rate": 1},
+            ),
+        )
+        self.assertEqual(livechat.rating_ids.rating, 5)
+        self.make_jsonrpc_request("/im_livechat/visitor_leave_session", {"channel_id": livechat.id})
+        self.assertTrue(livechat.livechat_active)
+        messages = livechat.message_ids
+        self.make_jsonrpc_request(
+            "/chatbot/restart",
+            {"channel_id": livechat.id, "chatbot_script_id": self.chatbot_script.id},
+        )
+        self.assertEqual(livechat.message_ids, messages)

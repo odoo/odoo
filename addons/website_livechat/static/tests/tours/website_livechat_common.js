@@ -81,24 +81,6 @@ export const feedback = [
     },
 ];
 
-export const transcript = [
-    {
-        content: "Type your email",
-        trigger: ".o-livechat-root:shadow input[placeholder='mail@example.com']",
-        run: "edit deboul@onner.com",
-    },
-    {
-        content: "Send the conversation to your email address",
-        trigger: ".o-livechat-root:shadow button[data-action=sendTranscript]",
-        run: "click",
-    },
-    {
-        content: "Check conversation is sent",
-        trigger: ".o-livechat-root:shadow .form-text:contains(The conversation was sent)",
-        run: "click",
-    },
-];
-
 export const close = [
     {
         content: "Close the conversation with the x button",
