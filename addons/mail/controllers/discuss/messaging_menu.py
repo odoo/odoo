@@ -37,7 +37,8 @@ class DiscussMessagingMenuController(WebclientController):
                     [("is_self", "=", True), ("is_pinned", "=", True)],
                 ).channel_id.ids
                 if self.env.user._is_internal():
-                    groups = self.env["mail.message"]._read_group(
+                    # sudo: mail.message - only the user's own unread notifications (needaction = True)
+                    groups = self.env["mail.message"].sudo()._read_group(
                         [
                             ("model", "=", "discuss.channel"),
                             ("message_type", "!=", "user_notification"),
@@ -115,7 +116,8 @@ class DiscussMessagingMenuController(WebclientController):
         ).channel_id.ids
         important_domain = Domain("id", "in", unread_channel_ids)
         if self.env.user._is_internal():
-            groups = self.env["mail.message"]._read_group(
+            # sudo: mail.message - only the user's own unread notifications (needaction = True)
+            groups = self.env["mail.message"].sudo()._read_group(
                 [
                     ("model", "=", "discuss.channel"),
                     ("message_type", "!=", "user_notification"),
