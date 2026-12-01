@@ -555,3 +555,35 @@ class TestHrAttendanceUndertime(HttpCase):
 
         all_overtimes = self.env['hr.attendance.overtime.line'].search([('employee_id', '=', self.employee.id)])
         self.assertEqual(len(all_overtimes), 1, 'There should be only 1 overtime record in total for that employee.')
+
+    def test_no_undertime_on_non_working_day(self):
+        ruleset = self.env['hr.attendance.overtime.ruleset'].with_company(self.company).create({
+            'name': 'Ruleset fixed quantity and non-working days',
+            'rule_ids': [
+                Command.create({
+                    'name': 'Rule fixed quantity',
+                    'base_off': 'quantity',
+                    'expected_hours_from_contract': False,
+                    'expected_hours': 8.0,
+                    'quantity_period': 'day',
+                }),
+                Command.create({
+                    'name': 'Rule non-working days',
+                    'base_off': 'timing',
+                    'timing_type': 'non_work_days',
+                }),
+            ],
+        })
+        self.employee.ruleset_id = ruleset
+
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2021, 1, 9, 8, 0),  # Saturday
+            'check_out': datetime(2021, 1, 9, 10, 30),
+        })
+
+        self.assertEqual(attendance.overtime_hours, 2.5)
+        overtime = attendance._linked_overtimes()
+        self.assertEqual(len(overtime), 1)
+        self.assertEqual(overtime.duration, 2.5)
+        self.assertEqual(overtime.rule_ids, ruleset.rule_ids)

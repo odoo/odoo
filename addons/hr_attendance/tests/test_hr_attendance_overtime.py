@@ -1631,8 +1631,8 @@ class TestHrAttendanceOvertime(HttpCase):
             'check_out': datetime(2020, 3, 4, 18, 0)
             }, {
             'employee_id': self.employee.id,
-            'check_in': datetime(2020, 4, 4, 10, 0),
-            'check_out': datetime(2020, 4, 4, 19, 30)
+            'check_in': datetime(2020, 4, 3, 10, 0),
+            'check_out': datetime(2020, 4, 3, 19, 30)
         }])
         ruleset_1.action_regenerate_overtimes()
         self.assertEqual(attendance_1.overtime_hours, 1)
