@@ -161,7 +161,11 @@ class AccountMoveLine(models.Model):
         return super()._get_stock_moves() | self._get_sale_stock_move()
 
     def _get_sale_stock_move(self):
-        return self.sale_line_ids.move_ids
+        # Incoming replenishment moves may carry sale_line_id (e.g. MTO receipts).
+        # Keep customer returns, repair moves, and internal picking moves for COGS.
+        return self.sale_line_ids.move_ids.filtered(
+            lambda move: not move.is_in or move.location_id.usage == 'customer'
+        )
 
     def _sale_can_be_reinvoice(self):
         self.ensure_one()
