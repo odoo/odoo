@@ -53,6 +53,9 @@ export class DiscussChannelRtcSession extends models.ServerModel {
                 );
             }
         }
+        for (const session of rtcSessions) {
+            notifications.push(...this._notify_is_in_call(session.partner_id));
+        }
         BusBus._sendmany(notifications);
         return sessionIds;
     }
@@ -87,6 +90,22 @@ export class DiscussChannelRtcSession extends models.ServerModel {
             ]);
         }
         super.unlink(...arguments);
+        const notifications = [];
+        for (const session of sessions) {
+            notifications.push(...this._notify_is_in_call(session.partner_id));
+        }
+        BusBus._sendmany(notifications);
+    }
+
+    /** Mirror of the Python push of is_in_call on the users' presence channel. */
+    _notify_is_in_call(partnerId) {
+        /** @type {import("mock_models").ResUsers} */
+        const ResUsers = this.env["res.users"];
+        return ResUsers.search_read([["partner_id", "=", partnerId]]).map((user) => [
+            [user, "presence"],
+            "mail.record/insert",
+            new Store().add(ResUsers.browse(user.id), "_store_is_in_call_fields").as_dict(),
+        ]);
     }
 
     _store_rtc_session_fields(res) {
