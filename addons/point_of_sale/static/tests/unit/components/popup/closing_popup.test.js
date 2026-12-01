@@ -1,5 +1,19 @@
+<<<<<<< d1bacda8be7d3eff121bff6d429fadc6f78366e6
 import { test, expect, animationFrame } from "@odoo/hoot";
 import { contains, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+||||||| c136c5a7bb737bf033146bc89a7639a723040ba9
+import { test, expect } from "@odoo/hoot";
+import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+=======
+import { test, expect } from "@odoo/hoot";
+import { animationFrame } from "@odoo/hoot-dom";
+import {
+    contains,
+    mountWithCleanup,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
+>>>>>>> 19d8a9717d5931d96527b9a93503217328b1dc3d
 import { currencies } from "@web/core/currency";
 import { ClosePosPopup } from "@point_of_sale/app/components/popups/closing_popup/closing_popup";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
@@ -189,4 +203,24 @@ test("counted cash of a currency without decimals is not read as decimals", asyn
     expect(popup.state.payments[1].counted).toBe("2,000");
     expect(popup.getDifference(1)).toBe(0);
     expect(popup.parseValidCounted("2,000")).toBe(2000);
+});
+
+test("closing the register blocks the UI while the session closes", async () => {
+    await setupPosEnv();
+    const closing = Promise.withResolvers();
+    onRpc("pos.session", "close_session_from_ui", async () => {
+        expect.step("close_session_from_ui");
+        await closing.promise;
+        return { status: false };
+    });
+    await mountWithCleanup(ClosePosPopup, { props: getProps() });
+
+    await contains(".close-pos-popup button:contains('Close Register')").click();
+    await expect.waitForSteps(["close_session_from_ui"]);
+    await animationFrame();
+    expect(".o_blockUI").toHaveCount(1);
+
+    closing.resolve();
+    await animationFrame();
+    expect(".o_blockUI").toHaveCount(0);
 });
