@@ -607,6 +607,7 @@ class HrEmployee(models.Model):
                         leave_type_data[False]['remaining_leaves'] = 0
                         if leave.state == 'validate':
                             leave_type_data[False]['leaves_taken'] += allocated_time
+        precomputed_ids = set(precomputed_allocations.ids) if precomputed_allocations else set()
         for employee in to_recheck_leaves_per_leave_type:
             for leave_type in to_recheck_leaves_per_leave_type[employee]:
                 content = to_recheck_leaves_per_leave_type[employee][leave_type]
@@ -618,7 +619,8 @@ class HrEmployee(models.Model):
                     virtual_remaining = 0
                     additional_leaves_duration = 0
                     for allocation in consumed_content:
-                        latest_accrual_bonus += allocation and allocation._get_future_leaves_on(date_to_simulate)
+                        if allocation and not ignore_future and allocation.id not in precomputed_ids:
+                            latest_accrual_bonus += allocation._get_future_leaves_on(date_to_simulate)
                         date_accrual_bonus += consumed_content[allocation]['accrual_bonus']
                         virtual_remaining += consumed_content[allocation]['virtual_remaining_leaves']
                     for leave in content['to_recheck_leaves']:
