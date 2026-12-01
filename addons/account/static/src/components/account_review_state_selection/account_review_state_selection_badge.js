@@ -59,6 +59,7 @@ export class AccountReviewStateSelectionBadge extends Component {
         if (this.props.options[false] === undefined) {
             editableOptions.push(false);
         }
+<<<<<<< 36ade4b2b4e7af8d47f3a285f39943404b6a339f
         for (let [key, value] of Object.entries(this.props.options)) {
             if (
                 [true, undefined].includes(value.can_edit)
@@ -67,6 +68,31 @@ export class AccountReviewStateSelectionBadge extends Component {
                 )).some(Boolean))
             ) {
                 editableOptions.push(key === 'false' ? false : key);
+||||||| 9c1aa44d2ed89d6683546f6d76367de21ffb58ba
+
+        if (this.props.record.resId && await user.checkAccessRight(this.props.record.resModel, "write", this.props.record.resId)) {
+            for (let [key, value] of Object.entries(this.props.options)) {
+                if (
+                    [true, undefined].includes(value.can_edit)
+                    || (typeof value.can_edit == 'string' && (await Promise.all(
+                        value.can_edit.split(",").map(group => user.hasGroup(group))
+                    )).some(Boolean))
+                ) {
+                    editableOptions.push(key === 'false' ? false : key);
+                }
+=======
+
+        if (!this.props.record.model.useSampleModel && this.props.record.resId && await user.checkAccessRight(this.props.record.resModel, "write", this.props.record.resId)) {
+            for (let [key, value] of Object.entries(this.props.options)) {
+                if (
+                    [true, undefined].includes(value.can_edit)
+                    || (typeof value.can_edit == 'string' && (await Promise.all(
+                        value.can_edit.split(",").map(group => user.hasGroup(group))
+                    )).some(Boolean))
+                ) {
+                    editableOptions.push(key === 'false' ? false : key);
+                }
+>>>>>>> 30317b5cec6609b29d0d3511ff13dfbbe051a964
             }
         }
 
