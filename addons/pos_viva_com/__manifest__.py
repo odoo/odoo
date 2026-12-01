@@ -4,7 +4,9 @@
     'sequence': 7,
     'summary': 'Integrate your PoS with a Viva.com payment terminal',
     'data': [
+        'security/ir.access.csv',
         'views/pos_payment_method_views.xml',
+        'wizard/pos_viva_terminal_wizard_views.xml',
     ],
     'depends': ['point_of_sale'],
     'assets': {
