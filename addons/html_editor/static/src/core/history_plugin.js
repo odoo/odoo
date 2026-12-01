@@ -286,7 +286,7 @@ export class HistoryPlugin extends Plugin {
      */
     stash() {
         this.currentStash.push(this.createCommit(HISTORY_COMMIT_TYPES.STASH));
-        this.discardStagedChanges();
+        this.discard();
     }
 
     /**
@@ -306,14 +306,11 @@ export class HistoryPlugin extends Plugin {
     }
 
     /**
-     * Stage the value of a registered property (by id), to be collected into
-     * the next commit:
-     * - the value of a metadata property, which replaces the metadata staged
-     *   for it;
+     * Stage the value of a registered property (by id), to be collected into the next commit:
+     * - the value of a metadata property, which replaces the metadata staged for it;
      * - or data of a data property (that is already applied), which is added to
      *   the data staged for it.
-     * Staged values are immutable and should be serializable: a value that
-     * can't be serialized is staged with a warning.
+     * Staged values are immutable and should be serializable.
      *
      * @template { HistoryDataId | HistoryMetadataId } T
      * @param {T} id
@@ -352,10 +349,8 @@ export class HistoryPlugin extends Plugin {
      * Discard the pending changes of the draft: notify plugins to discard
      * theirs, then revert the data of the data properties and clear it.
      * Metadata properties keep their draft.
-     *
-     * @returns {void}
      */
-    discardStagedChanges() {
+    discard() {
         this.trigger("on_will_invalidate_pending_changes_handlers");
         this.replay(() => {
             for (const [id, { revert }] of this.dataProperties) {
@@ -741,7 +736,7 @@ export class HistoryPlugin extends Plugin {
      * @param {T} type
      */
     reverse(type) {
-        this.discardStagedChanges();
+        this.discard();
         const commitsToReverse = this.getNextCommitsToReverse(type);
         if (!commitsToReverse.length) {
             return;
@@ -948,7 +943,7 @@ export class HistoryPlugin extends Plugin {
             if (hasBeenRestored) {
                 return;
             }
-            this.discardStagedChanges();
+            this.discard();
             const isLastCommit = relatedCommitId === this.commits.at(-1).id;
             const index = this.commits.findLastIndex((commit) => commit?.id === relatedCommitId);
             const commitsToRestore = this.commits.slice(index === -1 ? 1 : index + 1).reverse();
