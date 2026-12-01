@@ -15,11 +15,6 @@ export class AttachmentUploader {
         Object.assign(this, { thread, composer });
     }
 
-    uploadData({ data, name, type }, options) {
-        const file = new File([dataUrlToBlob(data, type)], name, { type });
-        return this.uploadFile(file, options);
-    }
-
     /**
      * @param {File} file
      * @param {Object} [options]

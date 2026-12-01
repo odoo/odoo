@@ -72,7 +72,7 @@
                         <i class="oi oi-filled" data-icon="phone"/> Call
                     </a>
                     <t t-if="this.props.activity().can_write">
-                        <FileUploader t-if="this.props.activity().activity_category === 'upload_file'" onUploaded.bind="this.onFileUploaded">
+                        <FileUploader t-if="this.props.activity().activity_category === 'upload_file'" onPicked.bind="this.onFilesPicked">
                             <t t-set-slot="toggler">
                                 <button class="btn btn-secondary btn-sm">
                                     <i class="oi" t-att-data-icon="this.props.activity().icon"/> Upload

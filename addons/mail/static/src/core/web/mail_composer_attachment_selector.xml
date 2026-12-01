@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates>
     <t t-name="mail.MailComposerAttachmentSelector">
-        <FileUploader multiUpload="true" onUploaded.bind="this.onFileUploaded">
+        <FileUploader multiUpload="true" onPicked.bind="this.onFilesPicked">
             <t t-set-slot="toggler">
                 <button class="btn btn-light w-auto" data-hotkey="a" title="Add Attachment">
                     <i class="oi oi-fw" data-icon="attach_file"/>
