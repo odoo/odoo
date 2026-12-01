@@ -39,6 +39,20 @@ class AccountChartTemplate(models.AbstractModel):
             },
         }
 
+    @template('in', 'account.journal')
+    def _get_in_account_journal(self):
+        # Keep a higher sequence than the default one (10) of manually created journals,
+        # so that journals created on a branch come first and are used by default there.
+        # The relative order of the default journals (and thus the dashboard) is kept.
+        return {
+            'sale': {'sequence': 95},
+            'purchase': {'sequence': 96},
+            'bank': {'sequence': 97},
+            'general': {'sequence': 99},
+            'exch': {'sequence': 100},
+            'caba': {'sequence': 100},
+        }
+
     @template('in', 'account.cash.rounding')
     def _get_in_account_cash_rounding(self):
         return {
