@@ -403,6 +403,36 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
             channel.id, channel_ids, "channel should be fetched by operator in messaging menu"
         )
 
+    def test_messaging_menu_fetches_chats_looking_for_help_first(self):
+        self.env["discuss.channel"].search([("livechat_status", "=", "need_help")]).unlink()
+        operator, other_operator = self.operators[:2]
+        channels = self.env["discuss.channel"]
+        for agent in (other_operator, operator):
+            data = self.make_jsonrpc_request(
+                "/im_livechat/get_session",
+                {
+                    "channel_id": self.livechat_channel.id,
+                    "previous_operator_id": agent.partner_id.id,
+                },
+            )
+            channels += self.env["discuss.channel"].browse(data["channel_id"])
+        need_help_channel, own_channel = channels
+        own_channel.message_post(body="Hello", message_type="comment")
+        need_help_channel.livechat_status = "need_help"
+        need_help_channel.last_interest_dt = own_channel.last_interest_dt - timedelta(hours=1)
+        self.authenticate(operator.login, self.password)
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {
+                "fetch_params": [
+                    ["/mail/messaging_menu/discuss.channel/load_more", {"tab_id": "livechat", "limit": 1}]
+                ]
+            },
+        )
+        channel_ids = [channel["id"] for channel in data["discuss.channel"]]
+        self.assertIn(need_help_channel.id, channel_ids, "the older chat looking for help comes first")
+        self.assertNotIn(own_channel.id, channel_ids)
+
     def test_read_channel_unpined_for_operator_after_one_day(self):
         data = self.make_jsonrpc_request(
             "/im_livechat/get_session", {"channel_id": self.livechat_channel.id}

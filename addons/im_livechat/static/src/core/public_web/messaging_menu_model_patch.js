@@ -2,13 +2,46 @@ import {
     MENU_TABS,
     MessagingMenu,
 } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { compareChannels } from "@mail/discuss/core/public_web/meeting_compare";
 import { fields } from "@mail/model/export";
+import { compareDatetime } from "@mail/utils/common/misc";
 
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 import { patch } from "@web/core/utils/patch";
 
 MENU_TABS.LIVECHAT = "livechat";
+
+/**
+ * The live chats of others first: the ones looking for help waiting the longest first, so that
+ * opening one or receiving a message keeps them in place. Then the own live chats, in the
+ * default order.
+ *
+ * @param {import("models").DiscussChannel} channel1
+ * @param {import("models").DiscussChannel} channel2
+ */
+export function compareLivechats(channel1, channel2) {
+    if (Boolean(channel1.self_member_id) !== Boolean(channel2.self_member_id)) {
+        return channel1.self_member_id ? 1 : -1;
+    }
+    if (channel1.self_member_id) {
+        return compareChannels(channel1, channel2);
+    }
+    const needsHelp1 = channel1.livechat_status === "need_help";
+    const needsHelp2 = channel2.livechat_status === "need_help";
+    if (needsHelp1 !== needsHelp2) {
+        return needsHelp1 ? -1 : 1;
+    }
+    if (!needsHelp1) {
+        return compareChannels(channel1, channel2);
+    }
+    return (
+        compareDatetime(
+            channel1.livechat_looking_for_help_since_dt,
+            channel2.livechat_looking_for_help_since_dt
+        ) || channel1.id - channel2.id
+    );
+}
 
 /** @type {MessagingMenu} */
 const messagingMenuModelPatch = {
@@ -59,6 +92,16 @@ const messagingMenuModelPatch = {
                         (c.self_member_id?.is_pinned ||
                             c.isLocallyPinned ||
                             c.livechat_status === "need_help"),
+                    compareChannels: compareLivechats,
+                    getChannelSection: (c) =>
+                        !c.self_member_id && c.livechat_status === "need_help"
+                            ? {
+                                  id: "looking_for_help",
+                                  title: _t("Looking for help"),
+                                  isFoldable: true,
+                                  limit: 5,
+                              }
+                            : { id: "self", title: _t("My chats") },
                     recordType: "discuss.channel",
                 };
             },

@@ -3,12 +3,33 @@
 
 <t t-inherit="mail.MessagingMenu" t-inherit-mode="extension">
     <xpath expr="//MessagingMenuItem[@t-foreach='this.messages()']" position="after">
-        <MessagingMenuItem
-            t-foreach="this.channels()" t-as="channel" t-key="channel.localId"
-            channel="channel"
-            activeTab="this.activeTab"
-            onClick="this.onClickChannel"
-        />
+        <t t-foreach="this.channelSections()" t-as="section" t-key="section.id">
+            <t t-if="section.showTitle">
+                <button
+                    t-if="section.isFoldable"
+                    class="o-mail-MessagingMenu-sectionTitle o-navigable d-flex align-items-center gap-1 flex-shrink-0 border-0 bg-transparent cursor-pointer smaller fw-bold text-muted px-2 pt-2 pb-0"
+                    t-att-aria-expanded="section.isFolded ? 'false' : 'true'"
+                    t-on-click="() => this.toggleChannelSectionFolded(section)"
+                >
+                    <i class="oi oi-fw" t-att-data-icon="section.isFolded ? 'chevron_forward' : 'keyboard_arrow_down'" role="img" aria-hidden="true"/>
+                    <span class="text-truncate" t-out="section.title"/>
+                    <span class="badge rounded-pill o-discuss-badge o-muted" t-out="section.channels.length"/>
+                </button>
+                <div t-else="" class="o-mail-MessagingMenu-sectionTitle flex-shrink-0 smaller fw-bold text-muted text-truncate px-2 pt-2" t-out="section.title"/>
+            </t>
+            <MessagingMenuItem
+                t-foreach="section.visibleChannels" t-as="channel" t-key="channel.localId"
+                channel="channel"
+                activeTab="this.activeTab"
+                onClick="this.onClickChannel"
+            />
+            <button
+                t-if="section.visibleChannels.length and section.visibleChannels.length lt section.channels.length"
+                class="o-mail-MessagingMenu-sectionShowMore o-navigable btn btn-link btn-sm align-self-start flex-shrink-0 px-2 py-0"
+                t-on-click="() => this.showAllChannelsOfSection(section)"
+                t-out="this.getShowMoreChannelsText(section)"
+            />
+        </t>
     </xpath>
 </t>
 </templates>
