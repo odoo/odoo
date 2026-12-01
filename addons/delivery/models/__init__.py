@@ -9,6 +9,7 @@ from . import (
     payment_method,
     payment_provider,
     payment_transaction,
+    res_company,
     res_partner,
     sale_order,
     sale_order_line,
