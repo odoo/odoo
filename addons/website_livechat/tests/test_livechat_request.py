@@ -118,3 +118,21 @@ class TestLivechatRequestHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
             cookies={guest._cookie_name: guest._format_auth_cookie()},
         )
         self.assertEqual(chat_request.channel_member_ids.guest_id, guest)
+        guest_member = chat_request.channel_member_ids.filtered(lambda m: m.guest_id)
+        self.assertEqual(guest_member.livechat_member_type, "visitor")
+
+    def test_chat_request_to_own_visitor(self):
+        own_visitor = self.env["website.visitor"].create({
+            "access_token": self.operator.partner_id.id,
+            "partner_id": self.operator.partner_id.id,
+            "website_id": self.env.ref("website.default_website").id,
+        })
+        (own_visitor + self.visitor_demo).with_user(self.operator).sudo().action_send_chat_request()
+        own_member = own_visitor.discuss_channel_ids.channel_member_ids
+        self.assertEqual(own_member.partner_id, self.operator.partner_id)
+        self.assertEqual(own_member.mapped("livechat_member_type"), ["agent"])
+        demo_members = self.visitor_demo.discuss_channel_ids.channel_member_ids
+        self.assertEqual(
+            {member.partner_id: member.livechat_member_type for member in demo_members},
+            {self.operator.partner_id: "agent", self.partner_demo: "visitor"},
+        )

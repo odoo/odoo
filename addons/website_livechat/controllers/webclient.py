@@ -53,7 +53,7 @@ class WebClient(WebclientController):
                 {
                     "channel_member_ids": [
                         Command.unlink(channel_guest_member.id),
-                        Command.create({"guest_id": current_guest.id}),
+                        Command.create({"guest_id": current_guest.id, "livechat_member_type": "visitor"}),
                     ]
                 }
             )
