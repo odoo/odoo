@@ -105,18 +105,12 @@ def float_round(
     # In order to easily support rounding to arbitrary 'steps' (e.g. coin values),
     # we normalize the value before rounding it as an integer, and de-normalize
     # after rounding: e.g. float_round(1.3, precision_rounding=.5) == 1.5
-    def normalize(val):
-        return val / rounding_factor
-
-    def denormalize(val):
-        return val * rounding_factor
-
-    # inverting small rounding factors reduces rounding errors
-    if rounding_factor < 1:
-        rounding_factor = float_invert(rounding_factor)
-        normalize, denormalize = denormalize, normalize
-
-    normalized_value = normalize(value)
+    # small rounding factors are inverted and multiplied, which reduces rounding errors
+    inverted_factor = float_invert(rounding_factor) if rounding_factor < 1 else None
+    if inverted_factor:
+        normalized_value = value * inverted_factor
+    else:
+        normalized_value = value / rounding_factor
 
     # Due to IEEE-754 float/double representation limits, the approximation of the
     # real value may be slightly below the tie limit, resulting in an error of
@@ -150,7 +144,7 @@ def float_round(
             msg = f"unknown rounding method: {rounding_method}"
             raise ValueError(msg)
 
-    return denormalize(result)
+    return result / inverted_factor if inverted_factor else result * rounding_factor
 
 
 @overload
