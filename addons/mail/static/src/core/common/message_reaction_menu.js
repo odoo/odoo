@@ -1,5 +1,5 @@
 import { Tab, Tabs } from "@mail/core/common/tabs";
-import { useDialogCloseOnClickAway } from "@mail/utils/common/hooks";
+import { propStatic, useDialogCloseOnClickAway, usePropsPlus } from "@mail/utils/common/hooks";
 
 import {
     Component,
@@ -10,7 +10,6 @@ import {
     useEffect,
     useListener,
     usePlugin,
-    useProps,
 } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
@@ -26,10 +25,10 @@ export class MessageReactionMenu extends Component {
         super.setup();
         this.modalRef = signal.ref();
         this.store = useService("mail.store");
-        this.props = useProps({
-            close: t.function([]),
+        this.props = usePropsPlus({
+            close: propStatic(t.function([])),
             initialReaction: t.instanceOf(this.store.MessageReactions).optional(),
-            message: t.instanceOf(this.store["mail.message"]),
+            message: propStatic(t.instanceOf(this.store["mail.message"])),
         });
         this.ui = usePlugin(UIPlugin);
         useEffect(() => {
