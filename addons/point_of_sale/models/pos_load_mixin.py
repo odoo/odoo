@@ -24,6 +24,8 @@ class PosLoadMixin(models.AbstractModel):
         """ Read specific fields from the given records """
         if not config:
             raise ValueError("config must be provided to read PoS data.")
+        if not records:
+            return []
 
         fields = self._load_pos_data_fields(config)
         if fields and 'write_date' not in fields:
