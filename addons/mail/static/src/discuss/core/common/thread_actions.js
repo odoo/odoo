@@ -18,7 +18,7 @@ registerThreadAction("pinned-messages", {
     name: ({ action }) => (action.isActive ? _t("Hide Pinned Messages") : _t("Pinned Messages")),
     panel: {
         component: PinnedMessagesPanel,
-        props: ({ channel }) => ({ channel }),
+        props: ({ action }) => ({ channel: action.channelSignal }),
     },
     sequence: 20,
     sequenceGroup: 10,
@@ -109,7 +109,10 @@ registerThreadAction("attachments", {
         channel?.hasAttachmentPanel && !owner.isDiscussSidebarChannelActions,
     icon: "attach_file",
     name: _t("Attachments"),
-    panel: { component: AttachmentPanel, props: ({ channel }) => ({ channel }) },
+    panel: {
+        component: AttachmentPanel,
+        props: ({ action }) => ({ channel: action.channelSignal }),
+    },
     sequence: 10,
     sequenceGroup: 10,
 });
@@ -158,7 +161,7 @@ registerThreadAction("member-list", {
                 store.discuss.isMemberPanelOpenByDefault = true;
             }
         },
-        props: ({ channel }) => ({ channel }),
+        props: ({ action }) => ({ channel: action.channelSignal }),
     },
     sequence: 30,
     sequenceGroup: 10,

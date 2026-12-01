@@ -551,7 +551,7 @@ test("select @ mention from the suggestion list being filtered", async () => {
         get sortedOptions() {
             // Render the previous options while the props already hold the filtered ones, as in
             // the frame between owl assigning the new props and patching the list.
-            if (this.props.options.length === 1 && this.renderedOptions) {
+            if (this.props.options().length === 1 && this.renderedOptions) {
                 filtering.resolve();
                 return this.renderedOptions;
             }

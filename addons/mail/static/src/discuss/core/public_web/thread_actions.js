@@ -1,6 +1,8 @@
 import { ACTION_TAGS } from "@mail/core/common/action";
 import { registerThreadAction } from "@mail/core/common/thread_actions";
 import { SubChannelList } from "@mail/discuss/core/public_web/sub_channel_list";
+import { computed } from "@odoo/owl";
+
 import { _t } from "@web/core/l10n/translation";
 
 export const joinChannelAction = {
@@ -27,8 +29,15 @@ registerThreadAction("show-threads", {
     name: _t("Threads"),
     panel: {
         component: SubChannelList,
-        props: ({ channel }) => ({ channel: channel.parent_channel_id || channel }),
+        props: ({ action }) => ({ channel: action.subChannelsParent }),
     },
     sequence: ({ ancestors }) => (ancestors.inChatWindow ? 40 : 5),
     sequenceGroup: 10,
+    setup: ({ action }) => {
+        /** The channel whose sub-channels the panel lists, as a stable signal for its props. */
+        action.subChannelsParent = computed(() => {
+            const channel = action.channelSignal();
+            return channel?.parent_channel_id || channel;
+        });
+    },
 });

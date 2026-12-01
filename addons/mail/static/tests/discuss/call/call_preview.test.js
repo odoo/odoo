@@ -1,5 +1,6 @@
 import { defineMailModels, mockGetMedia, start } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test, waitFor, waitUntil } from "@odoo/hoot";
+import { signal } from "@odoo/owl";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
 
 import { CallPreview } from "@mail/discuss/call/common/call_preview";
@@ -13,7 +14,7 @@ test("enabling the camera preview reports the camera state even before the video
     const settings = [];
     await mountWithCleanup(CallPreview, {
         props: {
-            activateCamera: 1,
+            activateCamera: signal(1),
             onSettingsChanged: (s) => settings.push(s),
         },
     });

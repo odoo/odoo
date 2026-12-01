@@ -1,7 +1,8 @@
 import { ActivityListPopoverItem } from "@mail/core/web/activity_list_popover_item";
 import { compareDatetime } from "@mail/utils/common/misc";
 
-import { Component, signal, types, useOnChange, useProps } from "@odoo/owl";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
+import { Component, signal, types, useOnChange } from "@odoo/owl";
 
 import { useService } from "@web/core/utils/hooks";
 
@@ -13,8 +14,8 @@ export class ActivityListPopover extends Component {
 
     setup() {
         super.setup();
-        this.props = useProps({
-            activityIds: types.array(types.number()),
+        this.props = usePropsPlus({
+            activityIds: propStatic(types.array(types.number())),
             close: types.function([]),
             defaultActivityTypeId: types.number().optional(),
             onActivityChanged: types.function([]),

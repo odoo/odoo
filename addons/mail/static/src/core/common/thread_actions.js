@@ -1,3 +1,5 @@
+import { computed } from "@odoo/owl";
+
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 
@@ -82,7 +84,7 @@ registerThreadAction("search-messages", {
     name: ({ action }) => (action.isActive ? _t("Close Search") : _t("Search Messages")),
     panel: {
         component: SearchMessagesPanel,
-        props: ({ thread }) => ({ thread }),
+        props: ({ action }) => ({ thread: action.threadSignal }),
     },
     sequence: ({ owner }) => (owner.isDiscussContent ? 1 : 20),
     sequenceGroup: ({ owner }) => (owner.isDiscussContent ? 10 : 20),
@@ -119,6 +121,18 @@ export class ThreadAction extends Action {
     constructor({ thread }) {
         super(...arguments);
         this.threadFn = typeof thread === "function" ? thread : () => thread;
+        /**
+         * The thread and the channel of the owner as stable signals, for the signal props of the
+         * panels: a panel stays open while the owner switches to another thread. Each keeps its
+         * last value when the owner has none: the panel then closes, but it is still shown while
+         * it narrows.
+         */
+        let lastThread;
+        this.threadSignal = computed(() => (lastThread = this.threadFn() ?? lastThread));
+        let lastChannel;
+        this.channelSignal = computed(
+            () => (lastChannel = this.threadFn()?.channel ?? lastChannel)
+        );
     }
 
     get params() {
