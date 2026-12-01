@@ -256,11 +256,25 @@ class PurchaseOrder(models.Model):
         for order in self:
             order.amount_total_cc = order.amount_total / order.currency_rate
 
-    @api.depends('order_line.date_planned')
+    def _get_planned_lines(self):
+        lines = self.order_line.filtered(
+            lambda line:
+            not line.display_type
+            and not line.is_downpayment
+            and line.uom_id.compare(line.product_qty, 0))
+        return lines.filtered(
+            lambda line:
+            line.uom_id.compare(line.qty_received, line.product_qty) < 0
+        ) or lines
+
+    @api.depends('order_line.date_planned', 'order_line.product_qty',
+                 'order_line.qty_received', 'order_line.uom_id')
     def _compute_date_planned(self):
-        """ date_planned = the earliest date_planned across all order lines. """
+        """date_planned = the earliest date_planned across pending (ie partially received) lines
+           If there are no pending lines, lines with nonzero ordered quantities. Otherwise nothing.
+        """
         for order in self:
-            dates_list = order.order_line.filtered(lambda x: not x.display_type and x.date_planned).mapped('date_planned')
+            dates_list = order._get_planned_lines().mapped('date_planned')
             if dates_list:
                 order.date_planned = min(dates_list)
             else:
@@ -431,7 +445,7 @@ class PurchaseOrder(models.Model):
     @api.onchange('date_planned')
     def onchange_date_planned(self):
         if self.date_planned:
-            self.order_line.filtered(lambda line: not line.display_type).date_planned = self.date_planned
+            self._get_planned_lines().date_planned = self.date_planned
 
     def _search_is_late(self, operator, value):
         if operator not in ["=", "!="]:
