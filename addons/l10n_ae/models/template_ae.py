@@ -1,4 +1,3 @@
-# Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo import models, Command
 from odoo.addons.account.models.chart_template import template
 
@@ -43,6 +42,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'tax_calculation_rounding_method': 'round_per_line',
                 'account_stock_journal_id': 'inventory_valuation',
                 'account_stock_valuation_id': 'uae_account_131100',
+                'paperformat_id': 'l10n_ae.paperformat_l10n_ae_a4',
             },
         }
 
