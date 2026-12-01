@@ -304,6 +304,6 @@ export class GifPicker extends Component {
     }
 
     onClickOpenDiscussSetting() {
-        this.env.services.action.doAction("mail.action_open_discuss_settings");
+        this.store.action.doAction("mail.action_open_discuss_settings");
     }
 }

@@ -25,7 +25,7 @@ patch(Activity.prototype, {
     },
     async edit() {
         await new Promise((resolve) =>
-            this.store.env.services.action.doAction(
+            this.store.action.doAction(
                 {
                     type: "ir.actions.act_window",
                     name: _t("Schedule Activity"),
