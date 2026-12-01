@@ -14,6 +14,9 @@
             'cloud_storage/static/src/core/public_web/**/*',
             'cloud_storage/static/src/**/web/**/*',
         ],
+        'im_livechat.assets_embed_core': [
+            'cloud_storage/static/src/core/common/**/*',
+        ],
         'mail.assets_public': [
             'cloud_storage/static/src/core/common/**/*',
             'cloud_storage/static/src/core/public_web/**/*',
