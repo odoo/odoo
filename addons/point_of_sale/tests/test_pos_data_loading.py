@@ -313,3 +313,51 @@ class TestPosDataLoading(CommonPosTest):
         if page1 and page2:
             self.assertNotEqual(page1[0]['id'], page2[0]['id'],
                 "Page 1 and page 2 should return different records")
+
+    def test_read_pos_data_skips_restricted_order_fields(self):
+        session = self._get_session()
+        order = self.env['pos.order'].create({
+            'session_id': session.id,
+            'amount_tax': 0.0,
+            'amount_total': 0.0,
+            'amount_paid': 0.0,
+            'amount_return': 0.0,
+        })
+        cashier = self.env['res.users'].create({
+            'name': 'PoS Cashier',
+            'login': 'pos_cashier_restricted_field_test',
+            'company_id': self.company.id,
+            'company_ids': [Command.set([self.company.id])],
+            'group_ids': [Command.set([
+                self.env.ref('base.group_user').id,
+                self.env.ref('point_of_sale.group_pos_user').id,
+            ])],
+        })
+        self.patch(self.env.registry['pos.order'].general_customer_note, 'groups', 'base.group_system')
+
+        result = order.with_user(cashier).read_pos_data([], self.pos_config_usd)
+        self.assertEqual(len(result['pos.order']), 1)
+        order_data = result['pos.order'][0]
+        self.assertEqual(order_data['id'], order.id)
+        self.assertNotIn('general_customer_note', order_data)
+        self.assertNotIn('message_ids', order_data)
+
+        admin_order_data = order.sudo().read_pos_data([], self.pos_config_usd)['pos.order'][0]
+        self.assertIn('general_customer_note', admin_order_data)
+        self.assertNotIn('message_ids', admin_order_data)
+
+    def test_pos_order_load_fields_exclude_manual_and_mail_fields(self):
+        session = self._get_session()
+        manual_field = self.env['ir.model.fields'].create({
+            'name': 'x_test_manual_pos_order',
+            'field_description': 'Test Manual',
+            'model_id': self.env['ir.model']._get_id('pos.order'),
+            'ttype': 'char',
+        })
+        try:
+            fields = self.env['pos.order']._load_pos_data_fields(session.config_id)
+            self.assertNotIn('x_test_manual_pos_order', fields)
+            self.assertNotIn('message_ids', fields)
+            self.assertIn('partner_id', fields)
+        finally:
+            manual_field.unlink()
