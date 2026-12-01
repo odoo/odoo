@@ -72,7 +72,7 @@
     }
 }
 
-.o_expense_container {
+.o_view_banner:has(> .o_expense_container) {
     @include media-breakpoint-up(md) {
         + .o_kanban_renderer {
             padding-top: map-get($spacers, 3);
