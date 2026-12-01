@@ -96,8 +96,11 @@ class CachedModel(Model):
     def exists(self) -> Self:
         # the cached data tells which records exist: no query is needed when
         # all of them are cached
-        if self._ids and self._use_cached_data() and self.filtered('id') <= self.get_all():
-            return self
+        if self._ids and self._use_cached_data():
+            cached_data = self._cached_data.__cache__.get_value(self)
+            ids = {id_ for id_ in self._ids if id_}
+            if cached_data is not None and ids <= set(cached_data['id']):
+                return self
         return super().exists()
 
     @api.model
