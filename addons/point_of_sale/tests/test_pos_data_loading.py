@@ -2,6 +2,8 @@
 
 import odoo
 from odoo import Command, fields
+from odoo.tests import new_test_user
+
 from odoo.addons.point_of_sale.tests.common import CommonPosTest
 
 
@@ -313,3 +315,28 @@ class TestPosDataLoading(CommonPosTest):
         if page1 and page2:
             self.assertNotEqual(page1[0]['id'], page2[0]['id'],
                 "Page 1 and page 2 should return different records")
+
+    def test_pos_order_load_fields_exclude_restricted_manual_and_mail_fields(self):
+        session = self._get_session()
+        manual_field = self.env['ir.model.fields'].create({
+            'name': 'x_test_manual_pos_order',
+            'field_description': 'Test Manual',
+            'model_id': self.env['ir.model']._get_id('pos.order'),
+            'ttype': 'char',
+        })
+        self.addCleanup(manual_field.unlink)
+        self.patch(self.env.registry['pos.order'].general_customer_note, 'groups', 'base.group_system')
+        cashier = new_test_user(
+            self.env,
+            login='pos_cashier_restricted_field_test',
+            groups='base.group_user,point_of_sale.group_pos_user',
+        )
+
+        fields = self.env['pos.order']._load_pos_data_fields(session.config_id)
+        cashier_fields = self.env['pos.order'].with_user(cashier)._load_pos_data_fields(session.config_id)
+
+        self.assertIn('partner_id', fields)
+        self.assertIn('general_customer_note', fields)
+        self.assertNotIn('general_customer_note', cashier_fields)
+        self.assertNotIn('x_test_manual_pos_order', fields)
+        self.assertNotIn('message_ids', fields)
