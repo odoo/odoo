@@ -938,10 +938,10 @@ describe("popover for file uploads", () => {
         });
         await click("button i[data-icon='upload']");
         await waitForRequest;
-        await expectElementCount(".o_notification_manager .o_notification", 1);
+        await expectElementCount(".o_upload_progress_item", 1);
         await click(".o_we_discard_link");
         await expectElementCount(".o-we-linkpopover", 0);
-        await expectElementCount(".o_notification_manager .o_notification", 0);
+        await expectElementCount(".o_upload_progress", 0);
         await mockedUpload;
         await tick();
         expect(getContent(el)).toBe(

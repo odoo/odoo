@@ -1,26 +1,26 @@
+import { usePlugin } from "@odoo/owl";
+import { FileUploadPlugin } from "@web/core/file_upload/file_upload_plugin";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { AUTOCLOSE_DELAY } from "@html_editor/main/media/media_dialog/upload_progress_toast/upload_service";
 
 export const unsplashService = {
-    dependencies: ["upload"],
-    async start(env, { upload }) {
+    dependencies: ["notification"],
+    async start(env, { notification }) {
+        const fileUpload = usePlugin(FileUploadPlugin);
         const _cache = {};
         return {
             async uploadUnsplashRecords(records, { resModel, resId }, onUploaded) {
-                upload.incrementId();
-                const file = upload.addFile({
-                    id: upload.fileId,
-                    name:
-                        records.length > 1
-                            ? _t("Uploading %(count)s '%(query)s' images.", {
-                                  count: records.length,
-                                  query: records[0].query,
-                              })
-                            : _t("Uploading '%s' image.", records[0].query),
-                });
-
+                const xhr = new XMLHttpRequest();
+                const upload = fileUpload.addUpload(
+                    records.length > 1
+                        ? _t("%(count)s '%(query)s' images", {
+                              count: records.length,
+                              query: records[0].query,
+                          })
+                        : _t("'%s' image", records[0].query),
+                    () => xhr.abort()
+                );
                 try {
                     const urls = {};
                     for (const record of records) {
@@ -33,14 +33,10 @@ export const unsplashService = {
                         };
                     }
 
-                    const xhr = new XMLHttpRequest();
                     xhr.upload.addEventListener("progress", (ev) => {
-                        const rpcComplete = (ev.loaded / ev.total) * 100;
-                        file.progress = rpcComplete;
-                    });
-                    xhr.upload.addEventListener("load", function () {
-                        // Don't show yet success as backend code only starts now
-                        file.progress = 100;
+                        if (ev.lengthComputable) {
+                            upload.progress.set(ev.loaded / ev.total);
+                        }
                     });
                     const attachments = await rpc(
                         "/web_unsplash/attachment/add",
@@ -54,17 +50,13 @@ export const unsplashService = {
                     );
 
                     if (attachments.error) {
-                        file.hasError = true;
-                        file.errorMessage = attachments.error;
+                        notification.add(attachments.error, { type: "danger" });
                     } else {
-                        file.uploaded = true;
                         await onUploaded(attachments);
+                        upload.end(true);
                     }
-                    setTimeout(() => upload.deleteFile(file.id), AUTOCLOSE_DELAY);
-                } catch (error) {
-                    file.hasError = true;
-                    setTimeout(() => upload.deleteFile(file.id), AUTOCLOSE_DELAY);
-                    throw error;
+                } finally {
+                    upload.end(false);
                 }
             },
 
