@@ -205,7 +205,7 @@ test("Expertise matching hint is shown in the sidebar when chat is looking for h
     );
 });
 
-test("Preview of a chat looking for help shows its topic", async () => {
+test("Preview of a chat looking for help shows its description", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write([serverState.userId], {
         group_ids: pyEnv["res.groups"]
@@ -235,5 +235,5 @@ test("Preview of a chat looking for help shows its topic", async () => {
     );
     await hover(".o-mail-MessagingMenuItem:has(:text(bob)) .o-mail-NotificationItem");
     await advanceTime(PEEK_DELAY);
-    await waitFor(".o-mail-ThreadPreview-livechatTopic:text('Delivery delayed'):count(1)");
+    await waitFor(".o-mail-ThreadPreview-description:text('Delivery delayed'):count(1)");
 });

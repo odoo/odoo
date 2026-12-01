@@ -1,5 +1,5 @@
 .o-mail-ThreadPreview {
-    max-width: 225px;
+    max-width: 300px;
     border-color: var(--o-bubble-border-color, var(--o-gray-300)) !important;
     background-color: var(--o-bubble-bg, var(--o-view-background-color)) !important;
 }
@@ -8,35 +8,31 @@
     opacity: .75;
 }
 
-/* the popover arrow is not a descendant of the preview: it inherits the bubble
-   color custom properties from the popover (see the
-   `.o-mail-ThreadPreview-popover:has(...)` rules in core.scss) */
-.o-mail-ThreadPreview-popover .popover-arrow {
-    /* puts arrow above preview border */
-    z-index: 1 !important;
+/* Arrow with the colors of the tail of the message bubbles, see `o-mail-Message-bubbleTail`, with
+   its tip at the middle of the target of the preview. */
+.o-mail-ThreadPreview-tail {
+    display: none;
+    top: calc(var(--o-mail-ThreadPreview-tailTop) - 6px);
+    width: 6px;
+    height: 12px;
+
+    .o-mail-ThreadPreview-tailBg {
+        color: var(--o-bubble-bg, var(--o-view-background-color));
+    }
+    .o-mail-ThreadPreview-tailBorder {
+        color: var(--o-bubble-border-color, var(--o-gray-300));
+    }
 }
 
-/* placement is the physical side, also in RTL */
+/* the side is the physical one, also in RTL */
 /* rtl:begin:ignore */
-.o-mail-ThreadPreview-popover[data-popper-placement^="left"] .popover-arrow {
-    &::before {
-        right: 1px !important;
-        border-left-color: var(--o-bubble-border-color, var(--o-gray-300)) !important;
-    }
-    &::after {
-        right: 2px !important;
-        border-left-color: var(--o-bubble-bg, var(--o-view-background-color)) !important;
-    }
+.o-mail-ThreadPreview[data-tail-side="left"] .o-mail-ThreadPreview-tail {
+    display: flex;
+    left: -5px;
 }
-
-.o-mail-ThreadPreview-popover[data-popper-placement^="right"] .popover-arrow {
-    &::before {
-        left: 1px !important;
-        border-right-color: var(--o-bubble-border-color, var(--o-gray-300)) !important;
-    }
-    &::after {
-        left: 2px !important;
-        border-right-color: var(--o-bubble-bg, var(--o-view-background-color)) !important;
-    }
+.o-mail-ThreadPreview[data-tail-side="right"] .o-mail-ThreadPreview-tail {
+    display: flex;
+    right: -5px;
+    transform: scaleX(-1);
 }
 /* rtl:end:ignore */
