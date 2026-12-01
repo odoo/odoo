@@ -109,7 +109,8 @@ class Ewaybill(models.Model):
         ("1", "By Road"),
         ("2", "Rail"),
         ("3", "Air"),
-        ("4", "Ship or Ship Cum Road/Rail")
+        ("4", "Ship or Ship Cum Road/Rail"),
+        ('6', "Metro Rail"),
     ], string="Transportation Mode", copy=False, tracking=True, default="1")
 
     # Vehicle Number and Type required when transportation mode is By Road.

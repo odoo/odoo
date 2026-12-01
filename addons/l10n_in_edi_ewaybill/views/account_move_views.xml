@@ -39,12 +39,12 @@
                                 domain="[('country_id.code','=','IN')]"
                                 invisible="l10n_in_mode != '1'"/>
                             <field name="l10n_in_transportation_doc_no" 
-                                invisible="l10n_in_mode not in ('2', '3', '4')"
-                                required="l10n_in_mode in ('2', '3', '4')"
+                                invisible="l10n_in_mode not in ('2', '3', '4', '6')"
+                                required="l10n_in_mode in ('2', '3', '4', '6')"
                                 string="Transporter Document Number"/>
                             <field name="l10n_in_transportation_doc_date" 
-                                invisible="l10n_in_mode not in ('2', '3', '4')"
-                                required="l10n_in_mode in ('2', '3', '4')"/>
+                                invisible="l10n_in_mode not in ('2', '3', '4', '6')"
+                                required="l10n_in_mode in ('2', '3', '4', '6')"/>
                         </group>
                         <group string="Cancel Reason" invisible="country_code != 'IN' or state != 'posted' or not l10n_in_edi_show_cancel">
                             <field name="l10n_in_edi_cancel_reason"/>

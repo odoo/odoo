@@ -19,7 +19,8 @@ class AccountMove(models.Model):
         ("1", "Road"),
         ("2", "Rail"),
         ("3", "Air"),
-        ("4", "Ship")],
+        ("4", "Ship"),
+        ("6", "Metro Rail")],
         string="Transportation Mode", copy=False, tracking=True)
 
     # Vehicle Number and Type required when transportation mode is By Road.
