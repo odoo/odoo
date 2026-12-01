@@ -1,3 +1,12 @@
+<<<<<<< 9e6483b803a20f683e6c3237874f7ff5bd9fd6a7
+||||||| a208d9ee6604913d4b7b46d58754f96ba183bd54
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+=======
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+import uuid
+>>>>>>> 30253ad3b2a2ee0fdd5cc2ec976ce9c5340723ea
 from collections import defaultdict
 from datetime import timedelta
 from markupsafe import Markup
@@ -1381,6 +1390,7 @@ class SaleOrderLine(models.Model):
             if 'price_unit' in vals and 'technical_price_unit' not in vals:
                 vals['technical_price_unit'] = vals['price_unit']
 
+<<<<<<< 9e6483b803a20f683e6c3237874f7ff5bd9fd6a7
     def write(self, vals):
         values = vals
         if 'display_type' in values:
@@ -1395,6 +1405,31 @@ class SaleOrderLine(models.Model):
                     "You cannot change the type of a sale order line. Instead you should "
                     "delete the current line and create a new line of the proper type."
                 ))
+||||||| a208d9ee6604913d4b7b46d58754f96ba183bd54
+    def write(self, values):
+        if 'display_type' in values and self.filtered(lambda line: line.display_type != values.get('display_type')):
+            raise UserError(_("You cannot change the type of a sale order line. Instead you should delete the current line and create a new line of the proper type."))
+=======
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        # `linked_line_id` isn't copied: relink combo item lines to their
+        # copied combo line through virtual ids instead.
+        vals_by_line = dict(zip(self, vals_list))
+        for line, vals in vals_by_line.items():
+            if not line.combo_item_id or line.linked_virtual_id:
+                continue
+            combo_line_vals = vals_by_line.get(line.linked_line_id)
+            if combo_line_vals:
+                # Keep an existing virtual id, other item lines may use it.
+                if not combo_line_vals.get('virtual_id'):
+                    combo_line_vals['virtual_id'] = str(uuid.uuid4())
+                vals['linked_virtual_id'] = combo_line_vals['virtual_id']
+        return vals_list
+
+    def write(self, values):
+        if 'display_type' in values and self.filtered(lambda line: line.display_type != values.get('display_type')):
+            raise UserError(_("You cannot change the type of a sale order line. Instead you should delete the current line and create a new line of the proper type."))
+>>>>>>> 30253ad3b2a2ee0fdd5cc2ec976ce9c5340723ea
 
         if 'product_id' in values and any(
             sol.product_id.id != values['product_id']
