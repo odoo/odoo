@@ -2343,7 +2343,7 @@ test("Correct values for progress bar with toggling filter and slow RPC", async 
 test.tags("desktop");
 test("[Offline] search in kanban with progressbar", async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     await mountView({
         type: "kanban",
@@ -2400,5 +2400,11 @@ test("[Offline] search in kanban with progressbar", async () => {
     expect.verifyErrors([
         `Connection to "/web/dataset/call_kw/partner/web_read_group" couldn't be established`,
         `Connection to "/web/dataset/call_kw/partner/web_read_group" couldn't be established`,
+    ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/read_progress_bar",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
+        "offline: /web/dataset/call_kw/partner/read_progress_bar",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
     ]);
 });

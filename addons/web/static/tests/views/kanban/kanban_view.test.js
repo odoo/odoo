@@ -9380,7 +9380,7 @@ test("add o-navigable to buttons with dropdown-item class and view buttons", asy
 
 test.tags("desktop");
 test(`[Offline] disable unavailable records when offline`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     patchWithCleanup(OfflinePlugin.prototype, {
         isAvailableOffline(actionId, viewType, resId) {
             if (actionId === 234 && viewType === "form") {
@@ -9416,7 +9416,7 @@ test(`[Offline] disable unavailable records when offline`, async () => {
 test.tags("desktop");
 test(`[Offline] use offline searchbar`, async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         resModel: "partner",
         type: "kanban",
@@ -9488,13 +9488,17 @@ test(`[Offline] use offline searchbar`, async () => {
         "/web/dataset/call_kw/partner/web_search_read",
         "/web/dataset/call_kw/partner/web_read_group",
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
+    ]);
 });
 
 test.tags("desktop");
 test(`[Offline] keep facets name when coming back online`, async () => {
     expect.errors(2);
     Partner._records.push({ foo: "boo" });
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         resModel: "partner",
         type: "kanban",
@@ -9568,12 +9572,16 @@ test(`[Offline] keep facets name when coming back online`, async () => {
         "/web/dataset/call_kw/partner/web_search_read",
         "/web/dataset/call_kw/partner/web_read_group",
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_read_group",
+    ]);
 });
 
 test.tags("desktop");
 test(`[Offline] keep facets name when coming back online (favorite filter)`, async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         resModel: "partner",
         type: "kanban",
@@ -9639,6 +9647,10 @@ test(`[Offline] keep facets name when coming back online (favorite filter)`, asy
         "/web/dataset/call_kw/partner/web_search_read",
         "/web/dataset/call_kw/partner/web_search_read",
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+    ]);
 });
 
 test.tags("desktop");
@@ -9671,7 +9683,7 @@ test("[Offline] disable new button if not previously visited", async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -9712,7 +9724,7 @@ test("[Offline] create record when offline (quickCreate)", async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4);
@@ -9746,7 +9758,11 @@ test("[Offline] create record when offline (quickCreate)", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save_offline"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline",
+    ]);
     //The current view is not updated when the offline is sync.
     //In this case we don't see the newly created record, until the view is reloaded.
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4, {
@@ -9798,7 +9814,7 @@ test("[Offline] create record when offline (quickCreate): the skipped onchange i
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -9810,7 +9826,11 @@ test("[Offline] create record when offline (quickCreate): the skipped onchange i
     await createKanbanRecord();
     await editKanbanRecordQuickCreateInput("foo", "twilight sparkle");
     await validateKanbanRecord();
-    expect.verifySteps([]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+    ]);
 
     await setOffline(false);
     await expect.waitForSteps(["web_save_offline foo"]);
@@ -9852,7 +9872,7 @@ test("[Offline] create record when offline (form view)", async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4);
@@ -9888,7 +9908,12 @@ test("[Offline] create record when offline (form view)", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save_offline"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "web_save_offline",
+    ]);
     //The current view is not updated when the offline is sync.
     //In this case we don't see the newly created record, until the view is reloaded.
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4, {
@@ -9945,7 +9970,7 @@ test("[Offline] disable new button even if previously visited (on_create)", asyn
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(".o_kanban_record:not(.o_kanban_ghost)").toHaveCount(4);
