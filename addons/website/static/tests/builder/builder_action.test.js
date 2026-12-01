@@ -18,9 +18,11 @@ import {
     fields,
     getService,
     models,
+    mountWithCleanup,
     onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { MainComponentsContainer } from "@web/core/main_components_container";
 import { addPlugin, defineWebsiteModels, setupWebsiteBuilder } from "./website_helpers";
 import { WebsiteBuilderClientAction } from "@website/client_actions/website_preview/website_builder_action";
 
@@ -267,4 +269,34 @@ test("Builder is disabled when reloading", async () => {
     expect(".o-website-builder_sidebar .o_builder_disabled").toHaveCount(0);
     await contains(".o-snippets-tabs [data-name='blocks']").click();
     expect(".o-snippets-tabs [data-name='blocks']").toHaveClass("active");
+});
+
+test("the traceback of an error dialog in the iframe can be toggled", async () => {
+    expect.errors(1);
+    let setupClickListener;
+    patchWithCleanup(WebsiteBuilderClientAction.prototype, {
+        setup() {
+            setupClickListener = this.setupClickListener.bind(this);
+            super.setup();
+        },
+    });
+    await setupWebsiteBuilder(`
+        <details class="content">
+            <summary>Content</summary>
+        </details>
+    `);
+    // The iframe of the tests does not setup click listeners, we need to do
+    // it manually.
+    setupClickListener();
+    await contains(":iframe .content summary").click();
+    expect(":iframe .content").not.toHaveAttribute("open");
+
+    // The iframe of the tests does not load the JS of the page, which is
+    // what mounts the container of its error dialogs.
+    await mountWithCleanup(MainComponentsContainer, { target: queryOne(":iframe body") });
+    Promise.reject(new Error("boom"));
+    await animationFrame();
+    await contains(":iframe .o_error_dialog summary").click();
+    expect(":iframe .o_error_dialog details").toHaveAttribute("open");
+    expect.verifyErrors(["boom"]);
 });
