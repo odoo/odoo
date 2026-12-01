@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
 from datetime import datetime, date
 
 from freezegun import freeze_time
@@ -9,6 +10,7 @@ from lxml import etree
 from odoo import Command
 from odoo.addons.l10n_es_edi_tbai.models.xml_utils import NS_MAP
 from odoo.tests import tagged
+from odoo.tools import file_open
 
 from .common import TestEsEdiTbaiCommon
 
@@ -419,3 +421,15 @@ class TestEdiTbaiXmls(TestEsEdiTbaiCommon):
             edi_document._generate_xml(self.out_invoice._l10n_es_tbai_get_values(cancel=False))
             xml_doc = edi_document._get_xml()
         self.assertEqual(xml_doc.findtext('.//DetalleNoSujeta/Importe'), '4164.52')
+
+    def test_certificate_issuer_without_ou(self):
+        """ FNMT "AC REPRESENTACIÓN G2" certificates have no OU in their issuer, but an organizationIdentifier. """
+        certificate = self.env['certificate.certificate'].create({
+            'name': 'Test certificate',
+            'content': base64.b64encode(
+                file_open('l10n_es_edi_tbai/tests/certificates/fnmt_g2_issuer_without_ou.pem', 'rb').read()),
+        })
+        self.assertEqual(
+            certificate._l10n_es_edi_tbai_get_issuer(),
+            'CN=AC REPRESENTACIÓN G2,2.5.4.97=VATES-A00000000,O=FNMT-RCM,C=ES',
+        )
