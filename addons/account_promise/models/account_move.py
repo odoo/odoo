@@ -9,19 +9,24 @@ class AccountMove(models.Model):
         relation="account_payment_promise_invoice_rel",
         column1="invoice_id",
         column2="promise_id",
+        # dont block duplicate
+        copy=False,
     )
 
     has_open_promise = fields.Boolean(
         compute="_compute_has_open_promise",
+        groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
     )
 
     promise_amount = fields.Monetary(
         compute="_compute_has_open_promise",
         currency_field="currency_id",
+        groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
     )
 
     promise_date = fields.Date(
         compute="_compute_has_open_promise",
+        groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
     )
 
     @api.depends(
@@ -40,11 +45,15 @@ class AccountMove(models.Model):
     def button_cancel(self):
         result = super().button_cancel()
 
-        promises = self.env["account.payment.promise"].search(
-            [
-                ("invoice_ids", "in", self.ids),
-                ("state", "=", "open"),
-            ],
+        promises = (
+            self.env["account.payment.promise"]
+            .sudo()
+            .search(
+                [
+                    ("invoice_ids", "in", self.ids),
+                    ("state", "=", "open"),
+                ],
+            )
         )
 
         promises.write(
@@ -59,11 +68,15 @@ class AccountMove(models.Model):
     def button_draft(self):
         result = super().button_draft()
 
-        promises = self.env["account.payment.promise"].search(
-            [
-                ("invoice_ids", "in", self.ids),
-                ("state", "=", "open"),
-            ],
+        promises = (
+            self.env["account.payment.promise"]
+            .sudo()
+            .search(
+                [
+                    ("invoice_ids", "in", self.ids),
+                    ("state", "=", "open"),
+                ],
+            )
         )
 
         promises.write(
@@ -74,3 +87,18 @@ class AccountMove(models.Model):
         )
 
         return result
+
+    def action_view_payment_promise(self):
+        self.ensure_one()
+        promise = self.payment_promise_ids.filtered(lambda p: p.state == "open")[:1]
+
+        if not promise:
+            return False
+
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "account.payment.promise",
+            "view_mode": "form",
+            "res_id": promise.id,
+            "target": "current",
+        }

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <menuitem id="menu_account_payment_promise" name="Promises" parent="account.menu_finance_reports" action="account_payment_promise_action_report" sequence="50"/>
 
-    <menuitem id="menu_account_payment_promise_report" name="Promise Analysis" parent="account_promise.menu_account_payment_promise" action="account_payment_promise_action_report" sequence="50"/>
+    <menuitem id="menu_account_payment_promise" name="Promises" parent="account.menu_finance_reports" action="account_payment_promise_action_report" sequence="50" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant"/>
 
-    <menuitem id="menu_customer_promise_reliability" name="Customer Reliability" parent="account_promise.menu_account_payment_promise" action="action_customer_promise_reliability" sequence="51"/>
+    <menuitem id="menu_account_payment_promise_report" name="Promise Analysis" parent="account_promise.menu_account_payment_promise" action="account_payment_promise_action_report" sequence="50" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant"/>
+
+    <menuitem id="menu_customer_promise_reliability" name="Customer Reliability" parent="account_promise.menu_account_payment_promise" action="action_customer_promise_reliability" sequence="51" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant"/>
 
 </odoo>

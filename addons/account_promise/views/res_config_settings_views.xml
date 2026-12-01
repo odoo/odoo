@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="account.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//app[@name='account']" position="inside">
-                <block title="Payment Promises" name="payment_promise_settings">
+                <block title="Payment Promises" name="payment_promise_settings" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant">
                     <setting string="Grace Period" help="Number of days after the promised payment date before a promise is considered overdue.">
                         <field name="promise_grace_period"/>
                         <span>Days</span>

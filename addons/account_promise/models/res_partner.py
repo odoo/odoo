@@ -1,25 +1,37 @@
-from odoo import models, fields
+from odoo import api, models, fields
 
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
+    payment_promise_ids = fields.One2many(
+        "account.payment.promise",
+        "partner_id",
+    )
     promise_reliability = fields.Float(
         "Reliability",
         compute="_compute_promise_stats",
+        groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
         store=True,
     )
     last_broken_date_of_promise = fields.Date(
         "Last Broken Promise",
         compute="_compute_promise_stats",
+        groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
         store=True,
     )
     promise_count = fields.Integer(
         "Total Promises",
         compute="_compute_promise_stats",
+        groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
         store=True,
     )
 
+    @api.depends(
+        "payment_promise_ids",
+        "payment_promise_ids.state",
+        "payment_promise_ids.date_promised",
+    )
     def _compute_promise_stats(self):
         promises = self.env["account.payment.promise"]
 

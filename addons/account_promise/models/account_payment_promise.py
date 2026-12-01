@@ -7,7 +7,11 @@ class AccountPaymentPromise(models.Model):
     _name = "account.payment.promise"
     _description = "Promise to Pay"
 
-    partner_id = fields.Many2one("res.partner", required=True)
+    partner_id = fields.Many2one(
+        "res.partner",
+        required=True,
+        index="btree_not_null",
+    )
     collector_id = fields.Many2one("res.users", required=True)
     invoice_ids = fields.Many2many(
         "account.move",
