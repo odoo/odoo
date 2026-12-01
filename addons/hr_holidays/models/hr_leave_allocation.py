@@ -1277,15 +1277,13 @@ class HrLeaveAllocation(models.Model):
                         error_message = _('Only a Time Off Officer/Manager can refuse an allocation.')
                     else:
                         error_message = _('You can\'t refuse an allocation with validation by Time Off Officer.')
-                else:
-                    try:
-                        allocation.check_access('write')
-                    except UserError as e:
-                        if raise_if_not_possible:
-                            raise UserError(e)
-                        return False
-                    else:
-                        continue
+            else:
+                try:
+                    allocation.check_access('write')
+                except UserError as e:
+                    if raise_if_not_possible:
+                        raise UserError(e)
+                    return False
             if error_message:
                 if raise_if_not_possible:
                     raise UserError(error_message)
