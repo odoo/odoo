@@ -1,6 +1,6 @@
 import { onWillRender } from "@web/owl2/utils";
 import { registry } from "@web/core/registry";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 import { useLongPress } from "@point_of_sale/app/hooks/long_press_hook";
 import { useBarcodeReader } from "@point_of_sale/app/hooks/barcode_reader_hook";
 import { _t } from "@web/core/l10n/translation";

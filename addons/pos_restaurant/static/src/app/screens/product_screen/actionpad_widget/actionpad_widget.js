@@ -5,7 +5,7 @@ import {
     actionpadWidgetProps,
 } from "@point_of_sale/app/screens/product_screen/action_pad/action_pad";
 import { _t } from "@web/core/l10n/translation";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 
 /**
  * @props partner
