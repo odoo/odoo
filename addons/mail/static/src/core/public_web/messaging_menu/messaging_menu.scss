@@ -1,5 +1,6 @@
 .o-mail-MessagingMenu {
-    background-color: $o-view-background-color;
+    background-color: var(--mail-MessagingMenu-bg, $o-view-background-color);
+    border-color: var(--mail-MessagingMenu-borderColor, $border-color) !important;
 }
 
 .o-mail-NotificationItem-counterArea:not(:empty) {
