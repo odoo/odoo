@@ -3,11 +3,9 @@ import { fields } from "@mail/model/export";
 import { useSequential } from "@mail/utils/common/hooks";
 
 import { rpc } from "@web/core/network/rpc";
-import { registry } from "@web/core/registry";
 import { createElementWithContent } from "@web/core/utils/html";
 import { patch } from "@web/core/utils/patch";
 
-const commandRegistry = registry.category("discuss.channel_commands");
 // Past this delay, consumers stop waiting on the prefetch rather than delaying the user further.
 export const PREFETCH_MAX_WAIT = 200;
 
@@ -196,17 +194,10 @@ const threadPatch = {
     /** @param {string} body */
     async post(body) {
         const textContent = createElementWithContent("div", body).textContent.trim();
-        if (this.channel && textContent.startsWith("/")) {
-            const [firstWord] = textContent.substring(1).split(/\s/);
-            const command = commandRegistry.get(firstWord, false);
-            if (
-                command &&
-                (!command.condition ||
-                    command.condition({ store: this.store, channel: this.channel }))
-            ) {
-                await this.channel.executeCommand(command, textContent);
-                return;
-            }
+        const command = this.channel?.getCommand(textContent);
+        if (command) {
+            await this.channel.executeCommand(command, textContent);
+            return;
         }
         return super.post(...arguments);
     },

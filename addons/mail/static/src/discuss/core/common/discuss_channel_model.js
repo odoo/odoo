@@ -629,6 +629,21 @@ export class DiscussChannel extends Record {
         }
     }
 
+    /** @param {string} text*/
+    getCommand(text) {
+        if (!text.startsWith("/")) {
+            return;
+        }
+        const [name] = text.substring(1).split(/\s/);
+        const command = commandRegistry.get(name, false);
+        if (
+            command &&
+            (!command.condition || command.condition({ store: this.store, channel: this }))
+        ) {
+            return command;
+        }
+    }
+
     /** The commands that can be typed in the composer of this channel. */
     getCommands() {
         return commandRegistry
