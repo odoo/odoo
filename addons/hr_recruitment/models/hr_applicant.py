@@ -624,6 +624,13 @@ class HrApplicant(models.Model):
             if not applicant.stage_id.hired_stage:
                 applicant.date_closed = False
 
+    @api.model
+    def mail_allowed_qweb_expressions(self):
+        return (
+            *super().mail_allowed_qweb_expressions(),
+            "object.job_id.name",
+        )
+
     def copy_data(self, default=None):
         vals_list = super().copy_data(default=default)
 
