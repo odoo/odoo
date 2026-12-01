@@ -1,5 +1,13 @@
+<<<<<<< a46e609701412d0cde158c29bd7837062cd445b9
 import { beforeEach, describe, test } from "@odoo/hoot";
 import { animationFrame, waitFor } from "@odoo/hoot-dom";
+||||||| 4e323c8357c516115de547e0f31624ccda4bc434
+import { describe, test } from "@odoo/hoot";
+import { press, waitFor } from "@odoo/hoot-dom";
+=======
+import { before, describe, test } from "@odoo/hoot";
+import { press, waitFor } from "@odoo/hoot-dom";
+>>>>>>> 70b05fcead17aef42385b9e21538d49673c9f1ca
 import { tick } from "@odoo/hoot-mock";
 import { testEditor } from "../_helpers/editor";
 import { insertText, splitBlock } from "../_helpers/user_actions";
@@ -13,6 +21,13 @@ import {
     patchPrism,
 } from "../_helpers/syntax_highlighting";
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
+
+before(async () => {
+    const font = new FontFace("Roboto", "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)");
+    await font.load();
+    document.fonts.add(font);
+    await document.fonts.ready;
+});
 
 describe("Selection collapsed", () => {
     describe("Basic", () => {
