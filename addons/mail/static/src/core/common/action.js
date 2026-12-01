@@ -276,6 +276,7 @@ export class Action {
      * @param {boolean} [param0.keepPrevious] Whether the panel shown in the panel of the owner
      *   should be kept so that closing this one goes back to it.
      */
+<<<<<<< 116c587ada0e0f1804f415b44aeef47678515aed
     openPanel({ container = PANEL, keepPrevious } = {}) {
         if (container.type !== PANEL.type) {
             // Only one overlay of the owner is open at a time.
@@ -314,6 +315,19 @@ export class Action {
             return;
         }
         if (this.actions) {
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+    actionPanelClose({ nextActiveAction, closeAll = false } = {}) {
+        this.popover?.close();
+        if (this.actions) {
+=======
+    actionPanelClose({ nextActiveAction, closeAll = false } = {}) {
+        this.popover?.close();
+        if (this.actions && this.popover) {
+            if (this.actions.activePopoverAction?.id === this.id) {
+                this.actions.activePopoverAction = null;
+            }
+        } else if (this.actions) {
+>>>>>>> 4706a3d0deb6fa24c1ee2d467747d7152c2fb05b
             if (closeAll) {
                 this.actions.panelStack = [];
                 this.actions.panelAction = null;
@@ -330,6 +344,7 @@ export class Action {
     /**
      * Shows the panel of this action in a popover or a dialog, @see openPanel.
      *
+<<<<<<< 116c587ada0e0f1804f415b44aeef47678515aed
      * @param {PanelContainer} container
      * @returns {(() => void)|undefined} closes what was opened
      */
@@ -339,6 +354,50 @@ export class Action {
         const onClose = () => {
             if (this.overlayState.isOpen) {
                 this.overlayState.close();
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+     * @param {object} [param0]
+     * @param {boolean} [param0.keepPrevious] Whether the previous action
+     * should be kept so that closing the current action goes back
+     * to the previous one.
+     * */
+    actionPanelOpen({ keepPrevious } = {}) {
+        if (this.actions) {
+            if (this.actions.activeAction) {
+                if (this.actions.activeAction.id === this.id) {
+                    // Panel already open, do nothing.
+                    return;
+                }
+                if (keepPrevious) {
+                    this.actions.actionStack.push(this.actions.activeAction);
+                } else {
+                    this.actions.activeAction.actionPanelClose({ nextActiveAction: this });
+                }
+=======
+     * @param {object} [param0]
+     * @param {boolean} [param0.keepPrevious] Whether the previous action
+     * should be kept so that closing the current action goes back
+     * to the previous one.
+     * */
+    actionPanelOpen({ keepPrevious } = {}) {
+        if (this.actions && this.popover) {
+            const previous = this.actions.activePopoverAction;
+            if (previous?.id === this.id) {
+                return;
+            }
+            this.actions.activePopoverAction = this;
+            previous?.actionPanelClose({ nextActiveAction: this });
+        } else if (this.actions) {
+            if (this.actions.activeAction) {
+                if (this.actions.activeAction.id === this.id) {
+                    // Panel already open, do nothing.
+                    return;
+                }
+                if (keepPrevious) {
+                    this.actions.actionStack.push(this.actions.activeAction);
+                } else {
+                    this.actions.activeAction.actionPanelClose({ nextActiveAction: this });
+                }
+>>>>>>> 4706a3d0deb6fa24c1ee2d467747d7152c2fb05b
             }
         };
         if (container.type === PANEL_CONTAINER_TYPE.POPOVER) {
@@ -535,11 +594,22 @@ export class Action {
     _isActive(action) {}
     /** States whether this action is currently active. */
     get isActive() {
+<<<<<<< 116c587ada0e0f1804f415b44aeef47678515aed
         if (this.overlayState.isOpen) {
             return true;
         }
         if (this.actions && this.hasPanel) {
             return this.id === this.actions.panelAction?.id;
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+        if (this.actions && this.actionPanel) {
+            return this.id === this.actions.activeAction?.id;
+=======
+        if (this.actions && this.actionPanel) {
+            const activeAction = this.popover
+                ? this.actions.activePopoverAction
+                : this.actions.activeAction;
+            return this.id === activeAction?.id;
+>>>>>>> 4706a3d0deb6fa24c1ee2d467747d7152c2fb05b
         }
         return (
             this._isActive(this.params) ??
@@ -683,10 +753,24 @@ export class UseActions {
     transformedActions;
     /** @type {import("models").Store} */
     store;
+<<<<<<< 116c587ada0e0f1804f415b44aeef47678515aed
     /** @type {Action_T[]} Actions whose panel closing the current one goes back to, @see panelAction */
     panelStack = [];
     /** @type {Action_T|null} Action whose panel is shown in the panel of the owner, @see PANEL */
     panelAction = null;
+||||||| 36ade4b2b4e7af8d47f3a285f39943404b6a339f
+    /** @type {Action_T[]} */
+    actionStack = [];
+    /** @type {Action_T} */
+    activeAction = null;
+=======
+    /** @type {Action_T[]} */
+    actionStack = [];
+    /** @type {Action_T} */
+    activeAction = null;
+    /** @type {Action} Displayed in a popover on top of `activeAction` */
+    activePopoverAction = null;
+>>>>>>> 4706a3d0deb6fa24c1ee2d467747d7152c2fb05b
 
     /**
      * @param {Component} component
