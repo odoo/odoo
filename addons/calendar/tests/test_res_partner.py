@@ -144,3 +144,33 @@ class TestResPartner(TransactionCase):
             colleague.partner_id.with_user(portal_user).read(["is_in_meeting"])
         data = Store().add(portal_user.with_user(portal_user), "_store_init_fields").as_dict()
         self.assertEqual([values["is_in_meeting"] for values in data["res.users"]], [True])
+
+    def test_im_status_with_events_on_extreme_dates(self):
+        user, other_user = (
+            mail_new_test_user(self.env, login=login, groups="base.group_user", tz="Asia/Tokyo")
+            for login in ("user", "other_user")
+        )
+        self.env["calendar.event"].with_user(user).create(
+            [
+                {
+                    "name": "Always",
+                    "allday": True,
+                    "start": "0001-01-01 08:00:00",
+                    "stop": "9999-12-31 18:00:00",
+                    "start_date": "0001-01-01",
+                    "stop_date": "9999-12-31",
+                    "partner_ids": user.partner_id.ids,
+                },
+                {
+                    "name": "Last second",
+                    "start": "9999-12-31 23:59:59",
+                    "stop": "9999-12-31 23:59:59",
+                    "partner_ids": user.partner_id.ids,
+                },
+            ]
+        )
+        for tz in ("Asia/Tokyo", "America/Los_Angeles"):
+            user.tz = tz
+            data = Store().add(user.partner_id.with_user(other_user), "_store_partner_fields").as_dict()
+            self.assertEqual([values["is_in_meeting"] for values in data["res.users"]], [True])
+            self.env["res.users"]._cron_send_im_status_changes()
