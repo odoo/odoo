@@ -5,9 +5,8 @@
             <ProjectTaskTemplateDropdown t-if="this.canCreate"
                 projectId="this.props.context.default_project_id"
                 onCreate="() => this.createRecord()"
-                newButtonClasses="'btn btn-primary o-kanban-button-new'"
                 context="this.props.context"
-                archInfo="this.props.archInfo"
+                availableOffline="this.isNewButtonAvailableOffline"
             />
         </button>
     </t>

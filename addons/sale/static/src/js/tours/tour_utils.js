@@ -15,7 +15,7 @@ export function createNewSalesOrder() {
                         requestAnimationFrame(() => setTimeout(resolve))
                     );
                     const newQuotationButton = queryFirst(
-                        "div.o_popover:has(.o_sale_management_template) > button.o-dropdown-item:not(.o_sale_management_template)"
+                        "div.o_popover:has(.o_new_from_template_dropdown_item) > button.o-dropdown-item:not(.o_new_from_template_dropdown_item)"
                     );
                     newQuotationButton?.click();
                 } else {

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+    <t t-name="web.NewFromTemplateDropdown">
+        <button
+            t-if="!this.showDropdown"
+            type="button"
+            t-att-class="this.buttonClasses"
+            t-att-disabled="this.props.isDisabled"
+            t-att-data-hotkey="this.props.hotkey"
+            t-att-data-available-offline="this.props.availableOffline"
+            t-on-click.stop="() => this.props.onCreate()"
+            data-bounce-button=""
+        >
+            <t t-out="this.props.string"/>
+        </button>
+        <Dropdown t-else="" navigationOptions="this.navigationOptions">
+            <button
+                t-attf-class="{{ this.buttonClasses }} o-dropdown-caret"
+                t-att-disabled="this.props.isDisabled"
+                t-att-data-hotkey="this.props.hotkey"
+                data-bounce-button=""
+            >
+                <t t-out="this.props.string"/>
+            </button>
+            <t t-set-slot="content">
+                <DropdownItem
+                    tag="'button'"
+                    class="'btn btn-link o_new_from_template_dropdown_new'"
+                    onSelected="() => this.props.onCreate()"
+                >
+                    <t t-out="this.props.newItemLabel"/>
+                </DropdownItem>
+                <div role="separator" class="dropdown-divider my-1"/>
+                <t t-foreach="this.displayedTemplates" t-as="template" t-key="template.id">
+                    <DropdownItem
+                        tag="'span'"
+                        class="this.templateItemClasses"
+                        onSelected="() => this.props.onSelectTemplate(template)"
+                    >
+                        <span class="o_new_from_template_dropdown_name text-truncate" t-out="template.name"/>
+                        <div t-if="this.canManageTemplates" class="o_template_icon_group ms-auto d-flex align-items-center ps-2 pe-1">
+                            <button t-if="this.state.canEditTemplates" type="button" role="menuitem" t-on-click.stop="() => this.onEditTemplate(template.id)" class="o-navigable oi oi-filled btn btn-hover-action p-1" data-icon="edit" aria-label="Edit template" title="Edit template"/>
+                            <button t-if="this.state.canDeleteTemplates" type="button" role="menuitem" t-on-click.stop="() => this.onDeleteTemplate(template.id)" class="o-navigable oi oi-filled btn btn-hover-danger p-1" data-icon="delete" aria-label="Delete template" title="Delete template"/>
+                        </div>
+                    </DropdownItem>
+                </t>
+                <DropdownItem
+                    t-if="this.displayViewMore"
+                    tag="'button'"
+                    class="'btn btn-link o_new_from_template_dropdown_view_more py-2'"
+                    onSelected="() => this.props.onViewMore()"
+                >
+                    View More
+                </DropdownItem>
+            </t>
+        </Dropdown>
+    </t>
+</templates>
