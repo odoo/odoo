@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import base64
-import uuid
 import zipfile
 from io import BytesIO
 from urllib.parse import unquote
@@ -117,10 +116,6 @@ class PosConfig(models.Model):
             'iface_group_by_categ',
         ]
 
-    def _update_access_token(self):
-        self.access_token = uuid.uuid4().hex[:16]
-        self.floor_ids.table_ids._update_identifier()
-
     @api.model_create_multi
     def create(self, vals_list):
         self._prepare_self_order_splash_screen(vals_list, is_new=True)
@@ -235,12 +230,6 @@ class PosConfig(models.Model):
         attachments = attachments.filtered(lambda a: not a.public)
         if attachments:
             attachments.sudo().write({"public": True})
-
-    @api.depends("module_pos_restaurant")
-    def _compute_self_order(self):
-        for record in self:
-            if not record.module_pos_restaurant and record.self_ordering_mode != 'kiosk':
-                record.self_ordering_mode = 'nothing'
 
     def _compute_selection_pay_after(self):
         selection_each_label = _("Each Order")

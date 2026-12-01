@@ -40,10 +40,6 @@ class PosPaymentMethod(models.Model):
         self.ensure_one()
         return self.business_short_code.split('-')[0]
 
-    def _get_till_number(self):
-        self.ensure_one()
-        return self.business_short_code.split('-')[1]
-
     @api.model_create_multi
     def create(self, vals_list):
         """Override create to automatically register URLs for Lipa na M-PESA payment methods"""

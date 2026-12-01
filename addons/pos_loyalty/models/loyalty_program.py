@@ -53,10 +53,6 @@ class LoyaltyProgram(models.Model):
             return 0
         return sum(rule._get_pos_order_points(order, lines) for rule in self.rule_ids)
 
-    def _unrelevant_records(self, config):
-        valid_record = config._get_program_ids()
-        return self.filtered(lambda record: record.id not in valid_record.ids).ids
-
     @api.depends("communication_plan_ids.pos_report_print_id")
     def _compute_pos_report_print_id(self):
         for program in self:

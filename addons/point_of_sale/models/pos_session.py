@@ -319,28 +319,6 @@ class PosSession(models.Model):
     def _delete_session(self):
         self.sudo().unlink()
 
-    def get_pos_ui_product_pricelist_item_by_product(self, product_tmpl_ids, product_ids, config_id):
-        pos_config = self.env['pos.config'].browse(config_id)
-        pricelist_item_fields = self.env['product.pricelist.item']._load_pos_data_fields(pos_config)
-        today = fields.Date.context_today(self)
-        pricelist_item_domain = [
-            '&',
-            ('pricelist_id', 'in', pos_config._get_available_pricelists().ids),
-            *self.env['product.pricelist.item']._check_company_domain(self.company_id),
-            '|',
-            '&', ('product_id', '=', False), ('product_tmpl_id', 'in', product_tmpl_ids),
-            ('product_id', 'in', product_ids),
-            '|', ('date_start', '=', False), ('date_start', '<=', today),
-            '|', ('date_end', '=', False), ('date_end', '>=', today)]
-
-        pricelist_item = self.env['product.pricelist.item'].search(pricelist_item_domain)
-        pricelist = pricelist_item.pricelist_id
-
-        return {
-            'product.pricelist.item': pricelist_item.read(pricelist_item_fields, load=False),
-            'product.pricelist': pricelist._load_pos_data_read(pricelist, pos_config),
-        }
-
     @api.depends('currency_id', 'company_id.currency_id')
     def _compute_is_in_company_currency(self):
         for session in self:
@@ -627,10 +605,6 @@ class PosSession(models.Model):
             'amount_authorized_diff': self.config_id.amount_authorized_diff if self.config_id.set_maximum_difference else None,
         }
 
-    def _amount_converter(self, amount, date, round):
-        # self should be single record as this method is only called in the subfunctions of self._validate_session
-        return self.currency_id._convert(amount, self.company_id.currency_id, self.company_id, date, round=round)
-
     def show_linked_account_move(self):
         self.ensure_one()
         all_related_moves = self._get_session_and_order_account_moves()
@@ -766,16 +740,6 @@ class PosSession(models.Model):
                         date=session.start_at,
                     ),
                 )
-
-    def _check_if_no_draft_orders(self):
-        draft_orders = self.get_session_orders().filtered(lambda order: order.state == 'draft')
-        if draft_orders:
-            raise UserError(_(
-                    'There are still orders in draft state in the session. '
-                    'Pay or cancel the following orders to validate the session:\n%s',
-                    ', '.join(draft_orders.mapped('name')),
-            ))
-        return True
 
     def _get_cash_move_cashier_name(self, cash_move):
         return cash_move.create_uid.name

@@ -373,11 +373,6 @@ class PosSelfOrderController(http.Controller):
         preset = pos_config.env['pos.preset'].browse(preset_id)
         return preset.get_available_slots()
 
-    def _get_order_prices(self, lines):
-        amount_untaxed = sum(lines.mapped('price_subtotal'))
-        amount_total = sum(lines.mapped('price_subtotal_incl'))
-        return amount_total, amount_untaxed
-
     @http.route('/pos-self/autocomplete/address', methods=['POST'], type='jsonrpc', auth='public', website=True)
     def pos_self_order_autocomplete_address(self, access_token, partial_address, **kwargs):
         self._verify_pos_config(access_token)

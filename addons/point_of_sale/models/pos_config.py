@@ -31,12 +31,6 @@ class PosConfig(models.Model):
     def _default_closing_journal(self):
         return self.env['account.journal']._ensure_company_closing_journal()
 
-    def _default_invoice_journal(self):
-        return self.env['account.journal'].search([
-            *self.env['account.journal']._check_company_domain(self.env.company),
-            ('type', '=', 'sale'),
-        ], limit=1)
-
     def _default_payment_methods(self):
         """ Should only default to payment methods that are compatible to this config's company and currency.
         """
