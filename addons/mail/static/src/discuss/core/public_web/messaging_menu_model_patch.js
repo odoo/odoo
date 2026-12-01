@@ -93,7 +93,7 @@ const messagingMenuPatch = {
                         },
                     ],
                     actions:
-                        this.store.env.services.action && this.store.self_user?.share === false
+                        this.store.action && this.store.self_user?.share === false
                             ? [
                                   {
                                       id: "new_channel",
@@ -101,9 +101,7 @@ const messagingMenuPatch = {
                                       icon: "add",
                                       title: _t("New channel"),
                                       onClick: () =>
-                                          this.store.env.services.action.doAction(
-                                              "mail.discuss_channel_action"
-                                          ),
+                                          this.store.action.doAction("mail.discuss_channel_action"),
                                   },
                               ]
                             : [],

@@ -1,7 +1,6 @@
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
-import { useService } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { Record } from "@web/model/relational_model/record";
 
@@ -10,6 +9,7 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class MailComposerTemplateSelector extends Component {
     static template = "mail.MailComposerTemplateSelector";
@@ -17,7 +17,7 @@ export class MailComposerTemplateSelector extends Component {
 
     setup() {
         this.props = useProps({ record: types.instanceOf(Record) });
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.orm = usePlugin(ORM);
         this.dialog = usePlugin(DialogPlugin);
         this.limit = 80;

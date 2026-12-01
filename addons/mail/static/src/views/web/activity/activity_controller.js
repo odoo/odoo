@@ -13,6 +13,7 @@ import { usePager } from "@web/search/pager_hook";
 import { standardViewProps } from "@web/views/standard_view_props";
 import { SelectCreateDialog } from "@web/views/view_dialogs/select_create_dialog";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityController extends Component {
     static components = { Layout, SearchBar, CogMenu };
@@ -29,7 +30,7 @@ export class ActivityController extends Component {
         this.model = proxy(useModel(this.props.Model, this.modelParams));
 
         this.dialog = usePlugin(DialogPlugin);
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);
         usePager(() => {

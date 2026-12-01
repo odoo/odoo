@@ -19,6 +19,7 @@ import { SearchInput } from "@mail/core/common/search_input";
 import { Follower } from "@mail/core/web/follower";
 import { FollowerSubtypeDialog } from "@mail/core/web/follower_subtype_dialog";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 import { useVisible } from "@mail/utils/common/hooks";
 import { LIST_LOADER_EPOCH, LIST_LOADER_STATUS, ListLoader } from "@mail/utils/common/list_loader";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
@@ -73,7 +74,7 @@ export class FollowerList extends Component {
 
     setup() {
         super.setup();
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
         this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({

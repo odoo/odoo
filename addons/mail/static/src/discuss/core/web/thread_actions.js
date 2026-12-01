@@ -16,7 +16,7 @@ registerThreadAction("expand-discuss", {
     icon: "expand_content",
     name: _t("Open in Discuss"),
     onSelected({ channel, store }) {
-        store.env.services.action.doAction(
+        store.action.doAction(
             {
                 type: "ir.actions.client",
                 tag: "mail.action_discuss",
@@ -37,7 +37,7 @@ registerThreadAction("advanced-settings", {
         ["owner", "admin"].includes(channel.self_member_id?.channel_role) &&
         !owner.isDiscussContent,
     onSelected: ({ channel, store }) => {
-        store.env.services.action.doAction({
+        store.action.doAction({
             type: "ir.actions.act_window",
             res_model: "discuss.channel",
             views: [[false, "form"]],
@@ -58,7 +58,7 @@ registerThreadAction("view-recordings", {
             [channel.id],
         ]);
         if (action) {
-            await store.env.services.action.doAction(action);
+            await store.action.doAction(action);
         }
     },
     icon: "movie",

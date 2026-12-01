@@ -9,6 +9,7 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useService } from "@web/core/utils/hooks";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class AvatarCard extends Component {
     static template = "mail.AvatarCard";
@@ -25,7 +26,7 @@ export class AvatarCard extends Component {
             id: t.number(),
             model: t.selection(AvatarCard.allowedModels),
         });
-        this.actionService = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
         this.dialog = usePlugin(DialogPlugin);
         this.store.fetchStoreData("avatar_card", {
@@ -114,7 +115,7 @@ export class AvatarCard extends Component {
         if (!action) {
             return;
         }
-        this.actionService.doAction(action, { newWindow });
+        this.action.doAction(action, { newWindow });
     }
 }
 

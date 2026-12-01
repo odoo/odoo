@@ -1001,7 +1001,7 @@ export class Composer extends Component {
 
     async onClickFullComposer(ev) {
         const { action, options } = await this.onClickFullComposerGetAction();
-        await this.env.services.action.doAction(action, options);
+        await this.store.action.doAction(action, options);
         this.state.isFullComposerOpen = true;
     }
 

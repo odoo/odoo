@@ -5,7 +5,7 @@ import { ActivityMarkAsDone } from "@mail/core/web/activity_markasdone_popover";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, computed, t } from "@odoo/owl";
+import { Component, computed, t, usePlugin } from "@odoo/owl";
 
 import { CopyButton } from "@web/core/copy_button/copy_button";
 import { _t } from "@web/core/l10n/translation";
@@ -13,6 +13,7 @@ import { usePopover } from "@web/core/popover/popover_hook";
 import { useService } from "@web/core/utils/hooks";
 import { FileUploader } from "@web/views/fields/file_handler";
 import { callPhoneNumber, getPhoneHref } from "@web/core/phone/phone_call";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class Activity extends Component {
     static components = { ActivityMailTemplate, CopyButton, FileUploader };
@@ -20,7 +21,7 @@ export class Activity extends Component {
 
     setup() {
         super.setup();
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
         this.props = usePropsPlus({
             activity: propComputed(t.instanceOf(this.store["mail.activity"])),

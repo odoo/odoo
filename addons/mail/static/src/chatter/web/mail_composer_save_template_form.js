@@ -1,13 +1,13 @@
+import { usePlugin } from "@odoo/owl";
 import { formView } from "@web/views/form/form_view";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
-
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class MailComposerSaveTemplateFormController extends formView.Controller {
     /** @override */
     setup() {
         super.setup();
-        this.actionService = useService("action");
+        this.action = usePlugin(ActionPlugin);
     }
 
     /** @override */
@@ -15,7 +15,7 @@ export class MailComposerSaveTemplateFormController extends formView.Controller 
         if (clickParams.special !== "cancel") {
             return await super.afterExecuteActionButton(...arguments);
         }
-        await this.actionService.doActionButton({
+        await this.action.doActionButton({
             type: "object",
             name: "cancel_save_template",
             resId: this.model.root.resId,

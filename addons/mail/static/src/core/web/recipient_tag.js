@@ -3,7 +3,7 @@ import { useHover } from "@mail/utils/common/hooks";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { BadgeTag } from "@web/core/tags_list/badge_tag";
 import { OPEN_DELAY } from "@web/core/tooltip/tooltip_plugin";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useBus } from "@web/core/utils/hooks";
 import { RecipientsInputTagsListPopover } from "./recipients_input_tags_list_popover";
 import { RecipientsPopover } from "./recipients_popover";
 
@@ -15,8 +15,10 @@ import {
     onWillUnmount,
     signal,
     types,
+    usePlugin,
     useProps,
 } from "@odoo/owl";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class RecipientTag extends Component {
     static template = "mail.RecipientTag";
@@ -36,7 +38,7 @@ export class RecipientTag extends Component {
             updateRecipient: types.function([types.string(), types.number()]),
         });
         this.ref = signal.ref();
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
 
         const recipientPopoverRef = signal.ref();
         this.recipientPopover = usePopover(RecipientsPopover, {

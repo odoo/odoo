@@ -267,7 +267,7 @@ export class DiscussCommandPalette {
                 name: _t("View hidden conversations"),
                 props: { action: {} },
                 action: () => {
-                    this.store.env.services.action.doAction("mail.discuss_my_conversations_action");
+                    this.store.action.doAction("mail.discuss_my_conversations_action");
                 },
             };
         }
