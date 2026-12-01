@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import timedelta
+from datetime import date, datetime, timedelta
+
+from freezegun import freeze_time
 
 from odoo import Command, fields
 from odoo.tests.common import new_test_user, tagged, TransactionCase
@@ -149,3 +151,29 @@ class TestResPartner(TransactionCase):
 
         create_event(is_draft=True)
         self.assertFalse(partner.is_in_meeting, "unconfirmed draft meeting should not mark partner as in a meeting")
+
+    def test_is_in_meeting_allday_attendee_tz(self):
+        tokyo, los_angeles = partners = self.env["res.partner"].create(
+            [
+                {"name": "Tokyo", "tz": "Asia/Tokyo"},
+                {"name": "Los Angeles", "tz": "America/Los_Angeles"},
+            ]
+        )
+        event = self.env["calendar.event"].create(
+            {
+                "name": "Offsite",
+                "allday": True,
+                "show_as": "busy",
+                "start_date": date(2026, 12, 3),
+                "stop_date": date(2026, 12, 3),
+                "partner_ids": [Command.set(partners.ids)],
+            }
+        )
+        event.attendee_ids.state = "accepted"
+        for now, in_meeting in (
+            (datetime(2026, 12, 2, 15), tokyo),  # Dec 3, 00:00 in Tokyo; Dec 2, 07:00 in LA
+            (datetime(2026, 12, 3, 16), los_angeles),  # Dec 4, 01:00 in Tokyo; Dec 3, 08:00 in LA
+        ):
+            with self.subTest(now=now), freeze_time(now):
+                partners.invalidate_recordset(["is_in_meeting"])
+                self.assertEqual(partners.filtered("is_in_meeting"), in_meeting)

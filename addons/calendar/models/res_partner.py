@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from odoo import _, api, fields, models
 from odoo.fields import Domain
@@ -33,6 +33,10 @@ class ResPartner(models.Model):
         'meeting_ids.start',
         'meeting_ids.stop',
         'meeting_ids.res_model',
+        'meeting_ids.allday',
+        'meeting_ids.start_date',
+        'meeting_ids.stop_date',
+        'tz',
     )
     def _compute_is_in_meeting(self):
         now = fields.Datetime.now()
@@ -40,12 +44,8 @@ class ResPartner(models.Model):
         attendees = (
             self.env["calendar.attendee"]
             .sudo()
-            .search(
-                self._get_busy_attendee_domain()
-                & Domain("partner_id", "in", self.ids)
-                & Domain("event_id.start", "<=", now)
-                & Domain("event_id.stop", ">=", now)
-            )
+            .search(self._get_busy_attendee_domain_between(now, now) & Domain("partner_id", "in", self.ids))
+            .filtered(lambda attendee: attendee._is_busy_at(now))
         )
         partner_ids_in_meeting = set(attendees.partner_id.ids)
         for partner in self:
@@ -62,6 +62,25 @@ class ResPartner(models.Model):
                 ("event_id.active", "=", True),
                 ("event_id.res_model", "!=", "hr.leave"),
             ]
+        )
+
+    @api.model
+    def _get_busy_attendee_domain_between(self, since, until):
+        """Busy attendees whose meeting may overlap [since, until]. All-day events cover
+        the attendee's local days: their dates are widened by a day to match every
+        timezone, check them with calendar.attendee._is_busy_at."""
+        day = timedelta(days=1)
+        return self._get_busy_attendee_domain() & (
+            (
+                Domain("event_id.allday", "=", False)
+                & Domain("event_id.start", "<=", until)
+                & Domain("event_id.stop", ">=", since)
+            )
+            | (
+                Domain("event_id.allday", "=", True)
+                & Domain("event_id.start_date", "<=", until.date() + day)
+                & Domain("event_id.stop_date", ">=", since.date() - day)
+            )
         )
 
     @api.depends('meeting_count', 'meeting_ids', 'meeting_ids.start')
