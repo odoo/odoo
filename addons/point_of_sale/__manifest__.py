@@ -108,7 +108,7 @@
             ('remove', 'point_of_sale/static/src/backend/pos_onboarding_scenarios/*.dark.css'),
             'point_of_sale/static/src/backend/lna_checklist/*',
             'point_of_sale/static/src/backend/pos_payment_provider_cards/*',
-            'point_of_sale/static/src/app/hooks/hooks.js',
+            'point_of_sale/static/src/app/hooks/use_tracked_async.js',
             'point_of_sale/static/src/app/hooks/use_async_locked_method.js',
             'point_of_sale/static/src/backend/many2many_placeholder_list_view/*',
             'point_of_sale/static/src/backend/views/**/*',

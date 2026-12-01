@@ -3,7 +3,7 @@ import { Component, proxy, useProps, t, usePlugin } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { useService } from "@web/core/utils/hooks";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { isValidEmail, isValidPhone } from "@point_of_sale/utils";
 import { PosOrder } from "@point_of_sale/app/models/pos_order";

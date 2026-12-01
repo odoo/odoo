@@ -6,7 +6,7 @@ import { _t } from "@web/core/l10n/translation";
 import { Dialog } from "@web/core/dialog/dialog";
 import { ConnectionLostError } from "@web/core/network/rpc";
 import { CashInput } from "@point_of_sale/app/components/inputs/input/cash_input/cash_input";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 class CustomDialog extends Dialog {

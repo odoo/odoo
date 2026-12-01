@@ -1,6 +1,6 @@
 // Part of Odoo. See LICENSE file for full copyright and licensing details.
 import { patch } from "@web/core/utils/patch";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 import { useService } from "@web/core/utils/hooks";
 import { PrintPopup } from "@point_of_sale/app/components/popups/print_popup/print_popup";
 import { _t } from "@web/core/l10n/translation";
