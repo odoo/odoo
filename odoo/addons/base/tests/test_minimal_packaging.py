@@ -9,7 +9,7 @@ class PackagingTestException(Exception):
     pass
 
 
-@tagged('-standard', '-at_install', 'postinstall', 'packaging')
+@tagged('-standard', '-at_install', 'post_install', 'packaging')
 class Packaging(TransactionCase):
 
     def test_minimal_after_packaging(self):
