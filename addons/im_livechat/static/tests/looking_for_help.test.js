@@ -234,6 +234,55 @@ test("Own chats load when chats looking for help fill the first page", async () 
     `);
 });
 
+test("Live chat taken by another operator is listed in my chats until no longer displayed", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: pyEnv["res.groups"]
+            .search_read([["id", "=", serverState.groupLivechatId]])
+            .map(({ id }) => id),
+    });
+    const [takenGuestId, waitingGuestId, ownGuestId] = pyEnv["mail.guest"].create([
+        { name: "Visitor Taken" },
+        { name: "Visitor Waiting" },
+        { name: "Visitor Own" },
+    ]);
+    const [takenChannelId, waitingChannelId] = pyEnv["discuss.channel"].create([
+        { channel_member_ids: [], channel_type: "livechat", livechat_status: "need_help" },
+        { channel_member_ids: [], channel_type: "livechat", livechat_status: "need_help" },
+    ]);
+    const ownChannelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+        ],
+        channel_type: "livechat",
+        livechat_status: "in_progress",
+    });
+    pyEnv["discuss.channel.member"].create([
+        { channel_id: takenChannelId, guest_id: takenGuestId, livechat_member_type: "visitor" },
+        { channel_id: waitingChannelId, guest_id: waitingGuestId, livechat_member_type: "visitor" },
+        { channel_id: ownChannelId, guest_id: ownGuestId, livechat_member_type: "visitor" },
+    ]);
+    await start();
+    await openDiscuss(takenChannelId);
+    await contains(".o-mail-NotificationItem.o-active:has(:text('Visitor Taken'))");
+    await waitForChannels(["im_livechat.looking_for_help", `discuss.channel_${takenChannelId}`]);
+    await rpc("/im_livechat/session/update_status", {
+        channel_id: takenChannelId,
+        livechat_status: "in_progress",
+    });
+    await contains(".o-livechat-LivechatStatusSelection .o-inProgress.active");
+    await waitFor(`
+        .o-mail-MessagingMenu-sectionTitle:contains('Looking for help')
+        + .o-mail-MessagingMenuItem:has(:text('Visitor Waiting'))
+        + .o-mail-MessagingMenu-sectionTitle:text('My chats')
+        + .o-mail-MessagingMenuItem:has(.o-mail-NotificationItem.o-active:has(:text('Visitor Taken')))
+        + .o-mail-MessagingMenuItem:has(:text('Visitor Own'))
+    `);
+    await click(".o-mail-NotificationItem:has(:text('Visitor Own'))");
+    await contains(".o-mail-NotificationItem.o-active:has(:text('Visitor Own'))");
+    await contains(".o-mail-NotificationItem:has(:text('Visitor Taken'))", { count: 0 });
+});
+
 test("Show join button when help is required and self is not a member", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write([serverState.userId], {
