@@ -700,7 +700,12 @@ export class ProductPage extends Interaction {
             variantParent.dataset.name = combination.display_name;
         }
 
-        this._updatePrice(parent, '.o_product_price_unit', combination.base_unit_price, precision);
+        this._updatePrice(
+            parent,
+            '.o_product_price_unit',
+            (isCombinationPossible && combination.base_unit_price) || undefined,
+            precision,
+        );
         for (const unit of parent.querySelectorAll('.oe_custom_base_unit')) {
             unit.textContent = combination.base_unit_name;
         }

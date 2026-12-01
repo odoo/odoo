@@ -347,7 +347,8 @@ class Cart(PaymentPortal):
         :params dict kwargs: additional parameters given to _cart_update_line_quantity calls.
         """
         if order_sudo := request.cart:
-            order_sudo._check_not_partially_paid()  # Prevent modifying the cart if it's partially paid
+            # Prevent modifying the cart if it's partially paid
+            order_sudo._check_not_partially_paid()
         quantity = int(quantity)  # Do not allow float values in ecommerce by default
 
         # This method must be only called from the cart page BUT in some advanced logic
@@ -460,7 +461,7 @@ class Cart(PaymentPortal):
                     and self.env.website._prevent_product_sale(
                         line_sudo.product_id,
                         self.env.website.currency_id.is_zero(
-                            self.env.website.pricelist_id._get_product_price(
+                            request.pricelist._get_product_price(
                                 line_sudo.product_id,
                                 quantity=line_sudo.product_uom_qty,
                                 uom=line_sudo.product_uom_id,

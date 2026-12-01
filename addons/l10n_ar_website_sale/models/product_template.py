@@ -41,6 +41,7 @@ class ProductTemplate(models.Model):
         )
         if (
             website
+            and not combination_info['hide_price']
             and website.company_id.country_code == 'AR'
             and website.l10n_ar_website_sale_show_both_prices
             and website.tax_display == 'tax_included'

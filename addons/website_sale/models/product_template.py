@@ -1178,10 +1178,12 @@ class ProductTemplate(models.Model):
         ):
             # TODO VCR comparison price only depends on the product template, but is shown/hidden
             # depending on product price, should be removed from combination info in the future
-            compare_list_price = product_or_template.currency_id._convert(
-                product_or_template.compare_list_price, currency, round=False
+            compare_list_price = product_or_template.uom_id._compute_price(
+                product_or_template.compare_list_price, uom
             )
-            compare_list_price = product_or_template.uom_id._compute_price(compare_list_price, uom)
+            compare_list_price = product_or_template.currency_id._convert(
+                compare_list_price, currency
+            )
             if currency.compare_amounts(compare_list_price, price_info["price"]) == 1:
                 price_info["list_price"] = price_info["compare_list_price"] = compare_list_price
                 # We do not apply taxes on the compare_list_price value because it's meant to be

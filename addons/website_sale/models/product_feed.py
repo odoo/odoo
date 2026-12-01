@@ -297,7 +297,7 @@ class ProductFeed(models.Model):
         if price_info.get("list_price"):
             gmc_price_info["sale_price"] = format_price(price_info["price"])
             pricelist_rule = price_info["pricelist_rule"]
-            start_date = pricelist_rule.date_start or fields.Datetime.now()
+            start_date = pricelist_rule.date_start or pricelist_rule.create_date
             end_date = pricelist_rule.date_end
             if end_date:
                 gmc_price_info["sale_price_effective_date"] = (
