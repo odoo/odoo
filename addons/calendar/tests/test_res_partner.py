@@ -1,7 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime, timedelta
+
+from odoo.exceptions import AccessError
 from odoo.tests.common import new_test_user, tagged, TransactionCase
 from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tools.discuss import Store
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -117,3 +121,26 @@ class TestResPartner(TransactionCase):
         self.env.invalidate_all()
         c1_partner_seen_from_c2 = company1_user.partner_id.with_user(allcompany_user).with_company(company2)
         self.assertEqual(c1_partner_seen_from_c2.meeting_count, 1, "Should compute meeting count without access error as partner is accessible in all companies")
+
+    def test_portal_user_only_gets_own_is_in_meeting(self):
+        portal_user, colleague = (
+            mail_new_test_user(self.env, login=login, groups="base.group_portal") for login in ("portal", "colleague")
+        )
+        partners = (portal_user | colleague).partner_id
+        partners.parent_id = self.env["res.partner"].create({"name": "Customer", "is_company": True})
+        now = datetime.now()
+        event = self.env["calendar.event"].create(
+            {
+                "name": "Ongoing",
+                "start": now - timedelta(hours=1),
+                "stop": now + timedelta(hours=1),
+                "partner_ids": partners.ids,
+            }
+        )
+        event.attendee_ids.state = "accepted"
+        self.env.invalidate_all()
+        self.assertTrue(colleague.partner_id.is_in_meeting)
+        with self.assertRaises(AccessError):
+            colleague.partner_id.with_user(portal_user).read(["is_in_meeting"])
+        data = Store().add(portal_user.with_user(portal_user), "_store_init_fields").as_dict()
+        self.assertEqual([values["is_in_meeting"] for values in data["res.users"]], [True])

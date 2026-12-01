@@ -17,6 +17,7 @@ test("on leave & online", async () => {
     const userId = pyEnv["res.users"].create({ partner_id: partnerId, im_status: "online" });
     pyEnv["hr.employee"].create({
         leave_date_to: DateTime.now().plus({ days: 3 }).toISODate(),
+        is_absent: true,
         user_id: userId,
     });
     const channelId = pyEnv["discuss.channel"].create({
@@ -40,6 +41,7 @@ test("on leave & away", async () => {
     const userId = pyEnv["res.users"].create({ partner_id: partnerId, im_status: "away" });
     pyEnv["hr.employee"].create({
         leave_date_to: DateTime.now().plus({ days: 3 }).toISODate(),
+        is_absent: true,
         user_id: userId,
     });
     const channelId = pyEnv["discuss.channel"].create({
@@ -63,6 +65,7 @@ test("on leave & offline", async () => {
     const userId = pyEnv["res.users"].create({ partner_id: partnerId, im_status: "offline" });
     pyEnv["hr.employee"].create({
         leave_date_to: DateTime.now().plus({ days: 3 }).toISODate(),
+        is_absent: true,
         user_id: userId,
     });
     const channelId = pyEnv["discuss.channel"].create({
@@ -77,4 +80,31 @@ test("on leave & offline", async () => {
     await waitFor(
         ".o-mail-DiscussContent-header .o-mail-ImStatus[data-icon='travel'][title^='User is on leave ·']:count(1)"
     );
+});
+
+test("each status flag received live takes precedence over the lower ones", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const userId = pyEnv["res.users"].create({ partner_id: partnerId, im_status: "online" });
+    const employeeId = pyEnv["hr.employee"].create({ user_id: userId, work_location_type: "home" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-DiscussContent-header .o-mail-ImStatus[data-icon='home']");
+    const [partner] = pyEnv["res.partner"].read(serverState.partnerId);
+    for (const [model, values, icon] of [
+        ["hr.employee", { id: employeeId, is_off_hours: true }, "dark_mode"],
+        ["res.users", { id: userId, is_in_meeting: true }, "calendar_today"],
+        ["res.users", { id: userId, is_in_call: true }, "videocam"],
+        ["hr.employee", { id: employeeId, is_on_public_holiday: true }, "travel"],
+    ]) {
+        pyEnv["bus.bus"]._sendone(partner, "mail.record/insert", { [model]: [values] });
+        await waitFor(`.o-mail-DiscussContent-header .o-mail-ImStatus[data-icon='${icon}']`);
+    }
 });

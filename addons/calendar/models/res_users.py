@@ -4,6 +4,7 @@ import datetime
 from zoneinfo import ZoneInfo
 
 from odoo import api, Command, fields, models, modules, _
+from odoo.addons.mail.tools.discuss import Store
 from odoo.fields import Domain
 
 
@@ -202,3 +203,9 @@ class ResUsers(models.Model):
         :return: boolean indicating if any synchronization is active.
         """
         return False
+
+    def _store_im_status_fields(self, res: Store.FieldList):
+        super()._store_im_status_fields(res)
+        # sudo: res.partner - portal users can read their own flag, which is restricted to group_user
+        res.attr("is_in_meeting", lambda u: u.partner_id.sudo().is_in_meeting, version=False)
+
