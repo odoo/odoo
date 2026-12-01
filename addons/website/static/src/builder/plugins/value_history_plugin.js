@@ -2,7 +2,7 @@ import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 
 /**
- * @typedef { Object } ValueHistoryHistoryData
+ * @typedef { Object } ValueHistoryHistoryChanges
  * @property {{
  *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
  *     before: string,
@@ -16,7 +16,7 @@ export class ValueHistoryPlugin extends Plugin {
     static shared = shared(["setValue"]);
 
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             form_value: {
                 apply: ({ nodeId, after }) => {
                     this.dependencies.domReferenceMap.getNodeById(nodeId).value = after;

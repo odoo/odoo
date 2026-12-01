@@ -4,7 +4,7 @@ import { rgbaToHex } from "@web/core/utils/colors";
 import { BuilderAction } from "@html_builder/core/builder_action";
 
 /**
- * @typedef { Object } WebsitePageConfigOptionHistoryData
+ * @typedef { Object } WebsitePageConfigOptionHistoryChanges
  * @property {{
  *     target: "header" | "breadcrumb",
  *     before: "regular" | "overTheContent" | "hidden",
@@ -25,7 +25,7 @@ export class WebsitePageConfigOptionPlugin extends Plugin {
     ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             page_visibility: {
                 apply: ({ target, after }) => this.applyHistoryVisibility(target, after),
                 revert: ({ target, before }) => this.applyHistoryVisibility(target, before),

@@ -315,7 +315,7 @@ test("should protect disconnected nodes", async () => {
     div.remove();
     editor.shared.history.commit();
     const lastCommit = editor.shared.history.getCommits().at(-1);
-    const mutations = lastCommit.data.mutations.flat();
+    const mutations = lastCommit.changes.mutations.flat();
     expect(mutations.length).toBe(1);
     expect(mutations[0].type).toBe(EDITOR_MUTATION_TYPES.REMOVE);
     expect(
@@ -333,7 +333,7 @@ test("should not crash when changing attributes and removing a protecting anchor
     div.remove();
     editor.shared.history.commit();
     const lastCommit = editor.shared.history.getCommits().at(-1);
-    const mutations = lastCommit.data.mutations.flat();
+    const mutations = lastCommit.changes.mutations.flat();
     expect(mutations.length).toBe(2);
     expect(mutations[0].type).toBe(EDITOR_MUTATION_TYPES.ATTRIBUTES);
     expect(mutations[1].type).toBe(EDITOR_MUTATION_TYPES.REMOVE);
@@ -493,7 +493,7 @@ test("moving a protected node at an unprotected location, only remove should be 
     const historyCommits = editor.shared.history.getCommits();
     expect(historyCommits.length).toBe(2);
     const lastCommit = historyCommits.at(-1);
-    const mutations = lastCommit.data.mutations.flat();
+    const mutations = lastCommit.changes.mutations.flat();
     expect(mutations.length).toBe(1);
     expect(mutations[0].type).toBe(EDITOR_MUTATION_TYPES.ADD);
     const domReferenceMapPlugin = plugins.get("domReferenceMap");
@@ -534,7 +534,7 @@ test("moving an unprotected node at a protected location, only add should be ign
     const historyCommits = editor.shared.history.getCommits();
     expect(historyCommits.length).toBe(2);
     const lastCommit = historyCommits.at(-1);
-    const mutations = lastCommit.data.mutations.flat();
+    const mutations = lastCommit.changes.mutations.flat();
     expect(mutations.length).toBe(1);
     expect(mutations[0].type).toBe(EDITOR_MUTATION_TYPES.REMOVE);
     const domReferenceMapPlugin = plugins.get("domReferenceMap");

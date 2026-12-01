@@ -1,4 +1,4 @@
-import { CustomizeMailingHistoryData, CustomizeMailingPlugin } from "../builder/plugins/customize_mailing_plugin";
+import { CustomizeMailingHistoryChanges, CustomizeMailingPlugin } from "../builder/plugins/customize_mailing_plugin";
 import { RecordSnapshotPlugin } from "../builder/plugins/record_snapshot_option_plugin";
 import { SnippetVisibilityPlugin } from "../builder/plugins/snippet_visibility_option_plugin";
 import { MassMailingSocialMediaOptionPlugin } from "../builder/plugins/social_media_option_plugin";
@@ -15,5 +15,5 @@ declare module "plugins" {
         viewInBrowserOptionPlugin: SharedOf<typeof ViewInBrowserOptionPlugin>;
     }
 
-    interface HistoryDataProperties extends CustomizeMailingHistoryData {}
+    interface HistoryChangesProperties extends CustomizeMailingHistoryChanges {}
 }

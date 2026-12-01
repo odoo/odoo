@@ -115,7 +115,7 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
  */
 
 /**
- * @typedef { Object } DomObserverHistoryData
+ * @typedef { Object } DomObserverHistoryChanges
  * @property { SerializedMutation[] } mutations
  */
 
@@ -135,7 +135,7 @@ export class DomObserverPlugin extends Plugin {
         // rather than a copy of them (see `replayMutations`), so that redoing
         // restores the content as it was right before the undo, including
         // collaborators' changes.
-        history_data_properties: withSequence(0, {
+        history_changes_properties: withSequence(0, {
             mutations: {
                 apply: (mutations) =>
                     this.replayMutations((ensureNewMutations) =>
@@ -174,7 +174,7 @@ export class DomObserverPlugin extends Plugin {
         ],
         on_will_reset_history_handlers: this.reset.bind(this),
         on_committed_to_history_handlers: (commit) => {
-            this.triggerContentUpdated(commit.data.mutations?.flat() ?? []);
+            this.triggerContentUpdated(commit.changes.mutations?.flat() ?? []);
         },
         on_will_normalize_handlers: () => {
             this.flush();
@@ -200,7 +200,7 @@ export class DomObserverPlugin extends Plugin {
         },
         on_remote_history_commit_applied_handlers: (newCommit) => {
             const root =
-                this.getMutationsCommonAncestor(newCommit.data.mutations?.flat() || []) ||
+                this.getMutationsCommonAncestor(newCommit.changes.mutations?.flat() || []) ||
                 this.editable;
             this.dependencies.dom.normalize(root);
         },

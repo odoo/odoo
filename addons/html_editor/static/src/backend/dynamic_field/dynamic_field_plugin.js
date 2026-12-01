@@ -11,7 +11,7 @@ const QWEB_T_OUT = ["t-field", "t-out", "t-esc"];
 const DUMMY_CONTENT_ATTRS = ["data-oe-demo", "data-oe-expression-readable"];
 
 /**
- * @typedef { Object } DynamicFieldHistoryData
+ * @typedef { Object } DynamicFieldHistoryChanges
  * @property {{
  *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
  *     previousText: string,
@@ -31,7 +31,7 @@ export class DynamicFieldPlugin extends Plugin {
 
     /** @type {import("plugins").EditorResources} */
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             dynamic_field_label: {
                 apply: ({ nodeId }) =>
                     this.applyEditedField(this.dependencies.domReferenceMap.getNodeById(nodeId)),

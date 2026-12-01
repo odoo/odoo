@@ -34,7 +34,7 @@ export const NO_IMAGE_SELECTION = Symbol.for("NoImageSelection");
  * @property { string[] } enable
  * @property { string[] } disable
  *
- * @typedef { Object } CustomizeWebsiteHistoryData
+ * @typedef { Object } CustomizeWebsiteHistoryChanges
  * @property {{
  *     actionId: string,
  *     params: import("@html_builder/core/builder_action").ActionParams,
@@ -85,7 +85,7 @@ export class CustomizeWebsitePlugin extends Plugin {
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             website_custom_value: {
                 apply: (data) => this.replayCustomValue(data, data.after),
                 revert: (data) => this.replayCustomValue(data, data.before),

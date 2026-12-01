@@ -3,7 +3,7 @@ import { Cache } from "@web/core/utils/cache";
 import { ModelEdit } from "./cached_model_utils";
 
 /**
- * @typedef { Object } CachedModelHistoryData
+ * @typedef { Object } CachedModelHistoryChanges
  * @property {{
  *     model: string,
  *     recordId: number,
@@ -19,7 +19,7 @@ export class CachedModelPlugin extends Plugin {
     static dependencies = ["history"];
     /** @type {import("plugins").BuilderResources} */
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             cached_model: {
                 apply: ({ model, recordId, field, after }) =>
                     this.useModelEdit({ model, recordId }).set(field, after),
