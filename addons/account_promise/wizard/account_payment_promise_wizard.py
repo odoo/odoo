@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import api, Command, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.float_utils import float_compare
 
@@ -77,7 +77,7 @@ class AccountPaymentPromiseWizard(models.TransientModel):
                     ("payment_state", "in", ["not_paid", "partial"]),
                 ],
             )
-            res["invoice_ids"] = [(6, 0, invoices.ids)]
+            res["invoice_ids"] = [Command.set(invoices.ids)]
 
         return res
 
@@ -87,7 +87,7 @@ class AccountPaymentPromiseWizard(models.TransientModel):
         existing_promise = self.env["account.payment.promise"].search_count(
             [
                 ("invoice_ids", "in", self.invoice_ids.ids),
-                ("state", "not in", ("broken", "cancelled", "partially_kept")),
+                ("state", "in", ("open")),
             ],
         )
         if existing_promise:
@@ -101,7 +101,7 @@ class AccountPaymentPromiseWizard(models.TransientModel):
                 {
                     "partner_id": self.invoice_ids[:1].partner_id.id,
                     "collector_id": self.env.user.id,
-                    "invoice_ids": [fields.Command.set(self.invoice_ids.ids)],
+                    "invoice_ids": [Command.set(self.invoice_ids.ids)],
                     "amount": self.amount,
                     "date_promised": self.date_promised,
                     "promise_method": self.promise_method,

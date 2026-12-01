@@ -6,15 +6,15 @@
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
-                <button name="%(action_account_payment_promise_wizard_customer)d" type="action" string="Promises" class="oe_stat_button" />
+                <button name="%(action_account_payment_promise_wizard_customer)d" type="action" string="Create Promise" class="oe_stat_button" groups="account_promise.group_account_promise_user"/>
             </xpath>
 
             <xpath expr="//page[@name='internal_notes']" position="after">
-                <page name="Promise Stats">
+                <page name="Promise Stats" string="Promise Stats" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant">
                     <group>
                         <field name="promise_reliability" widget="percentage"/>
-                        <field name="promise_count" />
-                        <field name="last_broken_date_of_promise" />
+                        <field name="promise_count"/>
+                        <field name="last_broken_date_of_promise"/>
                     </group>
                 </page>
             </xpath>

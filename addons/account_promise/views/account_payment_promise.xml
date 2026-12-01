@@ -35,20 +35,14 @@
         <field name="arch" type="xml">
             <list string="Customer Reliability">
                 <field name="name"/>
-                <field name="promise_count"/>
-                <field name="promise_reliability"/>
-                <field name="last_broken_date_of_promise"/>
+                <field name="promise_count" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant"/>
+                <field name="promise_reliability" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant"/>
+                <field name="last_broken_date_of_promise" groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant"/>
             </list>
         </field>
     </record>
 
     <!-- promise list + form -->
-    <record id="account_payment_promise_action" model="ir.actions.act_window">
-        <field name="name">Customer Promises</field>
-        <field name="res_model">account.payment.promise</field>
-        <field name="view_mode">list,form</field>
-    </record>
-
     <record id="view_account_payment_promise_list" model="ir.ui.view">
         <field name="name">account.payment.promise.list</field>
         <field name="model">account.payment.promise</field>

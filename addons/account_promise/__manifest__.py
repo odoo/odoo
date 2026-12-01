@@ -7,7 +7,9 @@
     "version": "19.0.1.0.0",
     "depends": ["account"],
     "data": [
+        "security/account_promise_security.xml",
         "security/ir.model.access.csv",
+        "security/account_promise_rules.xml",
         "data/ir_cron.xml",
         "wizard/account_payment_promise_wizard.xml",
         "views/account_payment_promise.xml",
