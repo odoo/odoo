@@ -97,7 +97,7 @@ export function makeOwlPluginManager(providedPlugins, owlPluginsConfig) {
 
     container = scopeDependencyContainer(scope, container);
 
-    return { getPlugin, scope, container };
+    return { getPlugin, scope, container, model: owlPluginsConfig.model };
 }
 
 function createGetPluginFunctionFromScope(scope) {
