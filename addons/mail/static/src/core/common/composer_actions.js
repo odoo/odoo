@@ -88,9 +88,12 @@ registerComposerAction("add-emoji", {
     panel: {
         component: EmojiPicker,
         name: _t("Emoji"),
-        props: ({ action, addEmoji }) => ({
+        props: ({ action, addEmoji, composer }) => ({
             onSelect: (emoji) => addEmoji(emoji),
-            onClose: () => action.closePanel(),
+            onClose: () => {
+                composer.autofocus++;
+                action.closePanel();
+            },
             storeScroll: action.emojiStoreScroll,
         }),
     },
