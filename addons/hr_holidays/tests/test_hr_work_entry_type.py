@@ -357,6 +357,28 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
                 days, hours = leave._get_durations()[leave.id]
                 self.assertEqual((days, hours), (2, 16), "Two working days of 8 hours, the weekend excluded")
 
+    def test_belgian_absences_without_allocation(self):
+        """The Belgian absences that are no entitlement (justified or unjustified absence, absence during the notice,
+        time credit, hours not worked but paid, breast-feeding breaks) are requested without any allocation."""
+        xmlids = (
+            'l10n_be_work_entry_type_justified_reason_unpaid',  # 154.00
+            'l10n_be_work_entry_type_unjustified_reason',  # 155.00
+            'l10n_be_work_entry_type_solicitation_time_off',  # 022.00
+            'l10n_be_work_entry_type_credit_time',  # 147.00
+            'l10n_be_work_entry_type_justified_reason_paid',  # 020.20
+            'l10n_be_work_entry_type_breast_feeding',  # 146.00
+        )
+        # one weekday each, from Monday 3 June 2024
+        for day, xmlid in zip((3, 4, 5, 6, 7, 10), xmlids, strict=True):
+            with self.subTest(xmlid=xmlid):
+                leave = self.env['hr.leave'].create({
+                    'employee_id': self.employee_hruser_id,
+                    'work_entry_type_id': self.env.ref(f'hr_work_entry.{xmlid}').id,
+                    'request_date_from': date(2024, 6, day),
+                    'request_date_to': date(2024, 6, day),
+                })
+                self.assertTrue(leave.number_of_hours)
+
     def test_change_count_days_as(self):
         """Changing count_days_as after leave is validated should raise ValidationError"""
         work_entry_type = self.env['hr.work.entry.type'].create({
