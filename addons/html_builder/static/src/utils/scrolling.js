@@ -89,9 +89,9 @@ export function scrollTo(el, options = {}) {
         throw new Error("The scrollTo function was called without any given element");
     }
     if (typeof el === "string") {
-        el = document.querySelector(el);
+        el = document.querySelector(el) || (["#top", "#bottom"].includes(el) ? el : null);
     }
-    const isTopOrBottomHidden = el === "top" || el === "bottom";
+    const isTopOrBottomHidden = el === "#top" || el === "#bottom";
     const scrollable = isTopOrBottomHidden
         ? document.scrollingElement
         : options.scrollable || closestScrollable(el.parentElement);
