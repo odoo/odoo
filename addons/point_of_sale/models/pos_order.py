@@ -405,9 +405,6 @@ class PosOrder(models.Model):
     prep_order_ids = fields.One2many('pos.prep.order', 'pos_order_id', string='Preparation orders')
     _unique_uuid = models.Constraint('unique (uuid)', 'An order with this uuid already exists')
 
-    def ask_for_ticket_printing(self):
-        self.config_id._notify("TICKET_PRINTING_REQUESTED", self.ids)
-
     def is_refund_or_negative(self):
         return self.is_refund or self.amount_total < 0
 
@@ -864,24 +861,6 @@ class PosOrder(models.Model):
 
         return True
 
-    def _prepare_product_aml_dict(self, base_line_vals, update_base_line_vals, rate, sign):
-        amount_currency = update_base_line_vals['amount_currency']
-        balance = self.company_id.currency_id.round(amount_currency * rate)
-        order_line = base_line_vals['record']
-        return {
-            'name': order_line.full_product_name,
-            'product_id': order_line.product_id.id,
-            'quantity': order_line.qty * sign,
-            'account_id': base_line_vals['account_id'].id,
-            'partner_id': base_line_vals['partner_id'].id,
-            'currency_id': base_line_vals['currency_id'].id,
-            'tax_ids': [(6, 0, base_line_vals['tax_ids'].ids)],
-            'tax_tag_ids': update_base_line_vals['tax_tag_ids'],
-            'amount_currency': amount_currency,
-            'balance': balance,
-            'no_followup': False,
-        }
-
     @api.model
     def get_example_order_data(self):
         last_order = self.env['pos.order'].search([], order='id desc', limit=1)
@@ -923,18 +902,6 @@ class PosOrder(models.Model):
 
     def _get_invoice_post_context(self):
         return {"skip_invoice_sync": True}
-
-    def _get_payments(self):
-        return self.payment_ids.sudo().with_company(self.company_id)
-
-    def _reconcile_invoice_payments(self, invoice, payment_moves):
-        # Gather the lines with the same rights that reconcile them: a salesperson cannot read the payment moves.
-        invoice = invoice.sudo()
-        payment_moves = payment_moves.sudo()
-        receivable_account = self.env["res.partner"]._find_accounting_partner(invoice.partner_id).with_company(self.company_id).property_account_receivable_id
-        payment_receivable_lines = payment_moves.pos_payment_ids._get_receivable_lines_for_invoice_reconciliation(receivable_account)
-        invoice_receivable_lines = invoice.line_ids.filtered(lambda line: line.account_id == receivable_account and not line.reconciled)
-        (payment_receivable_lines | invoice_receivable_lines).with_company(invoice.company_id).reconcile()
 
     def _post_cancel_message(self, author_id=None):
         author_id = author_id or self.env.user.partner_id.id
