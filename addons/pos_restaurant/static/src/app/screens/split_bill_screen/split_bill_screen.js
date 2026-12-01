@@ -3,7 +3,7 @@ import { OrderDisplay } from "@point_of_sale/app/components/order_display/order_
 import { Orderline } from "@point_of_sale/app/components/orderline/orderline";
 import { PriceFormatter } from "@point_of_sale/app/components/price_formatter/price_formatter";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
-import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
+import { useRouterParamsChecker } from "@point_of_sale/app/hooks/use_router_params_checker";
 import { _t } from "@web/core/l10n/translation";
 import { localeCompare } from "@web/core/l10n/utils";
 import { registry } from "@web/core/registry";

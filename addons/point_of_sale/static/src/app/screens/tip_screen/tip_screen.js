@@ -5,7 +5,7 @@ import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onMounted, useProps, t } from "@odoo/owl";
 import { ask } from "@point_of_sale/app/utils/make_awaitable_dialog";
-import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
+import { useRouterParamsChecker } from "@point_of_sale/app/hooks/use_router_params_checker";
 import { PriceFormatter } from "@point_of_sale/app/components/price_formatter/price_formatter";
 
 export class TipScreen extends Component {
