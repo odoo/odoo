@@ -85,7 +85,7 @@
         <div class="o-mail-Thread-error">
             <t t-out="this.errorStateText"/>
         </div>
-        <span t-if="this.props.thread.hasLoadingFailedError" class="o-xsmaller text-muted" t-out="window.String(this.props.thread.hasLoadingFailedError)"/>
+        <span t-if="this.props.thread.hasLoadingFailed" class="o-xsmaller text-muted" t-out="this.props.thread.loadingFailedError"/>
         <button class="btn btn-link" t-on-click="this.onClickRetry">
             <i class="oi" data-icon="refresh"/>
             Try again
