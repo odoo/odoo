@@ -358,3 +358,25 @@ test("Shows owner / admin in members panel + member actions for channel owner", 
     await contains(".o-dropdown-item", { count: 1 });
     await contains(".o-dropdown-item:has(:text(Remove Member))");
 });
+
+test("Popover panel action keeps active regular panel unchanged", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "TestChannel",
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "channel",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-discuss-ChannelMemberList"); // open by default
+    await click("[title='Notification Settings']");
+    await contains(".o-discuss-NotificationSettings");
+    await contains(".o-discuss-ChannelMemberList");
+    await click("[title='Notification Settings']");
+    await contains(".o-discuss-NotificationSettings", { count: 0 });
+    await contains(".o-discuss-ChannelMemberList");
+});
