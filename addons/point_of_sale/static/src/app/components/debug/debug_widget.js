@@ -5,7 +5,7 @@ import { Component, onMounted, onWillDestroy, proxy, signal, usePlugin } from "@
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { downloadPosLogs, downloadIdbErrors } from "../pretty_console_log";
+import { downloadPosLogs, downloadIdbErrors } from "../../utils/pretty_console_log";
 
 export class DebugWidget extends Component {
     static template = "point_of_sale.DebugWidget";

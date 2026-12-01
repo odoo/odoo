@@ -39,7 +39,7 @@ import { formatDate, serializeDateTime } from "@web/core/l10n/dates";
 import { downloadFile } from "@web/core/network/download";
 import { ProductInfoPopup } from "@point_of_sale/app/components/popups/product_info_popup/product_info_popup";
 import { PresetSlotsPopup } from "@point_of_sale/app/components/popups/preset_slots_popup/preset_slots_popup";
-import { DebugWidget } from "../utils/debug/debug_widget";
+import { DebugWidget } from "../components/debug/debug_widget";
 import OrderPaymentValidation from "../utils/order_payment_validation";
 import { logPosMessage } from "../utils/pretty_console_log";
 import { initLNA } from "../utils/init_lna";
