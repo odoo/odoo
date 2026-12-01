@@ -58,7 +58,10 @@ for (let snippet of snippetsNames) {
     const snippetSteps = [{
         content: `Drop ${snippet.group || snippet.name} ${snippet.group ? "group" : "snippet"} [${n}/${snippetsNames.length}]`,
         trigger: draggableElSelector,
-        run: "drag_and_drop :iframe #wrap .oe_drop_zone",
+        run(helpers) {
+            helpers.delay = 0;
+            return helpers.drag_and_drop(":iframe #wrap .oe_drop_zone");
+        },
     }, {
         content: `Edit ${snippet.name} snippet`,
         trigger: `:iframe #wrap.o_editable [data-snippet='${snippet.name}']${isModal ? ' .modal.show' : ''}`,
