@@ -88,6 +88,8 @@ class ImageToolOptionPlugin extends Plugin {
                         await this.dependencies.imagePostProcess.processImage({
                             img: image,
                             newDataset,
+                            // A default mimetype is always enforced.
+                            keepOriginalIfLighter: !this.config.defaultImageMimetype,
                         });
                     updateImageAttributes();
                 }
