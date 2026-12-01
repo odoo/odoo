@@ -158,11 +158,20 @@ export function useVirtualGrid({ scrollableRef, initialScroll, onChange, bufferC
         current.scroll.top = currentTarget.scrollTop;
         throttledCompute();
     };
+    let isFirstScrollable = true;
     useEffect(
         (el) => {
             if (!el) {
                 return;
             }
+            if (!isFirstScrollable) {
+                // The scrollable element has been replaced (or re-attached):
+                // start from its actual scroll position. Scrolling it is up to
+                // its owner, which will trigger a "scroll" event.
+                current.scroll.left = el.scrollLeft;
+                current.scroll.top = el.scrollTop;
+            }
+            isFirstScrollable = false;
             computeVirtualIndexes();
             el.addEventListener("scroll", scrollListener);
             return () => el.removeEventListener("scroll", scrollListener);
