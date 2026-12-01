@@ -17,6 +17,7 @@
         'data/ir_cron_data.xml',
         'report/purchase_reports.xml',
         'views/product_views.xml',
+        'views/purchase_banner_views.xml',
         'views/purchase_views.xml',
         'views/purchase_order_tag_views.xml',
         'views/purchase_bill_line_match_views.xml',

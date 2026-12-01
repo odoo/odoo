@@ -554,7 +554,7 @@
             <field name="name">purchase.order.kanban</field>
             <field name="model">purchase.order</field>
             <field name="arch" type="xml">
-                <kanban class="o_kanban_mobile" js_class="purchase_dashboard_kanban" sample="1" quick_create="false">
+                <kanban class="o_kanban_mobile" js_class="file_upload_kanban" sample="1" quick_create="false" banner_id="%(purchase.purchase_order_banner)d">
                     <field name="date_order"/>
                     <field name="currency_id"/>
                     <progressbar field="activity_state" colors='{"planned": "success", "today": "warning", "overdue": "danger"}'/>
@@ -588,6 +588,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//kanban" position="attributes">
                     <attribute name="js_class"/>
+                    <attribute name="banner_id"/>
                 </xpath>
             </field>
         </record>
@@ -631,7 +632,7 @@
                 <list string="Purchase Order" decoration-info="state in ['draft', 'sent']"
                 decoration-muted="state == 'cancel'"
                 multi_edit="1"
-                class="o_purchase_order" js_class="purchase_dashboard_list" sample="1">
+                class="o_purchase_order" js_class="purchase_dashboard_list" sample="1" banner_id="%(purchase.purchase_order_banner)d">
                     <header>
                         <button name="button_cancel" type="object" string="Cancel" data-hotkey="x"
                             confirm="Are you sure you want to cancel the selected RFQs/Orders?"/>

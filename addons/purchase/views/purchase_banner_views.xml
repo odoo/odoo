@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="purchase_order_banner" model="ir.ui.view">
+        <field name="name">purchase.order.banner</field>
+        <field name="model">purchase.order</field>
+        <field name="arch" type="xml">
+                <banner data_method="retrieve_dashboard" refresh="search_model">
+                    <div class="o_purchase_dashboard container-fluid pb-3">
+                        <div class="row justify-content-between gap-2 gap-lg-0">
+                            <div class="col-12 col-lg-8 flex-grow-1 flex-lg-grow-0 flex-shrink-0">
+                                <div class="grid gap-1 gap-lg-4">
+                                    <div t-if="data.multiuser" class="g-col-12 g-col-lg-1 d-flex align-items-center pt-2 pb-lg-2 justify-content-lg-end text-break">
+                                        All
+                                    </div>
+                                    <div class="g-col-12 g-col-lg-11 grid gap-1" style="--columns: 61">
+                                        <div class="g-col-12 p-0" title="All Draft RFQs" filters="draft_rfqs" clear="1">
+                                            <a href="#" role="button" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                               t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
+                                                   {{ data['global']['draft']['all'] == 0
+                                                      ? 'bg-dark-subtle text-dark-emphasis'
+                                                      : 'bg-info-subtle text-info-emphasis' }}">
+                                                <div class="fs-2">
+                                                    <span t-out="data['global']['draft']['all']"/>
+                                                    <span class="ps-4" t-if="data['global']['draft']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['global']['draft']['priority']"/>
+                                                    </span>
+                                                </div>New
+                                            </a>
+                                        </div>
+                                        <div class="g-col-12 p-0" title="All Sent RFQs" filters="waiting_rfqs" clear="1">
+                                            <a href="#" role="button" class="btn purchase-dashboard-card p-1 p-lg-2 bg-dark-subtle text-dark-emphasis text-truncate text-wrap"
+                                               t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}">
+                                                <div class="fs-2">
+                                                    <span t-out="data['global']['sent']['all']"/>
+                                                    <span class="ps-4" t-if="data['global']['sent']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['global']['sent']['priority']"/>
+                                                    </span>
+                                                </div>RFQ Sent
+                                            </a>
+                                        </div>
+                                        <div class="g-col-12 p-0" title="All Late RFQs" filters="late" clear="1">
+                                            <a href="#" role="button" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                               t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
+                                                   {{ data['global']['late']['all'] == 0
+                                                      ? 'bg-dark-subtle text-dark-emphasis'
+                                                      : 'bg-warning-subtle text-warning-emphasis' }}">
+                                                <div class="fs-2">
+                                                    <span t-out="data['global']['late']['all']"/>
+                                                    <span class="ps-4" t-if="data['global']['late']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['global']['late']['priority']"/>
+                                                    </span>
+                                                </div>Late RFQ
+                                            </a>
+                                        </div>
+                                        <div class="g-col-1"/>
+                                        <div class="g-col-12 p-0" title="All Not Acknowledged POs" filters="not_acknowledged" clear="1">
+                                            <a href="#" role="button" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                               t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
+                                                   {{ data['global']['not_acknowledged']['all'] == 0
+                                                      ? 'bg-dark-subtle text-dark-emphasis'
+                                                      : 'bg-info-subtle text-info-emphasis' }}">
+                                                <div class="fs-2">
+                                                    <span t-out="data['global']['not_acknowledged']['all']"/>
+                                                    <span class="ps-4" t-if="data['global']['not_acknowledged']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['global']['not_acknowledged']['priority']"/>
+                                                    </span>
+                                                </div>Not Acknowledged
+                                            </a>
+                                        </div>
+                                        <div class="g-col-12 p-0" title="All Late Receipt POs" filters="late_receipt" clear="1">
+                                            <a href="#" role="button" class="btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                               t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
+                                                   {{ data['global']['late_receipt']['all'] == 0
+                                                      ? 'bg-dark-subtle text-dark-emphasis'
+                                                      : 'bg-danger-subtle text-danger-emphasis' }}">
+
+                                                <div class="fs-2">
+                                                    <span t-out="data['global']['late_receipt']['all']"/>
+                                                    <span class="ps-4" t-if="data['global']['late_receipt']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['global']['late_receipt']['priority']"/>
+                                                    </span>
+                                                </div>Late Receipt
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div t-if="data.multiuser" class="grid gap-1 gap-lg-4">
+                                    <div class="g-col-12 g-col-lg-1 d-flex align-items-center pt-2 pb-lg-2 justify-content-lg-end text-break">
+                                        My
+                                    </div>
+                                    <div class="g-col-12 g-col-lg-11 grid gap-1 pt-0 pt-lg-1" style="--columns: 61">
+                                        <div class="g-col-12 p-0" title="My Draft RFQs" filters="draft_rfqs,my_purchases" clear="1">
+                                            <a href="#" role="button" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                                t-attf-class="{{ data['my']['draft']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-info-subtle text-info-emphasis' }}">
+                                                <div>
+                                                    <span t-out="data['my']['draft']['all']"/>
+                                                    <span class="ps-4" t-if="data['my']['draft']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['my']['draft']['priority']"/>
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="g-col-12 p-0" title="My Waiting RFQs" filters="waiting_rfqs,my_purchases" clear="1">
+                                            <a href="#" role="button" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 bg-dark-subtle text-dark-emphasis text-truncate text-wrap">
+                                                <div>
+                                                    <span t-out="data['my']['sent']['all']"/>
+                                                    <span class="ps-4" t-if="data['my']['sent']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['my']['sent']['priority']"/>
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="g-col-12 p-0" title="My Late RFQs" filters="late,my_purchases" clear="1">
+                                            <a href="#" role="button" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                                t-attf-class="{{ data['my']['late']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-warning-subtle text-warning-emphasis' }}">
+                                                <div>
+                                                    <span t-out="data['my']['late']['all']"/>
+                                                    <span class="ps-4" t-if="data['my']['late']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['my']['late']['priority']"/>
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="g-col-1"/>
+                                        <div class="g-col-12 p-0" title="My Not Acknowledged POs" filters="not_acknowledged,my_purchases" clear="1">
+                                            <a href="#" role="button" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                                t-attf-class="{{ data['my']['not_acknowledged']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-info-subtle text-info-emphasis' }}">
+                                                <div>
+                                                    <span t-out="data['my']['not_acknowledged']['all']"/>
+                                                    <span class="ps-4" t-if="data['my']['not_acknowledged']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['my']['not_acknowledged']['priority']"/>
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="g-col-12 p-0" title="My Late Receipt POs" filters="late_receipt,my_purchases" clear="1">
+                                            <a href="#" role="button" class="o_purchase_dashboard_card_bottom btn purchase-dashboard-card p-1 p-lg-2 text-truncate text-wrap"
+                                                t-attf-class="{{ data['my']['late_receipt']['all'] == 0 ? 'bg-dark-subtle text-dark-emphasis' : 'bg-danger-subtle text-danger-emphasis' }}">
+                                                <div>
+                                                    <span t-out="data['my']['late_receipt']['all']"/>
+                                                    <span class="ps-4" t-if="data['my']['late_receipt']['priority']">
+                                                        <span class="o_priority_star oi oi-filled" data-icon="star"/> <span t-out="data['my']['late_receipt']['priority']"/>
+                                                    </span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-3 flex-shrink-0">
+                                <div class="grid gap-1 gap-lg-4">
+                                    <div class="d-lg-none g-col-12 d-flex align-items-center pt-2 pb-lg-2 justify-content-lg-end text-break">
+                                        All
+                                    </div>
+                                    <div class="g-col-12 g-col-lg-12 grid gap-1">
+                                        <div class="d-none d-lg-block g-col-6 p-0" id="left_grid_top"/>
+                                        <div class="g-col-6" title="All Days to Order">
+                                            <a role="button" class="purchase-dashboard-card o_no_hover p-1 p-lg-2 text-truncate text-wrap"
+                                                 t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}
+                                                     {{ data['days_to_purchase'] and
+                                                        data['global']['days_to_order'] > data['days_to_purchase']
+                                                        ? 'btn btn-warning'
+                                                        : 'bg-200 text-center d-block text-reset' }}">
+                                                <div class="fs-2" t-out="data['global']['days_to_order']"/>Days to Order
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div t-if="data.multiuser" class="grid gap-1 gap-lg-4 pt-0 pt-lg-1">
+                                    <div class="d-lg-none g-col-12 d-flex align-items-center pt-2 pb-lg-2 justify-content-lg-end text-break">
+                                        My
+                                    </div>
+                                    <div class="g-col-12 g-col-lg-12 grid gap-1">
+                                        <div class="d-none d-lg-block g-col-6 p-0" id="left_grid_bottom"/>
+                                        <div class="g-col-6 p-0" title="My Days to Order">
+                                            <a role="button" class="o_purchase_dashboard_card_bottom purchase-dashboard-card o_no_hover p-1 p-lg-2 text-truncate text-wrap"
+                                                t-attf-class="{{
+                                                    data['days_to_purchase'] and
+                                                    data['global']['days_to_order'] > data['days_to_purchase']
+                                                    ? 'btn btn-warning' : 'bg-200 text-center d-block text-reset' }}">
+                                                <div t-out="data['my']['days_to_order']"/>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </banner>
+        </field>
+    </record>
+</odoo>

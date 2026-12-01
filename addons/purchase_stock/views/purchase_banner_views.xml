@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="purchase_order_banner" model="ir.ui.view">
+        <field name="name">purchase.order.banner.stock</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_banner"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='left_grid_top']" position="replace">
+                <div class="g-col-6 p-0" title="OTD">
+                    <div class="purchase-dashboard-card o_no_hover p-1 p-lg-2 bg-200 text-center text-truncate text-wrap"
+                         t-attf-class="o_purchase_dashboard_card_{{ data.multiuser ? 'top' : 'sole' }}">
+                        <div class="fs-2" t-out="data['global']['otd']"/>OTD
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//div[@id='left_grid_bottom']" position="replace">
+                <div t-if="data.multiuser" class="g-col-6 p-0" title="OTD">
+                    <div class="o_purchase_dashboard_card_bottom purchase-dashboard-card o_no_hover p-1 p-lg-2 bg-200 text-center text-truncate text-wrap">
+                        <div t-out="data['my']['otd']"/>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
