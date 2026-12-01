@@ -2703,6 +2703,32 @@ test("Stored reference fields are available as pivot measures", async function (
     expect(referenceMeasures.map((field) => field.name)).toEqual(["ref"]);
 });
 
+test("Stored date and datetime fields are available as pivot measures", async function () {
+    const { model, pivotId } = await createSpreadsheetWithPivot();
+    const { store } = makeStoreWithModel(model, PivotSidePanelStore, pivotId);
+    const measureNames = store.measureFields.map((field) => field.name);
+    expect(measureNames).toInclude("date");
+    expect(measureNames).toInclude("create_date");
+});
+
+test("date field can be used as a pivot measure", async function () {
+    const { model, pivotId } = await createSpreadsheetWithPivot({
+        mockRPC: async function (route, args) {
+            if (args.method === "formatted_read_grouping_sets") {
+                expect.step(args.kwargs.aggregates);
+            }
+        },
+    });
+    expect.verifySteps([["probability:avg", "__count"]]);
+    updatePivot(model, pivotId, {
+        measures: [{ id: "date:count_distinct", fieldName: "date", aggregator: "count_distinct" }],
+    });
+    setCellContent(model, "A1", '=PIVOT.VALUE(1, "date:count_distinct")');
+    await animationFrame();
+    expect(getEvaluatedCell(model, "A1").value).toBe(4);
+    expect.verifySteps([["date:count_distinct", "__count"]]);
+});
+
 test("REFRESH_PIVOT properly invalidates a pivot table", async function () {
     const { model } = await createSpreadsheetWithPivot({ pivotType: "dynamic" });
     const position = { sheetId: model.getters.getActiveSheetId(), col: 0, row: 0 };
