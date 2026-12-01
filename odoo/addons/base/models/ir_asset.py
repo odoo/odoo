@@ -204,6 +204,12 @@ class IrAsset(models.Model):
             # recursively call this function for each INCLUDE_DIRECTIVE directive.
             self._fill_asset_paths(path_def, asset_paths, seen + [bundle], addons, installed, **assets_params)
             return
+        if directive == REMOVE_DIRECTIVE and '/' not in path_def:
+            # a bundle name: remove the files it is made of
+            removed = AssetPaths()
+            self._fill_asset_paths(path_def, removed, seen + [bundle], addons, installed, **assets_params)
+            asset_paths.remove([(path, full_path, modified) for path, full_path, _bundle, modified in removed.list], bundle)
+            return
         if can_aggregate(path_def):
             paths = self._get_paths(path_def, installed)
         else:
