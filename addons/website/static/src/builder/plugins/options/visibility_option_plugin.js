@@ -17,7 +17,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
  */
 export const DEVICE_VISIBILITY_OPTION_SELECTOR = "section .row > div";
 /**
- * @typedef { Object } VisibilityOptionHistoryData
+ * @typedef { Object } VisibilityOptionHistoryChanges
  * @property {{
  *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
  *     removeOnApply: boolean,
@@ -29,7 +29,7 @@ export class VisibilityOptionPlugin extends Plugin {
     static dependencies = ["visibility", "websiteBridge", "domReferenceMap"];
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             device_visibility: {
                 apply: ({ nodeId, removeOnApply }) => {
                     if (removeOnApply) {

@@ -1,9 +1,9 @@
 declare module "plugins" {
     import { anchor_allowed_selectors, anchor_excluded_selectors, AnchorPlugin } from "@html_builder/core/anchor/anchor_plugin";
     import { builder_components, BuilderComponentPlugin } from "@html_builder/core/builder_component_plugin";
-    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, BuilderOptionsHistoryMetadata, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, should_keep_overlay_options_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, auto_unfold_container_providers } from "@html_builder/core/builder_options_plugin";
+    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, BuilderOptionsHistoryState, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, should_keep_overlay_options_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, auto_unfold_container_providers } from "@html_builder/core/builder_options_plugin";
     import { BuilderOverlayPlugin } from "@html_builder/core/builder_overlay/builder_overlay_plugin";
-    import { CachedModelHistoryData, CachedModelPlugin } from "@html_builder/core/cached_model_plugin";
+    import { CachedModelHistoryChanges, CachedModelPlugin } from "@html_builder/core/cached_model_plugin";
     import { ClonePlugin, on_cloned_handlers, on_will_clone_handlers } from "@html_builder/core/clone_plugin";
     import { DisableSnippetsPlugin } from "@html_builder/core/disable_snippets_plugin";
     import { dropzone_selectors, DropZonePlugin, ignored_sibling_selectors, is_valid_for_sibling_dropzone_predicates } from "@html_builder/core/drop_zone_plugin";
@@ -76,8 +76,8 @@ declare module "plugins" {
         imageToolOption: SharedOf<typeof ImageToolOptionPlugin>;
     }
 
-    interface HistoryDataProperties extends CachedModelHistoryData {}
-    interface HistoryMetadataProperties extends BuilderOptionsHistoryMetadata {}
+    interface HistoryChangesProperties extends CachedModelHistoryChanges {}
+    interface HistoryStateProperties extends BuilderOptionsHistoryState {}
 
     interface GlobalResources extends BuilderResourcesAccess {}
     export type BuilderResourcesAccess = EditorResourcesAccess & ResourcesTypesFactory<BuilderResourcesList>;

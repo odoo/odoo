@@ -111,7 +111,7 @@ import { omit } from "@web/core/utils/objects";
 /**
  * @typedef { import("@html_editor/core/dom_reference_map_plugin").NodeId | false | null } TargetId
  *
- * @typedef { Object } BuilderOptionsHistoryMetadata
+ * @typedef { Object } BuilderOptionsHistoryState
  * @property { { current?: TargetId, next?: TargetId } } targets
  */
 
@@ -173,7 +173,7 @@ export class BuilderOptionsPlugin extends Plugin {
         // Commits recorded from a replayed commit keep its targets, swapped
         // when it is reverted, rather than the ones staged since the last
         // commit. Every commit has targets, if only empty ones.
-        history_metadata_properties: {
+        history_state_properties: {
             targets: {
                 apply: (targets) => this.dependencies.history.stage("targets", targets),
                 revert: (targets) =>
@@ -546,7 +546,7 @@ export class BuilderOptionsPlugin extends Plugin {
         this.dependencies.history.stage("targets", {});
         // If a target is specified, activate its containers, otherwise simply
         // update them.
-        const nextTarget = commit.metadata.targets?.next;
+        const nextTarget = commit.state.targets?.next;
         const nextTargetEl =
             nextTarget && this.dependencies.domReferenceMap.getNodeById(nextTarget);
         if (nextTargetEl) {
@@ -564,7 +564,7 @@ export class BuilderOptionsPlugin extends Plugin {
      * @param {Object} lastCommitReversed the last commit to have been reversed
      */
     restoreContainers(lastCommitReversed) {
-        const { current, next } = lastCommitReversed.metadata.targets ?? {};
+        const { current, next } = lastCommitReversed.state.targets ?? {};
         const targetEl = this.dependencies.domReferenceMap.getNodeById(current ?? next);
         if (targetEl) {
             this.trigger("on_will_restore_containers_handlers", targetEl);

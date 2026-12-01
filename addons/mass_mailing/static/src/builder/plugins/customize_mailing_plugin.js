@@ -22,7 +22,7 @@ const PLUGIN_ID = "mass_mailing.CustomizeMailingPlugin";
 const ACTION_ID = "mass_mailing.CustomizeMailingVariable";
 
 /**
- * @typedef { Object } CustomizeMailingHistoryData
+ * @typedef { Object } CustomizeMailingHistoryChanges
  * @property {{
  *     variable: string,
  *     before: string,
@@ -36,7 +36,7 @@ export class CustomizeMailingPlugin extends Plugin {
     static shared = shared(["getVariableValue", "setVariable"]);
 
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             mailing_variable: {
                 apply: ({ variable, after }) => this.setVariable(variable, after),
                 revert: ({ variable, before }) => this.setVariable(variable, before),

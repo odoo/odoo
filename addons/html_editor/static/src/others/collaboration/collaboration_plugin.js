@@ -13,7 +13,7 @@ const HISTORY_SNAPSHOT_BUFFER_TIME = 1000 * 10;
  */
 
 /**
- * @typedef { Object } CollaborationHistoryMetadata
+ * @typedef { Object } CollaborationHistoryState
  * @property { CollaborationPluginConfig["peerId"] } peer_id
  */
 
@@ -26,7 +26,7 @@ export class CollaborationPlugin extends Plugin {
     static dependencies = ["history", "domObserver", "selection", "sanitize"];
     /** @type {import("plugins").EditorResources} */
     resources = {
-        history_metadata_properties: { peer_id: {} },
+        history_state_properties: { peer_id: {} },
 
         /** Handlers */
         on_will_reset_history_handlers: this.onWillResetHistory.bind(this),
@@ -39,7 +39,7 @@ export class CollaborationPlugin extends Plugin {
         set_attribute_overrides: this.setAttribute.bind(this),
 
         is_history_commit_reversible_predicates: (commit) => {
-            if (commit.metadata.peer_id !== this.peerId) {
+            if (commit.state.peer_id !== this.peerId) {
                 return false;
             }
         },
@@ -193,7 +193,7 @@ export class CollaborationPlugin extends Plugin {
             // peer has. It could either be a commit that has the same
             // peerId or the first commit.
             while (index !== 0) {
-                if (historyCommits[index].metadata.peer_id === newCommit.metadata.peer_id) {
+                if (historyCommits[index].state.peer_id === newCommit.state.peer_id) {
                     break;
                 }
                 index--;
@@ -212,9 +212,7 @@ export class CollaborationPlugin extends Plugin {
             if (
                 commits[index].headers.previous_commit_id === newCommit.headers.previous_commit_id
             ) {
-                if (
-                    commits[index].metadata.author_timestamp > newCommit.metadata.author_timestamp
-                ) {
+                if (commits[index].state.author_timestamp > newCommit.state.author_timestamp) {
                     break;
                 } else {
                     concurentCommits = [commits[index].id];

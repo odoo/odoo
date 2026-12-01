@@ -8,7 +8,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
  * @property {{ id: number, name: string, sequence: number, show_in_portal: boolean }[]} entries
  * @property { boolean } [hasPendingChanges]
  *
- * @typedef { Object } PortalOptionHistoryData
+ * @typedef { Object } PortalOptionHistoryChanges
  * @property {{ before: PortalCards, after: PortalCards }} portal_cards
  * @property {{ before: string, after: string }} portal_gap
  */
@@ -19,7 +19,7 @@ export class PortalOptionPlugin extends Plugin {
     static shared = shared(["getPortalCards", "loadPortalCards", "updatePortalCards"]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             portal_cards: {
                 apply: ({ after }) => this.setPortalCards(after),
                 revert: ({ before }) => this.setPortalCards(before),

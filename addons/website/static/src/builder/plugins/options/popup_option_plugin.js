@@ -16,7 +16,7 @@ export class PopupOption extends BaseOptionComponent {
 registry.category("website-options").add(PopupOption.id, PopupOption);
 
 /**
- * @typedef { Object } PopupOptionHistoryData
+ * @typedef { Object } PopupOptionHistoryChanges
  * @property {{
  *     nodeId: import("@html_editor/core/dom_reference_map_plugin").NodeId,
  *     value: boolean,
@@ -35,7 +35,7 @@ export class PopupOptionPlugin extends Plugin {
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
-        history_data_properties: {
+        history_changes_properties: {
             popup_visibility: {
                 apply: ({ nodeId, value }) =>
                     this.dependencies.visibility.toggleTargetVisibility(

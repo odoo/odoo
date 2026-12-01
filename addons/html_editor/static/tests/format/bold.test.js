@@ -98,7 +98,7 @@ test("should make qweb tag bold with one commit that only changes its style", as
     const historyCommits = editor.shared.history.getCommits();
     expect(historyCommits.length).toBe(2);
     const lastCommit = historyCommits.at(-1);
-    const mutations = lastCommit.data.mutations.flat();
+    const mutations = lastCommit.changes.mutations.flat();
     expect(mutations.length).toBe(1);
     expect(mutations[0].type).toBe(EDITOR_MUTATION_TYPES.ATTRIBUTES);
     expect(mutations[0].attributeName).toBe("style");

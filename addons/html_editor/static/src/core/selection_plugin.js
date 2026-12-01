@@ -178,7 +178,7 @@ function scrollToSelection(selection) {
  * commit, and the selection after them. For a savepoint, the selection after is
  * the one it restores, null if there was none when it was made.
  *
- * @typedef { Object } SelectionHistoryMetadata
+ * @typedef { Object } SelectionHistoryState
  * @property { import("@html_editor/core/dom_reference_map_plugin").NodeId | null } active_element_id
  * @property { SerializedSelection } selection
  * @property { SerializedSelection | null } selection_after
@@ -218,7 +218,7 @@ export class SelectionPlugin extends Plugin {
     resources = {
         user_commands: { id: "selectAll", run: this.selectAll.bind(this) },
         shortcuts: [{ hotkey: "control+a", commandId: "selectAll" }],
-        history_metadata_properties: { active_element_id: {}, selection: {}, selection_after: {} },
+        history_state_properties: { active_element_id: {}, selection: {}, selection_after: {} },
 
         on_committed_to_history_handlers: () => {
             this.stageSelection();
@@ -234,29 +234,29 @@ export class SelectionPlugin extends Plugin {
         on_revert_history_commit_handlers: withSequence(
             100,
             (commit, { restoreFocus = true } = {}) => {
-                if (restoreFocus && "active_element_id" in commit.metadata) {
-                    this.setSerializedFocus(commit.metadata.active_element_id);
+                if (restoreFocus && "active_element_id" in commit.state) {
+                    this.setSerializedFocus(commit.state.active_element_id);
                 }
                 if (restoreFocus) {
                     this.stageFocus();
                 }
-                if ("selection" in commit.metadata) {
-                    this.setSerializedSelection(commit.metadata.selection);
+                if ("selection" in commit.state) {
+                    this.setSerializedSelection(commit.state.selection);
                 }
-                if ("selection_after" in commit.metadata) {
-                    this.dependencies.history.stage("selection", commit.metadata.selection_after);
+                if ("selection_after" in commit.state) {
+                    this.dependencies.history.stage("selection", commit.state.selection_after);
                 }
             }
         ),
         on_apply_history_commit_handlers: (commit, { restoreSelection = false } = {}) => {
-            if (restoreSelection && commit.metadata.selection) {
-                this.setSerializedSelection(commit.metadata.selection);
+            if (restoreSelection && commit.state.selection) {
+                this.setSerializedSelection(commit.state.selection);
             }
         },
         on_savepoint_restored_handlers: (savePoint) => {
             // TODO ABD TODO @phoenix: evaluate if the selection is not restorable at the desired position
-            if (savePoint.metadata.selection_after) {
-                this.setSerializedSelection(savePoint.metadata.selection_after);
+            if (savePoint.state.selection_after) {
+                this.setSerializedSelection(savePoint.state.selection_after);
             }
         },
         // The draft is collected after the data is processed, which normalizes
