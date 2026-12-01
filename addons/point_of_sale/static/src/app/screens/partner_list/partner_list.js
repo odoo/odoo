@@ -1,6 +1,6 @@
 import { Component, computed, proxy, signal, t, useListener, useProps } from "@odoo/owl";
 import { Input } from "@point_of_sale/app/components/inputs/input/input";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { ResPartner } from "@point_of_sale/app/models/res_partner";
 import { PartnerLine } from "@point_of_sale/app/screens/partner_list/partner_line/partner_line";
 import { PosOrder } from "@point_of_sale/app/models/pos_order";

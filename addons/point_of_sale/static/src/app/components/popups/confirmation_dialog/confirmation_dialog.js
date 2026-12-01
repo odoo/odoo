@@ -6,7 +6,7 @@ import {
 import { t } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 
 patch(ConfirmationDialog.prototype, {
     setup() {

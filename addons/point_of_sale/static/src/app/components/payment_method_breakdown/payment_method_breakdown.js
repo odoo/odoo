@@ -1,6 +1,6 @@
 import { Component, useProps, t } from "@odoo/owl";
 import { AccordionItem } from "@point_of_sale/app/components/accordion_item/accordion_item";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 
 export class PaymentMethodBreakdown extends Component {
     static components = { AccordionItem, PaymentMethodBreakdown };

@@ -3,7 +3,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { Component, onMounted, onWillDestroy, proxy, signal, usePlugin } from "@odoo/owl";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { downloadPosLogs, downloadIdbErrors } from "../pretty_console_log";
 

@@ -1,6 +1,6 @@
 import { Component, t, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
 
 export class EventInfoPopup extends Component {

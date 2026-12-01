@@ -1,4 +1,4 @@
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { Component, useProps, t } from "@odoo/owl";
 import { SelectPartnerButton } from "@point_of_sale/app/screens/product_screen/control_buttons/select_partner_button/select_partner_button";
 import { BackButton } from "@point_of_sale/app/screens/product_screen/action_pad/back_button/back_button";

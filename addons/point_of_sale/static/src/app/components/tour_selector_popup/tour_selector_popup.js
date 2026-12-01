@@ -1,7 +1,7 @@
 import { Dialog } from "@web/core/dialog/dialog";
 import { Component, proxy, useProps, t } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 
 export class TourSelectorPopup extends Component {
     static components = { Dialog };

@@ -1,6 +1,6 @@
 import { Dialog } from "@web/core/dialog/dialog";
 import { Component, proxy, useProps, t } from "@odoo/owl";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { ProductInfoBanner } from "@point_of_sale/app/components/product_info_banner/product_info_banner";
 import { ProductTemplateAttributeLine } from "@point_of_sale/app/models/product_template_attribute_line";
 import { ProductTemplateAttributeValue } from "@point_of_sale/app/models/product_template_attribute_value";

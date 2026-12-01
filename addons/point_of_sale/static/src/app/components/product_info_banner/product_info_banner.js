@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "@web/owl2/utils";
 import { Component, onWillUnmount, proxy, useProps, t } from "@odoo/owl";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { useTrackedAsync } from "@point_of_sale/app/hooks/use_tracked_async";
 import { AccordionItem } from "@point_of_sale/app/components/accordion_item/accordion_item";
 import { debounce } from "@web/core/utils/timing";

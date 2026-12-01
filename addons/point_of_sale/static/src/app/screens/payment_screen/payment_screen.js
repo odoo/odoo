@@ -10,7 +10,7 @@ import { ForcePaymentDialog } from "@point_of_sale/app/screens/payment_screen/fo
 
 import { Component, onMounted, useProps, t, usePlugin } from "@odoo/owl";
 import { Numpad, enhancedButtons } from "@point_of_sale/app/components/numpad/numpad";
-import { usePos } from "@point_of_sale/app/hooks/pos_hook";
+import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/use_router_params_checker";
 import { PaymentScreenPaymentLines } from "@point_of_sale/app/screens/payment_screen/payment_lines/payment_lines";
 import { PaymentScreenStatus } from "@point_of_sale/app/screens/payment_screen/payment_status/payment_status";
