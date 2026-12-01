@@ -129,10 +129,13 @@
                             <label for="transportation_doc_no"
                                    invisible="mode != '4'"
                                    string="Bill of lading No"/>
+                            <label for="transportation_doc_no"
+                                    string="Metro Rail Doc No"
+                                    invisible="mode != '6'"/>
                             <div class="o_row">
                                 <field name="transportation_doc_no"
                                        readonly="state != 'pending'"
-                                       required="mode in ('2', '3', '4')"
+                                       required="mode in ('2', '3', '4', '6')"
                                        invisible="not mode"/>
                             </div>
 
@@ -148,10 +151,13 @@
                             <label for="transportation_doc_date"
                                    string="Bill of lading Date"
                                    invisible="mode != '4'"/>
+                            <label for="transportation_doc_date"
+                                    string="Metro Rail Doc Date"
+                                    invisible="mode != '6'"/>
                             <div class="o_row">
                                 <field name="transportation_doc_date"
                                        readonly="state != 'pending'"
-                                       required="mode in ('2', '3', '4')"
+                                       required="mode in ('2', '3', '4', '6')"
                                        invisible="not mode"/>
                             </div>
                         </group>
