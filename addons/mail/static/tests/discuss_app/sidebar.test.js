@@ -1159,7 +1159,8 @@ test("hovering a conversation of the sidebar shows a preview of its last message
     await openDiscuss();
     await hover(".o-mail-MessagingMenuItem:has(:text('Demo')) .o-mail-NotificationItem");
     await advanceTime(PEEK_DELAY);
-    await waitFor(".o-mail-ThreadPreview:text('Hello!'):count(1)");
+    await waitFor(".o-mail-ThreadPreview:text('Demo Hello!'):count(1)");
+    expect(".o-mail-ThreadPreview-description").toHaveCount(0);
     await leave();
     await waitForNone(".o-mail-ThreadPreview");
 });
@@ -1239,6 +1240,42 @@ test("tapping a conversation of the sidebar shows no preview", async () => {
     expect(".o-mail-ThreadPreview").toHaveCount(0);
     mockTouch(false);
     await leave();
+    await hover(channelItem);
+    await advanceTime(PEEK_DELAY);
+    await waitFor(".o-mail-ThreadPreview:count(1)");
+});
+
+test("preview of a conversation shows its whole name and its description", async () => {
+    const pyEnv = await startServer();
+    const name = "Customer support for the delivery of the spring collection";
+    pyEnv["discuss.channel"].create({ description: "Delays and returns", name });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await hover(`.o-mail-MessagingMenuItem:has(:text('${name}')) .o-mail-NotificationItem`);
+    await advanceTime(PEEK_DELAY);
+    await waitFor(`.o-mail-ThreadPreview-name:text('${name}'):count(1)`);
+    expect(".o-mail-ThreadPreview-description:text('Delays and returns')").toHaveCount(1);
+    expect(
+        ".o-mail-ThreadPreview[data-tail-side='left'] .o-mail-ThreadPreview-tail:visible"
+    ).toHaveCount(1);
+    const nameEl = queryOne(".o-mail-ThreadPreview-name");
+    expect(nameEl.scrollWidth).toBe(nameEl.clientWidth);
+});
+
+test("a conversation moving under a still pointer shows no preview", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    const channelItem = ".o-mail-MessagingMenuItem:has(:text('General')) .o-mail-NotificationItem";
+    await waitFor(`${channelItem}:count(1)`);
+    // a list reordered under a still pointer fires the enter events, but no move
+    await manuallyDispatchProgrammaticEvent(queryOne(channelItem), "pointerenter");
+    await manuallyDispatchProgrammaticEvent(queryOne(channelItem), "mouseenter");
+    await advanceTime(PEEK_DELAY);
+    await animationFrame();
+    expect(channelItem).toHaveCount(1);
+    expect(".o-mail-ThreadPreview").toHaveCount(0);
     await hover(channelItem);
     await advanceTime(PEEK_DELAY);
     await waitFor(".o-mail-ThreadPreview:count(1)");

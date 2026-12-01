@@ -53,14 +53,13 @@ const messagingMenuItemPatch = {
                     !this.root()?.dataset.rightClicking,
                 channel: () => this.props.channel,
                 delay: PEEK_DELAY,
-                position: "right-middle",
-                showName: false,
+                position: "right-start",
             });
             useListener(this.root, "contextmenu", () => this.threadPreview.close());
             useListener(this.root, "pointerdown", () => this.threadPreview.close());
         }
     },
-    /** Whether hovering the item shows a preview of its last message. */
+    /** Whether hovering the item shows a preview of its conversation. */
     hasThreadPreview() {
         return Boolean(this.threadPreview) && !this.store.ui.isSmall();
     },
