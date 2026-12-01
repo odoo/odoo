@@ -1,7 +1,16 @@
 import { after, beforeEach, expect, test } from "@odoo/hoot";
 import { resize, scroll } from "@odoo/hoot-dom";
 import { animationFrame, runAllTimers } from "@odoo/hoot-mock";
-import { Component, computed, effect, signal, types as t, useProps, xml } from "@odoo/owl";
+import {
+    Component,
+    computed,
+    effect,
+    onMounted,
+    signal,
+    types as t,
+    useProps,
+    xml,
+} from "@odoo/owl";
 import { defineParams, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
 import { range } from "@web/core/utils/numbers";
@@ -102,6 +111,15 @@ class TestGridComponent extends Component {
     virtualRows = computed(() =>
         range(1, ROW_COUNT + 1).slice(this.virtualGrid.firstRow(), this.virtualGrid.lastRow() + 1)
     );
+
+    setup() {
+        // As the owner of the scrollable element, apply the initial scroll
+        onMounted(() => {
+            const { top = 0, left = 0 } = this.props.initialScroll || {};
+            this.scrollableRef().scrollTop = top;
+            this.scrollableRef().scrollLeft = left;
+        });
+    }
 }
 
 // In this test suite, we trick the hook by setting the window size to the size
@@ -441,10 +459,24 @@ test("renders correctly after the ref has been detached and reattached", async (
     render.set(true);
     await animationFrame();
 
+    // The hook doesn't scroll the new element: the indexes follow its actual
+    // scroll position.
     expect(".scrollable").toHaveCount(1);
-    // FIXME: initial scroll is lost here, this is wrong
-    expect(virtualGrid.firstRow()).toEqual(95);
-    expect(virtualGrid.lastRow()).toEqual(109);
-    expect(virtualGrid.firstColumn()).toEqual(30);
-    expect(virtualGrid.lastColumn()).toEqual(59);
+    expect(".scrollable").toHaveProperty("scrollTop", 0);
+    expect(".scrollable").toHaveProperty("scrollLeft", 0);
+    expect(virtualGrid.firstRow()).toEqual(0);
+    expect(virtualGrid.lastRow()).toEqual(9);
+    expect(virtualGrid.firstColumn()).toEqual(0);
+    expect(virtualGrid.lastColumn()).toEqual(19);
+
+    // Simulate the owner scrolling the new element to its initial position
+    await scroll(".scrollable", { top: 2000 });
+    await animationFrame();
+
+    expect(".scrollable").toHaveProperty("scrollTop", 2000);
+    expect(".scrollable").toHaveProperty("scrollLeft", 0);
+    expect(virtualGrid.firstRow()).toEqual(35);
+    expect(virtualGrid.lastRow()).toEqual(49);
+    expect(virtualGrid.firstColumn()).toEqual(0);
+    expect(virtualGrid.lastColumn()).toEqual(19);
 });
