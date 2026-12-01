@@ -656,11 +656,19 @@ class StockMove(models.Model):
         res += ['created_production_id', 'cost_share']
         if self.bom_line_id and ("phantom" in self.bom_line_id.bom_id.mapped('type')):
             res.append('bom_line_id')
+        # bom_line_id is the BoM line, shared by every MO of that BoM. The
+        # procurement group is what identifies the MO. One component move
+        # turns the key on for the whole merge, same as the phantom key above.
+        if self.bom_line_id and 'group_id' not in res:
+            res.append('group_id')
         return res
 
     @api.model
     def _prepare_merge_negative_moves_excluded_distinct_fields(self):
-        return super()._prepare_merge_negative_moves_excluded_distinct_fields() + ['created_production_id']
+        # The negative push of a PO quantity change carries the purchase
+        # group. Leave group_id out of that key so the quantity can still
+        # reduce demand instead of missing every MO move.
+        return super()._prepare_merge_negative_moves_excluded_distinct_fields() + ['created_production_id', 'group_id']
 
     def _compute_kit_quantities(self, product_id, kit_qty, kit_bom, filters):
         """ Computes the quantity delivered or received when a kit is sold or purchased.
