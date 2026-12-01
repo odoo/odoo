@@ -211,10 +211,6 @@ class L10n_FrFecExportWizard(models.TransientModel):
                     and unaffected_earnings_results
                     and (unaffected_earnings_results[11] != '0,00'
                         or unaffected_earnings_results[12] != '0,00')):
-                    # search an unaffected earnings account
-                    unaffected_earnings_account = self.env['account.account'].search([
-                        ('account_type', '=', 'equity_unaffected')
-                    ], order='code desc', limit=1)
                     if unaffected_earnings_account:
                         unaffected_earnings_results[4] = unaffected_earnings_account.code
                         unaffected_earnings_results[5] = unaffected_earnings_account.name
