@@ -387,7 +387,6 @@
             <group name="contract" position="after">
                 <!-- The criteria of the matching score of the applicants: a criterion left empty is not used -->
                 <group name="matching_criteria" string="Matching Criteria">
-                    <xpath expr="//group[@name='job']/field[@name='current_job_skill_ids']" position="move"/>
                     <field name="expected_degree" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
                     <label for="expected_experience" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
                     <div class="o_row" groups="hr_recruitment.group_hr_recruitment_interviewer">
@@ -395,6 +394,10 @@
                     </div>
                 </group>
             </group>
+
+            <xpath expr="//group[@name='matching_criteria']/field[@name='expected_degree']" position="before">
+                <xpath expr="//group[@name='job']/field[@name='current_job_skill_ids']" position="move"/>
+            </xpath>
 
             <xpath expr="//page[@name='recruitment_page']/group" position="after">
                 <field name="job_properties" columns="2" groups="hr_recruitment.group_hr_recruitment_interviewer"/>
