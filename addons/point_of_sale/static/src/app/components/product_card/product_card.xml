@@ -4,25 +4,25 @@
     <t t-name="point_of_sale.ProductCard">
         <article tabindex="0"
             role="button"
-            t-attf-class="{{this.props.class}} {{this.props.color ? `o_colorlist_transparent o_colorlist_color_${this.props.color}` : ''}} product-sortable product position-relative btn btn-light d-flex align-items-stretch p-0 rounded-3 text-start cursor-pointer {{ this.props.imgUrl ? 'd-flex align-items-stretch' : ''}} {{ this.props.available ? '' : 'opacity-50' }}"
+            t-attf-class="{{this.props.class}} {{this.color ? `o_colorlist_transparent o_colorlist_color_${this.color}` : ''}} product-sortable product position-relative btn btn-light d-flex align-items-stretch p-0 rounded-3 text-start cursor-pointer {{ this.props.available ? '' : 'opacity-50' }}"
             t-on-keypress="(event) => event.code === 'Space' ? this.props.onClick(event) : ()=>{}"
             t-on-click.stop="this.props.onClick"
-            t-att-data-product-id="this.props.productId"
+            t-att-data-product-id="this.props.product.id"
             t-att-data-pos_sequence="this.props.product.pos_sequence"
-            t-attf-aria-labelledby="article_product_{{this.props.productId}}">
-            <div t-if="this.props.imageUrl" class="product-img ratio ratio-4x3 rounded-top rounded-3">
-                <img class="w-100 object-fit-cover bg-200 pe-none" t-att-src="this.props.imageUrl" t-att-alt="this.props.name" draggable="false"/>
+            t-attf-aria-labelledby="article_product_{{this.props.product.id}}">
+            <div t-if="this.imageUrl" class="product-img ratio ratio-4x3 rounded-top rounded-3">
+                <img class="w-100 object-fit-cover bg-200 pe-none" t-att-src="this.imageUrl" t-att-alt="this.name" draggable="false"/>
             </div>
             <div class="product-content h-100 px-2 rounded-bottom-3 flex-shrink-1"
-                t-att-class="{'d-flex' : !this.props.isComboPopup, 'my-1': !(this.props.isComboPopup and !this.props.imageUrl)}">
+                t-att-class="{'d-flex' : !this.props.isComboPopup, 'my-1': !(this.props.isComboPopup and !this.imageUrl)}">
                 <div class="lh-sm product-name o_line_clamp"
                     t-att-class="{
-                        'no-image w-100': !this.props.imageUrl,
-                        'mt-1': this.props.isComboPopup and !this.props.imageUrl,
-                        'o_line_clamp_7': !this.props.imageUrl,
+                        'no-image w-100': !this.imageUrl,
+                        'mt-1': this.props.isComboPopup and !this.imageUrl,
+                        'o_line_clamp_7': !this.imageUrl,
                     }"
-                    t-attf-id="article_product_{{this.props.productId}}"
-                    t-out="this.props.name" />
+                    t-attf-id="article_product_{{this.props.product.id}}"
+                    t-out="this.name" />
                 <span t-if="this.props.productCartQty"
                     t-out="this.productQty"
                     class="product-cart-qty position-absolute bottom-0 end-0 m-1 px-2 rounded bg-black text-white fs-5 fw-bolder"

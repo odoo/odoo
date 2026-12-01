@@ -30,13 +30,9 @@
                         <div t-foreach="this.pos.productToDisplayByCateg" t-as="productCateg" t-key="productCateg[0]" class="product-list d-grid gap-1 gap-lg-2 px-2 py-2">
                             <ProductCard
                                 t-foreach="productCateg[1]" t-as="product" t-key="product.id"
-                                productId="product.id"
                                 product="product"
                                 class="this.pos.productViewMode"
-                                name="this.getProductName(product)"
                                 available="!this.pos.isProductSnoozed(product)"
-                                color="product.color || product.pos_categ_ids?.at(-1)?.color"
-                                imageUrl="this.pos.config.show_product_images and this.getProductImage(product)"
                                 onClick.bind="() => this.addProductToOrder(product)"
                                 t-on-pointerdown="(event) => this.onPointerDown(event, product)"
                                 t-on-pointerup="this.longPressHandlers.onMouseUp"
