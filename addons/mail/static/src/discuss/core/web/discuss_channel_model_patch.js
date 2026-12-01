@@ -20,7 +20,10 @@ const discussChannelPatch = {
         });
     },
     computeIsDisplayed() {
-        return this.isDisplayedInDiscussAppDesktop || super.computeIsDisplayed();
+        if (this.store.discuss.isActive && !this.store.env.services.ui.isSmall) {
+            return Boolean(this.discussAppAsThread);
+        }
+        return super.computeIsDisplayed();
     },
 };
 patch(DiscussChannel.prototype, discussChannelPatch);
