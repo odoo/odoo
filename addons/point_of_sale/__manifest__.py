@@ -269,7 +269,7 @@
         'point_of_sale.customer_display_assets': [
             ('include', 'point_of_sale.base_app'),
             "point_of_sale/static/src/app/components/odoo_logo/*",
-            "point_of_sale/static/src/app/utils/use_timed_press.js",
+            "point_of_sale/static/src/app/hooks/use_timed_press.js",
             "point_of_sale/static/src/utils.js",
             "point_of_sale/static/src/scss/pos_variables_extra.scss",
             "point_of_sale/static/src/scss/css_variables.scss",

@@ -1,5 +1,5 @@
 import { Component, useProps, signal, t } from "@odoo/owl";
-import { useTimedPress } from "@point_of_sale/app/utils/use_timed_press";
+import { useTimedPress } from "@point_of_sale/app/hooks/use_timed_press";
 import { formatCurrency } from "@web/core/currency";
 import { BadgeTag } from "@web/core/tags_list/badge_tag";
 
