@@ -26,7 +26,7 @@ from odoo.service.server import CommonServer
 from odoo.tools import config
 
 from .session_helpers import check_sessions
-from .tools import orjson
+from .tools import metrics, orjson
 from .tools.misc import acquire_cursor, tuplify
 from .tools.notifications import fetch_bus_notifications
 from .websocket_protocol import CloseCode, ConnectionState, InvalidStateException, Opcode
@@ -213,6 +213,7 @@ class ChannelTopic:
         for websocket in websockets:
             try:  # noqa: SIM105
                 websocket.send(payload, Opcode.TEXT)
+                metrics.frames_sent.inc()
             except InvalidStateException:
                 # Closed in the meantime: the state was changed to `CLOSING/CLOSED`.
                 pass
@@ -596,4 +597,9 @@ class BusDispatcher(threading.Thread):
 # And this avoids the Bus unavailable error messages
 dispatch = BusDispatcher()
 stop_event = threading.Event()
+metrics.Gauge(
+    "odoo_bus_topics",
+    "Number of channels that the dispatcher follows for the websockets of this process.",
+    lambda: len(dispatch._topic_by_channel),
+)
 CommonServer.on_stop(stop_event.set)
