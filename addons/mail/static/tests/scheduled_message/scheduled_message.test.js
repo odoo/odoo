@@ -432,8 +432,8 @@ test("Scheduled message with attachments", async () => {
 test("widget mail_composer_attachment_selector: edit attachment of scheduled message", async () => {
     const { promise: isUploaded, resolve: resolveUpload } = Promise.withResolvers();
     patch(MailComposerAttachmentSelector.prototype, {
-        async onFileUploaded() {
-            await super.onFileUploaded(...arguments);
+        async onFilesPicked() {
+            await super.onFilesPicked(...arguments);
             resolveUpload();
         },
     });
