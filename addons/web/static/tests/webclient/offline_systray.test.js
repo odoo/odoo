@@ -13,7 +13,7 @@ import {
 
 test.tags("desktop");
 test("offline systray item: basic rendering (desktop)", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     expect(`.o_menu_systray .o_nav_entry [data-icon='link_off']`).toHaveCount(0);
     await setOffline(true);
@@ -27,7 +27,7 @@ test("offline systray item: basic rendering (desktop)", async () => {
 
 test.tags("mobile");
 test("offline systray item: basic rendering (mobile)", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     expect(`.o_menu_systray .o_nav_entry [data-icon='link_off']`).toHaveCount(0);
     await setOffline(true);
@@ -44,7 +44,7 @@ test("offline systray item: basic rendering (mobile)", async () => {
 
 test.tags("desktop");
 test("offline systray item: click to check connection (desktop)", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("/web/webclient/version_info", async () => {
         expect.step("version_info");
         return true;
@@ -60,7 +60,7 @@ test("offline systray item: click to check connection (desktop)", async () => {
 
 test.tags("mobile");
 test("offline systray item: click to check connection (mobile)", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("/web/webclient/version_info", async () => {
         expect.step("version_info");
         return true;
@@ -76,7 +76,7 @@ test("offline systray item: click to check connection (mobile)", async () => {
 
 test.tags("desktop");
 test("scheduledORM", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("/web/webclient/version_info", () => new Response("", { status: 502 }), { pure: true });
     await mountWithCleanup(WebClient);
     patchWithCleanup(getService("action"), {
@@ -202,7 +202,7 @@ test("scheduledORM", async () => {
 
 test.tags("desktop");
 test("scheduledORM: inError", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("/web/webclient/version_info", () => new Response("", { status: 502 }), { pure: true });
     await mountWithCleanup(WebClient);
     await runAllTimers(); // execute time, wait for the start syncORM
@@ -269,7 +269,7 @@ test("scheduledORM: inError", async () => {
 
 test.tags("mobile");
 test("scheduledORM: mobile", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("/web/webclient/version_info", () => new Response("", { status: 502 }), { pure: true });
     await mountWithCleanup(WebClient);
     patchWithCleanup(getService("action"), {
@@ -397,7 +397,7 @@ test("scheduledORM: mobile", async () => {
 
 test.tags("mobile");
 test("scheduledORM: inError mobile", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("/web/webclient/version_info", () => new Response("", { status: 502 }), { pure: true });
     await mountWithCleanup(WebClient);
     await runAllTimers(); // execute time, wait for the start syncORM

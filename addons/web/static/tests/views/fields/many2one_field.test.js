@@ -342,7 +342,7 @@ test("do not send context in unity spec if field is invisible", async () => {
 });
 
 test("[Offline] many2one", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("web_save_offline", () => expect.step(`web_save_offline`));
 
     Partner._views = {
@@ -413,11 +413,16 @@ test("[Offline] many2one", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save_offline"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline", // We sync when the connection returns
+    ]);
 });
 
 test("[Offline] many2one autopopulated", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     await mountView({
         resModel: "partner",
@@ -437,6 +442,7 @@ test("[Offline] many2one autopopulated", async () => {
 
     await contains(".o_field_many2one input").click();
     expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual(["first record", "aaa"]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/web_name_search"]);
 });
 
 test("many2ones in form views with show_address", async () => {

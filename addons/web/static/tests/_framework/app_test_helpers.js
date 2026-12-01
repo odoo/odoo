@@ -305,8 +305,13 @@ export async function runTestScope(fn, ...args) {
 
 /**
  * Makes a function to set Offline all RPCs and set Offline the service.
+ *
+ * @param {(route: string, request: Request) => void} [onOfflineRPC] called each time
+ *  an RPC hits the network while offline, with the pathname of the request. The
+ *  connection checks of the offline plugin (`version_info`) are ignored: their number
+ *  depends on timing.
  */
-export function mockOffline() {
+export function mockOffline(onOfflineRPC) {
     /**
      * @param {boolean} offline
      */
@@ -317,8 +322,12 @@ export function mockOffline() {
     }
 
     let _offline = false;
-    onRpc("/*", () => {
+    onRpc("/*", (request) => {
         if (_offline) {
+            const route = new URL(request.url).pathname;
+            if (route !== "/web/webclient/version_info") {
+                onOfflineRPC?.(route, request);
+            }
             return new Response("", { status: 502 });
         }
     });
