@@ -3,7 +3,7 @@
 import logging
 import requests
 
-from odoo import api, fields, models, modules, _
+from odoo import Command, api, fields, models, modules, _
 from odoo.exceptions import UserError, AccessError
 
 _logger = logging.getLogger(__name__)
@@ -212,8 +212,8 @@ class PosPaymentMethod(models.Model):
     def _load_pos_data_fields(self, config):
         return [*super()._load_pos_data_fields(config), 'viva_com_terminal_id']
 
-    def _viva_display_notification(self, message, level='warning'):
-        return {
+    def _viva_display_notification(self, message, level='warning', reload=False):
+        notification = {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
@@ -221,22 +221,68 @@ class PosPaymentMethod(models.Model):
                 "message": message,
             },
         }
+        if reload:
+            notification['params']["next"] = {"type": "ir.actions.client", "tag": "soft_reload"}
+        return notification
+
+    def _viva_com_find_connected_terminals(self):
+        # Only list live devices (statusId 1): Viva.com recommends sending requests to live devices only
+        response = self._call_viva_com("devices:search", 'post', {
+            'merchantId': self.viva_com_merchant_id,
+            'statusId': 1,
+        })
+        if isinstance(response, dict):
+            return response.get('error'), []
+        return None, [term['terminalId'] for term in response if isinstance(term, dict) and term.get('terminalId')]
 
     def action_viva_com_test(self):
         if not self.env.user.has_group('point_of_sale.group_pos_user'):
-            raise AccessError(_("Only 'group_pos_user' are allowed to send a Viva.com payment request"))
-        endpoint = "devices:search"
-        response = self._call_viva_com(endpoint, 'post', {})
-        if isinstance(response, dict) and response.get('error'):
-            return self._viva_display_notification(response.get('error'), level='warning')
-        for terminal in response:
-            if isinstance(terminal, dict) and terminal.get('terminalId') == self.viva_com_terminal_id:
-                return self._viva_display_notification(_("Terminal %s is ready to use.", self.viva_com_terminal_id), level='success')
-        return self._viva_display_notification(_("Could not find a connected terminal with the ID %s. Please check the terminal ID and try again.", self.viva_com_terminal_id), level='warning')
+            raise AccessError(_("Only 'group_pos_user' are allowed to see the list of connected terminals"))
+        error, connected_terminals = self._viva_com_find_connected_terminals()
+        if error:
+            return self._viva_display_notification(error)
+        if self.viva_com_terminal_id in connected_terminals:
+            return self._viva_display_notification(_("Terminal %s is ready to use.", self.viva_com_terminal_id), level='success')
+        return self._viva_display_notification(_("Could not find a connected terminal with the ID %s. Please check the terminal ID and try again.", self.viva_com_terminal_id))
+
+    def action_viva_connect_terminal(self):
+        self.ensure_one()
+        if not self.env.user.has_group('point_of_sale.group_pos_manager'):
+            raise AccessError(_("Only 'group_pos_manager' are allowed to connect a Viva.com terminal"))
+        error, connected_terminals = self._viva_com_find_connected_terminals()
+        if error:
+            return self._viva_display_notification(error)
+        if not connected_terminals:
+            return self._viva_display_notification(_("No connected terminals found"))
+        if connected_terminals == [self.viva_com_terminal_id]:
+            return self._viva_display_notification(_("Detected Viva terminal %s is already set as the current terminal.", self.viva_com_terminal_id))
+        if len(connected_terminals) == 1 and not self.viva_com_terminal_id:
+            self.viva_com_terminal_id = connected_terminals[0]
+            return self._viva_display_notification(_("Found Viva terminal %s and set it as the current terminal.", self.viva_com_terminal_id), level="success", reload=True)
+        wizard = self.env["pos.viva.terminal.wizard"].create({
+            "payment_method_id": self.id,
+            "line_ids": [Command.create({"name": terminal_id}) for terminal_id in connected_terminals],
+        })
+        current_line = wizard.line_ids.filtered(lambda line: line.name == self.viva_com_terminal_id)
+        wizard.terminal_line_id = current_line[:1] or wizard.line_ids[:1]
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Discovered Viva terminals"),
+            "res_model": "pos.viva.terminal.wizard",
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "new",
+        }
+
+    def _viva_com_missing_terminal_error(self):
+        return {'error': _("No Viva.com terminal is set on this payment method. Use 'Connect Terminal' to select one.")}
 
     def viva_com_send_payment_request(self, data):
         if not self.env.user.has_group('point_of_sale.group_pos_user'):
             raise AccessError(_("Only 'group_pos_user' are allowed to send a Viva.com payment request"))
+        if not self.viva_com_terminal_id:
+            return self._viva_com_missing_terminal_error()
 
         endpoint = "transactions:sale"
         return self._call_viva_com(endpoint, 'post', data)
@@ -244,6 +290,8 @@ class PosPaymentMethod(models.Model):
     def viva_com_send_refund_request(self, data):
         if not self.env.user.has_group('point_of_sale.group_pos_user'):
             raise AccessError(_("Only 'group_pos_user' are allowed to send a Viva.com refund request"))
+        if not self.viva_com_terminal_id:
+            return self._viva_com_missing_terminal_error()
 
         endpoint = "transactions:refund" if data.get("parentSessionId") else "transactions:unreferenced-refund"
         return self._call_viva_com(endpoint, 'post', data)
@@ -322,7 +370,6 @@ class PosPaymentMethod(models.Model):
                     'viva_com_api_key',
                     'viva_com_client_id',
                     'viva_com_client_secret',
-                    'viva_com_terminal_id',
                 ])
             ):
                 raise UserError(_('It is essential to provide API key for the use of Viva.com'))
