@@ -591,7 +591,8 @@ export class DiscussChannel extends Record {
     _onDeleteChatWindow() {}
 
     computeIsDisplayed() {
-        return this.chatWindow?.isOpen;
+        // Discuss hides the chat windows, even the open ones.
+        return Boolean(this.chatWindow?.isOpen && this.chatWindow.canShow);
     }
 
     delete() {

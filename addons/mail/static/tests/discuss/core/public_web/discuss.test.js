@@ -1,10 +1,12 @@
 import { waitUntilSubscribe } from "@bus/../tests/bus_test_helpers";
 import { WebsocketWorker } from "@bus/workers/websocket_worker";
 import {
+    click,
     contains,
     defineMailModels,
     MENU_ACTIVE_IDS,
     openDiscuss,
+    openMessagingMenu,
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
@@ -130,4 +132,63 @@ test("discard push notification of already seen channel message", async () => {
         );
     }
     await expect.waitForSteps(["notification-display-response seen"]);
+});
+
+test("show push notification of a channel whose open chat window Discuss hides", async () => {
+    const pyEnv = await startServer();
+    const johnUser = pyEnv["res.users"].create({ name: "John" });
+    const johnPartner = pyEnv["res.partner"].create({ name: "John", user_ids: [johnUser] });
+    const channelId = pyEnv["discuss.channel"].create({
+        name: "General",
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: johnPartner }),
+        ],
+    });
+    patchWithCleanup(parent.document, { hasFocus: () => true });
+    patchWithCleanup(navigator.serviceWorker, {
+        controller: {
+            postMessage: ({ type, payload }) => expect.step(`${type} ${payload.correlationId}`),
+        },
+    });
+    const requestDisplay = (correlationId, messageId) =>
+        navigator.serviceWorker.dispatchEvent(
+            new MessageEvent("message", {
+                data: {
+                    type: "notification-display-request",
+                    payload: {
+                        correlationId,
+                        model: "discuss.channel",
+                        res_id: channelId,
+                        message_id: messageId,
+                    },
+                },
+            })
+        );
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await click(".o-mail-NotificationItem:has(:text('General'))");
+    await contains(".o-mail-ChatWindow:has(:text('General'))");
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await contains(".o-mail-DiscussContent:text(No conversation selected.)");
+    await contains(".o-mail-ChatWindow", { count: 0 });
+    await withUser(johnUser, () =>
+        rpc("/mail/message/post", {
+            post_data: { body: "Hello!", message_type: "comment" },
+            thread_id: channelId,
+            thread_model: "discuss.channel",
+        })
+    );
+    await contains(".o-mail-NotificationItem:has(:text('John: Hello!'))");
+    const messageId = Math.max(
+        ...pyEnv["mail.message"].search([
+            ["model", "=", "discuss.channel"],
+            ["res_id", "=", channelId],
+        ])
+    );
+    requestDisplay("hidden chat window", messageId);
+    await click(".o-mail-NotificationItem:has(:text('General'))");
+    await contains(".o-mail-NotificationItem.o-active:has(:text('General'))");
+    requestDisplay("displayed in Discuss", messageId);
+    await expect.waitForSteps(["notification-display-response displayed in Discuss"]);
 });
