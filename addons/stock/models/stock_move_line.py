@@ -710,7 +710,14 @@ class StockMoveLine(models.Model):
             if package_history_vals:
                 self.env['stock.package.history'].create(package_history_vals)
 
+        affected_package_ids = set()
+
         for ml in mls_todo.with_context(quants_cache=quants_cache):
+            if ml.package_id:
+                package_path = ml.package_id.parent_path.split('/')[:-1]
+                if ml.package_id == ml.result_package_id:
+                    package_path = package_path[:-1]
+                affected_package_ids.update(map(int, package_path))
             # if this move line is force assigned, unreserve elsewhere if needed
             ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id, action="reserved")
             available_qty, in_date = ml._synchronize_quant(-ml.quantity_product_uom, ml.location_id)
@@ -724,6 +731,9 @@ class StockMoveLine(models.Model):
 
         if not self.env.context.get('ignore_dest_packages'):
             mls_todo.result_package_id._apply_dest_to_package()
+
+        # Packages whose content was moved out are not supposed to keep their former shipping weight.
+        self.env['stock.package'].browse(affected_package_ids)._reset_shipping_weight_if_empty()
 
         # Reset the reserved quantity as we just moved it to the destination location.
         mls_todo.write({
