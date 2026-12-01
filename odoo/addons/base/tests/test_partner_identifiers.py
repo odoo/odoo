@@ -30,6 +30,16 @@ class TestPartnerIdentifiers(TransactionCase):
         self.assertEqual(self.partner.additional_identifiers, {'EAN_GLN': '9780471117094'})
         self.assertNotIn('FR_SIRET', self.partner.additional_identifiers)
 
+    def test_ba_jib(self):
+        """ The JIB of a Bosnian and Herzegovinian partner is accepted only with 13 digits. """
+        partner = self.env['res.partner'].create({'name': 'BA partner', 'country_id': self.env.ref('base.ba').id})
+        self.assertIn('BA_EN', partner.available_additional_identifiers_metadata)
+        partner.additional_identifiers = {'BA_EN': '4200000000000'}
+        self.assertEqual(partner._get_additional_identifier('BA_EN'), '4200000000000')
+        for jib in ('420000000000', '42000000000000', '420000000000A'):
+            with self.subTest(jib=jib), self.assertRaises(ValidationError):
+                partner.additional_identifiers = {'BA_EN': jib}
+
     def test_au_acn_deduction_requires_valid_acn(self):
         """Invalid ACNs should not prevent identifier enrichment from completing."""
         self.assertEqual(get_deduced_identifiers('AU_ACN', 'not a number'), {})
