@@ -133,13 +133,20 @@ class LeaveReport(models.Model):
                         vl.employee_id,
                         vl.leave_type,
                         oa.overlap_group,
-                        MIN(oa.fifo_rank) as entry_rank
+                        COALESCE(
+                            MIN(oa.fifo_rank) FILTER (
+                                WHERE vl.date_from <= COALESCE(oa.date_to, 'infinity')
+                                   OR vl.date_to <= oa.date_to + 1
+                            ),
+                            CASE WHEN COUNT(*) OVER (PARTITION BY vl.leave_id) = 1
+                                 THEN MIN(oa.fifo_rank) END
+                        ) as entry_rank
                     FROM validated_leaves vl
                     JOIN ordered_allocations oa
                         ON  vl.employee_id = oa.employee_id
                         AND vl.leave_type = oa.leave_type
-                        AND vl.date_from <= COALESCE(oa.date_to, 'infinity')
-                        AND vl.date_to >= oa.date_from
+                        AND vl.date_from < COALESCE(oa.date_to + 1, 'infinity')
+                        AND vl.date_to > oa.date_from
                     GROUP BY vl.leave_id, vl.number_of_days, vl.number_of_hours,
                              vl.employee_id, vl.leave_type, oa.overlap_group
                 ),
@@ -154,6 +161,7 @@ class LeaveReport(models.Model):
                         SUM(number_of_days) as rank_days,
                         SUM(number_of_hours) as rank_hours
                     FROM leave_entry_points
+                    WHERE entry_rank IS NOT NULL
                     GROUP BY employee_id, leave_type, overlap_group, entry_rank
                 ),
 
