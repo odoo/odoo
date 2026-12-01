@@ -33,6 +33,19 @@ class TestGenericSAEdi(TestGenericLocalization):
             'l10n_sa_edi_building_number': '1234',
         })
 
+    def test_ZATCA_invoice_mandatory_after_cancelled_settlement(self):
+        """
+        Tests that the invoice is mandatory in POS payment for ZATCA if the settlement is cancelled.
+        """
+        self.main_pos_config.open_ui()
+        self.start_tour(
+            "/pos/ui?config_id=%d" % self.main_pos_config.id,
+            'ZATCA_invoice_mandatory_after_cancelled_settlement',
+            login="accountman",
+        )
+        order = self.env['pos.order'].search([('partner_id', '=', self.partner_a.id)])
+        self.assertTrue(order.account_move)
+
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestUi(TestPointOfSaleHttpCommon):
