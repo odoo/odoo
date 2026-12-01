@@ -27,7 +27,7 @@ class FleetVehicleModel(models.Model):
 
     def _get_year_selection(self):
         current_year = datetime.now().year
-        return [(str(i), i) for i in range(1970, current_year + 1)]
+        return [(str(i), i) for i in range(1970, current_year + 2)]
 
     name = fields.Char('Model name', required=True, tracking=True)
     brand_id = fields.Many2one('fleet.vehicle.model.brand', 'Manufacturer', required=True, tracking=True, index='btree_not_null')
