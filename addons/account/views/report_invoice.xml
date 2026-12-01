@@ -156,6 +156,20 @@
                                                     <td name="td_quantity" class="o_td_quantity text-end">
                                                         <span t-field="line.quantity" class="text-nowrap">3.00</span>
                                                         <span t-field="line.product_uom_id"  groups="uom.group_uom">units</span>
+<<<<<<< 55071053bfe8946af582336e4d033efd6933712f
+||||||| c2ff96223c6c885c01b87c0a6a7f8e34a3677f22
+                                                        <span t-if="line.product_uom_id != line.product_id.uom_id" groups="uom.group_uom" class="text-muted small">
+                                                            <br/>
+                                                            <t t-set="product_uom_qty" t-value="line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)"/>
+                                                            <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-field="line.product_id.uom_id" data-oe-demo="units"/>
+                                                        </span>
+=======
+                                                        <span t-if="line.product_uom_id and line.product_uom_id != line.product_id.uom_id" groups="uom.group_uom" class="text-muted small">
+                                                            <br/>
+                                                            <t t-set="product_uom_qty" t-value="line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)"/>
+                                                            <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-field="line.product_id.uom_id" data-oe-demo="units"/>
+                                                        </span>
+>>>>>>> c8bc11ca3db0cdbcf21971a09a5fc27d83e1b4c3
                                                     </td>
                                                     <td name="td_price_unit" t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
                                                         <span t-if="not hide_prices" class="text-nowrap" t-field="line.price_unit">9.00</span>
@@ -249,6 +263,20 @@
                                                             <span t-out="grouped_line['quantity']" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}">1.00</span>
                                                             <t t-if="grouped_line.get('line_uom')">
                                                                 <span t-out="grouped_line['line_uom'].display_name" groups="uom.group_uom">Unit</span>
+<<<<<<< 55071053bfe8946af582336e4d033efd6933712f
+||||||| c2ff96223c6c885c01b87c0a6a7f8e34a3677f22
+                                                                <span t-if="grouped_line.get('product_uom') != grouped_line['line_uom']" groups="uom.group_uom" class="text-muted small">
+                                                                    <br/>
+                                                                    <t t-set="product_uom_qty" t-value="grouped_line['line_uom']._compute_quantity(grouped_line['quantity'], grouped_line['product_uom'])"/>
+                                                                    <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-out="grouped_line['product_uom'].display_name" data-oe-demo="units"/>
+                                                                </span>
+=======
+                                                                <span t-if="grouped_line.get('product_uom') and grouped_line.get('product_uom') != grouped_line['line_uom']" groups="uom.group_uom" class="text-muted small">
+                                                                    <br/>
+                                                                    <t t-set="product_uom_qty" t-value="grouped_line['line_uom']._compute_quantity(grouped_line['quantity'], grouped_line['product_uom'])"/>
+                                                                    <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-out="grouped_line['product_uom'].display_name" data-oe-demo="units"/>
+                                                                </span>
+>>>>>>> c8bc11ca3db0cdbcf21971a09a5fc27d83e1b4c3
                                                             </t>
                                                         </div>
                                                     </td>
