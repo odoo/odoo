@@ -1,11 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import marshal
 import os
 import warnings
 from unittest.mock import patch
 
 from markupsafe import Markup
 
-from odoo.orm.cache import get_cache_key_counter, ormcache_shared
+from odoo.orm import cache as orm_cache
+from odoo.orm.cache import get_cache_key_counter, ormcache
+from odoo.addons.base.models import ir_qweb
 from odoo.tests.common import BaseCase, TransactionCase
 from odoo.tools.lru import LRU
 from odoo.tools.shared_memory import SharedMemory, entry_key
@@ -124,7 +127,7 @@ class TestSharedMemory(BaseCase):
 
     def test_unknown_cache(self):
         with self.assertRaises(ValueError):
-            ormcache_shared('x', cache='unknown')
+            ormcache('x', cache='unknown', shared=True)
 
 
 class TestSharedQwebCode(TransactionCase):
@@ -145,11 +148,12 @@ class TestSharedQwebCode(TransactionCase):
         self.startPatcher(patch('odoo.orm.cache.get_shared_memory', lambda: self.shm))
         # as if the creation of the view was committed: the cache of the worker
         # is not invalidated by the transaction
-        cache, _key, _counter = get_cache_key_counter(self.env['ir.qweb']._compile_code_shared, self.view.id)
+        cache, _key, _counter = get_cache_key_counter(self.env['ir.qweb']._generate_code_cached, self.view.id)
         while hasattr(cache, 'parent'):
             if cache.parent is None:
                 self.patch(cache, 'parent', LRU(1024))
             cache = cache.parent
+        self.patch(self.env.registry, '_ormcache_shared__', {})
         self.wrote = False
         self.cold_worker()
         self.compiled = []
@@ -164,12 +168,14 @@ class TestSharedQwebCode(TransactionCase):
     def cold_worker(self):
         """ Forget the code like a new worker: empty the worker's caches,
         without invalidating them. """
-        cache, _key, _counter = get_cache_key_counter(self.env['ir.qweb']._compile_code_shared, self.view.id)
+        cache, _key, _counter = get_cache_key_counter(self.env['ir.qweb']._generate_code_cached, self.view.id)
         while hasattr(cache, 'parent'):
             cache.data.clear()
             cache = cache.parent
         cache.clear()
         self.env.registry._template_code__.clear()
+        self.env.registry._ormcache_shared__.clear()
+        self.env.cr.cache.pop('_ormcache_shared', None)
 
     def render(self):
         # as a transaction that did not write (unless self.wrote)
@@ -229,6 +235,55 @@ class TestSharedQwebCode(TransactionCase):
             self.render()
         self.assertEqual(self.compiled, [self.view.id, self.view.id])
 
+    def test_registry_lru(self):
+        """ A small LRU per registry in front of the shared memory. """
+        self.patch(orm_cache, 'SHARED_LRU_SIZE', 2)
+        self.patch(self.env.transaction, '_wrote__', False)
+        calls = []
+
+        def method(self, arg):
+            calls.append(arg)
+            return arg
+        lookup = ormcache('arg', cache='templates', shared=True)(method)
+        qweb = self.env['ir.qweb']
+        self.assertEqual([lookup(qweb, arg) for arg in (1, 2, 1, 3, 1, 2)], [1, 2, 1, 3, 1, 2])
+        self.assertEqual(calls, [1, 2, 3], "2 is out of the LRU: it comes from the shared memory")
+        self.assertEqual(len(self.env.registry._ormcache_shared__[method]), 2)
+
+    def test_values_of_a_writing_transaction(self):
+        """ They stay in the transaction (like CacheLayer). """
+        self.wrote = True
+        self.render()
+        self.assertFalse(self.env.registry._ormcache_shared__[self.method()], "not in the LRU of the registry")
+        self.render()
+        self.assertEqual(self.compiled, [self.view.id], "kept for the transaction")
+
+    def method(self):
+        return type(self.env['ir.qweb'])._generate_code_cached.__cache__.method
+
+    def test_loaded_once_per_code_object(self):
+        qweb = self.env['ir.qweb']
+        code = qweb._compile_code(self.view.id)
+        self.assertIs(qweb._load_code(code, 'x'), qweb._load_code(code, 'x'))
+        copy = marshal.loads(marshal.dumps(code))
+        self.assertIsNot(qweb._load_code(copy, 'x')[0], qweb._load_code(code, 'x')[0])
+        key = id(copy[4])
+        self.assertIn(key, ir_qweb._LOADED_CODE)
+        del copy
+        self.assertNotIn(key, ir_qweb._LOADED_CODE, "forgotten with the code object")
+
+    def test_not_found_template_is_marshallable(self):
+        qweb = self.env['ir.qweb']
+        code = qweb._compile_code(-1)
+        self.assertIsNone(code[4])
+        functions, def_name, _options, _code = qweb._load_code(marshal.loads(marshal.dumps(code)), -1)
+        with self.assertRaises(Exception) as shared:
+            functions[def_name](qweb, {}, {}, None)
+        with self.assertRaises(Exception) as local:
+            qweb._load_code(code, -1)[0][def_name](qweb, {}, {}, None)
+        self.assertIs(type(shared.exception), type(local.exception))
+        self.assertNotEqual(type(shared.exception), Exception)
+
     def test_not_shareable(self):
         """ Unmarshallable value or unstable key: an error of the developer. """
         qweb = self.env['ir.qweb']
@@ -236,12 +291,12 @@ class TestSharedQwebCode(TransactionCase):
 
         def method(self, arg):
             return Markup(arg)
-        cache = ormcache_shared('arg', cache='templates')
+        cache = ormcache('arg', cache='templates', shared=True)
         cache(method)
         with self.assertRaisesRegex(ValueError, "unmarshallable"):
             cache.lookup(qweb, 'a')
 
-        cache = ormcache_shared('arg', cache='templates')
+        cache = ormcache('arg', cache='templates', shared=True)
         cache(lambda self, arg: 1)
         with self.assertRaisesRegex(ValueError, "not stable between processes"):
             cache.lookup(qweb, object())

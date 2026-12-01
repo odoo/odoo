@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 """ Memory shared by the processes of a prefork server, for the ormcache
-(``api.ormcache_shared``).
+(``api.ormcache(..., shared=True)``).
 
 There is one LMDB environment per cache name, its map has the size given by
 the option ``--shared-memory``. They are created by the prefork server before

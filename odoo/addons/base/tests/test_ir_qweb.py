@@ -2647,17 +2647,17 @@ class TestQwebPerformance(TransactionCaseWithUserDemo):
         env = self.env(user=self.user_demo)
 
         counter = itertools.count()
-        o_generate_code_uncached = self.env['ir.qweb']._generate_code_uncached
+        o_compile_code = self.env['ir.qweb']._compile_code
 
-        def generate_code_uncached(template, **kwargs):
+        def compile_code(template):
             next(counter)
-            return o_generate_code_uncached(template, **kwargs)
+            return o_compile_code(template)
 
         def check(template, expected, queries, cachemiss=0):
             init = env.cr.sql_log_count
             counter_init = next(counter) + 1
 
-            with patch('odoo.addons.base.models.ir_qweb.IrQweb._generate_code_uncached', side_effect=generate_code_uncached):
+            with patch('odoo.addons.base.models.ir_qweb.IrQweb._compile_code', side_effect=compile_code):
                 value = env['ir.qweb']._render(template)
 
             self.assertEqual(str(value), expected)

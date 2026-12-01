@@ -354,7 +354,9 @@ from __future__ import annotations
 
 import ast
 import fnmatch
+import functools
 import glob
+import importlib
 import io
 import logging
 import math
@@ -367,6 +369,7 @@ import token
 import tokenize
 import traceback
 import warnings
+import weakref
 import werkzeug
 
 from markupsafe import Markup, escape
@@ -411,6 +414,9 @@ from odoo.addons.base.models.ir_ui_view import MOVABLE_BRANDING
 from odoo.tools.constants import SCRIPT_EXTENSIONS, STYLE_EXTENSIONS, TEMPLATE_EXTENSIONS, FONT_EXTENSIONS
 
 _logger = logging.getLogger(__name__)
+
+# {id(code object): (weakref of the code object, its loaded functions)}
+_LOADED_CODE = {}
 
 
 # QWeb token usefull for generate expression used in `_compile_expr_tokens` method
@@ -1019,7 +1025,7 @@ class IrQweb(models.AbstractModel):
             ref = self._get_template_info(template)['id']
 
         if ref:
-            template_functions, def_name, options, code = self._generate_code_cached(ref)
+            template_functions, def_name, options, code = self._load_code(self._generate_code_cached(ref), ref)
         else:
             template_functions, def_name, options, code = self._generate_code_uncached(template)
 
@@ -1047,41 +1053,37 @@ class IrQweb(models.AbstractModel):
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        api.ormcache('ref', 'tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())', cache='templates'),
+        api.ormcache('ref', 'tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())', cache='templates', shared=True),
     )
     def _generate_code_cached(self, ref: int):
+        """ The compiled code of the template (see :meth:`_compile_code`), shared by the workers. """
         # The method preloads templates to put information into the transaction
         # cache in addition to browse records. It also loads in batch the
         # template from directives (like: t-call and t-snippet).
         try:
             document = self._get_template(ref)[1]
         except Exception:  # noqa: BLE001
-            return self._generate_code_uncached(ref)
+            return self._compile_code(ref)
 
         view_hash = hash(document)
         cache_key = tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())
 
         if 'xml' in tools.config['dev_mode']:
-            return self._generate_code_uncached(ref)
+            return self._compile_code(ref)
         memo_key = (ref, view_hash, cache_key)
         cache = self.env.registry._template_code__
         code = cache.get(memo_key)
         if code is None:
-            code = self._generate_code_uncached(ref, shared=True)
+            code = self._compile_code(ref)
             cache[memo_key] = code
         return code
 
-    @api.ormcache_shared('ref', 'tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())', cache='templates')
-    def _compile_code_shared(self, ref: int):
-        """ The compiled code of the template, shared by the workers. """
-        compiled = self._compile_code(ref)
-        return None if compiled[3] else compiled
-
     def _compile_code(self, template: int | str | etree._Element):
-        """ Return ``(code, options, def_name, error, compiled code object)``. """
+        """ Return the marshallable ``(code, options, def_name, error, compiled code object)``. """
         code, options, def_name, error = self._generate_code(template)
         if error:
-            return code, options, def_name, error, None
+            Error, message, stack = error
+            return code, dict(options), def_name, (f'{Error.__module__}:{Error.__qualname__}', message, stack), None
         ref = self._get_template_info(template)['id'] if isinstance(template, (int, str)) else None
         wrap_code = '\n'.join([
             "def generate_functions(code):",
@@ -1090,14 +1092,19 @@ class IrQweb(models.AbstractModel):
         ])
         return code, dict(options), def_name, None, compile(wrap_code, f"<{ref}>", 'exec')
 
-    def _generate_code_uncached(self, template: int | str | etree._Element, shared: bool = False):
+    def _generate_code_uncached(self, template: int | str | etree._Element):
         assert isinstance(self, IrQweb)
-        code, options, def_name, error, compiled = (
-            shared and self._compile_code_shared(template)
-        ) or self._compile_code(template)
+        return self._load_code(self._compile_code(template), template)
+
+    def _load_code(self, compiled_code: tuple, template):
+        """ Return the functions of the compiled code, they are loaded once per
+        code object. """
+        code, options, def_name, error, compiled = compiled_code
 
         if error:
-            Error, message, stack = error
+            error_class, message, stack = error
+            module, qualname = error_class.split(':')
+            Error = functools.reduce(getattr, qualname.split('.'), importlib.import_module(module))
 
             def not_found_template(self, values, root_values, process):
                 if tools.config['dev_mode']:
@@ -1109,12 +1116,19 @@ class IrQweb(models.AbstractModel):
 
             return {'not_found_template': not_found_template}, 'not_found_template', frozendict(options), ''
 
-        globals_dict = self.__prepare_globals()
-        globals_dict['__builtins__'] = globals_dict  # So that unknown/unsafe builtins are never added.
-        unsafe_eval(compiled, globals_dict)
-
-        template_functions = globals_dict['generate_functions'](code)
-        return template_functions, def_name, frozendict(options), code
+        loaded = _LOADED_CODE.get(id(compiled))
+        if loaded is None or loaded[0]() is not compiled:
+            globals_dict = self.__prepare_globals()
+            globals_dict['__builtins__'] = globals_dict  # So that unknown/unsafe builtins are never added.
+            unsafe_eval(compiled, globals_dict)
+            template_functions = globals_dict['generate_functions'](code)
+            key = id(compiled)
+            # forget the functions with the code object (e.g. out of the LRU)
+            loaded = _LOADED_CODE[key] = (
+                weakref.ref(compiled, lambda _ref, key=key: _LOADED_CODE.pop(key, None)),
+                (template_functions, def_name, frozendict(options), code),
+            )
+        return loaded[1]
 
     def _generate_code(self, template: int | str | etree._Element):
         """ Compile the given template into a rendering function (generator)::
