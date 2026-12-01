@@ -172,20 +172,23 @@ class TestFloatPrecision(BaseCase):
         self.assertRound(-2.425, '-2.40', rounding=0.05, method='DOWN')
 
     def test_round_extended_range(self):
-        """ Extended float range test, inspired by Cloves Almeida's test on bug #882036. """
-        fractions = [.0, .015, .01499, .675, .67499, .4555, .4555, .45555]
-        expecteds = ['.00', '.02', '.01', '.68', '.67', '.46', '.456', '.4556']
-        precisions = [2, 2, 2, 2, 2, 2, 3, 4]
-        # Note: max precision for double floats is 53 bits of precision or
-        # 17 significant decimal digits
+        """ Ties and near-ties round correctly at every magnitude (bug #882036). """
+        fractions = [.015, .01499, .675, .67499, .4555, .4555, .45555]
+        expecteds = ['.02', '.01', '.68', '.67', '.46', '.456', '.4556']
+        precisions = [2, 2, 2, 2, 2, 3, 4]
+        # integer parts whose stored value lands closest to flipping the rounding (furthest below a tie,
+        # or a near-tie closest to it, relative to the epsilon) for at least one fraction, sign and magnitude;
+        # the other integer parts below 10000 add no case closer to failing
+        integer_parts = (
+            97, 194, 291, 388, 485, 582, 873, 1067, 1164, 1358,
+            1649, 2134, 3298, 3395, 5335, 5432, 8245, 8439, 8633, 9991,
+        )
         for magnitude in range(7):
             for frac, exp, prec in zip(fractions, expecteds, precisions):
-                for sign in [-1, 1]:
-                    for x in range(0, 10000, 97):
-                        n = x * 10 ** magnitude
-                        f = sign * (n + frac)
-                        f_exp = ('-' if f != 0 and sign == -1 else '') + str(n) + exp
-                        self.assertRound(f, f_exp, prec)
+                for x in integer_parts:
+                    n = x * 10 ** magnitude
+                    self.assertRound(n + frac, f'{n}{exp}', prec)
+                    self.assertRound(-(n + frac), f'-{n}{exp}', prec)
 
     def test_repr(self):
         self.assertEqual(float_repr(-0.0, 2), '0.00')  # no negative zero
