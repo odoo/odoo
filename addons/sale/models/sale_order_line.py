@@ -6,7 +6,7 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare, float_is_zero, float_round, format_date, frozendict, groupby
+from odoo.tools import float_compare, float_is_zero, float_round, format_date, formatLang, frozendict, groupby
 
 
 class SaleOrderLine(models.Model):
@@ -1968,14 +1968,18 @@ class SaleOrderLine(models.Model):
                 msg += Markup("<li> %s: <br/>") % line.product_id.display_name
                 msg += self.env._(
                     "Ordered Quantity: %(old_qty)s -> %(new_qty)s",
-                    old_qty=line.product_uom_qty,
-                    new_qty=values["product_uom_qty"],
+                    old_qty=formatLang(self.env, line.product_uom_qty, dp="Product Unit"),
+                    new_qty=formatLang(self.env, values["product_uom_qty"], dp="Product Unit"),
                 ) + Markup("<br/>")
                 if line.product_id.type == "consu":
-                    msg += self.env._("Delivered Quantity: %s", line.qty_delivered) + Markup(
+                    msg += self.env._(
+                        "Delivered Quantity: %s", formatLang(self.env, line.qty_delivered, dp="Product Unit")
+                    ) + Markup(
                         "<br/>"
                     )
-                msg += self.env._("Invoiced Quantity: %s", line.qty_invoiced) + Markup("<br/>")
+                msg += self.env._(
+                    "Invoiced Quantity: %s", formatLang(self.env, line.qty_invoiced, dp="Product Unit")
+                ) + Markup("<br/>")
             msg += Markup("</ul>")
             order.message_post(body=msg)
 
