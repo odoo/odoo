@@ -57,3 +57,17 @@ class StockMoveLine(models.Model):
         if self.expiration_date:
             vals['expiration_date'] = self.expiration_date
         return vals
+
+    def _create_and_assign_production_lot(self):
+        """ The expiration date proposed on a receipt counts the expiration time
+        from the scheduled date. When the goods are received on another day and
+        the date was not changed, count it from the actual reception date."""
+        now = fields.Datetime.now()
+        for move_line in self:
+            scheduled_date = move_line.picking_id.scheduled_date
+            if not (move_line.use_expiration_date and move_line.expiration_date and scheduled_date):
+                continue
+            expiration_time = datetime.timedelta(days=move_line.product_id.expiration_time)
+            if move_line.expiration_date == scheduled_date + expiration_time:
+                move_line.expiration_date = now + expiration_time
+        return super()._create_and_assign_production_lot()
