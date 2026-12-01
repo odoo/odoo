@@ -160,7 +160,7 @@ export class HistoryPlugin extends Plugin {
             this.stage("author_timestamp", Date.now());
         }),
 
-        // Properties
+        // Data
 
         history_state_properties: {
             author_timestamp: { takeSnapshot: () => this.getStaged("author_timestamp") },
@@ -202,7 +202,7 @@ export class HistoryPlugin extends Plugin {
         for (const type of ["history_changes_properties", "history_state_properties"]) {
             for (const [id, property] of this.getResource(type).flatMap((p) => Object.entries(p))) {
                 if (this.changesProperties.has(id) || this.stateProperties.has(id)) {
-                    throw new Error(`Duplicate history property: ${id}`);
+                    throw new Error(`Duplicate history data: ${id}`);
                 }
                 const isState = type.includes("state");
                 (isState ? this.stateProperties : this.changesProperties).set(id, property);
@@ -305,7 +305,7 @@ export class HistoryPlugin extends Plugin {
     }
 
     /**
-     * Stage the value of a registered property (by id), to be collected into the next commit:
+     * Stage the value of registered data (by id), to be collected into the next commit:
      * - the value of a state property, which replaces the state staged for it;
      * - or data of a changes property (that is already applied), which is added
      *   to the data staged for it.
@@ -321,16 +321,16 @@ export class HistoryPlugin extends Plugin {
             try {
                 structuredClone(value);
             } catch {
-                console.warn(`The value staged for history property ${id} can't be serialized.`);
+                console.warn(`The value staged for history data ${id} can't be serialized.`);
             }
             this.stagedData[id] = isChanges ? [...(this.stagedData[id] ?? []), value] : value;
         } else {
-            console.warn(`Cannot stage unknown history property: ${id}`);
+            console.warn(`Cannot stage unknown history data: ${id}`);
         }
     }
 
     /**
-     * Return the value of a registered property in the draft.
+     * Return the value of registered data in the draft.
      *
      * @template { HistoryChangesId | HistoryStateId } T
      * @param {T} id
@@ -340,7 +340,7 @@ export class HistoryPlugin extends Plugin {
         if (this.changesProperties.has(id) || this.stateProperties.has(id)) {
             return this.stagedData[id];
         } else {
-            console.warn(`Cannot get the value of unknown history property: ${id}`);
+            console.warn(`Cannot get the value of unknown history data: ${id}`);
         }
     }
 
@@ -383,7 +383,7 @@ export class HistoryPlugin extends Plugin {
             this.stage(id, data);
             return property.apply(data);
         } else {
-            console.warn(`Cannot apply unknown history property: ${id}`);
+            console.warn(`Cannot apply unknown history data: ${id}`);
         }
     }
 
@@ -526,7 +526,7 @@ export class HistoryPlugin extends Plugin {
 
     /**
      * Create a commit of the given type from the draft: with the given headers,
-     * completed by this plugin, and the properties collected from the draft.
+     * completed by this plugin, and the data collected from the draft.
      *
      * @template { Exclude<HistoryCommitType, "savePoint"> } [T="standard"]
      * @param { T } type The type of the commit.
@@ -539,13 +539,13 @@ export class HistoryPlugin extends Plugin {
         headers.timestamp ??= Date.now();
         headers.previous_commit_id = this.commits?.at(-1)?.id;
         const commit = new HistoryCommit({ type, headers });
-        this.collectStagedProperties(type, commit.changes, commit.state);
+        this.collectStagedData(type, commit.changes, commit.state);
         return commit;
     }
 
     /**
      * Let plugins stage the values they compute when the draft is collected,
-     * then add the values of the properties staged in the draft to the given
+     * then add the values of the data staged in the draft to the given
      * changes and state.
      *
      * @param { HistoryCommitType } type The type of the commit or savepoint.
@@ -553,7 +553,7 @@ export class HistoryPlugin extends Plugin {
      * @param { HistoryCommitState } state
      * @returns { void }
      */
-    collectStagedProperties(type, changes, state) {
+    collectStagedData(type, changes, state) {
         this.trigger("on_will_collect_history_draft_handlers", type);
         for (const [properties, values] of [
             [this.changesProperties, changes],
@@ -603,7 +603,7 @@ export class HistoryPlugin extends Plugin {
 
     /**
      * Create and return a "snapshot" commit, which recreates the current state
-     * from an empty one with the snapshots of the properties.
+     * from an empty one with the snapshots of the data.
      *
      * @returns { HistoryCommit<"standard"> }
      */
@@ -934,11 +934,7 @@ export class HistoryPlugin extends Plugin {
      */
     makeSavePoint() {
         const savePoint = new HistoryCommit({ type: HISTORY_COMMIT_TYPES.SAVEPOINT });
-        this.collectStagedProperties(
-            HISTORY_COMMIT_TYPES.SAVEPOINT,
-            savePoint.changes,
-            savePoint.state
-        );
+        this.collectStagedData(HISTORY_COMMIT_TYPES.SAVEPOINT, savePoint.changes, savePoint.state);
         // The last commit when the savepoint is made, which restoring it goes
         // back to.
         const relatedCommitId = this.commits.at(-1).id;

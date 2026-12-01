@@ -880,7 +880,7 @@ describe("destroy", () => {
     });
 });
 
-describe("history properties", () => {
+describe("history data", () => {
     const makeBasicProperties = (...ids) =>
         Object.fromEntries(
             ids.map((id) => [
@@ -1152,7 +1152,7 @@ describe("history properties", () => {
         );
     });
 
-    test("unknown properties are rejected", async () => {
+    test("unknown data is rejected", async () => {
         patchWithCleanup(console, {
             warn: (message) => expect.step(message),
         });
@@ -1162,19 +1162,19 @@ describe("history properties", () => {
 
         // Don't stage an unknown proprety.
         history.stage("state2", 1);
-        expect.verifySteps(["Cannot stage unknown history property: state2"]);
+        expect.verifySteps(["Cannot stage unknown history data: state2"]);
         expect(history.getStaged("state2")).toBe(undefined);
-        expect.verifySteps(["Cannot get the value of unknown history property: state2"]);
+        expect.verifySteps(["Cannot get the value of unknown history data: state2"]);
 
         // Don't apply an unknown property.
         history.apply("state2", {});
-        expect.verifySteps(["Cannot apply unknown history property: state2"]);
+        expect.verifySteps(["Cannot apply unknown history data: state2"]);
         expect(history.getStaged("state2")).toBe(undefined);
-        expect.verifySteps(["Cannot get the value of unknown history property: state2"]);
+        expect.verifySteps(["Cannot get the value of unknown history data: state2"]);
 
         // Don't apply an unknown changes property (`apply` is only for changes, not for state).
         history.apply("state1", {});
-        expect.verifySteps(["Cannot apply unknown history property: state1"]);
+        expect.verifySteps(["Cannot apply unknown history data: state1"]);
         expect(history.getStaged("state1")).toBe(undefined);
         expect.verifySteps([]);
     });
@@ -1188,12 +1188,12 @@ describe("history properties", () => {
         const p = el.firstChild;
 
         history.stage("state1", p);
-        expect.verifySteps(["The value staged for history property state1 can't be serialized."]);
+        expect.verifySteps(["The value staged for history data state1 can't be serialized."]);
         expect(history.getStaged("state1")).toBe(p);
 
         history.apply("data1", p);
         expect.verifySteps([
-            "The value staged for history property data1 can't be serialized.",
+            "The value staged for history data data1 can't be serialized.",
             "apply data1 [object HTMLParagraphElement]",
         ]);
     });
