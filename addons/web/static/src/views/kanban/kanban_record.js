@@ -273,7 +273,7 @@ export class KanbanRecord extends CardRenderer {
                     resIds: record.resIds,
                     context: record.context,
                     onClose: async () => {
-                        await record.model.root.load();
+                        await record.model.load();
                     },
                 },
                 {

@@ -61,17 +61,7 @@ export class CalendarModel extends Model {
         );
     }
     async load(params = {}) {
-        Object.assign(this.meta, params);
-        if (!this.meta.date) {
-            this.meta.date =
-                params.context && params.context.initial_date
-                    ? deserializeDateTime(params.context.initial_date).startOf("day")
-                    : DateTime.local().startOf("day");
-        }
-        // Prevent picking a scale that is not supported by the view
-        if (!this.meta.scales.includes(this.meta.scale)) {
-            this.meta.scale = this.meta.scales[0];
-        }
+        Object.assign(this.meta, this.computeNextMeta(params));
         browser.localStorage.setItem(this.storageKey, this.meta.scale);
         const data = { ...this.data };
         if (params.date) {
@@ -505,10 +495,29 @@ export class CalendarModel extends Model {
     //--------------------------------------------------------------------------
 
     /**
+     * @param {Object} params params of a load
+     * @returns {Object} the meta of the model after a load with these params
+     */
+    computeNextMeta(params) {
+        const meta = { ...this.meta, ...params };
+        if (!meta.date) {
+            meta.date =
+                params.context && params.context.initial_date
+                    ? deserializeDateTime(params.context.initial_date).startOf("day")
+                    : DateTime.local().startOf("day");
+        }
+        // Prevent picking a scale that is not supported by the view
+        if (!meta.scales.includes(meta.scale)) {
+            meta.scale = meta.scales[0];
+        }
+        return meta;
+    }
+
+    /**
      * @protected
      */
-    computeRange() {
-        const { scale, date, firstDayOfWeek } = this.meta;
+    computeRange(meta = this.meta) {
+        const { scale, date, firstDayOfWeek } = meta;
         let start = date;
         let end = date;
 

@@ -456,12 +456,27 @@ export class ViewCompiler {
         if (el.hasAttribute("name")) {
             props.name = `'${el.getAttribute("name")}'`;
         }
-        if (el.hasAttribute("class")) {
-            props.className = `'${el.getAttribute("class")}'`;
-        }
         props.widgetInfo = `__comp__.props.archInfo.widgetNodes['${widgetId}']`;
         const widget = createElement("Widget", props);
-        return assignOwlDirectives(widget, el);
+        const classNames = [];
+        const dynamicProps = [];
+        for (const { name, value } of el.attributes) {
+            const [attr, expr] = toAttributeExpression(name, value);
+            if (attr === "class") {
+                classNames.push(expr);
+            } else if (attr === "style") {
+                widget.setAttribute("style", expr);
+            } else if (attr.startsWith("t-")) {
+                widget.setAttribute(name, value);
+            } else if (attr !== name) {
+                dynamicProps.push(`${JSON.stringify(attr)}: ${expr}`);
+            }
+        }
+        if (classNames.length) {
+            widget.setAttribute("className", `[${classNames.join(", ")}]`);
+        }
+        widget.setAttribute("dynamicProps", `{${dynamicProps.join(", ")}}`);
+        return widget;
     }
 
     validateNode(node) {
