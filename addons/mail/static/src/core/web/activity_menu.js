@@ -10,6 +10,7 @@ import { Domain } from "@web/core/domain";
 import { user } from "@web/core/user";
 import { useCommand } from "@web/core/commands/command_hook";
 import { _t } from "@web/core/l10n/translation";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityMenu extends Component {
     static components = { Dropdown };
@@ -18,7 +19,7 @@ export class ActivityMenu extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.userId = user.userId;
         this.ui = usePlugin(UIPlugin);
         this.dropdown = useDropdownState();

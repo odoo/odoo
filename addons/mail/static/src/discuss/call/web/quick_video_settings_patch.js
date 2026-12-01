@@ -1,15 +1,16 @@
-import { useService } from "@web/core/utils/hooks";
+import { usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { QuickVideoSettings } from "../common/quick_video_settings";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 patch(QuickVideoSettings.prototype, {
     setup() {
         super.setup();
-        this.actionService = useService("action");
+        this.action = usePlugin(ActionPlugin);
     },
     onClickVideoSettings() {
-        this.actionService.doAction({
+        this.action.doAction({
             context: {
                 dialog_size: "medium",
                 footer: false,

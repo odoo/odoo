@@ -28,7 +28,7 @@ export function messageActionOpenFullComposer(title, context, { message, store, 
             default_subtype_xmlid: "mail.mt_comment",
         },
     };
-    store.env.services.action.doAction(action, {
+    store.action.doAction(action, {
         onClose: () => {
             thread.fetchNewMessages();
             thread.fetchThreadData(

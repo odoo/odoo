@@ -126,7 +126,7 @@ const avatarCardPatch = {
         user.activateCompanies([...activeCompanyIds, this.employeeCompany.id], { reload: false });
         const action = await this.getProfileAction();
         this.props.close();
-        this.actionService.doAction(action);
+        this.action.doAction(action);
     },
 };
 export const unpatchAvatarCard = patch(AvatarCard.prototype, avatarCardPatch);

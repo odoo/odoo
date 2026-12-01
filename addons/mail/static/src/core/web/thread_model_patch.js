@@ -11,7 +11,7 @@ const threadPatch = {
         if (res) {
             return res;
         }
-        return this.store.env.services.action.doAction(this.openRecordActionRequest, {
+        return this.store.action.doAction(this.openRecordActionRequest, {
             newWindow: options?.newWindow,
         });
     },

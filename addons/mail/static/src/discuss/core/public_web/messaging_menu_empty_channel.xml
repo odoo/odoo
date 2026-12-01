@@ -16,7 +16,7 @@
                 <button class="o-navigable btn btn-outline-secondary btn-sm flex-shrink-0" t-on-click="() => this.onClickFollow(channel)">Follow</button>
             </div>
         </div>
-        <button t-if="this.env.services.action" type="button" class="o-navigable btn btn-link btn-sm mt-4" t-on-click="() => this.onClickFindMoreChannels()">Find more channels</button>
+        <button t-if="this.store.action" type="button" class="o-navigable btn btn-link btn-sm mt-4" t-on-click="() => this.onClickFindMoreChannels()">Find more channels</button>
     </MessagingMenuEmpty>
 </t>
 

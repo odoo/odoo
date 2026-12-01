@@ -5,12 +5,13 @@ import { ActivityAssignPopover } from "@mail/core/web/activity_assign_popover";
 import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { toggleFn } from "@mail/utils/common/signal";
 
-import { Component, computed, signal, t } from "@odoo/owl";
+import { Component, computed, signal, t, usePlugin } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { FileUploader } from "@web/views/fields/file_handler";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityListPopoverItem extends Component {
     static components = { ActivityMailTemplate, ActivityMarkAsDone, FileUploader };
@@ -18,7 +19,7 @@ export class ActivityListPopoverItem extends Component {
 
     setup() {
         super.setup();
-        this.action = useService("action");
+        this.action = usePlugin(ActionPlugin);
         this.store = useService("mail.store");
         this.props = usePropsPlus({
             activity: propComputed(t.instanceOf(this.store["mail.activity"])),

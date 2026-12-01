@@ -1,8 +1,9 @@
-import { Component, onMounted, signal, t, useListener } from "@odoo/owl";
+import { Component, onMounted, signal, t, useListener, usePlugin } from "@odoo/owl";
 
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useService } from "@web/core/utils/hooks";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityMarkAsDone extends Component {
     static template = "mail.ActivityMarkAsDone";
@@ -13,6 +14,7 @@ export class ActivityMarkAsDone extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
+        this.action = usePlugin(ActionPlugin);
         this.props = usePropsPlus({
             activity: propStatic(t.signal(t.instanceOf(this.store["mail.activity"]))),
             close: propStatic(t.function([t.instanceOf(MouseEvent)]).optional()),
@@ -71,7 +73,7 @@ export class ActivityMarkAsDone extends Component {
             return;
         }
         await new Promise((resolve) => {
-            this.env.services.action.doAction(action, {
+            this.action.doAction(action, {
                 onClose: resolve,
             });
         });
