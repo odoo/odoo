@@ -52,7 +52,10 @@ class AccountMove(models.Model):
     l10n_cn_edi_invoice_type_code = fields.Selection(
         selection=INVOICE_TYPE_CODES,
         string="Fapiao Type",
-        default='02',
+        compute='_compute_l10n_cn_edi_invoice_type_code',
+        store=True,
+        readonly=False,
+        precompute=True,
         required=True,
         help="Type of e-Fapiao to issue: '01' for special (专票) or '02' for general (普票).",
     )
@@ -188,6 +191,28 @@ class AccountMove(models.Model):
                     "Invoice Date is different from Fapiao Date. Please be aware of the consistency "
                     "between E-fapiao Date and Odoo Invoice Date.",
                 )
+
+    @api.depends('fiscal_position_id')
+    def _compute_l10n_cn_edi_invoice_type_code(self):
+        for move in self:
+            move.l10n_cn_edi_invoice_type_code = next(
+                (code for code, fiscal_position in move._l10n_cn_edi_fiscal_positions().items()
+                 if fiscal_position and fiscal_position == move.fiscal_position_id),
+                move.l10n_cn_edi_invoice_type_code or '02',
+            )
+
+    @api.onchange('l10n_cn_edi_invoice_type_code')
+    def _onchange_l10n_cn_edi_invoice_type_code(self):
+        if fiscal_position := self._l10n_cn_edi_fiscal_positions().get(self.l10n_cn_edi_invoice_type_code):
+            self.fiscal_position_id = fiscal_position
+
+    def _l10n_cn_edi_fiscal_positions(self):
+        """The fiscal positions of l10n_cn that map the taxes to each fapiao type."""
+        chart_template = self.env['account.chart.template'].with_company(self.company_id)
+        return {
+            '01': chart_template.ref('l10n_cn_fp_special', raise_if_not_found=False),
+            '02': chart_template.ref('l10n_cn_fp_other', raise_if_not_found=False),
+        }
 
     @api.depends('commercial_partner_id')
     def _compute_l10n_cn_buyer_bank_id(self):
