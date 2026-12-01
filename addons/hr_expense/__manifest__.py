@@ -39,6 +39,7 @@ This module is compatible with the Invoicing, Sale, Project and Payroll app in o
         'data/hr_expense_tour.xml',
 
         'views/product_product_views.xml',
+        'views/hr_expense_banner_views.xml',
         'views/hr_expense_views.xml',
         'views/mail_activity_views.xml',
         'views/hr_department_views.xml',

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="hr_expense_banner" model="ir.ui.view">
+        <field name="name">hr.expense.banner</field>
+        <field name="model">hr.expense</field>
+        <field name="arch" type="xml">
+            <banner data_method="get_expense_dashboard" refresh="search_only">
+                <div class="o_expense_container position-sticky start-0 d-flex align-items-stretch gap-2 px-3 pt-1 pb-3">
+                    <t t-foreach="Object.entries(data)" t-as="expense" t-key="expense[0]">
+                        <t t-set="name" t-value="expense[0]"/>
+                        <t t-set="item" t-value="expense[1]"/>
+                        <t t-set="color" t-value="name === 'draft' ? 'info' : name === 'submitted' ? 'warning' : 'success'"/>
+                        <button type="button" t-att-filters="name" exclusive="state"
+                                t-attf-class="o_expense_card btn flex-grow-1 flex-basis-0 d-flex flex-column align-items-center border-0 rounded-3 py-2 px-3 bg-{{ color }}-subtle bg-gradient text-center text-{{ color }}-emphasis"
+                                t-att-data-tooltip="item.tooltip">
+                            <span class="fs-2" t-out="formatMonetary(item.amount, item.currency)"/>
+                            <span t-out="item.description"/>
+                        </button>
+                        <i t-if="name !== 'to_pay'" class="oi align-self-center text-muted" aria-label="Next step" data-icon="keyboard_arrow_right"/>
+                    </t>
+                    <i t-if="debug" class="oi align-self-center text-muted" data-icon="help_outline" aria-label="Help" data-tooltip="Numbers computed from your personal expenses."/>
+                </div>
+            </banner>
+        </field>
+    </record>
+</odoo>
