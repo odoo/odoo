@@ -1,9 +1,39 @@
 <odoo>
+    <record id="account_banner_kpis" model="ir.ui.view">
+        <field name="name">account.journal.banner.kpis</field>
+        <field name="model">account.journal</field>
+        <field name="arch" type="xml">
+            <banner data_method="get_account_dashboard_kpis" refresh="False">
+                <div t-if="data.length" class="o_account_dashboard_kpis_wrapper">
+                    <div class="o_account_dashboard_kpis scrollbar-width-none"
+                         t-att-class="{ 'o_account_dashboard_kpis_without_invoice_layout': !data.some((card) => card.is_invoice_layout_card) }">
+                        <t t-foreach="data" t-as="card" t-key="card.id">
+                            <button type="button" do_action="card.action_id"
+                                    class="o_card o_account_dashboard_kpi_card btn text-start"
+                                    t-att-class="{ 'o_account_dashboard_kpi_invoice_layout_card': card.is_invoice_layout_card }"
+                                    t-att-disabled="!card.action_id"
+                                    t-att-data-kpi-id="card.id">
+                                <span t-if="card.name" class="o_account_dashboard_kpi_content">
+                                    <span class="o_account_dashboard_kpi_header">
+                                        <span class="o_account_dashboard_kpi_name" t-out="card.name"/>
+                                    </span>
+                                    <span t-if="card.value" class="o_account_dashboard_kpi_value" t-out="card.value"/>
+                                </span>
+                                <img t-if="card.image" class="o_account_dashboard_kpi_image" t-att-src="card.image" t-att-alt="card.name"/>
+                            </button>
+                        </t>
+                    </div>
+                </div>
+            </banner>
+        </field>
+    </record>
+
     <record id="account_journal_dashboard_kanban_view" model="ir.ui.view">
         <field name="name">account.journal.dashboard.kanban</field>
         <field name="model">account.journal</field>
         <field name="arch" type="xml">
-            <kanban can_open="0" highlight_color="color" class="o_account_kanban" js_class="account_dashboard_kanban">
+            <kanban can_open="0" highlight_color="color" class="o_account_kanban" js_class="account_dashboard_kanban"
+                    banner_id="%(account.account_banner_kpis)d">
                 <field name="id"/>
                 <field name="type"/>
                 <field name="color"/>
