@@ -19,15 +19,10 @@ __all__ = [
 
 
 def round(f: float) -> float:
-    # P3's builtin round differs from P2 in the following manner:
-    # * it rounds half to even rather than up (away from 0)
-    # * round(-0.) loses the sign (it returns -0 rather than 0)
-    # * round(x) returns an int rather than a float
-    #
-    # this compatibility shim implements Python 2's round in terms of
-    # Python 3's so that important rounding error under P3 can be
-    # trivially fixed, assuming the P2 behaviour to be debugged and
-    # correct.
+    # Round half away from zero, which float_round relies on. Unlike the builtin round, it:
+    # * rounds half away from zero rather than to even
+    # * keeps the sign of zero (the builtin returns 0 rather than -0.)
+    # * returns a float rather than an int
     roundf = builtins.round(f)
     if builtins.round(f + 1) - roundf != 1:
         return f + math.copysign(0.5, f)
@@ -43,8 +38,7 @@ def _float_check_precision(
         assert precision_rounding > 0,\
             f"precision_rounding must be positive, got {precision_rounding}"
     elif precision_digits is not None and precision_rounding is None:
-        # TODO: `int`s will also get the `is_integer` method starting from python 3.12
-        assert float(precision_digits).is_integer() and precision_digits >= 0,\
+        assert precision_digits.is_integer() and precision_digits >= 0,\
             f"precision_digits must be a non-negative integer, got {precision_digits}"
         precision_rounding = 10 ** -precision_digits
     else:
@@ -116,7 +110,7 @@ def float_round(
     # real value may be slightly below the tie limit, resulting in an error of
     # 1 unit in the last place (ulp) after rounding.
     # For example 2.675 == 2.6749999999999998.
-    # To correct this, we add a very small epsilon value, scaled to the
+    # To correct this, we add a very small epsilon value, scaled to
     # the order of magnitude of the value, to tip the tie-break in the right
     # direction.
     # Credit: discussion with OpenERP community members on bug 882036
@@ -276,13 +270,14 @@ def float_div(
     precision_digits: int | None = None,
     precision_rounding: float | None = None,
 ) -> tuple[int, float]:
-    """Return the euclidean division of ``value1`` by ``value2`` as the tuple
+    """Return the floored division of ``value1`` by ``value2`` as the tuple
        ``(quotient, remainder)``, computed at the given precision so that the
        result is free of the IEEE-754 representation errors that affect the
        native ``int(value1 / value2)`` and ``value1 % value2`` operations.
        Both operands are rounded onto the precision grid and scaled to integers
        before dividing, so that ``value1`` rounds to ``quotient * value2 +
        remainder`` at the given precision, with ``quotient`` an integer.
+       The quotient is floored, so the remainder takes the sign of ``value2``.
        Precision must be given by ``precision_digits`` or ``precision_rounding``,
        not both!
 
@@ -297,7 +292,7 @@ def float_div(
     rounding = _float_check_precision(precision_digits=precision_digits,
                                       precision_rounding=precision_rounding)
     # snap both operands onto the precision grid and scale them to exact
-    # integers, so the euclidean division carries no representation error
+    # integers, so the division carries no representation error
     scaled_value1 = builtins.round(float_round(value1, precision_rounding=rounding) / rounding)
     scaled_value2 = builtins.round(float_round(value2, precision_rounding=rounding) / rounding)
     quotient, remainder = divmod(scaled_value1, scaled_value2)
@@ -315,9 +310,8 @@ def float_repr(value: float, precision_digits: int) -> str:
        :param precision_digits: number of fractional digits to include in the output
        :return: the string representation of the value
     """
-    # Can't use str() here because it seems to have an intrinsic
-    # rounding to 12 significant digits, which causes a loss of
-    # precision. e.g. str(123456789.1234) == str(123456789.123)!!
+    # str() can't produce a fixed number of decimals (str(0.1) == '0.1', not '0.10')
+    # and switches to exponent notation for large or small values
     if float_is_zero(value, precision_digits=precision_digits):
         value = 0.0
     return "%.*f" % (precision_digits, value)
@@ -374,10 +368,8 @@ def json_float_round(
     nor any custom types, everything is serialized from the basic JSON types.
 
     :param precision_digits: number of fractional digits to round to.
-    :param rounding_method: the rounding method used: 'HALF-UP', 'UP' or 'DOWN',
-           the first one rounding up to the closest number with the rule that
-           number>=0.5 is rounded up to 1, the second always rounding up and the
-           latest one always rounding down.
+    :param rounding_method: the rounding method used, as in :func:`float_round`:
+           'HALF-UP', 'HALF-DOWN', 'HALF-EVEN', 'UP' or 'DOWN'.
     :return: a rounded float value that must not be used for calculations, but
              is ready to be serialized in JSON with minimal chances of
              representation errors.

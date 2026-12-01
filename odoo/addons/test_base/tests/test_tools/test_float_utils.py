@@ -339,5 +339,8 @@ class TestFloatPrecision(BaseCase):
         with self.assertRaises(AssertionError):
             float_round(1.25, precision_digits=0.5)
 
+        # an integral float is a valid number of digits, unlike 0.5 above
+        self.assertEqual(float_round(1.234, precision_digits=2.0), 1.23)
+
         with self.assertRaises(ValueError):
             float_round(1.25, precision_digits=2, rounding_method='HALF')
