@@ -36,6 +36,12 @@
             </div>
         </template>
 
+        <!-- Helper: "zip city, state, country" of cmr_partner (zip only if cmr_with_zip), skipping empty parts and their separators -->
+        <template id="report_cmr_address_locality">
+            <t t-set="cmr_place" t-value="' '.join(part for part in (cmr_with_zip and cmr_partner.zip, cmr_partner.city) if part)"/>
+            <t t-out="', '.join(part for part in (cmr_place, cmr_partner.state_id.name, cmr_partner.country_id.name) if part)"/>
+        </template>
+
         <!-- Helper: renders a translated label below the English label for non-English copies -->
         <template id="report_cmr_translated_label">
             <span class="cmr-translated">
@@ -210,7 +216,7 @@
                                         <t t-if="sender_id">
                                             <span t-field="sender_id.street"/><br/>
                                             <span class="fw-bold invisible"><t t-translation="off">Address:</t> </span>
-                                            <span t-field="sender_id.zip"/> <span t-field="sender_id.city"/>, <span t-field="sender_id.state_id.name"/>, <span t-field="sender_id.country_id.name"/>
+                                            <t t-call="stock_fleet.report_cmr_address_locality" cmr_partner="sender_id" cmr_with_zip="True"/>
                                         </t>
                                     </div>
                                 </td>
@@ -246,7 +252,7 @@
                                         <t t-if="consignee_id">
                                             <span t-out="consignee_id.street"/><br/>
                                             <span class="fw-bold invisible"><t t-translation="off">Address:</t> </span>
-                                            <span t-out="consignee_id.zip"/> <span t-out="consignee_id.city"/>, <span t-field="consignee_id.state_id.name"/>, <span t-out="consignee_id.country_id.name"/>
+                                            <t t-call="stock_fleet.report_cmr_address_locality" cmr_partner="consignee_id" cmr_with_zip="True"/>
                                         </t>
                                     </div>
                                 </td>
@@ -267,7 +273,7 @@
                                         <t t-if="carrier_id and carrier_id.company_id">
                                             <span t-out="carrier_id.company_id.street"/><br/>
                                             <span class="fw-bold invisible"><t t-translation="off">Address:</t> </span>
-                                            <span t-out="carrier_id.company_id.zip"/> <span t-out="carrier_id.company_id.city"/>, <span t-field="carrier_id.state_id.name"/>, <span t-out="carrier_id.company_id.country_id.name"/>
+                                            <t t-call="stock_fleet.report_cmr_address_locality" cmr_partner="carrier_id.company_id" cmr_with_zip="True"/>
                                         </t>
                                     </div>
                                 </td>
@@ -284,7 +290,7 @@
                                         <t t-if="delivery_address">
                                             <span t-field="delivery_address.street"/><br/>
                                             <span class="fw-bold invisible"><t t-translation="off">Address:</t> </span>
-                                            <span t-field="delivery_address.zip"/> <span t-field="delivery_address.city"/>, <span t-field="delivery_address.state_id.name"/>, <span t-field="delivery_address.country_id.name"/>
+                                            <t t-call="stock_fleet.report_cmr_address_locality" cmr_partner="delivery_address" cmr_with_zip="True"/>
                                         </t>
                                     </div>
                                 </td>
@@ -313,7 +319,7 @@
                                                         <t t-if="warehouse_partner_id">
                                                             <span t-field="warehouse_partner_id.street"/><br/>
                                                             <span class="fw-bold invisible"><t t-translation="off">Address:</t> </span>
-                                                            <span t-field="warehouse_partner_id.zip"/> <span t-field="warehouse_partner_id.city"/>, <span t-field="warehouse_partner_id.state_id.name"/>, <span t-field="warehouse_partner_id.country_id.name"/><br/>
+                                                            <t t-call="stock_fleet.report_cmr_address_locality" cmr_partner="warehouse_partner_id" cmr_with_zip="True"/><br/>
                                                         </t>
                                                         <span class="cmr-field-label"><t t-translation="off">Date</t><t t-if="not copy_lang_code.startswith('en')"> / <t t-set="label_key" t-value="'date'"/><t t-call="stock_fleet.report_cmr_translated_label" t-lang="copy_lang_code"/></t>: </span><br/>
                                                         <div class="overflow-hidden">
@@ -405,7 +411,7 @@
                                                         <t t-call="stock_fleet.report_cmr_translated_label" t-lang="copy_lang_code"/>
                                                     </t>
                                                     <div class="mt-2 overflow-hidden">
-                                                        <div class="float-start w-50"><b><t t-translation="off">In:</t></b> <span t-field="warehouse_id.partner_id.city"/>, <span t-field="warehouse_id.partner_id.state_id.name"/>, <span t-field="warehouse_id.partner_id.country_id.name"/></div>
+                                                        <div class="float-start w-50"><b><t t-translation="off">In:</t></b> <t t-call="stock_fleet.report_cmr_address_locality" cmr_partner="warehouse_id.partner_id" cmr_with_zip="False"/></div>
                                                         <div class="float-start w-50"><b><t t-translation="off">on:</t></b></div>
                                                     </div>
                                                 </td>
