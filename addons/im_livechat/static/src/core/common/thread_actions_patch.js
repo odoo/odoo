@@ -16,7 +16,7 @@ patch(ThreadAction.prototype, {
         ];
         if (
             channel?.channel_type === "livechat" &&
-            store.self_user?.share !== false &&
+            (store.self_user?.share !== false || channel?.isTransient) &&
             !visitorActions.includes(action.id)
         ) {
             return false;
@@ -28,7 +28,9 @@ patch(ThreadAction.prototype, {
 patch(threadActionsRegistry.get("notification-settings"), {
     condition({ channel }) {
         if (channel?.channel_type === "livechat") {
-            return super.condition(...arguments) && !channel.livechat_end_dt;
+            return (
+                super.condition(...arguments) && !channel.livechat_end_dt && !channel.isTransient
+            );
         }
         return super.condition(...arguments);
     },
