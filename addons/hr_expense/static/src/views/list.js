@@ -1,5 +1,4 @@
 import { render } from "@web/owl2/utils";
-import { ExpenseDashboard } from "@hr_expense/components/expense_dashboard";
 import { ExpenseDocumentUpload, ExpenseDocumentDropZone } from "@hr_expense/mixins/document_upload";
 
 import { registry } from '@web/core/registry';
@@ -105,11 +104,6 @@ export class ExpenseListRenderer extends ExpenseDocumentDropZone(ListRenderer, l
     static template = "hr_expense.ListRenderer";
 }
 
-export class ExpenseDashboardListRenderer extends ExpenseListRenderer {
-    static components = { ...ExpenseDashboardListRenderer.components, ExpenseDashboard };
-    static template = "hr_expense.DashboardListRenderer";
-}
-
 registry.category('views').add('hr_expense_tree', {
     ...listView,
     buttonTemplate: 'hr_expense.ListButtons',
@@ -117,9 +111,3 @@ registry.category('views').add('hr_expense_tree', {
     Renderer: ExpenseListRenderer,
 });
 
-registry.category('views').add('hr_expense_dashboard_tree', {
-    ...listView,
-    buttonTemplate: 'hr_expense.ListButtons',
-    Controller: ExpenseListController,
-    Renderer: ExpenseDashboardListRenderer,
-});
