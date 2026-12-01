@@ -52,6 +52,9 @@ patch(OrderPaymentValidation.prototype, {
 
     async validateOrder(isForceValidate) {
         const order = this.order;
+        if (order.isInvoiceMandatoryForSA()) {
+            order.setToInvoice(true);
+        }
         // the isAnySettleLine() is only available if enterprise:pos_settle_due module is installed
         const settleLineCount = order.lines.filter((line) => line.isAnySettleLine?.()).length;
         if (settleLineCount && settleLineCount !== order.lines.length) {
