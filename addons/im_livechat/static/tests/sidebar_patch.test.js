@@ -182,7 +182,7 @@ test("Message unread counter", async () => {
     await contains(".o-mail-MessagingMenu-tab:has(:text('Live Chats')) .badge:text(1)");
 });
 
-test("looking for help shows self chats first", async () => {
+test("help needed filter lists the chats of others above own chats", async () => {
     mockDate("2023-01-03 14:00:00");
     const pyEnv = await startServer();
     pyEnv["res.users"].write([serverState.userId], {
@@ -228,8 +228,10 @@ test("looking for help shows self chats first", async () => {
     await openDiscuss(nonSelfChannelId);
     await click("button:text('Help needed')");
     await waitFor(`
-        .o-mail-MessagingMenuItem:has(:text('Visitor #2'))
+        .o-mail-MessagingMenu-sectionTitle:text('Looking for help')
         + .o-mail-MessagingMenuItem:has(:text('Visitor #1'))
+        + .o-mail-MessagingMenu-sectionTitle:text('My chats')
+        + .o-mail-MessagingMenuItem:has(:text('Visitor #2'))
     `);
 });
 

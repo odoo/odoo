@@ -5,7 +5,7 @@ import { MessagingMenuEmpty } from "@mail/core/public_web/messaging_menu/messagi
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
-import { useOnBottomScrolled, useSearch } from "@mail/utils/common/hooks";
+import { useSearch, useVisible } from "@mail/utils/common/hooks";
 import { incrementFn } from "@mail/utils/common/signal";
 
 import { Component, computed, signal, types, useEffect, useProps } from "@odoo/owl";
@@ -43,6 +43,7 @@ export class MessagingMenu extends Component {
         return this.filteredMessages();
     });
     tabContentRef = signal.ref();
+    loadMoreRef = signal.ref();
 
     setup() {
         super.setup();
@@ -84,12 +85,14 @@ export class MessagingMenu extends Component {
         this.ui = useService("ui");
         // Bound once so `onClickMessage` is a stable (useProps.static) handler.
         this.onClickMessage = this.onClickMessage.bind(this);
-        useOnBottomScrolled(this.tabContentRef, () =>
-            this.activeTab().loadMore({
-                filter: this.state().selectedFilter,
-                pluginFilters: this.state().activePluginFilters,
-            })
-        );
+        useVisible(this.loadMoreRef, (isVisible) => {
+            if (isVisible) {
+                this.activeTab().loadMore({
+                    filter: this.state().selectedFilter,
+                    pluginFilters: this.state().activePluginFilters,
+                });
+            }
+        });
         // On search term change: update the search state.
         useEffect(() => {
             this.messageSearch.searchTerm = this.state().searchTerm;
@@ -99,6 +102,15 @@ export class MessagingMenu extends Component {
 
     get isEmpty() {
         return !this.messages().length && !this.showPushPermissionRequest;
+    }
+
+    /** Whether the next page loads once the end of the list is visible. */
+    get canLoadMore() {
+        const loadStatus = this.activeTab().getLoadStatus(
+            this.state().selectedFilter,
+            this.state().activePluginFilters
+        );
+        return !this.state().searchTerm && ["idle", "loading"].includes(loadStatus);
     }
 
     get visibleTabs() {

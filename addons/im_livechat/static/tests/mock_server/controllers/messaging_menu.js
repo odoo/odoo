@@ -19,7 +19,7 @@ patch(messagingMenuHelpers, {
     },
     _get_menu_tab_priority_domain(env, tab_id) {
         if (tab_id === "livechat") {
-            return [["self_member_id.is_pinned", "=", true]];
+            return [["livechat_status", "=", "need_help"]];
         }
         return super._get_menu_tab_priority_domain(env, tab_id);
     },
