@@ -669,7 +669,7 @@ export class Rtc extends Record {
         );
         this.onChange(
             () => [this.store.settings.useBlur],
-            function onChangeUseBlur(useBlur) {
+            function onChangeUseBlur() {
                 if (this.isSendingCamera) {
                     this.toggleVideo("camera", { force: true });
                 }
@@ -688,14 +688,14 @@ export class Rtc extends Record {
         );
         this.onChange(
             () => [this.store.settings.voiceActivationThreshold, this.store.settings.usePushToTalk],
-            function onChangeVoiceActivation(voiceActivationThreshold, usePushToTalk) {
+            function onChangeVoiceActivation() {
                 this.linkVoiceActivationDebounce();
             },
             { initialRun: false }
         );
         this.onChange(
             () => [this.store.settings.audioInputDeviceId],
-            function onChangeAudioInputDeviceId(audioInputDeviceId) {
+            function onChangeAudioInputDeviceId() {
                 if (this.localSession) {
                     this.resetMicAudioTrack({ force: true });
                 }
@@ -713,7 +713,7 @@ export class Rtc extends Record {
         );
         this.onChange(
             () => [this.store.settings.cameraInputDeviceId],
-            function onChangeCameraInputDeviceId(cameraInputDeviceId) {
+            function onChangeCameraInputDeviceId() {
                 if (this.localSession && this.cameraTrack) {
                     this.toggleVideo("camera", { force: true, refreshStream: true });
                 }
