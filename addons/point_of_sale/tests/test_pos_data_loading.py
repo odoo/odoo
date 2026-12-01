@@ -175,6 +175,36 @@ class TestPosDataLoading(CommonPosTest):
         self.assertTrue(result.get('pos.config'),
             "Outdated record (ts=0) should be returned in incremental load")
 
+    def test_load_data_incremental_returns_fiscal_position_of_edited_tax(self):
+        """Editing what a tax replaces changes the fiscal position's tax map without
+        writing the fiscal position: the cached copy must be sent again."""
+        company = self.pos_config_usd.company_id
+        domestic, other, foreign = self.env['account.tax'].create([{
+            'name': name, 'amount': amount, 'type_tax_use': 'sale', 'company_id': company.id,
+        } for name, amount in (('Domestic', 21), ('Other', 6), ('Foreign', 0))])
+        fiscal_position = self.env['account.fiscal.position'].create({
+            'name': 'Abroad', 'company_id': company.id,
+        })
+        foreign.write({
+            'fiscal_position_ids': [Command.link(fiscal_position.id)],
+            'original_tax_ids': [Command.link(domestic.id)],
+        })
+        self.pos_config_usd.write({
+            'tax_regime_selection': True,
+            'fiscal_position_ids': [Command.link(fiscal_position.id)],
+        })
+        session = self._get_session()
+        cached = {str(fiscal_position.id): int(fiscal_position.write_date.timestamp())}
+
+        foreign.original_tax_ids = [Command.set(other.ids)]
+        result = session.load_data({
+            'models': ['account.fiscal.position'],
+            'records': {'account.fiscal.position': cached},
+            'only_records': True,
+        })
+        tax_maps = {record['id']: record['tax_map'] for record in result['account.fiscal.position']}
+        self.assertEqual(tax_maps.get(fiscal_position.id), {str(other.id): [foreign.id]})
+
     # -------------------------------------------------------------------------
     # to_remove mechanic
     # -------------------------------------------------------------------------
