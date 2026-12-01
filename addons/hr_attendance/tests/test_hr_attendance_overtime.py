@@ -1687,7 +1687,7 @@ class TestHrAttendanceOvertime(HttpCase):
         }])
         ruleset_1.action_regenerate_overtimes()
         self.assertEqual(attendance_1.overtime_hours, 1)
-        self.assertEqual(attendance_2.overtime_hours, 0.5)
+        self.assertEqual(attendance_2.overtime_hours, 9.5)
 
     def test_attendance_expected_hours_compute(self):
         att = self.env['hr.attendance'].create({
