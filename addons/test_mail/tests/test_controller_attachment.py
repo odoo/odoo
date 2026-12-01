@@ -66,7 +66,7 @@ class TestAttachmentController(MailControllerAttachmentCommon):
 
     def test_attachment_delete_not_found(self):
         """Test a 404 notifies the user or guest to remove an attachment they cannot read,
-        but not one they can read without being allowed to delete it."""
+        while one they can read without being allowed to delete it raises an AccessError."""
         employee_channel = (self.cr.dbname, "res.partner", self.partner_employee.id)
         guest_channel = (self.cr.dbname, "mail.guest", self.guest.id)
         for pseudo_user, attachment, channels in (
@@ -86,7 +86,12 @@ class TestAttachmentController(MailControllerAttachmentCommon):
                     "/mail/attachment/delete",
                     json={"params": {"attachment_id": attachment.id}},
                 )
-                self.assertEqual(res.json()["error"]["code"], 404)
+                if channels:
+                    self.assertEqual(res.json()["error"]["code"], 404)
+                else:
+                    self.assertEqual(
+                        res.json()["error"]["data"]["name"], "odoo.exceptions.AccessError"
+                    )
 
     def test_upload_multi_company(self):
         record = self.user_employee.partner_id

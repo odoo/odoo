@@ -127,6 +127,8 @@ class AttachmentController(ThreadController):
                                 exc_info=True,
                             )
 
+            else:
+                attachment.check_access("write")
             raise NotFound()
         # sudo: ir.attachment: access is validated with _has_attachments_ownership
         attachment.sudo()._delete_and_notify(message)
