@@ -4,11 +4,11 @@ import { Model } from "@web/model/model";
 import { orderByToString } from "@web/search/utils/order_by";
 import { toCommands } from "../store/commands";
 import { Store } from "../store/store";
-import { buildModels } from "../views/view_models";
+import { buildModels } from "./view_models";
 
 /**
- * @typedef {import("../views/view_models").Specification} Specification
- * @typedef {import("../views/view_models").RelatedModels} RelatedModels
+ * @typedef {import("./view_models").Specification} Specification
+ * @typedef {import("./view_models").RelatedModels} RelatedModels
  */
 
 /**

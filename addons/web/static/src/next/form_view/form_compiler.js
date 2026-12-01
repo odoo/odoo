@@ -4,8 +4,8 @@ import { buildSpecification, parseFieldNode } from "../views/field_nodes";
 
 /**
  * @typedef {import("../fields/field").FieldNode} FieldNode
- * @typedef {import("../views/view_models").Specification} Specification
- * @typedef {import("../views/view_models").RelatedModels} RelatedModels
+ * @typedef {import("../rel_model/view_models").Specification} Specification
+ * @typedef {import("../rel_model/view_models").RelatedModels} RelatedModels
  *
  * @typedef {{
  *  template: string;

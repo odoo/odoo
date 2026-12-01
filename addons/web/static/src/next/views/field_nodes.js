@@ -4,8 +4,8 @@ import { fieldRegistry } from "../fields/field";
 
 /**
  * @typedef {import("../fields/field").FieldNode} FieldNode
- * @typedef {import("./view_models").Specification} Specification
- * @typedef {import("./view_models").RelatedModels} RelatedModels
+ * @typedef {import("../rel_model/view_models").Specification} Specification
+ * @typedef {import("../rel_model/view_models").RelatedModels} RelatedModels
  */
 
 /**
