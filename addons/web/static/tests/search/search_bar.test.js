@@ -1876,6 +1876,27 @@ test("dropdown menu last element is 'Custom Filter...'", async () => {
     expect(".o_searchview_autocomplete .o-dropdown-item:last").toHaveText("Custom Filter...");
 });
 
+test("autocomplete is closed after applying a filter from 'Custom Filter...'", async () => {
+    onRpc("/web/domain/validate", () => true);
+    await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchMenuTypes: [],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <field name="foo"/>
+            </search>
+        `,
+    });
+    await editSearch("a");
+    await contains(".o_searchview_autocomplete .o-dropdown-item:last").click();
+    expect(".o_searchview_autocomplete").toHaveCount(1);
+    await contains(".modal footer button:contains(Search)").click();
+    expect(".o_searchview_autocomplete").toHaveCount(0);
+    expect(".o_searchview input").toHaveValue("");
+    expect(getFacetTexts()).toEqual(["Id = 1"]);
+});
+
 test("order by count resets when there is no group left", async () => {
     const searchBar = await mountWithSearch(SearchBar, {
         resModel: "partner",

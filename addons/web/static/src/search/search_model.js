@@ -953,14 +953,21 @@ export class SearchModel extends EventBus {
         this._notify();
     }
 
-    async spawnCustomFilterDialog() {
+    /**
+     * @param {Object} [options]
+     * @param {Function} [options.onConfirm]
+     */
+    async spawnCustomFilterDialog({ onConfirm } = {}) {
         const domain = getDefaultDomain(this.searchViewFields);
         this.dialog.add(DomainSelectorDialog, {
             resModel: this.resModel,
             defaultConnector: "|",
             domain,
             context: this.globalContext,
-            onConfirm: (domain) => this.splitAndAddDomain(domain),
+            onConfirm: (domain) => {
+                this.splitAndAddDomain(domain);
+                onConfirm?.();
+            },
             disableConfirmButton: (domain) => domain === `[]`,
             title: _t("Custom Filter"),
             confirmButtonText: _t("Search"),
