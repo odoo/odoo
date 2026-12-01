@@ -22,7 +22,7 @@ from odoo.addons.base.models.ir_mail_server import IrMail_Server
 from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.addons.base.tests.common import MockSmtplibCase
 from odoo.addons.bus.models.bus import BusBus
-from odoo.addons.bus.tests.common import BusCase, BusResult
+from odoo.addons.bus.tests.common import BusCase, BusResult, pop_store_version
 from odoo.addons.mail.models import mail_push_device
 from odoo.addons.mail.models.mail_mail import MailMail
 from odoo.addons.mail.models.mail_message import MailMessage
@@ -2273,3 +2273,63 @@ class MailCommon(MailCase):
             } for partner in partners
         ])
 
+
+class ImStatusCronCase:
+    """Runs the im_status cron like ir.cron does, to check the flags users get as time passes."""
+
+    def setUp(self):
+        super().setUp()
+        self.im_status_cron = self.env.ref("mail.ir_cron_send_im_status_changes")
+        self.env["ir.cron.trigger"].sudo().search([("cron_id", "=", self.im_status_cron.id)]).unlink()
+
+    def _run_cron(self, since, until):
+        """Run the cron at ``until`` as if its previous run was at ``since``."""
+        self.env["ir.config_parameter"].sudo().set_str("mail.im_status_changes_until", "")
+        with self.mock_datetime_and_now(until):
+            self.env["res.users"].with_context(lastcall=since)._cron_send_im_status_changes()
+
+    def _run_im_status_cron(self, now, lastcall=None):
+        """Run the im_status cron at ``now``, its previous run being at ``lastcall`` (default:
+        ``now``). Return the flags it sent, as ``(minute, record, values)``."""
+        last_id = self.env["bus.bus"].sudo().search([], order="id desc", limit=1).id
+        with self.mock_datetime_and_now(now):
+            self.env["res.users"].with_context(
+                lastcall=lastcall or now
+            )._cron_send_im_status_changes()
+            self.env.cr.precommit.run()
+        self._im_status_lastcall = now
+        changes = []
+        for notification in self.env["bus.bus"].sudo().search([("id", ">", last_id)]):
+            message = json.loads(notification.message)
+            if message["type"] != "mail.record/insert":
+                continue
+            payload = pop_store_version(message["payload"])
+            for model, values_list in payload.items():
+                for values in values_list:
+                    record = self.env[model].browse(values.pop("id"))
+                    changes.append((now.replace(second=0), record, values))
+        return changes
+
+    def _let_time_pass(self, until, records, field):
+        """Run the im_status cron each time it asked to, from its last run until ``until``.
+        Return the values of ``field`` sent for ``records``, as ``(minute, value)``."""
+        changes = []
+        while trigger := (
+            self.env["ir.cron.trigger"]
+            .sudo()
+            .search(
+                [
+                    ("cron_id", "=", self.im_status_cron.id),
+                    ("call_at", ">", self._im_status_lastcall),
+                    ("call_at", "<=", until),
+                ],
+                order="call_at",
+                limit=1,
+            )
+        ):
+            changes += self._run_im_status_cron(trigger.call_at, self._im_status_lastcall)
+        return [
+            (minute, values[field])
+            for minute, record, values in changes
+            if record._name == records._name and record in records and field in values
+        ]

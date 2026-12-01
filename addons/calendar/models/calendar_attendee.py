@@ -1,10 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import uuid
 import logging
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from odoo import api, fields, models, _
 from odoo.addons.base.models.res_partner import _tz_get
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 from odoo.tools.misc import clean_context
 from odoo.tools import split_every
 
@@ -66,12 +69,54 @@ class CalendarAttendee(models.Model):
                 values['common_name'] = values.get("common_name")
         attendees = super().create(vals_list)
         attendees.event_id.check_access('write')
+        attendees.event_id._trigger_im_status_changes()
+        self.env["res.users"]._send_is_in_meeting(attendees._get_ongoing_busy_partners())
         return attendees
 
     def write(self, vals):
+        busy_before = "state" in vals and self._get_ongoing_busy_partners()
         attendees = super().write(vals)
         self.event_id.check_access('write')
+        if "state" in vals:
+            self.event_id._trigger_im_status_changes()
+            busy_after = self._get_ongoing_busy_partners()
+            self.env["res.users"]._send_is_in_meeting(
+                (busy_before - busy_after) | (busy_after - busy_before)
+            )
         return attendees
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_send_is_in_meeting(self):
+        busy_partners = self._get_ongoing_busy_partners()
+        return lambda: self.env["res.users"]._send_is_in_meeting(busy_partners)
+
+    def _get_ongoing_busy_partners(self):
+        now = fields.Datetime.now()
+        # sudo: calendar.event - im_status flags are sent to the internal presence channels
+        return (
+            self.sudo()
+            .filtered_domain(self.env["res.partner"]._get_busy_attendee_domain_between(now, now))
+            .filtered(lambda attendee: attendee._is_busy_at(now))
+            .partner_id
+        )
+
+    def _get_busy_interval(self):
+        """Return the naive UTC (start, stop) of the attendee's meeting. All-day events
+        cover the attendee's whole local days: their stored start/stop are placeholders."""
+        self.ensure_one()
+        event = self.event_id
+        if not event.allday:
+            return event.start, event.stop
+        tz = ZoneInfo(self.partner_id.tz or "UTC")
+        start, stop = (
+            datetime.combine(day, time.min, tz).astimezone(UTC).replace(tzinfo=None)
+            for day in (event.start_date, event.stop_date + timedelta(days=1))
+        )
+        return start, stop
+
+    def _is_busy_at(self, dt):
+        start, stop = self._get_busy_interval()
+        return start <= dt <= stop
 
     def copy(self, default=None):
         raise UserError(_('You cannot duplicate a calendar attendee.'))
