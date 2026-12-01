@@ -15,6 +15,13 @@ patch(PaymentScreen.prototype, {
         }
         return super.shouldDownloadInvoice();
     },
+    async validateOrder(_isForceValidate) {
+        const order = this.currentOrder;
+        if (order.isInvoiceMandatoryForSA) {
+            order.set_to_invoice(true);
+        }
+        return super.validateOrder(...arguments);
+    },
     //@Override
     async _finalizeValidation() {
         await super._finalizeValidation(...arguments);
