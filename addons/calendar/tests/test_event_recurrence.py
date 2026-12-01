@@ -424,6 +424,13 @@ class TestUpdateRecurrentEvents(TestRecurrentEvents):
         cls.recurrence = event.recurrence_id
         cls.events = event.recurrence_id.calendar_event_ids.sorted('start')
 
+    def test_copy_recurrent_event(self):
+        """ Duplicating a recurring event is not allowed. """
+        with self.assertRaises(UserError):
+            self.events[1].copy()
+        with self.assertRaises(UserError):
+            self.events.copy()
+
     def test_shift_future(self):
         event = self.events[1]
         self.events[1].write({

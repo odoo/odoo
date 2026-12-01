@@ -955,6 +955,8 @@ class CalendarEvent(models.Model):
         """When an event is copied, the attendees should be recreated to avoid sharing the same attendee records
          between copies
          """
+        if any(self.mapped('recurrency')):
+            raise UserError(_("You cannot duplicate a recurring event."))
         default = dict(default or {})
         # We need to make sure that the attendee_ids are recreated with new ids to avoid sharing attendees between events
         # The copy should not have the same attendee status than the original event
