@@ -52,6 +52,9 @@ const messagingMenuModelPatch = {
                 if (user.isInternalUser && !user.isRegularUser) {
                     return;
                 }
+                const isInLivechatChannel = [
+                    ...this.store["im_livechat.channel"].records.values(),
+                ].some((c) => c.are_you_inside);
                 return {
                     id: MENU_TABS.LIVECHAT,
                     icon: "mode_comment",
@@ -61,15 +64,16 @@ const messagingMenuModelPatch = {
                     emptyState: {
                         title: _t("No Livechat Session!"),
                         subtitle: _t("Engage with visitors to convert leads or offer services."),
-                        action: this.store.env.services.action
-                            ? {
-                                  text: _t("Connect"),
-                                  onClick: () =>
-                                      this.store.env.services.action.doAction(
-                                          "im_livechat.im_livechat_channel_action"
-                                      ),
-                              }
-                            : undefined,
+                        action:
+                            this.store.env.services.action && !isInLivechatChannel
+                                ? {
+                                      text: _t("Connect"),
+                                      onClick: () =>
+                                          this.store.env.services.action.doAction(
+                                              "im_livechat.im_livechat_channel_action"
+                                          ),
+                                  }
+                                : undefined,
                     },
                     filters: [
                         {
