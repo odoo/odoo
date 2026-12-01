@@ -1,7 +1,7 @@
 import { registry } from "@web/core/registry";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { Component, useProps, t } from "@odoo/owl";
-import { useTime } from "@point_of_sale/app/hooks/time_hook";
+import { useTime } from "@point_of_sale/app/hooks/use_time";
 import { _t } from "@web/core/l10n/translation";
 
 export class LoginScreen extends Component {
