@@ -401,7 +401,7 @@ class HrAttendance(http.Controller):
         """Kiosk: set the break duration of the employee's last attendance, after check-out.
 
         The employee is identified by badge or by id (and PIN). Only for companies with
-        ``attendance_break_management``, on a closed, non validated last attendance.
+        ``attendance_break_management``, on a closed, non refused last attendance.
 
         :return: :meth:`_get_attendance_action_response`, or ``{}`` if refused
         """
@@ -430,10 +430,16 @@ class HrAttendance(http.Controller):
             or attendance.employee_id != employee
             or attendance != employee.last_attendance_id
             or not attendance.check_out
-            or attendance.state == 'validated'
+            or attendance.state == 'refused'
         ):
             return {}
-        attendance.write({'break_duration': break_duration})
+        # The break is the employee's own change, asked right after the check-out: the
+        # attendance gets the state the validation policy gives at the check-out again.
+        if company.attendance_validation == 'no_validation':
+            attendance.write({'break_duration': break_duration})
+        else:
+            attendance.write({'break_duration': break_duration, 'state': 'draft'})
+            attendance._update_tolerance_state()
         return self._get_attendance_action_response(employee)
 
     @http.route('/hr_attendance/employees_infos', type="jsonrpc", auth="public")
