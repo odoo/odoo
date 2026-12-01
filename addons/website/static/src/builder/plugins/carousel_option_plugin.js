@@ -62,10 +62,23 @@ export class CarouselOptionPlugin extends Plugin {
         },
         on_cloned_handlers: this.onCloned.bind(this),
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
+<<<<<<< 295ce7776bd69d12fa4d5d50d8a35450a449e878
         gallery_items_providers: this.getGalleryItems.bind(this),
         reorder_items_processors: this.reorderCarouselItems.bind(this),
         on_will_save_handlers: this.restoreCarousels.bind(this),
         is_unremovable_selectors: carouselItemOptionSelector,
+||||||| a46e609701412d0cde158c29bd7837062cd445b9
+        get_gallery_items_handlers: this.getGalleryItems.bind(this),
+        reorder_items_handlers: this.reorderCarouselItems.bind(this),
+        before_save_handlers: this.restoreCarousels.bind(this),
+        is_unremovable_selector: carouselItemOptionSelector,
+=======
+        get_gallery_items_handlers: this.getGalleryItems.bind(this),
+        reorder_items_handlers: this.reorderCarouselItems.bind(this),
+        before_save_handlers: this.restoreCarousels.bind(this),
+        is_unremovable_selector: carouselItemOptionSelector,
+        content_not_editable_selectors: ".carousel-indicators",
+>>>>>>> cc25c873591d074ac49af90b3ad4da8bc38e6a3c
     };
 
     /**
