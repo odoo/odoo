@@ -3427,3 +3427,41 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self.assertEqual(len(subtotals), 1)
         self.assertEqual(subtotals[0].findtext('CurrencyCode'), 'EUR')
         self.assertAlmostEqual(float(subtotals[0].findtext('Amount')), 60.0)
+
+    def test_b2c_credit_notes_are_deducted_from_daily_aggregates(self):
+        """B2C credit notes reduce the amounts of their day, which can become negative."""
+        vat_20 = self.env['account.chart.template'].ref('tva_normale')
+        invoice = self._create_reporting_invoice(self.b2c_customer, amount=100.0, invoice_date='2025-02-03', tax_ids=vat_20)
+        partially_refunded = self._create_reporting_invoice(self.b2c_customer, amount=50.0, invoice_date='2025-02-04', tax_ids=vat_20)
+        refund = partially_refunded._reverse_moves([{'date': partially_refunded.date, 'invoice_date': partially_refunded.invoice_date}])
+        refund.invoice_line_ids.price_unit = 20.0
+        refund.action_post()
+        refund.is_move_sent = True
+        self._refresh_pdp_fields(refund)
+        self._create_reporting_invoice(self.b2c_customer, amount=30.0, invoice_date='2025-02-05', tax_ids=vat_20)
+        self._create_reporting_credit_note(invoice, '2025-02-05')
+
+        xml = self._build_flow_xml(invoice.l10n_fr_pdp_last_flow_id)
+        aggregates = {
+            node.findtext('Date'): (
+                float(node.findtext('TaxExclusiveAmount')),
+                float(node.findtext('TaxTotal')),
+                [
+                    (float(subtotal.findtext('TaxPercent')), float(subtotal.findtext('TaxableAmount')), float(subtotal.findtext('TaxTotal')))
+                    for subtotal in node.findall('TaxSubtotal')
+                ],
+            )
+            for node in xml.findall('./TransactionsReport/Transactions')
+        }
+        self.assertEqual(aggregates, {
+            '20250203': (100.0, 20.0, [(20.0, 100.0, 20.0)]),
+            '20250204': (30.0, 6.0, [(20.0, 30.0, 6.0)]),
+            '20250205': (-70.0, -14.0, [(20.0, -70.0, -14.0)]),
+        })
+
+    def test_b2bi_delivery_reports_country_subentity_name(self):
+        self.b2bi_italian_customer.state_id = self.env.ref('base.state_it_pa')
+        invoice = self._create_reporting_invoice(partner=self.b2bi_italian_customer)
+
+        invoice_node = self._find_invoice_node(self._build_flow_xml(invoice.l10n_fr_pdp_last_flow_id), invoice)
+        self.assertEqual(invoice_node.findtext('Delivery/Location/CountrySubentity'), 'Palermo')

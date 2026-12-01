@@ -250,6 +250,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 'tax_due_date_type_code': self._get_move_tax_data(line.move_id)['tax_due_date_type_code'],
                 'category_code': self._get_line_category_code(line),
             }),
+            deduct_credit_notes=True,
         )
         # _get_tax_summary() preserves the invoice's OSS VAT. Convert each aggregate
         # to Flow 10 by moving OSS bases to the zero-rate subtotal and excluding their VAT.
@@ -415,7 +416,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 **({'LineTwo': {'_text': move.partner_shipping_id.street2}} if move.partner_shipping_id.street2 else {}),
                 'CityName': {'_text': move.partner_shipping_id.city},
                 'PostalZone': {'_text': move.partner_shipping_id.zip},
-                **({'CountrySubentity': {'_text': move.partner_shipping_id.state_id}} if move.partner_shipping_id.state_id else {}),
+                **({'CountrySubentity': {'_text': move.partner_shipping_id.state_id.name}} if move.partner_shipping_id.state_id else {}),
                 'CountryId': {'_text': country_code.upper() if country_code else country_code},
             }
             invoice['Delivery'] = {
@@ -491,12 +492,13 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
         }
 
     @api.model
-    def _get_tax_summary(self, move_lines, buyer=None, seller=None, line_validation_function=False, agregation_function=False):
+    def _get_tax_summary(self, move_lines, buyer=None, seller=None, line_validation_function=False, agregation_function=False, deduct_credit_notes=False):
         '''Returns tax summary for given move lines.
         If line_validation_function is given, only lines for which the function returns True
         are included in the summary.
         If agregation_function is given, summary is returned grouped by the value returned
         by the agregation function.
+        If deduct_credit_notes is set, credit note amounts are negative.
         '''
         summaries = defaultdict(lambda: {
             'taxable_amount_total': 0,
@@ -519,6 +521,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 continue
 
             summary = summaries[agregation_function(line) if agregation_function else None]
+            sign = -1 if deduct_credit_notes and line.move_id.move_type in ('out_refund', 'in_refund') else 1
 
             taxes_res = self._get_line_taxes_result(line)
             tax_items = taxes_res['taxes']
@@ -529,7 +532,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 if tax.amount_type != 'fixed':
                     vat_tax_ids.add(tax.id)
             if not vat_tax_ids:
-                base_amount = line.currency_id.round(taxes_res['total_excluded'])
+                base_amount = sign * line.currency_id.round(taxes_res['total_excluded'])
                 subtotal_key = FIXED_CHARGE_SUBTOTAL if tax_items else None
                 summary['subtotals'][subtotal_key]['taxable_amount'] += base_amount
                 summary['taxable_amount_total'] += base_amount
@@ -537,7 +540,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
             reported_base_tax_ids = set()
             for tax_item in tax_items:
                 tax = taxes_by_id[tax_item['id']]
-                tax_amount = tax_item['amount']
+                tax_amount = sign * tax_item['amount']
                 if tax.amount_type == 'fixed':
                     # Odoo has already added this charge to an affected VAT tax's base.
                     if not vat_tax_ids.intersection(tax_item['tax_ids']):
@@ -551,7 +554,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                     continue
                 if tax.id not in reported_base_tax_ids:
                     reported_base_tax_ids.add(tax.id)
-                    base_amount = line.currency_id.round(tax_item['base'])
+                    base_amount = sign * line.currency_id.round(tax_item['base'])
                     subtotal['taxable_amount'] += base_amount
                     summary['taxable_amount_total'] += base_amount
                 subtotal['tax_amount'] += tax_amount
