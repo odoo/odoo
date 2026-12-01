@@ -25,6 +25,7 @@ import { Component, proxy, t, useProps, useScope } from "@odoo/owl";
 import { hasTouch, isMobileOS } from "@web/core/browser/feature_detection";
 import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { omit } from "@web/core/utils/objects";
+import { Domain } from "@web/core/domain";
 
 const { DateTime } = luxon;
 
@@ -75,7 +76,12 @@ export class CalendarController extends Component {
         this.displayDialog = useUniqueDialog();
         this.uiService = useService("ui");
 
-        this.model = useModelWithSampleData(this.props.Model, this.modelParams);
+        this.model = useModelWithSampleData(this.props.Model, this.modelParams, {
+            getBannerDomain: (model, params) => {
+                const range = model.computeRange(model.computeNextMeta(params));
+                return Domain.and([params.domain, model.computeRangeDomain({ range })]).toList();
+            },
+        });
 
         useSetupAction({
             getLocalState: () => this.model.exportedState,

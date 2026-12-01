@@ -29,7 +29,7 @@ import {
     test,
     tick,
 } from "@odoo/hoot";
-import { onMounted, onPatched } from "@odoo/owl";
+import { Component, onMounted, onPatched, t, useProps, xml } from "@odoo/owl";
 import { addNewRule } from "@web/../tests/core/tree_editor/condition_tree_editor_test_helpers";
 import {
     MockServer,
@@ -283,6 +283,37 @@ test("kanban rendering with class and style attributes", async () => {
     expect(".myCustomClass").toHaveCount(1, {
         message: "class attribute should ONLY be passed to the view controller",
     });
+});
+
+test("widgets get their t-att attributes in extractProps", async () => {
+    class MyWidget extends Component {
+        static template = xml`<span t-out="this.props.label"/>`;
+        props = useProps({
+            label: t.string(),
+        });
+    }
+    registry.category("view_widgets").add("my_widget", {
+        component: MyWidget,
+        extractProps: (widgetInfo, dynamicInfo, { label }) => ({ label }),
+    });
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo" invisible="1"/>
+                        <widget name="my_widget" t-att-label="record.foo.value"
+                                class="my_static" t-att-class="{ my_dynamic: record.foo.value === 'yop' }"
+                                t-attf-style="color: {{ record.foo.value === 'yop' ? 'red' : 'blue' }};"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_widget_my_widget:first").toHaveText("yop");
+    expect(".o_widget_my_widget:first").toHaveStyle({ color: "rgb(255, 0, 0)" });
+    expect(".o_widget_my_widget:first").toHaveClass("my_static my_dynamic");
 });
 
 test("kanban records are clickable by default", async () => {

@@ -4215,6 +4215,42 @@ class TestViewTranslations(common.TransactionCase):
             view.write({'mode': 'extension'})
 
 
+class TestBannerViews(ViewCase):
+
+    def _create_view(self, arch, model='res.partner'):
+        return self.View.create({'name': 'test view', 'model': model, 'arch': arch})
+
+    def test_banner_view(self):
+        banner_view = self._create_view("""
+            <banner data_method="name_search">
+                <p>Everyone</p>
+                <p groups="base.group_system">Admins only</p>
+            </banner>
+        """)
+        self.assertEqual(banner_view.type, 'banner')
+        list_view = self._create_view(f'<list banner_id="{banner_view.id}"><field name="name"/></list>')
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        self.assertEqual(arch.find('banner').get('data_method'), 'name_search')
+        self.assertEqual([p.text for p in arch.find('banner')], ['Everyone', 'Admins only'])
+        arch = etree.fromstring(self.env['res.partner'].with_user(self.user_demo).get_view(list_view.id)['arch'])
+        self.assertEqual([p.text for p in arch.find('banner')], ['Everyone'])
+
+    def test_banner_view_invalid_data_method(self):
+        self.assertInvalid(
+            '<banner data_method="write"><p>Hello</p></banner>',
+            "Attribute data_method of banner views must be the name of a public @api.model method of res.partner (write)",
+            model='res.partner',
+        )
+
+    def test_banner_id_invalid(self):
+        form_view = self._create_view('<form><field name="name"/></form>')
+        self.assertInvalid(
+            f'<list banner_id="{form_view.id}"><field name="name"/></list>',
+            "Attribute banner_id must reference a banner view on model res.partner",
+            model='res.partner',
+        )
+
+
 class TestHelpViews(ViewCase):
 
     def _create_view(self, arch, model='res.partner'):

@@ -2,17 +2,17 @@ import { Component, signal, t, useProps } from "@odoo/owl";
 import { evaluateBooleanExpr } from "@web/core/py_js/py";
 import { getBasicEvalContext } from "@web/model/relational_model/utils";
 import { HelpCompiler } from "@web/views/help/help_compiler";
-import { HelpWidget } from "@web/views/help/help_widget";
 import { ViewButton } from "@web/views/view_button/view_button";
 import { useViewButtons } from "@web/views/view_button/view_button_hook";
 import { useViewCompiler } from "@web/views/view_compiler";
+import { Widget } from "@web/views/widgets/widget";
 
 /**
  * Renders a help view (see `help_id` view attribute), with the given data.
  */
 export class HelpRenderer extends Component {
     static template = "web.HelpRenderer";
-    static components = { HelpWidget, ViewButton };
+    static components = { ViewButton, Widget };
     props = useProps({
         archInfo: t.object(),
         actionHelp: t.string(),
