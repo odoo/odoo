@@ -396,6 +396,15 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             'errors': ["Provider error"],
         })
 
+    def test_send_print_emails_only_when_the_customer_asks(self):
+        invoice = self._create_posted_invoice()
+        invoice.partner_id.invoice_sending_method = False
+        send_model = self.env['account.move.send']
+        self.assertEqual(send_model._get_default_sending_methods(invoice), [])
+
+        invoice.partner_id.invoice_sending_method = 'email'
+        self.assertEqual(send_model._get_default_sending_methods(invoice), ['email'])
+
     def test_send_print_stops_on_pending_fapiao(self):
         invoice = self._create_posted_invoice()
         self.responses['issue'] = {'state': 'sent'}
