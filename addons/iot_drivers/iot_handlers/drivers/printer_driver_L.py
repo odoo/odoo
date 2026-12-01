@@ -55,11 +55,20 @@ class PrinterDriver(PrinterDriverBase):
         """
         try:
             with self.cups_lock:
+<<<<<<< 11d5bb5e6dd84c93ca7bfe015fa5d22dae201038
                 options = {'document-format': CUPS_FORMAT_AUTO}
                 if not duplex:
                     options["sides"] = "one-sided"
                 job_id = self.conn.createJob(self.device_identifier, 'Odoo print job', options)
                 self.conn.startDocument(self.device_identifier, job_id, 'Odoo print job', CUPS_FORMAT_AUTO, 1)
+||||||| f93a771dd2002ca7acaad19eba0f7d1cdc21380d
+                job_id = self.conn.createJob(self.device_identifier, 'Odoo print job', {'document-format': CUPS_FORMAT_AUTO})
+                self.conn.startDocument(self.device_identifier, job_id, 'Odoo print job', CUPS_FORMAT_AUTO, 1)
+=======
+                # No space in the names: CUPS 2.4.2-3+deb12u10 crashes on a document name with one
+                job_id = self.conn.createJob(self.device_identifier, 'Odoo-print-job', {'document-format': CUPS_FORMAT_AUTO})
+                self.conn.startDocument(self.device_identifier, job_id, 'Odoo-print-job', CUPS_FORMAT_AUTO, 1)
+>>>>>>> 312cd33c1e1b34007f6aa4d453a59251887b4158
                 self.conn.writeRequestData(data, len(data))
                 self.conn.finishDocument(self.device_identifier)
             self.job_ids.append(job_id)
