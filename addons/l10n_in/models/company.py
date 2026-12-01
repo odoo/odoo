@@ -176,7 +176,9 @@ class ResCompany(models.Model):
     def _update_l10n_in_is_gst_registered(self):
         for company in self:
             if company.country_code == "IN" and company.vat:
-                company.l10n_in_is_gst_registered = company.partner_id.check_vat_in(company.vat)
+                is_registered = company.partner_id.check_vat_in(company.vat)
+                if company.l10n_in_is_gst_registered != is_registered:
+                    company.l10n_in_is_gst_registered = is_registered
 
     def action_update_state_as_per_gstin(self):
         self.ensure_one()
