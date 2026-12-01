@@ -934,14 +934,20 @@ class HrLeaveAllocation(models.Model):
             update_vals['number_of_days'] = allocation._convert_from_type_request_unit(values['allocated_duration'], 'day', values)
             allocation.update(update_vals)
 
-    def _process_accrual_plans(self, date_to=None, rewind=False):
+    def _process_accrual_plans(self, date_to=None, rewind=False, return_logs=False):
         """ Compute the accrual of the allocations in ``self`` until ``date_to`` included, without writing
             (see :meth:`_update_accrual`).
 
             :param bool rewind: whether to recompute allocations data from start, or from their actual values
+            :param bool return_logs: whether to also return the history of the allocated and taken leaves
             :return: ``{allocation: allocation_data}`` (see :meth:`_get_allocations_data`), including
-                the other validated allocations of the same employees and work entry types
-            :rtype: dict
+                the other validated allocations of the same employees and work entry types.
+                If ``return_logs``, a tuple with this dict and the logs:
+                ``{allocation: {date: {'allocated_duration': float, 'leaves_taken': float}}}``.
+                There is one entry for each event modifying the remaining leaves, with the values after it.
+                The values are in ``type_request_unit``, and are 0 on the day after the last day of the allocation.
+                Without ``rewind``, the entries before today start from the current value of the allocation.
+            :rtype: dict | tuple
         """
         date_to = date_to or date.today()
 
@@ -973,19 +979,47 @@ class HrLeaveAllocation(models.Model):
         else:
             allocations_data = allocations._get_allocations_data()
 
+        logs = None
+        if return_logs:
+            logs = {allocation: {} for allocation in allocations}
+            for allocation in allocations:
+                if allocation.date_from <= date_to:
+                    allocation._log_allocation_data(logs, allocation.date_from, allocations_data[allocation])
+
         allocations_dict = defaultdict(lambda: defaultdict(lambda: self.env['hr.leave.allocation']))
         for allocation in allocations:
             allocations_dict[allocation.employee_id.id][allocation.work_entry_type_id.id] |= allocation
 
         for employee, work_entry_type, leaves in employee_and_type_and_leaves:
             allocations_data = allocations_dict[employee.id][work_entry_type.id]._dispatch_leaves_process_accruals(
-                allocations_data, leaves)['data']
+                allocations_data, leaves, logs)['data']
 
-        return self._process_accrual_plans_iteration(allocations_data, date_to)
+        allocations_data = self._process_accrual_plans_iteration(allocations_data, date_to, logs)
+        if not return_logs:
+            return allocations_data
 
-    def _dispatch_leaves_process_accruals(self, allocations_data, leaves):
+        for allocation in allocations:
+            if allocation.date_to and allocation.date_to < date_to:
+                logs[allocation][allocation.date_to + timedelta(days=1)] = {'allocated_duration': 0, 'leaves_taken': 0}
+            logs[allocation] = dict(sorted(logs[allocation].items()))
+        return allocations_data, logs
+
+    def _log_allocation_data(self, logs, log_date, allocation_data):
+        """ To be called whenever 'allocated_duration' or 'leaves_taken' are modified during accrual.
+
+            :param dict logs: see :meth:`_process_accrual_plans`, updated in place.
+        """
+        self.ensure_one()
+        if logs is not None:
+            logs[self][log_date] = {
+                'allocated_duration': allocation_data['allocated_duration'],
+                'leaves_taken': allocation_data['leaves_taken'],
+            }
+
+    def _dispatch_leaves_process_accruals(self, allocations_data, leaves, logs=None):
         """ Dispatch the given leaves, and update the accrual allocations before each given leave.
 
+            :param dict logs: see :meth:`_process_accrual_plans`, updated in place
             :return: A dict with:
 
                 - data: allocations_data with 'leaves_taken' values updated (depending on how the leaves are dispatched).
@@ -1000,7 +1034,7 @@ class HrLeaveAllocation(models.Model):
         remaining_unit = 'hour' if self.work_entry_type_id.unit_of_measure == 'hour' else 'day'
         amount_field = 'number_of_hours' if remaining_unit == 'hour' else 'number_of_days'
         for leave in leaves.sorted('request_date_from'):
-            allocations_data = self._process_accrual_plans_iteration(allocations_data, leave.request_date_from)
+            allocations_data = self._process_accrual_plans_iteration(allocations_data, leave.request_date_from, logs)
             remaining_duration = leave[amount_field]
             for allocation in priority_sorted_allocations:
                 allocation_data = allocations_data[allocation]
@@ -1019,6 +1053,8 @@ class HrLeaveAllocation(models.Model):
                 allocation_consumed = allocation._convert_to_type_request_unit(
                     consumed_duration, remaining_unit, allocations_data[allocation])
                 allocation_data['leaves_taken'] += allocation_consumed
+                allocation._log_allocation_data(
+                    logs, max(leave.request_date_from, allocation.date_from), allocation_data)
             if float_compare(remaining_duration, 0, LEAVE_CONSUMPTION_PRECISION) == 1:
                 excess_leaves_duration += remaining_duration
         return {'data': allocations_data, 'excess_leaves_duration': excess_leaves_duration}
@@ -1028,10 +1064,11 @@ class HrLeaveAllocation(models.Model):
         allocations_with_date_to, accrual_allocations, other_allocations = self.partitioned('date_to', 'accrual_plan_id')
         return allocations_with_date_to.sorted(key='date_to') + accrual_allocations + other_allocations
 
-    def _process_accrual_plans_iteration(self, allocations_data, date_to):
+    def _process_accrual_plans_iteration(self, allocations_data, date_to, logs=None):
         """ This method is part of the cron's process.
             The goal of this method is to retroactively apply accrual plan levels and to
             progress from the ``nextcall`` of each allocations to ``date_to`` or ``today``.
+            :param dict logs: see :meth:`_process_accrual_plans`, updated in place
         """
         allocations_data = dict(allocations_data)
         for su_allocation in self.sudo():
@@ -1050,6 +1087,7 @@ class HrLeaveAllocation(models.Model):
 
             while allocation_data['nextcall'] <= date_to and (
                     not su_allocation.date_to or allocation_data['nextcall'] <= su_allocation.date_to):
+                previous_allocated_duration = allocation_data['allocated_duration']
                 plan_levels = su_allocation._get_current_accrual_plan_level_idx_for_accrual(allocation_data['nextcall'])
                 (current_level, current_level_idx), (accrual_level, accrual_level_idx) = plan_levels["current_level"], plan_levels["accrual_level"]
                 nextcall = current_level._get_next_date(allocation_data['nextcall'], su_allocation.date_from)
@@ -1088,6 +1126,8 @@ class HrLeaveAllocation(models.Model):
                     if allocation_data['nextcall'] == carryover_date:
                         allocation_data['yearly_accrued_duration'] = 0
 
+                if allocation_data['allocated_duration'] != previous_allocated_duration:
+                    su_allocation._log_allocation_data(logs, allocation_data['nextcall'], allocation_data)
                 allocation_data['lastcall'] = allocation_data['nextcall']
                 allocation_data['nextcall'] = nextcall
         return allocations_data
