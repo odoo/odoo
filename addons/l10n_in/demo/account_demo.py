@@ -109,7 +109,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'city': 'Madurai',
                 'state_id': 'base.state_in_tn',
                 'zip': '625218',
-                'vat': '33AACCT6304M1DB',
+                'vat': '33AAACC6789G1DB',
             },
             'res_partner_registered_supplier_2': {
                 **default_partner_dict,
@@ -616,8 +616,76 @@ class AccountChartTemplate(models.AbstractModel):
                         }),
                     ],
                 },
+                **self._get_l10n_in_demo_msme_bills(),
             }
         return super()._get_demo_data_move(template_code)
+
+    def _get_l10n_in_demo_msme_period_start(self):
+        """ Start of the last complete half of the fiscal year: the period the MSME report opens on. """
+        date = fields.Date.context_today(self) - relativedelta(months=6)
+        period_start = self.env.company.compute_fiscalyear_dates(date)['date_from']
+        if date >= period_start + relativedelta(months=6):
+            period_start += relativedelta(months=6)
+        return period_start
+
+    def _get_l10n_in_demo_msme_bills(self):
+        """ Bills of MSE suppliers in the period of the MSME report, covering each of its columns.
+        The paid ones are matched with bank transactions labelled with their number
+        (see _get_l10n_in_demo_msme_transactions).
+        """
+        period_start = self._get_l10n_in_demo_msme_period_start()
+        period_end = period_start + relativedelta(months=6, days=-1)
+
+        def bill(invoice_date, price_unit):
+            return {
+                'move_type': 'in_invoice',
+                'partner_id': 'res_partner_registered_supplier_1',
+                'invoice_user_id': 'base.user_demo',
+                'invoice_date': invoice_date,
+                'invoice_line_ids': [
+                    Command.create({
+                        'product_id': 'product.consu_delivery_01',
+                        'quantity': 1,
+                        'price_unit': price_unit,
+                        'tax_ids': [Command.set(['igst_purchase_18'])],
+                    }),
+                ],
+            }
+
+        return {
+            # Half paid within 45 days, the rest outstanding for more than 45 days
+            self.company_xmlid('demo_bill_msme_1'): bill(period_start + relativedelta(days=5), 40000.0),
+            # Paid after 45 days
+            self.company_xmlid('demo_bill_msme_2'): bill(period_start + relativedelta(days=10), 15000.0),
+            # Outstanding for 45 days or less
+            self.company_xmlid('demo_bill_msme_3'): bill(period_end - relativedelta(days=15), 25000.0),
+        }
+
+    def _get_l10n_in_demo_msme_transactions(self):
+        """ Payments of the MSME demo bills (amounts including 18% GST), labelled with the bill number so that they
+        are matched with the bills. The first two bills are the first ones posted in the opening month of the period.
+        """
+        period_start = self._get_l10n_in_demo_msme_period_start()
+        fiscal_year = self.env.company.compute_fiscalyear_dates(period_start)
+        bill_prefix = f"BILL/{fiscal_year['date_from']:%y}-{fiscal_year['date_to']:%y}/{period_start.month:02}"
+        return {
+            # Half of the bill, within 45 days
+            'demo_bank_statement_line_msme_1': {
+                'journal_id': 'bank',
+                'date': period_start + relativedelta(days=25),
+                'partner_id': 'res_partner_registered_supplier_1',
+                'payment_ref': f'{bill_prefix}/0001',
+                'amount': -23600.00,
+            },
+            # After 45 days
+            'demo_bank_statement_line_msme_2': {
+                'journal_id': 'bank',
+                'date': period_start + relativedelta(days=70),
+                'partner_id': 'res_partner_registered_supplier_1',
+                'payment_ref': f'{bill_prefix}/0002',
+                'amount': -17700.00,
+            },
+        }
 
     @template(model='account.bank.statement', demo=True)
     def _get_demo_data_statement(self, template_code):
@@ -675,6 +743,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'payment_ref': f'BILL/{fiscal_year}/{move_date.month:02}/0005',
                 'amount': -32000.00,
             },
+            **self._get_l10n_in_demo_msme_transactions(),
         }
 
     @template(model='ir.attachment', demo=True)
@@ -717,7 +786,13 @@ class AccountChartTemplate(models.AbstractModel):
                 self.ref('demo_bill_nil_rated'),
                 self.ref('demo_bill_imp_of_supplies'),
                 self.ref('demo_bill_with_tds_entry'),
+                *(self.ref(f'demo_bill_msme_{i}') for i in range(1, 4)),
             )
+            # Register the PAN entity of the demo supplier as an MSE (Form MSME-1)
+            self.ref('res_partner_registered_supplier_1').l10n_in_pan_entity_id.write({
+                'msme_type': 'micro',
+                'msme_number': 'UDYAM-TN-01-1232131',
+            })
             for move in invoices:
                 try:
                     move.action_post()
