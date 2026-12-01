@@ -89,7 +89,6 @@ class DeliveryCarrier(models.Model):
         compute_sql="_compute_sql_currency_id",
         compute_sudo=True,
     )
-    fixed_price = fields.Float(string="Fixed Price", min_display_digits="Product Price")
 
     invoice_policy = fields.Selection(
         string="Invoicing Policy",
@@ -201,7 +200,6 @@ class DeliveryCarrier(models.Model):
         inverse_name="carrier_id",
         copy=True,
     )
-    pricelist_ids = fields.Many2many(string="Pricelist", comodel_name="product.pricelist")
 
     _margin_not_under_100_percent = models.Constraint(
         "CHECK (margin >= -1)", "Margin cannot be lower than -100%"
