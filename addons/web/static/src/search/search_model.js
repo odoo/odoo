@@ -1238,8 +1238,9 @@ export class SearchModel extends EventBus {
      * @param {Object} [options={}]
      * @param {string} [options.domain=false] domain to edit (false to use default domain).
      * @param {number} [options.groupId=false] facet groupId to edit a facet group in place
+     * @param {Function} [options.onConfirm] called after the filter is applied
      * */
-    spawnCustomFilterDialog({ domain = false, groupId = false } = {}) {
+    spawnCustomFilterDialog({ domain = false, groupId = false, onConfirm } = {}) {
         const create = !groupId; // no facet group to replace: we are adding a new filter
         this.dialog.add(DomainSelectorDialog, {
             resModel: this.resModel,
@@ -1255,6 +1256,7 @@ export class SearchModel extends EventBus {
                         this.splitAndAddDomain(nextDomain, groupId);
                     }
                 }
+                onConfirm?.();
             },
             disableConfirmButton: (domain) => domain === `[]`,
             title: _t("Custom Filter"),
