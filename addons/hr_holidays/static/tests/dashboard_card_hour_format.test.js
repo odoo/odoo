@@ -29,7 +29,7 @@ function getHourProps(floatHour) {
             virtual_remaining_leaves: floatHour,
             virtual_leaves_taken: floatHour,
         },
-        requires_allocation: false,
+        requiresAllocation: false,
         holidayStatusId: 6,
         employeeId: null,
     }

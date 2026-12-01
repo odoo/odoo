@@ -31,6 +31,7 @@ class HrLeave extends models.Model {
                 <field name="name"/>
                 <field name="work_entry_type_id" filters="1" invisible="1" color="color"/>
                 <field name="state" invisible="1"/>
+                <banner data_method="get_time_off_banner_data"/>
             </calendar>
         `,
     };
@@ -55,18 +56,19 @@ class HrWorkEntryType extends models.Model {
 defineHrHolidaysModels();
 defineModels([HrLeave, HrWorkEntryType]);
 
-onRpc("hr.employee", "get_time_off_dashboard_data", () => ({
-    allocation_data: {},
-    allocations_number: "",
+onRpc("hr.leave", "get_time_off_banner_data", () => ({
+    allocation_data: [],
+    allocations_number: 0,
 }));
 onRpc("hr.employee", "get_mandatory_days", () => ({}));
 onRpc("hr.employee", "get_special_days_data", () => ({ mandatoryDays: [], bankHolidays: [] }));
 onRpc("hr.leave", "get_unusual_days", () => ({}));
 onRpc("hr.leave", "has_access", () => true);
 
-test(`test employee is passed to get_time_off_dashboard_data`, async () => {
-    onRpc("hr.employee", "get_time_off_dashboard_data", ({ kwargs }) => {
+test(`test employee is passed to get_time_off_banner_data`, async () => {
+    onRpc("hr.leave", "get_time_off_banner_data", ({ kwargs }) => {
         expect.step(kwargs.context.employee_id);
+        return { allocation_data: [], allocations_number: 0 };
     });
 
     await mountWebClient();
@@ -78,7 +80,7 @@ test(`test employee is passed to get_time_off_dashboard_data`, async () => {
         context: { employee_id: [200] },
         domain: [["employee_id", "in", [200]]],
     });
-    expect.verifySteps([200]);
+    expect.verifySteps([[200]]);
 });
 
 test(`test basic rendering`, async () => {

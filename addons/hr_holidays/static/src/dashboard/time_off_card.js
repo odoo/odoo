@@ -3,6 +3,7 @@ import { usePopover } from "@web/core/popover/popover_hook";
 import { user } from "@web/core/user";
 import { formatNumber } from "@hr_holidays/views/hooks";
 import { formatDuration } from "@web/views/fields/formatters";
+import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Component, computed, t, useProps } from "@odoo/owl";
 export class TimeOffCardPopover extends Component {
@@ -105,7 +106,7 @@ export class TimeOffCard extends Component {
     props = useProps({
         name: t.any(),
         data: t.any(),
-        requires_allocation: t.any(),
+        requiresAllocation: t.any(),
         employeeId: t.any(),
         holidayStatusId: t.any(),
     });
@@ -197,6 +198,17 @@ export class TimeOffCard extends Component {
         return `bg-color-${color + 1}-light`;
     }
 }
+
+registry.category("view_widgets").add("time_off_card", {
+    component: TimeOffCard,
+    extractProps: (widgetInfo, dynamicInfo, { info, employee_id }) => ({
+        name: info[0],
+        data: info[1],
+        requiresAllocation: info[2],
+        holidayStatusId: info[3],
+        employeeId: employee_id,
+    }),
+});
 
 function openLeaveWindow(actionService, resModel, name, domain, context) {
     actionService.doAction({
