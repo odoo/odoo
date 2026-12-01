@@ -57,6 +57,7 @@
                             <field name="l10n_cn_edi_fapiao_no" readonly="l10n_cn_edi_state in ('sent', 'issued')"/>
                             <field name="l10n_cn_edi_fapiao_date" readonly="l10n_cn_edi_state in ('sent', 'issued')"/>
                             <field name="l10n_cn_edi_state" widget="badge"
+                                invisible="move_type in ('in_invoice', 'in_refund')"
                                 decoration-success="l10n_cn_edi_state == 'issued'"
                                 decoration-warning="l10n_cn_edi_state in ('sent', 'waiting_login')"
                                 decoration-danger="l10n_cn_edi_state == 'failed'"/>
@@ -90,8 +91,8 @@
                             <field name="kind"/>
                             <field name="serial_no"/>
                             <field name="fapiao_no"/>
-                            <field name="pdf_url" widget="url" text="PDF"/>
-                            <field name="ofd_url" widget="url" text="OFD"/>
+                            <field name="pdf_url" widget="url" text="PDF" invisible="not pdf_url"/>
+                            <field name="ofd_url" widget="url" text="OFD" invisible="not ofd_url"/>
                             <field name="red_form_number" optional="hide"/>
                             <field name="sent_data_id" optional="hide"/>
                             <field name="state" widget="badge"
@@ -111,7 +112,8 @@
             </xpath>
 
             <xpath expr="//field[@name='invoice_line_ids']/list/column[@name='product_and_description']" position="after">
-                <field name="l10n_cn_tax_category_id" optional="show" column_invisible="parent.country_code != 'CN'"/>
+                <field name="l10n_cn_tax_category_id" optional="show"
+                    column_invisible="parent.country_code != 'CN' or parent.move_type not in ('out_invoice', 'out_refund')"/>
             </xpath>
         </field>
     </record>
