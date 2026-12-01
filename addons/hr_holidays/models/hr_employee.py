@@ -430,7 +430,7 @@ class HrEmployee(models.Model):
         if not target_date:
             target_date = fields.Date.today()
         if ignore_future:
-            leaves_domain.append(('date_from', '<=', target_date))
+            leaves_domain.append(('date_from', '<', datetime.combine(target_date + timedelta(days=1), time.min)))
         leaves = self.env['hr.leave'].search(leaves_domain)
         leaves_per_employee_type = defaultdict(lambda: defaultdict(lambda: self.env['hr.leave']))
         for leave in leaves:
