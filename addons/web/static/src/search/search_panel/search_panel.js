@@ -1,5 +1,6 @@
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useBus } from "@web/core/utils/hooks";
+import { localization } from "@web/core/l10n/localization";
 
 import {
     Component,
@@ -376,7 +377,7 @@ export class SearchPanel extends Component {
             ev.preventDefault();
             ev.stopPropagation();
             const maxWidth = Math.max(0.5 * window.innerWidth, initialWidth);
-            const delta = ev.pageX - initialX;
+            const delta = localization.direction === "rtl" ? initialX - ev.pageX : ev.pageX - initialX;
             const newWidth = Math.min(maxWidth, Math.max(10, initialWidth + delta));
             this.width = `${newWidth}px`;
             this.root.el.style["min-width"] = this.width;
