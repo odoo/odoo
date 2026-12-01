@@ -104,6 +104,9 @@ export function onExternalClick(ref, cb) {
     });
 }
 
+/** Time the pointer stays on an element before what it peeks at shows, in ms. */
+export const PEEK_DELAY = 150;
+
 /**
  * Hook that allows to determine precisely when refs are (mouse-)hovered.
  * Should provide a list of refs, and can add callbacks when elements are

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.ThreadPreview">
+        <t t-set="message" t-value="this.lastMessage()"/>
+        <div class="o-mail-ThreadPreview position-relative px-0 py-1 shadow-sm border o-rounded-bubble" t-att-class="this.attClass()">
+            <div class="o-mail-ThreadPreview-tail position-absolute">
+                <svg viewBox="0 0 6 12" height="12" width="6" x="0px" y="0px">
+                    <path class="o-mail-ThreadPreview-tailBorder" fill="currentColor" d="M 0, 6 L 5, 0 V 12 z"/>
+                    <path class="o-mail-ThreadPreview-tailBg" fill="currentColor" d="M 1.6, 6 L 5, 1.9 H 6 V 10.1 H 5 z"/>
+                </svg>
+            </div>
+            <div class="o-mail-ThreadPreview-name text-break base-fs fw-bold mb-0 mx-2 px-1" t-out="this.props.channel.displayName"/>
+            <div t-if="this.props.channel.description" class="o-mail-ThreadPreview-description o_line_clamp o_line_clamp_3 text-break small mb-1 mx-2 px-1" t-out="this.props.channel.description"/>
+            <div class="o-mail-ThreadPreview-message o_line_clamp o_line_clamp_3 small mx-2 px-1 text-muted pe-none">
+                <MessageSeenIndicator t-if="message?.showSeenIndicator(this.props.channel.thread)" message="message"/>
+                <t t-out="this.previewText()"/>
+            </div>
+        </div>
+    </t>
+</templates>

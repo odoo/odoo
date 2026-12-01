@@ -1,12 +1,15 @@
 import { CountryFlag } from "@mail/core/common/country_flag";
 import { useThreadActions } from "@mail/core/common/thread_actions";
+import { useThreadPreview } from "@mail/core/common/thread_preview";
 import { MessagingMenuItem } from "@mail/core/public_web/messaging_menu/messaging_menu_item";
+import { PEEK_DELAY } from "@mail/utils/common/hooks";
 
+import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
 
-import { types, useProps } from "@odoo/owl";
+import { signal, types, useListener, useProps } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
 
 const { DateTime } = luxon;
@@ -17,13 +20,35 @@ Object.assign(MessagingMenuItem.components, { CountryFlag });
 const messagingMenuItemPatch = {
     setup() {
         super.setup(...arguments);
-        this.channelDropdownState = useDropdownState();
+        this.channelDropdownState = useDropdownState({
+            onOpen: () => this.threadPreview?.close(),
+        });
         this.channel = useProps.static(
             "channel",
             types.instanceOf(this.store["discuss.channel"]).optional()
         );
         this.isDiscussSidebarChannelActions = true;
         this.threadActions = useThreadActions({ thread: () => this.channel?.thread });
+        // The channel row only, not the content appended below it in the item.
+        this.channelItemRef = signal.ref();
+        if (this.channel && this.env.inDiscussApp && !isMobileOS()) {
+            this.threadPreview = useThreadPreview(this.channelItemRef, {
+                canOpen: () =>
+                    this.hasThreadPreview() &&
+                    !this.isActive() &&
+                    !document.querySelector(".o-discuss-dropdownMenu") &&
+                    !this.root()?.dataset.rightClicking,
+                channel: () => this.channel,
+                delay: PEEK_DELAY,
+                position: "right-start",
+            });
+            useListener(this.root, "contextmenu", () => this.threadPreview.close());
+            useListener(this.root, "pointerdown", () => this.threadPreview.close());
+        }
+    },
+    /** Whether hovering the item shows a preview of its conversation. */
+    hasThreadPreview() {
+        return Boolean(this.threadPreview) && !this.ui.isSmall;
     },
     get _isActive() {
         return (
@@ -97,6 +122,7 @@ const messagingMenuItemPatch = {
             onSwipeRight: this.hasTouch() ? swipeRight : undefined,
             onSwipeLeft: this.swipeLeft ?? undefined,
             onClick: () => this.onClick(this.channel),
+            rootRef: this.channelItemRef,
         };
     },
     get parentChannelShortName() {
