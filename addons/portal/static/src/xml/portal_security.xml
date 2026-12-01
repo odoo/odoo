@@ -59,9 +59,9 @@
                     import requests<br/><br/>
                     url = "<t t-out="base_url"/>"<br/>
                     # Store the API key securely, not in the code.<br/>
-                    mcp_key = os.environ["ODOO_MCP_KEY"]<br/><br/>
+                    api_key = os.environ["ODOO_API_KEY"]<br/><br/>
                     headers = {<br/>
-                        "Authorization": f"bearer {mcp_key}",<br/>
+                        "Authorization": f"bearer {api_key}",<br/>
                         "Content-Type": "application/json",<br/>
                     }
                     </code>
