@@ -29,6 +29,7 @@ Pre viac informácií kontaktujte info@26house.com alebo navštívte https://www
     'data': [
         'data/tax_report.xml',
         'views/res_company_views.xml',
+        'views/res_config_settings_views.xml',
         'views/report_invoice.xml',
         'views/report_template.xml',
     ],

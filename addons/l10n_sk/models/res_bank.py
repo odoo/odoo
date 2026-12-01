@@ -107,6 +107,8 @@ class ResPartnerBank(models.Model):
                 error_messages.append(self.env._("The currency must be EUR to generate a PAY by square QR code."))
             if self.account_type != 'iban':
                 error_messages.append(self.env._("The bank account type must be IBAN to generate a PAY by square QR code."))
+            if debtor_partner and debtor_partner.country_id and debtor_partner.country_id.code != 'SK':
+                error_messages.append(self.env._("The customer must be located in Slovakia to get a PAY by square QR code."))
             return '\r\n'.join(error_messages) or None
         return super()._get_error_messages_for_qr(qr_method, debtor_partner, currency)
 
@@ -121,6 +123,7 @@ class ResPartnerBank(models.Model):
         # EXTENDS account
         rslt = super()._get_available_qr_methods()
         # Slovak banking applications read PAY by square rather than the EPC
-        # SEPA QR-code, so it comes first for the accounts it is eligible for.
+        # SEPA QR-code, so it comes first for the accounts and customers it is
+        # eligible for.
         rslt.append(('sk_qr', self.env._("PAY by square"), 15))
         return rslt
