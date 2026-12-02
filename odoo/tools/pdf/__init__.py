@@ -163,6 +163,10 @@ def fill_form_fields_pdf(writer, form_fields):
             acroform[NameObject("/DR")] = DictionaryObject()
 
     for page in writer.pages:
+        # Avoid a useless warning on pages without fields
+        if not page.get('/Annots'):
+            _logger.info("No fields to update in this page")
+            continue
         writer.update_page_form_field_values(page, form_fields)
 
 
