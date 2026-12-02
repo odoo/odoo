@@ -579,8 +579,8 @@ class TestWithholdingAndPensionFundTaxes(TestItEdi):
             ]
         )
 
-        errors = invoice._l10n_it_edi_export_taxes_check()
-        self.assertEqual(len(errors), 0)
+        codes = self._get_failed_check_codes(invoice, key='l10n_it_edi_move_invalid_tax_per_line')
+        self.assertEqual([], codes)
 
     ####################################################
     # RA 23% WITHHOLDING TAX

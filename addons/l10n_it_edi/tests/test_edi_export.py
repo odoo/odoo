@@ -260,7 +260,9 @@ class TestItEdiExport(TestItEdi):
             ],
         })
         self.assertFalse(invoice._l10n_it_edi_is_simplified())
-        self.assertEqual(['l10n_it_edi_partner_address_missing'], list(invoice._l10n_it_edi_export_data_check().keys()))
+        checks = invoice._l10n_it_edi_export_data_check()
+        self.assertEqual(['l10n_it_edi_partner_config_missing'], list(checks))
+        self.assertEqual(['incomplete_address'], self._get_failed_check_codes(invoice, checks, key='l10n_it_edi_partner_config_missing'))
 
     def test_invoice_non_domestic_is_not_simplified(self):
         invoice = self.env['account.move'].with_company(self.company).create({
@@ -277,7 +279,9 @@ class TestItEdiExport(TestItEdi):
             ],
         })
         self.assertFalse(invoice._l10n_it_edi_is_simplified())
-        self.assertEqual(['l10n_it_edi_partner_address_missing'], list(invoice._l10n_it_edi_export_data_check().keys()))
+        checks = invoice._l10n_it_edi_export_data_check()
+        self.assertEqual(['l10n_it_edi_partner_config_missing'], list(checks))
+        self.assertEqual(['incomplete_address'], self._get_failed_check_codes(invoice, checks, key='l10n_it_edi_partner_config_missing'))
 
     def test_bill_refund_no_reconcile(self):
         Move = self.env['account.move'].with_company(self.company)
@@ -846,36 +850,36 @@ class TestItEdiExport(TestItEdi):
         debit_note.action_post()
         return origin, debit_note
 
-    def _get_simplified_errors(self, moves):
-        return [
-            k
-            for k, v in moves._l10n_it_edi_is_simplified_checks().items()
-            if v.get('level') != 'info'
-        ]
-
-    def _get_partner_simplified_errors(self, invoice):
-        return list(invoice.commercial_partner_id._l10n_it_edi_export_check(['partner_simplified']))
-
     def test_invoice_non_domestic_force_simplified(self):
         """ If the user forces a simplified document type (i.e. TD07) on a non-italian partner, an error is raised """
         invoice = self._force_simplified(self.american_partner)
-        self.assertEqual(['l10n_it_edi_partner_simplified'], self._get_partner_simplified_errors(invoice))
+        self.assertIn('simplified_partner', self._get_failed_check_codes(invoice))
 
     def test_invoice_domestic_force_simplified(self):
         """ If the user forces a simplified document type (i.e. TD07) on an italian partner, it works """
         invoice = self._force_simplified(self.italian_partner_a)
-        self.assertEqual([], self._get_simplified_errors(invoice))
+        self.assertEqual([], self._get_failed_check_codes(invoice))
 
     def test_invoice_pa_force_simplified(self):
         """ If the user forces a simplified document type (i.e. TD07) on an italian PA partner, errors are raised """
         invoice = self._force_simplified(self.italian_partner_b)
-        self.assertEqual(['l10n_it_edi_partner_simplified'], self._get_partner_simplified_errors(invoice))
+        self.assertIn('simplified_partner', self._get_failed_check_codes(invoice))
 
     def test_invoice_pa_force_simplified_partner_fails_checks(self):
         """ TD07 forced on a PA partner with a complete address must be blocked """
         invoice = self._force_simplified(self.italian_partner_b)
         invoice.action_post()
-        self.assertIn('l10n_it_edi_partner_simplified', invoice._l10n_it_edi_export_data_check())
+        self.assertIn('simplified_partner', self._get_failed_check_codes(invoice))
+
+    def test_pa_invoice_missing_origin_document_type(self):
+        """ A Public Administration invoice without Origin Document Type gets the Origin Document banner """
+        invoice = self._force_simplified(self.italian_partner_b, document_type_code='TD01')
+        alert = invoice._l10n_it_edi_export_data_check()['l10n_it_edi_move_missing_origin_document_type']
+        self.assertEqual(['pa_origin_document'], alert['codes'])
+        self.assertEqual(
+            "Set the following missing information: Origin Document Type field on the Electronic Invoicing tab.",
+            alert['message'],
+        )
 
     def test_forced_simplified_document_types_foreign_partner_fails_checks(self):
         """ Simplified document types (TD07, TD08, TD09) forced on a foreign partner must be blocked """
@@ -884,7 +888,7 @@ class TestItEdiExport(TestItEdi):
                 invoice = self._force_simplified(self.american_partner, document_type_code=code)
                 invoice.action_post()
 
-                self.assertIn('l10n_it_edi_partner_simplified', invoice._l10n_it_edi_export_data_check())
+                self.assertIn('simplified_partner', self._get_failed_check_codes(invoice))
 
                 with self.assertRaises(UserError):
                     self.env['account.move.send']._generate_and_send_invoices(invoice, sending_methods=['manual'])
@@ -903,7 +907,7 @@ class TestItEdiExport(TestItEdi):
     def test_forced_simplified_price_over_threshold(self):
         """ If the user forces a simplified document type (i.e. TD07) on a price over the threshold (400€), errors are raised """
         invoice = self._force_simplified(self.italian_partner_a, price_unit=500.00)
-        self.assertEqual(['l10n_it_edi_move_simplified_amount'], self._get_simplified_errors(invoice))
+        self.assertEqual(['simplified_amount'], self._get_failed_check_codes(invoice))
 
     def test_td01_under_threshold_complete_address_exported_as_td01(self):
         """ TD01 under 400€ to a domestic partner with a complete address gets exported as an ordinary invoice """
@@ -979,7 +983,7 @@ class TestItEdiExport(TestItEdi):
         invoice = self._force_simplified(self.italian_partner_no_VAT_no_codice)
         invoice.action_post()
         wizard = self.env['account.move.send.wizard'].with_context(active_model='account.move', active_ids=invoice.ids).create({})
-        self.assertIn('l10n_it_edi_partner_vat_codice_fiscale_missing', wizard.alerts)
+        self.assertIn('vat_codice', self._get_failed_check_codes(invoice, wizard.alerts, key='l10n_it_edi_partner_config_missing'))
 
     def test_forced_simplified_no_vat_fails_checks(self):
         """ If partner has no VAT and Codice Fiscale the sending must be blocked """
@@ -987,8 +991,8 @@ class TestItEdiExport(TestItEdi):
         invoice = self._force_simplified(self.italian_partner_no_VAT_no_codice)
         invoice.action_post()
 
-        self.assertEqual([], self._get_partner_simplified_errors(invoice))
-        self.assertIn('l10n_it_edi_partner_vat_codice_fiscale_missing', invoice._l10n_it_edi_export_data_check())
+        self.assertNotIn('simplified_partner', self._get_failed_check_codes(invoice))
+        self.assertIn('vat_codice', self._get_failed_check_codes(invoice, key='l10n_it_edi_partner_config_missing'))
 
         with self.assertRaises(UserError):
             self.env['account.move.send']._generate_and_send_invoices(invoice, sending_methods=['manual'])
