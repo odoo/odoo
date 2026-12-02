@@ -239,15 +239,17 @@ class SaleOrder(models.Model):
         ICP = self.env["ir.config_parameter"]
         validity = ICP.get_int("website_sale_coupon.abandonned_coupon_validity") or 4
         validity = fields.Datetime.to_string(fields.Datetime.now() - timedelta(days=validity))
+        limit = 1000
         so_to_reset = self.env["sale.order"].search([
             ("state", "=", "draft"),
             ("write_date", "<", validity),
             ("website_id", "!=", False),
             ("applied_coupon_ids", "!=", False),
-        ])
+        ], limit=limit)
         so_to_reset.applied_coupon_ids = False
         for so in so_to_reset:
             so._update_programs_and_rewards()
+        return len(so_to_reset), len(so_to_reset) == limit
 
     def _get_claimable_and_showable_rewards(self):
         self.ensure_one()
