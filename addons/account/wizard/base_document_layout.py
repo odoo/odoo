@@ -215,7 +215,13 @@ class BaseDocumentLayout(models.TransientModel):
             vals['company_id'] = company.id
 
             companies.append(company)
-            company_vals_list.append(self._extract_company_layout_vals(vals))
+            company_vals = self._extract_company_layout_vals(vals)
+            vals.update({
+                field_name: value
+                for field_name, value in company_vals.items()
+                if self._fields[field_name].default
+            })
+            company_vals_list.append(company_vals)
 
         records = super(BaseDocumentLayout, self.sudo()).create(vals_list).with_env(self.env)
 
