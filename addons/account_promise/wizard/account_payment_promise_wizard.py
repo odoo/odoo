@@ -38,7 +38,7 @@ class AccountPaymentPromiseWizard(models.TransientModel):
     @api.constrains("amount")
     def _check_amount(self):
         for record in self:
-            total_unpaid = sum(record.invoice_ids.mapped("amount_residual_signed"))
+            total_unpaid = sum(record.invoice_ids.mapped("amount_residual"))
 
             if (
                 float_compare(
@@ -67,6 +67,10 @@ class AccountPaymentPromiseWizard(models.TransientModel):
         res = super().default_get(fields)
 
         partner_id = self.env.context.get("default_partner_id")
+        invoice_ids = self.env.context.get("default_invoice_ids")
+
+        if not partner_id and not invoice_ids:
+            return res
 
         if partner_id:
             invoices = self.env["account.move"].search(
@@ -77,7 +81,14 @@ class AccountPaymentPromiseWizard(models.TransientModel):
                     ("payment_state", "in", ["not_paid", "partial"]),
                 ],
             )
+
             res["invoice_ids"] = [Command.set(invoices.ids)]
+
+        elif invoice_ids:
+            invoices = self.env["account.move"].browse(invoice_ids)
+
+        if invoices:
+            res["amount"] = sum(invoices.mapped("amount_residual"))
 
         return res
 

@@ -9,7 +9,7 @@ class AccountMove(models.Model):
         relation="account_payment_promise_invoice_rel",
         column1="invoice_id",
         column2="promise_id",
-        # dont block duplicate
+        # dont block duplicate invoice creation
         copy=False,
     )
 
@@ -29,6 +29,12 @@ class AccountMove(models.Model):
         groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
     )
 
+    promise_count = fields.Integer(
+        "Total Promises",
+        compute="_compute_total_promises",
+        groups="account_promise.group_account_promise_user,account_promise.group_account_promise_accountant",
+    )
+
     @api.depends(
         "payment_promise_ids.state",
         "payment_promise_ids.amount",
@@ -41,6 +47,11 @@ class AccountMove(models.Model):
             move.has_open_promise = bool(promise)
             move.promise_amount = promise.amount
             move.promise_date = promise.date_promised
+
+    @api.depends("payment_promise_ids")
+    def _compute_total_promises(self):
+        for record in self:
+            record.promise_count = len(record.payment_promise_ids)
 
     def button_cancel(self):
         result = super().button_cancel()
@@ -90,15 +101,12 @@ class AccountMove(models.Model):
 
     def action_view_payment_promise(self):
         self.ensure_one()
-        promise = self.payment_promise_ids.filtered(lambda p: p.state == "open")[:1]
-
-        if not promise:
-            return False
 
         return {
             "type": "ir.actions.act_window",
+            "name": "Promises",
             "res_model": "account.payment.promise",
-            "view_mode": "form",
-            "res_id": promise.id,
+            "view_mode": "list,form",
+            "domain": [("invoice_ids", "in", self.ids)],
             "target": "current",
         }
