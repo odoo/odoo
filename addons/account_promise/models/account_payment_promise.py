@@ -56,17 +56,23 @@ class AccountPaymentPromise(models.Model):
     grace_period = fields.Integer(
         default=lambda self: self.env.company.promise_grace_period,
     )
+    residual_at_promise = fields.Monetary(
+        string="Residual at Promise",
+        currency_field="currency_id",
+        readonly=True,
+        copy=False,
+    )
 
-    @api.model
+    @api.model_create_multi
     def create(self, vals_list):
-        for val in vals_list:
-            commands = val.get("invoice_ids", [])
+        for vals in vals_list:
+            commands = vals.get("invoice_ids", [])
             invoice_ids = []
 
             for command in commands:
                 if command[0] == 6:
                     invoice_ids.extend(command[2])
-                if command[0] == 4:
+                elif command[0] == 4:
                     invoice_ids.append(command[1])
 
             invoices = self.env["account.move"].browse(invoice_ids)
@@ -75,6 +81,10 @@ class AccountPaymentPromise(models.Model):
                 raise ValidationError(
                     self.env._("You cannot make a promise for the cancelled invoice"),
                 )
+
+            # record the current amount for cron
+            vals["residual_at_promise"] = sum(invoices.mapped("amount_residual"))
+
         return super().create(vals_list)
 
     def _cron_check_promise_status(self):
@@ -97,14 +107,14 @@ class AccountPaymentPromise(models.Model):
                 record.state = "cancelled"
                 continue
 
-            total_paid = sum(
-                invoice.amount_total - invoice.amount_residual for invoice in invoices
+            total_paid_since_promise = record.residual_at_promise - sum(
+                invoices.mapped("amount_residual"),
             )
             precision = record.currency_id.decimal_places or 2
 
             if (
                 float_compare(
-                    total_paid,
+                    total_paid_since_promise,
                     record.amount,
                     precision_digits=precision,
                 )
@@ -112,7 +122,10 @@ class AccountPaymentPromise(models.Model):
             ):
                 record.state = "kept"
 
-            elif float_compare(total_paid, 0.0, precision_digits=precision) > 0:
+            elif (
+                float_compare(total_paid_since_promise, 0.0, precision_digits=precision)
+                > 0
+            ):
                 record.state = "partially_kept"
 
             else:
