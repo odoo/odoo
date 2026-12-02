@@ -21,5 +21,5 @@ class ResPartner(models.Model):
     def _load_pos_data_fields(self, config):
         fields = super()._load_pos_data_fields(config)
         if self.env.company.country_id.code == "PE":
-            fields += ["city_id", "l10n_pe_district"]
+            fields += ["city_id", "l10n_pe_district", "l10n_pe_sunat_id_value"]
         return fields
