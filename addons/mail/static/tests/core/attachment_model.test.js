@@ -1,6 +1,15 @@
-import { defineMailModels, start } from "@mail/../tests/mail_test_helpers";
+import {
+    contains,
+    defineMailModels,
+    inputFiles,
+    openDiscuss,
+    start,
+    startServer,
+} from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
 import { getService } from "@web/../tests/web_test_helpers";
+import { Attachment } from "@mail/core/common/attachment_model";
+import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -17,4 +26,22 @@ test("Attachment model properties", async () => {
     expect(attachment.mimetype).toBe("text/plain");
     expect(attachment.name).toBe("test.txt");
     expect(attachment.extension).toBe("txt");
+});
+
+test("uploading a PDF generates the thumbnail of the uploaded attachment only", async () => {
+    patch(Attachment.prototype, {
+        setThumbnail() {
+            expect.step(`setThumbnail:${this.id}`);
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const pdf = new File(["%PDF-1.4"], "file.pdf", { type: "application/pdf" });
+    await start();
+    await openDiscuss(channelId);
+    await inputFiles(".o-mail-Composer .o_input_file", [pdf]);
+    await contains(".o-mail-AttachmentContainer:not(.o-isUploading):contains(file.pdf)");
+    // not the temporary attachment shown during the upload, without has_thumbnail
+    const [attachmentId] = pyEnv["ir.attachment"].search([["name", "=", "file.pdf"]]);
+    expect.verifySteps([`setThumbnail:${attachmentId}`]);
 });
