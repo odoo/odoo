@@ -6,6 +6,7 @@ from odoo import Command
 from odoo.tests import tagged, Form
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.product.tests.common import ProductVariantsCommon
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -299,7 +300,7 @@ class TestCreatePicking(ProductVariantsCommon):
         }])
 
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.product_id_1,
                 2.0,
                 self.product_id_1.uom_id,
@@ -312,7 +313,7 @@ class TestCreatePicking(ProductVariantsCommon):
                     'reference_ids': ref1,
                 },
             ),
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.product_id_1,
                 2.0,
                 self.product_id_1.uom_id,
@@ -626,7 +627,7 @@ class TestCreatePicking(ProductVariantsCommon):
                     'action': 'pull_push',
                     'reference_ids': reference,
                 }
-            return self.env['stock.rule'].run([self.env['stock.rule'].Procurement(
+            return self.env['stock.rule'].run([Procurement(
                 product, product_qty, self.uom_unit, vendor.property_stock_customer,
                 product.name, '/', self.env.company, values)
             ])

@@ -8,6 +8,7 @@ from odoo.tests import Form, HttpCase, tagged
 from odoo.tools import float_round
 
 from odoo.addons.stock.tests.common import TestStockBatchCommon
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class TestBatchPicking(TestStockBatchCommon):
@@ -935,7 +936,7 @@ class TestBatchPicking02(TestStockBatchCommon):
         customer_location = self.env.ref('stock.stock_location_customers')
         for origin in ('SO-PORTAL-1', 'SO-PORTAL-2'):
             self.env['stock.rule'].with_user(portal_user).sudo().run([
-                self.env['stock.rule'].Procurement(
+                Procurement(
                     self.productA, 1, self.productA.uom_id, customer_location,
                     origin, origin, self.env.company,
                     {'warehouse_id': warehouse, 'partner_id': customer.id},

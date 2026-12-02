@@ -10,6 +10,7 @@ from odoo.tools import float_compare
 from odoo import api, fields, models, SUPERUSER_ID, _, Command
 from odoo.addons.stock.models.stock_rule import ProcurementException
 from odoo.tools import groupby
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class StockRule(models.Model):
@@ -255,7 +256,7 @@ class StockRule(models.Model):
                 'move_dest_ids': move_dest_ids,
                 'orderpoint_id': orderpoint_id,
             })
-            merged_procurement = self.env['stock.rule'].Procurement(
+            merged_procurement = Procurement(
                 procurement.product_id, quantity, procurement.uom_id,
                 procurement.location_id, procurement.name, procurement.origin,
                 procurement.company_id, values

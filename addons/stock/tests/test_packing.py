@@ -5,6 +5,7 @@ from odoo.addons.stock.tests.common import TestStockCommon
 from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
 from odoo.tools.safe_eval import expr_eval
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class TestPackingCommon(TestStockCommon):
@@ -1796,7 +1797,7 @@ class TestPackagePropagation(TestPackingCommon):
         })
         self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 2)
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.productA,
                 2.0,
                 self.productA.uom_id,
@@ -1883,7 +1884,7 @@ class TestPackagePropagation(TestPackingCommon):
 
         ref = self.env['stock.reference'].create({'name': 'package_propagation'})
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.productA,
                 6.0,
                 self.productA.uom_id,

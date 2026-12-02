@@ -6,6 +6,7 @@ from odoo import Command, fields
 from odoo.tests import Form
 from odoo.addons.mrp.tests.common import TestMrpCommon
 from odoo.exceptions import UserError
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class TestProcurement(TestMrpCommon):
@@ -540,7 +541,7 @@ class TestProcurement(TestMrpCommon):
         })
 
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 product,
                 1.0,
                 product.uom_id,
@@ -747,7 +748,7 @@ class TestProcurement(TestMrpCommon):
                     'warehouse_id': self.warehouse_1,
                     'action': 'pull_push',
                 }
-            return self.env['stock.rule'].run([self.env['stock.rule'].Procurement(
+            return self.env['stock.rule'].run([Procurement(
                 product, product_qty, self.uom_unit, vendor.property_stock_customer,
                 product.name, '/', self.env.company, values)
             ])
@@ -1221,7 +1222,7 @@ class TestProcurement(TestMrpCommon):
             'batch_size': 200.0,
         })
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 self.product_4,
                 300,
                 self.uom_unit,
@@ -1533,7 +1534,7 @@ class TestProcurement(TestMrpCommon):
 
         # Trigger procurement for two products whose BOMs use operation types with different auto_confirm_production settings.
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 product,
                 5.0,
                 product.uom_id,

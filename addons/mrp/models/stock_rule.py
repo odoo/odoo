@@ -7,6 +7,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.fields import Domain, Command
 from odoo.tools import OrderedSet
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class StockRule(models.Model):
@@ -64,7 +65,7 @@ class StockRule(models.Model):
                     # recreate dict of values since each child has its own bom_line_id
                     values = dict(procurement.values, bom_line_id=bom_line.id)
                     component_qty, procurement_uom = bom_line_uom._adjust_uom_quantities(bom_line_data['qty'], quant_uom)
-                    procurements_without_kit.append(self.env['stock.rule'].Procurement(
+                    procurements_without_kit.append(Procurement(
                         bom_line.product_id, component_qty, procurement_uom,
                         procurement.location_id, procurement.name,
                         procurement.origin, procurement.company_id, values))

@@ -20,13 +20,15 @@ ROUTE_NAMES = {
 }
 
 
+# namedtuple used in helper methods generating values for routes
+Routing = namedtuple('Routing', ['from_loc', 'dest_loc', 'picking_type', 'action'])
+
+
 class StockWarehouse(models.Model):
     _name = 'stock.warehouse'
     _description = "Warehouse"
     _order = 'sequence,id'
     _check_company_auto = True
-    # namedtuple used in helper methods generating values for routes
-    Routing = namedtuple('Routing', ['from_loc', 'dest_loc', 'picking_type', 'action'])
 
     def _default_name(self):
         count = self.env['stock.warehouse'].with_context(active_test=False).search_count([('company_id', '=', self.env.company.id)])
@@ -693,7 +695,7 @@ class StockWarehouse(models.Model):
             out_picking_type = supplier_wh.out_type_id if supplier_wh.delivery_steps == 'ship_only' else supplier_wh.pick_type_id
 
             # Create extra MTO rule
-            routing = [self.Routing(supplier_wh.lot_stock_id, transit_location, out_picking_type, 'pull')]
+            routing = [Routing(supplier_wh.lot_stock_id, transit_location, out_picking_type, 'pull')]
             mto_vals = supplier_wh._get_global_route_rules_values().get('mto_pull_id')
             values = mto_vals['create_values']
             mto_rule_val = supplier_wh._get_rule_values(routing, values, name_suffix='MTO')
@@ -701,13 +703,13 @@ class StockWarehouse(models.Model):
 
             inter_wh_route = Route.create(self._get_inter_warehouse_route_values(supplier_wh))
             rules_to_create += supplier_wh._get_supply_pull_rules_values(
-                [self.Routing(supplier_wh.lot_stock_id, transit_location, out_picking_type, 'pull')],
+                [Routing(supplier_wh.lot_stock_id, transit_location, out_picking_type, 'pull')],
                 values={
                     'route_id': inter_wh_route.id,
                     'partner_address_id': self.partner_id.id
                 })
             rules_to_create += self._get_supply_pull_rules_values(
-                [self.Routing(transit_location, self.lot_stock_id, self.in_type_id, 'pull_push')],
+                [Routing(transit_location, self.lot_stock_id, self.in_type_id, 'pull_push')],
                 values={
                     'route_id': inter_wh_route.id,
                     'partner_address_id': supplier_wh.partner_id.id,
@@ -715,7 +717,7 @@ class StockWarehouse(models.Model):
                 })
             # Handle returns
             rules_to_create += supplier_wh._get_rule_values(
-                [self.Routing(transit_location, supplier_wh.in_type_id.default_location_dest_id, supplier_wh.in_type_id, 'push')],
+                [Routing(transit_location, supplier_wh.in_type_id.default_location_dest_id, supplier_wh.in_type_id, 'push')],
                 values={
                     'route_id': inter_wh_route.id,
                     'partner_address_id': self.partner_id.id,
@@ -777,22 +779,22 @@ class StockWarehouse(models.Model):
         customer_loc, supplier_loc = self._get_partner_locations()
         return {
             warehouse.id: {
-                'one_step': [self.Routing(supplier_loc, warehouse.lot_stock_id, warehouse.in_type_id, 'pull')],
+                'one_step': [Routing(supplier_loc, warehouse.lot_stock_id, warehouse.in_type_id, 'pull')],
                 'two_steps': [
-                    self.Routing(supplier_loc, warehouse.lot_stock_id, warehouse.in_type_id, 'pull'),
-                    self.Routing(warehouse.wh_input_stock_loc_id, warehouse.lot_stock_id, warehouse.store_type_id, 'push')],
+                    Routing(supplier_loc, warehouse.lot_stock_id, warehouse.in_type_id, 'pull'),
+                    Routing(warehouse.wh_input_stock_loc_id, warehouse.lot_stock_id, warehouse.store_type_id, 'push')],
                 'three_steps': [
-                    self.Routing(supplier_loc, warehouse.lot_stock_id, warehouse.in_type_id, 'pull'),
-                    self.Routing(warehouse.wh_input_stock_loc_id, warehouse.wh_qc_stock_loc_id, warehouse.qc_type_id, 'push'),
-                    self.Routing(warehouse.wh_qc_stock_loc_id, warehouse.lot_stock_id, warehouse.store_type_id, 'push')],
-                'ship_only': [self.Routing(warehouse.lot_stock_id, customer_loc, warehouse.out_type_id, 'pull')],
+                    Routing(supplier_loc, warehouse.lot_stock_id, warehouse.in_type_id, 'pull'),
+                    Routing(warehouse.wh_input_stock_loc_id, warehouse.wh_qc_stock_loc_id, warehouse.qc_type_id, 'push'),
+                    Routing(warehouse.wh_qc_stock_loc_id, warehouse.lot_stock_id, warehouse.store_type_id, 'push')],
+                'ship_only': [Routing(warehouse.lot_stock_id, customer_loc, warehouse.out_type_id, 'pull')],
                 'pick_ship': [
-                    self.Routing(warehouse.lot_stock_id, customer_loc, warehouse.pick_type_id, 'pull'),
-                    self.Routing(warehouse.wh_output_stock_loc_id, customer_loc, warehouse.out_type_id, 'push')],
+                    Routing(warehouse.lot_stock_id, customer_loc, warehouse.pick_type_id, 'pull'),
+                    Routing(warehouse.wh_output_stock_loc_id, customer_loc, warehouse.out_type_id, 'push')],
                 'pick_pack_ship': [
-                    self.Routing(warehouse.lot_stock_id, customer_loc, warehouse.pick_type_id, 'pull'),
-                    self.Routing(warehouse.wh_pack_stock_loc_id, warehouse.wh_output_stock_loc_id, warehouse.pack_type_id, 'push'),
-                    self.Routing(warehouse.wh_output_stock_loc_id, customer_loc, warehouse.out_type_id, 'push')],
+                    Routing(warehouse.lot_stock_id, customer_loc, warehouse.pick_type_id, 'pull'),
+                    Routing(warehouse.wh_pack_stock_loc_id, warehouse.wh_output_stock_loc_id, warehouse.pack_type_id, 'push'),
+                    Routing(warehouse.wh_output_stock_loc_id, customer_loc, warehouse.out_type_id, 'push')],
                 'company_id': warehouse.company_id.id,
             } for warehouse in self
         }
@@ -807,10 +809,10 @@ class StockWarehouse(models.Model):
         """
         return {
             'one_step': [],
-            'two_steps': [self.Routing(self.wh_input_stock_loc_id, self.lot_stock_id, self.store_type_id, 'push')],
+            'two_steps': [Routing(self.wh_input_stock_loc_id, self.lot_stock_id, self.store_type_id, 'push')],
             'three_steps': [
-                self.Routing(self.wh_input_stock_loc_id, self.wh_qc_stock_loc_id, self.qc_type_id, 'push'),
-                self.Routing(self.wh_qc_stock_loc_id, self.lot_stock_id, self.store_type_id, 'push')],
+                Routing(self.wh_input_stock_loc_id, self.wh_qc_stock_loc_id, self.qc_type_id, 'push'),
+                Routing(self.wh_qc_stock_loc_id, self.lot_stock_id, self.store_type_id, 'push')],
         }
 
     def _get_inter_warehouse_route_values(self, supplier_warehouse):

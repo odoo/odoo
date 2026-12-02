@@ -7,6 +7,7 @@ from odoo import api, fields, models, _
 from odoo.fields import Domain
 from odoo.tools import float_compare, float_is_zero
 from odoo.exceptions import UserError
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class SaleOrderLine(models.Model):
@@ -400,7 +401,7 @@ class SaleOrderLine(models.Model):
         origin = self.order_id.name
         if self.order_id.company_id != self.sudo().warehouse_id.company_id:
             origin += f" ({self.order_id.company_id.name})"
-        return [self.env['stock.rule'].Procurement(
+        return [Procurement(
             self.product_id, product_qty, procurement_uom, self._get_location_final(),
             self.product_id.display_name, origin, self.order_id.company_id, values)]
 

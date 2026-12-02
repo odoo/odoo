@@ -4,6 +4,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools.misc import clean_context
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class ProductReplenish(models.TransientModel):
@@ -90,7 +91,7 @@ class ProductReplenish(models.TransientModel):
         try:
             now = self.env.cr.now()
             self.env['stock.rule'].with_context(clean_context(self.env.context), manual_replenishment=True).run([
-                self.env['stock.rule'].Procurement(
+                Procurement(
                     self.product_id,
                     self.quantity,
                     self.uom_id,

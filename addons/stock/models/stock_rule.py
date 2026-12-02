@@ -53,7 +53,6 @@ class StockRule(models.Model):
             res['company_id'] = self.env.company.id
         return res
 
-    Procurement = Procurement
     name = fields.Char(
         'Name', required=True, translate=True,
         help="This field will fill the packing origin and the name of its moves",
@@ -434,7 +433,7 @@ class StockRule(models.Model):
         type of documents).
 
         :param procurements: the description of the procurement
-        :type procurements: list of `~odoo.addons.stock.models.stock_rule.ProcurementGroup.Procurement`
+        :type procurements: list of `~odoo.addons.stock.models.stock_rule.Procurement`
         :param raise_user_error: will raise either an UserError or a ProcurementException
         :type raise_user_error: boolan, optional
         :raises UserError: if `raise_user_error` is True and a procurement isn't fulfillable

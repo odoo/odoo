@@ -53,6 +53,21 @@ EU_EXTRA_VAT_CODES = frozendict({
 EU_EXTRA_VAT_CODES_INV = frozendict({v: k for k, v in EU_EXTRA_VAT_CODES.items()})
 
 PK_VAT = re.compile(r'[a-zA-Z\d]{7,8}|\d{13}')
+VAT_AL_RE = re.compile(r'^[JKLM][0-9]{8}[A-Z]$')
+VAT_CH_RE = re.compile(r'E([0-9]{9}|-[0-9]{3}\.[0-9]{3}\.[0-9]{3})( )?(MWST|TVA|IVA)$')
+VAT_CR_RE = re.compile(r'^(?:[1-9]\d{8}|\d{10}|[1-9]\d{10,11})$')
+TIN_HU_INDIVIDUAL_RE = re.compile(r'^8\d{9}$')
+TIN_HU_COMPANIES_RE = re.compile(r'^\d{8}-?[1-5]-?\d{2}$')
+TIN_HU_EUROPEAN_RE = re.compile(r'^\d{8}$')
+VAT_MX_RE = re.compile(r"(?P<primeras>[A-Za-z\xd1\xf1&]{3,4})"
+                        r"[ \-_]?"
+                        r"(?P<ano>[0-9]{2})(?P<mes>[01][0-9])(?P<dia>[0-3][0-9])"
+                        r"[ \-_]?"
+                        r"(?P<code>[A-Za-z0-9&\xd1\xf1]{3})")
+VAT_PH_RE = re.compile(r"\d{3}-\d{3}-\d{3}(-\d{3,5})?$")
+TIN1_RO_NATURAL_PERSONS_RE = re.compile(r'[1-9]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{6}')
+TIN2_RO_NATURAL_PERSONS_RE = re.compile(r'9000\d{9}')
+VAT_SA_RE = re.compile(r"^3[0-9]{13}3$")
 
 # Countries where a national tax ID is also accepted in the VAT field
 # and is not valid with a country prefix, so we don't add one.
@@ -1932,7 +1947,7 @@ class ResPartner(models.Model):
     # ============
     @api.model
     def _convert_hu_local_to_eu_vat(self, local_vat):
-        if self._check_tin_hu_companies_re.match(local_vat) or self._check_tin_hu_european_re.match(local_vat):
+        if TIN_HU_COMPANIES_RE.match(local_vat) or TIN_HU_EUROPEAN_RE.match(local_vat):
             return f'HU{local_vat[:8]}'
         return False
 
@@ -1948,12 +1963,10 @@ class ResPartner(models.Model):
         checksum = extra + sum((8 - i) * int(x) for i, x in enumerate(vat[:7]))
         return 'WABCDEFGHIJKLMNOPQRSTUV'[checksum % 23]
 
-    _check_vat_al_re = re.compile(r'^[JKLM][0-9]{8}[A-Z]$')
-
     def check_vat_al(self, vat):
         """Check Albania VAT number"""
         number = split_vat(vat, default_country_code='al')[1]
-        return len(number) == 10 and self._check_vat_al_re.match(number)
+        return len(number) == 10 and VAT_AL_RE.match(number)
 
     # Minimal regex matching similar to stdnum
     # Derived from https://github.com/arthurdejong/python-stdnum/commit/d3ec3bd7fefe0d0a708b6594a66de28777eb9b8d
@@ -1977,8 +1990,6 @@ class ResPartner(models.Model):
         is_cpf_valid = stdnum.get_cc_module('br', 'cpf').is_valid
         return is_cpf_valid(vat) or is_cnpj_valid(vat)
 
-    _check_vat_ch_re = re.compile(r'E([0-9]{9}|-[0-9]{3}\.[0-9]{3}\.[0-9]{3})( )?(MWST|TVA|IVA)$')
-
     def check_vat_ch(self, vat):
         '''
         Check Switzerland VAT number.
@@ -1996,7 +2007,7 @@ class ResPartner(models.Model):
         #
         # /!\ The english abbreviation VAT is not valid /!\
 
-        match = self._check_vat_ch_re.match(vat)
+        match = VAT_CH_RE.match(vat)
         if match:
             # For new TVA numbers, the last digit is a MOD11 checksum digit build with weighting pattern: 5,4,3,2,7,6,5,4
             num = [s for s in match.group(1) if s.isdigit()]        # get the digits only
@@ -2006,15 +2017,13 @@ class ResPartner(models.Model):
             return check == int(num[8])
         return False
 
-    _check_vat_cr_re = re.compile(r'^(?:[1-9]\d{8}|\d{10}|[1-9]\d{10,11})$')
-
     def check_vat_cr(self, vat):
         # CÉDULA FÍSICA: 9 digits
         # CÉDULA JURÍDICA: 10 digits
         # CÉDULA DIMEX: 11 or 12 digits
         # CÉDULA NITE: 10 digits
 
-        return self._check_vat_cr_re.match(vat) or False
+        return VAT_CR_RE.match(vat) or False
 
     def check_vat_de(self, vat):
         is_valid_vat = stdnum.util.get_cc_module("de", "vat").is_valid
@@ -2051,9 +2060,6 @@ class ResPartner(models.Model):
             return True
         return stdnum.util.get_cc_module('gt', 'vat').is_valid(vat)
 
-    _check_tin_hu_individual_re = re.compile(r'^8\d{9}$')
-    _check_tin_hu_companies_re = re.compile(r'^\d{8}-?[1-5]-?\d{2}$')
-    _check_tin_hu_european_re = re.compile(r'^\d{8}$')
 
     def check_vat_hu(self, vat):
         """
@@ -2064,13 +2070,13 @@ class ResPartner(models.Model):
             - 8xxxxxxxxy, Tin number for individual, it has to start with an 8 and finish with the check digit
             - In case of EU format it will be the first 8 digits of the full VAT
         """
-        companies = self._check_tin_hu_companies_re.match(vat)
+        companies = TIN_HU_COMPANIES_RE.match(vat)
         if companies:
             return True
-        individual = self._check_tin_hu_individual_re.match(vat)
+        individual = TIN_HU_INDIVIDUAL_RE.match(vat)
         if individual:
             return True
-        european = self._check_tin_hu_european_re.match(vat)
+        european = TIN_HU_EUROPEAN_RE.match(vat)
         if european:
             return True
         # Check the vat number
@@ -2130,18 +2136,13 @@ class ResPartner(models.Model):
 
     # Mexican VAT verification, contributed by Vauxoo
     # and Panos Christeas <p_christ@hol.gr>
-    _check_vat_mx_re = re.compile(r"(?P<primeras>[A-Za-z\xd1\xf1&]{3,4})"
-                                   r"[ \-_]?"
-                                   r"(?P<ano>[0-9]{2})(?P<mes>[01][0-9])(?P<dia>[0-3][0-9])"
-                                   r"[ \-_]?"
-                                   r"(?P<code>[A-Za-z0-9&\xd1\xf1]{3})")
 
     def check_vat_mx(self, vat):
         ''' Mexican VAT verification
 
         Verificar RFC México
         '''
-        m = self._check_vat_mx_re.fullmatch(vat)
+        m = VAT_MX_RE.fullmatch(vat)
         if not m:
             # No valid format
             return False
@@ -2199,18 +2200,15 @@ class ResPartner(models.Model):
         return int(vat[10]) == dig_check
 
     # Philippines TIN (+ branch code) validation
-    _check_vat_ph_re = re.compile(r"\d{3}-\d{3}-\d{3}(-\d{3,5})?$")
 
     def check_vat_ph(self, vat):
-        return len(vat) >= 11 and len(vat) <= 17 and self._check_vat_ph_re.match(vat)
+        return len(vat) >= 11 and len(vat) <= 17 and VAT_PH_RE.match(vat)
 
     def check_vat_pk(self, vat):
         # NTN (7 or 8 alphanumeric characters) or CNIC (13 digits):
         # 1234567, B594380, 1234567-8, 12345-1234567-8.
         return vat and bool(PK_VAT.fullmatch(vat.replace('-', '').replace(' ', '')))
 
-    _check_tin1_ro_natural_persons = re.compile(r'[1-9]\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{6}')
-    _check_tin2_ro_natural_persons = re.compile(r'9000\d{9}')
 
     def check_vat_ro(self, vat):
         """
@@ -2224,10 +2222,10 @@ class ResPartner(models.Model):
 
             Also stdum also checks the CUI or CIF (Romanian company identifier). So a number like '123456897' will pass.
         """
-        tin1 = self._check_tin1_ro_natural_persons.match(vat)
+        tin1 = TIN1_RO_NATURAL_PERSONS_RE.match(vat)
         if tin1:
             return True
-        tin2 = self._check_tin2_ro_natural_persons.match(vat)
+        tin2 = TIN2_RO_NATURAL_PERSONS_RE.match(vat)
         if tin2:
             return True
         # Check the vat number
@@ -2238,15 +2236,13 @@ class ResPartner(models.Model):
         vat = vat.removeprefix('RS')
         return stdnum.util.get_cc_module('rs', 'vat').is_valid(vat)
 
-    _check_vat_sa_re = re.compile(r"^3[0-9]{13}3$")
-
     # Saudi Arabia TIN validation
     def check_vat_sa(self, vat):
         """
             Check company VAT TIN according to ZATCA specifications: The VAT number should start and begin with a '3'
             and be 15 digits long
         """
-        return self._check_vat_sa_re.match(vat) or False
+        return VAT_SA_RE.match(vat) or False
 
     def check_vat_th(self, vat):
         check_func = stdnum.util.get_cc_module('th', 'tin').is_valid
@@ -2436,7 +2432,7 @@ class ResPartner(models.Model):
     def format_vat_hu(self, vat):
         """ We put the - back as we require it for the EDI and the different parts will make it clear to the user"""
         vat = split_vat(vat, default_country_code='hu')[1]
-        if self._check_tin_hu_companies_re.match(vat):
+        if TIN_HU_COMPANIES_RE.match(vat):
             vat = vat[:8] + '-' + vat[8] + '-' + vat[9] + vat[10]
         return vat
 

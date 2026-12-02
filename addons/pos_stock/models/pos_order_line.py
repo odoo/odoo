@@ -2,6 +2,7 @@ from datetime import UTC
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class PosOrderLine(models.Model):
@@ -121,7 +122,7 @@ class PosOrderLine(models.Model):
             values = line._prepare_procurement_values()
 
             procurement_uom = line.product_id.uom_id
-            procurements.append(self.env['stock.rule'].Procurement(
+            procurements.append(Procurement(
                 line.product_id, product_qty, procurement_uom,
                 line.order_id.partner_id.property_stock_customer,
                 line.name, line.order_id.name, line.order_id.company_id, values))

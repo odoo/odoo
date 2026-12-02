@@ -4,6 +4,7 @@ from collections import defaultdict
 from odoo import _, api, Command, fields, models
 from odoo.tools import OrderedSet, float_is_zero
 from odoo.exceptions import ValidationError
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class StockMove(models.Model):
@@ -329,7 +330,7 @@ class StockMove(models.Model):
                     possible_reduceable_qty = -sum(move.move_orig_ids.filtered(lambda m: m.state not in ('done', 'cancel') and m.product_uom_qty).mapped('product_uom_qty'))
                     procurement_qty = max(procurement_qty, possible_reduceable_qty)
                 values = move._prepare_procurement_values()
-                procurements.append(self.env['stock.rule'].Procurement(
+                procurements.append(Procurement(
                     move.product_id, procurement_qty, move.uom_id,
                     move.location_id, move.reference, move.origin, move.company_id, values))
 

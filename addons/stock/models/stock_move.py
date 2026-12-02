@@ -10,6 +10,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools.float_utils import float_compare, float_repr, float_round
 from odoo.tools.misc import clean_context, OrderedSet, groupby
+from odoo.addons.stock.models.stock_rule import Procurement
 
 PROCUREMENT_PRIORITIES = [('0', 'Normal'), ('1', 'Urgent')]
 
@@ -1811,7 +1812,7 @@ Please change the quantity done or the rounding precision in your settings.""",
         for move, quantity in zip(move_create_proc, quantities):
             values = move._prepare_procurement_values()
             origin = move._prepare_procurement_origin()
-            procurement_requests.append(self.env['stock.rule'].Procurement(
+            procurement_requests.append(Procurement(
                 move.product_id, quantity, move.uom_id,
                 move.location_id, move.rule_id and move.rule_id.name or "/",
                 origin, move.company_id, values))
@@ -2965,7 +2966,7 @@ Please change the quantity done or the rounding precision in your settings.""",
     def _action_replenish(self, values=False):
         self.ensure_one()
         values = values or {}
-        self.with_context(clean_context(self.env.context)).env['stock.rule'].run([self.env['stock.rule'].Procurement(
+        self.with_context(clean_context(self.env.context)).env['stock.rule'].run([Procurement(
             self.product_id,
             self.quantity,
             self.uom_id,

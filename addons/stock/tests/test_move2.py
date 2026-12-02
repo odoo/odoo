@@ -9,6 +9,7 @@ from odoo.exceptions import UserError
 from odoo import Command
 from odoo.tests import tagged, Form
 from odoo.tools import float_is_zero, float_compare
+from odoo.addons.stock.models.stock_rule import Procurement
 
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
@@ -3851,7 +3852,7 @@ class TestPickShipBackorder(TestStockCommon):
         self.warehouse_1.delivery_steps = "pick_ship"
         self.env["stock.rule"].run(
             [
-                self.env["stock.rule"].Procurement(
+                Procurement(
                     self.product_lot,
                     10.0,
                     self.product_lot.uom_id,

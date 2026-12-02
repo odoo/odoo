@@ -7,6 +7,7 @@ from unittest.mock import patch
 from odoo import Command, fields
 from .common import PurchaseTestCommon
 from odoo.tests import tagged, Form, freeze_time
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -257,7 +258,7 @@ class TestPurchaseLeadTime(PurchaseTestCommon):
 
         procurement_values['product_description_variants'] = 'Color (Red)'
         order_1_values = procurement_values
-        StockRule.run([self.env['stock.rule'].Procurement(
+        StockRule.run([Procurement(
             self.t_shirt, 5, self.uom, self.warehouse.lot_stock_id,
             self.t_shirt.name, '/', self.env.company, order_1_values)
         ])
@@ -271,7 +272,7 @@ class TestPurchaseLeadTime(PurchaseTestCommon):
 
         procurement_values['product_description_variants'] = 'Color (Red)'
         order_2_values = procurement_values
-        StockRule.run([self.env['stock.rule'].Procurement(
+        StockRule.run([Procurement(
             self.t_shirt, 10, self.uom, self.warehouse.lot_stock_id,
             self.t_shirt.name, '/', self.env.company, order_2_values)
         ])
@@ -282,7 +283,7 @@ class TestPurchaseLeadTime(PurchaseTestCommon):
         procurement_values['product_description_variants'] = 'Color (Green)'
 
         order_3_values = procurement_values
-        StockRule.run([self.env['stock.rule'].Procurement(
+        StockRule.run([Procurement(
             self.t_shirt, 10, self.uom, self.warehouse.lot_stock_id,
             self.t_shirt.name, '/', self.env.company, order_3_values)
         ])

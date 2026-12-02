@@ -6,6 +6,7 @@ from odoo import Command
 from odoo.addons.stock.models.stock_rule import StockRule
 from odoo.tests import tagged, Form
 from odoo.addons.stock.tests.common import TestStockCommon
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install Fails in post install
@@ -63,7 +64,7 @@ class TestOldRules(TestStockCommon):
         partner_demo_customer = self.partner
         final_location = partner_demo_customer.property_stock_customer
         self.env['stock.rule'].run([
-            StockRule.Procurement(
+            Procurement(
                 self.productA,
                 4.0,
                 self.productA.uom_id,
@@ -155,7 +156,7 @@ class TestOldRules(TestStockCommon):
         reference = self.env['stock.reference'].create({'name': 'Test-pg-mtso-mto'})
 
         self.env['stock.rule'].run([
-            StockRule.Procurement(
+            Procurement(
                 self.productA,
                 5.0,
                 self.productA.uom_id,
@@ -209,7 +210,7 @@ class TestOldRules(TestStockCommon):
         reference_3 = self.env['stock.reference'].create({'name': 'Test-pg-mtso-mts-3'})
 
         self.env['stock.rule'].run([
-            StockRule.Procurement(
+            Procurement(
                 product_a,
                 2.0,
                 product_a.uom_id,
@@ -222,7 +223,7 @@ class TestOldRules(TestStockCommon):
                     'reference_ids': reference_1,
                 }
             ),
-            StockRule.Procurement(
+            Procurement(
                 product_a,
                 2.0,
                 product_a.uom_id,
@@ -235,7 +236,7 @@ class TestOldRules(TestStockCommon):
                     'reference_ids': reference_2,
                 }
             ),
-            StockRule.Procurement(
+            Procurement(
                 product_a,
                 2.0,
                 product_a.uom_id,
@@ -441,7 +442,7 @@ class TestOldRules(TestStockCommon):
         (pick_rule | pack_rule).sudo().propagate_cancel = True
         ship_rule = pick_pack_ship_route.rule_ids - (pick_rule | pack_rule)
         self.env['stock.rule'].run([
-            self.env['stock.rule'].Procurement(
+            Procurement(
                 product1,
                 1.0,
                 product1.uom_id,

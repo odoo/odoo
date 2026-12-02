@@ -15,6 +15,7 @@ from odoo.modules.registry import Registry
 from odoo.fields import Domain
 from odoo.sql_db import BaseCursor
 from odoo.tools import float_compare, frozendict, split_every, format_date
+from odoo.addons.stock.models.stock_rule import Procurement
 
 _logger = logging.getLogger(__name__)
 
@@ -781,7 +782,7 @@ class StockWarehouseOrderpoint(models.Model):
                             if global_horizon_days:
                                 date -= relativedelta(days=int(global_horizon_days))
                             values = orderpoint._prepare_procurement_values(date=date)
-                            procurements.append(self.env['stock.rule'].Procurement(
+                            procurements.append(Procurement(
                                 orderpoint.product_id, orderpoint.qty_to_order, orderpoint.uom_id,
                                 orderpoint.location_id, orderpoint.name, origin,
                                 orderpoint.company_id, values))
