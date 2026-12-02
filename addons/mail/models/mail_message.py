@@ -18,6 +18,7 @@ from odoo.fields import Domain
 from odoo.tools import clean_context, groupby, SQL
 from odoo.tools.constants import IN_MAX
 from odoo.tools.misc import OrderedSet
+from odoo.tools.sql import escape_like_value
 from odoo.addons.base.models.ir_attachment import allow_sudo_search, condition_values
 from odoo.addons.mail.tools.discuss import Store
 
@@ -1067,8 +1068,8 @@ class MailMessage(models.Model):
                 domain &= Domain("message_type", "=", "tracking")
         if search_term:
             # we replace every space by a % to avoid hard spacing matching
-            search_term = search_term.replace(" ", "%")
-            attachment_domain = Domain("name", "ilike", search_term)
+            like_term = escape_like_value(search_term).replace(" ", "%")
+            attachment_domain = Domain("name", "ilike", like_term)
             if thread:
                 attachment_domain &= (
                     Domain("res_model", "=", thread._name) & Domain("res_id", "=", thread.id)
@@ -1077,13 +1078,13 @@ class MailMessage(models.Model):
                 # any!: access to attachment is allowed if you have access to the parent model
                 Domain("attachment_ids", "any!", attachment_domain),
                 # any!: the author is shown on every message the user can read
-                Domain("author_id", "any!", Domain("name", "ilike", search_term)),
-                Domain("author_guest_id", "any!", Domain("name", "ilike", search_term)),
-                [("body", "ilike", escape(search_term, quote=False))],
-                [("subject", "ilike", search_term)],
-                [("subtype_id.description", "ilike", search_term)],
+                Domain("author_id", "any!", Domain("name", "ilike", like_term)),
+                Domain("author_guest_id", "any!", Domain("name", "ilike", like_term)),
+                self._get_search_body_domain(search_term),
+                [("subject", "ilike", like_term)],
+                [("subtype_id.description", "ilike", like_term)],
             ])
-            message_domain |= Domain("id", "in", self._message_fetch_poll_messages(domain, search_term).ids)
+            message_domain |= Domain("id", "in", self._message_fetch_poll_messages(domain, like_term).ids)
             domain &= message_domain
         if around is not None:
             messages_before = self.search(domain & Domain('id', '<=', around), limit=limit // 2, order="id DESC")
@@ -1097,6 +1098,30 @@ class MailMessage(models.Model):
         if after is not None:
             res["messages"] = res["messages"].sorted('id', reverse=True)
         return res
+
+    def _get_search_body_domain(self, search_term):
+        """Return the domain of the messages whose body text contains the words of `search_term`,
+        in this order, ignoring case and accents. The HTML markup of the body never matches.
+
+        Sanitized bodies escape `<` and `>` in text and attribute values, so a word is in the
+        text when no tag starts between it and the previous `>`. As in the HTML tokenizer, markup
+        starts with `<` followed by a letter, `/`, `!` or `?` (processing instructions kept in
+        Outlook emails); any other `<` is text, like the `<<` unaccent makes of `«`.
+        """
+        words = escape(search_term, quote=False).split()
+        if self.env.registry.has_unaccent:
+            # unaccent the words before escaping them: it can turn a character into regex syntax
+            joined_words = SQL("%s", " ".join(words))
+            self.env.cr.execute(SQL("SELECT %s", self.env.registry.unaccent(joined_words)))
+            words = self.env.cr.fetchone()[0].split()
+        text_run = "(?:[^<]|<[^a-z/!?])*"
+        escaped_words = [re.escape(word) for word in words]
+        pattern = f"(?:^|>){text_run}" + f"(?:.*>)?{text_run}".join(escaped_words)
+
+        def body_matches_pattern(table):
+            return SQL("%s ~* %s", self.env.registry.unaccent(table.body), pattern)
+
+        return Domain.custom(to_sql=body_matches_pattern)
 
     def _message_fetch_poll_messages(self, domain, search_term):
         # Avoid scanning all polls when there is no message domain to restrict the search.
