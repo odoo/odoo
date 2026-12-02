@@ -2343,12 +2343,14 @@ Please change the quantity done or the rounding precision of your unit of measur
             avail_qty = sum(q[1] for q in ml_quants)
             # the quant did not add the quantity reserved on this specific move line
             consumed_quant |= {q[0].id for q in ml_quants}
-            if float_compare(avail_qty, qty, precision_rounding=self.product_uom.rounding) <= 0:
-                qty -= avail_qty  # decrease the target quantity for the next move lines
-                avail_qty += ml_qty  # add the actual move line quantity as we will update it and not `+=` it
+            # Extend the line with free qty on the same lot (also when free qty > remaining need)
+            if float_compare(avail_qty, 0, precision_rounding=self.product_uom.rounding) > 0:
+                taken_qty = min(avail_qty, qty)
+                qty -= taken_qty
+                new_ml_qty = ml_qty + taken_qty
                 if ml.product_uom_id != self.product_id.uom_id:
-                    avail_qty = ml.product_id.uom_id._compute_quantity(avail_qty, ml.product_uom_id, round=False)
-                res.append(Command.update(ml.id, {'quantity': avail_qty}))
+                    new_ml_qty = ml.product_id.uom_id._compute_quantity(new_ml_qty, ml.product_uom_id, round=False)
+                res.append(Command.update(ml.id, {'quantity': new_ml_qty}))
 
         # First reserve on quants
         if float_compare(_move_qty(qty), 0, precision_rounding=self.product_uom.rounding) > 0:
