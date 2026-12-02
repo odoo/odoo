@@ -64,8 +64,8 @@ class MailPresence(models.Model):
         """Updates the last_poll and last_presence of the current user
         :param inactivity_period: duration in milliseconds
         """
-        # This method is called in method _poll() and cursor is closed right
-        # after; see bus/controllers/main.py.
+        # Commit immediately to ignore concurrent update failures. Safe as
+        # presence is the only write of the transaction at this point.
         try:
             # Hide transaction serialization errors, which can be ignored, the presence update is not essential
             # The errors are supposed from presence.write(...) call only
