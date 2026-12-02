@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.addons.base.models.res_partner import VAT_PH_RE
 
 KNOWN_PREFIXES = {"de", "dela", "delos", "del", "san", "santa", "sto", "santo", "sta", "mac", "mc", "la", "los", "las", "vda", "da", "dos", "st", "al", "van", "von"}
 KNOWN_SUFFIXES = {"jr", "sr", "snr", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"}
@@ -133,7 +134,7 @@ class ResPartner(models.Model):
         for partner in self:
             branch_code = False
             if partner.country_id.code == 'PH' and partner.vat:
-                match = partner._check_vat_ph_re.match(partner.vat)
+                match = VAT_PH_RE.match(partner.vat)
                 branch_code = (match and match.group(1) and match.group(1)[1:]) or branch_code
             partner.l10n_ph_branch_code = branch_code
 

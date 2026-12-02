@@ -3,6 +3,7 @@
 
 from odoo import api, fields, models, _
 from odoo.fields import Command
+from odoo.addons.stock.models.stock_warehouse import Routing
 
 
 class StockWarehouse(models.Model):
@@ -49,7 +50,7 @@ class StockWarehouse(models.Model):
         for warehouse in self:
             result[warehouse.id].update({
                 'subcontract': [
-                    self.Routing(warehouse.lot_stock_id, subcontract_location_id, warehouse.subcontracting_resupply_type_id, 'pull'),
+                    Routing(warehouse.lot_stock_id, subcontract_location_id, warehouse.subcontracting_resupply_type_id, 'pull'),
                 ]
             })
         return result

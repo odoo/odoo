@@ -4,6 +4,7 @@
 from odoo import api, Command, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 from odoo.tools import split_every
+from odoo.addons.stock.models.stock_warehouse import Routing
 
 
 class StockWarehouse(models.Model):
@@ -76,13 +77,13 @@ class StockWarehouse(models.Model):
             result[warehouse.id].update({
                 'mrp_one_step': [],
                 'pbm': [
-                    self.Routing(warehouse.lot_stock_id, warehouse.pbm_loc_id, warehouse.pbm_type_id, 'pull'),
-                    self.Routing(warehouse.pbm_loc_id, production_location_id, warehouse.manu_type_id, 'pull'),
+                    Routing(warehouse.lot_stock_id, warehouse.pbm_loc_id, warehouse.pbm_type_id, 'pull'),
+                    Routing(warehouse.pbm_loc_id, production_location_id, warehouse.manu_type_id, 'pull'),
                 ],
                 'pbm_sam': [
-                    self.Routing(warehouse.lot_stock_id, warehouse.pbm_loc_id, warehouse.pbm_type_id, 'pull'),
-                    self.Routing(warehouse.pbm_loc_id, production_location_id, warehouse.manu_type_id, 'pull'),
-                    self.Routing(warehouse.sam_loc_id, warehouse.lot_stock_id, warehouse.sam_type_id, 'push'),
+                    Routing(warehouse.lot_stock_id, warehouse.pbm_loc_id, warehouse.pbm_type_id, 'pull'),
+                    Routing(warehouse.pbm_loc_id, production_location_id, warehouse.manu_type_id, 'pull'),
+                    Routing(warehouse.sam_loc_id, warehouse.lot_stock_id, warehouse.sam_type_id, 'push'),
                 ],
             })
             result[warehouse.id].update(warehouse._get_receive_rules_dict())

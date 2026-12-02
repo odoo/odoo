@@ -2,6 +2,7 @@ import stdnum
 
 from odoo import fields, models
 from odoo.tools.business_data import split_vat
+from odoo.addons.base.models.res_partner import TIN1_RO_NATURAL_PERSONS_RE, TIN2_RO_NATURAL_PERSONS_RE
 
 
 class ResPartner(models.Model):
@@ -35,8 +36,8 @@ class ResPartner(models.Model):
         for partner in l10n_ro_partners:
             partner.is_company = False
             vat_number = split_vat(partner.vat, default_country_code='RO')[1]
-            if not self._check_tin1_ro_natural_persons.match(vat_number)\
-                and not self._check_tin2_ro_natural_persons.match(vat_number)\
+            if not TIN1_RO_NATURAL_PERSONS_RE.match(vat_number)\
+                and not TIN2_RO_NATURAL_PERSONS_RE.match(vat_number)\
                 and stdnum.util.get_cc_module('ro', 'vat').is_valid(vat_number):
                 partner.is_company = True
 
