@@ -1,0 +1,98 @@
+# MG-MMS 19 deployment guide
+
+## Target and present evidence
+
+Target platform: **Odoo 19 Enterprise on Odoo.sh**. Current local checkout is the
+actual **Odoo 19 Community** fork at revision
+`aa255c890a231708f4b16a467edf9a8235b0020a`. Licensed Enterprise addons and Odoo.sh
+project access were not supplied. Local installation results must not be called
+Enterprise/Odoo.sh certification; that acceptance remains **Blocked**.
+
+Odoo's official Odoo.sh documentation describes GitHub-backed projects, branches,
+builds and the development/staging/production workflow. Use the current official
+[Odoo 19 Odoo.sh documentation](https://www.odoo.com/documentation/19.0/administration/odoo_sh.html)
+and the authorized project's actual settings when establishing the target.
+
+## Repository layout
+
+- Custom maritime addons: `custom_addons/`.
+- Shared compatible existing addons remain in place; the new suite manifest
+  determines its actual dependency closure.
+- `scripts/mms_assess.py`: safe source/edition assessment.
+- `scripts/mms_validate.sh`: guarded disposable local/CI install, tests and upgrade.
+- `.github/workflows/mg-mms.yml`: Community-source foundation CI, no deployment.
+- `deployment/release-checklist.md`: evidence gates for release.
+- `migration/`: preservation policy and future versioned migration instructions.
+
+The supplied repository is a public fork containing upstream Community source.
+Odoo.sh supplies its own Odoo/Enterprise runtime; custom project addons must be
+discovered from repository subdirectories rather than used to overwrite that
+runtime. Odoo.sh's supported project configuration and subscription must be
+verified before linking the repository. The package excludes proprietary source,
+databases, filestore, secrets and virtual environments.
+
+## Development build
+
+1. Use a feature branch and open a reviewable pull request against the approved
+   integration branch. Do not update production directly.
+2. Confirm source edition/version, addon manifests and dependency graph. Preserve
+   existing model and XML IDs. Review CI artifacts and recorded test summaries.
+3. Connect the authorized Odoo.sh project to the approved repository/branch using
+   project administrator access. No project/production connection is performed by
+   the local development scripts.
+4. Configure Odoo 19 and licensed Enterprise access through Odoo.sh. Do not commit
+   subscription credentials, connection tokens or proprietary source to this
+   public fork. Keep optional Enterprise integrations separated until verified.
+5. Install `mg_maritime_suite` in the development database. Run real addon tests
+   using the project's supported build/test configuration and inspect the log.
+6. Record the Odoo.sh build URL, exact revisions, installed modules and outcome.
+
+## Staging and UAT
+
+Use an authorized isolated copy of the intended target. Before running workflows,
+ensure the staging copy is neutralized: real outbound emails, banks, supplier/API
+connectors, webhooks and scheduled external effects must be disabled or routed to
+explicit test endpoints. Review both standard Odoo.sh neutralization and custom
+integration jobs; do not assume that a staging label alone makes custom side
+effects harmless.
+
+Verify real Enterprise APIs for Assets, Documents, Sign, Payroll, Expenses,
+Spreadsheet and any enabled optional bridges. Run installation, upgrade,
+company/vessel access, attachment/report, workflow and localization tests. Carry
+out the UAT scenarios with process owners and classify each outcome using the
+approved statuses. No acceptance may be inferred from the number of modules.
+
+## Production promotion
+
+Production is a separate approval boundary. Before promotion, obtain the approved
+release/build, UAT sign-off, company policies, localization review, active backup,
+restore evidence and a target-specific rollback plan. Record who may prepare,
+review, approve, execute and reconcile the release. Do not connect to or alter
+production based on routine development authorization.
+
+After an authorized promotion, verify registry startup, installed module versions,
+scheduled jobs, security, source-linked reports and a limited approved smoke
+workflow. Monitor errors and integration queues. Re-enable externally effective
+connectors only under the release plan, using securely supplied credentials.
+
+## Local reproduction
+
+From the full supplied checkout, create `.venv` with `scripts/runtime_setup.py` and
+start the existing loopback development PostgreSQL helper if necessary. Run:
+
+```bash
+MG_DB_NAME=mg_mms_foundation_test MG_TEST_HTTP_PORT=18079 \
+  bash scripts/mms_validate.sh
+```
+
+Use a new database name for clean-install evidence. The development PostgreSQL
+helper uses local fixture authentication and is not a production configuration.
+Do not copy it to an Odoo.sh or public server deployment.
+
+## Rollback
+
+Never assume reverting a Git commit reverses migrated data. Follow the reviewed
+previous-build plus matching backup/filestore recovery procedure, considering any
+transactions written after deployment. See `20_DATA_MIGRATION.md` and
+`25_BACKUP_RECOVERY.md`. No production deployment or rollback was executed in
+MG-SP00/MG-SP01.

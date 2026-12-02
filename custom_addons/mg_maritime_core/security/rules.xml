@@ -1,0 +1,5 @@
+<odoo>
+    <record id="hold_company_rule" model="ir.rule"><field name="name">Maritime hold company boundary</field><field name="model_id" ref="model_mg_vessel_hold"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="hatch_company_rule" model="ir.rule"><field name="name">Maritime hatch company boundary</field><field name="model_id" ref="model_mg_vessel_hatch"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="crane_company_rule" model="ir.rule"><field name="name">Maritime crane company boundary</field><field name="model_id" ref="model_mg_vessel_crane"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+</odoo>

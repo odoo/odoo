@@ -1,0 +1,123 @@
+# Module Dependencies
+
+## Current physical policy
+
+The manifest is authoritative. mg_maritime_suite composes mg_maritime_core, mg_maritime_governance and mg_maritime_dashboard. Core extends retained mg_logistics_core, mg_logistics_approval, mg_vessel and mg_voyage. Voyage already depends on vessel, approval and mg_shipment. Shared/domain anchors never depend back on maritime wrappers. Governance/dashboard can depend on core, never the reverse.
+
+The generated graph must be refreshed from actual manifests before release. The new suite's installed closure must exclude mg_land_transport and mg_container. Existing legacy addons remain on disk; preserving them is not permission to pull them into the maritime suite.
+
+## M01–M26 capability mapping
+
+Future rows are design boundaries, not installed empty packages.
+
+| Code | Capability | Physical boundary / dependency direction |
+|---|---|---|
+| M01 | Core | mg_maritime_core over retained shared/domain anchors, current slice |
+| M02 | Governance | mg_maritime_governance + retained approval/audit, full DoA later |
+| M03 | Vessel | Existing mg_vessel extended by M01; no reverse edge |
+| M04 | Ownership | Future mg_vessel_management → vessel/governance |
+| M05 | Chartering | Future mg_chartering → management/voyage/CRM/Sales |
+| M06 | Estimation | Future mg_voyage_estimation → chartering |
+| M07 | Voyage | Existing mg_voyage → vessel/shipment/approval |
+| M08 | General Cargo | Future mg_general_cargo → shipment/vessel/voyage |
+| M09 | Ports | Future mg_port_agency → voyage/governance/Purchase/Accounting |
+| M10 | Documents | Future mg_maritime_documents → cargo/ports; optional Sign/Documents |
+| M11 | Laytime/claims | Future mg_laytime_claims → chartering/ports; explicit recognition |
+| M12 | Bunker | Future mg_bunker → voyage/Stock/Purchase/governance |
+| M13 | PMS | Future mg_marine_pms → vessel/Maintenance/Stock/Purchase/governance |
+| M14 | Hull | Future mg_hull_integrity → PMS |
+| M15 | Drydock | Future mg_drydock → PMS/hull/Project |
+| M16 | Supply | Future mg_marine_supply → vessel/Purchase/Stock/shared approval+budget |
+| M17 | Crew | Future mg_crew → vessel/HR/governance; optional payroll bridge |
+| M18 | QHSE | Future mg_marine_qhse → vessel/PMS/crew |
+| M19 | Insurance | Future mg_marine_insurance → vessel/QHSE/Accounting |
+| M20 | Environment | Future mg_marine_environment → bunker/QHSE |
+| M21 | Accounting | Future mg_maritime_accounting → operational domains + Accounting/Analytic |
+| M22 | Budget/treasury | Future mg_maritime_treasury → maritime accounting/shared budget service |
+| M23 | Intercompany | Future mg_maritime_intercompany → accounting/treasury |
+| M24 | Ship/shore | Future mg_ship_shore → selected operations + retained integration service |
+| M25 | Dashboards | mg_maritime_dashboard → current core; later per-domain bridges |
+| M26 | Suite | mg_maritime_suite → implemented maritime packages, expanded after gates |
+
+A shared budget-control physical module may be introduced below M16/M22 when implemented, preventing a supply/finance cycle. It is not a placeholder package now. Old mg_logistics_accounting and mg_logistics_suite are legacy, land-dependent modules outside the new product closure.
+
+## Validation
+
+Parse manifests and topologically sort. Fail missing dependencies/cycles. Install the suite on an empty DB and assert no land/container dependency. Verify upgrades preserve retained IDs/data. Model bridges above domains prevent mutual operational/financial imports. Current manifests, generated graph and tests must agree before Verified.
+
+
+## Generated actual maritime manifest graph
+
+Arrows point from prerequisite to dependent. Standard Odoo applications are shown;
+only nine custom addons are in this closure. This is the installed profile, not
+the future M01–M26 capability plan.
+
+```mermaid
+flowchart LR
+    mg_logistics_core --> mg_logistics_approval
+    base --> mg_logistics_core
+    mail --> mg_logistics_core
+    mg_logistics_core --> mg_maritime_core
+    mg_logistics_approval --> mg_maritime_core
+    mg_vessel --> mg_maritime_core
+    mg_voyage --> mg_maritime_core
+    mg_maritime_core --> mg_maritime_dashboard
+    web --> mg_maritime_dashboard
+    mg_maritime_core --> mg_maritime_governance
+    mg_logistics_approval --> mg_maritime_governance
+    mg_maritime_core --> mg_maritime_suite
+    mg_maritime_governance --> mg_maritime_suite
+    mg_maritime_dashboard --> mg_maritime_suite
+    mg_logistics_core --> mg_shipment
+    product --> mg_shipment
+    analytic --> mg_shipment
+    mg_logistics_core --> mg_vessel
+    maintenance --> mg_vessel
+    hr --> mg_vessel
+    analytic --> mg_vessel
+    stock --> mg_vessel
+    mg_logistics_approval --> mg_voyage
+    mg_vessel --> mg_voyage
+    mg_shipment --> mg_voyage
+```
+
+## Planned capability dependency boundaries
+
+This diagram is design only; the referenced future modules are not created as placeholders.
+
+```mermaid
+flowchart TD
+    M01[Maritime foundation] --> M04[Ownership responsibility]
+    M04 --> M05[Chartering]
+    M05 --> M06[Voyage estimation]
+    M01 --> M07[Voyage operations]
+    M07 --> M08[General cargo]
+    M07 --> M09[Ports and agency]
+    M05 --> M11[Laytime and claims]
+    M09 --> M11
+    M08 --> M10[Maritime documents]
+    M09 --> M10
+    M07 --> M12[Bunker]
+    M01 --> M13[PMS]
+    M13 --> M14[Hull]
+    M14 --> M15[Drydock]
+    M13 --> M16[Marine supply]
+    M01 --> M17[Crew]
+    M13 --> M18[QHSE]
+    M17 --> M18
+    M18 --> M19[Insurance]
+    M12 --> M20[Environment]
+    M07 --> M21[Maritime accounting bridges]
+    M16 --> M21
+    M21 --> M22[Treasury]
+    M22 --> M23[Intercompany]
+    M07 --> M24[Ship to shore]
+    M13 --> M24
+    M21 --> M25[Full BI dashboards]
+    M18 --> M25
+```
+
+Approval/audit/budget service dependencies sit below consuming domains; the
+future supply module never depends on a treasury module that depends on supply.
+Financial metadata is added through higher-level bridges to prevent reverse
+imports into the shared vessel/voyage anchors.
