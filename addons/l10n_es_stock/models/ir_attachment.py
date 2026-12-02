@@ -18,7 +18,7 @@ class IrAttachment(models.Model):
 
         return {
             'type': 'ir.actions.act_window',
-            'name': self.env._("Deliveries of %s", self.name),
+            'name': self.env._("Transfers of %s", self.name),
             'res_model': 'stock.picking',
             'view_mode': 'list',
             'views': [(self.env.ref('stock.vpicktree').id, 'list')],

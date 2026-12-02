@@ -9,14 +9,15 @@ class ReportDeca(models.AbstractModel):
     _description = 'DeCA Report'
 
     def _get_report_values(self, docids, data=None):
-        pickings = self.env['stock.picking'].browse(docids).filtered(lambda p: p.picking_type_id.code == 'outgoing')
+        pickings = self.env['stock.picking'].browse(docids).filtered(lambda p: p.picking_type_id.code in ('outgoing', 'incoming'))
         kg_uom = self.env.ref('uom.product_uom_kgm')
         m3_uom = self.env.ref('uom.product_uom_cubic_meter')
 
         def _get_deca_key(picking):
             consignee = picking.sale_id.partner_id if 'sale_id' in picking._fields and picking.sale_id else picking.partner_id
             scheduled_date = fields.Date.context_today(picking, picking.date_done or picking.scheduled_date)
-            return (picking.partner_id, consignee, scheduled_date)
+            # Receipts and deliveries never share a DeCA
+            return (picking.picking_type_code, picking.partner_id, consignee, scheduled_date)
 
         pickings_by_destination = pickings.grouped(_get_deca_key)
         pickings_data = [
@@ -119,7 +120,16 @@ class ReportDeca(models.AbstractModel):
         packages_weight = done_outermost_packages._get_weight()
         packages_weight.update(ongoing_outermost_packages._get_weight(pickings.ids))
 
-        consignee_id = pickings[0].sale_id.partner_id if 'sale_id' in pickings[0]._fields and pickings[0].sale_id else pickings[0].partner_id
+        company_partner = pickings[0].company_id.partner_id
+        if pickings[0].picking_type_code == 'incoming':
+            # Receipts invert the delivery addresses: the goods come from the "Receive From" contact to our warehouse
+            sender_id = pickings[0].partner_id
+            consignee_id = company_partner
+            delivery_address = pickings[0].picking_type_id.warehouse_id.partner_id or company_partner
+        else:
+            sender_id = company_partner
+            consignee_id = pickings[0].sale_id.partner_id if 'sale_id' in pickings[0]._fields and pickings[0].sale_id else pickings[0].partner_id
+            delivery_address = pickings[0].partner_id
         en_lang = self.env['res.lang'].search([('code', '=like', 'en_%')], limit=1)
         primary_lang = en_lang.code if en_lang else (pickings[0].company_id.partner_id.lang or 'en_US')
 
@@ -150,8 +160,9 @@ class ReportDeca(models.AbstractModel):
             'outermost_packages_count': len(ongoing_outermost_packages | done_outermost_packages),
             'goods_rows': goods_rows,
             'company_id': pickings[0].company_id,
+            'sender_id': sender_id,
             'consignee_id': consignee_id,
-            'delivery_address': pickings[0].partner_id,
+            'delivery_address': delivery_address,
             'scheduled_date': fields.Date.context_today(pickings[0], pickings[0].date_done or pickings[0].scheduled_date),
             'reference': ', '.join(pickings.mapped('name')),
         }
