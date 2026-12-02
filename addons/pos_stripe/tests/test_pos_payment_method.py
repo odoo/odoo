@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
@@ -119,6 +119,52 @@ class TestStripePaymentMethod(TestPointOfSaleHttpCommon):
             with self.assertRaises(AccessError):
                 payment_method.stripe_account_mcc()
         mock_request.assert_not_called()
+
+    def _make_unpaired_stripe_pm(self):
+        return self.env["pos.payment.method"].create(
+            {
+                "name": "Stripe 2",
+                "payment_provider": "stripe",
+                "payment_method_type": "terminal",
+                "type": "bank",
+                "journal_id": self.bank_journal.id,
+            },
+        )
+
+    def _reader(self, serial_number, label=None):
+        return {"serial_number": serial_number, "label": label}
+
+    def test_detect_reader_assigns_single_available_reader(self):
+        pm = self._make_unpaired_stripe_pm()
+        readers = [self._reader("WSC513105011295"), self._reader("WSC_NEW", "Counter")]
+        with patch(SEND_API_REQUEST, return_value={"data": readers}) as mock_request:
+            pm.action_stripe_detect_reader()
+
+        self.assertEqual(mock_request.call_args.args, ("GET", "terminal/readers"))
+        self.assertEqual(pm.stripe_serial_number, "WSC_NEW")
+
+    def test_detect_reader_several_available_readers(self):
+        pm = self._make_unpaired_stripe_pm()
+        readers = [self._reader("WSC_A"), self._reader("WSC_B", "Bar")]
+        with patch(SEND_API_REQUEST, return_value={"data": readers}):
+            action = pm.action_stripe_detect_reader()
+
+        self.assertFalse(pm.stripe_serial_number)
+        wizard = self.env["pos.stripe.reader.wizard"].browse(action["res_id"])
+        self.assertEqual(wizard.line_ids.mapped("display_name"), ["WSC_A", "Bar (WSC_B)"])
+
+        wizard.line_id = wizard.line_ids[1]
+        wizard.action_select()
+        self.assertEqual(pm.stripe_serial_number, "WSC_B")
+
+    def test_detect_reader_none_available(self):
+        pm = self._make_unpaired_stripe_pm()
+        with patch(SEND_API_REQUEST, return_value={"data": [self._reader("WSC513105011295")]}) as mock_request:
+            with self.assertRaisesRegex(UserError, "connect a Stripe terminal first"):
+                pm.action_stripe_test_creds()
+            mock_request.assert_not_called()
+            with self.assertRaisesRegex(UserError, "No available terminal"):
+                pm.action_stripe_detect_reader()
 
     def test_serial_number_unique(self):
         with self.assertRaises(ValidationError):
