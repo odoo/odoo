@@ -10,6 +10,7 @@ from odoo.service.model import call_kw
 from werkzeug.exceptions import Forbidden, NotFound, BadRequest, Unauthorized
 from odoo.exceptions import MissingError, UserError
 from odoo.tools import consteq
+from odoo.addons.pos_self_order.models.pos_order import PresetSlotUnavailableError
 
 
 def _haversine_distance(lat1, long1, lat2, long2):
@@ -35,9 +36,18 @@ class PosSelfOrderController(http.Controller):
         # Create a safe copy of the order with only the necessary fields for order creation to
         # avoid potential security issues and to reduce the payload size
         safe_data = pos_config.env['pos.order']._check_pos_order(pos_config, order, device_type, table)
+        existing_order = pos_config.env['pos.order']._get_open_order(safe_data)
+        held_slot = (existing_order.preset_id, existing_order.preset_time)
         results = pos_config.env['pos.order'].sudo().with_company(pos_config.company_id.id).sync_from_ui([safe_data])
         order_ids = pos_config.env['pos.order'].browse([order['id'] for order in results['pos.order']])
         preset_id = order_ids.preset_id
+
+        try:
+            for order in order_ids:
+                if (order.preset_id, order.preset_time) != held_slot:
+                    order._check_preset_slot_capacity()
+        except PresetSlotUnavailableError as error:
+            raise UserError(error.args[0]) from error
 
         for order in order_ids:
             if not order.floating_order_name:

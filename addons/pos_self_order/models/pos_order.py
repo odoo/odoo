@@ -6,9 +6,14 @@ from itertools import zip_longest
 
 from odoo import Command, models, fields, api, _
 from odoo.exceptions import UserError, ValidationError, LockError
+from odoo.fields import Domain
 from odoo.tools import consteq, hmac
 
 _logger = logging.getLogger(__name__)
+
+
+class PresetSlotUnavailableError(ValidationError):
+    """ The timing slot of the order is already passed or full, another one must be selected. """
 
 
 class PosOrder(models.Model):
@@ -239,6 +244,20 @@ class PosOrder(models.Model):
         if pos_config.self_ordering_service_mode == 'dynamic_qr':
             return f"T {table.table_number} - {tracking_number}"
         return f"Self-Order T {table.table_number}"
+
+    def _check_preset_slot_capacity(self):
+        """ Raise if the timing slot of the order is full with other orders. """
+        self.ensure_one()
+        preset = self.preset_id
+        if not preset.use_timing or not self.preset_time:
+            return
+
+        other_orders_count = self.env['pos.order'].search_count(Domain.AND([
+            preset._get_slots_usage_domain(),
+            [('preset_time', '=', self.preset_time), ('id', '!=', self.id)],
+        ]))
+        if other_orders_count >= preset.slots_per_interval:
+            raise PresetSlotUnavailableError(self.env._("Full capacity reached for this timing slot, please select another one."))
 
     @api.model
     def _check_pos_order(self, pos_config, order, device_type, table=None):
