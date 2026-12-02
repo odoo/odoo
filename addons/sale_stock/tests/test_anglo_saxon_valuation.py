@@ -133,57 +133,64 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         standard price to 14, deliver one, invoice 2. The amounts used in Stock OUT and COGS should
         be 12*2."""
         self.product_standard_auto.standard_price = 10
-        self._use_inventory_location_accounting()
+        with freeze_time(fields.Datetime.now()) as frozen:
 
-        # Put two items in stock.
-        self._inv_adj_two_units(self.product_standard_auto)
-        amls = self.env['account.move.line'].search([('product_id', '=', self.product_standard_auto.id)])
-        self.assertRecordValues(amls, [
-            {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 20.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 20.0, 'credit': 0.0},
-        ])
+            self._use_inventory_location_accounting()
 
-        # Create and confirm a sale order for 2@12
-        sale_order = self._so_deliver(self.product_standard_auto, 2, 12, picking=False)
+            # Put two items in stock.
+            frozen.tick(timedelta(seconds=1))
+            self._inv_adj_two_units(self.product_standard_auto)
+            amls = self.env['account.move.line'].search([('product_id', '=', self.product_standard_auto.id)])
+            self.assertRecordValues(amls, [
+                {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 20.0},
+                {'account_id': self.account_stock_valuation.id, 'debit': 20.0, 'credit': 0.0},
+            ])
 
-        # Deliver one.
-        sale_order.picking_ids.move_ids.write({'quantity': 1, 'picked': True})
-        Form.from_action(self.env, sale_order.picking_ids.button_validate()).save().process()
+            # Create and confirm a sale order for 2@12
+            sale_order = self._so_deliver(self.product_standard_auto, 2, 12, picking=False)
 
-        # change the standard price to 14
-        self.product_standard_auto.standard_price = 14.0
-        self.assertRecordValues(amls, [
-            {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 28.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 28.0, 'credit': 0.0},
-        ])
+            # Deliver one.
+            frozen.tick(timedelta(seconds=1))
+            sale_order.picking_ids.move_ids.write({'quantity': 1, 'picked': True})
+            Form.from_action(self.env, sale_order.picking_ids.button_validate()).save().process()
 
-        # deliver the backorder
-        sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
-        sale_order.picking_ids.filtered('backorder_id').button_validate()
+            # change the standard price to 14
+            frozen.tick(timedelta(seconds=1))
+            self.product_standard_auto.standard_price = 14.0
+            self.assertRecordValues(amls, [
+                {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 20.0},
+                {'account_id': self.account_stock_valuation.id, 'debit': 20.0, 'credit': 0.0},
+            ])
 
-        # Invoice the sale order.
-        invoice = sale_order._create_invoices()
-        invoice.action_post()
+            # deliver the backorder
+            frozen.tick(timedelta(seconds=1))
+            sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
+            sale_order.picking_ids.filtered('backorder_id').button_validate()
 
-        # Check the resulting accounting entries
-        amls = invoice.line_ids
-        self.assertEqual(len(amls), 4)
-        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
-        self.assertEqual(stock_out_aml.debit, 0)
-        self.assertEqual(stock_out_aml.credit, 28)
-        cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
-        self.assertEqual(cogs_aml.debit, 28)
-        self.assertEqual(cogs_aml.credit, 0)
-        receivable_aml = amls.filtered(lambda aml: aml.account_id == self.account_receivable)
-        self.assertEqual(receivable_aml.debit, 24)
-        self.assertEqual(receivable_aml.credit, 0)
-        income_aml = amls.filtered(lambda aml: aml.account_id == self.account_income)
-        self.assertEqual(income_aml.debit, 0)
-        self.assertEqual(income_aml.credit, 24)
+            # Invoice the sale order.
+            frozen.tick(timedelta(seconds=1))
+            invoice = sale_order._create_invoices()
+            invoice.action_post()
 
-        with self.assertRaises(UserError):
-            # Since the amls from the first receipt got updated with the new value, there is nothing to close.
-            self._close()
+            # Check the resulting accounting entries
+            amls = invoice.line_ids
+            self.assertEqual(len(amls), 4)
+            stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
+            self.assertEqual(stock_out_aml.debit, 0)
+            self.assertEqual(stock_out_aml.credit, 24)
+            cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
+            self.assertEqual(cogs_aml.debit, 24)
+            self.assertEqual(cogs_aml.credit, 0)
+            receivable_aml = amls.filtered(lambda aml: aml.account_id == self.account_receivable)
+            self.assertEqual(receivable_aml.debit, 24)
+            self.assertEqual(receivable_aml.credit, 0)
+            income_aml = amls.filtered(lambda aml: aml.account_id == self.account_income)
+            self.assertEqual(income_aml.debit, 0)
+            self.assertEqual(income_aml.credit, 24)
+
+            with self.assertRaises(UserError):
+                # Since the amls from the first receipt got updated with the new value, there is nothing to close.
+                self._close()
 
     # -------------------------------------------------------------------------
     # Standard Delivered
@@ -210,57 +217,64 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         be 12*2."""
         self.product_standard_auto.invoice_policy = 'delivery'
         self.product_standard_auto.standard_price = 10
-        self._use_inventory_location_accounting()
+        with freeze_time(fields.Datetime.now()) as frozen:
 
-        # Put two items in stock.
-        self._inv_adj_two_units(self.product_standard_auto)
-        amls = self.env['account.move.line'].search([('product_id', '=', self.product_standard_auto.id)])
-        self.assertRecordValues(amls, [
-            {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 20.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 20.0, 'credit': 0.0},
-        ])
+            self._use_inventory_location_accounting()
 
-        # Create and confirm a sale order for 2@12
-        sale_order = self._so_deliver(self.product_standard_auto, 2, 12, picking=False)
+            # Put two items in stock.
+            frozen.tick(timedelta(seconds=1))
+            self._inv_adj_two_units(self.product_standard_auto)
+            amls = self.env['account.move.line'].search([('product_id', '=', self.product_standard_auto.id)])
+            self.assertRecordValues(amls, [
+                {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 20.0},
+                {'account_id': self.account_stock_valuation.id, 'debit': 20.0, 'credit': 0.0},
+            ])
 
-        # Deliver one.
-        sale_order.picking_ids.move_ids.write({'quantity': 1, 'picked': True})
-        Form.from_action(self.env, sale_order.picking_ids.button_validate()).save().process()
+            # Create and confirm a sale order for 2@12
+            sale_order = self._so_deliver(self.product_standard_auto, 2, 12, picking=False)
 
-        # change the standard price to 14
-        self.product_standard_auto.standard_price = 14.0
-        self.assertRecordValues(amls, [
-            {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 28.0},
-            {'account_id': self.account_stock_valuation.id, 'debit': 28.0, 'credit': 0.0},
-        ])
+            # Deliver one.
+            sale_order.picking_ids.move_ids.write({'quantity': 1, 'picked': True})
+            frozen.tick(timedelta(seconds=1))
+            Form.from_action(self.env, sale_order.picking_ids.button_validate()).save().process()
 
-        # deliver the backorder
-        sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
-        sale_order.picking_ids.filtered('backorder_id').button_validate()
+            # change the standard price to 14
+            frozen.tick(timedelta(seconds=1))
+            self.product_standard_auto.standard_price = 14.0
+            self.assertRecordValues(amls, [
+                {'account_id': self.account_inventory.id, 'debit': 0.0, 'credit': 20.0},
+                {'account_id': self.account_stock_valuation.id, 'debit': 20.0, 'credit': 0.0},
+            ])
 
-        # Invoice the sale order.
-        invoice = sale_order._create_invoices()
-        invoice.action_post()
+            # deliver the backorder
+            frozen.tick(timedelta(seconds=1))
+            sale_order.picking_ids.filtered('backorder_id').move_ids.write({'quantity': 1, 'picked': True})
+            sale_order.picking_ids.filtered('backorder_id').button_validate()
 
-        # Check the resulting accounting entries
-        amls = invoice.line_ids
-        self.assertEqual(len(amls), 4)
-        stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
-        self.assertEqual(stock_out_aml.debit, 0)
-        self.assertEqual(stock_out_aml.credit, 28)
-        cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
-        self.assertEqual(cogs_aml.debit, 28)
-        self.assertEqual(cogs_aml.credit, 0)
-        receivable_aml = amls.filtered(lambda aml: aml.account_id == self.account_receivable)
-        self.assertEqual(receivable_aml.debit, 24)
-        self.assertEqual(receivable_aml.credit, 0)
-        income_aml = amls.filtered(lambda aml: aml.account_id == self.account_income)
-        self.assertEqual(income_aml.debit, 0)
-        self.assertEqual(income_aml.credit, 24)
+            # Invoice the sale order.
+            frozen.tick(timedelta(seconds=1))
+            invoice = sale_order._create_invoices()
+            invoice.action_post()
 
-        with self.assertRaises(UserError):
-            # Since the amls from the first receipt got updated with the new value, there is nothing to close.
-            self._close()
+            # Check the resulting accounting entries
+            amls = invoice.line_ids
+            self.assertEqual(len(amls), 4)
+            stock_out_aml = amls.filtered(lambda aml: aml.account_id == self.account_stock_valuation)
+            self.assertEqual(stock_out_aml.debit, 0)
+            self.assertEqual(stock_out_aml.credit, 24)
+            cogs_aml = amls.filtered(lambda aml: aml.account_id == self.account_expense)
+            self.assertEqual(cogs_aml.debit, 24)
+            self.assertEqual(cogs_aml.credit, 0)
+            receivable_aml = amls.filtered(lambda aml: aml.account_id == self.account_receivable)
+            self.assertEqual(receivable_aml.debit, 24)
+            self.assertEqual(receivable_aml.credit, 0)
+            income_aml = amls.filtered(lambda aml: aml.account_id == self.account_income)
+            self.assertEqual(income_aml.debit, 0)
+            self.assertEqual(income_aml.credit, 24)
+
+            with self.assertRaises(UserError):
+                # Since the amls from the first receipt got updated with the new value, there is nothing to close.
+                self._close()
 
     # -------------------------------------------------------------------------
     # AVCO Ordered

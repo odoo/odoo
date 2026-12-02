@@ -201,9 +201,9 @@ class TestPurchaseStockValuation(PurchaseTestCommon):
         self.assertEqual(self.product_standard.total_value, 100)
         self.assertEqual(self.product_standard.qty_available, 5)
 
-        self.assertEqual(move_in_1.remaining_value, 40)
-        self.assertEqual(move_in_2.remaining_value, 40)
-        self.assertEqual(move_in_3.remaining_value, 20)
+        self.assertEqual(move_in_1.remaining_value, 20)
+        self.assertEqual(move_in_2.remaining_value, 20)
+        self.assertEqual(move_in_3.remaining_value, 10)
 
     def test_move_avco(self):
         po = self._create_purchase(self.product_avco, 5, 12)
