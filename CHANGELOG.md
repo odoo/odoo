@@ -29,3 +29,5 @@
 Initial logistics/land/maritime subset with ten addons. Historical validation
 reported43 tests, fresh/upgrade checks and a voyage reservation concurrency test.
 Those results describe the older release; current phase evidence is independent.
+
+SP02 verification: 85 clean-install and85 upgrade methods,115 mixed-regression methods, all0/0; two physical-connection races, actual SP01-source preservation and16 native bilingual/responsive form renders passed. Draft review: https://github.com/yalnajjar2/odoo1/pull/2. Enterprise/Odoo.sh and owner UAT remain separate.

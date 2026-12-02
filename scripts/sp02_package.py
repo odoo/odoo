@@ -91,7 +91,7 @@ def main():
                 if not logfile.is_file():
                     raise SystemExit('Missing actual run logfile: ' + str(logfile))
                 entries['verification/sp02-' + kind + '.log'] = logfile.read_bytes()
-        for name in ('sp02-ci-result.json', 'sp02-concurrency.json', 'sp02-exposure-concurrency.json', 'sp02-preservation.json'):
+        for name in ('sp02-ci-result.json', 'sp02-concurrency.json', 'sp02-exposure-concurrency.json', 'sp02-preservation.json', 'sp02-mixed-result.json', 'sp02-mixed-final.log'):
             path = ROOT / '.runtime' / name
             if path.is_file():
                 entries['verification/' + name] = path.read_bytes()
