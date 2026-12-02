@@ -23,6 +23,7 @@ import typing
 from collections import defaultdict, namedtuple
 from collections.abc import Iterable, Iterator
 from contextlib import suppress
+from contextvars import ContextVar
 from datetime import datetime
 from difflib import get_close_matches
 from os.path import join
@@ -90,6 +91,13 @@ TRANSLATED_ATTRS = {
 
 TRANSLATED_ATTRS.update({f't-attf-{attr}' for attr in TRANSLATED_ATTRS})
 
+# Translatable attributes whose values are not text for translators, so they are
+# not exported (e.g. image sources, to show another image per language).
+NON_EXPORTED_TRANSLATED_ATTRS = {'src.translate', 'srcset.translate'}
+# Set by `TranslationReader._export_imdinfo` while it extracts terms, so that
+# `is_translatable_attrib` skips `NON_EXPORTED_TRANSLATED_ATTRS`.
+_exporting_terms_var = ContextVar('_exporting_terms_var', default=False)
+
 # {column value of "ir_model_fields"."translate": orm field.translate}
 FIELD_TRANSLATE = {
     None: False,
@@ -130,6 +138,10 @@ def is_translatable_attrib(key, node):
         return False
     if 't-call' not in node.attrib and key in TRANSLATED_ATTRS:
         return True
+    # Exporting and storing translations share this check, so the export can
+    # only leave these attributes out here.
+    if key in NON_EXPORTED_TRANSLATED_ATTRS and _exporting_terms_var.get():
+        return False
     return key.endswith('.translate')
 
 def is_translatable_attrib_value(node):
@@ -1834,11 +1846,14 @@ class TranslationReader:
                 value_en = record[field_name] or ''
                 value_lang = record.with_context(lang=self._lang)[field_name] or ''
                 trans_type = 'model_terms' if callable(field.translate) else 'model'
+                token = _exporting_terms_var.set(True)
                 try:
                     translation_dictionary = StoredTranslations._get_translation_dictionary(field, value_en, {self._lang: value_lang})
                 except Exception:
                     _logger.exception("Failed to extract terms from %s %s", xml_name, name)
                     continue
+                finally:
+                    _exporting_terms_var.reset(token)
                 for term_en, term_langs in translation_dictionary.items():
                     term_lang = term_langs.get(self._lang)
                     self._push_translation(export_module, trans_type, name, xml_name, term_en, record_id=record.id, value=term_lang if term_lang != term_en else '')

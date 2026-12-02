@@ -513,3 +513,21 @@ class TestTranslationFlow(common.TransactionCase):
                 'Tableware': 'Vaisselle',
             }
         )
+
+    def test_export_records_no_src_translate(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        record = self.env['test.translation.model1'].create({
+            'xml': '<div><img src.translate="/en.png" srcset.translate="/en.png 1x" alt="Picture"/></div>',
+        })
+        record.update_field_translations('xml', {'fr_FR': {
+            '/en.png': '/fr.png',
+            '/en.png 1x': '/fr.png 1x',
+            'Picture': 'Image',
+        }})
+        self.assertEqual(
+            record.with_context(lang='fr_FR').xml,
+            '<div><img src.translate="/fr.png" srcset.translate="/fr.png 1x" alt="Image"/></div>',
+        )
+
+        po_reader = TranslationRecordReader(self.env.cr, 'test.translation.model1', record.ids, lang='fr_FR')
+        self.assertDictEqual({line[4]: line[5] for line in po_reader}, {'Picture': 'Image'})
