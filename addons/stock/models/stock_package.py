@@ -13,6 +13,11 @@ from odoo.tools.barcode import check_barcode_encoding
 from odoo.tools.float_utils import float_is_zero
 
 
+class PackageTypeNestingError(ValidationError):
+    """Exception raised when the user attempts to nest packages of the same type.
+       Displayed as a notification rather than an error popup."""
+
+
 class StockPackage(models.Model):
     """ Packages containing quants and/or other packages """
     _name = 'stock.package'
@@ -274,6 +279,34 @@ class StockPackage(models.Model):
 
         return [('id', 'in', all_package_ids)]
 
+    def _check_duplicate_package_types(self):
+        """Check that a package never (directly or indirectly) contains another package of the same type as itself."""
+        for package in self:
+            own_type = package.package_type_id
+            parent_and_destination_types = package._get_parent_packages().package_type_id
+            child_and_source_types = package._get_child_packages().package_type_id
+            if (own_type & (parent_and_destination_types | child_and_source_types)
+                or parent_and_destination_types & child_and_source_types):
+                raise PackageTypeNestingError(self.env._("Packages of the same type cannot be nested."))
+
+    # Normally each child->parent and source->destination chain is guaranteed to be cycle-free
+    # (as directed acyclic graphs), but both helpers below traverse two chains at once
+    # breadth-first (child & source, parent & destination). Swapping the positions of a
+    # container with its contained package (ie child becomes source, and parent becomes
+    # destination) will cross these two chains, leading to cycles. For this reason, we need to
+    # keep track of the packages we've traversed so far to avoid getting stuck in a loop.
+    def _get_parent_packages(self, seen=None):
+        seen = seen or self
+        if parents := (self.parent_package_id | self.package_dest_id) - seen:
+            return parents | parents._get_parent_packages(seen | parents)
+        return parents
+
+    def _get_child_packages(self, seen=None):
+        seen = seen or self
+        if children := (self.child_package_ids | self.child_package_dest_ids) - seen:
+            return children | children._get_child_packages(seen | children)
+        return children
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -358,6 +391,7 @@ class StockPackage(models.Model):
             })
         previous_dest_packages = self.env['stock.package'].browse(self._get_all_package_dest_ids())
         self.package_dest_id = package
+        package._check_duplicate_package_types()
         if packs_to_clear := previous_dest_packages.filtered(lambda p: not p.move_line_ids):
             # If following the put in pack, we broke the existing chain somehow, we need to free all now irrelevant packages
             packs_to_clear.package_dest_id = False
