@@ -2109,6 +2109,13 @@ class AccountEdiUBL(models.AbstractModel):
             if not self._ubl_should_export_global_discount_as_line(vals):
                 self._ubl_add_allowance_charge_nodes_global_discount(vals)
 
+        # A zero allowance/charge carries no information and breaks BR-CO-11/12
+        # because the matching total is omitted when it is 0.
+        vals['document_node']['cac:AllowanceCharge'] = [
+            node for node in vals['document_node']['cac:AllowanceCharge']
+            if not node['_currency'].is_zero(node['cbc:Amount']['_text'])
+        ]
+
     def _ubl_get_tax_category_node(self, vals, tax_category):
         """ Generate the node 'cac:TaxCategory' in 'cac:SubTotal'.
 
