@@ -1033,12 +1033,14 @@
         "TestSP02Workflow.test_expired_authority_fails_at_consumption",
         "TestSP02Workflow.test_structural_child_writes_are_locked_after_submission",
         "TestSP02Routes.test_ongoing_reapproval_preserves_execution_and_safety_suspension",
-        "TestSP02Routes.test_rejected_ongoing_reapproval_never_resets_operational_state"
+        "TestSP02Routes.test_rejected_ongoing_reapproval_never_resets_operational_state",
+        "TestSP02HTTP.test_json2_bearer_api_enforces_workflow_and_private_boundary"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp02_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json"
       ]
     },
     {
@@ -1064,13 +1066,15 @@
         "TestSP02Routes.test_policy_validity_is_checked_at_consumption_with_server_date",
         "TestSP02Routes.test_escalation_notifies_without_granting_or_changing_authority",
         "TestSP02Routes.test_delegation_chains_overlaps_and_term_edits_are_blocked",
-        "TestSP02Routes.test_actual_submitter_cannot_approve_anothers_document"
+        "TestSP02Routes.test_actual_submitter_cannot_approve_anothers_document",
+        "TestSP02Routes.test_currency_normalization_and_delegation_cap_use_company_currency"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/13_APPROVAL_MATRIX.md",
         "docs/sp02_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json"
       ]
     },
     {
@@ -1087,11 +1091,15 @@
         "TestSP02Workflow.test_split_transactions_select_aggregate_authority",
         "TestSP02Routes.test_related_transactions_use_aggregate_amount_without_recursive_double_count"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp02_design.md",
         "scripts/sp02_concurrency.py",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json",
+        "scripts/sp02_exposure_concurrency.py",
+        "docs/evidence/sp02-concurrency.json",
+        "docs/evidence/sp02-exposure-concurrency.json"
       ]
     },
     {
@@ -1124,7 +1132,7 @@
       "module": "mg_maritime_security / mg_maritime_audit / mg_maritime_governance",
       "model": "res.users / ir.rule / ir.attachment / ir.binary / mg.audit.event",
       "business_rule": "Global company and assigned-vessel scope survives accumulated roles, cache revocation, direct IDs, attachments and implemented native RPC/download consumers; permission changes retain actor/IDs without secrets.",
-      "acceptance": "Current ORM/RPC/import/download and audit tests pass; full future report/export/JSON-2 consumers, medical privacy and penetration assurance remain separate incomplete gates.",
+      "acceptance": "Current ORM/RPC/import/native JSON-2/download and audit tests pass; all future report/export consumers, external providers, medical privacy and penetration assurance remain separate incomplete gates.",
       "test_ids": [
         "TestVesselScope.test_accumulated_manager_roles_do_not_widen_global_vessel_rule",
         "TestVesselScope.test_revocation_and_reassignment_clear_cached_domains",
@@ -1140,14 +1148,26 @@
         "TestSecurityAudit.test_audit_cannot_be_disabled_created_or_modified_by_context",
         "TestSecurityAudit.test_unauthorized_user_mutation_is_not_elevated",
         "TestSecurityAudit.test_acl_and_rule_edits_log_ids_and_domain_hash_only",
-        "TestSecurityAudit.test_api_key_audit_omits_key_name_and_secret"
+        "TestSecurityAudit.test_api_key_audit_omits_key_name_and_secret",
+        "TestVesselScope.test_destination_vessel_is_authorized_before_certificate_and_crew_rebinding",
+        "TestVesselScope.test_maintenance_destination_scope_cannot_be_injected_through_write",
+        "TestVesselScope.test_plain_native_maintenance_request_needs_no_equipment_write_authority",
+        "TestVesselScope.test_policy_destination_check_precedes_history_changes",
+        "TestVesselScope.test_vessel_scoped_policy_attachments_are_private_and_parent_authorized",
+        "TestVesselScope.test_delegation_cannot_lend_a_principal_seat_after_vessel_access_revocation",
+        "TestVesselScope.test_source_and_child_default_destination_cannot_bypass_scope",
+        "TestVesselScope.test_native_settings_admin_can_create_plain_user_without_maritime_acl",
+        "TestSP02HTTP.test_json2_bearer_api_enforces_workflow_and_private_boundary"
       ],
       "status": "In Progress",
       "evidence": [
         "docs/12_SECURITY_MATRIX.md",
         "docs/sp02_design.md",
         "docs/sp02_audit.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp02-validation.json",
+        "docs/evidence/sp02-ui.json",
+        "docs/evidence/sp02-preservation.json"
       ]
     },
     {

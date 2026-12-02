@@ -49,9 +49,11 @@ application rights through a maritime job title.
 
 Final actual counts, source fingerprint, concurrency/preservation/UI reports and
 remote CI URL belong to [implementation status](26_IMPLEMENTATION_STATUS.md).
-Until those current-source gates are filled, source presence is **Implemented —
-Not Verified**. This release note does not infer successful final runs or owner
-acceptance. Retained SP01 evidence remains historical foundation evidence.
+Current common-code clean/upgrade runs passed85 methods each, and the mixed
+regression passed115, all0 failures/0 errors. Physical-connection races, genuine
+SP01-source preservation and16 bilingual responsive form renders passed.
+See linked status evidence for exact boundaries; owner acceptance remains open.
+Retained SP01 evidence remains historical foundation evidence.
 
 Public common-code CI is independent of licensed Enterprise/Odoo.sh staging.
 Feature branch review does not merge or deploy production. All later full
