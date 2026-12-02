@@ -687,6 +687,19 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_early_pay_discount_with_0_tax')
 
+    def test_invoice_early_pay_discount_zero_amount(self):
+        invoice = self._create_invoice_one_line(
+            partner_id=self.partner_be,
+            product_id=self.product_a,
+            price_unit=0.0,
+            tax_ids=self.percent_tax(21.0),
+            invoice_payment_term_id=self._create_mixed_early_payment_term(),
+            invoice_date="2026-05-12",
+            post=True,
+        )
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_early_pay_discount_zero_amount')
+
     def test_invoice_with_global_discount_line_sale_order(self):
         self.ensure_installed('sale')
 
