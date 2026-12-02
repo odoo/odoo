@@ -786,3 +786,44 @@ test("BuilderButton with action “templatePreviewableWebsiteConfig”", async (
     await contains("[data-action-param*='test_template_2']").click();
     expect.verifySteps(["theme_customize_data"]);
 });
+
+test("the builder overlays hide while “templatePreviewableWebsiteConfig” previews a class", async () => {
+    registerTemplate("test.template.1", `<div class="template1"></div>`);
+    addBuilderOption({
+        selector: ".test-options-target",
+        template: xml`
+            <BuilderButtonGroup>
+                <BuilderButton
+                        action="'templatePreviewableWebsiteConfig'"
+                        actionParam="{views: ['test_template_0']}"
+                >Item1</BuilderButton>
+                <BuilderButton
+                        action="'templatePreviewableWebsiteConfig'"
+                        actionParam="{
+                            views: ['test_template_1'],
+                            previewClass: 'preview_class_1',
+                            templateId: 'test.template.1',
+                            placeBefore: '.target1',
+                        }"
+                >Item2</BuilderButton>
+            </BuilderButtonGroup>
+        `,
+    });
+
+    await setupWebsiteBuilder(
+        `<div class="test-options-target"><div class="target1">a</div></div>`
+    );
+    await contains(":iframe .test-options-target").click();
+    expect(".oe_overlay.oe_active").toBeVisible();
+
+    await contains("[data-action-param*='test_template_0']").hover();
+    expect(".oe_overlay.oe_active").toBeVisible();
+
+    await contains("[data-action-param*='test_template_1']").hover();
+    expect(":iframe .test-options-target").toHaveClass("preview_class_1");
+    expect(".oe_overlay.oe_active").not.toBeVisible();
+
+    await contains(":iframe .test-options-target").hover();
+    expect(":iframe .test-options-target").not.toHaveClass("preview_class_1");
+    expect(".oe_overlay.oe_active").toBeVisible();
+});
