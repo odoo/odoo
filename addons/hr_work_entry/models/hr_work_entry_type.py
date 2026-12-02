@@ -45,6 +45,7 @@ class HrWorkEntryType(models.Model):
         'res.country',
         string="Country",
         tracking=True,
+        default=lambda self: self.env.company.country_id,
         domain=lambda self: [('id', 'in', self.env.companies.country_id.ids)],
         help="Time types are country-specific. A country without localized time types only gets "
              "Work, Out Of Contract and Public holiday: create the other time types it needs.",
