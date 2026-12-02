@@ -1,4 +1,8 @@
-import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
+import { EMBEDDED_COMPONENT_PLUGINS, MAIN_PLUGINS } from "@html_editor/plugin_sets";
+import {
+    MAIN_EMBEDDINGS,
+    READONLY_MAIN_EMBEDDINGS,
+} from "@html_editor/others/embedded_components/embedding_sets";
 import { HtmlViewer } from "@html_editor/components/html_viewer/html_viewer";
 import { EditorVersionPlugin } from "@html_editor/core/editor_version_plugin";
 import { localization } from "@web/core/l10n/localization";
@@ -8,12 +12,13 @@ import { HtmlUpgradeManager } from "@html_editor/html_migrations/html_upgrade_ma
 import { normalizeHTML } from "@html_editor/utils/html";
 import { Wysiwyg } from "@html_editor/wysiwyg";
 import { user } from "@web/core/user";
-import { onWillStart, proxy, useEffect, usePlugin } from "@odoo/owl";
+import { onWillStart, proxy, useApp, useEffect, usePlugin } from "@odoo/owl";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 
 patch(PropertyValue.prototype, {
     setup() {
         this.debugMode = usePlugin(DebugModePlugin);
+        this.app = useApp();
 
         this.htmlUpgradeManager = new HtmlUpgradeManager();
         this.lastHtmlValue = this.propertyValue?.toString();
@@ -62,7 +67,7 @@ patch(PropertyValue.prototype, {
     },
 
     getConfig() {
-        let plugins = [...MAIN_PLUGINS, EditorVersionPlugin];
+        let plugins = [...MAIN_PLUGINS, ...EMBEDDED_COMPONENT_PLUGINS, EditorVersionPlugin];
         if (this.htmlState.isPortalUser) {
             const toRemove = ["file", "media"];
             plugins = plugins.filter(
@@ -78,6 +83,8 @@ patch(PropertyValue.prototype, {
             onChange: this.onWysiwygChange.bind(this),
             placeholder: this.props.placeholder,
             Plugins: plugins,
+            resources: { embedded_components: [...MAIN_EMBEDDINGS] },
+            embeddedComponentInfo: { app: this.app, env: this.env },
             dropImageAsAttachment: true,
             allowVideo: false,
             getRecordInfo: () => {
@@ -92,6 +99,7 @@ patch(PropertyValue.prototype, {
             value: this.propertyValue,
             hasFullHtml: false,
             cssAssetId: "web.assets_frontend",
+            embeddedComponents: [...READONLY_MAIN_EMBEDDINGS],
         };
     },
 });

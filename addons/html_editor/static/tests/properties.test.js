@@ -12,7 +12,7 @@ import { htmlEditorVersions } from "@html_editor/html_migrations/html_migrations
 import { PropertyValue } from "@web/views/fields/properties/property_value";
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
 import { insertText } from "@html_editor/../tests/_helpers/user_actions";
-import { queryOne } from "@odoo/hoot-dom";
+import { queryAllTexts, queryOne, waitFor } from "@odoo/hoot-dom";
 
 const VERSIONS = htmlEditorVersions();
 const CURRENT_VERSION = VERSIONS.at(-1);
@@ -135,6 +135,36 @@ test("properties: html migration", async () => {
     expect(component.editor.getContent()).toBe(
         `<p data-oe-version="${CURRENT_VERSION}">Hello World</p><p><a href="https://excalidraw.com">https://excalidraw.com</a></p>`
     );
+});
+
+test("properties: html powerbox contains embedded components commands", async () => {
+    patchWithCleanup(user, { hasGroup: (group) => false });
+    let editor;
+    patchWithCleanup(PropertyValue.prototype, {
+        onEditorLoad(ed) {
+            super.onEditorLoad(ed);
+            editor = ed;
+        },
+    });
+    await mountView({
+        type: "form",
+        resId: 3,
+        resModel: "res.partner",
+        arch: `
+            <form>
+                <field name="user_id"/>
+                <field name="properties"/>
+            </form>`,
+    });
+    setSelection({
+        anchorNode: queryOne(`[name="properties"] .odoo-editor-editable p`),
+        anchorOffset: 0,
+    });
+    await insertText(editor, "/");
+    await waitFor(".o-we-powerbox");
+    const commands = queryAllTexts(".o-we-command-name");
+    expect(commands).toInclude("Table of Contents");
+    expect(commands).toInclude("Toggle list");
 });
 
 test("properties: html readonly", async () => {
