@@ -2414,6 +2414,49 @@ test(`autofocus on second notebook page`, async () => {
     expect(`.o_notebook .nav .nav-item:eq(1) .nav-link`).toHaveClass("active");
 });
 
+test(`autofocus on several notebook pages focuses the visible one`, async () => {
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <sheet>
+                    <field name="int_field"/>
+                    <notebook>
+                        <page string="Always visible">
+                            <field name="name"/>
+                        </page>
+                        <page string="Page A" invisible="int_field != 10" autofocus="autofocus">
+                            <field name="foo"/>
+                        </page>
+                        <page string="Page B" invisible="int_field != 20" autofocus="autofocus">
+                            <field name="bar"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        `,
+        resId: 1,
+    });
+    expect(`.o_notebook .nav .nav-link`).toHaveCount(2);
+    expect(`.o_notebook .nav .nav-link.active`).toHaveText("Page A");
+
+    await contains(`.o_notebook .nav .nav-link:contains(Always visible)`).click();
+    expect(`.o_notebook .nav .nav-link.active`).toHaveText("Always visible");
+
+    await contains(`.o_field_widget[name=int_field] input`).edit("20");
+    expect(`.o_notebook .nav .nav-link`).toHaveCount(2);
+    expect(`.o_notebook .nav .nav-link.active`).toHaveText("Page B");
+
+    await contains(`.o_notebook .nav .nav-link:contains(Always visible)`).click();
+    await contains(`.o_field_widget[name=int_field] input`).edit("10");
+    expect(`.o_notebook .nav .nav-link.active`).toHaveText("Page A");
+
+    await contains(`.o_field_widget[name=int_field] input`).edit("30");
+    expect(`.o_notebook .nav .nav-link`).toHaveCount(1);
+    expect(`.o_notebook .nav .nav-link.active`).toHaveText("Always visible");
+});
+
 test(`invisible attrs on group are re-evaluated on field change`, async () => {
     await mountView({
         resModel: "partner",
