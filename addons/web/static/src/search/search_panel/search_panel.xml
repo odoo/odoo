@@ -144,6 +144,9 @@
         <t t-else="" t-call="{{ this.constructor.subTemplates.filtersGroup }}"
             values="section.values"
         />
+        <li t-if="section.type === 'category' and this.hasMoreChildren(section)" class="list-group-item border-0 ps-0">
+            <a href="#" class="o_search_panel_load_more" t-on-click.prevent="() => this.loadMoreChildren(section)">Load more</a>
+        </li>
     </ul>
 </t>
 
@@ -203,10 +206,10 @@
                         'o_search_panel_label_expanded':  this.state.expanded[section.id][valueId]
                         }"
                     >
-                    <button class="o_toggle_fold btn flex-shrink-0 border-0 py-0 px-1 text-center" t-att-class="{'o_toggle_fold_with_children' : value.childrenIds.length}" aria-hidden="true"
+                    <button class="o_toggle_fold btn flex-shrink-0 border-0 py-0 px-1 text-center" t-att-class="{'o_toggle_fold_with_children' : this.hasChildren(value)}" aria-hidden="true"
                     tabindex="-1">
                         <i
-                            t-if="value.childrenIds.length"
+                            t-if="this.hasChildren(value)"
                             class="oi"
                             t-attf-data-icon="{{
                                 this.state.expanded[section.id][valueId] ? 'arrow_drop_down' : 'arrow_right'
@@ -225,13 +228,16 @@
                     t-out="value.__count"
                 />
             </header>
-            <ul t-if="value.childrenIds.length and this.state.expanded[section.id][valueId]"
+            <ul t-if="this.hasChildren(value) and this.state.expanded[section.id][valueId]"
                 class="list-group d-block"
                 >
                 <t t-call="{{ this.constructor.subTemplates.category }}"
                     values="value.childrenIds"
                     isChildList="true"
                 />
+                <li t-if="this.hasMoreChildren(section, value)" class="list-group-item border-0 pe-0">
+                    <a href="#" class="o_search_panel_load_more" t-on-click.prevent="() => this.loadMoreChildren(section, value)">Load more</a>
+                </li>
             </ul>
         </li>
     </t>

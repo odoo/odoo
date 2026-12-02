@@ -1025,6 +1025,62 @@ export class SearchModel extends EventBus {
     }
 
     /**
+     * Loads the next children of a value of a category (the roots if no
+     * value is given), when they haven't all been fetched yet.
+     * @param {number} sectionId
+     * @param {number|false} [valueId=false]
+     */
+    async loadCategoryChildren(sectionId, valueId = false) {
+        const category = this.sections.get(sectionId);
+        const parent = valueId === false ? null : category.values.get(valueId);
+        const loadedIds = parent
+            ? parent.childrenIds
+            : category.rootIds.filter((id) => id !== false);
+        const result = await this.orm.call(
+            this.resModel,
+            "search_panel_select_range",
+            [category.fieldName],
+            {
+                ...this._getCategoryRangeKwargs(
+                    category,
+                    this._getFilterDomain(),
+                    this.searchDomain
+                ),
+                depth: 3,
+                offset: loadedIds.length,
+                parent_id: valueId,
+            }
+        );
+        this._addCategoryChildren(sectionId, result);
+        if (parent) {
+            parent.__child_count = result.child_count;
+        } else {
+            category.childCount = result.child_count;
+        }
+    }
+
+    /**
+     * Adds the values fetched by `loadCategoryChildren` to the tree.
+     * @param {number} sectionId
+     * @param {Object} result
+     */
+    _addCategoryChildren(sectionId, result) {
+        const category = this.sections.get(sectionId);
+        for (const value of result.values) {
+            if (category.values.has(value.id)) {
+                continue;
+            }
+            const parentId = value[result.parent_field] || false;
+            category.values.set(value.id, Object.assign({}, value, { childrenIds: [], parentId }));
+            if (parentId) {
+                category.values.get(parentId).childrenIds.push(value.id);
+            } else {
+                category.rootIds.push(value.id);
+            }
+        }
+    }
+
+    /**
      * Toggle a filter value of a given section. The value will be set
      * to "forceTo" if provided, else it will be its own opposed value.
      * @param {number} sectionId
@@ -1646,6 +1702,9 @@ export class SearchModel extends EventBus {
         if (category.hierarchize) {
             category.parentField = parentField;
         }
+        if (result.child_count !== undefined) {
+            category.childCount = result.child_count;
+        }
         for (const value of values) {
             category.values.set(
                 value.id,
@@ -1940,18 +1999,34 @@ export class SearchModel extends EventBus {
                         },
                     })
                     .call(this.resModel, "search_panel_select_range", [category.fieldName], {
-                        category_domain: this._getCategoryDomain(category.id),
-                        context: this.globalContext,
-                        enable_counters: category.enableCounters,
-                        expand: category.expand,
-                        filter_domain: filterDomain,
-                        hierarchize: category.hierarchize,
-                        limit: category.limit,
-                        search_domain: searchDomain,
+                        ...this._getCategoryRangeKwargs(category, filterDomain, searchDomain),
+                        depth: Math.max(3, category.depth + 1),
+                        ensure_ids: category.activeValueId ? [category.activeValueId] : [],
+                        expanded_ids: [...category.values.values()]
+                            .filter((value) => value.childrenIds?.length)
+                            .map((value) => value.id),
                     });
+                const activeValueId = category.activeValueId || false;
                 this._createCategoryTree(category.id, result);
+                if ((category.activeValueId || false) !== activeValueId) {
+                    this._reset();
+                    this.trigger("update");
+                }
             })
         );
+    }
+
+    _getCategoryRangeKwargs(category, filterDomain, searchDomain) {
+        return {
+            category_domain: this._getCategoryDomain(category.id),
+            context: this.globalContext,
+            enable_counters: category.enableCounters,
+            expand: category.expand,
+            filter_domain: filterDomain,
+            hierarchize: category.hierarchize,
+            limit: category.limit,
+            search_domain: searchDomain,
+        };
     }
 
     /**

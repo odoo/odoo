@@ -3083,6 +3083,58 @@ test("reached limit for a category", async () => {
     expect(`.o_search_panel_category_value`).toHaveCount(0);
 });
 
+test("category values are loaded lazily and by chunks", async () => {
+    Partner._views = {
+        search: /* xml */ `
+            <search>
+                <searchpanel>
+                    <field name="company_id"/>
+                </searchpanel>
+            </search>
+        `,
+    };
+    const child = (id) => ({
+        id,
+        display_name: `Child${id}`,
+        parent_id: 1,
+        __child_count: 0,
+    });
+    onRpc("partner", "search_panel_select_range", ({ kwargs }) => {
+        const parentId = kwargs.parent_id || "root";
+        expect.step(`${parentId}:${kwargs.offset || 0}`);
+        if (parentId === 1) {
+            return {
+                parent_field: "parent_id",
+                child_count: 3,
+                values: kwargs.offset ? [child(4)] : [child(2), child(3)],
+            };
+        }
+        return {
+            parent_field: "parent_id",
+            child_count: 1,
+            values: [{ id: 1, display_name: "Root", parent_id: false, __child_count: 3 }],
+        };
+    });
+
+    await mountWithSearch(TestComponent, {
+        resModel: "partner",
+        searchViewId: false,
+    });
+    expect(getCategoriesContent()).toEqual(["All", "Root"]);
+    expect(`.o_search_panel_load_more`).toHaveCount(0);
+    expect.verifySteps(["root:0"]);
+
+    await contains(`.o_search_panel_category_value header:contains(Root)`).click();
+    expect(getCategoriesContent()).toEqual(["All", "Root", "Child2", "Child3"]);
+    expect(`.o_search_panel_load_more`).toHaveCount(1);
+    expect.verifySteps(["1:0"]);
+
+    await contains(`.o_search_panel_load_more`).click();
+    expect(getCategoriesContent()).toEqual(["All", "Root", "Child2", "Child3", "Child4"]);
+    expect(`.o_search_panel_load_more`).toHaveCount(0);
+    expect.verifySteps(["1:2"]);
+});
+
 test("reached limit for a filter", async () => {
     Partner._views = {
         search: /* xml */ `
