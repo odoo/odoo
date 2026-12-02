@@ -10,9 +10,11 @@ import {
     normalizeColors,
     normalizeRem,
     splitSelectors,
+    toInline,
 } from "@mail/views/web/fields/html_mail_field/convert_inline";
 import { beforeEach, describe, expect, getFixture, test } from "@odoo/hoot";
 import { enableTransitions } from "@odoo/hoot-mock";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import {
     getGridHtml,
     getRegularGridHtml,
@@ -1540,5 +1542,24 @@ describe("splitSelectors method", () => {
             "def",
             "ghi",
         ]);
+    });
+});
+
+describe("Convert svg and webp images to png", () => {
+    beforeEach(() => {
+        editable = document.createElement("div");
+        getFixture().append(editable);
+    });
+
+    test("keep the source of a cross-origin image (tainted canvas)", async () => {
+        patchWithCleanup(HTMLCanvasElement.prototype, {
+            toDataURL() {
+                throw new DOMException("Tainted canvases may not be exported.", "SecurityError");
+            },
+        });
+        const src = "/web/static/img/folder.svg";
+        editable.innerHTML = `<img src="${src}" width="10" height="10">`;
+        await toInline(editable, []);
+        expect(editable.querySelector("img").getAttribute("src")).toBe(src);
     });
 });
