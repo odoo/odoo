@@ -59,6 +59,8 @@
             </xpath>
             <xpath expr="//list//field[@name='tax_ids']" position="attributes">
                 <attribute name="readonly" add="is_reward_line and state in ['draft', 'sent']" separator=" or "/>
+                <!-- The taxes of reward lines are mapped by an onchange when the fiscal position changes -->
+                <attribute name="force_save">1</attribute>
             </xpath>
         </field>
     </record>

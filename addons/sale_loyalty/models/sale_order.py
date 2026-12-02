@@ -1263,6 +1263,9 @@ class SaleOrder(models.Model):
                 if "error" not in res:
                     claimed_reward_count += 1
             except UserError:
+                # Auto-applying is best effort, it must not prevent the order from being saved:
+                # a reward that can't be applied (e.g. nothing to discount) is skipped. The user
+                # still gets the error when claiming it manually from the wizard.
                 pass
 
         return bool(claimed_reward_count)
@@ -1334,7 +1337,8 @@ class SaleOrder(models.Model):
         # Delay any unlink to the end of the function since they cause a full cache invalidation
         lines_to_unlink = self.env["sale.order.line"]
         coupons_to_unlink = self.env["loyalty.card"]
-        point_entries_to_unlink = self.env["sale.order.coupon.points"]
+        # Salespersons can't write the points entries and the coupons they are linked to
+        point_entries_to_unlink = self.env["sale.order.coupon.points"].sudo()
         # Remove any coupons that are expired
         if initial_coupons := self.applied_coupon_ids:
             check_date = self._get_confirmed_tx_create_date()
@@ -1343,8 +1347,8 @@ class SaleOrder(models.Model):
             )
             removed = initial_coupons - self.applied_coupon_ids
             lines_to_unlink |= self.order_line.filtered(lambda sol: sol.coupon_id in removed)
-        point_ids_per_program = defaultdict(lambda: self.env["sale.order.coupon.points"])
-        for pe in self.coupon_point_ids:
+        point_ids_per_program = defaultdict(self.env["sale.order.coupon.points"].sudo)
+        for pe in self.coupon_point_ids.sudo():
             # Update coupons that were created for Public User
             if pe.coupon_id.partner_id.is_public and not self.partner_id.is_public:
                 pe.coupon_id.partner_id = self.partner_id
@@ -1389,7 +1393,7 @@ class SaleOrder(models.Model):
                 all_point_changes = [p for p in status["points"] if p]
                 if not all_point_changes and program.is_nominative:
                     all_point_changes = [0]
-                for pe, points in zip(program_point_entries.sudo(), all_point_changes):
+                for pe, points in zip(program_point_entries, all_point_changes):
                     pe.points = points
                 if len(program_point_entries) < len(all_point_changes):
                     new_coupon_points = all_point_changes[len(program_point_entries) :]
@@ -1400,6 +1404,7 @@ class SaleOrder(models.Model):
                     new_coupons = (
                         self
                         .env["loyalty.card"]
+                        .sudo()
                         .with_context(loyalty_no_mail=True)
                         .create([
                             {

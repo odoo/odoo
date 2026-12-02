@@ -86,8 +86,18 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
         if not self.selected_reward_ids:
             raise ValidationError(self.env._("No reward selected."))
         claimable_rewards = self.order_id._get_claimable_rewards()
+        coupon_rewards = self._get_selected_coupon_rewards(claimable_rewards)
+        if unmatched_rewards := self.selected_reward_ids - self.env["loyalty.reward"].union(
+            reward for _coupon, reward in coupon_rewards
+        ):
+            raise ValidationError(
+                self.env._(
+                    "Coupon not found while trying to add the following reward: %s",
+                    unmatched_rewards[0].description,
+                )
+            )
         claimed_rewards = self.env["loyalty.reward"]
-        for coupon, reward in self._get_selected_coupon_rewards(claimable_rewards):
+        for coupon, reward in coupon_rewards:
             status = self.order_id._apply_program_reward(
                 reward, coupon, product=self._get_selected_product(reward)
             )
@@ -104,7 +114,7 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
         """Discard the wizard and remove the coupons created for the order but not claimed."""
         self.ensure_one()
         self._unlink_unused_coupon_ids()
-        self._remove_unused_gift_cards()
+        self._remove_unused_codes()
 
     def action_verify_coupon(self):
         """Apply the entered code on the order and display the wizard again with its rewards."""
@@ -194,8 +204,7 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
         A reward is not enough to know the coupon to claim it with: coupons of the same program
         give the same reward, e.g. two gift cards. Each coupon applied from the wizard is thus
         claimed with its own selected rewards, and the others with the first coupon giving them.
-
-        :raise ValidationError: If a selected reward can't be claimed with any coupon.
+        The selected rewards that no coupon gives are skipped.
         """
         self.ensure_one()
         Reward = self.env["loyalty.reward"]
@@ -208,15 +217,8 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
         ]
         covered_rewards = Reward.union(reward for _coupon, reward in pairs)
         for reward in selected_rewards - covered_rewards:
-            coupon = self._get_reward_coupon(claimable_rewards, reward)
-            if not coupon:
-                raise ValidationError(
-                    self.env._(
-                        "Coupon not found while trying to add the following reward: %s",
-                        reward.description,
-                    )
-                )
-            pairs.append((coupon, reward))
+            if coupon := self._get_reward_coupon(claimable_rewards, reward):
+                pairs.append((coupon, reward))
         return pairs
 
     def _get_reward_coupon(self, claimable_rewards, reward):  # ruff: ignore[no-self-use]
@@ -241,14 +243,23 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
             )
         ).coupon_id.sudo().unlink()
 
-    def _remove_unused_gift_cards(self):
-        """Remove from the order the gift cards that are not used by any reward line.
+    def _remove_unused_codes(self):
+        """Remove from the order the codes entered that are not used by any reward line.
 
-        Gift cards exist before the order, unlike the coupons of the current programs: they are
-        only detached from the order, not deleted.
+        - The promo codes are disabled again.
+        - The gift cards and coupons exist before the order, unlike the coupons of the current
+          programs: they are only detached from the order, not deleted.
         """
-        reward_coupons = self.order_id.order_line.coupon_id
-        self.order_id.applied_coupon_ids -= self.order_id.applied_coupon_ids.filtered(
-            lambda coupon: coupon.program_id.program_type == "gift_card"
-            and coupon not in reward_coupons
+        order = self.order_id
+        reward_programs = order.order_line.reward_id.program_id
+        order.code_enabled_rule_ids -= order.code_enabled_rule_ids.filtered(
+            lambda rule: rule.program_id not in reward_programs
+        )
+        reward_coupons = order.order_line.coupon_id
+        # Loyalty cards and eWallets are loaded automatically: they can't be applied with a code
+        order.applied_coupon_ids -= order.applied_coupon_ids.filtered(
+            lambda coupon: (
+                coupon.program_id.program_type not in {"loyalty", "ewallet"}
+                and coupon not in reward_coupons
+            )
         )

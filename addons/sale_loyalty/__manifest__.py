@@ -27,6 +27,7 @@
             "sale_loyalty/static/src/xml/discount_menu_widget.xml",
             "sale_loyalty/static/src/sale_order_form_view/**/*",
             "sale_loyalty/static/src/reward_selection_field/**/*",
+            "sale_loyalty/static/src/reward_wizard_form/**/*",
         ],
     },
     "uninstall_hook": "uninstall_hook",

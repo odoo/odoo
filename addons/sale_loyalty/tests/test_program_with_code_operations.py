@@ -710,3 +710,19 @@ class TestProgramWithCodeOperations(TestSaleCouponCommon):
 
         self.assertFalse(order.applied_coupon_ids)
         self.assertTrue(cards.exists(), "The gift cards exist before the order: keep them")
+
+    def test_discard_wizard_removes_unused_promo_code(self):
+        """Discarding the reward wizard disables again the promo codes entered in it."""
+        program = self.code_promotion_program_with_discount
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_C.id})])
+        wizard = (
+            self.env["sale.loyalty.reward.wizard"].with_context(active_id=order.id).create({})
+        )
+        wizard.coupon_code = program.rule_ids.code
+        wizard._verify_coupon_code()
+        self.assertEqual(order.code_enabled_rule_ids, program.rule_ids)
+
+        wizard.action_cancel()
+
+        self.assertFalse(order.code_enabled_rule_ids)
+        self.assertFalse(order.applied_coupon_ids)

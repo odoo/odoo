@@ -1,7 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo.exceptions import ValidationError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.sale_loyalty.tests.common import TestSaleCouponCommon
 
@@ -187,3 +188,43 @@ class TestProgramWithoutCodeOperations(TestSaleCouponCommon):
 
         self.assertLess(order.amount_total, amount_total, "The discount should be applied")
         self.assertEqual(order.prepayment_percent, 1.0)
+
+    def test_wizard_skips_unmatched_reward_until_applied(self):
+        """A selected reward that no coupon gives doesn't raise when computing the description, only
+        when applying."""
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_A.id})])
+        reward = self.immediate_promotion_program.reward_ids
+        wizard = (
+            self.env["sale.loyalty.reward.wizard"]
+            .with_context(active_id=order.id)
+            .create({"selected_reward_ids": reward.ids})
+        )
+        self.assertFalse(order._get_claimable_rewards(), "The reward is not claimable yet")
+
+        self.assertFalse(wizard.applied_reward_description)
+        with self.assertRaises(ValidationError):
+            wizard.action_apply()
+
+    def test_salesperson_changes_gift_card_quantity(self):
+        """A salesperson can't create or write the coupons, but the update of the order does."""
+        salesperson = new_test_user(
+            self.env, login="loyalty_salesperson", groups="sales_team.group_sale_salesman"
+        )
+        order = self._create_so(
+            user_id=salesperson.id,
+            order_line=[Command.create({"product_id": self.product_gift_card.id})],
+        ).with_user(salesperson)
+        order.write({"loyalty_update_needed": True})
+        self.assertEqual(len(order.coupon_point_ids), 1)
+
+        order.write({
+            "order_line": [Command.update(order.order_line.id, {"product_uom_qty": 3})],
+            "loyalty_update_needed": True,
+        })
+        self.assertEqual(len(order.coupon_point_ids), 3, "Coupons should be created")
+
+        order.write({
+            "order_line": [Command.update(order.order_line.id, {"product_uom_qty": 1})],
+            "loyalty_update_needed": True,
+        })
+        self.assertEqual(len(order.coupon_point_ids), 1, "Coupons should be removed")
