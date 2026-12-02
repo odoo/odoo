@@ -260,7 +260,7 @@ class TestControllers(tests.HttpCase):
 
     def test_website_fetch_dashboard_data(self):
         """
-        Test that /website/fetch_dashboard_data defaults to the base.default_website
+        Test that /website/fetch_dashboard_data defaults to the current website
         """
         default_website = self.env.ref('base.default_website')
         alternative_website = self.env['website'].create({
@@ -278,6 +278,11 @@ class TestControllers(tests.HttpCase):
         alternative_website_dashboard = data_per_website[alternative_website.id]
         self.assertTrue(default_website_dashboard.get('selected'))
         self.assertFalse(alternative_website_dashboard.get('selected'))
+
+        # Defaults to the current website, unless one is chosen on the dashboard.
+        with MockRequest(self.env, website=alternative_website):
+            selected = [w['id'] for w in WebsiteBackend().fetch_dashboard_data(None)['websites'] if w.get('selected')]
+            self.assertEqual(selected, [alternative_website.id])
 
     def test_llms_txt(self):
         """Verify /llms.txt returns 404 when empty and serves content when configured."""
