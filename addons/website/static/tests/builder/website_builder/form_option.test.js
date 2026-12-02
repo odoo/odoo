@@ -2094,3 +2094,300 @@ describe("Monetary fields", () => {
         expect(whitelisted).toInclude("currency_field");
     });
 });
+
+describe("Form editor behaviours (from website_form_editor_tour)", () => {
+    function customCharField(name, { id = name, classes = "", attrs = "" } = {}) {
+        return `
+            <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom ${classes}" data-type="char" ${attrs}>
+                <div class="row s_col_no_resize s_col_no_bgcolor">
+                    <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="${id}">
+                        <span class="s_website_form_label_content">${name}</span>
+                    </label>
+                    <div class="col-sm">
+                        <input class="form-control s_website_form_input" type="text" name="${name}" id="${id}"/>
+                    </div>
+                </div>
+            </div>`;
+    }
+    function formWithFields(fieldsXml) {
+        return `
+            <section class="s_website_form" data-snippet="s_website_form" data-name="Form">
+                <form data-model_name="mail.mail">
+                    <div class="s_website_form_rows">
+                        ${fieldsXml}
+                        <div class="s_website_form_submit">
+                            <div class="s_website_form_label"/>
+                            <a>Submit</a>
+                        </div>
+                    </div>
+                </form>
+            </section>`;
+    }
+    const dependentOnA = customCharField("b", {
+        classes: "s_website_form_field_hidden_if d-none",
+        attrs: `data-visibility-dependency="a" data-visibility-comparator="set"`,
+    });
+    const fieldSelector = (name) =>
+        `:iframe .s_website_form_field:has(.s_website_form_input[name='${name}'])`;
+
+    async function setVisibleOnlyIf(fieldSel) {
+        await contains(fieldSel).click();
+        await contains("[data-label='Visibility Rule'] button").click();
+        await contains(".o_popover [data-action-value='conditional']").click();
+    }
+
+    beforeEach(() => {
+        onRpc("get_authorized_fields", () => ({}));
+    });
+
+    test("clicking a field input or textarea shows the form and field options", async () => {
+        await setupWebsiteBuilderWithSnippet("s_website_form");
+
+        await contains(":iframe .s_website_form_field input.s_website_form_input").click();
+        expect(".o_hb_options_container[data-container-title='Form']").toHaveCount(1);
+        expect(".o_hb_options_container[data-container-title='Field']").toHaveCount(1);
+
+        await contains(":iframe .s_website_form_field textarea.s_website_form_input").click();
+        expect(".o_hb_options_container[data-container-title='Form']").toHaveCount(1);
+        // "Height" only applies to textarea fields.
+        expect(
+            ".o_hb_options_container[data-container-title='Field'] [data-label='Height']"
+        ).toHaveCount(1);
+    });
+
+    test("'Labels Position' re-renders the fields but keeps their width and offset", async () => {
+        await setupWebsiteBuilder(
+            formWithFields(
+                customCharField("a") + customCharField("b", { classes: "offset-lg-3 col-lg-9" })
+            ),
+            { loadIframeBuilderTemplates: true }
+        );
+        await contains(":iframe section").click();
+        await unfoldAllOptionsGroups();
+        await contains("[data-label='Labels Position'] button[data-action-value='right']").click();
+
+        expect(":iframe .s_website_form_label.text-end").toHaveCount(2);
+        expect(fieldSelector("b")).toHaveClass("offset-lg-3 col-lg-9");
+        expect(fieldSelector("a")).not.toHaveClass("offset-lg-3");
+    });
+
+    test("removing a select option and adding one starting with a number", async () => {
+        await setupWebsiteBuilder(
+            formWithFields(`
+                <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom" data-type="many2one">
+                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                        <label class="col-form-label col-sm-auto s_website_form_label" for="state">
+                            <span class="s_website_form_label_content">State</span>
+                        </label>
+                        <div class="col-sm">
+                            <select class="form-select s_website_form_input" name="State" id="state">
+                                <option id="state0" value="Germany">Germany</option>
+                                <option id="state1" value="Belgium">Belgium</option>
+                                <option id="state2" value="France">France</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>`),
+            { loadIframeBuilderTemplates: true }
+        );
+        await contains(":iframe .s_website_form_field[data-type='many2one']").click();
+        await contains(
+            ".o_hb_options_container .o_row_draggable:has(input[data-id='0']) .builder_list_remove_item"
+        ).click();
+        expect(":iframe select option[value='Germany']").toHaveCount(0);
+        expect(":iframe select option[value='Belgium']").toHaveCount(1);
+
+        await contains(".o_hb_options_container .builder_list_add_item").click();
+        await contains(".o_we_table_wrapper input[name='display_name']:last").edit("44 - UK");
+        expect(":iframe select option[value='44 - UK']").toHaveCount(1);
+        expect(":iframe select option[value='44 - UK']").toHaveText("44 - UK");
+    });
+
+    test("the submit button can be styled but not removed, cloned or saved", async () => {
+        await setupWebsiteBuilderWithSnippet("s_website_form");
+        await contains(":iframe .s_website_form_send").click();
+
+        const headerSelector = "[data-container-title='Button'] .o_hb_options_container_header";
+        expect(headerSelector).toHaveCount(1);
+        expect(
+            `${headerSelector} :is(.oe_snippet_remove, .oe_snippet_clone, .oe_snippet_save)`
+        ).toHaveCount(0);
+
+        await contains("[data-label=Type] .o_hb_select_toggle").click();
+        await contains(".o_popover .dropdown-item:contains('Custom')").click();
+        await contains("[data-label=Shape] .o_hb_select_toggle").click();
+        await contains(".o_popover [data-action-value='rounded-pill']").click();
+        await contains("[data-label=Size] .o_hb_select_toggle").click();
+        await contains(".o_popover [data-action-value='sm']").click();
+        expect(":iframe .s_website_form_send").toHaveClass("btn btn-custom btn-sm rounded-pill");
+    });
+
+    test("visibility rule on a text field: 'Is set' and 'Contains' comparators", async () => {
+        await setupWebsiteBuilder(formWithFields(customCharField("a") + customCharField("b")));
+        const fieldB = fieldSelector("b");
+        await setVisibleOnlyIf(fieldB);
+        expect(fieldB).toHaveAttribute("data-visibility-dependency", "a");
+
+        await contains("button#hidden_condition_text_opt").click();
+        await contains(".o_popover [data-data-attribute-action-value='set']").click();
+        expect(fieldB).toHaveAttribute("data-visibility-comparator", "set");
+
+        await contains("button#hidden_condition_text_opt").click();
+        await contains(".o_popover [data-data-attribute-action-value='contains']").click();
+        await contains("[data-name='hidden_condition_additional_text'] input").edit("peek-a-boo");
+        expect(fieldB).toHaveAttribute("data-visibility-comparator", "contains");
+        expect(fieldB).toHaveAttribute("data-visibility-condition", "peek-a-boo");
+    });
+
+    test("'Required' toggles the field requirement; checkboxes are required by default", async () => {
+        await setupWebsiteBuilder(formWithFields(customCharField("a")), {
+            loadIframeBuilderTemplates: true,
+        });
+        const fieldA = fieldSelector("a");
+        await contains(fieldA).click();
+
+        await contains("[data-action-id='toggleRequired'] input").click();
+        expect(fieldA).toHaveClass("s_website_form_required");
+        expect(":iframe .s_website_form_input[name='a']").toHaveAttribute("required");
+
+        await contains("[data-action-id='toggleRequired'] input").click();
+        expect(fieldA).not.toHaveClass("s_website_form_required");
+        expect(":iframe .s_website_form_input[name='a']").not.toHaveAttribute("required");
+
+        await contains(".o_hb_options_container [data-label='Type'] button").click();
+        await contains(".o_popover [data-action-value='boolean']").click();
+        expect(fieldA).toHaveClass("s_website_form_required");
+        expect(":iframe input[type='checkbox'][name='a']").toHaveAttribute("required");
+        expect("[data-action-id='toggleRequired'] input").toBeChecked();
+    });
+
+    test("visibility dependency list excludes the field itself, same-name fields and cycles", async () => {
+        await setupWebsiteBuilder(
+            formWithFields(
+                customCharField("a") +
+                    dependentOnA +
+                    customCharField("c") +
+                    customCharField("c", { id: "c_duplicate" }) +
+                    customCharField("d")
+            )
+        );
+        // A field can't depend on itself, nor on another field with the same name.
+        await setVisibleOnlyIf(":iframe .s_website_form_field:has(#c)");
+        await contains("button#hidden_condition_opt").click();
+        expect(".o_popover [data-action-value='c']").toHaveCount(0);
+        expect(".o_popover [data-action-value='a']").toHaveCount(1);
+        expect(".o_popover [data-action-value='b']").toHaveCount(1);
+        expect(".o_popover [data-action-value='d']").toHaveCount(1);
+        expect(":iframe .s_website_form_field:has(#c)").toHaveAttribute(
+            "data-visibility-dependency",
+            "a"
+        );
+
+        // "b" and "c" depend on "a": "a" can't depend on them (circular dependency).
+        await setVisibleOnlyIf(fieldSelector("a"));
+        await contains("button#hidden_condition_opt").click();
+        expect(".o_popover [data-action-id='setVisibilityDependency']").toHaveCount(1);
+        expect(".o_popover [data-action-value='d']").toHaveCount(1);
+    });
+
+    test("changing the type of a dependency removes the visibility rule of its dependents", async () => {
+        await setupWebsiteBuilder(formWithFields(customCharField("a") + dependentOnA), {
+            loadIframeBuilderTemplates: true,
+        });
+        await contains(fieldSelector("a")).click();
+        await contains(".o_hb_options_container [data-label='Type'] button").click();
+        await contains(".o_popover [data-action-value='selection']").click();
+        expect(
+            ":iframe .s_website_form_field[data-type='selection'] input[type='radio']"
+        ).toHaveCount(3);
+
+        const fieldB = fieldSelector("b");
+        expect(fieldB).not.toHaveAttribute("data-visibility-dependency");
+        expect(fieldB).not.toHaveClass("s_website_form_field_hidden_if");
+        await contains(fieldB).click();
+        expect("[data-label='Visibility Rule'] button").toHaveText("None");
+    });
+
+    test("multiple checkboxes can be displayed horizontally or vertically", async () => {
+        await setupWebsiteBuilder(formWithConditionOnChexbox);
+        await contains(":iframe input[value='Option 1']").click();
+
+        await contains("[data-label='Display'] button").click();
+        await contains(".o_popover [data-action-value='vertical']").click();
+        expect(":iframe .s_website_form_multiple").toHaveAttribute("data-display", "vertical");
+        expect(":iframe .s_website_form_multiple .checkbox.col-lg-4").toHaveCount(0);
+
+        await contains("[data-label='Display'] button").click();
+        await contains(".o_popover [data-action-value='horizontal']").click();
+        expect(":iframe .s_website_form_multiple").toHaveAttribute("data-display", "horizontal");
+        expect(":iframe .s_website_form_multiple .checkbox.col-lg-4.col-md-6").toHaveCount(3);
+    });
+
+    test("'Is not equal to' visibility rule on a multiple checkboxes dependency", async () => {
+        await setupWebsiteBuilder(formWithConditionOnChexbox);
+        const fieldB = fieldSelector("b");
+        await contains(fieldB).click();
+
+        await contains("button#hidden_condition_no_text_opt:contains('Is equal to')").click();
+        await contains(".o_popover [data-data-attribute-action-value='!selected']").click();
+        await contains("[data-name='hidden_condition_additional_text'] button").click();
+        await contains(".o_popover [data-data-attribute-action-value='Option 2']").click();
+        expect(fieldB).toHaveAttribute("data-visibility-dependency", "Custom Text");
+        expect(fieldB).toHaveAttribute("data-visibility-comparator", "!selected");
+        expect(fieldB).toHaveAttribute("data-visibility-condition", "Option 2");
+    });
+
+    test("model-required fields can't be removed", async () => {
+        await setupWebsiteBuilderWithSnippet("s_website_form");
+        // Selecting the form loads the available form models (the action name).
+        await contains(":iframe section.s_website_form").click();
+        await contains(":iframe .s_website_form_model_required input[name='subject']").click();
+        expect(
+            `.o_hb_options_container_header span[title='The field "subject" is mandatory for the action "Send an E-mail".'] > button[data-icon="delete"][disabled]`
+        ).toHaveCount(1);
+    });
+
+    test("'Is after' visibility rule on a date dependency", async () => {
+        await setupWebsiteBuilderWithSnippet("s_website_form", {
+            loadIframeBuilderTemplates: true,
+        });
+        await contains(":iframe section.s_website_form").click();
+        await contains("button[title='Add a new field at the end']").click();
+        await contains(".o_hb_options_container [data-label='Type'] button").click();
+        await contains(".o_popover [data-action-value='date']").click();
+        const dateFieldName = queryOne(":iframe .s_website_form_date input").name;
+
+        const questionField = ":iframe .s_website_form_field:has(textarea)";
+        await setVisibleOnlyIf(questionField);
+        await contains("button#hidden_condition_opt").click();
+        await contains(`.o_popover [data-action-value='${dateFieldName}']`).click();
+        await contains("button#hidden_condition_time_comparators_opt").click();
+        await contains(".o_popover [data-data-attribute-action-value='after']").click();
+        await contains("[data-name='hidden_condition_additional_text'] input").edit("03/28/2017");
+
+        expect(questionField).toHaveAttribute("data-visibility-dependency", dateFieldName);
+        expect(questionField).toHaveAttribute("data-visibility-comparator", "after");
+        expect(queryOne(questionField).dataset.visibilityCondition).not.toBe(undefined);
+    });
+
+    test("special characters in a field label are encoded in the field name2", async () => {
+        const { getEditor } = await setupWebsiteBuilderWithSnippet("s_website_form", {
+            loadIframeBuilderTemplates: true,
+        });
+        for (const label of ["''", '""', "``", "\\"]) {
+            await contains(":iframe section.s_website_form").click();
+            await contains("button[title='Add a new field at the end']").click();
+            const labelEl = queryOne(
+                ":iframe .s_website_form_field:last .s_website_form_label_content"
+            );
+            setSelectionOnNodeContent(labelEl);
+            deleteBackward(getEditor());
+            await insertText(getEditor(), label);
+            expect(labelEl).toHaveText(label);
+            expect(":iframe .s_website_form_field:last .s_website_form_input").toHaveAttribute(
+                "name",
+                label.replaceAll('"', "&quot;")
+            );
+        }
+    });
+});
