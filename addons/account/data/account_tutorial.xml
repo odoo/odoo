@@ -2,6 +2,7 @@
 <odoo>
     <record id="account_tutorial" model="web_tutorial.tutorial">
         <field name="title">Send your first invoice</field>
+        <field name="active" eval="False"/>
         <field name="sequence">10</field>
         <field name="group_ids" eval="[Command.link(ref('group_account_invoice'))]"/>
         <field name="end_message">Congratulations, your first invoice is ready to be sent!</field>

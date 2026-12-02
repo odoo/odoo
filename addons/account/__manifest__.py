@@ -21,6 +21,7 @@ You could use this simplified accounting in case you work with an (external) acc
         'views/account_report.xml',
         'data/mail_template_data.xml',
         'data/onboarding_data.xml',
+        'data/account_tour.xml',
         'data/ir_sequence.xml',
         'data/res_country_group.xml',
         'data/portal_entry_data.xml',

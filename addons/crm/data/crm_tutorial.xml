@@ -2,6 +2,7 @@
 <odoo>
     <record id="crm_tutorial" model="web_tutorial.tutorial">
         <field name="title">Manage your sales pipeline</field>
+        <field name="active" eval="False"/>
         <field name="sequence">10</field>
         <field name="group_ids" eval="[Command.link(ref('sales_team.group_sale_salesman'))]"/>
         <field name="end_message">Congrats, best of luck catching such big fish! :)</field>
