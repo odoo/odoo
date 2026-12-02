@@ -160,9 +160,7 @@ class Cart(PaymentPortal):
                 .browse([combo_item["combo_item_id"] for combo_item in combo_item_products])
                 .combo_id
             )
-            if len(combo_item_products) != len(combos_sudo) or set(selected_combos_sudo.ids) != set(
-                combos_sudo.ids
-            ):
+            if set(selected_combos_sudo.ids) != set(combos_sudo.ids):
                 raise UserError(
                     self.env._(
                         "The number of selected combo items must match the number of available"

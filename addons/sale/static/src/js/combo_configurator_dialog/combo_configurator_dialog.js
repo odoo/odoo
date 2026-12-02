@@ -43,7 +43,7 @@ export class ComboConfiguratorDialog extends Component {
         this.dialog = useService('dialog');
         this.env.dialogData.dismiss = !this.props.edit && this.props.discard.bind(this);
         this.state = proxy({
-            // Map<comboItemId, { comboId: Number, selected_qty: Number, item: ProductComboItem }>
+            /** @type {Map<number, { comboId: Number, selected_qty: Number, item: ProductComboItem }>} */
             selectedItems: new Map(),
             quantity: this.props.quantity,
             basePrice: this.props.price,
@@ -104,6 +104,8 @@ export class ComboConfiguratorDialog extends Component {
      * @param {Number} quantity The new quantity of this combo product.
      */
     async setQuantity(quantity) {
+        // A combo is always counted in whole units.
+        quantity = Math.round(quantity);
         if (quantity <= 0) quantity = 1;
         this.state.quantity = quantity;
         this.state.basePrice = await rpc(this.getPriceUrl, {
@@ -123,9 +125,10 @@ export class ComboConfiguratorDialog extends Component {
      * @param {Number} comboId The id of the sub-combo
      * @param {ProductComboItem} comboItem The combo item to set the quantity.
      * @param {Number} quantity The new quantity to be assigned to the item
-     * @param {ProductComboItem} configuredItem The combo item to set the quantity with the configuration done
      */
-    async setItemQuantity(comboId, comboItem, quantity, configuredItem = null) {
+    async setItemQuantity(comboId, comboItem, quantity) {
+        // A combo item's selected quantity is always a whole unit.
+        quantity = Math.round(quantity);
         const combo = this.props.combos.find(c => c.id === comboId);
 
         // Preserve any existing configuration for this item before it's cleared below, so
@@ -150,10 +153,11 @@ export class ComboConfiguratorDialog extends Component {
             return;
         }
 
-        // An item that isn't in the map yet hasn't been configured: open the configurator
-        // for it, unless a configuration was already provided by the caller. Reopen it with
-        // its previous configuration, if any, instead of starting from a blank state.
-        if (comboItem.is_configurable && !this.state.selectedItems.has(comboItem.id) && !configuredItem) {
+        // An item that isn't in the map yet hasn't been configured: open the configurator for
+        // it. Reopen it with its previous configuration, if any, instead of starting from a
+        // blank state.
+        let configuredItem;
+        if (comboItem.is_configurable && !this.state.selectedItems.has(comboItem.id)) {
             configuredItem = await this.handleConfigurableItem(previousItem ?? comboItem);
             if (!configuredItem) {
                 return;  // The user closed the configurator without confirming.

@@ -847,7 +847,13 @@ class SaleOrder(models.Model):
                     (
                         "order_line",
                         "not any",
-                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt"))],
+                        [
+                            (
+                                "invoice_lines.move_id.move_type",
+                                "in",
+                                ("out_invoice", "out_refund", "out_receipt"),
+                            )
+                        ],
                     )
                 ]
                 if len(value) == 1:
@@ -1439,7 +1445,7 @@ class SaleOrder(models.Model):
                 selected_combo_items = json.loads(line.selected_combo_items)
                 if selected_combo_items:
                     for combo in line.product_template_id.sudo().combo_ids:
-                        combo_item_ids = combo.combo_item_ids.ids
+                        combo_item_ids = set(combo.combo_item_ids.ids)
                         selected_qty = sum(
                             item["selected_combo_item_qty"]
                             for item in selected_combo_items
@@ -1793,7 +1799,7 @@ class SaleOrder(models.Model):
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
             if self.pending_email_template_id and mail_template == self.env.ref(
-                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+                "sale.mail_template_sale_payment_executed", raise_if_not_found=False
             ):
                 # Only one email can wait, and the waiting one is what the customer expects.
                 return

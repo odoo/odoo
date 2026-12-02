@@ -128,22 +128,15 @@ class SaleOrderLine(models.Model):
     def _check_validity(self):
         website = self.order_id.website_id
         if self.product_type == "combo":
-            # Sudo and search instead of using `linked_line_ids`: this method may run as a
-            # non-privileged (e.g. public) user, and on a line that was just re-browsed after its
-            # combo item lines were created in the same transaction (e.g. `cart.py`'s
-            # `add_to_cart`), where the relational field's cache can be stale.
-            combo_item_lines = (
-                self
-                .env["sale.order.line"]
-                .sudo()
-                .search([("linked_line_id", "=", self.id), ("combo_item_id", "!=", False)])
-            )
+            # Sudo: this method may run as a non-privileged (e.g. public) user, who may not have
+            # read access to the sibling combo item lines.
+            combo_item_lines = self.sudo().linked_line_ids.filtered("combo_item_id")
             for combo in self.product_template_id.sudo().combo_ids:
-                combo_item_ids = combo.combo_item_ids.ids
+                combo_items = combo.combo_item_ids
                 selected_qty = sum(
                     combo_item_line.selected_combo_item_qty
                     for combo_item_line in combo_item_lines
-                    if combo_item_line.combo_item_id.id in combo_item_ids
+                    if combo_item_line.combo_item_id in combo_items
                 )
                 # `included_qty` is 0 for POS upsell combos; require 1 item in Sales instead.
                 included_qty = combo.included_qty or 1

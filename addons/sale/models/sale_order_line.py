@@ -1774,7 +1774,9 @@ class SaleOrderLine(models.Model):
                     "company_id": line.company_id.id,
                 })
                 if arguments not in cache:
-                    cache[arguments] = line.env["account.analytic.distribution.model"]._get_distribution(arguments)
+                    cache[arguments] = line.env[
+                        "account.analytic.distribution.model"
+                    ]._get_distribution(arguments)
                 line.analytic_distribution = cache[arguments] or line.analytic_distribution
 
     @api.depends("product_id", "state", "qty_invoiced", "qty_delivered")
@@ -1871,7 +1873,7 @@ class SaleOrderLine(models.Model):
         """
         for line in self:
             linked_line = line._get_linked_line()
-            allowed_combo_items = linked_line.product_template_id.sudo().combo_ids.combo_item_ids
+            allowed_combo_items = linked_line.product_template_id.combo_ids.combo_item_ids
             if line.combo_item_id and line.combo_item_id not in allowed_combo_items:
                 raise ValidationError(
                     line.env._(
@@ -1882,6 +1884,18 @@ class SaleOrderLine(models.Model):
             if line.combo_item_id and line.combo_item_id.product_id != line.product_id:
                 raise ValidationError(
                     line.env._("A sale order line's product must match its combo item's product.")
+                )
+
+    @api.constrains("product_uom_qty", "product_id")
+    def _check_combo_product_uom_qty(self):
+        """A combo product line's quantity represents a whole number of combos: each combo item
+        line's own quantity is that number times its `selected_combo_item_qty` multiplier, so a
+        fractional combo count would desynchronize them.
+        """
+        for line in self:
+            if line.product_type == "combo" and line.product_uom_qty != int(line.product_uom_qty):
+                raise ValidationError(
+                    line.env._("A combo product's quantity must be a whole number.")
                 )
 
     # === ONCHANGE METHODS ===#

@@ -22,14 +22,14 @@ patch(ComboConfiguratorDialog.prototype, {
         return super.setQuantity(quantity);
     },
 
-    async setItemQuantity(comboId, comboItem, quantity, configuredItem = null) {
+    async setItemQuantity(comboId, comboItem, quantity) {
         const freeQty = comboItem.product.free_qty;
 
         if (quantity > 0 && freeQty !== undefined) {
             quantity = Math.min(quantity, Math.floor(freeQty / this.state.quantity));
         }
 
-        return super.setItemQuantity(comboId, comboItem, quantity, configuredItem);
+        return super.setItemQuantity(comboId, comboItem, quantity);
     },
 
     /**

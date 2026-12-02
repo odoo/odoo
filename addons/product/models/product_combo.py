@@ -30,9 +30,7 @@ class ProductCombo(models.Model):
         compute='_compute_base_price',
     )
     included_qty = fields.Integer(
-        string="Included",
-        default=1,
-        help="Number of free items included in the combo."
+        string="Included", default=1, help="Number of free items included in the combo."
     )
 
     @api.depends('combo_item_ids')
@@ -91,4 +89,6 @@ class ProductCombo(models.Model):
     @api.constrains('included_qty')
     def _check_included_qty(self):
         if any(combo.included_qty < 1 for combo in self):
-            raise ValidationError(_("The free quantity of a combo must be greater or equal to 1."))
+            raise ValidationError(
+                self.env._("The included quantity of a combo must be greater or equal to 1.")
+            )

@@ -717,8 +717,11 @@ class SaleOrder(models.Model):
         }
 
     # hook to be overridden
-    def _verify_updated_quantity(self, order_line, product_id, new_qty, uom_id, **_kwargs):  # noqa: ARG002, PLR6301
+    def _verify_updated_quantity(self, order_line, product_id, new_qty, uom_id, **kwargs):  # noqa: ARG002
         self.ensure_one()
+        if order_line and order_line.product_type == "combo":
+            return self._verify_updated_combo_quantity(order_line, new_qty, **kwargs)
+
         product = self.env["product.product"].browse(product_id)
         uom = self.env["uom.uom"].browse(uom_id)
 
@@ -788,6 +791,40 @@ class SaleOrder(models.Model):
                 return allowed_line_qty, warning
         return new_qty, ""
 
+    def _verify_updated_combo_quantity(self, order_line, new_qty, **kwargs):
+        """Verify the updated quantity of a combo product line.
+
+        A combo product and its items should scale by the same combo count (by design). If the
+        requested quantity isn't available for one or more combo items, the combo count is
+        lowered to the maximum available quantity of the combo item with the least availability.
+
+        :param order_line: The combo product line, as a `sale.order.line` record.
+        :param float new_qty: The requested combo count.
+        :return: The achievable combo count, and the warning to show (if any).
+        :rtype: tuple(float, str)
+        """
+        combo_item_lines = order_line.linked_line_ids.filtered("combo_item_id")
+        if not combo_item_lines:
+            return new_qty, ""
+
+        combo_qty = new_qty
+        warning = ""
+        for item_line in combo_item_lines:
+            target_child_qty = new_qty * item_line.selected_combo_item_qty
+            if target_child_qty == item_line.product_uom_qty:
+                continue
+            combo_item_qty, item_warning = self._verify_updated_quantity(
+                item_line,
+                item_line.product_id.id,
+                target_child_qty,
+                uom_id=item_line.product_uom_id.id,
+                **kwargs,
+            )
+            warning = warning or item_warning
+            max_possible_combos = int(combo_item_qty // item_line.selected_combo_item_qty)
+            combo_qty = min(combo_qty, max_possible_combos)
+        return combo_qty, warning
+
     def _cart_update_order_line(self, order_line, quantity, **kwargs):
         self.ensure_one()
         order_line.ensure_one()
@@ -798,7 +835,6 @@ class SaleOrder(models.Model):
             return self.env["sale.order.line"], ""
 
         # Update existing line
-        warning = ""
         update_values = self._prepare_order_line_update_values(order_line, quantity, **kwargs)
         if update_values:
             combo_item_lines = order_line.linked_line_ids.filtered("combo_item_id")
@@ -807,39 +843,23 @@ class SaleOrder(models.Model):
                 and combo_item_lines
                 and "product_uom_qty" in update_values
             ):
-                # A combo product and its items should have the same quantity (by design). If the
-                # requested quantity isn't available for one or more combo items, we should lower
-                # the quantity of the combo product and its items to the maximum available quantity
-                # of the combo item with the least available quantity.
-                combo_quantity = quantity
+                # A combo product and its items should scale by the same combo count (by design,
+                # each item line's own quantity being that count times its `selected_combo_item_qty`
+                # multiplier). The combo count was already clamped to what's achievable by
+                # `_verify_updated_quantity` (called upstream, in `_cart_update_line_quantity`);
+                # propagate it to the combo item lines.
                 for item_line in combo_item_lines:
-                    target_child_qty = quantity * item_line.selected_combo_item_qty
-                    if target_child_qty != item_line.product_uom_qty:
-                        combo_item_quantity, item_warning = self._verify_updated_quantity(
-                            item_line,
-                            item_line.product_id.id,
-                            target_child_qty,
-                            uom_id=item_line.product_uom_id.id,
-                            **kwargs,
-                        )
-                        warning = warning or item_warning
-                        max_possible_combos = int(
-                            combo_item_quantity // item_line.selected_combo_item_qty
-                        )
-                        combo_quantity = min(combo_quantity, max_possible_combos)
-                for item_line in combo_item_lines:
-                    final_child_qty = combo_quantity * item_line.selected_combo_item_qty
+                    final_child_qty = quantity * item_line.selected_combo_item_qty
                     if final_child_qty != item_line.product_uom_qty:
                         self.with_context(skip_cart_verification=True)._cart_update_line_quantity(
                             line_id=item_line.id, quantity=final_child_qty
                         )
-                update_values["product_uom_qty"] = combo_quantity
 
             order_line.write(update_values)
 
             order_line._check_validity()
 
-        return order_line, warning
+        return order_line, ""
 
     def _prepare_order_line_update_values(self, order_line, quantity, **_kwargs):
         self.ensure_one()
