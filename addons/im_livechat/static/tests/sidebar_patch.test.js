@@ -315,6 +315,40 @@ test("show looking for help duration when the agent is a member of the chat", as
     );
 });
 
+test("leaving a live chat looking for help does not re-open it", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: pyEnv["res.groups"]
+            .search_read([["id", "=", serverState.groupLivechatId]])
+            .map(({ id }) => id),
+    });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+            Command.create({
+                partner_id: pyEnv["res.partner"].create({ name: "Other Agent" }),
+                livechat_member_type: "agent",
+            }),
+            Command.create({
+                guest_id: pyEnv["mail.guest"].create({ name: "Visitor #1" }),
+                livechat_member_type: "visitor",
+            }),
+        ],
+        channel_type: "livechat",
+        livechat_status: "need_help",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-DiscussContent-threadName", { value: "Visitor #1" });
+    await click(".o-mail-MessagingMenuItem:has(:text('Visitor #1')) [title='Chat Actions']");
+    await click(".o-dropdown-item:contains('Leave Conversation')");
+    await contains(".o-mail-DiscussContent:text(No conversation selected.)");
+    await contains(".o-mail-MessagingMenuItem:has(:text('Visitor #1'))");
+    await click(".o-mail-MessagingMenu-tab[data-id=chat]");
+    await click(".o-mail-MessagingMenu-tab[data-id=livechat]");
+    await contains(".o-mail-DiscussContent:text(No conversation selected.)");
+});
+
 test("sidebar: leave non-livechat channel removes it from sidebar", async () => {
     const pyEnv = await startServer();
     pyEnv["discuss.channel"].create({

@@ -27,6 +27,7 @@ declare module "models" {
         getChannelSection: ((channel: DiscussChannel) => { id: string, title: string, isFoldable?: boolean, limit?: number }) | undefined;
         getSortedChannels: (filter: MessagingMenuTabFilter, channels: DiscussChannel[]) => DiscussChannel[];
         includesChannel: (channel: DiscussChannel) => boolean;
+        lastDiscussThread: Thread;
     }
     export interface Store {
         channels: ReturnType<Store['makeCachedFetchData']>;
