@@ -267,6 +267,44 @@ test("scheduledORM: inError", async () => {
     expect(`.o-dropdown--menu .o-dropdown-item div.text-danger`).toHaveAttribute("data-tooltip");
 });
 
+test.tags("desktop");
+test("scheduledORM: call scheduled with its own status", async () => {
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
+    onRpc("/web/webclient/version_info", () => new Response("", { status: 502 }), { pure: true });
+    await mountWithCleanup(WebClient);
+    await runAllTimers();
+    await setOffline(true);
+
+    getService(OfflinePlugin).scheduleORM(
+        "res.partner",
+        "custom_offline_method",
+        ["some_value"],
+        {},
+        {
+            extras: {
+                actionName: "Custom",
+                displayName: "Custom record",
+                status: { label: "Custom status", color: 10 },
+                timeStamp: 1,
+            },
+        }
+    );
+
+    await animationFrame();
+    await contains(`.o_menu_systray .o_nav_entry [data-icon='link_off']`).click();
+    expect(`.o-dropdown--menu .o-dropdown-item`).toHaveCount(1);
+    expect(queryAllTexts`.o-dropdown--menu .o_offline_systray_content div`).toEqual([
+        "CUSTOM",
+        "Custom record",
+        "Custom status",
+        "",
+    ]);
+    expect(`.o-dropdown--menu .o-dropdown-item .o_badge`).toHaveClass("o_tag_color_10");
+    expect(`.o-dropdown--menu .o-dropdown-item.o_cursor_auto`).toHaveCount(1, {
+        message: "only the forms saved offline can be opened",
+    });
+});
+
 test.tags("mobile");
 test("scheduledORM: mobile", async () => {
     const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));

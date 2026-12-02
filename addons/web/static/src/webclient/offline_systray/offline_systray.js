@@ -40,6 +40,7 @@ class OfflineSystray extends Component {
                 displayName: value.extras.displayName,
                 clickable: this.isClickable(value),
                 error: value.extras.error,
+                status: value.extras.status,
                 tooltip: {
                     timeStamp,
                     records: value.extras.displayNames || [],
