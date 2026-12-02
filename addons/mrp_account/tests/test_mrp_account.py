@@ -663,6 +663,29 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         self.workcenter.costs_hour = 333
         self.assertEqual(mo.workorder_ids._cal_cost(), 600)
 
+    def test_wip_accounting_estimated_cost(self):
+        """ Test that the WIP overhead of a finished workorder whose operation
+        is costed on theoretical time is based on its expected duration. """
+        self.bom_1.operation_ids.cost_mode = 'estimated'
+        mo = self._create_mo(self.bom_1, 1)
+        workorder = mo.workorder_ids.filtered(lambda wo: wo.operation_id in self.bom_1.operation_ids)[0]
+        now = fields.Datetime.now()
+        self.env['mrp.workcenter.productivity'].create({
+            'workcenter_id': self.workcenter.id,
+            'workorder_id': workorder.id,
+            'date_start': now - timedelta(minutes=1),
+            'date_end': now,
+            'loss_id': self.env.ref('mrp.block_reason7').id,
+        })
+        workorder.button_finish()
+
+        wizard = Form(self.env['mrp.account.wip.accounting'].with_context(active_ids=mo.ids)).save()
+        self.assertRecordValues(wizard.line_ids, [
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 0.0},
+            {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 96.67},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 96.67, 'credit': 0.0},
+        ])
+
     def test_mo_without_finished_moves(self):
         """Test that a MO without finished moves can post inventory and be completed."""
         mo = self._create_mo(self.bom_1, 1)
