@@ -6,8 +6,9 @@ import pytz
 from unittest.mock import patch, ANY
 from freezegun import freeze_time
 
-from odoo import Command
+from odoo import Command, fields
 
+from odoo.addons.microsoft_account.models.microsoft_service import MicrosoftService
 from odoo.addons.microsoft_calendar.models.microsoft_sync import MicrosoftSync
 from odoo.addons.microsoft_calendar.utils.microsoft_calendar import MicrosoftCalendarService
 from odoo.addons.microsoft_calendar.utils.microsoft_event import MicrosoftEvent
@@ -57,6 +58,7 @@ class TestUpdateEvents(TestCommon):
 
         # arrange
         self.organizer_user.microsoft_synchronization_stopped = True
+        self.attendee_user.microsoft_synchronization_stopped = True
         self.simple_event.need_sync_m = False
 
         # act
@@ -67,6 +69,26 @@ class TestUpdateEvents(TestCommon):
         # assert
         mock_patch.assert_not_called()
         self.assertEqual(self.simple_event.need_sync_m, False)
+
+    @patch.object(MicrosoftCalendarService, 'patch')
+    def test_forbid_update_from_odoo_when_only_an_attendee_syncs(self, mock_patch):
+        # Only the organizer's account can update the Outlook event: the change would be lost in Outlook,
+        # then overwritten in Odoo by the next sync of the attendee.
+        self.organizer_user.microsoft_synchronization_stopped = True
+
+        with self.assertRaises(UserError):
+            self.simple_event.write({
+                'start': self.start_date + timedelta(hours=1),
+                'stop': self.end_date + timedelta(hours=1),
+            })
+        with self.assertRaises(UserError):
+            self.simple_event.write({'alarm_ids': [Command.clear()]})
+        with self.assertRaises(UserError):
+            self.simple_event.action_archive()
+        with self.assertRaises(UserError):
+            self.simple_event.unlink()
+        self.call_post_commit_hooks()
+        mock_patch.assert_not_called()
 
     @patch.object(MicrosoftCalendarService, 'patch')
     def test_update_simple_event_from_odoo(self, mock_patch):
@@ -1662,3 +1684,19 @@ class TestUpdateEvents(TestCommon):
         )
         self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
         mock_write_from_microsoft.assert_not_called()
+
+
+class TestUpdateEventsOrganizerToken(TestCommon):
+    """ Without the mock of _get_microsoft_calendar_token, which never refreshes a token. """
+
+    @patch.object(MicrosoftService, '_refresh_microsoft_token_with_refresh', return_value=('TOKEN', 3600, False))
+    def test_update_from_odoo_does_not_refresh_the_organizer_token(self, mock_refresh):
+        """ An attendee changes an event whose organizer syncs with an expired access token: checking that
+        the organizer syncs must not refresh their token from the attendee's request. """
+        self.create_events_for_tests()
+        self.organizer_user.microsoft_calendar_token_validity = fields.Datetime.now() - timedelta(hours=1)
+
+        self.simple_event.with_user(self.attendee_user).write({'location': 'Room 2'})
+
+        mock_refresh.assert_not_called()
+        self.assertEqual(self.simple_event.location, 'Room 2')
