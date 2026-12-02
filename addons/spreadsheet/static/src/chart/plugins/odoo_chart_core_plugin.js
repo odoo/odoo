@@ -2,10 +2,10 @@ import { checkFilterFieldMatching } from "@spreadsheet/global_filters/helpers";
 import { CommandResult } from "../../o_spreadsheet/cancelled_reason";
 import { Domain } from "@web/core/domain";
 import { OdooCorePlugin } from "@spreadsheet/plugins";
-import { corePlugins, stores } from "@odoo/o-spreadsheet";
+import { corePlugins, owlPlugins } from "@odoo/o-spreadsheet";
 import { _t } from "@web/core/l10n/translation";
 
-const { SidePanelStore } = stores;
+const { SidePanelPlugin } = owlPlugins;
 import { GlobalFiltersCorePlugin } from "@spreadsheet/global_filters";
 
 /**
@@ -77,7 +77,7 @@ export class OdooChartCorePlugin extends OdooCorePlugin {
             openSidePanel: (env, chartId) => {
                 const figureId = env.model().getters.getFigureIdFromChartId(chartId);
                 env.model().dispatch("SELECT_FIGURE", { figureId });
-                env.getStore(SidePanelStore).open("ChartPanel", { chartId });
+                env.getPlugin(SidePanelPlugin).open("ChartPanel", { chartId });
             },
         });
     }

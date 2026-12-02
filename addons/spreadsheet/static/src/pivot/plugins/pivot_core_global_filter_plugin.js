@@ -12,11 +12,11 @@ import { CommandResult } from "../../o_spreadsheet/cancelled_reason";
 import { checkFilterFieldMatching } from "@spreadsheet/global_filters/helpers";
 import { deepCopy } from "@web/core/utils/objects";
 import { OdooCorePlugin } from "@spreadsheet/plugins";
-import { corePlugins, stores } from "@odoo/o-spreadsheet";
+import { corePlugins, owlPlugins } from "@odoo/o-spreadsheet";
 import { GlobalFiltersCorePlugin } from "@spreadsheet/global_filters";
 import { _t } from "@web/core/l10n/translation";
 
-const { SidePanelStore } = stores;
+const { SidePanelPlugin } = owlPlugins;
 
 export class PivotCoreGlobalFilterPlugin extends OdooCorePlugin {
     static dependencies = [corePlugins.PivotCorePlugin, GlobalFiltersCorePlugin];
@@ -62,7 +62,7 @@ export class PivotCoreGlobalFilterPlugin extends OdooCorePlugin {
             getActionXmlId: (pivotId) => this.getters.getPivotCoreDefinition(pivotId).actionXmlId,
             getContext: (pivotId) => this.getters.getPivotCoreDefinition(pivotId).context,
             openSidePanel: (env, pivotId) =>
-                env.getStore(SidePanelStore).open("PivotSidePanel", { pivotId }),
+                env.getPlugin(SidePanelPlugin).open("PivotSidePanel", { pivotId }),
         });
     }
 

@@ -4,10 +4,10 @@ import { deepCopy } from "@web/core/utils/objects";
 import { OdooCorePlugin } from "@spreadsheet/plugins";
 import { ListCorePlugin } from "./list_core_plugin";
 import { GlobalFiltersCorePlugin } from "@spreadsheet/global_filters";
-import { stores } from "@odoo/o-spreadsheet";
+import { owlPlugins } from "@odoo/o-spreadsheet";
 import { _t } from "@web/core/l10n/translation";
 
-const { SidePanelStore } = stores;
+const { SidePanelPlugin } = owlPlugins;
 
 /**
  * @typedef GFLocalList
@@ -48,7 +48,7 @@ export class ListCoreGlobalFilterPlugin extends OdooCorePlugin {
             getActionXmlId: (listId) => this.getters.getListDefinition(listId).actionXmlId,
             getContext: (listId) => this.getters.getListDefinition(listId).context,
             openSidePanel: (env, listId) =>
-                env.getStore(SidePanelStore).open("LIST_PROPERTIES_PANEL", { listId }),
+                env.getPlugin(SidePanelPlugin).open("LIST_PROPERTIES_PANEL", { listId }),
         });
     }
 
