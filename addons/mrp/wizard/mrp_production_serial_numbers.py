@@ -56,15 +56,18 @@ class MrpProductionSerials(models.TransientModel):
         if self.qty_produced != self.workorder_id.qty_produced:
             self.workorder_id.with_context(allow_qty_change=True).qty_produced = self.qty_produced
         lots, new_lots = self._parse_serial_numbers()
-        split_amounts = {self.production_id: [1] * len(lots)}
-        mos = self.production_id._split_productions(amounts=split_amounts)
+        production = self.production_id
+        raw_moves = production.move_raw_ids
+        if production.qty_producing:
+            production.qty_producing = 0
+            raw_moves._do_unreserve()
+            raw_moves._action_assign()
+        split_amounts = {production: [1] * len(lots)}
+        mos = production._split_productions(amounts=split_amounts)
         for mo, serial in zip(mos, lots):
             mo.lot_producing_ids = [Command.set([serial.id])]
-            mo.qty_producing = 0
-            for move in mo.move_raw_ids:
-                move.quantity = move.product_uom_qty
-        if new_lots and self.production_id.picking_type_id.auto_print_generated_mrp_lot:
-            print_action = self.production_id._autoprint_generated_lots(new_lots)
+        if new_lots and production.picking_type_id.auto_print_generated_mrp_lot:
+            print_action = production._autoprint_generated_lots(new_lots)
             print_action['close_on_report_download'] = True
             return print_action
         return True
