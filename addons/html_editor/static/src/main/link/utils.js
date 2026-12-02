@@ -3,7 +3,8 @@
 import { ICON_SELECTOR, isVisibleTextNode } from "@html_editor/utils/dom_info";
 import { descendants } from "@html_editor/utils/dom_traversal";
 
-const LINK_DECORATION_SELECTOR = "svg, .visually-hidden";
+export const LINK_MEDIA_SELECTOR = `img, svg, ${ICON_SELECTOR}`;
+const VISUALLY_HIDDEN_SELECTOR = ".visually-hidden";
 
 const tldWhitelist = [
     "com", "net", "org", "ac", "ad", "ae", "af", "ag", "ai", "al", "am", "an",
@@ -39,27 +40,28 @@ export const EMAIL_REGEX = /^(mailto:)?[\w-.]+@(?:[\w-]+\.)+[\w-]{2,4}$/i;
 export const PHONE_REGEX = /^(?=.*\d)(tel:(?:\/\/)?)?\+? ?[\d(][\d .\-()/]{2,24}$/;
 
 export function getLinkLabel(link) {
-    const text = cleanZWChars(link.textContent);
-    if (link.querySelector(`img, ${ICON_SELECTOR}`)) {
-        return { text, target: null };
-    }
-
-    if (link.querySelector(LINK_DECORATION_SELECTOR)) {
-        const labels = descendants(link).filter(
-            (node) =>
-                isVisibleTextNode(node) &&
-                cleanZWChars(node.textContent).trim() &&
-                !node.parentElement.closest(LINK_DECORATION_SELECTOR)
-        );
-        if (labels.length === 1) {
-            const target = labels[0];
-            return { text: cleanZWChars(target.textContent), target, hasDecoration: true };
-        }
-        return { text, target: null };
+    if (link.querySelector(LINK_MEDIA_SELECTOR)) {
+        return { text: cleanZWChars(link.textContent), target: null };
     }
 
     const textNodes = descendants(link).filter(isVisibleTextNode);
-    return { text, target: textNodes.length === 1 ? textNodes[0] : link };
+    if (link.querySelector(VISUALLY_HIDDEN_SELECTOR)) {
+        const labelNodes = textNodes.filter(
+            (node) => !node.parentElement.closest(VISUALLY_HIDDEN_SELECTOR)
+        );
+        const text = cleanZWChars(labelNodes.map((node) => node.textContent).join(""));
+        return {
+            text,
+            target: text.trim() ? labelNodes[0] : null,
+            hasVisuallyHidden: true,
+            labelNodes,
+        };
+    }
+
+    return {
+        text: cleanZWChars(link.textContent),
+        target: textNodes.length === 1 ? textNodes[0] : link,
+    };
 }
 
 export function cleanZWChars(text) {
