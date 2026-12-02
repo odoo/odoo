@@ -1031,6 +1031,20 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             self.assertTrue(self.cr.rowcount)
             self.assertEqual(record.number, expected)
 
+    def test_20_integer_search(self):
+        """ test searching integer fields with non-integral values """
+        model = self.env['test_orm.mixed']
+        records = model.create([{'integer': value} for value in (1, 2, 3)])
+        domain = [('id', 'in', records.ids)]
+        # the operand must not be truncated: 2 < 2.5 and 2 != 2.5
+        self.assertEqual(model.search(domain + [('integer', '<', 2.5)]), records[:2])
+        self.assertEqual(model.search(domain + [('integer', '<=', 2.5)]), records[:2])
+        self.assertEqual(model.search(domain + [('integer', '>', 2.5)]), records[2:])
+        self.assertEqual(model.search(domain + [('integer', '>=', 2.5)]), records[2:])
+        self.assertFalse(model.search(domain + [('integer', '=', 2.5)]))
+        self.assertEqual(model.search(domain + [('integer', '!=', 2.5)]), records)
+        self.assertEqual(model.search(domain + [('integer', 'in', [2, 2.5])]), records[1])
+
     def test_21_float_digits(self):
         """ test field description """
         precision = self.env.ref('test_base.decimal_orm_number')

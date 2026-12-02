@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import math
 import typing
 from operator import attrgetter
 
 from odoo.exceptions import AccessError
-from odoo.tools import float_compare, float_is_zero, float_repr, float_round
+from odoo.tools import SQL, float_compare, float_is_zero, float_repr, float_round
 from odoo.tools.misc import SENTINEL, Sentinel
 
 from .fields import Field
@@ -47,6 +48,25 @@ class Integer(Field[int, int]):
     def convert_to_write(self, value, record) -> int:
         """Write format: number | numeric string | bool | None"""
         return self.convert_to_cache(value, record)
+
+    def _condition_to_sql(self, table, field_expr, operator, value):
+        # a non-integral operand must not be truncated by the int conversion of the operand:
+        # no integer equals it, and inequalities round it towards the excluded side
+        if operator in ('in', 'not in'):
+            # an integer never equals a non-integral float (2.5): drop those, they can't match or exclude anything
+            integers = [v for v in value if not (isinstance(v, float) and not v.is_integer())]
+            # some values were dropped
+            if len(integers) < len(value):
+                # nothing left: decide here, the base method would treat the dropped values as null
+                if not integers:
+                    return SQL("FALSE") if operator == 'in' else SQL("TRUE")
+                value = integers
+        elif isinstance(value, float):
+            if operator in ('<', '>='):
+                value = math.ceil(value)
+            elif operator in ('>', '<='):
+                value = math.floor(value)
+        return super()._condition_to_sql(table, field_expr, operator, value)
 
 
 class Float(Field[float, float]):
