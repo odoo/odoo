@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="html_builder.BuilderFontFamilyPicker">
-    <BuilderSelect className="'o-hidden-font-family-picker'">
+    <BuilderSelect className="'o-hidden-font-family-picker'" t-slot-scope="select">
         <t t-foreach="fonts" t-as="font" t-key="font_index">
             <BuilderSelectItem t-props="forwardProps(font)">
                 <div class="d-flex justify-content-between align-items-center">
@@ -26,7 +26,7 @@
         <div class="d-flex flex-column cursor-pointer o-dropdown-item dropdown-item o-navigable o_we_add_font_btn"
             role="menuitem"
             tabindex="0"
-            t-on-click.stop="() => this.onAddFontClick()"
+            t-on-click.stop="() => { select.close(); this.onAddFontClick(); }"
         >
             Add a Custom Font
         </div>
