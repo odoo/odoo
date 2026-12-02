@@ -2,6 +2,7 @@
 <odoo>
     <record id="project_tutorial" model="web_tutorial.tutorial">
         <field name="title">Organize your projects</field>
+        <field name="active" eval="False"/>
         <field name="sequence">110</field>
         <field name="group_ids" eval="[Command.link(ref('group_project_manager'))]"/>
         <field name="end_message">Congratulations, you are now a master of project management.</field>
