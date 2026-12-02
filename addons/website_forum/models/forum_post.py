@@ -173,6 +173,7 @@ class ForumPost(models.Model):
             post.plain_content = tools.html2plaintext(post.content)[0:500] if post.content else False
 
     @api.depends('name', 'parent_id', 'parent_id.name', 'forum_id.name')
+    @api.depends_context('lang')
     def _compute_website_url(self):
         self.website_url = False
         slug = self.env['ir.http']._slug
@@ -412,11 +413,31 @@ class ForumPost(models.Model):
             return super()._get_access_action(access_uid=access_uid, force_website=force_website)
         return {
             'type': 'ir.actions.act_url',
-            'url': '/forum/%s/%s' % (self.forum_id.id, self.id),
+            'url': self._get_visitor_website_url(),
             'target': 'self',
             'target_type': 'public',
             'res_id': self.id,
         }
+
+    def _get_visitor_website_url(self):
+        """ Return the website URL of the post in the language the visitor
+        browses the forum's website in (slugs and URL prefix), so that links
+        followed from outside the website (e.g. /mail/view in notification
+        emails) land on the post page in a single hop. """
+        self.ensure_one()
+        frontend_lang = self.env.context.get('frontend_lang')
+        website = self.forum_id.website_id or self.env['website'].get_current_website()
+        if frontend_lang is None or len(website.language_ids) < 2:
+            return self.website_url
+        default_lang = website.default_lang_id
+        # same matching as ir.http.get_nearest_lang, on the forum's website
+        lang = (
+            website.language_ids.filtered(lambda lang: lang.code == frontend_lang)
+            or website.language_ids.filtered(lambda lang: lang.code.startswith(frontend_lang.partition('_')[0]))[:1]
+            if frontend_lang else None
+        ) or default_lang
+        url = self.with_context(lang=lang.code).website_url
+        return url if lang == default_lang else f'/{lang.url_code}{url}'
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_enough_karma(self):

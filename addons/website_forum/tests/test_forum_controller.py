@@ -181,3 +181,25 @@ class TestForumController(TestForumCommon, HttpCase):
                 res = self.url_open(old_url, allow_redirects=False)
                 self.assertEqual(res.status_code, 301)
                 self.assertURLEqual(res.headers['Location'], expected_location)
+
+    def test_mail_view_redirects_to_post_url(self):
+        """Email notifications must redirect to the answer on its question
+        page in a single hop. """
+        for post in (self.post, self.answer):
+            with self.subTest(post=post.name):
+                res = self.url_open(f'/mail/view?model=forum.post&res_id={post.id}', allow_redirects=False)
+                self.assertEqual(res.status_code, 303)
+                self.assertURLEqual(res.headers['Location'], post.website_url)
+
+        self.add_french_localization_to_forum()
+        self.opener.cookies.set('frontend_lang', 'fr_FR')
+        slug = self.env['ir.http']._slug
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+        for post, expected_location in [
+            (self.post, f'/fr/forum/{forum_slug_fr}/{slug(self.post)}'),
+            (self.answer, f'/fr/forum/{forum_slug_fr}/{slug(self.post)}#answer-{self.answer.id}'),
+        ]:
+            with self.subTest(post=post.name, lang='fr_FR'):
+                res = self.url_open(f'/mail/view?model=forum.post&res_id={post.id}', allow_redirects=False)
+                self.assertEqual(res.status_code, 303)
+                self.assertURLEqual(res.headers['Location'], expected_location)
