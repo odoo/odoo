@@ -2357,10 +2357,10 @@ test("clicking on bar charts opens kanban on mobile if the action has a kanban v
 });
 
 test.tags("mobile");
-test("clicking on bar charts renders kanban on mobile", async () => {
+test("clicking on bar charts renders an ungrouped kanban on mobile", async () => {
     Foo._views.graph = /* xml */ `<graph><field name="bar" /></graph>`;
     Foo._views.kanban = /* xml */ `
-        <kanban>
+        <kanban default_group_by="product_id">
             <templates><t t-name="card"><field name="foo" /></t></templates>
         </kanban>
     `;
@@ -2383,6 +2383,8 @@ test("clicking on bar charts renders kanban on mobile", async () => {
     await animationFrame();
     expect(".o_kanban_view").toHaveCount(1);
     expect(".o_list_view").toHaveCount(0);
+    expect(".o_kanban_renderer").toHaveClass("o_kanban_ungrouped");
+    expect(".o_kanban_group").toHaveCount(0);
 });
 
 test("clicking on a pie chart trigger a do_action with correct views", async () => {

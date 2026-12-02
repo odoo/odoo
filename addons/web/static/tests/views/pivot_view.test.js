@@ -536,17 +536,19 @@ test("clicking on a cell triggers a doAction", async () => {
                 [false, "list"],
                 [2, "form"],
             ];
+            const expectedContext = {
+                lang: "en",
+                tz: "taht",
+                someKey: true,
+                uid: 7,
+                allowed_company_ids: [1],
+            };
             if (isSmall()) {
                 expectedViews.unshift([5, "kanban"]);
+                expectedContext.ignore_default_group_by = true;
             }
             expect(action).toEqual({
-                context: {
-                    lang: "en",
-                    tz: "taht",
-                    someKey: true,
-                    uid: 7,
-                    allowed_company_ids: [1],
-                },
+                context: expectedContext,
                 domain: [["product_id", "=", 37]],
                 name: "Partners",
                 res_model: "partner",
@@ -619,14 +621,17 @@ test("clicking on a cell opens list if the action has no kanban view", async () 
 });
 
 test.tags("mobile");
-test("clicking on a cell renders kanban on mobile", async () => {
+test("clicking on a cell renders an ungrouped kanban on mobile", async () => {
     Partner._views = {
         pivot: `
             <pivot>
                 <field name="product_id" type="row"/>
                 <field name="foo" type="measure"/>
             </pivot>`,
-        kanban: `<kanban><templates><t t-name="card"><field name="foo"/></t></templates></kanban>`,
+        kanban: `
+            <kanban default_group_by="product_id">
+                <templates><t t-name="card"><field name="foo"/></t></templates>
+            </kanban>`,
         list: `<list><field name="foo"/></list>`,
         form: `<form><field name="foo"/></form>`,
     };
@@ -647,6 +652,8 @@ test("clicking on a cell renders kanban on mobile", async () => {
     await contains(".o_pivot_cell_value:eq(1)").click();
     expect(".o_kanban_view").toHaveCount(1);
     expect(".o_list_view").toHaveCount(0);
+    expect(".o_kanban_renderer").toHaveClass("o_kanban_ungrouped");
+    expect(".o_kanban_group").toHaveCount(0);
 });
 
 test.tags("desktop");
@@ -3940,17 +3947,19 @@ test("middle clicking on a cell triggers a doAction", async () => {
                 [false, "list"],
                 [2, "form"],
             ];
+            const expectedContext = {
+                lang: "en",
+                tz: "taht",
+                someKey: true,
+                uid: 7,
+                allowed_company_ids: [1],
+            };
             if (isSmall()) {
                 expectedViews.unshift([5, "kanban"]);
+                expectedContext.ignore_default_group_by = true;
             }
             expect(action).toEqual({
-                context: {
-                    lang: "en",
-                    tz: "taht",
-                    someKey: true,
-                    uid: 7,
-                    allowed_company_ids: [1],
-                },
+                context: expectedContext,
                 domain: [["product_id", "=", 37]],
                 name: "Partners",
                 res_model: "partner",

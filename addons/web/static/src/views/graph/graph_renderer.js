@@ -22,7 +22,7 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { cookie } from "@web/core/browser/cookie";
 import { createElementWithContent } from "@web/core/utils/html";
 import { Mutex } from "@web/core/utils/concurrency";
-import { getDrillDownViews } from "@web/views/utils";
+import { getDrillDownParams } from "@web/views/utils";
 import { ReportViewMeasures } from "@web/views/view_components/report_view_measures";
 import { Widget } from "@web/views/widgets/widget";
 
@@ -903,8 +903,12 @@ export class GraphRenderer extends Component {
             }
         });
 
-        const drillDownViews = getDrillDownViews(this.env.config.views, this.uiService.isSmall);
-        this.openView(domain, drillDownViews, context, isMiddleClick);
+        const drillDown = getDrillDownParams(
+            context,
+            this.env.config.views,
+            this.uiService.isSmall
+        );
+        this.openView(domain, drillDown.views, drillDown.context, isMiddleClick);
     }
 
     /**

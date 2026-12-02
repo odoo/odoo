@@ -139,7 +139,7 @@ export class InvalidButtonParamsError extends Error {}
 
 // regex that matches context keys not to forward from an action to another
 const CTX_KEY_REGEX =
-    /^(?:(?:default_|search_default_|show_).+|.+_view_ref|group_by|active_id|active_ids|orderedBy)$/;
+    /^(?:(?:default_|search_default_|show_).+|.+_view_ref|group_by|ignore_default_group_by|active_id|active_ids|orderedBy)$/;
 // keys added to the context for the embedded actions feature
 const EMBEDDED_ACTIONS_CTX_KEYS = [
     "current_embedded_action_id",
@@ -1871,7 +1871,6 @@ export class ActionPlugin extends Plugin {
         }
         await this.#updateUI(newController, { newWindow, index });
     }
-
 
     /**
      * @param {string} jsId

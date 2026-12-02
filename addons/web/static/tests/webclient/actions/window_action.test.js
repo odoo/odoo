@@ -453,6 +453,32 @@ test("orderedBy in context is not propagated when executing another action", asy
 });
 
 test.tags("desktop");
+test("ignore_default_group_by in context is not propagated when executing another action", async () => {
+    expect.assertions(2);
+
+    Partner._views["form"] = `
+        <form>
+            <header>
+                <button name="8" string="Execute action" type="action"/>
+            </header>
+        </form>`;
+
+    onRpc("partner", "web_search_read", ({ kwargs }) => {
+        expect(kwargs.context.ignore_default_group_by).toBe(true);
+    });
+    onRpc("pony", "web_search_read", ({ kwargs }) => {
+        expect(kwargs.context).not.toInclude("ignore_default_group_by");
+    });
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(3, {
+        additionalContext: { ignore_default_group_by: true },
+    });
+    await contains(".o_data_cell").click();
+    await contains('button[name="8"]').click();
+});
+
+test.tags("desktop");
 test("breadcrumbs are updated when switching between views", async () => {
     await mountWithCleanup(WebClient);
     await getService("action").doAction(3);
