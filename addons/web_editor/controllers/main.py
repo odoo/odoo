@@ -776,6 +776,8 @@ class Web_Editor(http.Controller):
 
     @http.route(['/web_editor/media_library_search'], type='json', auth="user", website=True)
     def media_library_search(self, **params):
+        if not request.env.user._is_internal():
+            raise werkzeug.exceptions.Forbidden()
         ICP = request.env['ir.config_parameter'].sudo()
         endpoint = ICP.get_param('web_editor.media_library_endpoint', DEFAULT_LIBRARY_ENDPOINT)
         params['dbuuid'] = ICP.get_param('database.uuid')
@@ -798,6 +800,8 @@ class Web_Editor(http.Controller):
                 }, ...
             }
         """
+        if not request.env.user._is_internal():
+            raise werkzeug.exceptions.Forbidden()
         attachments = []
         ICP = request.env['ir.config_parameter'].sudo()
         library_endpoint = ICP.get_param('web_editor.media_library_endpoint', DEFAULT_LIBRARY_ENDPOINT)
