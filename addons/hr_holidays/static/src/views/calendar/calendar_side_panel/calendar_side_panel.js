@@ -2,6 +2,8 @@ import { CalendarSidePanel } from "@web/views/calendar/calendar_side_panel/calen
 import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { Cache } from "@web/core/utils/cache";
 import { useAsyncComputed, useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
+import { formatTimeOffDuration } from "@hr_holidays/views/hooks";
 import { computed } from "@odoo/owl";
 
 export class TimeOffCalendarSidePanel extends CalendarSidePanel {
@@ -45,6 +47,10 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
         this.mandatoryDays = computed(() =>
             this._mapIsoToDatetimes(this.specialDays().mandatoryDays || [])
         );
+    }
+
+    formatDuration(duration, unitOfMeasure) {
+        return formatTimeOffDuration(user.lang, duration, unitOfMeasure);
     }
 
     _mapIsoToDatetimes(days) {

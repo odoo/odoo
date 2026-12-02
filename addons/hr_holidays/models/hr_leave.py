@@ -18,7 +18,7 @@ from odoo.fields import Command, Date, Domain
 from odoo.tools.date_utils import convert_timezone, float_to_time, sum_intervals, time_to_float
 from odoo.tools.float_utils import float_round, float_compare, float_is_zero
 from odoo.tools.intervals import Intervals
-from odoo.tools.misc import clean_context, format_date, format_duration
+from odoo.tools.misc import clean_context, format_date
 from odoo.tools.translate import _
 
 
@@ -225,6 +225,7 @@ class HrLeave(models.Model):
     attachment_is_visible = fields.Boolean(compute='_compute_attachment_is_visible', compute_sudo=True)
     # UX fields
     work_entry_type_request_unit = fields.Selection(related='work_entry_type_id.request_unit', readonly=True)
+    work_entry_type_unit_of_measure = fields.Selection(related='work_entry_type_id.unit_of_measure', readonly=True)
     work_entry_type_support_document = fields.Boolean(related="work_entry_type_id.support_document")
     # Interface fields used when not using hour-based computation
     # These are the fields that should be used to manipulate the start- and
@@ -355,7 +356,7 @@ class HrLeave(models.Model):
             if request_amount > (remaining + max_excess):
                 if is_hour:
                     leave.allocation_display_warning = self.env._(
-                        "Only %(remaining)s hour(s) available", remaining=float_round(remaining, precision_digits=2))
+                        "Only %(remaining)s available", remaining=leave.work_entry_type_id._format_hours(remaining))
                 else:
                     leave.allocation_display_warning = self.env._(
                         "Only %(remaining)s day(s) available", remaining=float_round(remaining, precision_digits=2))
@@ -1141,27 +1142,20 @@ class HrLeave(models.Model):
                 tz = leave.employee_id._get_tz(leave.date_from) or tz
             leave.tz = tz
 
-    @api.depends('number_of_hours', 'number_of_days')
+    @api.depends('number_of_hours', 'number_of_days', 'work_entry_type_id.unit_of_measure')
     def _compute_duration_display(self):
         for leave in self:
             duration = float_round(leave.number_of_days, precision_digits=2)
             unit = _('day') if duration == 1 else _('days')
             display = "%g %s" % (duration, unit)
-            if leave.work_entry_type_request_unit == "hour" \
+            if leave.work_entry_type_unit_of_measure == "hour" \
                     or (leave.work_entry_type_request_unit in ('day', 'half_day')
                         and (leave.is_time_rule_trimmed or leave.source_leave_id)
                         and leave.number_of_hours > 0
                         and leave.number_of_days < 1):
-                # hour-type leaves, and sub-day rule-split segments of day/half-day type,
-                # show H:MM hours for clarity instead of a fractional day count
-                hours, minutes = divmod(abs(leave.number_of_hours) * 60, 60)
-                minutes = round(minutes)
-                if minutes == 60:
-                    minutes = 0
-                    hours += 1
-                duration = '%d:%02d' % (hours, minutes)
-                unit = _("hours")
-                display = f"{duration} {unit}"
+                # sub-day rule-split segments of day/half-day type show hours for clarity
+                # instead of a fractional day count
+                display = leave.work_entry_type_id._format_hours(abs(leave.number_of_hours))
             leave.duration_display = display
 
     def _get_request_vals_from_date_hours(self, date_hour_from, date_hour_to):
@@ -1315,7 +1309,7 @@ class HrLeave(models.Model):
                 if request_date_hour_to > days_end:
                     raise ValidationError(self.env._(
                         "A duration of %s per day does not fit in the working time of the selected dates.",
-                        format_duration(leave.number_of_hours)))
+                        leave.work_entry_type_id._format_hours(leave.number_of_hours)))
                 date_hour_to_user_tz = request_date_hour_to.astimezone(leave_tz).replace(tzinfo=None)
                 if date_hour_to_user_tz.time() == time.min and date_hour_to_user_tz.date() > leave.request_date_from:
                     # an end at midnight ends the day before, not the next one
@@ -1497,12 +1491,12 @@ class HrLeave(models.Model):
                 raise ValidationError(
                     self.env._(
                         "You cannot encode more absence hours than allowed for this period.\n"
-                        "Expected attendance: %(attendance)g hours.\n"
-                        "Maximum allowed absence: %(max_absence)g hours.\n"
-                        "Requested absence: %(requested)g hours.",
-                        attendance=expected_attendance_hours,
-                        max_absence=max_allowed_absence_hours,
-                        requested=leave.number_of_hours
+                        "Expected attendance: %(attendance)s.\n"
+                        "Maximum allowed absence: %(max_absence)s.\n"
+                        "Requested absence: %(requested)s.",
+                        attendance=leave.work_entry_type_id._format_hours(expected_attendance_hours),
+                        max_absence=leave.work_entry_type_id._format_hours(max_allowed_absence_hours),
+                        requested=leave.work_entry_type_id._format_hours(leave.number_of_hours),
                     )
                 )
 

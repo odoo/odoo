@@ -218,9 +218,9 @@ class HrLeaveAllocation(models.Model):
             return _("Allocation Request")
         if self.type_request_unit == 'hour':
             return _(
-                '%(name)s (%(duration)s hour(s))',
+                '%(name)s (%(duration)s)',
                 name=self.work_entry_type_id.name,
-                duration=float_round(self.number_of_days * self.employee_id._get_hours_per_day(self.date_from), precision_digits=2),
+                duration=self.work_entry_type_id._format_hours(self.number_of_days * self.employee_id._get_hours_per_day(self.date_from)),
             )
         return _(
             '%(name)s (%(duration)s day(s))',
@@ -310,14 +310,14 @@ class HrLeaveAllocation(models.Model):
                 continue
             allocation.number_of_hours = (allocation.number_of_days * allocation._get_employee_hours_per_day())
 
-    @api.depends('number_of_hours', 'number_of_days_display')
+    @api.depends('number_of_hours', 'number_of_days_display', 'type_request_unit')
     def _compute_duration_display(self):
         for allocation in self:
-            allocation.duration_display = '%g %s' % (
-                (float_round(allocation.number_of_hours, precision_digits=2)
-                if allocation.type_request_unit == 'hour'
-                else float_round(allocation.number_of_days_display, precision_digits=2)),
-                _('hours') if allocation.type_request_unit == 'hour' else _('days'))
+            if allocation.type_request_unit == 'hour':
+                allocation.duration_display = allocation.work_entry_type_id._format_hours(allocation.number_of_hours)
+            else:
+                allocation.duration_display = '%g %s' % (
+                    float_round(allocation.number_of_days_display, precision_digits=2), _('days'))
 
     @api.depends_context('uid')
     @api.depends('state', 'employee_id')
@@ -432,10 +432,9 @@ class HrLeaveAllocation(models.Model):
 
             if total_negative > max_negative:
                 raise ValidationError(self.env._(
-                    "The total negative allocation within this validity period "
-                    "cannot exceed %(max)s %(unit)s.",
-                    max=max_negative,
-                    unit='hours' if is_hour_allocation else 'days',
+                    "The total negative allocation within this validity period cannot exceed %(max)s.",
+                    max=allocation.work_entry_type_id._format_hours(max_negative) if is_hour_allocation
+                        else self.env._("%(max)s days", max=max_negative),
                 ))
 
     def _get_request_unit(self):
@@ -1112,12 +1111,19 @@ class HrLeaveAllocation(models.Model):
     @api.depends('employee_id', 'work_entry_type_id', 'type_request_unit', 'number_of_days')
     def _compute_display_name(self):
         for allocation in self:
-            allocation.display_name = _("Allocation of %(work_entry_type)s: %(amount).2f %(unit)s to %(target)s",
-                work_entry_type=allocation.work_entry_type_id.sudo().name,
-                amount=allocation.number_of_hours if allocation.type_request_unit == 'hour' else allocation.number_of_days,
-                unit=_('hours') if allocation.type_request_unit == 'hour' else _('days'),
-                target=allocation.employee_id.name,
-            )
+            if allocation.type_request_unit == 'hour':
+                allocation.display_name = _("Allocation of %(work_entry_type)s: %(duration)s to %(target)s",
+                    work_entry_type=allocation.work_entry_type_id.sudo().name,
+                    duration=allocation.work_entry_type_id._format_hours(allocation.number_of_hours),
+                    target=allocation.employee_id.name,
+                )
+            else:
+                allocation.display_name = _("Allocation of %(work_entry_type)s: %(amount).2f %(unit)s to %(target)s",
+                    work_entry_type=allocation.work_entry_type_id.sudo().name,
+                    amount=allocation.number_of_days,
+                    unit=_('days'),
+                    target=allocation.employee_id.name,
+                )
 
     def add_follower(self, employee_id):
         employee = self.env['hr.employee'].browse(employee_id)
