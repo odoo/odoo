@@ -618,7 +618,7 @@ class TestWebPushNotification(SMSCommon):
         new_vapid_public_key = self.env['mail.push.device'].get_web_push_vapid_public_key()
         self.assertNotEqual(self.vapid_public_key, new_vapid_public_key)
         with self.assertRaises(InvalidVapidError):
-            self.env['mail.push.device'].register_devices(
+            self.env['mail.push.device']._register_devices(
                 endpoint='https://test.odoo.com/webpush/user1',
                 expiration_time=None,
                 keys=json.dumps({
