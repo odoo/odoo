@@ -1,4 +1,5 @@
-import { beforeEach, expect, runAllTimers, test } from "@odoo/hoot";
+import { animationFrame, beforeEach, expect, runAllTimers, test } from "@odoo/hoot";
+import { patch } from "@web/core/utils/patch";
 import { mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { CustomerDisplay } from "@point_of_sale/customer_display/customer_display";
 import { definePosModels } from "../data/generate_model_definitions";
@@ -98,4 +99,40 @@ test("a display announces itself when it opens", async () => {
     await mountWithCleanup(CustomerDisplay);
     await runAllTimers();
     expect.verifySteps(["announce:ADD"]);
+});
+
+test("terminal dispatches one payload at a time, merging the ones waiting", async () => {
+    const store = await setupPosEnv();
+    await runAllTimers();
+    expect.verifySteps(["announce:PING"]);
+    displayAnnounces(store, "ADD");
+    // The first request is slow.
+    const firstDone = Promise.withResolvers();
+    let lastPayload;
+    patch(store.customerDisplay.orm, {
+        async call(model, method, [, payloadStr]) {
+            if (method !== "update_customer_display") {
+                return super.call(...arguments);
+            }
+            lastPayload = JSON.parse(payloadStr);
+            const { step } = lastPayload;
+            expect.step(`start ${step}`);
+            if (step === 1) {
+                await firstDone.promise;
+            }
+            expect.step(`end ${step}`);
+        },
+    });
+
+    store.customerDisplay.send({ step: 1 });
+    await animationFrame();
+    expect.verifySteps(["start 1"]);
+
+    // Both wait for the first one, then leave as a single request.
+    store.customerDisplay.send({ step: 2, kept: "kept" });
+    const last = store.customerDisplay.send({ step: 3 });
+    firstDone.resolve();
+    await last;
+    expect.verifySteps(["end 1", "start 3", "end 3"]);
+    expect(lastPayload).toEqual({ step: 3, kept: "kept" });
 });

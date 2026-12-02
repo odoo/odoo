@@ -1,8 +1,12 @@
 import { expect, runAllTimers, waitFor } from "@odoo/hoot";
-import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { untrack } from "@odoo/owl";
+import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
 import { CustomerDisplay } from "@point_of_sale/customer_display/customer_display";
+import { CustomerDisplayPlugin } from "@point_of_sale/customer_display/customer_display_plugin";
 import { CustomerDisplayTerminalPlugin } from "@point_of_sale/app/plugins/customer_display_terminal_plugin";
-import { setupPosEnv } from "../utils";
+import { TipScreen } from "@point_of_sale/app/screens/tip_screen/tip_screen";
+import { getFilledOrder, setupPosEnv } from "../utils";
 
 export const CustomerDisplayAssertions = {
     async waitAndExpect(selector, count = 1) {
@@ -67,9 +71,10 @@ const mockCustomerDisplayConnection = (display) => {
     // Deliver the payload without relying on a real connection. The terminal and
     // the display hold two distinct BroadcastChannel objects, so a message posted
     // by one does reach the other within the same context.
-    patchWithCleanup(CustomerDisplayTerminalPlugin.prototype, {
+    patch(CustomerDisplayTerminalPlugin.prototype, {
         send(payload) {
-            display._onDataReceived(JSON.stringify(payload));
+            // Untracked: the display is another page, its state must not rerun terminal effects.
+            untrack(() => display._onDataReceived(JSON.stringify(payload)));
         },
         // Nothing announces itself over a mocked connection, so consider the
         // mounted display connected.
@@ -90,3 +95,81 @@ export const setupCustomerDisplay = async () => {
     await CustomerDisplayAssertions.checkWelcome();
     return [store, order, display.customerDisplay];
 };
+
+export const TIP_TERMINAL = ".o_pos_tip_screen";
+export const TIP_DISPLAY = ".o_customer_display_tip_screen";
+
+export async function setupTipScreen() {
+    const [store, , display] = await setupCustomerDisplay();
+    Object.assign(store.config, {
+        iface_tipproduct: true,
+        set_tip_after_payment: true,
+        tip_percentage_1: 10,
+        tip_percentage_2: 20,
+        tip_percentage_3: 30,
+    });
+    // Deliver the display's tip actions to the terminal, as the bus would.
+    patch(CustomerDisplayPlugin.prototype, {
+        async sendAction(type, data) {
+            store.customerDisplay._onAction({ type, data });
+        },
+    });
+
+    const order = await getFilledOrder(store);
+    store.setOrder(order);
+    order.addPaymentline(store.models["pos.payment.method"].get(2));
+    await store.validateOrder();
+    expect(store.router.currentScreen()).toBe("TipScreen");
+
+    patch(TipScreen.prototype, { async printTipReceipt() {} });
+    const screen = await mountWithCleanup(TipScreen, {
+        props: store.router.currentScreenParams(),
+    });
+    await waitFor(TIP_DISPLAY);
+    return { store, order, screen, display };
+}
+
+export const clickButton = (scope, buttonClass) =>
+    contains(`${scope} button.${buttonClass}`).click();
+
+export const clickPercentage = (scope, percentage) =>
+    contains(`${scope} .percentage-amounts button:contains(${percentage})`).click();
+
+export function expectTip(scope, { percentage = null, amount }) {
+    const selected = `${scope} .percentage-amounts button.border-primary`;
+    if (percentage) {
+        expect(selected).toHaveText(new RegExp(percentage));
+    } else {
+        expect(selected).toHaveCount(0);
+    }
+    if (amount !== undefined) {
+        expect(`${scope} input`).toHaveValue(amount);
+    }
+}
+
+export const typeOnDisplay = (amount) =>
+    contains(`${TIP_DISPLAY} input`).edit(amount, { confirm: false });
+
+export async function askLargeTip() {
+    await typeOnDisplay("1000");
+    await clickButton(TIP_DISPLAY, "settle");
+    await waitFor(".modal");
+}
+
+export function showTipScreenOnDisplay(display, orderUuid) {
+    display._onDataReceived(
+        JSON.stringify({
+            tipScreen: {
+                orderUuid,
+                overallAmount: "$ 10.00",
+                tipSubText: "",
+                percentageTips: [{ percentage: "10%", amount: "$ 1.00" }],
+                inputTipAmount: "",
+                selectedPercentage: null,
+                isSettling: false,
+                confirmation: null,
+                currencySymbol: "$",
+            },
+        })
+    );
+}

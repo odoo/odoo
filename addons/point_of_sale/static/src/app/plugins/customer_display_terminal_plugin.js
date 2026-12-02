@@ -30,9 +30,17 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         // changing `init`'s signature.
         this.context = {};
 
+        // Requests to the display, sent in sequence
+        this.dispatching = Promise.resolve();
+        this.pendingPayload = null;
+
+        // Actions taken by the customer on a display, by type, see `onAction`.
+        this.actionListeners = new Map();
+
         // Fallback communication channel used when the request fails (e.g. network loss).
         // NOTE: Works only between contexts within the same browser (tabs/windows sharing the same origin).
         this.channel = new BroadcastChannel("UPDATE_CUSTOMER_DISPLAY");
+        this.actionChannel = new BroadcastChannel("CUSTOMER_DISPLAY_ACTION");
     }
 
     /**
@@ -48,10 +56,10 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         this.watching = true;
 
         const { bus, accessToken, identifier } = this.context;
-        getOnNotified(bus, accessToken)(
-            `REGISTER_CUSTOMER_DISPLAY_DEVICE-${identifier}`,
-            (message) => this.trackDevice(message)
-        );
+        const onNotified = getOnNotified(bus, accessToken);
+        onNotified(`REGISTER_CUSTOMER_DISPLAY_DEVICE-${identifier}`, this.trackDevice.bind(this));
+        onNotified(`CUSTOMER_DISPLAY_ACTION-${identifier}`, this._onAction.bind(this));
+        this.actionChannel.onmessage = this._onAction.bind(this);
         // Displays opened before this terminal started have already announced
         // themselves; ask them to do it again.
         this.ping();
@@ -85,6 +93,34 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
     }
 
     /**
+     * Subscribes to the actions of a given type taken by the customer on a
+     * display. The listener validates the data: it comes from a public page.
+     *
+     * @param {string} type - e.g. `"tip"`
+     * @param {(data: Object) => void} callback
+     * @returns {() => void} unsubscribe
+     */
+    onAction(type, callback) {
+        if (!this.actionListeners.has(type)) {
+            this.actionListeners.set(type, new Set());
+        }
+        const listeners = this.actionListeners.get(type);
+        listeners.add(callback);
+        return () => listeners.delete(callback);
+    }
+
+    _onAction(message) {
+        const data = message?.data;
+        const isObject = data && typeof data === "object" && !Array.isArray(data);
+        if (typeof message?.type !== "string" || !isObject) {
+            return;
+        }
+        for (const listener of this.actionListeners.get(message.type) || []) {
+            listener(data);
+        }
+    }
+
+    /**
      * Hook to extend the payload sent to the customer display.
      *
      * Override this method to customize the data derived from the order before
@@ -99,12 +135,17 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
 
         const orderData = generator.generateReceiptData();
         const scale = this.context.scale;
+        const tipAmount =
+            order.is_tipped && order.tip_amount
+                ? order.formatAmountInCurrency(order.tip_amount, order.orderCurrency)
+                : "";
 
         return {
             ...orderData,
             qrData: getQrData?.() || null,
             displayScreenSaver: false,
             paymentAmountInCurrency: order.paymentAmountInCurrency,
+            tipAmount,
             amountSettlements: order.remainingDueAmount !== order.totalDue && {
                 label: order.remainingDueLabel,
                 amount: formatCurrency(Math.abs(order.remainingDueAmount), order.orderCurrency.id),
@@ -130,13 +171,29 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         this.send(order ? this._buildDisplayPayload(order) : { clearData: true });
     }
 
-    async send(payload) {
+    send(payload) {
         // Checked here rather than in `sendOrder` so that every dispatch is
         // covered, including the screen saver and the validation flags which
         // are sent through `send` directly.
         if (!this.hasConnectedDisplay) {
             return;
         }
+        // One request at a time, so an older payload never arrives after a newer one.
+        if (this.pendingPayload) {
+            // Merge into the waiting payload: fast changes (e.g. typing) make one request.
+            this.pendingPayload = payload.clearData
+                ? payload
+                : { ...this.pendingPayload, ...payload };
+        } else {
+            this.pendingPayload = payload;
+            this.dispatching = this.dispatching.then(this._dispatch.bind(this));
+        }
+        return this.dispatching;
+    }
+
+    async _dispatch() {
+        const payload = this.pendingPayload;
+        this.pendingPayload = null;
         const payloadStr = JSON.stringify(payload);
         try {
             await this.orm.call("pos.config", "update_customer_display", [
