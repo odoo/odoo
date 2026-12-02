@@ -15,11 +15,10 @@ previous broader logistics application is retained as historical, compatible cod
 | Working branch | `feature/mg-mms19-sp00-sp01` | Verified locally |
 | Existing custom code | Ten first-release logistics addons; existing valid maritime/shared identifiers retained | Verified on disk |
 | New maritime addons | Additive under `custom_addons/`; actual dependency closure is generated from the suite manifest | In Progress until final installer evidence |
-| Remote feature branch / PR | No remote mutation was needed for local development | Not Implemented in this assessment |
+| Remote feature branch / PR | Feature branch pushed; [draft PR1](https://github.com/yalnajjar2/odoo1/pull/1) targets19.0 | Verified for code review only; no merge/deployment |
 
 The branch was created from the supplied checkout while preserving its untracked
-custom work. This is not a claim that those changes were already committed to
-GitHub. No production branch or production database was modified.
+custom work. The final source was committed and pushed to the feature branch for draft review. No production branch or production database was modified.
 
 ## Runtime evidence
 
