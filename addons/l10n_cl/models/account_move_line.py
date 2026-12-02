@@ -116,7 +116,7 @@ class AccountMoveLine(models.Model):
             discount_amount_second = price_unit_second * self.quantity - price_subtotal_second
             values['second_currency'] = {
                 'price': second_currency.round(price_unit_second),
-                'currency_name': self.move_id._format_length(second_currency.name, 3),
+                'currency_name': second_currency.name[:3],
                 'conversion_rate': round(inverse_rate, 4),
                 'amount_discount': second_currency.round(discount_amount_second),
                 'total_amount': second_currency.round(price_subtotal_second),

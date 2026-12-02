@@ -185,6 +185,39 @@ class AccountMove(models.Model):
             return self.journal_id.type == 'purchase' and not self.l10n_latam_document_type_id._is_doc_type_vendor()
         return super()._is_manual_document_number()
 
+    def _l10n_cl_normalize_currency_name(self, currency_name):
+        currency_dict = {
+            'AED': 'DIRHAM',
+            'ARS': 'PESO',
+            'AUD': 'DOLAR AUST',
+            'BOB': 'BOLIVIANO',
+            'BRL': 'CRUZEIRO REAL',
+            'CAD': 'DOLAR CAN',
+            'CHF': 'FRANCO SZ',
+            'CLP': 'PESO CL',
+            'CNY': 'RENMINBI',
+            'COP': 'PESO COL',
+            'ECS': 'SUCRE',
+            'EUR': 'EURO',
+            'GBP': 'LIBRA EST',
+            'HKD': 'DOLAR HK',
+            'INR': 'RUPIA',
+            'JPY': 'YEN',
+            'MXN': 'PESO MEX',
+            'NOK': 'CORONA NOR',
+            'NZD': 'DOLAR NZ',
+            'PEN': 'NUEVO SOL',
+            'PYG': 'GUARANI',
+            'SEK': 'CORONA SC',
+            'SGD': 'DOLAR SIN',
+            'TWD': 'DOLAR TAI',
+            'USD': 'DOLAR USA',
+            'UYU': 'PESO URUG',
+            'VEF': 'BOLIVAR',
+            'ZAR': 'RAND',
+        }
+        return currency_dict.get(currency_name, 'OTRAS MONEDAS')
+
     def _l10n_cl_get_amounts(self):
         """
         This method is used to calculate the amount and taxes required in the Chilean localization electronic documents.
