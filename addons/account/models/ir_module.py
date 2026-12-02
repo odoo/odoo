@@ -77,7 +77,11 @@ class IrModuleModule(models.Model):
         if not was_installed and is_installed:
             if self.name != 'account':
                 for demo in [False, True] if self.demo else [False]:
-                    for company in self.env['res.company'].search([('chart_template', '!=', False)], order="parent_path"):
+                    domain = [('chart_template', '!=', False)]
+                    if demo:
+                        # the shared test data companies must not receive demo data
+                        domain.append(('id', 'not in', self._get_test_data_companies().ids))
+                    for company in self.env['res.company'].search(domain, order="parent_path"):
                         ChartTemplate = self.env['account.chart.template'].with_company(company)
                         module_template_data = ChartTemplate._get_chart_template_data(company.chart_template, demo, self.name)
                         module_template_data.pop('template_data', None)
@@ -102,6 +106,14 @@ class IrModuleModule(models.Model):
                     )
                 self.env.registry._auto_install_template = try_loading
         return res
+
+    def _get_test_data_companies(self):
+        test_company_ids = self.env['ir.model.data'].search([
+            ('module', '=', 'base'),
+            ('model', '=', 'res.company'),
+            ('name', '=like', 'test_company%'),
+        ]).mapped('res_id')
+        return self.env['res.company'].browse(test_company_ids)
 
     def _load_module_terms(self, modules, langs, overwrite=False):
         super()._load_module_terms(modules, langs, overwrite=overwrite)
