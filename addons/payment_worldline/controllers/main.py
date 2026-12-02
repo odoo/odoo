@@ -75,7 +75,7 @@ class WorldlineController(http.Controller):
             webhook_secret = tx_sudo.provider_id.worldline_webhook_secret
             expected_signature = b64encode(
                 hmac.new(webhook_secret.encode(), request_data, hashlib.sha256).digest()
-            )
+            ).decode()
             payment_utils.verify_signature(received_signature, expected_signature)
             tx_sudo._record(data)
         return request.make_json_response("")  # Acknowledge the notification.
