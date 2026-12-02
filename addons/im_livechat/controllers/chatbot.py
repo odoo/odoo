@@ -52,7 +52,7 @@ class LivechatChatbotScriptController(http.Controller):
             domain = [
                 ("author_id", "!=", chatbot.operator_partner_id.id),
                 ("model", "=", "discuss.channel"),
-                ("res_id", "=", channel_id),
+                ("res_id", "=", discuss_channel.id),
             ]
             # sudo: mail.message - accessing last message to process answer is allowed
             user_answer = self.env["mail.message"].sudo().search(domain, order="id desc", limit=1)
@@ -129,7 +129,7 @@ class LivechatChatbotScriptController(http.Controller):
         domain = [
             ("author_id", "!=", chatbot.operator_partner_id.id),
             ("model", "=", "discuss.channel"),
-            ("res_id", "=", channel_id),
+            ("res_id", "=", discuss_channel.id),
         ]
         # sudo: mail.message - accessing last message to validate phone or email is allowed
         last_user_message = self.env["mail.message"].sudo().search(domain, order="id desc", limit=1)
