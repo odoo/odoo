@@ -813,12 +813,16 @@ class Connection:
             raise ValueError(e)
         _logger.debug('create cursor to %r', self.dsn)
         cnx = self.__pool.borrow(self.__dsn)
-        cnx.set_session(
-            isolation_level=ISOLATION_LEVEL_REPEATABLE_READ,
-            readonly=readonly,
-            autocommit=False,
-        )
-        return Cursor(cnx, self.__dbname)
+        try:
+            cnx.set_session(
+                isolation_level=ISOLATION_LEVEL_REPEATABLE_READ,
+                readonly=readonly,
+                autocommit=False,
+            )
+            return Cursor(cnx, self.__dbname)
+        except BaseException:
+            cnx.give_back(keep_in_pool=False)
+            raise
 
     def __bool__(self):
         raise NotImplementedError()
