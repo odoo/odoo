@@ -1,8 +1,8 @@
-import { expect, test } from "@odoo/hoot";
+import { expect, mockTouch, test } from "@odoo/hoot";
 import { setupPosEnv, dialogActions } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
-import { click } from "@odoo/hoot-dom";
+import { click, waitFor } from "@odoo/hoot-dom";
 import {
     InternalNoteButton,
     NoteButton,
@@ -73,4 +73,24 @@ test("customer note on a partially sent line", async () => {
         [1, "", ""],
         [1, "No ice", ""],
     ]);
+});
+
+async function openNotePopup() {
+    const store = await setupPosEnv();
+    store.addNewOrder();
+    const noteButton = await mountWithCleanup(InternalNoteButton, { props: { label: "Note" } });
+    noteButton.onClick();
+    await waitFor(".modal textarea");
+}
+
+test("note popup focuses its input on non-touch devices", async () => {
+    mockTouch(false);
+    await openNotePopup();
+    expect(".modal textarea").toBeFocused();
+});
+
+test("note popup does not focus its input on touch devices", async () => {
+    mockTouch(true);
+    await openNotePopup();
+    expect(".modal textarea").not.toBeFocused();
 });
