@@ -90,8 +90,9 @@ class UtmMixin(models.AbstractModel):
         Model = self.env[model_name]
 
         cleaned_name = name.strip()
-        if cleaned_name:
-            record = Model.with_context(active_test=False).search([('name', '=ilike', cleaned_name)], limit=1)
+        if not cleaned_name:
+            return Model
+        record = Model.with_context(active_test=False).search([('name', '=ilike', cleaned_name)], limit=1)
 
         if not record:
             # No record found, create a new one
