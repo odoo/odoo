@@ -55,7 +55,7 @@ class ResCompany(models.Model):
     l10n_es_tbai_certificate_ids = fields.One2many(
         comodel_name='certificate.certificate',
         inverse_name='company_id',
-        domain=[('scope', '=', 'tbai')],
+        domain=[('scope', 'in', ('tbai', 'general'))],
     )
 
     # === TBAI config ===
@@ -113,11 +113,10 @@ class ResCompany(models.Model):
     def _compute_l10n_es_tbai_certificate(self):
         for company in self:
             if company.country_code == 'ES':
-                company.l10n_es_tbai_certificate_id = self.env['certificate.certificate'].search(
-                    [('company_id', '=', company.id), ('is_valid', '=', True), ('scope', '=', 'tbai')],
-                    order='date_end desc',
-                    limit=1,
-                )
+                # A general certificate is only used when there is no TBAI-specific one, even an expired one
+                certificates = company.l10n_es_tbai_certificate_ids
+                tbai_certificates = certificates.filtered(lambda certificate: certificate.scope == 'tbai')
+                company.l10n_es_tbai_certificate_id = (tbai_certificates or certificates).filtered('is_valid')[:1]
             else:
                 company.l10n_es_tbai_certificate_id = False
 
