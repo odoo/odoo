@@ -21,6 +21,9 @@ from odoo.tools.intervals import Intervals
 
 _logger = logging.getLogger(__name__)
 
+# How long after a check-in/out made offline in the systray it may still be recorded, see `check_in_out_offline`
+OFFLINE_CHECK_IN_OUT_MAX_DELAY = timedelta(hours=3)
+
 
 def get_google_maps_url(latitude, longitude):
     return "https://maps.google.com?q=%s,%s" % (latitude, longitude)
@@ -745,6 +748,49 @@ class HrAttendance(models.Model):
         :rtype: str
         """
         return self.get_base_url() + "/hr_attendance/" + self.env.company.attendance_kiosk_key
+
+    @api.model
+    def check_in_out_offline(self, action, action_date):
+        """Record a check-in or check-out made in the systray while the server was unreachable.
+
+        The systray schedules this call when the connection is lost and the browser replays it
+        once the connection is back (see ``OfflinePlugin.scheduleORM``). It sends the action and
+        the time it was made, so that a call replayed late, twice or out of order is resolved
+        here, silently: the action is ignored when it was already done (the employee is already
+        checked in/out), when it is older than the last attendance of the employee, or when it is
+        older than ``OFFLINE_CHECK_IN_OUT_MAX_DELAY``. A time in the future (the clock of the
+        device is ahead) is recorded as now.
+
+        :param str action: ``'check_in'`` or ``'check_out'``
+        :param str action_date: when the action was made, a UTC datetime (``'%Y-%m-%d %H:%M:%S'``)
+        :return: whether the check-in/out was recorded
+        :rtype: bool
+        """
+        if action not in ('check_in', 'check_out'):
+            raise ValidationError(self.env._("Unknown attendance action: %s", action))
+        # sudo: the employee of the user, checked in/out as from the systray route
+        employee = self.env.user.employee_id.sudo()
+        if not employee:
+            return False
+        now = fields.Datetime.now()
+        action_date = min(fields.Datetime.to_datetime(action_date), now)
+        if now - action_date > OFFLINE_CHECK_IN_OUT_MAX_DELAY:
+            _logger.info("Offline %s of employee %s at %s ignored: too old", action, employee.id, action_date)
+            return False
+        checking_in = action == 'check_in'
+        if (employee.attendance_state == 'checked_in') == checking_in:
+            return False  # already done, e.g. the same call replayed
+        last_attendance = employee.last_attendance_id
+        if last_attendance and action_date < (last_attendance.check_out if checking_in else last_attendance.check_in):
+            _logger.info("Offline %s of employee %s at %s ignored: before their last attendance", action, employee.id, action_date)
+            return False
+        try:
+            with self.env.cr.savepoint():
+                employee._attendance_action_change({'mode': 'systray'}, action_date=action_date)
+        except exceptions.UserError as error:  # a ValidationError too
+            _logger.info("Offline %s of employee %s at %s ignored: %s", action, employee.id, action_date, error)
+            return False
+        return True
 
     @api.model
     def has_demo_data(self):

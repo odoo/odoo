@@ -330,8 +330,8 @@ class HrEmployee(models.Model):
         planned = min(candidates, key=lambda planned: abs(planned - moment))
         return planned.astimezone(datetime.UTC).replace(tzinfo=None)
 
-    def _attendance_action_change(self, geo_information=None, check_in_image_data=None):
-        """Check the employee in or out, now.
+    def _attendance_action_change(self, geo_information=None, check_in_image_data=None, action_date=None):
+        """Check the employee in or out, now or at ``action_date``.
 
         If the employee is not checked in, create an attendance; otherwise set ``check_out`` on
         the open attendance, unless the company uses ``single_check_in`` and the employee's
@@ -342,13 +342,16 @@ class HrEmployee(models.Model):
             'location': ..., 'ip_address': ..., 'browser': ...}``
         :param dict check_in_image_data: ``{'image': bytes, 'type': str}``, stored in
             ``in_image`` and posted on the attendance at check-in
+        :param datetime action_date: when the employee checked in or out (UTC), now by default,
+            e.g. the time of a check-in/out recorded offline, see
+            :meth:`hr.attendance.check_in_out_offline`
         :return: ``False``, or a notification ``{'type': 'warning', 'message': str}`` when the
             company requires a check-in picture and none was given
         :raise UserError: if no open attendance is found to check out, or on a check-out from
             the systray (context ``is_from_systray_check_in_out``) with ``single_check_in``
         """
         self.ensure_one()
-        action_date = fields.Datetime.now()
+        action_date = action_date or fields.Datetime.now()
         notification = False
 
         if self.attendance_state != 'checked_in':
