@@ -1441,7 +1441,7 @@ test("search a property: definition record id in the context", async () => {
                 <field name="properties"/>
             </search>
         `,
-        context: { active_id: 2 },
+        context: { active_id: 2, active_model: "partner" },
     });
 
     await contains(".o_cp_searchview").click();
@@ -1449,6 +1449,44 @@ test("search a property: definition record id in the context", async () => {
     await contains(".o_expand").click();
     expect.verifySteps(["web_search_read"]);
     expect(`.o_searchview_autocomplete .o-dropdown-item`).toHaveCount(3);
+    expect(queryAll`.o_searchview_autocomplete .o-dropdown-item`[1]).toHaveText(
+        "My Text (Bar 2) for: a"
+    );
+});
+
+test("search a property: active record is not the definition record", async () => {
+    onRpc("web_search_read", ({ kwargs }) => {
+        if (kwargs.specification.display_name && kwargs.specification.child_properties) {
+            expect.step("web_search_read");
+            expect(kwargs.domain).toEqual([["child_properties", "!=", false]]);
+            return {
+                records: [
+                    {
+                        id: 2,
+                        display_name: "Bar 2",
+                        child_properties: [{ type: "char", string: "My Text", name: "my_text" }],
+                    },
+                ],
+            };
+        }
+    });
+
+    await mountWithSearch(SearchBar, {
+        resModel: "partner",
+        searchMenuTypes: [],
+        searchViewId: false,
+        searchViewArch: `
+            <search>
+                <field name="properties"/>
+            </search>
+        `,
+        context: { active_id: 42, active_model: "other.model" },
+    });
+
+    await contains(".o_cp_searchview").click();
+    await editSearch("a");
+    await contains(".o_expand").click();
+    expect.verifySteps(["web_search_read"]);
     expect(queryAll`.o_searchview_autocomplete .o-dropdown-item`[1]).toHaveText(
         "My Text (Bar 2) for: a"
     );
