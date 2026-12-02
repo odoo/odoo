@@ -40,3 +40,5 @@ Four actual Chromium language/viewport scenarios passed; screenshots and a
 structured report are in `docs/evidence/`. Backup/restore and committed-fixture
 preservation passed within their explicitly stated local scopes. No Enterprise
 build or Odoo.sh release was executed.
+
+Code review: [draft PR1](https://github.com/yalnajjar2/odoo1/pull/1), feature branch to19.0. Remote workflow status is independent of the completed local evidence; no production merge or deployment has been performed.

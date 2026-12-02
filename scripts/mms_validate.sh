@@ -14,6 +14,7 @@ mms_modules='mg_maritime_suite,mg_maritime_core,mg_maritime_governance,mg_mariti
 mkdir -p "$mms_root/.runtime"
 python3 "$mms_root/scripts/mms_assess.py"
 python3 "$mms_root/scripts/check_addons.py" --report "$mms_root/.runtime/mms-static.json" --graph "$mms_root/.runtime/mms-all-dependencies.mmd"
+"$mms_root/.venv/bin/python" "$mms_root/scripts/mms_traceability.py" --runtime-po
 bash "$mms_root/scripts/runtime_odoo.sh" -i mg_maritime_suite --without-demo=True \
   --test-enable --test-tags "$mms_tags" --stop-after-init --no-http \
   --http-port="$mms_port" --logfile="$mms_root/.runtime/mms-install.log"
