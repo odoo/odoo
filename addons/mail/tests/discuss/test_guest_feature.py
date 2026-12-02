@@ -2,6 +2,7 @@
 
 import json
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 from odoo.addons.bus.tests.common import WebsocketCase
 from odoo.addons.mail.tests.common import MailCommon
 
@@ -33,6 +34,25 @@ class TestGuestFeature(WebsocketCase, MailCommon):
             },
         )
         self.assertEqual(guest_member.seen_message_id, channel.message_ids[0])
+
+    @mute_logger("odoo.osv.expression")
+    def test_load_attachments_as_guest(self):
+        guest = self.env["mail.guest"].create({"name": "Guest"})
+        channel = self.env["discuss.channel"].channel_create(group_id=None, name="General")
+        channel.add_members(guest_ids=[guest.id])
+        group = self.env["discuss.channel"].create({"name": "Group", "channel_type": "group"})
+        attachments = self.env["ir.attachment"].create(
+            [
+                {"name": "a.txt", "res_id": channel.id, "res_model": "discuss.channel"},
+                {"name": "b.txt", "res_id": group.id, "res_model": "discuss.channel"},
+            ],
+        )
+        result = self.make_jsonrpc_request(
+            "/discuss/channel/attachments",
+            {"channel_id": (channel + group).ids},
+            headers={"Cookie": f"{guest._cookie_name}={guest._format_auth_cookie()};"},
+        )
+        self.assertEqual([attachment["id"] for attachment in result], attachments[0].ids)
 
     def test_subscribe_to_guest_channel(self):
         self._reset_bus()
