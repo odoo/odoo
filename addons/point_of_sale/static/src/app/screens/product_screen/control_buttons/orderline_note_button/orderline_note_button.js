@@ -3,6 +3,7 @@ import { Component, useProps, t } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { TextInputPopup } from "@point_of_sale/app/components/popups/text_input_popup/text_input_popup";
 import { useService } from "@web/core/utils/hooks";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 
 export class NoteButton extends Component {
@@ -74,6 +75,8 @@ export class NoteButton extends Component {
             buttons,
             rows: 4,
             startingValue: selectedNote,
+            // avoid opening the virtual keyboard on tablets, it hides the note buttons
+            autofocus: !hasTouch(),
         });
     }
 
