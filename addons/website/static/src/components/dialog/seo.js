@@ -11,6 +11,7 @@ import { CheckBox } from "@web/core/checkbox/checkbox";
 import { MediaDialog } from "@html_editor/main/media/media_dialog/media_dialog";
 import { getMimetype } from "@html_editor/utils/image";
 import { WebsiteDialog } from "./dialog";
+import { PageDependencies } from "./page_properties";
 import {
     Component,
     markup,
@@ -36,6 +37,9 @@ export const seoContext = proxy({
     keywords: [],
     title: "",
     seoName: "",
+    pageUrl: "",
+    redirectOldUrl: false,
+    redirectType: "301",
     metaImage: "",
     defaultTitle: "",
     hasNoImageWarning: true,
@@ -224,6 +228,23 @@ function getHeadingIssues(contentEl) {
         previousLevel = level;
     }
     return issues;
+}
+
+/**
+ * Replace the page URL at the end of the path of the given URL, keeping its
+ * language prefix (e.g. "/fr/contact" becomes "/fr/new-contact").
+ *
+ * @param {string} url
+ * @param {string} oldPageUrl
+ * @param {string} newPageUrl
+ * @returns {string}
+ */
+function replacePageUrl(url, oldPageUrl, newPageUrl) {
+    const urlObj = new URL(url);
+    if (urlObj.pathname.endsWith(oldPageUrl)) {
+        urlObj.pathname = urlObj.pathname.slice(0, -oldPageUrl.length) + newPageUrl;
+    }
+    return urlObj.href;
 }
 
 /**
@@ -640,15 +661,19 @@ export class TitleDescription extends Component {
         canEditSeo: t.boolean(),
         canEditDescription: t.boolean(),
         canEditUrl: t.boolean(),
+        canEditPageUrl: t.boolean(),
         canEditTitle: t.boolean(),
         seoNameHelp: t.string(),
         seoNameDefault: t.string().optional(),
+        pageId: t.number().optional(),
+        pageUrl: t.string().optional(),
         isIndexed: t.boolean(),
         defaultTitle: t.string(),
         previewDescription: t.string(),
         url: t.string(),
     });
     static components = {
+        PageDependencies,
         SEOPreview,
     };
     autofocusRef = signal.ref();
@@ -662,6 +687,7 @@ export class TitleDescription extends Component {
             language: this.getLanguage(),
         });
         this.previousSeoName = this.seoContext.seoName;
+        this.origin = new URL(this.props.url).origin;
 
         this.maxRecommendedDescriptionSize = 160;
         this.minRecommendedDescriptionSize = 50;
@@ -708,6 +734,9 @@ export class TitleDescription extends Component {
     }
 
     get url() {
+        if (this.props.canEditPageUrl) {
+            return replacePageUrl(this.props.url, this.props.pageUrl, this.seoContext.pageUrl);
+        }
         if (this.seoContext.seoName) {
             return this.props.url.replace(this.seoNameUrl, this.seoContext.seoName);
         }
@@ -744,6 +773,11 @@ export class TitleDescription extends Component {
         return pyToJsLocale(
             this.website.pageDocument.documentElement.getAttribute("lang") || "en-US"
         );
+    }
+
+    isPageUrlChanged() {
+        const pageUrl = this.seoContext.pageUrl.trim();
+        return !!pageUrl && pageUrl !== this.props.pageUrl;
     }
 
     //--------------------------------------------------------------------------
@@ -1055,6 +1089,8 @@ export class OptimizeSEODialog extends Component {
         this.contentClass = "oe_seo_configuration";
         seoContext.hasNoImageWarning = true;
         seoContext.checkedLinks = false;
+        seoContext.redirectOldUrl = false;
+        seoContext.redirectType = "301";
 
         onWillStart(async () => {
             // Wait for the preview iframe because this dialog reads directly
@@ -1092,6 +1128,10 @@ export class OptimizeSEODialog extends Component {
             if (this.canEditUrl) {
                 this.seoNameDefault = this.data.seo_name_default;
             }
+            // The URL of a page is fully customizable, like in its properties.
+            this.canEditPageUrl =
+                this.canEditSeo && this.object.model === "website.page" && this.website.isDesigner;
+            seoContext.pageUrl = this.data.url || "";
 
             const storedDescription = this.canEditDescription
                 ? this.data.website_meta_description
@@ -1277,11 +1317,49 @@ export class OptimizeSEODialog extends Component {
 
         await Promise.all(rpcCalls);
 
-        this.website.goToWebsite({
-            path: this.url.replace(
-                this.previousSeoName || this.seoNameDefault,
-                seoContext.seoName || this.seoNameDefault
-            ),
+        let path = this.url.replace(
+            this.previousSeoName || this.seoNameDefault,
+            seoContext.seoName || this.seoNameDefault
+        );
+        const pageUrl = seoContext.pageUrl.trim();
+        if (this.canEditPageUrl && pageUrl && pageUrl !== this.data.url) {
+            const newPageUrl = await this.updatePageUrl(pageUrl, {
+                lang: currentLang,
+                website_id: this.website.currentWebsite.id,
+            });
+            path = replacePageUrl(this.url, this.data.url, newPageUrl);
+        }
+        this.website.goToWebsite({ path });
+    }
+
+    /**
+     * Update the URL of the page through its properties, which also create the
+     * redirection from the old URL if requested.
+     *
+     * @param {string} pageUrl
+     * @param {Object} context
+     * @returns {Promise<string>} the new URL of the page, as normalized by the
+     *     server
+     */
+    async updatePageUrl(pageUrl, context) {
+        const [propertiesId] = await this.orm.create(
+            "website.page.properties",
+            [{ target_model_id: this.object.id, website_id: this.website.currentWebsite.id }],
+            { context }
+        );
+        await this.orm.write(
+            "website.page.properties",
+            [propertiesId],
+            {
+                url: pageUrl,
+                redirect_old_url: seoContext.redirectOldUrl,
+                redirect_type: seoContext.redirectType,
+            },
+            { context }
+        );
+        const [{ url }] = await this.orm.read("website.page", [this.object.id], ["url"], {
+            context,
         });
+        return url;
     }
 }

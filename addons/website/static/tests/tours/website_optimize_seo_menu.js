@@ -50,6 +50,24 @@ registerWebsitePreviewTour("website.test_website_seo_content_checks", {}, () => 
         trigger: ".oe_seo_configuration .o_seo_headings_issues:not(:contains('H1'))",
     },
     {
+        content: "The redirection is only proposed once the URL changes",
+        trigger: ".oe_seo_configuration:not(:has(#website_redirect_old_url))",
+    },
+    {
+        content: "Change the URL of the page",
+        trigger: ".oe_seo_configuration #website_page_url",
+        run: "edit /optimize_seo_test_page-new",
+    },
+    {
+        content: "Redirect the old URL",
+        trigger: ".oe_seo_configuration #website_redirect_old_url",
+        run: "click",
+    },
+    {
+        content: "The redirection is permanent by default",
+        trigger: ".oe_seo_configuration select:value(301)",
+    },
+    {
         content: "check that the image from s_banner has been loaded in the modal",
         trigger:
             ".oe_seo_configuration .o_seo_images_check img[src='/web/image/website.s_banner_default_image']",
