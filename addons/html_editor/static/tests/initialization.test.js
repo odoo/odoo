@@ -201,6 +201,16 @@ describe("link normalization", () => {
                 '<p><a href="#"><font style="color: rgb(255, 0, 0);">test</font></a></p><p><a href="#"><font style="color: rgb(0, 143, 140);">test</font></a></p>',
         });
     });
+
+    test("should not add a font in an empty link with an inline color", async () => {
+        await testEditor({
+            contentBefore:
+                '<p>a<a t-attf-href="{{ object.url }}" t-out="object.ref" style="color: #008f8c"></a>b</p>',
+            contentAfter:
+                '<p>a<a t-attf-href="{{ object.url }}" t-out="object.ref" style="color: #008f8c"></a>b</p>',
+            config: { includePlugins: [QWebPlugin] },
+        });
+    });
 });
 
 describe("color normalization", () => {
