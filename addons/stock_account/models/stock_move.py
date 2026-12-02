@@ -470,7 +470,7 @@ class StockMove(models.Model):
 
     def _get_manual_value(self, quantity, at_date=None):
         valuation_data = dict(VALUATION_DICT)
-        domain = Domain([('move_id', '=', self.id)])
+        domain = Domain([('move_id', 'in', self._origin.ids)])
         if at_date:
             domain &= Domain([('date', '<=', at_date)])
         manual_value = self.env['product.value'].sudo().search(domain, order="date desc, id desc", limit=1)
