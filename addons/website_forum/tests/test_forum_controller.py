@@ -29,6 +29,11 @@ class TestForumController(TestForumCommon, HttpCase):
         """ Get user other forums limited to the forums of the test (self.forums). """
         return self.forums & self.controller._prepare_user_values(forum=forum).get('my_other_forums')
 
+    def add_french_localization_to_forum(self):
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.base_website.language_ids = self.env.ref('base.lang_en') + lang_fr
+        self.forum.with_context(lang='fr_FR').name = 'Super forum'
+
     def forum_post(self, user, forum):
         return self.env['forum.post'].with_user(user).create({
             'content': 'A post ...',
@@ -114,3 +119,35 @@ class TestForumController(TestForumCommon, HttpCase):
         message = forum_answer.message_ids.filtered(lambda message: message.message_type == 'comment')
         self.assertEqual(message.author_id, self.user_portal.partner_id)
         self.assertEqual(message.notification_ids.res_partner_id, self.user_employee.partner_id | self.user_employee_2.partner_id)
+
+    def test_answer_url_redirects_to_localized_question(self):
+        """ Answers have no page of their own: their URL is the question's one,
+        with an anchor on the answer. Former answer URLs (using the answer's own
+        slug) must redirect there in a single hop, keeping the visitor's
+        language."""
+        self.add_french_localization_to_forum()
+
+        slug = self.env['ir.http']._slug
+        forum_slug = slug(self.forum)
+        forum_slug_fr = slug(self.forum.with_context(lang='fr_FR'))
+
+        self.assertNotEqual(forum_slug, forum_slug_fr)
+        self.assertEqual(
+            self.answer.website_url,
+            f'/forum/{forum_slug}/{slug(self.post)}#answer-{self.answer.id}',
+        )
+
+        for old_url, expected_location in [
+            (
+                f'/forum/{forum_slug}/{slug(self.answer)}',
+                f'/forum/{forum_slug}/{slug(self.post)}#answer-{self.answer.id}',
+            ),
+            (
+                f'/fr/forum/{forum_slug_fr}/{slug(self.answer)}',
+                f'/fr/forum/{forum_slug_fr}/{slug(self.post)}#answer-{self.answer.id}',
+            ),
+        ]:
+            with self.subTest(old_url=old_url):
+                res = self.url_open(old_url, allow_redirects=False)
+                self.assertEqual(res.status_code, 301)
+                self.assertURLEqual(res.headers['Location'], expected_location)
