@@ -3562,7 +3562,7 @@ class BaseModel(metaclass=MetaModel):
         the current user is allowed to perform ``operation``.  The domain comes
         from the permissions and restrictions that apply to the current user.
         """
-        from odoo.addons.base.models.ir_access import IN_SELECTION  # noqa: PLC0415
+        from odoo.addons.base.models.ir_access import CRUD_LETTER, IN_SELECTION  # noqa: PLC0415
 
         assert operation in IN_SELECTION, (
             f"Invalid access operation {operation!r} "
@@ -3583,12 +3583,17 @@ class BaseModel(metaclass=MetaModel):
                 restrictions.append(Domain(parent_field_name, 'any', domain))
 
         IrAccess = self.env['ir.access']
+        scope = self.env.access_scope
         # include False in user groups to catch global rules
         group_ids = {*self.env.user._get_group_ids(), False}
         # some domains have been pre-evaluated, evaluate only if needed
         eval_context = None
         for access in IrAccess._get_all_access().get(self._name, ()):
-            if access.operation in operations and access.group_id in group_ids:
+            if (
+                access.operation in operations
+                and access.group_id in group_ids
+                and access.id not in scope.bypass
+            ):
                 domain = access.domain
                 if not isinstance(domain, Domain):
                     if eval_context is None:
@@ -3598,6 +3603,13 @@ class BaseModel(metaclass=MetaModel):
                     permissions.append(domain)
                 else:
                     restrictions.append(domain)
+
+        # restrictions of the environment come on top of the ones of the user
+        restrictions.extend(
+            domain
+            for model_name, crud, domain in scope.restrictions
+            if model_name == self._name and CRUD_LETTER[operation] in crud
+        )
 
         return Domain.OR(permissions) & Domain.AND(restrictions)
 
@@ -5627,6 +5639,82 @@ class BaseModel(metaclass=MetaModel):
         if not user:
             return self
         return self.with_env(self.env(user=user, su=False))
+
+    @api.private
+    def with_group(self, *groups: str | int | BaseModel) -> Self:
+        """ Return a new version of this recordset where the user temporarily
+        has the given groups, and the groups they imply, on top of their own.
+
+        :param groups: external ids, ids or records of ``res.groups``
+
+        This only changes the access rights of the environment, not the user,
+        and only while the environment is used: an environment created from
+        scratch (``Environment(cr, uid, ...)``, ``registry.cursor()``) has no
+        adjustments, so this is not a sandbox for untrusted code by itself.
+        Adjustments are kept by ``sudo()`` and by :meth:`with_user` on the same
+        user, reset by :meth:`with_user` on another user, and made on top of
+        each other: the last one wins, e.g. ``with_group(g).without_group(g)``
+        has no ``g``.
+
+        Rules and code deciding what the request may do must read
+        ``user._get_effective_groups()`` (or ``has_group()``), not
+        ``user.all_group_ids``, which is the real membership of the user.
+        """
+        scope = self.env.access_scope
+        group_ids = self.env['res.groups']._get_access_group_ids(groups, implied=True)
+        return self.with_env(self.env(access_scope=scope._replace(
+            add_groups=scope.add_groups | group_ids,
+            drop_groups=scope.drop_groups - group_ids,
+        )))
+
+    @api.private
+    def without_group(self, *groups: str | int | BaseModel) -> Self:
+        """ Return a new version of this recordset where the user temporarily
+        lacks the given groups, and the groups that imply them: a user cannot
+        have a group without the groups it implies.
+
+        :param groups: external ids, ids or records of ``res.groups``
+
+        See :meth:`with_group`.
+        """
+        scope = self.env.access_scope
+        group_ids = self.env['res.groups']._get_access_group_ids(groups, implied=False)
+        return self.with_env(self.env(access_scope=scope._replace(
+            add_groups=scope.add_groups - group_ids,
+            drop_groups=scope.drop_groups | group_ids,
+        )))
+
+    @api.private
+    def bypass(self, *accesses: str | int | BaseModel) -> Self:
+        """ Return a new version of this recordset where the given restrictions
+        (``ir.access`` records without group) are temporarily ignored.
+
+        :param accesses: external ids, ids or records of ``ir.access``
+        :raise ValueError: if an access is a permission: to remove a permission,
+            use :meth:`without_group`
+        """
+        scope = self.env.access_scope
+        access_ids = self.env['ir.access']._get_restriction_ids(accesses)
+        return self.with_env(self.env(access_scope=scope._replace(
+            bypass=scope.bypass | access_ids,
+        )))
+
+    @api.private
+    def with_restriction(self, restrictions: Iterable[tuple[str, str, DomainType]]) -> Self:
+        """ Return a new version of this recordset where the access rights of
+        the user are temporarily limited by the given restrictions, in addition
+        to the existing ones.
+
+        :param restrictions: triples ``(model_name, operations, domain)``, where
+            ``operations`` is a subset of ``'crud'`` (create, read, update,
+            delete), and ``domain`` the domain the records must satisfy to
+            perform those operations.  The domain cannot be a string.
+        """
+        scope = self.env.access_scope
+        new_restrictions = self.env['ir.access']._normalize_restrictions(restrictions)
+        return self.with_env(self.env(access_scope=scope._replace(
+            restrictions=scope.restrictions + tuple(r for r in new_restrictions if r not in scope.restrictions),
+        )))
 
     @api.private
     def with_company(self, company: BaseModel | IdType) -> Self:

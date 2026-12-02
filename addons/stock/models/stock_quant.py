@@ -1376,7 +1376,7 @@ class StockQuant(models.Model):
 
     @api.model
     def _is_inventory_user(self):
-        return bool(self.env.user.all_group_ids & self._get_inventory_user_groups())
+        return bool(self.env.user._get_effective_groups() & self._get_inventory_user_groups())
 
     @api.model
     def _get_inventory_fields_create(self):

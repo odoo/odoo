@@ -595,6 +595,30 @@ class ResGroups(models.Model):
         return SetDefinitions(data)
 
     @api.model
+    def _get_access_group_ids(self, groups, *, implied: bool) -> frozenset:
+        """ Return the ids of the given groups, with the groups they imply
+        (``implied=True``) or the groups that imply them (``implied=False``).
+
+        :param groups: iterable of external ids, ids or ``res.groups`` records
+        """
+        definitions = self._get_group_definitions()
+        group_ids = set()
+        for group in groups:
+            if isinstance(group, str):
+                group_id = definitions.get_id(group)
+                if not group_id:
+                    raise ValueError(f"Unknown group {group!r}")
+                group_ids.add(group_id)
+            elif isinstance(group, models.BaseModel):
+                if group._name != 'res.groups':
+                    raise TypeError(f"Expected groups, got {group}")
+                group_ids.update(group._ids)
+            else:
+                group_ids.add(int(group))
+        get_ids = definitions.get_superset_ids if implied else definitions.get_subset_ids
+        return frozenset(group_ids.union(get_ids(group_ids)))
+
+    @api.model
     def _is_feature_enabled(self, group_reference):
         return self.env['res.users'].sudo().browse(api.SUPERUSER_ID)._has_group(group_reference)
 

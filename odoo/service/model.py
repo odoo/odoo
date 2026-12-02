@@ -11,6 +11,7 @@ from odoo.exceptions import (
 )
 from odoo.models import BaseModel, get_public_method
 from odoo.modules.registry import Registry
+from odoo.orm.environments import NO_ACCESS_SCOPE
 from odoo.tools import lazy
 from odoo.tools.api_key import is_readonly_api_key
 
@@ -89,14 +90,16 @@ def dispatch(method, params):
     else:
         raise NameError(f"Method not available {method}")  # noqa: TRY301
     with Registry(db).cursor(readonly=is_readonly_api_key(passwd)) as cr:
-        api.Environment(cr, api.SUPERUSER_ID, {})['res.users']._check_uid_passwd(uid, passwd)
-        return execute_cr(cr, uid, model, method_, args, kw)
+        env = api.Environment(cr, api.SUPERUSER_ID, {})
+        apikey_id = env['res.users']._check_uid_passwd(uid, passwd)
+        access_scope = env['res.users.apikeys']._get_access_scope(apikey_id)
+        return execute_cr(cr, uid, model, method_, args, kw, access_scope)
 
 
-def execute_cr(cr, uid, obj, method, args, kw):
+def execute_cr(cr, uid, obj, method, args, kw, access_scope=None):
     from odoo.http.retrying import retrying  # noqa: PLC0415
 
-    env = api.Environment(cr, uid, {})
+    env = api.Environment(cr, uid, {}, access_scope=access_scope or NO_ACCESS_SCOPE)
     env.transaction.default_env = env  # ensure this is the default env for the call
     recs = env.get(obj)
     if recs is None:

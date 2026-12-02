@@ -184,7 +184,7 @@ class ForumForum(models.Model):
             f.privacy in {'public', 'connected'}
             or (
                 f.privacy == 'private'
-                and f.authorized_group_id in self.env.user.all_group_ids
+                and f.authorized_group_id in self.env.user._get_effective_groups()
             )
         ))
         accessible.can_access = True
@@ -202,7 +202,7 @@ class ForumForum(models.Model):
 
         return (
             Domain('privacy', 'in', ['public', 'connected'])
-            | Domain([('privacy', '=', 'private'), ('authorized_group_id', 'in', self.env.user.all_group_ids.ids)])
+            | Domain([('privacy', '=', 'private'), ('authorized_group_id', 'in', self.env.user._get_effective_groups().ids)])
         )
 
     @api.depends_context('uid')

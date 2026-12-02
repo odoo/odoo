@@ -23,12 +23,12 @@ class IrHttp(models.AbstractModel):
         if access_token.startswith('Bearer '):
             access_token = access_token[7:]
 
-        user_id = request.env["res.users.apikeys"]._check_credentials(scope='odoo.plugin.outlook', key=access_token)
+        user_id, apikey_id = request.env["res.users.apikeys"]._authenticate(scope='odoo.plugin.outlook', key=access_token)
         if not user_id:
             raise Unauthorized('Access token invalid', www_authenticate=WWWAuthenticate('bearer'))
 
-        # take the identity of the API key user
-        request.update_env(user=user_id)
+        # take the identity of the API key user, with its limits
+        request.update_env(user=user_id, access_scope=request.env["res.users.apikeys"]._get_access_scope(apikey_id))
 
         # switch to the user context
         request.update_context(**request.env.user.context_get())

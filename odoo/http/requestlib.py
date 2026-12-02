@@ -42,6 +42,7 @@ if typing.TYPE_CHECKING:
     from odoo.api import Environment
     from odoo.models import BaseModel
     from odoo.modules.registry import Registry
+    from odoo.orm.environments import AccessScope
 
     from .routing_map import Endpoint
 
@@ -126,16 +127,24 @@ class Request:
     # =====================================================
     # Getters and setters
     # =====================================================
-    def update_env(self, user: int | BaseModel | None = None, context: dict | None = None, su: bool | None = None) -> None:
+    def update_env(
+        self,
+        user: int | BaseModel | None = None,
+        context: dict | None = None,
+        su: bool | None = None,
+        access_scope: AccessScope | None = None,
+    ) -> None:
         """ Update the environment of the current request.
 
         :param user: optional user/user id to change the current user
         :type user: int or :class:`res.users record<~odoo.addons.base.models.res_users.ResUsers>`
         :param dict context: optional context dictionary to change the current context
         :param bool su: optional boolean to change the superuser mode
+        :param access_scope: optional adjustments of the access rights of the
+            user, e.g. the limits of an API key
         """
         cr = None  # None is a sentinel, it keeps the same cursor
-        self.env = self.env(cr, user, context, su)
+        self.env = self.env(cr, user, context, su, access_scope)
         self.env.transaction.default_env = self.env
         threading.current_thread().uid = self.env.uid
 
