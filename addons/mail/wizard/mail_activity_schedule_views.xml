@@ -18,6 +18,7 @@
                         <field name="plan_id"
                             widget="badges_many2one"
                             invisible="not plan_available_ids"
+                            options="{'badge_limit': 8}"
                             nolabel="1"
                             class="d-block"
                         />
@@ -52,7 +53,7 @@
                                         <field name="responsible_user_id"/>
                                         <field name="role_id"/>
                                         <field name="line_description"/>
-                                        <field name="line_date_deadline"/> 
+                                        <field name="line_date_deadline"/>
                                         <templates>
                                             <div t-name="card" class="d-flex w-100 align-items-center p-0 shadow-none border-0">
                                                 <div class="col-6 d-flex align-items-center text-truncate pe-2">
@@ -109,7 +110,7 @@
                             </div>
                             <div class="o_outlined d-flex align-items-center mb-2 gap-2">
                                 <i class="oi oi-filled mb-2" data-icon="group" role="img" title="Role" aria-label="Role"/>
-                                <field name="activity_role_id" placeholder="Role" options="{'no_quick_create': True}" 
+                                <field name="activity_role_id" placeholder="Role" options="{'no_quick_create': True}"
                                     nolabel="1" class="w-100" required="not activity_user_id" domain="[('user_ids', '!=', False)]"/>
                             </div>
                             <div class="o_outlined d-flex align-items-baseline mb-2 gap-2" invisible="id or context.get('active_model')">
