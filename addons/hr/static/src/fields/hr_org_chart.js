@@ -113,7 +113,7 @@ export class HrOrgChart extends Component {
                         update: "always",
                         callback: (freshData, hasChanged) => {
                             if (
-                                hasChanged ||
+                                !hasChanged ||
                                 currentFetchId !== this.fetchId ||
                                 this.view_employee_id !== employeeId
                             ) {
