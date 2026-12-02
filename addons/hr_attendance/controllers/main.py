@@ -392,6 +392,91 @@ class HrAttendance(http.Controller):
                 return self._get_attendance_action_response(employee, notification)
         return {}
 
+    @http.route('/hr_attendance/kiosk_employees_offline', type="jsonrpc", auth="public")
+    def kiosk_employees_offline(self, token):
+        """Kiosk: the employees of the company, kept by the kiosk to select them while offline.
+
+        The same employees as :meth:`employees_infos`, without their avatar nor their status.
+
+        :return: ``{'use_pin': bool, 'employees': [{'id', 'display_name', 'job_id',
+            'department_id'}]}``, or ``{}`` for an unknown token
+        """
+        company = self._get_company(token)
+        if not company:
+            return {}
+        employees = request.env['hr.employee'].sudo().search_fetch(
+            [('company_id', '=', company.id)], ['display_name', 'job_id', 'department_id'], order="name, id",
+        )
+        return {
+            'use_pin': company.attendance_kiosk_use_pin,
+            'employees': [{
+                'id': employee.id,
+                'display_name': employee.display_name,
+                'job_id': employee.job_id.name,
+                'department_id': employee.department_id.id,
+            } for employee in employees],
+        }
+
+    @http.route('/hr_attendance/kiosk_check_in_out_offline', type="jsonrpc", auth="public")
+    def kiosk_check_in_out_offline(self, token, check_ins_outs):
+        """Kiosk: record the check-ins/outs made while the server was unreachable.
+
+        The kiosk keeps what was scanned or entered offline, with the time, and sends it all at
+        once when the connection is back. Each employee is identified here as by
+        :meth:`scan_barcode` (``barcode``) or :meth:`manual_selection` (``employee_id`` and
+        ``pin_code``). As online, the employee does not choose to check in or out: each one is
+        the opposite of the previous, in the order they were made, starting from the status of
+        the employee, see :meth:`hr.employee._attendance_action_change_offline`.
+
+        Once one of an employee is not recorded (wrong PIN, too old, ...), their next ones are
+        not either: they would be checked out instead of in, and the other way around. They
+        stay as they were before the disconnection.
+
+        :param list check_ins_outs: ``[{'action_date': str, 'barcode': str}]`` or
+            ``[{'action_date': str, 'employee_id': int, 'pin_code': str}]``, ``action_date``
+            being when it was made, a UTC datetime (``'%Y-%m-%d %H:%M:%S'``)
+        :return: ``{'recorded': [bool]}``, whether each one was recorded, in the order given, or
+            ``{}`` for an unknown token
+        """
+        company = self._get_company(token)
+        if not company or not isinstance(check_ins_outs, list):
+            return {}
+        check_ins_outs = [entry if isinstance(entry, dict) else {} for entry in check_ins_outs]
+        recorded = [False] * len(check_ins_outs)
+        stopped = request.env['hr.employee']
+        for index in sorted(range(len(check_ins_outs)), key=lambda i: str(check_ins_outs[i].get('action_date'))):
+            entry = check_ins_outs[index]
+            employee, identified = self._get_kiosk_offline_employee(company, entry)
+            if not employee or employee in stopped:
+                continue
+            if identified:
+                action = 'check_out' if employee.attendance_state == 'checked_in' else 'check_in'
+                try:
+                    recorded[index] = employee._attendance_action_change_offline(action, entry.get('action_date'), 'kiosk')
+                except (TypeError, ValueError):  # not a date
+                    pass
+            if not recorded[index]:
+                stopped |= employee
+        return {'recorded': recorded}
+
+    def _get_kiosk_offline_employee(self, company, entry):
+        """The employee of the company who made a check-in/out offline on its kiosk.
+
+        :param dict entry: see :meth:`kiosk_check_in_out_offline`
+        :return: ``(employee, identified)``: the employee, none for an unknown badge or an
+            employee of another company, and ``False`` for a wrong PIN
+        """
+        employee = request.env['hr.employee'].sudo()
+        barcode, employee_id = entry.get('barcode'), entry.get('employee_id')
+        if barcode and isinstance(barcode, str):
+            return employee.search([('barcode', '=', barcode), ('company_id', '=', company.id)], limit=1), True
+        if isinstance(employee_id, int) and not isinstance(employee_id, bool):
+            employee = employee.browse(employee_id).exists()
+            if employee.company_id != company:
+                return employee.browse(), False
+            return employee, not company.attendance_kiosk_use_pin or employee.pin == entry.get('pin_code')
+        return employee, False
+
     @http.route('/hr_attendance/update_break_duration', type="jsonrpc", auth="public")
     def update_break_duration(
         self, token, attendance_id=False, break_duration=False,

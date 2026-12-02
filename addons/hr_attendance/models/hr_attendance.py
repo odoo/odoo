@@ -744,6 +744,27 @@ class HrAttendance(models.Model):
         return self.get_base_url() + "/hr_attendance/" + self.env.company.attendance_kiosk_key
 
     @api.model
+    def check_in_out_offline(self, action, action_date):
+        """Record a check-in or check-out made in the systray while the server was unreachable.
+
+        The systray schedules this call when the connection is lost and the browser replays it
+        once the connection is back (see ``OfflinePlugin.scheduleORM``), see
+        :meth:`hr.employee._attendance_action_change_offline`.
+
+        :param str action: ``'check_in'`` or ``'check_out'``
+        :param str action_date: when the action was made, a UTC datetime (``'%Y-%m-%d %H:%M:%S'``)
+        :return: whether the check-in/out was recorded
+        :rtype: bool
+        """
+        if action not in ('check_in', 'check_out'):
+            raise ValidationError(self.env._("Unknown attendance action: %s", action))
+        # sudo: the employee of the user, checked in/out as from the systray route
+        employee = self.env.user.employee_id.sudo()
+        if not employee:
+            return False
+        return employee._attendance_action_change_offline(action, action_date, 'systray')
+
+    @api.model
     def has_demo_data(self):
         if not self.env.user.has_group("hr_attendance.group_hr_attendance_user"):
             return True
