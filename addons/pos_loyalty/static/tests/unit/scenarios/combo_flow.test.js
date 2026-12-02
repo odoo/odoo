@@ -66,7 +66,6 @@ function createOfficeComboFixture(listPrice) {
             base_price: Math.min(...items.map(([, price, extraPrice]) => price + extraPrice)),
             included_qty: 1,
             qty_max: 1,
-            is_upsell: false,
             sequence,
         });
         MockServer.env["product.combo.item"].write(itemIds, { combo_id: comboId });
