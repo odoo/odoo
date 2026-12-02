@@ -209,7 +209,6 @@
             'web/static/src/webclient/icons.scss',
 
             # scss variables and utilities
-            'point_of_sale/static/src/scss/pos_variables_extra.scss',
             'point_of_sale/static/src/scss/css_variables.scss',
             'web/static/src/scss/bootstrap_overridden.scss',
             'web/static/fonts/fonts.scss',
@@ -270,7 +269,6 @@
             "point_of_sale/static/src/app/components/odoo_logo/*",
             "point_of_sale/static/src/app/utils/use_timed_press.js",
             "point_of_sale/static/src/utils.js",
-            "point_of_sale/static/src/scss/pos_variables_extra.scss",
             "point_of_sale/static/src/scss/css_variables.scss",
             "point_of_sale/static/src/customer_display/**/*",
             "point_of_sale/static/src/app/hooks/time_hook.js",

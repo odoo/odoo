@@ -13,7 +13,7 @@
 :root,
 :host {
     --o-action: #{$o-action};
-    --o-avatar-size: #{$o-avatar-size};
+    --o-avatar-size: 1.7145em;
     --o-badge-min-width: #{$o-badge-min-width};
     --o-black: #{$o-black};
     @each $-name in primary, info, success, warning, danger, dark {
@@ -49,9 +49,9 @@
     --o-btn-secondary-active-color: #{map-get(map-get($o-btns-bs-override, 'secondary') or (), 'active-color')};
     --o-bubble-color-size: #{$o-bubble-color-size};
     --o-bubble-color-size-xl: #{$o-bubble-color-size-xl};
-    --o-burger-base-bg: #{$o-burger-base-bg};
-    --o-burger-topbar-bg: #{$o-burger-topbar-bg};
-    --o-burger-topbar-color: #{$o-burger-topbar-color};
+    --o-burger-base-bg: #{$o-white};
+    --o-burger-topbar-bg: #{$o-gray-100};
+    --o-burger-topbar-color: #{$o-black};
     --o-calendar-today-background-color: #{$o-calendar-today-background-color};
     --o-calendar-today-color: #{$o-calendar-today-color};
     --o-card-body-bg-opacity: #{$o-card-body-bg-opacity};
@@ -74,7 +74,6 @@
     --o-easing-exit: #{$o-easing-exit};
     --o-enterprise-action-color: #{$o-enterprise-action-color};
     --o-enterprise-color: #{$o-enterprise-color};
-    --o-field-translate-padding: #{$o-field-translate-padding};
     --o-font-family-monospace: #{inspect($o-font-family-monospace)};
     --o-font-family-sans-serif: #{inspect($o-font-family-sans-serif)};
     --o-font-size-base: #{$o-font-size-base};
@@ -85,12 +84,10 @@
     --o-font-weight-medium: #{$o-font-weight-medium};
     --o-font-weight-normal: #{$o-font-weight-normal};
     --o-form-lightsecondary: #{$o-form-lightsecondary};
-    --o-form-picture-size: #{$o-form-picture-size};
-    --o-form-renderer-max-width: #{$o-form-renderer-max-width};
     --o-form-separator-color: #{$o-form-separator-color};
     --o-form-sheet-min-width: #{$o-form-sheet-min-width};
     --o-form-spacing-unit: #{$o-form-spacing-unit};
-    --o-form-view-sheet-max-width: #{$o-form-view-sheet-max-width};
+    --o-form-view-sheet-max-width: 1400px;
     --o-gray-100: #{$o-gray-100};
     --o-gray-200: #{$o-gray-200};
     --o-gray-300: #{$o-gray-300};
@@ -106,19 +103,19 @@
     --o-input-invalid-bg: #{$o-input-invalid-bg};
     --o-input-padding-x: #{$o-input-padding-x};
     --o-input-padding-y: #{$o-input-padding-y};
-    --o-kanban-background: #{$o-kanban-background};
-    --o-kanban-dashboard-dropdown-complex-gap: #{$o-kanban-dashboard-dropdown-complex-gap};
-    --o-kanban-dashboard-hpadding: #{$o-kanban-dashboard-hpadding};
-    --o-kanban-dashboard-vpadding: #{$o-kanban-dashboard-vpadding};
-    --o-kanban-default-record-width: #{$o-kanban-default-record-width};
-    --o-kanban-group-padding: #{$o-kanban-group-padding};
-    --o-kanban-image-fill-width: #{$o-kanban-image-fill-width};
-    --o-kanban-image-width: #{$o-kanban-image-width};
-    --o-kanban-inner-hmargin: #{$o-kanban-inner-hmargin};
-    --o-kanban-inside-hgutter: #{$o-kanban-inside-hgutter};
-    --o-kanban-inside-vgutter: #{$o-kanban-inside-vgutter};
-    --o-kanban-record-margin: #{$o-kanban-record-margin};
-    --o-kanban-small-record-width: #{$o-kanban-small-record-width};
+    --o-kanban-background: #{$o-gray-100};
+    /* Rows and containers are used inside the cards: their padding follows the grid system */
+    --o-kanban-dashboard-hpadding: #{$o-horizontal-padding};
+    --o-kanban-dashboard-vpadding: #{$o-horizontal-padding / 2};
+    --o-kanban-default-record-width: 320px;
+    /* Cannot be higher than the horizontal padding */
+    --o-kanban-group-padding: #{$o-horizontal-padding};
+    --o-kanban-image-fill-width: 95px;
+    --o-kanban-image-width: 64px;
+    --o-kanban-inside-hgutter: #{$o-spacer * 0.5};
+    --o-kanban-inside-vgutter: #{$o-spacer * 0.5};
+    --o-kanban-record-margin: #{$o-horizontal-padding / 2};
+    --o-kanban-small-record-width: 300px;
     --o-label-font-size-factor: #{$o-label-font-size-factor};
     --o-line-height-base: #{$o-line-height-base};
     --o-line-height-sm: #{$o-line-height-sm};
@@ -134,43 +131,32 @@
     --o-modal-animation-duration: #{$o-modal-animation-duration};
     --o-modal-sm: #{$o-modal-sm};
     --o-navbar-background: #{$o-navbar-background};
-    --o-navbar-badge-bg: #{$o-navbar-badge-bg};
-    --o-navbar-badge-color: #{$o-navbar-badge-color};
-    --o-navbar-badge-padding: #{$o-navbar-badge-padding};
-    --o-navbar-badge-size: #{$o-navbar-badge-size};
-    --o-navbar-badge-text-shadow: #{$o-navbar-badge-text-shadow};
-    --o-navbar-brand-color: #{$o-navbar-brand-color};
-    --o-navbar-brand-font-size: #{$o-navbar-brand-font-size};
-    --o-navbar-entry-bg--active: #{$o-navbar-entry-bg--active};
-    --o-navbar-entry-bg--hover: #{$o-navbar-entry-bg--hover};
-    --o-navbar-entry-border-radius: #{$o-navbar-entry-border-radius};
+    --o-navbar-badge-bg: #{$o-success};
+    --o-navbar-badge-color: inherit;
+    --o-navbar-badge-padding: 4px;
+    --o-navbar-badge-size: 11px;
+    --o-navbar-badge-text-shadow: 1px 1px 0 #{rgba($o-black, .3)};
+    --o-navbar-brand-color: #{$o-navbar-entry-color};
+    --o-navbar-entry-bg--active: var(--o-navbar-entry-bg--hover);
+    --o-navbar-entry-bg--hover: #{rgba($o-black, .08)};
+    --o-navbar-entry-border-radius: #{$o-border-radius};
     --o-navbar-entry-color: #{$o-navbar-entry-color};
-    --o-navbar-entry-color--active: #{$o-navbar-entry-color--active};
-    --o-navbar-entry-color--hover: #{$o-navbar-entry-color--hover};
-    --o-navbar-entry-font-size: #{$o-navbar-entry-font-size};
-    --o-navbar-entry-margin-h: #{$o-navbar-entry-margin-h};
-    --o-navbar-entry-padding-h: #{$o-navbar-entry-padding-h};
-    --o-navbar-font-size: #{$o-navbar-font-size};
-    --o-navbar-height: #{$o-navbar-height};
-    --o-navbar-padding-v: #{$o-navbar-padding-v};
-    --o-notification-bar-width: #{$o-notification-bar-width};
-    --o-notification-margin: #{$o-notification-margin};
-    --o-notification-max-width-md: #{$o-notification-max-width-md};
-    --o-notification-min-width-md: #{$o-notification-min-width-md};
-    --o-notification-zindex: #{$o-notification-zindex};
+    --o-navbar-entry-color--active: var(--o-navbar-entry-color--hover);
+    --o-navbar-entry-color--hover: #{$o-white};
+    --o-navbar-entry-margin-h: 0;
+    --o-navbar-entry-padding-h: #{$o-spacer * .5};
+    --o-navbar-font-size: #{$o-font-size-base};
+    --o-navbar-height: 46px;
+    --o-navbar-padding-v: 10px;
     --o-opacity-disabled: #{$o-opacity-disabled};
     --o-opacity-muted: #{$o-opacity-muted};
     --o-order-last: #{map-get($order-array, "last")};
     --o-root-font-size: #{$o-root-font-size};
-    --o-search-bar-facet-value-width: #{$o-search-bar-facet-value-width};
     --o-search-bar-menu-max-width: calc(100vw - #{map-get($spacers, 3) * 2});
-    --o-search-panel-font-size: #{$o-search-panel-font-size};
-    --o-search-panel-width: #{$o-search-panel-width};
     --o-shadow-color: #{$o-shadow-color};
     --o-sheet-cancel-hpadding: #{$o-sheet-cancel-hpadding};
-    --o-sheet-vpadding: #{$o-sheet-vpadding};
+    --o-sheet-vpadding: #{$o-spacer * 1.5};
     --o-spacer: #{$o-spacer};
-    --o-statusbar-arrow-width: #{$o-statusbar-arrow-width};
     --o-success: #{$o-success};
     --o-system-fonts: #{inspect($o-system-fonts)};
     --o-view-background-color: #{$o-view-background-color};
@@ -432,7 +418,7 @@
     --o-bs-popover-box-shadow: #{$popover-box-shadow};
     --o-bs-popover-header-bg: #{$popover-header-bg};
     --o-bs-table-border-color: #{$table-border-color};
-    --o-control-panel-border-bottom: #{$o-control-panel-border-bottom};
+    --o-control-panel-border-bottom: 1px solid #{$o-border-color};
 
     /* Contrast colors that Bootstrap computes with color-contrast() */
     --o-brand-primary-contrast: #{color-contrast($o-brand-primary)};
@@ -474,6 +460,17 @@
         --o-colors-bg-subtle-#{$i - 1}: #{nth($o-colors-bg-subtle, $i)};
         --o-colors-border-#{$i - 1}: #{nth($o-colors-border, $i)};
         --o-colors-text-emphasis-#{$i - 1}: #{nth($o-colors-text-emphasis, $i)};
+    }
+}
+
+@media print {
+    :root,
+    :host {
+        --o-kanban-background: #FFFFFF;
+        --o-kanban-default-record-width: 16rem;
+        --o-kanban-group-padding: #{$o-horizontal-padding / 2};
+        --o-kanban-record-margin: #{$o-horizontal-padding / 4};
+        --o-kanban-small-record-width: var(--o-kanban-default-record-width);
     }
 }
 

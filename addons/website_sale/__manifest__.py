@@ -148,7 +148,6 @@
             "website_sale/static/src/js/product_row/*",
             "website_sale/static/src/js/product_comparison_bottom_bar/*",
         ],
-        "web._assets_primary_variables": ["website_sale/static/src/scss/primary_variables.scss"],
         "web.assets_backend": [
             "website_sale/static/src/js/client_actions/**/*",
             "website_sale/static/src/js/tours/tour_utils.js",
