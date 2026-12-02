@@ -79,12 +79,10 @@ class TourPointerPopover extends Component {
         openContent: t.function().optional(),
     });
 
-    setup() {
-        this.orm = useService("orm");
-    }
-
     async onStopClicked() {
-        await this.orm.call("res.users", "switch_tour_enabled", [false]);
+        // The popover closes 500ms after a click or a mouse leave, and the RPCs of a
+        // destroyed component never resolve: use the orm service, not useService("orm")
+        await this.env.services.orm.call("res.users", "switch_tour_enabled", [false]);
         location.reload();
     }
 }
