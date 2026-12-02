@@ -138,5 +138,5 @@ class AccountMove(models.Model):
 
     def _l10n_gr_edi_get_api_url(self, test_env):
         if test_env:
-            return self.env['ir.config_parameter'].sudo().get_param('l10n_gr_edi_ypahes_bridge.e_invoicing_test_api_url', E_INVOO_TEST_API_URL)
-        return self.env['ir.config_parameter'].sudo().get_param('l10n_gr_edi_ypahes_bridge.e_invoicing_api_url', E_INVOO_API_URL)
+            return self.env['ir.config_parameter'].sudo().get_str('l10n_gr_edi_ypahes_bridge.e_invoicing_test_api_url', E_INVOO_TEST_API_URL)
+        return self.env['ir.config_parameter'].sudo().get_str('l10n_gr_edi_ypahes_bridge.e_invoicing_api_url', E_INVOO_API_URL)
