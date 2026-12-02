@@ -3106,6 +3106,7 @@ class MailThread(models.AbstractModel):
         acts like a filter, allowing to spot parameters that are not
         supported. """
         return {
+            'email_cc',
             'force_email_company',
             'force_email_lang',
             'force_send',
@@ -3362,9 +3363,13 @@ class MailThread(models.AbstractModel):
         if not partners_data:
             return True
 
+        additional_values = {'auto_delete': mail_auto_delete}
+        # Composer / template Cc forwarded through message_post notify kwargs.
+        if kwargs.get('email_cc'):
+            additional_values['email_cc'] = kwargs['email_cc']
         base_mail_values = self._notify_by_email_get_base_mail_values(
             message,
-            additional_values={'auto_delete': mail_auto_delete}
+            additional_values=additional_values,
         )
 
         # Clean the context to get rid of residual default_* keys that could cause issues during
