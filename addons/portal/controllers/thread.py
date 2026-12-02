@@ -109,6 +109,7 @@ class PortalWebClientController(WebclientController):
                 access_params.get("token"),
             )
             for thread in res.records
+            if request.env.user._is_public()
         }
 
         def can_react(thread):
