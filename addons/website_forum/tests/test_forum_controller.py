@@ -177,3 +177,13 @@ class TestForumController(TestForumCommon, HttpCase):
                 res = self.url_open(old_url, allow_redirects=False)
                 self.assertEqual(res.status_code, 301)
                 self.assertURLEqual(res.headers['Location'], expected_location)
+
+    def test_mail_view_redirects_to_post_url(self):
+        """Email notifications must redirect to the answer on its question
+        page in a single hop. """
+        self.authenticate('admin', 'admin')
+        for post in (self.post, self.answer):
+            with self.subTest(post=post.name):
+                res = self.url_open(f'/mail/view?model=forum.post&res_id={post.id}', allow_redirects=False)
+                self.assertEqual(res.status_code, 303)
+                self.assertURLEqual(res.headers['Location'], post.website_url)
