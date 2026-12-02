@@ -241,6 +241,47 @@ export const websiteService = {
             get is404() {
                 return currentMetadata.viewXmlid === "website.page_404";
             },
+            get isUnpublishedPage() {
+                return (
+                    currentMetadata.mainObject?.model === "website.page" &&
+                    currentMetadata.canPublish &&
+                    !currentMetadata.isPublished &&
+                    !currentMetadata.publishOn
+                );
+            },
+            /**
+             * Updates the publication state of the current page and notifies
+             * the components displaying it.
+             *
+             * @param {boolean} isPublished
+             */
+            setPublishedState(isPublished) {
+                currentMetadata.isPublished = isPublished;
+                // The server clears the publication date when publishing.
+                currentMetadata.publishOn = false;
+                websiteSystrayRegistry.trigger("PUBLISHED-UPDATED");
+            },
+            /**
+             * Toggles the publication state of the current content.
+             *
+             * @returns {Promise<boolean>} the new publication state
+             */
+            async togglePublishedState() {
+                const { mainObject } = currentMetadata;
+                const published = await orm.call(mainObject.model, "website_publish_button", [
+                    [mainObject.id],
+                ]);
+                this.setPublishedState(published);
+                return published;
+            },
+            /**
+             * Publishes the current content.
+             */
+            async publish() {
+                const { mainObject } = currentMetadata;
+                await orm.write(mainObject.model, [mainObject.id], { website_published: true });
+                this.setPublishedState(true);
+            },
             get currentLocation() {
                 const path = decodeURIComponent(this.contentWindow.location.pathname);
                 if (!this.currentWebsite.metadata.translatable) {

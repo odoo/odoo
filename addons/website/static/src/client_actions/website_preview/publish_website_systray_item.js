@@ -18,7 +18,6 @@ export class PublishSystrayItem extends Component {
 
     setup() {
         this.website = useService("website");
-        this.orm = useService("orm");
         this.actionService = useService("action");
         this.websiteCustomMenus = useService("website_custom_menus");
 
@@ -33,6 +32,7 @@ export class PublishSystrayItem extends Component {
 
         // TODO: website service should share a reactive
         useBus(websiteSystrayRegistry, "CONTENT-UPDATED", this.updateState.bind(this));
+        useBus(websiteSystrayRegistry, "PUBLISHED-UPDATED", this.updateState.bind(this));
     }
 
     get label() {
@@ -51,21 +51,9 @@ export class PublishSystrayItem extends Component {
             return;
         }
         this.state.published = !this.state.published;
-        const {
-            metadata: { mainObject },
-        } = this.website.currentWebsite;
         this.state.processing = true;
         try {
-            const published = await this.orm.call(mainObject.model, "website_publish_button", [
-                [mainObject.id],
-            ]);
-            this.state.published = published;
-            if (this.state.published) {
-                this.state.scheduled = false;
-                this.state.publishOn = false;
-                this.state.formattedPublishAt = false;
-            }
-            return published;
+            return await this.website.togglePublishedState();
         } catch (err) {
             this.state.published = !this.state.published;
             throw err;
