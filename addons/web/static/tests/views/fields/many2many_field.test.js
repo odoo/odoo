@@ -1461,9 +1461,10 @@ test("many2many concurrency edition", async () => {
     await contains(".o_data_row .o_list_record_remove").click();
     await contains(".o_data_row .o_list_record_remove").click();
     await contains(".o_field_x2many_list_row_add button").click();
-    await contains(".modal .o_data_row td.o_data_cell:eq(0)").click();
+    // the dialog opens once the pending onchange is done
+    expect(".modal").toHaveCount(0);
     def.resolve();
-    await animationFrame();
+    await contains(".modal .o_data_row td.o_data_cell:eq(0)").click();
     expect(".o_data_row").toHaveCount(3);
 });
 
@@ -1684,7 +1685,14 @@ test("onchange replacing a new record of a many2many", async () => {
         }
         // the server unlinks the new record by its virtual id and creates another one
         const [[, virtualId]] = args[1].timmy;
-        return { value: { timmy: [[3, virtualId], [0, 0, { name: "second" }]] } };
+        return {
+            value: {
+                timmy: [
+                    [3, virtualId],
+                    [0, 0, { name: "second" }],
+                ],
+            },
+        };
     });
     onRpc("web_save", ({ args }) => {
         expect.step("web_save");
@@ -2142,4 +2150,46 @@ test("test view button warning on opening unsaved record", async () => {
     await contains(".o_list_record_open_form_view button").click();
 
     expect.verifySteps(["notification"]);
+});
+
+test("add a record with a context depending on a pending onchange of the parent", async () => {
+    PartnerType._views = {
+        list: '<list><field name="name"/></list>',
+        search: '<search><field name="name"/></search>',
+    };
+    Partner._onChanges = {
+        foo(record) {
+            record.int_field = 14;
+        },
+    };
+    const def = Promise.withResolvers();
+    onRpc("partner", "onchange", async ({ args }) => {
+        if (args[2].includes("foo")) {
+            await def.promise;
+        }
+    });
+    onRpc("partner.type", "web_search_read", ({ kwargs }) => {
+        expect.step(`web_search_read (abc: ${kwargs.context.abc})`);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="timmy" context="{'abc': int_field}">
+                    <list><field name="name"/></list>
+                </field>
+            </form>`,
+    });
+    await contains("[name=foo] input").edit("trigger onchange");
+    await contains(".o_field_x2many_list_row_add button").click();
+    expect(".o_dialog").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_dialog").toHaveCount(1);
+    expect.verifySteps(["web_search_read (abc: 14)"]);
 });
