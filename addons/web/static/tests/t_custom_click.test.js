@@ -174,7 +174,7 @@ test(`Secondary button clicked`, async () => {
 });
 
 test.tags("desktop");
-test(`middle button mousedown is default prevented`, async () => {
+test(`middle button mousedown and mouseup are default prevented`, async () => {
     class MyComponent extends Component {
         static template = xml`<div t-custom-click="this.plop" class="clickMe"><input class="editMe"/></div>`;
         plop(ev, isMiddleClick) {
@@ -183,21 +183,35 @@ test(`middle button mousedown is default prevented`, async () => {
     }
 
     await mountWithCleanup(MyComponent);
-    after(
-        on(document, "mousedown", (ev) => {
-            expect.step(`mousedown prevented: ${ev.defaultPrevented}`);
-        })
-    );
+    for (const eventType of ["mousedown", "mouseup"]) {
+        after(
+            on(document, eventType, (ev) => {
+                expect.step(`${eventType} prevented: ${ev.defaultPrevented}`);
+            })
+        );
+    }
 
     await contains(".clickMe").click();
-    expect.verifySteps(["mousedown prevented: false", "isMiddleClick: false"]);
+    expect.verifySteps([
+        "mousedown prevented: false",
+        "mouseup prevented: false",
+        "isMiddleClick: false",
+    ]);
 
     await middleClick(".clickMe");
-    expect.verifySteps(["mousedown prevented: true", "isMiddleClick: true"]);
+    expect.verifySteps([
+        "mousedown prevented: true",
+        "mouseup prevented: true",
+        "isMiddleClick: true",
+    ]);
 
     // the browser default is kept in editable elements
     await middleClick(".editMe");
-    expect.verifySteps(["mousedown prevented: false", "isMiddleClick: true"]);
+    expect.verifySteps([
+        "mousedown prevented: false",
+        "mouseup prevented: false",
+        "isMiddleClick: true",
+    ]);
 });
 
 test.tags("desktop");
