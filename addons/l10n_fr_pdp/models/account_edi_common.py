@@ -9,6 +9,25 @@ PAID_STATES = frozenset({'paid', 'in_payment', 'reversed'})
 class AccountEdiCommon(models.AbstractModel):
     _inherit = "account.edi.common"
 
+    def _l10n_fr_pdp_add_downpayment_lines(self, invoice, downpayments):
+        """ Deduct the downpayments from an imported final invoice by copying their lines on it,
+        with an opposite quantity for the downpayment invoices. The downpayments are left untouched.
+
+        :param invoice: the imported final invoice.
+        :param downpayments: the downpayment invoices and credit notes to deduct.
+        """
+        container = {'records': invoice}
+        with (
+            invoice._check_balanced(container),
+            invoice._disable_discount_precision(),
+            invoice._sync_dynamic_lines(container),
+        ):
+            for line in downpayments.invoice_line_ids:
+                line.copy({
+                    'move_id': invoice.id,
+                    'quantity': -line.quantity if line.move_id.move_type == 'in_invoice' else line.quantity,
+                })
+
     def _l10n_fr_pdp_get_company_tax_unit(self, company):
         if 'account_tax_unit_ids' in company._fields:
             return company.account_tax_unit_ids

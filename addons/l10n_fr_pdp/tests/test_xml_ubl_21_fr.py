@@ -220,16 +220,23 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         # downpayment amount is noted as a prepaid amount.
         # At import, we search for the downpayments and copy the lines from them.
         final_invoice_prepaid_amount = self._import_invoice_as_attachment_on('ubl_21_fr_in_final_invoice_prepaid_amount')
+        # the downpayments are left untouched: their lines are copied, not moved
+        self.assertRecordValues(downpayment_invoice + downpayment_refund, [
+            {'amount_total': 336.0, 'amount_residual': 336.0},
+            {'amount_total': 168.0, 'amount_residual': 168.0},
+        ])
+        self.assertEqual(len(downpayment_invoice.invoice_line_ids), 2)
+        self.assertEqual(len(downpayment_refund.invoice_line_ids), 2)
         self.assertEqual(final_invoice_prepaid_amount.move_type, 'in_invoice')
         self.assertEqual(final_invoice_prepaid_amount.amount_untaxed, 1260.00)
         self.assertEqual(final_invoice_prepaid_amount.amount_total, 1512.00)
         self.assertRecordValues(final_invoice_prepaid_amount.invoice_line_ids, [
+            {'price_subtotal': 1000.0, 'price_total': 1200.0},
+            {'price_subtotal': 400.0, 'price_total': 480.0},
             {'price_subtotal': 100.0, 'price_total': 120.0},
             {'price_subtotal': 40.0, 'price_total': 48.0},
             {'price_subtotal': -200.0, 'price_total': -240.0},
             {'price_subtotal': -80.0, 'price_total': -96.0},
-            {'price_subtotal': 1000.0, 'price_total': 1200.0},
-            {'price_subtotal': 400.0, 'price_total': 480.0},
         ])
 
     def test_import_partner_with_siret(self):

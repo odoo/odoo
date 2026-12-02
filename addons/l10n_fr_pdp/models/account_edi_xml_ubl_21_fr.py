@@ -320,10 +320,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 downpayments_names = tree.findall('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID')
                 downpayments = self.env['account.move'].search([('payment_reference', 'in', [downpayment.text for downpayment in downpayments_names])])
 
-                downpayment_lines = self.env['account.move.line']
-                for downpayment in downpayments:
-                    downpayment_lines |= downpayment.invoice_line_ids.copy({'quantity': -1 if downpayment.move_type == 'in_invoice' else 1})
-                collected_values['downpayment_lines'] = downpayment_lines
+                collected_values['downpayments'] = downpayments
 
                 # logging
                 formatted_amount = formatLang(self.env, prepaid_amount, currency_obj=currency)
@@ -341,14 +338,8 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         # because we already imported and accounted for the downpayments.
         super()._import_ubl_invoice_fix_untaxed_amount(collected_values)
         invoice = collected_values['invoice']
-        if downpayment_lines := collected_values.get('downpayment_lines'):
-            container = {'records': invoice}
-            with (
-                invoice._check_balanced(container),
-                invoice._disable_discount_precision(),
-                invoice._sync_dynamic_lines(container),
-            ):
-                downpayment_lines.move_id = invoice.id
+        if downpayments := collected_values.get('downpayments'):
+            self._l10n_fr_pdp_add_downpayment_lines(invoice, downpayments)
 
     def _fix_price_unit_quantity_discount(self, quantity, discount, price_unit, line_extension_amount, currency):
         # EXTENDS account.edi.ubl
