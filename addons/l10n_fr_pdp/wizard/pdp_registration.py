@@ -244,6 +244,13 @@ class PdpRegistration(models.TransientModel):
             # Another company/branch on same db registered with the same siren (and so will do the same kyc)
             return self.button_register_pdp_participant()
 
+        resp = iap_tools.iap_jsonrpc(f'{base_url}/api/pdp/1/check_siren', params={
+            'dbuuid': self.env['ir.config_parameter'].sudo().get_param('database.uuid'),
+            'peppol_identifier': f'0225:{self.pdp_identifier}',
+        })
+        if error := resp.get('error'):
+            raise UserError(error)
+
         response = iap_tools.iap_jsonrpc(f'{base_url}/api/id_authentication/1/authentication', params={
             'db_uuid': self.env['ir.config_parameter'].sudo().get_param('database.uuid'),
             'vat': self._get_kyc_siren(),
