@@ -33,7 +33,7 @@ class HrTimeRule(models.Model):
     _inherit = 'hr.time.rule'
 
     work_entry_type_id = fields.Many2one(
-        ui_domain="[('id', 'in', country_work_entry_type_ids), ('requires_allocation', '=', False)]",
+        ui_domain="[('id', 'in', country_work_entry_type_ids)]",
     )
 
     leave_compensation_rate = fields.Float(
