@@ -1,3 +1,5 @@
+import { signal } from "@odoo/owl";
+import { patch } from "@web/core/utils/patch";
 import { MockServer } from "@web/../tests/web_test_helpers";
 
 export const addProductLineToOrder = async (
@@ -202,4 +204,21 @@ export function createLoyaltyProgram({
     });
 
     return { programId, ruleIds, rewardIds };
+}
+
+/**
+ * Mock an access-right getter with a reactive signal for tests.
+ * Call `.set(value)` on the returned signal to change the permission
+ * and trigger reactive UI updates.
+ */
+export function mockAccessRight(store, getterName, initialValue = store.accessRight[getterName]) {
+    const value = signal(initialValue);
+
+    patch(store.accessRight, {
+        get [getterName]() {
+            return value();
+        },
+    });
+
+    return value;
 }
