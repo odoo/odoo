@@ -15,6 +15,7 @@ from odoo.addons.base.models.res_partner import _tz_get
 from odoo.addons.resource.models.utils import HOURS_PER_DAY
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Date, Domain
+from odoo.tools import frozendict
 from odoo.tools.date_utils import convert_timezone, float_to_time, sum_intervals, time_to_float
 from odoo.tools.float_utils import float_round, float_compare, float_is_zero
 from odoo.tools.intervals import Intervals
@@ -54,7 +55,7 @@ class HrLeave(models.Model):
     _time_rule_output_field = 'output_leave_ids'
     _time_rule_span_start_field = 'date_from'
     _time_rule_span_end_field = 'date_to'
-    _time_rule_write_ctx = {
+    _time_rule_write_ctx = frozendict({
         'skip_time_rules': True,
         'leave_fast_create': True,
         'leave_skip_date_check': True,
@@ -65,7 +66,7 @@ class HrLeave(models.Model):
         'skip_leave_version_check': True,
         'skip_create_resource_leave': True,
         'leave_time_rule_trim': True,
-    }
+    })
 
     @api.model
     def _get_default_work_entry_type_domain(self, defaults):

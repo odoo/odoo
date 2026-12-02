@@ -85,14 +85,16 @@ class ResLang(models.CachedModel):
     _description = "Language"
     _order = "active desc,name"
     _allow_sudo_commands = False
-    _cached_data_domain = [('active', '=', True)]
+    _cached_data_domain = (('active', '=', True),)
     _cached_data_fields = (
         'name', 'code', 'iso_code', 'url_code', 'active', 'direction', 'date_format',
         'time_format', 'week_start', 'grouping', 'decimal_point', 'thousands_sep', 'flag_image_url',
     )
 
-    _disallowed_datetime_patterns = list(tools.misc.DATETIME_FORMATS_MAP)
-    _disallowed_datetime_patterns.remove('%y') # this one is in fact allowed, just not good practice
+    _disallowed_datetime_patterns = tuple(
+        pattern for pattern in tools.misc.DATETIME_FORMATS_MAP
+        if pattern != '%y'  # this one is in fact allowed, just not good practice
+    )
 
     def _get_date_format_selection(self):
         current_year = fields.Date.context_today(self).year

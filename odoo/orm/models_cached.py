@@ -23,7 +23,7 @@ class CachedModel(Model):
 
     _clear_cache_name = 'stable'
 
-    _cached_data_domain = []
+    _cached_data_domain = ()
     """domain of the records to cache"""
 
     _cached_data_fields: tuple[str, ...] = ()

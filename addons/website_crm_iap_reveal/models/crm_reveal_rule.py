@@ -23,7 +23,7 @@ class CrmRevealRule(models.Model):
     _description = 'CRM Lead Generation Rule'
     _order = 'sequence'
     _clear_cache_name = 'default'
-    _clear_cache_on_fields = {'active', 'country_ids', 'regex_url'}  # in order to recompute _get_active_rules
+    _clear_cache_on_fields = frozenset({'active', 'country_ids', 'regex_url'})  # in order to recompute _get_active_rules
 
     name = fields.Char(string='Rule Name', required=True)
     active = fields.Boolean(default=True)

@@ -55,7 +55,7 @@ class ResCurrency(models.CachedModel):
     _rec_names_search = ('name', 'full_name')
     _order = 'active desc, name'
     # invalidate cache for get_all_currencies
-    _cached_data_domain = [('active', '=', True)]
+    _cached_data_domain = (('active', '=', True),)
     _cached_data_fields = (
         'name', 'symbol', 'position', 'decimal_places', 'active', 'rounding', 'full_name',
         'iso_numeric', 'currency_unit_label', 'currency_subunit_label',

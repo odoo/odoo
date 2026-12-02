@@ -65,7 +65,7 @@ class ResCompany(models.CachedModel):
     _order = 'sequence, name'
     _inherit = ['format.address.mixin', 'format.vat.label.mixin']
     _parent_store = True
-    _clear_asset_cache_on_fields = {'font', 'primary_color', 'secondary_color', 'external_report_layout_id'}
+    _clear_asset_cache_on_fields = frozenset({'font', 'primary_color', 'secondary_color', 'external_report_layout_id'})
     _cached_data_fields = (
         'name', 'active', 'sequence', 'currency_id', 'parent_id', 'parent_path', 'partner_id',
     )

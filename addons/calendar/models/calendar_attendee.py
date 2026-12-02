@@ -21,12 +21,12 @@ class CalendarAttendee(models.Model):
     def _default_access_token(self):
         return uuid.uuid4().hex
 
-    STATE_SELECTION = [
+    STATE_SELECTION = (
         ('accepted', 'Yes'),
         ('declined', 'No'),
         ('tentative', 'Maybe'),
         ('needsAction', 'Needs Action'),
-    ]
+    )
 
     # event
     event_id = fields.Many2one('calendar.event', 'Meeting linked', required=True, index=True, ondelete='cascade')

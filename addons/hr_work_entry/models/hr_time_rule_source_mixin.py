@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, models
+from odoo.tools import frozendict
 from odoo.tools.date_utils import sum_intervals
 from odoo.tools.intervals import Intervals
 
@@ -55,7 +56,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     _time_rule_output_field = ''           # o2m from source to output
     _time_rule_span_start_field = ''       # span start field name
     _time_rule_span_end_field = ''         # span end field name
-    _time_rule_write_ctx = {'skip_time_rules': True, 'tracking_disable': True}
+    _time_rule_write_ctx = frozendict({'skip_time_rules': True, 'tracking_disable': True})
 
     def _apply_record_output(self, rules, excess, deficit, active_iv=None):
         """Write the pipeline result on the records; must be implemented.
