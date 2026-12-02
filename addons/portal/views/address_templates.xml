@@ -464,7 +464,8 @@
                     t-field="request.env.user.avatar_512"
                     t-options="{
                         'widget': 'image',
-                        'class': 'w-100 h-100 object-fit-cover'
+                        'class': 'w-100 h-100 object-fit-cover',
+                        'data-no-post-process': True,
                     }"/>
             </div>
             <input type="file" class="o_file_upload d-none" accept="image/*"/>
