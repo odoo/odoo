@@ -113,9 +113,15 @@ class Float(Field[float, float]):
         min_display_digits: str | int | Sentinel | None = SENTINEL,
         **kwargs,
     ):
-        if digits is SENTINEL and min_display_digits is not SENTINEL:
-            digits = False
         super().__init__(string=string, _digits=digits, _min_display_digits=min_display_digits, **kwargs)
+
+    def _get_attrs(self, model_class, name):
+        attrs = super()._get_attrs(model_class, name)
+        # a minimum display precision without digits stores exact values (numeric column, no rounding);
+        # decided after merging the base fields, so that an override keeps their digits
+        if '_digits' not in attrs and '_min_display_digits' in attrs:
+            attrs['_digits'] = False
+        return attrs
 
     @property
     def _column_type(self):
