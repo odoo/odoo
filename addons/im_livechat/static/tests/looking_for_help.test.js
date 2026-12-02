@@ -283,6 +283,46 @@ test("Live chat taken by another operator is listed in my chats until no longer 
     await contains(".o-mail-NotificationItem:has(:text('Visitor Taken'))", { count: 0 });
 });
 
+test("Own chat looking for help stays in my chats with an exclamation point", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: pyEnv["res.groups"]
+            .search_read([["id", "=", serverState.groupLivechatId]])
+            .map(({ id }) => id),
+    });
+    const [waitingGuestId, ownGuestId] = pyEnv["mail.guest"].create([
+        { name: "Visitor Waiting" },
+        { name: "Visitor Own" },
+    ]);
+    const waitingChannelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [],
+        channel_type: "livechat",
+        livechat_status: "need_help",
+    });
+    const ownChannelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+        ],
+        channel_type: "livechat",
+        livechat_status: "need_help",
+    });
+    pyEnv["discuss.channel.member"].create([
+        { channel_id: waitingChannelId, guest_id: waitingGuestId, livechat_member_type: "visitor" },
+        { channel_id: ownChannelId, guest_id: ownGuestId, livechat_member_type: "visitor" },
+    ]);
+    await start();
+    await openDiscuss(MENU_ACTIVE_IDS.LIVECHAT);
+    await waitFor(`
+        .o-mail-MessagingMenu-sectionTitle:contains('Looking for help')
+        + .o-mail-MessagingMenuItem:has(:text('Visitor Waiting'))
+        + .o-mail-MessagingMenu-sectionTitle:text('My chats')
+        + .o-mail-MessagingMenuItem:has(:text('Visitor Own'))
+    `);
+    await contains(
+        ".o-mail-MessagingMenuItem:has(:text('Visitor Own')) .o-livechat-LivechatStatusLabel.o-help [data-icon='error']"
+    );
+});
+
 test("Show join button when help is required and self is not a member", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write([serverState.userId], {
