@@ -872,7 +872,7 @@ export class LinkPlugin extends Plugin {
             // create a font tag inside it, and move the color to the font tag.
             // This ensures the color is applied to the font element instead of
             // the anchor element itself.
-            if (color && childNodes.every(isPhrasingContent)) {
+            if (color && childNodes.length && childNodes.every(isPhrasingContent)) {
                 anchorEl.style.removeProperty("color");
                 const font =
                     anchorEl.nodeName === "FONT" ? anchorEl : anchorEl.querySelector("font");
