@@ -1041,6 +1041,14 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         precision = self.env.ref('test_base.decimal_orm_number')
         description = self.env['test_orm.mixed'].fields_get()['float_precision']
         self.assertEqual(description['digits'], (16, precision.digits))
+        self.assertEqual(description['min_display_digits'], precision.digits)
+
+    def test_22_numeric_export_empty(self):
+        """ numeric values are exported as is, empty ones as an empty string """
+        model = self.env['test_orm.mixed']
+        for fname in ('integer', 'float', 'monetary'):
+            self.assertEqual(model._fields[fname].convert_to_export(0, model), 0)
+            self.assertEqual(model._fields[fname].convert_to_export(None, model), '')
 
     def check_monetary(self, record, amount, currency, msg=None):
         # determine the possible roundings of amount
@@ -1102,6 +1110,14 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             records.write({'monetary': amount})
             for record in records:
                 self.check_monetary(record, amount, currency, 'multi write(monetary)')
+
+        # case 6: one amount cannot be assigned to records in different currencies
+        records = model.create([
+            {'currency_id': self.env.ref('base.EUR').id},
+            {'currency_id': self.env.ref('base.USD').id},
+        ])
+        with self.assertRaises(ValueError):
+            records.write({'monetary': amount})
 
     def test_20_monetary_related(self):
         """ test value rounding with related currency """
@@ -3079,6 +3095,26 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         field = model._fields['amount']
         self.assertEqual(field.related, 'monetary_id.amount')
         self.assertEqual(field.get_currency_field(model), 'base_currency_id')
+
+    def test_93_monetary_aggregator(self):
+        """ a currency field without column makes the monetary aggregable only if it can be grouped """
+        model = self.env['test_read_group.aggregate.monetary']
+        aggregators = model.fields_get(attributes=['aggregator'])
+        self.assertEqual(aggregators['total_in_related_stored_currency_id']['aggregator'], 'sum')
+        self.assertNotIn('aggregator', aggregators['total_in_related_non_stored_currency_id'])
+
+    def test_93_monetary_unknown_currency_field(self):
+        """ a Monetary field whose currency_field is not a field of its model fails the registry setup """
+        from odoo.orm.utils import RegistrySetupError  # noqa: PLC0415
+        # _setup runs on a registry field: rebuild the registry at rollback
+        self.env.transaction.will_change_registry()
+        model = self.env['test_orm.monetary_base']
+        field = model._fields['amount']
+        # declaring such a field in a model would break the module's registry setup,
+        # so break an existing field and re-run its setup instead
+        self.patch(field, 'currency_field', 'unknown_currency_id')
+        with self.assertRaises(RegistrySetupError):
+            field._setup(model)
 
     def test_94_image(self):
         f = io.BytesIO()
