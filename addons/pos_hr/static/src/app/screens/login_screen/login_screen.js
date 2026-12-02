@@ -43,8 +43,27 @@ patch(LoginScreen.prototype, {
         if (!this.pos.config.module_pos_hr) {
             return;
         }
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
         const employee = this.pos.accessRight.getEmployeeByBarcode(badge);
         if (await this.pos.setCashierFromBadge(employee, { needsPin, allowSameCashier: true })) {
+||||||| 46e688e2cf4f03cbe459ea483dd46c46705076fa
+        const employee = this.pos.accessRight.getEmployeeByBarcode(code.code);
+        if (
+            employee &&
+            employee !== this.loggedCashier &&
+            (!employee._pin || (await this.pos.accessRight.checkPin(employee)))
+        ) {
+            this.pos.setCashier(employee);
+=======
+        const employee = this.pos.accessRight.getEmployeeByBarcode(code.code);
+        if (
+            employee &&
+            employee !== this.loggedCashier &&
+            (!employee._pin || (await this.pos.accessRight.checkPin(employee))) &&
+            this.pos.canLoginCashier(employee)
+        ) {
+            this.pos.setCashier(employee);
+>>>>>>> 9d9bb9cfaa7ceaf88df357cbf60b0f77291d87e4
             this.cashierLogIn();
         }
         return employee;

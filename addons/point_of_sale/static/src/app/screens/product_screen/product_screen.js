@@ -41,7 +41,12 @@ import { OptionalProductPopup } from "@point_of_sale/app/components/popups/optio
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
 import { debounce } from "@web/core/utils/timing";
 import { useSortable } from "@web/core/utils/sortable_owl";
+<<<<<<< ad1b5696e9e58684ed84439a8eabc6431db7c7c3
 import { localization } from "@web/core/l10n/localization";
+||||||| 46e688e2cf4f03cbe459ea483dd46c46705076fa
+=======
+import { capitalize } from "@web/core/utils/strings";
+>>>>>>> 9d9bb9cfaa7ceaf88df357cbf60b0f77291d87e4
 
 const { DateTime } = luxon;
 
@@ -280,7 +285,7 @@ export class ProductScreen extends Component {
         }
         if (this.pos.getOrder().isRefund && buttonValue !== "Backspace") {
             return this.dialog.add(AlertDialog, {
-                title: _t("%s update not allowed", this.pos.numpadMode),
+                title: _t("%s update not allowed", capitalize(this.pos.numpadMode)),
                 body: _t("You can not change the %s of the refund order.", this.pos.numpadMode),
             });
         }
