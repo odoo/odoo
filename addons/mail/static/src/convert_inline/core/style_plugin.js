@@ -1,8 +1,39 @@
 import { Plugin } from "@mail/convert_inline/plugin";
-import { parseCssText, parseSelector } from "@mail/convert_inline/css_parsers";
+import {
+    parseCssText,
+    parseSelector,
+    resolveNestedSelector,
+} from "@mail/convert_inline/css_parsers";
 import { registry } from "@web/core/registry";
 import { StyleInfo } from "@mail/convert_inline/core/style_models";
 import { DYNAMIC_CSS_EVAL_EXPRESSIONS } from "@mail/convert_inline/core/utils";
+
+/**
+ * Style declarations of a stylesheet rule, with the selector that they apply
+ * to.
+ * @typedef {Object} StyleEntry
+ * @property {string} selector complex selector used to match elements, from
+ *           which every complex selector blocked by
+ *           `is_blocked_rule_selector_predicates` was removed (including in its
+ *           ancestor style rules)
+ * @property {Array<number>} specificity specificity of the complex selector as
+ *           computed by the browser, considering every complex selector of its
+ *           ancestor style rules (blocked or not)
+ * @property {CSSStyleDeclaration} style
+ * @property {CSSRule} rawRule
+ */
+
+/**
+ * Resolved selectors of a style rule, used to resolve its nested rules.
+ * @typedef {Object} ParentStyleRule
+ * @property {string} specificitySelector resolved selector list, with every
+ *           complex selector, to compute the specificity of nested rules
+ * @property {string} matchSelector resolved selector list, without blocked
+ *           complex selectors, to match the elements of nested rules
+ * @property {Array<{selector: string, specificity: Array<number>}>} branches
+ *           non-blocked complex selectors (match selector and specificity),
+ *           to which nested declarations apply
+ */
 
 export class StylePlugin extends Plugin {
     static id = "style";
@@ -48,17 +79,18 @@ export class StylePlugin extends Plugin {
         return this.config.referenceDocument.fonts.ready;
     }
 
-    computeRuleInfo(complexSelector, rawRule) {
-        if (!rawRule.style) {
-            return;
-        }
-        const styleInfo = this.convertToStyleInfo(rawRule.style);
+    /**
+     * @param {StyleEntry} styleEntry
+     */
+    computeRuleInfo({ selector, specificity, style, rawRule }) {
+        const styleInfo = this.convertToStyleInfo(style);
         if (styleInfo.size === 0) {
             return;
         }
         return {
             rawRule,
-            complexSelector,
+            selector,
+            specificity,
             styleInfo,
         };
     }
@@ -192,7 +224,7 @@ export class StylePlugin extends Plugin {
         }
         ruleInfos.sort((a, b) => {
             for (let i = 0; i < 3; i++) {
-                const diff = a.complexSelector.specificity[i] - b.complexSelector.specificity[i];
+                const diff = a.specificity[i] - b.specificity[i];
                 if (diff !== 0) {
                     return diff;
                 }
@@ -254,12 +286,19 @@ export class StylePlugin extends Plugin {
         return styleInfo;
     }
 
-    registerCSSRule(complexSelector, rawRule) {
-        const nodes = this.config.referenceDocument.querySelectorAll(complexSelector.selector);
+    /**
+     * @param {StyleEntry} styleEntry
+     */
+    registerCSSRule(styleEntry) {
+        if (!styleEntry.style?.length) {
+            // e.g. style rule only used as a parent for nested rules
+            return;
+        }
+        const nodes = this.config.referenceDocument.querySelectorAll(styleEntry.selector);
         if (!nodes.length) {
             return;
         }
-        const ruleInfo = this.computeRuleInfo(complexSelector, rawRule);
+        const ruleInfo = this.computeRuleInfo(styleEntry);
         if (!ruleInfo) {
             return;
         }
@@ -275,35 +314,125 @@ export class StylePlugin extends Plugin {
     }
 
     /**
+     * Collect the style entries of a rule and its descendants, in source
+     * order.
+     *
      * TODO EGGMAIL: should other type of rules be supported?
-     * Disclaimer, only supports STYLE, MEDIA, IMPORT rules
-     * @returns {Array<CSSStyleRule>}
+     * Disclaimer, only supports STYLE (and nested STYLE), NESTED-DECLARATIONS,
+     * MEDIA, IMPORT rules
+     * @param {CSSRule} rule
+     * @param {Object} context
+     * @param {Set<CSSStyleSheet>} context.processedSheets
+     * @param {Array<StyleEntry>} context.styleEntries collected entries
+     * @param {ParentStyleRule} [context.parentRule] closest ancestor style rule
+     * @returns {Array<StyleEntry>}
      */
-    processRule(rule, processedSheets = new Set(), styleRules = []) {
+    processRule(rule, context) {
         const win = this.config.referenceDocument.defaultView;
-        if (rule.constructor.name === "CSSStyleRule" && rule.selectorText) {
-            styleRules.push(rule);
+        if (rule.constructor.name === "CSSStyleRule") {
+            this.processStyleRule(rule, context);
+        } else if (rule.constructor.name === "CSSNestedDeclarations") {
+            // Declarations following a nested rule in a style rule: they apply
+            // to the same elements with the same specificity as the
+            // declarations of that style rule.
+            for (const { selector, specificity } of context.parentRule?.branches || []) {
+                context.styleEntries.push({
+                    selector,
+                    specificity,
+                    style: rule.style,
+                    rawRule: rule,
+                });
+            }
         } else if (rule.constructor.name === "CSSMediaRule" && rule.conditionText) {
             if (win.matchMedia(rule.conditionText).matches) {
+                // Nested rules of a media rule remain relative to the
+                // enclosing style rule, if any.
                 for (const childRule of rule.cssRules) {
-                    this.processRule(childRule, processedSheets, styleRules);
+                    this.processRule(childRule, context);
                 }
             }
         } else if (
             rule.constructor.name === "CSSImportRule" &&
             rule.styleSheet &&
-            !processedSheets.has(rule.styleSheet)
+            !context.processedSheets.has(rule.styleSheet)
         ) {
-            processedSheets.add(rule.styleSheet);
+            context.processedSheets.add(rule.styleSheet);
             try {
                 for (const childRule of rule.styleSheet.cssRules) {
-                    this.processRule(childRule, processedSheets, styleRules);
+                    this.processRule(childRule, { ...context, parentRule: undefined });
                 }
             } catch (e) {
                 console.warn("Can't read the css rules of: " + rule.styleSheet.href, e);
             }
         }
-        return styleRules;
+        return context.styleEntries;
+    }
+
+    /**
+     * Resolve the selector of a style rule against its parent style rule (if
+     * nested), then collect its style entries (one per non-blocked complex
+     * selector) and the ones of its nested rules.
+     *
+     * Two selectors are resolved for each complex selector:
+     * - the match selector refers to the non-blocked complex selectors of the
+     *   parent, it is used to find the elements which receive the style;
+     * - the specificity selector refers to every complex selector of the
+     *   parent, so that the specificity is the one computed by the browser,
+     *   e.g. in `.a, #b:hover { .c {} }`, `.c` matches `:is(.a) .c` but has
+     *   the specificity of `:is(.a, #b:hover) .c`.
+     *
+     * @param {CSSStyleRule} rule
+     * @param {Object} context @see processRule
+     */
+    processStyleRule(rule, context) {
+        const { parentRule, styleEntries } = context;
+        const specificitySelectors = resolveNestedSelector(
+            rule.selectorText,
+            parentRule?.specificitySelector
+        );
+        const matchSelectors = parentRule
+            ? resolveNestedSelector(rule.selectorText, parentRule.matchSelector)
+            : specificitySelectors;
+        const branches = [];
+        for (let i = 0; i < matchSelectors.length; i++) {
+            const [complexSelector] = parseSelector(matchSelectors[i]);
+            if (
+                !complexSelector ||
+                this.checkPredicates("is_blocked_rule_selector_predicates", complexSelector)
+            ) {
+                continue;
+            }
+            branches.push({
+                selector: matchSelectors[i],
+                specificity: parseSelector(specificitySelectors[i]).specificity,
+            });
+        }
+        if (!branches.length) {
+            // Every complex selector is blocked, nested rules can't match.
+            return;
+        }
+        for (const { selector, specificity } of branches) {
+            styleEntries.push({
+                selector,
+                specificity,
+                style: rule.style,
+                rawRule: rule,
+            });
+        }
+        if (!rule.cssRules?.length) {
+            return;
+        }
+        const childContext = {
+            ...context,
+            parentRule: {
+                specificitySelector: specificitySelectors.join(", "),
+                matchSelector: branches.map(({ selector }) => selector).join(", "),
+                branches,
+            },
+        };
+        for (const childRule of rule.cssRules) {
+            this.processRule(childRule, childContext);
+        }
     }
 
     registerCSSRules() {
@@ -312,6 +441,7 @@ export class StylePlugin extends Plugin {
         }
         const doc = this.config.referenceDocument;
         const processedSheets = new Set();
+        const styleEntries = [];
         for (const sheet of [...doc.styleSheets, ...doc.adoptedStyleSheets]) {
             if (processedSheets.has(sheet)) {
                 continue;
@@ -326,21 +456,11 @@ export class StylePlugin extends Plugin {
                 continue;
             }
             for (const rule of rules || []) {
-                const styleRules = this.processRule(rule, processedSheets);
-                for (const styleRule of styleRules) {
-                    const selectorList = parseSelector(styleRule.selectorText);
-                    for (const complexSelector of selectorList) {
-                        if (
-                            !this.checkPredicates(
-                                "is_blocked_rule_selector_predicates",
-                                complexSelector
-                            )
-                        ) {
-                            this.registerCSSRule(complexSelector, styleRule);
-                        }
-                    }
-                }
+                this.processRule(rule, { processedSheets, styleEntries });
             }
+        }
+        for (const styleEntry of styleEntries) {
+            this.registerCSSRule(styleEntry);
         }
     }
 
