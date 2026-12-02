@@ -23,7 +23,7 @@ describe("chose_combo_popup.js", () => {
                 const comboItems = comboChoice.combo_item_ids;
                 const line = await store.addLineToCurrentOrder({
                     product_tmpl_id: comboItems[0].product_id.product_tmpl_id,
-                    qty: comboChoice.is_upsell ? 1 : comboChoice.included_qty,
+                    qty: comboChoice.included_qty || 1,
                 });
                 qtyTaken[comboChoice.id] = {
                     [line.uuid]: {
@@ -31,7 +31,7 @@ describe("chose_combo_popup.js", () => {
                         combo_item: comboItems[0],
                     },
                 };
-                if (comboChoice.is_upsell) {
+                if (comboChoice.included_qty === 0) {
                     // Simulate that the upsell option has been chosen
                     qtyTaken[comboChoice.id].upsell = true;
                 }
@@ -57,7 +57,7 @@ describe("chose_combo_popup.js", () => {
                     sequence: comboChoice.sequence,
                     id: comboChoice.id,
                 });
-                if (comboChoice.is_upsell && comboChoice.qty_max > 1) {
+                if (comboChoice.included_qty === 0 && comboChoice.qty_max > 1) {
                     expectedLines.push({
                         name: comboChoice.name,
                         quantity: comboChoice.qty_max - 1,

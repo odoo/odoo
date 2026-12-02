@@ -43,7 +43,7 @@ export class ComboConfiguratorDialog extends Component {
         this.dialog = useService('dialog');
         this.env.dialogData.dismiss = !this.props.edit && this.props.discard.bind(this);
         this.state = proxy({
-            // Map<comboItemId, { comboId: Number, selected_qty: Number, item: ProductComboItem }>
+            /** @type {Map<number, { comboId: Number, selected_qty: Number, item: ProductComboItem }>} */
             selectedItems: new Map(),
             quantity: this.props.quantity,
             basePrice: this.props.price,
@@ -100,6 +100,8 @@ export class ComboConfiguratorDialog extends Component {
      * @param {Number} quantity The new quantity of this combo product.
      */
     async setQuantity(quantity) {
+        // A combo is always counted in whole units.
+        quantity = Math.round(quantity);
         if (quantity <= 0) quantity = 1;
         this.state.quantity = quantity;
         this.state.basePrice = await rpc(this.getPriceUrl, {
@@ -119,16 +121,17 @@ export class ComboConfiguratorDialog extends Component {
      * @param {Number} comboId The id of the sub-combo
      * @param {ProductComboItem} comboItem The combo item to set the quantity.
      * @param {Number} quantity The new quantity to be assigned to the item
-     * @param {ProductComboItem} configuredItem The combo item to set the quantity with the configuration done
      */
-    async setItemQuantity(comboId, comboItem, quantity, configuredItem = null) {
+    async setItemQuantity(comboId, comboItem, quantity) {
+        // A combo item's selected quantity is always a whole unit.
+        quantity = Math.round(quantity);
         const combo = this.props.combos.find(c => c.id === comboId);
 
         // Preserve any existing configuration for this item before it's cleared below, so
         // that reopening the configurator for it doesn't start from a blank state.
         const previousItem = this.state.selectedItems.get(comboItem.id)?.item;
 
-        if (combo.included_qty === 1 && quantity > 0) {
+        if (combo.qty_max === 1 && quantity > 0) {
             // Only one item can be selected at a time for this combo: selecting a
             // new one clears whatever was previously selected.
             for (const [itemId] of this._entriesForCombo(comboId)) {
@@ -138,7 +141,7 @@ export class ComboConfiguratorDialog extends Component {
 
         const currentItemQuantity = this.getItemQuantity(comboItem.id);
         const otherItemsQuantity = this.totalQuantityForCombo(comboId) - currentItemQuantity;
-        const maxAvailable = combo.included_qty - otherItemsQuantity;
+        const maxAvailable = combo.qty_max - otherItemsQuantity;
         const newQuantity = Math.max(0, Math.min(quantity, maxAvailable));
 
         if (newQuantity === 0) {
@@ -146,10 +149,11 @@ export class ComboConfiguratorDialog extends Component {
             return;
         }
 
-        // An item that isn't in the map yet hasn't been configured: open the configurator
-        // for it, unless a configuration was already provided by the caller. Reopen it with
-        // its previous configuration, if any, instead of starting from a blank state.
-        if (comboItem.is_configurable && !this.state.selectedItems.has(comboItem.id) && !configuredItem) {
+        // An item that isn't in the map yet hasn't been configured: open the configurator for
+        // it. Reopen it with its previous configuration, if any, instead of starting from a
+        // blank state.
+        let configuredItem;
+        if (comboItem.is_configurable && !this.state.selectedItems.has(comboItem.id)) {
             configuredItem = await this.handleConfigurableItem(previousItem ?? comboItem);
             if (!configuredItem) {
                 return;  // The user closed the configurator without confirming.
@@ -286,7 +290,7 @@ export class ComboConfiguratorDialog extends Component {
      * @return {Boolean} Whether a combo item has been selected for each combo.
      */
     get areAllCombosSelected() {
-        return this.props.combos.every(combo => this.totalQuantityForCombo(combo.id) === combo.included_qty);
+        return this.props.combos.every(combo => this.totalQuantityForCombo(combo.id) >= combo.included_qty);
     }
 
     async confirm(options) {
@@ -317,7 +321,10 @@ export class ComboConfiguratorDialog extends Component {
      * The total price is the sum of:
      * - The combo product's price,
      * - The selected combo items' extra price,
-     * - The selected `no_variant` attributes' extra price.
+     * - The selected `no_variant` attributes' extra price,
+     * - For any combo whose selection exceeds its included quantity, the prorated price of each
+     *   extra unit (`combo.unit_price`), mirroring the price applied once the order line is
+     *   confirmed.
      *
      * @return {Number} The total price.
      */
@@ -325,6 +332,12 @@ export class ComboConfiguratorDialog extends Component {
         let extraPrice = 0;
         for (const { selected_qty, item } of this.state.selectedItems.values()) {
             extraPrice += item.totalExtraPrice * selected_qty;
+        }
+        for (const combo of this.props.combos) {
+            const extraQty = this.totalQuantityForCombo(combo.id) - combo.included_qty;
+            if (extraQty > 0) {
+                extraPrice += extraQty * combo.unit_price;
+            }
         }
         return this.state.basePrice + extraPrice;
     }
@@ -376,6 +389,24 @@ export class ComboConfiguratorDialog extends Component {
         return {};
     }
 
+    /**
+     * Return the combos that don't require the user to make a choice (e.g. a single-option
+     * combo whose item is already preselected).
+     *
+     * @return {ProductCombo[]} The unconfigurable combos.
+     */
+    get unconfigurableCombos() {
+        return this.props.combos.filter(combo => !combo.isConfigurable);
+    }
+
+    /**
+     * Return the combos that require the user to make a choice.
+     *
+     * @return {ProductCombo[]} The configurable combos.
+     */
+    get configurableCombos() {
+        return this.props.combos.filter(combo => combo.isConfigurable);
+    }
 
     get allCombos() {
         return [...this.unconfigurableCombos, ...this.configurableCombos];

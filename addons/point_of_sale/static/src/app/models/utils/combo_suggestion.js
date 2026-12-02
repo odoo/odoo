@@ -84,7 +84,7 @@ export class ComboSuggestion {
             }
         }
 
-        if (combo.is_upsell) {
+        if (combo.included_qty === 0) {
             quantityTaken.upsell = true;
         }
 
@@ -290,7 +290,7 @@ export class ComboSuggestion {
         let hasUpsell = false;
 
         for (const combo of comboGroups) {
-            if (combo.is_upsell) {
+            if (combo.included_qty === 0) {
                 hasUpsell = true;
                 continue;
             }

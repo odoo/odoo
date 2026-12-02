@@ -20,22 +20,21 @@
                     </div>
                     <group name="combo_groups">
                         <group name="combo_left_col">
+                            <field name="qty_max" string="Maximum" class="oe_inline"/>
                             <field name="included_qty" string="Included" class="oe_inline"/>
-                            <field
-                                name="company_id"
-                                placeholder="Visible to all"
-                                groups="base.group_multi_company"
-                                options="{'no_create': True}"
-                                class="oe_inline"
-                            />
                         </group>
                     </group>
                     <notebook>
                         <page name="combo_options" string="Options">
                             <field name="combo_item_ids">
                                 <list editable="bottom">
-                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/> <!-- needed by the monetary widget on extra_price below -->
                                     <field name="product_id" nolabel="1"/>
+                                    <field
+                                        name="lst_price"
+                                        widget="monetary"
+                                        options="{'field_digits': True}"
+                                    />
                                     <field
                                         name="extra_price"
                                         widget="monetary"
@@ -43,6 +42,21 @@
                                     />
                                 </list>
                             </field>
+                        </page>
+                        <page
+                            name="combo_settings"
+                            string="Settings"
+                            groups="base.group_multi_company"
+                        >
+                            <group>
+                                <field
+                                    name="company_id"
+                                    string="Company"
+                                    placeholder="Visible to all"
+                                    options="{'no_create': True}"
+                                    class="oe_inline"
+                                />
+                            </group>
                         </page>
                     </notebook>
                 </sheet>
@@ -55,9 +69,9 @@
         <field name="model">product.combo</field>
         <field name="arch" type="xml">
             <list string="Combo Choices">
-                <field name="currency_id" column_invisible="True"/> <!-- needed by the monetary widget on base_price below -->
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="base_price" widget="monetary" options="{'field_digits': True}"/>
                 <field name="combo_item_count"/>
             </list>
         </field>

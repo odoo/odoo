@@ -31,10 +31,7 @@ function assertComboItemCount(comboName, count) {
         content: `Assert that there are ${count} combo items in combo ${comboName}`,
         trigger: comboSelector(comboName),
         run({ queryAll }) {
-            const selector = `${comboSelector(comboName)} + .row .product-card`;
-            if (queryAll(selector).length !== count) {
-                console.error(`Assertion failed: expected ${count} items, found ${queryAll(selector).length}`);
-            }
+            queryAll(`${comboSelector(comboName)} + .row .product-card`, { count });
         },
     };
 }
@@ -95,6 +92,29 @@ function assertQuantity(quantity) {
     return {
         content: `Assert that the combo quantity is ${quantity}`,
         trigger: `.sale-combo-configurator-dialog input[name="sale_quantity"]:value(${quantity})`,
+    };
+}
+
+function increaseItemQuantity(comboItemName) {
+    return {
+        content: `Increase the quantity of combo item ${comboItemName}`,
+        trigger: `${comboItemSelector(comboItemName)} button[name="sale_quantity_button_plus"]`,
+        run: 'click',
+    };
+}
+
+function decreaseItemQuantity(comboItemName) {
+    return {
+        content: `Decrease the quantity of combo item ${comboItemName}`,
+        trigger: `${comboItemSelector(comboItemName)} button[name="sale_quantity_button_minus"]`,
+        run: 'click',
+    };
+}
+
+function assertItemQuantity(comboItemName, quantity) {
+    return {
+        content: `Assert that the quantity of combo item ${comboItemName} is ${quantity}`,
+        trigger: `${comboItemSelector(comboItemName)} input[name="sale_quantity"]:value(${quantity})`,
     };
 }
 
@@ -177,6 +197,9 @@ export default {
     decreaseQuantity,
     setQuantity,
     assertQuantity,
+    increaseItemQuantity,
+    decreaseItemQuantity,
+    assertItemQuantity,
     assertPrice,
     assertPriceInfo,
     assertFooterButtonsDisabled,
