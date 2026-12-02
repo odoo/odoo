@@ -60,7 +60,9 @@ class PaymentProvider(models.Model):
         for provider in self.filtered(
             lambda p: p.code == "mercado_pago" and p.mercado_pago_account_country_id
         ):
-            currency_code = const.CURRENCY_MAPPING.get(self.mercado_pago_account_country_id.code)
+            currency_code = const.CURRENCY_MAPPING.get(
+                provider.mercado_pago_account_country_id.code
+            )
             currency = (
                 self
                 .env["res.currency"]
