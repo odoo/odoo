@@ -853,11 +853,12 @@ class AccountMove(models.Model):
         :rtype: str
         """
         self.ensure_one()
-        certificates_sudo = self.company_id.sudo().l10n_es_edi_facturae_certificate_ids.filtered("is_valid")
-        if not certificates_sudo:
+        # A general certificate is only used when there is no Facturae-specific one, even an expired one
+        certificates_sudo = self.company_id.sudo().l10n_es_edi_facturae_certificate_ids
+        facturae_certificates_sudo = certificates_sudo.filtered(lambda certificate: certificate.scope == 'facturae')
+        certificate_sudo = (facturae_certificates_sudo or certificates_sudo).filtered('is_valid')[:1]
+        if not certificate_sudo:
             raise UserError(_('No valid certificate found'))
-
-        certificate_sudo = certificates_sudo[0]
 
         root = deepcopy(edi_data)
         e, n = certificate_sudo._get_public_key_numbers_bytes()

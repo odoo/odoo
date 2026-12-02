@@ -780,3 +780,12 @@ class TestL10nEsEdiVerifactuDocument(TestL10nEsEdiVerifactuCommon):
         self.assertEqual(registro['ImporteTotal'], desglose['BaseImponibleOimporteNoSujeto'])
         self.assertNotIn('TipoImpositivo', desglose)
         self.assertNotIn('CuotaRepercutida', desglose)
+
+    def test_general_certificate_fallback(self):
+        certificate_sudo = self.certificate.sudo()
+        company_sudo = self.company.sudo()
+        certificate_sudo.scope = 'general'
+        self.assertEqual(company_sudo._l10n_es_edi_verifactu_get_certificate(), certificate_sudo, "Without Veri*Factu certificate, the general one is used")
+
+        verifactu_certificate_sudo = certificate_sudo.copy({'scope': 'verifactu'})
+        self.assertEqual(company_sudo._l10n_es_edi_verifactu_get_certificate(), verifactu_certificate_sudo, "A Veri*Factu certificate has priority over the general one")
