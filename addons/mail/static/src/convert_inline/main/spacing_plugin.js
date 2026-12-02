@@ -487,6 +487,7 @@ export class SpacingPlugin extends Plugin {
 
         // blockquote (remove margin against useragent)
         const isBlockquote = ({ referenceNode }) => referenceNode.nodeName === "BLOCKQUOTE";
+        rules.allow("margin-bottom", { when: isBlockquote });
         rules.block(/^margin-(left|top|right)$/, { when: isBlockquote });
         rules.require("margin-left", {
             when: isBlockquote,
@@ -500,6 +501,10 @@ export class SpacingPlugin extends Plugin {
             when: isBlockquote,
             how: () => ({ propertyValue: "0", propertyPriority: "important" }),
         });
+        // rules.require("margin-bottom", {
+        //     when: isBlockquote,
+        //     how: () => ({ propertyValue: "0", propertyPriority: "important" }),
+        // });
     }
 }
 
