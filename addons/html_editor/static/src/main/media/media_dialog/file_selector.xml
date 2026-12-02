@@ -37,7 +37,7 @@
 </t>
 
 <t t-name="html_editor.FileSelector">
-    <div>
+    <div t-ref="this.root">
         <FileSelectorControlPanel uploadText="this.uploadText"
             accept="this.fileMimetypes"
             urlPlaceholder="this.urlPlaceholder"

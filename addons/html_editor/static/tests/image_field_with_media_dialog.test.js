@@ -115,3 +115,37 @@ test("x2_many_media_viewer uploads against the parent form record", async () => 
 
     await expect.waitForSteps(["product,7"]);
 });
+
+test("image_with_media_dialog: an image dropped in the media dialog is uploaded", async () => {
+    onRpc("/html_editor/attachment/add_data", async (request) => {
+        const { params } = await request.json();
+        expect.step(params.name);
+        return { id: 1, name: params.name, image_src: "/web/image/1", mimetype: "image/png" };
+    });
+    await mountView({
+        type: "form",
+        resId: 7,
+        resModel: "product",
+        arch: `
+            <form>
+                <field name="image" widget="image_with_media_dialog"/>
+            </form>`,
+    });
+    await click(".o_select_file_button");
+    await waitFor(".o_select_media_dialog");
+
+    const dragEvent = (type, files = []) => {
+        const ev = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(ev, "dataTransfer", { value: { types: ["Files"], files } });
+        return ev;
+    };
+    document.dispatchEvent(dragEvent("dragenter"));
+    await waitFor(".o-Dropzone");
+    const files = [
+        new File([], "a.png", { type: "image/png" }),
+        new File([], "b.png", { type: "image/png" }),
+    ];
+    queryOne(".o-Dropzone").dispatchEvent(dragEvent("drop", files));
+    // the dialog selects one image: only the first dropped one is uploaded
+    await expect.waitForSteps(["a.png"]);
+});

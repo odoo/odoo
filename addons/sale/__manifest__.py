@@ -82,7 +82,6 @@ This module contains all the common features of Sales Management and eCommerce.
             "sale/static/src/js/sale_line_number/*",
             "sale/static/src/js/sale_order_line_field/*",
             "sale/static/src/js/section_line_record/*",
-            "sale/static/src/js/upload_rfq_cog_menu/*",
             "sale/static/src/js/sale_product_mixin.js",
             "sale/static/src/js/sale_product_field/*",
             "sale/static/src/js/sale_utils.js",

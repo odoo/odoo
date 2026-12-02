@@ -167,12 +167,14 @@ export class ActivityListPopoverItem extends Component {
         );
     }
 
-    async onFileUploaded(data) {
+    /** @param {File[]} files */
+    async onFilesPicked([file]) {
         const activity = this.props.activity();
-        const { id: attachmentId } = await this.attachmentUploader.uploadData(data, {
-            activity,
-        });
-        await activity.markAsDone([attachmentId]);
+        const attachment = await this.attachmentUploader.uploadFile(file, { activity });
+        if (!attachment) {
+            return;
+        }
+        await activity.markAsDone([attachment.id]);
         this.props.onActivityChanged?.();
     }
 }

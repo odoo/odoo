@@ -8,7 +8,19 @@ import { KeepLast } from "@web/core/utils/concurrency";
 import { user } from "@web/core/user";
 import { useDebounced } from "@web/core/utils/timing";
 import { SearchMedia } from "./search_media";
-import { Component, onWillStart, proxy, signal, t, useListener, useProps, xml } from "@odoo/owl";
+import {
+    Component,
+    onWillDestroy,
+    onWillStart,
+    proxy,
+    signal,
+    t,
+    useListener,
+    usePlugin,
+    useProps,
+    xml,
+} from "@odoo/owl";
+import { DropzonePlugin } from "@web/core/dropzone/dropzone_plugin";
 
 export const IMAGE_MIMETYPES = [
     "image/jpg",
@@ -247,11 +259,16 @@ export class FileSelector extends Component {
 
     loadMoreButtonRef = signal.ref();
     existingAttachmentsRef = signal.ref();
+    root = signal.ref();
 
     setup() {
         this.notificationService = useService("notification");
         this.orm = useService("orm");
         this.uploadService = useService("upload");
+        const removeDropzone = usePlugin(DropzonePlugin).add(this.root, {
+            onDrop: (files) => this.uploadFiles(this.props.multiSelect ? files : files.slice(0, 1)),
+        });
+        onWillDestroy(removeDropzone);
         this.keepLast = new KeepLast();
 
         this.state = proxy({

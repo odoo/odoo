@@ -1,4 +1,3 @@
-import { dataUrlToBlob } from "@mail/core/common/attachment_uploader_hook";
 import { registry } from "@web/core/registry";
 import { Record } from "@web/model/relational_model/record";
 
@@ -16,9 +15,9 @@ export class MailComposerAttachmentSelector extends Component {
         this.doUpload = useMailComposerAttachmentsUploader(() => this.props.record);
     }
 
-    /** @param {Object} data */
-    async onFileUploaded({ data, name, type }) {
-        await this.doUpload([new File([dataUrlToBlob(data, type)], name, { type })]);
+    /** @param {File[]} files */
+    async onFilesPicked(files) {
+        await this.doUpload(files);
     }
 }
 

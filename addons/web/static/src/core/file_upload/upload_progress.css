@@ -1,0 +1,18 @@
+.o_upload_progress {
+    z-index: 1090; /* as the toasts */
+    width: 20rem;
+    max-width: calc(100vw - 2rem); /* keeps the m-3 margins on small screens */
+}
+
+.o_upload_progress_list {
+    max-height: 16rem;
+}
+
+.o_upload_progress_item + .o_upload_progress_item,
+.o_upload_progress_header + .o_upload_progress_list {
+    border-top: 1px solid var(--border-color);
+}
+
+.o_upload_progress_item .progress {
+    --progress-height: var(--o-bs-spacer-2);
+}
