@@ -13,7 +13,12 @@ function isResizable(el) {
 export class BuilderOverlayPlugin extends Plugin {
     static id = "builderOverlay";
     static dependencies = ["builderOptions", "localOverlay", "history", "operation"];
-    static shared = shared(["showOverlayPreview", "hideOverlayPreview", "refreshOverlays"]);
+    static shared = shared([
+        "showOverlayPreview",
+        "hideOverlayPreview",
+        "refreshOverlays",
+        "toggleOverlayContainer",
+    ]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         on_committed_to_history_handlers: this.refreshOverlays.bind(this),
@@ -179,6 +184,13 @@ export class BuilderOverlayPlugin extends Plugin {
         this.overlays.forEach((overlay) => {
             overlay.refreshPosition();
         });
+    }
+
+    toggleOverlayContainer(show) {
+        this.overlayContainer.classList.toggle("d-none", !show);
+        if (show) {
+            this.refreshPositions();
+        }
     }
 
     toggleOverlaysVisibility(show) {

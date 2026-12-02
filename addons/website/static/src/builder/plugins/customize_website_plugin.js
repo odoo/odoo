@@ -33,6 +33,7 @@ export class CustomizeWebsitePlugin extends Plugin {
         "edit_interaction",
         "websiteBridge",
         "history",
+        "builderOverlay",
     ];
     static shared = shared([
         "customizeWebsiteColors",
@@ -50,6 +51,7 @@ export class CustomizeWebsitePlugin extends Plugin {
         "isPluginDestroyed",
         "reloadBundles",
         "setViewsOnSave",
+        "hideOverlaysDuringPreview",
     ]);
 
     /** @type {import("plugins").WebsiteResources} */
@@ -78,7 +80,21 @@ export class CustomizeWebsitePlugin extends Plugin {
             }
         }),
         on_ready_to_save_document_handlers: this.onSave.bind(this),
+        // The builder ends a preview by restoring the savepoint it made before
+        on_savepoint_restored_handlers: this.showOverlaysAfterPreview.bind(this),
     };
+
+    hideOverlaysDuringPreview() {
+        this.overlaysHiddenByPreview = true;
+        this.dependencies.builderOverlay.toggleOverlayContainer(false);
+    }
+
+    showOverlaysAfterPreview() {
+        if (this.overlaysHiddenByPreview) {
+            this.overlaysHiddenByPreview = false;
+            this.dependencies.builderOverlay.toggleOverlayContainer(true);
+        }
+    }
 
     async onSave() {
         if (this.viewsToEnableOnSave.size || this.viewsToDisableOnSave.size) {
@@ -910,6 +926,7 @@ class TemplatePreviewableWebsiteConfigAction extends WebsiteConfigAction {
         // that could mark the element o_dirty and trigger an unnecessary save.
         if (params.previewClass) {
             params.previewClass.split(/\s+/).forEach((cls) => el.classList.add(cls));
+            this.dependencies.customizeWebsite.hideOverlaysDuringPreview();
         }
     }
 }
