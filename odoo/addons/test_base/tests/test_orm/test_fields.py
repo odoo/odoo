@@ -1045,6 +1045,12 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             self.assertEqual(model._fields[fname].convert_to_export(0, model), 0)
             self.assertEqual(model._fields[fname].convert_to_export(None, model), '')
 
+    def test_23_float_min_display_digits_override(self):
+        """ an override giving only min_display_digits keeps the digits of the base field """
+        field = self.env['test_orm.mixed']._fields['float_display']
+        self.assertEqual(field.get_digits(self.env), (16, 2))
+        self.assertEqual(field.get_min_display_digits(self.env), 3)
+
     def check_monetary(self, record, amount, currency, msg=None):
         # the expected value is the rounded amount, as written to and read from the database
         if currency:
