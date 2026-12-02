@@ -3,6 +3,7 @@ import { EpsonPrinter } from "../utils/printer/epson_printer";
 import { GeneratePrinterData } from "../utils/printer/generate_printer_data";
 import { RetryPrintPopup } from "../components/popups/retry_print_popup/retry_print_popup";
 import { _t } from "@web/core/l10n/translation";
+import { Mutex } from "@web/core/utils/concurrency";
 import { renderToElement, renderToString } from "@web/core/utils/render";
 import { toCanvas } from "../utils/html-to-image";
 import { logPosImage, logPosMessage } from "../utils/pretty_console_log";
@@ -32,6 +33,7 @@ export class PosTicketPrinterPlugin extends Plugin {
         this.app = useApp();
         this.env = null; // needed in createPrinterInstance for iot printers, will be removed after full conversion to owl 3
         this.defaultPrinter = null;
+        this.deviceMutexes = new Map();
     }
 
     init(env) {
@@ -147,18 +149,31 @@ export class PosTicketPrinterPlugin extends Plugin {
         const finalImage =
             image ||
             (this.setIframeSizeFromPrinter(iframe, printer) && (await this.generateImage(iframe)));
-        let status;
-        try {
-            status = await printer._instance.print(finalImage);
-        } catch {
-            status = {
-                successful: false,
-                message: { body: _t("An unexpected error occurred while printing.") },
-            };
-        }
-
-        return status;
+        // A device prints one job at a time, whatever the flow that sends it
+        return this._getPrinterDeviceMutex(printer).exec(async () => {
+            try {
+                return await printer._instance.print(finalImage);
+            } catch {
+                return {
+                    successful: false,
+                    message: { body: _t("An unexpected error occurred while printing.") },
+                };
+            }
+        });
     }
+
+    _getPrinterDeviceKey(printer) {
+        return printer._instance?.getDeviceKey?.() ?? `pos.printer_${printer.id}`;
+    }
+
+    _getPrinterDeviceMutex(printer) {
+        const key = this._getPrinterDeviceKey(printer);
+        if (!this.deviceMutexes.has(key)) {
+            this.deviceMutexes.set(key, new Mutex());
+        }
+        return this.deviceMutexes.get(key);
+    }
+
     initDefaultPrinter() {
         const storedPrinterId = Number(localStorage.getItem(this.printerStorageKey));
         if (storedPrinterId) {
@@ -329,46 +344,92 @@ export class PosTicketPrinterPlugin extends Plugin {
         printers = this.config.preparation_printer_ids,
         retryChanges = new Map(),
     }) {
+        const template = opts.template || "point_of_sale.pos_order_change_receipt";
+        const generator = this.getGenerator({ models: this.data.models, order });
         let isPrinted = false;
         const unsuccessfulPrints = [];
         // Each printer has its own change (filtered on its categories) to print again on retry
         const failedChanges = new Map();
+        // Devices print in parallel; a device prints its tickets in order, printer after printer
+        const jobsByDevice = new Map();
+        // Identical tickets (same paper size) are rendered once, and freed after their last print
+        const renderedTickets = new Map();
 
         for (const printer of printers) {
-            const template = opts.template || "point_of_sale.pos_order_change_receipt";
-            const generator = this.getGenerator({ models: this.data.models, order });
             const categoryIds = new Set(printer.product_categories_ids.map((c) => c.id));
             const printerOpts = retryChanges.has(printer)
                 ? { ...opts, orderChange: retryChanges.get(printer) }
                 : opts;
             const changes = generator.generatePreparationData(categoryIds, printerOpts);
-            const tickets = printer.is_split_per_product
-                ? this._splitTicketsPerProduct(changes, generator)
-                : changes;
-
+            const tickets = (
+                printer.is_split_per_product
+                    ? this._splitTicketsPerProduct(changes, generator)
+                    : changes
+            ).filter((ticket) => opts.explicitReprint || !ticket.extra_data.reprint);
+            if (!tickets.length) {
+                continue;
+            }
+            if (!printer._instance) {
+                unsuccessfulPrints.push(printer.name + " is not connected");
+                continue;
+            }
+            const deviceKey = this._getPrinterDeviceKey(printer);
+            const deviceJobs = jobsByDevice.get(deviceKey) || [];
             for (const ticket of tickets) {
-                if (ticket.extra_data.reprint && !opts.explicitReprint) {
-                    continue;
-                }
+                // Same image only if rendered with the same ticket data & style
+                const key = JSON.stringify([
+                    printer.paper_size,
+                    printer._instance.getStyle?.(),
+                    ticket.changes,
+                    ticket.extra_data,
+                ]);
+                const entry = renderedTickets.get(key) || { users: 0, image: null };
+                entry.users++;
+                renderedTickets.set(key, entry);
+                deviceJobs.push({ printer, ticket, key });
+            }
+            jobsByDevice.set(deviceKey, deviceJobs);
+        }
 
-                if (!printer?._instance) {
-                    unsuccessfulPrints.push(printer.name + " is not connected");
-                    break;
-                }
+        // Tickets are rendered one at a time, each device rendering at most one ticket ahead
+        const renderMutex = new Mutex();
+        // Above this limit, an image kept for a slower device is dropped and rendered again later
+        const maxCachedImages = 2 * jobsByDevice.size;
+        const getImage = ({ printer, ticket, key }) => {
+            const entry = renderedTickets.get(key);
+            // A failed render gives no image: its tickets fail, the other tickets still print
+            entry.image ??= renderMutex.exec(() =>
+                this._renderPreparationTicket(printer, template, ticket).catch((error) => {
+                    console.error(`Rendering failed for printer ${printer.name}:`, error);
+                    return null;
+                })
+            );
+            return entry.image;
+        };
+        const releaseImage = ({ key }) => {
+            const entry = renderedTickets.get(key);
+            entry.users--;
+            const cachedImages = [...renderedTickets.values()].filter((e) => e.image).length;
+            if (!entry.users) {
+                renderedTickets.delete(key);
+            } else if (cachedImages > maxCachedImages) {
+                entry.image = null;
+            }
+        };
 
-                let result;
-                if (printer.paper_size === "label") {
-                    const zpl = renderToString(
-                        "point_of_sale.pos_order_change_receipt_zpl",
-                        ticket
-                    );
-                    result = await printer._instance.print(zpl);
-                } else {
-                    const iframe = await this.generateIframe(template, ticket);
-                    this.setIframeSizeFromPrinter(iframe, printer);
-                    const image = await this.generateImage(iframe);
-                    result = await this.print({ printer, image });
-                }
+        const printDeviceJobs = async (jobs) => {
+            let nextImage = getImage(jobs[0]);
+            for (let i = 0; i < jobs.length; i++) {
+                const { printer, ticket } = jobs[i];
+                const image = await nextImage;
+                nextImage = jobs[i + 1] && getImage(jobs[i + 1]);
+                const result = image
+                    ? await this.print({ printer, image })
+                    : {
+                          successful: false,
+                          message: { body: _t("An unexpected error occurred while printing.") },
+                      };
+                releaseImage(jobs[i]);
                 if (result.successful) {
                     isPrinted = true;
                 }
@@ -380,7 +441,8 @@ export class PosTicketPrinterPlugin extends Plugin {
                     this.displayPrinterWarning(result, printer.name);
                 }
             }
-        }
+        };
+        await Promise.all([...jobsByDevice.values()].map(printDeviceJobs));
 
         if (unsuccessfulPrints.length) {
             const message = {
@@ -400,6 +462,24 @@ export class PosTicketPrinterPlugin extends Plugin {
         }
 
         return isPrinted;
+    }
+
+    // Renders a ticket as ZPL (label printer) or an image (other printers)
+    async _renderPreparationTicket(printer, template, ticket) {
+        if (printer.paper_size === "label") {
+            return renderToString("point_of_sale.pos_order_change_receipt_zpl", ticket);
+        }
+        // Dedicated container: the shared one can be emptied by a concurrent generateIframe
+        const container = document.createElement("div");
+        container.style.cssText = "position: absolute; left: -9999px; top: 0; height: 100%;";
+        document.body.appendChild(container);
+        try {
+            const iframe = await this.generateIframe(template, ticket, container);
+            this.setIframeSizeFromPrinter(iframe, printer);
+            return await this.generateImage(iframe);
+        } finally {
+            container.remove();
+        }
     }
 
     /**
@@ -523,8 +603,11 @@ export class PosTicketPrinterPlugin extends Plugin {
         return result;
     }
 
-    async generateIframe(template, data) {
-        const container = document.getElementById("receipt-iframe-container");
+    async generateIframe(
+        template,
+        data,
+        container = document.getElementById("receipt-iframe-container")
+    ) {
         const iframe = document.createElement("iframe");
         const el = renderToElement(template, data);
         iframe.style.width = "100%";

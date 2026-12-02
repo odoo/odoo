@@ -9,6 +9,10 @@ definePosModels();
 
 test("[Old Tour] CustomerDisplayTourOnlinePayment", async () => {
     const [store, order] = await setupCustomerDisplay();
+    // The order is sent to the preparation printer on validation: no printer to reach here
+    for (const printer of store.ticketPrinter.preparationPrinters) {
+        printer._instance.print = async () => ({ successful: true });
+    }
     await store.addLineToCurrentOrder({ product_tmpl_id: 5 });
     // Start online payment
     const pm = store.models["pos.payment.method"].get(1);
