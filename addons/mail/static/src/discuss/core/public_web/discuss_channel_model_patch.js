@@ -184,6 +184,7 @@ const discussChannelPatch = {
             this.store.discuss.thread = undefined;
             const sidebarState = this.store.discuss.sidebarState;
             if (this.store.discuss.isActive && sidebarState.activeTab) {
+                sidebarState.activeTab.lastDiscussThread = undefined;
                 sidebarState.selectTab(sidebarState.activeTab);
             }
         }
