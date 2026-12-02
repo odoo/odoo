@@ -92,7 +92,6 @@ test("Start edition on click edit", async () => {
     await waitForNone(".o-mail-Message .o-mail-Composer-html");
 });
 
-test.tags("html composer");
 test("edit a message with styling keeps the styling", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -108,7 +107,6 @@ test("edit a message with styling keeps the styling", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    getService("mail.composer").setHtmlComposer();
     await hover(".o-mail-Message");
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
@@ -117,7 +115,7 @@ test("edit a message with styling keeps the styling", async () => {
     );
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("edit a message styling", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -132,7 +130,7 @@ test("edit a message styling", async () => {
         message_type: "comment",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message[data-persistent] strong:contains(Hello world):count(1)");
     await waitForNone(".o-mail-Message[data-persistent] em:contains(Hello world)");
@@ -714,49 +712,6 @@ test("Scroll bar to the top when edit starts", async () => {
     await mailContains(".o-mail-Message .o-mail-Composer-html", { scroll: 0 });
 });
 
-test("[text composer] mentions and special mentions are kept when editing message", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
-    });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: '<div>Hello <a class="o_mail_redirect" target="_blank">@Mitchell Admin</a> and <a href="#" class="o-discuss-mention">@everyone</a></div>',
-        model: "discuss.channel",
-        partner_ids: [serverState.partnerId],
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
-        contains: [
-            ["a.o_mail_redirect:text('@Mitchell Admin')"],
-            ["a.o-discuss-mention:text('@everyone')"],
-        ],
-    });
-    await hover(".o-mail-Message");
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    await containsTextInComposer(
-        ".o-mail-Message .o-mail-Composer",
-        "Hello \uFEFF@Mitchell Admin\uFEFF and \uFEFF@everyone\uFEFF"
-    );
-    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " abc");
-    await click(".o-mail-Message button:text('save')");
-    await mailContains(
-        ".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone abc (edited)'))",
-        {
-            contains: [
-                ["a.o_mail_redirect:text('@Mitchell Admin')"],
-                ["a.o-discuss-mention:text('@everyone')"],
-            ],
-        }
-    );
-});
-
-test.tags("html composer");
 test("mentions and special mentions are kept when editing message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -772,7 +727,6 @@ test("mentions and special mentions are kept when editing message", async () => 
         message_type: "comment",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
         contains: [
@@ -3111,7 +3065,6 @@ test("context menu should not open on right-click when editing a message", async
     expect.verifySteps([]);
 });
 
-test.tags("html composer");
 test("(edited) label is not included in editor when editing an already-edited message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -3126,7 +3079,6 @@ test("(edited) label is not included in editor when editing an already-edited me
         message_type: "comment",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     // First edit to produce an "(edited)" label in the body
     await hover(".o-mail-Message");

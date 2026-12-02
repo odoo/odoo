@@ -16,7 +16,7 @@ import {
 import { Thread } from "@mail/core/common/thread_model";
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
-import { contains, getService, serverState } from "@web/../tests/web_test_helpers";
+import { contains, serverState } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
@@ -93,15 +93,13 @@ test("add an emoji after a command", async () => {
     await containsTextInComposer(".o-mail-Composer", "/who\u00a0😊");
 });
 
-test.tags("html composer");
-test("html composer: send a message in a channel", async () => {
+test("send a message in a channel", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         name: "General",
         channel_type: "channel",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await containsTextInComposer(".o-mail-Composer", "");
     await focus(".o-mail-Composer-html");
@@ -112,8 +110,7 @@ test("html composer: send a message in a channel", async () => {
     await containsTextInComposer(".o-mail-Composer", "");
 });
 
-test.tags("html composer");
-test("html composer: trim boundary empty formatting on send", async () => {
+test("trim boundary empty formatting on send", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         name: "General",
@@ -125,7 +122,6 @@ test("html composer: trim boundary empty formatting on send", async () => {
         body = args.post_data.body;
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     triggerHotkey("Enter");

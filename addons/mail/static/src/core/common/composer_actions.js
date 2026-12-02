@@ -1,4 +1,5 @@
 import { usePlugin } from "@odoo/owl";
+import { ActionSwitch } from "@mail/core/common/action_switch";
 import { CreatePollDialog } from "@mail/core/common/create_poll_dialog";
 
 import { EmojiPicker, useEmojiPickerStoreScroll } from "@web/core/emoji_picker/emoji_picker";
@@ -27,11 +28,13 @@ export const composerActionsRegistry = registry.category("mail.composer/actions"
  *
  * @typedef {Object} ComposerActionComponentParams
  * @property {(emoji: string) => void} addEmoji
+ * @property {() => boolean} allowAdvancedComposer
  * @property {() => boolean} allowUpload
  * @property {() => boolean} areAllActionsDisabled
  * @property {() => "message"|"note"|false|undefined} composerType
  * @property {import("@odoo/owl").Signal<HTMLButtonElement>} fileUploaderRef
  * @property {(ev: MouseEvent) => void} insertCannedResponse
+ * @property {() => boolean} isExtended
  * @property {() => boolean} isFullComposerOpen
  * @property {() => boolean} isSendButtonDisabled
  * @property {() => void} openFullComposer
@@ -160,9 +163,37 @@ registerComposerAction("create-poll", {
             { rootRef: action.actionRef }
         );
     },
+    sequence: 35,
     setup: ({ action }) => {
         action.dialog = usePlugin(DialogPlugin);
     },
+});
+/** @param {ComposerActionParams} params */
+function toggleAdvancedComposer({ composer, store }) {
+    store.settings.useAdvancedComposer = !store.settings.useAdvancedComposer;
+    composer.autofocus++;
+}
+registerComposerAction("advanced-composer", {
+    condition: ({ allowAdvancedComposer, composer, isExtended, store }) =>
+        allowAdvancedComposer() && !composer.message && (isExtended() || !store.ui.isSmall()),
+    disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
+    icon: "text_fields",
+    isActive: ({ store }) => store.settings.useAdvancedComposer,
+    name: _t("Advanced Composer"),
+    onSelected: toggleAdvancedComposer,
+    sequenceQuick: 12,
+});
+registerComposerAction("toggle-advanced-composer", {
+    // an extended composer has no "+" menu, only the button
+    condition: ({ allowAdvancedComposer, composer, isExtended }) =>
+        allowAdvancedComposer() && !composer.message && !isExtended(),
+    disabledCondition: ({ areAllActionsDisabled }) => areAllActionsDisabled(),
+    extraContentComponent: ActionSwitch,
+    extraContentComponentProps: ({ store }) => ({ checked: store.settings.useAdvancedComposer }),
+    icon: "text_fields",
+    name: _t("Advanced Composer"),
+    onSelected: toggleAdvancedComposer,
+    sequence: 40,
 });
 
 export class ComposerAction extends Action {

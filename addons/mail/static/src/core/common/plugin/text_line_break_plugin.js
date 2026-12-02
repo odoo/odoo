@@ -1,7 +1,7 @@
 import { Plugin } from "@html_editor/plugin";
 
 /**
- * In the text composer, a new line is a line break (`<br>`) in the current
+ * In the standard composer, a new line is a line break (`<br>`) in the current
  * block, like in a textarea, rather than a new paragraph. This applies to Enter
  * when it does not send the message (e.g. on mobile) and to pasted multi-line
  * text.

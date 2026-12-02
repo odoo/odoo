@@ -63,7 +63,7 @@ export class RecordLinkEditorPlugin extends Plugin {
             }
             return root;
         },
-        // before the basic composer unwraps the links it does not preserve
+        // before the standard composer unwraps the links it does not preserve
         fragment_to_insert_processors: withSequence(5, (fragment) => {
             for (const linkEl of fragment.querySelectorAll(RECORD_LINK_SELECTOR)) {
                 const linkClass = getRecordLinkClass(linkEl.getAttribute("href"));
@@ -78,7 +78,7 @@ export class RecordLinkEditorPlugin extends Plugin {
         }),
         on_content_updated_handlers: () => this.renderEditedRecordLinks(),
         paste_text_overrides: this.handlePasteText.bind(this),
-        // the URLs the html composer pastes as links
+        // the URLs the advanced composer pastes as links
         paste_url_overrides: (text) => this.insertRecordLink(text.trim()),
         selectors_for_feff_providers: () => RENDERED_RECORD_LINK_SELECTOR,
     };
@@ -87,7 +87,7 @@ export class RecordLinkEditorPlugin extends Plugin {
     pendingRenders = new Set();
 
     /**
-     * Pastes a message or record URL as a link, also where the editor would not (basic composer,
+     * Pastes a message or record URL as a link, also where the editor would not (standard composer,
      * localhost).
      *
      * @param {import("@html_editor/core/selection_plugin").EditorSelection} selection
@@ -109,7 +109,7 @@ export class RecordLinkEditorPlugin extends Plugin {
     insertRecordLink(url) {
         const linkClass = getRecordLinkClass(url);
         // a selected text is left to the default paste, e.g. kept as the label of the link in the
-        // html composer
+        // advanced composer
         if (!linkClass || !this.dependencies.selection.getEditableSelection().isCollapsed) {
             return false;
         }
