@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools import groupby
 
 
@@ -25,6 +26,15 @@ class IrModelFields(models.Model):
             tracking = None
         vals['tracking'] = tracking
         return vals
+
+    @api.constrains('tracking', 'ttype', 'state')
+    def _check_field_supports_tracking(self):
+        for field in self:
+            if field.state == 'manual' and field.ttype == 'html' and field.tracking:
+                raise ValidationError(self.env._(
+                    'Field "%(field_name)s" cannot be tracked: html fields do not support tracking.',
+                    field_name=field.field_description,
+                ))
 
     def _instanciate_attrs(self, field_data):
         attrs = super()._instanciate_attrs(field_data)
