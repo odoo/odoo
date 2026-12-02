@@ -14,6 +14,7 @@ import {
     onRpc,
 } from "@web/../tests/web_test_helpers";
 import { user } from "@web/core/user";
+import { renderToElement } from "@web/core/utils/render";
 import { patch } from "@web/core/utils/patch";
 import { FormController } from "@web/views/form/form_controller";
 import { MassMailingHtmlField } from "../src/fields/html_field/mass_mailing_html_field";
@@ -324,6 +325,27 @@ describe("field HTML", () => {
                 })
             ).innerText.trim()
         ).toBe("BuilderUpdated");
+    });
+    test("s_reviews_wall: the review background color is applied on the table cell", async () => {
+        await mountView({
+            type: "form",
+            resModel: "mailing.mailing",
+            resId: 5,
+            arch: mailViewArch,
+        });
+        await waitFor(":iframe .o_layout", { timeout: 3000 });
+        const snippet = renderToElement("mass_mailing.s_reviews_wall");
+        const template = await htmlField.converter.convertToEmailHtml(
+            document
+                .createRange()
+                .createContextualFragment(`<div class="o_layout">${snippet.outerHTML}</div>`)
+        );
+        const reviews = template.content.querySelectorAll("blockquote");
+        expect(reviews).toHaveLength(4);
+        for (const review of reviews) {
+            expect(review.style.backgroundColor).toBe("");
+            expect(review.closest("td").style.backgroundColor).not.toBe("");
+        }
     });
     test("beforeLeave a FormController with html field should save the record", async () => {
         let formController;
