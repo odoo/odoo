@@ -18,6 +18,7 @@
                 <button
                     t-on-click="this.openMobileScanner"
                     t-att-disabled="!this.isBarcodeScannerSupported"
+                    data-available-offline=""
                     t-att-class="{'opacity-50 pe-none': !this.isBarcodeScannerSupported}"
                     class="o_attendance_scan_zone position-relative d-block w-100 border border-2 rounded-3 mx-auto py-3 px-4 bg-100 overflow-hidden"
                 >
@@ -41,7 +42,7 @@
                         <small class="fw-medium text-uppercase">Or</small>
                         <hr class="flex-grow-1 my-0"/>
                     </div>
-                    <button t-on-click="() => this.kioskProps.onIdentifyManually()" class="o_attendance_identify_btn btn btn-secondary w-100">
+                    <button t-on-click="() => this.kioskProps.onIdentifyManually()" class="o_attendance_identify_btn btn btn-secondary w-100" data-available-offline="">
                         <i class="oi me-2" data-icon="badge"/>
                         <span>Identify Manually</span>
                     </button>
@@ -163,6 +164,7 @@
                 onSelectEmployee="(e) => this.kioskEmployeeSelected(e)"
                 onClickBack="() => this.kioskReturn()"
                 token="this.props.token"
+                getOfflineEmployees="() => this.kioskOffline.getEmployees()"
             />
         </t>
         <t t-if="this.state.active_display === 'confirmation'">

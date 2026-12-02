@@ -9,7 +9,7 @@
 
                     <div class="grid gap-2 mb-2">
                         <div class="g-col-3">
-                            <button class="btn btn-secondary d-flex rounded-pill p-2" t-on-click="() => this.props.onClickBack()">
+                            <button class="btn btn-secondary d-flex rounded-pill p-2" t-on-click="() => this.props.onClickBack()" data-available-offline="">
                                 <i class="oi" data-icon="chevron_backward" role="img" aria-label="Go back" title="Go back"/>
                             </button>
                         </div>
@@ -20,7 +20,7 @@
                                 onStreamStateChange.bind="this.setStreamAvailable"
                             />
                             <t
-                                t-else=""
+                                t-elif="this.props.employeeData.employee_avatar"
                                 t-call="hr_attendance.EmployeeBadge"
                                 employeeAvatar="this.props.employeeData.employee_avatar"
                                 employeeAvatarHeight="'128'"
@@ -29,9 +29,9 @@
                     </div>
                     <h3 class="h4 mb-1 fw-bold" t-out="this.props.employeeData.employee_name"/>
                     <p class="mb-0 text-muted small">
-                        Please enter your PIN to
-                        <t t-if="this.checkedIn">check out</t>
-                        <t t-else="">check in</t>
+                        <t t-if="this.props.employeeData.offline">Please enter your PIN</t>
+                        <t t-elif="this.checkedIn">Please enter your PIN to check out</t>
+                        <t t-else="">Please enter your PIN to check in</t>
                     </p>
                     <div class="d-flex flex-column gap-2 w-75 mx-auto">
                         <input t-att-value="this.state.codePin" class="o_hr_attendance_PINbox py-0 border-0 bg-white text-center fs-3" type="password" disabled="true"/>
