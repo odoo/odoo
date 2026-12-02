@@ -225,6 +225,11 @@ class Environment(Mapping[str, "BaseModel"]):
         :rtype: :class:`res.users record<~odoo.addons.base.models.res_users.ResUsers>`"""
         return self(su=True)['res.users'].browse(self.uid)
 
+    @property  # not cached, groups can change
+    def groups(self) -> BaseModel:
+        """Return the current user's group ids."""
+        return self['res.groups'].browse(self.user._get_group_ids())
+
     @functools.cached_property
     def company(self) -> BaseModel:
         """Return the current company (as an instance).
