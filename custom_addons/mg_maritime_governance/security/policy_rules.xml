@@ -1,0 +1,24 @@
+<odoo>
+    <record id="rule_policy_version_company" model="ir.rule">
+        <field name="name">Policy versions: enabled companies</field>
+        <field name="model_id" ref="model_mg_approval_policy_version"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_delegation_company" model="ir.rule">
+        <field name="name">Delegations: enabled companies</field>
+        <field name="model_id" ref="model_mg_approval_delegation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_delegation_own" model="ir.rule">
+        <field name="name">Delegations: own authority only</field>
+        <field name="model_id" ref="model_mg_approval_delegation"/>
+        <field name="groups" eval="[Command.link(ref('mg_logistics_core.group_logistics_user'))]"/>
+        <field name="domain_force">['|', ('principal_id', '=', user.id), ('delegate_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_delegation_officer" model="ir.rule">
+        <field name="name">Delegations: officers manage company grants</field>
+        <field name="model_id" ref="model_mg_approval_delegation"/>
+        <field name="groups" eval="[Command.link(ref('mg_maritime_governance.group_governance_officer'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

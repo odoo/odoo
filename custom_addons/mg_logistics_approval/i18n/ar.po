@@ -1,10 +1,10 @@
-#
+# Translation of MG-MMS 19 — mg_logistics_approval. Exported against actual Odoo 19 metadata.
 msgid ""
 msgstr ""
-"Project-Id-Version: MG Logistics Suite 19\n"
+"Project-Id-Version: MG-MMS 19 / Odoo 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-01 00:00+0000\n"
-"PO-Revision-Date: 2026-12-01 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 12:55+0000\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,9 +12,68 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "A beneficiary is required for the configured anti-splitting policy."
+msgstr "يلزم تحديد مستفيد لتطبيق سياسة منع تجزئة الطلبات."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"A current independent approval over the unchanged transaction is required."
+msgstr "يلزم اعتماد مستقل ونافذ للمعاملة دون تغيير محتواها."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "A governance officer must request escalation."
+msgstr "يجب أن يقدم مسؤول الحوكمة طلب التصعيد."
+
+#. module: mg_logistics_approval
+#: model:ir.model.constraint,message:mg_logistics_approval.constraint_mg_approval_decision_principal_unique
+msgid "A principal has already decided."
+msgstr "سبق لصاحب الصلاحية اتخاذ قرار."
+
+#. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__active
 msgid "Active"
 msgstr "نشط"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__actor_id
+msgid "Actor"
+msgstr "منفذ الإجراء"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__amount
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__amount_company
+msgid "Amount Company"
+msgstr "المبلغ بعملة الشركة"
+
+#. module: mg_logistics_approval
+#: model:ir.model,name:mg_logistics_approval.model_mg_approval_decision
+msgid "Append-only Approval Decision"
+msgstr "قرار اعتماد محفوظ للإضافة فقط"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_content_revision
+msgid "Approval Content Revision"
+msgstr "رقم مراجعة محتوى الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_deadline
+msgid "Approval Deadline"
+msgstr "الموعد النهائي للاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_emergency_reason
+msgid "Approval Emergency Reason"
+msgstr "سبب طلب اعتماد الطوارئ"
 
 #. module: mg_logistics_approval
 #: model:ir.actions.act_window,name:mg_logistics_approval.action_policies
@@ -23,24 +82,371 @@ msgid "Approval Policies"
 msgstr "سياسات الاعتماد"
 
 #. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_policy_id
+msgid "Approval Policy"
+msgstr "سياسة الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_quorum
+msgid "Approval Quorum"
+msgstr "نصاب الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_request_id
+msgid "Approval Request"
+msgstr "طلب الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_revision
+msgid "Approval Revision"
+msgstr "رقم مراجعة الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_approver_ids
+msgid "Approval Route"
+msgstr "مسار الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_sequential
+msgid "Approval Sequential"
+msgstr "اعتماد متسلسل"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_snapshot
+msgid "Approval Snapshot"
+msgstr "النسخة الثابتة للاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_snapshot_hash
+msgid "Approval Snapshot Hash"
+msgstr "بصمة النسخة الثابتة للاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.actions.act_window,name:mg_logistics_approval.action_requests
+#: model:ir.ui.menu,name:mg_logistics_approval.menu_requests
+msgid "Approval Submissions"
+msgstr "طلبات الاعتماد المقدمة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_valid
+msgid "Approval Valid"
+msgstr "الاعتماد نافذ"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_vote_user_ids
+msgid "Approval Vote User"
+msgstr "المستخدمون المصوّتون على الاعتماد"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Approval decisions cannot be deleted."
+msgstr "لا يمكن حذف قرارات الاعتماد."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Approval decisions cannot be edited."
+msgstr "لا يمكن تعديل قرارات الاعتماد."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Approval escalation"
+msgstr "تصعيد الاعتماد"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/company.py:0
+msgid "Approval exposure is limited to enabled companies."
+msgstr "يقتصر المبلغ المجمع للاعتماد على الشركات المفعّلة."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Approval history cannot be deleted."
+msgstr "لا يمكن حذف سجل الاعتمادات."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Approval submissions are created only by document workflows."
+msgstr "لا يمكن إنشاء طلبات الاعتماد إلا من مسارات المستندات."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Approval submissions are immutable."
+msgstr "طلبات الاعتماد المقدمة غير قابلة للتعديل."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/company.py:0
+msgid "Approval synchronization revisions are server-controlled."
+msgstr "يتحكم الخادم في مراجعات مزامنة الاعتماد."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,help:mg_logistics_approval.field_mg_approval_policy__sequential
+msgid "Approvals follow user ID order; all selected approvers are required."
+msgstr ""
+"تتبع الاعتمادات ترتيب معرّفات المستخدمين؛ وتلزم موافقة جميع المعتمدين "
+"المحددين."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_decision__decision__approve
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_mixin__state__approved
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__status__approved
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage__state__approved
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_voter_ids
+msgid "Approved By"
+msgstr "اعتمد بواسطة"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Approvers must be internal logistics users authorized for the company."
+msgstr ""
+"يجب أن يكون المعتمدون مستخدمين داخليين للخدمات اللوجستية ومخوّلين للشركة."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Archive operational documents; approval history cannot be deleted."
+msgstr "أرشف المستندات التشغيلية؛ لا يمكن حذف سجل الاعتمادات."
+
+#. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__approver_ids
 msgid "Authorized Approvers"
 msgstr "المخوّلون بالاعتماد"
 
 #. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__beneficiary_id
+msgid "Beneficiary"
+msgstr "المستفيد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_mixin__state__cancelled
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: mg_logistics_approval
+#: model:ir.model,name:mg_logistics_approval.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__company_id
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__company_id
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__company_id
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__company_id
 msgid "Company"
 msgstr "الشركة"
 
 #. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Create the document in draft; use workflow actions."
+msgstr "أنشئ المستند كمسودة ثم استخدم إجراءات مسار العمل."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__create_uid
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__create_uid
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__create_date
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__create_date
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__currency_id
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__currency_id
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__currency_id
 msgid "Currency"
 msgstr "العملة"
 
 #. module: mg_logistics_approval
-#: model:ir.module.module,shortdesc:base.module_mg_logistics_approval
-msgid "MG Logistics Approval"
-msgstr "MG للاعتمادات اللوجستية"
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__deadline
+msgid "Deadline"
+msgstr "الموعد النهائي"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__decision
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__decision_ids
+msgid "Decision"
+msgstr "القرار"
+
+#. module: mg_logistics_approval
+#: model_terms:ir.ui.view,arch_db:mg_logistics_approval.request_form
+msgid "Decisions"
+msgstr "القرارات"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Decisions can only be appended by authorized document actions."
+msgstr "يمكن إضافة القرارات من خلال إجراءات المستند المخوّلة فقط."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__delegation_id
+msgid "Delegation"
+msgstr "التفويض"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__delegation_snapshot
+msgid "Delegation Snapshot"
+msgstr "النسخة الثابتة للتفويض"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"Describe the emergency before requesting the configured emergency route."
+msgstr "صف حالة الطوارئ قبل طلب مسار الطوارئ المحدد."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__display_name
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__display_name
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__display_name
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__display_name
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_res_company__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Document amount must be finite and nonnegative."
+msgstr "يجب أن يكون مبلغ المستند رقمًا منتهيًا وغير سالب."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Document contents changed. Reset and resubmit for approval."
+msgstr "تغير محتوى المستند. أعد ضبطه وقدمه للاعتماد مجددًا."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_mixin__state__draft
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__effective_amount
+msgid "Effective Amount"
+msgstr "المبلغ المجمع المعتمد لتحديد الصلاحية"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__emergency
+msgid "Emergency"
+msgstr "طارئ"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__emergency_reason
+msgid "Emergency Reason"
+msgstr "سبب الطوارئ"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Emergency submission requires explicitly assigned permission."
+msgstr "يتطلب تقديم طلب الطوارئ صلاحية ممنوحة صراحةً."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__escalated_at
+msgid "Escalated At"
+msgstr "وقت التصعيد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__escalation_due
+msgid "Escalation Due"
+msgstr "موعد التصعيد"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"Exactly one explicit approval policy must match the company, conditions and "
+"aggregate amount."
+msgstr ""
+"يجب أن تطابق سياسة اعتماد صريحة واحدة فقط الشركة والشروط والمبلغ المجمع."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__mode__exclusive
+msgid "Exclusive"
+msgstr "حصري"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__status__expired
+msgid "Expired"
+msgstr "منتهي الصلاحية"
+
+#. module: mg_logistics_approval
+#: model:ir.model,name:mg_logistics_approval.model_mg_approval_policy
+msgid "Explicit Company Approval Policy"
+msgstr "سياسة اعتماد صريحة للشركة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__id
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__id
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__id
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__id
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_res_company__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: mg_logistics_approval
+#: model:ir.model,name:mg_logistics_approval.model_mg_approval_request
+msgid "Immutable Approval Submission and Decision History"
+msgstr "سجل طلبات الاعتماد وقراراتها غير القابل للتعديل"
+
+#. module: mg_logistics_approval
+#: model_terms:ir.ui.view,arch_db:mg_logistics_approval.request_form
+msgid "Immutable Transaction"
+msgstr "النسخة الثابتة للمعاملة"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Invalid approval amount range."
+msgstr "نطاق مبلغ الاعتماد غير صالح."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__status__invalidated
+msgid "Invalidated"
+msgstr "أبطل الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__write_uid
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__write_uid
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__write_date
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__write_date
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__write_date
+msgid "Last Updated on"
+msgstr "تاريخ آخر تحديث"
+
+#. module: mg_logistics_approval
+#: model:ir.actions.server,name:mg_logistics_approval.cron_approval_escalation_ir_actions_server
+msgid "MG Approval Escalation"
+msgstr "تصعيد اعتمادات MG"
 
 #. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__maximum_amount
@@ -48,9 +454,19 @@ msgid "Maximum Amount"
 msgstr "الحد الأقصى للمبلغ"
 
 #. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_res_company__mg_approval_exposure_revision
+msgid "Mg Approval Exposure Revision"
+msgstr "رقم مراجعة المبلغ المجمع للاعتماد"
+
+#. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__minimum_amount
 msgid "Minimum Amount"
 msgstr "الحد الأدنى للمبلغ"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__mode
+msgid "Mode"
+msgstr "النمط"
 
 #. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__model_id
@@ -58,26 +474,310 @@ msgid "Model"
 msgstr "النموذج"
 
 #. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__name
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__name
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__name
 msgid "Name"
 msgstr "الاسم"
 
 #. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+#: model:ir.model.constraint,message:mg_logistics_approval.constraint_mg_approval_decision_actor_unique
+msgid "One person cannot occupy multiple approval seats."
+msgstr "لا يجوز للشخص شغل أكثر من مقعد اعتماد."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"Only an explicit governance officer may request ongoing-transaction "
+"reapproval."
+msgstr "يمكن لمسؤول حوكمة مخوّل صراحةً فقط طلب إعادة اعتماد معاملة قائمة."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"Only eligible drafts with a finite nonnegative amount can be submitted."
+msgstr "يمكن تقديم المسودات المؤهلة ذات المبلغ المنتهي وغير السالب فقط."
+
+#. module: mg_logistics_approval
+#: model_terms:ir.ui.view,arch_db:mg_logistics_approval.request_form
+msgid "Open Transaction"
+msgstr "فتح المعاملة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,help:mg_logistics_approval.field_mg_approval_decision__delegation_id
+msgid "Original scoped delegation reference; zero for a direct decision."
+msgstr "مرجع التفويض الأصلي المحدد النطاق؛ الصفر يعني قرارًا مباشرًا."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__mode__quorum
+msgid "Parallel / Quorum"
+msgstr "متوازٍ / نصاب"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__partner_id
+msgid "Partner"
+msgstr "جهة الاتصال"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__status__pending
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_mixin__state__pending
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage__state__pending
+msgid "Pending Approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__policy_id
+msgid "Policy"
+msgstr "السياسة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__policy_hash
+msgid "Policy Hash"
+msgstr "بصمة السياسة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__policy_revision
+msgid "Policy Revision"
+msgstr "رقم مراجعة السياسة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__policy_snapshot
+#: model_terms:ir.ui.view,arch_db:mg_logistics_approval.request_form
+msgid "Policy Snapshot"
+msgstr "النسخة الثابتة للسياسة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__principal_id
+msgid "Principal"
+msgstr "صاحب الصلاحية الأصلي"
+
+#. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__quorum
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__quorum
 msgid "Quorum"
 msgstr "نصاب الاعتماد"
 
 #. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_decision__decision__reject
+msgid "Reject"
+msgstr "رفض"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_mixin__state__rejected
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__status__rejected
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage__state__rejected
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_decision__request_id
+msgid "Request"
+msgstr "الطلب"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__requested_by_id
+msgid "Requested By"
+msgstr "مقدم الطلب"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "Review the overdue approval submission."
+msgstr "راجع طلب الاعتماد المتأخر."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__revision
+msgid "Revision"
+msgstr "رقم المراجعة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__route
+msgid "Route"
+msgstr "المسار"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Select approvers, a valid quorum and positive validity period."
+msgstr "حدد المعتمدين ونصابًا صحيحًا ومدة صلاحية موجبة."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Self-approval and beneficiary approval are prohibited."
+msgstr "يُمنع الاعتماد الذاتي واعتماد المستفيد."
+
+#. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__sequence
 msgid "Sequence"
-msgstr "تسلسل"
+msgstr "التسلسل"
 
 #. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__sequential
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_approval_request__mode__sequential
 msgid "Sequential"
 msgstr "متسلسل"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "Sequential policies require every approver."
+msgstr "تتطلب السياسات المتسلسلة موافقة جميع المعتمدين."
+
+#. module: mg_logistics_approval
+#: model:ir.model,name:mg_logistics_approval.model_mg_approval_mixin
+msgid "Server-enforced Versioned Approval"
+msgstr "اعتماد بإصدارات يفرضه الخادم"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__snapshot
+msgid "Snapshot"
+msgstr "نسخة ثابتة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__snapshot_hash
+msgid "Snapshot Hash"
+msgstr "بصمة النسخة الثابتة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__source_id
+msgid "Source"
+msgstr "المصدر"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__source_model
+msgid "Source Model"
+msgstr "نموذج المصدر"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__source_vessel_id
+msgid "Source Vessel"
+msgstr "سفينة المصدر"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_request__status
+msgid "Status"
+msgstr "الحالة"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid ""
+"The approval policy changed. Reset and resubmit under the current policy."
+msgstr "تغيرت سياسة الاعتماد. أعد الضبط والتقديم وفق السياسة الحالية."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "The approval source is unavailable."
+msgstr "مصدر الاعتماد غير متاح."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "The approval source model is unavailable."
+msgstr "نموذج مصدر الاعتماد غير متاح."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"The configured route cannot meet quorum without conflicts or ineligible "
+"approvers."
+msgstr ""
+"لا يمكن للمسار المحدد استيفاء النصاب دون تعارض مصالح أو معتمدين غير مؤهلين."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "The matching policy has no emergency approval route."
+msgstr "لا تتضمن السياسة المطابقة مسار اعتماد للطوارئ."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "There is no current pending approval submission."
+msgstr "لا يوجد طلب اعتماد حالي قيد الانتظار."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "This approval is revoked, expired or no longer pending."
+msgstr "هذا الاعتماد ملغى أو منتهي الصلاحية أو لم يعد قيد الانتظار."
+
+#. module: mg_logistics_approval
+#: model:ir.model.constraint,message:mg_logistics_approval.constraint_mg_approval_request_source_revision_unique
+msgid "This approval revision already exists."
+msgstr "مراجعة الاعتماد هذه موجودة بالفعل."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "This approval revision is no longer current."
+msgstr "مراجعة الاعتماد هذه لم تعد الحالية."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/request.py:0
+msgid "This submission is not due for escalation."
+msgstr "لم يحن موعد تصعيد هذا الطلب."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid "This workflow transition is not allowed from the current state."
+msgstr "لا يُسمح بهذا الانتقال من الحالة الحالية."
 
 #. module: mg_logistics_approval
 #: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_policy__valid_days
 msgid "Valid Days"
 msgstr "مدة الصلاحية (أيام)"
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"Workflow and approval fields can only be changed by authorized actions."
+msgstr ""
+"لا يمكن تغيير حقول مسار العمل والاعتماد إلا من خلال الإجراءات المخوّلة."
+
+#. module: mg_logistics_approval
+#. odoo-python
+#: code:addons/mg_logistics_approval/models/approval.py:0
+msgid ""
+"You are not an eligible remaining approver or authorized current delegate."
+msgstr ""
+"لست معتمدًا مؤهلًا من المعتمدين المتبقين ولا مفوّضًا إليه مخوّلًا حاليًا."
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,help:mg_logistics_approval.field_mg_approval_policy__maximum_amount
+msgid "Zero means no upper bound."
+msgstr "الصفر يعني عدم وجود حد أعلى."
+
+#. module: mg_logistics_approval
+#: model:ir.module.module,shortdesc:base.module_mg_logistics_approval
+msgid "MG Logistics Approval"
+msgstr "MG للاعتمادات اللوجستية"
+
+#. module: mg_logistics_approval
+#: model:ir.model.fields,field_description:mg_logistics_approval.field_mg_approval_mixin__approval_resume_state
+msgid "Approval Resume State"
+msgstr "الحالة التشغيلية المحفوظة لإعادة الاعتماد"

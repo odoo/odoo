@@ -1,34 +1,47 @@
 # Approval and Delegation Matrix
 
-The retained mg.approval.policy/mg.approval.mixin provide explicit company+model+amount policies. Submission converts amount into company currency using Odoo's submission-date rate. Exactly one match is required. No actual personnel, thresholds or approved policy is seeded.
+The shared `mg.approval.policy` / `mg.approval.mixin` retain their identities.
+MG-SP02 extends them with recorded policy versions, immutable material requests
+and decisions. No real personnel, authority bands or approved policy is seeded.
+Detailed design and explicit limitations are in [SP02 design](sp02_design.md).
 
-| Attribute | Current implementation |
+| Attribute | Implemented rule |
 |---|---|
-| Scope | Company/model/min/max; empty or zero max is unbounded |
-| Route | Named internal users with company logistics access |
-| Parallel/quorum | Configured independent distinct votes |
-| Sequential | Every selected approver, ascending user-ID order |
-| Expiry | Configured duration snapshotted to deadline |
-| Conflict | Creator and beneficiary cannot vote |
-| Material change | Amount/currency/partner/company and domain terms invalidate/revise |
-| Snapshot | Route/quorum/order/deadline/revision; not yet full immutable transaction snapshot |
-| Audit | Submission/decision/invalidation/policy-change metadata |
+| Scope | Company/model/amount plus optional effective dates, department, vessel, voyage, budget reference and risk |
+| Currency | Standard Odoo submission-date conversion to company currency; no separate source-currency route designer |
+| Selection | Exactly one active applicable band; ambiguous or missing policy blocks |
+| Parallel/quorum | Configured distinct independent actors/principals |
+| Sequential | Every route principal in retained ascending user-ID order; no arbitrary ordered-stage UI |
+| Exclusive | One eligible independent decision completes the route |
+| Expiry | Snapshotted deadline and live consumption/vote checks |
+| Conflict | Creator, actual submitter and beneficiary excluded, including proxy/delegated seats |
+| Snapshot | Immutable transaction/policy JSON, SHA-256 digests, revision, route and decision history |
+| Policy change | New immutable policy version; prior authority fails live policy-digest/effective checks |
+| Material change | Amount/currency/partner/company/domain terms invalidate approval and require resubmission |
+| Delegation | Dated company/model/policy scope, optional cap, independent activation; no chains/cycles or duplicated actor seats |
+| Escalation | Native review activities only; no authority or quorum change |
+| Emergency | Explicit permission, reason and configured alternative route; no automatic approval or statutory waiver |
+| Anti-splitting | Configured company/model/beneficiary pending+approved exposure window, with shared company lock/revision |
+| Legacy ongoing record | No fabricated historical snapshot; explicit reapproval preserves operational state |
 
-User-ID sequence is the retained implementation, not an ordered-stage designer. Pending routes retain their snapshot; reset/resubmit applies policy changes. Direct state/default forgery fails. Consumers recheck validity.
+The budget reference is a routing key, not budget availability. Anti-splitting
+sums base normalized request amounts rather than recursively summing prior
+aggregates. Source access is required independently of delegated authority.
+Public create/write/import cannot inject protected workflow fields or append
+history. See [security matrix](12_SECURITY_MATRIX.md).
 
-## Later enterprise matrix
-
-Add versioned effective policies scoped by department/vessel/voyage/budget/currency/risk, configurable stage order, exclusive approvers, temporary delegation, escalation, documented emergency exceptions, aggregate anti-splitting checks and immutable material snapshots. A delegate cannot exceed source authority or bypass self/beneficiary restrictions.
-
-| Process | Prepare | Independent review | Approve/execute |
+| Process | Prepare | Independent review | Approve/execute boundary |
 |---|---|---|---|
-| Fixture/estimate | Chartering | Commercial/finance under policy | Configured approver, commercial operator |
-| Readiness | Operations | Technical/crew/QHSE evidence | Authorized role; master retains authority |
-| Procurement | Requester | Technical/budget | Independent approver, separate purchase/receipt |
-| Payment | Treasury | Finance | Authorized approver/executor with bank evidence |
-| Budget revision | Owner | Finance | Configured approver, server stage transition |
-| Emergency report | Any authorized reporter | Safety response | Reporting never waits for approval |
+| Current voyage approval | Authorized operator | Configured independent route | Current valid immutable request required |
+| Delegation | Governance officer | Different officer from requester/principal/delegate | Explicit activation, dated scope/cap and live grant checks |
+| Ongoing voyage reapproval | Governance officer | Configured independent route | Operational state preserved; current evidence replaces authority |
+| Fixture/estimate, future slice | Chartering | Commercial/finance under policy | Consumer integration not yet delivered |
+| Procurement/payment, future slices | Requester/treasury | Technical/budget/finance | Channel-wide gates and bank execution evidence not yet delivered |
+| Emergency report | Authorized reporter | Safety response | Reporting must never wait for a finance approval |
 
-No amount bands are invented. Financial authority is distinct from role labels, and emergency admin exceptions cannot override mandatory legal readiness.
-
-Existing tests cover direct-state/context forgery, quorum, creator rejection and material invalidation. New suite execution is required; prior transport governance tests are historical evidence only. Delegation, splitting and full snapshot cases remain Not Implemented until their phase.
+The source includes Odoo TransactionCase, actual authenticated web-RPC and native
+JSON-2 bearer endpoint tests
+for snapshots, route modes, conflicts, delegation, escalation, splitting,
+context/import forgery and expiry. Final executed outcomes and platform limits
+are recorded in [implementation status](26_IMPLEMENTATION_STATUS.md); source
+presence alone is not verification. User acceptance remains separate.

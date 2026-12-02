@@ -1,0 +1,84 @@
+<odoo>
+<record id="scope_mg_vessel" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_vessel</field>
+  <field name="model_id" ref="mg_vessel.model_mg_vessel"/>
+  <field name="domain_force">[('id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_vessel_history" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_vessel_history</field>
+  <field name="model_id" ref="mg_vessel.model_mg_vessel_history"/>
+  <field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_vessel_certificate" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_vessel_certificate</field>
+  <field name="model_id" ref="mg_vessel.model_mg_vessel_certificate"/>
+  <field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_vessel_crew_assignment" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_vessel_crew_assignment</field>
+  <field name="model_id" ref="mg_vessel.model_mg_vessel_crew_assignment"/>
+  <field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_vessel_hold" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_vessel_hold</field>
+  <field name="model_id" ref="mg_maritime_core.model_mg_vessel_hold"/>
+  <field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_vessel_hatch" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_vessel_hatch</field>
+  <field name="model_id" ref="mg_maritime_core.model_mg_vessel_hatch"/>
+  <field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_vessel_crane" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_vessel_crane</field>
+  <field name="model_id" ref="mg_maritime_core.model_mg_vessel_crane"/>
+  <field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_voyage" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_voyage</field>
+  <field name="model_id" ref="mg_voyage.model_mg_voyage"/>
+  <field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_voyage_leg" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_voyage_leg</field>
+  <field name="model_id" ref="mg_voyage.model_mg_voyage_leg"/>
+  <field name="domain_force">[('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_voyage_event" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_voyage_event</field>
+  <field name="model_id" ref="mg_voyage.model_mg_voyage_event"/>
+  <field name="domain_force">[('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_voyage_cargo" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_voyage_cargo</field>
+  <field name="model_id" ref="mg_voyage.model_mg_voyage_cargo"/>
+  <field name="domain_force">[('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_voyage_noon_report" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_voyage_noon_report</field>
+  <field name="model_id" ref="mg_voyage.model_mg_voyage_noon_report"/>
+  <field name="domain_force">[('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_maintenance_equipment" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: maintenance_equipment</field>
+  <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+  <field name="domain_force">['|', ('mg_vessel_id', '=', False), ('mg_vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_maintenance_request" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: maintenance_request</field>
+  <field name="model_id" ref="maintenance.model_maintenance_request"/>
+  <field name="domain_force">['|', ('equipment_id.mg_vessel_id', '=', False), ('equipment_id.mg_vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_approval_request" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_approval_request</field>
+  <field name="model_id" ref="mg_logistics_approval.model_mg_approval_request"/>
+  <field name="domain_force">['|', ('source_vessel_id', '=', False), ('source_vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_mg_approval_decision" model="ir.rule">
+  <field name="name">Maritime assigned-vessel scope: mg_approval_decision</field>
+  <field name="model_id" ref="mg_logistics_approval.model_mg_approval_decision"/>
+  <field name="domain_force">['|', ('request_id.source_vessel_id', '=', False), ('request_id.source_vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field>
+</record>
+<record id="scope_approval_policy" model="ir.rule"><field name="name">Assigned-vessel policy policy metadata</field><field name="model_id" ref="mg_logistics_approval.model_mg_approval_policy"/><field name="domain_force">['&amp;', '|', ('vessel_id', '=', False), ('vessel_id', 'in', user.mg_allowed_vessel_ids.ids), '|', ('voyage_id', '=', False), ('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field></record>
+<record id="scope_approval_version" model="ir.rule"><field name="name">Assigned-vessel policy version metadata</field><field name="model_id" ref="mg_maritime_governance.model_mg_approval_policy_version"/><field name="domain_force">['&amp;', '|', ('vessel_id', '=', False), ('vessel_id', 'in', user.mg_allowed_vessel_ids.ids), '|', ('voyage_id', '=', False), ('voyage_id.vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field></record>
+</odoo>

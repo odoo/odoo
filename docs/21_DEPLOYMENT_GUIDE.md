@@ -19,8 +19,8 @@ and the authorized project's actual settings when establishing the target.
 - Shared compatible existing addons remain in place; the new suite manifest
   determines its actual dependency closure.
 - `scripts/mms_assess.py`: safe source/edition assessment.
-- `scripts/mms_validate.sh`: guarded disposable local/CI install, tests and upgrade.
-- `.github/workflows/mg-mms.yml`: Community-source foundation CI, no deployment.
+- `scripts/sp02_validate.sh`: current guarded clean/upgrade test entry point; `mms_validate.sh` retains foundation reproduction.
+- `.github/workflows/mg-mms-sp02.yml`: current Community-source CI; `mg-mms.yml` retains foundation CI; neither deploys.
 - `deployment/release-checklist.md`: evidence gates for release.
 - `migration/`: preservation policy and future versioned migration instructions.
 
@@ -81,13 +81,47 @@ From the full supplied checkout, create `.venv` with `scripts/runtime_setup.py` 
 start the existing loopback development PostgreSQL helper if necessary. Run:
 
 ```bash
-MG_DB_NAME=mg_mms_foundation_test MG_TEST_HTTP_PORT=18079 \
-  bash scripts/mms_validate.sh
+MG_DB_NAME=mg_mms_sp02_test MG_TEST_HTTP_PORT=18082 \
+  bash scripts/sp02_validate.sh
 ```
 
 Use a new database name for clean-install evidence. The development PostgreSQL
 helper uses local fixture authentication and is not a production configuration.
 Do not copy it to an Odoo.sh or public server deployment.
+
+## SP01 to SP02 upgrade gate
+
+Use a restored, isolated database with a matching filestore and record the
+previous custom-addon source revision/package. Upgrade the entire changed
+maritime closure through `sp02_validate.sh` in explicit upgrade mode only on a
+guarded disposable local test copy, or the target's supported Odoo upgrade
+mechanism in authorized staging. Do not interpret a new-suite installation alone
+as an upgrade of already-installed shared dependencies.
+
+Review `mg_logistics_approval`, `mg_maritime_governance`, `mg_maritime_security`,
+`mg_maritime_audit`, `mg_maritime_suite` and any changed domain anchors as one
+reviewed release. The suite adds security/audit without uninstalling old addons.
+Confirm preserved source/XML IDs, values/history and operational timestamps.
+New requests and decisions are additive evidence; there is no fabricated
+historical approval backfill.
+
+An old approved/ongoing voyage without a SP02 immutable request fails closed
+when a new validity check consumes its authority. An explicit governance officer
+uses **Request Reapproval**; the current route makes independent decisions while
+the voyage keeps its operational state. Rejection does not return it to planning.
+Safety suspension remains available. Financial review/close require valid new
+authority. Plan this review with operations before the staging rollout.
+
+Review static vessel assignments and explicit restricted/fleet-wide groups,
+including all accumulated roles. Existing public/token evidence must still be
+inaccessible outside source scope after upgrade; do not publish new maritime
+evidence. Check certificate-bound file hashes. Inspect security audit and
+scheduled expiry/escalation jobs without enabling provider side effects.
+
+The evidence package binds executed validation to a SHA-256 custom-addon source
+fingerprint. Any addon edit after validation requires a new relevant validation
+run before `scripts/sp02_package.py --evidence` can produce a release package.
+Packaging is not an installation or production promotion.
 
 ## Rollback
 
@@ -95,4 +129,4 @@ Never assume reverting a Git commit reverses migrated data. Follow the reviewed
 previous-build plus matching backup/filestore recovery procedure, considering any
 transactions written after deployment. See `20_DATA_MIGRATION.md` and
 `25_BACKUP_RECOVERY.md`. No production deployment or rollback was executed in
-MG-SP00/MG-SP01.
+the current development phases.

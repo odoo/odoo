@@ -1,5 +1,18 @@
 # MG-MMS change log
 
+## MG-MMS 19 · MG-SP02 · 2026-12-02
+
+- Added immutable transaction requests/decisions and policy version snapshots,
+  conditional policy routing, expiry and explicit ongoing-record reapproval.
+- Added independently activated scoped delegation, exclusive/quorum/sequential
+  routes, policy-defined emergency requests and review-only escalation.
+- Added related-request exposure aggregation with shared company synchronization.
+- Added assigned-vessel rules, guarded scope administration, private evidence and
+  original-actor authorization for native binary delivery.
+- Added metadata-only native security-change audit and critical ORM/HTTP tests.
+- Final installation, upgrade, race and release evidence belongs to document26;
+  Enterprise/Odoo.sh, wider consumer integrations and owner UAT remain separate.
+
 ## MG-MMS 19 · MG-SP00 / MG-SP01 · 2026-12-02
 
 - Adopted the maritime-only Majestic Global brief and phase roadmap.

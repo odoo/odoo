@@ -3,8 +3,9 @@
 ## Current product and scope
 
 MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
-specification dated 2026-12-02. Deliver MG-SP00 (assessment) and MG-SP01
-(maritime foundation) first, as runnable vertical slices. Later phases remain
+specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
+(maritime foundation) form the retained baseline. The active slice is MG-SP02
+(governance, security and approvals). Later phases remain
 tracked requirements, not installed placeholder addons. Existing logistics and
 land addons are preserved for data compatibility but are outside the new suite.
 
@@ -34,6 +35,13 @@ land addons are preserved for data compatibility but are outside the new suite.
 - Use native row locks and shared-row revisions where child-only writes require
   protection against stale concurrent snapshots. Never maintain a second ledger.
 - No external effects or production connections are needed for these phases.
+- SP02 approval snapshots and decisions are append-only evidence. A legacy
+  approved state without a versioned request does not manufacture prior approval.
+  Reapproval must preserve an ongoing voyage's operational state.
+- Vessel restrictions intersect native company rules globally. Additional HR,
+  maintenance or operations groups must not widen assigned-vessel access.
+- Delegation is dated, scoped and independently activated; one actual actor
+  cannot occupy multiple quorum seats or approve their own submission.
 
 ## Verification and documentation
 
