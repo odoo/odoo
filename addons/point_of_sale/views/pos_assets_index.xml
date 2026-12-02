@@ -22,7 +22,6 @@
                 'pos_config_id': pos_config_id,
                 'access_token': access_token,
                 'urls_to_cache': urls_to_cache,
-                'use_pos_fake_tours': use_pos_fake_tours,
                 'is_restaurant': is_restaurant,
                 'debug': debug,
             })"/>;
@@ -37,9 +36,6 @@
         </t>
         <t t-else="">
             <t t-call-assets="point_of_sale.assets_prod"/>
-        </t>
-        <t t-if="use_pos_fake_tours">
-            <t t-call-assets="point_of_sale.assets_debug" />
         </t>
     </head>
     <body class="pos">

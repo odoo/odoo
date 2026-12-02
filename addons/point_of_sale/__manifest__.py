@@ -289,11 +289,6 @@
             "point_of_sale/static/tests/pos/tours/utils/common.js",
             "point_of_sale/static/tests/generic_helpers/utils.js",
         ],
-        'point_of_sale.assets_debug': [
-            ('include', 'point_of_sale.base_tests'),
-            'point_of_sale/static/tests/generic_helpers/**/*',
-            'point_of_sale/static/tests/pos/tours/**/*',
-        ],
     },
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
