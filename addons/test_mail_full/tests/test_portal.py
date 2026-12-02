@@ -136,6 +136,25 @@ class TestPortalControllers(TestPortal):
         )
         self.assertNotIn(msg_note.id, fetched_ids, "Internal subtype should be excluded.")
 
+    def test_portal_chatter_init_portal_partner(self):
+        """Test that the portal partner data is only sent to authorized public users."""
+        chatter_init_params = {
+            "access_params": {"token": self.record_portal.access_token},
+            "thread_id": self.record_portal.id,
+            "thread_model": self.record_portal._name,
+        }
+        for login in (None, self._create_portal_user().login, self.user_employee.login):
+            with self.subTest(login=login):
+                self.authenticate(login, login)
+                result = self.make_jsonrpc_request(
+                    "/mail/store", {"fetch_params": [["/portal/chatter_init", chatter_init_params]]}
+                )
+                thread_data = result["mail.thread"][0]
+                if login:
+                    self.assertNotIn("portal_partner", thread_data)
+                else:
+                    self.assertEqual(thread_data["portal_partner"], self.record_portal.partner_id.id)
+
 
 @tagged('-at_install', 'post_install', 'portal', 'mail_controller')
 class TestPortalFlow(MailCommon, HttpCase):
