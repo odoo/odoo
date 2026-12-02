@@ -332,6 +332,7 @@ class ResUsers(models.Model):
 
           - uid: the uid of the authenticated user
           - auth_method: which method was used during authentication
+          - auth_detail: (optional) non-secret detail about the method used
           - mfa: whether mfa should be skipped or not, possible values:
 
             - enforce: enforce mfa no matter what (not yet implemented)
@@ -342,7 +343,7 @@ class ResUsers(models.Model):
 
           - ``{ 'uid': 20, 'auth_method': 'password',      'mfa': 'default' }``
           - ``{ 'uid': 17, 'auth_method': 'impersonation', 'mfa': 'enforce' }``
-          - ``{ 'uid': 32, 'auth_method': 'webauthn',      'mfa': 'skip'    }``
+          - ``{ 'uid': 32, 'auth_method': 'passkey',       'mfa': 'skip', 'auth_detail': 'My YubiKey' }``
         :rtype: dict
         """
         if not (credential['type'] == 'password' and credential.get('password')):

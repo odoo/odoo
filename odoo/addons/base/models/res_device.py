@@ -47,6 +47,11 @@ class ResDeviceLog(models.Model):
     revoked = fields.Boolean('Revoked',
                             help="""If True, the session file corresponding to this device
                                     no longer exists on the filesystem.""")
+    # Fields that describe how the user logged in for the session associated with this device
+    auth_method = fields.Char('Login Method')
+    auth_detail = fields.Char('Login Method Details')
+    mfa_method = fields.Char('Second Factor')
+    mfa_detail = fields.Char('Second Factor Details')
 
     _composite_idx = models.Index('(session_identifier, ip_address, user_agent, id) WHERE revoked IS NOT TRUE')
     _revoked_idx = models.Index('(revoked) WHERE revoked IS NOT TRUE')
@@ -63,24 +68,42 @@ class ResDeviceLog(models.Model):
         if not device:
             return
 
-        user_id = request.session.uid
-        session_identifier = request.session.sid[:STORED_SESSION_BYTES]
+        session = request.session
 
         def insert_device_log(cr):
             info = {
-                'session_identifier': session_identifier,
-                'user_id': user_id,
+                # Session info
+                'session_identifier': session.sid[:STORED_SESSION_BYTES],
+                'user_id': session.uid,
+                'auth_method': session.get('auth_method'),
+                'auth_detail': session.get('auth_detail'),
+                'mfa_method': session.get('mfa_method'),
+                'mfa_detail': session.get('mfa_detail'),
+                # Device info
                 'ip_address': device['ip_address'],
                 'user_agent': device['user_agent'][:1024],  # Truncate very long user-agent
                 'country': device.get('country'),  # TODO (v20): remove backward compatibility by forcing the key
                 'city': device.get('city'),  # TODO (v20): remove backward compatibility by forcing the key
                 'first_activity': datetime.fromtimestamp(device['first_activity']),
                 'last_activity': datetime.fromtimestamp(device['last_activity']),
+                # Extra info
                 'revoked': False,
             }
             cr.execute(SQL("""
-                INSERT INTO res_device_log (session_identifier, user_id, ip_address, user_agent, country, city, first_activity, last_activity, revoked)
-                VALUES (%(session_identifier)s, %(user_id)s, %(ip_address)s, %(user_agent)s, %(country)s, %(city)s, %(first_activity)s, %(last_activity)s, %(revoked)s)
+                INSERT INTO res_device_log (
+                    session_identifier, user_id, ip_address, user_agent,
+                    auth_method, auth_detail, mfa_method, mfa_detail,
+                    country, city,
+                    first_activity, last_activity,
+                    revoked
+                )
+                VALUES (
+                    %(session_identifier)s, %(user_id)s, %(ip_address)s, %(user_agent)s,
+                    %(auth_method)s, %(auth_detail)s, %(mfa_method)s, %(mfa_detail)s,
+                    %(country)s, %(city)s,
+                    %(first_activity)s, %(last_activity)s,
+                    %(revoked)s
+                )
             """, **info))
             _logger.info('User %(user_id)d inserts device log: %(session_identifier)s - %(ip_address)s - %(user_agent)s', info)
 
@@ -187,6 +210,13 @@ class ResDevice(models.Model):
     first_activity = fields.Datetime('First Activity', readonly=True)
     last_activity = fields.Datetime('Last Activity', readonly=True)
     revoked = fields.Boolean('Revoked', readonly=True)
+    auth_method = fields.Selection([('password', 'Password')], validate=False, string='Login Method', readonly=True)
+    auth_detail = fields.Char('Login Method Details', readonly=True)
+    mfa_method = fields.Selection([
+        ('none', 'None'),
+        ('skip', 'Not Required'),
+    ], validate=False, string='Second Factor', readonly=True)
+    mfa_detail = fields.Char('Second Factor Details', readonly=True)
 
     platform = fields.Char('Platform', compute='_compute_device_info', readonly=True)
     browser = fields.Char('Browser', compute='_compute_device_info', readonly=True)
@@ -237,6 +267,10 @@ class ResDevice(models.Model):
                 L1.user_agent,
                 L1.country,
                 L1.city,
+                L1.auth_method,
+                L1.auth_detail,
+                L1.mfa_method,
+                L1.mfa_detail,
                 L1.first_activity,
                 L1.last_activity,
                 L1.revoked
@@ -341,6 +375,10 @@ class ResSession(models.Model):
                 D1.id,
                 D1.session_identifier,
                 D1.user_id,
+                D1.auth_method,
+                D1.auth_detail,
+                D1.mfa_method,
+                D1.mfa_detail,
                 D1.last_activity,
                 D1.revoked
             FROM res_device D1
