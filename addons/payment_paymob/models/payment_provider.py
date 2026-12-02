@@ -72,8 +72,8 @@ class PaymentProvider(models.Model):
 
     def _inverse_paymob_account_country_id(self):
         for provider in self.filtered(lambda p: p.code == "paymob"):
-            if self.paymob_account_country_id.code:
-                currency_code = const.CURRENCY_MAPPING.get(self.paymob_account_country_id.code)
+            if provider.paymob_account_country_id.code:
+                currency_code = const.CURRENCY_MAPPING.get(provider.paymob_account_country_id.code)
                 currency = (
                     self
                     .env["res.currency"]
