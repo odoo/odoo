@@ -193,19 +193,18 @@ def fill_form_fields_pdf(writer, form_fields):
     for page_id in range(0, nbr_pages):
         page = writer.getPage(page_id)
 
-        if pypdf_version >= parse_version('2.11.0'):
+        # Crashes on PyPDF2 < 2.11 and logs a useless warning on later versions
+        if not page.get('/Annots'):
+            _logger.info("No fields to update in this page")
+        elif pypdf_version >= parse_version('2.11.0'):
             writer.update_page_form_field_values(page, form_fields)
         else:
-            # Known bug on previous versions of PyPDF2, fixed in 2.11
-            if not page.get('/Annots'):
-                _logger.info("No fields to update in this page")
-            else:
-                try:
-                    writer.updatePageFormFieldValues(page, form_fields)
-                except ValueError:
-                    # Known bug on previous versions of PyPDF2 for some PDFs, fixed in 2.4.2
-                    _logger.info("Fields couldn't be filled in this page.")
-                    continue
+            try:
+                writer.updatePageFormFieldValues(page, form_fields)
+            except ValueError:
+                # Known bug on previous versions of PyPDF2 for some PDFs, fixed in 2.4.2
+                _logger.info("Fields couldn't be filled in this page.")
+                continue
 
 
 def rotate_pdf(pdf):
