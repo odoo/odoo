@@ -1097,7 +1097,7 @@ class AccountMoveLine(models.Model):
             alias=partial_summary_alias,
             table=SQL("""(
                 SELECT COALESCE(-SUM(partial.amount), 0) as amount_to_date,
-                       COALESCE(ROUND(-SUM(partial.credit_amount_currency), curr.decimal_places), 0) AS amount_currency_to_date
+                       COALESCE(ROUND(-SUM(partial.debit_amount_currency), curr.decimal_places), 0) AS amount_currency_to_date
                   FROM account_partial_reconcile partial
                   JOIN res_currency curr ON curr.id = partial.debit_currency_id
                  WHERE partial.debit_move_id = %(base_line_id)s
@@ -1105,7 +1105,7 @@ class AccountMoveLine(models.Model):
               GROUP BY curr.id
              UNION ALL
                 SELECT COALESCE(SUM(partial.amount), 0) as amount_to_date,
-                       COALESCE(ROUND(SUM(partial.debit_amount_currency), curr.decimal_places), 0) AS amount_currency_to_date
+                       COALESCE(ROUND(SUM(partial.credit_amount_currency), curr.decimal_places), 0) AS amount_currency_to_date
                   FROM account_partial_reconcile partial
                   JOIN res_currency curr ON curr.id = partial.credit_currency_id
                  WHERE partial.credit_move_id = %(base_line_id)s
