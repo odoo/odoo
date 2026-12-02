@@ -18,6 +18,18 @@
                         <field name="last_activity"/>
                     </group>
                     <group>
+                        <label for="auth_method"/>
+                        <div class="d-flex align-items-baseline gap-1">
+                            <field name="auth_method" class="oe_inline"/>
+                            <span invisible="not auth_detail">(<field name="auth_detail" class="oe_inline"/>)</span>
+                        </div>
+                        <label for="mfa_method"/>
+                        <div class="d-flex align-items-baseline gap-1">
+                            <field name="mfa_method" class="oe_inline"/>
+                            <span invisible="not mfa_detail">(<field name="mfa_detail" class="oe_inline"/>)</span>
+                        </div>
+                    </group>
+                    <group>
                         <field name="country"/>
                         <field name="city"/>
                         <field name="platform"/>
@@ -42,6 +54,10 @@
                     <field name="platform"/>
                     <field name="browser"/>
                     <field name="user_agent" optional="hide"/>
+                    <field name="auth_method" optional="hide"/>
+                    <field name="auth_detail" optional="hide"/>
+                    <field name="mfa_method" optional="hide"/>
+                    <field name="mfa_detail" optional="hide"/>
                 </list>
             </field>
         </record>
@@ -59,6 +75,18 @@
                         <group>
                             <field name="first_activity"/>
                             <field name="last_activity"/>
+                        </group>
+                        <group>
+                            <label for="auth_method"/>
+                            <div class="d-flex align-items-baseline gap-1">
+                                <field name="auth_method" class="oe_inline"/>
+                                <span invisible="not auth_detail">(<field name="auth_detail" class="oe_inline"/>)</span>
+                            </div>
+                            <label for="mfa_method"/>
+                            <div class="d-flex align-items-baseline gap-1">
+                                <field name="mfa_method" class="oe_inline"/>
+                                <span invisible="not mfa_detail">(<field name="mfa_detail" class="oe_inline"/>)</span>
+                            </div>
                         </group>
                         <field name="device_ids" mode="list">
                             <list decoration-success="is_current">
@@ -90,8 +118,12 @@
                     <field name="ip_address"/>
                     <field name="first_activity"/>
                     <field name="last_activity"/>
-                    <field name="country" optional="hidden"/>
-                    <field name="city" optional="hidden"/>
+                    <field name="country" optional="hide"/>
+                    <field name="city" optional="hide"/>
+                    <field name="auth_method" optional="hide"/>
+                    <field name="auth_detail" optional="hide"/>
+                    <field name="mfa_method" optional="hide"/>
+                    <field name="mfa_detail" optional="hide"/>
                     <button type="object" name="revoke" string="Revoke" class="btn btn-secondary"/>
                 </list>
             </field>
