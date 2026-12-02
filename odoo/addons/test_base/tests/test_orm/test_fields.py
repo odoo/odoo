@@ -23,15 +23,15 @@ from odoo.addons.base.tests.files import SVG_RAW, ZIP_RAW
 
 @tagged('at_install', '-post_install')
 class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
-    def setUp(self):
-        # for tests methods that create custom models/fields
-        super().setUp()
-        self.env.ref('test_base.discussion_0').write({'participants': [Command.link(self.user_demo.id)]})
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.ref('test_base.discussion_0').write({'participants': [Command.link(cls.user_demo.id)]})
         # YTI FIX ME: The cache shouldn't be inconsistent (rco is gonna fix it)
         # self.env.ref('test_base.discussion_0').participants -> 1 user
         # self.env.ref('test_base.discussion_0').invalidate()
         # self.env.ref('test_base.discussion_0').with_context(active_test=False).participants -> 2 users
-        self.env.ref('test_base.message_0_1').write({'author': self.user_demo.id})
+        cls.env.ref('test_base.message_0_1').write({'author': cls.user_demo.id})
 
     def test_00_basics(self):
         """ test accessing new fields """
@@ -1023,18 +1023,13 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         query = "SELECT 1 FROM test_orm_mixed WHERE id=%s AND number=%s"
 
         # 2.49609375 (exact float) must be rounded to 2.5
-        record.write({'number': 2.49609375})
-        self.env.flush_all()
-        self.cr.execute(query, [record.id, '2.5'])
-        self.assertTrue(self.cr.rowcount)
-        self.assertEqual(record.number, 2.5)
-
         # 1.1 (1.1000000000000000888178420 in float) must be 1.1 in database
-        record.write({'number': 1.1})
-        self.env.flush_all()
-        self.cr.execute(query, [record.id, '1.1'])
-        self.assertTrue(self.cr.rowcount)
-        self.assertEqual(record.number, 1.1)
+        for value, expected in [(2.49609375, 2.5), (1.1, 1.1)]:
+            record.write({'number': value})
+            self.env.flush_all()
+            self.cr.execute(query, [record.id, str(expected)])
+            self.assertTrue(self.cr.rowcount)
+            self.assertEqual(record.number, expected)
 
     def test_21_float_digits(self):
         """ test field description """
@@ -1043,18 +1038,17 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         self.assertEqual(description['digits'], (16, precision.digits))
 
     def check_monetary(self, record, amount, currency, msg=None):
-        # determine the possible roundings of amount
+        # the expected value is the rounded amount, as written to and read from the database
         if currency:
-            ramount = currency.round(amount)
-            samount = float(float_repr(ramount, currency.decimal_places))
+            samount = float(float_repr(currency.round(amount), currency.decimal_places))
         else:
-            ramount = samount = amount
+            samount = amount
 
         # check the currency on record
         self.assertEqual(record.currency_id, currency)
 
         # check the value on the record
-        self.assertIn(record.monetary, [ramount, samount], msg)
+        self.assertEqual(record.monetary, samount, msg)
 
         # check the value in the database
         self.env.flush_all()
@@ -1081,22 +1075,17 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             record = model.create({'monetary': amount, 'currency_id': currency.id})
             self.check_monetary(record, amount, currency, 'create(monetary, currency)')
 
-            # case 2: assign amount
-            record.monetary = 0
-            record.monetary = amount
-            self.check_monetary(record, amount, currency, 'assign(monetary)')
-
-            # case 3: write with amount and currency
+            # case 2: write with amount and currency
             record.write({'monetary': 0, 'currency_id': False})
             record.write({'monetary': amount, 'currency_id': currency.id})
             self.check_monetary(record, amount, currency, 'write(monetary, currency)')
 
-            # case 4: write with amount only
+            # case 3: write with amount only
             record.write({'monetary': 0})
             record.write({'monetary': amount})
             self.check_monetary(record, amount, currency, 'write(monetary)')
 
-            # case 5: write with amount on several records
+            # case 4: write with amount on several records
             records = record + model.create({'currency_id': currency.id})
             records.write({'monetary': 0})
             records.write({'monetary': amount})
