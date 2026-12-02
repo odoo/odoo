@@ -195,7 +195,14 @@ function getPartialValueEditorInfo(fieldDef, operator, params = {}) {
                     editorInfo,
                 }),
                 isSupported: (value) => Array.isArray(value) && value.length === 2,
-                defaultValue: () => {
+                defaultValue: (_operator, previousValue = null) => {
+                    if (
+                        previousValue !== null &&
+                        editorInfo.isSupported(previousValue) &&
+                        !editorInfo.shouldResetValue?.(previousValue)
+                    ) {
+                        return [previousValue, previousValue];
+                    }
                     const value = defaultValue();
                     return isLitteralObject(value) ? [value.start, value.end] : [value, value];
                 },
@@ -324,7 +331,8 @@ function getPartialValueEditorInfo(fieldDef, operator, params = {}) {
                 }),
                 isSupported: () => true,
                 defaultValue: () => 1,
-                shouldResetValue: (value) => parseValue(formatType, value) === value,
+                shouldResetValue: (value) =>
+                    typeof value !== "number" && parseValue(formatType, value) === value,
             };
         }
         case "date":
@@ -358,7 +366,6 @@ function getPartialValueEditorInfo(fieldDef, operator, params = {}) {
                     }
                     return start;
                 },
-                shouldResetValue: () => true,
                 stringify: (value) => {
                     if (value === false) {
                         return _t("False");
@@ -431,7 +438,7 @@ export function getValueEditorInfo(fieldDef, operator, options = {}) {
 export function getDefaultValue(fieldDef, operator, value = null) {
     const { isSupported, shouldResetValue, defaultValue } = getValueEditorInfo(fieldDef, operator);
     if (value === null || !isSupported(value) || shouldResetValue?.(value)) {
-        return defaultValue(operator);
+        return defaultValue(operator, value);
     }
     return value;
 }
