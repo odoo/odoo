@@ -114,14 +114,14 @@ def float_round(
     # the order of magnitude of the value, to tip the tie-break in the right
     # direction.
     # Credit: discussion with OpenERP community members on bug 882036
-    epsilon_magnitude = math.log2(abs(normalized_value))
-    # `2**(epsilon_magnitude - 52)` would be the minimal size, but we increase it to be
-    # more tolerant of inaccuracies accumulated after multiple floating point operations
-    epsilon = 2**(epsilon_magnitude - 50)
+    # |value| * 2**-52 would be the minimal size, 2**-50 is more tolerant of
+    # inaccuracies accumulated after multiple floating point operations
+    signed_epsilon = normalized_value * 2**-50
+    epsilon = abs(signed_epsilon)
 
     match rounding_method:
         case 'HALF-UP':  # 0.5 rounds away from 0
-            result = round(normalized_value + math.copysign(epsilon, normalized_value))
+            result = round(normalized_value + signed_epsilon)
         case 'HALF-EVEN':  # 0.5 rounds towards closest even number
             integral = math.floor(normalized_value)
             remainder = abs(normalized_value - integral)
@@ -129,11 +129,11 @@ def float_round(
             # if is_half & integral is odd, add odd bit to make it even
             result = integral + (integral & 1) if is_half else round(normalized_value)
         case 'HALF-DOWN':  # 0.5 rounds towards 0
-            result = round(normalized_value - math.copysign(epsilon, normalized_value))
+            result = round(normalized_value - signed_epsilon)
         case 'UP':  # round to number furthest from zero
             result = math.trunc(normalized_value + math.copysign(1 - epsilon, normalized_value))
         case 'DOWN':  # round to number closest to zero
-            result = math.trunc(normalized_value + math.copysign(epsilon, normalized_value))
+            result = math.trunc(normalized_value + signed_epsilon)
         case _:
             msg = f"unknown rounding method: {rounding_method}"
             raise ValueError(msg)
