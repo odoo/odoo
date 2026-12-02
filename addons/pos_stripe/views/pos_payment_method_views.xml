@@ -10,13 +10,16 @@
                     <page name="settings" string="Stripe">
                         <group>
                             <group>
-                                <field name="stripe_serial_number" invisible="payment_provider != 'stripe'" required="payment_provider == 'stripe'"/>
+                                <field name="stripe_serial_number" invisible="payment_provider != 'stripe'"/>
                                 <div colspan="2" class="mt16" invisible="payment_provider != 'stripe'" required="payment_provider == 'stripe'">
                                     <button name="action_stripe_key" type="object" icon="east" string="Don't forget to complete Stripe connect before using this payment method." class="btn-link"/>
                                 </div>
                             </group>
                             <group>
-                                <button name="action_stripe_test_creds" type="object" string="Test" class="btn-primary" invisible="payment_provider != 'stripe' or not stripe_serial_number"/>
+                                <div class="d-flex justify-content-end" colspan="2">
+                                    <button name="action_stripe_detect_reader" type="object" string="Detect Terminal" class="btn-primary text-nowrap" invisible="stripe_serial_number"/>
+                                    <button name="action_stripe_test_creds" type="object" string="Test" class="btn-primary text-nowrap" invisible="not stripe_serial_number"/>
+                                </div>
                             </group>
                         </group>
                     </page>
