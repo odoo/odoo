@@ -100,6 +100,7 @@ function subscribe(target, event, f) {
 }
 
 export const PTT_RELEASE_DURATION = 200;
+export const PTT_MUTED_WARNING_DELAY = 500;
 const RECORDING_CONNECTION_TIMEOUT = 15_000;
 const SW_MESSAGE_TYPE = {
     POST_RTC_LOGS: "POST_RTC_LOGS",
@@ -349,6 +350,10 @@ export class Rtc extends Record {
     disconnectMicAudioTrackListeners;
     /** @type {ReturnType<setTimeout>} */
     pttReleaseTimeout;
+    /** @type {number|undefined} */
+    pttMutedWarningDelayTimeout;
+    showPttMutedWarning = false;
+    isPttMutedWarningDismissed = false;
     /**
      * Whether the network fell back to p2p mode in a SFU call.
      */
@@ -535,7 +540,8 @@ export class Rtc extends Record {
             !this.isPipMode &&
             !this.isCallPermissionDialogOpen &&
             !this.showMicrophonePermissionWarning &&
-            !this.showMicrophoneSilentWarning
+            !this.showMicrophoneSilentWarning &&
+            !this.showPttMutedWarning
     );
 
     callActions = this.computed(() => {
@@ -692,6 +698,21 @@ export class Rtc extends Record {
             { initialRun: false }
         );
         this.onChange(
+            () => [
+                this.localSession?.is_muted,
+                this.localSession?.is_deaf,
+                this.store.settings.usePushToTalk,
+            ],
+            function onChangeIsMute(isMuted, isDeaf, usePushToTalk) {
+                if (!isMuted || isDeaf || !usePushToTalk) {
+                    this.cancelPttMutedWarningTimeout();
+                    this.showPttMutedWarning = false;
+                    this.isPttMutedWarningDismissed = false;
+                }
+            },
+            { initialRun: false }
+        );
+        this.onChange(
             () => [this.store.settings.audioInputDeviceId],
             function onChangeAudioInputDeviceId(audioInputDeviceId) {
                 if (this.localSession) {
@@ -808,6 +829,7 @@ export class Rtc extends Record {
         if (!this.isPushToTalkRelease(ev)) {
             return;
         }
+        this.cancelPttMutedWarningTimeout();
         this.setPttReleaseTimeout();
     }
 
@@ -815,6 +837,7 @@ export class Rtc extends Record {
         if (!this.isPushToTalkRelease()) {
             return;
         }
+        this.cancelPttMutedWarningTimeout();
         this.setPttReleaseTimeout();
     }
 
@@ -825,12 +848,16 @@ export class Rtc extends Record {
     }
 
     setPttReleaseTimeout(duration = PTT_RELEASE_DURATION) {
+        const releaseDelay = this.localSession?.isMute
+            ? duration
+            : Math.max(this.store.settings.voiceActiveDuration || 0, duration);
         this.pttReleaseTimeout = window.setTimeout(() => {
+            this.cancelPttMutedWarningTimeout();
             this.setTalking(false);
             if (!this.localSession?.isMute) {
                 this.soundEffects.play("ptt-release");
             }
-        }, Math.max(this.store.settings.voiceActiveDuration || 0, duration));
+        }, releaseDelay);
     }
 
     onPushToTalk() {
@@ -842,10 +869,33 @@ export class Rtc extends Record {
             return;
         }
         window.clearTimeout(this.pttReleaseTimeout);
+        if (this.localSession.is_muted && !this.localSession.is_deaf) {
+            this.startPttMutedWarningTimeout();
+        }
         if (!this.localSession.isTalking && !this.localSession.isMute) {
             this.soundEffects.play("ptt-press");
         }
         this.setTalking(true);
+    }
+
+    startPttMutedWarningTimeout() {
+        if (
+            this.pttMutedWarningDelayTimeout ||
+            this.showPttMutedWarning ||
+            this.isPttMutedWarningDismissed ||
+            this.microphonePermission !== "granted"
+        ) {
+            return;
+        }
+        this.pttMutedWarningDelayTimeout = setTimeout(() => {
+            this.showPttMutedWarning = true;
+            this.pttMutedWarningDelayTimeout = undefined;
+        }, PTT_MUTED_WARNING_DELAY);
+    }
+
+    cancelPttMutedWarningTimeout() {
+        clearTimeout(this.pttMutedWarningDelayTimeout);
+        this.pttMutedWarningDelayTimeout = undefined;
     }
 
     async openPip(options) {
@@ -2276,6 +2326,7 @@ export class Rtc extends Record {
         };
         this.audioContext = undefined;
         this._p2pRecoveryCount = 0;
+        this.cancelPttMutedWarningTimeout();
         this.closeCallPermissionDialog?.();
         this.updateAndBroadcastDebounce?.cancel();
         this.disconnectAudioMonitor?.();
@@ -2309,12 +2360,14 @@ export class Rtc extends Record {
             isCallPermissionDialogOpen: false,
             isMicrophonePermissionWarningDismissed: false,
             isFullscreenHintDismissed: false,
+            isPttMutedWarningDismissed: false,
             localChannel: undefined,
             localSession: undefined,
             micAudioTrack: undefined,
             screenAudioTrack: undefined,
             screenTrack: undefined,
             serverInfo: undefined,
+            showPttMutedWarning: false,
             updateAndBroadcastDebounce: undefined,
         });
         this.pip?.close();
