@@ -8,14 +8,12 @@
                 <section class="o_wcrm_filters_top d-flex d-print-none align-items-center justify-content-lg-end flex-wrap gap-2 mt-4 mb-3">
                     <h1 class="me-auto mb-0 h4">Our references</h1>
                     <div class="o_wcrm_search d-flex w-100 w-lg-25">
-                        <form action="" method="get" class="flex-grow-1">
-                            <div class="input-group" role="search">
-                                <input type="text" name="search" class="search-query form-control border-0 bg-light" placeholder="Search" t-att-value="post.get('search', '')"/>
-                                <button type="submit" aria-label="Search" title="Search" class="oe_search_button btn btn-light">
-                                    <i class="oi" data-icon="search" role="img" aria-hidden="true"/>
-                                </button>
-                            </div>
-                        </form>
+                        <t t-call="website.website_search_box_input"
+                            _form_classes.f="flex-grow-1"
+                            search_type.f="customers"
+                            search="post.get('search', '')">
+                            <input t-if="tag" type="hidden" name="tag_id" t-att-value="slug(tag)"/>
+                        </t>
                         <button class="btn btn-light position-relative ms-2 d-lg-none"
                             data-bs-toggle="offcanvas"
                             data-bs-target="#o_wc_offcanvas"
@@ -130,6 +128,10 @@
                         <i class="oi me-2" data-icon="info" role="img" aria-hidden="true"/>
                         There are no matching customers found for the selected country. Displaying results across all countries instead.
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    <div t-if="partners and fuzzy_search" class="alert alert-warning" role="alert">
+                        Your search '<t t-out="post.get('search', '')"/>' did not match anything.
+                        Results are displayed for '<t t-out="fuzzy_search"/>'.
                     </div>
                     <t t-foreach="partners" t-as="partner">
                         <div class="col-md-4 col-xl-3 col-12 mb-4">
