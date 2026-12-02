@@ -84,9 +84,6 @@
     ],
     'application': True,
     'assets': {
-        'web._assets_primary_variables': [
-            'hr/static/src/scss/variables.scss',
-        ],
         'web.assets_backend': [
             "hr/static/src/core/common/**/*",
             "hr/static/src/core/web/**/*",

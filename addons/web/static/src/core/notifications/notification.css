@@ -3,6 +3,11 @@
 /* The notification just add overlays. */
 
 .o_notification_manager {
+    --o-notification-bar-width: 0.5rem;
+    --o-notification-margin: 1rem;
+    --o-notification-max-width-md: 600px;
+    --o-notification-min-width-md: 288px;
+    --o-notification-zindex: 1055;
     position: fixed;
     inset: auto var(--o-notification-margin) calc(var(--o-navbar-height) * 0.25) var(--o-notification-margin);
     z-index: var(--o-notification-zindex);

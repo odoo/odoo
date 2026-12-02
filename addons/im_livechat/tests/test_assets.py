@@ -12,5 +12,4 @@ class TestAssets(LazyFrontendBundleCase):
         self.assertNotInFrontend('im_livechat.assets_embed_frontend', allowed={
             # icon mixins, needed by the livechat scss
             '/web/static/src/webclient/icons.scss',
-            '/web/static/src/webclient/icons_mappings/rtl_icons.scss',
         })
