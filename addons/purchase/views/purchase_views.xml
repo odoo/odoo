@@ -1041,7 +1041,7 @@ action = records.action_open_accrual_wizard()
         <field name="name">Merge RFQs</field>
         <field name="model_id" ref="purchase.model_purchase_order"/>
         <field name="binding_model_id" ref="purchase.model_purchase_order"/>
-        <field name='group_ids' eval="[(4, ref('account.group_account_invoice'))]"/>
+        <field name="group_ids" eval="[Command.set([ref('purchase.group_purchase_user')])]"/>
         <field name="state">code</field>
         <field name="sequence">1</field>
         <field name="binding_view_types">list</field>
