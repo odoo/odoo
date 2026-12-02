@@ -11,8 +11,9 @@ from .fields import Field
 from .utils import RegistrySetupError, setup_warning
 
 if typing.TYPE_CHECKING:
-    from .types import BaseModel, Environment
     from numbers import Number
+
+    from .types import BaseModel, Environment
 
 
 class Integer(Field[int, int]):

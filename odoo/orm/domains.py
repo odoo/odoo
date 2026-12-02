@@ -57,11 +57,13 @@ import enum
 import functools
 import itertools
 import logging
+import math
 import operator
 import types
 import typing
 import warnings
 from datetime import date, datetime, time, timedelta, UTC
+from numbers import Number
 
 from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tools import SQL, OrderedSet, classproperty, partition, str2bool
@@ -1656,6 +1658,25 @@ def _value_to_date(value, env, iso_only=False, inside_day=lambda dt: dt.date()):
     if isinstance(value, COLLECTION_TYPES):
         return OrderedSet(_value_to_date(v, env=env, iso_only=iso_only, inside_day=inside_day) for v in value)
     raise ValueError(f'Failed to cast {value!r} into a date')
+
+
+@field_type_optimization(['integer'])
+def _optimize_type_integer(condition, model):
+    """Remove non-integral operands, so that only integers reach the int4 column and its index"""
+    operator, value = condition.operator, condition.value
+    if operator in ('in', 'not in'):
+        # no integer equals a non-integral number (2.5)
+        integers = [v for v in value if not (isinstance(v, Number) and v != int(v))]
+        if len(integers) == len(value):
+            return condition
+        if not integers:
+            return Domain(operator == 'not in')
+        return DomainCondition(condition.field_expr, operator, integers)
+    if operator in ('<', '>=', '>', '<=') and isinstance(value, Number) and value != int(value):
+        # round towards the excluded side
+        value = math.ceil(value) if operator in ('<', '>=') else math.floor(value)
+        return DomainCondition(condition.field_expr, operator, value)
+    return condition
 
 
 @field_type_optimization(['date'])
