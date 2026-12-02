@@ -603,3 +603,19 @@ class TestRecruitment(TransactionCase):
         self.assertTrue(applicant_1.partner_id.exists())
         # Verify that applicant_2's partner_id has not changed
         self.assertEqual(applicant_2_partner, applicant_2.partner_id)
+
+    def test_open_employees_without_hr_user_group(self):
+        """ A System Administrator with Recruitment rights but no Employees
+        group must land on hr.employee.public, not on hr.employee whose views
+        need HR-only fields. """
+        job = self.env['hr.job'].create({'name': 'Developer'})
+        admin_recruiter = new_test_user(
+            self.env, login='admin_recruiter',
+            groups='base.group_system,hr_recruitment.group_hr_recruitment_manager',
+        )
+        hr_recruiter = new_test_user(
+            self.env, login='hr_recruiter',
+            groups='hr.group_hr_user,hr_recruitment.group_hr_recruitment_manager',
+        )
+        self.assertEqual(job.with_user(admin_recruiter).action_open_employees()['res_model'], 'hr.employee.public')
+        self.assertEqual(job.with_user(hr_recruiter).action_open_employees()['res_model'], 'hr.employee')
