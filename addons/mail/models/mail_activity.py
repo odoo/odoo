@@ -212,6 +212,8 @@ class MailActivity(models.Model):
         phone_numbers_by_activity = {}
         data_by_model = self.filtered("res_model")._classify_by_model()
         for model, data in data_by_model.items():
+            if model not in self.env:
+                continue
             records = self.env[model].browse(data["record_ids"])
             for record, activity in zip(records, data["activities"]):
                 try:
