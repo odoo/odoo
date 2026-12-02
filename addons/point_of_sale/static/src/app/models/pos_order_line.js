@@ -343,6 +343,11 @@ export class PosOrderline extends PosOrderlineAccounting {
         return discountProduct && this.product_id.id === discountProduct.id;
     }
 
+    // To be overriden by other modules (eg: pos_discount)
+    isGlobalDiscountApplicable() {
+        return true;
+    }
+
     getAllLinesInCombo() {
         if (this.combo_parent_id) {
             // having a `combo_parent_id` means that we are not
