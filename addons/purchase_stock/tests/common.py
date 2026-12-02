@@ -4,6 +4,7 @@ from datetime import timedelta
 from odoo import Command, fields
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 from odoo import tools
+from odoo.addons.stock.models.stock_rule import Procurement
 
 
 class PurchaseTestCommon(TestStockValuationCommon):
@@ -73,7 +74,7 @@ class PurchaseTestCommon(TestStockValuationCommon):
             'action': 'pull_push',
             'date_planned': date_planned or fields.Datetime.to_string(fields.Datetime.now() + timedelta(days=10))  # 10 days added to current date of procurement to get future schedule date and order date of purchase order.
         }
-        return self.env['stock.rule'].run([self.env['stock.rule'].Procurement(
+        return self.env['stock.rule'].run([Procurement(
             product, product_qty, self.uom, self.stock_location,
             product.name, '/', self.env.company, values)
         ])
