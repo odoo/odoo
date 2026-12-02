@@ -2,6 +2,7 @@
 <odoo>
     <record id="sale_tutorial" model="web_tutorial.tutorial">
         <field name="title">Send your first quotation</field>
+        <field name="active" eval="False"/>
         <field name="sequence">20</field>
         <field name="group_ids" eval="[Command.link(ref('sales_team.group_sale_salesman'))]"/>
         <field name="end_message">Congratulations, your first quotation is ready to be sent!</field>
