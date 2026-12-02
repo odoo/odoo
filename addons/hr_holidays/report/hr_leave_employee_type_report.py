@@ -138,9 +138,19 @@ class HrLeaveEmployeeTypeReport(models.Model):
                     FROM validated_leaves vl
                     JOIN ordered_allocations oa
                         ON  vl.employee_id = oa.employee_id
+<<<<<<< 75fe280b7223297ff39ef6d24adcef3ec0ea0a6d
                         AND vl.work_entry_type_id = oa.work_entry_type_id
                         AND vl.date_from <= COALESCE(oa.date_to, 'infinity')
                         AND vl.date_to >= oa.date_from
+||||||| c37720a87ca17009997d95006c7263c5d76e4d14
+                        AND vl.leave_type = oa.leave_type
+                        AND vl.date_from <= COALESCE(oa.date_to, 'infinity')
+                        AND vl.date_to >= oa.date_from
+=======
+                        AND vl.leave_type = oa.leave_type
+                        AND vl.date_from::date <= COALESCE(oa.date_to, 'infinity')
+                        AND vl.date_to::date >= oa.date_from
+>>>>>>> 9122952a5f4fc2e5917847d556b422162c25f60d
                     GROUP BY vl.leave_id, vl.number_of_days, vl.number_of_hours,
                              vl.employee_id, vl.work_entry_type_id, oa.overlap_group
                 ),
