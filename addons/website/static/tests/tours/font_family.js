@@ -64,6 +64,11 @@ registerWebsitePreviewTour(
             trigger: "button:has(span[style*='font-family: Arvo;'])",
         },
         {
+            content: "Open the heading font family selector",
+            trigger: "button:has(span[style*='font-family: Arvo;'])",
+            run: "click",
+        },
+        {
             content: "Click on the 'Add a custom font' button",
             trigger: ".o_popover .o_we_add_font_btn",
             run: "click",
