@@ -1047,6 +1047,25 @@ Please change the quantity done or the rounding precision of your unit of measur
 
         return lambda move: base_getter(move) + tuple(_get_formatted_float_fields(move, f_name, float_precision) for f_name in float_fields)
 
+    def _get_merge_survivor(self, moves, merge_into=False):
+        """Pick the positive move that absorbs the other lines of a merge group.
+
+        ``sequence`` only orders lines on a picking. A quantity increase creates
+        a new move at the default sequence, which sorts ahead of an older supply
+        move and would delete that older move. Keep a move passed through
+        ``merge_into`` first, then one that already has an origin, then the
+        oldest record.
+        """
+        preferred = moves
+        if merge_into:
+            anchored = moves & merge_into
+            if anchored:
+                preferred = anchored
+        linked = preferred.filtered('move_orig_ids')
+        if linked:
+            preferred = linked
+        return preferred.sorted('id')[:1]
+
     def _merge_moves(self, merge_into=False):
         """ This method will, for each move in `self`, go up in their linked picking and try to
         find in their existing moves a candidate into which we can merge the move.
@@ -1083,18 +1102,18 @@ Please change the quantity done or the rounding precision of your unit of measur
             candidate_moves = candidate_moves.filtered(lambda m: m.state not in ('done', 'cancel', 'draft')) - neg_qty_moves
             for __, g in groupby(candidate_moves, key=self._merge_move_itemgetter(distinct_fields)):
                 moves = self.env['stock.move'].concat(*g)
-                # Merge all positive moves together
+                survivor = moves[:1]
+                # Merge all positive moves together. Keep the existing supply
+                # move, not whichever line currently sorts first.
                 if len(moves) > 1:
-                    # link all move lines to record 0 (the one we will keep).
-                    moves.mapped('move_line_ids').write({'move_id': moves[0].id})
-                    # merge move data
+                    survivor = self._get_merge_survivor(moves, merge_into)
+                    others = moves - survivor
+                    moves.mapped('move_line_ids').write({'move_id': survivor.id})
                     merge_extra = self.env.context.get('merge_extra') and bool(merge_into)
-                    moves[0].write(moves.with_context(merge_extra=merge_extra)._merge_moves_fields())
-                    # update merged moves dicts
-                    moves_to_unlink |= moves[1:]
-                    merged_moves |= moves[0]
-                # Add the now single positive move to its limited key record
-                moves_by_neg_key[neg_key(moves[0])] |= moves[0]
+                    survivor.write(moves.with_context(merge_extra=merge_extra)._merge_moves_fields())
+                    moves_to_unlink |= others
+                    merged_moves |= survivor
+                moves_by_neg_key[neg_key(survivor)] |= survivor
 
         for neg_move in neg_qty_moves:
             # Check all the candidates that matches the same limited key, and adjust their quantities to absorb negative moves.
