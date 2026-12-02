@@ -550,6 +550,36 @@ test("Can leave channel", async () => {
     await waitForNone(".o-mail-MessagingMenuItem:has(:text('General'))");
 });
 
+test("sidebar: switching tab re-opens the last conversation of the tab", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+        {
+            channel_member_ids: [
+                Command.create({ partner_id: serverState.partnerId }),
+                Command.create({ partner_id: partnerId }),
+            ],
+            channel_type: "chat",
+        },
+    ]);
+    await start();
+    await openDiscuss();
+    await waitFor(".o-mail-MessagingMenu-tab[data-id=chat].active:count(1)");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
+    await click(".o-mail-NotificationItem:has(:text('Demo'))");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Demo):count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id=channel]");
+    await waitFor(".o-mail-DiscussContent:text(No conversation selected.):count(1)");
+    await click(".o-mail-NotificationItem:has(:text('Sales'))");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Sales):count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id=chat]");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Demo):count(1)");
+    await click(".o-mail-MessagingMenu-tab[data-id=channel]");
+    await waitFor(".o-mail-DiscussContent-threadName:value(Sales):count(1)");
+});
+
 test("Leaving channel does not open another conversation", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
