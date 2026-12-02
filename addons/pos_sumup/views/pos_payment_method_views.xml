@@ -16,8 +16,11 @@
                                 <field name="sumup_pairing_code" invisible="sumup_terminal_id"/>
                             </group>
                             <group>
-                                <div class="d-flex justify-content-end" colspan="2">
-                                    <button name="action_sumup_test_creds" type="object" string="Test" class="btn-primary text-nowrap"/>
+                                <div class="d-flex justify-content-end gap-2" colspan="2">
+                                    <button name="action_sumup_detect_reader" type="object" string="Connect Terminal" class="btn-primary text-nowrap" invisible="sumup_terminal_id"/>
+                                    <button name="action_sumup_detect_reader" type="object" string="Connect Terminal" class="btn-secondary text-nowrap" invisible="not sumup_terminal_id"/>
+                                    <button name="action_sumup_test_creds" type="object" string="Test" class="btn-secondary text-nowrap" invisible="sumup_terminal_id"/>
+                                    <button name="action_sumup_test_creds" type="object" string="Test" class="btn-primary text-nowrap" invisible="not sumup_terminal_id"/>
                                 </div>
                             </group>
                         </group>

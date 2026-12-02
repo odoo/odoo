@@ -108,6 +108,16 @@ class TestSumupPaymentMethod(TestPointOfSaleHttpCommon):
         )
         self.assertEqual(result["data"]["client_transaction_id"], "ctid1")
 
+    def test_sumup_pay_without_reader(self):
+        self.sumup_pm.sumup_terminal_id = False
+        with patch(
+            "odoo.addons.pos_sumup.models.pos_payment_method.requests.post",
+        ) as mock_post:
+            result = self.sumup_pm.sumup_pay(10)
+
+        mock_post.assert_not_called()
+        self.assertIn("No SumUp reader", result["error"]["message"])
+
     def test_sumup_pay_network_error(self):
         with patch(
             "odoo.addons.pos_sumup.models.pos_payment_method.requests.post",
@@ -205,6 +215,58 @@ class TestSumupPaymentMethod(TestPointOfSaleHttpCommon):
             mock_get.return_value = _response(401, {"errors": {"detail": "Unauthorized"}})
             with self.assertRaisesRegex(UserError, "Unauthorized"):
                 self.sumup_pm.action_sumup_test_creds()
+
+    def _make_unpaired_sumup_pm(self):
+        return self.env["pos.payment.method"].create(
+            {
+                "name": "SumUp 2",
+                "type": "bank",
+                "payment_provider": "sumup",
+                "sumup_api_key": "test_api_key",
+                "sumup_merchant_code": "MTEST01",
+                "journal_id": self.bank_journal.id,
+            },
+        )
+
+    def _reader(self, reader_id, status="paired"):
+        return {"id": reader_id, "name": reader_id, "status": status, "device": {"identifier": "SERIAL"}}
+
+    def test_sumup_detect_reader_assigns_single_available_reader(self):
+        pm = self._make_unpaired_sumup_pm()
+        readers = [self._reader("rdr_test123"), self._reader("rdr_expired", "expired"), self._reader("rdr_new")]
+        with patch(
+            "odoo.addons.pos_sumup.models.pos_payment_method.requests.get",
+        ) as mock_get:
+            mock_get.return_value = _response(200, {"items": readers})
+            pm.action_sumup_detect_reader()
+
+        self.assertIn("/merchants/MTEST01/readers", mock_get.call_args.args[0])
+        self.assertEqual(pm.sumup_terminal_id, "rdr_new")
+
+    def test_sumup_detect_reader_several_available_readers(self):
+        pm = self._make_unpaired_sumup_pm()
+        with patch(
+            "odoo.addons.pos_sumup.models.pos_payment_method.requests.get",
+        ) as mock_get:
+            mock_get.return_value = _response(200, {"items": [self._reader("rdr_a"), self._reader("rdr_b")]})
+            action = pm.action_sumup_detect_reader()
+
+        self.assertFalse(pm.sumup_terminal_id)
+        wizard = self.env["pos.sumup.reader.wizard"].browse(action["res_id"])
+        self.assertEqual(wizard.line_ids.mapped("reader_id"), ["rdr_a", "rdr_b"])
+
+        wizard.line_id = wizard.line_ids[1]
+        wizard.action_select()
+        self.assertEqual(pm.sumup_terminal_id, "rdr_b")
+
+    def test_sumup_detect_reader_none_available(self):
+        pm = self._make_unpaired_sumup_pm()
+        with patch(
+            "odoo.addons.pos_sumup.models.pos_payment_method.requests.get",
+        ) as mock_get:
+            mock_get.return_value = _response(200, {"items": [self._reader("rdr_test123")]})
+            with self.assertRaises(UserError):
+                pm.action_sumup_detect_reader()
 
     def test_webhook_notification_notifies_the_bus(self):
         token = hash_sign(
