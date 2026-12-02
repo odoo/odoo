@@ -579,3 +579,32 @@ class TestArManual(common.TestArCommon):
         )
         self.assertEqual(invoice.amount_total, 0.0)
         self.assertEqual(invoice._get_vat(), [])
+
+    def test_section_subtotal(self):
+        """ The subtotal printed on a section must match the sum of the amounts printed on its lines """
+        perception = self.tax_perc_iibb.copy({'amount_type': 'percent', 'amount': 3.0})
+
+        def create_invoice(partner):
+            return self._create_invoice_ar(
+                partner_id=partner,
+                invoice_line_ids=[
+                    Command.create({'sequence': 1, 'display_type': 'line_section', 'name': 'Section'}),
+                    self._prepare_invoice_line(product_id=self.product_iva_21, price_unit=100.0, tax_ids=self.tax_21 | perception, sequence=2),
+                    Command.create({'sequence': 3, 'display_type': 'line_subsection', 'name': 'Subsection'}),
+                    self._prepare_invoice_line(product_id=self.product_iva_21, price_unit=50.0, tax_ids=self.tax_21, sequence=4),
+                ],
+            )
+
+        # VAT not detailed: VAT included, perception excluded, subsection lines included
+        invoice = create_invoice(self.partner_cf)
+        self.assertTrue(invoice._l10n_ar_include_vat())
+        section = invoice.invoice_line_ids.filtered(lambda line: line.display_type == 'line_section')
+        subsection = invoice.invoice_line_ids.filtered(lambda line: line.display_type == 'line_subsection')
+        self.assertEqual(section._l10n_ar_get_section_subtotal(), 181.5)
+        self.assertEqual(subsection._l10n_ar_get_section_subtotal(), 60.5)
+
+        # VAT detailed: the subtotal stays without taxes
+        invoice = create_invoice(self.res_partner_adhoc)
+        self.assertFalse(invoice._l10n_ar_include_vat())
+        section = invoice.invoice_line_ids.filtered(lambda line: line.display_type == 'line_section')
+        self.assertEqual(section._l10n_ar_get_section_subtotal(), 150.0)
