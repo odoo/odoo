@@ -24,6 +24,8 @@ class AccountMoveLine(models.Model):
         correction_line_vals = []
         lines_by_cogs_origin = self.grouped('cogs_origin_id')
         for cogs_origin, lines in lines_by_cogs_origin.items():
+            if len(lines.account_id) == 1:
+                continue
             account_move = cogs_origin.move_id
             if account_move.state != 'posted':
                 continue
