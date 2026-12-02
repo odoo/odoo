@@ -74,6 +74,10 @@
             <h5>No results found for "<span t-out="searches.get('search', '')"/>"</h5>
             <a href="/partners">See all partners</a>
         </div>
+        <div t-if="partners and fuzzy_search" class="mt-4 alert alert-warning" role="alert">
+            Your search '<t t-out="searches.get('search', '')"/>' did not match anything.
+            Results are displayed for '<t t-out="fuzzy_search"/>'.
+        </div>
         <t t-set="last_grade" t-value="None"/>
         <t id="partners_cards" t-foreach="partners.sorted(lambda p: p.grade_id.id)" t-as="partner">
             <t t-if="last_grade != partner.grade_id.id">
@@ -144,14 +148,10 @@
 <template id="search_setting" inherit_id="website_partnership.index" name="Search">
     <xpath expr="//section[@id='page_top_section']" position="inside">
         <div class="o_wcrm_search d-flex w-100 w-lg-25">
-            <form class="flex-grow-1" action="" method="get">
-                <div id="search_input_group" class="input-group" role="search">
-                    <input id="search_input_text" type="text" name="search" class="search-query form-control border-0 bg-light" placeholder="Search" t-att-value="searches.get('search', '')"/>
-                    <button type="submit" aria-label="Search" title="Search" class="oe_search_button btn btn-light">
-                        <i class="oi" data-icon="search" role="img" aria-hidden="true"/>
-                    </button>
-                </div>
-            </form>
+            <t t-call="website.website_search_box_input"
+                _form_classes.f="flex-grow-1"
+                search_type.f="partners"
+                search="searches.get('search', '')"/>
             <button class="btn btn-light position-relative ms-2 d-lg-none"
                 data-bs-toggle="offcanvas"
                 data-bs-target="#o_wcrm_offcanvas"

@@ -64,28 +64,42 @@ class WebsiteCustomer(GoogleMap):
     def customers(self, country=None, industry=None, page=0, **post):
         Tag = request.env['res.partner.tag']
         Partner = request.env['res.partner']
-        search_value = post.get('search')
-
-        domain = [('website_published', '=', True), ('assigned_partner_id', '!=', False)]
-        if search_value:
-            domain += [
-                '|', '|',
-                ('name', 'ilike', search_value),
-                ('website_description', 'ilike', search_value),
-                ('industry_id.name', 'ilike', search_value),
-            ]
+        search_value = post.get('search', '')
 
         tag_id = post.get('tag_id')
         if tag_id:
             tag_id = request.env['ir.http']._unslug(tag_id)[1] or 0
-            domain += [('website_tag_ids', 'in', tag_id)]
 
-        # group by industry, based on customers found with the search(domain)
-        industry_groups = Partner.sudo()._read_group(
-            domain, ["industry_id"], ["__count"], order="industry_id")
+        def get_groups(search_term, groupby, **filters):
+            options = self._get_customer_search_options(
+                tag_id=tag_id, no_fuzzy=post.get('noFuzzy'), **filters)
+            detail = self.env.website._search_get_details('customers', None, options)[0]
+            domain = Partner._search_build_domain(
+                detail['base_domain'], search_term, detail['search_fields'], detail.get('search_extra'))
+            return Partner.sudo()._read_group(domain, [groupby], ["__count"], order=groupby)
+
+        # group by country, based on customers found with the search
+        country_groups = get_groups(search_value, 'country_id', industry=industry)
+
+        fallback_all_countries = False
+        if country and country_groups and country.id not in (country.id for country, __ in country_groups):
+            # fallback on all countries if no customer found for the country
+            # and there are matching customers for other countries
+            fallback_all_countries = True
+            country = None
+
+        options = self._get_customer_search_options(
+            country=country, industry=industry, tag_id=tag_id, no_fuzzy=post.get('noFuzzy'))
+        partner_count, details, fuzzy_search = self.env.website._search_with_fuzzy(
+            'customers', search_value, 0, None, None, options)
+        search_term = fuzzy_search or search_value
+        if fuzzy_search:
+            country_groups = get_groups(search_term, 'country_id', industry=industry)
+
+        # group by industry, based on customers found with the search
+        industry_groups = get_groups(search_term, 'industry_id')
 
         if industry:
-            domain.append(('industry_id', '=', industry.id))
             if not any(ind.id == industry.id for ind, __ in industry_groups) and industry.exists():
                 industry_groups.append((industry, 0))
                 industry_groups = sorted(industry_groups, key=lambda group: group[0].name or '')
@@ -100,19 +114,6 @@ class WebsiteCustomer(GoogleMap):
                 'industry_id': g_industry and (g_industry.id, g_industry.display_name),
             })
 
-        # group by country, based on customers found with the search(domain)
-        country_groups = Partner.sudo()._read_group(domain, ["country_id"], ["__count"], order="country_id")
-
-        fallback_all_countries = False
-        if country:
-            if country_groups and country.id not in (country.id for country, __ in country_groups):
-                # fallback on all countries if no customer found for the country
-                # and there are matching customers for other countries
-                fallback_all_countries = True
-                country = None
-            else:
-                domain += [('country_id', '=', country.id)]
-
         countries = [{
             'country_id_count': sum(count for __, count in country_groups),
             'country_id': (0, _("All Countries")),
@@ -123,21 +124,20 @@ class WebsiteCustomer(GoogleMap):
                 'country_id': g_country and (g_country.id, g_country.sudo().display_name),
             })
 
-        # search customers to display
-        partner_count = Partner.sudo().search_count(domain)
-
         # pager
+        slug = request.env['ir.http']._slug
         url = '/customers'
         if industry:
-            url += '/industry/%s' % industry.id
+            url += '/industry/%s' % slug(industry)
         if country:
-            url += '/country/%s' % country.id
+            url += '/country/%s' % slug(country)
         pager = self.env.website.pager(
             url=url, total=partner_count, page=page, step=self._references_per_page,
             scope=7, url_args=post
         )
 
-        partners = Partner.sudo().search(domain, offset=pager['offset'], limit=self._references_per_page)
+        partners = details[0].get('results', Partner)
+        partners = partners[pager['offset']:pager['offset'] + self._references_per_page]
         google_maps_api_key = self.env.website.google_maps_api_key
 
         tags = Tag.search([('website_published', '=', True), ('partner_ids', 'in', partners.ids)], order='classname, name ASC')
@@ -154,12 +154,24 @@ class WebsiteCustomer(GoogleMap):
             'pager': pager,
             'post': post,
             'search_path': "?%s" % werkzeug.urls.url_encode(post),
+            'search': search_value,
+            'search_count': partner_count,
+            'fuzzy_search': fuzzy_search,
             'tag': tag,
             'tags': tags,
             'google_maps_api_key': google_maps_api_key,
             'fallback_all_countries': fallback_all_countries,
         }
         return request.render("website_customer.index", values)
+
+    def _get_customer_search_options(self, country=None, industry=None, tag_id=None, no_fuzzy=False):
+        """ Return the options of the `customers` search type for the current filters. """
+        return {
+            'allowFuzzy': not no_fuzzy,
+            'country': str(country.id) if country else None,
+            'industry': str(industry.id) if industry else None,
+            'tag_id': str(tag_id) if tag_id else None,
+        }
 
     # Do not use semantic controller due to SUPERUSER_ID
     @http.route(['/customers/<partner_id>'], type='http', auth="public", website=True, replica=True)
