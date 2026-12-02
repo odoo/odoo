@@ -50,8 +50,32 @@ export class ShopPage extends Interaction {
      */
     async onChangeAttribute(ev) {
         const form = ev.currentTarget.closest('form');
+<<<<<<< 5922132d66dc7deee5a02a4da0102eca56e4b3c0
         const searchParams = this._getSearchParams(form);
+||||||| 9d6046a471edb926e92ba87dbf98318ae38e8f04
+        const filters = form.querySelectorAll('input:checked, select');
+        const attributeValues = new Map();
+        const tags = new Set();
+        for (const filter of filters) {
+            if (filter.value) {
+                if (filter.name === 'attribute_value') {
+                    // Group attribute value ids by attribute id.
+                    const [attributeId, attributeValueId] = filter.value.split('-');
+                    const valueIds = attributeValues.get(attributeId) ?? new Set();
+                    valueIds.add(attributeValueId);
+                    attributeValues.set(attributeId, valueIds);
+                } else if (filter.name === 'tags') {
+                    tags.add(filter.value);
+                }
+            }
+        }
+=======
+        const filters = form.querySelectorAll('input:checked, select');
+        const attributeValues = new Map();
+        const tags = new Set();
+>>>>>>> 5e17a6c61645614c9c27ab688530e06ba0a2dc32
         const url = new URL(form.action);
+<<<<<<< 5922132d66dc7deee5a02a4da0102eca56e4b3c0
         await wSaleUtils.updateShopContent(this, {
             url,
             searchParams,
@@ -75,8 +99,53 @@ export class ShopPage extends Interaction {
         // Aggregate all tags into a single `tags` search param, with duplicates removed.
         if (tagSlugs.length) {
             searchParams.set('tags', [...new Set(tagSlugs)].join(','));
+||||||| 9d6046a471edb926e92ba87dbf98318ae38e8f04
+        const searchParams = url.searchParams;
+        // Aggregate all attribute values belonging to the same attribute into a single
+        // `attribute_values` search param.
+        for (const entry of attributeValues.entries()) {
+            searchParams.append('attribute_values', `${entry[0]}-${[...entry[1]].join(',')}`);
+=======
+        const searchParams = url.searchParams;
+        for (const filter of filters) {
+            if (filter.value) {
+                this._applyFilter(filter, searchParams, attributeValues, tags);
+            }
+        }
+        // Aggregate all attribute values belonging to the same attribute into a single
+        // `attribute_values` search param.
+        for (const entry of attributeValues.entries()) {
+            searchParams.append('attribute_values', `${entry[0]}-${[...entry[1]].join(',')}`);
+>>>>>>> 5e17a6c61645614c9c27ab688530e06ba0a2dc32
         }
         return searchParams;
+    }
+
+    /**
+     * Apply the value of a single checked filter to the shop search.
+     *
+     * Override this method to support additional filters.
+     *
+     * @param {HTMLInputElement|HTMLSelectElement} filter - The filter input, with a value.
+     * @param {URLSearchParams} searchParams - The search params of the redirection URL.
+     * @param {Map<string, Set<string>>} attributeValues - The selected attribute value ids, grouped by attribute id.
+     * @param {Set<string>} tags - The selected tag ids.
+     * @return {void}
+     */
+     _applyFilter(filter, searchParams, attributeValues, tags) {
+        switch (filter.name) {
+            case 'attribute_value': {
+                // Group attribute value ids by attribute id.
+                const [attributeId, attributeValueId] = filter.value.split('-');
+                const valueIds = attributeValues.get(attributeId) ?? new Set();
+                valueIds.add(attributeValueId);
+                attributeValues.set(attributeId, valueIds);
+                break;
+            }
+            case 'tags':
+                tags.add(filter.value);
+                break;
+        }
     }
 
     /**
