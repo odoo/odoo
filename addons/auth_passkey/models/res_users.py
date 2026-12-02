@@ -70,6 +70,7 @@ class ResUsers(models.Model):
             return {
                 'uid': self.env.user.id,
                 'auth_method': 'passkey',
+                'auth_detail': passkey.name,
                 'mfa': 'skip',
             }
         else:
