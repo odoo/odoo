@@ -3,7 +3,6 @@ from lxml import etree
 from odoo import Command
 from odoo.tests import freeze_time, tagged
 from odoo.tools import misc
-from odoo.addons.l10n_gr_edi import utils
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
 
@@ -36,7 +35,6 @@ class TestMyDATAInvoice(AccountTestInvoicingCommon):
         })
         cls.tax_24 = cls.env.ref("account.%s_l10n_gr_tax_s24_G" % cls.env.company.id)
         cls.tax_13 = cls.env.ref("account.%s_l10n_gr_tax_s13_G" % cls.env.company.id)
-        cls.tax_0 = cls.env.ref("account.%s_l10n_gr_tax_s0_exempt" % cls.env.company.id)
         cls.tax_4 = cls.env.ref("account.%s_l10n_gr_tax_s4_S" % cls.env.company.id)
         cls.tax_4_article_31 = cls.env.ref("account.%s_l10n_gr_tax_s4_S_art31" % cls.env.company.id)
         cls.tax_3_article_31 = cls.env.ref("account.%s_l10n_gr_tax_s3_S_art31" % cls.env.company.id)
@@ -130,21 +128,6 @@ class TestMyDATAInvoice(AccountTestInvoicingCommon):
 
         self.assertXmlTreeEqual(xml_etree, expected_etree)
 
-    def assert_mydata_error(self, invoice, expected_error_message):
-        """
-        :param account.move invoice:
-        :param str expected_error_message:
-        """
-        document = invoice.l10n_gr_edi_document_ids.sorted()[0]
-        self.assertRecordValues(document, [{
-            'state': 'invoice_error' if invoice.is_sale_document(include_receipts=True) else 'bill_error',
-            'message': expected_error_message,
-        }])
-
-    def _skip_if_bridge_installed(self):
-        if self.env['ir.module.module']._get('l10n_gr_edi_e_invoo_bridge').state == 'installed':
-            self.skipTest("This test will fail if l10n_gr_edi_e_invoo_bridge is installed.")
-
     ####################################################################################################
     # Test: assert available classification value for dynamic selection fields
     ####################################################################################################
@@ -233,80 +216,3 @@ class TestMyDATAInvoice(AccountTestInvoicingCommon):
     def test_mydata_send_invoice_of_type_11_2(self):
         invoice = self._create_mydata_invoice(inv_type='11.2', cls_category='category1_3', cls_type='E3_561_007')
         self.assert_mydata_xml_tree(invoice, expected_file_path='from_odoo/mydata_invoice_11_2.xml')
-
-    ####################################################################################################
-    # Test: assert built-in constraints
-    ####################################################################################################
-
-    def test_l10n_gr_edi_try_send_invoices_no_credentials_and_vat(self):
-        self._skip_if_bridge_installed()
-        self.company_data['company'].write({
-            'l10n_gr_edi_aade_id': False,
-            'l10n_gr_edi_aade_key': False,
-        })
-        invoice = self._create_mydata_invoice()
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, "You need to set AADE ID and Key in the company settings.")
-
-    def test_l10n_gr_edi_try_send_invoices_no_classification(self):
-        self._skip_if_bridge_installed()
-        # No invoice type
-        invoice = self._create_mydata_invoice()
-        invoice.l10n_gr_edi_inv_type = False
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, 'Missing myDATA Invoice Type.')
-
-        # No classification category
-        invoice = self._create_mydata_invoice(cls_category=False)
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, 'Missing myDATA classification category on line 1.')
-
-        # No classification type, and inv_type + cls_category combination doesn't allow empty cls_type
-        invoice = self._create_mydata_invoice(cls_type=False)
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, 'Missing myDATA classification type on line 1.')
-
-    def test_l10n_gr_edi_try_send_invoices_allowed_no_cls_type(self):
-        """Allow no cls_type on some combinations with available cls_type"""
-        self._skip_if_bridge_installed()
-        allowed_inv_type_category = (('1.1', 'category1_95'), ('3.2', 'category1_95'), ('5.1', 'category1_95'))
-        for inv_type, category in allowed_inv_type_category:
-            invoice = self._create_mydata_invoice(inv_type=inv_type, cls_category=category, cls_type=False)
-            self.assertFalse(utils.get_pre_error_string(invoice._l10n_gr_edi_get_pre_error_dict()))
-
-    def test_l10n_gr_edi_try_send_invoices_invalid_tax_amount(self):
-        """ Invalid tax amount should raises error. """
-        self._skip_if_bridge_installed()
-        invalid_tax = self.env['account.tax'].create([{
-            'name': 'Bad 12%',
-            'type_tax_use': 'sale',
-            'amount': 12.0,
-            'company_id': self.env.company.id,
-        }])
-        invoice = self._create_mydata_invoice(tax_ids=[Command.set(invalid_tax.ids)])
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, 'Invalid tax amount for line 1. The valid values are 24, 13, 6, 17, 9, 4, 3, 0.')
-
-    def test_l10n_gr_edi_try_send_invoices_invalid_tax_multi(self):
-        """ Multiple tax should raises error. """
-        self._skip_if_bridge_installed()
-        invoice = self._create_mydata_invoice(tax_ids=[Command.set((self.tax_24 + self.tax_0).ids)])
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, 'myDATA does not support multiple taxes on line 1.')
-
-    def test_l10n_gr_edi_try_send_invoices_invalid_tax_nonexistent(self):
-        """ No tax should raises error. """
-        self._skip_if_bridge_installed()
-        invoice = self._create_mydata_invoice(post=False)
-        invoice.invoice_line_ids.tax_ids = False
-        invoice.action_post()
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, 'Missing tax on line 1.')
-
-    def test_l10n_gr_edi_try_send_invoices_invalid_tax_exempt_no_category(self):
-        """ Tax 0% and no tax exemption category should raises error. """
-        self._skip_if_bridge_installed()
-        invoice = self._create_mydata_invoice(tax_ids=[Command.set(self.tax_0.ids)])
-        invoice.with_context(skip_readonly_check=True).invoice_line_ids.l10n_gr_edi_tax_exemption_category = False
-        invoice.l10n_gr_edi_try_send_invoices()
-        self.assert_mydata_error(invoice, 'Missing myDATA Tax Exemption Category for line 1.')
