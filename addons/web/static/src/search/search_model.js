@@ -348,7 +348,7 @@ export class SearchModel extends EventBus {
             this.display = this._getDisplay(config.display);
             this._reconciliateFavorites();
             if (!this.searchPanelInfo.loaded) {
-                return this._reloadSections();
+                return this._restoreSections();
             }
             return;
         }
@@ -749,6 +749,24 @@ export class SearchModel extends EventBus {
     exportState() {
         const state = { query: [], searchItems: {} };
         execute(mapToArray, this, state);
+        state.searchPanelInfo = { ...state.searchPanelInfo, loaded: false };
+        for (const [, section] of state.sections) {
+            if (section.type === "category") {
+                section.values = section.values.filter(([id]) => id === false);
+                section.rootIds = [false];
+            } else {
+                const isChecked = ([, value]) => value.checked;
+                section.values = section.values.filter(isChecked);
+                if (section.groups) {
+                    section.groups = section.groups.filter(
+                        ([, group]) => group.state || group.values.some(isChecked)
+                    );
+                    for (const [, group] of section.groups) {
+                        group.values = group.values.filter(isChecked);
+                    }
+                }
+            }
+        }
         return state;
     }
 
@@ -1902,7 +1920,7 @@ export class SearchModel extends EventBus {
      * @param {Category[]} categories
      * @returns {Promise} resolved when all categories have been fetched
      */
-    async _fetchCategories(categories) {
+    async _fetchCategories(categories, update = "always") {
         const filterDomain = this._getFilterDomain();
         const searchDomain = this.searchDomain;
         const categoriesLoadId = ++this.categoriesLoadId;
@@ -1911,7 +1929,7 @@ export class SearchModel extends EventBus {
                 const result = await this.orm
                     .cache({
                         type: "disk",
-                        update: "always",
+                        update,
                         callback: (result, hasChanged) => {
                             if (!hasChanged || categoriesLoadId !== this.categoriesLoadId) {
                                 return;
@@ -1942,7 +1960,7 @@ export class SearchModel extends EventBus {
      * @param {Filter[]} filters
      * @returns {Promise} resolved when all filters have been fetched
      */
-    async _fetchFilters(filters) {
+    async _fetchFilters(filters, update = "always") {
         const evalContext = {};
         for (const category of this.categories) {
             evalContext[category.fieldName] = category.activeValueId;
@@ -1955,7 +1973,7 @@ export class SearchModel extends EventBus {
                 const result = await this.orm
                     .cache({
                         type: "disk",
-                        update: "always",
+                        update,
                         callback: (result, hasChanged) => {
                             if (!hasChanged || filtersLoadId !== this.filtersLoadId) {
                                 return;
@@ -1988,9 +2006,9 @@ export class SearchModel extends EventBus {
      * @param {Filter[]} filtersToLoad
      * @returns {Promise} resolved when all categories have been fetched
      */
-    async _fetchSections(categoriesToLoad, filtersToLoad) {
-        await this._fetchCategories(categoriesToLoad);
-        await this._fetchFilters(filtersToLoad);
+    async _fetchSections(categoriesToLoad, filtersToLoad, update) {
+        await this._fetchCategories(categoriesToLoad, update);
+        await this._fetchFilters(filtersToLoad, update);
         this.searchPanelInfo.loaded = true;
     }
 
@@ -2961,6 +2979,22 @@ export class SearchModel extends EventBus {
             this.searchPanelInfo.shouldReload = !this.display.searchPanel;
         }
 
+        this.blockNotification = false;
+    }
+
+    /**
+     * Loads the values of all sections of an imported state, which only holds
+     * the selection. The values are expected to be in the rpc cache, written
+     * by the load that produced the state.
+     */
+    async _restoreSections() {
+        if (!this.display.searchPanel) {
+            return this._reloadSections();
+        }
+        this.blockNotification = true;
+        this.searchDomain = this._getDomain({ withSearchPanel: false });
+        this.sectionsPromise = this._fetchSections(this.categories, this.filters, "once");
+        await this.sectionsPromise;
         this.blockNotification = false;
     }
 
