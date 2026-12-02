@@ -43,7 +43,38 @@ export const x2ManyFieldProps = {
 export class X2ManyField extends Component {
     static template = "web.X2ManyField";
     static components = { Pager, KanbanRenderer, ListRenderer, ViewButton };
+<<<<<<< 3aefc84ac1417cc4f7e944e65b96baf0cf407b4d
     props = useProps(x2ManyFieldProps);
+||||||| 13f553dc86a4a5624f5c9025351205377e1c52f3
+    static props = {
+        ...standardFieldProps,
+        addLabel: { type: String, optional: true },
+        editable: { type: String, optional: true },
+        viewMode: { type: String, optional: true },
+        widget: { type: String, optional: true },
+        crudOptions: { type: Object, optional: true },
+        string: { type: String, optional: true },
+        relatedFields: { type: Object, optional: true },
+        views: { type: Object, optional: true },
+        domain: { type: [Array, Function], optional: true },
+        context: { type: Object },
+    };
+=======
+    static props = {
+        ...standardFieldProps,
+        addLabel: { type: String, optional: true },
+        editable: { type: String, optional: true },
+        viewMode: { type: String, optional: true },
+        widget: { type: String, optional: true },
+        crudOptions: { type: Object, optional: true },
+        string: { type: String, optional: true },
+        relatedFields: { type: Object, optional: true },
+        views: { type: Object, optional: true },
+        domain: { type: [Array, Function], optional: true },
+        context: { type: Object },
+        getContext: { type: Function, optional: true },
+    };
+>>>>>>> a778fe5369604f02e6641337725530d5bed25be0
 
     setup() {
         this.field = this.props.record.fields[this.props.name];
