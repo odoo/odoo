@@ -197,6 +197,14 @@ class TestPdf(TransactionCase):
         self.assertEqual(pdf_info['/Creator'], 'Odoo')
         reader_buffer.close()
 
+    def test_fill_form_fields_page_without_fields(self):
+        pdf_writer = pdf.PdfFileWriter()
+        pdf_writer.append_pages_from_reader(self.minimal_pdf_reader)
+        self.assertFalse(pdf_writer.pages[0].get('/Annots'))
+
+        with self.assertNoLogs(level='WARNING'):
+            pdf.fill_form_fields_pdf(pdf_writer, {'field': 'value'})
+
     def tearDown(self):
         super().tearDown()
         self.minimal_reader_buffer.close()
