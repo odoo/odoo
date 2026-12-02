@@ -4,8 +4,17 @@ import { _setDefaultWaitTimeout } from "@web/../lib/hoot-dom/helpers/time";
 import { browser } from "@web/core/browser/browser";
 import { Macro } from "@web/core/macro";
 import { config as transitionConfig } from "@web/core/transition";
+<<<<<<< 32b73431b03e4920c3f6bf170c193dca2267d4ac:addons/web_tour/static/src/js/tour_automatic/tour_automatic.js
 import { TourStepAutomatic } from "@web_tour/js/tour_automatic/tour_step_automatic";
 import { tourState } from "@web_tour/js/tour_state";
+||||||| f510af931be79a7873b9b56ae7f58ca6d8aa395b:addons/web_tour/static/src/tour_service/tour_automatic.js
+import { tourState } from "./tour_state";
+import { TourStepAutomatic } from "./tour_step_automatic";
+=======
+import { config as scrollingConfig } from "@web/core/utils/scrolling";
+import { tourState } from "./tour_state";
+import { TourStepAutomatic } from "./tour_step_automatic";
+>>>>>>> f2aa1245b8118ec71cb392d3a0e75949e6cf2a5c:addons/web_tour/static/src/tour_service/tour_automatic.js
 
 export class TourAutomatic {
     mode = "auto";
@@ -99,6 +108,7 @@ export class TourAutomatic {
         const end = () => {
             delete window[hootNameSpace];
             transitionConfig.disabled = false;
+            scrollingConfig.disabled = false;
             tourState.clear();
             //No need to catch error yet.
             window.addEventListener(
@@ -161,6 +171,7 @@ export class TourAutomatic {
             debugger;
         }
         transitionConfig.disabled = true;
+        scrollingConfig.disabled = true;
         const hootNameSpace = hootDom.exposeHelpers(hootDom);
         console.debug(`Hoot DOM helpers available from \`window.${hootNameSpace}\``);
         this.macro.start();

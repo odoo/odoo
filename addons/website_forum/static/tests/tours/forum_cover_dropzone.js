@@ -26,9 +26,17 @@ registerWebsitePreviewTour(
         // Add a snippet with drag and drop.
         {
             content: "Drag the Form snippet group into the forum cover.",
+<<<<<<< 32b73431b03e4920c3f6bf170c193dca2267d4ac
             trigger:
                 '.o_block_tab:not(.o_we_ongoing_insertion) #snippet_groups .o_snippet[name="Contact & Forms"].o_draggable .o_snippet_thumbnail_area',
             run: "drag_and_drop :iframe #wrapwrap .s_cover .oe_drop_zone:last",
+||||||| f510af931be79a7873b9b56ae7f58ca6d8aa395b
+            trigger: `#oe_snippets .oe_snippet[name="Contact & Forms"].o_we_draggable .oe_snippet_thumbnail:not(.o_we_ongoing_insertion)`,
+            run: "drag_and_drop :iframe #wrapwrap .s_cover",
+=======
+            trigger: `#oe_snippets .oe_snippet[name="Contact & Forms"].o_we_draggable .oe_snippet_thumbnail:not(.o_we_ongoing_insertion)`,
+            run: "drag_and_drop :iframe #wrapwrap .s_cover .s_title",
+>>>>>>> f2aa1245b8118ec71cb392d3a0e75949e6cf2a5c
         },
         {
             content: "Select the 'Title - Form' snippet in the dialog",
