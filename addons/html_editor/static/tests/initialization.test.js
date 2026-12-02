@@ -2,6 +2,8 @@ import { describe, test } from "@odoo/hoot";
 import { testEditor } from "./_helpers/editor";
 import { unformat } from "./_helpers/format";
 import { FORMATTABLE_TAGS } from "@html_editor/utils/formatting";
+import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
+import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 
 /**
  * content of the "init" sub suite in editor.test.js
@@ -197,6 +199,16 @@ describe("link normalization", () => {
                 '<p><a href="#" style="color: #008f8c"><font style="color: rgb(255, 0, 0);">test</font></a></p><p><a href="#" style="color: #008f8c">test</a></p>',
             contentAfter:
                 '<p><a href="#"><font style="color: rgb(255, 0, 0);">test</font></a></p><p><a href="#"><font style="color: rgb(0, 143, 140);">test</font></a></p>',
+        });
+    });
+
+    test("should not add a font in an empty link with an inline color", async () => {
+        await testEditor({
+            contentBefore:
+                '<p>a<a t-attf-href="{{ object.url }}" t-out="object.ref" style="color: #008f8c"></a>b</p>',
+            contentAfter:
+                '<p>a<a t-attf-href="{{ object.url }}" t-out="object.ref" style="color: #008f8c"></a>b</p>',
+            config: { Plugins: [...MAIN_PLUGINS, QWebPlugin] },
         });
     });
 });
