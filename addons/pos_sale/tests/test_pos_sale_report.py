@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import odoo
-from odoo import fields
+from odoo import Command, fields
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
@@ -188,3 +188,30 @@ class TestPoSSaleReport(TestPoSCommon, TestPointOfSaleHttpCommon):
 
         self.assertEqual(sum(report.mapped('qty_to_deliver')), 0)
         self.assertEqual(sum(report.mapped('qty_delivered')), 8)
+
+    def test_refund_and_resettle_sale_order_qty(self):
+        """ Settling a SO in PoS, refunding it and settling it again must not
+        cancel out the SO quantity in the sales report.
+        """
+
+        def get_pos_order_order_with_so(sale_order):
+            data = self.create_ui_order_data([(self.product0, 1)])
+            data['lines'][0][2]['sale_order_origin_id'] = sale_order.id
+            data['lines'][0][2]['sale_order_line_id'] = sale_order.order_line[0].id
+            order_ids = self.env['pos.order'].sync_from_ui([data])
+            return self.env['pos.order'].browse(order_ids['pos.order'][0]['id'])
+
+        self.env.user.group_ids += self.env.ref('sales_team.group_sale_manager')
+        sale_order = self.env['sale.order'].create({
+            'partner_id': self.partner_1.id,
+            'order_line': [Command.create({'product_id': self.product0.id, 'product_uom_qty': 1})],
+        })
+        sale_order.action_confirm()
+        self.open_new_session()
+        pos_order = get_pos_order_order_with_so(sale_order)
+        refund_order = self.env['pos.order'].browse(pos_order.refund()['res_id'])
+        self.assertFalse(refund_order.lines.sale_order_line_id)
+
+        get_pos_order_order_with_so(sale_order)
+        reports = self.env['sale.report'].sudo().search([('product_id', '=', self.product0.id)])
+        self.assertEqual(sum(reports.mapped('product_uom_qty')), 1)

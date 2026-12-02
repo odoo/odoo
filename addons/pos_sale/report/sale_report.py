@@ -129,7 +129,13 @@ class SaleReport(models.Model):
 
     def _where_pos(self):
         return """
-            l.sale_order_line_id IS NULL"""
+            l.sale_order_line_id IS NULL
+            AND NOT EXISTS (
+            SELECT 1
+            FROM pos_order_line refunded_line
+            WHERE refunded_line.id = l.refunded_orderline_id
+            AND refunded_line.sale_order_line_id IS NOT NULL)
+        """
 
     def _group_by_pos(self):
         return """
