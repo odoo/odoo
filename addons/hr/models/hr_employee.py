@@ -957,6 +957,10 @@ class HrEmployee(models.Model):
             else:
                 employee.birthday_public_display_string = "hidden"
 
+    @api.onchange('permit_no')
+    def _onchange_permit_no(self):
+        self.filtered(lambda e: not e.permit_no).work_permit_expiration_date = False
+
     @api.depends('name', 'permit_no')
     def _compute_work_permit_name(self):
         for employee in self:
