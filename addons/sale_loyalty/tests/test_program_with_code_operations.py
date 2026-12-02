@@ -691,3 +691,22 @@ class TestProgramWithCodeOperations(TestSaleCouponCommon):
         reward_wizard.coupon_code = "10%_discount"
         reward_wizard.action_verify_coupon()
         self.assertTrue(promo_code_program.reward_ids <= reward_wizard.reward_ids)
+
+    def test_discard_wizard_removes_unused_gift_cards(self):
+        """Discarding the reward wizard detaches the gift cards that were not claimed."""
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_A.id})])
+        cards = self.env["loyalty.card"].create([
+            {"program_id": self.program_gift_card.id, "points": 10} for _ in range(2)
+        ])
+        wizard = (
+            self.env["sale.loyalty.reward.wizard"].with_context(active_id=order.id).create({})
+        )
+        for card in cards:
+            wizard.coupon_code = card.code
+            wizard._verify_coupon_code()
+        self.assertEqual(order.applied_coupon_ids, cards)
+
+        wizard.action_cancel()
+
+        self.assertFalse(order.applied_coupon_ids)
+        self.assertTrue(cards.exists(), "The gift cards exist before the order: keep them")

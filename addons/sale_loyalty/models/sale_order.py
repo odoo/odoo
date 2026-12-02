@@ -30,9 +30,16 @@ class SaleOrder(models.Model):
         comodel_name="sale.order.coupon.points", inverse_name="order_id", copy=False
     )
     disabled_auto_rewards = fields.Many2many(
-        comodel_name="loyalty.reward", relation="sale_order_disabled_auto_rewards_rel", copy=False
+        comodel_name="loyalty.reward", relation="sale_order_disabled_auto_rewards_rel"
     )
     reward_amount = fields.Float(compute="_compute_reward_total")
+    loyalty_update_needed = fields.Boolean(
+        compute="_compute_loyalty_update_needed",
+        inverse="_inverse_loyalty_update_needed",
+        # The update changes the total: run it after the inverses that rely on it, e.g. the one of
+        # the prepayment amount, to keep the prepayment percentage valid
+        write_sequence=30,
+    )
 
     # Display Fields
     gift_card_count = fields.Integer(compute="_compute_gift_card_count")
@@ -106,6 +113,20 @@ class SaleOrder(models.Model):
             order.claimable_reward_count = sum(
                 len(rewards) for rewards in claimable_rewards.values()
             )
+
+    def _compute_loyalty_update_needed(self):
+        self.loyalty_update_needed = False
+
+    def _inverse_loyalty_update_needed(self):
+        self.filtered("loyalty_update_needed")._auto_update_loyalty()
+
+    @api.onchange("order_line", "partner_id")
+    def _onchange_loyalty_update_needed(self):
+        if self.state not in {"draft", "sent"}:
+            return
+        self.loyalty_update_needed = True
+        # No update runs before saving: reward lines missing here were removed by the user
+        self.disabled_auto_rewards |= self._origin.order_line.reward_id - self.order_line.reward_id
 
     def _add_loyalty_history_lines(self):
         self.ensure_one()
@@ -203,68 +224,21 @@ class SaleOrder(models.Model):
 
         return {"point_name": point_name, "issued": issued, "cost": cost}
 
-    def web_save(self, vals, specification, next_id=None):
-        """Override to update the programs and rewards of the order when saving it from the form.
-
-        The flag is set only here, so orders written from code are left untouched.
-        """
-        return super(SaleOrder, self.with_context(loyalty_auto_update=True)).web_save(
-            vals, specification, next_id=next_id
-        )
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        orders = super().create(vals_list)
-        if self.env.context.get("loyalty_auto_update"):
-            orders._auto_update_loyalty()
-        return orders
-
-    def write(self, vals):
-        if not self.env.context.get("loyalty_auto_update"):
-            return super().write(vals)
-        if "order_line" in vals:
-            self._disable_removed_auto_rewards(vals["order_line"])
-        res = super().write(vals)
-        if {"order_line", "partner_id"} & vals.keys():
-            self._auto_update_loyalty()
-        return res
-
     def copy(self, default=None):
         new_orders = super().copy(default)
         reward_lines = new_orders.order_line.filtered("is_reward_line")
         if reward_lines:
             reward_lines.unlink()
+        # The reward lines were removed above: apply again the ones that are still valid
+        new_orders._auto_update_loyalty()
         return new_orders
-
-    def _disable_removed_auto_rewards(self, line_commands):
-        """Disable the rewards whose lines are removed from the order by the given commands.
-
-        Only the commands sent by the user are looked at: the lines removed because their reward
-        is not applicable anymore are removed later, by `_update_programs_and_rewards`.
-        """
-        removed_line_ids = {
-            command[1]
-            for command in line_commands or ()
-            if command[0] in {Command.DELETE, Command.UNLINK}
-        }
-        if not removed_line_ids:
-            return
-        for order in self.filtered(lambda so: so.state in {"draft", "sent"}):
-            removed_rewards = order.order_line.filtered(
-                lambda line: line.id in removed_line_ids
-            ).reward_id
-            if removed_rewards:
-                order.disabled_auto_rewards |= removed_rewards
 
     def _auto_update_loyalty(self):
         """Update the programs and rewards of the draft orders, and apply the ones that need no
         user input.
-
-        The loyalty records are managed here only, salespersons can't write them: the update is
-        done as superuser, `sudo` keeps the user as the author of the lines.
         """
         orders = self.filtered(lambda so: so.state in {"draft", "sent"} and so.order_line)
-        for order in orders.with_context(loyalty_auto_update=False).sudo():
+        for order in orders:
             order._update_programs_and_rewards()
             order._auto_apply_rewards()
 

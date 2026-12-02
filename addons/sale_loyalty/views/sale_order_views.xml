@@ -42,7 +42,13 @@
                     Codes and Rewards
                 </button>
             </button>
+            <field name="order_line" position="before">
+                <!-- Needed by the onchange that flags the order for a loyalty update on save -->
+                <field name="loyalty_update_needed" invisible="True"/>
+                <field name="disabled_auto_rewards" invisible="True"/>
+            </field>
             <xpath expr="//list//column[@name='sol_qty']" position="before">
+                <field name="reward_id" column_invisible="True"/> <!-- used by the onchange detecting the removed rewards -->
                 <field name="is_reward_line" column_invisible="True"/> <!-- used in the readonly attribute(s) this view sets on other fields -->
             </xpath>
             <xpath expr="//list//field[@name='product_uom_qty']" position="attributes">

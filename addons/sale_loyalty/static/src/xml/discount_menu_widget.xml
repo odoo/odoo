@@ -4,7 +4,7 @@
     <t t-name="sale_loyalty.DiscountMenuWidget" t-inherit="sale.DiscountMenuWidget" t-inherit-mode="extension">
         <xpath expr="//t[@t-set-slot='content']" position="inside">
             <DropdownItem
-                t-if="['draft', 'sent'].includes(props.record.data.state)"
+                t-if="['draft', 'sent'].includes(this.props.record.data.state)"
                 tag="'button'"
                 class="'btn btn-link'"
                 onSelected="() => this.doActionButton('object', 'action_open_reward_wizard')"

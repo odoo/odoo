@@ -52,17 +52,16 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
                 if coupon not in wizard.applied_coupon_ids._origin
             ]
 
-    @api.depends("selected_reward_ids", "selected_product_ids")
+    @api.depends("selected_reward_ids", "selected_product_ids", "applied_coupon_ids")
     def _compute_applied_reward_description(self):
         """Compute the summary of the selected rewards, shown next to the footer buttons."""
         for wizard in self:
             claimable_rewards = wizard.order_id._get_claimable_rewards()
             names = []
-            for reward in wizard.selected_reward_ids._origin:
+            for coupon, reward in wizard._get_selected_coupon_rewards(claimable_rewards):
                 product = wizard._get_selected_product(reward) or reward.reward_product_ids[:1]
                 name = self._get_reward_name(reward, product)
-                coupon = self._get_reward_coupon(claimable_rewards, reward)
-                if detail := coupon and wizard._get_reward_coupon_detail(coupon):
+                if detail := wizard._get_reward_coupon_detail(coupon):
                     name = Markup('%s <span class="text-success text-opacity-75">(%s)</span>') % (
                         name,
                         detail,
@@ -87,20 +86,16 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
         if not self.selected_reward_ids:
             raise ValidationError(self.env._("No reward selected."))
         claimable_rewards = self.order_id._get_claimable_rewards()
-        for reward in self.selected_reward_ids:
-            coupon = self._get_reward_coupon(claimable_rewards, reward)
-            if not coupon:
-                raise ValidationError(
-                    self.env._(
-                        "Coupon not found while trying to add the following reward: %s",
-                        reward.description,
-                    )
-                )
+        claimed_rewards = self.env["loyalty.reward"]
+        for coupon, reward in self._get_selected_coupon_rewards(claimable_rewards):
             status = self.order_id._apply_program_reward(
                 reward, coupon, product=self._get_selected_product(reward)
             )
             if "error" in status:
                 raise ValidationError(status["error"])
+            claimed_rewards |= reward
+        # Claiming a reward again lets it be applied automatically again
+        self.order_id.disabled_auto_rewards -= claimed_rewards
         self._unlink_unused_coupon_ids()
         self.order_id._update_programs_and_rewards()
         return True
@@ -109,6 +104,7 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
         """Discard the wizard and remove the coupons created for the order but not claimed."""
         self.ensure_one()
         self._unlink_unused_coupon_ids()
+        self._remove_unused_gift_cards()
 
     def action_verify_coupon(self):
         """Apply the entered code on the order and display the wizard again with its rewards."""
@@ -192,6 +188,37 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
             return rule[:1].code or coupon.code
         return ""
 
+    def _get_selected_coupon_rewards(self, claimable_rewards):
+        """Return the (coupon, reward) pairs to claim, among the claimable rewards per coupon.
+
+        A reward is not enough to know the coupon to claim it with: coupons of the same program
+        give the same reward, e.g. two gift cards. Each coupon applied from the wizard is thus
+        claimed with its own selected rewards, and the others with the first coupon giving them.
+
+        :raise ValidationError: If a selected reward can't be claimed with any coupon.
+        """
+        self.ensure_one()
+        Reward = self.env["loyalty.reward"]
+        selected_rewards = self.selected_reward_ids._origin
+        applied_coupons = self.applied_coupon_ids._origin
+        pairs = [
+            (coupon, reward)
+            for coupon in applied_coupons
+            for reward in claimable_rewards.get(coupon, Reward) & selected_rewards
+        ]
+        covered_rewards = Reward.union(reward for _coupon, reward in pairs)
+        for reward in selected_rewards - covered_rewards:
+            coupon = self._get_reward_coupon(claimable_rewards, reward)
+            if not coupon:
+                raise ValidationError(
+                    self.env._(
+                        "Coupon not found while trying to add the following reward: %s",
+                        reward.description,
+                    )
+                )
+            pairs.append((coupon, reward))
+        return pairs
+
     def _get_reward_coupon(self, claimable_rewards, reward):  # ruff: ignore[no-self-use]
         """Return the coupon to claim the reward with, among the claimable rewards per coupon."""
         return next(
@@ -213,3 +240,15 @@ class SaleLoyaltyRewardWizard(models.TransientModel):
                 and points.coupon_id not in reward_coupons
             )
         ).coupon_id.sudo().unlink()
+
+    def _remove_unused_gift_cards(self):
+        """Remove from the order the gift cards that are not used by any reward line.
+
+        Gift cards exist before the order, unlike the coupons of the current programs: they are
+        only detached from the order, not deleted.
+        """
+        reward_coupons = self.order_id.order_line.coupon_id
+        self.order_id.applied_coupon_ids -= self.order_id.applied_coupon_ids.filtered(
+            lambda coupon: coupon.program_id.program_type == "gift_card"
+            and coupon not in reward_coupons
+        )

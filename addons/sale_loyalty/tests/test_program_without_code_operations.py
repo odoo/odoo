@@ -99,3 +99,91 @@ class TestProgramWithoutCodeOperations(TestSaleCouponCommon):
         self.assertEqual(
             order.order_line.product_id.id, self.product_B.id, "The wrong line has been removed"
         )
+
+    def test_duplicate_order_applies_auto_promotions(self):
+        """The reward lines of a duplicated order are not copied: the valid ones are applied again
+        automatically."""
+        program = self.immediate_promotion_program
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_A.id})])
+        order._auto_update_loyalty()
+        self.assertEqual(order.order_line.reward_id, program.reward_ids)
+
+        new_order = order.copy()
+
+        self.assertEqual(
+            new_order.order_line.reward_id,
+            program.reward_ids,
+            "The auto-applied promotion should be applied on the duplicated order",
+        )
+        self.assertEqual(
+            len(new_order.order_line.filtered("is_reward_line")),
+            1,
+            "The reward line should not be duplicated",
+        )
+
+    def test_duplicate_order_keeps_removed_auto_rewards_disabled(self):
+        """A reward removed by the user from an order is not applied again on its duplicates."""
+        program = self.immediate_promotion_program
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_A.id})])
+        order._auto_update_loyalty()
+        reward_line = order.order_line.filtered("is_reward_line")
+        order.disabled_auto_rewards = program.reward_ids  # What the onchange does on removal
+        reward_line.unlink()
+        order._auto_update_loyalty()
+        self.assertFalse(order.order_line.reward_id)
+
+        new_order = order.copy()
+
+        self.assertEqual(new_order.disabled_auto_rewards, program.reward_ids)
+        self.assertFalse(
+            new_order.order_line.reward_id,
+            "The reward removed by the user should not be applied on the duplicated order",
+        )
+
+    def test_claiming_reward_from_wizard_enables_auto_apply_again(self):
+        """Claiming a reward the user removed before makes it auto-applicable again."""
+        program = self.immediate_promotion_program
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_A.id})])
+        order._auto_update_loyalty()
+        order.disabled_auto_rewards = program.reward_ids  # What the onchange does on removal
+        order.order_line.filtered("is_reward_line").unlink()
+        order._auto_update_loyalty()
+        self.assertFalse(order.order_line.reward_id)
+
+        wizard = (
+            self.env["sale.loyalty.reward.wizard"]
+            .with_context(active_id=order.id)
+            .create({"selected_reward_ids": program.reward_ids.ids})
+        )
+        wizard.action_apply()
+
+        self.assertEqual(order.order_line.reward_id, program.reward_ids)
+        self.assertFalse(order.disabled_auto_rewards)
+
+    def test_auto_update_keeps_prepayment_percent_valid(self):
+        """The prepayment amount sent by the form is converted to a percentage before the update
+        of the loyalty changes the total of the order."""
+        self.env["loyalty.program"].create({
+            "name": "10% on your order",
+            "program_type": "promotion",
+            "applies_on": "current",
+            "trigger": "auto",
+            "rule_ids": [Command.create({"reward_point_amount": 1, "reward_point_mode": "order"})],
+            "reward_ids": [
+                Command.create({
+                    "reward_type": "discount",
+                    "discount_mode": "percent",
+                    "discount": 10,
+                    "discount_applicability": "order",
+                    "required_points": 1,
+                })
+            ],
+        })
+        order = self._create_so(order_line=[Command.create({"product_id": self.product_A.id})])
+        order.prepayment_percent = 1.0
+        amount_total = order.amount_total
+
+        order.write({"prepayment_amount": amount_total, "loyalty_update_needed": True})
+
+        self.assertLess(order.amount_total, amount_total, "The discount should be applied")
+        self.assertEqual(order.prepayment_percent, 1.0)
