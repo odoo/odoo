@@ -16,8 +16,9 @@
                             </group>
                             <group>
                                 <div class="d-flex justify-content-end" colspan="2" groups="point_of_sale.group_pos_manager">
-                                    <button name="action_worldline_connect_terminal" type="object" string="Connect Terminal" class="btn-primary text-nowrap" invisible="not (worldline_merchant_id and worldline_api_key)"/>
-                                    <button name="action_worldline_test" type="object" string="Test" class="btn-secondary text-nowrap ms-2" invisible="not (worldline_merchant_id and worldline_terminal_id and worldline_api_key)"/>
+                                    <button name="action_worldline_connect_terminal" type="object" string="Connect Terminal" class="btn-primary text-nowrap" invisible="not (worldline_merchant_id and worldline_api_key) or worldline_terminal_id"/>
+                                    <button name="action_worldline_connect_terminal" type="object" string="Connect Terminal" class="btn-secondary text-nowrap" invisible="not (worldline_merchant_id and worldline_api_key and worldline_terminal_id)"/>
+                                    <button name="action_worldline_test" type="object" string="Test" class="btn-primary text-nowrap ms-2" invisible="not (worldline_merchant_id and worldline_terminal_id and worldline_api_key)"/>
                                 </div>
                                 <field name="worldline_terminal_id" placeholder="Use 'Connect Terminal' button to find one"/>
                             </group>
