@@ -298,6 +298,29 @@ describe("popover should edit,copy,remove the link", () => {
             '<p>this is a <a href="http://test.com/"><s>linknew[]</s></a></p>'
         );
     });
+    test("renaming a link keeps its SVG icon and screen-reader hint", async () => {
+        await setupEditor(
+            '<p><a href="http://test.com/" target="_blank"><span>Pa[]rts</span>' +
+                '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg>' +
+                '<span class="visually-hidden"> opens in a new tab</span></a></p>'
+        );
+        await waitFor(".o-we-linkpopover");
+        await click(".o_we_edit_link");
+
+        const label = ".o-we-linkpopover input.o_we_label_link";
+        await waitFor(label);
+        expect(label).toHaveValue("Parts");
+        await contains(label).clear();
+        await contains(label).fill("Browse parts");
+        await click(".o_we_apply_link");
+
+        const link = ".odoo-editor-editable a";
+        expect(link).toHaveAttribute("href", "http://test.com/");
+        expect(link).toHaveAttribute("target", "_blank");
+        expect(`${link} span:not(.visually-hidden)`).toHaveText("Browse parts");
+        expect(`${link} svg[aria-hidden=true] path`).toHaveCount(1);
+        expect(`${link} .visually-hidden`).toHaveText("opens in a new tab");
+    });
     test("after edit the label of a link with several formats, its whole label should be replaced", async () => {
         const { el } = await setupEditor(
             '<p>this is a <a href="http://test.com/"><s>li</s>n[]k</a></p>'

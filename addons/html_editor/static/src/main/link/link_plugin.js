@@ -5,7 +5,7 @@ import { findInSelection, callbacksForCursorUpdate } from "@html_editor/utils/se
 import { _t } from "@web/core/l10n/translation";
 import { LinkPopover } from "./link_popover";
 import { DIRECTIONS, leftPos, nodeSize, rightPos } from "@html_editor/utils/position";
-import { EMAIL_REGEX, URL_REGEX, cleanZWChars, deduceURLfromText } from "./utils";
+import { EMAIL_REGEX, URL_REGEX, cleanZWChars, deduceURLfromText, getLinkLabel } from "./utils";
 import {
     isElement,
     isStylable,
@@ -13,7 +13,6 @@ import {
     isProtected,
     isProtecting,
     isVisible,
-    isVisibleTextNode,
     isZwnbsp,
     isContentEditable,
     ICON_SELECTOR,
@@ -735,18 +734,9 @@ export class LinkPlugin extends Plugin {
             if (this.linkInDocument) {
                 this.applyAttributes(this.linkInDocument, attributes);
                 if (!isImage) {
-                    if (
-                        !this.linkInDocument.querySelector(`img, ${ICON_SELECTOR}`) &&
-                        cleanZWChars(this.linkInDocument.textContent) !== label
-                    ) {
-                        // A label in a single text keeps the formats wrapping
-                        // it, any other label replaces the link content.
-                        const textNodes = descendants(this.linkInDocument).filter(
-                            isVisibleTextNode
-                        );
-                        const labelNode =
-                            textNodes.length === 1 ? textNodes[0] : this.linkInDocument;
-                        labelNode.textContent = label;
+                    const { text, target, hasDecoration } = getLinkLabel(this.linkInDocument);
+                    if (target && text !== label && (!hasDecoration || label.trim())) {
+                        target.textContent = label;
                         context.cursorsToRestore = null;
                     }
                 }

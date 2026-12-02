@@ -12,7 +12,7 @@ import {
     onWillUnmount,
 } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
-import { cleanZWChars, deduceLinkUrl, normalizeLinkUrlInput } from "./utils";
+import { deduceLinkUrl, getLinkLabel, normalizeLinkUrlInput } from "./utils";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { isAbsoluteURLInCurrentDomain } from "@html_editor/utils/url";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -27,7 +27,6 @@ import {
     getButtonType,
 } from "@html_editor/utils/button_style";
 import { closestElement, trapFocus } from "@html_editor/utils/dom_traversal";
-import { ICON_SELECTOR } from "@html_editor/utils/dom_info";
 
 export const linkPopoverProps = {
     advancedAttributeOptions: t.array().optional(),
@@ -84,7 +83,7 @@ export class LinkPopover extends Component {
         this.uploadService = useService("uploadLocalFiles");
 
         const linkElement = this.props.linkElement;
-        const textContent = cleanZWChars(linkElement.textContent);
+        const { text: textContent, target: labelTarget } = getLinkLabel(linkElement);
         const labelEqualsUrl =
             textContent === linkElement.getAttribute("href") ||
             textContent + "/" === linkElement.getAttribute("href");
@@ -127,8 +126,8 @@ export class LinkPopover extends Component {
             buttonShape: getButtonShape(linkElement),
             isImage: this.props.isImage,
             showReplaceTitleBanner: this.props.showReplaceTitleBanner,
-            canReplaceTitle: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
-            showLabel: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
+            canReplaceTitle: !!labelTarget,
+            showLabel: !!labelTarget,
             stripDomain: true,
             showAdvancedOptions: false,
             advancedAttributeOptions,
@@ -266,7 +265,7 @@ export class LinkPopover extends Component {
     updateUrlAndLabel() {
         this.state.url = this.props.linkElement.getAttribute("href");
 
-        const textContent = cleanZWChars(this.props.linkElement.textContent);
+        const { text: textContent } = getLinkLabel(this.props.linkElement);
         const labelEqualsUrl =
             textContent === this.props.linkElement.getAttribute("href") ||
             textContent + "/" === this.props.linkElement.getAttribute("href");

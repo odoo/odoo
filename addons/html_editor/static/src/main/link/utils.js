@@ -1,5 +1,10 @@
 /* eslint-disable */
 
+import { ICON_SELECTOR, isVisibleTextNode } from "@html_editor/utils/dom_info";
+import { descendants } from "@html_editor/utils/dom_traversal";
+
+const LINK_DECORATION_SELECTOR = "svg, .visually-hidden";
+
 const tldWhitelist = [
     "com", "net", "org", "ac", "ad", "ae", "af", "ag", "ai", "al", "am", "an",
     "ao", "aq", "ar", "as", "at", "au", "aw", "ax", "az", "ba", "bb", "bd",
@@ -32,6 +37,30 @@ const httpCapturedRegex = `(https?:\\/\\/)`;
 export const URL_REGEX = new RegExp(`((?:(?:${httpCapturedRegex}${urlRegexBase})`, "i");
 export const EMAIL_REGEX = /^(mailto:)?[\w-.]+@(?:[\w-]+\.)+[\w-]{2,4}$/i;
 export const PHONE_REGEX = /^(?=.*\d)(tel:(?:\/\/)?)?\+? ?[\d(][\d .\-()/]{2,24}$/;
+
+export function getLinkLabel(link) {
+    const text = cleanZWChars(link.textContent);
+    if (link.querySelector(`img, ${ICON_SELECTOR}`)) {
+        return { text, target: null };
+    }
+
+    if (link.querySelector(LINK_DECORATION_SELECTOR)) {
+        const labels = descendants(link).filter(
+            (node) =>
+                isVisibleTextNode(node) &&
+                cleanZWChars(node.textContent).trim() &&
+                !node.parentElement.closest(LINK_DECORATION_SELECTOR)
+        );
+        if (labels.length === 1) {
+            const target = labels[0];
+            return { text: cleanZWChars(target.textContent), target, hasDecoration: true };
+        }
+        return { text, target: null };
+    }
+
+    const textNodes = descendants(link).filter(isVisibleTextNode);
+    return { text, target: textNodes.length === 1 ? textNodes[0] : link };
+}
 
 export function cleanZWChars(text) {
     return text.replace(/\u200B|\uFEFF/g, "");
