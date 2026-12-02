@@ -1,13 +1,11 @@
-import { onWillStart, t, onMounted, useProps, markup } from "@odoo/owl";
+import { onWillStart, t, onMounted, useProps } from "@odoo/owl";
 import { FormControllerWithHTMLExpander } from '@resource/views/form_with_html_expander/form_controller_with_html_expander';
 import { user } from "@web/core/user";
 import { formControllerProps } from "@web/views/form/form_controller";
 import { ProjectTemplateDropdown } from "../components/project_template_dropdown";
 import { _t } from "@web/core/l10n/translation";
-import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { HistoryDialog } from "@html_editor/components/history_dialog/history_dialog";
-import { getHtmlFieldMetadata, setHtmlFieldMetadata } from "@html_editor/fields/html_field";
 import { useService } from "@web/core/utils/hooks";
+import { openVersionHistoryDialog } from "@project/utils/version_history";
 
 export class ProjectProjectFormController extends FormControllerWithHTMLExpander {
     static components = {
@@ -77,50 +75,16 @@ export class ProjectProjectFormController extends FormControllerWithHTMLExpander
         }
     }
 
-    async openHistoryDialog() {
-        const record = this.model.root;
-        const versionedFieldName = "description";
-        const historyMetadata = record.data["html_field_history_metadata"]?.[versionedFieldName];
-        if (!historyMetadata) {
-            this.notifications.add(
-                _t(
-                    "The project description lacks any past content that could be restored at the moment."
-                )
-            );
-            return;
-        }
-
-        this.dialogService.add(HistoryDialog, {
+    openHistoryDialog() {
+        openVersionHistoryDialog({
+            record: this.model.root,
+            dialog: this.dialogService,
+            notification: this.notifications,
             title: _t("Project Description History"),
-            noContentHelper: markup`
-                        <span class='text-muted fst-italic'>${_t(
-                            "The project description was empty at the time."
-                        )}</span>`,
-            recordId: record.resId,
-            recordModel: this.props.resModel,
-            versionedFieldName,
-            historyMetadata,
-            restoreRequested: (html, close) => {
-                this.dialogService.add(ConfirmationDialog, {
-                    title: _t("Are you sure you want to restore this version ?"),
-                    body: _t(
-                        "Restoring will replace the current content with the selected version. Any unsaved changes will be lost."
-                    ),
-                    confirm: () => {
-                        const restoredData = {};
-                        const contentMetadata = getHtmlFieldMetadata(
-                            record.data[versionedFieldName]
-                        );
-                        restoredData[versionedFieldName] = setHtmlFieldMetadata(
-                            html,
-                            contentMetadata
-                        );
-                        record.update(restoredData);
-                        close();
-                    },
-                    confirmLabel: _t("Restore"),
-                });
-            },
+            noHistoryMessage: _t(
+                "The project description lacks any past content that could be restored at the moment."
+            ),
+            emptyContentMessage: _t("The project description was empty at the time."),
         });
     }
 }
