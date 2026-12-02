@@ -211,6 +211,31 @@ class TestMolliePaymentMethod(TestMollieCommon):
             ), self.assertRaises(ValidationError):
                 self.mollie_payment_method.mollie_get_payment("tr_test", self.pos_session.id, "uuid")
 
+    # ----- Connect Terminal -------
+
+    def test_connect_terminal(self):
+        terminals = [
+            {"id": "term_5YQ8WDcA4UWB5bo7AfDZH", "mode": "live", "status": "active", "brand": "PAX", "model": "A920", "serialNumber": "1851664277", "currency": "EUR", "description": "Counter in store Amsterdam"},
+            {"id": "term_fmA5H4CAMsAMZz8bPgzMH", "mode": "live", "status": "active", "brand": "PAX", "model": "A920", "serialNumber": "1850009788", "currency": "EUR", "description": "Terminal #12346"},
+            {"id": "term_2rfs4P5CfsEPaene6RgMH", "mode": "live", "status": "active", "brand": "PAX", "model": "A920", "serialNumber": "1850009794", "currency": "EUR", "description": "Mollie1"},
+        ]
+        payment_method = self.mollie_payment_method.with_user(self.pos_admin)
+        with patch(
+            "odoo.addons.payment.models.payment_provider.PaymentProvider._send_api_request",
+            return_value={"_embedded": {"terminals": terminals}, "count": 3},
+        ) as mock_request:
+            action = payment_method.action_mollie_connect_terminal()
+
+        mock_request.assert_called_once_with("GET", "/terminals")
+        self.assertEqual(action["res_model"], "pos.mollie.terminal.wizard")
+        wizard = self.env["pos.mollie.terminal.wizard"].with_user(self.pos_admin).browse(action["res_id"])
+        self.assertEqual(len(wizard.line_ids), 3)
+        self.assertEqual(wizard.terminal_line_id, wizard.line_ids[0])
+
+        wizard.terminal_line_id = wizard.line_ids[1]
+        wizard.action_confirm()
+        self.assertEqual(self.mollie_payment_method.mollie_terminal_id, "term_fmA5H4CAMsAMZz8bPgzMH")
+
     # ----- Payment ID Validation -------
 
     def test_invalid_payment_id(self):
