@@ -5,6 +5,7 @@ from odoo import Command
 from odoo.tests import Form, tagged
 from odoo.tools.float_utils import float_split_str
 from odoo.exceptions import ValidationError
+from lxml import html
 
 
 @tagged('post_install_l10n', '-at_install', 'post_install')
@@ -385,6 +386,15 @@ class TestArManual(common.TestArCommon):
             'total_amount_currency': 1300.0,
             'subtotals': [],
         })
+
+    def test_22_invoice_b_tax_details_title_in_table_header(self):
+        """ The title of the tax details of an invoice B is the header row of its table, so the
+        table designs that draw the box from the header (Boxed, Bubble) close it on top """
+        invoice = self._create_invoice_ar(partner_id=self.partner_cf, company_id=self.company_ri)
+        report = self.env['ir.actions.report']._render_qweb_html('account.report_invoice', invoice.ids)[0]
+        tables = html.fromstring(report).xpath("//div[contains(@class, 'l10n_ar_tax_details')]/table")
+        self.assertEqual(len(tables), 1)
+        self.assertEqual(len(tables[0].xpath("./thead/tr/th")), 1)
 
     def test_l10n_ar_prices_and_taxes(self):
         invoice = self.env['account.move'].create({
