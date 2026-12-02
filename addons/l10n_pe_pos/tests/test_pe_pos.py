@@ -14,6 +14,7 @@ class TestGenericPE(TestGenericLocalization):
     @AccountTestInvoicingCommon.setup_country('pe')
     def setUpClass(cls):
         super().setUpClass()
+        cls.partner_a.write({'vat': False, 'additional_identifiers': {'PE_DNI': '70025425'}})
 
 
 @tagged('post_install', '-at_install', 'post_install_l10n')
