@@ -864,7 +864,15 @@ class ProjectProject(models.Model):
         return res
 
     def message_unsubscribe(self, partner_ids=None):
-        self.task_ids.message_unsubscribe(partner_ids=partner_ids)
+        if partner_ids:
+            # Only fetch the tasks followed by the partners: reading task_ids would compute
+            # message_partner_ids (used in task record rules) for all tasks of the project.
+            followed_tasks = self.env['project.task'].with_context(active_test=False).search([
+                ('project_id', 'in', self.ids),
+                ('is_closed', '=', False),
+                ('message_partner_ids', 'in', partner_ids),
+            ])
+            followed_tasks.message_unsubscribe(partner_ids=partner_ids)
         super().message_unsubscribe(partner_ids=partner_ids)
         if partner_ids:
             self.env['project.collaborator'].search([('partner_id', 'in', partner_ids), ('project_id', 'in', self.ids)]).unlink()
