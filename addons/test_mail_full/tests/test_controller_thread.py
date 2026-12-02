@@ -201,19 +201,16 @@ class TestPortalThreadController(MailControllerThreadCommon):
                     },
                 )
                 pop_store_version(result)
-                self.assertEqual(
-                    result["mail.thread"],
-                    [
-                        {
-                            "can_react": user != self.user_public or route_kw is sign,
-                            "display_name": "Test",
-                            "hasReadAccess": False,
-                            "id": record.id,
-                            "model": record._name,
-                            "portal_partner": partner.id if route_kw is sign else False,
-                        },
-                    ],
-                )
+                expected = {
+                    "can_react": user != self.user_public or route_kw is sign,
+                    "display_name": "Test",
+                    "hasReadAccess": False,
+                    "id": record.id,
+                    "model": record._name,
+                }
+                if user == self.user_public:
+                    expected["portal_partner"] = partner.id if route_kw is sign else False
+                self.assertEqual(result["mail.thread"], [expected])
 
     def test_message_post_sanitizes_post_data(self):
         """Only internal users with direct posting ACL can pass custom
