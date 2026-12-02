@@ -1,6 +1,6 @@
 # MG-MMS 19 — Project Charter
 
-**Product:** Majestic Global Maritime Management System. **Business:** international General Cargo and Breakbulk shipping. **Target:** Odoo 19 Enterprise on Odoo.sh. **Current delivery:** MG-SP00 assessment and MG-SP01 maritime foundation; 2026-12-02 controlling brief. This charter supersedes the earlier land-and-logistics direction without deleting compatible records or technical identifiers.
+**Product:** Majestic Global Maritime Management System. **Business:** international General Cargo and Breakbulk shipping. **Target:** Odoo 19 Enterprise on Odoo.sh. **Current delivery:** MG-SP02 governance/security over the retained MG-SP00 assessment and MG-SP01 maritime foundation; 2026-12-02 controlling brief. This charter supersedes the earlier land-and-logistics direction without deleting compatible records or technical identifiers.
 
 ## Intended outcome
 
@@ -11,6 +11,11 @@ One maritime enterprise platform connects commercial fixtures and voyage estimat
 MG-SP00 establishes a verified repository/runtime baseline, source-based benchmarks, architecture, traceable requirements and release controls. MG-SP01 delivers configurable company/partner/port/reference data, General Cargo vessel master extensions, hold/hatch/crane registers, maritime navigation and the initial control-center experience using real records. It reuses existing approval/audit/vessel/voyage capabilities. Advanced chartering, estimation, claims, bunker, PMS, payroll, budget, financial closing and offline workflows remain subsequent vertical slices.
 
 Each phase includes data, server rules, UI, ACLs, company consistency, tests and documentation. Installation success proves the installed slice, not the full product. The statuses are **Not Implemented**, **In Progress**, **Blocked**, **Implemented — Not Verified**, **Verified**, and **Accepted**. Only business-owner UAT can move an item to Accepted.
+
+MG-SP02 adds versioned contextual policies, immutable approval history, independent
+scoped delegation, expiry/escalation/emergency routes, cross-vessel exposure
+control, explicit vessel access and native security audit. Fresh reapproval
+preserves ongoing voyage state and actual timestamps.
 
 ## Responsibilities and decisions
 

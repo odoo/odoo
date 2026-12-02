@@ -40,7 +40,7 @@ def main():
         raise SystemExit('Legacy land/container accounting must remain outside the maritime source package.')
     paths = []
     required = ('AGENTS.md', 'MG_MMS_README.md', 'BACKLOG.md', 'DECISIONS.md',
-                'CHANGELOG.md', 'LICENSE', 'docs/INDEX.md', 'docs/sp02_design.md')
+                'CHANGELOG.md', 'LICENSE', 'docs/INDEX.md', 'docs/00_ENVIRONMENT_ASSESSMENT.md', 'docs/sp02_design.md')
     for name in required:
         path = ROOT / name
         if not path.is_file():
@@ -58,6 +58,7 @@ def main():
     for pattern in ('sp02*.md', 'mms-*.mmd', '*sources.json', 'requirements.json', 'foundation_as_built.md'):
         paths.extend((ROOT / 'docs').glob(pattern))
     paths.extend((ROOT / 'docs/evidence').glob('sp02-*'))
+    paths.extend((ROOT / 'docs/evidence').glob('mms-*'))
     for pattern in ('sp02_*', 'mms_*', 'runtime_*.py', 'runtime_*.sh', 'check_addons.py'):
         paths.extend((ROOT / 'scripts').glob(pattern))
     for name in ('README.md', 'requirements.txt', '.github/workflows/mg-mms.yml',

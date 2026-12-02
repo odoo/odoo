@@ -114,4 +114,11 @@ Tests used isolated Community19 databases, Python3.12 and PostgreSQL16.16.
 Earlier failing development runs were corrected and are not final evidence.
 These results verify the stated common-code controls, not complete future
 financial consumers, maritime statutory compliance, Enterprise/Odoo.sh, or UAT.
-Remote CI status is recorded separately after completion.
+Remote CI completed successfully for the tested application sources:
+[SP02 governance](https://github.com/yalnajjar2/odoo1/actions/runs/46890074703)
+ran115 methods on clean install and115 on upgrade plus both physical-connection
+races; [foundation CI](https://github.com/yalnajjar2/odoo1/actions/runs/46890073780)
+ran62 methods on install and62 on upgrade plus legacy fixture preservation.
+[CI report](evidence/sp02-ci-result.json) binds outcomes to the tested commit.
+The subsequent documentation/evidence/package-only commit does not change the
+tested addon fingerprint; archive hashes, contents and links were checked locally.
