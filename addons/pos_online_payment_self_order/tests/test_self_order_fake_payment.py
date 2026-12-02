@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import odoo.tests
 from odoo import Command, fields
 from odoo.addons.mail.tests.common import MailCase
@@ -29,6 +31,33 @@ class TestSelfOrderFakePayment(TestSelfOrderMobile):
 
         self._fake_online_payment(order.id, order.access_token, self.payment_provider.id, exit_route="/", confirmation_page=True)
         self.assertEqual(order.state, 'paid')
+
+    def test_online_payment_mobile_sends_order_to_preparation_once(self):
+        self.pos_config.write({
+            'self_ordering_mode': 'mobile',
+            'self_ordering_pay_after': 'each',
+            'self_ordering_service_mode': 'table',
+            'self_order_online_payment_method_id': self.online_payment_method.id,
+            'use_presets': False,
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, "")
+        self.start_tour(self.pos_config._get_self_order_route(), "test_online_payment_mobile_self_order_preparation_changes")
+        order = self.pos_config.current_session_id.order_ids[0]
+
+        sent_order_ids = []
+        PosOrder = self.env.registry['pos.order']
+        send_order = PosOrder._send_order
+
+        def _send_order(self):
+            sent_order_ids.append(self.id)
+            return send_order(self)
+
+        with patch.object(PosOrder, '_send_order', _send_order):
+            self._fake_online_payment(order.id, order.access_token, self.payment_provider.id, exit_route="/", confirmation_page=True)
+
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(sent_order_ids, [order.id])
 
     def test_online_payment_mobile_no_confirmation_page(self):
         self._disable_post_process_patcher()
