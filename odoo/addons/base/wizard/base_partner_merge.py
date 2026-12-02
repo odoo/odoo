@@ -408,16 +408,20 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
             :param src_partners: merge source res.partner recordset (does not include destination one)
             :param dst_partner: record of destination res.partner
         """
-        all_src_accounts = src_partners.bank_ids
+        all_src_accounts = src_partners.with_context(active_test=False).bank_ids
+        dst_accounts = dst_partner.with_context(active_test=False).bank_ids
 
         for src_account in all_src_accounts:
-            duplicate_account = dst_partner.bank_ids.filtered(lambda a: a.sanitized_account_number == src_account.sanitized_account_number)
+            duplicate_account = dst_accounts.filtered(lambda a: a.sanitized_account_number == src_account.sanitized_account_number)
             if duplicate_account:
+                if src_account.active and not duplicate_account.active:
+                    duplicate_account.active = True
                 self._update_foreign_keys_generic('res.partner.bank', src_account, duplicate_account)
                 self._update_reference_fields_generic('res.partner.bank', src_account, duplicate_account)
                 src_account.sudo().unlink()
             else:
                 src_account.sudo().write({'partner_id': dst_partner.id})
+                dst_accounts |= src_account
 
     def _merge(self, partner_ids, dst_partner=None, extra_checks=True):
         """ private implementation of merge partner
