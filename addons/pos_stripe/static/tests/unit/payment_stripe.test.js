@@ -85,6 +85,22 @@ test("captures right after payment without tip after payment", async () => {
     expect(captures).toEqual([{ id: "pi_1", amount: null, rounding: undefined }]);
 });
 
+test("refuses to pay without a terminal", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const method = store.models["pos.payment.method"].find(
+        (pm) => pm.payment_provider === "stripe"
+    );
+    method.stripe_serial_number = false;
+    const line = order.addPaymentline(method).data;
+    const result = await method.payment_interface.sendPaymentRequest(line);
+    expect(result).toBe(false);
+    expect(errors).toEqual([
+        "No Stripe terminal is set on payment method Stripe. Please connect one.",
+    ]);
+    expect(captures).toEqual([]);
+});
+
 test("does not capture interac payments", async () => {
     cardDetails = { type: "interac_present", interac_present: { brand: "interac" } };
     const { line, result } = await payWithStripe({ tipAfterPayment: false });
