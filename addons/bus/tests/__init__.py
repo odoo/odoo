@@ -4,7 +4,6 @@ from . import (
     test_bus_gc,
     test_close_websocket_after_tour,
     test_health,
-    test_ir_model,
     test_ir_websocket,
     test_notify,
     test_websocket_caryall,

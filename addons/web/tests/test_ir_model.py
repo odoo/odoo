@@ -281,3 +281,25 @@ class TestIrModel(TransactionCase):
 
         self.assertIn('An error occurred while evaluating the domain', str(error.exception))
         self.assertEqual(field_ripeness_id.domain, valid_domain)
+
+
+@tagged("post_install", "-at_install")
+class TestGetDefinitions(TransactionCase):
+    def test_access_cr(self):
+        """ Checks that _get_definitions does not return anything else than models """
+        with self.assertRaises(KeyError):
+            self.env['ir.model']._get_definitions(['res.users', 'cr'])
+
+    def test_access_all_model_fields(self):
+        """ Checks that _get_definitions returns all the models and their fields """
+        model_definitions = self.env['ir.model']._get_definitions(['res.users', 'res.partner'])
+        self.assertIn('res.users', model_definitions)
+        self.assertIn('res.partner', model_definitions)
+        self.assertGreaterEqual(model_definitions['res.partner']["fields"].keys(), {'active', 'name', 'user_ids'})
+
+    def test_relational_fields_with_missing_model(self):
+        """ Checks that _get_definitions only returns relational fields if the model is requested """
+        model_definitions = self.env['ir.model']._get_definitions(['res.partner'])
+        self.assertNotIn('country_id', model_definitions['res.partner']["fields"])
+        model_definitions = self.env['ir.model']._get_definitions(['res.partner', 'res.country'])
+        self.assertIn('country_id', model_definitions['res.partner']["fields"])
