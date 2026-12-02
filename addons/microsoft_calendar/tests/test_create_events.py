@@ -339,6 +339,13 @@ class TestCreateEvents(TestCommon):
         self.assertTrue(record.need_sync_m, "Sync variable must be true for updating event when sync re-activates")
         mock_insert.assert_not_called()
 
+    def test_stop_synchronization_clears_sync_token(self):
+        settings = self.env['res.users.settings'].sudo()._find_or_create_for_user(self.organizer_user)
+        settings.microsoft_calendar_sync_token = 'OldSyncToken'
+        self.organizer_user.with_user(self.organizer_user).stop_microsoft_synchronization()
+        self.env.invalidate_all()
+        self.assertFalse(settings.microsoft_calendar_sync_token)
+
     @patch.object(MicrosoftCalendarService, 'get_events')
     @patch.object(MicrosoftCalendarService, 'insert')
     def test_sync_create_update_single_event(self, mock_insert, mock_get_events):
