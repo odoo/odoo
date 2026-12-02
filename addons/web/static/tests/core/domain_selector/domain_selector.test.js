@@ -2684,6 +2684,49 @@ test(`date: default for ">"`, async () => {
     expect.verifySteps([`[("date", ">", "2019-03-11")]`]);
 });
 
+test("date: keep value when changing operator", async () => {
+    await makeDomainSelector({
+        domain: `[("date", ">", "2023-05-20")]`,
+        update(domain) {
+            expect.step(domain);
+        },
+    });
+    await selectOperator("<");
+    expect(getCurrentValue()).toBe("05/20/2023");
+    await selectOperator("=");
+    expect(getCurrentValue()).toBe("05/20/2023");
+    expect.verifySteps([`[("date", "<", "2023-05-20")]`, `[("date", "=", "2023-05-20")]`]);
+});
+
+test("datetime: keep value when changing operator", async () => {
+    mockDate("2023-04-20 17:00:00", 0);
+    await makeDomainSelector({
+        domain: `[("datetime", ">", "2023-05-20 10:00:00")]`,
+        update(domain) {
+            expect.step(domain);
+        },
+    });
+    await selectOperator("<");
+    expect(getCurrentValue()).toBe("05/20/2023 10:00:00");
+    expect.verifySteps([`[("datetime", "<", "2023-05-20 10:00:00")]`]);
+});
+
+test("integer: keep value when changing operator", async () => {
+    await makeDomainSelector({
+        domain: `[("int", "=", 42)]`,
+        update(domain) {
+            expect.step(domain);
+        },
+    });
+    await selectOperator("!=");
+    expect(getCurrentValue()).toBe("42");
+    await selectOperator(">");
+    expect(getCurrentValue()).toBe("42");
+    await selectOperator("<");
+    expect(getCurrentValue()).toBe("42");
+    expect.verifySteps([`[("int", "!=", 42)]`, `[("int", ">", 42)]`, `[("int", "<", 42)]`]);
+});
+
 test("date field and operator set/not set (edit)", async () => {
     const parent = await makeDomainSelector({
         domain: `[("date", "=", False)]`,
