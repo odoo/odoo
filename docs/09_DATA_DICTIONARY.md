@@ -1,0 +1,50 @@
+# Data Dictionary
+
+The installed runtime registry is authoritative. This document distinguishes inspected records, first-slice extension contracts and later planned schemas.
+
+## Standard sources
+
+| Model | Meaning / maritime use |
+|---|---|
+| res.company | Legal-company identity/base currency; configurable maritime profile, no auto entities |
+| res.partner | Customer/vendor/person; maritime service-role attributes |
+| res.country / res.currency / uom.uom | Standard geography/currency/measurement identifiers |
+| product.template / product.product | Stores/spares/fuel/services; third-party cargo is not owned stock |
+| maintenance.equipment / maintenance.request | Existing vessel/criticality extensions; advanced PMS later |
+| hr.employee | Employment identity; assignment links, separate sensitive-data controls |
+| stock.location / stock.move | Owned vessel stores and movement evidence |
+| account.move / account.move.line | Future recognized financial source, not custom balances |
+| account.analytic.account / account.analytic.plan | Analysis dimensions and standard distribution |
+
+## Retained maritime/shared models
+
+| Model | Important fields | Integrity / meaning |
+|---|---|---|
+| mg.company.mixin | company_id, related currency_id | Required company and company-check base |
+| mg.location | name,code,kind,country_id,partner_id,active | Unique company/code, port/location anchor |
+| mg.reference.type | name,code,kind,active | Unique company/kind/code, not a transaction |
+| mg.vessel.type | certificates,minimum_crew,block_critical_maintenance | Configured readiness, not statutory safe-manning certification |
+| mg.vessel | code,IMO,MMSI,flag/type/owners/managers,dimensions,analytics,stock,reservation_revision | Unique company/code and IMO checksum; protected revision |
+| mg.vessel.history | vessel,actor/time,prior ownership/management/flag/status | Immutable server-created snapshot |
+| mg.vessel.certificate | vessel/type/reference,issuer,validity,evidence | Unique vessel/type/reference; ordered dates |
+| mg.vessel.crew.assignment | vessel/employee/rank,start/end | Employee overlap guard; full qualification matrix later |
+| mg.voyage | vessel/endpoints,planned/actual,state,amount,currency,partner,analytics | Controlled states and reservations; administrative close baseline |
+| mg.voyage.leg | voyage and itinerary data | Not a port-agency account |
+| mg.voyage.cargo | voyage,shipment_id,weight | Retained allocation anchor; packages/stowage later |
+| mg.voyage.noon.report | report time/position/distance/fuel | Operational observation, not ROB reconciliation |
+| mg.shipment | identity/customer/shipper/consignee/endpoints/lines/legs/documents/state | Retain shared shipment source |
+| mg.approval.policy | company/model/amount range/approvers/quorum/order/expiry | Explicit policy without seeded authority |
+| mg.audit.event | company/source/actor/event/detail/create time | Append-only metadata, not external cryptographic evidence |
+
+## SP01 additive field contract
+
+Company adds mg_maritime_enabled and mg_maritime_role. Partner adds mg_is_vessel_owner, mg_is_maritime_operator, mg_is_technical_manager, mg_is_port_agent, mg_is_charterer, mg_is_crew_agency, mg_is_classification_society and mg_is_shipyard. Location adds unlocode, maritime_timezone, parent_port_id, terminal_ids and maritime_restrictions. Reference type adds cargo_package/operation_area classifications, source_reference/source_version and effective_from/effective_until.
+
+Vessel adds beneficial_owner_id, ism_company_id, shipyard_id, delivery_date, bale_capacity_m3, grain_capacity_m3, deck_load_t_m2, technical_reference and technical_condition. New mg.vessel.hold, mg.vessel.hatch and mg.vessel.crane use a vessel parent, code unique per vessel, name, source_reference, derived company and capacity/geometry fields with explicit units. hold_ids/hatch_ids/crane_ids and related counts support native actions. Confirm exact final constraints in source/runtime.
+
+## Planned entities
+
+Contract version/responsibility, estimate/forecast/scenario, package/tally/stowage, port PDA/FDA, laytime period/claim, tank/fuel movement, PMS plan/due occurrence, hull inspection, drydock package, crew certificate/rest, QHSE procedure/incident, emission factor/version, budget source/stage and sync message/digest remain phase-specific planned schemas. A dictionary entry does not create a model/API.
+
+
+The dashboard adds `res.company.mg_certificate_alert_days` as a configurable calendar alert horizon, not a statutory rule. Standard `maintenance.equipment.mg_mms_crane_revision` is a protected shared-row binding revision for incoming crane references and reverse reassignment integrity; it is not a financial or running-hours balance.

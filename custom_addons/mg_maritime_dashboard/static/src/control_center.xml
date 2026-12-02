@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mg_maritime_dashboard.ControlCenter">
+        <main class="o_mg_maritime_workspace" aria-label="Maritime Control Center">
+            <header class="o_mg_maritime_header">
+                <div class="o_mg_maritime_identity">
+                    <div class="o_mg_maritime_mark" aria-hidden="true"><img src="/mg_maritime_dashboard/static/description/icon.svg" alt="" width="44" height="44"/></div>
+                    <div><p class="o_mg_maritime_eyebrow">MAJESTIC GLOBAL · MG-MMS 19</p><h1>Maritime Control Center</h1><p>Fleet clarity. Connected operations.</p></div>
+                </div>
+                <button type="button" class="o_mg_maritime_refresh" t-on-click="load" t-att-disabled="state.loading">
+                    <i class="fa fa-refresh" aria-hidden="true"/> <span>Refresh</span>
+                </button>
+            </header>
+            <div t-if="state.loading" class="o_mg_maritime_loading" role="status"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Loading maritime records…</div>
+            <div t-elif="state.error" class="o_mg_maritime_empty" role="alert"><h2>Workspace unavailable</h2><p>Check your access and refresh to try again.</p></div>
+            <t t-elif="state.data">
+                <section class="o_mg_maritime_context" aria-label="Reporting context">
+                    <span><i class="fa fa-building-o" aria-hidden="true"/> <t t-esc="companyNames"/></span>
+                    <span><i class="fa fa-clock-o" aria-hidden="true"/> Updated <t t-esc="formatDate(state.data.as_of)"/></span>
+                </section>
+                <section class="o_mg_maritime_metrics" aria-label="Current maritime overview">
+                    <button t-foreach="cards" t-as="card" t-key="card.key" type="button" t-att-class="'o_mg_maritime_metric o_mg_tone_' + card.tone" t-on-click="() => this.openMetric(card.key)">
+                        <span class="o_mg_maritime_metric_top"><span t-esc="card.label"/><i t-att-class="'fa ' + card.icon" aria-hidden="true"/></span>
+                        <strong t-esc="state.data.counts[card.key]"/>
+                        <span class="o_mg_maritime_metric_detail" t-esc="card.detail"/>
+                        <span class="o_mg_maritime_metric_action">View records <i class="fa fa-arrow-right" aria-hidden="true"/></span>
+                    </button>
+                </section>
+                <section class="o_mg_maritime_middle">
+                    <article class="o_mg_maritime_panel">
+                        <div class="o_mg_maritime_panel_heading"><div><p class="o_mg_maritime_eyebrow">FLEET STATUS</p><h2>Operational picture</h2></div><i class="fa fa-ship" aria-hidden="true"/></div>
+                        <div class="o_mg_maritime_availability" t-if="state.data.availability_percent !== null"><strong><t t-esc="state.data.availability_percent"/>%</strong><span>Recorded available share</span></div>
+                        <div t-if="!state.data.vessel_states.length" class="o_mg_maritime_empty"><p>No vessels in the selected companies.</p><button type="button" class="btn btn-link" t-on-click="() => this.openMetric('fleet')">Open Vessel Register</button></div>
+                        <ul t-else="" class="o_mg_maritime_statuses"><li t-foreach="state.data.vessel_states" t-as="status" t-key="status.key"><span t-esc="status.label"/><strong t-esc="status.count"/></li></ul>
+                        <p class="o_mg_maritime_note">Operational status is recorded data. Administrative readiness checks remain in the voyage workflow.</p>
+                    </article>
+                    <article class="o_mg_maritime_panel o_mg_maritime_departures">
+                        <div class="o_mg_maritime_panel_heading"><div><p class="o_mg_maritime_eyebrow">VOYAGE OUTLOOK</p><h2>Next planned departures</h2></div><button type="button" class="btn btn-link" t-on-click="() => this.openMetric('voyages')">All voyages <i class="fa fa-arrow-right" aria-hidden="true"/></button></div>
+                        <div t-if="!state.data.upcoming_voyages.length" class="o_mg_maritime_empty"><i class="fa fa-compass" aria-hidden="true"/><p>No upcoming planned departures in view.</p></div>
+                        <div t-else="" class="o_mg_maritime_voyage_list"><button t-foreach="state.data.upcoming_voyages" t-as="voyage" t-key="voyage.id" type="button" class="o_mg_maritime_voyage" t-on-click="() => this.openVoyage(voyage.id)"><span class="o_mg_maritime_voyage_main"><strong t-esc="voyage.name"/><span t-esc="voyage.vessel"/><small t-esc="voyage.company"/></span><span class="o_mg_maritime_voyage_meta"><span class="o_mg_maritime_badge" t-esc="voyage.state"/><time t-esc="formatDate(voyage.planned_start)"/></span></button></div>
+                    </article>
+                </section>
+                <nav class="o_mg_maritime_navigation" aria-label="Maritime workspaces"><button t-foreach="links" t-as="link" t-key="link.key" type="button" class="o_mg_maritime_link" t-on-click="() => this.openMetric(link.key)"><span class="o_mg_maritime_link_icon"><i t-att-class="'fa ' + link.icon" aria-hidden="true"/></span><span><strong t-esc="link.title"/><small t-esc="link.subtitle"/></span><i class="fa fa-angle-right" aria-hidden="true"/></button></nav>
+                <footer class="o_mg_maritime_footer"><div><strong>Certificate alert horizons</strong><span t-foreach="state.data.companies" t-as="company" t-key="company.id"><t t-esc="company.name"/>: <t t-esc="company.alert_days"/> days</span></div><button t-if="state.data.can_configure" type="button" class="btn btn-link" t-on-click="openConfiguration"><i class="fa fa-sliders" aria-hidden="true"/> Company settings</button></footer>
+            </t>
+        </main>
+    </t>
+</templates>

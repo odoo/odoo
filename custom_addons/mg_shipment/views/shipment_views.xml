@@ -1,0 +1,77 @@
+<odoo>
+  <record id="view_shipment_list" model="ir.ui.view">
+    <field name="name">mg.shipment.list</field><field name="model">mg.shipment</field>
+    <field name="arch" type="xml"><list decoration-success="state == 'delivered'" decoration-muted="state == 'cancelled'">
+      <field name="name"/><field name="reference" optional="hide"/><field name="partner_id"/>
+      <field name="origin_id"/><field name="destination_id"/><field name="service"/>
+      <field name="planned_arrival"/><field name="total_weight"/><field name="state" widget="badge"/>
+      <field name="company_id" groups="base.group_multi_company"/>
+    </list></field>
+  </record>
+  <record id="view_shipment_form" model="ir.ui.view">
+    <field name="name">mg.shipment.form</field><field name="model">mg.shipment</field>
+    <field name="arch" type="xml"><form>
+      <header>
+        <button name="action_plan" type="object" string="Plan Shipment" class="btn-primary" invisible="state != 'draft'"/>
+        <button name="action_start" type="object" string="Start Transit" class="btn-primary" invisible="state != 'planned'"/>
+        <button name="action_deliver" type="object" string="Mark Delivered" class="btn-primary" invisible="state != 'in_transit'"/>
+        <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'planned')"/>
+        <field name="state" widget="statusbar" statusbar_visible="draft,planned,in_transit,delivered"/>
+      </header>
+      <sheet>
+        <widget name="web_ribbon" text="Archived" bg_color="text-bg-danger" invisible="active"/>
+        <div class="oe_title"><h1><field name="name"/></h1></div>
+        <group>
+          <group><field name="active" invisible="1"/><field name="company_id" groups="base.group_multi_company"/>
+            <field name="reference"/><field name="partner_id" readonly="state != 'draft'"/>
+            <field name="shipper_id" readonly="state != 'draft'"/><field name="consignee_id" readonly="state != 'draft'"/>
+            <field name="service" readonly="state != 'draft'"/>
+          </group>
+          <group><field name="origin_id" readonly="state != 'draft'"/><field name="destination_id" readonly="state != 'draft'"/>
+            <field name="planned_departure"/><field name="planned_arrival"/><field name="delivered_at"/>
+            <field name="analytic_account_id"/><field name="total_weight"/><field name="total_volume"/>
+          </group>
+        </group>
+        <notebook>
+          <page string="Cargo"><field name="line_ids" readonly="state != 'draft'">
+            <list editable="bottom"><field name="name"/><field name="product_id"/><field name="quantity"/>
+              <field name="uom_id"/><field name="gross_weight"/><field name="volume"/><field name="hazardous"/>
+              <field name="un_number" optional="hide"/>
+            </list>
+          </field></page>
+          <page string="Transport Legs"><field name="leg_ids" readonly="state in ('delivered', 'cancelled')">
+            <list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="mode"/>
+              <field name="carrier_id"/><field name="origin_id"/><field name="destination_id"/>
+              <field name="planned_start"/><field name="planned_end"/><field name="actual_start"/><field name="actual_end"/>
+            </list>
+          </field></page>
+          <page string="Milestones"><field name="event_ids" readonly="state == 'cancelled'">
+            <list editable="bottom" delete="0"><field name="name"/><field name="occurred_at"/><field name="location_id"/>
+              <field name="external_reference"/><field name="description"/>
+            </list>
+          </field></page>
+          <page string="Document Revisions"><field name="document_ids" readonly="state == 'cancelled'">
+            <list editable="bottom" delete="0"><field name="document_type"/><field name="name"/><field name="revision"/>
+              <field name="attachment_id" options="{'no_create': True}"/><field name="notes"/>
+            </list>
+          </field><p>Upload a private attachment to this shipment in the chatter, then register its document number and revision here.</p></page>
+          <page string="Notes"><field name="notes"/></page>
+        </notebook>
+      </sheet><chatter/>
+    </form></field>
+  </record>
+  <record id="view_shipment_search" model="ir.ui.view">
+    <field name="name">mg.shipment.search</field><field name="model">mg.shipment</field>
+    <field name="arch" type="xml"><search><field name="name"/><field name="reference"/><field name="partner_id"/>
+      <field name="origin_id"/><field name="destination_id"/>
+      <filter name="in_transit" string="In Transit" domain="[('state', '=', 'in_transit')]"/>
+      <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+      <group><filter name="state" string="Status" context="{'group_by': 'state'}"/>
+        <filter name="customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+        <filter name="company" string="Company" context="{'group_by': 'company_id'}"/>
+      </group>
+    </search></field>
+  </record>
+  <record id="action_shipment" model="ir.actions.act_window"><field name="name">Shipments</field><field name="res_model">mg.shipment</field><field name="view_mode">list,form</field></record>
+  <menuitem id="menu_shipments" name="Shipments" parent="mg_logistics_core.menu_mg_root" action="action_shipment" sequence="30" groups="mg_logistics_core.group_logistics_user"/>
+</odoo>

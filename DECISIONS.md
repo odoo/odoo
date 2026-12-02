@@ -1,0 +1,62 @@
+# MG-MMS architectural decisions
+
+## ADR-001 — Continue existing identities (2026-12-02)
+
+Keep existing model names, table identities and XML IDs. New maritime modules
+extend compatible records. Recreating the same vessel/port/company would split
+the source of truth and invalidate historical relations. Old addons and releases
+remain preserved; new profile installation does not uninstall old applications.
+
+## ADR-002 — Maritime profile without land coupling
+
+`mg_maritime_suite` installs shared core, approval, vessel, voyage and shipment
+via the maritime core, governance and dashboard. It does not install
+`mg_land_transport`, `mg_container` or `mg_logistics_accounting`. The latter
+currently depends on land models; an independent maritime accounting bridge
+belongs to MG-SP15, with migration assessment before any later extraction.
+
+## ADR-003 — Enterprise target, evidence tied to actual runtime
+
+The source currently available is Community 19.0. Common foundation APIs are
+verified there. Enterprise installation, proprietary app hooks and Odoo.sh builds
+are Blocked until licensed source and access are available. This foundation
+does not impersonate Enterprise, and no fake Enterprise package is created to
+satisfy dependency checks. Public CI is the common-code compatibility gate;
+Enterprise/Odoo.sh staging remains a separate mandatory gate.
+
+## ADR-004 — No invented company policy or production reference data
+
+Kuala Lumpur management and a Turkish legal entity are business context, not
+authority to create legal entities, charts, currencies, ships or delegates.
+All operating identities and financial thresholds are configured by authorized
+owners. General cargo limits are source-referenced master data, not engineering
+certification or a substitute for approved stability/stress software.
+
+## ADR-005 — Reuse standard applications and isolate optional bridges
+
+Use standard Odoo accounting, analytic distribution, stock, maintenance, HR,
+purchase and sales. Enterprise Assets/Documents/Sign/Payroll extensions are
+separate future bridges after actual-source review. Customer freight does not
+become company-owned inventory merely by creating cargo records.
+
+## ADR-006 — Foundation controls are not full governance acceptance
+
+Inherited approval states and audit remain protected. Job titles alone grant
+no money authority. New role aliases and functional access are explicit.
+Full delegation, vessel-specific policy, risk routing, splitting detection and
+security penetration acceptance are MG-SP02/SP19 work, not implied here.
+
+## ADR-007 — Real-data native presentation
+
+OWL uses native services and ORM authorization. The scoped maritime design
+system uses supplied colors and system fonts without external font dependency.
+Overview counts come from enabled companies and accessible records; unsupported
+financial metrics are omitted. Complete eight-dashboard BI is MG-SP18.
+
+## ADR-008 — Preserve upstream licensing and use feature review
+
+The verified remote is public fork `yalnajjar2/odoo1`, default branch19.0,
+matching the local assessed SHA. Development uses a feature branch; no direct
+production/default-branch mutation. Upstream code, LICENSE and requirements are
+preserved. New custom addons remain LGPL-3, without proprietary source or data.
+Pushing a feature branch is code review preparation, not Odoo.sh deployment.

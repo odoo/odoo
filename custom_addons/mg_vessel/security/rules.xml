@@ -1,0 +1,8 @@
+<odoo>
+<record id="rule_mg_vessel_company" model="ir.rule"><field name="name">mg.vessel: company isolation</field><field name="model_id" ref="model_mg_vessel"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_vessel_type_company" model="ir.rule"><field name="name">mg.vessel.type: company isolation</field><field name="model_id" ref="model_mg_vessel_type"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_marine_certificate_type_company" model="ir.rule"><field name="name">mg.marine.certificate.type: company isolation</field><field name="model_id" ref="model_mg_marine_certificate_type"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_vessel_certificate_company" model="ir.rule"><field name="name">mg.vessel.certificate: company isolation</field><field name="model_id" ref="model_mg_vessel_certificate"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_vessel_history_company" model="ir.rule"><field name="name">mg.vessel.history: company isolation</field><field name="model_id" ref="model_mg_vessel_history"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_vessel_crew_assignment_company" model="ir.rule"><field name="name">mg.vessel.crew.assignment: company isolation</field><field name="model_id" ref="model_mg_vessel_crew_assignment"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+</odoo>

@@ -1,0 +1,100 @@
+<odoo>
+  <record id="fleet_vehicle_mg_form" model="ir.ui.view">
+    <field name="name">fleet.vehicle.mg.transport.form</field><field name="model">fleet.vehicle</field>
+    <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+    <field name="arch" type="xml"><xpath expr="//notebook" position="inside">
+      <page string="MG Transport" groups="mg_land_transport.group_transport_user"><group>
+        <group><field name="mg_internal_number"/><field name="mg_is_trailer"/><field name="mg_max_weight_kg"/><field name="mg_max_volume_m3"/><field name="mg_axle_count"/></group>
+        <group><field name="mg_readiness"/><field name="mg_permit_expiry"/><field name="mg_analytic_account_id"/></group>
+      </group></page>
+    </xpath></field>
+  </record>
+  <record id="transport_order_list" model="ir.ui.view">
+    <field name="name">mg.transport.order.list</field><field name="model">mg.transport.order</field>
+    <field name="arch" type="xml"><list><field name="name"/><field name="partner_id"/><field name="shipment_id"/><field name="route_id"/><field name="amount"/><field name="currency_id"/><field name="state"/><field name="company_id" groups="base.group_multi_company"/></list></field>
+  </record>
+  <record id="transport_order_form" model="ir.ui.view">
+    <field name="name">mg.transport.order.form</field><field name="model">mg.transport.order</field>
+    <field name="arch" type="xml"><form><header>
+      <button name="action_submit" type="object" string="Submit for Approval" class="btn-primary" invisible="state not in ['draft', 'rejected']"/>
+      <button name="action_approve" type="object" string="Approve" invisible="state != 'pending'"/>
+      <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'"/>
+      <button name="action_cancel" type="object" string="Cancel" invisible="state in ['cancelled', 'approved']"/>
+      <field name="state" widget="statusbar"/>
+    </header><sheet><h1><field name="name"/></h1><group>
+      <group><field name="partner_id"/><field name="shipment_id"/><field name="route_id"/><field name="service_type"/></group>
+      <group><field name="company_id" groups="base.group_multi_company"/><field name="amount"/><field name="currency_id"/><field name="invoice_id"/></group>
+    </group><notebook><page string="Cargo"><field name="line_ids" readonly="state not in ['draft', 'rejected']"><list editable="bottom">
+      <field name="name"/><field name="product_id"/><field name="quantity"/><field name="uom_id"/><field name="unit_weight_kg"/><field name="unit_volume_m3"/>
+    </list></field></page></notebook></sheet><chatter/></form></field>
+  </record>
+  <record id="transport_trip_list" model="ir.ui.view">
+    <field name="name">mg.transport.trip.list</field><field name="model">mg.transport.trip</field>
+    <field name="arch" type="xml"><list decoration-warning="state == 'draft'" decoration-success="state == 'closed'">
+      <field name="name"/><field name="route_id"/><field name="vehicle_id"/><field name="trailer_id"/><field name="driver_id"/><field name="planned_start"/><field name="planned_end"/><field name="payload_kg"/><field name="volume_m3"/><field name="state"/><field name="company_id" groups="base.group_multi_company"/>
+    </list></field>
+  </record>
+  <record id="transport_trip_search" model="ir.ui.view">
+    <field name="name">mg.transport.trip.search</field><field name="model">mg.transport.trip</field>
+    <field name="arch" type="xml"><search><field name="name"/><field name="vehicle_id"/><field name="driver_id"/><field name="route_id"/>
+      <filter name="draft" string="Unassigned" domain="[('state','=','draft')]"/>
+      <filter name="active" string="In Operation" domain="[('state','in',['assigned','in_progress'])]"/>
+      <filter name="delivered" string="Awaiting Financial Closure" domain="[('state','=','delivered')]"/>
+      <filter name="group_state" string="Status" context="{'group_by':'state'}"/>
+      <filter name="group_vehicle" string="Vehicle" context="{'group_by':'vehicle_id'}"/>
+    </search></field>
+  </record>
+  <record id="transport_trip_form" model="ir.ui.view">
+    <field name="name">mg.transport.trip.form</field><field name="model">mg.transport.trip</field>
+    <field name="arch" type="xml"><form><header>
+      <button name="action_assign" type="object" string="Validate &amp; Assign" class="btn-primary" invisible="state != 'draft'"/>
+      <button name="action_start" type="object" string="Start Trip" class="btn-primary" invisible="state != 'assigned'"/>
+      <button name="action_delivered" type="object" string="Confirm Delivered" invisible="state != 'in_progress'"/>
+      <button name="action_close" type="object" string="Close Financially" invisible="state != 'delivered'" groups="mg_land_transport.group_transport_manager"/>
+      <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft','assigned']"/>
+      <field name="state" widget="statusbar"/>
+    </header><sheet><h1><field name="name"/></h1><group>
+      <group><field name="company_id" groups="base.group_multi_company"/><field name="route_id" readonly="state != 'draft'"/><field name="vehicle_id" readonly="state != 'draft'" domain="[('mg_is_trailer','=',False)]"/><field name="trailer_id" readonly="state != 'draft'" domain="[('mg_is_trailer','=',True)]"/><field name="driver_id" readonly="state != 'draft'"/></group>
+      <group><field name="planned_start" readonly="state != 'draft'"/><field name="planned_end" readonly="state != 'draft'"/><field name="actual_start"/><field name="actual_end"/><field name="payload_kg"/><field name="volume_m3"/><field name="distance_km"/><field name="analytic_account_id"/></group>
+    </group><notebook>
+      <page string="Stops"><field name="stop_ids" readonly="state != 'draft'"><list editable="bottom"><field name="sequence" widget="handle"/><field name="kind"/><field name="location_id"/><field name="planned_arrival"/></list></field></page>
+      <page string="Cargo Allocations"><field name="load_ids" readonly="state != 'draft'"><list editable="bottom"><field name="order_line_id"/><field name="quantity"/></list></field></page>
+      <page string="Proof of Delivery"><field name="pod_ids" readonly="state != 'in_progress'" context="{'default_trip_id': id}"><list><field name="load_id"/><field name="recipient_name"/><field name="delivered_at"/><field name="delivered_quantity"/><field name="damaged_quantity"/></list></field></page>
+      <page string="Settlement" groups="mg_land_transport.group_transport_manager"><group><field name="settlement_move_id"/></group></page>
+    </notebook></sheet><chatter/></form></field>
+  </record>
+  <record id="transport_pod_form" model="ir.ui.view">
+    <field name="name">mg.transport.pod.form</field><field name="model">mg.transport.pod</field>
+    <field name="arch" type="xml"><form edit="0" delete="0"><sheet><group>
+      <group><field name="trip_id"/><field name="load_id" domain="[('trip_id','=',trip_id)]"/><field name="order_id"/><field name="shipment_id"/><field name="partner_id"/></group>
+      <group><field name="recipient_name"/><field name="delivered_at"/><field name="delivered_quantity"/><field name="damaged_quantity"/></group>
+    </group><group><field name="arrival_at"/><field name="unloading_start"/><field name="unloading_end"/></group><field name="notes"/></sheet><chatter/></form></field>
+  </record>
+  <record id="transport_driver_list" model="ir.ui.view">
+    <field name="name">mg.transport.driver.list</field><field name="model">mg.transport.driver</field>
+    <field name="arch" type="xml"><list><field name="partner_id"/><field name="available"/><field name="license_expiry"/><field name="license_category_ids" widget="many2many_tags"/><field name="active"/><field name="company_id" groups="base.group_multi_company"/></list></field>
+  </record>
+  <record id="transport_driver_form" model="ir.ui.view">
+    <field name="name">mg.transport.driver.form</field><field name="model">mg.transport.driver</field>
+    <field name="arch" type="xml"><form><sheet><group><field name="partner_id"/><field name="employee_id" groups="hr.group_hr_user"/><field name="company_id" groups="base.group_multi_company"/><field name="available"/><field name="license_number"/><field name="license_expiry"/><field name="license_category_ids" widget="many2many_tags"/><field name="active"/></group></sheet><chatter/></form></field>
+  </record>
+  <record id="transport_route_form" model="ir.ui.view">
+    <field name="name">mg.transport.route.form</field><field name="model">mg.transport.route</field>
+    <field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="company_id" groups="base.group_multi_company"/><field name="origin_id"/><field name="destination_id"/><field name="distance_km"/><field name="required_license_category_id"/><field name="active"/></group></sheet></form></field>
+  </record>
+  <record id="transport_license_form" model="ir.ui.view">
+    <field name="name">mg.driver.license.category.form</field><field name="model">mg.driver.license.category</field>
+    <field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="code"/><field name="company_id" groups="base.group_multi_company"/><field name="country_id"/></group></sheet></form></field>
+  </record>
+  <record id="action_transport_order" model="ir.actions.act_window"><field name="name">Transport Orders</field><field name="res_model">mg.transport.order</field><field name="view_mode">list,form</field></record>
+  <record id="action_transport_trip" model="ir.actions.act_window"><field name="name">Dispatch Center</field><field name="res_model">mg.transport.trip</field><field name="view_mode">list,form</field></record>
+  <record id="action_transport_driver" model="ir.actions.act_window"><field name="name">Drivers</field><field name="res_model">mg.transport.driver</field><field name="view_mode">list,form</field></record>
+  <record id="action_transport_route" model="ir.actions.act_window"><field name="name">Routes</field><field name="res_model">mg.transport.route</field><field name="view_mode">list,form</field></record>
+  <record id="action_driver_license" model="ir.actions.act_window"><field name="name">License Categories</field><field name="res_model">mg.driver.license.category</field><field name="view_mode">list,form</field></record>
+  <menuitem id="menu_land" name="Land Transport" parent="mg_logistics_core.menu_mg_root" groups="group_transport_user" sequence="30"/>
+  <menuitem id="menu_transport_order" name="Transport Orders" parent="menu_land" action="action_transport_order" sequence="10"/>
+  <menuitem id="menu_transport_dispatch" name="Dispatch Center" parent="menu_land" action="action_transport_trip" sequence="20"/>
+  <menuitem id="menu_transport_driver" name="Drivers" parent="menu_land" action="action_transport_driver" sequence="30"/>
+  <menuitem id="menu_transport_route" name="Routes" parent="menu_land" action="action_transport_route" sequence="40"/>
+  <menuitem id="menu_driver_license" name="License Categories" parent="menu_land" action="action_driver_license" sequence="50"/>
+</odoo>

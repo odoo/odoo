@@ -1,0 +1,500 @@
+{
+  "review_scope": "MG-SP00 public primary-source review informing MG-SP01 and later planned phases",
+  "review_date": "2026-12-02",
+  "status": "Verified",
+  "status_scope": "Source research only; not feature parity, legal compliance or Enterprise deployment verification",
+  "sources": [
+    {
+      "id": "BEN-001",
+      "publisher": "Veson",
+      "title": "IMOS Core Solutions",
+      "url": "https://help.veson.com/imos/core-solutions",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M01",
+        "M05",
+        "M06",
+        "M07",
+        "M11",
+        "M21",
+        "M25"
+      ],
+      "evidence_summary": "Functional separation of chartering, operations, financials, analytics and controlled master data.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-002",
+      "publisher": "DNV",
+      "title": "ShipManager overview",
+      "url": "https://www.dnv.com/services/marine-fleet-management-software-and-ship-management-systems-shipmanager-114260/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M03",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M25"
+      ],
+      "evidence_summary": "Connected modular technical, procurement, QHSE, crew, hull, drydock and analytics scope; migration/equipment register implementation concerns.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-003",
+      "publisher": "DNV",
+      "title": "ShipManager module catalogue",
+      "url": "https://www.dnv.com/services/shipmanager-modules-1468/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M25"
+      ],
+      "evidence_summary": "Official module scope summary; no private implementation design reviewed.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-004",
+      "publisher": "SpecTec",
+      "title": "AMOS Maintenance",
+      "url": "https://spectec.net/amos-software/amos-maintenance/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M13",
+        "M15",
+        "M16"
+      ],
+      "evidence_summary": "Time, running-hours and condition maintenance, defects, inventory/procurement links.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-005",
+      "publisher": "SpecTec",
+      "title": "AMOS Inventory",
+      "url": "https://spectec.net/amos-software/amos-inventory/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M13",
+        "M16"
+      ],
+      "evidence_summary": "Vessel and shore stores, min/max stock, critical and replacement parts, maintenance demand.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-006",
+      "publisher": "SpecTec",
+      "title": "AMOS Procurement",
+      "url": "https://spectec.net/amos-software/amos-procurement/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M16"
+      ],
+      "evidence_summary": "Central purchasing linked to operational demand; no transaction protocol reviewed.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-007",
+      "publisher": "SpecTec",
+      "title": "AMOS subdomain maintenance",
+      "url": "https://amos.spectec.net/amos-software/amos-maintenance/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M13",
+        "M24"
+      ],
+      "evidence_summary": "Official excerpt mentions low-connectivity/offline use; sync protocol not exposed.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-008",
+      "publisher": "IMO",
+      "title": "FAL Convention",
+      "url": "https://www.imo.org/en/ourwork/facilitation/pages/falconvention-default.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M09",
+        "M10",
+        "M24"
+      ],
+      "evidence_summary": "Port formalities and electronic declarations; local forms are not official filing.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-009",
+      "publisher": "IMO",
+      "title": "IMO Compendium",
+      "url": "https://www.imo.org/en/ourwork/facilitation/pages/imocompendium.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M01",
+        "M09",
+        "M24"
+      ],
+      "evidence_summary": "Reference semantics and March2026 FAL50 approved version; pin adapter data model version.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-010",
+      "publisher": "IMO",
+      "title": "IMO DCS",
+      "url": "https://www.imo.org/en/ourwork/environment/pages/data-collection-system.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M12",
+        "M20",
+        "M24"
+      ],
+      "evidence_summary": "Fuel source data, reporting/verification workflow, submissions restricted to Administration/authorized organizations.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-011",
+      "publisher": "IMO",
+      "title": "Energy efficiency of ships",
+      "url": "https://www.imo.org/en/ourwork/environment/pages/improving%20the%20energy%20efficiency%20of%20ships.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M20"
+      ],
+      "evidence_summary": "Technical and operational efficiency measures including SEEMP; no MG formula certification.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-012",
+      "publisher": "IMO",
+      "title": "CSS Code",
+      "url": "https://www.imo.org/en/ourwork/safety/pages/css-code.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M03",
+        "M08"
+      ],
+      "evidence_summary": "Cargo securing/planning and Master responsibility; ERP is not stability/stress approval.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-013",
+      "publisher": "IMO",
+      "title": "STCW Convention",
+      "url": "https://www.imo.org/en/ourwork/humanelement/pages/stcw-convention.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M17",
+        "M18"
+      ],
+      "evidence_summary": "Qualifications/certification and work/rest context; effective amendments require review.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-014",
+      "publisher": "ILO",
+      "title": "MLC2006 portal",
+      "url": "https://www.ilo.org/international-labour-standards/maritime-labour-convention-2006",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M17",
+        "M18"
+      ],
+      "evidence_summary": "Employment/rest/wages/medical scope and amendment history; no universal applicability determination.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-015",
+      "publisher": "BIMCO",
+      "title": "Laytime Definitions for Charter Parties2013",
+      "url": "https://www.bimco.org/contractual-affairs/bimco-contracts/contracts/laytime-definitions-for-charter-parties-2013/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Opened",
+      "mapped_modules": [
+        "M04",
+        "M05",
+        "M11"
+      ],
+      "evidence_summary": "Contract incorporation and public definition overview; supporting explanatory notes member-only, not accessed.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-016",
+      "publisher": "IMO",
+      "title": "SOLAS overview",
+      "url": "https://www.imo.org/en/about/conventions/pages/international-convention-for-the-safety-of-life-at-sea-%28solas%29%2C-1974.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M03",
+        "M08",
+        "M18"
+      ],
+      "evidence_summary": "Safety framework overview only; full applicable rules not audited.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-017",
+      "publisher": "IMO",
+      "title": "ISM Code",
+      "url": "https://www.imo.org/en/ourwork/humanelement/pages/ismcode.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M18"
+      ],
+      "evidence_summary": "Safety management framework overview.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-018",
+      "publisher": "IMO",
+      "title": "SOLAS XI-2 and ISPS",
+      "url": "https://www.imo.org/en/ourwork/security/pages/solas-xi-2%20isps%20code.aspx",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M18"
+      ],
+      "evidence_summary": "Maritime security framework overview.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-019",
+      "publisher": "European Commission",
+      "title": "FuelEU Maritime",
+      "url": "https://transport.ec.europa.eu/transport-modes/maritime/decarbonising-maritime-transport-fueleu-maritime_en",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M20"
+      ],
+      "evidence_summary": "Scheme reference; vessel/voyage applicability and actual formulas not configured.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-020",
+      "publisher": "DCSA",
+      "title": "Bill of Lading standard",
+      "url": "https://dcsa.org/standards/bill-of-lading",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M10",
+        "M24"
+      ],
+      "evidence_summary": "Container-related document interoperability; no legal eBL/provider acceptance implied.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-021",
+      "publisher": "DCSA",
+      "title": "Bill of Lading v3 reference",
+      "url": "https://reference.dcsa.org/content/standards/releases/bill-of-lading/v3",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M10",
+        "M24"
+      ],
+      "evidence_summary": "Versioned public standard release location; schema not implemented in this phase.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-022",
+      "publisher": "Odoo",
+      "title": "Architecture19",
+      "url": "https://www.odoo.com/documentation/19.0/developer/tutorials/server_framework_101/01_architecture.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M01",
+        "M26"
+      ],
+      "evidence_summary": "Native multi-tier/addon architecture.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-023",
+      "publisher": "Odoo",
+      "title": "Security19",
+      "url": "https://www.odoo.com/documentation/19.0/developer/reference/backend/security.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M02"
+      ],
+      "evidence_summary": "Server method parameters untrusted, ACL/rule semantics; direct fetch timed out.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-024",
+      "publisher": "Odoo",
+      "title": "Multi-company guidelines19",
+      "url": "https://www.odoo.com/documentation/19.0/developer/howtos/company.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M01",
+        "M02"
+      ],
+      "evidence_summary": "Native company consistency mechanisms.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-025",
+      "publisher": "Odoo",
+      "title": "ORM19",
+      "url": "https://www.odoo.com/documentation/19.0/developer/reference/backend/orm.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M01",
+        "M02"
+      ],
+      "evidence_summary": "ORM/company relational checks; exact symbols require source19 verification.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-026",
+      "publisher": "Odoo",
+      "title": "External JSON-2 API19",
+      "url": "https://www.odoo.com/documentation/19.0/developer/reference/external_api.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M24"
+      ],
+      "evidence_summary": "Version19 JSON-2 and native security; pricing entitlement reviewed before deployment.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-027",
+      "publisher": "Odoo",
+      "title": "Odoo.sh overview19",
+      "url": "https://www.odoo.com/documentation/19.0/administration/odoo_sh.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M26"
+      ],
+      "evidence_summary": "Hosting/CI/dependencies overview; direct page open timed out.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-028",
+      "publisher": "Odoo",
+      "title": "Odoo.sh create project19",
+      "url": "https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/create.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M26"
+      ],
+      "evidence_summary": "GitHub and subscription prerequisites; direct page open timed out.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-029",
+      "publisher": "Odoo",
+      "title": "Odoo.sh builds19",
+      "url": "https://www.odoo.com/documentation/19.0/administration/odoo_sh/getting_started/builds.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M26"
+      ],
+      "evidence_summary": "Build includes Odoo/Enterprise plus project revision; direct page open timed out.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-030",
+      "publisher": "SpecTec",
+      "title": "User-supplied AMOS landing",
+      "url": "https://amos.spectec.net/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Unavailable",
+      "mapped_modules": [
+        "M13",
+        "M16",
+        "M24"
+      ],
+      "evidence_summary": "Initial landing fetch failed; canonical official pages used instead.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-031",
+      "publisher": "DNV",
+      "title": "Initial guessed service URL",
+      "url": "https://www.dnv.com/services/shipmanager-software-technical-ship-management-and-fleet-management-shipmanager/",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Unavailable",
+      "mapped_modules": [
+        "M13"
+      ],
+      "evidence_summary": "Initial guessed slug failed; canonical official overview used instead.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    },
+    {
+      "id": "BEN-032",
+      "publisher": "Odoo",
+      "title": "Developer index19",
+      "url": "https://www.odoo.com/documentation/19.0/developer.html",
+      "reviewed_at": "2026-12-02",
+      "access_status": "Indexed excerpt",
+      "mapped_modules": [
+        "M01",
+        "M26"
+      ],
+      "evidence_summary": "Official development index located; direct fetch timed out.",
+      "production_rule_imported": false,
+      "vendor_code_or_design_copied": false
+    }
+  ]
+}

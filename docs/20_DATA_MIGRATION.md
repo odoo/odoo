@@ -1,0 +1,74 @@
+# Data preservation and migration design
+
+## Current strategy: additive foundation
+
+The new maritime foundation extends existing valid native models instead of
+renaming or replacing them. `mg.vessel`, `mg.voyage`, `mg.shipment`, `mg.location`,
+shared approval and audit IDs remain authoritative. `mg_maritime_suite` selects
+the maritime dependency closure; it does not uninstall historical land/container
+applications from an existing database or delete their records.
+
+The provided source checkout already contains custom addons from the preceding
+logistics work. Source availability does not establish which modules a particular
+customer database has installed. Assessment must inspect the target database's
+actual `ir.module.module` state on an authorized staging copy before planning its
+upgrade. No production data inspection or migration was performed here.
+
+## Migration inventory
+
+| Data family | Authoritative target | Handling |
+|---|---|---|
+| Legal entities, branches and currencies | `res.company`, standard configuration | Approved legal/accounting setup; do not infer currency from office geography |
+| Owners, operators, agents, suppliers, customers | `res.partner` | Match existing partner/external IDs, add roles, avoid duplicate contact registries |
+| Countries, UoM, products, taxes | Native Odoo models | Resolve existing codes/external IDs; approved mappings only |
+| Ports/terminals | Existing `mg.location` plus additive maritime fields | Preserve IDs; validate country/UNLOCODE and collisions per company |
+| Ships, certificates, crews, history | Existing maritime models | Preserve all relational IDs and audit/history; enrich missing profile data from validated sources |
+| Cargo and documents | Existing shipment models, future specialized cargo addon | Preserve references; customer cargo is not automatically company-owned stock |
+| Financial transactions | Native Odoo accounting | Never recreate a balance ledger or infer accounts/taxes; posted entry changes follow accounting controls |
+| Enterprise attachments/signatures/assets/payroll | Licensed target modules | Blocked until real model APIs and supported migration path are verified |
+
+## Rehearsal sequence
+
+1. Obtain authorization for a non-production target copy. Neutralize outbound mail,
+   scheduled external jobs and provider credentials through the platform's
+   supported staging mechanisms before use.
+2. Capture exact Community/Enterprise/custom revisions and installed module list.
+   Take an atomic database-plus-filestore backup and verify a restore.
+3. Capture fixture or authorized baseline counts, stable external IDs, relations,
+   company ownership, posted document references and append-only history.
+4. Install/upgrade the additive suite. Do not drop or force-uninstall old modules.
+5. Run model/company/security/preservation regressions and compare the baseline.
+   Resolve validation collisions explicitly; do not silently rewrite flags,
+   ownership, currencies or financial dimensions.
+6. Run owner UAT in staging. Record accepted exceptions and the planned release.
+7. Promote only after separately approved production release and a fresh backup.
+
+## Rollback boundary
+
+Source rollback alone cannot undo schema/data migrations. Before production,
+record the compatible previous build and target-specific restore procedure. If
+transactions occurred after deployment, restoring an earlier database loses those
+transactions unless an approved recovery/replay plan exists. Keep RPO/RTO and
+decision authority as owner-approved configuration, not invented fixed limits.
+
+## Executable preservation rehearsal
+
+`.venv/bin/python scripts/mms_preservation.py` creates its own unique
+`mg_mms_preservation_test_*` database, installs the legacy `mg_voyage` dependency
+closure, commits vessel/voyage/location/shipment/history fixtures and a stable
+external ID, then installs the new suite and upgrades the shared modules. It
+compares the persisted IDs and values in a fresh process and requires that the
+new technical masters actually exist. The owned fixture database is retained for
+review; the report is `.runtime/mms-preservation.json`. It is an isolated fixture
+rehearsal, not authorization to import or alter production data.
+
+The exercise passed on **2026-12-02 at 02:39:41 UTC**: committed legacy vessel,
+voyage, locations, shipment and immutable history IDs/values plus the external ID
+were unchanged after the new suite installation/shared-module upgrade. The new
+foundation models were also present. This fixture preservation behavior is
+**Verified** locally; production migration and Enterprise acceptance remain separate.
+
+No versioned destructive migration script is shipped for MG-SP01 because valid
+technical identifiers are retained and the changes are additive. Future breaking
+changes require per-addon versioned upgrade scripts, an explicit mapping,
+data-integrity assertions and a rehearsed rollback. See `migration/README.md`.
