@@ -128,36 +128,6 @@ body.editor_enable:has(.o_wsale_edit_preview_enabled) {
       }
   }
 
-  /* Descriptions */
-  .o_wsale_description_preview {
-    opacity: 0;
-    transition: all .2s;
-
-    .placeholder {
-      transform: translateY(-50%);
-      min-height: 0em;
-      transition: all .2s;
-      opacity: .15;
-    }
-  }
-
-  .o_wsale_previewing_description {
-    /* .oe_product_cart .oe_subdescription {
-       @include _showcase();
-       } */
-
-    .o_wsale_description_preview {
-      opacity: 1;
-      /* outline: $border-width solid $o-we-handles-accent-color;
-         outline-offset: 2px; */
-
-      .placeholder {
-        transform: translateY(0);
-        min-height: .4em;
-      }
-    }
-  }
-
   /* Floating Bar */
   @keyframes floating_bar_preview {
       to {
