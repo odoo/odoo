@@ -1,31 +1,152 @@
-# Translation of MG-MMS Maritime Governance Foundation.
+# Translation of MG-MMS 19 — mg_maritime_governance. Exported against actual Odoo 19 metadata.
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: MG-MMS 19 / Odoo 19.0\n"
+"PO-Revision-Date: 2026-12-02 12:55+0000\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 #. module: mg_maritime_governance
-#: model:ir.module.category,name:mg_maritime_governance.category_maritime_governance
-msgid "MG-MMS Maritime Governance"
-msgstr "الحوكمة البحرية — MG-MMS"
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "A user cannot delegate authority to themselves."
+msgstr "لا يجوز للمستخدم تفويض الصلاحية لنفسه."
 
 #. module: mg_maritime_governance
-#: model:res.groups.privilege,name:mg_maritime_governance.privilege_maritime_roles
-msgid "Maritime Role Designations"
-msgstr "المسميات الوظيفية البحرية"
+#: model:res.groups,name:mg_maritime_governance.role_accountant
+msgid "Accountant"
+msgstr "محاسب"
 
 #. module: mg_maritime_governance
-#: model:res.groups.privilege,name:mg_maritime_governance.privilege_maritime_operations
-msgid "Maritime Functional Permissions"
-msgstr "الصلاحيات الوظيفية البحرية"
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.delegation_form
+msgid "Activate Independently"
+msgstr "تفعيل باعتماد مستقل"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__activated_at
+msgid "Activated At"
+msgstr "وقت التفعيل"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__activated_by_id
+msgid "Activated By"
+msgstr "فعّل بواسطة"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Activated delegation history cannot be deleted."
+msgstr "لا يمكن حذف سجل التفويض بعد تفعيله."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid ""
+"Activation requires an officer independent of the requester and both "
+"delegation parties."
+msgstr "يتطلب التفعيل مسؤولًا مستقلًا عن مقدم الطلب وطرفي التفويض."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_delegation__state__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__actor_id
+msgid "Actor"
+msgstr "منفذ الإجراء"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "An emergency route needs its own approvers and a valid quorum."
+msgstr "يتطلب مسار الطوارئ معتمدين محددين ونصابًا صحيحًا."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "An overlapping delegation already grants this authority."
+msgstr "يوجد تفويض متداخل يمنح هذه الصلاحية بالفعل."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__anti_split_hours
+msgid "Anti Split Hours"
+msgstr "مدة تجميع الطلبات لمنع التجزئة (ساعات)"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_mixin__approval_budget_reference
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage__approval_budget_reference
+msgid "Approval Budget Reference"
+msgstr "مرجع الموازنة للاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.actions.act_window,name:mg_maritime_governance.action_delegations
+#: model:ir.ui.menu,name:mg_maritime_governance.menu_delegations
+msgid "Approval Delegations"
+msgstr "تفويضات الاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_mixin__approval_department_id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage__approval_department_id
+msgid "Approval Department"
+msgstr "إدارة الاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__approval_mode
+msgid "Approval Mode"
+msgstr "نمط الاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.ui.menu,name:mg_maritime_governance.menu_maritime_approval_policies
+msgid "Approval Policies"
+msgstr "سياسات الاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_mixin__approval_risk_level
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage__approval_risk_level
+msgid "Approval Risk Level"
+msgstr "مستوى مخاطر الاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_mixin__approval_voyage_id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage__approval_voyage_id
+msgid "Approval Voyage"
+msgstr "رحلة الاعتماد"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Approval exposure must be finite and nonnegative."
+msgstr "يجب أن يكون المبلغ المجمع للاعتماد رقمًا منتهيًا وغير سالب."
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.delegation_form
+msgid "Authority History"
+msgstr "سجل الصلاحية"
 
 #. module: mg_maritime_governance
 #: model:res.groups,name:mg_maritime_governance.role_board
 msgid "Board of Directors"
 msgstr "مجلس الإدارة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__budget_reference
+msgid "Budget Reference"
+msgstr "مرجع الموازنة"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/workflow.py:0
+msgid "Cargo quantities must be finite."
+msgstr "يجب أن تكون كميات البضائع أرقامًا منتهية."
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_chief_engineer
+msgid "Chief Engineer"
+msgstr "كبير المهندسين"
 
 #. module: mg_maritime_governance
 #: model:res.groups,name:mg_maritime_governance.role_ceo
@@ -43,9 +164,694 @@ msgid "Commercial Director"
 msgstr "المدير التجاري"
 
 #. module: mg_maritime_governance
+#: model:ir.model,name:mg_maritime_governance.model_res_company
+msgid "Companies"
+msgstr "الشركات"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__company_id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__company_id
+msgid "Company"
+msgstr "الشركة"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Configure reviewers when escalation is enabled."
+msgstr "حدد المراجعين عند تفعيل التصعيد."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_approval_policy__anti_split_hours
+msgid ""
+"Configured aggregation window for related beneficiary requests; zero "
+"disables it."
+msgstr "مدة تجميع الطلبات المرتبطة بالمستفيد؛ أدخل صفرًا لتعطيل التجميع."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Create a draft delegation; activation is an independent workflow."
+msgstr "أنشئ التفويض كمسودة؛ يتطلب التفعيل إجراءً مستقلًا."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Create a new delegation instead of transferring its company."
+msgstr "أنشئ تفويضًا جديدًا بدلًا من تغيير شركته."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Create a new policy instead of transferring its company and history."
+msgstr "أنشئ سياسة جديدة بدلًا من نقل الشركة وسجلها التاريخي."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__create_uid
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__create_date
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_crew_manager
+msgid "Crew Manager"
+msgstr "مدير الأطقم"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__currency_id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__currency_id
+msgid "Currency"
+msgstr "العملة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__current_version_id
+msgid "Current Version"
+msgstr "الإصدار الحالي"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__date_end
+msgid "Date End"
+msgstr "تاريخ النهاية"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__date_start
+msgid "Date Start"
+msgstr "تاريخ البداية"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__delegate_id
+msgid "Delegate"
+msgstr "المفوّض إليه"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid ""
+"Delegation authority is ambiguous; independent configuration review is "
+"required."
+msgstr "صلاحية التفويض ملتبسة؛ يلزم إجراء مراجعة مستقلة للإعدادات."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid ""
+"Delegation chains and cycles are prohibited during overlapping periods."
+msgstr "تُمنع سلاسل التفويض والتفويضات الدائرية خلال الفترات المتداخلة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Delegation end must follow its start."
+msgstr "يجب أن تكون نهاية التفويض بعد بدايته."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Delegation limit must be finite and nonnegative."
+msgstr "يجب أن يكون حد التفويض رقمًا منتهيًا وغير سالب."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Delegation model and policy model must agree."
+msgstr "يجب أن يتطابق نموذج التفويض مع نموذج السياسة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid ""
+"Delegation parties must be active internal operations users authorized for "
+"the company."
+msgstr ""
+"يجب أن يكون طرفا التفويض مستخدمين داخليين نشطين ومخوّلين بعمليات الشركة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Delegation revision is server controlled."
+msgstr "يتحكم الخادم في رقم مراجعة التفويض."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Delegation workflow fields are server controlled."
+msgstr "يتحكم الخادم في حقول مسار التفويض."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__department_id
+msgid "Department"
+msgstr "الإدارة"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_dpa
+msgid "Designated Person Ashore"
+msgstr "الشخص المعين في البر"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__digest
+msgid "Digest"
+msgstr "بصمة التحقق"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_mixin__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage_cargo__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage_child_mixin__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage_leg__display_name
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_res_company__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_delegation__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__effective_from
+msgid "Effective From"
+msgstr "نافذة من"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__effective_until
+msgid "Effective Until"
+msgstr "نافذة حتى"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.group_emergency_requester
+msgid "Emergency Approval Requester"
+msgstr "مقدم طلب اعتماد الطوارئ"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__emergency_enabled
+msgid "Emergency Enabled"
+msgstr "تفعيل مسار الطوارئ"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__emergency_quorum
+msgid "Emergency Quorum"
+msgstr "نصاب اعتماد الطوارئ"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__emergency_approver_ids
+msgid "Emergency Route Approvers"
+msgstr "معتمدو مسار الطوارئ"
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.policy_form_governance
+msgid "Emergency and Escalation"
+msgstr "الطوارئ والتصعيد"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_approval_policy__risk_level
+msgid ""
+"Empty means every recorded risk level. Classification must be independently "
+"governed."
+msgstr ""
+"تركه فارغًا يشمل جميع مستويات المخاطر المسجلة. يجب أن يخضع التصنيف لحوكمة "
+"مستقلة."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__escalation_after_hours
+msgid "Escalation After Hours"
+msgstr "التصعيد بعد (ساعات)"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__escalation_user_ids
+msgid "Escalation Reviewers"
+msgstr "مراجعو التصعيد"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Escalation and aggregation hours must be finite and nonnegative."
+msgstr "يجب أن تكون ساعات التصعيد والتجميع أرقامًا منتهية وغير سالبة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid ""
+"Every route/reviewer user must be active, internal, and authorized for this "
+"company and operations."
+msgstr ""
+"يجب أن يكون كل معتمد ومراجع مستخدمًا داخليًا نشطًا ومخوّلًا بعمليات هذه "
+"الشركة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Exclusive approval requires quorum1 and cannot be sequential."
+msgstr "يتطلب الاعتماد الحصري نصابًا من معتمد واحد ولا يمكن أن يكون متسلسلًا."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_policy__approval_mode__exclusive
+msgid "Exclusive — One Approver"
+msgstr "حصري — معتمد واحد"
+
+#. module: mg_maritime_governance
+#: model:ir.model,name:mg_maritime_governance.model_mg_approval_policy
+msgid "Explicit Company Approval Policy"
+msgstr "سياسة اعتماد صريحة للشركة"
+
+#. module: mg_maritime_governance
+#: model:res.groups,comment:mg_maritime_governance.group_maritime_configurator
+msgid ""
+"Explicit operations configuration authority, including shared approval "
+"policy configuration. Does not grant standard accounting or user-"
+"administration authority."
+msgstr ""
+"صلاحية صريحة لإعداد العمليات وسياسات الاعتماد المشتركة، دون منح صلاحيات "
+"المحاسبة القياسية أو إدارة المستخدمين."
+
+#. module: mg_maritime_governance
+#: model:res.groups,comment:mg_maritime_governance.group_governance_officer
+msgid ""
+"Explicit policy and delegation administration. Grants no standard posting, "
+"payment or user-administration permissions."
+msgstr ""
+"صلاحية صريحة لإدارة السياسات والتفويضات، دون منح صلاحيات الترحيل أو الدفع أو"
+" إدارة المستخدمين القياسية."
+
+#. module: mg_maritime_governance
+#: model:res.groups,comment:mg_maritime_governance.group_maritime_operator
+msgid ""
+"Explicit shared operational access within the user's enabled companies. This"
+" bundle is not restricted to assigned vessels."
+msgstr ""
+"وصول تشغيلي مشترك وصريح ضمن شركات المستخدم المفعّلة. هذه الحزمة لا تقصر "
+"الوصول على السفن المعيّنة."
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.voyage_governance_form
+msgid "Governance"
+msgstr "الحوكمة"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.group_governance_officer
+msgid "Governance Officer"
+msgstr "مسؤول الحوكمة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__governance_revision
+msgid "Governance Revision"
+msgstr "رقم مراجعة الحوكمة"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Governance officer permission is required."
+msgstr "تلزم صلاحية مسؤول الحوكمة."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_mixin__approval_risk_level__high
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_policy__risk_level__high
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_voyage__approval_risk_level__high
+msgid "High"
+msgstr "مرتفع"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_mixin__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage_cargo__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage_child_mixin__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_voyage_leg__id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_res_company__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: mg_maritime_governance
+#: model:ir.model,name:mg_maritime_governance.model_mg_approval_policy_version
+msgid "Immutable Approval Policy Version"
+msgstr "إصدار سياسة اعتماد غير قابل للتعديل"
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.policy_form_governance
+msgid "Immutable Versions"
+msgstr "الإصدارات المحفوظة"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_integration_service_user
+msgid "Integration Service User"
+msgstr "مستخدم خدمة التكامل"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_internal_auditor
+msgid "Internal Auditor"
+msgstr "المراجع الداخلي"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__write_uid
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__write_date
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__write_date
+msgid "Last Updated on"
+msgstr "تاريخ آخر تحديث"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/workflow.py:0
+msgid "Leg distance must be finite."
+msgstr "يجب أن تكون مسافة مرحلة الرحلة رقمًا منتهيًا."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__limit_enabled
+msgid "Limit Enabled"
+msgstr "تفعيل الحد المالي"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_mixin__approval_risk_level__low
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_policy__risk_level__low
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_voyage__approval_risk_level__low
+msgid "Low"
+msgstr "منخفض"
+
+#. module: mg_maritime_governance
+#: model:ir.module.category,name:mg_maritime_governance.category_maritime_governance
+msgid "MG-MMS Maritime Governance"
+msgstr "الحوكمة البحرية — MG-MMS"
+
+#. module: mg_maritime_governance
 #: model:res.groups,name:mg_maritime_governance.role_marine_operations_manager
 msgid "Marine Operations Manager"
 msgstr "مدير العمليات البحرية"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_marine_superintendent
+msgid "Marine Superintendent"
+msgstr "المشرف البحري"
+
+#. module: mg_maritime_governance
+#: model:ir.model,name:mg_maritime_governance.model_mg_voyage
+msgid "Marine Voyage"
+msgstr "رحلة بحرية"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.group_maritime_configurator
+msgid "Maritime Configurator"
+msgstr "مسؤول إعدادات العمليات البحرية"
+
+#. module: mg_maritime_governance
+#: model:res.groups.privilege,name:mg_maritime_governance.privilege_maritime_operations
+msgid "Maritime Functional Permissions"
+msgstr "الصلاحيات الوظيفية البحرية"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.group_maritime_operator
+msgid "Maritime Operator"
+msgstr "مستخدم العمليات البحرية"
+
+#. module: mg_maritime_governance
+#: model:res.groups.privilege,name:mg_maritime_governance.privilege_maritime_roles
+msgid "Maritime Role Designations"
+msgstr "المسميات الوظيفية البحرية"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__maximum_amount
+msgid "Maximum Amount"
+msgstr "الحد الأقصى للمبلغ"
+
+#. module: mg_maritime_governance
+#: model:res.groups,comment:mg_maritime_governance.group_emergency_requester
+msgid ""
+"May request a policy-defined alternative route with a recorded reason; never"
+" bypasses approval or statutory readiness."
+msgstr ""
+"يتيح طلب مسار بديل تحدده السياسة مع توثيق السبب، دون تجاوز الاعتماد أو "
+"متطلبات الجاهزية القانونية."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_res_company__mg_delegation_revision
+msgid "Mg Delegation Revision"
+msgstr "رقم مراجعة التفويض"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__model_id
+msgid "Model"
+msgstr "النموذج"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_mixin__approval_risk_level__normal
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_policy__risk_level__normal
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_voyage__approval_risk_level__normal
+msgid "Normal"
+msgstr "عادي"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Only a non-expired draft delegation can be activated."
+msgstr "يمكن تفعيل مسودة تفويض لم تنتهِ صلاحيتها فقط."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Only an active delegation can be revoked."
+msgstr "يمكن إلغاء تفويض نشط فقط."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Only governance officers may configure or change delegation."
+msgstr "يمكن لمسؤولي الحوكمة فقط إعداد التفويضات أو تغييرها."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Only the server policy workflow may append a version."
+msgstr "يمكن لمسار السياسة على الخادم فقط إضافة إصدار."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_approval_policy__budget_reference
+msgid "Optional explicit budget scope key; not a budget balance."
+msgstr "مفتاح اختياري وصريح لنطاق الموازنة، ولا يمثل رصيد الموازنة."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_policy__approval_mode__quorum
+msgid "Parallel / Quorum"
+msgstr "متوازٍ / نصاب"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__policy_id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__policy_id
+msgid "Policy"
+msgstr "السياسة"
+
+#. module: mg_maritime_governance
+#: model:ir.actions.act_window,name:mg_maritime_governance.action_policy_versions
+#: model:ir.ui.menu,name:mg_maritime_governance.menu_policy_versions
+msgid "Policy Version History"
+msgstr "سجل إصدارات السياسات"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy department must belong to the policy company."
+msgstr "يجب أن تتبع الإدارة شركة السياسة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy effective end cannot precede its start."
+msgstr "لا يجوز أن يسبق انتهاء نفاذ السياسة تاريخ بدايتها."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy time settings must produce valid calendar dates."
+msgstr "يجب أن تنتج إعدادات مدد السياسة تواريخ تقويم صحيحة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy version fields are server controlled."
+msgstr "يتحكم الخادم في حقول إصدار السياسة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy versions are appended only by the policy workflow."
+msgstr "يمكن إضافة إصدارات السياسة من خلال مسار السياسة فقط."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy versions cannot be changed."
+msgstr "لا يمكن تعديل إصدارات السياسة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy versions cannot be deleted."
+msgstr "لا يمكن حذف إصدارات السياسة."
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Policy voyage must belong to the selected vessel."
+msgstr "يجب أن تخص رحلة السياسة السفينة المحددة."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__principal_id
+msgid "Principal"
+msgstr "صاحب الصلاحية الأصلي"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_procurement_manager
+msgid "Procurement Manager"
+msgstr "مدير المشتريات"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_qhse_officer
+msgid "QHSE Officer"
+msgstr "مسؤول الجودة والصحة والسلامة والبيئة"
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.voyage_governance_form
+msgid "Request Emergency Route"
+msgstr "طلب مسار الطوارئ"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__requested_by_id
+msgid "Requested By"
+msgstr "مقدم الطلب"
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.voyage_governance_form
+msgid "Reset Approval"
+msgstr "إعادة ضبط الاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__revision
+msgid "Revision"
+msgstr "رقم المراجعة"
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.delegation_form
+msgid "Revoke"
+msgstr "إلغاء التفويض"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Revoke and create a new delegation to change an activated grant."
+msgstr "ألغِ التفويض وأنشئ تفويضًا جديدًا لتغيير صلاحية سبق تفعيلها."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_delegation__state__revoked
+msgid "Revoked"
+msgstr "ملغى"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__revoked_at
+msgid "Revoked At"
+msgstr "وقت الإلغاء"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__revoked_by_id
+msgid "Revoked By"
+msgstr "ألغي بواسطة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__risk_level
+msgid "Risk Level"
+msgstr "مستوى المخاطر"
+
+#. module: mg_maritime_governance
+#: model:res.groups,comment:mg_maritime_governance.role_accountant
+#: model:res.groups,comment:mg_maritime_governance.role_board
+#: model:res.groups,comment:mg_maritime_governance.role_ceo
+#: model:res.groups,comment:mg_maritime_governance.role_cfo
+#: model:res.groups,comment:mg_maritime_governance.role_chief_engineer
+#: model:res.groups,comment:mg_maritime_governance.role_commercial_director
+#: model:res.groups,comment:mg_maritime_governance.role_crew_manager
+#: model:res.groups,comment:mg_maritime_governance.role_dpa
+#: model:res.groups,comment:mg_maritime_governance.role_integration_service_user
+#: model:res.groups,comment:mg_maritime_governance.role_internal_auditor
+#: model:res.groups,comment:mg_maritime_governance.role_marine_operations_manager
+#: model:res.groups,comment:mg_maritime_governance.role_marine_superintendent
+#: model:res.groups,comment:mg_maritime_governance.role_procurement_manager
+#: model:res.groups,comment:mg_maritime_governance.role_qhse_officer
+#: model:res.groups,comment:mg_maritime_governance.role_storekeeper
+#: model:res.groups,comment:mg_maritime_governance.role_system_administrator
+#: model:res.groups,comment:mg_maritime_governance.role_technical_manager
+#: model:res.groups,comment:mg_maritime_governance.role_technical_superintendent
+#: model:res.groups,comment:mg_maritime_governance.role_treasury_officer
+#: model:res.groups,comment:mg_maritime_governance.role_vessel_master
+msgid ""
+"Role designation only. This title does not grant financial approval, "
+"payment, user administration or vessel-specific access."
+msgstr ""
+"مسمى وظيفي فقط؛ لا يمنح صلاحيات الاعتماد المالي أو الدفع أو إدارة المستخدمين"
+" أو الوصول إلى سفن محددة."
+
+#. module: mg_maritime_governance
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.policy_form_governance
+msgid "Scope and Routing"
+msgstr "النطاق ومسار الاعتماد"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_approval_mixin__approval_budget_reference
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_voyage__approval_budget_reference
+msgid ""
+"Scope identifier only. A budget balance/control engine belongs to the "
+"treasury phase."
+msgstr "معرّف نطاق فقط؛ رصيد الموازنة ومحرك الرقابة عليها ضمن مرحلة الخزينة."
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields.selection,name:mg_maritime_governance.selection__mg_approval_policy__approval_mode__sequential
+msgid "Sequential"
+msgstr "متسلسل"
+
+#. module: mg_maritime_governance
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/policy.py:0
+msgid "Sequential approval requires all selected approvers."
+msgstr "يتطلب الاعتماد المتسلسل موافقة جميع المعتمدين المحددين."
+
+#. module: mg_maritime_governance
+#: model:ir.model,name:mg_maritime_governance.model_mg_approval_mixin
+msgid "Server-enforced Versioned Approval"
+msgstr "اعتماد بإصدارات يفرضه الخادم"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__snapshot
+msgid "Snapshot"
+msgstr "نسخة ثابتة"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_delegation__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_storekeeper
+msgid "Storekeeper"
+msgstr "أمين المخزن"
+
+#. module: mg_maritime_governance
+#: model:res.groups,name:mg_maritime_governance.role_system_administrator
+msgid "System Administrator"
+msgstr "مسؤول النظام"
 
 #. module: mg_maritime_governance
 #: model:res.groups,name:mg_maritime_governance.role_technical_manager
@@ -58,24 +864,34 @@ msgid "Technical Superintendent"
 msgstr "المشرف الفني"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_marine_superintendent
-msgid "Marine Superintendent"
-msgstr "المشرف البحري"
+#: model:ir.model,name:mg_maritime_governance.model_mg_approval_delegation
+msgid "Temporary Approval Delegation"
+msgstr "تفويض اعتماد مؤقت"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_crew_manager
-msgid "Crew Manager"
-msgstr "مدير الأطقم"
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "Temporary Delegation"
+msgstr "تفويض مؤقت"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_procurement_manager
-msgid "Procurement Manager"
-msgstr "مدير المشتريات"
+#. odoo-python
+#: code:addons/mg_maritime_governance/models/delegation.py:0
+msgid "The principal must belong to the configured policy route."
+msgstr "يجب أن يكون صاحب الصلاحية الأصلي ضمن مسار السياسة المحدد."
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_accountant
-msgid "Accountant"
-msgstr "محاسب"
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_approval_policy__approval_mode
+msgid ""
+"The retained Sequential checkbox still enables sequential approval for older"
+" policies."
+msgstr ""
+"يستمر خيار الاعتماد المتسلسل السابق في تفعيل التسلسل للسياسات القديمة."
+
+#. module: mg_maritime_governance
+#: model:ir.model.constraint,message:mg_maritime_governance.constraint_mg_approval_policy_version_revision_unique
+msgid "This policy revision already exists."
+msgstr "إصدار السياسة هذا موجود بالفعل."
 
 #. module: mg_maritime_governance
 #: model:res.groups,name:mg_maritime_governance.role_treasury_officer
@@ -83,9 +899,15 @@ msgid "Treasury Officer"
 msgstr "مسؤول الخزينة"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_storekeeper
-msgid "Storekeeper"
-msgstr "أمين المخزن"
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__version_ids
+msgid "Version"
+msgstr "الإصدار"
+
+#. module: mg_maritime_governance
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__vessel_id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__vessel_id
+msgid "Vessel"
+msgstr "السفينة"
 
 #. module: mg_maritime_governance
 #: model:res.groups,name:mg_maritime_governance.role_vessel_master
@@ -93,41 +915,40 @@ msgid "Vessel Master"
 msgstr "ربان السفينة"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_chief_engineer
-msgid "Chief Engineer"
-msgstr "كبير المهندسين"
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy__voyage_id
+#: model:ir.model.fields,field_description:mg_maritime_governance.field_mg_approval_policy_version__voyage_id
+msgid "Voyage"
+msgstr "الرحلة"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_dpa
-msgid "Designated Person Ashore"
-msgstr "الشخص المعين في البر"
+#: model:ir.model,name:mg_maritime_governance.model_mg_voyage_cargo
+msgid "Voyage Cargo Allocation"
+msgstr "تخصيص بضائع الرحلة"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_qhse_officer
-msgid "QHSE Officer"
-msgstr "مسؤول الجودة والصحة والسلامة والبيئة"
+#: model:ir.model,name:mg_maritime_governance.model_mg_voyage_leg
+msgid "Voyage Leg"
+msgstr "مرحلة الرحلة"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_internal_auditor
-msgid "Internal Auditor"
-msgstr "المراجع الداخلي"
+#: model:ir.model,name:mg_maritime_governance.model_mg_voyage_child_mixin
+msgid "Voyage Operation Child"
+msgstr "سجل تابع لعمليات الرحلة"
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_system_administrator
-msgid "System Administrator"
-msgstr "مسؤول النظام"
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_approval_delegation__limit_enabled
+msgid "When enabled, the configured limit is in company currency."
+msgstr "عند التفعيل، يُحتسب الحد المحدد بعملة الشركة."
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.role_integration_service_user
-msgid "Integration Service User"
-msgstr "مستخدم خدمة التكامل"
+#: model:ir.model.fields,help:mg_maritime_governance.field_mg_approval_policy__escalation_after_hours
+msgid ""
+"Zero disables escalation. Escalation notifies configured reviewers; it never"
+" grants approval."
+msgstr ""
+"الصفر يعطل التصعيد. يُخطر التصعيد المراجعين المحددين ولا يمنح صلاحية اعتماد."
 
 #. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.group_maritime_operator
-msgid "Maritime Operator"
-msgstr "مستخدم العمليات البحرية"
-
-#. module: mg_maritime_governance
-#: model:res.groups,name:mg_maritime_governance.group_maritime_configurator
-msgid "Maritime Configurator"
-msgstr "مسؤول إعدادات العمليات البحرية"
+#: model_terms:ir.ui.view,arch_db:mg_maritime_governance.voyage_governance_form
+msgid "Request Reapproval"
+msgstr "طلب إعادة الاعتماد"

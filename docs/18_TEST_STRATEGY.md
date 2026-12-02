@@ -4,7 +4,9 @@
 
 MG-SP00 verifies the actual checkout, source series, capabilities and environment
 boundaries. MG-SP01 verifies usable maritime master data and its shared security,
-governance and native user interface. Later commercial, technical and financial
+governance and native user interface. MG-SP02 tests versioned approval, delegated
+authority, assigned-vessel evidence and security-change audit on real models.
+Later commercial, technical and financial
 requirements remain tracked acceptance tests until their vertical slices exist.
 
 Use the statuses **Not Implemented**, **In Progress**, **Blocked**,
@@ -29,21 +31,90 @@ and edition. Accepted additionally requires the process owner's UAT decision.
 
 ## Current automated entry point
 
-`bash scripts/mms_validate.sh` refuses database names outside `mg_*test*`, runs
-source/static checks, installs `mg_maritime_suite`, runs foundation and preserved
-maritime/shipment regressions, upgrades the actual modules, and rejects missing,
-empty or failing Odoo test-result summaries. Set `MG_DB_NAME` to a **new** database
-name for a clean-install claim. Use a separate unoccupied `MG_TEST_HTTP_PORT` when
-running multiple test processes; Odoo test mode can start HTTP despite `--no-http`.
+Run from the supplied full checkout after runtime setup, against a **new** owned
+`mg_*test*` database. This is actual Community19 validation, not Enterprise:
 
-A separate executable preservation rehearsal,
-`.venv/bin/python scripts/mms_preservation.py`, starts from legacy maritime addons,
-commits fixture IDs/values/history/external IDs, installs the new suite and checks
-the same records in a fresh process. Its report is `.runtime/mms-preservation.json`.
+```bash
+MG_DB_NAME=mg_mms_sp02_test MG_TEST_HTTP_PORT=18082 \
+  bash scripts/sp02_validate.sh
+```
 
-The local test job uses Community source. Its CI job name and JSON evidence state
-this explicitly. The GitHub Actions workflow is configured; it is not remotely
-Verified until a real workflow run URL and successful artifact are recorded.
+The script derives the real maritime manifest closure, requires governance,
+security and audit, and rejects land/container/legacy-finance coupling. It runs
+source/PO/traceability checks, clean installation, all selected test-bearing
+modules and full module upgrades. Missing, empty or failing test summaries fail
+the run. A custom-source fingerprint in `.runtime/sp02-validation.json` binds
+results to the addon files. The evidence packager rejects changed addon sources.
+
+The default `all` mode refuses to claim a clean install over an existing
+database. For a separately identified explicit upgrade run use:
+
+```bash
+MG_DB_NAME=mg_mms_sp02_test SP02_VALIDATION_MODE=upgrade \
+  bash scripts/sp02_validate.sh
+```
+
+For the separate legacy-plus-maritime regression, select another new disposable
+database and set `SP02_INCLUDE_LEGACY=1`. This deliberately tests the old suite
+too; it does not add legacy addons to the new maritime manifest/package closure.
+Use an unoccupied `MG_TEST_HTTP_PORT`: Odoo tests may start HTTP despite
+`--no-http`. Root coordinates shared database/port ownership.
+
+## SP02 critical test coverage
+
+- Immutable material/policy snapshots, policy revisions, child write protection,
+  live scope/expiry and source-access revalidation; old authority is never
+  manufactured during an upgrade.
+- Quorum, exclusive and retained user-ID sequential order; creator, actual
+  submitter and beneficiary conflicts including delegated principal seats.
+- Independently activated dated/capped grants; expiry, revocation, immutable
+  active terms, no chains/cycles or overlapping duplicate grants.
+- Configured emergency routes retain independent approval/readiness;
+  review-only escalation grants no authority.
+- Related company/model/beneficiary exposure uses base amounts once, including
+  inaccessible related vessels through restricted metadata aggregation.
+- Company/asset scope across accumulated groups, immediate revocation, own-scope
+  forgery, source and target reparenting, maintenance links and private evidence.
+- Actual authenticated native web RPC and import bypass attempts; actual binary
+  downloads and old token/public-record paths recheck source access.
+- Native user/group/ACL/rule/API-key audit actor/ID history and secret omission;
+  safe standard user creation remains a regression gate.
+- Ongoing reapproval preserves execution timestamps/history and rejection state;
+  safety suspension remains possible and is not undone by later approval.
+
+Two physical-connection rehearsals are separate from TransactionCase methods:
+
+```bash
+.venv/bin/python scripts/sp02_concurrency.py --database mg_mms_sp02_test
+.venv/bin/python scripts/sp02_exposure_concurrency.py --database mg_mms_sp02_test
+```
+
+The first races votes on one real voyage. The second submits different voyages,
+vessels and policies for one beneficiary, isolating the shared company exposure
+lock. Their reports record actual backend IDs, contention, retry and outcome.
+Fixtures are owned, cancelled/archived afterward and immutable evidence remains.
+No source-file test alone proves concurrency safety.
+
+## Upgrade and native client rehearsals
+
+The SP02 upgrade rehearsal starts with the packaged SP01 addon source, persists
+old voyage/approval/public-token evidence and then upgrades the same database
+with current source. Compare IDs, values, history and operational state in a fresh
+process. New evidence must be an explicit independent reapproval; legacy
+approval flags alone must fail the new validity contract. Final commands and
+outcome belong to document26 and the preservation report, not a static assertion
+in this strategy.
+
+Foundation `mms_preservation.py` and backup/restore evidence remain historical
+baseline checks. The dedicated SP02 native client seed/smoke scripts exercise
+policy, request, delegation and voyage forms in Arabic/English and desktop/mobile,
+plus an independent approval action. Fixture accounts live only in ignored
+private `.runtime` files and must be archived/removed after the browser run.
+
+Public CI `.github/workflows/mg-mms-sp02.yml` runs the Community common-code job.
+Remote verification requires its real successful run URL/artifact; configuration
+alone does not establish that outcome. Enterprise/Odoo.sh remains a separate
+licensed installation, upgrade and owner-UAT gate.
 
 ## Critical acceptance matrix for later phases
 
@@ -70,7 +141,7 @@ integration need their own repeatable measurements and acceptance environment.
 
 ## Evidence retention
 
-Final local evidence is kept under `.runtime/mms-*` and selected safe reports may
+Final local evidence is kept under `.runtime/sp02-*` (retained foundation: `.runtime/mms-*`) and selected safe reports may
 be bundled under `verification/`. Keep historical failed runs for diagnosis;
 publish only clearly named final results. Never archive production database rows,
 filestore, credential material or private employee/client details in GitHub CI

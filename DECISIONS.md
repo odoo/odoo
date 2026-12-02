@@ -60,3 +60,42 @@ matching the local assessed SHA. Development uses a feature branch; no direct
 production/default-branch mutation. Upstream code, LICENSE and requirements are
 preserved. New custom addons remain LGPL-3, without proprietary source or data.
 Pushing a feature branch is code review preparation, not Odoo.sh deployment.
+
+
+## ADR-009 — Additive shared approval evidence and live authority
+
+MG-SP02 retains `mg.approval.policy`/mixin and source identities. Append-only
+request, decision and policy-version models capture normalized material and
+policy digests. Public state/import/context mutation cannot confer authority.
+Live consumers recheck material, policy, scope, route eligibility and expiry;
+a policy edit invalidates usability without rewriting history. Legacy approved
+records are not retrospectively certified; explicit ongoing reapproval preserves
+operational state. Sequential principal order remains the existing user-ID order.
+
+## ADR-010 — Static vessel scope intersects accumulated functional access
+
+The explicit Assigned Vessels Only group activates global conditional rules.
+A static user/vessel relation and an explicit fleet-wide override avoid deriving
+scope from mutable creator or voyage assignment history. Company isolation
+always intersects. Governance officers cannot alter their own scope; typed
+single-field administration avoids granting native user-administrator rights.
+Attachments and binary token delivery recheck original source authorization.
+
+## ADR-011 — Deterministic aggregation and independent delegation
+
+Configured company/model/beneficiary/time-window exposure sums base amounts of
+pending/approved requests. A common company lock and protected revision serialize
+submissions across policies/vessels. This is deliberately not fuzzy fraud
+prediction or a parallel budget ledger. Delegation is dated, optionally capped,
+independently activated and non-transitive; distinct actor/principal uniqueness
+prevents a delegate from filling multiple quorum seats. Emergency routes and
+review activities never waive statutory readiness or grant financial posting.
+
+## ADR-012 — Audit permissions without credential payloads
+
+Extend successful native security mutations after their standard authorization.
+Record original actor, permission IDs/bits and rule-domain hashes in the retained
+company audit sink. Omit logins, passwords and API-key metadata/secrets. Elevate
+only typed technical revisions, history/audit appends, authorized assignment and
+minimal permission/source metadata, as listed in `docs/sp02_design.md`.
+Database administrators and trusted addon code remain explicit trust boundaries.

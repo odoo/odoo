@@ -14,6 +14,63 @@ Draft→Planned→Pending→Approved→Ready→In Progress→Completed→Financi
 
 Closed in the current voyage baseline is administrative review plus notes. The full SP15 financial wizard is still required: inspect recognized revenues/costs/accrual decisions, fuel, agency accounts, claims and analytic completeness without imposing universal receivable collection.
 
+## SP02 policy and approval
+
+Authorized policy administrator configures company/model/effective conditions/
+company-currency amount bands and independent route → server validates settings
+and records immutable policy version → operator completes material voyage and
+children → submission locks source/policy/shared exposure, selects exactly one
+applicable policy and records immutable request → eligible principal or scoped
+delegate records one independent decision → quorum/sequential/exclusive rule
+completes authority → consumers recheck material/policy/expiry and live access.
+
+Changing material source terms invalidates approval and requires a fresh
+submission. A policy edit creates a new version and makes the previous request
+fail live validity checks. Historical requests/decisions remain unchanged.
+Creators, actual submitters and beneficiaries cannot approve, directly or by
+proxy. A route principal must have source-write access at submission and vote;
+a delegation supplies authority, not source access.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Pending: authorized submit and exact policy
+    Pending --> Pending: independent partial quorum
+    Pending --> Approved: route requirement met
+    Pending --> Rejected: eligible independent rejection
+    Pending --> Expired: deadline
+    Approved --> Invalidated: material or policy change
+    Pending --> Invalidated: material or policy change
+    Rejected --> Draft: reset
+    Invalidated --> Pending: new authorized revision
+```
+
+Request states and operational voyage states remain separate. A legacy ongoing
+voyage has no invented SP02 approval: a governance officer requests reapproval
+while the voyage retains its operational state/timestamps/history. Rejection
+leaves that state intact; safety suspension remains available and a later
+approval does not automatically resume it. Financial review/close require
+current valid approval. This is not the future complete financial-close wizard.
+
+## SP02 delegation, escalation and vessel access
+
+Officer creates scoped draft grant → different officer, independent of requester
+and both parties, activates → delegate can fill one eligible principal seat
+within date/cap/source access → officer revokes; changing active terms requires a
+new grant. Overlapping duplicate authority and chains/cycles are rejected.
+
+Configured overdue request → native reviewer activities → reviewer follows the
+source → existing route decides. Escalation changes no authority. Explicit
+emergency requester records a reason → policy-defined alternative route →
+independent approval and normal mandatory readiness. Reporting safety events
+must not wait for a financial approval.
+
+Administrator assigns approved vessels and explicit restriction role → global
+asset/company rules intersect native functional access → revocation clears
+cached domains immediately. Private evidence follows its source; existing
+public/token delivery paths recheck the original actor. Source/target changes
+must not move a hidden record into a visible vessel to gain access.
+
 ## Future commercial/supply
 
 Inquiry→scenario estimate→independent approval→fixture→versioned contract→voyage→laytime preparation→claim negotiation→explicit recognition→settlement→close. Original estimates never disappear beneath a forecast update.

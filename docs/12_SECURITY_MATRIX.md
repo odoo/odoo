@@ -29,12 +29,56 @@ Retained Operations User can read/create/write operational vessel/voyage records
 | System Administrator | Controlled system configuration |
 | Integration Service User | Least-privilege adapter, no shared superuser |
 
-No individuals are preassigned. Test role combinations with standard groups as well as individual roles. Per-vessel assignment restriction is an explicit gate; labels alone do not prove it.
+No individuals are preassigned. Test role combinations with standard groups as well as individual roles. Role labels alone never activate vessel restrictions or confer financial authority.
+
+## SP02 explicit security roles
+
+| Role | Actual boundary |
+|---|---|
+| Governance Officer | Policy/delegation configuration and typed assignment of other internal users' vessels within enabled companies; no own scope changes, native user administration or financial posting rights |
+| Emergency Approval Requester | May submit a reasoned policy-defined alternative route; cannot auto-approve or waive mandatory readiness |
+| Assigned Vessels Only | Activates global assigned-vessel rules; an empty assignment yields no vessel access |
+| Explicit Fleet-Wide Access | Explicit asset-scope override only; company rules and application ACLs remain authoritative |
+
+`mg_maritime_security` applies global conditional rules to vessels, holds/hatches/
+cranes, voyages/children, maritime maintenance/equipment, scoped policies/versions
+and approval requests/decisions. Assigned-vessel restriction intersects even
+accumulated Operations Manager, Maintenance and HR privileges. Settings
+administration/superuser remains an explicit trust boundary. Assignment and
+protected scope-group changes are server checked; revocation clears rule caches.
 
 ## Server/attachment rules
 
-Direct state/approval internals are protected, including context defaults. Parent-derived company is checked before child insertion. Finance/report authority requires standard roles separately. Narrow audit append and existing shipment attachment-reference existence elevation are documented; no broad data-read/workflow bypass is allowed.
+Direct state/approval internals are protected, including context defaults and
+native imports. Parent-derived company is checked before child insertion.
+Finance/report authority requires standard roles separately. Destination-parent
+access is checked before relation changes, including context defaults and batches;
+an old-row rule cannot authorize another vessel. Delegation requires the
+principal's current source-write access at decision time. Maritime source
+attachments remain private/tokenless and cannot be rebound. Certificate-bound
+evidence bytes cannot be edited or deleted. Native binary delivery rechecks the
+original caller even if an existing public flag or token returned a sudo record.
 
-## Acceptance
+`mg_maritime_audit` records successful native user/group/ACL/rule/API-key changes
+using original actors and permission identifiers. No credentials or API-key
+material enters the log. Ordinary users cannot create forged audit events or
+edit/delete history. See [audit design](sp02_audit.md) and [SP02 design](sp02_design.md)
+for the limited technical elevations; none provides an arbitrary business-read
+or workflow bypass.
 
-A cannot read/write B records; A+B users cannot attach B children to A vessel; vessel-role users cannot fetch another vessel through ID/report/attachment/API; stacked roles cannot bypass company rules; creators/beneficiaries cannot approve; operators cannot edit/delete audit. Include positive access checks. Full personal-data review, production hardening and penetration certification remain assurance work.
+## Acceptance and evidence boundaries
+
+The source tests positive and negative company/vessel access, accumulated roles,
+revocation, self/context forgery, child and maintenance scope, attachment
+publication/rebinding/tokens, native HTTP downloads and workflow RPC/import
+bypass. Audit tests exercise user/group/ACL/rule changes, secret omission and
+ordinary-user immutability. The final run results are maintained in
+[implementation status](26_IMPLEMENTATION_STATUS.md).
+
+This is not a full penetration assessment, a complete personal/medical-data
+review, verification of every future QWeb/export/report consumer, or provider
+integration. The native JSON-2 bearer endpoint is tested for an authorized read
+and submission and denial of direct-state/private-method bypass; this does not
+verify an external provider. Wider release gates remain explicit in the
+requirement register and later slices. No future role or menu inherits a waiver
+from this delivery.

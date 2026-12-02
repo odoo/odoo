@@ -1,6 +1,6 @@
 # MG-MMS 19 documentation index
 
-Controlling brief: 2026-12-02. Current slice: MG-SP00 / MG-SP01.
+Controlling brief: 2026-12-02. Current slice: MG-SP02, retaining MG-SP00 / MG-SP01.
 
 The numbered documents are the active project baseline. Future designs and
 unimplemented acceptance gates are labeled explicitly. Historical unnumbered
@@ -25,7 +25,7 @@ logistics guides remain available for compatibility investigation.
 - [16 — Maritime UX and visual design system](16_UX_UI_DESIGN_SYSTEM.md)
 - [17 — Maritime KPI dictionary](17_KPI_DICTIONARY.md)
 - [MG-MMS test strategy](18_TEST_STRATEGY.md)
-- [MG-SP00 / MG-SP01 user acceptance scenarios](19_UAT_SCENARIOS.md)
+- [MG-SP00–MG-SP02 user acceptance scenarios](19_UAT_SCENARIOS.md)
 - [Data preservation and migration design](20_DATA_MIGRATION.md)
 - [MG-MMS 19 deployment guide](21_DEPLOYMENT_GUIDE.md)
 - [MG-MMS 19 administrator guide](22_ADMIN_GUIDE.md)
@@ -35,10 +35,13 @@ logistics guides remain available for compatibility investigation.
 - [26 · MG-MMS implementation status](26_IMPLEMENTATION_STATUS.md)
 - [27 · Requirements traceability](27_REQUIREMENTS_TRACEABILITY.md)
 - [28 · Known limitations and acceptance boundaries](28_KNOWN_LIMITATIONS.md)
-- [29 · MG-MMS19 MG-SP00 / MG-SP01 release notes](29_RELEASE_NOTES.md)
-- [As-Built Architecture — MG-SP00 / MG-SP01](30_AS_BUILT_ARCHITECTURE.md)
+- [29 · MG-MMS19 cumulative release notes](29_RELEASE_NOTES.md)
+- [As-Built Architecture — MG-SP00–MG-SP02](30_AS_BUILT_ARCHITECTURE.md)
 
 Supporting artifacts: [requirement register](requirements.json),
 [primary-source register](benchmark_sources.json),
 [foundation implementation](foundation_as_built.md), and the root
 [backlog](../BACKLOG.md), [decisions](../DECISIONS.md), [change log](../CHANGELOG.md).
+
+- [MG-SP02 implemented governance/security design](sp02_design.md)
+- [MG-SP02 permission audit design](sp02_audit.md)

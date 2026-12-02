@@ -1,0 +1,15 @@
+<odoo>
+    <record id="users_maritime_vessel_access" model="ir.ui.view">
+        <field name="name">res.users.maritime.vessel.access</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='access_rights']" position="inside">
+                <group string="Maritime Vessel Assignments" groups="base.group_system,mg_maritime_governance.group_governance_officer">
+                    <field name="mg_allowed_vessel_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('company_id', 'in', company_ids)]"/>
+                    <div class="text-muted" colspan="2">The Assigned Vessels Only role activates these static assignments. Explicit Fleet-Wide Access overrides the vessel restriction; company and application permissions remain mandatory.</div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

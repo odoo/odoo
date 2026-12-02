@@ -1,6 +1,6 @@
 # Data Dictionary
 
-The installed runtime registry is authoritative. This document distinguishes inspected records, first-slice extension contracts and later planned schemas.
+The installed runtime registry is authoritative. This document distinguishes inspected records, delivered extension contracts and later planned schemas.
 
 ## Standard sources
 
@@ -48,3 +48,29 @@ Contract version/responsibility, estimate/forecast/scenario, package/tally/stowa
 
 
 The dashboard adds `res.company.mg_certificate_alert_days` as a configurable calendar alert horizon, not a statutory rule. Standard `maintenance.equipment.mg_mms_crane_revision` is a protected shared-row binding revision for incoming crane references and reverse reassignment integrity; it is not a financial or running-hours balance.
+
+
+## SP02 approval and security fields
+
+| Model | Important fields | Integrity / meaning |
+|---|---|---|
+| `mg.approval.policy` | `governance_revision`, `current_version_id`, `version_ids`; effective dates; department/vessel/voyage/budget-reference/risk conditions; `approval_mode`; emergency/escalation/anti-split configuration | Company/model/amount baseline retained; each material edit records a new version. No seeded authority policy. |
+| `mg.approval.policy.version` | Policy/revision, normalized `snapshot`, `digest`, actor/company and optional vessel/voyage | Unique policy/revision; server append only; no ordinary write/delete. |
+| `mg.approval.request` | Source model/ID/vessel ID/revision, requester/beneficiary, policy/revision, material and policy snapshots/digests, route/mode/quorum, amount/effective exposure, deadline/escalation, emergency reason/status | Unique source model/ID/revision. Typed source workflow captures immutable content; status changes use private authorized helpers. `effective_amount` is restricted metadata. |
+| `mg.approval.decision` | Request/company, principal, actual actor, decision, delegation ID/snapshot | Unique request/principal and request/actor; immutable evidence, not a second vote counter users may edit. |
+| `mg.approval.delegation` | Principal/delegate/company, dates, optional model/policy and cap; requester/activator/revoker and timestamps; state | Independent activation, no overlap chains/cycles, immutable activated terms; source access remains required. |
+| `mg.approval.mixin` | Protected current request/snapshot/hash, approval/content revision, route/votes/deadline/validity, `approval_resume_state`, emergency reason | Public create/write/import/defaults cannot manufacture authority. Resume state supports explicit ongoing reapproval without resetting execution. |
+| `mg.voyage` via governance | `approval_department_id`, `approval_risk_level`, `approval_budget_reference`, `approval_voyage_id` | Additional material routing fields; budget reference is a key, not a budget balance. Exact itinerary/cargo child fields are included in the material payload. |
+| `res.company` | `mg_approval_exposure_revision`, `mg_delegation_revision` | Protected technical lock revisions for stale-snapshot retries; not financial values. |
+| `res.users` | `mg_allowed_vessel_ids` | Static assigned-vessel relation; explicit restriction group activates global rules, explicit fleet group overrides asset scope only. |
+| `mg.audit.event` via audit hooks | Retained source/actor/company/event/detail fields | Security details contain permission IDs/bits, old/new states and domain hashes; no login/password/API-key secret payload. |
+| `ir.attachment` / `ir.binary` extensions | Existing native binding/public/token/content fields and delivery helpers | Source authorization for maritime evidence, no rebinding/publication/token issuance, immutable certificate-bound bytes; original caller rechecked during native delivery. |
+
+Source references in requests use model/ID metadata to preserve shared-module
+dependency direction; private helpers resolve a live source and recheck its
+permissions before acting. A digest is consistency evidence, not a digital
+signature or protection from trusted database administrators.
+
+Policy currency is the company's standard currency. Other document currencies
+use Odoo's submission-date rate; no parallel FX table is stored. The relation
+and constraints in the actual addon source remain authoritative.

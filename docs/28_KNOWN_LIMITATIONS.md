@@ -12,7 +12,7 @@ need owner setup.
 
 ## Business capability
 
-This release deliberately implements MG-SP00/SP01. It preserves earlier models
+This cumulative release implements the MG-SP00/SP01 foundation and the current MG-SP02 governance/security slice. It preserves earlier models
 but does not claim parity with Veson, DNV or AMOS. Benchmark research supplies
 public functional patterns only; no proprietary code/design has been copied.
 
@@ -33,13 +33,32 @@ commitment control or treasury execution engine is delivered by this phase.
 
 ## Security and governance
 
-Company-isolated models, existing workflow protections and protected audit are
-reused and tested. Job-title groups alone do not confer an approved DoA.
-The full conditional approval, temporary delegation, splitting prevention,
-asset-specific access, medical privacy and penetration-testing matrix belongs
-to MG-SP02/SP19. Operators with company-wide functional permissions can see
-that company's permitted vessels; vessel-level restriction is not claimed.
-Odoo administrator/superuser powers remain administrative trust boundaries.
+Company and assigned-vessel isolation, immutable approval evidence, conditional
+routes, dated delegation, escalation and deterministic related-request
+aggregation are now implemented. Final executed verification is recorded in
+`26_IMPLEMENTATION_STATUS.md`. Job-title groups alone do not confer an approved
+DoA. Governance configuration, settings administration and superuser powers
+remain administrative trust boundaries.
+
+Sequential routing retains ascending principal user-ID order; arbitrary stage
+order is not implemented. Budget reference is a scope key, not a budget engine.
+Amounts are normalized to company currency; independent source-currency route
+bands are not implemented. Anti-splitting covers recorded pending/approved
+requests with the same company, model, beneficiary and configured lookback;
+it is not fuzzy collusion detection or a cross-system fraud service.
+
+Legacy approved records receive no invented historical approval. They fail
+closed when new authority checks consume them and require explicit reapproval;
+operational state is preserved by the ongoing-record reapproval action. Test
+upgrade/preservation evidence must be reviewed before an actual rollout.
+
+Vessel scope covers the implemented models/attachments and tested native
+consumers; future report/export/API consumers must apply the same authorization
+contract. Comprehensive medical privacy, native JSON-2 external client coverage,
+penetration testing and production security acceptance remain later assurance
+work. Audit immutability protects against ordinary users, not a PostgreSQL
+administrator or trusted malicious addon. No new provider/bank integration or
+payment execution is implied.
 
 ## User experience and data
 

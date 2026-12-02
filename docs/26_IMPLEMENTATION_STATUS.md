@@ -1,6 +1,6 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Delivery scope is **MG-SP00 / MG-SP01**.
+Controlling brief: 2026-12-02. Current delivery scope is **MG-SP02**, retaining the verified MG-SP00 / MG-SP01 baseline.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 
@@ -20,9 +20,30 @@ same module name. No status is Accepted without business-owner UAT.
 | SP01-COMPAT | Existing identifiers and historical addon compatibility | Verified | Two composition methods, 64-test mixed regression and committed-fixture preservation report |
 | SP01-UAT | Named company-owner acceptance in Enterprise staging | Blocked | Enterprise staging and owner UAT have not occurred |
 
+## MG-SP02 coordinated release gates
+
+The following source is implemented. Final release results must be filled from
+the coordinated current-source runs; earlier SP01 counts below remain historical
+foundation evidence and are not a substitute.
+
+| Gate | Scope | Status | Evidence / outstanding check |
+|---|---|---|---|
+| SP02-POLICY | Immutable request/decision/policy versions, contextual routing, route modes and live expiry | Implemented — Not Verified | Source tests linked in document27; final install/upgrade summary pending |
+| SP02-DELEGATION | Independently activated, scoped, dated, capped delegation; actor-seat conflicts; escalation/emergency | Implemented — Not Verified | Current Odoo methods present; final release evidence pending |
+| SP02-SCOPE | Global assigned-vessel/company rules, accumulated roles, revocation and private evidence | Implemented — Not Verified | ORM/HTTP source tests present; final release evidence pending |
+| SP02-AUDIT | Native successful permission mutations, original actor/ID metadata, no secrets | Implemented — Not Verified | Eight TransactionCase methods; final release evidence pending |
+| SP02-RACE | Independent physical connections for quorum and related exposure | In Progress | `scripts/sp02_concurrency.py`; record final actual outcome |
+| SP02-UPGRADE | Previous-source record/attachment preservation and explicit ongoing reapproval | In Progress | No fabricated approval backfill; state-preserving reapproval implementation requires final upgrade evidence |
+| SP02-ASSURANCE | All future report/export consumers, external JSON-2, medical privacy and penetration review | Not Implemented | Scope-specific later assurance; current native tests do not imply completion |
+| SP02-EE/UAT | Enterprise/Odoo.sh staging and owner acceptance | Blocked | Licensed source/project and owner UAT not available |
+
+See [implemented SP02 design](sp02_design.md), [security matrix](12_SECURITY_MATRIX.md)
+and [approval matrix](13_APPROVAL_MATRIX.md). Governance acceptance does not
+supply financial policy, budget balances, bank execution or statutory waivers.
+
 ## Beyond this delivery
 
-MG-SP02–MG-SP20 remain Not Implemented for their complete phase criteria.
+MG-SP03–MG-SP20 remain Not Implemented for their complete phase criteria.
 Existing code supplies reusable subsets (vessels, voyages, shipment references,
 approval and audit) and is documented as such. A rootmenu or pre-existing form
 does not make a later phase complete.
@@ -41,7 +62,7 @@ links, and `28_KNOWN_LIMITATIONS.md` for practical restrictions. Historical
 43-test logistics release evidence is not used as a claim of new Enterprise
 verification.
 
-## Final executed evidence
+## Retained SP00/SP01 executed evidence
 
 | Verification | Result | Artifact in workspace / source archive |
 |---|---|---|
@@ -58,7 +79,7 @@ The test counts are Odoo's actual test-result method totals, not per-module
 fixture/setup counters. Tests ran on Community 19 source at the inspected vendor
 baseline with Python 3.12 / PostgreSQL 16.16. Source-only package checksums identify
 the delivered custom files. These results do not verify Enterprise/Odoo.sh,
-certify general maritime compliance, or accept MG-SP02–20.
+certify general maritime compliance, or accept the current or later phases.
 
 The browser revealed a missing native `views` list in dynamic drilldown actions;
 this was fixed and added to backend assertions. An Arabic catalog was corrected
@@ -66,6 +87,6 @@ to include Odoo module-provenance comments; actual importer and browser checks
 then passed. Earlier failing development logs remain local and are not release
 evidence. UI screenshots use isolated test fixtures, not production vessel data.
 
-## Code review
+## Retained foundation code review
 
 Feature branch: `feature/mg-mms19-sp00-sp01`. [Draft pull request1](https://github.com/yalnajjar2/odoo1/pull/1) targets `19.0`; it does not merge or deploy production. [GitHub workflow](https://github.com/yalnajjar2/odoo1/actions/workflows/mg-mms.yml) records remote CI separately from the completed local results.

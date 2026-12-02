@@ -1,6 +1,6 @@
 # Entity Relationships
 
-## Physical relations in the retained and first slice
+## Physical relations in the retained and delivered slices
 
 A company owns locations, classifications, vessel records and voyages. Standard partners identify legal owners/operators/managers. A vessel type classifies vessels. A vessel has history snapshots, certificates, crew assignments, standard maintenance equipment, hold/hatch/crane masters and scheduled voyages. An employee participates through dated crew assignments. A voyage has itinerary legs, cargo allocations and daily reports. Its cargo allocations point to the shared shipment; shipments contain lines and documentary evidence. Vessel/voyage analytic-account links are optional, not financial journals.
 
@@ -60,3 +60,38 @@ The optional crane/equipment reference is checked in both directions. Reassignin
 equipment to a different vessel cannot leave a linked crane inconsistent.
 Shared-row binding revisions protect concurrent changes; technical master company
 is derived from the vessel and cannot be forged through context defaults.
+
+
+## SP02 authority and assignment topology
+
+```mermaid
+erDiagram
+    RES_COMPANY ||--o{ MG_APPROVAL_POLICY : isolates
+    MG_APPROVAL_POLICY ||--o{ MG_APPROVAL_POLICY_VERSION : versions
+    MG_APPROVAL_POLICY ||--o{ MG_APPROVAL_REQUEST : selects
+    MG_APPROVAL_REQUEST ||--o{ MG_APPROVAL_DECISION : records
+    RES_USERS ||--o{ MG_APPROVAL_REQUEST : submits
+    RES_PARTNER |o--o{ MG_APPROVAL_REQUEST : beneficiary
+    RES_USERS ||--o{ MG_APPROVAL_DECISION : actual_actor
+    RES_USERS ||--o{ MG_APPROVAL_DECISION : principal
+    RES_COMPANY ||--o{ MG_APPROVAL_DELEGATION : isolates
+    RES_USERS ||--o{ MG_APPROVAL_DELEGATION : principal
+    RES_USERS ||--o{ MG_APPROVAL_DELEGATION : delegate
+    MG_APPROVAL_POLICY |o--o{ MG_APPROVAL_DELEGATION : optional_scope
+    RES_USERS }o--o{ MG_VESSEL : static_access_assignment
+    RES_COMPANY ||--o{ MG_AUDIT_EVENT : isolates
+    RES_USERS ||--o{ MG_AUDIT_EVENT : initiating_actor
+```
+
+A voyage links its current request through `approval_request_id`; a request
+retains the source model/ID and revision without forcing the shared approval
+module to depend on every domain model. It retains its captured vessel ID for
+global scope rules. Requests/versions and decisions keep historical snapshots,
+not related fields that follow later policy changes. Unique source revision and
+actor/principal constraints protect evidence identity.
+
+Delegation has an optional policy/model scope, not ownership of the source
+record. Each decision retains the grant reference and dated identity snapshot;
+revoking a grant does not rewrite an already recorded decision. Static vessel
+assignments govern access separately from operational crew or voyage assignments.
+No financial balance or general-ledger relation is replaced by these models.
