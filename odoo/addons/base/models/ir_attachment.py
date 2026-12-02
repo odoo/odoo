@@ -384,11 +384,28 @@ class IrAttachment(models.Model):
                     continue
                 # 5. Remove moved files
                 try:
-                    os.unlink(del_full_path)
+                    try:
+                        os.unlink(del_full_path)
+                    except PermissionError:
+                        if os.name != 'nt':
+                            raise
+                        info = os.lstat(del_full_path)
+                        if (not stat.S_ISREG(info.st_mode)
+                                or info.st_nlink != 1
+                                or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                                or not info.st_file_attributes & stat.FILE_ATTRIBUTE_READONLY):
+                            raise
+                        os.chmod(del_full_path, stat.S_IWRITE)
+                        try:
+                            os.unlink(del_full_path)
+                        except OSError:
+                            os.chmod(del_full_path, info.st_mode)
+                            raise
                 except FileNotFoundError:
                     pass
                 except OSError:
                     _logger.info("_file_gc could not unlink %s", full_path, exc_info=True)
+                    continue  # Keep the recovery marker for a later GC.
                 else:
                     removed += 1
                     _logger.debug("_file_gc unlinked %s", full_path)
