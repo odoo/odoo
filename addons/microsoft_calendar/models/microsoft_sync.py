@@ -451,11 +451,16 @@ class MicrosoftSync(models.AbstractModel):
             if token:
                 self._ensure_attendees_have_email()
                 event_id, uid = microsoft_service.insert(values, token=token, timeout=timeout)
-                self.with_context(dont_notify=True).write({
+                ids_values = {
                     'microsoft_id': event_id,
                     'ms_universal_event_id': uid,
                     'need_sync_m': False,
-                })
+                }
+                # The sender organizes the inserted event in Outlook: an event without organizer
+                # would otherwise look organized by someone outside Odoo, see _is_microsoft_synced_without_organizer.
+                if self._name == 'calendar.event' and not self.user_id:
+                    ids_values['user_id'] = sender_user.id
+                self.with_context(dont_notify=True).write(ids_values)
 
     def _microsoft_attendee_answer(self, answer, params, timeout=TIMEOUT):
         if not answer:

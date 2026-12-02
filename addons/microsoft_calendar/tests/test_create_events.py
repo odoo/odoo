@@ -35,6 +35,27 @@ class TestCreateEvents(TestCommon):
         mock_insert.assert_not_called()
         self.assertEqual(record.need_sync_m, False)
 
+    @patch.object(MicrosoftCalendarService, 'patch')
+    @patch.object(MicrosoftCalendarService, 'insert', return_value=('B_1', 'UID_B1'))
+    def test_create_event_without_organizer_belongs_to_sender(self, mock_insert, mock_patch):
+        """
+        An event without organizer is created in Outlook by the user who syncs it, who organizes it there:
+        it becomes their event in Odoo too, and they keep editing it.
+        """
+        record = self.env['calendar.event'].with_user(self.attendee_user).create(dict(
+            self.simple_event_values,
+            user_id=False,
+            partner_ids=[Command.link(self.attendee_user.partner_id.id)],
+        ))
+        self.call_post_commit_hooks()
+        record.invalidate_recordset()
+        mock_insert.assert_called_once()
+        self.assertEqual((record.user_id, record.microsoft_id), (self.attendee_user, 'B_1'))
+
+        record.with_user(self.attendee_user).write({'location': 'Room 1'})
+        self.call_post_commit_hooks()
+        mock_patch.assert_called_once()
+
     def test_create_simple_event_without_email(self):
         """
         Outlook does not accept attendees without email.
