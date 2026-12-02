@@ -638,3 +638,26 @@ class TestAccountTax(AccountTestInvoicingCommon, MailCase):
         self.assertEqual(tax.type_tax_use, 'purchase')
         self.product.supplier_taxes_id = tax
         self.assertEqual(self.product.supplier_taxes_id, tax)
+
+    def test_taxes_legal_notes_follow_environment_language(self):
+        """The legal notes of a move must be recomputed when the environment
+        language changes, not reused from the language in which the tax was
+        written."""
+        self.env['res.lang']._activate_lang('it_IT')
+        tax = self.company_data['default_tax_sale']
+        tax.write({'invoice_legal_notes': '<p>EN note</p>'})
+        move = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'date': '2023-01-01',
+            'invoice_line_ids': [
+                Command.create({
+                    'name': 'invoice_line',
+                    'quantity': 1.0,
+                    'price_unit': 100.0,
+                    'tax_ids': [Command.set(tax.ids)],
+                }),
+            ],
+        })
+        self.assertIn('EN note', move.with_context(lang='en_US').taxes_legal_notes)
+        tax.with_context(lang='it_IT').write({'invoice_legal_notes': '<p>IT note</p>'})
+        self.assertIn('IT note', move.with_context(lang='it_IT').taxes_legal_notes)
