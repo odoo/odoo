@@ -185,8 +185,13 @@ export class Logger {
  */
 export class BoundedSet extends Set {
     constructor(maxSize, iterable = null) {
-        super(iterable);
+        super();
         this.maxSize = maxSize;
+        if (iterable != null) {
+            for (const item of iterable) {
+                this.add(item);
+            }
+        }
     }
 
     add(item) {
