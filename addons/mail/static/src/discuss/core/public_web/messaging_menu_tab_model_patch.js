@@ -44,6 +44,8 @@ const messagingMenuTabPatch = {
         this.getChannelSection = undefined;
         /** @type {string[]} */
         this.foldedChannelSectionIds = this.localStorage([]);
+        /** Last thread opened in Discuss from this tab, re-opened when the tab is selected again. */
+        this.lastDiscussThread = fields.One("mail.thread");
     },
 
     /**
