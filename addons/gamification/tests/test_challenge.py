@@ -279,6 +279,31 @@ class test_challenge(TestGamificationCommon):
                 "Challenge last report date is not as expected"
             )
 
+    def test_manual_goal_remind_update(self):
+        manual_goal = self.env['gamification.goal.definition'].create({
+            'name': 'Manual Goal',
+            'computation_mode': 'manually',
+        })
+        challenge = self.env['gamification.challenge'].create({
+            'name': 'Manual Challenge',
+            'user_domain': False,
+            'user_ids': [(6, 0, self.user_demo.ids)],
+            'remind_update_delay': 1,
+            'line_ids': [(0, 0, {'definition_id': manual_goal.id, 'target_goal': 10})],
+        })
+        challenge.action_start()
+        goal = self.env['gamification.goal'].search([('challenge_id', '=', challenge.id)])
+        self.assertEqual(goal.user_id, self.user_demo)
+        goal.current = 3  # updated once, then forgotten
+
+        with freeze_time(datetime.date.today() + timedelta(days=2)):
+            goal.update_goal()
+        self.assertTrue(goal.to_update)
+        self.assertTrue(self.env['mail.message'].search([
+            ('partner_ids', 'in', self.user_demo.partner_id.ids),
+            ('body', 'ilike', 'You have not updated your progress'),
+        ]))
+
 
 class test_badge_wizard(TestGamificationCommon, MailCase):
 
