@@ -304,9 +304,9 @@ def _init_model_class_attributes(model_cls: type[BaseModel]):
 
     # avoid assigning an empty dict to save memory
     if inherits:
-        model_cls._inherits = inherits
+        model_cls._inherits = frozendict(inherits)
     if depends:
-        model_cls._depends = depends
+        model_cls._depends = frozendict({mname: tuple(fnames) for mname, fnames in depends.items()})
 
     # update _inherits_children of parent models
     registry = model_cls.pool

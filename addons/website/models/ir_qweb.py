@@ -5,6 +5,7 @@ from collections import OrderedDict
 
 from odoo import models
 from odoo.http import request
+from odoo.tools import frozendict
 from odoo.addons.website.tools import add_form_signature
 from odoo.exceptions import AccessError
 
@@ -17,13 +18,13 @@ class IrQweb(models.AbstractModel):
 
     _inherit = 'ir.qweb'
 
-    URL_ATTRS = {
+    URL_ATTRS = frozendict({
         'form': 'action',
         'a': 'href',
         'link': 'href',
         'script': 'src',
         'img': 'src',
-    }
+    })
 
     def _compile_root(self, element, compile_context):
         # Removes the attributes used by the "/website/snippet/filter_templates"
