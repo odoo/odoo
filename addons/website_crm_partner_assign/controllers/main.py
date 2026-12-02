@@ -226,6 +226,16 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
             values.update({'current_country': request.env['res.country'].browse(int(country_id)).exists()})
         return values
 
+    def _get_partner_search_options(self, grade=None, country=None, industry=None, **post):
+        options = super()._get_partner_search_options(grade=grade, **post)
+        options.update({
+            'country': str(country.id) if country else None,
+            # Without a country, do not let the search fall back on the geoip one.
+            'country_all': not country,
+            'industry': str(industry.id) if industry else None,
+        })
+        return options
+
     def _get_partners_values(self, country=None, grade=None, page=0, references_per_page=20, **post):
         country_all = post.pop('country_all', False)
         partner_obj = request.env['res.partner']
@@ -235,31 +245,36 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
         industry_param = request.env['ir.http']._unslug(post.pop('industry', ''))[1]
         current_industry = industry_param in industries.ids and industries.browse(int(industry_param))
 
-        search = post.get('search', '')
-
-        base_partner_domain = self._get_base_partner_domain(search, searched_fields=('name', 'website_description', 'street', 'street2', 'city', 'zip', 'state_id', 'country_id'))
+        search = self._get_partner_search_term(post)
 
         if not country and not country_all:
             if request.geoip.country_code:
                 country = country_obj.search([('code', '=', request.geoip.country_code)], limit=1)
+
+        def get_country_groups(search_term):
+            country_domain = self._get_partners_domain(search_term, self._get_partner_search_options(
+                grade=grade, industry=current_industry, **post))
+            return partner_obj.sudo()._read_group(
+                country_domain & Domain('country_id', '!=', False),
+                ["country_id"], ["__count"], order="country_id")
+
         # Group by country
-        country_domain = list(base_partner_domain)
-        if grade:
-            country_domain += [('grade_id', '=', grade.id)]
-        country_groups = partner_obj.sudo()._read_group(
-            country_domain + [('country_id', '!=', False)],
-            ["country_id"], ["__count"], order="country_id")
+        country_groups = get_country_groups(search)
 
         # Fallback on all countries if no partners found for the country and
         # there are matching partners for other countries.
-        fallback_all_countries = country and country.id not in (c.id for c, __ in country_groups)
+        fallback_all_countries = bool(country and country.id not in (c.id for c, __ in country_groups))
         if fallback_all_countries:
             country = None
 
-        grade_domain = list(base_partner_domain)
-        if country:
-            grade_domain += [('country_id', '=', country.id)]
-        grades = self._get_grades(grade, grade_domain)
+        options = self._get_partner_search_options(
+            grade=grade, country=country, industry=current_industry, **post)
+        partners, partner_count, fuzzy_search = self._search_partners(search, options)
+        if fuzzy_search:
+            country_groups = get_country_groups(fuzzy_search)
+
+        grades = self._get_grades(grade, self._get_partners_domain(
+            fuzzy_search or search, dict(options, grade=None)))
 
         countries = [{
             'country_id_count': sum(count for __, count in country_groups),
@@ -272,14 +287,6 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
                 'country_id': (g_country.id, g_country.display_name),
                 'active': country and g_country.id == country.id,
             })
-
-        # current search, modify the base_partner_domain
-        if self.env.website.is_view_active("website_partnership.categories_setting") and grade:
-            base_partner_domain = Domain.AND([base_partner_domain, Domain('grade_id', '=', grade.id)])
-        if self.env.website.is_view_active("website_crm_partner_assign.countries_setting") and country:
-            base_partner_domain = Domain.AND([base_partner_domain, Domain('country_id', '=', country.id)])
-        if self.env.website.is_view_active("website_crm_partner_assign.industries_setting") and current_industry:
-            base_partner_domain = Domain.AND([base_partner_domain, Domain('implemented_partner_ids.industry_id', 'in', current_industry.id)])
 
         # format pager
         slug = request.env['ir.http']._slug
@@ -297,13 +304,12 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
         if current_industry:
             url_args['industry'] = slug(current_industry)
 
-        partner_count = partner_obj.sudo().search_count(base_partner_domain)
         pager = self.env.website.pager(
             url=url, total=partner_count, page=page, step=references_per_page, scope=7,
             url_args=url_args)
 
         google_maps_api_key = self.env.website.google_maps_api_key
-        partners = self._get_partners(base_partner_domain, pager, references_per_page=references_per_page, search_order="grade_sequence ASC, implemented_partner_count DESC, complete_name ASC, id ASC")
+        partners = partners[pager['offset']:pager['offset'] + references_per_page]
 
         keep = QueryURL('/partners', ['grade', 'country'],
             grade=grade,
@@ -324,6 +330,8 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
             'searches': post,
             'search_path': "%s" % werkzeug.urls.url_encode(post),
             'search': search,
+            'search_count': partner_count,
+            'fuzzy_search': fuzzy_search,
             'google_maps_api_key': google_maps_api_key,
             'fallback_all_countries': fallback_all_countries,
             'keep_partners_url': keep,

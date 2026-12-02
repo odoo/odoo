@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.fields import Domain
+from odoo.http import request
 
 
 class ResPartner(models.Model):
@@ -82,3 +84,59 @@ class ResPartner(models.Model):
                     seen_partners.add(partner)
                 assign_partner = assign_partner.parent_id
                 partner = partner.parent_id
+
+    @api.model
+    def _search_get_partners_domain(self, website, options):
+        domain = super()._search_get_partners_domain(website, options)
+        if website.is_view_active('website_crm_partner_assign.countries_setting'):
+            country_id = self._search_get_option_id(options, 'country')
+            if not country_id and not options.get('country_all') and request and request.geoip.country_code:
+                country_id = self.env['res.country'].search(
+                    [('code', '=', request.geoip.country_code)], limit=1).id
+            if country_id:
+                domain &= Domain('country_id', '=', country_id)
+        if website.is_view_active('website_crm_partner_assign.industries_setting'):
+            industry = self.env['res.partner.industry'].sudo().browse(
+                self._search_get_option_id(options, 'industry')).exists()
+            if industry:
+                domain &= Domain('implemented_partner_ids.industry_id', 'in', industry.id)
+        return domain
+
+    @api.model
+    def _search_get_detail(self, website, order, options):
+        detail = super()._search_get_detail(website, order, options)
+        if options.get('searchType') != 'partners':
+            return detail
+
+        def search_in_state_country(env, search_term):
+            # Match the state and country names, which are part of the shown location.
+            return Domain('id', 'in', env['res.partner'].sudo()._search(
+                Domain('state_id.name', 'ilike', search_term)
+                | Domain('country_id.name', 'ilike', search_term),
+            ))
+
+        detail['search_fields'] = [*detail['search_fields'], 'street', 'street2', 'city', 'zip']
+        detail['search_extra'] = search_in_state_country
+        mapping = {}
+        for key, field_meta in detail['mapping'].items():
+            mapping[key] = field_meta
+            if key == 'name':
+                mapping['location'] = {
+                    'name': 'location', 'type': 'text', 'match': True,
+                }
+        detail['mapping'] = mapping
+        detail['order'] = 'grade_sequence ASC, implemented_partner_count DESC, complete_name ASC, id ASC'
+        return detail
+
+    def _search_render_results(self, fetch_fields, mapping, icon, limit):
+        results_data = super()._search_render_results(fetch_fields, mapping, icon, limit)
+        if self.env.context.get('website_partner_search_type') == 'partners':
+            for partner, data in zip(self, results_data):
+                data['location'] = ", ".join(filter(None, [
+                    partner.street,
+                    partner.street2,
+                    " ".join(filter(None, [partner.zip, partner.city])),
+                    partner.state_id.name,
+                    partner.country_id.name,
+                ]))
+        return results_data
