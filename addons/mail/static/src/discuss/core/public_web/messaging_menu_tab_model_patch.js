@@ -27,6 +27,8 @@ const messagingMenuTabPatch = {
          * @type {(c1: import("models").DiscussChannel, c2: import("models").DiscussChannel) => number}
          */
         this.compareChannels = undefined;
+        /** Last thread opened in Discuss from this tab, re-opened when the tab is selected again. */
+        this.lastDiscussThread = fields.One("mail.thread");
     },
 
     /**

@@ -6,6 +6,14 @@ const messagingMenuUIStateModelPatch = {
     selectTab(tab) {
         super.selectTab(tab);
         if (this.id === "discuss.sidebar") {
+            const lastThread = tab.lastDiscussThread;
+            if (
+                !this.store.env.services.ui.isSmall &&
+                lastThread?.channel?.primaryMessagingMenuTab?.eq(tab)
+            ) {
+                lastThread.setAsDiscussThread();
+                return;
+            }
             this.store.discuss.thread = null;
             this.store.discuss.setActiveURL(`discuss.tab_${tab.id}`);
         }
