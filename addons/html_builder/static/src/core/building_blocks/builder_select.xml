@@ -18,8 +18,16 @@
                     <t t-slot="fixedButton"/>
                 </button>
                 <t t-set-slot="content">
+<<<<<<< 5121613b20bcc64f222b673d9bfaeda48c7528a3
                     <div t-att-class="this.props.dropdownContainerClass" data-prevent-closing-overlay="true">
                         <t t-slot="default" />
+||||||| d2b667470886d1e1d3e33d8a7e146951feda49e2
+                    <div t-att-class="props.dropdownContainerClass" data-prevent-closing-overlay="true">
+                        <t t-slot="default" />
+=======
+                    <div t-att-class="props.dropdownContainerClass" data-prevent-closing-overlay="true">
+                        <t t-slot="default" close="() => this.dropdown.close()"/>
+>>>>>>> 5c6cada0f9d62e9e35e95ae0284078ece5efbf6f
                     </div>
                 </t>
             </Dropdown>
