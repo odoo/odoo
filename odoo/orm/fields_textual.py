@@ -147,6 +147,10 @@ class BaseString(Field[str | typing.Literal[False]]):
             if lang != base_lang:
                 base_value = record.with_context(edit_translations=None, check_translations=True, lang=base_lang)[self.name]
                 base_terms = self.get_trans_terms(base_value)
+                if self.store:
+                    translations = self._get_stored_translations(record) or {}
+                    if lang not in translations and f'_{lang}' not in translations:
+                        value = base_value
                 translated_terms = self.get_trans_terms(value) if value != base_value else base_terms
                 if len(base_terms) != len(translated_terms):
                     # term number mismatch, ignore all translations
