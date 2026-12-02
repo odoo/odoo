@@ -387,21 +387,13 @@ export class WebsiteSale extends Interaction {
         const filters = form.querySelectorAll('input:checked, select');
         const attributeValues = new Map();
         const tags = new Set();
-        for (const filter of filters) {
-            if (filter.value) {
-                if (filter.name === 'attribute_value') {
-                    // Group attribute value ids by attribute id.
-                    const [attributeId, attributeValueId] = filter.value.split('-');
-                    const valueIds = attributeValues.get(attributeId) ?? new Set();
-                    valueIds.add(attributeValueId);
-                    attributeValues.set(attributeId, valueIds);
-                } else if (filter.name === 'tags') {
-                    tags.add(filter.value);
-                }
-            }
-        }
         const url = new URL(form.action);
         const searchParams = url.searchParams;
+        for (const filter of filters) {
+            if (filter.value) {
+                this._applyFilter(filter, searchParams, attributeValues, tags);
+            }
+        }
         // Aggregate all attribute values belonging to the same attribute into a single
         // `attribute_values` search param.
         for (const entry of attributeValues.entries()) {
@@ -412,6 +404,33 @@ export class WebsiteSale extends Interaction {
             searchParams.set('tags', [...tags].join(','));
         }
         redirect(`${url.pathname}?${searchParams.toString()}`);
+    }
+
+    /**
+     * Apply the value of a single checked filter to the shop search.
+     *
+     * Override this method to support additional filters.
+     *
+     * @param {HTMLInputElement|HTMLSelectElement} filter - The filter input, with a value.
+     * @param {URLSearchParams} searchParams - The search params of the redirection URL.
+     * @param {Map<string, Set<string>>} attributeValues - The selected attribute value ids, grouped by attribute id.
+     * @param {Set<string>} tags - The selected tag ids.
+     * @return {void}
+     */
+     _applyFilter(filter, searchParams, attributeValues, tags) {
+        switch (filter.name) {
+            case 'attribute_value': {
+                // Group attribute value ids by attribute id.
+                const [attributeId, attributeValueId] = filter.value.split('-');
+                const valueIds = attributeValues.get(attributeId) ?? new Set();
+                valueIds.add(attributeValueId);
+                attributeValues.set(attributeId, valueIds);
+                break;
+            }
+            case 'tags':
+                tags.add(filter.value);
+                break;
+        }
     }
 
     /**
