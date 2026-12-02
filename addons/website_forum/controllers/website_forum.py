@@ -286,8 +286,7 @@ class WebsiteForum(WebsiteProfile):
                 type='http', auth="public", website=True, sitemap=False)
     def old_question(self, forum, question, **post):
         # Compatibility pre-v14
-        slug = request.env['ir.http']._slug
-        return request.redirect("/forum/%s/%s" % (slug(forum), slug(question)), code=301)
+        return request.redirect(request.env['ir.http']._url_for(question.website_url), code=301)
 
     def sitemap_forum_post(env, rule, qs):
         ForumPost = env['forum.post']

@@ -174,9 +174,11 @@ class Post(models.Model):
     @api.depends('name')
     def _compute_website_url(self):
         self.website_url = False
-        for post in self.filtered(lambda post: post.id):
-            anchor = f'#answer_{post.id}' if post.parent_id else ''
-            post.website_url = f'/forum/{self.env["ir.http"]._slug(post.forum_id)}/{self.env["ir.http"]._slug(post)}{anchor}'
+        slug = self.env['ir.http']._slug
+        for post in self.filtered('id'):
+            question = post.parent_id or post
+            anchor = f'#answer-{post.id}' if post.parent_id else ''
+            post.website_url = f'/forum/{slug(post.forum_id)}/{slug(question)}{anchor}'
 
     @api.depends('vote_count', 'forum_id.relevancy_post_vote', 'forum_id.relevancy_time_decay')
     def _compute_relevancy(self):
