@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import date, datetime
+from unittest.mock import patch
 from dateutil.relativedelta import relativedelta
 from psycopg2.errors import UniqueViolation
 from freezegun import freeze_time
@@ -8,6 +9,7 @@ from odoo import fields, Command
 from odoo.addons.phone_validation.tools import phone_validation
 from odoo.fields import Domain
 from odoo.tests import Form, users, new_test_user, HttpCase, tagged, TransactionCase
+from odoo.addons.hr.models.hr_version import HrVersion
 from odoo.addons.hr.tests.common import TestHrCommon
 from odoo.tools import mute_logger
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -186,6 +188,27 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual(employee.name, 'Raoul Grosbedon')
         self.assertEqual(employee.work_email, self.res_users_hr_manager.email)
         self.assertEqual(employee.tz, _tz)
+
+    def test_employee_create_keeps_given_version_values(self):
+        """ The version values given at the creation of an employee must never be
+        recomputed while the version is linked to the employee: a constraint must always
+        see them, whatever the order in which `hr.version.write` reads the tracked fields.
+        E.g. the work address, recomputed from the work location, itself recomputed from
+        the company of the employee. """
+        address = self.env['res.partner'].create({'name': 'Remote Office'})
+        existing_versions = self.env['hr.version'].with_context(active_test=False).search([])
+        seen_address_ids = set()
+        validate_fields = HrVersion._validate_fields
+
+        def _validate_fields(versions, *args, **kwargs):
+            seen_address_ids.update((versions - existing_versions).address_id.ids)
+            return validate_fields(versions, *args, **kwargs)
+
+        with patch.object(HrVersion, '_validate_fields', _validate_fields):
+            employee = self.env['hr.employee'].create({'name': 'Raoul Grosbedon', 'address_id': address.id})
+
+        self.assertEqual(employee.address_id, address)
+        self.assertEqual(seen_address_ids, {address.id}, "A constraint saw the given work address reset to the computed one")
 
     def test_employee_has_avatar_even_if_it_has_no_image(self):
         self.assertTrue(self.employee_without_image.avatar_128)
