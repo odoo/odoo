@@ -175,8 +175,7 @@ export class Message extends Record {
     pinned_at = fields.Datetime();
     /** @type {string} */
     subject;
-    /** @type {TranslatedString|undefined} */
-    translationValue;
+    translationValue = fields.Html();
     /** @type {string|undefined} */
     translationSource;
     /** @type {string|undefined} */

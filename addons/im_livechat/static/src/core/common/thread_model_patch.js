@@ -13,4 +13,15 @@ patch(Thread.prototype, {
         }
         return super.getPersonaName(persona);
     },
+    async fetchMessages() {
+        const messages = await super.fetchMessages(...arguments);
+        if (this.shouldTranslateNewMessages) {
+            for (const message of messages) {
+                if (message.translationValue && !message.isSelfAuthored) {
+                    message.showTranslation = true;
+                }
+            }
+        }
+        return messages;
+    },
 });
