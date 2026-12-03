@@ -544,6 +544,9 @@ class DiscussChannelMember(models.Model):
         check_rtc_session_ids = (check_rtc_session_ids or []) + user_sessions.ids
         self.channel_id._rtc_cancel_invitations(member_ids=self.ids)
         user_sessions.unlink()
+        # unlink ends the call only when no session remains, so inactive sessions
+        # must go before the new session exists.
+        self.channel_id.rtc_session_ids._delete_inactive_rtc_sessions()
         rtc_session = self.env['discuss.channel.rtc.session'].create({'channel_member_id': self.id, 'is_camera_on': camera})
         rtc_updates = self._rtc_sync_sessions(check_rtc_session_ids=check_rtc_session_ids)
         ice_servers = self.env["mail.ice.server"]._get_ice_servers()
@@ -584,14 +587,12 @@ class DiscussChannelMember(models.Model):
 
     def _join_sfu(self, ice_servers=None, force=False):
         session_count = len(self.channel_id.rtc_session_ids)
-        if not session_count or (session_count < 2 and not force):
-            return
         if session_count < SFU_MODE_THRESHOLD and not force:
             if self.channel_id.sfu_channel_uuid:
                 self.channel_id.sfu_channel_uuid = None
                 self.channel_id.sfu_server_url = None
             return
-        if self.channel_id.sfu_channel_uuid and self.channel_id.sfu_server_url:
+        if not session_count or (self.channel_id.sfu_channel_uuid and self.channel_id.sfu_server_url):
             return
         sfu_server_url = discuss.get_sfu_url(self.env)
         if not sfu_server_url:

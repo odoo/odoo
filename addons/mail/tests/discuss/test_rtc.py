@@ -516,6 +516,12 @@ class TestChannelRTC(MailCommon, HttpCase):
         params.set_bool("mail.use_call_server", True)
         params.set_bool("mail.use_sfu_server", True)
         params.set_str("mail.sfu_server_url", "https://sfu.example.com")
+        member.channel_id.write(
+            {
+                "sfu_channel_uuid": "stale-channel",
+                "sfu_server_url": "https://sfu.example.com",
+            },
+        )
         with patch.object(
             self.env.registry["discuss.channel"],
             "_has_transcription_feature",
@@ -530,6 +536,8 @@ class TestChannelRTC(MailCommon, HttpCase):
                 }
                 member._join_sfu()
                 get_channel.assert_not_called()
+                self.assertFalse(member.channel_id.sfu_channel_uuid)
+                self.assertFalse(member.channel_id.sfu_server_url)
                 member._join_sfu(force=True)
         get_channel.assert_called_once()
         self.assertIsNone(get_channel.call_args.kwargs["params"]["recordingAddress"])
@@ -1547,6 +1555,13 @@ class TestChannelRTC(MailCommon, HttpCase):
         )
         self.assertEqual(unused_ids, outdated_rtc_sessions.ids)
         self.assertFalse(outdated_rtc_sessions.exists())
+        # joining a call whose sessions are all inactive ends it and starts a new one
+        current_rtc_sessions._write({"write_date": fields.Datetime.now() - relativedelta(days=2)})
+        current_rtc_sessions.invalidate_recordset(["write_date"])
+        self.member_of_test_user_in_group_a.sudo()._rtc_join_call()
+        call_history = self.channel_group_a.sudo().call_history_ids
+        self.assertEqual(len(call_history), 2)
+        self.assertEqual(len(call_history.filtered("end_dt")), 1)
 
     @freeze_time("2023-03-15 12:34:56")
     def test_70_call_invitation_ui(self):
