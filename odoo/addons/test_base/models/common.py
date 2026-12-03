@@ -38,6 +38,10 @@ class TestOrmMixed(models.Model):
     # Selection Fields
     selection = fields.Selection(selection=[('option_1', 'Option 1')])
     selection_str = fields.Selection(selection='_get_selection')
+    selection_ordered_by_key = fields.Selection(
+        selection=[('a', 'A'), ('z', 'Z'), ('b', 'B')],
+        order_by_key=True,
+    )
 
     # Temporal Fields
     date = fields.Date()
