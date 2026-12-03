@@ -59,6 +59,9 @@ class TestWebPushNotification(SMSCommon):
 
         cls.env['mail.partner.device'].get_web_push_vapid_public_key()
 
+        cls.registry.enter_test_mode(cls.cr)
+        cls.addClassCleanup(cls.registry.leave_test_mode)
+
         cls.vapid_public_key = cls.env['mail.partner.device'].get_web_push_vapid_public_key()
 
         cls.env['mail.partner.device'].sudo().create([{
@@ -98,6 +101,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_not_called()
 
@@ -109,6 +113,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -144,6 +149,7 @@ class TestWebPushNotification(SMSCommon):
             'container_id': container.id,
         })
         self.flush_tracking()
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_not_called()
 
@@ -158,6 +164,7 @@ class TestWebPushNotification(SMSCommon):
             'container_id': container2.id,
         })
         self.flush_tracking()
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -170,6 +177,7 @@ class TestWebPushNotification(SMSCommon):
         self.direct_message_channel.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         self.assertEqual(push_to_end_point.call_args.kwargs['device']['endpoint'], 'https://test.odoo.com/webpush/user2')
@@ -182,6 +190,7 @@ class TestWebPushNotification(SMSCommon):
         self.group_chat_channel.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -197,6 +206,7 @@ class TestWebPushNotification(SMSCommon):
         self.group_chat_channel.with_user(self.env.ref('base.public_user')).with_context(guest=self.guest).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         self.assertEqual(push_to_end_point.call_count, 2)  # the 2 partners
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -216,6 +226,7 @@ class TestWebPushNotification(SMSCommon):
         self.direct_message_channel.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment')
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_not_called()
 
@@ -226,6 +237,7 @@ class TestWebPushNotification(SMSCommon):
         self.record_simple.with_user(self.user_email).message_post(
             body='Test', message_type='comment', subtype_xmlid='mail.mt_comment'
         )
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
 
@@ -236,6 +248,7 @@ class TestWebPushNotification(SMSCommon):
         self.group_channel.with_user(self.user_email).message_post(
             body='Test', partner_ids=self.user_inbox.partner_id.ids,
             message_type='comment', subtype_xmlid='mail.mt_comment')
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
 
@@ -248,8 +261,31 @@ class TestWebPushNotification(SMSCommon):
                  self.user_inbox.partner_id.id,
             message_type='comment', subtype_xmlid='mail.mt_comment'
         )
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
+
+    @patch.object(odoo.addons.mail.models.mail_thread, "push_to_end_point")
+    def test_notify_by_push_after_commit(self, push_to_end_point):
+        bus_pending_at_push = []
+        push_to_end_point.side_effect = lambda **kwargs: bus_pending_at_push.append(
+            "bus.bus.channels" in self.env.cr.postcommit.data,
+        )
+        chat = (
+            self.env["discuss.channel"]
+            .with_user(self.user_email)
+            .channel_get(partners_to=self.user_inbox.partner_id.ids)
+        )
+        self.env.cr.postcommit.run()
+        chat.with_user(self.user_email).message_post(
+            body="Test Push",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
+        push_to_end_point.assert_not_called()
+        self.assertIn("bus.bus.channels", self.env.cr.postcommit.data)
+        self.env.cr.postcommit.run()
+        self.assertEqual(bus_pending_at_push, [False], "bus notify should run before the push")
 
     @patch.object(odoo.addons.mail.models.mail_thread, 'push_to_end_point')
     def test_push_notifications_mail_replay(self, push_to_end_point):
@@ -275,6 +311,7 @@ class TestWebPushNotification(SMSCommon):
             subject='Test Subject Reply By mail',
             extra='In-Reply-To:\r\n\t%s\n' % fake_email.message_id,
         )
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         push_to_end_point.assert_called_once()
         payload_value = json.loads(push_to_end_point.call_args.kwargs['payload'])
@@ -325,6 +362,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         post.assert_called_once()
         self.assertEqual(post.call_args.args[0], 'https://test.odoo.com/webpush/user2')
@@ -340,13 +378,15 @@ class TestWebPushNotification(SMSCommon):
     @patch.object(odoo.addons.mail.models.mail_thread.Session, 'post',
                   return_value=SimpleNamespace(**{'status_code': 404, 'text': 'Device Unreachable'}))
     def test_push_notifications_device_unreachable(self, post):
-        with mute_logger('odoo.addons.mail.web_push'):
-            self.record_simple.with_user(self.user_email).message_notify(
-                partner_ids=self.user_inbox.partner_id.ids,
-                body='Test message send via Web Push',
-                subject='Test Activity',
-                record_name=self.record_simple._name,
-            )
+        with mute_logger("odoo.addons.mail.web_push"):
+            for _ in range(2):
+                self.record_simple.with_user(self.user_email).message_notify(
+                    partner_ids=self.user_inbox.partner_id.ids,
+                    body="Test message send via Web Push",
+                    subject="Test Activity",
+                    record_name=self.record_simple._name,
+                )
+            self.env.cr.postcommit.run()
 
         self._assert_notification_count_for_cron(0)
         post.assert_called_once()
@@ -377,6 +417,7 @@ class TestWebPushNotification(SMSCommon):
             record_name=self.record_simple._name,
         )
 
+        self.env.cr.postcommit.run()
         self._assert_notification_count_for_cron(0)
         post.assert_called_once()
         # Test that the device with the invalid TLD is deleted from the DB
@@ -460,6 +501,7 @@ class TestWebPushNotification(SMSCommon):
             subject='Test Payload',
             record_name=self.record_simple._name,
         )
+        self.env.cr.postcommit.run()
         base_payload_size = len(thread_push_mock.call_args.kwargs['payload'].encode())
         effective_payload_size_limit = self.env['mail.thread']._truncate_payload_get_max_payload_length()
         # this is just a sanity check that the value makes sense, feel free to update as needed
@@ -492,6 +534,7 @@ class TestWebPushNotification(SMSCommon):
                     subject='Test Payload',
                     record_name=self.record_simple._name,
                 )
+                self.env.cr.postcommit.run()
 
                 encrypted_payload = session_post_mock.call_args.kwargs['data']
                 payload_before_encryption = thread_push_mock.call_args.kwargs['payload']
@@ -532,6 +575,7 @@ class TestWebPushNotification(SMSCommon):
             subject='Test Payload',
             record_name=self.record_simple._name,
         )
+        self.env.cr.postcommit.run()
         base_payload = thread_push_mock.call_args.kwargs['payload'].encode()
         base_payload_size = len(base_payload)
         encryption_overhead = ENCRYPTION_HEADER_SIZE + ENCRYPTION_BLOCK_OVERHEAD
@@ -559,6 +603,7 @@ class TestWebPushNotification(SMSCommon):
                     subject='Test Payload',
                     record_name=self.record_simple._name,
                 )
+                self.env.cr.postcommit.run()
                 payload_at_push = thread_push_mock.call_args.kwargs['payload']
                 payload_before_encrypt = web_push_encrypt_payload_mock.call_args.args[0]
                 encrypted_payload = session_post_mock.call_args.kwargs['data']
