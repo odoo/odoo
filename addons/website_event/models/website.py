@@ -71,6 +71,14 @@ class Website(models.Model):
 
         return new_page
 
+    def check_existing_page(self, page):
+        if '/page/' in page and self.env['website.event.menu'].sudo().search_count([
+            ('menu_id.url', '=', page),
+            ('view_id', '=', False),
+        ], limit=1):
+            return False
+        return super().check_existing_page(page)
+
     def get_suggested_controllers(self):
         suggested_controllers = super(Website, self).get_suggested_controllers()
         suggested_controllers.append((_('Events'), self.env['ir.http']._url_for('/event'), 'website_event'))
