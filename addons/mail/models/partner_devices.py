@@ -58,11 +58,12 @@ class PartnerDevice(models.Model):
             check_endpoint(endpoint)
         except (DeviceUnreachableError, OSError, ValueError):
             return
-        search_endpoint = kw.get('previousEndpoint', endpoint)
-        domain = [('endpoint', '=', search_endpoint)]
-        if search_endpoint != endpoint:
-            domain.append(('partner_id', '=', self.env.user.partner_id.id))
-        user_device = self.sudo().search(domain)
+        user_device = self.sudo().search([("endpoint", "=", endpoint)])
+        if not user_device and kw.get("previousEndpoint"):
+            user_device = self.sudo().search([
+                ("endpoint", "=", kw["previousEndpoint"]),
+                ("partner_id", "=", self.env.user.partner_id.id),
+            ])
         if user_device:
             if user_device.partner_id is not self.env.user.partner_id:
                 user_device.write({
