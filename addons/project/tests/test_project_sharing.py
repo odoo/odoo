@@ -132,6 +132,101 @@ class TestProjectSharing(TestProjectSharingCommon):
             'access_mode': 'advanced_edit',
         })
 
+    def test_project_share_handles_missing_partner_email_based_on_permissions(self):
+        """Test project sharing when some invited collaborators have no email.
+
+            Flow 1: Project Manager (no write access on res.partner)
+            ---------------------------------------------------------
+            1. Share the project with two partners: one with an email, one without.
+            2. The project manager cannot edit partners, so no email can be requested:
+               the partner without an email is skipped and an info notification is returned.
+
+            Flow 2: Admin user (has write access on res.partner)
+            ------------------------------------------------------
+            3. Sharing opens the wizard listing the collaborators without an email.
+            4. Admin clicks "Save & Share Project" without filling the email:
+               the partner is still skipped and an info notification is returned.
+            5. Admin shares again, fills the missing email in the wizard and clicks
+               "Save & Share Project": the email is saved on the partner and a
+               success notification is returned.
+        """
+        partner_1, partner_2 = self.env['res.partner'].create([
+            {'name': "Test 1", 'email': 'test1@example.com'},
+            {'name': "Test 2"},
+        ])
+
+        project_manager = new_test_user(
+            self.env, login='project-manager', groups='project.group_project_manager', name='Project Manager',
+        )
+
+        project_share_wizard = self.env['project.share.wizard'].create({
+            'res_model': 'project.project',
+            'res_id': self.project_no_collabo.id,
+            'collaborator_ids': [
+                Command.create({'partner_id': partner_1.id, 'send_invitation': True}),
+                Command.create({'partner_id': partner_2.id, 'send_invitation': True}),
+            ],
+        })
+
+        no_email_view = self.env.ref('project.partner_no_email_list_wizard')
+        skipped_params = {
+            'type': 'info',
+            'message': "Project shared - collaborators without an email were skipped.",
+            'next': {'type': 'ir.actions.act_window_close'},
+        }
+
+        # Flow 1: the project manager cannot write on `res.partner`, so the partner without email is skipped.
+        self.assertFalse(partner_2.with_user(project_manager).has_access('write'))
+        action = project_share_wizard.with_user(project_manager).action_check_emails()
+        self.assertEqual(action['type'], 'ir.actions.client', 'The action should return a notification')
+        self.assertEqual(action['tag'], 'display_notification', 'The action should return a notification')
+        self.assertDictEqual(action['params'], skipped_params)
+
+        # Flow 2: the admin can write on `res.partner`, so the wizard to fill the missing emails is opened.
+        self.assertTrue(partner_2.has_access('write'))
+        action = project_share_wizard.action_check_emails()
+        self.assertEqual(action['type'], 'ir.actions.act_window', 'The action should open a form view to complete missing email')
+        self.assertEqual(action['name'], 'No Email Address for Collaborators')
+        self.assertEqual(action['views'], [(no_email_view.id, 'form')])
+
+        # Admin clicks "Save & Share Project" without filling the missing email: the partner is skipped.
+        email_wizard = Form(self.env['project.share.wizard'].browse(action['res_id']), view=no_email_view).save()
+        action = email_wizard.action_share_record()
+        self.assertEqual(action['type'], 'ir.actions.client', 'The action should return a notification')
+        self.assertEqual(action['tag'], 'display_notification', 'The action should return a notification')
+        self.assertDictEqual(action['params'], skipped_params)
+
+        # Admin shares again and fills the missing email in the wizard list, like the web client does on save.
+        action = project_share_wizard.action_check_emails()
+        email_wizard = self.env['project.share.wizard'].browse(action['res_id'])
+        email_wizard.write({'partners_no_email': [Command.update(partner_2.id, {'email': 'test2@example.com'})]})
+        self.assertEqual(partner_2.email, 'test2@example.com', 'The email filled in the wizard should be saved on the partner')
+
+        # Clicking the button is a new request in the web client: the missing emails are computed again.
+        self.env.invalidate_all()
+        action = email_wizard.action_share_record()
+        self.assertEqual(action['tag'], 'display_notification', 'The action should return a notification')
+        self.assertDictEqual(action['params'], {
+            'type': 'success',
+            'message': "Project shared with your collaborators.",
+            'next': {'type': 'ir.actions.act_window_close'},
+        })
+
+    def test_project_share_without_invitation(self):
+        """Sharing without sending any invitation should still succeed and close the wizard."""
+        partner = self.env['res.partner'].create({'name': "Test No Invitation", 'email': 'no-invite@example.com'})
+        project_share_wizard = self.env['project.share.wizard'].create({
+            'res_model': 'project.project',
+            'res_id': self.project_no_collabo.id,
+            'collaborator_ids': [Command.create({'partner_id': partner.id, 'send_invitation': False})],
+        })
+        action = project_share_wizard.action_check_emails()
+        self.assertIn(partner, self.project_no_collabo.collaborator_ids.partner_id)
+        self.assertDictEqual(action['params'], {
+            'type': 'danger',
+            'message': "The project has already been shared, or there are no collaborators to share with.",
+        })
+
     def test_project_share_wizard_add_collaborator_with_limited_access(self):
         ProjectShare = self.env['project.share.wizard'].with_context(active_model="project.project", active_id=self.project_portal.id)
         self.project_portal.write({

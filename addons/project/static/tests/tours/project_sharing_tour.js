@@ -29,7 +29,7 @@ const projectSharingSteps = [...stepUtils.goToAppSteps("project.menu_main_pm", '
     trigger: '.o_select_menu_item:contains(Advanced Edit)',
     run: 'click',
 }, {
-    trigger: '.modal footer > button[name="action_share_record"]',
+    trigger: '.modal footer > button[name="action_check_emails"]',
     content: 'Confirm the project sharing with this portal user.',
     run: "click",
 },
