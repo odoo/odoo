@@ -1,21 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import babel
 import requests
 
 from odoo import _
 from odoo.addons.mail.tools.discuss import mail_route
 from odoo.http import request, Controller
-
-# Google Translate rejects an unlisted region instead of falling back to the language.
-GOOGLE_LANG_CODES = {
-    "fr_CA": "fr-CA",
-    "pt_AO": "pt-PT",
-    "pt_PT": "pt-PT",
-    "zh_CN": "zh-CN",
-    "zh_HK": "zh-TW",
-    "zh_TW": "zh-TW",
-}
 
 
 class GoogleTranslateController(Controller):
@@ -33,12 +22,11 @@ class GoogleTranslateController(Controller):
             # as the translation would be costly and unnecessary since created by the user himself
             if message.is_current_user_or_guest_author:
                 return
-            request_lang = request.cookies.get("frontend_lang")
-        else:
-            request_lang = request.env.user.lang
+        Translation = request.env["mail.message.translation"]
+        request_lang = Translation._get_request_lang(request.cookies.get("frontend_lang"))
         if not request_lang:
             return
-        target_lang = GOOGLE_LANG_CODES.get(request_lang, request_lang.split("_")[0])
+        target_lang = Translation._get_target_lang(request_lang)
         domain = [("message_id", "=", message.id), ("target_lang", "=", target_lang)]
         # sudo: mail.message.translation - searching translations of a message that can be read with standard ACL
         translation = request.env["mail.message.translation"].sudo().search(domain)
@@ -57,13 +45,9 @@ class GoogleTranslateController(Controller):
                 translation = request.env["mail.message.translation"].sudo().create(vals)
             except requests.exceptions.RequestException:
                 return {"error": _("Translation service unavailable")}
-        try:
-            lang_name = babel.Locale(translation.source_lang).get_display_name(request_lang)
-        except babel.UnknownLocaleError:
-            lang_name = translation.source_lang
         return {
             "body": translation.body,
-            "lang_name": lang_name,
+            "lang_name": translation._get_source_lang_name(request_lang),
         }
 
     def _detect_source_lang(self, message):
