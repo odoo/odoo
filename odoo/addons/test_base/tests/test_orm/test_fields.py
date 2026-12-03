@@ -1044,6 +1044,12 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         self.assertFalse(model.search(domain + [('integer', '=', 2.5)]))
         self.assertEqual(model.search(domain + [('integer', '!=', 2.5)]), records)
         self.assertEqual(model.search(domain + [('integer', 'in', [2, 2.5])]), records[1])
+        self.assertEqual(model.search(domain + [('integer', 'not in', [2, 2.5])]), records[0] + records[2])
+
+    def test_20_integer_aggregator(self):
+        """ integer fields are summed, except sequence fields """
+        self.assertEqual(self.env['test_orm.mixed'].fields_get(['integer'], ['aggregator'])['integer']['aggregator'], 'sum')
+        self.assertNotIn('aggregator', self.env['res.partner.bank'].fields_get(['sequence'], ['aggregator'])['sequence'])
 
     def test_21_float_digits(self):
         """ test field description """
@@ -1064,6 +1070,16 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
         field = self.env['test_orm.mixed']._fields['float_display']
         self.assertEqual(field.get_digits(self.env), (16, 2))
         self.assertEqual(field.get_min_display_digits(self.env), 3)
+
+    def test_24_float_min_display_digits_only(self):
+        """ min_display_digits without digits stores exact values """
+        model = self.env['test_orm.mixed']
+        self.assertEqual(model._fields['float_min_display'].column_type, ('numeric', 'numeric'))
+        record = model.create({'float_min_display': 1.23456789})
+        self.env.flush_all()
+        self.cr.execute("SELECT float_min_display FROM test_orm_mixed WHERE id=%s", [record.id])
+        self.assertEqual(self.cr.fetchone()[0], 1.23456789)
+        self.assertEqual(record.float_min_display, 1.23456789)
 
     def check_monetary(self, record, amount, currency, msg=None):
         # the expected value is the rounded amount, as written to and read from the database
