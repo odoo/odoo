@@ -1,12 +1,17 @@
 import { expandToolbar } from "@html_editor/../tests/_helpers/toolbar";
-import { describe, expect, test, waitFor } from "@odoo/hoot";
-import { queryFirst, queryOne } from "@odoo/hoot-dom";
+import { animationFrame, beforeEach, describe, expect, test, waitFor } from "@odoo/hoot";
+import { queryFirst, queryOne, setInputRange } from "@odoo/hoot-dom";
+import { xml } from "@odoo/owl";
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { patch } from "@web/core/utils/patch";
+import { addBuilderOption } from "@html_builder/../tests/helpers";
 import {
     defineWebsiteModels,
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
+import { Animation } from "@website/interactions/animation";
 import { setSelection, thirdClick } from "@html_editor/../tests/_helpers/selection";
+import { insertText } from "@html_editor/../tests/_helpers/user_actions";
 import { advanceTime } from "@odoo/hoot-mock";
 
 defineWebsiteModels();
@@ -15,6 +20,10 @@ const base64Img =
     "data:image/png;base64, iVBORw0KGgoAAAANSUhEUgAAAAUA\n        AAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO\n            9TXL0Y4OHwAAAABJRU5ErkJggg==";
 
 const testImg = `<img data-attachment-id="1" data-original-id="1" data-mimetype="image/png" src='/base/static/img/logo_white.png'>`;
+
+function getAnimatedImg(animationClasses) {
+    return `<img class="o_animate ${animationClasses}" style="height: 100px;" data-attachment-id="1" data-original-id="1" data-mimetype="image/png" src="/base/static/img/logo_white.png">`;
+}
 
 const styleContent = `
 .o_animate {
@@ -399,6 +408,210 @@ test("should not show the animation options if the image has is [data-oe-xpath]"
 
     await waitSidebarUpdated();
     expect(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").not.toHaveCount();
+});
+
+test("an animated element moved into view by an edit is animated", async () => {
+    addBuilderOption({
+        selector: "section",
+        template: xml`<BuilderButton styleAction="'padding-top'" styleActionValue="'0px'">Padding</BuilderButton>`,
+    });
+    await setupWebsiteBuilder(
+        `
+            <section style="padding-top: 5000px;">
+                <div class="o_animate o_anim_fade_in" style="min-height: 100px;">Animated</div>
+            </section>
+        `,
+        { styleContent, interactions: ["website.animation"] }
+    );
+    await advanceTime(100);
+    expect(":iframe .o_animate").not.toHaveClass("o_visible");
+
+    await contains(":iframe .o_animate").click();
+    await contains("[data-style-action-value='0px']").click();
+    await advanceTime(100);
+    expect(":iframe .o_animate").toHaveClass(["o_visible", "o_animating"]);
+});
+
+describe("animation restart", () => {
+    beforeEach(() => {
+        // Each setup starts the interaction twice: in the public mode, then in
+        // edit mode.
+        patch(Animation.prototype, {
+            setup() {
+                super.setup();
+                expect.step("start animation");
+            },
+        });
+    });
+
+    test("editing the content of an animated element does not restart its animation", async () => {
+        const { getEditor } = await setupWebsiteBuilder(
+            `<div class="o_animate o_anim_fade_in">Animated</div>`,
+            { styleContent, interactions: ["website.animation"] }
+        );
+        expect.verifySteps(["start animation", "start animation"]);
+
+        const textNode = queryOne(":iframe .o_animate").firstChild;
+        setSelection({ anchorNode: textNode, anchorOffset: textNode.length });
+        await insertText(getEditor(), "!");
+        await advanceTime(100);
+        expect(":iframe .o_animate").toHaveText("Animated!");
+        expect.verifySteps([]);
+    });
+
+    test("previewing an option of a parent does not restart the animation", async () => {
+        addBuilderOption({
+            selector: "section",
+            template: xml`<BuilderButton classAction="'test-class'">Test</BuilderButton>`,
+        });
+        await setupWebsiteBuilder(
+            `<section><div class="o_animate o_anim_fade_in">Animated</div></section>`,
+            { styleContent, interactions: ["website.animation"] }
+        );
+        await contains(":iframe .o_animate").click();
+        expect.verifySteps(["start animation", "start animation"]);
+
+        await contains("[data-class-action='test-class']").hover();
+        expect(":iframe section").toHaveClass("test-class");
+        await contains(":iframe .o_animate").hover();
+        expect(":iframe section").not.toHaveClass("test-class");
+        expect.verifySteps([]);
+    });
+
+    test("changing an animation option, undo and redo restart the animation", async () => {
+        const { waitSidebarUpdated } = await setupWebsiteBuilder(
+            `<div class="test-options-target">${getAnimatedImg("o_anim_rotate_in")}</div>`,
+            { styleContent, interactions: ["website.animation"] }
+        );
+        await contains(":iframe .test-options-target img").click();
+        await waitSidebarUpdated();
+        expect.verifySteps(["start animation", "start animation"]);
+
+        await setInputRange(".o_hb_options_container [data-label='Intensity'] input", 100);
+        await waitSidebarUpdated();
+        expect.verifySteps(["start animation"]);
+        expect(":iframe img").toHaveStyle({ "--wanim-intensity": "100" });
+
+        await contains("button[data-icon='undo']").click();
+        await waitSidebarUpdated();
+        expect.verifySteps(["start animation"]);
+        expect(".o_hb_options_container [data-label='Intensity'] input").toHaveValue(50);
+        expect(":iframe img").toHaveStyle({ "--wanim-intensity": "50" });
+
+        await contains("button[data-icon='redo']").click();
+        await waitSidebarUpdated();
+        expect.verifySteps(["start animation"]);
+        expect(".o_hb_options_container [data-label='Intensity'] input").toHaveValue(100);
+        expect(":iframe img").toHaveStyle({ "--wanim-intensity": "100" });
+    });
+
+    test("changing an animation option replays the animation in an open dropdown", async () => {
+        const { waitSidebarUpdated } = await setupWebsiteBuilder(
+            `
+                <div class="dropdown">
+                    <div class="dropdown-menu show">${getAnimatedImg("o_anim_rotate_in")}</div>
+                </div>
+            `,
+            { styleContent, interactions: ["website.animation"] }
+        );
+        await contains(":iframe img").click();
+        await waitSidebarUpdated();
+        await advanceTime(100);
+        expect.verifySteps(["start animation", "start animation"]);
+        expect(":iframe img").toHaveClass("o_animating");
+
+        await setInputRange(".o_hb_options_container [data-label='Intensity'] input", 100);
+        await waitSidebarUpdated();
+        await advanceTime(100);
+        expect.verifySteps(["start animation"]);
+        expect(":iframe img").toHaveClass("o_animating");
+    });
+
+    test("moving an 'On Scroll' animation or changing its scroll zone updates it without restarting it", async () => {
+        addBuilderOption({
+            selector: "img",
+            template: xml`<BuilderButton styleAction="'margin-top'" styleActionValue="'100px'">Margin</BuilderButton>`,
+        });
+        const { waitSidebarUpdated } = await setupWebsiteBuilder(
+            getAnimatedImg("o_animate_on_scroll o_anim_fade_in"),
+            { styleContent, interactions: ["website.animation"] }
+        );
+        await contains(":iframe img").click();
+        await waitSidebarUpdated();
+        expect.verifySteps(["start animation", "start animation"]);
+        const imgEl = queryOne(":iframe img");
+        const initialDelay = imgEl.style.animationDelay;
+        expect(initialDelay).not.toBe("");
+
+        await contains("[data-style-action-value='100px']").click();
+        await advanceTime(100);
+        const movedDelay = imgEl.style.animationDelay;
+        expect(movedDelay).not.toBe(initialDelay);
+
+        await contains(".o_hb_options_container [data-label='Scroll Zone'] input:first").edit("50");
+        await advanceTime(100);
+        expect(imgEl.style.animationDelay).not.toBe(movedDelay);
+        expect.verifySteps([]);
+    });
+});
+
+test("switching between 'On Appearance' and 'On Scroll' restarts the animation", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(getAnimatedImg("o_anim_fade_in"), {
+        styleContent,
+        interactions: ["website.animation"],
+    });
+    await contains(":iframe img").click();
+    await waitSidebarUpdated();
+    await advanceTime(100);
+    const imgEl = queryOne(":iframe img");
+    expect(imgEl).toHaveClass("o_animating");
+    expect(imgEl.style.animationDelay).toBe("");
+
+    // The "On Scroll" animation delay is set from the scroll position.
+    await contains(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").click();
+    await contains(".o-dropdown--menu [data-action-value='onScroll']").click();
+    await waitSidebarUpdated();
+    await advanceTime(100);
+    expect(imgEl).toHaveClass("o_animate_on_scroll");
+    expect(imgEl.style.animationDelay).not.toBe("");
+
+    await contains(".o_hb_options_container [data-label='Animation'] .dropdown-toggle").click();
+    await contains(".o-dropdown--menu [data-action-value='onAppearance']").click();
+    await waitSidebarUpdated();
+    await advanceTime(100);
+    expect(imgEl).not.toHaveClass("o_animate_on_scroll");
+    expect(imgEl).toHaveClass("o_animating");
+    expect(imgEl.style.animationDelay).toBe("");
+});
+
+test("moving an element whose animation ended does not replay it", async () => {
+    await setupWebsiteBuilder(
+        `
+            <section>
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-6 o_animate o_anim_rotate_in"><p>Animated</p></div>
+                        <div class="col-lg-6"><p>Other</p></div>
+                    </div>
+                </div>
+            </section>
+        `,
+        { loadIframeBundles: true, interactions: ["website.animation"] }
+    );
+    await advanceTime(100);
+    const animatedEl = queryOne(":iframe .o_animate");
+    expect(animatedEl).toHaveClass("o_animating");
+    // End the animation without waiting for it.
+    animatedEl.dispatchEvent(new AnimationEvent("animationend", { elapsedTime: 1 }));
+    await animationFrame();
+    expect(animatedEl).toHaveClass("o_animated");
+    expect(animatedEl).not.toHaveClass("o_animating");
+
+    // Moving the element re-inserts it, which restarts its CSS animation.
+    await contains(":iframe .o_animate").click();
+    await contains(".overlay [data-icon='keyboard_arrow_right']").click();
+    expect(":iframe .row > :nth-child(2)").toHaveClass("o_animate");
+    expect(animatedEl).toHaveStyle({ "animation-name": "none" });
 });
 
 test("o_animate should be normalized with loading=eager", async () => {
