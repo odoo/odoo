@@ -73,7 +73,10 @@ class AccountMove(models.Model):
 
     def button_draft(self):
         self.l10n_eg_is_signed = False
-        return super().button_draft()
+        res = super().button_draft()
+        self.l10n_eg_submission_number = False
+        self.l10n_eg_uuid = False
+        return res
 
     def action_post_sign_invoices(self):
         # only sign invoices that are confirmed and not yet sent to the ETA.
@@ -97,6 +100,7 @@ class AccountMove(models.Model):
             raise ValidationError(_('Please setup the certificate on the thumb drive menu'))
 
         invoices.write({'l10n_eg_signing_time': datetime.utcnow()})
+        invoices.l10n_eg_eta_json_doc_file = False
 
         for invoice in invoices:
             eta_invoice = self.env['account.edi.format']._l10n_eg_eta_prepare_eta_invoice(invoice)
