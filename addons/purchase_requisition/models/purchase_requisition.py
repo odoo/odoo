@@ -264,7 +264,10 @@ class PurchaseRequisitionLine(models.Model):
             seller = line.product_id._select_seller(
                 partner_id=line.requisition_id.vendor_id, quantity=line.product_qty,
                 date=line.requisition_id.date_start, uom_id=line.uom_id)
-            line.price_unit = seller.price if seller else line.product_id.standard_price
+            if seller:
+                line.price_unit = seller.uom_id._compute_price(seller.price, line.uom_id)
+            else:
+                line.price_unit = line.product_id.standard_price
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -292,6 +295,14 @@ class PurchaseRequisitionLine(models.Model):
         if vals.get('display_type'):
             vals = dict(vals, **self._get_display_line_vals())
         res = super().write(vals)
+        if 'product_id' in vals or 'uom_id' in vals:
+            # Keep the SupplierInfo in line with the product and the unit its price is expressed in
+            for line in self.filtered('supplier_info_ids'):
+                line.supplier_info_ids.sudo().write({
+                    'product_id': line.product_id.id,
+                    'product_tmpl_id': line.product_id.product_tmpl_id.id,
+                    'uom_id': line.uom_id.id,
+                })
         if 'price_unit' not in vals:
             return res
         if vals['price_unit'] <= 0.0 and any(

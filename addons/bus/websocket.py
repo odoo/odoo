@@ -41,7 +41,7 @@ from odoo.service.server import CommonServer
 from odoo.sql_db import db_connect
 from odoo.tools import config
 
-from .models.bus import dispatch, fetch_bus_notifications
+from .models.bus import dispatch, fetch_bus_notifications_batch
 from .session_helpers import check_session, new_env
 from .tools import orjson
 
@@ -813,7 +813,7 @@ class Websocket:
     def _dispatch_bus_notifications(self):
         self._waiting_for_dispatch = False
         with acquire_cursor(self._session.db) as cr:
-            notifications = fetch_bus_notifications(
+            notifications, has_more_notifications = fetch_bus_notifications_batch(
                 cr,
                 self._min_id_by_channel,
                 [n[0] for n in self._notif_history],
@@ -857,6 +857,8 @@ class Websocket:
                     self._min_id_by_channel[channel] = new_min_id
             self._notif_history = self._notif_history[last_index + 1 :]
         self._send(notifications)
+        if has_more_notifications:
+            self.trigger_notification_dispatching()
 
 
 class TimeoutManager:
@@ -1020,7 +1022,7 @@ class WebsocketConnectionHandler:
     # Latest version of the websocket worker. This version should be incremented
     # every time `websocket_worker.js` is modified to force the browser to fetch
     # the new worker bundle.
-    _VERSION = "saas-19.3-2"
+    _VERSION = "saas-19.4-1"
 
     @classmethod
     def websocket_allowed(cls, request):

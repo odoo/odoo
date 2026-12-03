@@ -1,6 +1,47 @@
+/**
+ * The blockdom functions a compiled template uses to build its blocks.
+ */
+export interface TemplateBlockDom {
+	text(value: string): any;
+	createBlock(template: string): (data?: any[], children?: any[]) => any;
+	list(children: any[]): any;
+	multi(children: any[]): any;
+	html(value: string): any;
+	toggler(key: string, child: any): any;
+}
+/**
+ * The helpers a compiled template calls at render time.
+ */
+export interface TemplateHelpers {
+	__globals__: object;
+	zero: symbol;
+	OwlError: new (message?: string) => Error;
+	withDefault(value: any, defaultValue: any): any;
+	withKey(elem: any, key: string): any;
+	prepareList(collection: any): [
+		any[],
+		any[],
+		number,
+		undefined[]
+	];
+	toNumber(value: string): number | string;
+	LazyValue: new (fn: any, ctx: any, component: any, node: any, key: any) => {
+		evaluate(): any;
+	};
+	safeOutput(value: any, defaultValue?: any): any;
+	markRaw<T extends object>(value: T): T;
+	createCatcher(eventsSpec: Record<string, number>): (child: any, handlers: any[]) => any;
+	callHandler(fn: any, ctx: any, ev: Event): void;
+	modelExpr(value: any): any;
+	createRef(ref: any, node: any): (el: any, previousEl: any) => void;
+	toSignal(node: any, cacheKey: string, value: any): any;
+	callTemplate(name: string, owner: any, app: any, ctx: any, parent: any, key: string): any;
+	callSlot(ctx: any, parent: any, key: string, name: string, dynamic: boolean, extra: any, defaultContent?: (ctx: any, node: any, key: string) => any): any;
+	createComponent(app: any, name: string | null, isStatic: boolean, hasSlotsProp: boolean, hasDynamicPropList: boolean, propList: string[]): (props: any, key: string, node: any, parent: any, C: any) => any;
+}
 export type CustomDirectives = Record<string, (node: Element, value: string, modifier: string[]) => void>;
 export type Template = (context: any, vnode: any, key?: string) => any;
-export type TemplateFunction = (app: any, bdom: any, helpers: any) => Template;
+export type TemplateFunction = (app: any, bdom: TemplateBlockDom, helpers: TemplateHelpers) => Template;
 declare class VToggler {
 	key: string;
 	child: VNode;
@@ -242,8 +283,8 @@ export declare function getDefault(type: any): (() => any) | undefined;
  * input is never mutated; objects are copied along the changed paths only, so
  * if nothing is filled in, `value` is returned as is.
  *
- * Note that this only recurses through object shapes, tuples and arrays
- * (unions are ambiguous, records have no fixed keys).
+ * Note that this only recurses through object shapes, tuples, arrays and
+ * intersections: other types expose nothing to walk.
  */
 export declare function applyDefaults<T>(value: unknown, type: T): StripBrands<T>;
 declare function anyType(): Type<any>;
@@ -274,6 +315,12 @@ declare function promiseType(): Type<Promise<void>>;
 declare function promiseType<T>(type: T): Type<Promise<StripBrands<T>>>;
 declare function recordType(): Type<Record<PropertyKey, any>>;
 declare function recordType<V>(valueType: V): Type<Record<PropertyKey, StripBrands<V>>>;
+declare function setType(): Type<Set<any>>;
+declare function setType<V>(): Type<Set<V>>;
+declare function setType<V>(valueType: V): Type<Set<StripBrands<V>>>;
+declare function mapType(): Type<Map<any, any>>;
+declare function mapType<K, V>(): Type<Map<K, V>>;
+declare function mapType<K extends {}, V extends {}>(keyType: K, valueType: V): Type<Map<StripBrands<K>, StripBrands<V>>>;
 declare function tuple<const T extends unknown[]>(types: T): Type<StripBrandsAll<T>>;
 declare function union<T extends unknown[]>(types: T): Type<StripBrands<T[number]>>;
 declare function reactiveValueType(): Type<ReactiveValue<any>>;
@@ -291,6 +338,7 @@ declare const types: {
 	function: typeof functionType;
 	instanceOf: typeof instanceType;
 	literal: typeof literalType;
+	map: typeof mapType;
 	number: typeof numberType;
 	object: typeof objectType;
 	or: typeof union;
@@ -298,6 +346,7 @@ declare const types: {
 	record: typeof recordType;
 	ref: typeof ref;
 	selection: typeof literalSelection;
+	set: typeof setType;
 	signal: typeof reactiveValueType;
 	strictObject: typeof strictObjectType;
 	string: typeof stringType;
@@ -369,7 +418,7 @@ declare class PluginManager extends Scope {
 	plugins: Record<string, Plugin$1>;
 	ready: Promise<void>;
 	private hasPendingReady;
-	constructor(app: any, options?: PluginManagerOptions);
+	constructor(app: ScopeApp, options?: PluginManagerOptions);
 	destroy(): void;
 	getPluginById<T extends Plugin$1>(id: string): T | null;
 	getPlugin<T extends PluginConstructor>(pluginConstructor: T): InstanceType<T> | null;
@@ -381,15 +430,22 @@ declare class PluginManager extends Scope {
  * hooks and setup functions where the caller is expected to be in a scope.
  */
 export declare function useScope(): Scope;
+/**
+ * What core needs from the application a scope belongs to.
+ */
+export interface ScopeApp {
+	readonly pluginManager?: PluginManager;
+	readonly dev?: boolean;
+}
 export declare abstract class Scope {
-	app: any;
+	app: ScopeApp;
 	pluginManager: PluginManager;
 	status: StatusValue;
 	computations: ComputationAtom[];
 	willStart: Array<() => any>;
 	private _controller;
 	private _destroyCbs;
-	constructor(app: any);
+	constructor(app: ScopeApp);
 	/**
 	 * Pushes this scope on the stack for the duration of `fn`, invoking it with
 	 * the given arguments. Any code executed synchronously inside `fn` can reach
@@ -499,7 +555,7 @@ export interface SignalOptions<TValue, TElem = TValue> {
 	/** Custom equality used by `set` to decide whether to notify (see Equals). */
 	equals?: Equals<TValue>;
 }
-declare function triggerSignal(signal: Signal<any>): void;
+declare function triggerSignal(value: ReactiveValue<any, any>): void;
 declare function signalRef(): Signal<HTMLElement | null>;
 declare function signalRef<T extends Constructor<HTMLElement>>(type: T): Signal<InstanceType<T> | null>;
 declare function signalArray<T>(): Signal<T[]>;
@@ -577,7 +633,12 @@ export interface AsyncComputed<T> {
 	(): T | undefined;
 	loading(): boolean;
 	error(): Error | null;
-	refresh(): void;
+	/**
+	 * Re-runs the fetcher, even if no dependency changed. The re-run itself is
+	 * batched like any other effect, but it counts as in flight right away: the
+	 * returned promise (same as `currentPromise()`) resolves once it settles.
+	 */
+	refresh(): Promise<void>;
 	dispose(): void;
 	/**
 	 * Returns a promise that resolves as soon as no run is in flight: if a run
@@ -673,10 +734,10 @@ export type Args<T extends unknown[]> = {
  * By default the callback also runs on the initial execution. Pass
  * `{ initialRun: false }` to only react to subsequent changes.
  *
- * Example — refetch a record whenever its id changes, without subscribing to
- * everything `loadRecord` happens to read:
+ * Example — refetch a record whenever its id (a signal prop) changes, without
+ * subscribing to everything `loadRecord` happens to read:
  *   useOnChange(
- *     () => [this.props.recordId],
+ *     () => [this.props.recordId()],
  *     (recordId) => {
  *       this.loadRecord(recordId);
  *     }
@@ -732,6 +793,7 @@ export declare function htmlEscape(str: any): Markup;
 export declare function markup(strings: TemplateStringsArray, ...placeholders: unknown[]): Markup;
 export declare function markup(value: string): Markup;
 declare class Fiber {
+	static maxRenderIterations: number;
 	node: ComponentNode;
 	bdom: BDom | null;
 	root: RootFiber | null;
@@ -770,6 +832,7 @@ declare class MountFiber extends RootFiber {
 }
 export type LifecycleHook = Function;
 declare class ComponentNode extends Scope implements VNode<ComponentNode> {
+	app: App;
 	fiber: Fiber | null;
 	component: Component;
 	bdom: BDom | null;
@@ -895,8 +958,26 @@ declare class Scheduler {
 	frame: number;
 	delayedRenders: Fiber[];
 	processing: boolean;
+	recycled: Fiber[];
+	resetPending: boolean;
 	constructor();
 	addFiber(fiber: Fiber): void;
+	/**
+	 * Called each time makeRootFiber recycles an uncommitted fiber. A render
+	 * loop (#1968) is driven by microtasks only, so the timeout scheduled here
+	 * cannot run while it spins, and the recycle count climbs until it is
+	 * detected. Updates coming from separate tasks (timers, network) while
+	 * commits are on hold, e.g. in a hidden tab where rAF does not run (#2062),
+	 * let the timeout run in between and reset the count.
+	 */
+	trackRecycle(fiber: Fiber): void;
+	/**
+	 * Clears the recycle count of fibers whose render is complete and only
+	 * waiting to be committed. Fibers whose root still waits on async work
+	 * (e.g. onWillStart) keep their count: a loop going through async code keeps
+	 * its root incomplete, and must still be detected.
+	 */
+	resetRecycleCounts(): void;
 	/**
 	 * Process all current tasks. This only applies to the fibers that are ready.
 	 * Other tasks are left unchanged.
@@ -924,7 +1005,7 @@ export declare class TemplateSet {
 	translateFn?: (s: string, translationCtx: string) => string;
 	translatableAttributes?: string[];
 	customDirectives: CustomDirectives;
-	runtimeUtils: object;
+	runtimeUtils: TemplateHelpers;
 	hasGlobalValues: boolean;
 	constructor(config?: TemplateSetConfig);
 	addTemplate(name: string, template: string | Element | TemplateFunction): void;
@@ -1006,7 +1087,13 @@ export declare class Suspense extends Component {
 	private subRootMounted;
 	setup(): void;
 }
-export declare const useApp: () => App;
+export declare function useApp(): App;
+/**
+ * @deprecated will be removed in a future version. A prop that the component
+ * must react to should be given as a signal (validated with `t.signal(...)`):
+ * derive state from it with `computed`, or run code when it changes with
+ * `useEffect` or `useOnChange`.
+ */
 export declare function onWillUpdateProps(fn: (nextProps: any, scope: ComponentNode) => Promise<void> | void | any): void;
 export declare function onMounted(fn: (scope: ComponentNode) => void | any): void;
 export declare function onWillPatch(fn: (scope: ComponentNode) => any | void): void;

@@ -1365,6 +1365,13 @@ class HrEmployee(models.Model):
             employee_private.display_name = employee_public.display_name
 
     @api.model
+    def _search_display_name(self, operator, value):
+        domain = super()._search_display_name(operator, value)
+        if self.env.context.get('import_file'):
+            domain &= Domain('company_id', 'in', self.env.companies.ids)
+        return domain
+
+    @api.model
     def search_fetch(self, domain, field_names=None, offset=0, limit=None, order=None):
         if self.has_access('read'):
             return super().search_fetch(domain, field_names, offset, limit, order)
@@ -1877,16 +1884,7 @@ class HrEmployee(models.Model):
             self.version_id.write(version_vals)
 
             for employee in self:
-                version_sudo = employee.version_id.sudo()
-                start = format_date_abbr(self.env, version_sudo.date_start) if version_sudo.date_start else False
-                end = format_date_abbr(self.env, version_sudo.date_end) if version_sudo.date_end else False
-                if start and end:
-                    msg = self.env._("Modified from %(start)s to %(end)s") % {'start': start, 'end': end}
-                elif start:
-                    msg = self.env._("Modified from %s") % (start)
-                else:
-                    msg = self.env._("Modified")
-                employee._track_set_log_message(Markup("<b>%s</b>") % msg)
+                employee._track_set_version_log_message(employee.version_id.sudo())
         if vals.get('department_id') or vals.get('user_id'):
             department_id = vals['department_id'] if vals.get('department_id') else self[:1].department_id.id
             # When added to a department or changing user, subscribe to the channels auto-subscribed by department
@@ -1907,6 +1905,19 @@ class HrEmployee(models.Model):
                 resource_vals['hours_per_day'] = vals.get('hours_per_day')
             resources.write(resource_vals)
         return res
+
+    def _track_set_version_log_message(self, first_version, last_version=None):
+        """ Prefix the next tracking message of the employees with the period of the
+        versions it applies to, from the start of `first_version` to the end of `last_version`. """
+        if not first_version.date_start:
+            return
+        last_version = last_version or first_version
+        start = format_date_abbr(self.env, first_version.date_start)
+        if last_version.date_end:
+            msg = self.env._("Modified from %(start)s to %(end)s", start=start, end=format_date_abbr(self.env, last_version.date_end))
+        else:
+            msg = self.env._("Modified from %s", start)
+        self._track_set_log_message(Markup("<b>%s</b>") % msg)
 
     def unlink(self):
         resources = self.mapped('resource_id')
@@ -2417,7 +2428,13 @@ class HrEmployee(models.Model):
 
     def action_new_departure(self):
         self.ensure_one()
-        if not self.is_in_contract:
+        # A contract already ended (end date set to bound the last payslip) is still ended through a departure,
+        # on its end date by default
+        version_sudo = self.sudo().version_id
+        ended_contract_date = version_sudo.contract_date_start and version_sudo.contract_date_end
+        if ended_contract_date and ended_contract_date >= fields.Date.context_today(self):
+            ended_contract_date = False
+        if not self.is_in_contract and not ended_contract_date:
             raise UserError(self.env._("You can't end the collaboration of an employee without contract, archive it instead."))
         if self.departure_id:
             if self.departure_id.apply_date:
@@ -2443,6 +2460,7 @@ class HrEmployee(models.Model):
             'target': 'new',
             'context': {
                 'default_employee_id': self.id,
+                **({'default_dismissal_date': ended_contract_date} if ended_contract_date else {}),
             },
         }
 

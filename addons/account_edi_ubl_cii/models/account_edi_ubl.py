@@ -332,12 +332,6 @@ class AccountEdiUBL(models.AbstractModel):
 
         new_base_lines = AccountTax._dispatch_taxes_into_new_base_lines(base_lines, company, exclude_function)
 
-        # fixed tax are not affected by discount, so the removed_tax_data_base_lines should get their discount remove
-        # to have the total equal to the fixed tax
-        for new_base_line in new_base_lines:
-            for removed_taxes_data_base_line in new_base_line['removed_taxes_data_base_lines']:
-                removed_taxes_data_base_line['discount'] = 0
-
         def aggregate_function(target_base_line, base_line):
             target_base_line.setdefault('_aggregated_quantity', 0.0)
             target_base_line['_aggregated_quantity'] += base_line['quantity']
@@ -840,10 +834,12 @@ class AccountEdiUBL(models.AbstractModel):
         identifier_vals = commercial_partner._get_preferred_tax_identifier_vals()
         if not identifier_vals:
             return
+
         if identifier_vals.get('category') == 'GST':
             tax_scheme_id = 'GST'
         else:
             tax_scheme_id = 'VAT'
+
         if identifier_vals.get('scheme'):
             normalized_value = self.env['res.partner']._validate_identifier_by_scheme(
                 identifier_vals['scheme'],
@@ -851,6 +847,14 @@ class AccountEdiUBL(models.AbstractModel):
             ).get('value')
         else:
             normalized_value = normalize_vat_for_ubl(commercial_partner.country_code, identifier_vals['value'])
+
+        if (
+            self._is_document(vals, 'invoice', 'credit_note', 'self_invoice', 'self_credit_note')
+            and commercial_partner == vals['company'].partner_id
+            and (fiscal_position := vals['invoice'].fiscal_position_id)
+        ):
+            if fiscal_position.foreign_vat:
+                normalized_value = normalize_vat_for_ubl(fiscal_position.country_id.code, fiscal_position.foreign_vat)
 
         nodes.append({
             'cbc:CompanyID': {'_text': normalized_value},
@@ -2479,6 +2483,7 @@ class AccountEdiUBL(models.AbstractModel):
                 'percentage': percentage,
             })
             allowance_charge_values['attempt_tax_values'] = tax_values = {
+                'name': reason,
                 'amount_type': 'percent',
                 'type_tax_use': odoo_document_type,
                 'ubl_cii_tax_category_code': category_code,

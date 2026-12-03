@@ -1022,6 +1022,9 @@ class PosSession(models.Model):
         if not compare_result:
             return {}
 
+        # The per-order conversions can add up to the opposite sign of `amount`.
+        if amount * amount_converted < 0:
+            amount_converted = self._amount_converter(amount, self.stop_at, True)
         partial_args = {'name': 'Rounding line', 'move_id': self.move_id.id}
         if compare_result > 0:    # loss
             partial_args['account_id'] = self.config_id.rounding_method.loss_account_id.id
@@ -1784,7 +1787,7 @@ class PosSession(models.Model):
             raise UserError(_("There is no cash payment method for this PoS Session"))
 
         vals_list = [
-            self._prepare_account_bank_statement_line_vals(session, sign, amount, reason, partner_id, extras)
+            self._prepare_account_bank_statement_line_vals(session._get_cash_move_session(), sign, amount, reason, partner_id, extras)
             for session in sessions
         ]
 
@@ -1813,6 +1816,16 @@ class PosSession(models.Model):
             invoice_list.append(invoice)
 
         return invoice_list
+
+    def _get_cash_move_session(self):
+        self.ensure_one()
+        if self.state not in ('closing_control', 'closed'):
+            return self
+        open_session = self.search([
+            ('state', '=', 'opened'),
+            ('config_id', '=', self.config_id.id),
+        ], limit=1)
+        return open_session or self
 
     def _get_total_invoice(self):
         amount = 0

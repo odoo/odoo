@@ -385,6 +385,54 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             "Allocation-required type should appear when all employees have valid allocations")
 
     @users('Titus')
+    def test_create_group_leave_refuse_conflicting_leave_without_hr_right(self):
+        """ The group time off refuses the conflicting time off of the employees, even the ones the
+        Time Off Responsible can't refuse by themselves (validated by a Time Off Officer). """
+        leave_date = date_utils.start_of(date.today() + relativedelta(weeks=2), 'week')
+        leave = self.env['hr.leave'].sudo().create({
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': self.holidays_type_1.id,
+            'request_date_from': leave_date,
+            'request_date_to': leave_date,
+        })
+        leave.action_approve()
+        self.assertEqual(leave.state, 'validate')
+
+        self.env['hr.leave.generate.multi.wizard'].create({
+            'work_entry_type_id': self.holidays_type_1.id,
+            'date_from': leave_date,
+            'date_to': leave_date,
+            'employee_ids': self.employee_emp.ids,
+        }).action_generate_time_off()
+
+        self.assertEqual(leave.state, 'refuse')
+        group_leave = self.env['hr.leave'].search([('employee_id', '=', self.employee_emp_id), ('id', '!=', leave.id)])
+        self.assertEqual(len(group_leave), 1)
+
+    @users('Titus')
+    def test_create_group_leave_conflicting_leave_without_write_right(self):
+        """ The group time off can't refuse a conflicting time off the Time Off Responsible isn't allowed to modify. """
+        leave_date = date_utils.start_of(date.today() + relativedelta(weeks=2), 'week')
+        leave = self.env['hr.leave'].sudo().create({
+            'employee_id': self.employee_responsible.id,
+            'work_entry_type_id': self.holidays_type_1.id,
+            'request_date_from': leave_date,
+            'request_date_to': leave_date,
+        })
+        leave.action_approve()
+        self.assertEqual(leave.state, 'validate')
+
+        leave_wizard = self.env['hr.leave.generate.multi.wizard'].create({
+            'work_entry_type_id': self.holidays_type_1.id,
+            'date_from': leave_date,
+            'date_to': leave_date,
+            'employee_ids': self.employee_responsible.ids,
+        })
+        with self.assertRaises(AccessError):
+            leave_wizard.action_generate_time_off()
+        self.assertEqual(leave.state, 'validate')
+
+    @users('Titus')
     def test_create_group_leave_form_allocation_mode_without_hr_right(self):
         employee_1, employee_2, employee_3 = self.env['hr.employee'].sudo().create([
             {
@@ -2799,6 +2847,28 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
         hourly_leave.invalidate_recordset()
         self.assertEqual(hourly_leave.state, 'validate')
+
+    def test_flexible_schedule_hourly_leave_days(self):
+        """Check that an hourly time off of a flexible employee counts its days on the average hours per day."""
+        self.employee_emp.write({
+            'resource_calendar_id': False,
+            'hours_per_week': 40,
+            'hours_per_day': 8,
+        })
+        self.holidays_type_1.request_unit = 'hour'
+
+        leave = self.env['hr.leave'].create({
+            'name': 'Hourly Leave',
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.holidays_type_1.id,
+            'request_date_from': '2025-08-29',
+            'request_date_to': '2025-08-29',
+            'request_hour_from': 8,
+            'request_hour_to': 12,
+        })
+
+        self.assertEqual(leave.number_of_hours, 4.0)
+        self.assertEqual(leave.number_of_days, 0.5)
 
     def test_leave_request_both_notified_users(self):
         """ Test the Fallback to Responsible Users are notified when a leave request is made

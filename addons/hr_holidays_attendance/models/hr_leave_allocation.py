@@ -14,7 +14,9 @@ class HrLeaveAllocation(models.Model):
     def default_get(self, fields):
         res = super().default_get(fields)
         if 'work_entry_type_id' in fields and self.env.context.get('deduct_extra_hours'):
+            company = self.env['hr.employee'].browse(res.get('employee_id')).company_id
             domain = Domain('overtime_deductible', '=', True) & Domain('requires_allocation', '=', True)
+            domain &= Domain('id', 'in', company.allowed_work_entry_type_ids.ids)
             if self.env.context.get('deduct_extra_hours_employee_request', False):
                 # Prevent loading manager allocated time type in self request contexts
                 domain &= Domain('employee_requests', '=', True)
@@ -80,6 +82,16 @@ class HrLeaveAllocation(models.Model):
 
         total_worked_hours = 0.0
         for attendance in attendances:
-            total_worked_hours += attendance._get_worked_hours_in_range(start_dt, end_dt)
+            worked_hours = attendance._get_worked_hours_in_range(start_dt, end_dt)
+            # Only the approved extra hours count: the ones still to approve or refused are left out
+            approved_overtime = attendance.validated_overtime_hours if attendance.overtime_status == 'approved' else 0.0
+            unapproved_overtime = max(0.0, attendance.overtime_hours - approved_overtime)
+            if worked_hours and unapproved_overtime:
+                # Prorated to the part of the attendance in the period (an attendance across midnight)
+                attendance_hours = attendance.worked_hours or attendance._get_worked_hours_in_range(attendance.check_in, attendance.check_out)
+                if attendance_hours:
+                    unapproved_overtime *= min(1.0, worked_hours / attendance_hours)
+                worked_hours = max(0.0, worked_hours - unapproved_overtime)
+            total_worked_hours += worked_hours
 
         return total_worked_hours

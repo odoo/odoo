@@ -781,7 +781,7 @@ class HrEmployee(models.Model):
             if version.is_flexible or duration_based_attendances or count_non_working_days:
                 # Quick calculation to center flexible hours around 12PM midday
                 if version.is_flexible:
-                    hours_day = version.hours_per_day
+                    hours_day = version.hours_per_day or 24
                 elif count_non_working_days:
                     hours_day = calendar.hours_per_day
                 else:

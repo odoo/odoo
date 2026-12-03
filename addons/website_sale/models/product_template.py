@@ -940,6 +940,14 @@ class ProductTemplate(models.Model):
                 uom_price = pricelist._get_product_price(  # unit price in packaging UOM
                     product=product_or_template, quantity=quantity, uom=product_uom
                 )
+                if product_taxes:
+                    uom_price = product_or_template._apply_taxes_to_price(
+                        uom_price,
+                        currency,
+                        product_taxes=product_taxes,
+                        taxes=taxes,
+                        website=website,
+                    )
                 base_uom_price = product_uom._compute_price(  # convert packaging prices to base UOM
                     price=uom_price, to_unit=product_or_template.uom_id
                 )
@@ -1486,12 +1494,13 @@ class ProductTemplate(models.Model):
                 or None
             )
             variants = self.product_variant_ids[:limit] if limit else self.product_variant_ids
+            product_url = self._get_localized_absolute_url()
             vals = {
                 "@type": "ProductGroup",
-                "@id": f"{base_url}{self.website_url}/#productgroup",
+                "@id": f"{product_url}/#productgroup",
                 "name": self.name,
                 "image": f"{base_url}{website.image_url(self, 'image_1920')}",
-                "url": f"{base_url}{self.website_url}",
+                "url": product_url,
                 "hasVariant": [variant._prepare_jsonld_vals() for variant in variants],
             }
             if self.description_ecommerce:
@@ -1724,6 +1733,9 @@ class ProductTemplate(models.Model):
             and not self.env.user._is_internal()
         ):
             website = self.env['website'].get_current_website()
-            if not website.with_context(website_id=website.id).is_view_active('website_sale.product_comment'):
+            if (
+                self.env.user._is_public()
+                or not website.with_context(website_id=website.id).is_view_active('website_sale.product_comment')
+            ):
                 return [(Domain.TRUE, 'write')]
         return super()._mail_get_operation_for_mail_message_operation(message_operation)

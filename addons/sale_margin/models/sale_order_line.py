@@ -2,7 +2,9 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_round
+from odoo.tools import float_compare, float_round
+
+MARGIN_PERCENT_PRECISION = 4
 
 
 class SaleOrderLine(models.Model):
@@ -66,7 +68,9 @@ class SaleOrderLine(models.Model):
     def _compute_margin_percent(self):
         for line in self:
             if line_subtotal := line._get_subtotal():
-                line.margin_percent = float_round(line.margin / line_subtotal, precision_digits=4)
+                line.margin_percent = float_round(
+                    line.margin / line_subtotal, precision_digits=MARGIN_PERCENT_PRECISION
+                )
             else:
                 line.margin_percent = None
 
@@ -79,7 +83,10 @@ class SaleOrderLine(models.Model):
         if not self.currency_id.compare_amounts(computed_margin, self.margin):
             # Nothing to do, onchange was triggered because of the compute
             return
-        discount = self._get_discount()
+        if not (discount := self._get_discount()):
+            raise UserError(
+                self.env._("You cannot change the margin of a line with a 100% discount.")
+            )
         margin_per_qty = self.margin / product_qty
         computed_price = (margin_per_qty + self.purchase_price) / discount
         self._set_price_incl_taxes(computed_price)
@@ -87,8 +94,8 @@ class SaleOrderLine(models.Model):
     @api.onchange("margin_percent")
     def _onchange_margin_percent(self):
         subtotal = self._get_subtotal()
-        if not subtotal or not self.currency_id.compare_amounts(
-            self.margin_percent, self.margin / subtotal
+        if not subtotal or not float_compare(
+            self.margin_percent, self.margin / subtotal, precision_digits=MARGIN_PERCENT_PRECISION
         ):
             # Nothing to do, onchange triggered because of the compute
             return

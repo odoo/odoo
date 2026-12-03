@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo import Command
-from odoo.tests import tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -18,6 +18,12 @@ class TestAccountMovePaymentsWidget(AccountTestInvoicingCommon):
         cls.curr_1 = cls.company_data['currency']
         cls.curr_2 = cls.setup_other_currency('EUR')
         cls.curr_3 = cls.setup_other_currency('CAD', rates=[('2015-12-31', 6.0), ('2016-12-31', 4.0)])
+
+        # Plain partners sharing the default receivable account, unlike partner_a and partner_b.
+        cls.old_partner, cls.new_partner = cls.env['res.partner'].create([
+            {'name': 'old partner'},
+            {'name': 'new partner'},
+        ])
 
         cls.payment_2016_curr_1 = cls.env['account.move'].create({
             'date': '2016-01-01',
@@ -456,3 +462,149 @@ class TestAccountMovePaymentsWidget(AccountTestInvoicingCommon):
 
         invoice.js_remove_outstanding_partial(partials.filtered(lambda p: p.debit_move_id == receivable_line).id)
         self.assertFalse(partials.exists())
+
+    def test_payments_widget_open_entries(self):
+        """ The invoicing users can't open the entries that aren't invoices or payments. """
+        invoice = self.init_invoice('out_invoice', amounts=[3000.0], post=True)
+        receivable_line = invoice.line_ids.filtered(lambda line: line.account_id == self.receivable_account)
+        payment = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=invoice.ids).create({
+            'amount': 1000.0,
+        })._create_payments()
+        bank_journal = self.company_data['default_journal_bank']
+        bank_entry = self.env['account.move'].create({
+            'journal_id': bank_journal.id,
+            'line_ids': [
+                Command.create({'credit': 1000.0, 'account_id': self.receivable_account.id, 'partner_id': self.partner_a.id}),
+                Command.create({'debit': 1000.0, 'account_id': bank_journal.default_account_id.id}),
+            ],
+        })
+        misc_entry = self.payment_2016_curr_1.copy({'date': '2017-01-01'})
+        (bank_entry + misc_entry).action_post()
+        (receivable_line + (bank_entry + misc_entry).line_ids.filtered(lambda line: line.account_id == self.receivable_account)).reconcile()
+
+        invoicing_user = new_test_user(self.env, login='invoicing_user', groups='base.group_user,account.group_account_invoice')
+        readonly_user = new_test_user(self.env, login='readonly_user', groups='base.group_user,account.group_account_readonly')
+        for user, expected in (
+            (invoicing_user, {payment.move_id.id: True, bank_entry.id: False, misc_entry.id: False}),
+            (readonly_user, {payment.move_id.id: True, bank_entry.id: True, misc_entry.id: True}),
+        ):
+            with self.subTest(user=user.login):
+                widget_vals = invoice.with_user(user).invoice_payments_widget
+                self.assertEqual({vals['move_id']: vals['can_open_move'] for vals in widget_vals['content']}, expected)
+
+    def test_outstanding_payments_draft_partner_change(self):
+        ''' Test the outstanding widget follows the partner of a draft invoice. '''
+        refund = self._create_invoice_one_line(move_type='out_refund', partner_id=self.partner_b, price_unit=1000.0, post=True)
+
+        # Unsaved invoice: no widget yet.
+        with Form(self.env['account.move'].with_context(default_move_type='out_invoice')) as invoice_form:
+            with invoice_form.invoice_line_ids.new() as line_form:
+                line_form.price_unit = 1000.0
+            invoice_form.partner_id = self.partner_b
+            self.assertFalse(invoice_form.invoice_outstanding_credits_debits_widget)
+        invoice = invoice_form.record
+
+        # Saved draft invoice: the widget follows the partner and refers to the real invoice id.
+        with Form(invoice) as invoice_form:
+            invoice_form.partner_id = self.partner_a
+            # partner_a already has outstanding payments in the setup, so the widget exists.
+            widget = invoice_form.invoice_outstanding_credits_debits_widget
+            self.assertNotIn(refund.id, {vals['move_id'] for vals in widget['content']})
+            invoice_form.partner_id = self.partner_b
+            widget = invoice_form.invoice_outstanding_credits_debits_widget
+            self.assertTrue(widget)
+            self.assertEqual(widget['move_id'], invoice.id)
+            self.assertEqual({vals['move_id'] for vals in widget['content']}, {refund.id})
+
+    def _create_draft_invoice(self, partner, currency=None):
+        """
+        Create a draft invoice of 300 without taxes.
+        :return: (invoice, invoice_line), invoice_line being its receivable line.
+        """
+        invoice = self._create_invoice_one_line(
+            price_unit=300.0, tax_ids=[], invoice_date='2017-01-01',
+            partner_id=partner, currency_id=currency,
+        )
+        return invoice, invoice.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+
+    def _create_reconciled_draft_invoice(self, invoice_partner, payment_partner, currency=None,
+                                         payment_date='2017-01-01'):
+        """
+        Create a draft invoice of 300 and a posted payment of 300, then reconcile them.
+        :return: (invoice, invoice_line, payment_line), the lines being the reconciled receivable lines.
+        """
+        invoice, invoice_line = self._create_draft_invoice(invoice_partner, currency=currency)
+        payment = self.init_payment(300.0, post=True, date=payment_date, partner=payment_partner, currency=currency)
+        payment_line = payment.move_id.line_ids.filtered(lambda line: line.account_id == invoice_line.account_id)
+        (invoice_line + payment_line).reconcile()
+        self.assertTrue(invoice_line.reconciled)
+        return invoice, invoice_line, payment_line
+
+    def test_draft_change_partner_unreconcile(self):
+        """
+        A payment of the old partner must not stay reconciled with an invoice given to another partner.
+        """
+        invoice, invoice_line, payment_line = self._create_reconciled_draft_invoice(self.old_partner, self.old_partner)
+
+        invoice.partner_id = self.new_partner
+
+        self.assertFalse(invoice_line.matched_debit_ids + invoice_line.matched_credit_ids)
+        self.assertRecordValues(payment_line, [{'reconciled': False, 'amount_residual': -300.0}])
+
+    def test_draft_change_partner_exchange_diff_unreconcile(self):
+        """
+        The payment already belongs to the new partner, but the exchange difference entry created by the
+        reconciliation carries the old partner on its receivable line. Keeping the reconciliation would leave
+        -50 on the old partner and +50 on the new one, so it must be broken and redone.
+        """
+        # Invoice of 300 EUR on 2017-01-01 at rate 2 (150 USD), paid by 300 EUR on 2016-01-01 at rate 3 (100 USD):
+        # the exchange difference of 50 USD is booked against the invoice line, with the invoice partner.
+        invoice, invoice_line, payment_line = self._create_reconciled_draft_invoice(
+            self.old_partner, self.new_partner, currency=self.curr_2, payment_date='2016-01-01',
+        )
+        exchange_move = (invoice_line.matched_debit_ids + invoice_line.matched_credit_ids).exchange_move_id
+        exchange_loss_account = self.env.company.expense_currency_exchange_account_id
+        self.assertRecordValues(exchange_move.line_ids, [
+            {'account_id': invoice_line.account_id.id, 'partner_id': self.old_partner.id, 'balance': -50.0},
+            {'account_id': exchange_loss_account.id, 'partner_id': self.old_partner.id, 'balance': 50.0},
+        ])
+
+        invoice.partner_id = self.new_partner
+
+        self.assertRecordValues(invoice_line + payment_line, [
+            {'reconciled': False, 'partner_id': self.new_partner.id, 'amount_residual': 150.0},
+            {'reconciled': False, 'partner_id': self.new_partner.id, 'amount_residual': -100.0},
+        ])
+        self.assertFalse(exchange_move.exists())
+
+        # Reconciling again books the exchange difference on the new partner.
+        (invoice_line + payment_line).reconcile()
+        new_exchange_move = (invoice_line.matched_debit_ids + invoice_line.matched_credit_ids).exchange_move_id
+        self.assertEqual(new_exchange_move.line_ids.partner_id, self.new_partner)
+
+    def test_draft_change_partner_st_line_unreconcile(self):
+        """
+        When the invoice was paid from a bank statement line of the old partner, the statement line
+        must be reset to its suspense account, as when undoing its reconciliation.
+        """
+        invoice, invoice_line = self._create_draft_invoice(self.old_partner)
+        bank_journal = self.company_data['default_journal_bank']
+        st_line = self.env['account.bank.statement.line'].create({
+            'journal_id': bank_journal.id,
+            'date': '2017-01-01',
+            'payment_ref': 'ref',
+            'amount': 300.0,
+            'partner_id': self.old_partner.id,
+        })
+        _liquidity_line, st_suspense_line, _other_lines = (
+            st_line.with_context(skip_account_move_synchronization=True)._seek_for_lines()
+        )
+        st_suspense_line.account_id = invoice_line.account_id
+        (st_suspense_line + invoice_line).reconcile()
+        self.assertTrue(st_line.is_reconciled)
+
+        invoice.partner_id = self.new_partner
+
+        self.assertFalse(invoice_line.matched_debit_ids + invoice_line.matched_credit_ids)
+        self.assertRecordValues(st_line, [{'is_reconciled': False}])
+        self.assertIn(bank_journal.suspense_account_id, st_line.line_ids.account_id)

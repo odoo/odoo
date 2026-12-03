@@ -24,9 +24,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 14:51+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-24 14:18+0000\n"
+"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
 "hr_attendance/pl/>\n"
 "Language: pl\n"
@@ -36,7 +36,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_attendance
 #. odoo-python
@@ -285,7 +285,6 @@ msgstr "Administrator"
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/manual_selection/manual_selection.xml:0
-#, fuzzy
 msgid "All"
 msgstr "Wszystko"
 
@@ -556,9 +555,8 @@ msgstr ""
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/manual_selection/manual_selection.xml:0
-#, fuzzy
 msgid "Back"
-msgstr "Wstecz"
+msgstr "Powrót"
 
 #. module: hr_attendance
 #: model:ir.model.fields.selection,name:hr_attendance.selection__res_company__attendance_barcode_source__back
@@ -854,8 +852,8 @@ msgstr ""
 "Kontroluje sposób łączenia stawek z różnych obowiązujących reguł.\n"
 "  Maks: używa najwyższej stawki. (np.: łącznie 150% i 120 = 150%)\n"
 "  Suma: suma *Dodatkowego* wynagrodzenia (np. powyżej 100%).\n"
-"    np.: łączna stawka dla 150% & 120% = 100% (podstawa) + (150-100)% + (120-"
-"100)% = 170%\n"
+"    np.: łączna stawka dla 150% & 120% = 100% (podstawa) + (150-100)% + "
+"(120-100)% = 170%\n"
 
 #. module: hr_attendance
 #: model:ir.model.fields,field_description:hr_attendance.field_hr_attendance_overtime_ruleset__country_id
@@ -1070,6 +1068,7 @@ msgstr "Wymagana jest nazwa pracownika."
 #: model:ir.actions.act_window,name:hr_attendance.hr_employee_attendance_action_kanban
 #: model:ir.actions.act_window,name:hr_attendance.hr_version_list_view
 #: model:ir.actions.act_window,name:hr_attendance.hr_version_list_view_add
+#: model:ir.actions.server,name:hr_attendance.action_attendance_employee_view_access
 #: model:ir.ui.menu,name:hr_attendance.menu_hr_attendance_employee
 #: model_terms:ir.ui.view,arch_db:hr_attendance.hr_attendance_overtime_ruleset_view_form
 msgid "Employees"
@@ -1734,7 +1733,6 @@ msgstr "Liczba wiadomości z błędami przy doręczeniu"
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/components/greetings/greetings.xml:0
-#, fuzzy
 msgid "OK"
 msgstr "OK"
 
@@ -2828,7 +2826,6 @@ msgstr "ikona (np. dla pracy z domu)"
 #. module: hr_attendance
 #. odoo-javascript
 #: code:addons/hr_attendance/static/src/views/attendance_helper_view.xml:0
-#, fuzzy
 msgid "or"
 msgstr "lub"
 

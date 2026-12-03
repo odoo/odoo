@@ -64,6 +64,7 @@ export const start = exposeMethod(runner, "start");
 export const stop = exposeMethod(runner, "stop");
 
 export { makeExpect } from "./core/expect";
+export { trackObject } from "./core/gc";
 export { defineTags } from "./core/tag";
 
 // Constants

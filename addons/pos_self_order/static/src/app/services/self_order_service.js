@@ -18,7 +18,7 @@ import {
     orderUsageUTCtoLocalUtil,
     getTimeUtil,
 } from "@point_of_sale/utils";
-import { getOrderLineValues } from "./card_utils";
+import { getAttributeValues, getOrderLineValues, getBestMatchingVariant } from "./card_utils";
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
 import { SnoozedProductTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { InfoPopup } from "@pos_self_order/app/components/info_popup/info_popup";
@@ -442,6 +442,9 @@ export class SelfOrder extends Reactive {
         customValues = {},
         comboValues = {}
     ) {
+        if (productTemplate.isDeletedCombination(getAttributeValues(selectedValues, this.models))) {
+            return;
+        }
         const product = productTemplate.product_variant_ids[0];
         const values = getOrderLineValues(
             this,
@@ -801,6 +804,7 @@ export class SelfOrder extends Reactive {
             line.delete();
         }
 
+        this.currentOrder.general_customer_note = this.currentOrder.uiState.lastGeneralCustomerNote;
         this.currentOrder.recomputeChanges();
         if (Math.max(this.currentOrder.lines.map((l) => l.qty)) <= 0) {
             this.router.navigate("default");
@@ -829,7 +833,8 @@ export class SelfOrder extends Reactive {
 
     async sendDraftOrderToServer() {
         if (
-            Object.keys(this.currentOrder.changes).length === 0 ||
+            (Object.keys(this.currentOrder.changes).length === 0 &&
+                !this.currentOrder.hasGeneralNoteChange) ||
             this.currentOrder.lines.length === 0
         ) {
             return this.currentOrder;
@@ -1052,7 +1057,7 @@ export class SelfOrder extends Reactive {
     getProductPriceInfo(productTemplate, product) {
         const order = this.currentOrder;
         const pricelist = order.preset_id?.pricelist_id || this.config.pricelist_id;
-        const productVariant = product || productTemplate.product_variant_ids[0];
+        const productVariant = product || getBestMatchingVariant(this.models, productTemplate, []);
         const price = productTemplate.getPrice(pricelist, 1, 0, false, productVariant);
         const taxesData = (productVariant || productTemplate).getTaxDetails({
             overridedValues: {

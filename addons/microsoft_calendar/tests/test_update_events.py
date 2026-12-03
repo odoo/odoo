@@ -5,6 +5,7 @@ from unittest.mock import patch, ANY
 
 from dateutil.parser import parse
 from freezegun import freeze_time
+import psycopg2.errors
 
 from odoo import Command
 
@@ -15,6 +16,7 @@ from odoo.addons.microsoft_calendar.models.res_users import ResUsers
 from odoo.addons.microsoft_calendar.tests.common import TestCommon, mock_get_token, _modified_date_in_the_future, patch_api
 from odoo.tests import tagged
 
+from odoo.tests.test_cursor import TestCursor
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -34,6 +36,24 @@ class TestUpdateEvents(TestCommon):
     # -------------------------------------------------------------------------------
 
     # ------ Simple event ------
+
+    @freeze_time('2021-09-22')
+    @patch.object(MicrosoftCalendarService, 'get_events')
+    @patch.object(MicrosoftCalendarService, 'insert')
+    @patch.object(MicrosoftCalendarService, 'patch')
+    def test_sync_synced_event_without_microsoft_id(self, mock_patch, mock_insert, mock_get_events):
+        """Handle edge case of event with ms_universal_event_id but no microsoft_id."""
+        self.simple_event.write({'microsoft_id': False, 'need_sync_m': True})
+        self.organizer_user.microsoft_calendar_sync_token = 'last_token'
+        mock_get_events.return_value = ([], 'next_token')
+
+        with self.assertLogs('odoo.addons.microsoft_calendar.models.microsoft_sync', level='WARNING'):
+            self.organizer_user.with_user(self.organizer_user).sudo()._sync_microsoft_calendar()
+        self.call_post_commit_hooks()
+
+        mock_patch.assert_not_called()
+        mock_insert.assert_not_called()
+        self.assertTrue(self.simple_event.need_sync_m)
 
     @patch.object(MicrosoftCalendarService, 'patch')
     def test_update_odoo_simple_event_without_sync(self, mock_patch):
@@ -77,6 +97,35 @@ class TestUpdateEvents(TestCommon):
             timeout=ANY,
         )
         self.assertEqual(self.simple_event.name, "my new simple event")
+
+    @patch.object(MicrosoftCalendarService, 'patch')
+    def test_update_simple_event_from_odoo_commit_error(self, mock_patch):
+        """
+        Update an Odoo event with Outlook sync enabled, when the commit of the
+        post-commit sync cursor fails (e.g. concurrent update of the same event).
+        The error must be logged instead of being raised to the user.
+        """
+
+        # arrange
+        mock_patch.return_value = True
+        serialization_error = psycopg2.errors.SerializationFailure(
+            "could not serialize access due to concurrent update"
+        )
+
+        # act
+        # discard the post-commit hooks registered before this test (e.g. by
+        # google_calendar when it is installed), only the ones of the write
+        # below must be run with the failing commit
+        self.env.cr.postcommit.clear()
+        self.simple_event.with_user(self.organizer_user).write({"name": "my new simple event"})
+        with patch.object(TestCursor, 'commit', side_effect=serialization_error):
+            with self.assertLogs('odoo.addons.microsoft_calendar.models.microsoft_sync', level='ERROR') as capture:
+                self.call_post_commit_hooks()
+
+        # assert
+        mock_patch.assert_called_once()
+        self.assertEqual(len(capture.records), 1)
+        self.assertIn("Could not commit sync of record", capture.records[0].getMessage())
 
     @patch.object(MicrosoftCalendarService, 'patch')
     def test_update_simple_event_from_odoo_attendee_calendar(self, mock_patch):

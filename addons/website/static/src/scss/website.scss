@@ -2040,6 +2040,19 @@ header {
         @include o-apply-colors('header-sales_four-custom');
         @include o-add-gradient('menu-secondary-gradient');
     }
+} @else if o-website-value('header-template') == 'search' {
+    .o_grid_header_3_cols:has(.o_header_search_right_col.order-0) .navbar-brand {
+        order: 1;
+    }
+
+    .o_header_search_right_col {
+        justify-content: flex-end;
+
+        &.order-0 {
+            justify-content: flex-start;
+            padding-left: 0 !important;
+        }
+    }
 }
 
 .o_grid_header_3_cols {
@@ -3610,6 +3623,14 @@ input[value*="data-oe-translation-source-sha"] {
                     line-height: $-size + $i;
                 }
             }
+        }
+    }
+    // Draw the focus ring on the icon instead of the link so that it follows
+    // the icon layout.
+    a:focus-visible:has(.fa) {
+        outline: none;
+        .fa {
+            outline: $focus-ring-width solid $focus-ring-color;
         }
     }
 

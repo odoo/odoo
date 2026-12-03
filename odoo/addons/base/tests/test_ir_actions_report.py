@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import io
 import logging
+from collections import defaultdict
 from unittest import skipIf
 
 import odoo.tests
@@ -37,6 +38,10 @@ class TestReports(odoo.tests.TransactionCase):
         extra_data_reports = {
             "im_livechat.report_livechat_conversation": {
                 "company": self.env["res.company"].search([], limit=1)
+            },
+            "sale_stock.return_label": {
+                "return_reason": self.env["return.reason"].search([], limit=1),  # noqa: OLS03001,OLS03002
+                "move_qty_by_picking": defaultdict(lambda: defaultdict(int)),
             },
         }
         Report = self.env['ir.actions.report']

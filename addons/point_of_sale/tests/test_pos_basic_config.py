@@ -1171,6 +1171,19 @@ class TestPoSBasicConfig(TestPoSCommon):
         # type breaks ties among non-favorited products too.
         self.assertCountEqual(loaded_ids(4), [product0.id, product1.id, product2.id, product3.id])
 
+    def test_limited_partners_loading_skips_archived(self):
+        session = self.open_new_session(0)
+        self.env['res.partner'].create([{'name': f'000 Archived {i}', 'active': False} for i in range(5)])
+        self.env['res.partner'].create([{'name': f'001 Active {i}'} for i in range(5)])
+        # The limit fits every active partner exactly, archived ones must not use any of it
+        active_partners = self.env['res.partner'].search([('company_id', 'in', [self.config.company_id.id, False])])
+        self.env['ir.config_parameter'].sudo().set_int('point_of_sale.limited_customer_count', len(active_partners))
+
+        loaded_ids = {p['id'] for p in session.load_data([])['res.partner']}
+        self.assertEqual(set(active_partners.ids) - loaded_ids, set())
+        new_partner_ids = {p['id'] for p in self.env['res.partner'].get_new_partner(self.config.id, [], 0)['res.partner']}
+        self.assertEqual(set(active_partners.ids) - new_partner_ids, set())
+
     def test_closing_entry_by_product(self):
         # set the Group by Product at Closing Entry
         self.config.use_closing_entry_by_product = True
@@ -1600,3 +1613,34 @@ class TestPoSBasicConfig(TestPoSCommon):
         orders.with_user(pos_only_user)._generate_pos_order_invoice()
 
         self.assertEqual(orders.account_move.review_state, 'no_review')
+
+    def test_cash_move_on_closed_session(self):
+        """ A cash move sent for a closed session (e.g. by a PoS that missed the closing)
+        must be registered on the open session of the same PoS, so that its expected cash
+        matches the counted cash. Without open session, it is kept on the closed session.
+        """
+        self.open_new_session(0)
+        closed_session = self.pos_session
+        order_data = self.create_ui_order_data([(self.product3, 10)])
+        amount_paid = order_data['amount_paid']
+        self.env['pos.order'].sync_from_ui([order_data])
+        closed_session.post_closing_cash_details(amount_paid)
+        closed_session.close_session_from_ui()
+        self.assertEqual(closed_session.state, 'closed')
+
+        # Stale PoS sends a cash-out for the closed session while a new one is open
+        open_session = self.open_new_session(amount_paid)
+        closed_session_lines = closed_session.statement_line_ids
+        closed_session.try_cash_in_out('out', 100, 'withdrawal', False, {'translatedType': 'out'})
+        self.assertEqual(closed_session.statement_line_ids, closed_session_lines)
+        self.assertEqual(open_session.statement_line_ids.amount, -100)
+
+        # Closing with the real drawer count gives no false cash difference
+        open_session.post_closing_cash_details(amount_paid - 100)
+        open_session.close_session_from_ui()
+        self.assertEqual(open_session.cash_register_difference, 0)
+
+        # No open session: the cash move is kept on the session it was sent for
+        open_session_lines = open_session.statement_line_ids
+        open_session.try_cash_in_out('out', 50, 'withdrawal', False, {'translatedType': 'out'})
+        self.assertEqual((open_session.statement_line_ids - open_session_lines).amount, -50)
