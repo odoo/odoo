@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import re
-from collections import defaultdict
 
 from lxml import etree
 from stdnum.th import tin
@@ -191,40 +190,45 @@ class L10nThEdiDocument(models.AbstractModel):
         def format_amount(amount):
             return float_repr(amount, currency.decimal_places)
 
+        def round_once(raw_amounts):
+            """ Round the amounts so that they add up to their rounded total. """
+            amounts = [currency.round(amount) for amount in raw_amounts]
+            deltas = AccountTax._distribute_delta_amount_smoothly(
+                currency.decimal_places,
+                currency.round(sum(raw_amounts)) - sum(amounts),
+                [{'factor': amount} for amount in amounts],
+            )
+            return [amount + delta for amount, delta in zip(amounts, deltas)]
+
         taxes_per_line = []
-        raw_amount_per_tax = defaultdict(float)
         for base_line in base_lines:
             line_taxes = []
             for tax_data in base_line['tax_details']['taxes_data']:
                 tax = tax_data['tax']
                 if document_values['tax_exigibility'] and tax.tax_exigibility != document_values['tax_exigibility']:
                     continue
-                raw_amount_per_tax[tax] += tax_data['tax_amount_currency'] * ratio
                 line_taxes.append({
                     'tax': tax,
-                    'base_amount': currency.round(tax_data['base_amount_currency'] * ratio),
-                    'tax_amount': currency.round(tax_data['tax_amount_currency'] * ratio),
+                    'base_amount': tax_data['base_amount_currency'] * ratio,
+                    'tax_amount': tax_data['tax_amount_currency'] * ratio,
                 })
             taxes_per_line.append(line_taxes)
 
-        # As on the cash basis entry of a receipt, the paid share of each tax is rounded once, not per line.
-        for tax, raw_amount in raw_amount_per_tax.items():
+        # As the total of a receipt, the paid share of each tax, of its base and of the lines is rounded once, not per line.
+        for tax in dict.fromkeys(line_tax['tax'] for line_taxes in taxes_per_line for line_tax in line_taxes):
             tax_lines = [line_tax for line_taxes in taxes_per_line for line_tax in line_taxes if line_tax['tax'] == tax]
-            deltas = AccountTax._distribute_delta_amount_smoothly(
-                currency.decimal_places,
-                currency.round(raw_amount) - sum(line_tax['tax_amount'] for line_tax in tax_lines),
-                [{'factor': line_tax['tax_amount']} for line_tax in tax_lines],
-            )
-            for line_tax, delta in zip(tax_lines, deltas):
-                line_tax['tax_amount'] += delta
+            for key in ('base_amount', 'tax_amount'):
+                for line_tax, amount in zip(tax_lines, round_once([line_tax[key] for line_tax in tax_lines])):
+                    line_tax[key] = amount
+        net_amounts = round_once([
+            (base_line['tax_details']['total_excluded_currency'] + base_line['tax_details']['delta_total_excluded_currency']) * ratio
+            for base_line in base_lines
+        ])
 
         line_nodes = []
         amounts_per_tax = {}
-        for line_number, (base_line, line_taxes) in enumerate(zip(base_lines, taxes_per_line), start=1):
+        for line_number, (base_line, line_taxes, net_amount) in enumerate(zip(base_lines, taxes_per_line, net_amounts), start=1):
             tax_details = base_line['tax_details']
-            net_amount = currency.round(
-                (tax_details['total_excluded_currency'] + tax_details['delta_total_excluded_currency']) * ratio,
-            )
             line_tax_amount = 0.0
             tax_nodes = []
             for line_tax in line_taxes:
