@@ -1632,6 +1632,14 @@ class Base_ImportImport(models.TransientModel):
         # convert load's internal nextrow to the imported file's
         if import_result['nextrow']: # don't update if nextrow = 0 (= no nextrow)
             import_result['nextrow'] += skip
+        if skip:
+            # shift the message row numbers to match the numbers in the file
+            for message in import_result['messages']:
+                rows = message.get('rows')
+                if isinstance(rows, dict):
+                    message['rows'] = {'from': rows['from'] + skip, 'to': rows['to'] + skip}
+                if isinstance(message.get('record'), int):
+                    message['record'] += skip
         if binary_filenames:
             import_result['binary_filenames'] = binary_filenames
 
