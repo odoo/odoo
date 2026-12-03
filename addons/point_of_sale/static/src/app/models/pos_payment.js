@@ -187,7 +187,6 @@ export class PosPayment extends Base {
             return;
         }
         this.payment_interface?.onForceDone();
-        this.card_no = "forced";
         this.is_forced = true;
         this.setPaymentStatus("done");
     }

@@ -137,7 +137,6 @@ test("forceDone", async () => {
     paymentline.forceDone();
     expect(paymentline.payment_status).toBe("done");
     expect(paymentline.is_forced).toBe(true);
-    expect(paymentline.card_no).toBe("forced");
 });
 
 test("force actions do nothing once the payment is done", async () => {
