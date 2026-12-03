@@ -174,14 +174,13 @@ export class BuilderOptionsPlugin extends Plugin {
         // when it is reverted, rather than the ones staged since the last
         // commit. Every commit has targets, if only empty ones.
         history_state_properties: {
-            targets: {
-                apply: (targets) => this.dependencies.history.stage("targets", targets),
-                revert: (targets) =>
-                    this.dependencies.history.stage("targets", {
-                        current: targets.next,
-                        next: targets.current,
-                    }),
-            },
+            id: "targets",
+            apply: (targets) => this.dependencies.history.stage("targets", targets),
+            revert: (targets) =>
+                this.dependencies.history.stage("targets", {
+                    current: targets.next,
+                    next: targets.current,
+                }),
         },
     };
 

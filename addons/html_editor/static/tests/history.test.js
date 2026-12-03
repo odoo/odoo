@@ -902,21 +902,23 @@ describe("destroy", () => {
 });
 
 describe("history data", () => {
-    const makeBasicProperties = (...ids) =>
-        Object.fromEntries(
-            ids.map((id) => [
-                id,
-                {
-                    apply: (label) => expect.step(`apply ${id} ${label}`),
-                    revert: (label) => expect.step(`revert ${id} ${label}`),
-                },
-            ])
-        );
+    const makeBasicHandlers = (id) => ({
+        apply: (label) => expect.step(`apply ${id} ${label}`),
+        revert: (label) => expect.step(`revert ${id} ${label}`),
+    });
+    const makeBasicChangesProperties = (...ids) =>
+        Object.fromEntries(ids.map((id) => [id, makeBasicHandlers(id)]));
+    const makeBasicStateProperties = (...ids) =>
+        ids.map((id) => ({ id, ...makeBasicHandlers(id) }));
     const emptyP = "<p>[]<br></p>";
-    async function setupEditorWithHistoryProperties({ content = emptyP, changes = {}, state }) {
+    async function setupEditorWithHistoryProperties({
+        content = emptyP,
+        changes = {},
+        state = [],
+    }) {
         const resources = {
             history_changes_properties: changes,
-            history_state_properties: state ?? {},
+            history_state_properties: state,
         };
         const { editor, el, plugins } = await setupEditor(content, { config: { resources } });
         return { editor, el, plugins, history: editor.shared.history };
@@ -924,8 +926,8 @@ describe("history data", () => {
 
     test("staged values are collected into the next commit", async () => {
         const { history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1", "data2"),
-            state: makeBasicProperties("state1", "state2"),
+            changes: makeBasicChangesProperties("data1", "data2"),
+            state: makeBasicStateProperties("state1", "state2"),
         });
 
         // Stage state: state1 = 1. Unlike changes, state isn't applied.
@@ -959,8 +961,8 @@ describe("history data", () => {
         const { editor } = await setupEditor(`<p>[]x</p>`, {
             config: {
                 resources: {
-                    history_changes_properties: makeBasicProperties("data1"),
-                    history_state_properties: makeBasicProperties("state1"),
+                    history_changes_properties: makeBasicChangesProperties("data1"),
+                    history_state_properties: makeBasicStateProperties("state1"),
                     on_will_collect_history_draft_handlers: (type) => {
                         history.stage("state1", `${type} commit`);
                     },
@@ -982,8 +984,8 @@ describe("history data", () => {
 
     test("discarding changes reverts them but preserves state", async () => {
         const { history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1"),
-            state: makeBasicProperties("state1"),
+            changes: makeBasicChangesProperties("data1"),
+            state: makeBasicStateProperties("state1"),
         });
 
         // Apply and stage a change without committing.
@@ -1004,7 +1006,7 @@ describe("history data", () => {
 
     test("staging data that is already applied adds it to the staged data", async () => {
         const { history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1"),
+            changes: makeBasicChangesProperties("data1"),
         });
 
         history.stage("data1", 1);
@@ -1025,7 +1027,7 @@ describe("history data", () => {
 
     test("an undo commit holds the commit it reverts apart from its changes", async () => {
         const { history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1"),
+            changes: makeBasicChangesProperties("data1"),
         });
         history.stage("data1", 1);
         history.commit();
@@ -1050,16 +1052,15 @@ describe("history data", () => {
 
     test("undo and redo call state hooks, which can stage the state of their commit", async () => {
         const { history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1"),
+            changes: makeBasicChangesProperties("data1"),
             state: {
-                state1: {
-                    apply: (value) => {
-                        expect.step(`apply state1 ${value}`);
-                    },
-                    revert: (value) => {
-                        expect.step(`revert state1 ${value}`);
-                        history.stage("state1", "staged while reverting");
-                    },
+                id: "state1",
+                apply: (value) => {
+                    expect.step(`apply state1 ${value}`);
+                },
+                revert: (value) => {
+                    expect.step(`revert state1 ${value}`);
+                    history.stage("state1", "staged while reverting");
                 },
             },
         });
@@ -1093,8 +1094,8 @@ describe("history data", () => {
 
     test("restoring a save point brings the draft back", async () => {
         const { history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1"),
-            state: makeBasicProperties("state1", "state2"),
+            changes: makeBasicChangesProperties("data1"),
+            state: makeBasicStateProperties("state1", "state2"),
         });
 
         // Make a change and stage state, without committing.
@@ -1132,10 +1133,10 @@ describe("history data", () => {
             config: {
                 resources: {
                     history_changes_properties: [
-                        withSequence(30, makeBasicProperties("30")),
-                        makeBasicProperties("default"),
-                        withSequence(0, makeBasicProperties("0")),
-                        withSequence(10, makeBasicProperties("10")),
+                        withSequence(30, makeBasicChangesProperties("30")),
+                        makeBasicChangesProperties("default"),
+                        withSequence(0, makeBasicChangesProperties("0")),
+                        withSequence(10, makeBasicChangesProperties("10")),
                     ],
                 },
             },
@@ -1174,12 +1175,30 @@ describe("history data", () => {
         );
     });
 
+    test("a state property without handlers can be declared by its id", async () => {
+        const { history } = await setupEditorWithHistoryProperties({
+            changes: makeBasicChangesProperties("data1"),
+            state: ["state1", ...makeBasicStateProperties("state2")],
+        });
+
+        history.stage("state1", "A");
+        history.stage("state2", "X");
+        history.stage("data1", 1);
+        expect.verifySteps(["apply data1 1"]);
+        const { state } = history.commit();
+        expect(state.state1).toBe("A");
+        expect(state.state2).toBe("X");
+
+        history.undo();
+        expect.verifySteps(["revert data1 1", "revert state2 X"]);
+    });
+
     test("unknown data is rejected", async () => {
         patchWithCleanup(console, {
             warn: (message) => expect.step(message),
         });
         const { history } = await setupEditorWithHistoryProperties({
-            state: makeBasicProperties("state1"),
+            state: makeBasicStateProperties("state1"),
         });
 
         // Don't stage an unknown proprety.
@@ -1191,8 +1210,8 @@ describe("history data", () => {
 
     test("staging a value stages a copy of it", async () => {
         const { history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1"),
-            state: makeBasicProperties("state1"),
+            changes: makeBasicChangesProperties("data1"),
+            state: makeBasicStateProperties("state1"),
         });
         const state = { value: 1 };
         const data = { value: 1 };
@@ -1208,8 +1227,8 @@ describe("history data", () => {
 
     test("values that can't be serialized are staged with a warning", async () => {
         const { el, history } = await setupEditorWithHistoryProperties({
-            changes: makeBasicProperties("data1"),
-            state: makeBasicProperties("state1"),
+            changes: makeBasicChangesProperties("data1"),
+            state: makeBasicStateProperties("state1"),
         });
         patchWithCleanup(console, { warn: (message) => expect.step(message) });
         const p = el.firstChild;

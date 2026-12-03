@@ -33,19 +33,24 @@ import { _t } from "@web/core/l10n/translation";
  */
 /** @typedef { { [Id in HistoryChangesId]?: HistoryChangesProperty<Id> }[] } history_changes_properties */
 /**
- * A state property provides the handlers for history state matching its ids.
+ * A state property provides the handlers for history state matching its id.
  *
  * The state describes a commit rather than a change. It is kept when changes
  * are discarded, and save points restore it as is.
  *
  * @template { HistoryStateId } Id
  * @typedef {Object} HistoryStateProperty
+ * @property {Id} id
  * @property {(value: HistoryState[Id]) => void} [apply]
  * @property {(value: HistoryState[Id]) => void} [revert]
  * @property {() => HistoryState[Id]} [takeSnapshot] callback returning state
  *                                                      for a snapshot commit
  */
-/** @typedef { { [Id in HistoryStateId]?: HistoryStateProperty<Id> }[] } history_state_properties */
+/**
+ * A state property without handlers is declared by its id alone.
+ *
+ * @typedef { (HistoryStateId | { [Id in HistoryStateId]: HistoryStateProperty<Id> }[HistoryStateId])[] } history_state_properties
+ */
 /**
  * @typedef { Object } HistoryHistoryState
  * @property { number } author_timestamp When the author started the changes of
@@ -162,7 +167,8 @@ export class HistoryPlugin extends Plugin {
         // Data
 
         history_state_properties: {
-            author_timestamp: { takeSnapshot: () => this.getStaged("author_timestamp") },
+            id: "author_timestamp",
+            takeSnapshot: () => this.getStaged("author_timestamp"),
         },
         on_savepoint_restored_handlers: withSequence(0, (savePoint) => {
             this.replay(() => {
@@ -196,16 +202,22 @@ export class HistoryPlugin extends Plugin {
         this.clearStage();
         /** @type {Map<HistoryChangesId, HistoryChangesProperty<HistoryChangesId>>} */
         this.changesProperties = new Map();
-        /** @type {Map<HistoryStateId, HistoryStateProperty<HistoryStateId>>} */
+        /** @type {Map<HistoryStateId, Omit<HistoryStateProperty<HistoryStateId>, "id">>} */
         this.stateProperties = new Map();
-        for (const type of ["history_changes_properties", "history_state_properties"]) {
-            for (const [id, property] of this.getResource(type).flatMap((p) => Object.entries(p))) {
-                if (this.changesProperties.has(id) || this.stateProperties.has(id)) {
-                    throw new Error(`Duplicate history data: ${id}`);
-                }
-                const isState = type.includes("state");
-                (isState ? this.stateProperties : this.changesProperties).set(id, property);
+        const addProperty = (properties, id, handlers) => {
+            if (this.changesProperties.has(id) || this.stateProperties.has(id)) {
+                throw new Error(`Duplicate history data: ${id}`);
             }
+            properties.set(id, handlers);
+        };
+        for (const properties of this.getResource("history_changes_properties")) {
+            for (const [id, handlers] of Object.entries(properties)) {
+                addProperty(this.changesProperties, id, handlers);
+            }
+        }
+        for (const property of this.getResource("history_state_properties")) {
+            const { id, ...handlers } = typeof property === "string" ? { id: property } : property;
+            addProperty(this.stateProperties, id, handlers);
         }
         this.stage("author_timestamp", Date.now());
         this._onKeyupResetContenteditableNodes = [];
