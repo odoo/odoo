@@ -125,6 +125,9 @@
                             <field name="reset_mode" widget="radio"/>
                         </group>
                     </group>
+                    <div class="alert alert-warning my-2" role="alert" invisible="not file_arch_fallback">
+                        <field name="file_arch_fallback"/>
+                    </div>
                     <field name="arch_diff" invisible="not arch_diff"/>
                     <div class="alert alert-warning my-2" role="alert" invisible="arch_diff">
                         <span invisible="reset_mode != 'soft'">This view has no previous version.</span>

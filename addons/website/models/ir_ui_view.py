@@ -179,6 +179,85 @@ class IrUiView(models.Model):
 
         return True
 
+    def _get_module_xml_ids(self):
+        """ Return the external IDs (module.name) of the view. Ignore module
+        names starting with `__` (exports, imports, etc.).
+        """
+        self.ensure_one()
+        data = self.env['ir.model.data'].sudo().search_fetch(
+            [('model', '=', 'ir.ui.view'), ('res_id', '=', self.id)], ['module', 'name'],
+        )
+        return [f'{d.module}.{d.name}' for d in data if not d.module.startswith('__')]
+
+    def _get_file_arch_sources(self):
+        """ Get the source file of the view in `self`. If `self` is a
+        website-specific copy (COW) of a view, get the source file of the
+        generic view too, if possible. Return a list of tuples (path, xml_id).
+
+        The `arch_fs` of a COW copy could contain an outdated path (for example
+        after an upgrade). The source of the generic view is added to be used
+        as a fallback. For example, when looking for the original view to
+        perform an hard reset, the generic view could be used as fallback if
+        the COW view source file is not found.
+        """
+        sources = super()._get_file_arch_sources()
+
+        # Cases where we return early in the following if condition:
+        # - if `not self.arch_fs`, it means that this view is not supposed to
+        #   be in a file, so there is nothing to fallback.
+        # - if `not self.website_id` or `not self.key`, it means that the view
+        #   is not a COW copy, so there is no generic view to fallback on.
+        # - if `self.theme_template_id` is set, it means that the view comes
+        #   from a theme template and is different from the generic view, so
+        #   the generic view is not a valid fallback.
+        # # - if `self._get_module_xml_ids()` returns a non-empty list, it means
+        #   that this website-specific view is declared in a record that
+        #   targets directly this `website_id`, so, even if a generic view
+        #   existed, it would be different from this and not a valid fallback.
+        if (
+            not self.arch_fs or not self.website_id or not self.key
+            or self.theme_template_id or self._get_module_xml_ids()
+        ):
+            return sources
+
+        # We search for generic views having `self.key`.
+        # - if we find a view matching the exact XML ID, we pick that one,
+        # - otherwise, if we find a single view with an XML ID, and this view
+        #   has a single XML ID, we pick that one. A view with more than one
+        #   XML ID is still a candidate: we can't guess which XML ID to read
+        #   from file, but we can't discard this view either.
+        generic_views = self.sudo().search([
+            ('active', 'in', [True, False]),
+            ('key', '=', self.key),
+            ('website_id', '=', False),
+            ('arch_fs', '!=', False),
+        ])
+        candidates = []
+        for generic_view in generic_views:
+            xml_ids = generic_view._get_module_xml_ids()
+            if self.key in xml_ids:
+                # We found a view with the wanted XML ID, use it.
+                candidates = [(generic_view, [self.key])]
+                break
+            if xml_ids:
+                candidates.append((generic_view, xml_ids))
+
+        # If we found more than one XML ID (and none matches the view's key)
+        # we can't guess.
+        if len(candidates) != 1 or len(candidates[0][1]) != 1:
+            return sources
+
+        # Last check: even if outdated, `arch_fs` must still point to the
+        # module of the `arch_fs` of the generic view.
+        generic_view, (xml_id,) = candidates[0]
+        if self.arch_fs.split('/')[0] != generic_view.arch_fs.split('/')[0]:
+            return sources
+
+        # Do not add a source that is already in the list
+        if (generic_view.arch_fs, xml_id) in sources:
+            return sources
+        return sources + [(generic_view.arch_fs, xml_id)]
+
     def _load_records_write_on_cow(self, cow_view, inherit_id, values):
         inherit_id = self.search([
             ('key', '=', self.browse(inherit_id).key),
