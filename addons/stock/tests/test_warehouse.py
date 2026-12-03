@@ -617,8 +617,8 @@ class TestWarehouse(TestStockCommon):
         """
         self.group_user.implied_ids = [Command.unlink(self.ref('stock.group_stock_multi_locations'))]
         Warehouse = self.env['stock.warehouse']
-        # default company of the user (My Company), but not active in self.env
-        main_company = self.env.user.company_id
+        main_company = self.env.ref('base.test_company_template')
+        self.env.user.company_ids |= main_company
 
         # Both companies already have a warehouse: warning should be raised.
         self.assertTrue(Warehouse.new()._onchange_company_id())
