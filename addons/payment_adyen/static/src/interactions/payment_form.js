@@ -93,6 +93,7 @@ patch(PaymentForm.prototype, {
                     onPaymentFailed: this._adyenOnPaymentResolved.bind(this),
                     onError: this._adyenOnError.bind(this),
                     onSubmit: this._adyenOnSubmit.bind(this),
+                    onEnterKeyPressed: this._adyenOnEnterKeyPressed.bind(this),
                 };
                 this.adyenCheckout = await this.waitFor(AdyenCheckout(configuration));
             } catch (error) {
@@ -182,6 +183,16 @@ patch(PaymentForm.prototype, {
             this._displayErrorDialog(_t("Incorrect payment details"));
             this._enableButton();
         }
+    },
+
+    /**
+     * Submit the payment form when the Enter key is pressed in a component.
+     *
+     * @private
+     * @return {void}
+     */
+    _adyenOnEnterKeyPressed() {
+        document.querySelector('button[name="o_payment_submit_button"]')?.click();
     },
 
     /**
