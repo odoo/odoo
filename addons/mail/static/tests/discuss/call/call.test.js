@@ -1995,3 +1995,18 @@ test("camera turns on without blur when the blur model fails", async () => {
     await waitFor("button[title='Stop camera']");
     await waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
 });
+
+test("call bar 'More' is active when open after the call bar re-renders", async () => {
+    mockGetMedia();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await click("[title='Mute']");
+    await click("[title='Unmute']");
+    await contains("[title='Mute']");
+    await click(".o-discuss-CallActionList [title='More']");
+    await contains(".o-dropdown-item:has(:text('Raise Hand'))");
+    await contains(".o-discuss-CallActionList [title='More'].active");
+});
