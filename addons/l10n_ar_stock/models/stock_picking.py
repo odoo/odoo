@@ -100,7 +100,10 @@ class StockPicking(models.Model):
     @api.depends('company_id')
     def _compute_l10n_ar_is_cot_enabled(self):
         for picking in self:
-            picking.l10n_ar_is_cot_enabled = bool(picking.company_id.sudo()._l10n_ar_get_arba_cot_company().l10n_ar_arba_cot_environment)
+            picking.l10n_ar_is_cot_enabled = bool(
+                picking.company_id
+                and picking.company_id.sudo()._l10n_ar_get_arba_cot_company().l10n_ar_arba_cot_environment
+            )
 
     # === BUSINESS METHODS === #
 
