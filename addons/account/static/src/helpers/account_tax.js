@@ -2325,6 +2325,23 @@ export const accountTaxHelpers = {
             expected_total_amount -
             Object.values(expected_tax_amounts).reduce((acc, v) => acc + v.tax_amount, 0);
 
+        // The expected tax bases and untaxed amount, rounded separately, can differ by a cent.
+        // With the same tax on every line, its base must be the untaxed amount.
+        const taxes_amounts = Object.values(expected_tax_amounts);
+        if (
+            taxes_amounts.length === 1 &&
+            base_lines.every((base_line) => base_line.tax_details.taxes_data.length)
+        ) {
+            taxes_amounts[0].base_amount_currency = roundPrecision(
+                expected_base_amount_currency,
+                currency.rounding
+            );
+            taxes_amounts[0].base_amount = roundPrecision(
+                expected_base_amount,
+                company.currency_id.rounding
+            );
+        }
+
         // Reduce the base lines to minimize the number of lines.
         const reduced_base_lines = this.reduce_base_lines_with_grouping_function(base_lines, {
             grouping_function: grouping_function,

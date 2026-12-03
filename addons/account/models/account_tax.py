@@ -3787,6 +3787,13 @@ class AccountTax(models.Model):
             for values in expected_tax_amounts.values()
         )
 
+        # The expected tax bases and untaxed amount, rounded separately, can differ by a cent.
+        # With the same tax on every line, its base must be the untaxed amount.
+        if len(expected_tax_amounts) == 1 and all(base_line['tax_details']['taxes_data'] for base_line in base_lines):
+            [tax_amounts] = expected_tax_amounts.values()
+            tax_amounts['base_amount_currency'] = currency.round(expected_base_amount_currency)
+            tax_amounts['base_amount'] = company.currency_id.round(expected_base_amount)
+
         # Reduce the base lines to minimize the number of lines.
         reduced_base_lines = self._reduce_base_lines_with_grouping_function(
             base_lines=base_lines,
