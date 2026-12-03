@@ -30,6 +30,7 @@ from odoo.tools.partner_identifier_validation import (
     it_cuc_validate,
     at_en_validate,
     at_steuernummer_validate,
+    hr_en_validate,
 )
 
 from odoo.addons.base.models.res_country import (
@@ -687,11 +688,12 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'countries': ['HK'],
     },
     'HR_EN': {
-        **GLN_SHARED_VALS,
         'sequence': 10,
         'label': _lt('Company ID'),
         'help': _lt('Croatian company ID number.'),
+        'placeholder': '33392005961',
         'category': 'EN',
+        'validation_function': hr_en_validate,
         'countries': ['HR'],
     },
     'HU_EN': {
