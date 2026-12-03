@@ -200,6 +200,12 @@ class PosConfig(models.Model):
     access_token = fields.Char("Access Token", default=lambda self: uuid4().hex[:16])
     show_product_images = fields.Boolean(string="Show Product Images", help="Show product images in the Point of Sale interface.", default=True)
     show_category_images = fields.Boolean(string="Show Category Images", help="Show category images in the Point of Sale interface.", default=True)
+    auto_lock = fields.Boolean(string="Auto-lock", help="Lock the screen after a period of inactivity.", default=True)
+    auto_lock_delay = fields.Integer(string="Auto-lock Delay", help="Minutes of inactivity before the screen is locked.", default=3)
+    _auto_lock_delay_positive = models.Constraint(
+        'CHECK(NOT auto_lock OR auto_lock_delay > 0)',
+        'The auto-lock delay must be at least one minute.',
+    )
     note_ids = fields.Many2many('pos.note', string='Note Models', help='The predefined notes of this point of sale.')
     module_pos_sms = fields.Boolean(string="SMS Enabled", help="Activate SMS feature for point_of_sale")
     use_closing_entry_by_product = fields.Boolean(

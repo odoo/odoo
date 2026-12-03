@@ -174,6 +174,16 @@
                                 <setting invisible="use_kiosk_mode" help="Improve navigation for imprecise industrial touchscreens">
                                     <field name="pos_iface_big_scrollbars"/>
                                 </setting>
+                                <setting id="auto_lock" string="Auto-lock the screen due to inactivity" invisible="not pos_module_pos_hr" help="Lock the screen after a period of inactivity">
+                                    <field name="pos_auto_lock"/>
+                                    <div class="content-group mt16" invisible="not pos_auto_lock">
+                                        <div class="o_row">
+                                            <span>After</span>
+                                            <field name="pos_auto_lock_delay" class="oe_inline" options="{'type': 'number'}" required="pos_auto_lock"/>
+                                            <span>minutes</span>
+                                        </div>
+                                    </div>
+                                </setting>
                                 <setting string="Share Open Orders" help="Allow to access each other's active orders" id="is_order_shared" invisible="pos_module_pos_restaurant or use_kiosk_mode">
                                     <div class="content-group">
                                         <div class="row mt16">
