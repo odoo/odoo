@@ -614,7 +614,7 @@ export class MailThread extends models.ServerModel {
         res.attr("display_name");
     }
 
-    _store_thread_fields(res, { request_list = [] } = {}) {
+    _store_thread_fields(res, { chatter_fields = false, request_list = [] } = {}) {
         /** @type {import("mock_models").IrAttachment} */
         const IrAttachment = this.env["ir.attachment"];
         /** @type {import("mock_models").MailActivity} */
@@ -645,7 +645,7 @@ export class MailThread extends models.ServerModel {
             res.many(
                 "attachments",
                 (r) => {
-                    r.from_method("_store_attachment_fields");
+                    r.from_method("_store_attachment_fields", { chatter_fields });
                     r.from_method("_store_thread_message_fields");
                 },
                 {
