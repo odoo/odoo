@@ -72,6 +72,51 @@ class TestCorsLivechat(HttpCase):
             },
         )
 
+    def test_fetch_messages_params(self):
+        data = self.make_jsonrpc_request(
+            "/im_livechat/cors/get_session",
+            {
+                "anonymous_name": "Visitor",
+                "channel_id": self.livechat_channel.id,
+                "persisted": True,
+            },
+        )
+        channel = self.env["discuss.channel"].browse(data["discuss.channel"][0]["id"])
+        messages = self.env["mail.message"]
+        for body in ["first", "second", "third"]:
+            messages += channel.message_post(body=body, message_type="comment", subtype_xmlid="mail.mt_comment")
+        self.authenticate(None, None)
+        for params, expected in [
+            ({"before": messages[2].id}, messages[:2]),
+            ({"after": messages[0].id}, messages[1:]),
+            ({"limit": 1}, messages[2]),
+            ({"around": messages[1].id, "limit": 2}, messages[1:]),
+        ]:
+            with self.subTest(params=params):
+                result = self.make_jsonrpc_request(
+                    "/im_livechat/cors/channel/messages",
+                    {"guest_token": data["Store"]["guest_token"], "channel_id": channel.id, **params},
+                )
+                self.assertEqual(sorted(set(result["messages"]) & set(messages.ids)), sorted(expected.ids))
+
+    def test_join_call_with_camera(self):
+        data = self.make_jsonrpc_request(
+            "/im_livechat/cors/get_session",
+            {
+                "anonymous_name": "Visitor",
+                "channel_id": self.livechat_channel.id,
+                "persisted": True,
+            },
+        )
+        channel = self.env["discuss.channel"].browse(data["discuss.channel"][0]["id"])
+        channel.channel_member_ids.filtered("partner_id")._rtc_join_call()
+        self.authenticate(None, None)
+        self.make_jsonrpc_request(
+            "/im_livechat/cors/rtc/channel/join_call",
+            {"guest_token": data["Store"]["guest_token"], "channel_id": channel.id, "camera": True},
+        )
+        self.assertTrue(channel.rtc_session_ids.filtered("guest_id").is_camera_on)
+
     def test_access_denied_for_wrong_channel(self):
         data = self.make_jsonrpc_request(
             "/im_livechat/cors/get_session",
