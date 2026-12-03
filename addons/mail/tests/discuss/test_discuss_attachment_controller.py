@@ -195,6 +195,17 @@ class TestDiscussAttachmentController(MailControllerAttachmentCommon):
         self.assertEqual(channel.message_ids.attachment_ids, attachment)
         self.assertNotIn("ownership_token", "".join(self._new_bus_notifs.mapped("message")))
 
+    def test_attachment_update_thumbnail_audio_only_video(self):
+        """Test an audio-only video gets the fallback thumbnail. It has no size, so the client's
+        canvas is empty and sends "data:," instead of base64 data."""
+        attachment = self.env["ir.attachment"].create({"name": "audio.webm", "raw": b"audio", "mimetype": "video/webm"})
+        self.authenticate("admin", "admin")
+        self.make_jsonrpc_request(
+            "/mail/attachment/update_thumbnail",
+            {"attachment_id": attachment.id, "thumbnail": "data:,"},
+        )
+        self.assertTrue(attachment.has_thumbnail)
+
     def test_first_page_access_of_mail_attachment_pdf(self):
         """Test accessing the first page of a PDF that is encrypted(test_AES.pdf) or has invalid encoding(test_unicode.pdf)."""
         attachments = []
