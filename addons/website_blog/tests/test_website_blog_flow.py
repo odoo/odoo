@@ -248,7 +248,7 @@ class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
 
 
 @tagged('-at_install', 'post_install')
-class TestWebsiteBlogTranslationFlow(HttpCase, TestWebsiteBlogCommon):
+class TestWebsiteBlogTranslationFlow(TestWebsiteBlogCommon, HttpCase):
     
     @classmethod
     def setUpClass(cls):

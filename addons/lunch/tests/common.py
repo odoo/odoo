@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime
+from unittest.mock import patch
 from freezegun import freeze_time
 from odoo.tests import common, new_test_user
 
@@ -20,7 +21,7 @@ class TestsCommon(common.TransactionCase):
         })
 
         self.manager = new_test_user(self.env, 'cle-lunch-manager', 'base.group_user,base.group_partner_manager,lunch.group_lunch_manager')
-        with self.with_user('cle-lunch-manager'):
+        with patch.object(self, 'env', self.env(user=self.manager)):
 
             self.location_office_1 = self.env['lunch.location'].create({
                 'name' : 'Farm 1',

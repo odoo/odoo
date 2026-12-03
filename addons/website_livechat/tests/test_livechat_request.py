@@ -4,7 +4,7 @@ from odoo.addons.website_livechat.tests.common import TestLivechatCommon
 from odoo.tests import HttpCase, new_test_user
 
 
-class TestLivechatRequestHttpCase(HttpCase, TestLivechatCommon):
+class TestLivechatRequestHttpCase(TestLivechatCommon, HttpCase):
     def test_livechat_request_complete_flow(self):
         self._clean_livechat_sessions()
 

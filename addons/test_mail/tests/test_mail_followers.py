@@ -578,14 +578,15 @@ class AdvancedFollowersTest(MailCommon):
 @tagged('mail_followers')
 class AdvancedResponsibleNotifiedTest(MailCommon):
 
-    def setUp(self):
-        super(AdvancedResponsibleNotifiedTest, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
         # patch registry to simulate a ready environment so that _message_auto_subscribe_notify
         # will be executed with the associated notification
-        old = self.env.registry.ready
-        self.env.registry.ready = True
-        self.addCleanup(setattr, self.env.registry, 'ready', old)
+        old = cls.env.registry.ready
+        cls.env.registry.ready = True
+        cls.addClassCleanup(setattr, cls.env.registry, 'ready', old)
 
     def test_auto_subscribe_notify_email(self):
         """ Responsible is notified when assigned """

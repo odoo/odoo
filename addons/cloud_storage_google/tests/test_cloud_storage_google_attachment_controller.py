@@ -11,7 +11,7 @@ from odoo.addons.bus.tests.common import pop_store_version
 
 
 @odoo.tests.tagged("-at_install", "post_install", "mail_controller")
-class TestCloudStorageAttachmentController(HttpCaseWithUserDemo, TestCloudStorageGoogleCommon, MailCommon):
+class TestCloudStorageAttachmentController(TestCloudStorageGoogleCommon, MailCommon, HttpCaseWithUserDemo):
     def test_cloud_storage_google_attachment_upload(self):
         """Test uploading an attachment with google cloud storage."""
         thread = self.env["res.partner"].create({"name": "Test"})

@@ -79,10 +79,8 @@ class TestMessagePostCommon(MailCommon, TestRecipients):
         })
         cls.user_admin.write({'notification_type': 'email'})
 
-    def setUp(self):
-        super().setUp()
         # patch registry to simulate a ready environment; see ``_message_auto_subscribe_notify``
-        self.patch(self.env.registry, 'ready', True)
+        cls.classPatch(cls.env.registry, 'ready', True)
 
 
 @tagged('mail_post', 'mail_notify')

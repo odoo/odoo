@@ -25,13 +25,14 @@ class TestMassMailPerformanceBase(BaseMailPerformance):
 @tagged('mail_performance', 'post_install', '-at_install')
 class TestMassMailPerformance(TestMassMailPerformanceBase):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         values = [{
             'name': 'Recipient %s' % x,
             'email_from': 'Recipient <rec.%s@example.com>' % x,
         } for x in range(0, 50)]
-        self.mm_recs = self.env['mailing.performance'].create(values)
+        cls.mm_recs = cls.env['mailing.performance'].create(values)
 
     @users('__system__', 'marketing')
     @warmup
@@ -63,21 +64,22 @@ class TestMassMailPerformance(TestMassMailPerformanceBase):
 @tagged('mail_performance', 'post_install', '-at_install')
 class TestMassMailBlPerformance(TestMassMailPerformanceBase):
 
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         """ In this setup we prepare 20 blacklist entries. We therefore add
         20 recipients compared to first test in order to have comparable results. """
-        super().setUp()
+        super().setUpClass()
         values = [{
             'name': 'Recipient %s' % x,
             'email_from': 'Recipient <rec.%s@example.com>' % x,
         } for x in range(0, 62)]
-        self.mm_recs = self.env['mailing.performance.blacklist'].create(values)
+        cls.mm_recs = cls.env['mailing.performance.blacklist'].create(values)
 
         for x in range(1, 13):
-            self.env['mail.blacklist'].create({
+            cls.env['mail.blacklist'].create({
                 'email': 'rec.%s@example.com' % (x * 5)
             })
-        self.env.flush_all()
+        cls.env.flush_all()
 
     @users('__system__', 'marketing')
     @warmup

@@ -155,24 +155,25 @@ class TestSelfOrderReceiptLang(SelfOrderCommonTest):
 
 @odoo.tests.tagged("post_install", "-at_install")
 class TestSelfOrderMailLang(MailCase, SelfOrderCommonTest):
-    def setUp(self):
-        super().setUp()
-        self.lang_en = self.env.ref('base.lang_en')
-        self.lang_fr = self.env['res.lang']._activate_lang('fr_FR')
-        self.lang_nl = self.env['res.lang']._activate_lang('nl_NL')
-        self.template = self.env.ref('pos_self_order.takeout_email_template')
-        self.template.update_field_translations('subject', {'fr_FR': 'Votre reçu {{ object.config_id.name }}'})
-        self.template.update_field_translations('body_html', {
-            'fr_FR': self.template.with_context(lang='en_US').body_html.replace('Thank you,', 'Merci,'),
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.lang_en = cls.env.ref('base.lang_en')
+        cls.lang_fr = cls.env['res.lang']._activate_lang('fr_FR')
+        cls.lang_nl = cls.env['res.lang']._activate_lang('nl_NL')
+        cls.template = cls.env.ref('pos_self_order.takeout_email_template')
+        cls.template.update_field_translations('subject', {'fr_FR': 'Votre reçu {{ object.config_id.name }}'})
+        cls.template.update_field_translations('body_html', {
+            'fr_FR': cls.template.with_context(lang='en_US').body_html.replace('Thank you,', 'Merci,'),
         })
-        self.out_preset.mail_template_id = self.template
-        self.pos_config.write({
+        cls.out_preset.mail_template_id = cls.template
+        cls.pos_config.write({
             'self_ordering_mode': 'kiosk',
-            'self_ordering_default_language_id': self.lang_en.id,
-            'self_ordering_available_language_ids': [Command.set((self.lang_en | self.lang_fr).ids)],
-            'default_preset_id': self.out_preset.id,
+            'self_ordering_default_language_id': cls.lang_en.id,
+            'self_ordering_available_language_ids': [Command.set((cls.lang_en | cls.lang_fr).ids)],
+            'default_preset_id': cls.out_preset.id,
         })
-        self.pos_config.with_user(self.pos_user).open_ui()
+        cls.pos_config.with_user(cls.pos_user).open_ui()
 
     def _process_free_kiosk_order(self, lang=None):
         order_data = self._create_order_data(

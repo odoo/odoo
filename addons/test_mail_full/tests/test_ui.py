@@ -11,15 +11,16 @@ from odoo.addons.test_mail_full.tests.test_portal import TestPortal
 @tests.common.tagged("post_install", "-at_install")
 class TestUIPortal(TestPortal):
 
-    def setUp(self):
-        super().setUp()
-        self.env["mail.message"].create(
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env["mail.message"].create(
             {
-                "author_id": self.user_employee.partner_id.id,
+                "author_id": cls.user_employee.partner_id.id,
                 "body": "Test Message",
-                "model": self.record_portal._name,
-                "res_id": self.record_portal.id,
-                "subtype_id": self.ref("mail.mt_comment"),
+                "model": cls.record_portal._name,
+                "res_id": cls.record_portal.id,
+                "subtype_id": cls.env.ref("mail.mt_comment").id,
             }
         )
 

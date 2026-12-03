@@ -7,17 +7,19 @@ from odoo.addons.test_mass_mailing.tests import common
 
 class TestLinkTracker(common.TestMassMailCommon):
 
-    def setUp(self):
-        super(TestLinkTracker, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.link = self.env['link.tracker'].search_or_create([{
-            'url': 'https://www.example.com'
+        cls.link = cls.env['link.tracker'].search_or_create([{
+            'url': 'https://www.example.com',
+            'title': 'Test_TITLE',
         }])
 
-        self.click = self.env['link.tracker.click'].create({
-            'link_id': self.link.id,
+        cls.click = cls.env['link.tracker.click'].create({
+            'link_id': cls.link.id,
             'ip': '100.00.00.00',
-            'country_id': self.env.ref('base.fr').id,
+            'country_id': cls.env.ref('base.fr').id,
         })
 
     def test_add_link(self):

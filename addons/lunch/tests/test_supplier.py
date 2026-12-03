@@ -28,7 +28,7 @@ class TestSupplier(TestsCommon):
     @common.users('cle-lunch-manager')
     def test_send_email_cron(self):
         self.supplier_kothai.cron_id.ensure_one()
-        self.assertEqual(self.supplier_kothai.cron_id.nextcall.time(), time(15, 0))
+        self.assertEqual(self.supplier_kothai.cron_id.sudo().nextcall.time(), time(15, 0))
         self.assertEqual(self.supplier_kothai.cron_id.sudo().code, f"""\
 # This cron is dynamically controlled by Lunch Supplier.
 # Do NOT modify this cron, modify the related record instead.
@@ -166,7 +166,7 @@ env['lunch.supplier'].browse([{self.supplier_kothai.id}])._send_auto_email()""")
 
     @common.users('cle-lunch-manager')
     def test_cron_sync_create(self):
-        cron_ny = self.supplier_kothai.cron_id  # I am at New-York
+        cron_ny = self.supplier_kothai.cron_id.sudo()  # I am at New-York
         self.assertTrue(cron_ny.active)
         self.assertEqual(cron_ny.name, "Lunch: send automatic email to Kothai")
         self.assertEqual(
@@ -190,7 +190,7 @@ env['lunch.supplier'].browse([{self.supplier_kothai.id}])._send_auto_email()""")
 
     @common.users('cle-lunch-manager')
     def test_cron_sync_nextcall(self):
-        cron_ny = self.supplier_kothai.cron_id
+        cron_ny = self.supplier_kothai.cron_id.sudo()
         old_nextcall = cron_ny.nextcall
 
         self.supplier_kothai.automatic_email_time -= 5
