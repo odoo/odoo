@@ -16,3 +16,4 @@ class TestPortalDiscuss(HttpCaseWithUserPortal):
         self.authenticate("portal", "portal")
         response = self.url_open(f"/my/conversations/{channel.id}")
         self.assertEqual(response.status_code, 200)
+        self.assertURLEqual(response.url, f"/discuss/channel/{channel.id}")
