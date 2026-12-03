@@ -19,6 +19,13 @@ class CalendarEventFormRecord extends Record {
             videocall_source: "custom",
         });
     }
+
+    async confirmRecurrence() {
+        this.update({
+            is_draft: false,
+            show_as: 'busy',
+        })
+    }
 }
 
 export class CalendarEventFormModel extends RelationalModel {
