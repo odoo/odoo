@@ -45,6 +45,30 @@ class MailMessage(models.Model):
             sudo=True,
         )
 
+    def _store_livechat_translation_fields(self, res: Store.FieldList, request_lang):
+        """Add the stored translations of the messages in the given language."""
+        Translation = self.env["mail.message.translation"]
+        target_lang = Translation._get_target_lang(request_lang)
+        # sudo: mail.message.translation - can read translations of messages they can see
+        translations = Translation.sudo().search([
+            ("message_id", "in", self.ids),
+            ("target_lang", "=", target_lang),
+            ("source_lang", "!=", target_lang),
+        ])
+        translation_by_message = translations.grouped("message_id")
+        res.attr(
+            "translationValue",
+            lambda message: translation_by_message[message].body,
+            predicate=lambda message: message in translation_by_message,
+        )
+        res.attr(
+            "translationSource",
+            lambda message: Translation._get_source_lang_name(
+                translation_by_message[message].source_lang, request_lang,
+            ),
+            predicate=lambda message: message in translation_by_message,
+        )
+
     def _store_partner_name_dynamic_fields(self, partner_res: Store.FieldList):
         super()._store_partner_name_dynamic_fields(partner_res)
         if self.channel_id.channel_type == "livechat":
