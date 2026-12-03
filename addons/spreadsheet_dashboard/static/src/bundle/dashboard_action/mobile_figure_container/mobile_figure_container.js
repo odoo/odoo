@@ -1,6 +1,5 @@
 import * as spreadsheet from "@odoo/o-spreadsheet";
 import { Component, onMounted, onWillUnmount, signal, t, useProps } from "@odoo/owl";
-import { render } from "@web/owl2/utils";
 
 const { registries, constants, hooks } = spreadsheet;
 const { figureRegistry } = registries;
@@ -20,21 +19,18 @@ export class MobileFigureContainer extends Component {
     containerWidth = signal(0);
 
     setup() {
-        const { stores } = useSpreadsheetProviders({
+        useSpreadsheetProviders({
             model: this.props.spreadsheetModel,
             spreadsheetRef: this.figureContainer,
         });
-        const onUpdate = () => render(this, true);
         const resizeObserver = new ResizeObserver(() => {
             this.containerWidth.set(this.figureContainer()?.offsetWidth || 0);
         });
         onMounted(() => {
             resizeObserver.observe(this.figureContainer());
-            stores.on("store-updated", this, onUpdate);
         });
         onWillUnmount(() => {
             resizeObserver.disconnect();
-            stores.off("store-updated", this, onUpdate);
         });
     }
 
