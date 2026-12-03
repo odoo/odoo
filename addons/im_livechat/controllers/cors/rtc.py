@@ -7,8 +7,8 @@ from odoo.addons.mail.controllers.discuss.rtc import RtcController
 
 class LivechatRtcController(RtcController):
     @route("/im_livechat/cors/rtc/channel/join_call", methods=["POST"], type="jsonrpc", auth="force_guest", save_session=False, cors="*")
-    def livechat_channel_call_join(self, guest_token, channel_id, check_rtc_session_ids=None):
-        return self.channel_call_join(channel_id, check_rtc_session_ids)
+    def livechat_channel_call_join(self, guest_token, channel_id, check_rtc_session_ids=None, camera=False):
+        return self.channel_call_join(channel_id, check_rtc_session_ids=check_rtc_session_ids, camera=camera)
 
     @route("/im_livechat/cors/rtc/channel/leave_call", methods=["POST"], type="jsonrpc", auth="force_guest", save_session=False, cors="*")
     def livechat_channel_call_leave(self, guest_token, channel_id):
