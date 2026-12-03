@@ -245,14 +245,19 @@ class HTTPSocket:
                     (b'server', SERVER_AGENT),
                 ],
             )
-            self.sock.sendall(self.conn.send(res_continue))
+            try:
+                self.sock.sendall(self.conn.send(res_continue))
+            except ConnectionError:
+                # The client is no longer connection: bail.
+                self.conn.send_failed()
+                return
             self._log(logging.DEBUG, '[100] ', res=res_continue)
 
         # Pass the request into the WSGI application. It'll call our
         # start_response() with the http response line and headers, then
         # return an iterable object containing the body.
         wsgi_environ = self._make_environ()
-        wsgi_response = root(wsgi_environ, self.start_response)
+        wsgi_response = iter(root(wsgi_environ, self.start_response))
         assert self.h11response
 
         if self.conn.our_state is h11.SWITCHED_PROTOCOL:
@@ -261,8 +266,14 @@ class HTTPSocket:
             # > Connection: upgrade
             # > Upgrade: websocket
             # HTTP-wise there is nothing left to do.
-            if hasattr(wsgi_response, 'close'):
-                wsgi_response.close()  # werkzeug call_on_close()
+            try:
+                self.sock.sendall(self.conn.send(self.h11response))
+            except ConnectionError:
+                # The client is no longer connected. Ignore the exception.
+                self.conn.send_failed()
+            else:
+                if hasattr(wsgi_response, 'close'):
+                    wsgi_response.close()  # werkzeug call_on_close()
             self._log(logging.INFO, '')
             return
 
@@ -271,12 +282,15 @@ class HTTPSocket:
         bytes_sent = 0
         exc_info = None
         try:
+            # PEP-3333: response headers must not be sent until there is
+            # actual body data available
+            chunk = next(filter(None, wsgi_response), b'')
+            self.sock.sendall(self.conn.send(self.h11response))
+            self.sock.sendall(self.conn.send(h11.Data(chunk)))
             for chunk in wsgi_response:
-                if data := self.conn.send(h11.Data(chunk)):
-                    self.sock.sendall(data)
+                self.sock.sendall(self.conn.send(h11.Data(chunk)))
                 bytes_sent += len(chunk)
-            if data := self.conn.send(h11.EndOfMessage()):
-                self.sock.sendall(data)
+            self.sock.sendall(self.conn.send(h11.EndOfMessage()))
         except ConnectionError:
             # The client is no longer connected. Ignore the exception.
             self.conn.send_failed()
@@ -343,7 +357,6 @@ class HTTPSocket:
             reason=reason,
             headers=response_headers,
         )
-        self.sock.sendall(self.conn.send(self.h11response))
         self._log(logging.DEBUG, '[RES] ')  # response line + headers
 
 
