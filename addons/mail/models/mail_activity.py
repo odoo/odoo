@@ -195,11 +195,19 @@ class MailActivity(models.Model):
 
     @api.depends('res_model', 'res_id', 'activity_type_id')
     def _compute_phone(self):
+        def can_read_document(activity):
+            # computed in sudo, but during onchange the document comes from the client
+            # no query in a loop: only unsaved records are checked, and onchange has just one
+            if activity.id:
+                return True
+            document = self.env[activity.res_model].browse(activity.res_id).exists()
+            return document.sudo(False).has_access('read')
+
         call_activities = self.filtered(
-            lambda activity: activity.id
-            and activity.res_model
+            lambda activity: activity.res_model
             and activity.res_id
-            and activity.activity_category == 'phonecall',
+            and activity.activity_category == 'phonecall'
+            and can_read_document(activity),
         )
         (self - call_activities).phone = False
         phone_numbers_by_activity = call_activities._get_phone_numbers_by_activity()
