@@ -1,5 +1,5 @@
 import { Component, onMounted, onPatched, useProps, signal, t } from "@odoo/owl";
-import { useHorizontalScrollShadow } from "../../utils/scroll_shadow_hook";
+import { useHorizontalScrollShadow } from "@pos_self_order/app/hooks/use_horizontal_scroll_shadow";
 import { useDraggableScroll } from "@pos_self_order/app/hooks/use_draggable_scroll";
 import { scrollItemIntoViewX } from "../../utils/scroll";
 

@@ -10,7 +10,8 @@ import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_
 import { useCategoryScrollSpy } from "@pos_self_order/app/hooks/use_category_scroll_spy";
 import { useDraggableScroll } from "@pos_self_order/app/hooks/use_draggable_scroll";
 import { scrollItemIntoViewX } from "../../utils/scroll";
-import { useScrollShadow, useHorizontalScrollShadow } from "../../utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
+import { useHorizontalScrollShadow } from "@pos_self_order/app/hooks/use_horizontal_scroll_shadow";
 
 let savedScrollTop = 0;
 

@@ -1,7 +1,7 @@
 import { Component, proxy, useProps, t, signal } from "@odoo/owl";
 import { Stepper } from "@pos_self_order/app/components/combo_stepper/combo_stepper";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
-import { useScrollShadow } from "@pos_self_order/app/utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
 import { isValidEmail, isValidPhone } from "@point_of_sale/utils";
 import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
