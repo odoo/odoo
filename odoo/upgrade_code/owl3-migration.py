@@ -1153,6 +1153,7 @@ SERVICES_MAPPING = {
     "peppol_auth_service": ['PeppolAuthPlugin', '@account_peppol/components/peppol_auth/peppol_auth_plugin'],
     "popover": ['PopoverPlugin', '@web/core/popover/popover_plugin'],
     "presence": ['PresencePlugin', '@bus/services/presence_plugin'],
+    "profiling": ['ProfilingPlugin', '@web/webclient/debug/profiling/profiling_plugin'],
     "reloadAnalyticPlan": ['ReloadAnalyticPlanPlugin', '@analytic/services/reload_analytic_plan_plugin'],
     "reloadCompany": ['ReloadCompanyPlugin', '@web/webclient/reload_company_plugin'],
     "rental_product_configure": ['RentalProductConfigurePlugin', '@sale_renting_planning/services/rental_product_configure_plugin'],
