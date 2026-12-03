@@ -7,6 +7,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test } from "@odoo/hoot";
 import { tick, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { contains, getService, makeTestApp } from "@web/../tests/web_test_helpers";
@@ -35,7 +36,7 @@ test("subscribe to presence channels according to store data", async () => {
         },
     });
     await makeTestApp();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     onWebsocketEvent("subscribe", (data) => expect.step(`subscribe - [${data.channels}]`));
     // Should not subscribe to presences as bus service is not started.
     store["res.partner"].insert({ id: 1, name: "Partner 1", user_ids: [1] });

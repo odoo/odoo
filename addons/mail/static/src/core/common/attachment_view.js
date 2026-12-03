@@ -1,10 +1,10 @@
 import { MailPopoutPlugin } from "@mail/core/common/mail_popout_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 import { Component, onMounted, onWillUnmount, signal, t, useOnChange, usePlugin } from "@odoo/owl";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { hidePDFJSButtons } from "@web/core/utils/pdfjs";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
@@ -18,11 +18,11 @@ class AbstractAttachmentView extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             thread: propStatic(t.signal(t.instanceOf(this.store["mail.thread"]))),
         });
-        this.uiService = usePlugin(UIPlugin);
+        this.ui = usePlugin(UIPlugin);
         this.isMobileOS = isMobileOS();
         useOnChange(
             () => [this.iframeViewerPdfRef()],
@@ -81,7 +81,7 @@ export class PopoutAttachmentView extends AbstractAttachmentView {
  * @param {import("@odoo/owl").Signal<import("models").Thread>} signals.thread
  */
 export function usePopoutAttachment({ thread }) {
-    const uiService = usePlugin(UIPlugin);
+    const ui = usePlugin(UIPlugin);
     const mailPopout = usePlugin(MailPopoutPlugin);
     const notification = usePlugin(NotificationPlugin);
 
@@ -117,11 +117,11 @@ export function usePopoutAttachment({ thread }) {
         mailPopout.addHooks(
             () => {
                 hideAttachmentView();
-                uiService.bus.trigger("resize");
+                ui.bus.trigger("resize");
             },
             () => {
                 showAttachmentView();
-                uiService.bus.trigger("resize");
+                ui.bus.trigger("resize");
             }
         );
         mailPopout.popout(PopoutAttachmentView, { thread });

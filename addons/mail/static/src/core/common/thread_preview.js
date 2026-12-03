@@ -1,11 +1,19 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { MessageSeenIndicator } from "@mail/discuss/core/common/message_seen_indicator";
 import { useHover } from "@mail/utils/common/hooks";
 
-import { Component, onWillUnmount, signal, types, useListener, useProps } from "@odoo/owl";
+import {
+    Component,
+    onWillUnmount,
+    signal,
+    types,
+    useListener,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { useService } from "@web/core/utils/hooks";
 import { useEnv } from "@web/owl2/utils";
 
 export class ThreadPreview extends Component {
@@ -14,7 +22,7 @@ export class ThreadPreview extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             channel: types.instanceOf(this.store["discuss.channel"]),
             className: types.string().optional(""),

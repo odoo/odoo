@@ -19,6 +19,7 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { Store } from "@mail/../tests/mock_server/store";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { makeRecordFieldLocalId } from "@mail/model/misc";
 import { Store as StoreModel } from "@mail/model/store";
 import { toRawValue } from "@mail/utils/common/local_storage";
@@ -138,14 +139,14 @@ test("can quickly dismiss 'Turn on notification' suggestion", async () => {
     await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-NotificationItem:has(:text('Turn on notifications')):count(1)");
     expect(localStorage.getItem(IS_NOTIFICATION_PERMISSION_LS)).toBe(null);
-    expect(getService("mail.store").isNotificationPermissionDismissed).toBe(false);
+    expect(getService(StorePlugin).store.isNotificationPermissionDismissed).toBe(false);
     await contains(
         ".o-mail-NotificationItem:contains(Turn on notifications) [title='Dismiss']:count(1)"
     ).click();
     await waitForNone(".o-mail-NotificationItem:has(:text('Turn on notifications'))");
     await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
     expect(localStorage.getItem(IS_NOTIFICATION_PERMISSION_LS)).toBe(toRawValue(true));
-    expect(getService("mail.store").isNotificationPermissionDismissed).toBe(true);
+    expect(getService(StorePlugin).store.isNotificationPermissionDismissed).toBe(true);
 });
 
 test("rendering with chat push notification permissions denied", async () => {
@@ -790,7 +791,7 @@ test("fetching the bottom of a channel marks its last message as fetched", async
         }))
     );
     await start();
-    const store = getService("mail.store");
+    const store = getService(StorePlugin).store;
     const channel = store["discuss.channel"].insert({ id: channelId });
     expect(channel.last_message_fetched).toBe(false);
     await store.fetchStoreData("/discuss/channel/messages", {
@@ -1318,10 +1319,7 @@ test("preserve message link formatting in messaging menu", async () => {
 
 test("allow tab navigation in messaging menu", async () => {
     const pyEnv = await startServer();
-    pyEnv["discuss.channel"].create([
-        { name: "R&D" },
-        { name: "General" },
-    ]);
+    pyEnv["discuss.channel"].create([{ name: "R&D" }, { name: "General" }]);
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await waitFor(".o-mail-NotificationItem:has(:text('General'))");

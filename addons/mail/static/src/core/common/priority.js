@@ -1,13 +1,12 @@
-import { Component, types, useProps } from "@odoo/owl";
-
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, types, usePlugin, useProps } from "@odoo/owl";
 
 export class Priority extends Component {
     static template = "mail.Priority";
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             thread: types.instanceOf(this.store["mail.thread"]),
         });

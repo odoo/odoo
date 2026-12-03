@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { BlurPerformanceWarning } from "@mail/discuss/call/common/blur_performance_warning";
 import { CALL_GRID_LAYOUT } from "@mail/discuss/call/common/call_layout";
 import { CallActionList } from "@mail/discuss/call/common/call_action_list";
@@ -34,7 +35,6 @@ import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { clamp } from "@web/core/utils/numbers";
-import { useService } from "@web/core/utils/hooks";
 import { isEventHandled, markEventHandled } from "@web/core/utils/misc";
 
 /**
@@ -112,7 +112,8 @@ export class Call extends Component {
                 dropInset: (surfaceKey) => this.dropInset(surfaceKey),
             },
         });
-        this.rtc = useService("discuss.rtc");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.isMobileOs = isMobileOS();
         this.ui = usePlugin(UIPlugin);
         this.state = proxy({
@@ -125,7 +126,6 @@ export class Call extends Component {
             /** The call controls and their backdrop are shown over the stage. */
             overlay: false,
         });
-        this.store = useService("mail.store");
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]).optional(),
             compact: t.boolean().optional(),

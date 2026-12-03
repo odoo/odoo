@@ -1,9 +1,9 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-import { Component, signal, t, useEffect } from "@odoo/owl";
+import { Component, signal, t, useEffect, usePlugin } from "@odoo/owl";
 
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { Dialog } from "@web/core/dialog/dialog";
-import { useService } from "@web/core/utils/hooks";
 
 export class RecordingDialog extends Component {
     static template = "discuss.RecordingDialog";
@@ -12,7 +12,7 @@ export class RecordingDialog extends Component {
     setup() {
         super.setup();
         this.props = usePropsPlus({ close: propStatic(t.function([])) });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         const recordingState = this.store.rtc?.recordingState;
         const isRecording = this.store.rtc?.isRecording();
         this.state = signal.Object({

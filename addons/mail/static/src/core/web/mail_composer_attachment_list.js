@@ -1,5 +1,6 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 import {
     many2ManyBinaryField,
     Many2ManyBinaryField,
@@ -7,6 +8,7 @@ import {
 import { Many2XBinary } from "@web/views/fields/many2x_binary/many2x_binary";
 import { FullComposerBusPlugin } from "@mail/core/web/full_composer_bus_plugin";
 import { useMaybePlugin } from "@mail/utils/common/hooks";
+import { AttachmentUploadPlugin } from "@mail/core/common/attachment_upload_plugin";
 
 export class MailComposerAttachmentBinary extends Many2XBinary {
     static template = "mail.MailComposerAttachmentBinary";
@@ -20,8 +22,8 @@ export class MailComposerAttachmentList extends Many2ManyBinaryField {
     /** @override */
     setup() {
         super.setup();
-        this.mailStore = useService("mail.store");
-        this.attachmentUploadService = useService("mail.attachment_upload");
+        this.mailStore = usePlugin(StorePlugin);
+        this.attachmentUpload = usePlugin(AttachmentUploadPlugin);
         this.fullComposerBus = useMaybePlugin(FullComposerBusPlugin)?.bus;
     }
     /**
@@ -32,7 +34,7 @@ export class MailComposerAttachmentList extends Many2ManyBinaryField {
         super.onFileRemove(fileId);
         const attachment = this.mailStore["ir.attachment"].insert(fileId);
         if (attachment && attachment.res_model === "mail.compose.message") {
-            await this.attachmentUploadService.unlink([attachment]);
+            await this.attachmentUpload.unlink([attachment]);
         }
         this.fullComposerBus?.trigger("ATTACHMENT_REMOVED", {
             id: attachment.id,

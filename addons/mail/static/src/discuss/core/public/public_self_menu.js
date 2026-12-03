@@ -1,11 +1,12 @@
-import { Component, computed, signal, t, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, computed, signal, t, usePlugin, useProps } from "@odoo/owl";
 
 import { location } from "@web/core/browser/browser";
 import { cookie } from "@web/core/browser/cookie";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
-import { useAutofocus, useService } from "@web/core/utils/hooks";
+import { useAutofocus } from "@web/core/utils/hooks";
 
 /**
  * Equivalent of the web client user menu on the public page: guests can change their
@@ -21,7 +22,7 @@ export class PublicSelfMenu extends Component {
     setup() {
         super.setup();
         this.props = useProps({ compact: t.boolean().optional() });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         useAutofocus({ ref: this.guestNameRef });
     }
 

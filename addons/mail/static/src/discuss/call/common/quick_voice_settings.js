@@ -1,4 +1,5 @@
-import { Component } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, usePlugin } from "@odoo/owl";
 
 import { CallSettingsDialog } from "@mail/discuss/call/common/call_settings";
 import { DeviceSelect } from "@mail/discuss/call/common/device_select";
@@ -15,7 +16,7 @@ export class QuickVoiceSettings extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.dialogService = useService("dialog");
         this.isMobile = isMobileOS;
     }

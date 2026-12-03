@@ -2,7 +2,8 @@ import { ActionList } from "@mail/core/common/action_list";
 import { ImStatus } from "@mail/core/common/im_status";
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
 
-import { Component, computed, signal, t, useListener, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, computed, signal, t, useListener, usePlugin, useProps } from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -25,7 +26,7 @@ export class AvatarCard extends Component {
             model: t.selection(AvatarCard.allowedModels),
         });
         this.actionService = useService("action");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.dialog = useService("dialog");
         this.store.fetchStoreData("avatar_card", {
             id: this.props.id,

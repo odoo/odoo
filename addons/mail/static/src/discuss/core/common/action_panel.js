@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
@@ -5,7 +6,7 @@ import { Component, signal, t, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ResizablePanel } from "@web/core/resizable_panel/resizable_panel";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useBackButton, useService } from "@web/core/utils/hooks";
+import { useBackButton } from "@web/core/utils/hooks";
 
 /** @see import("@mail/core/common/action").PanelCloseOptions */
 const panelCloseOptionsSchema = t.object({ closeAll: t.boolean().optional() });
@@ -36,7 +37,7 @@ export class ActionPanel extends Component {
             resizable: t.boolean().optional(true),
             title: t.string().optional(),
         });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.ui = usePlugin(UIPlugin);
         useBackButton(
             () => this.props.close(),

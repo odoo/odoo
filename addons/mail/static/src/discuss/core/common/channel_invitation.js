@@ -1,4 +1,5 @@
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { ChannelActionDialog } from "@mail/discuss/core/common/channel_action_dialog";
 
@@ -8,7 +9,7 @@ import { useSequential } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { useAutofocus, useService } from "@web/core/utils/hooks";
+import { useAutofocus } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { useDebounced } from "@web/core/utils/timing";
 
@@ -43,7 +44,8 @@ export class ChannelInvitation extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.orm = usePlugin(ORM);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]).optional(),
             className: t.string().optional(),
@@ -56,7 +58,6 @@ export class ChannelInvitation extends Component {
                 })
                 .optional(),
         });
-        this.rtc = useService("discuss.rtc");
         this.sequential = useSequential();
         this.state = proxy({
             hasPendingRequest: false,

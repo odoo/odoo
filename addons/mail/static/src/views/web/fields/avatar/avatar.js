@@ -20,11 +20,11 @@ export class Avatar extends Component {
 
     setup() {
         this.avatarCard = usePopover(AvatarCard);
-        this.uiService = usePlugin(UIPlugin);
+        this.ui = usePlugin(UIPlugin);
     }
 
     get canOpenPopover() {
-        return this.props.canOpenPopover && !this.uiService.isSmall() && !!this.props.resId;
+        return this.props.canOpenPopover && !this.ui.isSmall() && !!this.props.resId;
     }
 
     get popoverProps() {

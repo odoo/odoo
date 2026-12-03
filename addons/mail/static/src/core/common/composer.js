@@ -1,5 +1,7 @@
 import { AttachmentList } from "@mail/core/common/attachment_list";
 import { useAttachmentUploader } from "@mail/core/common/attachment_uploader_hook";
+import { ComposerPlugin } from "@mail/core/common/composer_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useCustomDropzone } from "@web/core/dropzone/dropzone_hook";
 import { MailAttachmentDropzone } from "@mail/core/common/mail_attachment_dropzone";
 import {
@@ -56,7 +58,6 @@ import {
 
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import {
     htmlFormatList,
     htmlJoin,
@@ -113,7 +114,7 @@ class FullComposerRecoveryPopover extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: t.function([]).optional(),
             composer: t.instanceOf(this.store["Composer"]),
@@ -184,7 +185,7 @@ export class Composer extends Component {
             updateSoftKeyboardOpen();
             useViewportChange(updateSoftKeyboardOpen);
         }
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             allowUpload: t.boolean().optional(true),
             autofocus: t.or([t.number(), t.boolean()]).optional(0),
@@ -215,7 +216,7 @@ export class Composer extends Component {
         );
         this.ui = usePlugin(UIPlugin);
         this.recordLink = usePlugin(RecordLinkPlugin);
-        this.composerService = useService("mail.composer");
+        this.composerPlugin = usePlugin(ComposerPlugin);
         this.inputContainerRef = signal.ref(HTMLSpanElement);
         this.pickerContainerRef = signal.ref(HTMLDivElement);
         this.state = proxy({
@@ -569,7 +570,7 @@ export class Composer extends Component {
             content: this.props.composer().composerHtml,
             allowChecklist: false,
             baseContainers: ["DIV", "P"],
-            Plugins: !this.composerService.htmlEnabled
+            Plugins: !this.composerPlugin.htmlEnabled
                 ? MAIL_TEXT_PLUGINS
                 : this.ui.isSmall()
                 ? MAIL_HTML_PLUGINS_SMALL_UI
@@ -1045,7 +1046,7 @@ export class Composer extends Component {
             // The type may have just been switched, before the layout effect.
             this.syncMentionsWithComposerType();
             let body = trimEmptyBlocksAround(this.props.composer().composerHtml);
-            if (!this.composerService.htmlEnabled) {
+            if (!this.composerPlugin.htmlEnabled) {
                 // Links are only styled while typing (VisualLinkPlugin): linkify them on post.
                 body = parseAndTransform(body, addLink);
             }

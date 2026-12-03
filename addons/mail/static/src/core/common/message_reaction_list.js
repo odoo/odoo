@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propComputed, propStatic, useHover, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { Component, signal, t, usePlugin } from "@odoo/owl";
@@ -7,7 +8,6 @@ import { emojiLoader, useLoadEmoji } from "@web/core/emoji_picker/emoji_loader";
 
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 
 /** @param {import("models").Store} store */
 export const openReactionMenuType = (store) => t.function([t.instanceOf(store.MessageReactions)]);
@@ -23,7 +23,7 @@ export class MessageReactionList extends Component {
         super.setup(...arguments);
         this.ancestors = useAncestors();
         this.loadEmoji = useLoadEmoji();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             message: propStatic(t.signal(t.instanceOf(this.store["mail.message"]))),
             openReactionMenu: propStatic(openReactionMenuType(this.store)),

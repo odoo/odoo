@@ -2,6 +2,7 @@ import { Gif } from "@mail/core/common/gif";
 import { LinkPreviewConfirmDelete } from "@mail/core/common/link_preview_confirm_delete";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Component, proxy, signal, types, useOnChange, usePlugin, useProps } from "@odoo/owl";
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
@@ -17,7 +18,7 @@ export class LinkPreview extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             messageLinkPreview: types.instanceOf(this.store["mail.message.link.preview"]),
         });

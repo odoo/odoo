@@ -1,5 +1,5 @@
-import { useService } from "@web/core/utils/hooks";
-import { Component, types, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, types, usePlugin, useProps } from "@odoo/owl";
 import { FollowerSubtypeDialog } from "@mail/core/web/follower_subtype_dialog";
 import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -10,7 +10,7 @@ export class Follower extends Component {
     static components = { DropdownItem };
 
     setup() {
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: types.function([]).optional(),
             follower: types.instanceOf(this.store["mail.followers"]),

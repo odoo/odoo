@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { DiscussSearch } from "@mail/core/public_web/discuss_search";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
 import { MessageInDialog } from "@mail/core/public_web/messaging_menu/message_in_dialog";
@@ -15,6 +16,7 @@ import {
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import { computedShallowEqual, incrementFn } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { NotificationPermissionPlugin } from "@mail/core/common/notification_permission_plugin";
 
 import {
     Component,
@@ -137,8 +139,8 @@ export class MessagingMenu extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.dialog = useService("dialog");
-        this.notification = useService("mail.notification.permission");
-        this.store = useService("mail.store");
+        this.notification = usePlugin(NotificationPermissionPlugin);
+        this.store = usePlugin(StorePlugin);
         this.ui = usePlugin(UIPlugin);
         this.props = usePropsPlus({
             close: propStatic(types.function().optional()),

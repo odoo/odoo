@@ -1,8 +1,8 @@
-import { Component, onMounted, signal, t, useListener } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, onMounted, signal, t, useListener, usePlugin } from "@odoo/owl";
 
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
-import { useService } from "@web/core/utils/hooks";
 
 export class ActivityMarkAsDone extends Component {
     static template = "mail.ActivityMarkAsDone";
@@ -12,7 +12,7 @@ export class ActivityMarkAsDone extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             activity: propStatic(t.signal(t.instanceOf(this.store["mail.activity"]))),
             close: propStatic(t.function([t.instanceOf(MouseEvent)]).optional()),
@@ -39,7 +39,7 @@ export class ActivityMarkAsDone extends Component {
             return;
         }
         const { res_id, res_model } = this.props.activity();
-        const thread = this.env.services["mail.store"]["mail.thread"].insert({
+        const thread = this.store["mail.thread"].insert({
             model: res_model,
             id: res_id,
         });
@@ -58,7 +58,7 @@ export class ActivityMarkAsDone extends Component {
 
     async onClickDoneAndScheduleNext() {
         const { res_id, res_model } = this.props.activity();
-        const thread = this.env.services["mail.store"]["mail.thread"].insert({
+        const thread = this.store["mail.thread"].insert({
             model: res_model,
             id: res_id,
         });

@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import {
     computed,
     onMounted,
@@ -21,7 +22,6 @@ import { monitorAudio } from "@mail/utils/common/media_monitoring";
 import { OVERLAY_SYMBOL } from "@web/core/overlay/overlay_container";
 import { useEnv } from "@web/owl2/utils";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
-import { useService } from "@web/core/utils/hooks";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 
@@ -577,7 +577,7 @@ export function useMicrophoneVolume() {
     let audioTrack = null;
     let disconnectAudioMonitor;
     let audioMonitorPromise;
-    const store = useService("mail.store");
+    const store = usePlugin(StorePlugin);
     const state = proxy({
         isReady: true,
         isActive: false,

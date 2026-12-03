@@ -1,4 +1,5 @@
 import { Gif } from "@mail/core/common/gif";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useOnBottomScrolled, useSequential } from "@mail/utils/common/hooks";
 
 import {
@@ -12,7 +13,7 @@ import {
     useProps,
 } from "@odoo/owl";
 import { user } from "@web/core/user";
-import { useService, useAutofocus } from "@web/core/utils/hooks";
+import { useAutofocus } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { useDebounced } from "@web/core/utils/timing";
 import { rpc } from "@web/core/network/rpc";
@@ -61,7 +62,7 @@ export class GifPicker extends Component {
             onSelect: t.function([tenorGifType, t.boolean()]),
         });
         this.orm = usePlugin(ORM);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.sequential = useSequential();
         useAutofocus({ ref: this.autofocusRef });
         useOnBottomScrolled(
