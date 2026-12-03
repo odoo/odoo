@@ -192,6 +192,13 @@ defineModels([Partner, PartnerType, Product, ResUsers, ResCompany]);
 
 onRpc("has_group", () => true);
 
+before(async () => {
+    const font = new FontFace("Roboto", "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)");
+    await font.load();
+    document.fonts.add(font);
+    await document.fonts.ready;
+});
+
 before(() => {
     patchWithCleanup(EventBus.prototype, {
         addEventListener(...args) {
