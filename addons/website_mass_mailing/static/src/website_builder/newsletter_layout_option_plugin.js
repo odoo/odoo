@@ -14,18 +14,50 @@ export class NewsletterLayoutOption extends BaseOptionComponent {
 
 export class NewsletterLayoutOptionPlugin extends Plugin {
     static id = "newsletterLayoutOptionPlugin";
-    static dependencies = ["builderActions"];
+    static dependencies = ["builderActions", "history"];
+    static shared = ["getEditedTemplate", "saveEditedTemplate"];
 
     resources = {
         builder_options: [withSequence(before(NEWSLETTER_SELECT),NewsletterLayoutOption)],
         builder_actions: {
             SelectNewsletterTemplateAction
         },
+        post_undo_handlers: (revertedStep) => this.restoreEditedTemplate(revertedStep, "before"),
+        post_redo_handlers: (revertedStep) => this.restoreEditedTemplate(revertedStep, "after"),
     };
+
+    setup() {
+        this.editedTemplates = new WeakMap();
+    }
+
+    getEditedTemplate(blockEl, template) {
+        return this.editedTemplates.get(blockEl)?.[template];
+    }
+
+    saveEditedTemplate(blockEl, template, els) {
+        if (!this.editedTemplates.has(blockEl)) {
+            this.editedTemplates.set(blockEl, {});
+        }
+        const editedTemplates = this.editedTemplates.get(blockEl);
+        this.dependencies.history.setStepExtra("newsletterEditedTemplate", {
+            blockEl,
+            template,
+            before: editedTemplates[template],
+            after: els,
+        });
+        editedTemplates[template] = els;
+    }
+
+    restoreEditedTemplate(revertedStep, state) {
+        const info = revertedStep?.extraStepInfos.newsletterEditedTemplate;
+        if (info) {
+            this.editedTemplates.get(info.blockEl)[info.template] = info[state];
+        }
+    }
 }
 export class SelectNewsletterTemplateAction extends BuilderAction {
     static id = "selectNewsletterTemplate";
-    static dependencies = ["builderActions"];
+    static dependencies = ["builderActions", "newsletterLayoutOptionPlugin"];
     setup() {
         this.getAction = this.dependencies.builderActions.getAction;
     }
@@ -40,12 +72,33 @@ export class SelectNewsletterTemplateAction extends BuilderAction {
         );
     }
     apply(action) {
-        this.getAction("selectTemplate").apply(action);
-        const parentEl = action.editingElement.parentElement;
-        parentEl.dataset.newsletterTemplate = action.params.attribute;
+        if (this.isApplied(action)) {
+            return;
+        }
+        const { editingElement, params } = action;
+        const parentEl = editingElement.parentElement;
+        const editedEls = this.dependencies.newsletterLayoutOptionPlugin.getEditedTemplate(
+            parentEl,
+            params.attribute
+        );
+        if (editedEls) {
+            editingElement.replaceChildren(...editedEls.map((el) => el.cloneNode(true)));
+        } else {
+            this.getAction("selectTemplate").apply(action);
+        }
+        parentEl.dataset.newsletterTemplate = params.attribute;
     }
-    clean(action) {
-        return this.getAction("selectTemplate").clean(action)
+    clean({ editingElement, isPreviewing, nextAction }) {
+        const parentEl = editingElement.parentElement;
+        const template = parentEl.dataset.newsletterTemplate || "email";
+        if (isPreviewing || nextAction?.params?.attribute === template) {
+            return;
+        }
+        this.dependencies.newsletterLayoutOptionPlugin.saveEditedTemplate(
+            parentEl,
+            template,
+            [...editingElement.children].map((el) => el.cloneNode(true))
+        );
     }
 }
 registry
