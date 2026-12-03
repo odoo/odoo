@@ -440,7 +440,7 @@ class MrpWorkorder(models.Model):
             return (date_start or self.date_start) + timedelta(seconds=duration_in_seconds)
         return workcenter.resource_calendar_id.plan_hours(
             self.duration_expected / 60.0, date_start or self.date_start,
-            compute_leaves=True, resource=workcenter.resource_id,
+            compute_leaves=True, domain=[('time_type', 'in', ['leave', 'other'])]
         )
 
     @api.onchange('date_finished')
