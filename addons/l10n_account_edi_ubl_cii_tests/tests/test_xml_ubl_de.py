@@ -189,6 +189,32 @@ class TestUBLDE(TestUBLCommon):
         self.assertEqual(attachment.name[-13:], "xrechnung.xml")
         self._assert_imported_invoice_from_etree(invoice, attachment)
 
+    def test_export_invoice_xrechnung_customer_without_vat(self):
+        self.partner_2.write({
+            'vat': False,
+            'peppol_eas': '0204',
+            'peppol_endpoint': False,
+            'email': 'partner_2@test.test',
+        })
+        invoice = self._generate_move(
+            self.partner_1,
+            self.partner_2,
+            move_type='out_invoice',
+            invoice_line_ids=[
+                {
+                    'product_id': self.product_a.id,
+                    'quantity': 1.0,
+                    'price_unit': 100.0,
+                    'tax_ids': [Command.set(self.tax_19.ids)],
+                },
+            ],
+        )
+        attachment = invoice.ubl_cii_xml_id
+        self.assertEqual(attachment.name[-13:], "xrechnung.xml")
+        xml_etree = self.get_xml_tree_from_string(base64.b64decode(attachment.with_context(bin_size=False).datas))
+        self.assertTrue(xml_etree.findall('./{*}AccountingSupplierParty/{*}Party/{*}PartyTaxScheme'))
+        self.assertFalse(xml_etree.findall('./{*}AccountingCustomerParty/{*}Party/{*}PartyTaxScheme'))
+
     def test_export_import_invoice_without_vat_and_peppol_endpoint(self):
         self.partner_2.write({
             'vat': False,

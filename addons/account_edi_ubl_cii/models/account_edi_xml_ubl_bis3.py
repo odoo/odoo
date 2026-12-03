@@ -51,6 +51,8 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         vals_list = super()._get_partner_party_tax_scheme_vals_list(partner, role)
 
         if not partner.vat or partner.vat == '/':
+            if role == 'customer':
+                return []
             return [{
                 'company_id': partner.peppol_endpoint,
                 'tax_scheme_vals': {'id': partner.peppol_eas},
