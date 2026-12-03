@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.MessageForwardDialog">
+        <Dialog size="'md'" title.translate="Forward To" contentClass="'o-mail-MessageForwardDialog'" bodyClass="'d-flex flex-column gap-2 pt-0'">
+            <span class="text-muted small">Select where you would like to share the message.</span>
+            <div class="position-relative">
+                <i class="oi position-absolute top-50 translate-middle-y ms-3 opacity-50" data-icon="search" aria-hidden="true"/>
+                <input class="o-mail-MessageForwardDialog-search form-control rounded-pill o-ps-4_5" placeholder="Search a conversation" t-att-value="this.state.searchTerm" t-ref="this.searchInputRef" t-on-input="this.onInputSearch"/>
+            </div>
+            <span t-if="!this.cleanedSearchTerm() and this.recentTargets().length" class="text-uppercase smaller text-muted fw-bold mt-1">Recent</span>
+            <t t-set="targets" t-value="this.targets()"/>
+            <ul class="o-mail-MessageForwardDialog-list list-group overflow-auto o-scrollbar-thin rounded-3 border">
+                <t t-foreach="targets" t-as="target" t-key="target.localId">
+                    <t t-set="isSelected" t-value="this.isSelected(target)"/>
+                    <t t-set="isDisabled" t-value="this.isDisabled(target)"/>
+                    <li class="o-mail-MessageForwardDialog-target list-group-item d-flex align-items-center gap-2 px-3 py-2 border-0 rounded-0"
+                        t-att-class="{ 'o-selected': isSelected, 'cursor-pointer': !isDisabled, 'opacity-50': isDisabled }"
+                        t-att-aria-disabled="isDisabled ? 'true' : undefined"
+                        t-on-click="() => this.onClickTarget(target)"
+                    >
+                        <DiscussAvatar record="target" size="26"/>
+                        <span class="d-flex align-items-center gap-1 min-w-0 flex-grow-1">
+                            <t t-if="!this.isPartner(target) and target.parent_channel_id">
+                                <span class="text-truncate flex-shrink-0 opacity-75 mw-50 small" t-out="target.parent_channel_id.displayName"/>
+                                <i class="oi o-xsmaller" data-icon="chevron_forward" aria-hidden="true"/>
+                            </t>
+                            <span class="o-mail-MessageForwardDialog-targetName fw-bold text-truncate flex-shrink-0 mw-100" t-out="target.displayName"/>
+                            <span t-if="this.isPartner(target) and target.displayEmail" class="text-muted smaller text-truncate">
+                                - <t t-out="target.displayEmail"/>
+                            </span>
+                        </span>
+                        <input class="form-check-input flex-shrink-0 mt-0" type="checkbox" tabindex="-1" t-att-checked="isSelected ? 'checked' : undefined" t-att-disabled="isDisabled ? 'disabled' : undefined"/>
+                    </li>
+                </t>
+                <li t-if="!targets.length" class="list-group-item border-0 text-muted small">No conversation found</li>
+            </ul>
+            <span t-if="this.state.selected.length >= this.limit" class="o-mail-MessageForwardDialog-limit text-warning small" t-out="this.limitReachedText"/>
+            <t t-set-slot="footer">
+                <div class="d-flex flex-column flex-md-row w-100 gap-2 m-0">
+                    <div class="input-group flex-nowrap">
+                        <input class="o-mail-MessageForwardDialog-body form-control" placeholder="Add an optional message" t-model.proxy="this.state.body" t-ref="this.bodyInputRef" t-on-keydown="this.onKeydownBody"/>
+                        <button class="btn btn-outline-secondary w-auto" title="Add Emojis" t-ref="this.emojiButtonRef" t-on-click="this.onClickEmoji">
+                            <i class="oi" data-icon="sentiment_satisfied" aria-hidden="true"/>
+                        </button>
+                    </div>
+                    <button class="o-mail-MessageForwardDialog-send btn btn-primary flex-shrink-0" t-att-disabled="!this.state.selected.length or this.state.isSending" t-on-click="this.onClickSend">Send</button>
+                </div>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

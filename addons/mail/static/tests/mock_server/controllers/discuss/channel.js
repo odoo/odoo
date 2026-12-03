@@ -166,6 +166,91 @@ registerStoreHandler(
 );
 
 registerStoreHandler(
+    "/discuss/message/forward/recent_conversations",
+    function store_forward_recent_conversations(store, params) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+        /** @type {import("mock_models").DiscussChannelMember} */
+        const DiscussChannelMember = this.env["discuss.channel.member"];
+        const channelIds = DiscussChannelMember._filter([
+            ["partner_id", "=", this.env.user.partner_id],
+            ["is_pinned", "=", true],
+        ]).map((member) => member.channel_id);
+        const channels = DiscussChannel.browse(channelIds)
+            .filter((channel) => ["channel", "group", "chat"].includes(channel.channel_type))
+            .sort(
+                (c1, c2) =>
+                    (c2.last_interest_dt || "").localeCompare(c1.last_interest_dt || "") ||
+                    c2.id - c1.id
+            )
+            .slice(0, params.limit);
+        store.resolve_data_request((res) =>
+            res.many("channels", "_store_channel_fields", {
+                value: DiscussChannel.browse(channels.map((channel) => channel.id)),
+            })
+        );
+    }
+);
+
+registerStoreHandler(
+    "/discuss/message/forward",
+    function store_forward_message(store, params) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+        /** @type {import("mock_models").DiscussChannelMember} */
+        const DiscussChannelMember = this.env["discuss.channel.member"];
+        /** @type {import("mock_models").MailMessage} */
+        const MailMessage = this.env["mail.message"];
+        const [message] = MailMessage.browse(params.message_id);
+        const channelIds = DiscussChannelMember._filter([
+            ["channel_id", "in", params.channel_ids ?? []],
+            ["partner_id", "=", this.env.user.partner_id],
+        ])
+            .map((member) => member.channel_id)
+            .filter((channelId) =>
+                ["channel", "group", "chat"].includes(
+                    DiscussChannel.browse(channelId)[0].channel_type
+                )
+            );
+        for (const partnerId of params.partner_ids ?? []) {
+            channelIds.push(DiscussChannel._get_or_create_chat([partnerId])[0].id);
+        }
+        const messageIds = [];
+        for (const channelId of channelIds) {
+            if (params.body) {
+                messageIds.push(
+                    ...DiscussChannel.message_post(
+                        channelId,
+                        makeKwArgs({
+                            body: params.body,
+                            message_type: "comment",
+                            subtype_xmlid: "mail.mt_comment",
+                        })
+                    )
+                );
+            }
+            // mock: the attachments are not copied
+            messageIds.push(
+                ...DiscussChannel.message_post(
+                    channelId,
+                    makeKwArgs({
+                        body: message.body,
+                        forwarded_from_id: message.id,
+                        is_forwarded: true,
+                        message_type: "comment",
+                        subtype_xmlid: "mail.mt_comment",
+                    })
+                )
+            );
+        }
+        store
+            .add(DiscussChannel.browse(channelIds), "_store_channel_fields")
+            .add(MailMessage.browse(messageIds), "_store_message_fields");
+    },
+    { readonly: false }
+);
+
+registerStoreHandler(
     "/discuss/create_channel",
     function store_create_channel(store, params) {
         /** @type {import("mock_models").DiscussChannel} */
