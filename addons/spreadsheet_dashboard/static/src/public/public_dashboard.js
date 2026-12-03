@@ -3,8 +3,8 @@ import { useService } from "@web/core/utils/hooks";
 
 import { useSpreadsheetNotificationPlugin } from "@spreadsheet/hooks";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
-import { Spreadsheet, Model } from "@odoo/o-spreadsheet";
+import { Model, Spreadsheet } from "@odoo/o-spreadsheet";
+
 import { registry } from "@web/core/registry";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 
@@ -53,9 +53,8 @@ export class PublicDashboard extends Component {
             this.data.revisions || []
         );
         if (this.debugMode.isActive()) {
-            // eslint-disable-next-line no-import-assign
-            spreadsheet.__DEBUG__ = spreadsheet.__DEBUG__ || {};
-            spreadsheet.__DEBUG__.model = this.model;
+            window.o_spreadsheet.__DEBUG__ = window.o_spreadsheet.__DEBUG__ || {};
+            window.o_spreadsheet.__DEBUG__.model = this.model;
         }
     }
 

@@ -1,10 +1,9 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { helpers, registries } from "@odoo/o-spreadsheet";
 import { _t, appTranslateFn } from "@web/core/l10n/translation";
 import { OdooEvaluationPlugin } from "@spreadsheet/plugins";
 
-const { arg, toString } = spreadsheet.helpers;
-const { functionRegistry, NonSquishableFunctionRegistry, evaluationPluginRegistry } =
-    spreadsheet.registries;
+const { arg, toString } = helpers;
+const { functionRegistry, NonSquishableFunctionRegistry, evaluationPluginRegistry } = registries;
 
 /**
  * Standard spreadsheet dashboards defined in the source code need to be translated.

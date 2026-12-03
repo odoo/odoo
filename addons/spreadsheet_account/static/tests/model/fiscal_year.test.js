@@ -5,13 +5,13 @@ import { createModelWithDataSource } from "@spreadsheet/../tests/helpers/model";
 import { getEvaluatedCell } from "@spreadsheet/../tests/helpers/getters";
 import "@spreadsheet_account/index";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { constants } from "@odoo/o-spreadsheet";
 import { waitForDataLoaded } from "@spreadsheet/helpers/model";
 
 describe.current.tags("headless");
 defineSpreadsheetModels();
 
-const { DEFAULT_LOCALE } = spreadsheet.constants;
+const { DEFAULT_LOCALE } = constants;
 
 test("Basic evaluation", async () => {
     const { model } = await createModelWithDataSource({

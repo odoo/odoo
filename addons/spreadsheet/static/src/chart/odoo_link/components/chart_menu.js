@@ -1,9 +1,9 @@
 import { patch } from "@web/core/utils/patch";
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { components } from "@odoo/o-spreadsheet";
 import { navigateToOdoolinkFromChart } from "../../odoo_chart/odoo_chart_helpers";
 import { _t } from "@web/core/l10n/translation";
 
-patch(spreadsheet.components.ChartMenu.prototype, {
+patch(components.ChartMenu.prototype, {
     getMenuItems() {
         const items = super.getMenuItems();
         if (this.hasOdooLink && !this.model().getters.isDashboard()) {

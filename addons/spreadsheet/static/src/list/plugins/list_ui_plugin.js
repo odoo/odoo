@@ -1,8 +1,7 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { constants, helpers } from "@odoo/o-spreadsheet";
 import { OdooUIPlugin } from "@spreadsheet/plugins";
 import { _t } from "@web/core/l10n/translation";
 
-const { constants, helpers } = spreadsheet;
 const { PIVOT_STATIC_TABLE_CONFIG } = constants;
 
 const { UuidGenerator, sanitizeSheetName, getUniqueText } = helpers;

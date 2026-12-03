@@ -1,14 +1,12 @@
 import { _t } from "@web/core/l10n/translation";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { invalidateEvaluationCommands, registerCommand, registries } from "@odoo/o-spreadsheet";
 
 import { SEE_RECORDS_PIVOT, SEE_RECORDS_PIVOT_VISIBLE } from "./pivot_actions";
 import { PivotOdooCorePlugin } from "./plugins/pivot_odoo_core_plugin";
 import { PivotCoreViewGlobalFilterPlugin } from "./plugins/pivot_core_view_global_filter_plugin";
 
-const { registerCommand, invalidateEvaluationCommands } = spreadsheet;
-
-const { cellMenuRegistry } = spreadsheet.registries;
+const { cellMenuRegistry } = registries;
 
 // this command is deprecated. use UPDATE_PIVOT instead
 registerCommand("UPDATE_ODOO_PIVOT_DOMAIN", {

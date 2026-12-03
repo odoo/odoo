@@ -1,6 +1,6 @@
 import { animationFrame } from "@odoo/hoot-mock";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { helpers } from "@odoo/o-spreadsheet";
 import { createModelWithDataSource } from "@spreadsheet/../tests/helpers/model";
 
 /**
@@ -23,7 +23,7 @@ export function insertChartInSpreadsheet(model, type = "bar", definition = {}) {
     model.dispatch("CREATE_CHART", {
         sheetId: model.getters.getActiveSheetId(),
         chartId: definition.id,
-        figureId: spreadsheet.helpers.UuidGenerator.smallUuid(),
+        figureId: helpers.UuidGenerator.smallUuid(),
         col: 0,
         row: 0,
         offset: {
@@ -76,8 +76,8 @@ export function getChartDefinition(type) {
         background: "#FFFFFF",
         legendPosition: "top",
         verticalAxisPosition: "left",
-        dataSourceId: spreadsheet.helpers.UuidGenerator.smallUuid(),
-        id: spreadsheet.helpers.UuidGenerator.smallUuid(),
+        dataSourceId: helpers.UuidGenerator.smallUuid(),
+        id: helpers.UuidGenerator.smallUuid(),
         type,
     };
 }

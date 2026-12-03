@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { Model, links } from "@odoo/o-spreadsheet";
 import { defineSpreadsheetModels } from "@spreadsheet/../tests/helpers/data";
 import { makeSpreadsheetMockEnv } from "@spreadsheet/../tests/helpers/model";
 import {
@@ -18,8 +18,7 @@ import { getEvaluatedCell } from "@spreadsheet/../tests/helpers/getters";
 describe.current.tags("headless");
 defineSpreadsheetModels();
 
-const { Model } = spreadsheet;
-const { urlRepresentation, openLink } = spreadsheet.links;
+const { urlRepresentation, openLink } = links;
 
 test("click a web link", async () => {
     patchWithCleanup(window, {

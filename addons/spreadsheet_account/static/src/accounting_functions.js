@@ -1,11 +1,11 @@
 import { _t } from "@web/core/l10n/translation";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
-import { EvaluationError } from "@odoo/o-spreadsheet";
+import { EvaluationError, helpers, registries } from "@odoo/o-spreadsheet";
+
 import { computeFormatFromCurrency } from "@spreadsheet/currency/helpers";
 
-const { functionRegistry } = spreadsheet.registries;
-const { arg, toBoolean, toString, toNumber, toJsDate } = spreadsheet.helpers;
+const { functionRegistry } = registries;
+const { arg, toBoolean, toString, toNumber, toJsDate } = helpers;
 
 const QuarterRegexp = /^q([1-4])\/(\d{4})$/i;
 const MonthRegexp = /^0?([1-9]|1[0-2])\/(\d{4})$/i;
