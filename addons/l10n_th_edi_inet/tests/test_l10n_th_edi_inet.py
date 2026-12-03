@@ -239,6 +239,36 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             ['963.00'],
         ])
 
+    def test_send_tax_invoice_with_negative_lines(self):
+        invoice = self._create_invoice(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                self._prepare_invoice_line(price_unit=1000.0, tax_ids=self.tax_sale_a),
+                self._prepare_invoice_line(price_unit=500.0, tax_ids=self.env['account.chart.template'].ref('tax_output_vat_exempted')),
+                # A global discount, and a deducted down payment.
+                self._prepare_invoice_line(price_unit=-40.0, tax_ids=self.tax_sale_a),
+                self._prepare_invoice_line(price_unit=60.0, quantity=-1.0, tax_ids=self.tax_sale_a),
+            ],
+            post=True,
+        )
+
+        with self._mock_inet(SIGNED) as calls:
+            invoice.l10n_th_tax_invoice_ids.action_l10n_th_edi_send()
+
+        # ETDA refuses negative amounts: they are a discount on the lines with the same taxes.
+        self.assertEqual(self._get_xml_values(
+            calls[0][1]['XMLContent'],
+            'ChargeAmount', 'BilledQuantity', 'SpecifiedTradeAllowanceCharge/ActualAmount', 'NetLineTotalAmount',
+            'TaxTotalAmount', 'GrandTotalAmount',
+        ), [
+            ['1000.00', '500.00'],
+            ['1.00', '1.00'],
+            ['100.00'],
+            ['900.00', '500.00'],
+            ['63.00', '63.00', '0.00'],
+            ['1463.00'],
+        ])
+
     def test_send_tax_invoice_with_tax_included_price(self):
         _invoice, tax_invoice = self._create_tax_invoice(tax=self.tax_sale_a.copy({'name': 'VAT 7% Included', 'price_include_override': 'tax_included'}))
 

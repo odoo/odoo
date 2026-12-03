@@ -174,12 +174,21 @@ class L10nThEdiDocument(models.AbstractModel):
         """ Return the line nodes, and the amounts per tax as {(type_code, rate): {'base': float, 'tax': float}}. """
         currency = document_values['currency']
         ratio = document_values['ratio']
-        base_lines = document_values['base_lines']
         AccountTax = self.env['account.tax']
+        # ETDA refuses negative amounts, so a negative line (a global discount, a deducted down payment...) is
+        # a discount on the lines with the same taxes.
+        base_lines = [
+            {**base_line, 'special_type': 'global_discount'}
+            if base_line['tax_details']['raw_total_excluded_currency'] < 0.0 else base_line
+            for base_line in document_values['base_lines']
+        ]
+        base_lines = AccountTax._dispatch_global_discount_lines(base_lines, self.company_id)
+        AccountTax._squash_global_discount_lines(base_lines, self.company_id)
         AccountTax._add_and_round_raw_gross_total_excluded_and_discount(
             base_lines,
             self.company_id,
             precision_digits=currency.decimal_places,
+            account_discount_base_lines=True,
         )
         exempt_tax_group = self.env['account.chart.template'].with_company(self.company_id).ref(
             'tax_group_exempt',
