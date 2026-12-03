@@ -958,6 +958,8 @@ class Transaction:
         for name, (seq, _registry_data) in self._registry_caches__.items():
             layer = self.ormcaches__[name]
             if layer.parent is not None:
+                if layer.parent.get('invalidated_in_setup'):
+                    push_caches[name] = (seq, LRU(_REGISTRY_CACHES[name]))
                 continue  # not invalidated
             if name in _CACHES_BY_KEY:
                 names.add(name)
