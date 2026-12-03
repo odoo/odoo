@@ -621,9 +621,8 @@ class PdpFlow(models.Model):
             ('company_id', '=', company.id),
             ('state', '=', 'ready'),
             '|',
-            ('initial_flow_id', '!=', None),
-            ('due_period_start', '>=', today),
-            ('due_period_end', '<=', today),
+            ('initial_flow_id', '!=', False),
+            ('due_period_start', '<=', today),
         ])
         can_commit = self.env['account.move']._can_commit()
         for idx, flow in enumerate(sudo_ready_flows):
