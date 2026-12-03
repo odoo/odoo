@@ -464,6 +464,37 @@ class TestLotValuation(TestStockValuationCommon):
         self.assertEqual(return_move.value, 18)
         self.assertEqual(self.product.total_value, -9)
 
+    def test_return_serial_valuated_fifo(self):
+        """ Returning one serial from a delivery of serials with different costs
+        brings it back at its own cost, not at the delivery's average cost. """
+        product = self.product.copy({'categ_id': self.category_fifo.id, 'tracking': 'serial', 'lot_valuated': True})
+        sn0, sn1, sn2, sn3 = self.env['stock.lot'].create([
+            {'name': f'SN{i}', 'product_id': product.id} for i in range(4)
+        ])
+        with freeze_time(fields.Datetime.now() - timedelta(days=2)):
+            self._make_in_move(product, 2, 80, lot_ids=[sn0, sn1])
+            self._make_in_move(product, 2, 100, lot_ids=[sn2, sn3])
+        with freeze_time(fields.Datetime.now() - timedelta(days=1)):
+            delivery = self._make_out_move(product, 3, create_picking=True, lot_ids=[sn0, sn1, sn2])
+        self.assertEqual(delivery.value, -260)
+
+        return_pick = delivery.picking_id._create_return()
+        return_move = return_pick.move_ids
+        return_move.product_uom_qty = 1
+        return_move.move_line_ids = [Command.clear(), Command.create({
+            'product_id': product.id,
+            'location_id': return_move.location_id.id,
+            'location_dest_id': return_move.location_dest_id.id,
+            'lot_id': sn2.id,
+            'quantity': 1,
+        })]
+        return_move.picked = True
+        return_pick.button_validate()
+
+        self.assertEqual(return_move.value, 100)
+        self.assertEqual(sn2.standard_price, 100)
+        self.assertEqual(product.total_value, 200)
+
     def test_lot_inventory(self):
         """Test setting quantity for a new lot via inventory adjustment fallback on the product cost
         The product is set to avco cost """

@@ -94,6 +94,7 @@ class StockLot(models.Model):
             elif lot.product_id.cost_method == 'average':
                 lot.standard_price = lot.product_id._run_avco(lot=lot, force_recompute=True)[0][lot.product_id.id]
             else:
+                # running fifo to set the standard price
                 lot.standard_price = lot.product_id._run_fifo(lot=lot)[0].get(lot.product_id.id, lot.standard_price)
 
     def _change_standard_price(self, old_price):

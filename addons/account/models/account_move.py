@@ -6241,8 +6241,8 @@ class AccountMove(models.Model):
             # or FIFO/AVCO cost from the stock valuation layers), so the resulting amount below
             # is a `balance`, not an `amount_currency`: let the ORM convert it using the move's
             # currency_rate instead of assigning it to amount_currency directly.
-            price_unit = line._get_cogs_value()
-            balance = sign * line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id) * price_unit
+            price_unit = line._get_cogs_value() #the standard price
+            balance = sign * line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id) * price_unit # quantity of the line
             if self.company_currency_id.is_zero(balance) or float_is_zero(price_unit, precision_digits=price_unit_prec):
                 continue
 

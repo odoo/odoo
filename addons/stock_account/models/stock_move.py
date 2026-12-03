@@ -364,6 +364,7 @@ class StockMove(models.Model):
                 moves_to_create._create_account_move()
             moves_with_cogs = moves.filtered('cogs_aml_ids')
             moves_without_cogs = moves - moves_with_cogs
+            # setting the cogs value here
             correction_line_vals += moves_with_cogs.cogs_aml_ids._set_cogs()
             if moves_without_cogs:
                 # If previous value was zero, then no cogs would existing yet.
@@ -561,6 +562,7 @@ class StockMove(models.Model):
 
         # Recompute the standard price
         self.env['product.product'].browse(products_to_recompute)._update_standard_price()
+        #standard price of the products get updated here
         self.env['stock.lot'].browse(lots_to_recompute)._update_standard_price()
         self.env['stock.move'].browse(edited_move_ids)._update_accounting_entries()
         return changed_moves
@@ -628,6 +630,7 @@ class StockMove(models.Model):
                 descriptions.append(quotation_data['description'])
 
         # 3. from returns
+        # hier wordt de value berekend
         if remaining_qty:
             return_data = self._get_value_from_returns(remaining_qty)
             value += return_data['value']
@@ -705,6 +708,19 @@ class StockMove(models.Model):
     def _get_value_from_returns(self, quantity):
         if self.origin_returned_move_id and self.origin_returned_move_id.is_out:
             origin_move = self.origin_returned_move_id
+            product = self.product_id.with_company(self.company_id)
+            if product.lot_valuated and product.cost_method != 'standard':
+                run_valuation = product._run_fifo if product.cost_method == 'fifo' else product._run_avco
+                at_date = origin_move.date - timedelta(seconds=1)
+                value = sum(
+                    run_valuation(at_date=at_date, lot=ml.lot_id)[0][product.id] * ml.quantity_product_uom
+                    for ml in self._get_in_move_lines()
+                )
+                return {
+                    'value': value,
+                    'quantity': quantity,
+                    'description': _('Value based on the lots cost in original move %(reference)s', reference=origin_move.reference),
+                }
             origin_valued_qty = origin_move._get_valued_qty()
             return {
                 'value': 0 if self.uom_id.is_zero(origin_valued_qty) else abs(origin_move.value * quantity / origin_valued_qty),
