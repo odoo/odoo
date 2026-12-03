@@ -7,9 +7,10 @@ from odoo.addons.website_slides.tests import test_ui_wslides
 @tests.common.tagged('post_install', '-at_install')
 class TestUiWebsiteSaleSlides(test_ui_wslides.TestUICommon):
 
-    def setUp(self):
-        super(TestUiWebsiteSaleSlides, self).setUp()
-        self.course_product = self.env['product.product'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.course_product = cls.env['product.product'].create({
             'name': "Course Product",
             'standard_price': 100,
             'list_price': 150,
@@ -18,19 +19,19 @@ class TestUiWebsiteSaleSlides(test_ui_wslides.TestUICommon):
             'is_published': True,
         })
 
-        self.channel.write({
+        cls.channel.write({
             'enroll': 'payment',
-            'product_id': self.course_product.id,
+            'product_id': cls.course_product.id,
             'visibility': 'connected',
         })
 
-        self.channel_partner_portal = self.env['slide.channel.partner'].create({
-            'channel_id': self.channel.id,
-            'partner_id': self.user_portal.partner_id.id,
+        cls.channel_partner_portal = cls.env['slide.channel.partner'].create({
+            'channel_id': cls.channel.id,
+            'partner_id': cls.user_portal.partner_id.id,
             'member_status': 'invited',
             'last_invitation_date': fields.Datetime.now(),
         })
-        self.portal_invite_url = self.channel_partner_portal.invitation_link
+        cls.portal_invite_url = cls.channel_partner_portal.invitation_link
 
     def test_invited_on_payment_course_logged_connected(self):
         self.start_tour(self.portal_invite_url, 'invited_on_payment_course_logged', login='portal')

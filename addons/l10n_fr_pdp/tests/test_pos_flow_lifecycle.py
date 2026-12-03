@@ -107,9 +107,7 @@ class TestPdpPosFlowLifecycle(TestPoSCommon):
             sale_account=cls.sale_account,
         )
 
-    def setUp(self):
-        super().setUp()
-        self.config = self.basic_config
+        cls.config = cls.basic_config
 
     def _create_closed_pos_session(self, orders, date='2025-09-03'):
         with self.mock_datetime_and_now(date + ' 12:00:00'):

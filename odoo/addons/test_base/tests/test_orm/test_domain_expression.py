@@ -2060,12 +2060,13 @@ class TestQueries(TransactionCase):
 
 @tagged('at_install', '-post_install')
 class TestMany2one(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.User = self.env['test_orm.domain_expression.users'].with_context(active_test=False)
-        self.Partner = self.env['test_orm.partner'].with_context(active_test=False)
-        self.partner = self.env['test_orm.partner'].create([{'name': 'foo'}])
-        self.business = self.env['test_orm.business'].create([{'partner_id': self.partner.id}])
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.User = cls.env['test_orm.domain_expression.users'].with_context(active_test=False)
+        cls.Partner = cls.env['test_orm.partner'].with_context(active_test=False)
+        cls.partner = cls.env['test_orm.partner'].create([{'name': 'foo'}])
+        cls.business = cls.env['test_orm.business'].create([{'partner_id': cls.partner.id}])
 
     def test_inherited(self):
         with self.assertQueries(['''
@@ -2406,10 +2407,11 @@ class TestMany2one(TransactionCase):
 
 @tagged('at_install', '-post_install')
 class TestOne2many(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.Partner = self.env['test_orm.domain_expression.partner'].with_context(active_test=False)
-        self.partner = self.Partner.create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Partner = cls.env['test_orm.domain_expression.partner'].with_context(active_test=False)
+        cls.partner = cls.Partner.create({
             'name': 'Foo',
             'bank_ids': [
                 Command.create({'account_number': '123'}),
@@ -2649,9 +2651,10 @@ class TestOne2many(TransactionCase):
 
 @tagged('at_install', '-post_install')
 class TestMany2many(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.Partner = self.env['test_orm.partner'].with_context(active_test=False)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Partner = cls.env['test_orm.partner'].with_context(active_test=False)
 
     def test_regular(self):
         self.Partner.search([('category_id', 'in', [1, 2, 3])], order='id')

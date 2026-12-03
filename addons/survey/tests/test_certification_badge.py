@@ -12,9 +12,10 @@ from odoo.tools import mute_logger
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestCertificationBadge(common.TestSurveyCommon):
 
-    def setUp(self):
-        super(TestCertificationBadge, self).setUp()
-        self.certification_survey = self.env['survey.survey'].with_user(self.survey_manager).create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.certification_survey = cls.env['survey.survey'].with_user(cls.survey_manager).create({
             'title': 'Certification Survey',
             'access_mode': 'public',
             'users_login_required': True,
@@ -22,7 +23,7 @@ class TestCertificationBadge(common.TestSurveyCommon):
             'certification': True,
         })
 
-        self.certification_survey_2 = self.env['survey.survey'].with_user(self.survey_manager).create({
+        cls.certification_survey_2 = cls.env['survey.survey'].with_user(cls.survey_manager).create({
             'title': 'Another Certification Survey',
             'access_mode': 'public',
             'users_login_required': True,
@@ -30,22 +31,22 @@ class TestCertificationBadge(common.TestSurveyCommon):
             'certification': True,
         })
 
-        self.certification_badge = self.env['gamification.badge'].with_user(self.survey_manager).create({
-            'name': self.certification_survey.title,
+        cls.certification_badge = cls.env['gamification.badge'].with_user(cls.survey_manager).create({
+            'name': cls.certification_survey.title,
             'description': 'Congratulations, you have succeeded this certification',
             'rule_auth': 'nobody',
             'level': None,
         })
 
-        self.certification_badge_2 = self.env['gamification.badge'].with_user(self.survey_manager).create({
-            'name': self.certification_survey.title + ' 2',
+        cls.certification_badge_2 = cls.env['gamification.badge'].with_user(cls.survey_manager).create({
+            'name': cls.certification_survey.title + ' 2',
             'description': 'Congratulations, you have succeeded this certification',
             'rule_auth': 'nobody',
             'level': None,
         })
 
-        self.certification_badge_3 = self.env['gamification.badge'].with_user(self.survey_manager).create({
-            'name': self.certification_survey.title + ' 3',
+        cls.certification_badge_3 = cls.env['gamification.badge'].with_user(cls.survey_manager).create({
+            'name': cls.certification_survey.title + ' 3',
             'description': 'Congratulations, you have succeeded this certification',
             'rule_auth': 'nobody',
             'level': None,

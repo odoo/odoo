@@ -7,10 +7,11 @@ from odoo.addons.calendar.models.calendar_recurrence import MAX_RECURRENT_EVENT
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestRecurrentEvent(common.TransactionCase):
 
-    def setUp(self):
-        super(TestRecurrentEvent, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.CalendarEvent = self.env['calendar.event']
+        cls.CalendarEvent = cls.env['calendar.event']
 
     def test_recurrent_meeting1(self):
         # In order to test recurrent meetings in Odoo, I create meetings with different recurrence using different test cases.

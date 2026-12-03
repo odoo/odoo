@@ -112,16 +112,14 @@ class TestUi(TestPointOfSaleHttpCommon):
         cls.coupon3.write({"code": "1357"})
         cls.coupon4.write({"code": "2468"})
 
-    def setUp(self):
-        super().setUp()
         # Set the programs to the pos config.
         # Remove fiscal position and pricelist.
-        self.main_pos_config.write({
+        cls.main_pos_config.write({
             'tax_regime_selection': False,
             'use_pricelist': False,
         })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.product_b.uom_id = self.ref('uom.product_uom_unit')
+        cls.main_pos_config.with_user(cls.pos_user).open_ui()
+        cls.product_b.uom_id = cls.env.ref('uom.product_uom_unit').id
 
     def create_programs(self, details):
         """

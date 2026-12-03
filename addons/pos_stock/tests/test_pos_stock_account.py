@@ -10,42 +10,43 @@ class TestPoSStock(TestPosStockCommon):
     """
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.config = self.basic_config
-        self.product1 = self.create_product('Product 1', self.categ_anglo, 10.0, 5.0)
-        self.product2 = self.create_product('Product 2', self.categ_anglo, 20.0, 10.0)
-        self.product3 = self.create_product('Product 3', self.categ_basic, 30.0, 15.0)
-        self.product4 = self.create_product('Product 4', self.categ_anglo, 10.0, 5.0)
-        self.product4.type = 'consu'
-        self.product4.is_storable = False
-        self.adjust_inventory([self.product3], [25])
+        cls.config = cls.basic_config
+        cls.product1 = cls.create_product('Product 1', cls.categ_anglo, 10.0, 5.0)
+        cls.product2 = cls.create_product('Product 2', cls.categ_anglo, 20.0, 10.0)
+        cls.product3 = cls.create_product('Product 3', cls.categ_basic, 30.0, 15.0)
+        cls.product4 = cls.create_product('Product 4', cls.categ_anglo, 10.0, 5.0)
+        cls.product4.type = 'consu'
+        cls.product4.is_storable = False
+        cls.adjust_inventory([cls.product3], [25])
 
         # receive the anglo products in 3 fifo layers: 10 items at their cost, then 5 at 6.0 and 10 at 13.0
         # (a cost change would revalue the items received before it, so each layer carries its own cost)
-        in_moves = self.env['stock.move'].create([{
+        in_moves = cls.env['stock.move'].create([{
             'product_id': product.id,
-            'location_id': self.env.ref('stock.stock_location_suppliers').id,
-            'location_dest_id': self.stock_location_components.id,
+            'location_id': cls.env.ref('stock.stock_location_suppliers').id,
+            'location_dest_id': cls.stock_location_components.id,
             'product_uom_qty': qty,
-            'picking_type_id': self.company_data['default_warehouse'].in_type_id.id,
+            'picking_type_id': cls.company_data['default_warehouse'].in_type_id.id,
             'value_manual': qty * unit_cost,
             'price_unit': unit_cost,
         } for product, qty, unit_cost in [
-            (self.product1, 10, 5.0), (self.product2, 10, 10.0),
-            (self.product1, 5, 6.0), (self.product2, 5, 6.0),
-            (self.product1, 10, 13.0), (self.product2, 10, 13.0),
+            (cls.product1, 10, 5.0), (cls.product2, 10, 10.0),
+            (cls.product1, 5, 6.0), (cls.product2, 5, 6.0),
+            (cls.product1, 10, 13.0), (cls.product2, 10, 13.0),
         ]])
         for move in in_moves:
             move.quantity = move.product_uom_qty
         in_moves.picked = True
         in_moves._action_done()
 
-        self.expense_account = self.categ_anglo.property_account_expense_categ_id
-        self.valuation_account = self.categ_anglo.property_stock_valuation_account_id
+        cls.expense_account = cls.categ_anglo.property_account_expense_categ_id
+        cls.valuation_account = cls.categ_anglo.property_stock_valuation_account_id
         # the session closing entry is booked on the config's default partner
-        self.closing_partner = self.config.default_partner_id
+        cls.closing_partner = cls.config.default_partner_id
 
     def test_01_orders_no_invoiced(self):
         """

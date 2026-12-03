@@ -6,31 +6,32 @@ from odoo.tests import HttpCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestSitemap(HttpCase):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.cats = self.env["product.public.category"].create([
+        cls.cats = cls.env["product.public.category"].create([
             {"name": "Level 0"},
             {"name": "Level 1"},
             {"name": "Level 2"},
             {"name": "Level 2A"},
         ])
-        self.cats[3].parent_id = self.cats[1].id
-        self.cats[2].parent_id = self.cats[1].id
-        self.cats[1].parent_id = self.cats[0].id
+        cls.cats[3].parent_id = cls.cats[1].id
+        cls.cats[2].parent_id = cls.cats[1].id
+        cls.cats[1].parent_id = cls.cats[0].id
         # 'Level 2' cetegory must have at least one published product to be visible by public users
-        self.env["product.product"].create({
+        cls.env["product.product"].create({
             "name": "Dummy product",
             "list_price": 100.0,
-            "public_categ_ids": [Command.link(self.cats[2].id)],
+            "public_categ_ids": [Command.link(cls.cats[2].id)],
             "is_published": True,
         })
         # 'Level 2A' category will contains only archived products, so should be hidden to public
         # users
-        prodA = self.env["product.product"].create({
+        prodA = cls.env["product.product"].create({
             "name": "Dummy product A",
             "list_price": 100.0,
-            "public_categ_ids": [Command.link(self.cats[3].id)],
+            "public_categ_ids": [Command.link(cls.cats[3].id)],
             "is_published": True,
         })
         prodA.product_tmpl_id.active = False

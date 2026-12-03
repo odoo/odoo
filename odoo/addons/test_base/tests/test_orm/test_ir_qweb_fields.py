@@ -9,9 +9,10 @@ from odoo.addons.base.tests.files import JPG_B64, JPG_RAW, PDF_RAW, PPTX_RAW
 class TestExport(common.TransactionCase):
     _model = 'test_ir_qweb_fields'
 
-    def setUp(self):
-        super().setUp()
-        self.Model = self.env[self._model]
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Model = cls.env[cls._model]
 
     def get_converter(self, name, type=None, escape_white_space=True):
         field = self.Model._fields[name]

@@ -335,9 +335,10 @@ class TestEnv(common.TransactionCase):
     change user, add context keys, ...)
     """
 
-    def setUp(self):
-        super().setUp()
-        self._importer = xml_import(self.env, 'test_convert', None, 'init')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._importer = xml_import(cls.env, 'test_convert', None, 'init')
 
     def importer(self, doc):
         ET.RelaxNG(

@@ -229,23 +229,24 @@ class TestUi(HttpCaseWithUserDemo, HttpCaseWithUserPortal):
 @tagged('post_install', '-at_install')
 class TestWebsiteAccess(HttpCaseWithUserDemo, OnlineEventCase):
 
-    def setUp(self):
-        super(TestWebsiteAccess, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.website = self.env['website'].create({'name': 'Website Test'})
-        self.partner = self.env['res.partner'].create([{
+        cls.website = cls.env['website'].create({'name': 'Website Test'})
+        cls.partner = cls.env['res.partner'].create([{
             'name': 'Test Partner1',
             'email': 'test@example.com',
             'city': 'Turlock',
-            'state_id': self.env.ref('base.state_us_5').id,
-            'country_id': self.env.ref('base.us').id,
+            'state_id': cls.env.ref('base.state_us_5').id,
+            'country_id': cls.env.ref('base.us').id,
         }])
-        self.events = self.env['event.event'].create([{
+        cls.events = cls.env['event.event'].create([{
             'name': 'Event 0 - Sitemap test',
             'website_published': True,
             'date_begin': datetime.today() - timedelta(days=1),
             'date_end': datetime.today() + timedelta(days=1),
-            'address_id': self.partner.id,
+            'address_id': cls.partner.id,
         }, {
             'name': 'Event 1 - Sitemap test',
             'website_published': True,
@@ -257,8 +258,8 @@ class TestWebsiteAccess(HttpCaseWithUserDemo, OnlineEventCase):
             'date_end': datetime.today() + timedelta(days=1),
         }])
 
-        self.portal_user = mail_new_test_user(
-            self.env, name='Smeagol', login='user_portal', password='user_portal', email='portal@example.com',
+        cls.portal_user = mail_new_test_user(
+            cls.env, name='Smeagol', login='user_portal', password='user_portal', email='portal@example.com',
             groups='base.group_portal'
         )
 

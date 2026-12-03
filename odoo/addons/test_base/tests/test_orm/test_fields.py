@@ -23,15 +23,16 @@ from odoo.addons.base.tests.files import SVG_RAW, ZIP_RAW
 
 @tagged('at_install', '-post_install')
 class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         # for tests methods that create custom models/fields
-        super().setUp()
-        self.env.ref('test_base.discussion_0').write({'participants': [Command.link(self.user_demo.id)]})
+        super().setUpClass()
+        cls.env.ref('test_base.discussion_0').write({'participants': [Command.link(cls.user_demo.id)]})
         # YTI FIX ME: The cache shouldn't be inconsistent (rco is gonna fix it)
         # self.env.ref('test_base.discussion_0').participants -> 1 user
         # self.env.ref('test_base.discussion_0').invalidate()
         # self.env.ref('test_base.discussion_0').with_context(active_test=False).participants -> 2 users
-        self.env.ref('test_base.message_0_1').write({'author': self.user_demo.id})
+        cls.env.ref('test_base.message_0_1').write({'author': cls.user_demo.id})
 
     def test_00_basics(self):
         """ test accessing new fields """
@@ -4074,9 +4075,10 @@ class SudoCommands(TransactionCaseWithUserDemo):
 @tagged('at_install', '-post_install')
 class TestHtmlField(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.model = self.env['test_orm.mixed']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.model = cls.env['test_orm.mixed']
 
     def test_00_sanitize(self):
         self.assertEqual(self.model._fields['html_dirty'].sanitize, False)
@@ -4636,10 +4638,11 @@ class TestSelectionDeleteUpdate(TransactionCase):
 
     MODEL_ABSTRACT = 'test_orm.state_mixin'
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # enable unlinking ir.model.fields.selection
-        self.patch(self.registry, 'ready', False)
+        cls.classPatch(cls.registry, 'ready', False)
 
     def test_unlink_asbtract(self):
         self.env['ir.model.fields.selection'].search([
@@ -4760,10 +4763,11 @@ class TestSelectionOndelete(TransactionCase):
     MODEL_WRITE_OVERRIDE = 'test_orm.model_selection_required_for_write_override'
     MODEL_COMPANY_DEPENDENT = 'test_orm.model_selection_company_dependent'
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # enable unlinking ir.model.fields.selection
-        self.patch(self.registry, 'ready', False)
+        cls.classPatch(cls.registry, 'ready', False)
 
     def _unlink_option(self, model, option):
         self.env['ir.model.fields.selection'].search([

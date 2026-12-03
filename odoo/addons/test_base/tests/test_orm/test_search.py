@@ -1895,13 +1895,14 @@ class TestAnyDomainSearchContext(TransactionCase):
     built from the model's ir.rule records.
     """
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.restricted_user = self.env['res.users'].create({
+        cls.restricted_user = cls.env['res.users'].create({
             'name': 'Restricted user',
             'login': 'test_any_domain_search_context_user',
-            'group_ids': [Command.set([self.env.ref('base.group_user').id])],
+            'group_ids': [Command.set([cls.env.ref('base.group_user').id])],
         })
 
     def test_any_domain_search_context_narrows_scan(self):

@@ -8,16 +8,17 @@ class TestPoSOtherCurrencyConfig(TestPosStockCommon):
     """
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.config = self.other_currency_config
-        self.product4 = self.create_product('Product 4', self.categ_anglo, 100, 50)
-        self.product5 = self.create_product('Product 5', self.categ_anglo, 200, 70)
-        self.product6 = self.create_product('Product 6', self.categ_anglo, 45.3, 10.73)
-        self.expense_account = self.categ_anglo.property_account_expense_categ_id
-        self.valuation_account = self.categ_anglo.property_stock_valuation_account_id
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.config = cls.other_currency_config
+        cls.product4 = cls.create_product('Product 4', cls.categ_anglo, 100, 50)
+        cls.product5 = cls.create_product('Product 5', cls.categ_anglo, 200, 70)
+        cls.product6 = cls.create_product('Product 6', cls.categ_anglo, 45.3, 10.73)
+        cls.expense_account = cls.categ_anglo.property_account_expense_categ_id
+        cls.valuation_account = cls.categ_anglo.property_stock_valuation_account_id
         # the session closing entry is booked on the config's default partner
-        self.closing_partner = self.config.default_partner_id
+        cls.closing_partner = cls.config.default_partner_id
 
     def test_01_check_product_cost(self):
         # Product price should be half of the original price because currency rate is 0.5.

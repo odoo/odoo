@@ -152,10 +152,8 @@ class TestWebAssetsCursors(HttpCase):
         cls.bundle_name = 'web.assets_frontend'
         cls.bundle_version = cls.env['ir.qweb']._get_asset_bundle(cls.bundle_name).get_version('css')
 
-    def setUp(self):
-        super().setUp()
-        self.env['ir.attachment'].search([('url', '=like', '/web/assets/%')]).unlink()
-        self.bundle_name = 'web.assets_frontend'
+        cls.env['ir.attachment'].search([('url', '=like', '/web/assets/%')]).unlink()
+        cls.bundle_name = 'web.assets_frontend'
 
     def _get_generate_cursors_readwriteness(self):
         """

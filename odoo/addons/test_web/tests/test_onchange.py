@@ -37,11 +37,12 @@ def strip_prefix(prefix, names):
 @tagged('at_install', '-post_install')
 class TestOnchange(SavepointCaseWithUserDemo):
 
-    def setUp(self):
-        super().setUp()
-        self.Discussion = self.env['test_orm.discussion']
-        self.Message = self.env['test_orm.message']
-        self.EmailMessage = self.env['test_orm.emailmessage']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Discussion = cls.env['test_orm.discussion']
+        cls.Message = cls.env['test_orm.message']
+        cls.EmailMessage = cls.env['test_orm.emailmessage']
 
     def test_default_get(self):
         """ checking values returned by default_get() """

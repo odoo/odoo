@@ -6,11 +6,12 @@ from odoo.addons.base.tests.common import HttpCaseWithUserDemo, HttpCaseWithUser
 @tagged('post_install', '-at_install')
 class TestControllersRoute(HttpCaseWithUserDemo, HttpCaseWithUserPortal):
 
-    def setUp(self):
-        super(TestControllersRoute, self).setUp()
-        self.user = new_test_user(self.env, "test_user_1", email="test_user_1@nowhere.com", tz="UTC")
-        self.partner = self.user.partner_id
-        self.rated_partner = self.env['res.partner'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user = new_test_user(cls.env, "test_user_1", email="test_user_1@nowhere.com", tz="UTC")
+        cls.partner = cls.user.partner_id
+        cls.rated_partner = cls.env['res.partner'].create({
             'name': 'Test company',
             'email': "testcompany@example.com",
             'child_ids': [

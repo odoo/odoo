@@ -55,10 +55,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
         # disable any time rules to run this test class in isolation
         cls.env['hr.time.rule'].search([]).write({'active': False})
 
-    def setUp(self):
-        super().setUp()
         # Cache error if not done during setup
-        (self.test_employee | self.employee_kiosk).last_attendance_id.unlink()
+        (cls.test_employee | cls.employee_kiosk).last_attendance_id.unlink()
 
     def test_employee_state(self):
         # Make sure the attendance of the employee will display correctly

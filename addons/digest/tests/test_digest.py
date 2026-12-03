@@ -342,19 +342,20 @@ class TestDigest(TestDigestCommon):
 @tagged("digest", "mail_mail", "-at_install", "post_install")
 class TestUnsubscribe(MailCommon, HttpCaseWithUserDemo):
 
-    def setUp(self):
-        super(TestUnsubscribe, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.test_digest = self.env['digest.digest'].create({
+        cls.test_digest = cls.env['digest.digest'].create({
             'kpi_mail_message_total': True,
             'kpi_res_users_connected': True,
             'name': "My Digest",
             'periodicity': 'daily',
-            'user_ids': self.user_demo.ids,
+            'user_ids': cls.user_demo.ids,
         })
-        self.test_digest._action_subscribe_users(self.user_demo)
-        self._base_url = self.test_digest.get_base_url()
-        self.user_demo_unsubscribe_token = self.test_digest._get_unsubscribe_token(self.user_demo.id)
+        cls.test_digest._action_subscribe_users(cls.user_demo)
+        cls._base_url = cls.test_digest.get_base_url()
+        cls.user_demo_unsubscribe_token = cls.test_digest._get_unsubscribe_token(cls.user_demo.id)
 
     def test_mail_mail_headers(self):
         """ Test mail generated for digest contains unsubscribe headers """
