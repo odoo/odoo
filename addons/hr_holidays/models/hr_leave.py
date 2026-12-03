@@ -76,6 +76,11 @@ class HrLeave(models.Model):
     def default_get(self, fields):
         defaults = super().default_get(fields)
         defaults = self._default_get_request_dates(defaults)
+        work_entry_type = self.env['hr.work.entry.type'].browse(defaults.get('work_entry_type_id'))
+        if work_entry_type:
+            employee = self.env['hr.employee'].browse(defaults.get('employee_id'))
+            if not work_entry_type._is_allowed_in_country(employee.company_id.country_id or self.env.company.country_id):
+                defaults['work_entry_type_id'] = False
         if self.env.context.get('work_entry_type_display_name', True) and 'work_entry_type_id' in fields and not defaults.get('work_entry_type_id'):
             employee = defaults.get('employee_id')
             country = self.env['hr.employee'].browse(employee).company_id.country_id or self.env.company.country_id

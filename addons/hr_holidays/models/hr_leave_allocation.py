@@ -37,6 +37,9 @@ class HrLeaveAllocation(models.Model):
             return defaults
         employee = defaults.get('employee_id')
         country = self.env['hr.employee'].browse(employee).company_id.country_id or self.env.company.country_id
+        work_entry_type = self.env['hr.work.entry.type'].browse(defaults.get('work_entry_type_id'))
+        if work_entry_type and not work_entry_type._is_allowed_in_country(country):
+            defaults['work_entry_type_id'] = False
         domain = [
                 ('country_id', '=', country.id),
                 ('has_valid_allocation', '=', True),
