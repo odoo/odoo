@@ -156,7 +156,7 @@ class StockLocation(models.Model):
             else:
                 location.next_inventory_date = False
 
-    @api.depends('warehouse_view_ids', 'location_id')
+    @api.depends('warehouse_view_ids', 'location_id', 'parent_path')
     def _compute_warehouse_id(self):
         warehouses = self.env['stock.warehouse'].search([('view_location_id', 'parent_of', self.ids)])
         warehouses = warehouses.sorted(lambda w: w.view_location_id.parent_path, reverse=True)
