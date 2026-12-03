@@ -572,6 +572,7 @@ class MrpBom(models.Model):
         # for adding/removing products on boms using Catalog
         res = super()._update_order_line_info(*args, **kwargs)
         self._set_outdated_bom_in_productions()
+        self._validate_fields(['bom_line_ids', 'byproduct_ids'])
         return res
 
     @api.model
