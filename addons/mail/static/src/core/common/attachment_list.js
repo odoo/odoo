@@ -107,6 +107,13 @@ export class AttachmentList extends Component {
         return true;
     }
 
+    /** @param {import("models").Attachment} attachment */
+    getUnlinkConfirmationBody(attachment) {
+        return _t('Are you sure you want to delete "%(name)s"?\nThis action cannot be undone.', {
+            name: attachment.name,
+        });
+    }
+
     /**
      * @param {import("models").Attachment} attachment
      * @param {import("models").Attachment[]} [duplicates] every attachment the
@@ -139,12 +146,7 @@ export class AttachmentList extends Component {
         return new Promise((resolve) => {
             this.dialog.add(ConfirmationDialog, {
                 title: _t("Delete Attachment"),
-                body: _t(
-                    'Are you sure you want to delete "%(name)s"?\nThis action cannot be undone.',
-                    {
-                        name: attachment.name,
-                    }
-                ),
+                body: this.getUnlinkConfirmationBody(attachment),
                 confirmLabel: _t("Delete Attachment"),
                 cancel: () => resolve(false),
                 confirm: () => {
