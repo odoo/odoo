@@ -15,14 +15,15 @@ class TestPoSSetup(TestPoSCommon):
     """
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestPoSSetup, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.config = self.basic_config
-        self.products = [
-            self.create_product('Product 1', self.categ_basic, lst_price=10.0, standard_price=5),
-            self.create_product('Product 2', self.categ_basic, lst_price=20.0, standard_price=10),
-            self.create_product('Product 3', self.categ_basic, lst_price=30.0, standard_price=15),
+        cls.config = cls.basic_config
+        cls.products = [
+            cls.create_product('Product 1', cls.categ_basic, lst_price=10.0, standard_price=5),
+            cls.create_product('Product 2', cls.categ_basic, lst_price=20.0, standard_price=10),
+            cls.create_product('Product 3', cls.categ_basic, lst_price=30.0, standard_price=15),
         ]
 
     def test_basic_config_values(self):

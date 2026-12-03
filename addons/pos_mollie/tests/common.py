@@ -21,11 +21,9 @@ class TestMollieCommon(TestPointOfSaleHttpCommon):
         })
         cls.mollie_payment_method = cls.main_pos_config.payment_method_ids.filtered(lambda pm: pm.payment_provider == "mollie")
 
-    def setUp(self):
-        super().setUp()
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.pos_session = self.main_pos_config.current_session_id
-        self.mollie_payment_method = self.mollie_payment_method.with_user(self.pos_user)
+        cls.main_pos_config.with_user(cls.pos_user).open_ui()
+        cls.pos_session = cls.main_pos_config.current_session_id
+        cls.mollie_payment_method = cls.mollie_payment_method.with_user(cls.pos_user)
 
     def _mollie_payment(self, status="open", **metadata):
         return {

@@ -32,10 +32,8 @@ class TestSMSPost(TestMassMailCommon):
             'medium_id': cls.utm_m.id,
         }
 
-    def setUp(self):
-        super(TestSMSPost, self).setUp()
-        self._web_base_url = 'https://test.odoo.com'
-        self.env['ir.config_parameter'].sudo().set_str('web.base.url', self._web_base_url)
+        cls._web_base_url = 'https://test.odoo.com'
+        cls.env['ir.config_parameter'].sudo().set_str('web.base.url', cls._web_base_url)
 
     def test_body_link_shorten(self):
         link = 'http://www.example.com'

@@ -7,29 +7,30 @@ from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCom
 
 @odoo.tests.tagged("post_install", "-at_install")
 class TestSelfOrderPaymentMethod(SelfOrderCommonTest):
-    def setUp(self):
-        super().setUp()
-        self.terminal_payment_method = self.env['pos.payment.method'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.terminal_payment_method = cls.env['pos.payment.method'].create({
             'name': 'Terminal',
-            'journal_id': self.bank_journal.id,
+            'journal_id': cls.bank_journal.id,
             'type': 'bank',
             'payment_provider': 'stripe',
         })
-        self.cash_journal = self.env['account.journal'].create({
+        cls.cash_journal = cls.env['account.journal'].create({
             'name': 'Cash',
             'type': 'cash',
-            'company_id': self.pos_config.company_id.id,
+            'company_id': cls.pos_config.company_id.id,
             'code': 'CASH',
         })
-        self.cash_payment_method = self.env['pos.payment.method'].create({
+        cls.cash_payment_method = cls.env['pos.payment.method'].create({
             'name': 'Cash',
             'type': 'cash',
-            'journal_id': self.cash_journal.id
+            'journal_id': cls.cash_journal.id
         })
 
-        self.pos_config.write(
+        cls.pos_config.write(
             {
-                "payment_method_ids": [Command.link(self.terminal_payment_method.id)],
+                "payment_method_ids": [Command.link(cls.terminal_payment_method.id)],
             }
         )
 

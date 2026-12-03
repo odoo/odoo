@@ -13,7 +13,7 @@ from odoo.addons.mail.tests.common import MailCommon
 
 
 @odoo.tests.tagged("-at_install", "post_install", "mail_controller")
-class TestCloudStorageAttachmentController(HttpCaseWithUserDemo, TestCloudStorageAzureCommon, MailCommon):
+class TestCloudStorageAttachmentController(TestCloudStorageAzureCommon, MailCommon, HttpCaseWithUserDemo):
     def test_cloud_storage_azure_attachment_upload(self):
         """Test uploading an attachment with azure cloud storage."""
         thread = self.env["res.partner"].create({"name": "Test"})

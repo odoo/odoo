@@ -6,94 +6,95 @@ from odoo.tests import tagged, TransactionCase
 @tagged('recruitment_allowed_recruiters')
 class TestRecruitmentAllowedRecruiters(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.company_a = self.add_company('base.test_company', {'name': 'Company A'})
-        self.company_b = self.add_company('base.test_company_template', {'name': 'Company BBS'})
+        cls.company_a = cls.add_class_company('base.test_company', {'name': 'Company A'})
+        cls.company_b = cls.add_class_company('base.test_company_template', {'name': 'Company BBS'})
 
         # Internal user + employee in company A
-        self.user_a = self.env['res.users'].create({
+        cls.user_a = cls.env['res.users'].create({
             'name': 'User A',
             'login': 'usera@test.com',
             'email': 'usera@test.com',
             'share': False,
-            'company_ids': [self.company_a.id],
-            'company_id': self.company_a.id,
-            'group_ids': [self.env.ref('hr_recruitment.group_hr_recruitment_user').id]
+            'company_ids': [cls.company_a.id],
+            'company_id': cls.company_a.id,
+            'group_ids': [cls.env.ref('hr_recruitment.group_hr_recruitment_user').id]
         })
-        self.employee_a = self.env['hr.employee'].create({
-            'name': self.user_a.name,
-            'user_id': self.user_a.id,
-            'company_id': self.company_a.id,
+        cls.employee_a = cls.env['hr.employee'].create({
+            'name': cls.user_a.name,
+            'user_id': cls.user_a.id,
+            'company_id': cls.company_a.id,
         })
 
         # Internal user + employee in company B
-        self.user_b = self.env['res.users'].create({
+        cls.user_b = cls.env['res.users'].create({
             'name': 'User B',
             'login': 'userb@test.com',
             'email': 'userb@test.com',
             'share': False,
-            'company_ids': [self.company_b.id],
-            'company_id': self.company_b.id,
-            'group_ids': [self.env.ref('hr_recruitment.group_hr_recruitment_user').id]
+            'company_ids': [cls.company_b.id],
+            'company_id': cls.company_b.id,
+            'group_ids': [cls.env.ref('hr_recruitment.group_hr_recruitment_user').id]
         })
-        self.employee_b = self.env['hr.employee'].create({
-            'name': self.user_b.name,
-            'user_id': self.user_b.id,
-            'company_id': self.company_b.id,
+        cls.employee_b = cls.env['hr.employee'].create({
+            'name': cls.user_b.name,
+            'user_id': cls.user_b.id,
+            'company_id': cls.company_b.id,
         })
 
         # Users with different access rights and their employees
-        self.dep_a = self.env['hr.department'].create({
+        cls.dep_a = cls.env['hr.department'].create({
                 'name': 'Research & Development at Company A',
-                'company_id': self.company_a.id,
+                'company_id': cls.company_a.id,
             })
 
         # 1. Manager at Company B
-        self.manager_user_company_b = self.env['res.users'].create({
+        cls.manager_user_company_b = cls.env['res.users'].create({
             'name': 'Mannie the Manager',
             'login': 'mannie',
             'email': 'mannie@companyB.com',
-            'company_ids': [self.company_b.id],
-            'company_id': self.company_b.id,
-            'group_ids': [self.env.ref('hr_recruitment.group_hr_recruitment_manager').id]
+            'company_ids': [cls.company_b.id],
+            'company_id': cls.company_b.id,
+            'group_ids': [cls.env.ref('hr_recruitment.group_hr_recruitment_manager').id]
         })
-        self.manager_employee_company_b = self.env['hr.employee'].create({
-                    'name': self.manager_user_company_b.name,
-                    'user_id': self.manager_user_company_b.id,
-                    'company_id': self.company_b.id,
+        cls.manager_employee_company_b = cls.env['hr.employee'].create({
+                    'name': cls.manager_user_company_b.name,
+                    'user_id': cls.manager_user_company_b.id,
+                    'company_id': cls.company_b.id,
                 })
 
         # 2. Recruitment Officer at Company A
-        self.officer_user_company_a = self.env['res.users'].create({
+        cls.officer_user_company_a = cls.env['res.users'].create({
             'name': 'Oliver the Officer',
             'login': 'oliver',
             'email': 'oliver@company.com',
-            'company_ids': [self.company_a.id],
-            'company_id': self.company_a.id,
-            'group_ids': [self.env.ref('hr_recruitment.group_hr_recruitment_user').id]
+            'company_ids': [cls.company_a.id],
+            'company_id': cls.company_a.id,
+            'group_ids': [cls.env.ref('hr_recruitment.group_hr_recruitment_user').id]
         })
-        self.officer_employee_company_a = self.env['hr.employee'].create({
-                    'name': self.officer_user_company_a.name,
-                    'user_id': self.officer_user_company_a.id,
-                    'company_id': self.company_a.id,
+        cls.officer_employee_company_a = cls.env['hr.employee'].create({
+                    'name': cls.officer_user_company_a.name,
+                    'user_id': cls.officer_user_company_a.id,
+                    'company_id': cls.company_a.id,
                 })
 
         # 3. Interviewer at Company A
-        self.interviewer_user_company_a = self.env['res.users'].create({
+        cls.interviewer_user_company_a = cls.env['res.users'].create({
             'name': 'Ian the Interviewer',
             'login': 'ian',
             'email': 'ian@company.com',
-            'company_ids': [self.company_a.id],
-            'company_id': self.company_a.id,
-            'group_ids': [self.env.ref('hr_recruitment.group_hr_recruitment_interviewer').id]
+            'company_ids': [cls.company_a.id],
+            'company_id': cls.company_a.id,
+            'group_ids': [cls.env.ref('hr_recruitment.group_hr_recruitment_interviewer').id]
         })
 
-        self.interviewer_employee_company_a = self.env['hr.employee'].create({
-            'name': self.interviewer_user_company_a.name,
-            'user_id': self.interviewer_user_company_a.id,
-            'company_id': self.company_a.id,
+        cls.interviewer_employee_company_a = cls.env['hr.employee'].create({
+            'name': cls.interviewer_user_company_a.name,
+            'user_id': cls.interviewer_user_company_a.id,
+            'company_id': cls.company_a.id,
         })
 
     def _get_allowed_recruiters(self, record):

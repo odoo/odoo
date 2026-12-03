@@ -19,10 +19,11 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
 
     _test_user_name = "Test Sales & Product Manager"
 
-    def setUp(self):
-        super().setUp()
-        self.Controller = Delivery()
-        self.empty_cart = self._create_so(order_line=[])
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Controller = Delivery()
+        cls.empty_cart = cls._create_so(order_line=[])
 
     # test that changing the delivery method while there is a pending transaction raises an error
     def test_controller_change_carrier_when_transaction(self):

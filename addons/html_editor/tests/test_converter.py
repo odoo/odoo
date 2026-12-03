@@ -116,9 +116,10 @@ class TestHTMLToText(BaseCase):
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestConvertBack(common.TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.env = self.env(context={'inherit_branding': True})
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env = cls.env(context={'inherit_branding': True})
 
     def field_rountrip_result(self, field, value, expected):
         model = 'html_editor.converter.test'

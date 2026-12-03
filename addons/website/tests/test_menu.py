@@ -442,25 +442,26 @@ class TestMenu(common.TransactionCase):
 
 
 class TestMenuHttp(common.HttpCase):
-    def setUp(self):
-        super().setUp()
-        self.page_url = '/page_specific'
-        self.page = self.env['website.page'].create({
-            'url': self.page_url,
-            'website_id': self.ref('base.default_website'),
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.page_url = '/page_specific'
+        cls.page = cls.env['website.page'].create({
+            'url': cls.page_url,
+            'website_id': cls.env.ref('base.default_website').id,
             # ir.ui.view properties
             'name': 'Base',
             'type': 'qweb',
             'arch': '<div>Specific View</div>',
             'key': 'test.specific_view',
         })
-        self.menu = self.env['website.menu'].create({
+        cls.menu = cls.env['website.menu'].create({
             'name': 'Page Specific menu',
-            'page_id': self.page.id,
-            'url': self.page_url,
-            'website_id': self.ref('base.default_website'),
+            'page_id': cls.page.id,
+            'url': cls.page_url,
+            'website_id': cls.env.ref('base.default_website').id,
         })
-        self.headers = {"Content-Type": "application/json"}
+        cls.headers = {"Content-Type": "application/json"}
 
     def simulate_rpc_save_menu(self, data, to_delete=None):
         self.authenticate("admin", "admin")

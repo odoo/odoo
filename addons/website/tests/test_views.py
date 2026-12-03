@@ -242,9 +242,10 @@ class TestViewSaving(TestViewSavingCommon):
         for ca, cb in zip_longest(a, b):
             self.eq(ca, cb)
 
-    def setUp(self):
-        super().setUp()
-        self.arch = h.DIV(
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.arch = h.DIV(
             h.DIV(
                 h.H3("Column 1"),
                 h.UL(
@@ -255,17 +256,17 @@ class TestViewSaving(TestViewSavingCommon):
                 h.H3("Column 2"),
                 h.UL(
                     h.LI("Item 1"),
-                    h.LI(h.SPAN("My Company", attrs(model='res.company', id=self.env.company.id, field='name', type='char'))),
-                    h.LI(h.SPAN("+00 00 000 00 0 000", attrs(model='res.company', id=self.env.company.id, field='phone', type='char')))
+                    h.LI(h.SPAN("My Company", attrs(model='res.company', id=cls.env.company.id, field='name', type='char'))),
+                    h.LI(h.SPAN("+00 00 000 00 0 000", attrs(model='res.company', id=cls.env.company.id, field='phone', type='char')))
                 ))
         )
-        self.view_id = self.env['ir.ui.view'].create({
+        cls.view_id = cls.env['ir.ui.view'].create({
             'name': "Test View",
             'type': 'qweb',
             'key': 'website.test_view',
-            'arch': ET.tostring(self.arch, encoding='unicode')
+            'arch': ET.tostring(cls.arch, encoding='unicode')
         })
-        self.website_ctx = {'website_id': self.ref('base.default_website')}
+        cls.website_ctx = {'website_id': cls.env.ref('base.default_website').id}
 
     def test_embedded_extraction(self):
         fields = self.env['ir.ui.view'].extract_embedded_fields(self.arch)
@@ -575,27 +576,28 @@ class TestViewSaving(TestViewSavingCommon):
 
 @tagged('-at_install', 'post_install')
 class TestCowViewSaving(TestViewSavingCommon, HttpCase):
-    def setUp(self):
-        super().setUp()
-        View = self.env['ir.ui.view']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        View = cls.env['ir.ui.view']
 
-        self.base_view = View.create({
+        cls.base_view = View.create({
             'name': 'Base',
             'type': 'qweb',
             'arch': '<div>base content</div>',
             'key': 'website.base_view',
         }).with_context(load_all_views=True)
 
-        self.inherit_view = View.create({
+        cls.inherit_view = View.create({
             'name': 'Extension',
             'mode': 'extension',
-            'inherit_id': self.base_view.id,
+            'inherit_id': cls.base_view.id,
             'arch': '<div position="inside">, extended content</div>',
             'key': 'website.extension_view',
         })
-        self.headers = {"Content-Type": "application/json"}
-        self.website_ctx = {'website_id': self.ref('base.default_website')}
-        self.website_domain = [('website_id', '=', self.website_ctx['website_id'])]
+        cls.headers = {"Content-Type": "application/json"}
+        cls.website_ctx = {'website_id': cls.env.ref('base.default_website').id}
+        cls.website_domain = [('website_id', '=', cls.website_ctx['website_id'])]
 
     def test_cow_on_base_after_extension(self):
         View = self.env['ir.ui.view']

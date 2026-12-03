@@ -8,46 +8,48 @@ from odoo import fields
 from odoo.addons.microsoft_calendar.utils.microsoft_calendar import MicrosoftCalendarService
 from odoo.addons.microsoft_calendar.utils.microsoft_event import MicrosoftEvent
 from odoo.addons.microsoft_account.models.microsoft_service import MicrosoftService, DEFAULT_MICROSOFT_TOKEN_ENDPOINT
-from odoo.tests import tagged, TransactionCase
+from odoo.tests import freeze_time, tagged, TransactionCase
 
 
 DEFAULT_TIMEOUT = 20
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
+@freeze_time('2026-01-01')
 class TestMicrosoftService(TransactionCase):
 
     def _do_request_result(self, data):
         """ _do_request returns a tuple (status, data, time) but only the data part is used """
         return (None, data, None)
 
-    def setUp(self):
-        super(TestMicrosoftService, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.service = MicrosoftCalendarService(self.env["microsoft.service"])
-        self.fake_token = "MY_TOKEN"
-        self.fake_sync_token = "MY_SYNC_TOKEN"
-        self.fake_next_sync_token = "MY_NEXT_SYNC_TOKEN"
-        self.fake_next_sync_token_url = f"https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken={self.fake_next_sync_token}"
+        cls.service = MicrosoftCalendarService(cls.env["microsoft.service"])
+        cls.fake_token = "MY_TOKEN"
+        cls.fake_sync_token = "MY_SYNC_TOKEN"
+        cls.fake_next_sync_token = "MY_NEXT_SYNC_TOKEN"
+        cls.fake_next_sync_token_url = f"https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken={cls.fake_next_sync_token}"
 
-        self.header_prefer = 'outlook.body-content-type="html", odata.maxpagesize=50'
-        self.delete_header = {
-            'Authorization': 'Bearer %s' % self.fake_token,
+        cls.header_prefer = 'outlook.body-content-type="html", odata.maxpagesize=50'
+        cls.delete_header = {
+            'Authorization': 'Bearer %s' % cls.fake_token,
         }
-        self.header = {'Content-type': 'application/json', **self.delete_header}
-        self.call_with_sync_token = call(
+        cls.header = {'Content-type': 'application/json', **cls.delete_header}
+        cls.call_with_sync_token = call(
             "/v1.0/me/calendarView/delta",
-            {"$deltatoken": self.fake_sync_token},
-            {**self.header, 'Prefer': self.header_prefer},
+            {"$deltatoken": cls.fake_sync_token},
+            {**cls.header, 'Prefer': cls.header_prefer},
             method="GET", timeout=DEFAULT_TIMEOUT,
         )
-        self.call_without_sync_token = call(
+        cls.call_without_sync_token = call(
             "/v1.0/me/calendarView/delta",
             {
                 'startDateTime': fields.Datetime.subtract(fields.Datetime.now(), days=365).strftime("%Y-%m-%dT00:00:00Z"),
                 'endDateTime': fields.Datetime.add(fields.Datetime.now(), days=365 * 2).strftime("%Y-%m-%dT00:00:00Z"),
             },
-            {**self.header, 'Prefer': self.header_prefer},
+            {**cls.header, 'Prefer': cls.header_prefer},
             method="GET", timeout=DEFAULT_TIMEOUT,
         )
 

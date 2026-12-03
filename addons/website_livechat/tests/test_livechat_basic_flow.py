@@ -9,7 +9,7 @@ from odoo.addons.website_livechat.tests.common import TestLivechatCommon
 from odoo.tests.common import HttpCase, new_test_user
 
 
-class TestLivechatBasicFlowHttpCase(HttpCase, TestLivechatCommon):
+class TestLivechatBasicFlowHttpCase(TestLivechatCommon, HttpCase):
     def test_channel_created_on_user_interaction(self):
         self.start_tour('/', 'im_livechat_request_chat', login=None)
         channel = self.env["discuss.channel"].search(
@@ -444,7 +444,7 @@ class TestLivechatBasicFlowHttpCase(HttpCase, TestLivechatCommon):
     def test_store_add_livechat_visitor(self):
         """Test livechat_visitor_id is sent with livechat channels data even when there is no
         visitor."""
-        self.target_visitor = None
+        self.patch(type(self), 'target_visitor', None)
         channel_data = self.make_jsonrpc_request(
             "/im_livechat/get_session",
             {"channel_id": self.livechat_channel.id},
@@ -457,7 +457,7 @@ class TestLivechatBasicFlowHttpCase(HttpCase, TestLivechatCommon):
         self.assertEqual(channel_info["livechat_visitor_id"], False)
 
 
-class TestLivechatBasicFlowHttpCaseMobile(HttpCase, TestLivechatCommon):
+class TestLivechatBasicFlowHttpCaseMobile(TestLivechatCommon, HttpCase):
     browser_size = '375x667'
     touch_enabled = True
 

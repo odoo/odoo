@@ -10,11 +10,12 @@ from odoo.tests.common import tagged, users
 from odoo.tools import mute_logger
 
 class TestAccessRights(TestProjectCommon):
-    def setUp(self):
-        super().setUp()
-        self.task = self.create_task('Make the world a better place')
-        self.user = mail_new_test_user(self.env, 'Internal user', groups='base.group_user')
-        self.portal = mail_new_test_user(self.env, 'Portal user', groups='base.group_portal')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.task = cls.env['project.task'].create({'name': 'Make the world a better place', 'project_id': cls.project_pigs.id})
+        cls.user = mail_new_test_user(cls.env, 'Internal user', groups='base.group_user')
+        cls.portal = mail_new_test_user(cls.env, 'Portal user', groups='base.group_portal')
 
     def create_task(self, name, *, with_user=None, **kwargs):
         values = dict(name=name, project_id=self.project_pigs.id, **kwargs)

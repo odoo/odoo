@@ -1417,11 +1417,9 @@ class TestSaleCurrencyWithoutPricelists(SaleCommon):
         cls.other_currency = cls.setup_other_currency("EUR", rates=[("2024-01-01", 2.0)])
         cls.product.list_price = 100.0
 
-    def setUp(self):
-        super().setUp()
         with mute_logger("odoo.models.unlink"):
-            self.env["res.currency.rate"].sudo().search([
-                ("currency_id", "=", self.env.company.currency_id.id)
+            cls.env["res.currency.rate"].sudo().search([
+                ("currency_id", "=", cls.env.company.currency_id.id)
             ]).unlink()
 
     def test_multi_currency_does_not_enable_pricelists(self):

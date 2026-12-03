@@ -8,34 +8,35 @@ from odoo.tests.common import tagged, users
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestPortalWizard(MailCommon):
-    def setUp(self):
-        super(TestPortalWizard, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
         # for those tests, consider user_employee cannot manager partners for acl testse
-        self.user_employee.write({'group_ids': [(3, self.env.ref('base.group_partner_manager').id)]})
-        self.partner = self.env['res.partner'].create({
+        cls.user_employee.write({'group_ids': [(3, cls.env.ref('base.group_partner_manager').id)]})
+        cls.partner = cls.env['res.partner'].create({
             'name': 'Testing Partner',
             'email': 'testing_partner@example.com',
         })
 
-        self.public_user = mail_new_test_user(
-            self.env,
+        cls.public_user = mail_new_test_user(
+            cls.env,
             name='Public user',
             login='public_user',
             email='public_user@example.com',
             groups='base.group_public',
         )
 
-        self.portal_user = mail_new_test_user(
-            self.env,
+        cls.portal_user = mail_new_test_user(
+            cls.env,
             name='Portal user',
             login='portal_user',
             email='portal_user@example.com',
             groups='base.group_portal',
         )
 
-        self.internal_user = mail_new_test_user(
-            self.env,
+        cls.internal_user = mail_new_test_user(
+            cls.env,
             name='Internal user',
             login='internal_user',
             email='internal_user@example.com',
