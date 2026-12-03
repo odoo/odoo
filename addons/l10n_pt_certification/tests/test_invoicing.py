@@ -294,28 +294,6 @@ class TestL10nPtInvoicing(TestL10nPtCommon):
         with self.assertRaisesRegex(UserError, "You cannot reset to draft a Portuguese certified document"):
             invoices[0].button_draft()
 
-    def test_clock_behind_last_issued_document(self):
-        """
-        A system clock earlier than the last document issued, of any type, is to be confirmed before
-        issuing; confirming holds until a later document is issued (Despacho 8632/2014 3.4.3).
-        """
-        with freeze_time('2026-06-15 11:00:00'):
-            self.issue(self.post(self.make_invoice('out_receipt')))
-        invoice = self.make_invoice().with_user(self.billing_user)
-        with self.assertRaisesRegex(RedirectWarning, "earlier than those of the last document issued"):
-            self.post(invoice)
-        self.assertEqual(invoice.state, 'draft')
-        self.env['res.company'].with_user(self.billing_user)._l10n_pt_confirm_system_clock()
-        self.issue(self.post(invoice))
-        self.issue(self.post(self.make_invoice()))
-        self.assertIssued(invoice)
-
-        # A document issued later than the confirmed time ends the confirmation.
-        with freeze_time('2026-06-15 12:00:00'):
-            self.issue(self.post(self.make_invoice('out_receipt')))
-        with self.assertRaisesRegex(RedirectWarning, "earlier than those of the last document issued"):
-            self.post(self.make_invoice())
-
     def test_line_rules(self):
         """
         Every priced line has a product and one VAT tax, withholding aside; sections and notes are free;

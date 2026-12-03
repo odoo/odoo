@@ -29,7 +29,7 @@ class AccountMoveSend(models.AbstractModel):
         Issue ``moves`` AT series by AT series, and return those that were issued.
 
         In a series, an invoice is issued with those before it (`account.move._l10n_pt_issue`), and
-        what prevents issuing (a gap, the company's VAT or clock) holds for a whole series or company:
+        what prevents issuing (a gap or the company's VAT) holds for a whole series or company:
         the invoices of a series are issued, or not, together. Those not issued are not sent, with the
         reason in their chatter. While the signing service cannot be reached, no series can be: none is
         tried further.

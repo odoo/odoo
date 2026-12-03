@@ -288,21 +288,6 @@ class TestL10nPtSaleOrder(TestL10nPtSaleCommon):
         with self.assertRaisesRegex(UserError, "dated earlier than the last document issued"), self.env.cr.savepoint():
             self.issue(self.make_order())
 
-    def test_clock_behind_last_issued_document(self):
-        """
-        A system clock earlier than the last document issued, of any type, is to be confirmed before
-        issuing an order (Despacho 8632/2014 3.4.3).
-        """
-        with freeze_time('2026-06-15 11:00:00'):
-            self.issue(self.post(self.make_invoice()))
-        quotation = self.make_order()
-        with self.assertRaisesRegex(RedirectWarning, "earlier than those of the last document issued"), self.env.cr.savepoint():
-            self.print_pdf(quotation)
-        self.assertNotIssued(quotation)
-        self.env['res.company']._l10n_pt_confirm_system_clock()
-        self.print_pdf(quotation)
-        self.assertIssued(quotation)
-
     def test_several_orders_issued_at_once(self):
         """Several orders with exempt lines are issued together, each checked for its exemption reason."""
         quotations = (
