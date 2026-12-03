@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import * as tourUtils from "@website_sale/js/tours/tour_utils";
+import * as tourUtils from "@website_sale/tours/tour_utils";
 
 // This tour relies on a data created from the python test.
 registry.category("web_tour.tours").add('website_sale.optional_products_modal', {

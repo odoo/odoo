@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import * as wsTourUtils from "@website_sale/js/tours/tour_utils";
+import * as wsTourUtils from "@website_sale/tours/tour_utils";
 import { assertRewardAmounts } from "@website_sale_loyalty/../tests/tours/tour_utils";
 
 registry.category("web_tour.tours").add("website_sale_loyalty.check_shipping_discount", {

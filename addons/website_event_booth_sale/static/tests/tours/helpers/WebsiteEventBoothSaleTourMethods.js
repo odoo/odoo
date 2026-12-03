@@ -1,5 +1,5 @@
     import { checkPriceCart } from "@website_event_sale/../tests/tours/helpers/WebsiteEventSaleTourMethods";
-    import * as wsTourUtils from "@website_sale/js/tours/tour_utils";
+    import * as wsTourUtils from "@website_sale/tours/tour_utils";
 
     function checkPriceBooth(eventName, price, priceSelected) {
         return [

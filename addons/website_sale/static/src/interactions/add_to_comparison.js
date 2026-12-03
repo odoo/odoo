@@ -2,8 +2,8 @@ import { Interaction } from '@web/public/interaction';
 import { registry } from '@web/core/registry';
 import { _t } from '@web/core/l10n/translation';
 import { rpc } from '@web/core/network/rpc';
-import wSaleUtils from '@website_sale/js/website_sale_utils';
-import comparisonUtils from '@website_sale/js/comparison_utils';
+import wSaleUtils from '@website_sale/website_sale_utils';
+import comparisonUtils from '@website_sale/comparison_utils';
 
 export class AddToComparison extends Interaction {
     static selector = '.o_add_compare, .o_add_compare_dyn, .o_add_to_compare';

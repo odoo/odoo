@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { addToCart, searchProduct } from "@website_sale/js/tours/tour_utils";
+import { addToCart, searchProduct } from "@website_sale/tours/tour_utils";
 
 registry.category("web_tour.tours").add("test_website_sale_availability_kit", {
     steps: () => [

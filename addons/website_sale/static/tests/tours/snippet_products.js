@@ -5,7 +5,7 @@ import {
     insertSnippet,
     registerWebsitePreviewTour,
 } from '@website/js/tours/tour_utils';
-import { goToCart } from '@website_sale/js/tours/tour_utils';
+import { goToCart } from '@website_sale/tours/tour_utils';
 
 const productsSnippet = {
     name: "Products Carousel",

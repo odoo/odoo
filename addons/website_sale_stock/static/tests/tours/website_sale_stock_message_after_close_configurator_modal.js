@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import * as wsTourUtils from '@website_sale/js/tours/tour_utils';
+import * as wsTourUtils from '@website_sale/tours/tour_utils';
 
 registry.category("web_tour.tours").add('website_sale_stock.message_after_close_onfigurator_modal_with_optional_products', {
     // This tour relies on a data created from the python test.
