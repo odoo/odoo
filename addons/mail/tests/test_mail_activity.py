@@ -4,7 +4,7 @@ from odoo import exceptions, models
 from odoo.addons.mail.models import mail_activity as mail_activity_module
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.mail.tests.common_activity import ActivityScheduleCase
-from odoo.tests import tagged, HttpCase
+from odoo.tests import Form, tagged, HttpCase
 
 from unittest.mock import patch
 
@@ -171,6 +171,47 @@ class TestMailActivityIntegrity(ActivityScheduleCase):
 
         role_free.unlink()
         self.assertFalse(self.env['res.role'].browse(role_free.id).exists())
+
+    def test_call_activity_form_phone_on_type_change(self):
+        """Switching the type to/from Call in the form fills in/clears the phone."""
+        partner = self.env["res.partner"].create({
+            "name": "Belgian partner",
+            "phone": "+32 498 70 70 70",
+        })
+        activity = partner.with_user(self.user_employee).activity_schedule("mail.mail_activity_data_todo")
+
+        with Form(activity, view="mail.mail_activity_view_form_popup") as form:
+            self.assertFalse(form.phone)
+            form.activity_type_id = self.activity_type_call
+            self.assertEqual(form.phone, "+32 498 70 70 70")
+            form.activity_type_id = self.activity_type_todo
+            self.assertFalse(form.phone)
+            form.activity_type_id = self.activity_type_call
+            self.assertEqual(form.phone, "+32 498 70 70 70")
+
+    def test_call_activity_onchange_does_not_expose_inaccessible_phone(self):
+        """The onchange only returns the phone of records the user can read."""
+        accessible, restricted = self.env["res.partner"].create([
+            {"name": "Accessible target", "phone": "+1 202-555-0198"},
+            {"name": "Restricted target", "phone": "+1 202-555-0199", "company_id": self.company_2.id},
+        ])
+        self.assertTrue(accessible.with_user(self.user_employee).has_access("read"))
+        self.assertFalse(restricted.with_user(self.user_employee).has_access("read"))
+
+        for partner, expected_phone in [(accessible, "+1 202-555-0198"), (restricted, False)]:
+            with self.subTest(partner=partner.name):
+                # start from an empty cache, like an actual RPC call
+                self.env.invalidate_all()
+                result = self.env["mail.activity"].with_user(self.user_employee).onchange(
+                    {
+                        "res_model": partner._name,
+                        "res_id": partner.id,
+                        "activity_type_id": self.activity_type_call.id,
+                    },
+                    ["activity_type_id"],
+                    {"phone": {}},
+                )
+                self.assertEqual(result["value"].get("phone", False), expected_phone)
 
     def test_mail_activity_read_access_search_with_limit(self):
         record = self.user_employee.partner_id.with_user(self.user_employee)
