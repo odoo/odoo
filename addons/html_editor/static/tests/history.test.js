@@ -832,6 +832,24 @@ describe("shortcut", () => {
             "onchange",
         ]);
     });
+
+    test("on_mutations_staged_handlers announces the changes made before a normalization", async () => {
+        const announced = [];
+        const resources = {
+            on_mutations_staged_handlers: (mutations) => announced.push(...mutations),
+        };
+        const { editor } = await setupEditor(`<p>a[bc]d</p>`, { config: { resources } });
+        // Like dropping editor content: inserting it normalizes it right after
+        // the selection is deleted, before the observer reports the deletion.
+        editor.shared.delete.deleteSelection();
+        editor.shared.dom.insert(parseHTML(editor.document, "<b>x</b>"));
+        editor.shared.history.commit();
+
+        const { mutations } = editor.shared.history.getCommits().at(-1).changes;
+        const newMutations = mutations.flat().filter(({ isAutomatic }) => !isAutomatic);
+        expect(newMutations.length).toBeGreaterThan(0);
+        expect(newMutations.filter((mutation) => !announced.includes(mutation))).toEqual([]);
+    });
 });
 
 describe("destroy", () => {
