@@ -6,12 +6,15 @@ import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
  * (see point_of_sale/static/src/workers/sqlite_worker.js, served as the
  * `point_of_sale.sqlite_worker_assets` bundle).
  *
- * Exposes the same API as IndexedDB (create / delete / readAll / reset) so that it can
- * be swapped behind the data service. For now it is only used as a *mirror*: every
- * write done in IndexedDB is replayed in SQLite, reads still come from IndexedDB.
+ * Exposes the same API as IndexedDB (create / delete / readAll / readAllExceptStores /
+ * reset / dbStores) so that it can be swapped behind the data service.
  *
- * Enable with `?pos_sqlite=1` in the PoS URL (persisted in localStorage),
- * disable with `?pos_sqlite=0`.
+ * Modes, chosen with the `pos_sqlite` URL parameter (persisted in localStorage):
+ *  - `?pos_sqlite=1`: mirror. IndexedDB stays the storage, every write is replayed in
+ *    SQLite, reads still come from IndexedDB.
+ *  - `?pos_sqlite=only`: SQLite replaces IndexedDB for reads and writes. IndexedDB is
+ *    not touched anymore (it keeps its data from before the switch).
+ *  - `?pos_sqlite=0`: back to IndexedDB only.
  *
  * From the browser console:
  *   const sql = posmodel.data.sqliteDB;
@@ -24,20 +27,25 @@ import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
  */
 
 const WORKER_BUNDLE = "point_of_sale.sqlite_worker_assets";
-const STORAGE_KEY = "pos.sqlite_mirror";
+const STORAGE_KEY = "pos.sqlite_mode";
 const CONSOLE_COLOR = "#0f80cc";
+const URL_MODES = { 1: "mirror", mirror: "mirror", only: "only", 0: "off", off: "off" };
 
-export function isSqliteMirrorEnabled() {
+/**
+ * @returns {"off" | "mirror" | "only"}
+ */
+export function getSqliteMode() {
     try {
-        const param = new URLSearchParams(window.location.search).get("pos_sqlite");
-        if (param === "1") {
-            localStorage.setItem(STORAGE_KEY, "1");
-        } else if (param === "0") {
+        const mode = URL_MODES[new URLSearchParams(window.location.search).get("pos_sqlite")];
+        if (mode === "off") {
             localStorage.removeItem(STORAGE_KEY);
+        } else if (mode) {
+            localStorage.setItem(STORAGE_KEY, mode);
         }
-        return localStorage.getItem(STORAGE_KEY) === "1";
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored === "mirror" || stored === "only" ? stored : "off";
     } catch {
-        return false;
+        return "off";
     }
 }
 
@@ -125,8 +133,24 @@ export default class SqliteDB {
         return this.call("delete", storeName, keys);
     }
 
-    readAll(stores = []) {
-        return this.call("readAll", stores);
+    /**
+     * Same contract as IndexedDB.readAll(): { [store]: [records] }, all stores when
+     * `stores` is empty, `false` when the database cannot be read.
+     */
+    async readAll(stores = []) {
+        try {
+            return await this.call("readAll", stores);
+        } catch (error) {
+            logPosMessage("SQLite", "readAll", error.message, CONSOLE_COLOR, [], true);
+            return false;
+        }
+    }
+
+    readAllExceptStores(storesToIgnore = []) {
+        const stores = this.dbStores
+            .map(([, store]) => store)
+            .filter((store) => !storesToIgnore.includes(store));
+        return this.readAll(stores);
     }
 
     reset() {

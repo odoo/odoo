@@ -82,12 +82,27 @@ const methods = {
             // No WAL with this VFS. FULL = sync on each commit (paid orders must survive a crash).
             db.exec("PRAGMA journal_mode = TRUNCATE; PRAGMA synchronous = FULL;");
         }
-        db.transaction(() => {
-            for (const [keyPath, table] of stores) {
-                keyPaths.set(table, keyPath);
-                ensureTable(table);
-            }
-        });
+        if (stores.length) {
+            // Same schema sync as IndexedDB's onupgradeneeded: create the expected
+            // tables, drop the ones of models that are not loaded anymore (ex: module
+            // uninstalled).
+            const expected = new Set(stores.map(([, table]) => table));
+            keyPaths.clear();
+            db.transaction(() => {
+                for (const [keyPath, table] of stores) {
+                    keyPaths.set(table, keyPath);
+                    ensureTable(table);
+                }
+                const existing = db.selectValues(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                );
+                for (const table of existing) {
+                    if (!expected.has(table)) {
+                        db.exec(`DROP TABLE ${quoteIdent(table)}`);
+                    }
+                }
+            });
+        }
         return {
             version: sqlite3.version.libVersion,
             vfs: pool.vfsName,

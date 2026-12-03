@@ -4,10 +4,7 @@ import { ORM } from "@web/core/orm_plugin";
 import { Mutex } from "@web/core/utils/concurrency";
 import { debounce } from "@web/core/utils/timing";
 import IndexedDB from "../models/utils/indexed_db";
-import SqliteDB, {
-    isSqliteMirrorEnabled,
-    mirrorIndexedDBToSqlite,
-} from "../models/utils/sqlite_db";
+import SqliteDB, { getSqliteMode, mirrorIndexedDBToSqlite } from "../models/utils/sqlite_db";
 import { DataServiceOptions } from "../models/data_service_options";
 import { getOnNotified, uuidv4 } from "@point_of_sale/utils";
 import {
@@ -252,6 +249,15 @@ export class PosDataPlugin extends Plugin {
             return [key, model];
         });
 
+        const sqliteMode = getSqliteMode();
+        // PoC: SQLite replaces IndexedDB (?pos_sqlite=only). Once it failed, stick to
+        // IndexedDB for the whole session: initIndexedDB is called twice during loading.
+        if (sqliteMode === "only" && !this.sqliteFailed) {
+            if (await this.initSqliteStorage(models)) {
+                return;
+            }
+        }
+
         // Ensure previous connection is closed to avoid blocking silently
         if (this.indexedDB?.db) {
             this.indexedDB.db.close();
@@ -260,7 +266,54 @@ export class PosDataPlugin extends Plugin {
         await new Promise((resolve) => {
             this.indexedDB = new IndexedDB(this.databaseName, false, models, resolve, this.dialog);
         });
-        this.initSqliteMirror(models);
+        if (sqliteMode === "mirror") {
+            this.initSqliteMirror(models);
+        }
+    }
+
+    /**
+     * Start the SQLite worker, or re-init its schema if it is already running.
+     * The worker is reused: the OPFS access handles are exclusive, a new worker would
+     * fail to open the pool until the previous one has released them.
+     */
+    startSqlite(models) {
+        if (this.sqliteDB) {
+            this.sqliteDB.ready = this.sqliteDB.init(models);
+        } else {
+            this.sqliteDB = markRaw(new SqliteDB(this.databaseName, models));
+        }
+        return this.sqliteDB.ready;
+    }
+
+    /**
+     * PoC (?pos_sqlite=only): use SQLite WASM + OPFS as the PoS storage instead of
+     * IndexedDB. Falls back on IndexedDB (with an alert) if SQLite cannot be opened.
+     *
+     * @returns {Promise<boolean>} true if SQLite is used
+     */
+    async initSqliteStorage(models) {
+        try {
+            await this.startSqlite(models);
+            this.indexedDB = this.sqliteDB;
+            return true;
+        } catch (error) {
+            this.sqliteFailed = true;
+            logPosMessage(
+                "DataService",
+                "initSqliteStorage",
+                `SQLite unavailable, falling back on IndexedDB: ${error.message}`,
+                CONSOLE_COLOR,
+                [],
+                true
+            );
+            window.alert(
+                "[PoC SQLite] SQLite storage could not be opened, IndexedDB is used instead " +
+                    "(its data may be older than the SQLite one).\n" +
+                    "Is the PoS already open in another tab?\n\n" +
+                    error.message
+            );
+            return false;
+        }
     }
 
     /**
@@ -268,18 +321,8 @@ export class PosDataPlugin extends Plugin {
      * Never blocks nor breaks the IndexedDB flow.
      */
     initSqliteMirror(models) {
-        if (!isSqliteMirrorEnabled()) {
-            return;
-        }
         try {
-            // Reuse the worker: the OPFS access handles are exclusive, a new worker would
-            // fail to open the pool until the previous one has released them.
-            if (this.sqliteDB) {
-                this.sqliteDB.ready = this.sqliteDB.init(models);
-            } else {
-                this.sqliteDB = markRaw(new SqliteDB(this.databaseName, models));
-            }
-            this.sqliteDB.ready.catch(() => {});
+            this.startSqlite(models).catch(() => {});
             mirrorIndexedDBToSqlite(this.indexedDB, this.sqliteDB);
         } catch (error) {
             logPosMessage(
