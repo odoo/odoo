@@ -1565,6 +1565,58 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         self.assertEqual(mo.move_line_raw_ids[1].lot_id, serial3)
         self.assertEqual(mo.move_line_raw_ids[2].quantity, 2)
 
+    def test_portal_consumed_quantity_kept_on_receipt_validation(self):
+        """ With the 'Resupply Subcontractor on Order' route, the subcontractor records, from the
+        portal, a component consumption different from the BoM one. Validating the receipt must
+        keep the recorded consumption instead of resetting it to the BoM quantity.
+        """
+        portal_user = self.env['res.users'].create({
+            'name': 'portal user (subcontractor)',
+            'partner_id': self.subcontractor_partner1.id,
+            'login': 'subcontractor',
+            'password': 'subcontractor',
+            'email': 'subcontractor@subcontracting.portal',
+            'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
+        })
+        self.comp1.route_ids = [Command.link(self.ref('mrp_subcontracting.route_resupply_subcontractor_mto'))]
+        self.env['stock.quant']._update_available_quantity(self.comp1, self.warehouse.lot_stock_id, 5)
+        self.env['stock.quant']._update_available_quantity(self.comp2, self.subcontractor_partner1.property_stock_subcontractor, 5)
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.in_type_id.id,
+            'partner_id': self.subcontractor_partner1.id,
+            'move_ids': [Command.create({
+                'product_id': self.finished.id,
+                'product_uom_qty': 5.0,
+            })],
+        })
+        receipt.action_confirm()
+        mo = receipt._get_subcontract_production()
+        resupply_picking = mo.picking_ids.filtered(lambda p: p.picking_type_id == self.warehouse.subcontracting_resupply_type_id)
+        resupply_picking.button_validate()
+        self.assertEqual(resupply_picking.state, 'done')
+
+        # The subcontractor records a lower consumption of comp1 from the portal
+        action = receipt.with_user(portal_user).action_show_subcontract_details()
+        portal_view = self.env.ref('mrp_subcontracting.mrp_production_subcontracting_portal_form_view')
+        with Form(mo.with_user(portal_user).with_context(action['context']), view=portal_view.id) as mo_form:
+            for index in range(len(mo_form.move_line_raw_ids)):
+                with mo_form.move_line_raw_ids.edit(index) as move_line:
+                    if move_line.product_id == self.comp1:
+                        move_line.quantity = 2.0
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'product_id': self.comp1.id, 'quantity': 2.0},
+            {'product_id': self.comp2.id, 'quantity': 5.0},
+        ])
+
+        receipt.button_validate()
+
+        self.assertEqual(receipt.state, 'done')
+        self.assertEqual(mo.state, 'done')
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'product_id': self.comp1.id, 'quantity': 2.0, 'state': 'done'},
+            {'product_id': self.comp2.id, 'quantity': 5.0, 'state': 'done'},
+        ])
+
     def test_resupply_subcontractor_in_mtso(self):
         """
         Check the 'resupply subcontractor on order' route when the associated rule is
