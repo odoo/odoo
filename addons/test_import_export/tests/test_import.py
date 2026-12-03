@@ -922,6 +922,23 @@ foo2,US\n"""),
         # if results empty, no errors
         self.assertItemsEqual(results['messages'], [])
 
+    def test_fallback_value_keeps_selection_keys(self):
+        import_wizard = self.env['base_import.import'].create({
+            'res_model': 'export.selection',
+            'file': BinaryBytes(b"value\n1\nBar\nqux\nnope\n"),
+            'file_type': 'text/csv',
+        })
+        results = import_wizard.execute_import(['value'], [], {
+            'quoting': '"',
+            'separator': ',',
+            'has_headers': True,
+            'fallback_values': {'value': {
+                'fallback_value': 'Qux', 'field_model': 'export.selection', 'field_type': 'selection',
+            }},
+        })
+        self.assertFalse(results['messages'])
+        self.assertEqual(self.env['export.selection'].browse(results['ids']).mapped('value'), ['1', '2', '3', '3'])
+
     def test_skip_record_import(self):
         partners_before = self.env['res.partner'].search([])
         import_wizard = self.env['base_import.import'].create({

@@ -1829,7 +1829,8 @@ class Base_ImportImport(models.TransientModel):
             target_field = field_path[-1]
             target_model = self.env[fallback_values[field_string]['field_model']]
 
-            selection_values = [value.lower() for (key, value) in target_model.fields_get([target_field])[target_field]['selection']]
+            selection = target_model.fields_get([target_field])[target_field]['selection']
+            selection_values = {str(value).lower() for option in selection for value in option}
             fallback_values[field_string]['selection_values'] = selection_values
 
         # check fallback values
