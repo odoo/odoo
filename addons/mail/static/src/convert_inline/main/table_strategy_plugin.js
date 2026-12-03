@@ -753,7 +753,9 @@ export class TableStrategyPlugin extends Plugin {
             firstRowMeasure.isFirst = true;
             lastRowMeasure.isLast = true;
         }
-        return rowMeasures;
+        return this.processThrough("table_strategy_row_measures_processors", rowMeasures, {
+            referenceNode,
+        });
     }
 
     /**
