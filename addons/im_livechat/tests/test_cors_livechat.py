@@ -64,6 +64,24 @@ class TestCorsLivechat(HttpCase):
             },
         )
 
+    def test_join_call_with_camera(self):
+        data = self.make_jsonrpc_request(
+            "/im_livechat/cors/get_session",
+            {
+                "anonymous_name": "Visitor",
+                "channel_id": self.livechat_channel.id,
+                "persisted": True,
+            },
+        )
+        channel = self.env["discuss.channel"].browse(data["channel_id"])
+        channel.channel_member_ids.filtered("partner_id")._rtc_join_call()
+        self.authenticate(None, None)
+        self.make_jsonrpc_request(
+            "/im_livechat/cors/rtc/channel/join_call",
+            {"guest_token": data["store_data"]["Store"]["guest_token"], "channel_id": channel.id, "camera": True},
+        )
+        self.assertTrue(channel.rtc_session_ids.filtered("guest_id").is_camera_on)
+
     def test_access_denied_for_wrong_channel(self):
         data = self.make_jsonrpc_request(
             "/im_livechat/cors/get_session",
