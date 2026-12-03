@@ -1236,6 +1236,18 @@ class MrpProduction(models.Model):
                 vals['move_finished_ids'] = [(0, 0, move_vals) for move_vals in move_finished_ids.copy_data()]
             if not default or 'move_raw_ids' not in default:
                 vals['move_raw_ids'] = [(0, 0, move_vals) for move_vals in production.move_raw_ids.filtered(lambda m: m.product_qty != 0.0).copy_data()]
+
+            if 'move_raw_ids' not in default:
+                picking_type = production.picking_type_id
+                if 'location_src_id' not in default and picking_type.default_location_src_id:
+                    vals['location_src_id'] = picking_type.default_location_src_id.id
+                if 'location_dest_id' not in default and picking_type.default_location_dest_id:
+                    vals['location_dest_id'] = picking_type.default_location_dest_id.id
+
+                for command in vals.get('move_raw_ids', []):
+                    command[2].pop('location_id', None)
+                for command in vals.get('move_finished_ids', []):
+                    command[2].pop('location_dest_id', None)
         return vals_list
 
     def action_generate_bom(self):
