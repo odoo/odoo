@@ -304,41 +304,38 @@ export class HistoryPlugin extends Plugin {
     }
 
     /**
-     * Stage the value of registered data (by id), to be collected into the next commit:
+     * Stage data for a property (by id), to be collected into the next commit:
      * - the value of a state property, which replaces the state staged for it;
      * - or data of a changes property, which is applied (unless it already is)
-     *   and added to the data staged for it, to be replayed with the commit it
-     *   ends up in: applied again on redo, reverted on undo.
-     * Staged values are immutable and should be serializable.
+     *   and added to the data staged for it.
+     * Staged data is immutable and should be serializable.
      *
      * @template { HistoryChangesId | HistoryStateId } T
      * @param {T} id
-     * @param {T extends HistoryChangesId ? HistoryChanges[T] : HistoryState[T & HistoryStateId]} value
+     * @param {T extends HistoryChangesId ? HistoryChanges[T] : HistoryState[T & HistoryStateId]} data
      * @param {Object} [options]
-     * @param {boolean} [options.isApplied = false] whether the data of a changes
-     *        property is already applied, such as the DOM mutations that the
-     *        observer records: it is then only staged.
-     * @returns {unknown} For data of a changes property that it applies, the
-     *          value returned by the property's `apply` handler, a promise if it
-     *          is asynchronous.
+     * @param {boolean} [options.isApplied = false] true if the changes to stage
+     *                           were already applied, false otherwise
+     *                           (irrelevant for state data)
+     * @returns {unknown} the return value of the property's `apply` method, if called.
      */
-    stage(id, value, { isApplied = false } = {}) {
+    stage(id, data, { isApplied = false } = {}) {
         const changesProperty = this.changesProperties.get(id);
         if (changesProperty || this.stateProperties.has(id)) {
             try {
-                value = structuredClone(value);
+                data = structuredClone(data);
             } catch {
                 console.warn(`The value staged for history data ${id} can't be serialized.`);
             }
             if (changesProperty) {
                 // Handle a change.
-                this.stagedData[id] = [...(this.stagedData[id] ?? []), value];
+                this.stagedData[id] = [...(this.stagedData[id] ?? []), data];
                 if (!isApplied) {
-                    return changesProperty.apply(value);
+                    return changesProperty.apply(data);
                 }
             } else {
                 // Handle a state.
-                this.stagedData[id] = value;
+                this.stagedData[id] = data;
             }
         } else {
             console.warn(`Cannot stage unknown history data: ${id}`);
