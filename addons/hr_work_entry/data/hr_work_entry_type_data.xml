@@ -181,36 +181,6 @@
         <field name="country_id" ref="base.al"/>
     </record>
 
-    <!-- Overtime on the weekly rest day or a public holiday, paid with a higher premium (Labour Code, art. 91(3)) -->
-    <record id="al_work_entry_type_overtime_rest_day" model="hr.work.entry.type">
-        <field name="name">Overtime on Rest Day or Public Holiday</field>
-        <field name="color">4</field>
-        <field name="display_code">OTH</field>
-        <field name="code">ALWORK110</field>
-        <field name="count_as">working_time</field>
-        <field name="country_id" ref="base.al"/>
-    </record>
-
-    <!-- Hours worked from 19:00 to 22:00, paid with a premium (Labour Code, art. 81(1)) -->
-    <record id="al_work_entry_type_evening_work" model="hr.work.entry.type">
-        <field name="name">Evening Work</field>
-        <field name="color">4</field>
-        <field name="display_code">EW</field>
-        <field name="code">ALWORK120</field>
-        <field name="count_as">working_time</field>
-        <field name="country_id" ref="base.al"/>
-    </record>
-
-    <!-- Hours worked from 22:00 to 06:00, paid with a premium (Labour Code, art. 80 and 81(2)) -->
-    <record id="al_work_entry_type_night_work" model="hr.work.entry.type">
-        <field name="name">Night Work</field>
-        <field name="color">4</field>
-        <field name="display_code">NW</field>
-        <field name="code">ALWORK130</field>
-        <field name="count_as">working_time</field>
-        <field name="country_id" ref="base.al"/>
-    </record>
-
     <!-- Work on the weekly rest day, paid with a premium or compensated with rest (Labour Code, art. 87(1)) -->
     <record id="al_work_entry_type_rest_day_work" model="hr.work.entry.type">
         <field name="name">Work on Weekly Rest Day</field>
@@ -261,11 +231,11 @@
         <field name="country_id" ref="base.al"/>
     </record>
 
-    <!-- Paid rest given instead of the overtime or rest day premium (Labour Code, art. 87(1) and 91(2)) -->
+    <!-- Paid rest for overtime or work on a rest day or a public holiday (Labour Code, art. 87 and 91(2)) -->
     <record id="al_work_entry_type_compensatory" model="hr.work.entry.type">
-        <field name="name">Rest in Lieu of Overtime</field>
+        <field name="name">Rest in Lieu</field>
         <field name="color">3</field>
-        <field name="display_code">ROT</field>
+        <field name="display_code">RIL</field>
         <field name="code">LEAVE105</field>
         <field name="count_as">absence</field>
         <field name="country_id" ref="base.al"/>
