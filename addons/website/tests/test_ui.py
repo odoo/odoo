@@ -332,6 +332,34 @@ class TestUiTranslate(odoo.tests.HttpCase):
         Website.create({'name': 'Website Test'})
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'multiple_websites_add_language', login='admin')
 
+    def test_add_languages_and_translate(self):
+        website = self.env['website'].create({'name': 'Website Test'})
+        langs = self.env['res.lang'].create([
+            {'name': name, 'code': code, 'url_code': code, 'active': True}
+            for name, code in [('Klingon', 'kl_US'), ('Dothraki', 'dt_US'), ('Parseltongue', 'pa_GB')]
+        ])
+        wizard = self.env['base.language.install'].with_context(params={
+            'website_id': website.id,
+            'url_return': '/[lang]/contactus',
+        }).create({'lang_ids': langs.ids})
+        # Clear the cache lang_ids so we fetch langs in res.lang order
+        self.env.invalidate_all()
+
+        # Both buttons reopen the current page in the first language
+        # alphabetically
+        self.assertEqual(
+            wizard.lang_install()['params']['action_id'],
+            'website_preview?' + url_encode({'path': '/dt_US/contactus'}),
+        )
+        self.assertEqual(
+            wizard.lang_install_and_translate()['params']['action_id'],
+            'website.website_preview?' + url_encode({
+                'path': '/dt_US/contactus?edit_translations=1',
+                'website_id': website.id,
+                'enable_editor': 1,
+            }),
+        )
+
     def test_translate_select_element(self):
         lang_en = self.env.ref('base.lang_en')
         lang_fr = self.env.ref('base.lang_fr')
