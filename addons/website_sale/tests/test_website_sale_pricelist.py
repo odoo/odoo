@@ -7,7 +7,7 @@ from freezegun import freeze_time
 
 from odoo.exceptions import AccessError
 from odoo.fields import Command
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 from odoo.tools import SQL
 
 from odoo.addons.base.tests.common import HttpCaseWithUserPortal, TransactionCaseWithUserDemo
@@ -897,3 +897,43 @@ class TestWebsiteSaleSession(HttpCaseWithUserPortal):
         })
         test_user.partner_id.property_product_pricelist = user_pricelist
         self.start_tour("/shop", 'website_sale.website_sale_shop_pricelist_tour', login="")
+
+
+@tagged('post_install', '-at_install')
+class TestWebsitePageCachePrice(HttpCase, WebsiteSaleCommon):
+
+    def test_cached_page_price_per_fiscal_position(self):
+        at, de = self.env.ref('base.at'), self.env.ref('base.de')
+        fpos_at, fpos_de = self.env['account.fiscal.position'].create([
+            {'name': country.name, 'country_id': country.id, 'auto_apply': True} for country in (at, de)
+        ])
+        tax_at = self.env['account.tax'].create({
+            'name': '20% incl', 'amount': 20, 'price_include_override': 'tax_included',
+            'fiscal_position_ids': [Command.set(fpos_at.ids)],
+        })
+        self.env['account.tax'].create({
+            'name': '19% incl', 'amount': 19, 'price_include_override': 'tax_included',
+            'fiscal_position_ids': [Command.set(fpos_de.ids)],
+            'original_tax_ids': [Command.set(tax_at.ids)],
+        })
+        self.website.show_line_subtotals_tax_selection = 'tax_included'
+        template = self.product.product_tmpl_id
+        template.write({'list_price': 120, 'taxes_id': [Command.set(tax_at.ids)]})
+        view = self.env['ir.ui.view'].create({
+            'name': 'Offer', 'type': 'qweb', 'key': 'website_sale.test_offer', 'website_id': self.website.id,
+            'arch': f"""<t t-name="website_sale.test_offer"><t t-call="website.layout">
+                <t t-set="product" t-value="request.env['product.template'].browse({template.id})"/>
+                <p>PRICE=<t t-out="'%.2f' % product._get_combination_info()['price']"/></p>
+            </t></t>""",
+        })
+        self.env['website.page'].create({
+            'url': '/offer', 'view_id': view.id, 'website_id': self.website.id, 'is_published': True,
+        })
+
+        def visit(country):
+            self.authenticate(None, None)
+            with patch('odoo.http.GeoIP.country_code', country.code):
+                return self.url_open('/offer').text.split('PRICE=')[1].split('<')[0]
+
+        self.assertEqual(visit(de), '119.00')
+        self.assertEqual(visit(at), '120.00')
