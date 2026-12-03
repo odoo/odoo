@@ -7,6 +7,9 @@ import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { InvalidDomainError } from "@web/core/domain";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
 
+const getCodeNotFoundMessage = (code) =>
+    _t('No coupon or gift card matches the code "%s". Check the code and try again.', code);
+
 patch(PosStore.prototype, {
     async setup() {
         await super.setup(...arguments);
@@ -209,39 +212,53 @@ patch(PosStore.prototype, {
         this.updateRewards();
     },
     /**
-     * Ensure the loyalty card for a scanned/typed code is loaded into memory.
-     * If it's not in memory, load from the backend (loyalty.card.get_card_status)
-     * and connect into the local models
+     * Ensure the loyalty card for a scanned/typed code is loaded into memory and
+     * check that the code can be applied on the current order.
+     * Unless the code matches a discount rule, (re)load its card from the backend
+     * (loyalty.card.get_card_status) and connect it into the local models.
      * @param {string} code
-     * @returns {Promise<string>} "" when the card is in memory, otherwise the rejection reason
+     * @returns {Promise<string>} "" when the code can be applied, otherwise the rejection reason
      */
     async loadCode(code) {
-        let card = this.models["loyalty.card"].find((card) => card.code === code);
-
-        if (!card) {
-            const isDiscountCode = this.models["loyalty.rule"].some((rule) => rule.matchCode(code));
-            if (isDiscountCode) {
-                return "";
+        const order = this.getOrder();
+        let codeSource = order.getCodeSource(code);
+        let hasSourceOrder = true;
+        if (!codeSource.rule) {
+            const result = await this.data.call("loyalty.card", "get_card_status", [
+                code,
+                this.config.id,
+            ]);
+            if (!result["loyalty.card"].length) {
+                return getCodeNotFoundMessage(code);
             }
+            const payload = { "loyalty.card": result["loyalty.card"] };
+            this.data.synchronizeServerDataInIndexedDB(payload);
+            this.models.loadConnectedData(payload);
+            codeSource = order.getCodeSource(code);
+            hasSourceOrder = result.has_source_order;
         }
-
-        const result = await this.data.call("loyalty.card", "get_card_status", [
-            code,
-            this.config.id,
-        ]);
-        if (!result["loyalty.card"].length) {
-            return _t("That coupon is invalid (%s).", code);
-        }
-        const payload = { "loyalty.card": result["loyalty.card"] };
-        this.data.synchronizeServerDataInIndexedDB(payload);
-        this.models.loadConnectedData(payload);
-        card = this.models["loyalty.card"].get(result["loyalty.card"][0].id);
+        const { card, program, appliedCode } = codeSource;
 
         if (card?.isExpired()) {
-            return _t("That card has expired (%s).", code);
+            return _t('The card "%s" has expired and can no longer be used.', code);
+        }
+        if (order.applied_codes.includes(appliedCode)) {
+            return _t('The code "%s" has already been applied to this order.', code);
+        }
+        if (program && !order.isProgramPricelistValid(program)) {
+            return _t(
+                'The code "%s" is not valid for the current pricelist. Change the pricelist and try again.',
+                code
+            );
+        }
+        if (card?.partner_id && order.partner_id && order.partner_id !== card.partner_id) {
+            return _t(
+                'The card "%s" belongs to another customer and cannot be used on this order.',
+                code
+            );
         }
 
-        if (card?.program_id?.program_type === "gift_card" && !result.has_source_order) {
+        if (card?.program_id?.program_type === "gift_card" && !hasSourceOrder) {
             const confirmed = await ask(this.dialog, {
                 title: _t("Unpaid gift card"),
                 body: _t(
@@ -249,19 +266,18 @@ patch(PosStore.prototype, {
                 ),
             });
             if (!confirmed) {
-                return _t("Unpaid gift card rejected.");
+                return _t("This gift card was not applied because it is not linked to any order.");
             }
         }
         return "";
     },
     async applyCode(code) {
         const order = this.getOrder();
-        const result = order.applyCode(code);
-        if (!result.success) {
-            this.notification.add(result.rejection_message, { type: "danger" });
+        const program = order.applyCode(code);
+        if (!program) {
+            this.notification.add(getCodeNotFoundMessage(code), { type: "danger" });
             return;
         }
-        const program = result.program_id;
         if (program.reward_ids.length > 1 && !program.is_payment_program) {
             const reward = await makeAwaitable(this.dialog, SelectionPopup, {
                 title: _t("Please select a reward"),
