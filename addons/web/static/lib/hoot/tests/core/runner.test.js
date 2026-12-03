@@ -116,7 +116,6 @@ describe(parseUrl(import.meta.url), () => {
         });
 
         class Boom extends Component {
-            static props = {};
             static template = xml`<div />`;
 
             setup() {
