@@ -276,13 +276,13 @@ registerStoreHandler(
         ];
         const channelIds = DiscussChannel.search(
             [...resolvedDomain, ...priority],
-            makeKwArgs({ limit, order: "last_interest_dt DESC, id DESC" })
+            makeKwArgs({ limit, order: "last_interest_dt DESC NULLS LAST, id DESC" })
         );
         const remaining = limit - channelIds.length;
         if (remaining > 0) {
             const otherIds = DiscussChannel.search(
                 [...resolvedDomain, ["id", "not in", channelIds]],
-                makeKwArgs({ limit: remaining, order: "last_interest_dt DESC, id DESC" })
+                makeKwArgs({ limit: remaining, order: "last_interest_dt DESC NULLS LAST, id DESC" })
             );
             channelIds.push(...otherIds);
         }

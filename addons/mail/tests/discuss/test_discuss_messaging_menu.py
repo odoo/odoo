@@ -29,6 +29,24 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
         self.assertEqual(counter_ids_by_tab["chat"], group.ids)
 
     @users("employee")
+    def test_messaging_menu_chat_tab_null_last_interest_dt_last(self):
+        self.authenticate(self.env.user.login, self.env.user.login)
+        partners = self.env["res.partner"].create(
+            [{"name": name} for name in ("Old 1", "Old 2", "Recent")],
+        )
+        old_1 = self.env["discuss.channel"]._get_or_create_chat(partners_to=partners[0].ids)
+        old_2 = self.env["discuss.channel"]._get_or_create_chat(partners_to=partners[1].ids)
+        recent = self.env["discuss.channel"]._get_or_create_chat(partners_to=partners[2].ids)
+        (old_1 | old_2).last_interest_dt = False
+        data = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [
+                ["/mail/messaging_menu/discuss.channel/load_more", {"tab_id": "chat", "limit": 1}],
+            ]},
+        )
+        self.assertEqual([channel["id"] for channel in data["discuss.channel"]], recent.ids)
+
+    @users("employee")
     def test_messaging_menu_channel_tab(self):
         self.authenticate(self.env.user.login, self.env.user.login)
         Channel = self.env["discuss.channel"].with_user(self.user_admin)

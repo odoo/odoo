@@ -152,14 +152,14 @@ class DiscussMessagingMenuController(WebclientController):
         channels = self.env["discuss.channel"].search_fetch(
             domain & priority_domain,
             limit=limit,
-            order="last_interest_dt DESC, id DESC",
+            order="last_interest_dt DESC NULLS LAST, id DESC",
         )
         remaining = limit - len(channels)
         if remaining > 0:
             channels |= self.env["discuss.channel"].search_fetch(
                 domain & Domain("id", "not in", channels.ids),
                 limit=remaining,
-                order="last_interest_dt DESC, id DESC",
+                order="last_interest_dt DESC NULLS LAST, id DESC",
             )
         request.update_context(
             channels=self.env.context["channels"] | channels,
