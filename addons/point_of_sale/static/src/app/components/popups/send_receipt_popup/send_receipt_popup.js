@@ -26,9 +26,23 @@ export class SendReceiptPopup extends Component {
         const email = partner?.invoice_emails || partner?.email || "";
         this.state = proxy({
             email: email,
-            phone: partner?.phone_formatted || partner?.phone || "",
+            phone: partner?.phone || "",
         });
+        if (partner?.phone && this.showPhoneInput()) {
+            this.loadFormattedPhone(partner);
+        }
         this.sendReceipt = useTrackedAsync(this._sendReceiptToCustomer.bind(this));
+    }
+
+    async loadFormattedPhone(partner) {
+        const result = await this.pos.data.silentCall("res.partner", "read", [
+            [partner.id],
+            ["phone_formatted"],
+        ]);
+        const formattedPhone = result[0]?.phone_formatted;
+        if (formattedPhone && this.state.phone === partner.phone) {
+            this.state.phone = formattedPhone;
+        }
     }
 
     actionSendReceiptOnEmail() {
