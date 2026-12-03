@@ -316,7 +316,7 @@ export class Store extends BaseStore {
         navigator.serviceWorker?.addEventListener("message", ({ data = {} }) => {
             const { type, payload } = data;
             if (type === "notification-display-request") {
-                const { correlationId, model, res_id, message_id } = payload;
+                const { correlationId, model, res_id, message_id, pushType } = payload;
                 const thread = this["mail.thread"].get({ model, id: res_id });
                 let isTabFocused;
                 try {
@@ -324,14 +324,20 @@ export class Store extends BaseStore {
                 } catch {
                     // assumes tab not focused: parent.document from iframe triggers CORS error
                 }
+                // a displayed chatter updates the reactions live, but not the messages
+                const isThreadDisplayed =
+                    thread?.channel?.isDisplayed ||
+                    (pushType === "REACTION" && thread?.displayedChatterCounter > 0);
+                // a reaction is on a message of the user, which always counts as seen
                 const isMessageSeen =
-                    model === "discuss.channel"
+                    pushType !== "REACTION" &&
+                    (model === "discuss.channel"
                         ? thread?.channel?.self_member_id?.seen_message_id?.id >= message_id
                         : thread?.messages.some((m) => m.id === message_id) ||
-                          this["mail.message"].get(message_id)?.needaction === false;
+                          this["mail.message"].get(message_id)?.needaction === false);
                 if (
                     this.self_user?.im_status === "busy" ||
-                    (isTabFocused && thread?.channel?.isDisplayed) ||
+                    (isTabFocused && isThreadDisplayed) ||
                     isMessageSeen
                 ) {
                     navigator.serviceWorker.controller?.postMessage({

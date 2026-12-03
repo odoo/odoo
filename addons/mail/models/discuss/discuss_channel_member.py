@@ -483,6 +483,14 @@ class DiscussChannelMember(models.Model):
         members = self.search([("mute_until_dt", "<=", fields.Datetime.now())])
         members.write({"mute_until_dt": False})
 
+    def _allow_channel_notifications(self):
+        """Whether the member accepts notifications of the channel. The setting of the member on
+        the channel takes precedence over the one of their users."""
+        self.ensure_one()
+        if self.custom_notifications:
+            return self.custom_notifications != "no_notif"
+        return self.partner_id._allow_channel_notifications()
+
     def _get_member_store_list(self):
         """Returns the list of (member, store) combinations.
         This is necessary because members are currently linked to partners,

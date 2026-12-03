@@ -41,6 +41,15 @@ class ResPartner(models.Model):
             else:
                 partner.display_name = f"{partner.name}" + (f" ({partner.email})" if partner.email else "")
 
+    def _allow_channel_notifications(self):
+        """Whether the partner accepts notifications of channels by default: at least one of their
+        users does, or they have no user."""
+        self.ensure_one()
+        return not self.user_ids or any(
+            user.res_users_settings_id.channel_notifications != "no_notif"
+            for user in self.user_ids
+        )
+
     @api.readonly
     @api.model
     def search_for_channel_invite(self, search_term, channel_id=None, limit=30, with_portal_users=False):

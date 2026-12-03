@@ -946,6 +946,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                     "livechat_expertise_ids": [],
                     "livechat_lang_ids": [],
                     "livechat_username": False,
+                    "reaction_notifications": True,
                     "volume_settings_ids": [],
                 },
             ],
