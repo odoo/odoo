@@ -59,7 +59,7 @@
                 <t t-if="this.fileName" t-out="this.fileName" />
             </a>
         </t>
-        <t t-elif="this.props.fileNameField" t-out="this.fileName"/>
+        <t t-elif="this.props.fileNameField and this.fileName" t-out="this.fileName"/>
     </t>
 
     <t t-name="web.ListBinaryField" t-inherit="web.BinaryField">
