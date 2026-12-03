@@ -1095,13 +1095,7 @@ class ProductTemplate(models.Model):
             product_sudo = product_or_template.sudo()
             minimum_quantity = request.cart._get_remaining_minimum_qty(product_sudo, uom=uom)
             if minimum_quantity > 1:
-                combination_info.update({
-                    "minimum_qty": minimum_quantity,
-                    "minimum_qty_reached_message": self.env._(
-                        "The minimum quantity to purchase this product is %(min_qty)s.",
-                        min_qty=minimum_quantity,
-                    ),
-                })
+                combination_info["minimum_qty"] = minimum_quantity
 
         if product_or_template.type == "combo":
             # The max quantity of a combo product is the max quantity of its combo with the lowest
