@@ -7,7 +7,7 @@ from dateutil.relativedelta import relativedelta
 from uuid import uuid4
 
 from odoo import api, fields, models, tools, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.google_calendar.utils.google_calendar import GoogleCalendarService
 
@@ -96,6 +96,9 @@ class Meeting(models.Model):
         notify_context = self.env.context.get('dont_notify', False)
         if not notify_context and ([self.env.user.id != record.user_id.id for record in self]):
             self._check_modify_event_permission(values)
+        synced_fields = self._get_google_synced_fields() | {'partner_ids', 'start_date', 'stop_date'}
+        if not notify_context and values.keys() & synced_fields:
+            self._check_google_organizer_sync()
         previous_alarms_per_event = {event.id: event.alarm_ids for event in self} if 'alarm_ids' in values else {}
         res = super(Meeting, self.with_context(dont_notify=notify_context)).write(values)
         if previous_alarms_per_event:
@@ -129,6 +132,23 @@ class Meeting(models.Model):
                 _("The following event can only be updated by the organizer "
                 "according to the event permissions set on Google Calendar.")
             )
+
+    def _check_google_organizer_sync(self):
+        """ Forbid changing in Odoo a Google event whose organizer does not sync while an attendee does.
+        Only the organizer's account can update the Google event, so the change would be refused by Google
+        and the next synchronization of the attendee would restore the Google values in Odoo.
+        """
+        for event in self.filtered('google_id'):
+            organizer = event.user_id
+            if organizer and organizer.is_google_calendar_synced():
+                continue
+            if any(user.is_google_calendar_synced() for user in event.partner_ids.user_ids - organizer):
+                raise UserError(_(
+                    "The organizer of \"%(event)s\" does not synchronize their calendar with Google, so this change "
+                    "would not reach Google and would be undone by the next synchronization. "
+                    "The organizer must change the event in Google Calendar.",
+                    event=event.name,
+                ))
 
     def _skip_send_mail_status_update(self):
         """If a google calendar is not syncing with the user, don't send a mail."""
