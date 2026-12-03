@@ -1544,6 +1544,28 @@ g,g@example.com
         partners_3 = self.env['res.partner'].search([]) - (partners_before | partners_1 | partners_2)
         self.assertEqual(partners_3.mapped('name'), ['d', 'e', 'f', 'g'])
 
+    def test_error_rows_are_file_rows(self):
+        """ The errors are reported at the rows of the file, counting the rows
+        the import skips (no value in a mapped column), also in a batch. """
+        opts = {'has_headers': True, 'separator': ',', 'quoting': '"'}
+        import_wizard = self.env['base_import.import'].create({
+            'res_model': 'import.preview',
+            'file_type': 'text/csv',
+            'file_name': 'values.csv',
+            'file': BinaryBytes(b"""name,somevalue,othervalue,note
+a,1,1,
+,,,only a note
+b,2,x,
+c,3,3,
+"""),
+        })
+        for batch in ({}, {'skip': 1, 'limit': 10}):
+            results = import_wizard.execute_import(['name', 'somevalue', 'othervalue', False], [], {**opts, **batch}, dryrun=True)
+            [message] = results['messages']
+            # "b" is the 3rd row after the header (from 0: 2), the 2nd one imported
+            self.assertEqual(message['rows'], {'from': 2, 'to': 2}, batch)
+            self.assertEqual(results['name'][2], 'b', batch)
+
 
 class TestImageImport(TransactionCase):
     webp = base64.b64decode(
