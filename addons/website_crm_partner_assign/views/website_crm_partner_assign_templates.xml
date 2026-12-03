@@ -16,7 +16,7 @@
         </h1>
     </xpath>
     <xpath expr="//a[@id='filter_category_link']" position="attributes">
-        <attribute name="t-att-href">keep_partners_url(grade=grade['grade_id'][0])</attribute>
+        <attribute name="t-att-href">keep_partners_url(grade=grade['grade_id'][0] and slug(grade['grade_id']))</attribute>
     </xpath>
     <xpath expr="//div[hasclass('accordion')]" position="inside">
         <div class="accordion-item">
@@ -84,7 +84,7 @@
 
 <template id="categories_setting" inherit_id="website_partnership.categories_setting">
     <xpath expr="//t[@t-foreach='grades']/a" position="attributes">
-        <attribute name="t-att-href">keep_partners_url(grade=grade['grade_id'][0])</attribute>
+        <attribute name="t-att-href">keep_partners_url(grade=grade['grade_id'][0] and slug(grade['grade_id']))</attribute>
     </xpath>
 </template>
 
