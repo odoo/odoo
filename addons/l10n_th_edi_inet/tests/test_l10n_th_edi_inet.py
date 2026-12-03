@@ -176,7 +176,6 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             'street': '99 Rama IV Road',
             'zip': '10500',
             'l10n_th_edi_subdistrict_code': '100401',
-            'l10n_th_edi_inet_authorization_code': 'token',
         })
         branch.partner_id.additional_identifiers = {'TH_BRANCH_CODE': '00001'}
         _invoice, tax_invoice = self._create_tax_invoice(company_id=branch.id)
