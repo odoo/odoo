@@ -537,12 +537,16 @@ class TestReportSession(TestPoSCommon):
         session.action_pos_session_closing_control()
         report = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=session.ids)
 
-        refund_amounts = {
-            product['product_name']: (product['base_amount'], product['total_paid'])
-            for category in report['refund_products']
-            for product in category['products']
-        }
-        self.assertEqual(refund_amounts, {'Taxed Product': (100.0, 100.0), 'Untaxed Product': (50.0, 50.0)})
+        def get_amounts(products):
+            return {
+                product['product_name']: (product['base_amount'], product['total_paid'])
+                for category in products
+                for product in category['products']
+            }
+        # `total_paid` depends on the localization (tax included in l10n_be_pos_blackbox)
+        sold_amounts = get_amounts(report['products'])
+        self.assertEqual({name: amounts[0] for name, amounts in sold_amounts.items()}, {'Taxed Product': 100.0, 'Untaxed Product': 50.0})
+        self.assertEqual(get_amounts(report['refund_products']), sold_amounts)
         self.assertEqual(report['refund_info']['total'], 150.0)
         refund_taxes = {tax_data['name']: (tax_data['base_amount'], tax_data['tax_amount']) for tax_data in report['refund_taxes']}
         self.assertEqual(refund_taxes, {'Tax 25': (100.0, 25.0), 'No Taxes': (50.0, 0.0)})
