@@ -362,6 +362,20 @@ class TestPosDataLoading(CommonPosTest):
         finally:
             manual_field.unlink()
 
+    def test_partner_invoice_emails_excludes_archived_under_active_test_false(self):
+        parent = self.env['res.partner'].create({
+            'name': 'Parent Co',
+            'email': 'main@example.com',
+        })
+        self.env['res.partner'].create([
+            {'name': 'Active Inv', 'parent_id': parent.id, 'type': 'invoice', 'email': 'inv1@example.com'},
+            {'name': 'Archived Inv', 'parent_id': parent.id, 'type': 'invoice', 'email': 'old@example.com', 'active': False},
+            {'name': 'Delivery', 'parent_id': parent.id, 'type': 'delivery', 'email': 'deliv@example.com'},
+        ])
+        parent_no_active_test = parent.with_context(active_test=False)
+        parent_no_active_test.invalidate_recordset(['invoice_emails'])
+        self.assertEqual(parent_no_active_test.invoice_emails, 'main@example.com, inv1@example.com')
+
     def test_account_load_pos_data_domain_receivable_accounts(self):
         custom_acc = self.env['account.account'].create({
             'name': 'Custom Receivable',
