@@ -1,5 +1,5 @@
 import { expect, test } from "@odoo/hoot";
-import { click, queryAttribute } from "@odoo/hoot-dom";
+import { click, queryAll, queryAttribute, queryOne } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 import { Component, useState, xml } from "@odoo/owl";
 import { mountWithCleanup } from "@web/../tests/web_test_helpers";
@@ -198,4 +198,24 @@ test("Tags with img have a backdrop only if they can be deleted", async () => {
     expect(".o_tag").toHaveCount(2);
     expect(".o_tag:nth-of-type(1) .o_avatar_backdrop").toHaveCount(0);
     expect(".o_tag:nth-of-type(2) .o_avatar_backdrop").toHaveCount(1);
+});
+
+test("Tag text box extends into the badge padding without growing the tag", async () => {
+    class Parent extends Component {
+        static props = ["*"];
+        static components = { TagsList };
+        static template = xml`<TagsList tags="tags" />`;
+        tags = [
+            { id: "tag1", text: "ABC" },
+            { id: "tag2", text: "ặ ẫ gQy" },
+        ];
+    }
+
+    await mountWithCleanup(Parent);
+    const [plain, accented] = queryAll(".o_tag");
+    const padding = parseFloat(getComputedStyle(accented).paddingTop);
+    const contentTop = accented.getBoundingClientRect().top + padding;
+    const textTop = queryOne(".o_tag_badge_text", { root: accented }).getBoundingClientRect().top;
+    expect(Math.round(contentTop - textTop)).toBe(Math.round(padding));
+    expect(accented.offsetHeight).toBe(plain.offsetHeight);
 });
