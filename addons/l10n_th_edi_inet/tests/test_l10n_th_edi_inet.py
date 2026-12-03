@@ -170,6 +170,92 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             ['106.99'],
         ])
 
+    def test_send_tax_invoice_of_branch(self):
+        branch = self.setup_other_company(name="TH Branch", parent_id=self.env.company.id, l10n_th_is_vat_registered=True)['company']
+        branch.write({
+            'vat': '0105561072420',
+            'street': '99 Rama IV Road',
+            'zip': '10500',
+            'l10n_th_edi_subdistrict_code': '100401',
+            'l10n_th_edi_inet_authorization_code': 'token',
+        })
+        branch.partner_id.additional_identifiers = {'TH_BRANCH_CODE': '00001'}
+        _invoice, tax_invoice = self._create_tax_invoice(company_id=branch.id)
+
+        with self._mock_inet(SIGNED) as calls:
+            tax_invoice.action_l10n_th_edi_send()
+
+        fields = calls[0][1]
+        self.assertEqual(fields['SellerBranchId'], '00001')
+        self.assertEqual(self._get_xml_values(
+            fields['XMLContent'],
+            'SellerTradeParty/SpecifiedTaxRegistration/ID', 'SellerTradeParty/PostalTradeAddress/PostcodeCode',
+            'SellerTradeParty/PostalTradeAddress/CitySubDivisionName',
+        ), [
+            ['010556107242000001'],
+            ['10500'],
+            ['100401'],
+        ])
+
+    def test_send_tax_invoice_with_free_item(self):
+        invoice = self._create_invoice(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[
+                self._prepare_invoice_line(price_unit=1000.0, tax_ids=self.tax_sale_a),
+                self._prepare_invoice_line(price_unit=0.0, tax_ids=self.tax_sale_a),
+            ],
+            post=True,
+        )
+
+        with self._mock_inet(SIGNED) as calls:
+            invoice.l10n_th_tax_invoice_ids.action_l10n_th_edi_send()
+
+        self.assertEqual(self._get_xml_values(
+            calls[0][1]['XMLContent'], 'ChargeAmount', 'NetLineTotalAmount', 'GrandTotalAmount',
+        ), [
+            ['1000.00', '0.00'],
+            ['1000.00', '0.00'],
+            ['1070.00'],
+        ])
+
+    def test_send_tax_invoice_with_line_discount(self):
+        invoice = self._create_invoice(
+            partner_id=self.partner_a.id,
+            invoice_line_ids=[self._prepare_invoice_line(price_unit=1000.0, tax_ids=self.tax_sale_a, discount=10.0)],
+            post=True,
+        )
+
+        with self._mock_inet(SIGNED) as calls:
+            invoice.l10n_th_tax_invoice_ids.action_l10n_th_edi_send()
+
+        self.assertEqual(self._get_xml_values(
+            calls[0][1]['XMLContent'],
+            'ChargeAmount', 'SpecifiedTradeAllowanceCharge/ChargeIndicator', 'SpecifiedTradeAllowanceCharge/ActualAmount',
+            'NetLineTotalAmount', 'GrandTotalAmount',
+        ), [
+            ['1000.00'],
+            ['false'],
+            ['100.00'],
+            ['900.00'],
+            ['963.00'],
+        ])
+
+    def test_send_tax_invoice_with_tax_included_price(self):
+        _invoice, tax_invoice = self._create_tax_invoice(tax=self.tax_sale_a.copy({'name': 'VAT 7% Included', 'price_include_override': 'tax_included'}))
+
+        with self._mock_inet(SIGNED) as calls:
+            tax_invoice.action_l10n_th_edi_send()
+
+        # ETDA expects the prices without VAT.
+        self.assertEqual(self._get_xml_values(
+            calls[0][1]['XMLContent'], 'ChargeAmount', 'NetLineTotalAmount', 'TaxTotalAmount', 'GrandTotalAmount',
+        ), [
+            ['934.58'],
+            ['934.58'],
+            ['65.42', '65.42'],
+            ['1000.00'],
+        ])
+
     def test_send_credit_note(self):
         invoice, tax_invoice = self._create_tax_invoice()
         credit_note = self._create_invoice(
