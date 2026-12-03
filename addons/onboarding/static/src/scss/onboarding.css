@@ -72,6 +72,11 @@
     /* = Step Design */
     /* ------------------------------------------------------------------------ */
     .o_onboarding_step {
+        --o-onboarding-base-time: 0.5s;
+        --o-onboarding-color-blue: #374874;
+        --o-onboarding-color-orange: #F39D9B;
+        --o-onboarding-image-size: 64px;
+        --o-onboarding-line-width: 100%;
         --o-onboarding-step-width: calc(var(--o-bs-container-max-width-lg) / 4);
 
         flex: 1 1 0;
@@ -99,6 +104,7 @@
         }
 
         .o_onboarding_line {
+            --o-onboarding-line-height: 2px;
             background: linear-gradient(to right, var(--o-onboarding-color-orange) 0%, var(--o-onboarding-color-blue) 100%);
             height: var(--o-onboarding-line-height);
             width: var(--o-onboarding-line-width);

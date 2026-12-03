@@ -6,7 +6,13 @@
  */
 :root,
 :host {
-    --hierarchy_element_dragged-background: #{$hierarchy_element_dragged-background};
-    --hierarchy_element_hover-background: #{$hierarchy_element_hover-background};
-    --hierarchy_element_hover-border: #{$hierarchy_element_hover-border};
+    @if $o-webclient-color-scheme != dark {
+        --hierarchy_element_dragged-background: white;
+        --hierarchy_element_hover-background: #e6f2f3;
+        --hierarchy_element_hover-border: #017e84;
+    } @else {
+        --hierarchy_element_dragged-background: #{$gray-100};
+        --hierarchy_element_hover-background: #{darken($gray-100, 5%)};
+        --hierarchy_element_hover-border: #{$gray-100};
+    }
 }
