@@ -198,6 +198,27 @@ const EXPECTED_LINE_RECORDS = [
             "Sec4-sub1-r1",
 ];
 
+/**
+ * Mock `onchange_batch` with a step listing the lines and their new quantity.
+ *
+ * @param {Object} [onchangeValues] - values returned as onchange result of each line
+ */
+function mockOnchangeBatch(onchangeValues = {}) {
+    onRpc("sale.order.line", "onchange_batch", ({ args }) => {
+        const [recordsList] = args;
+        expect.step(
+            `onchange_batch: ${recordsList
+                .map(({ id, values }) => `${id}=${values.product_uom_qty}`)
+                .join(", ")}`
+        );
+        return recordsList.map(({ id, virtual_id }) => ({
+            id,
+            virtual_id,
+            result: { value: onchangeValues },
+        }));
+    });
+}
+
 test("Can't mark section hidden if optional and vice versa", async () => {
     await mountView({
         type: 'form',
@@ -221,6 +242,7 @@ test("Can't mark section hidden if optional and vice versa", async () => {
 })
 
 test("Setting section optional should reset some fields", async () => {
+    mockOnchangeBatch({ price_total: 0, price_subtotal: 0 });
     onRpc('web_save', ({ args }) => {
         expect.step('web_save');
         expect(args[1]).toEqual(
@@ -228,14 +250,14 @@ test("Setting section optional should reset some fields", async () => {
                 order_line: [
                     [1, 10, { collapse_composition: false, collapse_prices: false }],
                     [1, 8, { collapse_composition: false, collapse_prices: false }],
-                    [1, 5, { is_optional: true }],
                     [1, 6, { product_uom_qty: 0, price_total: 0, price_subtotal: 0 }],
                     [1, 7, { product_uom_qty: 0, price_total: 0, price_subtotal: 0 }],
                     [1, 9, { product_uom_qty: 0, price_total: 0, price_subtotal: 0 }],
                     [1, 11, { product_uom_qty: 0, price_total: 0, price_subtotal: 0 }],
+                    [1, 5, { is_optional: true }],
                 ],
             },
-            { message: "Subsections reset collapse_* fields' value and product lines reset qty/price when section becomes optional" }
+            { message: "Subsections reset collapse_* fields' value and product lines get qty 0 and their onchange values when section becomes optional" }
         );
     });
 
@@ -257,6 +279,7 @@ test("Setting section optional should reset some fields", async () => {
 
     await contains('.o_data_row:contains(Sec3) .o_list_section_options button').click();
     await contains('.o-dropdown-item:contains(Set Optional)').click();
+    expect.verifySteps(["onchange_batch: 6=0, 7=0, 9=0, 11=0"]);
 
     await clickSave();
     await expect.verifySteps(['web_save']);
@@ -270,19 +293,19 @@ test("Unsetting optional section should reset some fields", async () => {
     // This line should not be reset
     SaleOrderLine._records.find(record => record.name === 'Sec3-sub2-r1').product_uom_qty = 5;
 
+    mockOnchangeBatch();
     onRpc('web_save', ({ args }) => {
         expect.step('web_save');
         expect(args[1]).toEqual(
             {
                 order_line: [
-                    [1, 5, { is_optional: false }],
                     [1, 6, { product_uom_qty: 1 }],
                     [1, 7, { product_uom_qty: 1 }],
                     [1, 9, { product_uom_qty: 1 }],
-                    [1, 11, { product_uom_qty: 5 }],
+                    [1, 5, { is_optional: false }],
                 ],
             },
-            { message: "The subsections should reset products lines with 0 quantity with 1 as soon as section becomes non optional" }
+            { message: "Product lines with 0 quantity should get a quantity of 1 as soon as section becomes non optional, the others are untouched" }
         );
     });
 
@@ -308,10 +331,100 @@ test("Unsetting optional section should reset some fields", async () => {
 
     await contains('.o_data_row:contains(Sec3) .o_list_section_options button').click();
     await contains('.o-dropdown-item:contains(Unset Optional)').click();
+    expect.verifySteps(["onchange_batch: 6=1, 7=1, 9=1"]);
 
     await clickSave();
     await expect.verifySteps(['web_save']);
 })
+
+test("Setting section optional resets the optional state of its subsections", async () => {
+    SaleOrderLine._records.find((record) => record.name === "Sec3-sub1").is_optional = true;
+    // Already optional through its subsection: its quantity should be kept
+    SaleOrderLine._records.find((record) => record.name === "Sec3-sub1-r1").product_uom_qty = 3;
+
+    mockOnchangeBatch();
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1]).toEqual({
+            order_line: [
+                [1, 8, { collapse_composition: false, collapse_prices: false, is_optional: false }],
+                [1, 10, { collapse_composition: false, collapse_prices: false }],
+                [1, 6, { product_uom_qty: 0 }],
+                [1, 7, { product_uom_qty: 0 }],
+                [1, 11, { product_uom_qty: 0 }],
+                [1, 5, { is_optional: true }],
+            ],
+        });
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "sale.order",
+        resId: 1,
+    });
+
+    await contains(".o_data_row:contains(Sec3) .o_list_section_options button").click();
+    await contains(".o-dropdown-item:contains(Set Optional)").click();
+    expect.verifySteps(["onchange_batch: 6=0, 7=0, 11=0"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+});
+
+test("Unsetting section optional resets the optional state of its subsections", async () => {
+    SaleOrderLine._records.find((record) => record.name === "Sec3").is_optional = true;
+    SaleOrderLine._records.find((record) => record.name === "Sec3-sub1").is_optional = true;
+    SaleOrderLine._records.find((record) => record.name === "Sec3-r1").product_uom_qty = 0;
+    SaleOrderLine._records.find((record) => record.name === "Sec3-sub1-r1").product_uom_qty = 0;
+
+    mockOnchangeBatch();
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1]).toEqual({
+            order_line: [
+                [1, 8, { is_optional: false }],
+                [1, 6, { product_uom_qty: 1 }],
+                [1, 9, { product_uom_qty: 1 }],
+                [1, 5, { is_optional: false }],
+            ],
+        });
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "sale.order",
+        resId: 1,
+    });
+
+    await contains(".o_data_row:contains(Sec3) .o_list_section_options button").click();
+    await contains(".o-dropdown-item:contains(Unset Optional)").click();
+    expect.verifySteps(["onchange_batch: 6=1, 9=1"]);
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+});
+
+test("Setting a section without product lines optional doesn't call onchange_batch", async () => {
+    SaleOrderLine._records.find((record) => record.name === "Sec1").collapse_prices = false;
+
+    mockOnchangeBatch();
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1]).toEqual({ order_line: [[1, 3, { is_optional: true }]] });
+    });
+
+    await mountView({
+        type: "form",
+        resModel: "sale.order",
+        resId: 1,
+    });
+
+    await contains(".o_data_row:contains(Sec1) .o_list_section_options button").click();
+    await contains(".o-dropdown-item:contains(Set Optional)").click();
+
+    await clickSave();
+    expect.verifySteps(["web_save"]);
+});
 
 test("drag and drop regular line inside optional section resets some fields", async () => {
     SaleOrderLine._records.find(record => record.name === 'Sec3').is_optional = true;
