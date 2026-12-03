@@ -60,7 +60,10 @@ function editMany2oneAndCreate({ trigger, label, value }) {
  * @param {string} params.label - human-readable name of the record (e.g.
  *      "customer", "product"), used to match the mobile dialog titles
  *      and in the steps' tooltip content
- * @param {string} params.searchText - text to type in the many2one input
+ * @param {string} params.searchText - text to type in the many2one input.
+ *      With selectExisting, it is also shown to the user as the record to
+ *      select: use the record's full displayed name (e.g. user.name for the
+ *      current user), not a part of it.
  * @param {Object<string, string>} [params.fields] - values to fill in the
  *      creation dialog, keyed by field name, in fill order (e.g.
  *      { name: "Agrolait", email: "agrolait@example.com" }); ignored
@@ -69,7 +72,9 @@ function editMany2oneAndCreate({ trigger, label, value }) {
  *      reference/system data guaranteed to already exist (e.g. a default
  *      mailing list, the current user) rather than business data the tour
  *      is meant to create - select it instead of creating a new record,
- *      deterministically, in both robot and manual mode.
+ *      deterministically, in both robot and manual mode. In manual mode, the
+ *      tooltip tells the user which record to select and the tour only
+ *      continues once it is selected.
  */
 export function searchOrCreateMany2X({
     trigger,
@@ -80,18 +85,22 @@ export function searchOrCreateMany2X({
 }) {
     if (selectExisting) {
         const dialogSearch = `.o_dialog:has(.modal-title:contains('search: ${label}'))`;
+        const selectContent = _t('Select "%(value)s" as %(label)s.', {
+            value: searchText,
+            label,
+        });
         return [
             {
                 isActive: ["desktop"],
                 trigger,
-                content: _t("Search or create %s.", label),
+                content: selectContent,
                 tooltipPosition: "right",
                 run: `edit ${searchText}`,
             },
             {
                 isActive: ["mobile"],
                 trigger,
-                content: _t("Search or create %s.", label),
+                content: selectContent,
                 run: `click`,
             },
             {
