@@ -19,7 +19,6 @@ import {
 } from "@point_of_sale/utils";
 import { getOrderLineValues, getBestMatchingVariant } from "./card_utils";
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
-import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { InfoPopup } from "@pos_self_order/app/components/info_popup/info_popup";
 import { ComboSuggestion } from "@point_of_sale/app/models/utils/combo_suggestion";
 import { session } from "@web/session";
@@ -73,7 +72,6 @@ export class SelfOrder {
         this.currentCategory = null;
         this.productByCategIds = {};
         this.availableCategories = [];
-        this.snoozeTracker = new SnoozeTracker();
         this.pendingComboConversion = null;
 
         this.env.utils = {
@@ -105,7 +103,6 @@ export class SelfOrder {
             if (records.length > 0) {
                 await this.models.connectNewData({ "pos.snooze": records });
             }
-            this.snoozeTracker.setSnoozes(this.config.pos_snooze_ids);
         });
         this.data.connectWebSocket("PRODUCT_CHANGED", (payload) => {
             const productTemplateIds = payload["product.template"].map((tmpl) => tmpl.id);
@@ -650,7 +647,6 @@ export class SelfOrder {
     }
 
     initData() {
-        this.snoozeTracker.setSnoozes(this.config.pos_snooze_ids);
         this.initProducts();
         this._initLanguages();
         this.initHardware();
@@ -667,14 +663,6 @@ export class SelfOrder {
             lg.display_name = lg.name.split("/").pop();
         });
         cookie.set("frontend_lang", this.currentLanguage?.code || "en_US");
-    }
-
-    isProductSnoozed(product) {
-        return this.snoozeTracker.isProductSnoozed(product);
-    }
-
-    get isSelfSnoozed() {
-        return this.snoozeTracker.getActiveSnooze("self-ordering");
     }
 
     isProductAvailable(product) {
@@ -714,7 +702,7 @@ export class SelfOrder {
     async initMobileData() {
         if (
             this.access_token &&
-            !this.isSelfSnoozed &&
+            !this.config.getActiveSnooze("self-ordering") &&
             this.config.self_ordering_mode !== "consultation" &&
             (this.session || this.models["pos.preset"].filter((p) => p.use_timing).length > 0)
         ) {

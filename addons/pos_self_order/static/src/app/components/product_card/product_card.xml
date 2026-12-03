@@ -2,7 +2,7 @@
 <templates id="template" xml:space="preserve">
     <t t-name="pos_self_order.ProductCard">
         <t t-set="product" t-value="this.props.product" />
-        <t t-set="snoozed" t-value="this.isProductSnoozed" />
+        <t t-set="snoozed" t-value="this.isSnoozed()" />
         <t t-set="productTmpl" t-value="this.productTmpl" />
         <article
             class="o_self_product_card position-relative d-flex flex-row-reverse flex-lg-column align-items-start cursor-pointer"

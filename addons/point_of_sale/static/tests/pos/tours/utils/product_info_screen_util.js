@@ -19,7 +19,7 @@ export function clickSnoozeButton() {
 }
 export function clickSnoozeDuration(button) {
     return {
-        trigger: `.btn-group .row label:contains(${button})`,
+        trigger: `.o_snooze_option:contains(${button})`,
         content: `Click the ${button} button`,
         run: "click",
     };

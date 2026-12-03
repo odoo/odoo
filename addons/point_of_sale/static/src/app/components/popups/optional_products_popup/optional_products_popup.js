@@ -1,5 +1,5 @@
 import { Dialog } from "@web/core/dialog/dialog";
-import { Component, proxy, useProps, t } from "@odoo/owl";
+import { Component, proxy, shallowEqual, useProps, t } from "@odoo/owl";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { useService } from "@web/core/utils/hooks";
@@ -26,6 +26,17 @@ export class OptionalProductPopup extends Component {
                     qty: 0,
                 })) || [],
         });
+        this.snoozeLabels = this.pos.interval.watch(
+            (now) =>
+                Object.fromEntries(
+                    this.state.product_lines.map(({ product_tmpl_id }) => [
+                        product_tmpl_id.id,
+                        product_tmpl_id.getActiveSnooze(now)?.getLabel(now) || "",
+                    ])
+                ),
+            1000,
+            { equals: shallowEqual }
+        );
     }
 
     async changeQuantity(optional_product, increase) {
