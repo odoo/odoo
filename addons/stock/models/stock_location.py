@@ -309,12 +309,6 @@ class StockLocation(models.Model):
         }
         return action
 
-    def has_sublocations(self):
-        self.ensure_one()
-        self.check_access('read')
-        # Count children in companies the user can't see too.
-        return bool(self.sudo().search_count([('location_id', '=', self.id)], limit=1))
-
     def _get_putaway_strategy(
         self, product, quantity=0, package=None, packaging=None, additional_qty=None,
         package_products=None, locations=None, excluded_sml_ids=None,
