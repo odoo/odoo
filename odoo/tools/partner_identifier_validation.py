@@ -1,9 +1,11 @@
 import re
+from stdnum import ean
 from stdnum.sg import uen as sg_uen
 from stdnum.exceptions import InvalidChecksum, InvalidFormat, ValidationError
 from stdnum.at import uid as at_uid
 from stdnum.at import businessid as at_businessid
 from stdnum.at import tin as at_steuernummer
+from stdnum.hr import oib as hr_oib
 from odoo.tools import single_email_re
 
 NON_DIGIT_RE = re.compile(r'\D')
@@ -125,3 +127,12 @@ def at_steuernummer_validate(number):
     if s != number[-1]:
         raise InvalidChecksum()
     return number
+
+
+def hr_en_validate(number):
+    """Croatian OIB. GLN values are still accepted because HR_EN used to be validated as a GLN
+    TODO master: drop the fallback + upgrade script removing non OIB shaped HR_EN values"""
+    try:
+        return hr_oib.validate(number)
+    except ValidationError:
+        return ean.validate(number)
