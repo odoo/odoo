@@ -1942,7 +1942,7 @@ class AccountMoveLine(models.Model):
                         continue # We don't want to track related field.
                     if hasattr(field, 'tracking') and field.tracking:
                         tracking_fields.append(value)
-                ref_fields = self.env['account.move.line'].fields_get(tracking_fields)
+                ref_fields = self.env['account.move.line'].fields_get(tracking_fields) if tracking_fields else {}
 
                 # Get initial values for each line
                 move_initial_values = {}
