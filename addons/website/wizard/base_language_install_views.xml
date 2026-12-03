@@ -9,6 +9,11 @@
             <group position="inside">
                 <field name="website_ids" widget="many2many_checkboxes" groups="website.group_multi_website"/>
             </group>
+            <button special="cancel" position="after">
+                <button name="lang_install_and_translate" string="Add &amp; Translate" type="object"
+                        class="btn-link ms-auto" block-ui="1"
+                        invisible="not context.get('params', {}).get('url_translate')"/>
+            </button>
         </field>
     </record>
 
