@@ -135,14 +135,14 @@ class MrpProduction(models.Model):
     location_src_id = fields.Many2one(
         'stock.location', 'Components Location',
         compute='_compute_location_src_id', store=True, check_company=True,
-        readonly=False, required=True, precompute=True, index=True,
+        readonly=False, required=True, precompute=True, index=True, copy=False,
         ui_domain="[('usage','=','internal')]",
         help="Location where the system will look for components.")
     # this field was added to be passed a default in view for manual raw moves
     warehouse_id = fields.Many2one(related='location_src_id.warehouse_id')
     location_dest_id = fields.Many2one(
         'stock.location', 'Finished Products Location',
-        compute='_compute_location_dest_id', store=True, check_company=True,
+        compute='_compute_location_dest_id', store=True, check_company=True, copy=False,
         readonly=False, required=True, precompute=True,
         ui_domain="[('usage','=','internal')]",
         help="Location where the system will stock the finished products.")
@@ -1234,8 +1234,12 @@ class MrpProduction(models.Model):
                 if production.state != 'cancel':
                     move_finished_ids = production.move_finished_ids.filtered(lambda m: m.state != 'cancel' and m.product_qty != 0.0)
                 vals['move_finished_ids'] = [(0, 0, move_vals) for move_vals in move_finished_ids.copy_data()]
+                for command in vals.get('move_finished_ids', []):
+                    command[2].pop('location_dest_id', None)
             if not default or 'move_raw_ids' not in default:
                 vals['move_raw_ids'] = [(0, 0, move_vals) for move_vals in production.move_raw_ids.filtered(lambda m: m.product_qty != 0.0).copy_data()]
+                for command in vals.get('move_raw_ids', []):
+                    command[2].pop('location_id', None)
         return vals_list
 
     def action_generate_bom(self):
