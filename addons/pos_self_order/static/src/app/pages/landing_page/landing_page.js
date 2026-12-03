@@ -2,7 +2,7 @@ import { Component, onWillStart, signal } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { useService } from "@web/core/utils/hooks";
 import { LanguagePopup } from "@pos_self_order/app/components/language_popup/language_popup";
-import { useCarousel } from "@pos_self_order/app/utils/carousel_hook";
+import { useCarousel } from "@pos_self_order/app/hooks/use_carousel";
 
 export class LandingPage extends Component {
     static template = "pos_self_order.LandingPage";
