@@ -166,9 +166,6 @@
             "website_sale/static/src/js/website_sale_utils.js",
             ("remove", "website_sale/static/src/**/*.edit.*"),
         ],
-        "website.assets_wysiwyg": [
-            "website_sale/static/src/scss/website_sale.editor.scss",
-        ],
         "website.assets_editor": [
             "website_sale/static/src/js/systray_items/*.js",
             "website_sale/static/src/xml/website_sale_editor_previews.xml",
