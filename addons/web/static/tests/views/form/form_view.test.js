@@ -9339,6 +9339,7 @@ test("Redirect Warning full feature: additional context, action_id, leaving whil
     expect(".o_breadcrumb").toHaveText("first record\nPartner List");
 });
 
+test.tags("font-dependent");
 test(`form view is not broken if save failed in readonly mode on field changed`, async () => {
     expect.errors(1);
 
@@ -9415,6 +9416,7 @@ test(`context is correctly passed after save & new in FormViewDialog`, async () 
     await contains(`.modal-footer .o_form_button_save`).click();
 });
 
+test.tags("font-dependent");
 test(`readonly fields are not sent when saving`, async () => {
     // define an onchange on name to check that the value of readonly
     // fields is correctly sent for onchanges
