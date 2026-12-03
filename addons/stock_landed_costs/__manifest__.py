@@ -18,6 +18,7 @@ This module allows you to easily add extra costs on pickings and decide the spli
         'views/product_views.xml',
         'views/stock_landed_cost_views.xml',
         'views/res_config_settings_views.xml',
+        'wizard/stock_landed_cost_confirmation_views.xml',
         'security/ir.access.csv',
     ],
     'author': 'Odoo S.A.',

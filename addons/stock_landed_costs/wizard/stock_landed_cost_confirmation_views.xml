@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="stock_landed_cost_confirmation_view_form" model="ir.ui.view">
+        <field name="name">stock.landed.cost.confirmation.view.form</field>
+        <field name="model">stock.landed.cost.confirmation</field>
+        <field name="arch" type="xml">
+            <form string="Zero Weight/Volume Warning">
+                <field name="warning_msg" readonly="1"/>
+                <footer>
+                    <button string="Confirm" class="btn-primary" type="object" name="action_confirm" data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
