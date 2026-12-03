@@ -37,15 +37,13 @@ class TestCloudStorageRtc(MailCommon, HttpCase):
         )
         cls.env["ir.config_parameter"].set_str("cloud_storage_provider", "dummy")
 
-    def setUp(self):
-        super().setUp()
-        self.patch(
-            self.env.registry["ir.attachment"],
+        cls.classPatch(
+            cls.env.registry["ir.attachment"],
             "_generate_cloud_storage_url",
             lambda attachment: f"https://storage.example.com/{attachment.id}",
         )
-        self.patch(
-            self.env.registry["ir.attachment"],
+        cls.classPatch(
+            cls.env.registry["ir.attachment"],
             "_generate_cloud_storage_upload_info",
             lambda attachment: {
                 "url": attachment.url,

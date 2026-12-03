@@ -17,14 +17,15 @@ from odoo.tools import html_escape, mute_logger
 @tagged('portal')
 class TestPortal(TestMailFullCommon, TestSMSRecipients):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.record_portal = self.env['mail.test.portal'].create({
-            'partner_id': self.partner_1.id,
+        cls.record_portal = cls.env['mail.test.portal'].create({
+            'partner_id': cls.partner_1.id,
             'name': 'Test Portal Record',
         })
-        self.record_portal._portal_ensure_token()
+        cls.record_portal._portal_ensure_token()
 
 
 @tagged('-at_install', 'post_install', 'portal', 'mail_controller')

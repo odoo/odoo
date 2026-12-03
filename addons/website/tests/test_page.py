@@ -336,11 +336,9 @@ class WithContext(HttpCase):
         super().setUpClass()
         set_url_code(cls.env.ref('base.lang_fr'))
 
-    def setUp(self):
-        super().setUp()
-        Page = self.env['website.page']
-        View = self.env['ir.ui.view']
-        self.base_view = View.create({
+        Page = cls.env['website.page']
+        View = cls.env['ir.ui.view']
+        cls.base_view = View.create({
             'name': 'Base',
             'type': 'qweb',
             'arch': '''<t name="Homepage" t-name="test.base_view">
@@ -350,8 +348,8 @@ class WithContext(HttpCase):
                     </t>''',
             'key': 'test.base_view',
         })
-        self.page = Page.create({
-            'view_id': self.base_view.id,
+        cls.page = Page.create({
+            'view_id': cls.base_view.id,
             'url': '/page_1',
             'is_published': True,
         })

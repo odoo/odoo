@@ -4,14 +4,15 @@ from odoo.addons.website_livechat.tests.common import TestLivechatCommon
 from odoo.tests import HttpCase
 
 
-class TestLivechatUI(HttpCase, TestLivechatCommon):
-    def setUp(self):
-        super().setUp()
-        self.visitor_tour = self.env['website.visitor'].create({
+class TestLivechatUI(TestLivechatCommon, HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.visitor_tour = cls.env['website.visitor'].create({
             'access_token': 'f9d2e784d3d96a904fca2f5e2a559a19',
-            'website_id': self.env.ref('base.default_website').id,
+            'website_id': cls.env.ref('base.default_website').id,
         })
-        self.target_visitor = self.visitor_tour
+        cls.target_visitor = cls.visitor_tour
 
     def test_complete_rating_flow_ui(self):
         self.start_tour("/", 'website_livechat_complete_flow_tour')

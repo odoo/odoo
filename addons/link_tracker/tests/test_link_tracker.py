@@ -10,11 +10,12 @@ from odoo.tests import common, tagged
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestLinkTracker(common.TransactionCase, MockLinkTracker):
 
-    def setUp(self):
-        super(TestLinkTracker, self).setUp()
-        self._web_base_url = 'https://test.odoo.com'
-        self.env['ir.config_parameter'].sudo().set_str('web.base.url', self._web_base_url)
-        self.env['link.tracker'].search([]).unlink()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._web_base_url = 'https://test.odoo.com'
+        cls.env['ir.config_parameter'].sudo().set_str('web.base.url', cls._web_base_url)
+        cls.env['link.tracker'].search([]).unlink()
 
     def test_absolute_url(self):
         """

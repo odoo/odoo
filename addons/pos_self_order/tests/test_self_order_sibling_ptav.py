@@ -11,53 +11,54 @@ from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCom
 
 @odoo.tests.tagged("post_install", "-at_install")
 class TestSelfOrderSiblingPtav(SelfOrderCommonTest):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.pos_config.write({
+        cls.pos_config.write({
             "self_ordering_mode": "mobile",
             "self_ordering_service_mode": "counter",
         })
-        self.tiered = self.env["product.template"].create({
+        cls.tiered = cls.env["product.template"].create({
             "name": "Tiered Product",
             "type": "consu",
             "available_in_pos": True,
             "self_order_available": True,
             "list_price": 1000.0,
             "taxes_id": False,
-            "pos_categ_ids": [(4, self.env["pos.category"].search([], limit=1).id)],
+            "pos_categ_ids": [(4, cls.env["pos.category"].search([], limit=1).id)],
         })
-        tier_attribute = self.env["product.attribute"].create({
+        tier_attribute = cls.env["product.attribute"].create({
             "name": "Tier",
             "display_type": "radio",
             "create_variant": "always",
         })
-        premium_val, budget_val, free_val = self.env["product.attribute.value"].create([
+        premium_val, budget_val, free_val = cls.env["product.attribute.value"].create([
             {"name": "Premium", "attribute_id": tier_attribute.id},
             {"name": "Budget", "attribute_id": tier_attribute.id},
             {"name": "Free", "attribute_id": tier_attribute.id},
         ])
-        self.env["product.template.attribute.line"].create({
-            "product_tmpl_id": self.tiered.id,
+        cls.env["product.template.attribute.line"].create({
+            "product_tmpl_id": cls.tiered.id,
             "attribute_id": tier_attribute.id,
             "value_ids": [(6, 0, [premium_val.id, budget_val.id, free_val.id])],
         })
 
-        ptavs = self.tiered.attribute_line_ids.product_template_value_ids
-        self.premium_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == premium_val)
-        self.budget_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == budget_val)
-        self.free_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == free_val)
+        ptavs = cls.tiered.attribute_line_ids.product_template_value_ids
+        cls.premium_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == premium_val)
+        cls.budget_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == budget_val)
+        cls.free_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == free_val)
 
-        self.premium_ptav.price_extra = 0.0
-        self.budget_ptav.price_extra = -900.0
-        self.free_ptav.price_extra = -1000.0
+        cls.premium_ptav.price_extra = 0.0
+        cls.budget_ptav.price_extra = -900.0
+        cls.free_ptav.price_extra = -1000.0
 
-        self.premium_variant = self.tiered.product_variant_ids.filtered(
-            lambda v: v.product_template_attribute_value_ids == self.premium_ptav,
+        cls.premium_variant = cls.tiered.product_variant_ids.filtered(
+            lambda v: v.product_template_attribute_value_ids == cls.premium_ptav,
         )
 
-        self.pos_config.open_ui()
-        self.pos_config.current_session_id.set_opening_control(0, "")
+        cls.pos_config.open_ui()
+        cls.pos_config.current_session_id.set_opening_control(0, "")
 
     def _post_order_json(self, ptav_ids, product=None):
         return self._post_lines_json([(product or self.premium_variant, 1, ptav_ids)])

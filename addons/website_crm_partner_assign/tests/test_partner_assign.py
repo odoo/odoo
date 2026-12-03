@@ -22,20 +22,21 @@ from odoo.addons.website_crm_partner_assign.controllers.main import (
 
 class TestPartnerAssign(TransactionCase):
 
-    def setUp(self):
-        super(TestPartnerAssign, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.customer_uk = self.env['res.partner'].create({
+        cls.customer_uk = cls.env['res.partner'].create({
             'name': 'Nigel',
-            'country_id': self.env.ref('base.uk').id,
+            'country_id': cls.env.ref('base.uk').id,
             'city': 'Birmingham',
             'zip': 'B46 3AG',
             'street': 'Cannon Hill Park',
         })
-        self.lead_uk = self.env['crm.lead'].create({
+        cls.lead_uk = cls.env['crm.lead'].create({
             'type': 'opportunity',
             'name': 'Office Design and Architecture',
-            'partner_id': self.customer_uk.id
+            'partner_id': cls.customer_uk.id
         })
 
         def geo_find(addr, **kw):
@@ -45,7 +46,7 @@ class TestPartnerAssign(TransactionCase):
             }.get(addr)
 
         patcher = patch('odoo.addons.base_geolocalize.models.base_geocoder.BaseGeocoder.geo_find', wraps=geo_find)
-        self.startPatcher(patcher)
+        cls.startClassPatcher(patcher)
 
     def test_partner_assign(self):
         """ Test the automatic assignation using geolocalisation """

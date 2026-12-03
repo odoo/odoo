@@ -23,10 +23,11 @@ def noid(seq):
 
 
 class FiltersCase(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super().setUp()
-        self.USER_NG = self.env['res.users'].name_search('demo')[0]
-        self.USER_ID = self.USER_NG[0]
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.USER_NG = cls.env['res.users'].name_search('demo')[0]
+        cls.USER_ID = cls.USER_NG[0]
 
     def build(self, model, *args):
         Model = self.env[model].with_user(ADMIN_USER_ID)
@@ -160,29 +161,30 @@ class TestAllFilters(TransactionCase):
 @tagged('at_install', '-post_install')
 class TestEmbeddedFilters(FiltersCase):
 
-    def setUp(self):
-        super(FiltersCase, self).setUp()
-        self.USER_NG = self.env['res.users'].name_search('demo')[0]
-        self.USER_ID = self.USER_NG[0]
-        self.parent_action = self.env['ir.actions.act_window'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.USER_NG = cls.env['res.users'].name_search('demo')[0]
+        cls.USER_ID = cls.USER_NG[0]
+        cls.parent_action = cls.env['ir.actions.act_window'].create({
             'name': 'ParentAction',
             'res_model': 'res.partner',
         })
-        self.action_1 = self.env['ir.actions.act_window'].create({
+        cls.action_1 = cls.env['ir.actions.act_window'].create({
             'name': 'Action1',
             'res_model': 'res.partner',
         })
-        self.embedded_action_1 = self.env['ir.embedded.actions'].create({
+        cls.embedded_action_1 = cls.env['ir.embedded.actions'].create({
             'name': 'EmbeddedAction1',
             'parent_res_model': 'res.partner',
-            'parent_action_id': self.parent_action.id,
-            'action_id': self.action_1.id,
+            'parent_action_id': cls.parent_action.id,
+            'action_id': cls.action_1.id,
         })
-        self.embedded_action_2 = self.env['ir.embedded.actions'].create({
+        cls.embedded_action_2 = cls.env['ir.embedded.actions'].create({
             'name': 'EmbeddedAction2',
             'parent_res_model': 'res.partner',
-            'parent_action_id': self.parent_action.id,
-            'action_id': self.action_1.id,
+            'parent_action_id': cls.parent_action.id,
+            'action_id': cls.action_1.id,
         })
 
     def test_global_filters_with_embedded_action(self):

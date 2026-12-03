@@ -6,23 +6,24 @@ from odoo.addons.pos_self_order.tests.self_order_common_test import SelfOrderCom
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestSelfOrderPrice(SelfOrderCommonTest):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.tax_6 = self.env['account.tax'].create({
+        cls.tax_6 = cls.env['account.tax'].create({
             'name': 'Test 6%',
             'amount': 6,
             'amount_type': 'percent',
             'type_tax_use': 'sale',
         })
-        self.tax_12 = self.env['account.tax'].create({
+        cls.tax_12 = cls.env['account.tax'].create({
             'name': 'Test 12%',
             'amount': 12,
             'amount_type': 'percent',
             'type_tax_use': 'sale',
             'price_include_override': 'tax_included',
         })
-        self.tax_21 = self.env['account.tax'].create({
+        cls.tax_21 = cls.env['account.tax'].create({
             'name': 'Test 21%',
             'amount': 21,
             'amount_type': 'percent',
@@ -30,75 +31,75 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
             'price_include_override': 'tax_excluded',
         })
 
-        self.combo_category = self.env['pos.category'].create({'name': 'Combo Category'})
-        self.combo_no_price = self.combo_generator('No Price', [20.0, 30.0, 40.0], [0.0, 0.0, 0.0], 1, 1)
-        self.combo1 = self.combo_generator('Green', [0.0, 5.0, 10.0], [50.0, 70.0, 90.0], 2, 1)
-        self.combo2 = self.combo_generator('Red', [0.0, 0.0, 0.0], [40.0, 60.0, 80.0], 5, 0)
-        self.combo3 = self.combo_generator('Purple', [10.0, 20.0, 30.0], [0, 0, 0], 10, 0)
-        self.big_combo = self.env['product.product'].create({
+        cls.combo_category = cls.env['pos.category'].create({'name': 'Combo Category'})
+        cls.combo_no_price = cls.combo_generator('No Price', [20.0, 30.0, 40.0], [0.0, 0.0, 0.0], 1, 1)
+        cls.combo1 = cls.combo_generator('Green', [0.0, 5.0, 10.0], [50.0, 70.0, 90.0], 2, 1)
+        cls.combo2 = cls.combo_generator('Red', [0.0, 0.0, 0.0], [40.0, 60.0, 80.0], 5, 0)
+        cls.combo3 = cls.combo_generator('Purple', [10.0, 20.0, 30.0], [0, 0, 0], 10, 0)
+        cls.big_combo = cls.env['product.product'].create({
             'name': 'Big Combo',
             'type': 'combo',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
-            'combo_ids': [(6, 0, [self.combo1.id, self.combo2.id, self.combo3.id])],
-            'pos_categ_ids': [(6, 0, [self.combo_category.id])],
+            'uom_id': cls.env.ref('uom.product_uom_unit').id,
+            'combo_ids': [(6, 0, [cls.combo1.id, cls.combo2.id, cls.combo3.id])],
+            'pos_categ_ids': [(6, 0, [cls.combo_category.id])],
             'available_in_pos': True,
         })
 
-        self.small_combo = self.env['product.product'].create({
+        cls.small_combo = cls.env['product.product'].create({
             'name': 'Small Combo',
             'type': 'combo',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
-            'combo_ids': [(6, 0, [self.combo_no_price.id, self.combo3.id])],
-            'pos_categ_ids': [(6, 0, [self.combo_category.id])],
+            'uom_id': cls.env.ref('uom.product_uom_unit').id,
+            'combo_ids': [(6, 0, [cls.combo_no_price.id, cls.combo3.id])],
+            'pos_categ_ids': [(6, 0, [cls.combo_category.id])],
             'available_in_pos': True,
         })
 
-        self.combo_no_free1 = self.combo_generator('First no Free', [20.0, 30.0, 40.0], [0.0, 5.0, 10.0], 2, 0)
-        self.combo_no_free2 = self.combo_generator('Second no Free', [10.0, 15.0, 3.0], [1.0, 3.0, 2.3], 3, 0)
-        self.combo_no_free3 = self.combo_generator('Third no Free', [1.3, 2.88, 9.43], [10.0, 20.0, 30.0], 4, 0)
-        self.no_free_combo = self.env['product.product'].create({
+        cls.combo_no_free1 = cls.combo_generator('First no Free', [20.0, 30.0, 40.0], [0.0, 5.0, 10.0], 2, 0)
+        cls.combo_no_free2 = cls.combo_generator('Second no Free', [10.0, 15.0, 3.0], [1.0, 3.0, 2.3], 3, 0)
+        cls.combo_no_free3 = cls.combo_generator('Third no Free', [1.3, 2.88, 9.43], [10.0, 20.0, 30.0], 4, 0)
+        cls.no_free_combo = cls.env['product.product'].create({
             'name': 'No Free Combo',
             'type': 'combo',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
-            'combo_ids': [(6, 0, [self.combo_no_free1.id, self.combo_no_free2.id, self.combo_no_free3.id])],
-            'pos_categ_ids': [(6, 0, [self.combo_category.id])],
+            'uom_id': cls.env.ref('uom.product_uom_unit').id,
+            'combo_ids': [(6, 0, [cls.combo_no_free1.id, cls.combo_no_free2.id, cls.combo_no_free3.id])],
+            'pos_categ_ids': [(6, 0, [cls.combo_category.id])],
             'available_in_pos': True,
         })
 
-        self.env['product.product'].create({
+        cls.env['product.product'].create({
             'name': 'Random Product 1',
             'type': 'consu',
             'lst_price': 15.0,
-            'taxes_id': [(6, 0, [self.tax_21.id])],
-            'pos_categ_ids': [(6, 0, [self.combo_category.id])],
+            'taxes_id': [(6, 0, [cls.tax_21.id])],
+            'pos_categ_ids': [(6, 0, [cls.combo_category.id])],
             'available_in_pos': True,
         })
-        self.env['product.product'].create({
+        cls.env['product.product'].create({
             'name': 'Random Product 2',
             'type': 'consu',
             'lst_price': 25.0,
-            'taxes_id': [(6, 0, [self.tax_12.id])],
-            'pos_categ_ids': [(6, 0, [self.combo_category.id])],
+            'taxes_id': [(6, 0, [cls.tax_12.id])],
+            'pos_categ_ids': [(6, 0, [cls.combo_category.id])],
             'available_in_pos': True,
         })
-        self.env['product.product'].create({
+        cls.env['product.product'].create({
             'name': 'Random Product 3',
             'type': 'consu',
             'lst_price': 35.0,
-            'taxes_id': [(6, 0, [self.tax_6.id])],
-            'pos_categ_ids': [(6, 0, [self.combo_category.id])],
+            'taxes_id': [(6, 0, [cls.tax_6.id])],
+            'pos_categ_ids': [(6, 0, [cls.combo_category.id])],
             'available_in_pos': True,
         })
 
-        self.price_extra_product = self.env['product.product'].create({
+        cls.price_extra_product = cls.env['product.product'].create({
             'name': 'Product with attributes',
             'is_storable': True,
             'available_in_pos': True,
             'lst_price': 100.95,
-            'pos_categ_ids': [(6, 0, [self.combo_category.id])],
-            'taxes_id': [(6, 0, [self.tax_21.id])],
+            'pos_categ_ids': [(6, 0, [cls.combo_category.id])],
+            'taxes_id': [(6, 0, [cls.tax_21.id])],
         })
-        price_extra, no_price_extra = self.env['product.attribute'].create([{
+        price_extra, no_price_extra = cls.env['product.attribute'].create([{
             'name': 'Price Extra',
             'display_type': 'radio',
             'create_variant': 'no_variant',
@@ -107,7 +108,7 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
             'display_type': 'radio',
             'create_variant': 'no_variant',
         }])
-        price_extra_values = self.env['product.attribute.value'].create([{
+        price_extra_values = cls.env['product.attribute.value'].create([{
             'name': 'Small',
             'attribute_id': price_extra.id,
             'default_extra_price': 1.99,
@@ -116,58 +117,59 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
             'attribute_id': price_extra.id,
             'default_extra_price': 5.49,
         }])
-        no_price_extra_values = self.env['product.attribute.value'].create([{
+        no_price_extra_values = cls.env['product.attribute.value'].create([{
             'name': 'One',
             'attribute_id': no_price_extra.id,
         }, {
             'name': 'Two',
             'attribute_id': no_price_extra.id,
         }])
-        self.env['product.template.attribute.line'].create({
-            'product_tmpl_id': self.price_extra_product.product_tmpl_id.id,
+        cls.env['product.template.attribute.line'].create({
+            'product_tmpl_id': cls.price_extra_product.product_tmpl_id.id,
             'attribute_id': price_extra.id,
             'value_ids': [(6, 0, price_extra_values.ids)],
         })
-        self.env['product.template.attribute.line'].create({
-            'product_tmpl_id': self.price_extra_product.product_tmpl_id.id,
+        cls.env['product.template.attribute.line'].create({
+            'product_tmpl_id': cls.price_extra_product.product_tmpl_id.id,
             'attribute_id': no_price_extra.id,
             'value_ids': [(6, 0, no_price_extra_values.ids)],
         })
 
-        self.original_presets = self.pos_config.available_preset_ids
-        self.pos_config.write({
-            'self_ordering_default_user_id': self.pos_admin.id,
+        cls.original_presets = cls.pos_config.available_preset_ids
+        cls.pos_config.write({
+            'self_ordering_default_user_id': cls.pos_admin.id,
             'self_ordering_mode': 'mobile',
             'self_ordering_pay_after': 'each',
             'self_ordering_service_mode': 'counter',
             'available_preset_ids': [(5, 0)],
-            'iface_available_categ_ids': self.combo_category.ids,
+            'iface_available_categ_ids': cls.combo_category.ids,
             'limit_categories': True,
         })
 
-    def combo_generator(self, name, extra_price, lst_price, max=1, free=1):
-        product1 = self.env['product.product'].create({
+    @classmethod
+    def combo_generator(cls, name, extra_price, lst_price, max=1, free=1):
+        product1 = cls.env['product.product'].create({
             'name': f'{name} 1',
             'is_storable': True,
             'available_in_pos': True,
             'lst_price': lst_price[0],
-            'taxes_id': [(6, 0, [self.tax_6.id])],
+            'taxes_id': [(6, 0, [cls.tax_6.id])],
         })
-        product2 = self.env['product.product'].create({
+        product2 = cls.env['product.product'].create({
             'name': f'{name} 2',
             'is_storable': True,
             'available_in_pos': True,
             'lst_price': lst_price[1],
-            'taxes_id': [(6, 0, [self.tax_12.id])],
+            'taxes_id': [(6, 0, [cls.tax_12.id])],
         })
-        product3 = self.env['product.product'].create({
+        product3 = cls.env['product.product'].create({
             'name': f'{name} 3',
             'is_storable': True,
             'available_in_pos': True,
             'lst_price': lst_price[2],
-            'taxes_id': [(6, 0, [self.tax_21.id])],
+            'taxes_id': [(6, 0, [cls.tax_21.id])],
         })
-        size_attribute, color_attribute = self.env['product.attribute'].create([{
+        size_attribute, color_attribute = cls.env['product.attribute'].create([{
             'name': 'Size',
             'display_type': 'radio',
             'create_variant': 'no_variant',
@@ -176,7 +178,7 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
             'display_type': 'radio',
             'create_variant': 'no_variant',
         }])
-        size_attribute_values = self.env['product.attribute.value'].create([{
+        size_attribute_values = cls.env['product.attribute.value'].create([{
             'name': 'Small',
             'attribute_id': size_attribute.id,
         }, {
@@ -184,7 +186,7 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
             'attribute_id': size_attribute.id,
             'default_extra_price': 5.0,
         }])
-        color_attribute_values = self.env['product.attribute.value'].create([{
+        color_attribute_values = cls.env['product.attribute.value'].create([{
             'name': 'Red',
             'attribute_id': color_attribute.id,
         }, {
@@ -192,34 +194,34 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
             'attribute_id': color_attribute.id,
             'default_extra_price': 10.0,
         }])
-        self.env['product.template.attribute.line'].create({
+        cls.env['product.template.attribute.line'].create({
             'product_tmpl_id': product3.product_tmpl_id.id,
             'attribute_id': size_attribute.id,
             'value_ids': [(6, 0, size_attribute_values.ids)],
         })
-        self.env['product.template.attribute.line'].create({
+        cls.env['product.template.attribute.line'].create({
             'product_tmpl_id': product3.product_tmpl_id.id,
             'attribute_id': color_attribute.id,
             'value_ids': [(6, 0, color_attribute_values.ids)],
         })
 
-        combo = self.env['product.combo'].create({
+        combo = cls.env['product.combo'].create({
             'name': f'Test Combo {name}',
             'qty_max': max,
             'is_upsell': free == 0,
             'included_qty': free,
         })
-        self.env['product.combo.item'].create({
+        cls.env['product.combo.item'].create({
             'product_id': product1.id,
             'extra_price': extra_price[0],
             'combo_id': combo.id,
         })
-        self.env['product.combo.item'].create({
+        cls.env['product.combo.item'].create({
             'product_id': product2.id,
             'extra_price': extra_price[1],
             'combo_id': combo.id,
         })
-        self.env['product.combo.item'].create({
+        cls.env['product.combo.item'].create({
             'product_id': product3.id,
             'extra_price': extra_price[2],
             'combo_id': combo.id,
