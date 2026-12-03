@@ -274,6 +274,31 @@ test("chat window: open / close", async () => {
     await assertSteps(["channel_fold/open"]);
 });
 
+test("chat window closed in a newer tab is closed in an older tab", async () => {
+    mockDate("2024-01-01 12:00:00");
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ fold_state: "open", partner_id: serverState.partnerId }),
+        ],
+    });
+    const env1 = await start({ asTab: true });
+    await contains(`${env1.selector} .o-mail-ChatWindow .o-mail-Thread`);
+    for (let i = 0; i < 2; i++) {
+        await click(`${env1.selector} .o-mail-ChatWindow-command[title='Fold']`);
+        await contains(`${env1.selector} .o-mail-ChatWindow`, { count: 0 });
+        await click(`${env1.selector} .o-mail-ChatBubble`);
+        await contains(`${env1.selector} .o-mail-ChatWindow .o-mail-Thread`);
+    }
+    mockDate("2024-01-01 12:01:00");
+    const env2 = await start({ asTab: true });
+    await contains(`${env2.selector} .o-mail-ChatWindow .o-mail-Thread`);
+    await click(`${env2.selector} .o-mail-ChatWindow-command[title*='Close Chat Window']`);
+    await contains(`${env2.selector} .o-mail-ChatWindow`, { count: 0 });
+    await contains(`${env1.selector} .o-mail-ChatWindow`, { count: 0 });
+    await contains(`${env1.selector} .o-mail-ChatBubble`, { count: 0 });
+});
+
 test("Open chatwindow as a non member", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
