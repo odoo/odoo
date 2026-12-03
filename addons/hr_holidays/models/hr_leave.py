@@ -1543,6 +1543,12 @@ class HrLeave(models.Model):
                     message += "\n" + _("To import it as a new time off request instead, leave the External ID column empty.")
                 raise ValidationError(message)
 
+    def _should_skip_check(self, context_key):
+        # the context can be set by any RPC caller: only trust it for officers
+        if not self.env.context.get(context_key):
+            return False
+        return self.env.su or self.env.user.has_group('hr_holidays.group_hr_holidays_user')
+
     def _check_validity(self):
         """Check that the requests are covered by allocations and avoid mandatory days.
 
@@ -1569,7 +1575,7 @@ class HrLeave(models.Model):
                 zero_duration_employees |= leave.employee_id
             sorted_leaves[leave.work_entry_type_id, leave.date_from.date()] |= leave
         for (work_entry_type, date_from), leaves in sorted_leaves.items():
-            if not work_entry_type.requires_allocation or self.env.context.get('skip_allocation_check'):
+            if not work_entry_type.requires_allocation or self._should_skip_check('skip_allocation_check'):
                 continue
             employees = leaves.employee_id
             leave_data = work_entry_type.get_allocation_data(employees, date_from)
@@ -1710,7 +1716,7 @@ class HrLeave(models.Model):
         holidays = super(HrLeave, self.with_context(mail_create_nosubscribe=True)).create(vals_list)
         employees_without_allocation = self.env['hr.employee']
         zero_duration_employees = self.env['hr.employee']
-        if not self.env.context.get('skip_check_validity'):
+        if not self._should_skip_check('skip_check_validity'):
             real_holidays = holidays.filtered(lambda leave: leave.work_entry_type_id.time_off_selectable)
             employees_without_allocation, zero_duration_employees = real_holidays.with_context(multi_leave_request=self.env.context.get('multi_leave_request'))._check_validity()
             invalid_holidays = real_holidays.filtered(lambda l: l.employee_id in (employees_without_allocation | zero_duration_employees))
@@ -1834,7 +1840,7 @@ class HrLeave(models.Model):
         if any(field in values for field in ['request_date_from', 'date_from', 'request_date_to', 'date_to', 'work_entry_type_id', 'employee_id', 'state']):
             if not values.get('state') or values.get('state') not in ('refuse', 'cancel'):
                 # Preserve context check for date validation skip
-                if not self.env.context.get('leave_skip_date_check'):
+                if not self._should_skip_check('leave_skip_date_check'):
                     self.filtered(lambda leave: leave.work_entry_type_id.time_off_selectable)._check_validity()
 
         if not self.env.context.get('leave_fast_create'):
