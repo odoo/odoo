@@ -2,12 +2,14 @@ import datetime
 import logging
 import math
 import os
+from collections.abc import Iterable
 
 import odoo
 from odoo import api, fields, models
 from odoo.tools import SQL, config
 from odoo.tools.misc import OrderedSet
 
+from ..bus_dispatcher import INTERNAL_CHANNEL
 from ..tools.notifications import fetch_bus_notifications, json_dump
 
 _logger = logging.getLogger(__name__)
@@ -108,6 +110,31 @@ class BusBus(models.Model):
             )
         self.env.cr.precommit.data["bus.bus.values"].append((channel, notification_type, message))
 
+    def _update_subscriptions(
+        self,
+        subscribers: models.BaseModel,
+        channels: Iterable[models.BaseModel | tuple[models.BaseModel, str]],
+        *,
+        join: bool,
+    ) -> None:
+        """Make the websockets listening to the ``subscribers`` records join or leave
+        ``channels``."""
+        if not subscribers or not channels:
+            return
+        # Both sides must be channels the bus uses. A record that forwards its
+        # notifications, e.g. a partner to its users, is not: joining it would listen to
+        # a channel nobody sends to, and its websockets would never be found. Use its
+        # `_bus_channels()` instead.
+        for records in (subscribers, *(c[0] if isinstance(c, tuple) else c for c in channels)):
+            assert records._bus_channels() == records, f"{records} is not a bus channel"
+        self._ensure_hooks()
+        self.env.cr.precommit.data["bus.bus.subscriptions"].append({
+            "model": subscribers._name,
+            "ids": sorted(subscribers.ids),
+            "channels": [channel_with_db(self.env.cr.dbname, channel) for channel in channels],
+            "join": join,
+        })
+
     def _prepare_payload(self, payload):
         """Compute and return the final payload for a bus notification. This method is
         called **just before sending the notification**, allowing deferred computation.
@@ -118,12 +145,22 @@ class BusBus(models.Model):
     def _ensure_hooks(self):
         if "bus.bus.values" not in self.env.cr.precommit.data:
             self.env.cr.precommit.data["bus.bus.values"] = []
+            self.env.cr.precommit.data["bus.bus.subscriptions"] = []
 
             @self.env.cr.precommit.add
             def create_bus():
                 values = []
                 channels = OrderedSet()
-                for channel, type_, payload in self.env.cr.precommit.data.pop("bus.bus.values"):
+                notifications = self.env.cr.precommit.data.pop("bus.bus.values")
+                if subscriptions := self.env.cr.precommit.data.pop("bus.bus.subscriptions"):
+                    # First, so that a channel joined here gets this transaction's
+                    # notifications: the join fetches from this row's id on.
+                    notifications.insert(0, (
+                        channel_with_db(self.env.cr.dbname, INTERNAL_CHANNEL),
+                        "bus/subscriptions",
+                        subscriptions,
+                    ))
+                for channel, type_, payload in notifications:
                     formatted_payload = self._prepare_payload(payload)
                     if formatted_payload is SKIP_NOTIFICATION:
                         continue

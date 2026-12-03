@@ -9,12 +9,12 @@ import random
 import selectors
 import threading
 import time
-from bisect import bisect_right, insort
+from bisect import bisect_left, bisect_right, insort
 from collections import defaultdict
 from enum import Enum
 from itertools import chain
 from operator import itemgetter
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 from weakref import WeakValueDictionary
 
 import psycopg2
@@ -100,6 +100,36 @@ ERROR_RETRY_JITTER = 10
 # How long (in seconds) the listener blocks waiting for a NOTIFY or a worker blocks
 # waiting for the queue.
 POLL_TIMEOUT = 50
+# Channel of the notifications for the dispatcher itself, applied instead of being sent.
+# No websocket listens to it. Each notification makes websockets join and leave channels:
+# its payload lists the `bus.listener.mixin._bus_join/_bus_leave` calls of a transaction,
+# in order, each as `{"model", "ids", "channels", "join"}`.
+INTERNAL_CHANNEL = "bus_internal"
+
+
+class SubscriptionChange(NamedTuple):
+    """The websockets listening to the ``model`` records of ``ids`` join or leave
+    ``channels``.
+
+    The ids stay a sorted list rather than a set of channels: a change can hold millions
+    of them, and a channel tuple per id would take several times their memory.
+    """
+
+    id: int  # Of its notification.
+    dbname: str
+    model: str
+    ids: list[int]  # Sorted.
+    channels: set[tuple]
+    join: bool
+
+    def has_subscriber(self, channels: Iterable[tuple]) -> bool:
+        """Whether one of ``channels`` is the channel of a subscriber."""
+        for channel in channels:
+            if len(channel) == 3 and channel[1] == self.model:
+                index = bisect_left(self.ids, channel[2])
+                if index < len(self.ids) and self.ids[index] == channel[2]:
+                    return True
+        return False
 
 
 class DispatchState(Enum):
@@ -241,6 +271,59 @@ class ChannelTopic:
             self._update_history(new_notifications)
 
 
+class InternalTopic(ChannelTopic):
+    """The topic of the internal channel of a db. No websocket listens to it: the
+    dispatcher applies its changes to the websockets of their subscribers."""
+
+    def __init__(self, channel: tuple, last_fetched_id: LastFetchedId):
+        super().__init__(channel, last_fetched_id)
+        # The changes still in the history, for a subscribe that read its channels
+        # before they committed.
+        self._recent_changes: list[SubscriptionChange] = []
+
+    def read_subscription_changes(self, notifications: list) -> list[SubscriptionChange]:
+        """Read the changes of the internal channel's notifications instead of sending
+        them, and update the notification history.
+
+        :param list notifications: as for :meth:`dispatch_notifications`. No websocket
+            listens to the internal channel: only the new ones are read.
+        """
+        new_from_idx = bisect_right(notifications, self._last_fetched_id, key=itemgetter("id"))
+        new_notifications = notifications[new_from_idx:]
+        if excluded_ids := self.excluded_ids:
+            new_notifications = [n for n in new_notifications if n["id"] not in excluded_ids]
+        if not new_notifications:
+            return []
+        self._update_history(new_notifications)
+        changes = []
+        for notification in new_notifications:
+            try:
+                changes += [
+                    SubscriptionChange(
+                        notification["id"],
+                        self._dbname,
+                        change["model"],
+                        change["ids"],
+                        {tuplify(channel) for channel in change["channels"]},
+                        change["join"],
+                    )
+                    for change in notification["message"]["payload"]
+                ]
+            except (LookupError, TypeError):
+                _logger.warning(
+                    "Bus: ignored malformed subscription changes %s", notification["id"],
+                )
+        return changes
+
+    def update_recent_changes(self, changes: list[SubscriptionChange]):
+        """Add the changes, drop those out of the history: a subscribe sees them all."""
+        self._recent_changes = [
+            change
+            for change in chain(self._recent_changes, changes)
+            if change.id > self._last_fetched_id
+        ]
+
+
 def get_reserved_cursor_ratio(default=0.3):
     try:
         ratio = float(os.getenv("ODOO_BUS_RESERVE_CURSORS_RATIO", default))
@@ -274,6 +357,9 @@ class BusDispatcher(threading.Thread):
         self._pending_topics_by_db: defaultdict[str, set[ChannelTopic]] = defaultdict(set)
         self._topic_by_channel: dict[tuple, ChannelTopic] = {}
         self._topics_by_websocket: dict[Websocket, set[ChannelTopic]] = {}
+        # The subscription changes the transaction of a websocket's last subscribe saw:
+        # all up to an id, and the ids above it.
+        self._changes_seen_by_websocket: dict[Websocket, tuple[LastFetchedId, frozenset]] = {}
 
     # ------------------------------------------------------
     # LISTENER / WORKER ORCHESTRATION
@@ -391,49 +477,153 @@ class BusDispatcher(threading.Thread):
     # TOPIC / WORKER LOGIC
     # ------------------------------------------------------
 
-    def subscribe(self, channels: set, last_fetched_id: LastFetchedId, websocket: Websocket):
+    def changes_last_fetched_id(self, dbname: str) -> LastFetchedId | None:
+        """Id up to which the subscription changes of ``dbname`` left the history: they
+        are all committed. None while no websocket of ``dbname`` subscribed."""
+        topic = self._topic_by_channel.get((dbname, INTERNAL_CHANNEL))
+        return topic and topic._last_fetched_id
+
+    def subscribe(
+        self,
+        channels: set,
+        last_fetched_id: LastFetchedId,
+        websocket: Websocket,
+        changes_seen: tuple[LastFetchedId, frozenset] = (0, frozenset()),
+    ):
         """Subscribe the websocket to ``channels``, replacing any existing subscription.
 
         ``last_fetched_id`` only sets the starting point for channels the websocket isn't
         subscribed to yet.
+
+        ``changes_seen`` are the subscription changes the transaction reading ``channels``
+        saw: all up to an id, and the ids above it. Ids follow insertion, not commit, so
+        a single id cannot tell. ``channels`` already reflect them: they are never
+        applied to this websocket. The others committed after the read: the recent ones
+        are applied here, the next ones by :meth:`_apply_subscription_changes`.
         """
         if not channels:
             self.unsubscribe(websocket)
             return
         with self._lock_for_db(websocket._db):
             current_topics = self._topics_by_websocket.get(websocket, set())
-            next_topics = set()
-            for channel in channels:
-                topic = self._topic_by_channel.get(channel)
-                if topic is None:
-                    topic = ChannelTopic(channel, last_fetched_id)
-                    self._topic_by_channel[channel] = topic
-                next_topics.add(topic)
-                if (
-                    websocket in topic._websockets
-                    or websocket in topic._waiting_room
-                    or websocket in topic._waiting_room_snapshot
-                ):
-                    continue
-                # Not yet a full subscriber nor in the waiting room: put in the waiting
-                # room for catch-up.
-                topic._waiting_room[websocket] = last_fetched_id
-                self._notify_topic(topic)
-            for topic in current_topics:
-                if topic in next_topics:
-                    continue
-                topic._websockets = topic._websockets - {websocket}
-                topic._waiting_room.pop(websocket, None)
-                self._drop_topic_if_empty(topic)
+            next_topics = {
+                self._add_to_topic(websocket, channel, last_fetched_id) for channel in channels
+            }
+            for topic in current_topics - next_topics:
+                self._remove_from_topic(topic, {websocket})
             self._topics_by_websocket[websocket] = next_topics
+            self._changes_seen_by_websocket[websocket] = changes_seen
+            internal_channel = (websocket._db, INTERNAL_CHANNEL)
+            if (internal_topic := self._topic_by_channel.get(internal_channel)) is None:
+                internal_topic = InternalTopic(internal_channel, last_fetched_id)
+                self._topic_by_channel[internal_channel] = internal_topic
+                self._notify_topic(internal_topic)
+            if recent_changes := [
+                change
+                for change in internal_topic._recent_changes
+                if change.has_subscriber(channels)
+            ]:
+                self._apply_subscription_changes(recent_changes, websocket)
         self._ensure_started()
 
     def unsubscribe(self, websocket: Websocket):
         with self._lock_for_db(websocket._db):
+            self._changes_seen_by_websocket.pop(websocket, None)
             for topic in self._topics_by_websocket.pop(websocket, set()):
-                topic._websockets = topic._websockets - {websocket}
-                topic._waiting_room.pop(websocket, None)
+                self._remove_from_topic(topic, {websocket})
+            if topic := self._topic_by_channel.get((websocket._db, INTERNAL_CHANNEL)):
                 self._drop_topic_if_empty(topic)
+
+    def _add_to_topic(
+        self, websocket: Websocket, channel: tuple, last_fetched_id: LastFetchedId,
+    ) -> ChannelTopic:
+        """Make the websocket listen to the channel from ``last_fetched_id`` on, return
+        the topic."""
+        # Must be called with the dbname's lock held.
+        topic = self._topic_by_channel.get(channel)
+        if topic is None:
+            topic = ChannelTopic(channel, last_fetched_id)
+            self._topic_by_channel[channel] = topic
+        if (
+            websocket in topic._websockets
+            or websocket in topic._waiting_room
+            or websocket in topic._waiting_room_snapshot
+        ):
+            return topic
+        topic._waiting_room[websocket] = last_fetched_id
+        self._notify_topic(topic)
+        return topic
+
+    def _remove_from_topic(self, topic: ChannelTopic, websockets: set[Websocket]):
+        # Must be called with the dbname's lock held.
+        topic._websockets = topic._websockets - websockets
+        for websocket in websockets:
+            topic._waiting_room.pop(websocket, None)
+        self._drop_topic_if_empty(topic)
+
+    def _apply_subscription_changes(
+        self, changes: list[SubscriptionChange], websocket: Websocket | None = None,
+    ):
+        """Apply the changes, in order, to the websockets listening to their subscribers,
+        or to ``websocket`` only.
+
+        A subscriber is a record. For example, ``alice_user._bus_join(channel)`` has alice
+        as subscriber: all her open websockets join ``channel``. A change seen when the
+        channels of a websocket's last subscribe were read is skipped, see
+        :meth:`subscribe`.
+
+        A joined channel is caught up from the change's id. Leaving a record leaves its
+        sub-channels too.
+        """
+        # Must be called with the dbname's lock held.
+        changes_by_websocket = defaultdict(list)
+        for change in changes:
+            if websocket:
+                listeners = (websocket,)
+            else:
+                # One channel tuple at a time: a change can hold millions of ids.
+                subscribers = ((change.dbname, change.model, id_) for id_ in change.ids)
+                listeners = {
+                    listener
+                    for topic in filter(None, map(self._topic_by_channel.get, subscribers))
+                    for listener in chain(
+                        topic._websockets, topic._waiting_room, topic._waiting_room_snapshot,
+                    )
+                }
+            for listener in listeners:
+                seen_until, seen_ids = self._changes_seen_by_websocket.get(listener, (0, ()))
+                if change.id > seen_until and change.id not in seen_ids:
+                    changes_by_websocket[listener].append(change)
+        websockets_by_left_topic = defaultdict(set)
+        for listener, listener_changes in changes_by_websocket.items():
+            topics = self._topics_by_websocket.get(listener)
+            if topics is None:
+                continue  # Unsubscribed in the meantime.
+            # Replay the changes on the channels first, so that a channel joined then left
+            # (or the opposite) is never added to or removed from a topic needlessly.
+            channels = {topic._channel for topic in topics}
+            catch_up_from = {}
+            for change in listener_changes:
+                if change.join:
+                    channels |= change.channels
+                    catch_up_from.update(dict.fromkeys(change.channels, change.id))
+                    continue
+                # Leaving a record ``(db, model, id)`` leaves its sub-channels too.
+                channels -= {
+                    channel
+                    for channel in channels
+                    if channel in change.channels or channel[:3] in change.channels
+                }
+            left_topics = [topic for topic in topics if topic._channel not in channels]
+            topics.difference_update(left_topics)
+            for topic in left_topics:
+                websockets_by_left_topic[topic].add(listener)
+            for channel, from_id in catch_up_from.items():
+                if channel in channels:
+                    topics.add(self._add_to_topic(listener, channel, from_id))
+        # Batched per topic: one copy of its websockets however many leave.
+        for topic, websockets in websockets_by_left_topic.items():
+            self._remove_from_topic(topic, websockets)
 
     def _lock_for_db(self, dbname: str):
         with self._lock_by_dbname_guard:
@@ -481,6 +671,9 @@ class BusDispatcher(threading.Thread):
         if (
             topic._websockets
             or topic._waiting_room
+            # Kept while a websocket is subscribed, of any db: checking its db would scan
+            # every websocket.
+            or (isinstance(topic, InternalTopic) and self._topics_by_websocket)
             # There might still be waiting sockets in an ongoing claim. Let the worker
             # drop the topic if necessary when releasing.
             or topic._state in (DispatchState.IN_FLIGHT, DispatchState.DIRTY)
@@ -566,8 +759,21 @@ class BusDispatcher(threading.Thread):
     ):
         if not notifications_by_channel:
             return
+        changes = []
         for topic in topics:
-            topic.dispatch_notifications(notifications_by_channel.get(topic._channel, []))
+            notifications = notifications_by_channel.get(topic._channel, [])
+            if isinstance(topic, InternalTopic):
+                internal_topic = topic
+                changes = topic.read_subscription_changes(notifications)
+            else:
+                topic.dispatch_notifications(notifications)
+        if changes:
+            # After the batch is sent, so the changes apply from the next one on. Before
+            # the release: a topic joined by a change is still claimed, so it becomes
+            # ``DIRTY`` and is fetched again.
+            with self._lock_for_db(internal_topic._dbname):
+                self._apply_subscription_changes(changes)
+                internal_topic.update_recent_changes(changes)
 
     def _kick_invalid_sessions(self, cr, topics: set[ChannelTopic] | frozenset[ChannelTopic]):
         """Validate every websocket's session and close those that fail."""

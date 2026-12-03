@@ -23,3 +23,16 @@ class BusListenerMixin(models.AbstractModel):
 
     def _bus_channels(self):
         return self
+
+    def _bus_join(self, *channels: models.BaseModel | tuple[models.BaseModel, str]) -> None:
+        """Make the websockets listening to these records join ``channels`` (records or
+        ``(record, subchannel)`` tuples).
+
+        ``ir.websocket._build_bus_channel_list`` must return them too once committed: a
+        subscribe reads its channels there, and skips the joins it saw."""
+        self.env["bus.bus"]._update_subscriptions(self, channels, join=True)
+
+    def _bus_leave(self, *channels: models.BaseModel | tuple[models.BaseModel, str]) -> None:
+        """Make the websockets listening to these records leave ``channels`` (records or
+        ``(record, subchannel)`` tuples)."""
+        self.env["bus.bus"]._update_subscriptions(self, channels, join=False)
