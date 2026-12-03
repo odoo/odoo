@@ -217,5 +217,7 @@ class TestWebsocketCheckSession(WebsocketCase, HttpCase):
                 ws.getheaders(),
                 "The browser must be left on the origin request session rather than the websocket one",
             )
-            self.wait_for_event(serve_forever_called_event)
+            # The server ends `_serve_forever` once the connection is closed.
+            ws.close()
+            self.assertTrue(self.wait_for_event(serve_forever_called_event))
             self.assertTrue(mock.called)

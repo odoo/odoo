@@ -29,7 +29,12 @@ from odoo.tests.common import (
 
 from odoo.addons.bus.bus_dispatcher import BusDispatcher
 from odoo.addons.bus.models.bus import channel_with_db, json_dump
-from odoo.addons.bus.websocket import CloseCode, WebsocketConnectionHandler
+from odoo.addons.bus.websocket import (
+    PING_PONG_MESSAGE,
+    CloseCode,
+    Opcode,
+    WebsocketConnectionHandler,
+)
 
 
 @contextlib.contextmanager
@@ -450,7 +455,18 @@ class WebsocketCase(HttpCase, BusCase):
                 sub['data']['last'] = last
             websocket.send(json.dumps(sub))
             if wait_for_dispatch:
-                self.wait_for_event(dispatch_bus_notification_done)
+                self.assertTrue(
+                    self.wait_for_event(dispatch_bus_notification_done),
+                    "No dispatch after the subscription: use wait_for_dispatch=False",
+                )
+
+    def wait_for_messages_processed(self, websocket):
+        """Wait for the server to process the messages sent on ``websocket``: it handles
+        them in order, so the answer to a connection check comes after them.
+        """
+        websocket.send_binary(PING_PONG_MESSAGE)
+        opcode, frame = websocket.recv_data_frame()
+        self.assertEqual((opcode, frame.data), (Opcode.BINARY, PING_PONG_MESSAGE))
 
     def trigger_notification_dispatching(self):
         self.env.cr.precommit.run()  # Trigger the creation of bus.bus records
