@@ -848,7 +848,10 @@ describe("shortcut", () => {
         const { mutations } = editor.shared.history.getCommits().at(-1).changes;
         const newMutations = mutations.flat().filter(({ isAutomatic }) => !isAutomatic);
         expect(newMutations.length).toBeGreaterThan(0);
-        expect(newMutations.filter((mutation) => !announced.includes(mutation))).toEqual([]);
+        // The commit holds copies of the announced mutations.
+        for (const mutation of newMutations) {
+            expect(announced).toInclude(mutation);
+        }
     });
 });
 
@@ -925,8 +928,9 @@ describe("history data", () => {
             state: makeBasicProperties("state1", "state2"),
         });
 
-        // Stage state: state1 = 1
+        // Stage state: state1 = 1. Unlike changes, state isn't applied.
         history.stage("state1", 1);
+        expect.verifySteps([]);
         expect(history.getStaged("state1")).toBe(1);
 
         // No change was made -> nothing to commit. Keep the state.
@@ -935,7 +939,7 @@ describe("history data", () => {
         expect(history.getStaged("state1")).toBe(1);
 
         // Make a change.
-        history.apply("data1", 2);
+        history.stage("data1", 2);
         expect.verifySteps(["apply data1 2"]);
 
         // Commit the change and the state changed earlier.
@@ -965,7 +969,7 @@ describe("history data", () => {
         });
         history = editor.shared.history;
 
-        history.apply("data1", 1);
+        history.stage("data1", 1);
         expect.verifySteps(["apply data1 1"]);
 
         const commit = history.commit();
@@ -983,7 +987,7 @@ describe("history data", () => {
         });
 
         // Apply and stage a change without committing.
-        history.apply("data1", 1);
+        history.stage("data1", 1);
         expect.verifySteps(["apply data1 1"], { message: "The change was applied." });
         expect(history.getStaged("data1")).toEqual([1], { message: "The change was staged." });
 
@@ -1003,11 +1007,11 @@ describe("history data", () => {
             changes: makeBasicProperties("data1"),
         });
 
-        history.apply("data1", 1);
+        history.stage("data1", 1);
         expect.verifySteps(["apply data1 1"]);
 
         // Stage data that is already applied: it isn't applied again.
-        history.stage("data1", 2);
+        history.stage("data1", 2, { isApplied: true });
         expect.verifySteps([]);
         expect(history.getStaged("data1")).toEqual([1, 2], {
             message: "The data was added to the data staged before.",
@@ -1023,7 +1027,7 @@ describe("history data", () => {
         const { history } = await setupEditorWithHistoryProperties({
             changes: makeBasicProperties("data1"),
         });
-        history.apply("data1", 1);
+        history.stage("data1", 1);
         history.commit();
         expect.verifySteps(["apply data1 1"]);
 
@@ -1062,12 +1066,12 @@ describe("history data", () => {
 
         // Commit a change, with state.
         history.stage("state1", "A");
-        history.apply("data1", 1);
+        history.stage("data1", 1);
         expect.verifySteps(["apply data1 1"]);
         history.commit();
 
         // Commit another change, without state.
-        history.apply("data1", 2);
+        history.stage("data1", 2);
         expect.verifySteps(["apply data1 2"]);
         history.commit();
 
@@ -1095,7 +1099,7 @@ describe("history data", () => {
 
         // Make a change and stage state, without committing.
         history.stage("state1", "A");
-        history.apply("data1", 1);
+        history.stage("data1", 1);
         expect.verifySteps(["apply data1 1"]);
 
         const restore = history.makeSavePoint();
@@ -1103,7 +1107,7 @@ describe("history data", () => {
         // Make another change and stage state1 again, along with state2 this time.
         history.stage("state1", "B");
         history.stage("state2", "X");
-        history.apply("data1", 2);
+        history.stage("data1", 2);
         expect.verifySteps(["apply data1 2"]);
 
         // Restore to the save point: all staged changes are discarded, then
@@ -1140,10 +1144,10 @@ describe("history data", () => {
 
         // Apply the properties out of sequence.
         for (const id of ["30", "default", "0", "10"]) {
-            history.apply(id, id);
+            history.stage(id, id);
             expect.verifySteps([`apply ${id} ${id}`]);
         }
-        history.apply("default", "default2");
+        history.stage("default", "default2");
         expect.verifySteps(["apply default default2"]);
 
         history.stash();
@@ -1183,18 +1187,23 @@ describe("history data", () => {
         expect.verifySteps(["Cannot stage unknown history data: state2"]);
         expect(history.getStaged("state2")).toBe(undefined);
         expect.verifySteps(["Cannot get the value of unknown history data: state2"]);
+    });
 
-        // Don't apply an unknown property.
-        history.apply("state2", {});
-        expect.verifySteps(["Cannot apply unknown history data: state2"]);
-        expect(history.getStaged("state2")).toBe(undefined);
-        expect.verifySteps(["Cannot get the value of unknown history data: state2"]);
+    test("staging a value stages a copy of it", async () => {
+        const { history } = await setupEditorWithHistoryProperties({
+            changes: makeBasicProperties("data1"),
+            state: makeBasicProperties("state1"),
+        });
+        const state = { value: 1 };
+        const data = { value: 1 };
+        history.stage("state1", state);
+        history.stage("data1", data, { isApplied: true });
 
-        // Don't apply an unknown changes property (`apply` is only for changes, not for state).
-        history.apply("state1", {});
-        expect.verifySteps(["Cannot apply unknown history data: state1"]);
-        expect(history.getStaged("state1")).toBe(undefined);
-        expect.verifySteps([]);
+        // Altering the values afterwards doesn't alter the staged ones.
+        state.value = 2;
+        data.value = 2;
+        expect(history.getStaged("state1")).toEqual({ value: 1 });
+        expect(history.getStaged("data1")).toEqual([{ value: 1 }]);
     });
 
     test("values that can't be serialized are staged with a warning", async () => {
@@ -1209,7 +1218,7 @@ describe("history data", () => {
         expect.verifySteps(["The value staged for history data state1 can't be serialized."]);
         expect(history.getStaged("state1")).toBe(p);
 
-        history.apply("data1", p);
+        history.stage("data1", p);
         expect.verifySteps([
             "The value staged for history data data1 can't be serialized.",
             "apply data1 [object HTMLParagraphElement]",
@@ -1233,7 +1242,7 @@ describe("history data", () => {
                 changes: { [TEST_VALUE_ID]: { apply, revert } },
             });
             const setValue = (after, label = "") =>
-                editor.shared.history.apply(TEST_VALUE_ID, { before: value, after, label });
+                editor.shared.history.stage(TEST_VALUE_ID, { before: value, after, label });
             return { el, editor, value: { set: setValue, get: () => value } };
         }
 
@@ -1447,7 +1456,7 @@ describe("history data", () => {
             // In the same commit, add a paragraph and apply an operation that
             // depends on it.
             el.append(paragraph);
-            editor.shared.history.apply("version", {});
+            editor.shared.history.stage("version", {});
             expect.verifySteps(["apply"]);
             editor.shared.history.commit();
 
@@ -1462,7 +1471,7 @@ describe("history data", () => {
             const data = { before: 0, after: 1, label: "" };
 
             // Stage a change.
-            editor.shared.history.apply(TEST_VALUE_ID, data);
+            editor.shared.history.stage(TEST_VALUE_ID, data);
             expect.verifySteps(["apply"]);
 
             // Change the original data object after staging, then

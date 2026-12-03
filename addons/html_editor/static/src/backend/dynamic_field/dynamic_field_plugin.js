@@ -189,7 +189,7 @@ export class DynamicFieldPlugin extends Plugin {
                     if (label !== initialLabel) {
                         target.setAttribute("data-oe-demo", label);
                         const prevText = target.textContent;
-                        this.dependencies.history.apply("dynamic_field_label", {
+                        this.dependencies.history.stage("dynamic_field_label", {
                             nodeId: this.dependencies.domReferenceMap.register(target),
                             previousText: prevText,
                         });

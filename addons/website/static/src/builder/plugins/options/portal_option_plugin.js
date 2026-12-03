@@ -71,7 +71,7 @@ export class PortalOptionPlugin extends Plugin {
     async updatePortalCards(entries) {
         const before = { entries: this.portalCards, hasPendingChanges: this.hasPendingChanges };
         const after = { entries, hasPendingChanges: true };
-        this.dependencies.history.apply("portal_cards", { before, after });
+        this.dependencies.history.stage("portal_cards", { before, after });
     }
 
     /**
@@ -148,7 +148,7 @@ export class SetPortalCardGapAction extends BuilderAction {
 
     apply({ value }) {
         const previousValue = this.getValue();
-        this.dependencies.history.apply("portal_gap", {
+        this.dependencies.history.stage("portal_gap", {
             before: previousValue,
             after: value,
         });

@@ -71,7 +71,7 @@ export class CachedModelPlugin extends Plugin {
      * @param {any} params.value
      */
     setFieldValue({ model, recordId, field, value }) {
-        this.dependencies.history.apply("cached_model", {
+        this.dependencies.history.stage("cached_model", {
             model,
             recordId,
             field,

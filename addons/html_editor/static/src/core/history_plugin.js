@@ -98,7 +98,6 @@ export class HistoryPlugin extends Plugin {
         "canRedo",
         "stage",
         "getStaged",
-        "apply",
         "getCommits",
         "reset",
         "createSnapshotCommit",
@@ -170,7 +169,7 @@ export class HistoryPlugin extends Plugin {
                 for (const id of this.changesProperties.keys()) {
                     // The discarded data is applied and staged again.
                     for (const data of savePoint.changes[id] ?? []) {
-                        this.apply(id, data);
+                        this.stage(id, data);
                     }
                 }
             });
@@ -182,7 +181,7 @@ export class HistoryPlugin extends Plugin {
             for (const id of this.changesProperties.keys()) {
                 // Applying the stash did not stage its data.
                 for (const data of stashedCommit.changes[id] ?? []) {
-                    this.stage(id, data);
+                    this.stage(id, data, { isApplied: true });
                 }
             }
         },
@@ -307,23 +306,40 @@ export class HistoryPlugin extends Plugin {
     /**
      * Stage the value of registered data (by id), to be collected into the next commit:
      * - the value of a state property, which replaces the state staged for it;
-     * - or data of a changes property (that is already applied), which is added
-     *   to the data staged for it.
+     * - or data of a changes property, which is applied (unless it already is)
+     *   and added to the data staged for it, to be replayed with the commit it
+     *   ends up in: applied again on redo, reverted on undo.
      * Staged values are immutable and should be serializable.
      *
      * @template { HistoryChangesId | HistoryStateId } T
      * @param {T} id
      * @param {T extends HistoryChangesId ? HistoryChanges[T] : HistoryState[T & HistoryStateId]} value
+     * @param {Object} [options]
+     * @param {boolean} [options.isApplied = false] whether the data of a changes
+     *        property is already applied, such as the DOM mutations that the
+     *        observer records: it is then only staged.
+     * @returns {unknown} For data of a changes property that it applies, the
+     *          value returned by the property's `apply` handler, a promise if it
+     *          is asynchronous.
      */
-    stage(id, value) {
-        const isChanges = this.changesProperties.has(id);
-        if (isChanges || this.stateProperties.has(id)) {
+    stage(id, value, { isApplied = false } = {}) {
+        const changesProperty = this.changesProperties.get(id);
+        if (changesProperty || this.stateProperties.has(id)) {
             try {
-                structuredClone(value);
+                value = structuredClone(value);
             } catch {
                 console.warn(`The value staged for history data ${id} can't be serialized.`);
             }
-            this.stagedData[id] = isChanges ? [...(this.stagedData[id] ?? []), value] : value;
+            if (changesProperty) {
+                // Handle a change.
+                this.stagedData[id] = [...(this.stagedData[id] ?? []), value];
+                if (!isApplied) {
+                    return changesProperty.apply(value);
+                }
+            } else {
+                // Handle a state.
+                this.stagedData[id] = value;
+            }
         } else {
             console.warn(`Cannot stage unknown history data: ${id}`);
         }
@@ -360,31 +376,6 @@ export class HistoryPlugin extends Plugin {
                 }
             }
         });
-    }
-
-    /**
-     * Apply data of a changes property and stage it, to be replayed with the
-     * commit it ends up in: applied again on redo, reverted on undo.
-     *
-     * @template { HistoryChangesId } Id
-     * @param {Id} id The registered changes property.
-     * @param {HistoryChanges[Id]} data Serializable data passed to the property's handlers.
-     * @returns {unknown} The value returned by the property's `apply` handler, a
-     *          promise if it is asynchronous.
-     */
-    apply(id, data) {
-        const property = /** @type {HistoryChangesProperty<Id>} */ (this.changesProperties.get(id));
-        if (property) {
-            try {
-                data = structuredClone(data);
-            } catch {
-                // Will be handled in staging.
-            }
-            this.stage(id, data);
-            return property.apply(data);
-        } else {
-            console.warn(`Cannot apply unknown history data: ${id}`);
-        }
     }
 
     /**

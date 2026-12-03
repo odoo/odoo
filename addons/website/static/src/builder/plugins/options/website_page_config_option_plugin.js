@@ -287,7 +287,7 @@ export class SetWebsiteHeaderVisibilityAction extends BaseWebsitePageConfigActio
     static id = "setWebsiteHeaderVisibility";
     apply({ editingElement, value: headerPositionValue, isPreviewing }) {
         const lastValue = this.websitePageConfig.getVisibilityItem("header");
-        this.history.apply("page_visibility", {
+        this.history.stage("page_visibility", {
             target: "header",
             before: lastValue,
             after: headerPositionValue,
@@ -306,7 +306,7 @@ export class SetWebsiteBreadcrumbVisibilityAction extends BaseWebsitePageConfigA
     }
     apply({ value, isPreviewing }) {
         const lastValue = this.websitePageConfig.getVisibilityItem("breadcrumb");
-        this.history.apply("page_visibility", {
+        this.history.stage("page_visibility", {
             target: "breadcrumb",
             before: lastValue,
             after: value,

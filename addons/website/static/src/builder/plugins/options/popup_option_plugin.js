@@ -91,7 +91,7 @@ export class PopupOptionPlugin extends Plugin {
     onSnippetDropped({ snippetEl }) {
         if (snippetEl.matches(".s_popup")) {
             this.assignUniqueID(snippetEl);
-            this.dependencies.history.apply("popup_visibility", {
+            this.dependencies.history.stage("popup_visibility", {
                 nodeId: this.dependencies.domReferenceMap.register(snippetEl),
                 value: true,
             });
@@ -148,7 +148,7 @@ export class PopupOptionPlugin extends Plugin {
     }
 
     onWillRemove(el) {
-        this.dependencies.history.apply("popup_visibility", {
+        this.dependencies.history.stage("popup_visibility", {
             nodeId: this.dependencies.domReferenceMap.register(el),
             value: false,
         });

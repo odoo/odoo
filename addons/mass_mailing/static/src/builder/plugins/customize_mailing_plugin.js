@@ -266,7 +266,7 @@ export class CustomizeMailingVariable extends BuilderAction {
     }
     apply({ params, value }) {
         const oldValue = this.getValue(...arguments);
-        this.dependencies.history.apply("mailing_variable", {
+        this.dependencies.history.stage("mailing_variable", {
             variable: params.variable,
             before: oldValue,
             after: value,
@@ -275,7 +275,7 @@ export class CustomizeMailingVariable extends BuilderAction {
     clean({ params }) {
         const value = params.clean ?? "";
         const oldValue = this.getValue(...arguments);
-        this.dependencies.history.apply("mailing_variable", {
+        this.dependencies.history.stage("mailing_variable", {
             variable: params.variable,
             before: oldValue,
             after: value,
