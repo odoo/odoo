@@ -9,7 +9,9 @@ import {
     click,
     contains,
     focus,
+    hover,
     listenStoreFetch,
+    mailModels,
     onRpcBefore,
     setupChatHub,
     start,
@@ -177,4 +179,54 @@ test("new message from operator is automatically translated", async () => {
     );
     await expect.waitForSteps(["translate_request"]);
     await waitFor(".o-mail-Message-content:contains('How are you?'):count(1)");
+});
+
+test("translated messages from operator stay translated after reload", async () => {
+    const pyEnv = await startServer();
+    const livechatChannelId = await loadDefaultEmbedConfig();
+    const guestId = pyEnv["mail.guest"].create({ name: "Visitor 11" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ guest_id: guestId, livechat_member_type: "visitor" }),
+        ],
+        channel_type: "livechat",
+        livechat_channel_id: livechatChannelId,
+    });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: serverState.partnerId,
+        body: "¿Cómo estás?",
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    patch(mailModels.MailMessage.prototype, {
+        _store_message_fields(res) {
+            super._store_message_fields(...arguments);
+            // mock: the translation stored in the language of the visitor
+            res.attr("translationValue", ["markup", "How are you?"], {
+                predicate: (m) => m.id === messageId,
+            });
+            res.attr("translationSource", "Spanish", { predicate: (m) => m.id === messageId });
+        },
+    });
+    expirableStorage.setItem(
+        "im_livechat.saved_state",
+        JSON.stringify({
+            store: { "discuss.channel": [{ id: channelId }] },
+            persisted: true,
+            livechatUserId: serverState.publicUserId,
+        })
+    );
+    setupChatHub({ opened: [channelId] });
+    onRpcBefore("/mail/message/translate", () => expect.step("translate_request"));
+    await start({
+        authenticateAs: { ...pyEnv["mail.guest"].read(guestId)[0], _name: "mail.guest" },
+    });
+    await contains(".o-mail-Message-body:text('How are you? (Translated from: Spanish)')");
+    await hover(".o-mail-Message:contains('How are you?')");
+    await click(".o-mail-Message:contains('How are you?') [title='Expand']");
+    await click(".o-dropdown-item:contains('Initial Language')");
+    await contains(".o-mail-Message-body:text('¿Cómo estás?')");
+    expect.verifySteps([]);
 });
