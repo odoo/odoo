@@ -1386,7 +1386,10 @@ Please change the quantity done or the rounding precision in your settings.""",
         if not float_fields:
             return base_getter
 
-        float_precision = {f_name: (self.env['stock.move']._fields[f_name].get_digits(self.env) or (False, 2))[1] for f_name in float_fields}
+        float_precision = {}
+        for f_name in float_fields:
+            decimal_places = self.env['stock.move']._fields[f_name].get_decimal_places(self.env)
+            float_precision[f_name] = 2 if decimal_places is None else decimal_places
         if 'price_unit' in float_fields:
             price_unit_prec = self.env['decimal.precision'].precision_get('Product Price')
             currency_precision = min(self.company_id.mapped('currency_id.decimal_places')) if self.company_id else False
