@@ -244,7 +244,12 @@ class HTTPSocket:
                     (b'server', SERVER_AGENT),
                 ],
             )
-            self.sock.sendall(self.conn.send(res_continue))
+            try:
+                self.sock.sendall(self.conn.send(res_continue))
+            except ConnectionError:
+                # The client is no longer connected. Ignore the exception.
+                self._log(logging.INFO, '')
+                return
             self._log(logging.DEBUG, '[100] ', res=res_continue)
 
         # Pass the request into the WSGI application. It'll call our
@@ -253,13 +258,22 @@ class HTTPSocket:
         wsgi_environ = self._make_environ()
         wsgi_response = root(wsgi_environ, self.start_response)
         assert self.h11response
+        head = self.conn.send(self.h11response)  # response line + headers
+        self._log(logging.DEBUG, '[RES] ')
 
         if self.conn.our_state is h11.SWITCHED_PROTOCOL:
             # The WSGI application called start_response() with
             # > HTTP/1.1 101 Switching Protocols
             # > Connection: upgrade
             # > Upgrade: websocket
-            # HTTP-wise there is nothing left to do.
+            # Send it, then HTTP-wise there is nothing left to do.
+            try:
+                self.sock.sendall(head)
+            except ConnectionError:
+                # The client is no longer connected. Ignore the exception.
+                self.conn.send_failed()
+                self._log(logging.INFO, '')
+                return
             if hasattr(wsgi_response, 'close'):
                 wsgi_response.close()  # werkzeug call_on_close()
             self._log(logging.INFO, '')
@@ -270,6 +284,7 @@ class HTTPSocket:
         bytes_sent = 0
         exc_info = None
         try:
+            self.sock.sendall(head)
             for chunk in wsgi_response:
                 if data := self.conn.send(h11.Data(chunk)):
                     self.sock.sendall(data)
@@ -331,7 +346,6 @@ class HTTPSocket:
             date = format_date_time(time.time()).encode()
             response_headers.insert(0, (b'date', date))
 
-        # Send and log the response
         h11response_cls = (
             h11.InformationalResponse
             if status_code.is_informational else
@@ -342,8 +356,6 @@ class HTTPSocket:
             reason=reason,
             headers=response_headers,
         )
-        self.sock.sendall(self.conn.send(self.h11response))
-        self._log(logging.DEBUG, '[RES] ')  # response line + headers
 
 
 class HTTPBodyReader(io.RawIOBase):
