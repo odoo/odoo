@@ -400,7 +400,7 @@ export class CustomizeWebsitePlugin extends Plugin {
                 before: action.getValue(arg),
                 after: arg.value,
             };
-            await this.dependencies.history.apply("website_custom_value", data);
+            await this.dependencies.history.stage("website_custom_value", data);
         };
     }
 
@@ -503,7 +503,7 @@ export class CustomizeWebsitePlugin extends Plugin {
             }
         }
         const after = { enable: [...viewsToEnable], disable: [...viewsToDisable] };
-        this.dependencies.history.apply("views_on_save", { before, after });
+        this.dependencies.history.stage("views_on_save", { before, after });
     }
 
     /**
@@ -645,7 +645,7 @@ export class ToggleBodyBgImageAction extends BuilderAction {
         };
     }
     async applyConfig(oldConfig, newConfig) {
-        await this.dependencies.history.apply("body_background", {
+        await this.dependencies.history.stage("body_background", {
             before: oldConfig,
             after: newConfig,
         });
@@ -734,7 +734,7 @@ export class BodyBgPositionOverlayAction extends BuilderAction {
                 this.dependencies.customizeWebsite.getWebsiteVariableValue(
                     "body-image-background-position"
                 ) || "";
-            await this.dependencies.history.apply("body_background_position", {
+            await this.dependencies.history.stage("body_background_position", {
                 nodeId: this.dependencies.domReferenceMap.register(editingElement),
                 before: currentPosition,
                 after: bgPosition,

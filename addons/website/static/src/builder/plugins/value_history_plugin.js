@@ -30,7 +30,7 @@ export class ValueHistoryPlugin extends Plugin {
 
     setValue(el, value) {
         const oldValue = el.value;
-        this.dependencies.history.apply("form_value", {
+        this.dependencies.history.stage("form_value", {
             nodeId: this.dependencies.domReferenceMap.register(el),
             before: oldValue,
             after: value,

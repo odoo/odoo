@@ -378,7 +378,7 @@ export class DomObserverPlugin extends Plugin {
         if (!serializedMutations.length || (this.replays.length && !this.isReplayRecorded)) {
             return [];
         }
-        this.dependencies.history.stage("mutations", serializedMutations);
+        this.dependencies.history.stage("mutations", serializedMutations, { isApplied: true });
         if (this.shouldAnnounceMutations()) {
             // The changes made by the handlers respond to the announced ones,
             // rather than being new.

@@ -222,7 +222,7 @@ export class ToggleDeviceVisibilityAction extends BuilderAction {
         const isMobile = this.services.website.context.isMobile;
         const show = visibility !== (isMobile ? "no_mobile" : "no_desktop");
         this.dependencies.visibility.onOptionVisibilityUpdate(editingElement, show);
-        this.dependencies.history.apply("device_visibility", {
+        this.dependencies.history.stage("device_visibility", {
             nodeId: this.dependencies.domReferenceMap.register(editingElement),
             removeOnApply: false,
         });
@@ -239,7 +239,7 @@ export class ToggleDeviceVisibilityAction extends BuilderAction {
         const style = getComputedStyle(editingElement);
         const display = style["display"];
         editingElement.classList.remove(`d-md-${display}`, `d-lg-${display}`);
-        this.dependencies.history.apply("device_visibility", {
+        this.dependencies.history.stage("device_visibility", {
             nodeId: this.dependencies.domReferenceMap.register(editingElement),
             removeOnApply: true,
         });
