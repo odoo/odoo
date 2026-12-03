@@ -1276,10 +1276,15 @@ class HrLeave(models.Model):
                 and (self.request_date_from and self.request_date_from == self.request_date_to
                      or float_is_zero(worked_hours, precision_digits=2)))
 
+    def _is_amendable(self):
+        """Tell whether the request still changes in place, its end following its hours: until it is approved."""
+        self.ensure_one()
+        return self.state == 'confirm'
+
     def _inverse_number_of_hours(self):
         """Move the end of the requests to give them the ``number_of_hours`` set.
 
-        Only for requests to approve: the end is planned on the version's schedule from
+        Only for requests still amended (see :meth:`_is_amendable`): the end is planned on the version's schedule from
         ``date_from`` (or on the clock, see :meth:`_plans_hours_on_the_clock`, and for a single
         day on a flexible schedule) and written on ``request_date_to``/``request_hour_to``.
 
@@ -1287,7 +1292,7 @@ class HrLeave(models.Model):
         """
         # a duration is counted in worked hours, so the end is planned in them too
         candidates = self.filtered(lambda leave: leave.employee_id and leave.request_date_from
-                                   and leave.date_from and leave.state == 'confirm')
+                                   and leave.date_from and leave._is_amendable())
         implied = candidates._get_durations()
         for leave in candidates:
             _days, implied_hours = implied.get(leave.id, (0, 0))
@@ -1309,6 +1314,8 @@ class HrLeave(models.Model):
                     leave.number_of_hours,
                     leave.date_from,
                     compute_leaves=compute_leaves,
+                    # an approved request amended in place does not stand in its own way
+                    domain=[('count_as', '=', 'absence'), '|', ('holiday_id', '=', False), ('holiday_id', '!=', leave._origin.id)],
                     resource=leave.employee_id.resource_id
                 )
             if request_date_hour_to:
