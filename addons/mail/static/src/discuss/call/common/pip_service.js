@@ -38,7 +38,9 @@ export const callPipService = {
                 return;
             }
             state.active = true;
-            const isShadowRoot = context?.root?.el?.getRootNode() instanceof ShadowRoot;
+            // Components keep their root in a signal, without `el`: `rtc.rootEl` embeds the call UI.
+            const rootEl = context?.root?.el ?? rtc.rootEl;
+            const isShadowRoot = rootEl?.getRootNode() instanceof ShadowRoot;
             pipWindow = await popout.pip(Meeting, {
                 props: { isPip: true },
                 options: { useAlternativeAssets: isShadowRoot },
