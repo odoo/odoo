@@ -148,7 +148,13 @@ export class ImageStrategyPlugin extends Plugin {
                 return;
             }
             const imageNode = emailNode.children.at(0);
-            const { marginNode } = this.buildMarginNode(imageNode);
+            const imageRef = imageNode.analysis.facts.isImage ? "root" : "img";
+            const isFullWidth =
+                imageNode.layout.getRef(imageRef).styleInfo.getPropertyValue("width") === "100%";
+            const { marginNode } = this.buildMarginNode(
+                imageNode,
+                isFullWidth ? { refs: { root: { style: { width: "100%" } } } } : {}
+            );
             emailNode.layout = marginNode.layout;
         });
         return defaultEmailNodeArguments;
