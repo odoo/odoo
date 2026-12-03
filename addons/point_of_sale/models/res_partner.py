@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import api, fields, models, _
+from collections import defaultdict
+
+from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -92,12 +94,24 @@ class ResPartner(models.Model):
                     partner.pos_order_count += count
                 partner = partner.parent_id
 
-    @api.depends('email', 'child_ids.type', 'child_ids.email')
+    @api.depends('email', 'child_ids.type', 'child_ids.email', 'child_ids.active')
     def _compute_invoice_emails(self):
+        invoice_children = self.env['res.partner'].search_fetch(
+            [
+                ('parent_id', 'in', self.ids),
+                ('type', '=', 'invoice'),
+                ('active', '=', True),
+                ('email', '!=', False),
+            ],
+            ['parent_id', 'email'],
+        )
+        invoice_emails_by_parent_id = defaultdict(list)
+        for child in invoice_children:
+            invoice_emails_by_parent_id[child.parent_id.id].append(child.email)
+        self.fetch(['email'])
         for record in self:
-            emails = [record.email] if record.email else []
-            emails.extend([child.email for child in record.child_ids if child.type == "invoice" and child.email])
-            record.invoice_emails = ', '.join(emails) if emails else ''
+            emails = [record.email, *invoice_emails_by_parent_id[record.id]]
+            record.invoice_emails = ', '.join(filter(None, emails))
 
     def action_view_pos_order(self):
         '''
