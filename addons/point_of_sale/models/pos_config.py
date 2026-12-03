@@ -362,6 +362,15 @@ class PosConfig(models.Model):
         if not record['use_pricelist']:
             record['pricelist_id'] = False
         record['_IS_VAT'] = self.env.company.country_id.id in self.env.ref("base.europe").country_ids.ids
+        Partner = self.env['res.partner']
+        record['_additional_identifiers_metadata'] = {
+            key: {
+                k: v
+                for k, v in Partner._lazy_translate_additional_identifiers_metadata(metadata).items()
+                if k in ('label', 'sequence')
+            }
+            for key, metadata in Partner._get_all_additional_identifiers_metadata().items()
+        }
         return read_records
 
     @api.depends('custom_logo', 'custom_phone', 'custom_receipt_address', 'custom_email', 'custom_website', 'company_id', 'use_custom_receipt_info',
