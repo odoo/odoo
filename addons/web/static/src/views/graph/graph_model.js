@@ -59,6 +59,7 @@ export class GraphModel extends Model {
             metaData.groupBy.map((gb) => gb.fieldName)
         );
         await this._fetchDataPoints(metaData);
+        await this.hooks.onRootLoaded(this);
     }
 
     /**

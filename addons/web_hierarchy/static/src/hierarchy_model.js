@@ -576,6 +576,7 @@ export class HierarchyModel extends Model {
         this.root = this._createRoot(config, data);
         this.config = config;
         this.notify({ scrollTarget: "none" });
+        await this.hooks.onRootLoaded(this);
     }
 
     /**
