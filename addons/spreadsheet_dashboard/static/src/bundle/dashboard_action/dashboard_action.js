@@ -123,19 +123,6 @@ export class SpreadsheetDashboardAction extends Component {
         this.props.updateActionState({ dashboard_id: dashboardId });
     }
 
-    /**
-     * @param {number} id - The ID of the dashboard to be edited.
-     * @returns {Promise<void>}
-     */
-    async editDashboard(id) {
-        const action = await this.env.services.orm.call(
-            "spreadsheet.dashboard",
-            "action_edit_dashboard",
-            [id]
-        );
-        this.actionService.doAction(action);
-    }
-
     async shareSpreadsheet(data, excelExport) {
         const url = await this.orm.call("spreadsheet.dashboard.share", "action_get_share_url", [
             {
