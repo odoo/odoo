@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Stable IDs let module upgrades restore this canonical scenario without duplicates. -->
+    <record id="partner_keyboard_vendor" model="res.partner">
+        <field name="name">PortAuth Keyboard Supply</field>
+        <field name="company_type">company</field>
+        <field name="supplier_rank">1</field>
+        <field name="ref">V-VENDOR</field>
+        <field name="email">purchasing@example.test</field>
+    </record>
+
+    <record id="product_standard_keyboard" model="product.product">
+        <field name="name">Standard keyboard</field>
+        <field name="default_code">KEYBOARD-STANDARD</field>
+        <field name="type">consu</field>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="list_price">50.00</field>
+        <field name="description_purchase">Original product in the PortAuth procurement scenario.</field>
+    </record>
+
+    <record id="product_ergonomic_keyboard" model="product.product">
+        <field name="name">Ergonomic keyboard</field>
+        <field name="default_code">KEYBOARD-ERGONOMIC</field>
+        <field name="type">consu</field>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="list_price">80.00</field>
+        <field name="description_purchase">Proposed substitute in the PortAuth procurement scenario.</field>
+    </record>
+
+    <record id="supplierinfo_standard_keyboard" model="product.supplierinfo">
+        <field name="partner_id" ref="partner_keyboard_vendor"/>
+        <field name="product_id" ref="product_standard_keyboard"/>
+        <field name="product_code">KEYBOARD-STANDARD</field>
+        <field name="min_qty">1.0</field>
+        <field name="price">50.00</field>
+        <field name="delay">7</field>
+    </record>
+
+    <record id="supplierinfo_ergonomic_keyboard" model="product.supplierinfo">
+        <field name="partner_id" ref="partner_keyboard_vendor"/>
+        <field name="product_id" ref="product_ergonomic_keyboard"/>
+        <field name="product_code">KEYBOARD-ERGONOMIC</field>
+        <field name="min_qty">1.0</field>
+        <field name="price">80.00</field>
+        <field name="delay">7</field>
+    </record>
+
+    <record id="purchase_order_po_1001" model="purchase.order">
+        <field name="name">PO-1001</field>
+        <field name="partner_id" ref="partner_keyboard_vendor"/>
+        <field name="partner_ref">PortAuth procurement scenario</field>
+        <field name="date_order" eval="DateTime.now().strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+
+    <record id="purchase_order_line_standard_keyboard" model="purchase.order.line">
+        <field name="order_id" ref="purchase_order_po_1001"/>
+        <field name="product_id" ref="product_standard_keyboard"/>
+        <field name="name">Standard keyboard</field>
+        <field name="product_qty">1.0</field>
+        <field name="product_uom_id" ref="uom.product_uom_unit"/>
+        <field name="price_unit">50.00</field>
+        <field name="date_planned" eval="(DateTime.now() + timedelta(days=7)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+</odoo>

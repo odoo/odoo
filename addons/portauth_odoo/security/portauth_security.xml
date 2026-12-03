@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="group_portauth_agent" model="res.groups">
+    <field name="name">PortAuth agent</field>
+    <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+  </record>
+  <record id="group_portauth_auditor" model="res.groups">
+    <field name="name">PortAuth auditor</field>
+    <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+  </record>
+  <record id="group_portauth_controller" model="res.groups">
+    <field name="name">PortAuth Controller</field>
+    <field name="implied_ids" eval="[(4, ref('group_portauth_auditor')), (4, ref('purchase.group_purchase_user'))]"/>
+  </record>
+  <record id="group_portauth_credential_admin" model="res.groups">
+    <field name="name">PortAuth credential administrator</field>
+    <field name="implied_ids" eval="[(4, ref('group_portauth_auditor'))]"/>
+  </record>
+  <record id="group_portauth_approver" model="res.groups">
+    <field name="name">PortAuth business approver</field>
+    <field name="implied_ids" eval="[(4, ref('group_portauth_auditor'))]"/>
+  </record>
+</odoo>
