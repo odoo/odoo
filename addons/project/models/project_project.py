@@ -1269,15 +1269,15 @@ class ProjectProject(models.Model):
         for task in self:
             task.task_completion_percentage = task.task_count and task.closed_task_count / task.task_count
 
-    def _get_share_url(self, redirect=False, signup_partner=False, pid=None, share_token=True):
+    def _get_share_url(self, redirect=False, signup_partner=False, pid=None, include_token=True):
         self.ensure_one()
-        return super()._get_share_url(redirect=redirect, signup_partner=signup_partner, pid=pid, share_token=False)
+        return super()._get_share_url(redirect=redirect, signup_partner=signup_partner, pid=pid, include_token=False)
 
     def _portal_ensure_token(self):
         return ''
 
-    def get_portal_url(self, suffix=None, report_type=None, download=None, query_string=None, anchor=None, share_token=True):
-        return super().get_portal_url(suffix=suffix, report_type=report_type, download=download, query_string=query_string, anchor=anchor, share_token=False)
+    def get_portal_url(self, suffix=None, report_type=None, download=None, query_string=None, anchor=None, include_token=True):
+        return super().get_portal_url(suffix=suffix, report_type=report_type, download=download, query_string=query_string, anchor=anchor, include_token=False)
 
     # ---------------------------------------------------
     #  Project Template Methods

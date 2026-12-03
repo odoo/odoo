@@ -38,7 +38,7 @@ class PortalMixin(models.AbstractModel):
             self.sudo().write({'access_token': str(uuid.uuid4())})
         return self.access_token
 
-    def _get_share_url(self, redirect=False, signup_partner=False, pid=None, share_token=True):
+    def _get_share_url(self, redirect=False, signup_partner=False, pid=None, include_token=True):
         """
         Build the url of the record  that will be sent by mail and adds additional parameters such as
         access_token to bypass the recipient's rights,
@@ -49,6 +49,8 @@ class PortalMixin(models.AbstractModel):
         :param pid: = partner_id - when given, a hash is generated to allow the user to be authenticated
             in the portal chatter, if any in the target page,
             if the user is redirected to the portal instead of the backend.
+        :param include_token: include 'access_token' in URL; calls '_portal_ensure_token' to
+            generate it;
         :return: the url of the record with access parameters, if any.
         """
         self.ensure_one()
@@ -60,7 +62,7 @@ class PortalMixin(models.AbstractModel):
             }
         else:
             params = {}
-        if share_token and hasattr(self, 'access_token'):
+        if include_token and hasattr(self, 'access_token'):
             self.check_access('read')
             params['access_token'] = self._portal_ensure_token()
         if pid and (sign_token := self._sign_token(pid)):
@@ -118,7 +120,7 @@ class PortalMixin(models.AbstractModel):
                              **literal_eval(action['context'])}
         return action
 
-    def get_portal_url(self, suffix=None, report_type=None, download=None, query_string=None, anchor=None, share_token=True):
+    def get_portal_url(self, suffix=None, report_type=None, download=None, query_string=None, anchor=None, include_token=True):
         """
             Get a portal url for this model, including access_token if enabled.
             The associated route must handle the flags for them to have any effect.
@@ -127,12 +129,12 @@ class PortalMixin(models.AbstractModel):
             - download: set the download query string to true
             - query_string: additional query string
             - anchor: string to append after the anchor #
-            - share_token: boolean to add the access token of the record in portal url
+            - include_token: boolean to add the access token of the record in portal url
         """
         self.ensure_one()
         url = self.access_url + (suffix if suffix else '')
         query_params = []
-        if share_token:
+        if include_token:
             query_params.append('access_token=%s' % self._portal_ensure_token())
         if report_type:
             query_params.append('report_type=%s' % report_type)
