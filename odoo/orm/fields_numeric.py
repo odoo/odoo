@@ -55,13 +55,16 @@ class Float(Field[float, float]):
 
     The precision digits are given by the (optional) ``digits`` attribute.
 
-    :param digits: a pair (total, decimal) or a string referencing a
-        :class:`~odoo.addons.base.models.decimal_precision.DecimalPrecision` record name.
-    :type digits: tuple(int,int) or str
+    :param digits: a pair (total, decimal), a string referencing a
+        :class:`~odoo.addons.base.models.decimal_precision.DecimalPrecision` record name,
+        or ``0``/``False`` to store exact values (numeric column, no rounding).
+        Without it, values are stored unrounded as float8.
+    :type digits: tuple(int,int) or str or Literal[0, False]
 
     :param min_display_digits: An int or a string referencing a
         :class:`~odoo.addons.base.models.decimal_precision.DecimalPrecision` record name.
         Represents the minimum number of decimal digits to display in the UI.
+        Without ``digits``, it implies ``digits=False``.
         So if it's equal to 3:
         - `3.1` will be shown as `'3.100'`.
         - `3.1234` will be shown as `'3.1234'`.
@@ -102,7 +105,7 @@ class Float(Field[float, float]):
     """
 
     type = 'float'
-    _digits: str | tuple[int, int] | None = None  # digits argument passed to class initializer
+    _digits: str | tuple[int, int] | typing.Literal[0, False] | None = None  # digits argument passed to class initializer
     _min_display_digits: str | int | None = None
     falsy_value = 0.0
     aggregator = 'sum'
@@ -134,7 +137,7 @@ class Float(Field[float, float]):
         return ('numeric', 'numeric') if self._digits is not None else \
                ('float8', 'double precision')
 
-    def get_digits(self, env: Environment) -> tuple[int, int] | None:
+    def get_digits(self, env: Environment) -> tuple[int, int] | typing.Literal[0, False] | None:
         if isinstance(self._digits, str):
             precision = env['decimal.precision'].precision_get(self._digits)
             return 16, precision
@@ -149,7 +152,7 @@ class Float(Field[float, float]):
     _related__digits = property(attrgetter('_digits'))
     _related__min_display_digits = property(attrgetter('_min_display_digits'))
 
-    def _description_digits(self, env: Environment) -> tuple[int, int] | None:
+    def _description_digits(self, env: Environment) -> tuple[int, int] | typing.Literal[0, False] | None:
         return self.get_digits(env)
 
     def _description_min_display_digits(self, env):
@@ -158,7 +161,7 @@ class Float(Field[float, float]):
     def convert_to_column(self, value: Number | typing.Literal[False] | None, record, values=None, validate=True) -> float | str:
         value_float = value = float(value or 0.0)
         if digits := self.get_digits(record.env):
-            _precision, scale = digits
+            scale = digits[1]
             value_float = float_round(value, precision_digits=scale)
             value = float_repr(value_float, precision_digits=scale)
         if self.company_dependent:
@@ -203,7 +206,7 @@ class Monetary(Field[float, float]):
     _column_type = ('numeric', 'numeric')
     falsy_value = 0.0
 
-    currency_field: Field | None = None
+    currency_field: str | None = None
     aggregator = 'sum'
 
     def __init__(self, string: str | Sentinel = SENTINEL, currency_field: str | Sentinel = SENTINEL, **kwargs):
@@ -214,11 +217,11 @@ class Monetary(Field[float, float]):
 
     def _description_aggregator(self, env: Environment):
         model = env[self.model_name]
-        query = model._as_query(ordered=False)
         currency_field_name = self.get_currency_field(model)
         currency_field = model._fields[currency_field_name]
         # The currency field needs to be aggregable too
         if not currency_field.column_type or not currency_field.store:
+            query = model._as_query(ordered=False)
             try:
                 model._read_group_select(query.table, f"{currency_field_name}:array_agg_distinct")
             except (ValueError, AccessError):
@@ -254,8 +257,7 @@ class Monetary(Field[float, float]):
         if values and currency_field_name in values:
             dummy = record.new({currency_field_name: values[currency_field_name]})
             currency = dummy[currency_field_name]
-        elif values and currency_field.related and currency_field.related.split('.')[0] in values:
-            related_field_name = currency_field.related.split('.')[0]
+        elif values and currency_field.related and (related_field_name := currency_field.related.split('.')[0]) in values:
             dummy = record.new({related_field_name: values[related_field_name]})
             currency = dummy[currency_field_name]
         else:
