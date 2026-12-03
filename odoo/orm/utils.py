@@ -236,11 +236,17 @@ class Prefetch:
         """ A prefetch object for the concatenation/union of recordsets. """
         if not prefetches:
             return ()
-        ps = {
-            Prefetch.__AlwaysHash(p): p
-            for prefetch in prefetches
-            for p in (prefetch._prefetches if isinstance(prefetch, PrefetchUnion) else (prefetch,))
-        }
+        ps = {}
+        seen = set()  # relational pieces over the same field and ids tuple
+        for prefetch in prefetches:
+            for p in (prefetch._prefetches if isinstance(prefetch, PrefetchUnion) else (prefetch,)):
+                if isinstance(p, PrefetchRelational):
+                    # hashing a relational piece hashes the whole ids tuple
+                    key = (id(p._field), id(p._records._prefetch_ids))
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                ps.setdefault(Prefetch.__AlwaysHash(p), p)
         if len(ps) == 1:
             return next(iter(ps.values()))
         return PrefetchUnion(*ps.values())
