@@ -1586,6 +1586,46 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
         self.assertEqual(mo.move_line_raw_ids[1].lot_id, serial3)
         self.assertEqual(mo.move_line_raw_ids[2].quantity, 2)
 
+    def test_portal_consumed_quantity_kept_on_receipt_validation(self):
+        """ The consumption recorded by the subcontractor from the portal, including 0, must be
+        kept when the receipt is validated instead of being reset to the BoM quantity.
+        """
+        portal_user = self.env['res.users'].create({
+            'name': 'portal user (subcontractor)',
+            'partner_id': self.subcontractor_partner1.id,
+            'login': 'subcontractor',
+            'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
+        })
+        resupply_route = self.env.ref('mrp_subcontracting.route_resupply_subcontractor_mto')
+        resupply_route.product_selectable = True
+        self.comp1.route_ids = [Command.link(resupply_route.id)]
+        self.env['stock.quant']._update_available_quantity(self.comp1, self.warehouse.lot_stock_id, 5)
+        self.env['stock.quant']._update_available_quantity(self.comp2, self.subcontractor_partner1.property_stock_subcontractor, 5)
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.in_type_id.id,
+            'partner_id': self.subcontractor_partner1.id,
+            'move_ids': [Command.create({'product_id': self.finished.id, 'product_uom_qty': 5.0})],
+        })
+        receipt.action_confirm()
+        mo = receipt._get_subcontract_production()
+        mo.picking_ids.filtered(lambda p: p.picking_type_id == self.warehouse.subcontracting_resupply_type_id).button_validate()
+
+        # From the portal, comp1 consumption is lowered to 2 and comp2 is not consumed at all
+        action = receipt.with_user(portal_user).action_show_subcontract_details()
+        portal_view = self.env.ref('mrp_subcontracting.mrp_production_subcontracting_portal_form_view')
+        with Form(mo.with_user(portal_user).with_context(action['context']), view=portal_view.id) as mo_form:
+            for index in range(len(mo_form.move_line_raw_ids)):
+                with mo_form.move_line_raw_ids.edit(index) as move_line:
+                    move_line.quantity = 2.0 if move_line.product_id == self.comp1 else 0.0
+
+        receipt.button_validate()
+
+        self.assertEqual(mo.state, 'done')
+        self.assertRecordValues(mo.move_raw_ids, [
+            {'product_id': self.comp1.id, 'quantity': 2.0, 'state': 'done'},
+            {'product_id': self.comp2.id, 'quantity': 0.0, 'state': 'cancel'},
+        ])
+
 
 class TestSubcontractingSerialMassReceipt(TransactionCase):
 
