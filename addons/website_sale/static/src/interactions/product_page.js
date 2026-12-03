@@ -99,26 +99,23 @@ export class ProductPage extends Interaction {
             // Trigger `onChangeAddQuantity`.
             input.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        this._updateMinusButtonTitle(input);
+        this._updateMinusButtonState(input);
     }
 
     /**
-     * Update the minus button's title/aria-label to explain why decreasing the quantity is
-     * blocked, when it is blocked by the minimum quantity required to purchase the product.
+     * Disable the minus button when the quantity can't be decreased without breaking the minimum
+     * quantity required to purchase the product.
      *
      * @param {HTMLInputElement} input
      */
-    _updateMinusButtonTitle(input) {
+    _updateMinusButtonState(input) {
         const minusButton = input.closest('.input-group')?.querySelector('button[name="minus_button"]');
         if (!minusButton) {
             return;
         }
         const min = parseFloat(input.dataset.min || 0);
         const qty = parseFloat(input.value || 0);
-        const minQtyMessage = minusButton.dataset.minQtyMessage;
-        const title = qty <= min && minQtyMessage ? minQtyMessage : _t("Remove one");
-        minusButton.title = title;
-        minusButton.ariaLabel = title;
+        minusButton.disabled = min > 1 && qty <= min;
     }
 
     /**
@@ -439,11 +436,7 @@ export class ProductPage extends Interaction {
         if (addQtyInput.value < minimumQty) {
             addQtyInput.value = minimumQty;
         }
-        const minusButton = parent.querySelector('button[name="minus_button"]');
-        if (minusButton) {
-            minusButton.dataset.minQtyMessage = combination.minimum_qty_reached_message || '';
-        }
-        this._updateMinusButtonTitle(addQtyInput);
+        this._updateMinusButtonState(addQtyInput);
     }
 
     /**

@@ -200,16 +200,6 @@ class SaleOrderLine(models.Model):
             self.product_id, exclude_line=self, uom=self.product_uom_id
         )
 
-    def _get_minimum_qty_reached_message(self):
-        """Return the message to display when the minimum quantity required to purchase the product
-        is not reached.
-        """
-        self.ensure_one()
-        return self.env._(
-            "The minimum quantity to purchase for this product is %(min_qty)s.",
-            min_qty=self.product_id.minimum_quantity,
-        )
-
     def _get_max_line_qty(self):
         max_quantity = self._get_max_available_qty()
         return self.product_uom_qty + max_quantity if (max_quantity is not None) else None
