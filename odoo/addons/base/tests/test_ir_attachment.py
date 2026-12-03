@@ -37,21 +37,22 @@ def measure_peak_memory(func):
 
 @tagged('at_install', '-post_install')
 class TestIrAttachment(TransactionCaseWithUserDemo):
-    def setUp(self):
-        super().setUp()
-        self.Attachment = self.env['ir.attachment']
-        self.filestore = self.Attachment._filestore()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Attachment = cls.env['ir.attachment']
+        cls.filestore = cls.Attachment._filestore()
 
         # Blob1
-        self.blob1 = b'blob1'
-        self.blob1_v = BinaryBytes(self.blob1)
-        self.blob1_hash = hashlib.sha1(self.blob1).hexdigest()
-        self.blob1_fname = self.blob1_hash[:HASH_SPLIT] + '/' + self.blob1_hash
+        cls.blob1 = b'blob1'
+        cls.blob1_v = BinaryBytes(cls.blob1)
+        cls.blob1_hash = hashlib.sha1(cls.blob1).hexdigest()
+        cls.blob1_fname = cls.blob1_hash[:HASH_SPLIT] + '/' + cls.blob1_hash
 
         # Blob2
-        self.blob2 = b'blob2'
-        self.blob2_v = BinaryBytes(self.blob2)
-        self.blob2_b64 = base64.b64encode(self.blob2)
+        cls.blob2 = b'blob2'
+        cls.blob2_v = BinaryBytes(cls.blob2)
+        cls.blob2_b64 = base64.b64encode(cls.blob2)
 
     def assertApproximately(self, value, expectedSize, delta=1):
         value = value.content

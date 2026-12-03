@@ -396,17 +396,18 @@ class TestEventMailCommon(EventCase, SMSCase, MailCase, CronMixinCase):
 
 class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor):
 
-    def setUp(self):
-        super(TestWEventCommon, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
         # Context data: dates
         # ------------------------------------------------------------
 
         # Mock dates to have reproducible computed fields based on time
-        self.reference_now = datetime(2021, 12, 1, 10, 0, 0)
-        self.reference_today = datetime(2021, 12, 1)
+        cls.reference_now = datetime(2021, 12, 1, 10, 0, 0)
+        cls.reference_today = datetime(2021, 12, 1)
 
-        self.event_product = self.env['product.product'].create({
+        cls.event_product = cls.env['product.product'].create({
             'name': 'Test Event Registration',
             'default_code': 'EVENT_REG',
             'description_sale': 'Mighty Description',
@@ -416,40 +417,40 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
             'service_tracking': 'event',
         })
 
-        self.event_tag_category_1 = self.env['event.tag.category'].create({
+        cls.event_tag_category_1 = cls.env['event.tag.category'].create({
             'name': 'Type',
             'sequence': 2,
         })
-        self.event_tag_category_1_tag_1 = self.env['event.tag'].create({
+        cls.event_tag_category_1_tag_1 = cls.env['event.tag'].create({
             'name': 'Online',
             'sequence': 10,
-            'category_id': self.event_tag_category_1.id,
+            'category_id': cls.event_tag_category_1.id,
             'color': 8,
         })
-        self.env['event.event'].search(
+        cls.env['event.event'].search(
             [('name', 'like', 'Online Reveal')]
         ).write(
             {'name': 'Do not click on me'}
         )
-        self.event = self.env['event.event'].create({
+        cls.event = cls.env['event.event'].create({
             'name': 'Online Reveal TestEvent',
-            'stage_id': self.env.ref('event.event_stage_booked').id,
+            'stage_id': cls.env.ref('event.event_stage_booked').id,
             'address_id': False,
-            'user_id': self.user_demo.id,
-            'tag_ids': [(4, self.event_tag_category_1_tag_1.id)],
+            'user_id': cls.user_demo.id,
+            'tag_ids': [(4, cls.event_tag_category_1_tag_1.id)],
             # event if 8-18 in Europe/Brussels (DST) (first day: begins at 7, last day: ends at 17)
             'date_tz': 'Europe/Brussels',
-            'date_begin': datetime.combine(self.reference_now, time(5, 0)) - timedelta(days=1),
-            'date_end': datetime.combine(self.reference_now, time(15, 0)) + timedelta(days=1),
+            'date_begin': datetime.combine(cls.reference_now, time(5, 0)) - timedelta(days=1),
+            'date_end': datetime.combine(cls.reference_now, time(15, 0)) + timedelta(days=1),
             # ticket informations
             'event_ticket_ids': [
                 (0, 0, {
                     'name': 'Standard',
-                    'product_id': self.event_product.id,
+                    'product_id': cls.event_product.id,
                     'price': 0,
                 }), (0, 0, {
                     'name': 'VIP',
-                    'product_id': self.event_product.id,
+                    'product_id': cls.event_product.id,
                     'seats_max': 10,
                 })
             ],
@@ -462,13 +463,13 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
             'community_menu': True,
         })
 
-        self.event_customer = self.env['res.partner'].create({
+        cls.event_customer = cls.env['res.partner'].create({
             'name': 'Constantin Customer',
             'email': 'constantin@test.example.com',
-            'country_id': self.env.ref('base.be').id,
+            'country_id': cls.env.ref('base.be').id,
             'phone': '0485112233',
         })
-        self.event_speaker = self.env['res.partner'].create({
+        cls.event_speaker = cls.env['res.partner'].create({
             'name': 'Brandon Freeman',
             'email': 'brandon.freeman55@example.com',
             'phone': '(355)-687-3262',
@@ -478,10 +479,10 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
         # QUESTIONS
         # ------------------------------------------------------------
 
-        self.event_question_1 = self.env['event.question'].create({
+        cls.event_question_1 = cls.env['event.question'].create({
             'title': 'Which field are you working in',
             'question_type': 'simple_choice',
-            'event_ids': [Command.set(self.event.ids)],
+            'event_ids': [Command.set(cls.event.ids)],
             'once_per_order': False,
             'answer_ids': [
                 (0, 0, {'name': 'Consumers'}),
@@ -489,10 +490,10 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
                 (0, 0, {'name': 'Research'}),
             ],
         })
-        self.event_question_2 = self.env['event.question'].create({
+        cls.event_question_2 = cls.env['event.question'].create({
             'title': 'How did you hear about us ?',
             'question_type': 'text_box',
-            'event_ids': [Command.set(self.event.ids)],
+            'event_ids': [Command.set(cls.event.ids)],
             'once_per_order': True,
         })
 
@@ -500,39 +501,39 @@ class TestWEventCommon(HttpCaseWithUserDemo, HttpCaseWithUserPortal, MockVisitor
         # TRACKS
         # ------------------------------------------------------------
 
-        self.track_0 = self.env['event.track'].create({
+        cls.track_0 = cls.env['event.track'].create({
             'name': 'What This Event Is All About',
-            'event_id': self.event.id,
-            'stage_id': self.env.ref('website_event_track.event_track_stage3').id,
-            'date': self.reference_now + timedelta(hours=1),
+            'event_id': cls.event.id,
+            'stage_id': cls.env.ref('website_event_track.event_track_stage3').id,
+            'date': cls.reference_now + timedelta(hours=1),
             'duration': 2,
             'is_published': True,
             'wishlisted_by_default': True,
-            'user_id': self.user_admin.id,
-            'partner_id': self.event_speaker.id,
+            'user_id': cls.user_admin.id,
+            'partner_id': cls.event_speaker.id,
             'description': 'Performance of Raoul Grosbedon.'
         })
-        self.track_1 = self.env['event.track'].create({
+        cls.track_1 = cls.env['event.track'].create({
             'name': 'Live Testimonial',
-            'event_id': self.event.id,
-            'stage_id': self.env.ref('website_event_track.event_track_stage3').id,
-            'date': self.reference_now - timedelta(minutes=30),
+            'event_id': cls.event.id,
+            'stage_id': cls.env.ref('website_event_track.event_track_stage3').id,
+            'date': cls.reference_now - timedelta(minutes=30),
             'duration': 0.75,
             'is_published': True,
-            'user_id': self.user_admin.id,
-            'partner_id': self.event_speaker.id,
+            'user_id': cls.user_admin.id,
+            'partner_id': cls.event_speaker.id,
             'description': 'Description of the live.'
         })
-        self.track_2 = self.env['event.track'].create({
+        cls.track_2 = cls.env['event.track'].create({
             'name': 'Our Last Day Together!',
-            'event_id': self.event.id,
-            'stage_id': self.env.ref('website_event_track.event_track_stage3').id,
-            'date': self.reference_now + timedelta(days=1),
+            'event_id': cls.event.id,
+            'stage_id': cls.env.ref('website_event_track.event_track_stage3').id,
+            'date': cls.reference_now + timedelta(days=1),
             'duration': 0.75,
             'is_published': True,
-            'user_id': self.user_admin.id,
-            'partner_id': self.event_speaker.id,
+            'user_id': cls.user_admin.id,
+            'partner_id': cls.event_speaker.id,
             'description': 'Description of our last day together.'
         })
 
-        self.env.flush_all()
+        cls.env.flush_all()

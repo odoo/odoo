@@ -18,11 +18,12 @@ class TestOnboardingTours(HttpCase):
         'website_sale.onboarding_tour',
     ]
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # Company and admin emails are always set on a configured instance
-        self.env.ref('base.main_company').email = 'company@example.com'
-        self.env.ref('base.user_admin').email = 'admin@example.com'
+        cls.env.ref('base.main_company').email = 'company@example.com'
+        cls.env.ref('base.user_admin').email = 'admin@example.com'
 
     def _get_tours(self, exclude=()):
         names = [n for n in self.tour_names if n not in exclude]

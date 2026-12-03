@@ -16,17 +16,18 @@ img_open = tools.binary_to_image
 @tagged('at_install', '-post_install')
 class TestImage(TransactionCase):
     """Tests for the different image tools helpers."""
-    def setUp(self):
-        super().setUp()
-        self.bg_color = (135, 90, 123)
-        self.fill_color = (0, 160, 157)
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.bg_color = (135, 90, 123)
+        cls.fill_color = (0, 160, 157)
 
-        self.img_1x1_png = PNG_RAW
-        self.img_svg = b'<svg></svg>'
-        self.img_1920x1080_jpeg = tools.image_apply_opt(Image.new('RGB', (1920, 1080)), 'JPEG')
+        cls.img_1x1_png = PNG_RAW
+        cls.img_svg = b'<svg></svg>'
+        cls.img_1920x1080_jpeg = tools.image_apply_opt(Image.new('RGB', (1920, 1080)), 'JPEG')
         # The following image contains a tag `Lens Info` with a value of `3.99mm f/1.8`
         # This particular tag 0xa432 makes the `exif_transpose` method fail in 5.4.1 < Pillow < 7.2.0
-        self.img_exif_jpg = base64.b64decode(b"""/9j/4AAQSkZJRgABAQAAAQABAAD/4QDQRXhpZgAATU0AKgAAAAgABgESAAMAAAABAAYAAAEaAAUA
+        cls.img_exif_jpg = base64.b64decode(b"""/9j/4AAQSkZJRgABAQAAAQABAAD/4QDQRXhpZgAATU0AKgAAAAgABgESAAMAAAABAAYAAAEaAAUA
                                   AAABAAAAVgEbAAUAAAABAAAAXgEoAAMAAAABAAEAAAITAAMAAAABAAEAAIdpAAQAAAABAAAAZgAA
                                   AAAAAAABAAAAAQAAAAEAAAABAAWQAAAHAAAABDAyMzGRAQAHAAAABAECAwCgAAAHAAAABDAxMDCg
                                   AQADAAAAAf//AACkMgAFAAAABAAAAKgAAAAAAAABjwAAAGQAAAGPAAAAZAAAAAkAAAAFAAAACQAA
@@ -47,24 +48,24 @@ class TestImage(TransactionCase):
         # the middle is going to be `self.fill_color`.
 
         # horizontal image (border is left/right)
-        image = Image.new('RGB', (1920, 1080), color=self.bg_color)
+        image = Image.new('RGB', (1920, 1080), color=cls.bg_color)
         offset = (image.size[0] - image.size[1]) / 2
         draw = ImageDraw.Draw(image)
         draw.rectangle(xy=[
             (offset, 0),
             (image.size[0] - offset, image.size[1]),
-        ], fill=self.fill_color)
-        self.img_1920x1080_png = tools.image_apply_opt(image, 'PNG')
+        ], fill=cls.fill_color)
+        cls.img_1920x1080_png = tools.image_apply_opt(image, 'PNG')
 
         # vertical image (border is top/bottom)
-        image = Image.new('RGB', (1080, 1920), color=self.bg_color)
+        image = Image.new('RGB', (1080, 1920), color=cls.bg_color)
         offset = (image.size[1] - image.size[0]) / 2
         draw = ImageDraw.Draw(image)
         draw.rectangle(xy=[
             (0, offset),
             (image.size[0], image.size[1] - offset),
-        ], fill=self.fill_color)
-        self.img_1080x1920_png = tools.image_apply_opt(image, 'PNG')
+        ], fill=cls.fill_color)
+        cls.img_1080x1920_png = tools.image_apply_opt(image, 'PNG')
 
     def test_02_image_fix_orientation(self):
         """Test that the orientation of images is correct."""

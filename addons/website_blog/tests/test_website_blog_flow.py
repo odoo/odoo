@@ -12,10 +12,11 @@ from odoo.addons.mail.controllers.thread import ThreadController
 
 
 class TestWebsiteBlogFlow(TestWebsiteBlogCommon):
-    def setUp(self):
-        super(TestWebsiteBlogFlow, self).setUp()
-        group_portal = self.env.ref('base.group_portal')
-        self.user_portal = self.env['res.users'].with_context({'no_reset_password': True}).create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        group_portal = cls.env.ref('base.group_portal')
+        cls.user_portal = cls.env['res.users'].with_context({'no_reset_password': True}).create({
             'name': 'Dorian Portal',
             'login': 'portal_user',
             'email': 'portal_user@example.com',
@@ -383,46 +384,47 @@ class TestWebsiteBlogTranslationFlow(HttpCase, TestWebsiteBlogCommon):
 @tagged("-at_install", "post_install")
 class TestBlogSearch(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.website = self.env.ref("base.default_website")
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env.ref("base.default_website")
         # Blog
-        self.blog = self.env['blog.blog'].create({
+        cls.blog = cls.env['blog.blog'].create({
             'name': 'Test Blog',
         })
         # Categories
-        self.cat_a = self.env['blog.tag.category'].create({'name': 'Cat A'})
-        self.cat_b = self.env['blog.tag.category'].create({'name': 'Cat B'})
+        cls.cat_a = cls.env['blog.tag.category'].create({'name': 'Cat A'})
+        cls.cat_b = cls.env['blog.tag.category'].create({'name': 'Cat B'})
         # Tags
-        self.tag_a1 = self.env['blog.tag'].create({
+        cls.tag_a1 = cls.env['blog.tag'].create({
             'name': 'A1',
-            'category_id': self.cat_a.id,
+            'category_id': cls.cat_a.id,
         })
-        self.tag_a2 = self.env['blog.tag'].create({
+        cls.tag_a2 = cls.env['blog.tag'].create({
             'name': 'A2',
-            'category_id': self.cat_a.id,
+            'category_id': cls.cat_a.id,
         })
-        self.tag_b1 = self.env['blog.tag'].create({
+        cls.tag_b1 = cls.env['blog.tag'].create({
             'name': 'B1',
-            'category_id': self.cat_b.id,
+            'category_id': cls.cat_b.id,
         })
         # Posts
-        self.post_a1 = self.env['blog.post'].create({
+        cls.post_a1 = cls.env['blog.post'].create({
             'name': 'Post A1',
-            'blog_id': self.blog.id,
-            'tag_ids': [(6, 0, [self.tag_a1.id])],
+            'blog_id': cls.blog.id,
+            'tag_ids': [(6, 0, [cls.tag_a1.id])],
             'website_published': True,
         })
-        self.post_a2 = self.env['blog.post'].create({
+        cls.post_a2 = cls.env['blog.post'].create({
             'name': 'Post A2',
-            'blog_id': self.blog.id,
-            'tag_ids': [(6, 0, [self.tag_a2.id])],
+            'blog_id': cls.blog.id,
+            'tag_ids': [(6, 0, [cls.tag_a2.id])],
             'website_published': True,
         })
-        self.post_a1_b1 = self.env['blog.post'].create({
+        cls.post_a1_b1 = cls.env['blog.post'].create({
             'name': 'Post A1 B1',
-            'blog_id': self.blog.id,
-            'tag_ids': [(6, 0, [self.tag_a1.id, self.tag_b1.id])],
+            'blog_id': cls.blog.id,
+            'tag_ids': [(6, 0, [cls.tag_a1.id, cls.tag_b1.id])],
             'website_published': True,
         })
 

@@ -4,21 +4,22 @@ from odoo import Command
 
 @odoo.tests.tagged('-at_install', 'post_install')
 class TestAccess(odoo.tests.HttpCase):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.portal_user = self.env['res.users'].create({
+        cls.portal_user = cls.env['res.users'].create({
             'login': 'P',
             'name': 'P',
-            'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
+            'group_ids': [Command.set([cls.env.ref('base.group_portal').id])],
         })
         # a partner that can't be read by the portal user, would typically be a user's
-        self.internal_user_partner = self.env['res.partner'].create({'name': 'I'})
+        cls.internal_user_partner = cls.env['res.partner'].create({'name': 'I'})
 
-        self.document = self.env['test_access_right.ticket'].create({
+        cls.document = cls.env['test_access_right.ticket'].create({
             'name': 'Need help here',
-            'message_partner_ids': [Command.set([self.portal_user.partner_id.id,
-                                            self.internal_user_partner.id])],
+            'message_partner_ids': [Command.set([cls.portal_user.partner_id.id,
+                                            cls.internal_user_partner.id])],
         })
 
     def test_check_access(self):

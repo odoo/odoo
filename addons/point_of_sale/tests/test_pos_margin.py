@@ -10,10 +10,11 @@ class TestPosMargin(TestPoSCommon):
     """
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestPosMargin, self).setUp()
-        self.config = self.basic_config
-        self.uom_unit = self.env.ref('uom.product_uom_unit')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.config = cls.basic_config
+        cls.uom_unit = cls.env.ref('uom.product_uom_unit')
 
 
     def test_positive_margin(self):

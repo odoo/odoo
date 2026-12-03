@@ -9,9 +9,10 @@ from odoo.tools.xml_utils import cleanup_xml_node
 @tagged('at_install', '-post_install')
 class TestXMLTools(common.TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.qweb_poor = self.env()['ir.ui.view'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.qweb_poor = cls.env()['ir.ui.view'].create({
             'type': 'qweb',
             'arch_db': """
     <h1>

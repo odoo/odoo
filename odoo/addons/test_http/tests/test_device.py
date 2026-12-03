@@ -47,9 +47,7 @@ class TestDevice(TestHttpBase):
             'group_ids': [Command.set([cls.env.ref('base.group_user').id])],
         })
 
-    def setUp(self):
-        super().setUp()
-        self.DeviceLog.search([]).unlink()
+        cls.DeviceLog.search([]).unlink()
 
     def authenticate(self, login, password, *, browser=None, session_extra=None):
         if session_extra is None:

@@ -8,11 +8,12 @@ from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCom
 
 @tagged("post_install", "-at_install")
 class TestPosLoyaltyServiceFee(TestPointOfSaleHttpCommon):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # Only the program each test creates should apply to its order.
-        self.env["loyalty.program"].search([]).write({"active": False})
-        self.env["product.product"].create({
+        cls.env["loyalty.program"].search([]).write({"active": False})
+        cls.env["product.product"].create({
             "name": "Item",
             "available_in_pos": True,
             "list_price": 50.0,

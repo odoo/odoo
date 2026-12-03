@@ -10,9 +10,10 @@ class TestReportPoSOrder(TestPoSCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestReportPoSOrder, self).setUp()
-        self.config = self.basic_config
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.config = cls.basic_config
 
     def test_report_pos_order_0(self):
         """Test the margin and price_total of a PoS Order with no taxes."""

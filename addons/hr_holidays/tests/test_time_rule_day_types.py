@@ -57,14 +57,12 @@ class TestTimeRuleDayTypes(TransactionCase):
             'contract_date_start': '2020-01-01',
         })
 
-    def setUp(self):
-        super().setUp()
         # disable any pre-existing time rules and create a fresh one per test
-        self.env['hr.time.rule'].search([]).write({'active': False})
-        self.time_rule = self.env['hr.time.rule'].create({
+        cls.env['hr.time.rule'].search([]).write({'active': False})
+        cls.time_rule = cls.env['hr.time.rule'].create({
             'name': 'Reclassify day leave',
-            'condition_work_entry_type_ids': [(4, self.day_wet.id)],
-            'work_entry_type_id': self.other_day_wet.id,
+            'condition_work_entry_type_ids': [(4, cls.day_wet.id)],
+            'work_entry_type_id': cls.other_day_wet.id,
             # 'day' mode = fixed threshold (not schedule-based); 0.0 means any leave > 0h fires
             'working_hours_mode': 'day',
             'expected_hours': 0.0,

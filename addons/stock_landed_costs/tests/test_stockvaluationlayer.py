@@ -648,12 +648,13 @@ class TestStockValuationLCFIFOVB(TestStockValuationLCCommon):
 class TestAccountInvoicingWithCOA(TestStockValuationLCCommon):
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.usd = self.env.ref('base.USD')
-        self.eur = self.env.ref('base.EUR')
-        self.env.company.currency_id = self.usd
-        self.env['res.currency.rate'].search([]).unlink()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.usd = cls.env.ref('base.USD')
+        cls.eur = cls.env.ref('base.EUR')
+        cls.env.company.currency_id = cls.usd
+        cls.env['res.currency.rate'].search([]).unlink()
 
     def create_rate(self, inv_rate):
         return self.env['res.currency.rate'].create({

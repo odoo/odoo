@@ -42,21 +42,18 @@ class TestTimesheetHolidays(TestCommonTimesheet):
             'hours_per_day': 8.0,
         })
 
-    def setUp(self):
-        super().setUp()
-
-        self.employee_working_calendar = self.empl_employee.resource_calendar_id
+        cls.employee_working_calendar = cls.empl_employee.resource_calendar_id
         # leave dates : from next monday to next wednesday (to avoid crashing tests on weekend, when
         # there is no work days in working calendar)
         # NOTE: second and millisecond can add a working days
-        self.leave_start_datetime = datetime(2018, 2, 5)  # this is monday
-        self.leave_end_datetime = self.leave_start_datetime + relativedelta(days=2)
+        cls.leave_start_datetime = datetime(2018, 2, 5)  # this is monday
+        cls.leave_end_datetime = cls.leave_start_datetime + relativedelta(days=2)
 
         # all company have those internal project/task (created by default)
-        self.internal_project = self.env.company.internal_project_id
-        self.internal_task_leaves = self.env.company.leave_timesheet_task_id
+        cls.internal_project = cls.env.company.internal_project_id
+        cls.internal_task_leaves = cls.env.company.leave_timesheet_task_id
 
-        self.hr_work_entry_type_with_ts = self.env['hr.work.entry.type'].sudo().create({
+        cls.hr_work_entry_type_with_ts = cls.env['hr.work.entry.type'].sudo().create({
             'name': 'Time Type with timesheet generation (absence)',
             'code': 'TOWITHTS',
             'requires_allocation': False,
@@ -65,7 +62,7 @@ class TestTimesheetHolidays(TestCommonTimesheet):
             'count_as': 'absence',
         })
 
-        self.hr_work_entry_type_worked = self.env['hr.work.entry.type'].sudo().create({
+        cls.hr_work_entry_type_worked = cls.env['hr.work.entry.type'].sudo().create({
             'name': 'Time Type (worked time)',
             'code': 'TOWT',
             'requires_allocation': False,
@@ -74,7 +71,7 @@ class TestTimesheetHolidays(TestCommonTimesheet):
             'unit_of_measure': 'day',
         })
 
-        self.hr_work_entry_type_half_day = self.env['hr.work.entry.type'].sudo().create({
+        cls.hr_work_entry_type_half_day = cls.env['hr.work.entry.type'].sudo().create({
             'name': 'Time Type (half day)',
             'code': 'LEAVEHALFDAY',
             'requires_allocation': False,
@@ -83,18 +80,18 @@ class TestTimesheetHolidays(TestCommonTimesheet):
         })
 
         # HR Officer allocates some leaves to the employee 1
-        self.Requests = self.env['hr.leave']
-        self.Allocations = self.env['hr.leave.allocation']
-        self.hr_leave_allocation_with_ts = self.Allocations.sudo().create({
+        cls.Requests = cls.env['hr.leave']
+        cls.Allocations = cls.env['hr.leave.allocation']
+        cls.hr_leave_allocation_with_ts = cls.Allocations.sudo().create({
             'name': 'Days for limited category with timesheet',
-            'employee_id': self.empl_employee.id,
-            'work_entry_type_id': self.hr_work_entry_type_with_ts.id,
+            'employee_id': cls.empl_employee.id,
+            'work_entry_type_id': cls.hr_work_entry_type_with_ts.id,
             'number_of_days': 10,
             'state': 'confirm',
             'date_from': time.strftime('%Y-01-01'),
             'date_to': time.strftime('%Y-12-31'),
         })
-        self.user_employee.group_ids |= self.env.ref('hr_holidays.group_hr_holidays_employee')
+        cls.user_employee.group_ids |= cls.env.ref('hr_holidays.group_hr_holidays_employee')
 
     def test_validate_with_timesheet(self):
         # employee creates a leave request

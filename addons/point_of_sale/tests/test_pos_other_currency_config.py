@@ -10,20 +10,21 @@ class TestPoSOtherCurrencyConfig(TestPoSCommon):
     """
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestPoSOtherCurrencyConfig, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.config = self.other_currency_config
-        self.product1 = self.create_product('Product 1', self.categ_basic, 10.0, 5)
-        self.product2 = self.create_product('Product 2', self.categ_basic, 20.0, 10)
-        self.product3 = self.create_product('Product 3', self.categ_basic, 30.0, 15)
-        self.product7 = self.create_product('Product 7', self.categ_basic, 7, 7, tax_ids=self.taxes['tax7'].ids)
+        cls.config = cls.other_currency_config
+        cls.product1 = cls.create_product('Product 1', cls.categ_basic, 10.0, 5)
+        cls.product2 = cls.create_product('Product 2', cls.categ_basic, 20.0, 10)
+        cls.product3 = cls.create_product('Product 3', cls.categ_basic, 30.0, 15)
+        cls.product7 = cls.create_product('Product 7', cls.categ_basic, 7, 7, tax_ids=cls.taxes['tax7'].ids)
         # change the price of product2 to 12.99 fixed. No need to convert.
-        pricelist_item = self.env['product.pricelist.item'].create({
-            'product_tmpl_id': self.product2.product_tmpl_id.id,
+        pricelist_item = cls.env['product.pricelist.item'].create({
+            'product_tmpl_id': cls.product2.product_tmpl_id.id,
             'fixed_price': 12.99,
         })
-        self.config.pricelist_id.write({'item_ids': [(6, 0, (self.config.pricelist_id.item_ids | pricelist_item).ids)]})
+        cls.config.pricelist_id.write({'item_ids': [(6, 0, (cls.config.pricelist_id.item_ids | pricelist_item).ids)]})
 
     def test_01_check_product_cost(self):
         # Product price should be half of the original price because currency rate is 0.5.

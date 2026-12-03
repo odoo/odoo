@@ -12,24 +12,25 @@ class TestProductRibbon(WebsiteSaleCommon):
 
     _test_user_name = 'Test Sales & Product Manager'
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # Manual ribbon
-        self.manual_ribbon = self.env["product.ribbon"].create({
+        cls.manual_ribbon = cls.env["product.ribbon"].create({
             "name": "Manual Ribbon",
             "assign": "manual",
         })
 
         # Sale ribbon
-        self.sale_ribbon = self.env["product.ribbon"].create({
+        cls.sale_ribbon = cls.env["product.ribbon"].create({
             "name": "Sale Ribbon",
             "assign": "sale",
         })
 
         # New ribbon
-        self.new_ribbon = self.env["product.ribbon"].create({"name": "New Ribbon", "assign": "new"})
+        cls.new_ribbon = cls.env["product.ribbon"].create({"name": "New Ribbon", "assign": "new"})
 
-        self.auto_assign_ribbon = self.env["product.ribbon"].search([("assign", "!=", "manual")])
+        cls.auto_assign_ribbon = cls.env["product.ribbon"].search([("assign", "!=", "manual")])
 
     def test_manual_ribbon_assignment(self):
         self.product.website_ribbon_id = self.manual_ribbon.id

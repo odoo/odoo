@@ -11,9 +11,10 @@ class TestReportSession(TestPoSCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestReportSession, self).setUp()
-        self.config = self.basic_config
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.config = cls.basic_config
 
     def test_report_session(self):
 

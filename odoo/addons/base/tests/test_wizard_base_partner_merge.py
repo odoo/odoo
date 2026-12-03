@@ -6,46 +6,47 @@ from odoo import Command
 @tagged('at_install', '-post_install')
 class TestMergePartner(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.Partner = self.env['res.partner']
-        self.Bank = self.env['res.partner.bank']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Partner = cls.env['res.partner']
+        cls.Bank = cls.env['res.partner.bank']
 
         # Create partners
-        self.partner1 = self.Partner.create({'name': 'Partner 1', 'email': 'partner1@example.com'})
-        self.partner2 = self.Partner.create({'name': 'Partner 2', 'email': 'partner2@example.com'})
-        self.partner3 = self.Partner.create({'name': 'Partner 3', 'email': 'partner3@example.com'})
+        cls.partner1 = cls.Partner.create({'name': 'Partner 1', 'email': 'partner1@example.com'})
+        cls.partner2 = cls.Partner.create({'name': 'Partner 2', 'email': 'partner2@example.com'})
+        cls.partner3 = cls.Partner.create({'name': 'Partner 3', 'email': 'partner3@example.com'})
 
         # Create bank accounts
-        self.bank1 = self.Bank.create({'account_number': '12345', 'partner_id': self.partner1.id})
-        self.bank2 = self.Bank.create({'account_number': '54321', 'partner_id': self.partner2.id})
-        self.bank3 = self.Bank.create({'account_number': '12345', 'partner_id': self.partner3.id})  # Duplicate account number
+        cls.bank1 = cls.Bank.create({'account_number': '12345', 'partner_id': cls.partner1.id})
+        cls.bank2 = cls.Bank.create({'account_number': '54321', 'partner_id': cls.partner2.id})
+        cls.bank3 = cls.Bank.create({'account_number': '12345', 'partner_id': cls.partner3.id})  # Duplicate account number
 
         # Create references
-        self.attachment1 = self.env['ir.attachment'].create({
+        cls.attachment1 = cls.env['ir.attachment'].create({
             'name': 'Attachment 1',
             'res_model': 'res.partner',
-            'res_id': self.partner1.id,
+            'res_id': cls.partner1.id,
         })
-        self.attachment2 = self.env['ir.attachment'].create({
+        cls.attachment2 = cls.env['ir.attachment'].create({
             'name': 'Attachment 2',
             'res_model': 'res.partner',
-            'res_id': self.partner2.id,
+            'res_id': cls.partner2.id,
         })
-        self.attachment_bank1 = self.env['ir.attachment'].create({
+        cls.attachment_bank1 = cls.env['ir.attachment'].create({
             'name': 'Attachment Bank 1',
             'res_model': 'res.partner.bank',
-            'res_id': self.bank1.id,
+            'res_id': cls.bank1.id,
         })
-        self.attachment_bank2 = self.env['ir.attachment'].create({
+        cls.attachment_bank2 = cls.env['ir.attachment'].create({
             'name': 'Attachment Bank 2',
             'res_model': 'res.partner.bank',
-            'res_id': self.bank2.id,
+            'res_id': cls.bank2.id,
         })
-        self.attachment_bank3 = self.env['ir.attachment'].create({
+        cls.attachment_bank3 = cls.env['ir.attachment'].create({
             'name': 'Attachment Bank 2',
             'res_model': 'res.partner.bank',
-            'res_id': self.bank3.id,
+            'res_id': cls.bank3.id,
         })
 
     def test_merge_portal_users_other_company(self):

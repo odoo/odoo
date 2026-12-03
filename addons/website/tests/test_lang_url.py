@@ -15,14 +15,11 @@ class TestLangUrlCommon(HttpCase):
         super().setUpClass()
         set_url_code(cls.env.ref('base.lang_fr'))
 
-    def setUp(self):
-        super().setUp()
-
         # Simulate multi lang without loading translations
-        self.website = self.env.ref('base.default_website')
-        self.lang_fr = self.env['res.lang']._activate_lang('fr_FR')
-        self.website.language_ids = self.env.ref('base.lang_en') + self.lang_fr
-        self.website.default_lang_id = self.env.ref('base.lang_en')
+        cls.website = cls.env.ref('base.default_website')
+        cls.lang_fr = cls.env['res.lang']._activate_lang('fr_FR')
+        cls.website.language_ids = cls.env.ref('base.lang_en') + cls.lang_fr
+        cls.website.default_lang_id = cls.env.ref('base.lang_en')
 
 
 @tagged('-at_install', 'post_install')
@@ -271,24 +268,25 @@ class TestControllerRedirect(TestLangUrlCommon):
 
 @tagged('-at_install', 'post_install')
 class TestTranslateUrl(TestLangUrl):
-    def setUp(self):
-        super().setUp()
-        self.base = self.base_url()
-        view_test_translate_url = self.env['ir.ui.view'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.base = cls.base_url()
+        view_test_translate_url = cls.env['ir.ui.view'].create({
             'name': 'NewPage',
             'type': 'qweb',
             'arch': '<div>NewPage</div>',
             'key': 'test.view_test_translate_url',
         })
-        self.name_page_en = '/page-en'
-        self.page = self.env['website.page'].create({
+        cls.name_page_en = '/page-en'
+        cls.page = cls.env['website.page'].create({
             'view_id': view_test_translate_url.id,
-            'url': self.name_page_en,
+            'url': cls.name_page_en,
             'is_published': True,
-            'website_id': self.website.id,
+            'website_id': cls.website.id,
         })
-        self.name_page_fr = '/page-fr'
-        self.page.with_context(lang='fr_FR').url = self.name_page_fr
+        cls.name_page_fr = '/page-fr'
+        cls.page.with_context(lang='fr_FR').url = cls.name_page_fr
 
     def test_access_translated_url(self):
         # Trying to access the french url of a page (without the lang in the

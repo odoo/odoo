@@ -74,12 +74,13 @@ class TestWebsiteFormEditor(HttpCaseWithUserPortal):
 @tagged('post_install', '-at_install')
 class TestWebsiteForm(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.partner_model = self.env['ir.model'].search([('model', '=', 'res.partner')])
-        self.test_field = self.env['ir.model.fields'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.partner_model = cls.env['ir.model'].search([('model', '=', 'res.partner')])
+        cls.test_field = cls.env['ir.model.fields'].create({
             'name': 'x_test_field',
-            'model_id': self.partner_model.id,
+            'model_id': cls.partner_model.id,
             'ttype': 'char',
             'field_description': 'test',
         })
