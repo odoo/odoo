@@ -2604,3 +2604,20 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         payments = order.account_move.invoice_payments_widget['content']
         self.assertEqual(len(payments), 2)
         self.assertEqual(sorted(p['amount'] for p in payments), [5, 7.1])
+
+    def test_closing_cash_amount_after_daily_closing(self):
+        session = self.open_pos_session()
+        self.create_pos_order(
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+        )
+        self.env['pos.session']._launch_cron_generate_invoice_period([('id', '=', session.id)])
+        self.assertEqual(session.bank_statement_id.balance_end, 10.6)
+        self.create_pos_order(
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+        )
+        cash_details = session.get_closing_control_data()['default_cash_details']
+        self.assertEqual(cash_details['amount'], 21.2)
+        session.close_session_from_ui({self.cash_pm.id: cash_details['amount']})
+        self.assertEqual(session.bank_statement_id.line_ids.mapped('amount'), [10.6, 10.6])

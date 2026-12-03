@@ -76,3 +76,20 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertIn(employee, self.pos_config_usd.manager_employee_ids)
         employee.sudo().write({'company_id': company_b.id})
         self.assertNotIn(employee, self.pos_config_usd.manager_employee_ids)
+
+    def test_closing_cash_per_employee_after_daily_closing(self):
+        self.pos_config_usd.write({'module_pos_hr': True})
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        session.set_opening_control(0, False)
+        order_data = {
+            'line_data': [{'product_id': self.ten_dollars_no_tax.product_variant_id.id}],
+            'payment_data': [{'payment_method_id': self.cash_payment_method.id, 'amount': 10}],
+        }
+        self.create_backend_pos_order(order_data)
+        self.env['pos.session']._launch_cron_generate_invoice_period([('id', '=', session.id)])
+        self.create_backend_pos_order(order_data)
+
+        cash_details = session.get_closing_control_data()['default_cash_details']
+        self.assertEqual(cash_details['payment_amount'], 10)
+        self.assertEqual(sum(e['amount'] for e in cash_details['amount_per_employee']), 10)

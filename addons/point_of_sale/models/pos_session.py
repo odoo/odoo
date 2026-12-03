@@ -583,6 +583,7 @@ class PosSession(models.Model):
         cash_payments = payments.filtered_domain([
             ('payment_method_id', '=', cash_pm.id),
             ('pos_order_id.is_singly_invoiced', '=', False),
+            ('pos_order_id.is_globally_invoiced', '=', False),
         ])
         cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
