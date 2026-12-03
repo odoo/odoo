@@ -302,7 +302,7 @@ class IrHttp(models.AbstractModel):
         # redirect to the right url
         if page_info and page_info['url'] != req_page:
             logger.info("Page %r not found, redirecting to existing page %r", req_page, page_info['url'])
-            return request.redirect(page_info['url'])
+            return request.redirect_query(page_info['url'], request.httprequest.args)
 
         # redirect without trailing /
         if not page_info and req_page != "/" and req_page.endswith("/"):
