@@ -697,7 +697,8 @@ export class PivotModel extends Model {
             metaData.fields,
             new Set([...metaData.rowGroupBys, ...metaData.colGroupBys])
         );
-        return this._loadData(config);
+        await this._loadData(config);
+        await this.hooks.onRootLoaded(this);
     }
     /**
      * Sort the rows, depending on the values of a given column.  This is an
