@@ -79,8 +79,17 @@ class MrpProduction(models.Model):
                     'product_qty': vals['product_qty'],
                 }]).change_prod_qty()
                 mo.sudo().action_assign()
+        old_raw_qty = {}
+        if 'move_line_raw_ids' in vals:
+            old_raw_qty = {move: move.quantity for move in self.move_raw_ids}
 
         res = super().write(vals)
+
+        if 'move_line_raw_ids' in vals:
+            self.move_raw_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel')
+                and (m not in old_raw_qty or m.product_uom.compare(old_raw_qty[m], m.quantity))
+            ).write({'manual_consumption': True, 'picked': True})
 
         if self.env.context.get('mrp_subcontracting') and ('product_qty' in vals or 'lot_producing_ids' in vals):
             for mo, old_lot in zip(self, old_lots):
