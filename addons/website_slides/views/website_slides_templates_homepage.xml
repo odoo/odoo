@@ -80,6 +80,9 @@
 <template id='courses_home' name="Odoo Courses Homepage">
     <t t-set="body_classname" t-value="'o_wslides_body'"/>
     <t t-set="has_side_column" t-value="not is_public_user"/>
+    <t t-if="not channels and not search_term and not search_slide_category and not search_my and not search_tags and env.user.has_group('website_slides.group_website_slides_officer')" t-set="preview_banner">
+        Click on <strong>New</strong> in the top-right corner to write your first course.
+    </t>
     <t t-call="website.layout">
         <div id="wrap" class="wrap o_wslides_wrap">
             <div class="oe_structure oe_empty" id="oe_structure_website_slides_courses_home_1"/>
@@ -279,7 +282,6 @@
         <t t-call="website_slides.courses_search_tags"/>
         <div t-if="not channels and not search_term and not search_slide_category and not search_my and not search_tags" class="text-center">
             <p class="h3">No Course created yet.</p>
-            <p groups="website_slides.group_website_slides_officer">Click on "New" in the top-right corner to write your first course.</p>
         </div>
         <div t-elif="search_term and not channels" class="alert alert-info mb-5">
             No course was found matching your search <code><t t-out="search_term"/></code>.
