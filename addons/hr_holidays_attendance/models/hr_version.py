@@ -54,13 +54,15 @@ class HrVersion(models.Model):
             ('state', '=', 'validate'),
         ])
 
-        attendances = self.env['hr.attendance'].sudo().search([
-            ('employee_id', 'in', self.employee_id.ids),
-            ('check_in', '<=', end_dt.replace(tzinfo=None)),
-            ('check_out', '>=', start_dt.replace(tzinfo=None)),
-            ('check_out', '!=', False),
-            ('state', '=', 'validated'),
-        ])
+        attendances_by_employee = dict(self.env['hr.attendance'].sudo()._read_group(
+                [('employee_id', 'in', self.employee_id.ids),
+                ('check_in', '<=', end_dt.replace(tzinfo=None)),
+                ('check_out', '>=', start_dt.replace(tzinfo=None)),
+                ('check_out', '!=', False),
+                ('state', '=', 'validated')],
+                groupby=['employee_id'],
+                aggregates=['id:recordset'],
+            ))
 
         knocked_raw = defaultdict(list)
         time_on_raw = defaultdict(list)
@@ -80,15 +82,16 @@ class HrVersion(models.Model):
         # attendance based with a schedule: the worked hours of each local day, see _get_real_attendances
         worked_hours_raw = defaultdict(lambda: defaultdict(float))
         based_employees = self.filtered(lambda v: v.work_entry_source == 'attendance' and not v._is_flexible()).employee_id
-        for att in attendances.filtered(lambda a: a.employee_id in based_employees):
-            tz = ZoneInfo(att.employee_id._get_tz())
-            rid = att.employee_id.resource_id.id
-            start, stop = (moment.replace(tzinfo=UTC).astimezone(tz) for moment in (att.check_in, att.check_out))
-            worked_hours_raw[rid][start.date()] -= att.break_duration
-            while start < stop:
-                day_stop = min(stop, datetime.combine(start.date() + timedelta(days=1), time.min, tzinfo=tz))
-                worked_hours_raw[rid][start.date()] += (day_stop - start).total_seconds() / 3600
-                start = day_stop
+        for emp in based_employees:
+            for att in attendances_by_employee.get(emp, self.env['hr.attendance']):
+                tz = ZoneInfo(emp._get_tz())
+                rid = emp.resource_id.id
+                start, stop = (moment.replace(tzinfo=UTC).astimezone(tz) for moment in (att.check_in, att.check_out))
+                worked_hours_raw[rid][start.date()] -= att.break_duration
+                while start < stop:
+                    day_stop = min(stop, datetime.combine(start.date() + timedelta(days=1), time.min, tzinfo=tz))
+                    worked_hours_raw[rid][start.date()] += (day_stop - start).total_seconds() / 3600
+                    start = day_stop
 
         for version in self:
             # attendance based: the schedule and the time off of the attendances give the entries
@@ -97,7 +100,7 @@ class HrVersion(models.Model):
             tz = ZoneInfo(version._get_tz())
             rid = version.employee_id.resource_id.id
             default_wet_id = version._get_default_work_entry_type_id()
-            emp_atts = attendances.filtered(lambda a: a.employee_id == version.employee_id)
+            emp_atts = attendances_by_employee.get(version.employee_id, self.env['hr.attendance'])
 
             raw_att = []
             att_by_range = {}
