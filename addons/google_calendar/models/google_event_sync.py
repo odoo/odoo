@@ -95,9 +95,12 @@ class GoogleEventSync(models.AbstractModel):
 
     def _handle_calendar_change(self, google_service, new_calendar_id):
         self.ensure_one()
-        if not self.calendar_id or not self.google_id or not self._get_event_owner():
+        owner = self._get_event_owner()
+        if not self.calendar_id or not self.google_id or not owner or new_calendar_id == self.calendar_id.id:
             return
-        if new_calendar_id in self._get_event_owner().calendar_ids.filtered(lambda c: c.google_sync_enabled).ids:
+        # Read the sync flag of the owner's memberships: calendar.google_sync_enabled depends on the current user
+        owner_synced_calendars = owner.sudo().calendar_user_ids.filtered('google_sync_enabled').calendar_id
+        if new_calendar_id in owner_synced_calendars.ids:
             # Event was moved to another calendar of the same user - we need to keep a record of the previous
             # calendar id to be able to move it in Google later.
             # Do not update the last synced calendar if already set - It should only be cleared once we move it in Google
