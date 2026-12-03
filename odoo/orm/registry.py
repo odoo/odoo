@@ -494,7 +494,6 @@ class Registry(Mapping[str, type["BaseModel"]]):
                 if layer.parent is None:
                     layer.parent = LRU(999999)
                     layer.update_parent()
-                    transaction._registry_caches__[name] = (transaction._registry_caches__[name][0], layer.parent)
             _logger.debug("skip signaling for previous invalidations")
 
         reset_cached_properties(self)

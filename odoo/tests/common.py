@@ -205,7 +205,7 @@ def flushing_cursor(cr: Cursor):
                 # simulate signaling already here
                 layer.parent = parent = LRU(999999)
                 layer.update_parent()
-            registry_caches[name] = (registry_caches[name][0], parent)
+            registry_caches[name] = cr.transaction._registry_caches__[name] = (registry_caches[name][0], parent)
 
         cr._closing = True  # do a quick clean
         cr.transaction._state_stack__ = []  # replace the stack
