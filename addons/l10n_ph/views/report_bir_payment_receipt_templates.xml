@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        BIR payment receipt: supplementary document recording the collection of a payment from a customer.
+        It is never valid for claiming input tax.
+    -->
+    <template id="report_bir_payment_receipt_document" inherit_id="account.report_payment_receipt_document" primary="True">
+        <!-- The document title is significantly bigger than, and separate from, the Odoo sequence. -->
+        <xpath expr="//h3[.//span[@t-field='o.payment_receipt_title']]" position="replace">
+            <h3 class="text-uppercase fs-1 mb-0"><span t-field="o.payment_receipt_title">Payment Receipt</span></h3>
+            <span class="fs-5 d-block mt-1" t-field="o.name">PBNK1/2026/00001</span>
+        </xpath>
+
+        <!-- The payer is labelled as such. -->
+        <xpath expr="//div[@t-if='o.partner_type']/div" position="before">
+            <strong>Received From:</strong>
+        </xpath>
+
+        <xpath expr="//table[@name='invoices']" position="after">
+            <div class="row justify-content-between mt-4 avoid-page-break-inside">
+                <div class="col-5">
+                    <p class="fs-5 text-danger fw-bold text-center mt-5 pt-5">
+                        "THIS DOCUMENT IS<br/>NOT VALID FOR CLAIM<br/>OF INPUT TAX."
+                    </p>
+                </div>
+                <div class="col-5">
+                    <table class="o_total_table table table-borderless">
+                        <tr>
+                            <td class="text-nowrap"><strong>Total Paid Amount</strong></td>
+                            <td class="text-end">
+                                <strong t-field="o.amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}">50.00 USD</strong>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="report_payment_receipt" inherit_id="account.report_payment_receipt">
+        <xpath expr="//t[@t-call='account.report_payment_receipt_document']" position="attributes">
+            <attribute name="t-if" add="not o._l10n_ph_is_bir_payment_receipt()" separator="and" />
+        </xpath>
+        <xpath expr="//t[@t-call='account.report_payment_receipt_document']" position="after">
+            <t t-elif="o._l10n_ph_is_bir_payment_receipt()" t-call="l10n_ph.report_bir_payment_receipt_document" t-lang="lang"/>
+        </xpath>
+    </template>
+</odoo>
