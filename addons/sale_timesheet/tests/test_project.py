@@ -140,7 +140,7 @@ class TestProject(TestCommonSaleTimesheet):
             1) Add new billable project
             2) Add Employee/SOL mapping in the project
             3) Add Task and Timesheet with the same user
-            4) Assert analytic_account_balance is calculated
+            4) Assert the balance of the analytic account is calculated
         """
         sale_order = self.env['sale.order'].create({
             'partner_id': self.partner_b.id,
@@ -164,7 +164,7 @@ class TestProject(TestCommonSaleTimesheet):
                 }),
             ],
         })
-        self.assertFalse(self.project_global.analytic_account_balance)
+        self.assertFalse(self.project_global.account_id.balance)
 
         self.env['project.task'].create({
             'name': 'task A',
@@ -181,7 +181,7 @@ class TestProject(TestCommonSaleTimesheet):
 
         self.project_global.invalidate_recordset()
         self.project_global.account_id.invalidate_recordset()
-        self.assertEqual(self.project_global.analytic_account_balance, expected_analytic_account_balance)
+        self.assertEqual(self.project_global.account_id.balance, expected_analytic_account_balance)
 
     def test_open_product_form_with_default_service_policy(self):
         form = Form(self.env['product.product'].with_context(
