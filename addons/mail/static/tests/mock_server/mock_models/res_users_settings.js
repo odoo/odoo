@@ -66,7 +66,7 @@ export class ResUsersSettings extends webModels.ResUsersSettings {
     }
 
     _store_settings_fields(res) {
-        res.extend(["channel_notifications"]);
+        res.extend(["channel_notifications", "reaction_notifications"]);
         res.many("volume_settings_ids", "_store_volume_fields");
     }
 }

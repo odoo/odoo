@@ -30,6 +30,7 @@ from werkzeug import urls
 from odoo import _, api, Command, exceptions, fields, models, modules, tools
 from odoo.addons.mail.models.mail_message import SHARE_DOMAIN
 from odoo.addons.mail.tools.discuss import Store
+from odoo.addons.mail.tools.web_push import PUSH_NOTIFICATION_TYPE
 from odoo.exceptions import MissingError, AccessError
 from odoo.fields import Domain
 from odoo.tools import (
@@ -4081,8 +4082,15 @@ class MailThread(models.AbstractModel):
         return force_record_name or message.record_name or message.subject
 
     def _notify_by_push_get_body(self, message):
-        """ Plaintext body of the push notification, shared by all push channels.
-        Messages without text (polls, attachments) get a descriptive fallback. """
+        """ Plaintext body of the push notification, shared by all push channels. """
+        body = self._notify_by_push_get_message_text(message)
+        if prefix := self._notify_by_push_get_body_prefix(message):
+            body = f"{prefix}{body}"
+        return body
+
+    def _notify_by_push_get_message_text(self, message):
+        """ Plaintext of the message in push notifications. Messages without
+        text (polls, attachments) get a descriptive fallback. """
         body = message.body
         if message.message_type == 'tracking':
             body = "\n%s\n%s" % (message.subtype_id.description, body)
@@ -4130,10 +4138,7 @@ class MailThread(models.AbstractModel):
                     )
                 body = f"{symbol}\N{NO-BREAK SPACE}\N{NO-BREAK SPACE}{label}"
 
-        body = html2plaintext(body, include_references=False)
-        if prefix := self._notify_by_push_get_body_prefix(message):
-            body = f"{prefix}{body}"
-        return body
+        return html2plaintext(body, include_references=False)
 
     def _notify_by_push_get_body_prefix(self, message):
         """ Author prefix for the notification body, when the title does not already name them. """
@@ -4169,6 +4174,55 @@ class MailThread(models.AbstractModel):
                     'res_id': message.res_id or '',
                 }
             }
+        }
+
+    def _notify_reaction_by_web_push(self, message, reaction):
+        """ Push a new reaction to the author of the message, unless they
+        reacted themselves, are busy or turned reaction notifications off.
+
+        :param message: ``mail.message`` record that received the reaction;
+        :param reaction: the new ``mail.message.reaction`` record;
+        """
+        author = message.author_id
+        users = author.user_ids
+        if (
+            author == reaction.partner_id
+            or not users
+            or "busy" in users.mapped("manual_im_status")
+            or not all(users.res_users_settings_ids.mapped("reaction_notifications"))
+        ):
+            return
+        devices, private_key, public_key = self.env["mail.push.device"]._web_push_get_partners_parameters(author.ids)
+        if not devices:
+            return
+        payload = devices._web_push_truncate_payload(
+            self.with_context(lang=author.lang)._notify_reaction_by_web_push_prepare_payload(message, reaction),
+        )
+        devices._web_push_send_notification(private_key, public_key, payload=payload)
+
+    def _notify_reaction_by_web_push_prepare_payload(self, message, reaction):
+        """ Payload of the push notification of a new reaction. The reactions
+        to a message share a tag, so that each replaces the previous one
+        instead of piling up. """
+        reactor = reaction.partner_id or reaction.guest_id
+        return {
+            "title": self._notify_by_push_get_title(message),
+            "options": {
+                "body": self.env._(
+                    "%(author)s reacted %(reaction)s to: %(message)s",
+                    author=reactor.name,
+                    reaction=reaction.content,
+                    message=self._notify_by_push_get_message_text(message),
+                ),
+                "icon": f"/web/image/{reactor._name}/{reactor.id}/avatar_128",
+                "tag": f"mail.message.reaction_{message.id}",
+                "data": {
+                    "type": PUSH_NOTIFICATION_TYPE.REACTION,
+                    "message_id": message.id,
+                    "model": message.model or "",
+                    "res_id": message.res_id or "",
+                },
+            },
         }
 
     def _notify_get_recipients(self, message, **kwargs):

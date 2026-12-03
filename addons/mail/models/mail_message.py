@@ -1141,7 +1141,9 @@ class MailMessage(models.Model):
                 "partner_id": partner.id,
                 "guest_id": guest.id,
             }
-            self.env["mail.message.reaction"].create(create_values)
+            reaction = self.env["mail.message.reaction"].create(create_values)
+            thread = self.env[self.model or "mail.thread"].browse(self.res_id)
+            thread._notify_reaction_by_web_push(self, reaction)
         if action == "remove" and reaction:
             content = reaction.content
             reaction.unlink()

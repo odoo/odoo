@@ -490,6 +490,142 @@ class TestWebPushNotification(SMSCommon):
             'Tracking changes should be included in push notif payload'
         )
 
+    @mute_logger('odoo.tests')
+    def test_notify_reaction_by_push(self):
+        """ A new reaction is pushed to the author of the message. """
+        chat, channel, group = self.env['discuss.channel'].with_user(self.user_inbox).create([
+            {
+                'channel_partner_ids': [
+                    (4, self.user_email.partner_id.id),
+                    (4, self.user_inbox.partner_id.id),
+                ],
+                'channel_type': channel_type,
+                'name': f'{channel_type} Reactions' if channel_type != 'group' else '',
+            } for channel_type in ['chat', 'channel', 'group']
+        ])
+        group._add_members(guests=self.guest)
+        discuss_data = {'action': 'mail.action_discuss'}
+        for thread, reactor, title, extra_data in [
+            (chat, self.user_email.partner_id, self.user_email.name, discuss_data),
+            (channel, self.user_email.partner_id, f'#{channel.name}', discuss_data),
+            (group, self.guest, group.display_name, discuss_data),
+            (self.record_simple, self.user_email.partner_id, self.record_simple.display_name, {}),
+        ]:
+            with self.subTest(thread=thread._name, channel_type=thread._name == 'discuss.channel' and thread.channel_type):
+                with self.mock_push_to_end_point():
+                    message = thread.with_user(self.user_inbox).message_post(
+                        body='Lunch at noon?',
+                        message_type='comment',
+                        subtype_xmlid='mail.mt_comment',
+                    )
+                with self.mock_push_to_end_point():
+                    message.sudo()._message_reaction(
+                        '👍', 'add',
+                        reactor if reactor._name == 'res.partner' else self.env['res.partner'],
+                        reactor if reactor._name == 'mail.guest' else self.env['mail.guest'],
+                    )
+                self.assertPushNotification(
+                    endpoint='https://test.odoo.com/webpush/user2',
+                    title=title,
+                    body=f'{reactor.name} reacted 👍 to: Lunch at noon?',
+                    options={
+                        'icon': f'/web/image/{reactor._name}/{reactor.id}/avatar_128',
+                        'tag': f'mail.message.reaction_{message.id}',
+                        'data': {
+                            'type': 'REACTION',
+                            'message_id': message.id,
+                            'model': thread._name,
+                            'res_id': thread.id,
+                            **extra_data,
+                        },
+                    },
+                )
+
+    @mute_logger('odoo.tests')
+    def test_notify_reaction_by_push_author_preferences(self):
+        """ No push for the reactions of the author, removed reactions, nor when
+        the author is busy or turned reaction notifications off. """
+        settings = self.env['res.users.settings']._find_or_create_for_user(self.user_inbox)
+        with self.mock_push_to_end_point():
+            message = self.record_simple.with_user(self.user_inbox).message_post(
+                body='Lunch at noon?',
+                message_type='comment',
+                subtype_xmlid='mail.mt_comment',
+            )
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('👍', 'add', self.user_inbox.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('👍', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertPushNotification(body=f'{self.user_email.name} reacted 👍 to: Lunch at noon?')
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('👍', 'remove', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
+        settings.reaction_notifications = False
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('🎉', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
+        settings.reaction_notifications = True
+        self.user_inbox.manual_im_status = 'busy'
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('🚀', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
+        self.user_inbox.manual_im_status = False
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('👀', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertPushNotification(body=f'{self.user_email.name} reacted 👀 to: Lunch at noon?')
+
+    @mute_logger('odoo.tests')
+    def test_notify_reaction_by_push_channel_preferences(self):
+        """ No push when the author muted the channel, turned its notifications
+        off, or left it. """
+        channel = self.env['discuss.channel'].with_user(self.user_inbox).create({
+            'channel_partner_ids': [
+                (4, self.user_email.partner_id.id),
+                (4, self.user_inbox.partner_id.id),
+            ],
+            'channel_type': 'channel',
+            'name': 'Reactions',
+        })
+        member = channel.channel_member_ids.filtered(lambda m: m.partner_id == self.user_inbox.partner_id)
+        settings = self.env['res.users.settings']._find_or_create_for_user(self.user_inbox)
+        with self.mock_push_to_end_point():
+            message = channel.with_user(self.user_inbox).message_post(
+                body='Lunch at noon?',
+                message_type='comment',
+                subtype_xmlid='mail.mt_comment',
+            )
+        member.mute_until_dt = datetime.now() + timedelta(days=1)
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('👍', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
+        member.mute_until_dt = False
+        member.custom_notifications = 'no_notif'
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('🎉', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
+        member.custom_notifications = False
+        settings.channel_notifications = 'no_notif'
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('🚀', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
+        member.custom_notifications = 'all'
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('👀', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertPushNotification(body=f'{self.user_email.name} reacted 👀 to: Lunch at noon?')
+
+        member.unlink()
+        with self.mock_push_to_end_point():
+            message.sudo()._message_reaction('🙌', 'add', self.user_email.partner_id, self.env['mail.guest'])
+        self.assertNoPushNotification()
+
     @patch.object(odoo.addons.mail.models.mail_push, 'push_to_end_point')
     def test_push_notifications_cron(self, push_to_end_point):
         # Add 4 more devices to force sending via cron queue

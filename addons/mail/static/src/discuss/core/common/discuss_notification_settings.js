@@ -9,6 +9,7 @@ export class DiscussNotificationSettings extends Component {
 
     setup() {
         this.store = useService("mail.store");
+        this.notificationPermission = useService("mail.notification.permission");
         this.focusedLabel = signal(this.store.self_user.res_users_settings_id.channelNotifications);
         useNavigation(this.notificationsRef, {
             shouldFocusChildInput: false,
@@ -28,6 +29,11 @@ export class DiscussNotificationSettings extends Component {
 
     onChangeMessageSound() {
         this.store.settings.messageSound = !this.store.settings.messageSound;
+    }
+
+    onChangeReactionNotifications() {
+        const settings = this.store.self_user.res_users_settings_id;
+        settings.setReactionNotifications(!settings.reaction_notifications);
     }
 
     /**
