@@ -12,6 +12,32 @@ from odoo.tools import float_is_zero, format_datetime, plaintext2html
 _logger = logging.getLogger(__name__)
 
 
+class _LazyPosMetadata(dict):
+    """Dict that loads PoS model metadata on demand when accessed as a dependency."""
+
+    def __init__(self, loader, allowed_models):
+        super().__init__()
+        self._loader = loader
+        self._allowed_models = allowed_models
+        self._loading = set()
+
+    def _ensure(self, key):
+        if not super().__contains__(key) and key in self._allowed_models and key not in self._loading:
+            self._loading.add(key)
+            try:
+                self._loader(key)
+            finally:
+                self._loading.discard(key)
+
+    def __getitem__(self, key):
+        self._ensure(key)
+        return super().__getitem__(key)
+
+    def get(self, key, default=None):
+        self._ensure(key)
+        return super().get(key, default)
+
+
 class PosSession(models.Model):
     _name = 'pos.session'
     _order = 'id desc'
@@ -213,7 +239,8 @@ class PosSession(models.Model):
         }
         local_data = default_params | local_data
         models = self._load_pos_data_models(self.config_id)
-        metadata = self._load_metadata(models, local_data['search_params'])
+        target_models = set(local_data['models']) if local_data['only_records'] and local_data['models'] else None
+        metadata = self._load_metadata(models, local_data['search_params'], target_models=target_models)
         to_read = metadata
         if local_data['models']:
             to_read = {model: data for model, data in metadata.items() if model in local_data['models']}
@@ -237,13 +264,12 @@ class PosSession(models.Model):
             data[model].update(d)
         return data
 
-    def _load_metadata(self, models, search_params={}):
-        records = {}
-        self._load_pos_metadata(records, search_params.get('pos.session', {'limit': 1}))
-        self.env['pos.config']._load_pos_metadata(records, search_params.get('pos.config', {'limit': 1}))
-        for model in models:
-            if model in ['pos.session', 'pos.config']:
-                continue
+    def _load_metadata(self, models, search_params=None, target_models=None):
+        search_params = search_params or {}
+
+        def _load_model(model):
+            if model in ('pos.session', 'pos.config') or model in records:
+                return
             try:
                 params = search_params.get(model, {})
                 context = {**self.env.context, **params.get('context', {})}
@@ -257,7 +283,15 @@ class PosSession(models.Model):
                     # The model ir.ui.view can rarely be accessed so it will raise a warning
                     # almost every single time. We load it only to load the templates.
                     _logger.info("Could not load model %s due to AccessError: %s", model, e)
-        return records
+
+        records = _LazyPosMetadata(_load_model, set(models)) if target_models is not None else {}
+        self._load_pos_metadata(records, search_params.get('pos.session', {'limit': 1}))
+        self.env['pos.config']._load_pos_metadata(records, search_params.get('pos.config', {'limit': 1}))
+        for model in models:
+            if target_models is not None and model not in target_models:
+                continue
+            _load_model(model)
+        return dict(records) if target_models is not None else records
 
     @api.model
     def _read_from_metadata(self, server_data, local_data, config_id):
@@ -291,10 +325,9 @@ class PosSession(models.Model):
                 # Archived values are flagged by ptav_active, there is no active field
                 domain = Domain.AND([domain, [('ptav_active', '=', True)]])
             try:
-                existing_active_records = self.env[model].search_read(domain, ['id'])
+                existing_active_records = self.env[model].search(domain).ids
             except AccessError:
                 continue
-            existing_active_records = [r['id'] for r in existing_active_records]
 
             non_existent_and_inactive_ids[model] = list(set(ids) - set(existing_active_records))
 

@@ -361,6 +361,67 @@ class TestPosDataLoading(CommonPosTest):
             self.assertIn('partner_id', fields)
         finally:
             manual_field.unlink()
+
+    def test_account_load_pos_data_domain_receivable_accounts(self):
+        custom_acc = self.env['account.account'].create({
+            'name': 'Custom Receivable',
+            'code': '129999',
+            'account_type': 'asset_receivable',
+            'reconcile': True,
+        })
+        p_default = self.env['res.partner'].create({'name': 'Default Acc Partner'})
+        p_custom = self.env['res.partner'].create({
+            'name': 'Custom Acc Partner',
+            'property_account_receivable_id': custom_acc.id,
+            'active': False,
+        })
+        domain = self.env['account.account']._load_pos_data_domain({'res.partner': p_default | p_custom})
+        account_ids = set(domain[0][2])
+        self.assertIn(custom_acc.id, account_ids)
+        if p_default.property_account_receivable_id:
+            self.assertIn(p_default.property_account_receivable_id.id, account_ids)
+
+    def test_load_data_scoped_only_records_lazy_metadata(self):
+        session = self._get_session()
+        partner_res = session.load_data({
+            'only_records': True,
+            'models': ['res.partner'],
+            'search_params': {'res.partner': {'domain': [('id', '=', self.env.user.partner_id.id)], 'limit': 1}},
+        })
+        self.assertEqual(set(partner_res.keys()), {'res.partner'})
+        self.assertEqual(len(partner_res['res.partner']), 1)
+
+        product_res = session.load_data({
+            'only_records': True,
+            'models': ['product.template', 'product.product'],
+            'search_params': {'product.template': {'limit': 2}},
+        })
+        self.assertEqual(set(product_res.keys()), {'product.template', 'product.product'})
+
+        checked = []
+        partner_loaded = []
+        orig_partner_load = self.env.registry['res.partner']._load_pos_metadata
+        orig_tmpl_domain = self.env.registry['product.template']._load_pos_data_domain
+
+        def spy_partner_load(model_self, data, search_params=None):
+            partner_loaded.append(True)
+            return orig_partner_load(model_self, data, search_params or {})
+
+        def domain_with_contains_check(model_self, data):
+            checked.append('res.partner' in data)
+            return orig_tmpl_domain(model_self, data)
+
+        self.patch(self.env.registry['res.partner'], '_load_pos_metadata', spy_partner_load)
+        self.patch(self.env.registry['product.template'], '_load_pos_data_domain', domain_with_contains_check)
+        scoped_res = session.load_data({
+            'only_records': True,
+            'models': ['product.template'],
+            'search_params': {'product.template': {'limit': 1}},
+        })
+        self.assertEqual(set(scoped_res.keys()), {'product.template'})
+        self.assertEqual(checked, [False])
+        self.assertEqual(partner_loaded, [])
+
     def test_get_sale_details_and_closing_control_data(self):
         session = self._get_session()
         tax_10 = self.env['account.tax'].create({
