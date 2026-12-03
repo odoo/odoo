@@ -1191,7 +1191,7 @@ class ResPartner(models.Model):
 
     @api.depends('complete_name', 'email', 'vat', 'additional_identifiers', 'state_id', 'country_id')
     @api.depends_context(
-        'show_address', 'partner_show_db_id',
+        'show_address', 'partner_show_db_id', 'with_country',
         'show_email', 'show_identifier', 'lang', 'formatted_display_name'
     )
     def _compute_display_name(self):
@@ -1215,7 +1215,10 @@ class ResPartner(models.Model):
                 if partner.env.context.get('show_email') and partner.email:
                     name = f"{name} <{partner._get_display_name_email()}>"
                 if partner.env.context.get('show_address'):
-                    name = name + "\n" + partner.address
+                    if (partner.env.context.get('with_country', 1)):
+                        name = name + "\n" + partner.address
+                    else:
+                        name = name + "\n" + partner._display_address(without_name=True, without_country=True)
 
                 if partner.env.context.get('show_identifier'):
                     identifier = partner.vat or partner._get_preferred_legal_entity_identifier_vals().get('value')
@@ -1336,7 +1339,7 @@ class ResPartner(models.Model):
     def _get_address_format(self):
         return self.country_id.address_format or self._get_default_address_format()
 
-    def _prepare_display_address(self, without_name=False):
+    def _prepare_display_address(self, without_name=False, without_country=False):
         # get the information that will be injected into the display format
         # get the address format
         address_format = self._get_address_format()
@@ -1353,19 +1356,23 @@ class ResPartner(models.Model):
             args['parent_name'] = ''
         elif self.parent_id:
             address_format = '%(parent_name)s\n' + address_format
+        if without_country:
+            args['country_code'] = ''
+            args['country_name'] = ''
         return address_format, args
 
-    def _display_address(self, without_name=False, separator='\n'):
+    def _display_address(self, without_name=False, without_country=False, separator='\n'):
         '''
         The purpose of this function is to build and return an address formatted accordingly to the
         standards of the country where it belongs.
 
         :param without_name: if address contains name
+        :param without_country: if address contains country
         :returns: the address formatted in a display that fit its country habits (or the default ones
             if not country is specified)
         :rtype: string
         '''
-        address_format, args = self._prepare_display_address(without_name)
+        address_format, args = self._prepare_display_address(without_name=without_name, without_country=without_country)
         address = address_format % args
         address = re.sub(r' {2,}', ' ', address)  # Remove extra space
         return separator.join(val for line in address.splitlines() if (val := line.strip()))
