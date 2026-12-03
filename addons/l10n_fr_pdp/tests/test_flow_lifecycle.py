@@ -3229,3 +3229,15 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         self.assertEqual(write_calls, [])
         self.assertFalse(invalid_invoice.l10n_fr_pdp_has_error)
         self.assertEqual(flow.error_moves_count, 0)
+
+    def test_cron_sends_overdue_initial_flow(self):
+        invoice = self._create_reporting_invoice(
+            partner=self.b2bi_customer,
+            invoice_date='2025-09-03',
+        )
+        flow = invoice.l10n_fr_pdp_last_flow_id
+
+        self._run_send_cron('2025-09-25', identifier='FLOW-CRON-OVERDUE')
+        flow.invalidate_recordset(['state', 'payload_id'])
+
+        self.assertRecordValues(flow, [{'state': 'sent'}])
