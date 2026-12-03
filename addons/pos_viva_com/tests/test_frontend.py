@@ -31,6 +31,37 @@ class TestVivaComHttpCommon(TestPointOfSaleHttpCommon):
         payment_methods = cls.main_pos_config.payment_method_ids | viva_payment_method
         cls.main_pos_config.write({'payment_method_ids': [Command.set(payment_methods.ids)]})
 
+    def _sync_viva_draft_order(self, viva_session_id, amount=1.98):
+        """Sync a draft order whose Viva.com line still waits for the card."""
+        session = self.main_pos_config.current_session_id
+        viva_pm = self.main_pos_config.payment_method_ids.filtered(lambda pm: pm.payment_provider == 'viva_com')
+        self.env['pos.order'].sync_from_ui([{
+            'amount_paid': 0,
+            'amount_return': 0,
+            'amount_tax': 0,
+            'amount_total': amount,
+            'pricelist_id': self.main_pos_config.pricelist_id.id,
+            'session_id': session.id,
+            'state': 'draft',
+            'uuid': 'viva-order-uuid',
+            'user_id': self.env.uid,
+            'lines': [Command.create({
+                'product_id': self.desk_pad.product_variant_id.id,
+                'price_unit': 1.98,
+                'price_subtotal': amount,
+                'price_subtotal_incl': amount,
+                'qty': 1 if amount > 0 else -1,
+                'tax_ids': [],
+            })],
+            'payment_ids': [Command.create({
+                'amount': amount,
+                'payment_method_id': viva_pm.id,
+                'payment_status': 'waiting',
+                'viva_com_session_id': viva_session_id,
+            })],
+        }])
+        return self.env['pos.order'].search([('uuid', '=', 'viva-order-uuid')])
+
     def test_viva_payment_and_refund(self):
         viva_session_id = ''
         viva_amount = 0
@@ -53,7 +84,7 @@ class TestVivaComHttpCommon(TestPointOfSaleHttpCommon):
                 if not data.get('sessionId'):
                     raise Exception("Expected 'sessionId' to be present")
                 viva_session_id = data['sessionId']
-                viva_amount = data['amount'] / 100
+                viva_amount = -data['amount'] / 100
             elif endpoint == 'sessions/123' and action == 'get':
                 return {"success": True, "sessionId": viva_session_id, "transactionId": "test-transaction-id"}
             else:
@@ -112,45 +143,19 @@ class TestVivaComHttpCommon(TestPointOfSaleHttpCommon):
         })
         self.main_pos_config.open_ui()
         session = self.main_pos_config.current_session_id
-        viva_pm = self.main_pos_config.payment_method_ids.filtered(lambda pm: pm.payment_provider == 'viva_com')
-        product = self.desk_pad.product_variant_id
-        viva_session_id = 'viva-session-1'
+        viva_session_id = 'viva-order-uuid-session-1'
 
         # The order is synced as draft while the terminal still waits for the card
-        self.env['pos.order'].sync_from_ui([{
-            'amount_paid': 0,
-            'amount_return': 0,
-            'amount_tax': 0,
-            'amount_total': 1.98,
-            'pricelist_id': self.main_pos_config.pricelist_id.id,
-            'session_id': session.id,
-            'state': 'draft',
-            'uuid': 'viva-order-uuid',
-            'user_id': self.env.uid,
-            'lines': [Command.create({
-                'product_id': product.id,
-                'price_unit': 1.98,
-                'price_subtotal': 1.98,
-                'price_subtotal_incl': 1.98,
-                'qty': 1,
-                'tax_ids': [],
-            })],
-            'payment_ids': [Command.create({
-                'amount': 1.98,
-                'payment_method_id': viva_pm.id,
-                'payment_status': 'waiting',
-                'viva_com_session_id': viva_session_id,
-            })],
-        }])
-        order = self.env['pos.order'].search([('uuid', '=', 'viva-order-uuid')])
+        order = self._sync_viva_draft_order(viva_session_id)
         self.assertEqual(order.state, 'draft')
+        currency_iso = order.currency_id.iso_numeric
 
         def mocked_get_transactions(self, transaction_id):
             return [{
                 'StatusId': 'F',
                 'MerchantTrns': f'{viva_session_id}/{self.env.company.id}',
                 'Amount': 1.98,
-                'CurrencyCode': self.env.company.currency_id.iso_numeric,
+                'CurrencyCode': currency_iso,
             }]
 
         with patch.object(PosPaymentMethod, '_viva_com_get_transactions', mocked_get_transactions):
@@ -168,3 +173,95 @@ class TestVivaComHttpCommon(TestPointOfSaleHttpCommon):
         session.close_session_from_ui()
         self.assertEqual(session.state, 'closed')
         self.assertFalse(session._get_session_and_order_account_moves().line_ids.filtered(lambda l: l.name == 'Rounding line'))
+
+    def test_viva_app_payment_unverified_success(self):
+        """A success that Viva.com does not confirm must not pay the order."""
+        self.main_pos_config.open_ui()
+        order = self._sync_viva_draft_order('viva-order-uuid-session-1')
+
+        with patch.object(PosPaymentMethod, '_viva_com_get_transactions', lambda self, transaction_id: []):
+            result = self.env['pos.payment.method']._viva_com_process_app_payment(order, {
+                'status': 'success',
+                'transactionId': 'tx-forged',
+                'clientTransactionId': 'viva-order-uuid-session-1',
+            })
+
+        self.assertEqual(result, {})
+        self.assertEqual(order.state, 'draft')
+        self.assertEqual(order.payment_ids.payment_status, 'waiting')
+
+    def test_viva_app_payment_mismatch(self):
+        """A charge that differs from the payment line is reported and the line fails."""
+        self.main_pos_config.open_ui()
+        order = self._sync_viva_draft_order('viva-order-uuid-session-1')
+
+        def mocked_get_transactions(self, transaction_id):
+            return [{
+                'StatusId': 'F',
+                'MerchantTrns': f'viva-order-uuid-session-1/{self.env.company.id}',
+                'Amount': 1.0,
+                'CurrencyCode': self.env.company.currency_id.iso_numeric,
+            }]
+
+        with patch.object(PosPaymentMethod, '_viva_com_get_transactions', mocked_get_transactions):
+            result = self.env['pos.payment.method']._viva_com_process_app_payment(order, {
+                'status': 'success',
+                'transactionId': 'tx-1',
+                'clientTransactionId': 'viva-order-uuid-session-1',
+            })
+
+        self.assertEqual(result, {'mismatch': {'amount_ask': 1.98, 'amount_paid': 1.0}})
+        self.assertEqual(order.state, 'draft')
+        self.assertEqual(order.payment_ids.payment_status, 'error')
+
+    def test_viva_app_cancel_without_client_transaction_id(self):
+        """The app leaves clientTransactionId out of cancel results, Viva.com keeps it as merchant reference."""
+        self.main_pos_config.open_ui()
+        order = self._sync_viva_draft_order('viva-order-uuid-session-1', amount=-1.98)
+        params = {'status': 'success', 'action': 'cancel', 'transactionId': 'tx-void'}
+        transaction = {'StatusId': 'F', 'Amount': -1.98, 'CurrencyCode': order.currency_id.iso_numeric}
+
+        with patch.object(PosPaymentMethod, '_viva_com_get_transactions', return_value=[dict(transaction, MerchantTrns='another-attempt')]):
+            self.assertEqual(self.env['pos.payment.method']._viva_com_process_app_payment(order, params), {})
+        self.assertEqual(order.payment_ids.payment_status, 'waiting')
+
+        with patch.object(PosPaymentMethod, '_viva_com_get_transactions', return_value=[dict(transaction, MerchantTrns='viva-order-uuid-session-1')]):
+            result = self.env['pos.payment.method']._viva_com_process_app_payment(order, params)
+
+        self.assertEqual(result, {'paid': True})
+        self.assertEqual(order.payment_ids.payment_status, 'done')
+        self.assertEqual(order.payment_ids.transaction_id, 'tx-void')
+
+    def test_viva_com_get_order_code(self):
+        """The order code is returned as a string, it can exceed JavaScript's safe integers."""
+        self.main_pos_config.open_ui()
+        payment = self._sync_viva_draft_order('viva-order-uuid-session-1').payment_ids
+        payment.transaction_id = 'test-transaction-id'
+        payment = payment.with_user(self.pos_user)
+        transaction = {'StatusId': 'F', 'Amount': 1.98, 'Order': {'OrderCode': 9315097989016751}}
+        with patch.object(PosPaymentMethod, '_viva_com_get_transactions', return_value=[transaction]) as get_transactions:
+            self.assertEqual(payment.viva_com_get_order_code(), '9315097989016751')
+        get_transactions.assert_called_once_with('test-transaction-id')
+
+        with patch.object(PosPaymentMethod, '_viva_com_get_transactions', return_value=[]):
+            self.assertFalse(payment.viva_com_get_order_code())
+
+    def test_refund_matches_the_payment_attempt_and_signed_amount(self):
+        self.main_pos_config.open_ui()
+        order = self._sync_viva_draft_order('refund-attempt')
+        payment = order.payment_ids
+        payment.amount = -1.98
+        transaction = {'StatusId': 'F', 'CurrencyCode': order.currency_id.iso_numeric}
+        for reference, amount, expected in [
+            ('', -1.98, []),
+            ('another-attempt', -1.98, []),
+            ('refund-attempt', 1.98, ['mismatch']),
+            ('refund-attempt', -1.00, ['mismatch']),
+            ('refund-attempt', -1.98, ['valid']),
+        ]:
+            with self.subTest(reference=reference, amount=amount), patch.object(
+                PosPaymentMethod, '_viva_com_get_transactions',
+                return_value=[dict(transaction, MerchantTrns=reference, Amount=amount)],
+            ):
+                results = payment._viva_com_verify_transactions('refund-transaction')
+                self.assertEqual([result['status'] for result in results], expected)
