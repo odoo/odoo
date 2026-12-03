@@ -177,18 +177,12 @@
             <t t-if="should_show_quantity_selector and line._is_sellable()">
                 <t t-set="min_line_qty" t-value="line._get_minimum_line_quantity()"/>
                 <t t-set="line_displayed_qty" t-value="line._get_displayed_quantity()"/>
-                <t t-set="minus_button_title">
-                    <t
-                        t-if="min_line_qty and line_displayed_qty &lt;= min_line_qty"
-                        t-out="line._get_minimum_qty_reached_message()"
-                    />
-                    <t t-else="">Remove one</t>
-                </t>
                 <button
                     name="minus_button"
                     class="btn btn-link d-inline-block border border-end-0"
-                    t-att-aria-label="minus_button_title"
-                    t-att-title="minus_button_title"
+                    aria-label="Remove one"
+                    title="Remove one"
+                    t-att-disabled="min_line_qty &gt; 1 and line_displayed_qty &lt;= min_line_qty"
                 >
                     <i class="oi position-relative z-1" data-icon="remove"/>
                 </button>

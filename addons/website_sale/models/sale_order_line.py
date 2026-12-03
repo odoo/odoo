@@ -178,6 +178,7 @@ class SaleOrderLine(models.Model):
             self.product_id, exclude_line=self, uom=self.product_uom_id
         )
 
+    # TODO: remove in master, only kept for databases whose cart template wasn't updated.
     def _get_minimum_qty_reached_message(self):
         """Return the message to display when the minimum quantity required to purchase the product
         is not reached.
