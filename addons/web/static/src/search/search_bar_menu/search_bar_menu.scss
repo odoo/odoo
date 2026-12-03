@@ -44,6 +44,11 @@ $o-search-bar-menu-max-width: calc(100vw - #{map-get($spacers, 3) * 2 });
     --#{$prefix}btn-disabled-border-color: #{$input-border-color};
     --#{$prefix}btn-disabled-opacity: 1;
 
+    &.o-dropdown-no-caret {
+        background-image: none;
+        cursor: inherit;
+    }
+
     &.o-dropdown.btn-outline-secondary.show {
         --#{$prefix}btn-active-border-color: #{$input-focus-border-color};
     }
