@@ -10,7 +10,7 @@ from lxml.html import builder as h
 
 from odoo.exceptions import MissingError
 from odoo.modules.module import _DEFAULT_MANIFEST, Manifest
-from odoo.tests import common, HttpCase, tagged
+from odoo.tests import common, HttpCase, new_test_user, tagged
 
 
 def attrs(**kwargs):
@@ -255,9 +255,9 @@ class TestViewSaving(TestViewSavingCommon):
                 h.H3("Column 2"),
                 h.UL(
                     h.LI("Item 1"),
-                    h.LI(h.SPAN("My Company", attrs(model='res.company', id=self.env.company.id, field='name', type='char'))),
-                    h.LI(h.SPAN("+00 00 000 00 0 000", attrs(model='res.company', id=self.env.company.id, field='phone', type='char')))
-                ))
+                    h.LI(h.SPAN("My Company", attrs(model='res.company', id=self.env.company.id, field='name', type='char', **{'render-type': 'field'}))),
+                    h.LI(h.SPAN("+00 00 000 00 0 000", attrs(model='res.company', id=self.env.company.id, field='phone', type='char', **{'render-type': 'field'}))),
+                )),
         )
         self.view_id = self.env['ir.ui.view'].create({
             'name': "Test View",
@@ -271,8 +271,8 @@ class TestViewSaving(TestViewSavingCommon):
         fields = self.env['ir.ui.view'].extract_embedded_fields(self.arch)
 
         expect = [
-            h.SPAN("My Company", attrs(model='res.company', id=self.env.company.id, field='name', type='char')),
-            h.SPAN("+00 00 000 00 0 000", attrs(model='res.company', id=self.env.company.id, field='phone', type='char')),
+            h.SPAN("My Company", attrs(model='res.company', id=self.env.company.id, field='name', type='char', **{'render-type': 'field'})),
+            h.SPAN("+00 00 000 00 0 000", attrs(model='res.company', id=self.env.company.id, field='phone', type='char', **{'render-type': 'field'})),
         ]
         for actual, expected in zip_longest(fields, expect):
             self.eq(actual, expected)
@@ -606,6 +606,36 @@ class TestViewSaving(TestViewSavingCommon):
         with patch.object(View, 'save_embedded_field', autospec=True, side_effect=View.save_embedded_field) as save_embedded_field:
             view.save(value=html.tostring(parent, encoding='unicode'), xpath='/div')
         save_embedded_field.assert_not_called()
+        self.eq(
+            ET.fromstring(view.arch),
+            h.DIV(h.P('Hello World'), h.SPAN({'t-field': 'partner.phone'})),
+        )
+
+    def test_save_section_with_non_editable_embedded_field(self):
+        """ A user may be allowed to edit a view section but not the record of
+        a t-field it contains: that field is then rendered without branding.
+        Saving the section must still turn it back into a `t-field` instead of
+        writing its rendered value in the arch. """
+        designer = new_test_user(self.env, login='designer', groups='website.group_website_designer')
+        self.assertFalse(designer.has_group('base.group_partner_manager'))
+        partner = self.env['res.partner'].create({'name': 'Test Partner', 'phone': '+32 000 00 00'})
+        self.assertFalse(partner.with_user(designer).has_access('write'))
+        view = self.env['ir.ui.view'].create({
+            'name': 'Test non editable embedded field saving',
+            'type': 'qweb',
+            'arch': '<div><p>Hello</p><span t-field="partner.phone"/></div>',
+        })
+        view = view.with_user(designer)
+        partner = partner.with_user(designer)
+
+        rendered = self.env['ir.qweb'].with_user(designer).with_context(inherit_branding=True)._render(view.id, {'partner': partner})
+        root = html.fromstring(str(rendered))
+        field_el = root.find('span')
+        self.assertIsNone(field_el.get('data-oe-model'), "the non editable field should not be branded")
+        self.assertEqual(field_el.text, '+32 000 00 00')
+        root.find('p').text = 'Hello World'
+
+        view.save(value=html.tostring(root, encoding='unicode'), xpath='/div')
         self.eq(
             ET.fromstring(view.arch),
             h.DIV(h.P('Hello World'), h.SPAN({'t-field': 'partner.phone'})),
