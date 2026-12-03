@@ -163,6 +163,39 @@ test("Attachment view popout keeps its content when the main window is resized",
     await popoutContains("img");
 });
 
+test("Attachment view popout fills the height of its window", async () => {
+    const pyEnv = await startServer();
+    const recordId = pyEnv["mail.test.simple.main.attachment"].create({});
+    pyEnv["ir.attachment"].create({
+        mimetype: "image/jpeg",
+        res_id: recordId,
+        res_model: "mail.test.simple.main.attachment",
+    });
+    registerArchs({
+        "mail.test.simple.main.attachment,false,form": `
+            <form string="Test document">
+                <div class="o_popout_holder"/>
+                <sheet>
+                    <field name="name"/>
+                </sheet>
+                <div class="o_attachment_preview"/>
+                <chatter/>
+            </form>`,
+    });
+    patchUiSize({ size: SIZES.XXL });
+    await start();
+    await openFormView("mail.test.simple.main.attachment", recordId);
+    await click(".o_attachment_preview .o_attachment_control");
+    await popoutContains("img");
+    await waitUntil(
+        () =>
+            popoutAttachmentViewBody().querySelector(".o-mail-Attachment").offsetHeight ===
+            popoutIframe.contentWindow.innerHeight,
+        { message: "the attachment should be as high as the popout window" }
+    );
+    expect(popoutWindow.document.compatMode).toBe("CSS1Compat");
+});
+
 async function hasFloatingPopoutControl(count) {
     await contains(".o_attachment_preview .o_attachment_control", { count });
 }
