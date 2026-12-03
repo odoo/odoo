@@ -1799,7 +1799,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
                     shipping_partner.write({"parent_id": partner.id, "type": "delivery"})
 
             if order_sudo:
-                return request.redirect(order_sudo.get_portal_url(share_token=False))
+                return request.redirect(order_sudo.get_portal_url(include_token=False))
 
         return request.redirect("/my")
 

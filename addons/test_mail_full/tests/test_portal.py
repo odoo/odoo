@@ -64,7 +64,7 @@ class TestPortalControllers(TestPortal):
         # e.g. on some projects, access_token is void
         with patch.object(self.registry['mail.test.portal'], '_portal_ensure_token', return_value=''):
             groups = record_notoken._notify_get_recipients_groups(self.env['mail.message'], False)
-            share_url = record_notoken._get_share_url(redirect=True, pid=self.partner_2.id, share_token=False)
+            share_url = record_notoken._get_share_url(redirect=True, pid=self.partner_2.id, include_token=False)
         self.assertTrue(record_notoken.access_token is False, 'Assert falsy value being False instead of a void string')
 
         notify_url = next(gdata['button_access']['url'] for gname, _gfunc, gdata in groups if gname == 'portal_customer')
