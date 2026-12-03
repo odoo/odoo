@@ -47,24 +47,31 @@ export class PosOpenUIButton extends Component {
 
     async onClick(ev) {
         ev.preventDefault();
-
-        const action = await this.orm.call(this.props.record.resModel, this.props.action, [
-            this.props.record.resId,
-        ]);
-
-        if (!action) {
+        if (this.isOpening) {
             return;
         }
+        this.isOpening = true;
+        try {
+            const action = await this.orm.call(this.props.record.resModel, this.props.action, [
+                this.props.record.resId,
+            ]);
 
-        if (ev.ctrlKey || ev.metaKey || ev.button === 1) {
-            action.target = "new";
+            if (!action) {
+                return;
+            }
+
+            if (ev.ctrlKey || ev.metaKey || ev.button === 1) {
+                action.target = "new";
+            }
+
+            await this.actionService.doAction(action, {
+                onClose: async () => {
+                    await this.props.record.load();
+                },
+            });
+        } finally {
+            this.isOpening = false;
         }
-
-        await this.actionService.doAction(action, {
-            onClose: async () => {
-                await this.props.record.load();
-            },
-        });
     }
 }
 
