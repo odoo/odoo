@@ -129,6 +129,7 @@ class CrmLead(models.Model):
     # Pipeline management
     priority = fields.Selection(
         crm_stage.AVAILABLE_PRIORITIES, string='Priority', index=True,
+        order_by_key=True,
         default=crm_stage.AVAILABLE_PRIORITIES[0][0])
     stage_id = fields.Many2one(
         'crm.stage', string='Stage', index=True, tracking=True,
