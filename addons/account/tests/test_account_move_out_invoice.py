@@ -5701,7 +5701,7 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
                 'currency_id': (currency or move.currency_id).id,
                 **wizard_vals,
             })._create_payments()
-
+            self.env.flush_all()
             return payment
 
     def _create_payment_register_wizard(self, moves, payment_date='2017-01-01', **wizard_vals):
