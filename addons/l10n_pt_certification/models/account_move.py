@@ -619,7 +619,6 @@ class AccountMove(models.Model):
         )
         to_issue._l10n_pt_check_series_continuity()
         to_issue.company_id._l10n_pt_check_company_vat()
-        to_issue.company_id._l10n_pt_check_system_clock()
         for move in to_issue:
             move.l10n_pt_document_number = move.name
         to_issue._l10n_pt_record_issue()

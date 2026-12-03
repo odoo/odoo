@@ -184,7 +184,7 @@ class TestL10nPtCommon(L10nPtSigningFakeMixin, AccountTestInvoicingCommon):
     Base of the ``l10n_pt_certification`` suite, and of the PT sale, stock and PoS suites.
 
     Time is frozen on 2026-06-15 10:00 UTC, inside the series' year; move it with ``freeze_time``
-    within a test, never backwards past a document already issued (the system clock check).
+    within a test, never backwards past a document already issued (documents are issued in date order).
 
     Posting and issuing are distinct steps, as in the module: ``post()`` gives an invoice its number,
     ``issue()`` its document number, ATCUD and signature.

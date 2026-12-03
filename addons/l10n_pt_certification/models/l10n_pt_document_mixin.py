@@ -260,7 +260,6 @@ class L10nPtDocumentMixin(models.AbstractModel):
         # A number makes the document issued, and its ATCUD needs the series' AT validation code.
         if series_without_code := self.l10n_pt_at_series_id.filtered(lambda s: not s.at_code):
             raise series_without_code[:1]._l10n_pt_missing_at_code_warning()
-        self.company_id._l10n_pt_check_system_clock()
         # `sorted` is stable, so pre-sorting on `id` deterministically breaks ties between documents
         # sharing a date. Documents with no date yet (a transport document is numbered before it
         # moves) keep that `id` order.
@@ -487,8 +486,7 @@ class L10nPtQrDocumentMixin(models.AbstractModel):
     _description = "Portuguese AT Document (QR code)"
     _inherit = ['l10n.pt.document.mixin']
 
-    # Indexed for the latest SystemEntryDate, read before issuing any document (`_l10n_pt_check_system_clock`).
-    l10n_pt_hashed_on = fields.Datetime(string="Hashed On", readonly=True, copy=False, index='btree_not_null')
+    l10n_pt_hashed_on = fields.Datetime(string="Hashed On", readonly=True, copy=False)
 
     # Field holding the document's signature. Overridden per model, as `_l10n_pt_date_field` is.
     _l10n_pt_hash_field = 'l10n_pt_inalterable_hash'
