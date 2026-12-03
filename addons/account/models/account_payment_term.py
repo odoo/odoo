@@ -289,8 +289,7 @@ class AccountPaymentTermLine(models.Model):
     delay_type = fields.Selection([
             ('days_after', 'Days after invoice date'),
             ('days_after_end_of_month', 'Days after end of month'),
-            ('days_after_end_of_next_month', 'Days after end of next month'),  # will be removed in the future release
-            ('months_after_on_the', 'Months after invoice date on the'),  # will replace days_after_end_of_next_month
+            ('months_after_on_the', 'Months after invoice date on the'),
             ('days_end_of_month_on_the', 'Days end of month on the'),
         ],
         help="Form of a delay relative to the invoice date",
@@ -341,8 +340,8 @@ class AccountPaymentTermLine(models.Model):
 
         :param date: date of the invoice
         :param type: type of the computation, if not recognized defaults to offset-days after date.
-            Choose from 'days_after_end_of_month', 'days_after_end_of_next_month',
-            'months_after_on_the', 'days_end_of_month_on_the' (last two make use of day_of_the_month).
+            Choose from 'days_after_end_of_month', 'months_after_on_the',
+            'days_end_of_month_on_the' (last two make use of day_of_the_month).
         :param offset: integer offset representing days or months depending on type
         :param day_of_the_month: if type requires it, a day of the month after applying offset
         :return: computed due date or None if date was None
@@ -354,9 +353,6 @@ class AccountPaymentTermLine(models.Model):
 
         if type == 'days_after_end_of_month':
             return date_utils.end_of(due_date, 'month') + relativedelta(days=offset)
-
-        if type == 'days_after_end_of_next_month':
-            return date_utils.end_of(due_date + relativedelta(months=1), 'month') + relativedelta(days=offset)
 
         if type == 'months_after_on_the':
             amount_of_months = offset
