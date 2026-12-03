@@ -122,13 +122,17 @@ class PosCategory(models.Model):
                 "Close all related PoS sessions first and try again.",
             ))
 
-    def _check_linked_active_pos_session(self):
-        return self.env['pos.session'].sudo().search([
+    def _check_linked_active_pos_session(self, company=None):
+        """Return an open session showing these categories, restricted to the sessions of ``company``"""
+        domain = [
             ('state', '!=', 'closed'),
             '|',
             ('config_id.iface_available_categ_ids', '=', False),
             ('config_id.iface_available_categ_ids', 'in', self.ids),
-        ], limit=1)
+        ]
+        if company:
+            domain = Domain.AND([domain, [('company_id', 'child_of', company.id)]])
+        return self.env['pos.session'].sudo().search(domain, limit=1)
 
     @api.depends('has_image')
     def _compute_has_image(self):
