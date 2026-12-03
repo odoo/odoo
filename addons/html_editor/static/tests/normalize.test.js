@@ -83,7 +83,7 @@ test("should flag mutations from normalization", async () => {
     const expectedM = [];
     const step = (callback, ...newMutations) => {
         callback();
-        domObserverPlugin.flush();
+        domObserverPlugin.stageMutations();
         expectedM.push(...newMutations);
         const mutations = domObserverPlugin.mutations;
         const received = mutations.map(({ type, isAutomatic = false }) => ({ type, isAutomatic }));
