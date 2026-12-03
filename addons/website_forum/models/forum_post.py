@@ -863,7 +863,7 @@ class ForumPost(models.Model):
         post_url = self._get_localized_absolute_url()
         vals = {
             '@type': schema_type,
-            '@id': f'{post_url}/#{schema_type.lower()}-{self.id}',
+            '@id': post_url,
             'upvoteCount': self.vote_count,
             'datePublished': self._to_iso_datetime(self.create_date),
             'url': post_url,
