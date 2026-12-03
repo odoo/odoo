@@ -26,7 +26,7 @@ export class CollaborationPlugin extends Plugin {
     static dependencies = ["history", "domObserver", "selection", "sanitize"];
     /** @type {import("plugins").EditorResources} */
     resources = {
-        history_state_properties: { peer_id: {} },
+        history_state_properties: "peer_id",
 
         /** Handlers */
         on_will_reset_history_handlers: this.onWillResetHistory.bind(this),

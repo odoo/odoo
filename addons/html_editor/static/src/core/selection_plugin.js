@@ -218,7 +218,7 @@ export class SelectionPlugin extends Plugin {
     resources = {
         user_commands: { id: "selectAll", run: this.selectAll.bind(this) },
         shortcuts: [{ hotkey: "control+a", commandId: "selectAll" }],
-        history_state_properties: { active_element_id: {}, selection: {}, selection_after: {} },
+        history_state_properties: ["active_element_id", "selection", "selection_after"],
 
         on_committed_to_history_handlers: () => {
             this.stageSelection();
