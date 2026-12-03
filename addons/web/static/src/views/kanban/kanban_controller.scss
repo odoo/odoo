@@ -386,6 +386,11 @@
 
     .o_search_panel_resize + &, .o_search_panel_sidebar + & {
         --Kanban-padding: var(--KanbanRecord-margin-v) var(--KanbanRecord-margin-h) var(--KanbanRecord-margin-v) 0;
+
+        // The renderer is the scroller here: its sticky column headers must cover its top padding
+        .o_kanban_header {
+            top: calc(-1 * var(--KanbanRecord-margin-v)) !important;
+        }
     }
 }
 
