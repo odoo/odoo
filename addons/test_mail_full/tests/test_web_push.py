@@ -580,6 +580,20 @@ class TestWebPushNotification(SMSCommon):
             {"https://test.odoo.com/webpush/new1", "https://test.odoo.com/webpush/new2"},
         )
 
+    def test_register_devices_endpoint_changed(self):
+        for _ in range(2):
+            self._register_device(
+                self.user_email,
+                "https://test.odoo.com/webpush/user1-new",
+                previousEndpoint="https://test.odoo.com/webpush/user1",
+            )
+            self.assertEqual(
+                self.env["mail.partner.device"]
+                .search([("partner_id", "=", self.user_email.partner_id.id)])
+                .mapped("endpoint"),
+                ["https://test.odoo.com/webpush/user1-new"],
+            )
+
     def test_unregister_devices(self):
         device_model = self.env["mail.partner.device"]
         device_model.with_user(self.user_email).unregister_devices(
