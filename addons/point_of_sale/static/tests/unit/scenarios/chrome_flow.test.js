@@ -367,3 +367,31 @@ test("idle timer: a login ending on the saver screen keeps the cashier", async (
     expect(store.accessRight.cashier).toBe(store.user);
     expect(store.getOrder().lines).toHaveLength(1);
 });
+
+test("idle timer: auto-lock locks the screen after the configured delay", async () => {
+    const store = await setupAndMountPosApp({ module_pos_hr: true, auto_lock_delay: 5 });
+    expect(store.router.currentScreen()).toBe("ProductScreen");
+    await advanceTime(180000);
+    await animationFrame();
+    expect(store.router.currentScreen()).toBe("ProductScreen");
+    await advanceTime(120000);
+    await animationFrame();
+    expect(store.router.currentScreen()).toBe("SaverScreen");
+    expect(store.accessRight.cashier).toBe(false);
+});
+
+test("idle timer: disabled auto-lock never locks the screen", async () => {
+    const store = await setupAndMountPosApp({ module_pos_hr: true, auto_lock: false });
+    await advanceTime(600000);
+    await animationFrame();
+    expect(store.router.currentScreen()).toBe("ProductScreen");
+    expect(store.accessRight.cashier).toBe(store.user);
+});
+
+test("idle timer: without employee login the screen locks after 3 minutes", async () => {
+    const store = await setupAndMountPosApp({ auto_lock: false, auto_lock_delay: 10 });
+    await advanceTime(180000);
+    await animationFrame();
+    expect(store.router.currentScreen()).toBe("SaverScreen");
+    expect(store.accessRight.cashier).toBe(false);
+});
