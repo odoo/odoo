@@ -2,6 +2,11 @@
     font-size: var(--Tag-font-size, var(--o-bs-font-size-sm));
     max-width: var(--Tag-max-width, 100%);
 
+    .o_tag_badge_text {
+        min-width: 0;
+        overflow: clip visible;
+    }
+
     &:is(
         .o_tag_color_0, .o_tag_color_1, .o_tag_color_2, .o_tag_color_3, .o_tag_color_4,
         .o_tag_color_5, .o_tag_color_6, .o_tag_color_7, .o_tag_color_8, .o_tag_color_9,
