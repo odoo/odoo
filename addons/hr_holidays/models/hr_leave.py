@@ -1290,9 +1290,19 @@ class HrLeave(models.Model):
     def _inverse_number_of_hours(self):
         """Move the end of the requests to give them the ``number_of_hours`` set.
 
+<<<<<<< 88859fe8358bb5068da85f79566ae31a7aaa680e
         Only for requests still amended (see :meth:`_is_amendable`): the end is planned on the version's schedule from
         ``date_from`` (or on the clock, see :meth:`_plans_hours_on_the_clock`, and for a single
         day on a flexible schedule) and written on ``request_date_to``/``request_hour_to``.
+||||||| 043b323fd5b48639a0a6ee18bd1e33060b466f9f
+        Only for requests to approve: the end is planned on the version's schedule from
+        ``date_from`` (or on the clock, see :meth:`_plans_hours_on_the_clock`) and written on
+        ``request_date_to``/``request_hour_to``.
+=======
+        Only for requests to approve: the end is planned on the version's schedule from
+        ``date_from`` (or on the clock, see :meth:`_plans_hours_on_the_clock`, and for a single
+        day on a flexible schedule) and written on ``request_date_to``/``request_hour_to``.
+>>>>>>> c01d157e485df675a5a17714fea59feab137b8f1
 
         :raise ValidationError: if the hours do not fit in the working time of the request days
         """
@@ -1310,10 +1320,17 @@ class HrLeave(models.Model):
             days_start = leave._to_utc(leave.request_date_from, 0, leave.employee_id).replace(tzinfo=UTC)
             days_end = leave._to_utc(leave.request_date_to + timedelta(days=1), 0, leave.employee_id).replace(tzinfo=UTC)
             worked_hours = calendar.get_work_hours_count(days_start, days_end, compute_leaves=compute_leaves)
+<<<<<<< 88859fe8358bb5068da85f79566ae31a7aaa680e
             # a flexible schedule plans no hours of its own on a day: a single day request lasts
             # the hours asked, as _get_durations counts it, not its average day
             if leave._plans_hours_on_the_clock(worked_hours) or (
                     calendar._is_flexible() and leave.request_date_from == leave.request_date_to):
+||||||| 043b323fd5b48639a0a6ee18bd1e33060b466f9f
+            if leave._plans_hours_on_the_clock(worked_hours):
+=======
+            flexible_day = calendar._is_flexible() and leave.request_date_from == leave.request_date_to
+            if flexible_day or leave._plans_hours_on_the_clock(worked_hours):
+>>>>>>> c01d157e485df675a5a17714fea59feab137b8f1
                 request_date_hour_to = leave.date_from + relativedelta(hours=leave.number_of_hours)
             else:
                 request_date_hour_to = calendar.plan_hours(

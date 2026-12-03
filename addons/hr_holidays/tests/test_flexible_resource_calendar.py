@@ -488,6 +488,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         self.assertEqual(intervals[0][:2],
             (datetime(2026, 8, 15, 17, 0, tzinfo=UTC), datetime(2026, 8, 15, 23, 59, 59, 999999, tzinfo=UTC))
         )
+<<<<<<< 88859fe8358bb5068da85f79566ae31a7aaa680e
 
     def test_day_off_in_hours_longer_than_the_average_day(self):
         """On a flexible schedule, a single day of time off in hours lasts the hours asked, even
@@ -532,3 +533,26 @@ class TestFlexibleResourceCalendar(TransactionCase):
 
         self.assertEqual((leave.request_hour_from, leave.request_hour_to), (8, 16))
         self.assertEqual(leave.number_of_hours, 8)
+||||||| 043b323fd5b48639a0a6ee18bd1e33060b466f9f
+=======
+
+    def test_single_day_in_hours_above_the_average_day(self):
+        """A single day of time off in hours on a flexible schedule can last more than its
+        average day (8 hours)."""
+        leave_type = self.env['hr.work.entry.type'].create({
+            'name': 'Hours',
+            'code': 'FLEXHOURS',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+        # in the form the request is still to approve, so the duration moves its end
+        form = Form(self.env['hr.leave'].with_context(
+            default_request_date_from=date(2025, 2, 4), default_request_date_to=date(2025, 2, 4)))
+        form.employee_id = self.flex_employee
+        form.work_entry_type_id = leave_type
+        form.number_of_hours = 10
+        leave = form.save()
+        self.assertEqual(leave.number_of_hours, 10)
+        self.assertEqual((leave.date_from, leave.date_to), (datetime(2025, 2, 4, 8), datetime(2025, 2, 4, 18)))
+>>>>>>> c01d157e485df675a5a17714fea59feab137b8f1
