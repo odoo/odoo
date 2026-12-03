@@ -315,6 +315,60 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
             subject=f"{self.env.company.name} - New invoice in {peppol_purchase_journal.display_name} journal",
         )
 
+    def test_receive_peppol_message_request_retry(self):
+        """ A message whose import failed is tracked as 'error' and can be retried on its own. """
+        with (
+            patch.object(self.env.registry['account_edi_proxy_client.user'], '_peppol_import_invoice', return_value=False),
+            mock_documents_retrieval([{'uuid': self.MESSAGE_UUID, 'direction': 'incoming'}]),
+            mock_ack(),
+        ):
+            self.env['account_edi_proxy_client.user']._cron_peppol_get_new_documents()
+
+        request = self.env['peppol.message.request'].search([('peppol_message_uuid', '=', self.MESSAGE_UUID)])
+        self.assertRecordValues(request, [{'status': 'error', 'error_reason': 'Import failed', 'xml_filename': 'incoming_invoice.xml.xml'}])
+        self.assertTrue(request.xml_file.content.startswith(b'<?xml'), "the decrypted document should be kept")
+        self.assertFalse(self.env['account.move'].search([('peppol_message_uuid', '=', self.MESSAGE_UUID)]))
+
+        EdiUser = self.env.registry['account_edi_proxy_client.user']
+        call_peppol_proxy = EdiUser._call_peppol_proxy
+        sent_domains = []
+
+        def mock_call_peppol_proxy(edi_user, endpoint, params=None):
+            if endpoint.endswith('get_all_documents'):
+                sent_domains.append(dict(params['domain']))
+            return call_peppol_proxy(edi_user, endpoint, params=params)
+
+        with (
+            patch.object(EdiUser, '_call_peppol_proxy', mock_call_peppol_proxy),
+            mock_documents_retrieval([{'uuid': self.MESSAGE_UUID, 'direction': 'incoming'}]),
+            mock_ack(),
+        ):
+            request.action_retry()
+
+        self.assertEqual([domain.get('message_uuids') for domain in sent_domains], [[self.MESSAGE_UUID]])
+        self.assertRecordValues(request, [{'status': 'done', 'error_reason': False}])
+        move = self.env['account.move'].search([('peppol_message_uuid', '=', self.MESSAGE_UUID)])
+        self.assertRecordValues(move, [{'peppol_move_state': 'done', 'move_type': 'in_invoice'}])
+
+    def test_receive_peppol_message_request_not_returned(self):
+        """ A message listed by `get_all_documents` but not returned by `get_document` is tracked as 'error'. """
+        EdiUser = self.env.registry['account_edi_proxy_client.user']
+        call_peppol_proxy = EdiUser._call_peppol_proxy
+
+        def mock_call_peppol_proxy(edi_user, endpoint, params=None):
+            if endpoint.endswith('get_document'):
+                return {}
+            return call_peppol_proxy(edi_user, endpoint, params=params)
+
+        with (
+            patch.object(EdiUser, '_call_peppol_proxy', mock_call_peppol_proxy),
+            mock_documents_retrieval([{'uuid': self.MESSAGE_UUID, 'direction': 'incoming'}]),
+        ):
+            self.env['account_edi_proxy_client.user']._cron_peppol_get_new_documents()
+
+        request = self.env['peppol.message.request'].search([('peppol_message_uuid', '=', self.MESSAGE_UUID)])
+        self.assertRecordValues(request, [{'status': 'error', 'error_reason': 'Not returned by the proxy'}])
+
     def test_receive_peppol_document_parsing_failure_creates_empty_move(self):
         # return False to simulate an error during the parsing
         with patch(

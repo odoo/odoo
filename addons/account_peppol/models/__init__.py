@@ -6,6 +6,7 @@ from . import account_move
 from . import account_move_send
 from . import account_peppol_clarification
 from . import account_peppol_response
+from . import peppol_message_request
 from . import res_company
 from . import res_config_settings
 from . import res_partner
