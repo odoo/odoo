@@ -287,8 +287,7 @@ class AccountPaymentTermLine(models.Model):
     delay_type = fields.Selection([
             ('days_after', 'Days after invoice date'),
             ('days_after_end_of_month', 'Days after end of month'),
-            ('days_after_end_of_next_month', 'Days after end of next month'),  # will be removed in the future release
-            ('months_after_on_the', 'Months after invoice date on the'),  # will replace days_after_end_of_next_month
+            ('months_after_on_the', 'Months after invoice date on the'),
             ('days_end_of_month_on_the', 'Days end of month on the'),
         ],
         help="Form of a delay relative to the invoice date",
@@ -317,9 +316,6 @@ class AccountPaymentTermLine(models.Model):
         due_date = fields.Date.from_string(date_ref) or fields.Date.context_today(self)
         if self.delay_type == 'days_after_end_of_month':
             return date_utils.end_of(due_date, 'month') + relativedelta(days=self.nb_days)
-
-        if self.delay_type == 'days_after_end_of_next_month':
-            return date_utils.end_of(due_date + relativedelta(months=1), 'month') + relativedelta(days=self.nb_days)
 
         if self.delay_type == 'months_after_on_the':
             try:
