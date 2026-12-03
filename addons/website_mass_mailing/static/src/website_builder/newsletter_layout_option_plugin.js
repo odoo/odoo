@@ -28,6 +28,7 @@ export class SelectNewsletterTemplateAction extends BuilderAction {
     static dependencies = ["builderActions"];
     setup() {
         this.getAction = this.dependencies.builderActions.getAction;
+        this.savedTemplates = new WeakMap();
     }
     async prepare({ actionParam }) {
         await this.getAction("selectTemplate").prepare({ actionParam: actionParam });
@@ -40,11 +41,22 @@ export class SelectNewsletterTemplateAction extends BuilderAction {
         );
     }
     apply(action) {
-        this.getAction("selectTemplate").apply(action);
         const parentEl = action.editingElement.parentElement;
+        const savedEls = this.savedTemplates.get(parentEl)?.[action.params.attribute];
+        if (savedEls && !this.isApplied(action)) {
+            action.editingElement.replaceChildren(...savedEls);
+        } else {
+            this.getAction("selectTemplate").apply(action);
+        }
         parentEl.dataset.newsletterTemplate = action.params.attribute;
     }
     clean(action) {
+        const parentEl = action.editingElement.parentElement;
+        const template = parentEl.dataset.newsletterTemplate || "email";
+        if (!this.savedTemplates.has(parentEl)) {
+            this.savedTemplates.set(parentEl, {});
+        }
+        this.savedTemplates.get(parentEl)[template] = [...action.editingElement.childNodes];
         return this.getAction("selectTemplate").clean(action)
     }
 }
