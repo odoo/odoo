@@ -5,6 +5,7 @@ import {
 } from "@html_builder/../tests/helpers";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { BaseOptionComponent, useDomState } from "@html_builder/core/utils";
+import { isEditable } from "@html_builder/utils/utils";
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, Deferred, delay, queryOne } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
@@ -301,4 +302,12 @@ test("UI is unblocked when getting an error on a reloadable operation", async ()
     await waitSidebarUpdated();
     expect(".o_blockUI").toHaveCount(0);
     expect.verifyErrors(["Apply failed!"]);
+});
+
+describe("isEditable", () => {
+    test("an element with a translatable attribute is not editable", () => {
+        const el = document.createElement("div");
+        el.innerHTML = `<a class="o_editable_attribute" href="#"><img src="#"/></a>`;
+        expect(isEditable(el.querySelector("a"))).toBe(false);
+    });
 });
