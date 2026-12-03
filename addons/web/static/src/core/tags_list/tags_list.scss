@@ -2,6 +2,11 @@
     font-size: var(--Tag-font-size, #{$font-size-sm});
     max-width: var(--Tag-max-width, 100%);
 
+    .o_tag_badge_text {
+        min-width: 0;
+        overflow: clip visible;
+    }
+
     @for $size from 1 through length($o-colors) {
         &.o_tag_color_#{$size - 1} {
             &, &::after {
