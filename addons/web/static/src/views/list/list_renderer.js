@@ -199,6 +199,7 @@ export class ListRenderer extends Component {
         const key = this.createViewKey();
         this.keyOptionalFields = `optional_fields,${key}`;
         this.keyDebugOpenView = `debug_open_view,${key}`;
+        this.keyColumnWidths = `column_widths,${key}`;
         this.cellClassByColumn = {};
         this.groupByButtons = this.props.archInfo.groupBy.buttons;
         const onGlobalClick = this.onGlobalClick.bind(this);
@@ -355,13 +356,18 @@ export class ListRenderer extends Component {
             }
         });
 
-        this.columnWidths = useMagicColumnWidths(this.tableRef, this.useMagicColumnWidths, () => ({
-            columns: this.columns,
-            isEmpty: !this.props.list.records.length || this.props.list.model.useSampleModel,
-            hasSelectors: this.hasSelectors,
-            hasOpenFormViewColumn: this.hasOpenFormViewColumn,
-            hasActionsColumn: this.hasActionsColumn,
-        }));
+        this.columnWidths = useMagicColumnWidths(
+            this.tableRef,
+            this.useMagicColumnWidths,
+            () => ({
+                columns: this.columns,
+                isEmpty: !this.props.list.records.length || this.props.list.model.useSampleModel,
+                hasSelectors: this.hasSelectors,
+                hasOpenFormViewColumn: this.hasOpenFormViewColumn,
+                hasActionsColumn: this.hasActionsColumn,
+            }),
+            this.keyColumnWidths
+        );
 
         useListener(window, "keydown", (ev) => {
             this.state.altKeyMode = ev.altKey;

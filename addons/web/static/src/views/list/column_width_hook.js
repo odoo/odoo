@@ -54,6 +54,15 @@ import { onMounted, onPatched, onWillUnmount, useListener, useScope, xml } from 
 // change (e.g. optional column toggled), if the window is resized, if we remove a filter or open
 // a group s.t. the list contains records for the first time, we forget the computed widths and
 // start over.
+//
+// Stored widths
+// -------------
+//
+// When a column is manually resized, its width is stored in the local storage (one entry per
+// view, like the optional columns). Stored widths are then handled like widths hardcoded in the
+// arch: the column keeps that width, and the other columns use the remaining space. They thus
+// survive a reload, a window resize or a change of columns. Double-clicking on a resize handle
+// forgets them.
 
 // Hardcoded widths
 const DEFAULT_MIN_WIDTH = 80;
@@ -202,9 +211,10 @@ function computeOptimalDateWidths() {
  * @params {Object} state
  * @params {Number} allowedWidth
  * @params {Number[]} startingWidths
+ * @params {Object} storedWidths widths of manually resized columns, by column name
  * @returns {Number[]}
  */
-function computeWidths(table, state, allowedWidth, startingWidths) {
+function computeWidths(table, state, allowedWidth, startingWidths, storedWidths) {
     let _columnWidths;
     const headers = [...table.querySelectorAll("thead th")];
     const columns = state.columns;
@@ -241,7 +251,7 @@ function computeWidths(table, state, allowedWidth, startingWidths) {
     if (state.hasActionsColumn) {
         _columnWidths[_columnWidths.length - 1] = DELETE_BUTTON_WIDTH;
     }
-    const columnWidthSpecs = getWidthSpecs(columns);
+    const columnWidthSpecs = getWidthSpecs(columns, storedWidths);
     const columnOffset = state.hasSelectors ? 1 : 0;
     for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
         const thIndex = columnIndex + columnOffset;
@@ -337,12 +347,17 @@ function computeWidths(table, state, allowedWidth, startingWidths) {
  * Returns for each column its minimal and (if any) maximal widths.
  *
  * @param {Object[]} columns
+ * @param {Object} [storedWidths={}] widths of manually resized columns, by column name
  * @returns {Object[]} each entry in this array has a minWidth and optionally a maxWidth key
  */
-function getWidthSpecs(columns) {
+function getWidthSpecs(columns, storedWidths = {}) {
     return columns.map((column) => {
         let minWidth;
         let maxWidth;
+        if (column.name && storedWidths[column.name]) {
+            const width = storedWidths[column.name];
+            return { minWidth: width, maxWidth: width, canShrink: false };
+        }
         if (column.attrs && column.attrs.width) {
             const { min, max } = parseWidthAttribute(column.attrs.width);
             minWidth = min;
@@ -392,13 +407,49 @@ function getHorizontalPadding(el) {
     return parseFloat(paddingLeft) + parseFloat(paddingRight);
 }
 
-export function useMagicColumnWidths(tableRef, canUseMagicColumnWidths, getState) {
+/**
+ * @param {Function} tableRef
+ * @param {boolean} canUseMagicColumnWidths
+ * @param {Function} getState
+ * @param {string} [storageKey] local storage key used to store the widths of manually resized
+ *  columns. If not given, those widths aren't stored.
+ */
+export function useMagicColumnWidths(tableRef, canUseMagicColumnWidths, getState, storageKey) {
     let columnWidths = null;
     let allowedWidth = 0;
     let hasAlwaysBeenEmpty = true;
     let parentWidthFixed = false;
     let hash;
     let _resizing = false;
+
+    /**
+     * @returns {Object} the stored widths of manually resized columns, by column name
+     */
+    function getStoredWidths() {
+        if (!storageKey) {
+            return {};
+        }
+        try {
+            return JSON.parse(browser.localStorage.getItem(storageKey)) || {};
+        } catch {
+            return {};
+        }
+    }
+
+    /**
+     * Stores the width of a manually resized column.
+     *
+     * @param {Object} column
+     * @param {number} width
+     */
+    function storeWidth(column, width) {
+        if (!storageKey || !column?.name) {
+            return;
+        }
+        const storedWidths = getStoredWidths();
+        storedWidths[column.name] = width;
+        browser.localStorage.setItem(storageKey, JSON.stringify(storedWidths));
+    }
 
     /**
      * Apply the column widths in the DOM. If necessary, compute them first (e.g. if they haven't
@@ -443,7 +494,13 @@ export function useMagicColumnWidths(tableRef, canUseMagicColumnWidths, getState
         // the available width. When it does, we want to keep the current widths, but tweak them a
         // little bit s.t. the table fits in the new available space.
         if (!columnWidths || allowedWidthDiff > 0) {
-            columnWidths = computeWidths(table, state, allowedWidth, columnWidths);
+            columnWidths = computeWidths(
+                table,
+                state,
+                allowedWidth,
+                columnWidths,
+                getStoredWidths()
+            );
         }
 
         // Set the computed widths in the DOM.
@@ -500,12 +557,14 @@ export function useMagicColumnWidths(tableRef, canUseMagicColumnWidths, getState
         for (const el of resizingColumnElements) {
             el.classList.add("o_column_resizing");
         }
+        let hasMoved = false;
         // Mousemove event : resize header
         const resizeHeader = (ev) => {
             ev.preventDefault();
             ev.stopPropagation();
             let delta = ev.clientX - initialX;
             delta = localization.direction === "rtl" ? -delta : delta;
+            hasMoved = hasMoved || delta !== 0;
             const newWidth = Math.max(10, initialWidth + delta);
             const tableDelta = newWidth - initialWidth;
             th.style.width = `${Math.floor(newWidth)}px`;
@@ -534,6 +593,17 @@ export function useMagicColumnWidths(tableRef, canUseMagicColumnWidths, getState
                 el.classList.remove("o_column_resizing");
             }
 
+            // Store the width of the resized column, to restore it later (a click on the
+            // handle without moving the pointer doesn't resize the column)
+            if (hasMoved) {
+                // th.style.width is the width set by the user, paddings included. The width
+                // without paddings is rounded up, so that the same style width is set when the
+                // stored width is applied (see forceColumnWidths).
+                const width = Math.ceil(parseFloat(th.style.width) - getHorizontalPadding(th));
+                const columnOffset = getState().hasSelectors ? 1 : 0;
+                storeWidth(getState().columns[thPosition - columnOffset], width);
+            }
+
             window.removeEventListener("pointermove", resizeHeader);
             for (const eventType of resizeStoppingEvents) {
                 window.removeEventListener(eventType, stopResize);
@@ -555,9 +625,12 @@ export function useMagicColumnWidths(tableRef, canUseMagicColumnWidths, getState
     }
 
     /**
-     * Forces a recomputation of column widths
+     * Forgets the stored widths and forces a recomputation of column widths
      */
     function resetWidths() {
+        if (storageKey) {
+            browser.localStorage.removeItem(storageKey);
+        }
         unsetWidths();
         forceColumnWidths();
     }
@@ -566,7 +639,7 @@ export function useMagicColumnWidths(tableRef, canUseMagicColumnWidths, getState
     if (canUseMagicColumnWidths) {
         onMounted(forceColumnWidths);
         onPatched(forceColumnWidths);
-        // Forget computed widths (and potential manual column resize) on window resize
+        // Forget computed widths on window resize (stored widths of resized columns are kept)
         useListener(window, "resize", unsetWidths);
         // Listen to width changes on the parent node of the table, to recompute ideal widths
         // Note: we compute the widths once, directly, and once after parent width stabilization.

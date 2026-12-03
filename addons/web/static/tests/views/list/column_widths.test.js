@@ -1459,7 +1459,7 @@ test(`resize column and toggle one checkbox`, async () => {
     });
 });
 
-test(`resize column, then resize window`, async () => {
+test(`resize column, then resize window: resized widths are kept`, async () => {
     await mountView({
         resModel: "foo",
         type: "list",
@@ -1477,21 +1477,22 @@ test(`resize column, then resize window`, async () => {
     await contains(`th:eq(1) .o_resize`, { visible: false }).dragAndDrop(`th:eq(2)`);
     expect(getColumnWidths()).toEqual([40, 520, 679]);
 
-    // Resize the window
+    // Resize the window: the resized column keeps its width, foo uses the remaining space
     resize({ width: 1200 });
     await runAllTimers();
     await animationFrame();
-    expect(getColumnWidths()).toEqual([40, 80, 1080]); // all available space should be used again
+    expect(getColumnWidths()).toEqual([40, 520, 640]);
 
     // Reduce size of column foo
     await contains(`th:eq(2) .o_resize`, { visible: false }).dragAndDrop(`th:eq(2)`);
-    expect(getColumnWidths()).toEqual([40, 80, 591]);
+    expect(getColumnWidths()).toEqual([40, 521, 370]);
 
-    // Resize the window
+    // Resize the window: all columns have a stored width, they are all expanded to fill the
+    // available space
     resize({ width: 1000 });
     await runAllTimers();
     await animationFrame();
-    expect(getColumnWidths()).toEqual([40, 80, 880]); // all available space should be used again
+    expect(getColumnWidths()).toEqual([40, 555, 405]);
 });
 
 test(`resize column and toggle check all`, async () => {
@@ -1731,4 +1732,110 @@ test(`resize: column_group column can be resized`, async () => {
     const widthsAfterResize = getColumnWidths();
     expect(widthsAfterResize[0]).toBe(originalWidths[0]);
     expect(widthsAfterResize[1]).toBeGreaterThan(originalWidths[1]);
+});
+
+// stored widths of manually resized columns
+const COLUMN_WIDTHS_KEY = "column_widths,foo,list,42,foo,int_field";
+const STORED_WIDTHS_ARCH = `
+    <list>
+        <field name="int_field"/>
+        <field name="foo"/>
+    </list>
+`;
+
+function getHorizontalPadding(selector) {
+    const { paddingLeft, paddingRight } = getComputedStyle(queryOne(selector));
+    return parseFloat(paddingLeft) + parseFloat(paddingRight);
+}
+
+test(`resize: the width of the resized column is stored`, async () => {
+    await mountView({ resModel: "foo", type: "list", viewId: 42, arch: STORED_WIDTHS_ARCH });
+    expect(getColumnWidths()).toEqual([40, 80, 680]);
+    expect(localStorage.getItem(COLUMN_WIDTHS_KEY)).toBe(null);
+
+    await contains(`th:eq(1) .o_resize`, { visible: false }).dragAndDrop(`th:eq(2)`);
+    const storedWidths = JSON.parse(localStorage.getItem(COLUMN_WIDTHS_KEY));
+    expect(Object.keys(storedWidths)).toEqual(["int_field"]);
+    // the stored width gives back the width set by the user
+    const th = queryOne("th[data-name=int_field]");
+    const padding = getHorizontalPadding("th[data-name=int_field]");
+    expect(Math.floor(storedWidths.int_field + padding)).toBe(parseFloat(th.style.width));
+});
+
+test(`stored widths are applied when the view is loaded`, async () => {
+    localStorage.setItem(COLUMN_WIDTHS_KEY, JSON.stringify({ int_field: 300 }));
+    await mountView({ resModel: "foo", type: "list", viewId: 42, arch: STORED_WIDTHS_ARCH });
+
+    const padding = getHorizontalPadding("th[data-name=int_field]");
+    const widths = getColumnWidths();
+    expect(widths[1]).toBe(Math.floor(300 + padding));
+    // the other columns use the remaining space
+    expect(widths[0] + widths[1] + widths[2]).toBeCloseTo(800, { margin: 1 });
+});
+
+test(`stored widths are kept on window resize`, async () => {
+    localStorage.setItem(COLUMN_WIDTHS_KEY, JSON.stringify({ int_field: 300 }));
+    await mountView({ resModel: "foo", type: "list", viewId: 42, arch: STORED_WIDTHS_ARCH });
+    const padding = getHorizontalPadding("th[data-name=int_field]");
+    expect(getColumnWidths()[1]).toBe(Math.floor(300 + padding));
+
+    resize({ width: 1200 });
+    await runAllTimers();
+    await animationFrame();
+    const widths = getColumnWidths();
+    expect(widths[1]).toBe(Math.floor(300 + padding));
+    expect(widths[0] + widths[1] + widths[2]).toBeCloseTo(1200, { margin: 1 });
+});
+
+test(`dblclick on resize handle forgets the stored widths`, async () => {
+    localStorage.setItem(COLUMN_WIDTHS_KEY, JSON.stringify({ int_field: 300 }));
+    await mountView({ resModel: "foo", type: "list", viewId: 42, arch: STORED_WIDTHS_ARCH });
+    expect(getColumnWidths()).not.toEqual([40, 80, 680]);
+
+    await contains(".o_list_table th .o_resize", { visible: false }).dblclick();
+    expect(localStorage.getItem(COLUMN_WIDTHS_KEY)).toBe(null);
+    expect(getColumnWidths()).toEqual([40, 80, 680]);
+});
+
+test(`stored widths of another view are not applied`, async () => {
+    localStorage.setItem(
+        "column_widths,foo,list,43,foo,int_field",
+        JSON.stringify({ int_field: 300 })
+    );
+    await mountView({ resModel: "foo", type: "list", viewId: 42, arch: STORED_WIDTHS_ARCH });
+    expect(getColumnWidths()).toEqual([40, 80, 680]);
+});
+
+test(`resize: a click on the resize handle without moving stores nothing`, async () => {
+    await mountView({ resModel: "foo", type: "list", viewId: 42, arch: STORED_WIDTHS_ARCH });
+    await contains(`th:eq(1) .o_resize`, { visible: false }).click();
+    expect(localStorage.getItem(COLUMN_WIDTHS_KEY)).toBe(null);
+    expect(getColumnWidths()).toEqual([40, 80, 680]);
+});
+
+test(`stored widths are kept when an optional column is toggled`, async () => {
+    localStorage.setItem(
+        "column_widths,foo,list,42,foo,int_field,qux",
+        JSON.stringify({ int_field: 300 })
+    );
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        viewId: 42,
+        arch: `
+            <list>
+                <field name="int_field"/>
+                <field name="foo"/>
+                <field name="qux" optional="hide"/>
+            </list>
+        `,
+    });
+    const padding = getHorizontalPadding("th[data-name=int_field]");
+    const width = queryOne("th[data-name=int_field]").offsetWidth;
+    expect(width).toBeCloseTo(300 + padding, { margin: 1 });
+
+    await contains(`table .o_optional_columns button`).click();
+    await contains(`.o-dropdown--menu span.dropdown-item input`).click();
+    expect(`th[data-name=qux]`).toHaveCount(1);
+    expect(queryOne("th[data-name=int_field]").offsetWidth).toBe(width);
 });
