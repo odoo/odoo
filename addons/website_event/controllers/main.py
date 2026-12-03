@@ -12,7 +12,7 @@ from odoo.http import request
 from odoo.tools.misc import get_lang
 from odoo.tools import lazy
 from odoo.tools.translate import LazyTranslate
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import MissingError, UserError, ValidationError
 
 _lt = LazyTranslate(__name__)
 
@@ -217,9 +217,8 @@ class WebsiteEventController(http.Controller):
             values['seo_object'] = self.env['ir.ui.view'].with_context(website_id=self.env.website.id)._get_template_view(page).sudo()
             values['main_object'] = event
             values['structured_data'] = event._render_jsonld(is_detail_page=True)
-        except ValueError:
-            # page not found
-            page = 'website.page_404'
+        except MissingError:
+            raise NotFound()
 
         return request.render(page, values)
 
