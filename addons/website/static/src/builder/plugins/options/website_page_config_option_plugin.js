@@ -3,6 +3,15 @@ import { registry } from "@web/core/registry";
 import { rgbaToHex } from "@web/core/utils/colors";
 import { BuilderAction } from "@html_builder/core/builder_action";
 
+/**
+ * @typedef { Object } WebsitePageConfigOptionHistoryChanges
+ * @property {{
+ *     target: "header" | "breadcrumb",
+ *     before: "regular" | "overTheContent" | "hidden",
+ *     after: "regular" | "overTheContent" | "hidden",
+ * }} page_visibility
+ */
+
 export class WebsitePageConfigOptionPlugin extends Plugin {
     static id = "websitePageConfigOptionPlugin";
     static dependencies = ["history", "visibility", "builderActions"];
@@ -16,6 +25,12 @@ export class WebsitePageConfigOptionPlugin extends Plugin {
     ]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
+        history_changes_properties: {
+            page_visibility: {
+                apply: ({ target, after }) => this.applyHistoryVisibility(target, after),
+                revert: ({ target, before }) => this.applyHistoryVisibility(target, before),
+            },
+        },
         builder_actions: {
             SetWebsiteHeaderVisibilityAction,
             SetWebsiteFooterVisibleAction,
@@ -40,6 +55,19 @@ export class WebsitePageConfigOptionPlugin extends Plugin {
             return this.document.querySelector("#wrapwrap div.o_page_breadcrumb");
         }
         return null;
+    }
+
+    /**
+     * Replay a stored header or breadcrumb visibility setting.
+     *
+     * @param {"header" | "breadcrumb"} target
+     * @param {"regular" | "overTheContent" | "hidden"} value
+     * @returns {void}
+     */
+    applyHistoryVisibility(target, value) {
+        const action =
+            target === "header" ? "setWebsiteHeaderVisibility" : "setWebsiteBreadcrumbVisibility";
+        this.dependencies.builderActions.getAction(action).getVisibilityHandlers(target)[value]();
     }
 
     /**
@@ -176,8 +204,6 @@ export class BaseWebsitePageConfigAction extends BuilderAction {
         this.websitePageConfig = this.dependencies.websitePageConfigOptionPlugin;
         this.visibility = this.dependencies.visibility;
         this.history = this.dependencies.history;
-        this.headerVisibilityHandlers = this.getVisibilityHandlers("header");
-        this.breadcrumbVisibilityHandlers = this.getVisibilityHandlers("breadcrumb");
     }
 
     getVisibilityHandlers(type) {
@@ -261,9 +287,10 @@ export class SetWebsiteHeaderVisibilityAction extends BaseWebsitePageConfigActio
     static id = "setWebsiteHeaderVisibility";
     apply({ editingElement, value: headerPositionValue, isPreviewing }) {
         const lastValue = this.websitePageConfig.getVisibilityItem("header");
-        this.history.stageCustomOperation({
-            apply: () => this.headerVisibilityHandlers[headerPositionValue](),
-            revert: () => this.headerVisibilityHandlers[lastValue](),
+        this.history.apply("page_visibility", {
+            target: "header",
+            before: lastValue,
+            after: headerPositionValue,
         });
 
         this.websitePageConfig.setDirty(isPreviewing);
@@ -279,9 +306,10 @@ export class SetWebsiteBreadcrumbVisibilityAction extends BaseWebsitePageConfigA
     }
     apply({ value, isPreviewing }) {
         const lastValue = this.websitePageConfig.getVisibilityItem("breadcrumb");
-        this.history.stageCustomOperation({
-            apply: () => this.breadcrumbVisibilityHandlers[value](),
-            revert: () => this.breadcrumbVisibilityHandlers[lastValue](),
+        this.history.apply("page_visibility", {
+            target: "breadcrumb",
+            before: lastValue,
+            after: value,
         });
         this.websitePageConfig.setDirty(isPreviewing);
     }

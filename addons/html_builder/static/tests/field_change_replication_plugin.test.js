@@ -252,7 +252,7 @@ describe("replicate changes", () => {
                             el.dataset.counter = parseInt(el.dataset.counter || 0) + 1;
                         }
                         // `ignore` stages pending mutations, sending these automatic
-                        // ones to `on_pending_mutations_staged_handlers`.
+                        // ones to `on_mutations_staged_handlers`.
                         this.dependencies.domObserver.ignore(() => {});
                         return root;
                     },
