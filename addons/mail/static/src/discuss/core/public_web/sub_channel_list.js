@@ -2,17 +2,9 @@ import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { SearchInput } from "@mail/core/common/search_input";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { SubChannelPreview } from "@mail/discuss/core/public_web/sub_channel_preview";
-import { useVisible } from "@mail/utils/common/hooks";
+import { propStatic, usePropsPlus, useVisible } from "@mail/utils/common/hooks";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
-import {
-    Component,
-    providePlugins,
-    signal,
-    types,
-    useOnChange,
-    usePlugin,
-    useProps,
-} from "@odoo/owl";
+import { Component, providePlugins, signal, types, useOnChange, usePlugin } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { fuzzyLookup } from "@web/core/utils/search";
 
@@ -27,25 +19,25 @@ export class SubChannelList extends Component {
         this.offlineService = useService("offline");
         // bound once so `onClickSubChannel` is a stable (static prop) handler
         this.onClickSubChannel = this.onClickSubChannel.bind(this);
-        this.props = useProps({
-            channel: types.instanceOf(this.store["discuss.channel"]),
+        this.props = usePropsPlus({
+            channel: propStatic(types.signal(types.instanceOf(this.store["discuss.channel"]))),
             close: types.function([types.instanceOf(MouseEvent)]).optional(),
         });
         providePlugins([SearchStatePlugin], {
-            initialResults: () => this.props.channel.sortedSubChannels,
-            fetch: (term) => this.props.channel.loadMoreSubChannels({ searchTerm: term }),
+            initialResults: () => this.props.channel().sortedSubChannels,
+            fetch: (term) => this.props.channel().loadMoreSubChannels({ searchTerm: term }),
             filter: (term) =>
-                fuzzyLookup(term, this.props.channel.sortedSubChannels, ({ name }) => name),
+                fuzzyLookup(term, this.props.channel().sortedSubChannels, ({ name }) => name),
         });
         this.search = usePlugin(SearchStatePlugin);
         useOnChange(
-            () => [this.props.channel],
+            () => [this.props.channel()],
             () => this.search.reset(),
             { initialRun: false }
         );
         this.loadMoreState = useVisible(this.loadMoreRef, (isVisible) => {
             if (isVisible) {
-                this.props.channel.loadMoreSubChannels({
+                this.props.channel().loadMoreSubChannels({
                     searchTerm: this.search.searchTerm() || undefined,
                 });
             }
@@ -62,7 +54,7 @@ export class SubChannelList extends Component {
     get subChannels() {
         return this.search.searchTerm()
             ? this.search.results()
-            : this.props.channel.sortedSubChannels;
+            : this.props.channel().sortedSubChannels;
     }
 
     /**
@@ -74,7 +66,7 @@ export class SubChannelList extends Component {
     }
 
     async onClickCreate() {
-        await this.props.channel.createSubChannel({ name: this.search.searchTerm() });
+        await this.props.channel().createSubChannel({ name: this.search.searchTerm() });
         this.search.run({ skipFetch: true });
         this.props.close?.();
     }

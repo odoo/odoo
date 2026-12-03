@@ -12,17 +12,17 @@ import { SearchMessageResult } from "@mail/core/common/search_message_result";
 import { Activity } from "@mail/core/web/activity";
 import { FollowerList } from "@mail/core/web/follower_list";
 import { groupAttachments } from "@mail/utils/common/attachments";
-import { mergeProps } from "@mail/utils/common/hooks";
+import { mergeProps, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { assignGetter, isDragSourceExternalFile } from "@mail/utils/common/misc";
 
 import {
     providePlugins,
+    signal,
     t,
     untrack,
     useEffect,
     useOnChange,
     usePlugin,
-    useProps,
     useScope,
 } from "@odoo/owl";
 
@@ -71,7 +71,7 @@ const chatterPatch = {
         this.reloadParentView = this.reloadParentView.bind(this);
         mergeProps(
             this.props,
-            useProps({
+            usePropsPlus({
                 has_activities: t.boolean().optional(true),
                 hasAttachmentPreview: t.boolean().optional(false),
                 hasParentReloadOnActivityChanged: t.boolean().optional(false),
@@ -80,17 +80,28 @@ const chatterPatch = {
                 hasParentReloadOnMessagePosted: t.boolean().optional(false),
                 isAttachmentBoxVisibleInitially: t.boolean().optional(false),
                 isChatterAside: t.boolean().optional(false),
-                record: t.instanceOf(Record).optional(),
+                record: propStatic(
+                    t.signal(t.instanceOf(Record)).optional(() => signal(undefined))
+                ),
                 saveRecord: t.function([]).optional(),
             })
         );
         // When there's no highlight in the URL (e.g. the record was opened in a new
         // window from the messaging menu), fall back to the one carried by the action
         // context.
-        this.highlightMessage ??= this.props.record?.context?.highlight_message_id;
+        this.highlightMessage ??= this.props.record()?.context?.highlight_message_id;
         this.keepLastSuggestedRecipientsUpdate = new KeepLast();
         useEffect(() => {
-            const record = this.props.record;
+            const record = this.props.record();
+            const thread = this.thread();
+            // The record signal changes as soon as the parent renders, the thread only once the
+            // chatter receives the new `threadId`: wait for the thread of the record.
+            if (
+                record &&
+                (thread?.model !== record.resModel || thread.id !== (record.resId || false))
+            ) {
+                return;
+            }
             // Track the record identity + all of its field changes.
             if (record?.data) {
                 Object.keys(record.data).forEach((field) => record.data[field]);
@@ -365,7 +376,7 @@ const chatterPatch = {
             return;
         }
         await thread.fetchThreadData(requestList.filter((r) => r !== "messages"));
-        this.updateRecipients(this.props.record);
+        this.updateRecipients(this.props.record());
     },
 
     onActivityChanged(thread) {
@@ -506,8 +517,8 @@ const chatterPatch = {
         if (this.props.saveRecord && !(await this.props.saveRecord())) {
             return;
         }
-        if (this.props.record) {
-            await this.props.record.load();
+        if (this.props.record()) {
+            await this.props.record().load();
         }
     },
 
@@ -547,7 +558,7 @@ const chatterPatch = {
                 this.state.composerType = false;
             } else {
                 if (mode === "message") {
-                    await this.updateRecipients(this.props.record, mode);
+                    await this.updateRecipients(this.props.record(), mode);
                 }
                 this.state.composerType = mode;
             }

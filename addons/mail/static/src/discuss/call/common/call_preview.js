@@ -13,6 +13,7 @@ import { DeviceSelect } from "@mail/discuss/call/common/device_select";
 import { closeStream, hasRtcSupport } from "@mail/utils/common/misc";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import {
     Component,
     computed,
@@ -23,7 +24,6 @@ import {
     types,
     useOnChange,
     usePlugin,
-    useProps,
     useScope,
 } from "@odoo/owl";
 
@@ -53,10 +53,10 @@ export class CallPreview extends Component {
 
     setup() {
         this.ancestors = useAncestors();
-        this.props = useProps({
-            activateCamera: types.number().optional(),
-            activateMicrophone: types.number().optional(),
-            hasSettingsAtBottom: types.boolean().optional(),
+        this.props = usePropsPlus({
+            activateCamera: propStatic(types.signal(types.number()).optional(() => signal(0))),
+            activateMicrophone: propStatic(types.signal(types.number()).optional(() => signal(0))),
+            hasSettingsAtBottom: propStatic(types.boolean().optional()),
             onSettingsChanged: types
                 .function([
                     types.object({
@@ -126,7 +126,7 @@ export class CallPreview extends Component {
                 closeStream(this.state.audioStream);
             });
             useOnChange(
-                () => [this.props.activateCamera],
+                () => [this.props.activateCamera()],
                 (activateCamera) => {
                     if (activateCamera > 0 && !this.state.isCameraActive) {
                         this.enableCamera();
@@ -134,7 +134,7 @@ export class CallPreview extends Component {
                 }
             );
             useOnChange(
-                () => [this.props.activateMicrophone],
+                () => [this.props.activateMicrophone()],
                 (activateMicrophone) => {
                     if (activateMicrophone > 0 && !this.state.audioStream) {
                         this.enableMicrophone();

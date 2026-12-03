@@ -1,4 +1,4 @@
-import { Component, computed, onWillDestroy, onWillStart, signal, t, useProps } from "@odoo/owl";
+import { Component, computed, onWillDestroy, onWillStart, signal, t } from "@odoo/owl";
 
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -6,6 +6,7 @@ import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { isBrowserChrome } from "@web/core/browser/feature_detection";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 export class DeviceSelect extends Component {
     static components = { Dropdown, DropdownItem };
@@ -16,10 +17,10 @@ export class DeviceSelect extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.props = useProps({
+        this.props = usePropsPlus({
             icon: t.string().optional(),
             iconClass: t.string().optional(),
-            kind: t.selection(["audioinput", "videoinput", "audiooutput"]),
+            kind: propStatic(t.selection(["audioinput", "videoinput", "audiooutput"])),
             label: t.string().optional(),
             menuClass: t.string().optional(),
             permissionDialogConfiguration: t

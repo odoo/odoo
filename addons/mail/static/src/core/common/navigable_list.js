@@ -1,9 +1,9 @@
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
-import { onExternalClick } from "@mail/utils/common/hooks";
+import { onExternalClick, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { markEventHandled, isEventHandled } from "@web/core/utils/misc";
 
-import { Component, proxy, signal, t, useListener, useOnChange, useProps } from "@odoo/owl";
+import { Component, proxy, signal, t, useListener, useOnChange } from "@odoo/owl";
 
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { useService } from "@web/core/utils/hooks";
@@ -58,13 +58,13 @@ export class NavigableList extends Component {
         super.setup();
         this.store = useService("mail.store");
         const option = optionType(this.store);
-        this.props = useProps({
+        this.props = usePropsPlus({
             class: t.string().optional(),
-            isLoading: t.boolean().optional(false),
+            isLoading: propStatic(t.signal(t.boolean()).optional(() => signal(false))),
             onClose: t.function([]).optional(),
             onSelect: t.function([t.instanceOf(Event), option]),
-            options: t.array(option),
-            optionTemplate: t.string().optional(),
+            options: propStatic(t.signal(t.array(option))),
+            optionTemplate: propStatic(t.signal(t.string()).optional(() => signal(undefined))),
         });
         useAncestors({ inNavigableList: true });
         this.state = proxy({
@@ -90,11 +90,11 @@ export class NavigableList extends Component {
             // Open on mount and when a new set of options arrives. In particular,
             // do not re-open on unrelated re-renders after the user closed the
             // list (Escape, click away): the options are then the same.
-            () => [optionsToString(this.props.options)],
+            () => [optionsToString(this.props.options())],
             () => this.open()
         );
         useOnChange(
-            () => [this.props.isLoading],
+            () => [this.props.isLoading()],
             (isLoading) => {
                 if (isLoading) {
                     const loadingTimeoutId = setTimeout(
@@ -111,11 +111,11 @@ export class NavigableList extends Component {
     }
 
     get show() {
-        return Boolean(this.state.open && (this.props.isLoading || this.props.options.length));
+        return Boolean(this.state.open && (this.props.isLoading() || this.props.options().length));
     }
 
     get sortedOptions() {
-        return this.props.options.sort((o1, o2) => (o1.group ?? 0) - (o2.group ?? 0));
+        return this.props.options().sort((o1, o2) => (o1.group ?? 0) - (o2.group ?? 0));
     }
 
     open() {
@@ -127,7 +127,7 @@ export class NavigableList extends Component {
     close() {
         this.state.open = false;
         this.state.activeIndex = null;
-        if (this.props.options.length) {
+        if (this.props.options().length) {
             this.props.onClose?.();
         }
     }
@@ -149,7 +149,7 @@ export class NavigableList extends Component {
     }
 
     navigate(direction) {
-        if (this.props.options.length === 0) {
+        if (this.props.options().length === 0) {
             return;
         }
         const activeOptionId = this.state.activeIndex !== null ? this.state.activeIndex : 0;
@@ -159,7 +159,7 @@ export class NavigableList extends Component {
                 targetId = 0;
                 break;
             case "last":
-                targetId = this.props.options.length - 1;
+                targetId = this.props.options().length - 1;
                 break;
             case "previous":
                 targetId = activeOptionId - 1;
@@ -170,7 +170,7 @@ export class NavigableList extends Component {
                 break;
             case "next":
                 targetId = activeOptionId + 1;
-                if (targetId > this.props.options.length - 1) {
+                if (targetId > this.props.options().length - 1) {
                     this.navigate("first");
                     return;
                 }
@@ -196,7 +196,7 @@ export class NavigableList extends Component {
                     return;
                 }
                 markEventHandled(ev, "NavigableList.select");
-                this.selectOption(ev, this.props.options[this.state.activeIndex]);
+                this.selectOption(ev, this.props.options()[this.state.activeIndex]);
                 break;
             case "escape":
                 markEventHandled(ev, "NavigableList.close");
@@ -215,7 +215,7 @@ export class NavigableList extends Component {
             default:
                 return;
         }
-        if (this.props.options.length !== 0) {
+        if (this.props.options().length !== 0) {
             ev.stopPropagation();
         }
         ev.preventDefault();

@@ -1,11 +1,13 @@
 import { DateSection } from "@mail/core/common/date_section";
 import { Message } from "@mail/core/common/message";
-import { NotificationMessage } from "./notification_message";
+import { NotificationMessage } from "@mail/core/common/notification_message";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import {
+    propStatic,
     useChildRefs,
     useMaybePlugin,
     useMessageSelection,
+    usePropsPlus,
     useVisible,
 } from "@mail/utils/common/hooks";
 import { useScrollManager } from "@mail/utils/common/scroll";
@@ -26,7 +28,6 @@ import {
     useListener,
     useOnChange,
     usePlugin,
-    useProps,
     useScope,
 } from "@odoo/owl";
 
@@ -73,16 +74,18 @@ export class Thread extends Component {
         this.startMessageAvatarRef = signal.ref(HTMLDivElement);
         this.messageRefs = useChildRefs();
         this.store = useService("mail.store");
-        this.props = useProps({
-            autofocus: t.or([t.number(), t.boolean()]).optional(),
-            jumpPresent: t.number().optional(0),
-            jumpToNewMessage: t.number().optional(),
+        this.props = usePropsPlus({
+            autofocus: propStatic(
+                t.signal(t.or([t.number(), t.boolean()])).optional(() => signal(undefined))
+            ),
+            jumpPresent: propStatic(t.signal(t.number()).optional(() => signal(0))),
+            jumpToNewMessage: propStatic(t.signal(t.number()).optional(() => signal(0))),
             order: t.selection(["asc", "desc"]).optional("asc"),
-            scrollRef: t.signal(t.instanceOf(HTMLElement)).optional(),
+            scrollRef: propStatic(t.signal(t.instanceOf(HTMLElement)).optional()),
             showDates: t.boolean().optional(true),
             showEmptyMessage: t.boolean().optional(true),
             showJumpPresent: t.boolean().optional(true),
-            thread: t.instanceOf(this.store["mail.thread"]),
+            thread: propStatic(t.instanceOf(this.store["mail.thread"])),
         });
         this.ui = usePlugin(UIPlugin);
         this.state = proxy({
@@ -100,7 +103,7 @@ export class Thread extends Component {
          */
         this.resetCount = signal(0);
         this.incrementResetCount = incrementFn(this.resetCount);
-        this.lastJumpPresent = this.props.jumpPresent;
+        this.lastJumpPresent = this.props.jumpPresent();
         this.messageHighlight = useMaybePlugin(MessageHighlightPlugin);
         this.present = signal.ref();
         this.jumpPresentRef = signal.ref();
@@ -195,7 +198,10 @@ export class Thread extends Component {
         });
         useListener(this.scrollableRef, "wheel", this.onWheel);
         useOnChange(
-            () => [this.props.autofocus + this.props.thread.autofocus, this.state.mountedAndLoaded],
+            () => [
+                this.props.autofocus() + this.props.thread.autofocus,
+                this.state.mountedAndLoaded,
+            ],
             (focus, mountedAndLoaded) => {
                 if (focus && mountedAndLoaded) {
                     this.rootRef().focus();
@@ -221,7 +227,7 @@ export class Thread extends Component {
             { initialRun: false }
         );
         useOnChange(
-            () => [this.props.jumpPresent],
+            () => [this.props.jumpPresent()],
             (jumpPresent) => {
                 if (jumpPresent !== this.lastJumpPresent) {
                     this.jumpToPresent({ immediate: true });
@@ -291,7 +297,7 @@ export class Thread extends Component {
         onMounted(syncMountedAndLoaded);
         onPatched(syncMountedAndLoaded);
         const jumpToNewMessage = () => {
-            if (!this.props.jumpToNewMessage) {
+            if (!this.props.jumpToNewMessage()) {
                 return;
             }
             const el = this.messageRefs.get(
@@ -306,7 +312,7 @@ export class Thread extends Component {
         };
         // the messages are only there once mounted
         onMounted(jumpToNewMessage);
-        useOnChange(() => [this.props.jumpToNewMessage], jumpToNewMessage, {
+        useOnChange(() => [this.props.jumpToNewMessage()], jumpToNewMessage, {
             initialRun: false,
         });
         useBus(this.env.bus, "MAIL:RELOAD-THREAD", ({ detail }) => {
@@ -315,16 +321,6 @@ export class Thread extends Component {
                 this.props.thread.fetchNewMessages();
             }
         });
-        useOnChange(
-            () => [this.props.thread],
-            (thread) => {
-                this.lastJumpPresent = this.props.jumpPresent;
-                if (!this.ancestors.inChatter) {
-                    thread.fetchNewMessages();
-                }
-            },
-            { initialRun: false }
-        );
     }
 
     get channel() {

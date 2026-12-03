@@ -4,8 +4,9 @@ import { openChannelInvitationDialog } from "@mail/discuss/core/common/channel_i
 import { SearchInput } from "@mail/core/common/search_input";
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import { computedShallowEqual } from "@mail/utils/common/signal";
+import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
-import { Component, providePlugins, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
+import { Component, providePlugins, t, useOnChange, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
 import { useService } from "@web/core/utils/hooks";
@@ -55,15 +56,15 @@ export class ChannelMemberList extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.store = useService("mail.store");
-        this.props = useProps({
-            channel: t.instanceOf(this.store["discuss.channel"]),
+        this.props = usePropsPlus({
+            channel: propStatic(t.signal(t.instanceOf(this.store["discuss.channel"]))),
             close: t.function([]).optional(),
         });
         this.dialogService = useService("dialog");
         this.openChannelInvitationDialog = openChannelInvitationDialog;
         providePlugins([SearchStatePlugin], {
             fetch: async (term) => {
-                await this.props.channel.searchChannelMembers(term);
+                await this.props.channel().searchChannelMembers(term);
                 return this.hasFilteredMembers(this.computeCategories(term));
             },
         });
@@ -73,7 +74,7 @@ export class ChannelMemberList extends Component {
             { nested: true }
         );
         useOnChange(
-            () => [this.props.channel],
+            () => [this.props.channel()],
             (channel) => {
                 if (channel.fetchMembersState === "not_fetched") {
                     channel.fetchChannelMembers();
@@ -81,7 +82,7 @@ export class ChannelMemberList extends Component {
             }
         );
         useOnChange(
-            () => [this.props.channel],
+            () => [this.props.channel()],
             () => this.search.reset(),
             { initialRun: false }
         );
@@ -117,7 +118,7 @@ export class ChannelMemberList extends Component {
         return [...MEMBER_CATEGORIES]
             .sort((a, b) => a.sequence - b.sequence)
             .map(({ getMembers, showCount = true, ...definition }) => {
-                const all = getMembers(this.props.channel).filter((m) => {
+                const all = getMembers(this.props.channel()).filter((m) => {
                     if (shownMemberIds.has(m.id)) {
                         return false;
                     }
