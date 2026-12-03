@@ -102,7 +102,7 @@ class SaleOrder(models.Model):
     )
     has_archived_products = fields.Boolean(compute="_compute_has_archived_products")
 
-    client_order_ref = fields.Char(string="Customer Reference", copy=False)
+    client_order_ref = fields.Char(string="Customer Reference", copy=False, index="trigram")
     create_date = fields.Datetime(  # Override of default create_date field from ORM
         string="Creation Date", index=True, readonly=True
     )
