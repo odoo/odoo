@@ -446,7 +446,7 @@ class AccountMove(models.Model):
     partner_shipping_id = fields.Many2one(
         comodel_name='res.partner',
         string='Delivery Address',
-        compute='_compute_partner_shipping_id', store=True, readonly=False, precompute=True,
+        compute='_compute_partner_shipping_id', store=True, readonly=False, precompute=True, index='btree_not_null',
         check_company=True,
         help="The delivery address will be used in the computation of the fiscal position.",
     )
