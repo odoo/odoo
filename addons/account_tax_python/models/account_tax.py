@@ -26,7 +26,9 @@ class AccountTax(models.Model):
              ":param product: An object representing the product,\n"
              "read a field with product.<field>, e.g. product.weight.\n"
              ":param uom: An object representing the unit of measure,\n"
-             "read a field with uom.<field>, e.g. uom.factor.\n\n"
+             "read a field with uom.<field>, e.g. uom.factor.\n"
+             ":param line: An object representing values of the line given by other apps,\n"
+             "read a value with line.<name>, e.g. line.nights with Booking.\n\n"
              "Examples:\n"
              "- quantity * uom.factor\n"
              "- product.weight * quantity * uom.factor",
@@ -35,9 +37,14 @@ class AccountTax(models.Model):
 
     @api.constrains('amount_type', 'formula')
     def _check_amount_type_code_formula(self):
+        line_values = self._get_formula_line_values()
         for tax in self:
             if tax.amount_type == 'code':
-                self._check_and_normalize_formula(tax.formula)
+                _formula, accessed_fields = self._check_and_normalize_formula(tax.formula)
+                if unknown_names := accessed_fields['line'] - line_values.keys():
+                    raise ValidationError(
+                        self.env._("Field '%s' is not accessible", ", ".join(sorted(unknown_names)))
+                    )
 
     def _eval_taxes_computation_prepare_product_fields(self):
         # EXTENDS 'account'
@@ -55,6 +62,7 @@ class AccountTax(models.Model):
 
     @api.depends('formula')
     def _compute_formula_decoded_info(self):
+        line_values = self._get_formula_line_values()
         for tax in self:
             if tax.amount_type != 'code':
                 tax.formula_decoded_info = None
@@ -67,7 +75,19 @@ class AccountTax(models.Model):
                 'py_formula': py_formula,
                 'product_fields': list(accessed_fields['product.product']),
                 'product_uom_fields': list(accessed_fields['uom.uom']),
+                # A value no module declares anymore, e.g. once uninstalled, reads 0
+                'line_values': {
+                    name: line_values.get(name, 0.0) for name in accessed_fields['line']
+                },
             }
+
+    @api.model
+    def _get_formula_line_values(self):
+        """Return the values formulas can read with line.<name>, mapped to their default.
+
+        Modules extend it with the 'formula_values' their base lines pass.
+        """
+        return {}
 
     @api.model
     def _check_and_normalize_formula(self, formula):
@@ -77,6 +97,8 @@ class AccountTax(models.Model):
 
         def is_field_serializable(model, field_name):
             assert isinstance(field_name, str), "Field name must be a string"
+            if model == 'line':
+                return True  # the declared values are checked when saving the tax
             field = self.env[model]._fields.get(field_name)
             return isinstance(field, fields.Field) and not field.relational
 
@@ -100,12 +122,19 @@ class AccountTax(models.Model):
         """
         normalized_formula, accessed_fields = self._check_and_normalize_formula(self.formula_decoded_info['py_formula'])
 
+        line_values = dict(self.formula_decoded_info['line_values'])
+        # Only numbers, as invoice lines keep the values in an editable JSON field
+        for name, value in evaluation_context['formula_values'].items():
+            if name in line_values and isinstance(value, (int, float)):
+                line_values[name] = value
+
         # Safe eval.
         formula_context = {
             'price_unit': evaluation_context['price_unit'],
             'quantity': evaluation_context['quantity'],
             'product': evaluation_context['product'],
             'uom': evaluation_context['uom'],
+            'line': line_values,
             'base': raw_base,
         }
         assert accessed_fields['product'] <= formula_context['product'].keys(), "product fields used in formula must be present in the product dict"

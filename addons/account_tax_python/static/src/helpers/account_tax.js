@@ -18,6 +18,12 @@ patch(accountTaxHelpers, {
             quantity: evaluation_context.quantity,
             product: evaluation_context.product,
             uom: evaluation_context.uom,
+            line: Object.fromEntries(
+                Object.entries(tax.formula_decoded_info.line_values || {}).map(([name, value]) => {
+                    const lineValue = evaluation_context.formula_values?.[name];
+                    return [name, typeof lineValue === "number" ? lineValue : value];
+                })
+            ),
             base: raw_base,
         };
         return evaluateExpr(tax.formula_decoded_info.js_formula, formula_context);
