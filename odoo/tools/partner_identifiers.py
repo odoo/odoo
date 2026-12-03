@@ -10,7 +10,6 @@ from stdnum.ee import registrikood as ee_en
 from stdnum.fi import ytunnus as fi_en
 from stdnum.fr import nir as fr_cn, siret as fr_siret, siren as fr_siren
 from stdnum.gb import vat as gb_vat
-from stdnum.hr import oib as hr_oib
 from stdnum.ie import pps as ie_ppsn
 from stdnum.jp import cn as jp_en
 from stdnum.lv import pvn as lv_en
@@ -32,6 +31,7 @@ from odoo.tools.partner_identifier_validation import (
     it_cuc_validate,
     at_en_validate,
     at_steuernummer_validate,
+    hr_en_validate,
 )
 
 from odoo.addons.base.models.res_country import (
@@ -694,7 +694,7 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'help': _lt('Croatian company ID number (OIB).'),
         'placeholder': '33392005961',
         'category': 'EN',
-        'validation_function': hr_oib.validate,
+        'validation_function': hr_en_validate,
         'countries': ['HR'],
     },
     'HU_EN': {
