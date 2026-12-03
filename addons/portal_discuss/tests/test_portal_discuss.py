@@ -16,3 +16,9 @@ class TestPortalDiscuss(HttpCaseWithUserPortal):
         self.authenticate("portal", "portal")
         response = self.url_open(f"/my/conversations/{channel.id}")
         self.assertEqual(response.status_code, 200)
+
+    def test_portal_user_opens_channel_from_invitation_url(self):
+        admin = self.env.ref("base.user_admin")
+        channel = self.env["discuss.channel"].with_user(admin)._create_channel(name="Channel 1", group_id=None)
+        channel._add_members(partners=self.partner_portal)
+        self.start_tour(f"/my/conversations/{channel.id}", "portal_discuss_open_conversation_tour", login="portal")

@@ -10,6 +10,9 @@
         "views/portal_templates.xml",
     ],
     "assets": {
+        "mail.assets_discuss_public_test_tours": [
+            "portal_discuss/static/tests/tours/**/*",
+        ],
         "mail.assets_public": [
             "portal_discuss/static/src/core/common/**/*",
         ],

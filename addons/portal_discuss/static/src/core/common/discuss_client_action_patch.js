@@ -4,13 +4,13 @@ import { patch } from "@web/core/utils/patch";
 
 patch(DiscussClientAction.prototype, {
     setup() {
-        super.setup(...arguments);
         if (location.pathname.startsWith("/my/conversations/")) {
             browser.history.replaceState(
                 browser.history.state,
                 null,
-                `/discuss/channel/${this.store.discuss.thread.id}${location.search}`
+                location.href.replace("/my/conversations/", "/discuss/channel/")
             );
         }
+        super.setup(...arguments);
     },
 });
