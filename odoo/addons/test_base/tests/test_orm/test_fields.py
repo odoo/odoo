@@ -3390,6 +3390,37 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
             "Search DESC should reverse the selection definition sequence.",
         )
 
+    def test_selection_ordering_order_by_key(self):
+        Model = self.env['test_orm.mixed']
+
+        records = Model.create([
+            {'selection_ordered_by_key': 'a'},
+            {'selection_ordered_by_key': 'b'},
+            {'selection_ordered_by_key': 'z'},
+        ])
+
+        # ASC
+        search_records = Model.search(
+            domain=[('id', 'in', records.ids)],
+            order='selection_ordered_by_key ASC',
+        )
+        self.assertEqual(
+            search_records.mapped('selection_ordered_by_key'),
+            ['a', 'b', 'z'],
+            "Search ASC should follow the selection key alphabetical order.",
+        )
+
+        # DESC
+        search_records_desc = Model.search(
+            domain=[('id', 'in', records.ids)],
+            order='selection_ordered_by_key DESC',
+        )
+        self.assertEqual(
+            search_records_desc.mapped('selection_ordered_by_key'),
+            ['z', 'b', 'a'],
+            "Search DESC should follow the selection key reverse alphabetical order.",
+        )
+
 
 class TestX2many(TransactionExpressionCase):
     def test_definition_many2many(self):

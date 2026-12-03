@@ -62,6 +62,7 @@ class Selection(Field[str | typing.Literal[False]]):
     _column_type = ('varchar', 'varchar')
 
     selection: list[SelectValue] | str | Callable[[BaseModel], list[SelectValue]] | None = None  # [(value, string), ...], function or method name
+    order_by_key: bool = False  # whether to order by the selection order
     validate: bool = True       # whether validating upon write
     ondelete: dict[str, OnDeletePolicy] | None = None  # {value: policy} (what to do when value is deleted)
 
