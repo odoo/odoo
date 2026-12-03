@@ -160,11 +160,16 @@ patch(PaymentForm.prototype, {
             const paypalSDKParams = new URLSearchParams({
                 "client-id": client_id,
                 "components": "buttons,card-fields,payment-fields,funding-eligibility",
-                "buyer-country": country_code,
                 "currency": currency_code,
                 "enable-funding": "paylater,venmo",
                 "intent": "capture",
             });
+
+            if (country_code && !this._getProviderIsLive(radio)) {
+                // Only allowed in sandbox
+                paypalSDKParams.set("buyer-country", country_code);
+            }
+
             const paypalSDKURL = `https://www.paypal.com/sdk/js?${paypalSDKParams}`;
             this.paypalData[paymentOptionId]['sdkURL'] = paypalSDKURL;
             await this.waitFor(this._paypalLoadSDK(paypalSDKURL));
