@@ -152,8 +152,7 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         )
         self._register_payment(invoice, amount=107.0)
         receipt = invoice.l10n_th_tax_invoice_ids
-        # The receipt's cash basis entry rounds the base per line and the tax per tax.
-        self.assertRecordValues(receipt, [{'total_amount': 106.99, 'vat_amount': 7.0}])
+        self.assertRecordValues(receipt, [{'total_amount': 107.0, 'vat_amount': 7.0}])
 
         with self._mock_inet(SIGNED) as calls:
             receipt.action_l10n_th_edi_send()
@@ -164,10 +163,10 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             'ExchangedDocument/TypeCode', 'NetLineTotalAmount', 'TaxBasisTotalAmount', 'TaxTotalAmount', 'GrandTotalAmount',
         ), [
             ['T03'],
-            ['33.33', '33.33', '33.33'],
-            ['99.99'],
+            ['33.34', '33.33', '33.33'],
+            ['100.00'],
             ['7.00', '2.34', '2.33', '2.33'],
-            ['106.99'],
+            ['107.00'],
         ])
 
     def test_send_tax_invoice_of_branch(self):
