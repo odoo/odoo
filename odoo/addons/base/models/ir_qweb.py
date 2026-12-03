@@ -2511,12 +2511,17 @@ class IrQweb(models.AbstractModel):
             code = []
             record, field_name = expr.rsplit('.', 1)
             attr_name = 'field_attrs' if compile_context.get('qweb_attrs_created') else 'attrs'
-            default_content = None
+            default_content = render_type = None
             if self.env.context.get('inherit_branding'):
                 default_content = escape(el.text or '') + Markup(''.join(
                     etree.tostring(child, encoding='unicode') for child in el
                 ))
-            compile_options = {'expression': expr, 'tagName': el.tag, 'default_content': default_content}
+                render_type = 'field'
+            else:
+                # If the view is not editable, we don't want fields to have
+                # data-oe-expression
+                expr = None
+            compile_options = {'expression': expr, 'tagName': el.tag, 'default_content': default_content, 'render_type': render_type}
             code.append(indent_code(f"""{attr_name}, content, force_display = self._get_field({self._compile_expr(record, compile_context, raise_on_missing=True)}, {field_name!r}, {compile_options!r}, values.pop('__qweb_options__', {{}}), values)""", level))
             if compile_context.get('qweb_attrs_created'):
                 code.append(indent_code("""
