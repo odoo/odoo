@@ -3504,6 +3504,10 @@ class MailThread(models.AbstractModel):
                 .with_context(active_test=True)
                 .user_ids
             )
+            # Selected inbox recipients are internal users. Only check share for
+            # additional users linked to the same partner to avoid a cache miss.
+            inbox_uids = {uid for _pid, uid in inbox_pids_uids}
+            users = users.filtered(lambda user: user.id in inbox_uids or not user.share)
             followers = Store.LazyValue(
                 lambda: (
                     self.env["mail.followers"]

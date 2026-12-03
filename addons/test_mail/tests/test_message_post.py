@@ -1322,7 +1322,7 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
                 )
 
     def test_message_post_recipients_several_users(self):
-        """ Test a mentioned partner is notified on each of its active users. """
+        """ Test a mentioned partner is notified on each of its active internal users. """
         partner = self.env["res.partner"].create({"name": "Two Users"})
         group_ids = [Command.set([self.env.ref("base.group_user").id])]
         first_user, second_user = self.env["res.users"].create([
@@ -1339,6 +1339,11 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
                 "partner_id": partner.id,
             },
         ])
+        self.env["res.users"].create({
+            "group_ids": [Command.set([self.env.ref("base.group_portal").id])],
+            "login": "two_users_portal",
+            "partner_id": partner.id,
+        })
         with self.assertBus([
             BusResult(first_user, "mail.message/inbox"),
             BusResult(second_user, "mail.message/inbox"),
