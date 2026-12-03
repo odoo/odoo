@@ -302,6 +302,10 @@ class TestStructure(TransactionCase):
         partner_ro = self.env['res.partner'].create({'name': 'Test Peppol RO', 'country_id': ro_country, 'vat': '1234567897'})
         self.assertEqual(partner_ro.vat, '1234567897', "The RO prefix should not be appended for Romania (CUI exception).")
 
+        si_country = self.env.ref('base.si').id
+        partner_si = self.env['res.partner'].create({'name': 'SI Tax Number', 'country_id': si_country, 'vat': '12345679'})
+        self.assertEqual(partner_si.vat, '12345679', "The SI prefix should not be appended to a Slovenian tax number.")
+
     def test_vat_uz(self):
         uz = self.env.ref('base.uz')
         Partner = self.env['res.partner']
