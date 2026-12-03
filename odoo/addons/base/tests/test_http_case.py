@@ -1,20 +1,111 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import json
 import logging
-import requests
+import os
+import shutil
+import subprocess
+import tempfile
 import threading
 from concurrent.futures import Future
-
-from odoo.http import route, Controller, request
-from odoo.tests.common import HttpCase, tagged, ChromeBrowser, TEST_CURSOR_COOKIE_NAME, Like
-from odoo.tools import config
+from pathlib import Path
+from unittest import skipUnless
 from unittest.mock import patch
 
+import requests
+
+from odoo import netsvc
+from odoo.http import Controller, request, route
+from odoo.tests.common import (
+    TEST_CURSOR_COOKIE_NAME,
+    ChromeBrowser,
+    HttpCase,
+    Like,
+    tagged,
+)
+from odoo.tools import config
+
 _logger = logging.getLogger(__name__)
+lnav = shutil.which('lnav')
 
 
 @tagged('-at_install', 'post_install')
 class TestHttpCase(HttpCase):
+
+    @skipUnless(lnav, 'lnav is not installed')
+    def test_odoo_log_lnav_format(self):
+        """Check that the reference lnav format parses plain messages, exceptions, and HTTP access
+        logs.
+        """
+        entries = self._capture_lnav_entries()
+        self.assertEqual(len(entries), 3, entries)
+        warning, exception, access = entries
+        for entry in entries:
+            self.assertEqual(entry['pid'], str(os.getpid()))
+            self.assertRegex(entry['log_time'], r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}$')
+
+        self.assertEqual(warning['library'], _logger.name)
+        self.assertEqual(warning['log_level'], 'warning')
+        self.assertEqual(warning['database'], self.env.cr.dbname)
+        self.assertEqual(warning['log_body'].rstrip(), 'lnav library message')
+
+        self.assertEqual(exception['library'], _logger.name)
+        self.assertEqual(exception['log_level'], 'error')
+        traceback = exception['log_body']
+        self.assertEqual(traceback.partition('\n')[0].rstrip(), 'lnav exception message')
+        self.assertIn('Traceback (most recent call last):', traceback)
+        self.assertIn('in _capture_lnav_entries', traceback)
+        self.assertTrue(traceback.rstrip().endswith('\nValueError'), traceback)
+
+        self.assertEqual(access['library'], 'werkzeug')
+        self.assertEqual(access['log_level'], 'info')
+        self.assertEqual(access['log_body'], '"GET /web/health HTTP/1.1"')
+        self.assertEqual(access['http_code'], '200')
+        self.assertEqual(access['ip_addr'], '127.0.0.1')
+        self.assertRegex(access['sql_queries'] or '', r'^\d+$')
+        self.assertRegex(access['sql_time'] or '', r'^\d+\.\d+$')
+        self.assertRegex(access['python_time'] or '', r'^\d+\.\d+$')
+
+    def _capture_lnav_entries(self):
+        """ This utility temporarily redirects the logs output stream to a file, generates
+        the most common odoo log lines encountered, and parses them with lnav
+        """
+        format_path = Path(netsvc.__file__).parent / 'tools' / 'lnav' / 'odoo_log.json'
+        # Capture the configured formatter's output from both the test and HTTP threads.
+        handler = next(handler for handler in logging.getLogger().handlers if isinstance(handler, logging.StreamHandler))
+
+        with tempfile.TemporaryDirectory() as tmp_directory:
+            tmp_dir_path = Path(tmp_directory)
+            log_path = tmp_dir_path / 'odoo.log'
+            with log_path.open('w', encoding='utf-8') as log_file, patch.object(handler, 'stream', log_file):
+                _logger.warning('lnav library message')
+                try:
+                    raise ValueError  # noqa: TRY301
+                except ValueError:
+                    _logger.exception('lnav exception message')
+                response = self.url_open('/web/health', allow_redirects=False)
+                self.assertEqual(response.status_code, 200)
+                self._wait_remaining_requests()
+
+            # lnav -I looks for format definitions under formats/*/*.json.
+            formats = tmp_dir_path / 'formats' / 'odoo'
+            formats.mkdir(parents=True)
+            shutil.copyfile(format_path, formats / format_path.name)
+            query = (
+                ';SELECT library, log_level, log_time, pid, database, log_body, http_code, ip_addr, '
+                'CAST(sql_queries AS TEXT) AS sql_queries, CAST(sql_time AS TEXT) AS sql_time, '
+                'CAST(python_time AS TEXT) AS python_time FROM odoo_log '
+                "WHERE log_body LIKE 'lnav %' OR log_body LIKE '%GET /web/health %' ORDER BY log_line"
+            )
+            result = subprocess.run(
+                [lnav, '-I', tmp_dir_path, '-nNq', '-c', query, '-c', ':write-json-to -', log_path],
+                check=False, env=dict(os.environ, HOME=tmp_directory, XDG_CONFIG_HOME=tmp_directory),
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+            if not result.stdout.strip():
+                self.fail(f'lnav found no matching logs in:\n{log_path.read_text(encoding="utf-8")}')
+            return json.loads(result.stdout)
 
     def test_console_error_string(self):
         with self.assertLogs(level='ERROR') as log_catcher:
