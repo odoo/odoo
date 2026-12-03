@@ -13,6 +13,7 @@ import {
 } from "@mail/views/web/fields/html_mail_field/convert_inline";
 import { beforeEach, describe, expect, getFixture, test } from "@odoo/hoot";
 import { enableTransitions } from "@odoo/hoot-mock";
+import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 import {
     getGridHtml,
     getRegularGridHtml,
@@ -1700,5 +1701,37 @@ describe("Should not convert blacklisted class to inline styles", () => {
         await toInline(editable, []);
         expect(editable.querySelector("img.mx-auto").style.display).toBe("block");
         expect(editable.querySelector("img.ms-auto").style.display).toBe("block");
+    });
+});
+
+describe("Convert SVG and WebP images to PNG", () => {
+    // The fragment makes the data URL match the ".svg" selector of the converter.
+    const svgSrc = `data:image/svg+xml,${encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="12"/>'
+    )}#.svg`;
+
+    beforeEach(() => {
+        editable = document.createElement("div");
+        getFixture().append(editable);
+    });
+
+    test("should convert an svg image to png", async () => {
+        editable.innerHTML = `<img src="${svgSrc}"/>`;
+        await toInline(editable, []);
+        expect(editable.querySelector("img").getAttribute("src")).toMatch(
+            /^data:image\/png;base64,/
+        );
+    });
+
+    test("should keep an image that taints the canvas", async () => {
+        // What the browser does once an image from another origin is drawn.
+        patchWithCleanup(HTMLCanvasElement.prototype, {
+            toDataURL() {
+                throw new DOMException("Tainted canvases may not be exported.", "SecurityError");
+            },
+        });
+        editable.innerHTML = `<img src="${svgSrc}"/>`;
+        await expect(toInline(editable, [])).resolves.toBe(undefined);
+        expect(editable.querySelector("img").getAttribute("src")).toBe(svgSrc);
     });
 });
