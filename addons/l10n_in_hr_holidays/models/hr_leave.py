@@ -267,6 +267,12 @@ class HrLeave(models.Model):
                 leave.l10n_in_contains_sandwich_leaves = False
         return result
 
+    def _inverse_number_of_hours(self):
+        # the hours of an approved sandwich leave are recounted from its neighbours, they do not tell its end
+        super(HrLeave, self.filtered(
+            lambda leave: leave.state == 'confirm' or not leave.work_entry_type_id.l10n_in_is_sandwich_leave
+        ))._inverse_number_of_hours()
+
     def _l10n_in_get_public_holiday_dates(self, public_holidays_date_by_company):
         if self.work_entry_type_id.include_public_holidays_in_duration:
             return {}
