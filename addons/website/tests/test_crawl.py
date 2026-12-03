@@ -37,10 +37,10 @@ class Crawler(HttpCaseWithUserDemo):
             'social_discord': 'https://discord.com/servers/discord-town-hall-169256939211980800',
         })
 
-        if hasattr(cls.env['res.partner'], 'grade_id'):
-            # Create at least one published parter, so that /partners doesn't
+        if cls.env['ir.module.module']._get('website_partnership').state == 'installed':
+            # Create at least one published partner, so that /partners doesn't
             # return a 404
-            grade = cls.env['res.partner.grade'].create({
+            grade = cls.env['res.partner.grade'].create({  # noqa: OLS03001
                 'name': 'A test grade',
                 'website_published': True,
             })
