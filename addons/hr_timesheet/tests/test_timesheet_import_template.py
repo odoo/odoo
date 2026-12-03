@@ -4,9 +4,10 @@ from odoo.tests import TransactionCase, tagged
 @tagged("post_install", "-at_install")
 class TestHrTimesheetImportTemplate(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.AccountLine = self.env['account.analytic.line']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.AccountLine = cls.env['account.analytic.line']
 
     def fetch_template_for_timesheet(self, is_timesheet):
         return self.AccountLine.with_context(is_timesheet=is_timesheet).get_import_templates()

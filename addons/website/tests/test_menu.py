@@ -11,9 +11,10 @@ from odoo.exceptions import UserError
 
 
 class TestMenu(common.TransactionCase):
-    def setUp(self):
-        super(TestMenu, self).setUp()
-        self.nb_website = self.env['website'].search_count([])
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.nb_website = cls.env['website'].search_count([])
 
     def test_01_menu_not_duplicated(self):
         Menu = self.env['website.menu']

@@ -680,10 +680,11 @@ class TestPerformance(TestOrmPartnerCommon, SavepointCaseWithUserDemo):
 @tagged('at_install', '-post_install')
 class TestIrPropertyOptimizations(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.Bacon = self.env['test_performance.bacon']
-        self.Eggs = self.env['test_performance.eggs']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Bacon = cls.env['test_performance.bacon']
+        cls.Eggs = cls.env['test_performance.eggs']
 
     def test_with_falsy_default(self):
         self.assertFalse(self.env['ir.default']._get('test_performance.bacon', 'property_eggs', company_id=True))

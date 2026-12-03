@@ -17,15 +17,12 @@ class TestRedirect(HttpCase):
         super().setUpClass()
         set_url_code(cls.env.ref('base.lang_fr'))
 
-    def setUp(self):
-        super(TestRedirect, self).setUp()
-
-        self.user_portal = self.env['res.users'].with_context({'no_reset_password': True}).create({
+        cls.user_portal = cls.env['res.users'].with_context({'no_reset_password': True}).create({
             'name': 'Test Website Portal User',
             'login': 'portal_user',
             'password': 'portal_user',
             'email': 'portal_user@mail.com',
-            'group_ids': [(6, 0, [self.env.ref('base.group_portal').id])]
+            'group_ids': [(6, 0, [cls.env.ref('base.group_portal').id])]
         })
 
     def test_01_redirect_308_model_converter(self):

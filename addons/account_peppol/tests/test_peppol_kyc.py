@@ -11,9 +11,10 @@ from odoo.addons.account_peppol.tools.peppol_iap_connector import PeppolIAPConne
 @freeze_time('2026-01-01')
 @tagged('-at_install', 'post_install')
 class TestPeppolKYC(HttpCase):
-    def setUp(self):
-        super().setUp()
-        self.env['ir.config_parameter'].sudo().set_str('account_peppol.edi.mode', 'test')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['ir.config_parameter'].sudo().set_str('account_peppol.edi.mode', 'test')
 
     def _mock_can_connect_method(self, with_auth=False):
         auth_vals = {'available_auths': {'itsme': {'authorization_url': 'test_authorization_url'}}} if with_auth else {}

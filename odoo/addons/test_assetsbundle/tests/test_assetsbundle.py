@@ -1976,9 +1976,10 @@ class TestAssetsManifest(AddonManifestPatched):
 @tagged('-at_install', 'post_install')
 class AssetsNodeOrmCacheUsage(TransactionCase):
 
-    def setUp(self):
-        super().setUp()
-        self.env.transaction.invalidate_ormcache('assets')
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.transaction.invalidate_ormcache('assets')
 
     def cache_keys(self):
         keys = list(self.env.transaction.ormcaches__['assets'])

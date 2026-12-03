@@ -6,19 +6,20 @@ from odoo.tests import tagged
 class TestAccountMove(AccountTestInvoicingCommon):
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        Template = self.env['mail.template']
-        self.template = Template.create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        Template = cls.env['mail.template']
+        cls.template = Template.create({
             'name': 'Product Template',
             'subject': 'YOUR PRODUCT',
-            'model_id': self.env['ir.model']._get_id('account.move')
+            'model_id': cls.env['ir.model']._get_id('account.move')
         })
-        self.customer = self.env['res.partner'].create({
+        cls.customer = cls.env['res.partner'].create({
             'name': 'James Bond',
             'email': 'james.bond@yopmail.com'
         })
-        self.product_a.email_template_id = self.template.id
+        cls.product_a.email_template_id = cls.template.id
 
     def test_send_product_template_email_on_invoice_post(self):
         id_max = self.env['mail.message'].sudo().search([], order='id desc', limit=1).id or 0

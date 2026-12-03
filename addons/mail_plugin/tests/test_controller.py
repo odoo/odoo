@@ -37,10 +37,11 @@ def mock_auth_method_outlook(login):
 
 @tagged("at_install", "-post_install")  # LEGACY at_install
 class TestMailPluginController(HttpCase):
-    def setUp(self):
-        super().setUp()
-        self.user_test = mail_new_test_user(
-            self.env,
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_test = mail_new_test_user(
+            cls.env,
             login="employee",
             groups="base.group_user,base.group_partner_manager",
         )

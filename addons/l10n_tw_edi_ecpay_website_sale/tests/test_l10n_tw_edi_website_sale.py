@@ -10,16 +10,17 @@ CALL_API_METHOD = 'odoo.addons.l10n_tw_edi_ecpay_website_sale.controllers.main.c
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestUi(HttpCase):
-    def setUp(self):
-        super().setUp()
-        self.env['product.product'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['product.product'].create({
             'name': 'Test Product',
             'standard_price': 60.0,
             'list_price': 68.0,
             'website_published': True,
         })
         # set current company's fiscal country to Taiwan
-        website = self.env.ref('base.default_website')
+        website = cls.env.ref('base.default_website')
         website.company_id.write({
             'l10n_tw_edi_ecpay_staging_mode': True,
             'l10n_tw_edi_ecpay_merchant_id': '1234',
@@ -27,7 +28,7 @@ class TestUi(HttpCase):
             'l10n_tw_edi_ecpay_hashIV': 'bbCCDDeeFFggHHaa',
             'phone': '+886 123 456 781',
         })
-        website.company_id.account_fiscal_country_id = website.company_id.country_id = self.env.ref('base.tw')
+        website.company_id.account_fiscal_country_id = website.company_id.country_id = cls.env.ref('base.tw')
         website.company_id.country_id.enforce_cities = False
 
     def test_validate_customer_info_error(self):

@@ -885,27 +885,28 @@ class TestBatchPicking(TestStockBatchCommon):
 
 @tagged('-at_install', 'post_install')
 class TestBatchPicking02(TestStockBatchCommon):
-    def setUp(self):
-        super().setUp()
-        self.stock_location = self.env.ref('stock.stock_location_stock')
-        if not self.stock_location.child_ids:
-            self.stock_location.create([{
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.stock_location = cls.env.ref('stock.stock_location_stock')
+        if not cls.stock_location.child_ids:
+            cls.stock_location.create([{
                 'name': 'Shelf 1',
-                'location_id': self.stock_location.id,
+                'location_id': cls.stock_location.id,
             }, {
                 'name': 'Shelf 2',
-                'location_id': self.stock_location.id,
+                'location_id': cls.stock_location.id,
             }])
-        self.picking_type_internal = self.env.ref('stock.picking_type_internal')
-        self.productA = self.env['product.product'].create({
+        cls.picking_type_internal = cls.env.ref('stock.picking_type_internal')
+        cls.productA = cls.env['product.product'].create({
             'name': 'Product A',
             'is_storable': True,
         })
-        self.productB = self.env['product.product'].create({
+        cls.productB = cls.env['product.product'].create({
             'name': 'Product B',
             'is_storable': True,
         })
-        self.package_type = self.env['stock.package.type'].create({
+        cls.package_type = cls.env['stock.package.type'].create({
             'name': 'Big box',
             'base_weight': 10,
             'packaging_length': 500,

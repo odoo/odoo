@@ -99,33 +99,34 @@ class TestPartnerAssign(TransactionCase):
 @tagged('lead_portal')
 class TestPartnerLeadPortal(TestCrmCommon, HttpCase):
 
-    def setUp(self):
-        super(TestPartnerLeadPortal, self).setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
         # Partner Grade
-        self.grade = self.env['res.partner.grade'].create({
+        cls.grade = cls.env['res.partner.grade'].create({
             'name': "Grade Test",
             'partner_weight': 42,
             'sequence': 3,
         })
         # Integrating user/partner, having a salesman
-        self.user_portal = mail_new_test_user(
-            self.env, login='user_portal',
+        cls.user_portal = mail_new_test_user(
+            cls.env, login='user_portal',
             name='Patrick Portal', email='portal@test.example.com',
-            company_id=self.env.ref("base.main_company").id,
-            grade_id=self.grade.id,
-            user_id=self.user_sales_manager.id,
+            company_id=cls.env.ref("base.main_company").id,
+            grade_id=cls.grade.id,
+            user_id=cls.user_sales_manager.id,
             notification_type='email',
             groups='base.group_portal',
         )
 
         # New lead, assigned to the new portal
-        self.lead_portal = self.env['crm.lead'].create({
+        cls.lead_portal = cls.env['crm.lead'].create({
             'type': "lead",
             'name': "Test lead new",
             'user_id': False,
             'team_id': False,
             'description': "This is the description of the test new lead.",
-            'partner_assigned_id': self.user_portal.partner_id.id
+            'partner_assigned_id': cls.user_portal.partner_id.id
         })
 
     def test_partner_lead_accept(self):

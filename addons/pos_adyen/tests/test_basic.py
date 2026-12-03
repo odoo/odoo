@@ -13,9 +13,10 @@ from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCom
 class TestAdyenPoS(TestPointOfSaleHttpCommon):
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        self.main_pos_config.write({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.main_pos_config.write({
             "payment_method_ids": [
                 Command.create({
                     "name": "Adyen",
@@ -25,7 +26,7 @@ class TestAdyenPoS(TestPointOfSaleHttpCommon):
                     "adyen_test_mode": False,
                     "payment_provider": "adyen",
                     "payment_method_type": "terminal",
-                    'journal_id': self.bank_journal.id,
+                    'journal_id': cls.bank_journal.id,
                 }),
             ],
         })

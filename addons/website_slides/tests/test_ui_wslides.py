@@ -24,17 +24,15 @@ class TestUICommon(HttpCaseGamification, HttpCaseWithUserPortal):
         # remove demo data
         cls.env["slide.channel"].search([]).unlink()
 
-    def setUp(self):
-        super().setUp()
-        self.env.ref('gamification.rank_student').description_motivational = """
+        cls.env.ref('gamification.rank_student').description_motivational = """
             <div class="d-flex align-items-center">
                 <div class="flex-grow-1">Reach the next rank and gain a very nice mug!</div>
                 <img class="ms-3 img img-fluid" style="max-height: 72px;" src="/gamification/static/img/rank_misc_mug.png"/>
             </div>"""
 
-        self.channel = self.env['slide.channel'].create({
+        cls.channel = cls.env['slide.channel'].create({
             'name': 'Basics of Gardening - Test',
-            'user_id': self.env.ref('base.user_admin').id,
+            'user_id': cls.env.ref('base.user_admin').id,
             'enroll': 'public',
             'channel_type': 'training',
             'allow_comment': True,
@@ -353,15 +351,16 @@ class TestUiPublisher(HttpCaseGamification):
 @tests.common.tagged('post_install', '-at_install')
 class TestUiMemberInvited(TestUICommon):
 
-    def setUp(self):
-        super(TestUiMemberInvited, self).setUp()
-        self.channel_partner_portal = self.env['slide.channel.partner'].create({
-            'channel_id': self.channel.id,
-            'partner_id': self.user_portal.partner_id.id,
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.channel_partner_portal = cls.env['slide.channel.partner'].create({
+            'channel_id': cls.channel.id,
+            'partner_id': cls.user_portal.partner_id.id,
             'member_status': 'invited',
             'last_invitation_date': Datetime.now(),
         })
-        self.portal_invite_url = self.channel_partner_portal.invitation_link
+        cls.portal_invite_url = cls.channel_partner_portal.invitation_link
 
     def test_invite_check_channel_preview_as_logged_connected_on_invite(self):
         self.channel.enroll = 'invite'

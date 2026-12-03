@@ -8,9 +8,10 @@ from odoo.tools import mute_logger
 class TestReadProgressBar(common.TransactionCase):
     """Test for read_progress_bar"""
 
-    def setUp(self):
-        super().setUp()
-        self.Model = self.env['test_read_group.partner']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Model = cls.env['test_read_group.partner']
 
     def test_read_progress_bar_m2m(self):
         """ Test that read_progress_bar works with m2m field grouping """

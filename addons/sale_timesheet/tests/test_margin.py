@@ -10,11 +10,12 @@ class TestSaleTimesheetMargin(TestCommonSaleTimesheet):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super().setUp()
-        uom_day_id = self.ref('uom.product_uom_day')
-        self.uom_day = self.env['uom.uom'].browse(uom_day_id)
-        self.product_1 = self.env['product.product'].create({
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        uom_day_id = cls.env.ref('uom.product_uom_day').id
+        cls.uom_day = cls.env['uom.uom'].browse(uom_day_id)
+        cls.product_1 = cls.env['product.product'].create({
             'name': "Service Ordered, create no task, uom day",
             'list_price': 1.0,
             'type': 'service',
@@ -26,7 +27,7 @@ class TestSaleTimesheetMargin(TestCommonSaleTimesheet):
             'project_id': False,
             'taxes_id': False,
         })
-        self.product_2 = self.env['product.product'].create({
+        cls.product_2 = cls.env['product.product'].create({
             'name': "Delivered Manual Service",
             'list_price': 1.0,
             'type': 'service',
@@ -38,7 +39,7 @@ class TestSaleTimesheetMargin(TestCommonSaleTimesheet):
             'project_id': False,
             'taxes_id': False,
         })
-        self.product_3 = self.env['product.product'].create({
+        cls.product_3 = cls.env['product.product'].create({
             'name': "Delivered Milestones Service",
             'list_price': 1.0,
             'type': 'service',
@@ -50,7 +51,7 @@ class TestSaleTimesheetMargin(TestCommonSaleTimesheet):
             'project_id': False,
             'taxes_id': False,
         })
-        self.employee_manager.hourly_cost = 10
+        cls.employee_manager.hourly_cost = 10
 
     def test_sale_timesheet_margin(self):
         """ Test the timesheet cost is reported correctly in sale order line. """

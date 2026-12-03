@@ -17,9 +17,10 @@ class TestWebsiteFontUrls(odoo.tests.HttpCase):
     as `<link rel="stylesheet">`tags in the page `<head>`.
     """
 
-    def setUp(self):
-        super().setUp()
-        self.website = self.env['website'].browse(self.ref('base.default_website'))
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env['website'].browse(cls.env.ref('base.default_website').id)
 
     # ------------------------------------------------------------------
     # Helpers
@@ -219,9 +220,10 @@ class TestWebsiteIconFont(odoo.tests.HttpCase):
     Symbols variants are never fetched by the visitor's browser.
     """
 
-    def setUp(self):
-        super().setUp()
-        self.website = self.env['website'].browse(self.ref('base.default_website'))
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env['website'].browse(cls.env.ref('base.default_website').id)
 
     def _set_icon_font(self, value):
         self.env['website.assets'].with_context(website_id=self.website.id).make_scss_customization(

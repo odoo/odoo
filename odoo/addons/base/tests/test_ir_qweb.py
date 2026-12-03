@@ -17,10 +17,11 @@ unsafe_eval = eval
 
 
 class TestQWebTField(TransactionCase):
-    def setUp(self):
-        super().setUp()
-        self.env_branding = self.env(context={'inherit_branding': True})
-        self.engine = self.env_branding['ir.qweb']
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env_branding = cls.env(context={'inherit_branding': True})
+        cls.engine = cls.env_branding['ir.qweb']
 
     def test_trivial(self):
         field = etree.Element('span', {'t-field': 'company.name'})

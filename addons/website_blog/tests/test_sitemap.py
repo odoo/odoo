@@ -6,20 +6,21 @@ from odoo.tests import HttpCase
 @odoo.tests.common.tagged('post_install', '-at_install')
 class TestSitemap(HttpCase):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
         # Set up a website in French
-        self.website = self.env.ref('base.default_website')
-        self.lang_fr = self.env['res.lang']._activate_lang('fr_FR')
-        self.website.language_ids = self.env.ref('base.lang_en') + self.lang_fr
-        self.website.default_lang_id = self.env.ref('base.lang_en')
+        cls.website = cls.env.ref('base.default_website')
+        cls.lang_fr = cls.env['res.lang']._activate_lang('fr_FR')
+        cls.website.language_ids = cls.env.ref('base.lang_en') + cls.lang_fr
+        cls.website.default_lang_id = cls.env.ref('base.lang_en')
 
         # Load translations for testing
-        self.env['ir.module.module'].search([('name', '=', 'website_blog')])._update_translations(['fr_FR'])
+        cls.env['ir.module.module'].search([('name', '=', 'website_blog')])._update_translations(['fr_FR'])
 
         # Fetch the first blog post for testing
-        self.blog_post = self.env['blog.post'].search([], limit=1)
+        cls.blog_post = cls.env['blog.post'].search([], limit=1)
 
     def test_01_sitemap_language(self):
         """Ensure sitemap is in English even when navigating to the French version of the website."""
