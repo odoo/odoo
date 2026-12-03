@@ -1039,8 +1039,32 @@ class TestFields(TransactionCaseWithUserDemo, TransactionExpressionCase):
     def test_21_float_digits(self):
         """ test field description """
         precision = self.env.ref('test_base.decimal_orm_number')
-        description = self.env['test_orm.mixed'].fields_get()['float_precision']
-        self.assertEqual(description['digits'], (16, precision.digits))
+        descriptions = self.env['test_orm.mixed'].fields_get(['float', 'number', 'float_precision', 'float_exact'], ['digits'])
+        self.assertEqual(descriptions['float_precision']['digits'], (16, precision.digits))
+        self.assertEqual(descriptions['number']['digits'], (16, 2))
+        self.assertIs(descriptions['float_exact']['digits'], False)
+        self.assertNotIn('digits', descriptions['float'])
+
+    def test_22_float_decimal_places(self):
+        """ 0 decimal places rounds to integers, EXACT stores values without rounding """
+        model = self.env['test_orm.mixed']
+        precision = self.env.ref('test_base.decimal_orm_number')
+        for fname, expected in [('float', None), ('numeric', 0), ('number', 2), ('float_precision', precision.digits), ('float_exact', None)]:
+            self.assertEqual(model._fields[fname].get_decimal_places(self.env), expected, fname)
+        self.assertEqual(model._fields['float_exact'].column_type, ('numeric', 'numeric'))
+
+        record = model.create({'numeric': 2.5, 'float_exact': 1.23456789})
+        self.env.flush_all()
+        self.cr.execute("SELECT numeric, float_exact FROM test_orm_mixed WHERE id=%s", [record.id])
+        self.assertEqual(self.cr.fetchone(), (Decimal('3'), Decimal('1.23456789')))
+
+    def test_23_float_digits_deprecated(self):
+        """ the deprecated digits argument maps to decimal_places """
+        for digits, expected in [((16, 3), 3), ((0, False), 0), (0, fields.EXACT), (False, fields.EXACT), ('ORM Precision', 'ORM Precision')]:
+            with self.subTest(digits=digits), self.assertWarns(DeprecationWarning):
+                field = fields.Float(digits=digits)
+            self.assertEqual(field._args__['_decimal_places'], expected)
+        self.assertIs(fields.Float(min_display_digits=3)._args__['_decimal_places'], fields.EXACT)
 
     def check_monetary(self, record, amount, currency, msg=None):
         # determine the possible roundings of amount

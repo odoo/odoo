@@ -64,7 +64,7 @@ class Test_Read_GroupAggregate(models.Model):
 
     key = fields.Integer()
     value = fields.Integer("Value")
-    numeric_value = fields.Float(digits=(4, 2))
+    numeric_value = fields.Float(decimal_places=2)
     partner_id = fields.Many2one('test_read_group.partner')
     display_name = fields.Char(store=True)
 
