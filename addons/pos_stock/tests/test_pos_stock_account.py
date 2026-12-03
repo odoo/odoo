@@ -292,7 +292,11 @@ class TestPoSStock(TestPosStockCommon):
 
         self.pos_session.close_session_from_ui()
         # the closing entry books one expense line per move, so the order and its refund each get one
-        expense_account_move_lines = self.env['account.move.line'].search([('account_id', '=', self.expense_account.id), ('product_id', '=', False)])
+        expense_account_move_lines = self.env['account.move.line'].search([
+            ('move_id', 'in', self.pos_session.move_ids.ids),
+            ('account_id', '=', self.expense_account.id),
+            ('product_id', '=', False),
+        ])
         self.assertEqual(sum(expense_account_move_lines.mapped('balance')), 0.0, "Expense account should be 0.0")
 
     def test_stock_duplicate_warehouse_with_PoS_operation_type(self):
