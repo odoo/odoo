@@ -357,8 +357,12 @@ class HTMLConverter(models.AbstractModel):
         irQweb = self.env['ir.qweb']
         # wrap value inside a body and parse it as HTML
         body = etree.fromstring("<body>%s</body>" % value, etree.HTMLParser(encoding='utf-8'))[0]
+        # when rendered for the editor, only translation terms are bound to a field
+        strip_field_binding = options.get('inherit_branding') and not self.env.context.get('edit_translations')
         # use pos processing for all nodes with attributes
         for element in body.iter():
+            if strip_field_binding:
+                element.attrib.pop('data-oe-field', None)
             if element.attrib:
                 attrib = dict(element.attrib)
                 attrib = irQweb._post_processing_att(element.tag, attrib)
