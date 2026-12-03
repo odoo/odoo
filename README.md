@@ -24,6 +24,11 @@ a full-featured [Open Source ERP](https://www.odoo.com) when you install several
 
 ## Getting started with Odoo
 
+For this fork's Odoo 19 warehouse development environment, see
+[the warehouse setup guide](dev/warehouse/README.md). It runs this source checkout
+with the warehouse addons and their pinned OCA dependencies in `custom_addons/`.
+After cloning this branch, initialize them with `git submodule update --init --recursive`.
+
 For a standard installation please follow the [Setup instructions](https://www.odoo.com/documentation/master/administration/install/install.html)
 from the documentation.
 

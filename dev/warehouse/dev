@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Run this Odoo 19 source checkout with a local venv and PostgreSQL container."""
+import argparse
+import ast
+import configparser
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import socket
+import subprocess
+import tempfile
+import time
+import uuid
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+LOCAL = ROOT / ".local" / "warehouse"
+VENV = LOCAL / "venv"
+PYTHON = VENV / "bin" / "python"
+WAREHOUSE = ROOT / "custom_addons" / "stock-logistics-warehouse"
+DATABASE = "warehouse_dev"
+PIDFILE = LOCAL / "odoo.pid"
+LOGFILE = LOCAL / "odoo.log"
+
+
+def prepare():
+    LOCAL.mkdir(parents=True, exist_ok=True, mode=0o700)
+    (ROOT / ".local").chmod(0o700)
+    LOCAL.chmod(0o700)
+    environment = os.environ.copy()
+    values = {}
+    for name in ("db_password", "master_password", "admin_password"):
+        path = LOCAL / name
+        if not path.exists():
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w") as target:
+                target.write(secrets.token_urlsafe(32) + "\n")
+        path.chmod(0o600)
+        values[name] = path.read_text().strip()
+    environment["WAREHOUSE_DB_PASSWORD"] = values["db_password"]
+    config = configparser.ConfigParser(interpolation=None)
+    config.read(HERE / "odoo.conf")
+    roots = [ROOT / "odoo" / "addons", ROOT / "addons"]
+    roots += [ROOT / "custom_addons" / name for name in (
+        "stock-logistics-warehouse", "product-attribute", "server-ux", "web"
+    )]
+    config.set("options", "addons_path", ",".join(map(str, roots)))
+    config.set("options", "data_dir", str(LOCAL / "data"))
+    config.set("options", "db_password", values["db_password"])
+    config.set("options", "admin_passwd", values["master_password"])
+    path = LOCAL / "odoo.conf"
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as target:
+        config.write(target)
+    path.chmod(0o600)
+    environment["ODOO_RC"] = str(path)
+    return environment
+
+
+def server_pid():
+    if not PIDFILE.exists():
+        return None
+    try:
+        pid = int(PIDFILE.read_text())
+        command = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        if os.fsencode(ROOT / "odoo-bin") in command:
+            os.kill(pid, 0)
+            return pid
+    except (ValueError, OSError):
+        pass
+    PIDFILE.unlink(missing_ok=True)
+    return None
+
+
+def stop_server():
+    pid = server_pid()
+    if pid is None:
+        return
+    os.killpg(pid, signal.SIGTERM)
+    for _ in range(80):
+        if server_pid() is None:
+            break
+        time.sleep(0.25)
+    else:
+        os.killpg(pid, signal.SIGKILL)
+    PIDFILE.unlink(missing_ok=True)
+
+
+def start_server(environment):
+    if server_pid():
+        print("Odoo is already running.")
+        return
+    if (LOCAL / "admin_pending").exists():
+        raise SystemExit("Initial installation is incomplete; run dev install first.")
+    fd = os.open(LOGFILE, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, "a") as log:
+        process = subprocess.Popen(
+            [str(PYTHON), str(ROOT / "odoo-bin"), "--dev=reload"],
+            cwd=ROOT, env=environment, stdin=subprocess.DEVNULL,
+            stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+        )
+    PIDFILE.write_text(str(process.pid))
+    print("Started Odoo on port 8069; use dev logs to follow startup.")
+
+
+def warehouse_addons():
+    return sorted(
+        manifest.parent.name for manifest in WAREHOUSE.glob("*/__manifest__.py")
+        if ast.literal_eval(manifest.read_text()).get("installable", True)
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("setup", "up", "install", "test", "logs", "down"))
+    parser.add_argument("addons", nargs="*", help="Optional warehouse addon names for install")
+    arguments = parser.parse_args()
+    if arguments.addons and arguments.command != "install":
+        parser.error("Addon names are supported only with install")
+    environment = prepare()
+
+    def compose(*args, **kwargs):
+        return subprocess.run(
+            ["docker", "compose", "-f", str(HERE / "compose.yaml"), *args],
+            cwd=ROOT, env=environment, check=True, **kwargs,
+        )
+
+    def odoo(*args, **kwargs):
+        return subprocess.run(
+            [str(PYTHON), str(ROOT / "odoo-bin"), *args],
+            cwd=ROOT, env=environment, check=True, **kwargs,
+        )
+
+    if arguments.command == "setup":
+        if not PYTHON.exists():
+            subprocess.run(["uv", "venv", str(VENV), "--python", "3.12"], check=True)
+        # Preserve official requirements; LDAP authentication is optional.
+        lines = [
+            re.sub(r"^psycopg2(?===)", "psycopg2-binary", line)
+            for line in (ROOT / "requirements.txt").read_text().splitlines()
+            if not line.lstrip().startswith("python-ldap")
+        ]
+        lines.append("watchdog==6.0.0")  # Enable source reload during development.
+        requirements = LOCAL / "runtime-requirements.txt"
+        requirements.write_text("\n".join(lines) + "\n")
+        subprocess.run(["uv", "pip", "install", "--no-cache", "--python", str(PYTHON), "-r", str(requirements)], check=True)
+        return
+    if arguments.command == "logs":
+        LOGFILE.touch(mode=0o600, exist_ok=True)
+        subprocess.run(["tail", "-n", "100", "-F", str(LOGFILE)], check=True)
+        return
+    if arguments.command == "down":
+        stop_server()
+        compose("down")  # Keep the database volume and local filestore.
+        return
+    if not PYTHON.exists():
+        parser.error("Run ./dev/warehouse/dev setup first")
+    compose("up", "-d", "--wait", "db")
+    if arguments.command == "up":
+        start_server(environment)
+    elif arguments.command == "install":
+        available = warehouse_addons()
+        selected = arguments.addons or available
+        unknown = set(selected) - set(available)
+        if unknown or not selected:
+            parser.error("Check warehouse submodule and requested addon names: " + ", ".join(sorted(unknown)))
+        stop_server()
+        result = compose(
+            "exec", "-T", "db", "psql", "-U", "odoo", "-d", "postgres", "-tAc",
+            "SELECT 1 FROM pg_database WHERE datname = 'warehouse_dev'",
+            capture_output=True, text=True,
+        )
+        pending = LOCAL / "admin_pending"
+        if not result.stdout.strip():
+            pending.touch(mode=0o600, exist_ok=True)
+        print(f"Installing/updating {len(selected)} warehouse addons in {DATABASE}.", flush=True)
+        modules = ",".join(selected)
+        odoo("-d", DATABASE, "-i", modules, "-u", modules, "--stop-after-init", "--no-http", "--without-demo")
+        if pending.exists():
+            odoo(
+                "shell", "-d", DATABASE, "--no-http",
+                input=(
+                    "from pathlib import Path\n"
+                    f"env.ref('base.user_admin').write({{'password': Path({str(LOCAL / 'admin_password')!r}).read_text().strip()}})\n"
+                    "env.cr.commit()\n"
+                ), text=True,
+            )
+            pending.unlink()
+        start_server(environment)
+    else:
+        database = "warehouse_test_" + uuid.uuid4().hex[:12]
+        # Odoo's test runner starts HTTP even with --no-http; avoid the dev port.
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            test_port = listener.getsockname()[1]
+        print(f"Testing stock_inventory in isolated database {database}.", flush=True)
+        try:
+            with tempfile.TemporaryDirectory(prefix="warehouse-test-") as data:
+                odoo(
+                    "-d", database, "-i", "stock_inventory", "--test-enable", "--test-tags=/stock_inventory",
+                    "--stop-after-init", "--no-http", "--without-demo", "--data-dir=" + data,
+                    "--http-interface=127.0.0.1", "--http-port=" + str(test_port),
+                )
+        finally:
+            compose("exec", "-T", "db", "dropdb", "-U", "odoo", "--if-exists", database)
+
+
+if __name__ == "__main__":
+    main()
