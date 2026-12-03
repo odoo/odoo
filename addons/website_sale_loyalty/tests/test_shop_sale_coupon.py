@@ -11,7 +11,7 @@ from odoo.tools import SQL
 from odoo.addons.sale.tests.common import TestSaleCommon
 from odoo.addons.website_sale.tests.common import MockRequest, WebsiteSaleCommon
 from odoo.addons.website_sale_loyalty.controllers.cart import Cart
-from odoo.addons.website_sale_loyalty.controllers.main import WebsiteSale
+from odoo.addons.website_sale_loyalty.controllers.pricelist import WebsiteSaleLoyaltyPricelist
 
 
 @tagged("post_install", "-at_install")
@@ -458,7 +458,7 @@ class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon):
 
         order = self._create_so(order_line=[Command.create({"product_id": product.id})])
 
-        WebsiteSaleController = WebsiteSale()
+        WebsiteSaleController = WebsiteSaleLoyaltyPricelist()
 
         installed_modules = set(
             self.env["ir.module.module"].search([("state", "=", "installed")]).mapped("name")

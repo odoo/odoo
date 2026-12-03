@@ -4,7 +4,7 @@ from odoo import Command, http
 from odoo.tests import tagged
 
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
-from odoo.addons.website_sale_loyalty.controllers.main import WebsiteSale
+from odoo.addons.website_sale_loyalty.controllers.pricelist import WebsiteSaleLoyaltyPricelist
 
 
 @tagged("post_install", "-at_install")
@@ -21,7 +21,7 @@ class TestClaimReward(WebsiteSaleCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.WebsiteSaleController = WebsiteSale()
+        cls.WebsiteSaleController = WebsiteSaleLoyaltyPricelist()
 
         cls.user_portal = cls._create_new_portal_user()
         cls.partner_portal = cls.user_portal.partner_id

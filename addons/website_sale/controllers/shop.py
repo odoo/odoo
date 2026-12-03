@@ -14,7 +14,6 @@ from odoo.models import BaseModel
 from odoo.tools import SQL, float_round, lazy
 from odoo.tools.translate import LazyTranslate
 
-from odoo.addons.payment.controllers import portal as payment_portal
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website_sale.const import (
@@ -22,6 +21,7 @@ from odoo.addons.website_sale.const import (
     MAX_EXPANDED_FILTER_SECTIONS,
     SHOP_PATH,
 )
+from odoo.addons.website_sale.controllers.attributes import Attributes
 
 _lt = LazyTranslate(__name__)
 
@@ -268,7 +268,7 @@ class ShopPage:
         }
 
 
-class Shop(payment_portal.PaymentPortal):
+class Shop(Attributes):
     def sitemap_shop(env, _rule, qs):  # noqa: N805
         if env.website and env.website.ecommerce_access == "logged_in" and not qs:
             # Make sure urls are not listed in sitemap when restriction is active

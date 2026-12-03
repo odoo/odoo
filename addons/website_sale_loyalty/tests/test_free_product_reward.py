@@ -7,7 +7,7 @@ from odoo.addons.base.tests.common import HttpCaseWithUserPortal
 from odoo.addons.website_sale.controllers.checkout.address import Address
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 from odoo.addons.website_sale_loyalty.controllers.cart import Cart
-from odoo.addons.website_sale_loyalty.controllers.main import WebsiteSale
+from odoo.addons.website_sale_loyalty.controllers.pricelist import WebsiteSaleLoyaltyPricelist
 
 
 @tagged("post_install", "-at_install")
@@ -26,7 +26,7 @@ class TestFreeProductReward(HttpCaseWithUserPortal, WebsiteSaleCommon):
 
         cls.WebsiteSaleAddress = Address()
         cls.WebsiteSaleCartController = Cart()
-        cls.WebsiteSaleController = WebsiteSale()
+        cls.WebsiteSaleController = WebsiteSaleLoyaltyPricelist()
 
         cls.website = cls.website.with_user(cls.user_portal)
 

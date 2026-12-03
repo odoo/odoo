@@ -7,18 +7,18 @@ from odoo.tests import tagged
 from odoo.addons.sale_loyalty.tests.common import TestSaleCouponNumbersCommon
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 from odoo.addons.website_sale_loyalty.controllers.cart import Cart
-from odoo.addons.website_sale_loyalty.controllers.main import WebsiteSale
+from odoo.addons.website_sale_loyalty.controllers.pricelist import WebsiteSaleLoyaltyPricelist
 
 
 @tagged("-at_install", "post_install")
 class TestSaleCouponApplyPending(TestSaleCouponNumbersCommon, WebsiteSaleCommon):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -50,7 +50,7 @@ class TestSaleCouponApplyPending(TestSaleCouponNumbersCommon, WebsiteSaleCommon)
     def setUp(self):
         super().setUp()
 
-        self.WebsiteSaleController = WebsiteSale()
+        self.WebsiteSaleController = WebsiteSaleLoyaltyPricelist()
         self.WebsiteSaleCartController = Cart()
 
     def test_01_activate_coupon_with_existing_program(self):

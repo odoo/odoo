@@ -5,6 +5,7 @@ from datetime import datetime
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.website_sale.controllers.product import Product
 from odoo.addons.website_sale.controllers.product_configurator import (
     WebsiteSaleProductConfiguratorController,
 )
@@ -14,19 +15,20 @@ from odoo.addons.website_sale.tests.common import MockRequest, WebsiteSaleCommon
 @tagged("post_install", "-at_install")
 class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
-        'website.group_website_designer',  # website create/config
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
+        "website.group_website_designer",  # website create/config
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
 
         cls.pc_controller = WebsiteSaleProductConfiguratorController()
+        cls.p_controller = Product()
 
     def test_02_variants_modal_window(self):
         """
@@ -496,7 +498,7 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
         ).action_archive()
         main_product.attribute_line_ids[1].product_template_value_ids[0].ptav_active = False
         with self.mock_request() as request:
-            product_values = self.pc_controller._prepare_product_values(
+            product_values = self.p_controller._prepare_product_values(
                 main_product.with_context(request.env.context),
                 **{str(attribute_single.id): str(attribute_single.value_ids.id)},
             )
@@ -529,14 +531,14 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
 
         # On website 1, the category from website 1 should be selected.
         with MockRequest(self.website.env, website=self.website) as request:
-            values = self.pc_controller._prepare_product_values(
+            values = self.p_controller._prepare_product_values(
                 product_tmpl.with_context(request.env.context)
             )
         self.assertEqual(values["category"], categ_website_1)
 
         # On website 2, the category from website 2 should be selected.
         with MockRequest(self.website.env, website=second_website) as request:
-            values = self.pc_controller._prepare_product_values(
+            values = self.p_controller._prepare_product_values(
                 product_tmpl.with_context(request.env.context)
             )
         self.assertEqual(values["category"], categ_website_2)

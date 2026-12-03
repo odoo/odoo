@@ -1,4 +1,4 @@
 # -*- coding: utf-8 -*-
 
-from . import main
-from . import sale
+from . import confirmation
+from . import registration

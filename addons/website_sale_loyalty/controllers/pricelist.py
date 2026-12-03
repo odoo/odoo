@@ -8,7 +8,7 @@ from odoo.http import request, route
 from odoo.addons.website_sale.controllers import shop
 
 
-class WebsiteSale(shop.Shop):
+class WebsiteSaleLoyaltyPricelist(shop.Shop):
     @route()
     def pricelist(self, promo, reward_id=None, **post):
         if not (order_sudo := request.cart):
