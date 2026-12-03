@@ -364,6 +364,7 @@ class WebsocketCase(HttpCase, BusCase):
         for ws in self._websockets:
             if ws.connected:
                 ws.close(CloseCode.CLEAN)
+            ws.shutdown()
         self.wait_remaining_websocket_connections()
 
     def assertCanOpenTestCursor(self):
