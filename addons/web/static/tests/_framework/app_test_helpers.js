@@ -4,7 +4,7 @@ import {
     animationFrame,
     beforeEach,
     getCurrent,
-    registerDebugInfo,
+    trackObject,
 } from "@odoo/hoot";
 import { App, Scope } from "@odoo/owl";
 import { startRouter } from "@web/core/browser/router";
@@ -80,7 +80,7 @@ afterEach(function restoreMainRegistry() {
 beforeEach(() => {
     patch(App.apps, {
         add(app) {
-            registerDebugInfo("app", app);
+            trackObject("app", app);
             if (!(app instanceof TestApp)) {
                 after(() => destroyApp(app));
             }

@@ -162,7 +162,10 @@ class PosSession(models.Model):
                 if move._is_in():
                     signed_product_qty *= -1
 
-                amount = signed_product_qty * move._get_price_unit()
+                if move.state not in ('draft', 'done', 'cancel') and move.location_dest_id.usage == 'customer':
+                    amount = signed_product_qty * move.product_id.standard_price
+                else:
+                    amount = signed_product_qty * move._get_price_unit()
                 lines.append(Command.create({
                     'name': move.product_id.display_name,
                     'account_id': exp_key.id,

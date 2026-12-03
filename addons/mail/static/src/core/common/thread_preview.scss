@@ -1,0 +1,46 @@
+.o-mail-ThreadPreview {
+    max-width: 300px;
+    border-color: var(--o-bubble-border-color, #{$o-gray-300}) !important;
+    background-color: var(--o-bubble-bg, #{$o-view-background-color}) !important;
+}
+
+// Arrow with the colors of the tail of the message bubbles, see `o-mail-Message-bubbleTail`, with
+// its tip at the middle of the target of the preview.
+.o-mail-ThreadPreview-tail {
+    display: none;
+    top: calc(var(--o-mail-ThreadPreview-tailTop) - 6px);
+    width: 6px;
+    height: 12px;
+
+    .o-mail-ThreadPreview-tailBg {
+        color: var(--o-bubble-bg, #{$o-view-background-color});
+    }
+    .o-mail-ThreadPreview-tailBorder {
+        color: var(--o-bubble-border-color, #{$o-gray-300});
+    }
+}
+
+// the side is the physical one, also in RTL
+/*rtl:begin:ignore*/
+.o-mail-ThreadPreview[data-tail-side="left"] .o-mail-ThreadPreview-tail {
+    display: flex;
+    left: -5px;
+}
+.o-mail-ThreadPreview[data-tail-side="right"] .o-mail-ThreadPreview-tail {
+    display: flex;
+    right: -5px;
+    transform: scaleX(-1);
+}
+/*rtl:end:ignore*/
+
+// Tint of the previews with a bubble color
+@mixin o-thread-preview-colors {
+    .o-mail-ThreadPreview {
+        @each $_type in map-keys($o-bubble-colors) {
+            &.#{$_type} {
+                @include o-bubble-color-vars($_type);
+            }
+        }
+    }
+}
+@include o-thread-preview-colors;
