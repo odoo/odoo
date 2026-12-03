@@ -134,6 +134,7 @@
             'web/static/src/core/dialog/dialog.scss',
             'point_of_sale/static/src/backend/views/**/*',
             'point_of_sale/static/src/backend/connect_web_serial_scale/*',
+            'point_of_sale/static/src/backend/pos_open_ui_button/*',
         ],
         'web.assets_unit_tests': [
             'point_of_sale/static/tests/unit/**/*',
