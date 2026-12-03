@@ -21,6 +21,7 @@ from stdnum.se import orgnr as se_en
 from stdnum.sg import uen as sg_en
 
 from odoo.tools.translate import LazyTranslate
+<<<<<<< 93d26de0776dd3a0b07aa6b40722502322601727:odoo/tools/partner_identifiers.py
 from odoo.tools.partner_identifier_validation import (
     NON_DIGIT_RE,
     ae_tin_validate,
@@ -30,6 +31,13 @@ from odoo.tools.partner_identifier_validation import (
     at_en_validate,
     at_steuernummer_validate,
 )
+||||||| f97cbcbf68227dca26c551bc98a55260fb7912cc:addons/account/tools/partner_identifiers.py
+from odoo.addons.account.tools.partner_identifier_validation import at_en_validate, nl_kvk_validate, nl_oin_validate
+from odoo.addons.account.tools.country_groups import FR_AND_DOM_TOM, SEPA_COUNTRIES
+=======
+from odoo.addons.account.tools.partner_identifier_validation import at_en_validate, hr_en_validate, nl_kvk_validate, nl_oin_validate
+from odoo.addons.account.tools.country_groups import FR_AND_DOM_TOM, SEPA_COUNTRIES
+>>>>>>> 8d2da49058fc2dd97ab6a4d242b851c099da6d42:addons/account/tools/partner_identifiers.py
 
 from odoo.addons.base.models.res_country import (
     FR_AND_OVERSEAS_TERRITORIES,
@@ -52,7 +60,21 @@ GLN_SHARED_VALS = {
     'validation_function': ean.validate,
 }
 
+<<<<<<< 93d26de0776dd3a0b07aa6b40722502322601727:odoo/tools/partner_identifiers.py
 TIN_METADATA = {
+||||||| f97cbcbf68227dca26c551bc98a55260fb7912cc:addons/account/tools/partner_identifiers.py
+SHADOWS_GLN = ['HR_EN', 'NZ_EN']
+
+TIN_CATEGORIES = ['TIN', 'VAT', 'GST']
+
+IDENTIFIERS_METADATA = {
+=======
+SHADOWS_GLN = ['NZ_EN']
+
+TIN_CATEGORIES = ['TIN', 'VAT', 'GST']
+
+IDENTIFIERS_METADATA = {
+>>>>>>> 8d2da49058fc2dd97ab6a4d242b851c099da6d42:addons/account/tools/partner_identifiers.py
     'AD_VAT': {  # NRT
         # https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-identification-numbers/Andorra-TIN.pdf
         'scheme': '9922',
@@ -209,6 +231,27 @@ TIN_METADATA = {
         'category': 'TIN',
         'countries': ['GT'],
     },
+<<<<<<< 93d26de0776dd3a0b07aa6b40722502322601727:odoo/tools/partner_identifiers.py
+||||||| f97cbcbf68227dca26c551bc98a55260fb7912cc:addons/account/tools/partner_identifiers.py
+    'HR_EN': {
+        **GLN_SHARED_VALS,
+        'sequence': 10,
+        'label': _lt('Company Registry'),
+        'help': _lt('Croatian company registry number.'),
+        'category': 'EN',
+        'countries': ['HR'],
+    },
+=======
+    'HR_EN': {
+        'sequence': 10,
+        'label': _lt('Company Registry'),
+        'help': _lt('Croatian company registry number.'),
+        'placeholder': '33392005961',
+        'category': 'EN',
+        'validation_function': hr_en_validate,
+        'countries': ['HR'],
+    },
+>>>>>>> 8d2da49058fc2dd97ab6a4d242b851c099da6d42:addons/account/tools/partner_identifiers.py
     'HR_VAT': {
         'scheme': '9934',
         'placeholder': 'HR01234567896',
