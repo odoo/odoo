@@ -1,5 +1,5 @@
-import { expect, test } from "@odoo/hoot";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { animationFrame, expect, test } from "@odoo/hoot";
+import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { setupAndMountPosApp, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
@@ -69,6 +69,21 @@ test("deposit lines follow the course of their product", async () => {
 
     combo.depositLine.course_id = productCourse;
     expect(comboFamily.every((line) => line.course_id === productCourse)).toBe(true);
+});
+
+test("an emptied course can be removed while displayed", async () => {
+    const store = await setupAndMountPosApp({ module_pos_deposit: true });
+    await Utils.clickTable("1");
+    await store.addLineToCurrentOrder({ product_tmpl_id: store.models["product.template"].get(5) });
+    await Utils.clickCourseButton();
+    const order = store.getOrder();
+    expect(order.courses).toHaveLength(2);
+
+    await Utils.clickControlButton("Transfer course");
+    await contains(".modal-body button:contains(Course 1)").click();
+    await animationFrame();
+
+    expect(order.courses).toHaveLength(1);
 });
 
 test("merging tables with the same product keeps one deposit per product line", async () => {
