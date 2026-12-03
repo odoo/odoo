@@ -150,15 +150,32 @@ patch(PaymentForm.prototype, {
             } = this._paypalGetInlineFormValues();
             const paypalSDKParams = new URLSearchParams({
                 "client-id": client_id,
+<<<<<<< d5a6efd7757de0ce6ee2bcf60037b95126b8751f
                 "components": "buttons,card-fields,payment-fields,funding-eligibility,googlepay,applepay",
                 "buyer-country": country_code,
+||||||| 5a7aa9fe9a5bf6ce4c81bd113f71c7b155a5be4f
+                "components": "buttons,card-fields,payment-fields,funding-eligibility",
+                "buyer-country": country_code,
+=======
+                "components": "buttons,card-fields,payment-fields,funding-eligibility",
+>>>>>>> be71bb5331cfe1b1e7a71879466ad0186babef3e
                 "currency": currency_code,
                 "enable-funding": "paylater,venmo",
                 "intent": "capture",
             });
+<<<<<<< d5a6efd7757de0ce6ee2bcf60037b95126b8751f
             if (merchant_id) {
                 paypalSDKParams.set("merchant-id", merchant_id);
             }
+||||||| 5a7aa9fe9a5bf6ce4c81bd113f71c7b155a5be4f
+=======
+
+            if (country_code && !this._getProviderIsLive(radio)) {
+                // Only allowed in sandbox
+                paypalSDKParams.set("buyer-country", country_code);
+            }
+
+>>>>>>> be71bb5331cfe1b1e7a71879466ad0186babef3e
             const paypalSDKURL = `https://www.paypal.com/sdk/js?${paypalSDKParams}`;
             this.paypalData[paymentOptionId]['sdkURL'] = paypalSDKURL;
             await this.waitFor(this._paypalLoadSDK(paypalSDKURL));
