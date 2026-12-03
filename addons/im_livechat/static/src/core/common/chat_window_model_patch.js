@@ -31,12 +31,20 @@ const chatWindowPatch = {
     },
     async _onBeforeClose() {
         const canClose = await super._onBeforeClose(...arguments);
-        if (
-            this.exists() &&
-            this.channel?.channel_type === "livechat" &&
-            this.channel.livechatVisitorMember?.persona?.notEq(this.store.self)
-        ) {
+        if (!this.exists() || this.channel?.channel_type !== "livechat") {
+            return canClose;
+        }
+        if (this.channel.livechatVisitorMember?.persona?.notEq(this.store.self)) {
             await this.channel.leaveChannelRpc();
+        } else if (
+            canClose &&
+            !this.channel.isTransient &&
+            !this.channel.livechat_end_dt &&
+            this.channel.self_member_id?.livechat_member_type === "visitor"
+        ) {
+            // Closing the chat window ends the session for its visitor, on
+            // every surface (live chat widget, Discuss on small screens).
+            await this.channel.endLivechatAsVisitor();
         }
         return canClose;
     },

@@ -1,6 +1,7 @@
 import { DiscussChannel } from "@mail/discuss/core/common/discuss_channel_model";
 import { fields } from "@mail/model/misc";
 
+import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { patch } from "@web/core/utils/patch";
@@ -16,6 +17,8 @@ const discussChannelPatch = {
             },
         });
         this.shadowedBySelf = 0;
+        /** Whether Discuss shows the feedback panel instead of the conversation. */
+        this.isLivechatFeedbackPanelOpen = false;
     },
     get autoOpenChatWindowOnNewMessage() {
         return (
@@ -76,6 +79,30 @@ const discussChannelPatch = {
         );
     },
     async leaveChannel() {
+        if (
+            this.channel_type === "livechat" &&
+            this.self_member_id?.livechat_member_type === "visitor"
+        ) {
+            // A visitor ends the session instead of leaving it, so that they
+            // keep the conversation. Leaving an ended one removes it from their
+            // list, which deserves a confirmation.
+            if (this.livechat_end_dt) {
+                this.store.env.services.dialog.add(ConfirmationDialog, {
+                    body: _t(
+                        "This conversation will be removed from your list and you will not be able to read it again. Do you want to continue?"
+                    ),
+                    confirmLabel: _t("Remove conversation"),
+                    confirm: () => super.leaveChannel(...arguments),
+                    cancel: () => {},
+                });
+            } else {
+                this.store.env.services.dialog.add(LivechatLeaveDialog, {
+                    channel: this,
+                    onConfirm: () => this.endLivechatAsVisitorInDiscuss(),
+                });
+            }
+            return;
+        }
         if (this.livechatShouldAskLeaveConfirmation) {
             this.store.env.services.dialog.add(LivechatLeaveDialog, {
                 channel: this,
@@ -84,6 +111,30 @@ const discussChannelPatch = {
         } else {
             await super.leaveChannel(...arguments);
         }
+    },
+    async endLivechatAsVisitorInDiscuss() {
+        await this.endLivechatAsVisitor();
+        // The end date comes through the bus, possibly after the RPC returned:
+        // do not wait for it to ask for feedback.
+        if (!this.livechat_rating) {
+            this.isLivechatFeedbackPanelOpen = true;
+        }
+        if (this.notEq(this.store.discuss.thread?.channel)) {
+            this.setAsDiscussThread();
+        }
+    },
+    get composerHidden() {
+        if (this.isLivechatBotInCharge && this.self_member_id?.livechat_member_type === "visitor") {
+            // Only the live chat widget runs the chatbot script.
+            return true;
+        }
+        return super.composerHidden;
+    },
+    get composerHiddenText() {
+        if (this.isLivechatBotInCharge && this.self_member_id?.livechat_member_type === "visitor") {
+            return _t("Our chatbot is waiting for your answer on the website.");
+        }
+        return super.composerHiddenText;
     },
     showThreadIcon(...args) {
         if (this.self_member_id?.livechat_member_type === "visitor") {

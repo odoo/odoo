@@ -17,7 +17,17 @@ export class LivechatLeaveDialog extends Component {
         return discussComponentRegistry.get("Message");
     }
 
+    isVisitor() {
+        return this.props.channel.self_member_id?.livechat_member_type === "visitor";
+    }
+
     get title() {
+        if (this.isVisitor()) {
+            return _t(
+                "Leaving will end the live chat with %(channel_name)s. Are you sure you want to continue?",
+                { channel_name: this.props.channel.displayName }
+            );
+        }
         return _t(
             "Closing this will end the live chat with %(channel_name)s. Are you sure you want to proceed?",
             { channel_name: this.props.channel.displayName }

@@ -952,6 +952,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             "Store": {
                 "channel_types_with_seen_infos": sorted(["chat", "group", "livechat"]),
                 "action_discuss_id": xmlid_to_res_id("mail.action_discuss"),
+                "can_download_transcript": True,
                 "emailActivityTypeId": xmlid_to_res_id("mail.mail_activity_data_email"),
                 "hasCannedResponses": True,
                 "hasGifPickerFeature": False,
@@ -1755,6 +1756,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "livechat_channel_member_history_ids": self.channel_livechat_1.livechat_channel_member_history_ids.ids,
                 "livechat_note": False,
                 "livechat_outcome": "no_answer",
+                "livechat_rating": False,
                 "livechat_status": "in_progress",
                 "livechat_visitor_id": False,
                 "livechat_expertise_ids": [],
@@ -1792,6 +1794,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 "livechat_channel_member_history_ids": self.channel_livechat_2.livechat_channel_member_history_ids.ids,
                 "livechat_note": False,
                 "livechat_outcome": "no_answer",
+                "livechat_rating": False,
                 "livechat_status": "in_progress",
                 "livechat_visitor_id": False,
                 "livechat_expertise_ids": [],
@@ -2214,7 +2217,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
         return {}
 
     def _expected_result_for_livechat_channel(self):
-        return {"id": self.im_livechat_channel.id, "name": "support"}
+        return {"id": self.im_livechat_channel.id, "name": "support", "review_link": False}
 
     def _expected_result_for_livechat_member_history(self, channel):
         member_0 = channel.with_user(self.users[0]).self_member_id
