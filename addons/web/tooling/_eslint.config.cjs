@@ -182,6 +182,14 @@ module.exports = [
             "css/no-invalid-properties": ["error", { allowUnknownVariables: true }],
             "css/use-baseline": ["warn", { available: "newly" }],
             "css/selector-complexity": ["warn", { disallowPseudoClasses: ["has"] }],
+            "no-restricted-syntax": [
+                "error",
+                {
+                    // avoid Sass interpolations and variables, e.g. #{$y} or $y
+                    selector: "Raw[value=/#\\{|^[^\"']*\\$[\\w-]/]",
+                    message: "Sass syntax is not compiled in css files.",
+                },
+            ],
         },
     },
     ...(process.env.ODOO_ESLINT_DIFF ? require("eslint-plugin-diff").configs["flat/diff"] : []),
