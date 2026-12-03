@@ -1171,7 +1171,7 @@ class configmanager:
 
     @property
     def has_db_replica(self):
-        return config['db_replica_host'] or 'replica' in config['dev_mode'] or config['test_enable']
+        return bool(config['db_replica_host'] or 'replica' in config['dev_mode'] or config['test_enable'])
 
     @classmethod
     def _normalize(cls, path):

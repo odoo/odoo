@@ -201,7 +201,10 @@ export class TourPointer extends Component {
                     pointerAnchor.ownerDocument !== document
                         ? pointerAnchor.ownerDocument.defaultView?.frameElement
                         : pointerAnchor;
-                this.state.triggerBelow = frameEl ? !activeEl.contains(frameEl) : true;
+                // Only an overlay (e.g. dialog, popover) can cover the trigger: a non-modal
+                // active element (e.g. the Studio sidebar) doesn't hide the rest of the page.
+                const isOverlay = Boolean(activeEl.closest?.(".modal, .o_popover"));
+                this.state.triggerBelow = frameEl ? isOverlay && !activeEl.contains(frameEl) : true;
             }
         };
         useBus(uiService.bus, "active-element-changed", onActiveElementChanged);

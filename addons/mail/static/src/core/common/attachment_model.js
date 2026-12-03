@@ -86,7 +86,7 @@ export class Attachment extends FileModelMixin(Record) {
                     const height = video.videoHeight * ratio;
                     thumbnailCanvas.width = width;
                     thumbnailCanvas.height = height;
-                    video.currentTime = video.duration / 2;
+                    video.currentTime = (Number.isFinite(video.duration) ? video.duration : 0) / 2;
                     video.addEventListener(
                         "seeked",
                         () => {
