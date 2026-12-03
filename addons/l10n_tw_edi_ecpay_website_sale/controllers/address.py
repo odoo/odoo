@@ -10,10 +10,10 @@ from odoo.http import request, route
 
 from odoo.addons.l10n_tw_edi_ecpay.utils import call_ecpay_api
 from odoo.addons.portal.controllers.portal import CustomerPortal
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.checkout.address import Address
 
 
-class WebsiteSaleL10nTW(WebsiteSale):
+class WebsiteSaleL10nTW(Address):
     def _is_valid_mobile_barcode(self, carrier_number, order):
         json_data = {
             "MerchantID": order.company_id.l10n_tw_edi_ecpay_merchant_id,

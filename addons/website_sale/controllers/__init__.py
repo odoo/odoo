@@ -8,7 +8,6 @@ from . import (
     delivery,
     donation,
     editor,
-    main,
     portal,
     pricelist,
     product,

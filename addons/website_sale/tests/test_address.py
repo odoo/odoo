@@ -8,9 +8,14 @@ from werkzeug.exceptions import Forbidden
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.checkout.address import Address
+from odoo.addons.website_sale.controllers.pricelist import Pricelist
 from odoo.addons.website_sale.models.website import CART_SESSION_CACHE_KEY
 from odoo.addons.website_sale.tests.common import MockRequest, WebsiteSaleCommon
+
+
+class _TestAddressController(Address, Pricelist):
+    """Test-only stand-in combining the two mixins this test suite exercises."""
 
 
 @tagged("post_install", "-at_install")
@@ -33,7 +38,7 @@ class TestCheckoutAddress(WebsiteSaleCommon):
 
     def setUp(self):
         super().setUp()
-        self.WebsiteSaleController = WebsiteSale()
+        self.WebsiteSaleController = _TestAddressController()
         self.default_address_values = {
             "name": "a res.partner address",
             "email": "email@email.email",

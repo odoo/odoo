@@ -11,12 +11,18 @@ from odoo.tools.misc import mute_logger
 
 from odoo.addons.product.tests.common import ProductVariantsCommon
 from odoo.addons.website_sale.controllers.checkout.cart import Cart
+from odoo.addons.website_sale.controllers.checkout.checkout import Checkout
+from odoo.addons.website_sale.controllers.checkout.payment import PaymentPortal
 from odoo.addons.website_sale.controllers.combo_configurator import (
     WebsiteSaleComboConfiguratorController,
 )
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.pricelist import Pricelist
 from odoo.addons.website_sale.models.product_template import ProductTemplate
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
+
+
+class _TestCartController(Pricelist, PaymentPortal, Checkout):
+    """Test-only stand-in combining the mixins this test suite exercises."""
 
 
 @tagged("post_install", "-at_install")
@@ -34,7 +40,7 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.user_portal = cls._create_new_portal_user()
-        cls.WebsiteSaleController = WebsiteSale()
+        cls.WebsiteSaleController = _TestCartController()
         cls.WebsiteSaleCartController = Cart()
         cls.public_user = cls.env.ref("base.public_user")
         cls.product = cls.env["product.product"].create({

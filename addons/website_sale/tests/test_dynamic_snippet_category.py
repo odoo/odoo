@@ -3,7 +3,7 @@
 from odoo import Command
 from odoo.tests import tagged
 
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.editor import Editor
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
 
@@ -39,7 +39,7 @@ class TestDynamicSnippetCategory(WebsiteSaleCommon):
             ],
             "website_published": True,
         })
-        self.website_sale = WebsiteSale()
+        self.website_sale = Editor()
         self.website = self.website.with_user(self.env.ref("base.user_admin"))
 
     def test_snippet_categories_sample(self):

@@ -9,13 +9,14 @@ from odoo.exceptions import ValidationError
 from odoo.fields import Command, Domain
 from odoo.http import request, route
 
-from odoo.addons.payment.controllers import portal as payment_portal
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website_sale.const import SHOP_PATH
+from odoo.addons.website_sale.controllers.pricelist import Pricelist
+from odoo.addons.website_sale.controllers.shop import Shop
 
 
-class Product(payment_portal.PaymentPortal):
+class Product(Shop, Pricelist):
     def sitemap_products(env, _rule, qs):  # noqa: N805
         if env.website and env.website.ecommerce_access == "logged_in" and not qs:
             # Make sure urls are not listed in sitemap when restriction is active
