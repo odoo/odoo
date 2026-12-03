@@ -480,6 +480,9 @@ export class VideoSelector extends Component {
             this.props.vimeoPreviewIds.map(async (videoId) => {
                 try {
                     const thumbnailSrc = await Vimeo.getThumbnailUrl(videoId);
+                    if (!thumbnailSrc) {
+                        return;
+                    }
                     this.state.vimeoPreviews.push({
                         id: videoId,
                         thumbnailSrc,
