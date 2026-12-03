@@ -4,8 +4,8 @@
 
 MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
 specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
-(maritime foundation) form the retained baseline. The active slice is MG-SP02
-(governance, security and approvals). Later phases remain
+(maritime foundation) and MG-SP02 governance form the retained baseline. The active
+slice is MG-SP03 (Vessel360 and versioned ownership/responsibility agreements). Later phases remain
 tracked requirements, not installed placeholder addons. Existing logistics and
 land addons are preserved for data compatibility but are outside the new suite.
 
@@ -42,6 +42,13 @@ land addons are preserved for data compatibility but are outside the new suite.
   maintenance or operations groups must not widen assigned-vessel access.
 - Delegation is dated, scoped and independently activated; one actual actor
   cannot occupy multiple quorum seats or approve their own submission.
+
+- Activated vessel agreements are immutable contract versions. Create an approved
+  amendment; never reset activated terms into a mutable draft. Date resolution
+  must fail closed on missing, ambiguous or hidden competing responsibilities.
+- Multi-vessel agreements require all covered vessels, including archived ones.
+  Bound uploaded evidence is frozen permanently on submission; URL evidence is
+  not accepted as immutable document bytes.
 
 ## Verification and documentation
 

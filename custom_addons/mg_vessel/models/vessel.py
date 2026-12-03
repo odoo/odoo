@@ -109,11 +109,14 @@ class Vessel(models.Model):
         for vessel in self:
             super(Vessel, vessel).write({'reservation_revision': vessel.reservation_revision + 1})
 
+    def _history_tracked_fields(self):
+        return {'owner_id', 'operator_id', 'technical_manager_id', 'commercial_manager_id',
+                'flag_id', 'operational_state'}
+
     def write(self, vals):
         if 'reservation_revision' in vals:
             raise AccessError(_('Reservation revision is system-controlled.'))
-        tracked = {'owner_id', 'operator_id', 'technical_manager_id', 'commercial_manager_id',
-                   'flag_id', 'operational_state'}
+        tracked = self._history_tracked_fields()
         if tracked & vals.keys():
             self.check_access('write')
             self.lock_for_update()

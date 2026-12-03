@@ -1,4 +1,4 @@
-# MG-SP00 / MG-SP01 / MG-SP02 user acceptance scenarios
+# MG-SP00–MG-SP03 user acceptance scenarios
 
 These scenarios are executable acceptance instructions, not a claim that UAT was
 performed. Use authorized isolated fixture companies, ships and users. Do not
@@ -46,6 +46,29 @@ screen labels in each selected language.
 | UAT-02-13 | Upgrade a SP01 copy containing a voyage already in progress, then request independent reapproval and reject/approve while testing safety suspension | Existing IDs/state/timestamps/history survive; no invented approval; reapproval never resets execution or automatically resumes a safety suspension | Marine operations/governance; preservation comparison |
 | UAT-02-14 | Use Arabic/English on desktop/mobile to inspect policy tabs, delegation activation/history, request/source navigation and voyage decisions | Native controls work, current role controls are clear, direction/layout remain usable; owner records any translation/interaction defects | Arabic/English owner users; screenshots/build reference |
 
+## SP03 owner acceptance scenarios
+
+Use isolated fixture companies and an explicitly assigned Agreement Manager,
+preparer and independent approver. The scenarios define owner acceptance; source
+or automated-test presence alone does not mark them Accepted. The contract
+manager must review real contractual terms separately from software checks.
+
+| ID | Scenario and steps | Acceptance criterion | Owner/evidence |
+|---|---|---|---|
+| UAT-03-01 | Open an existing vessel after upgrading SP02, inspect Vessel 360° and follow each visible smart button | Existing vessel/child IDs and master values remain; actions open actual permitted voyages, cargo, equipment, maintenance, crew, certificates, inventory or analytic records; no fabricated financial KPI or future-module button | Fleet owner; before/after IDs and drill-down record references |
+| UAT-03-02 | Prepare an agreement covering one or several permitted vessels; enter the reference, type, validity dates, explicit parties and cost responsibilities | A draft contract version is retained; party/cost allocation is not inferred from type; dates, company and child-vessel consistency are checked on the server | Commercial/legal owner; contract and version IDs |
+| UAT-03-03 | Enter different responsible party, cost bearer, payer and revenue beneficiary, then enable rebilling with an explicit recipient | Every role remains separately attributable to the configured standard Contact; rebilling without the required recipient fails; no invoice, ledger balance or bank payment is created by the matrix | Finance owner; responsibility record and unchanged accounting counts |
+| UAT-03-04 | Submit under an explicit policy for `mg.vessel.agreement`; attempt self approval and direct state/version/context changes | Independent SP02 approval applies; protected metadata and history cannot be forged; actor/principal and immutable material snapshot are recorded | Governance owner; request, snapshot and decision IDs |
+| UAT-03-05 | Try activation before approval, with expired authority and as an operator without Agreement Manager access; then activate with current independent approval and the explicit manager role | Only an authorized manager activates complete approved terms; activation evidence is retained; missing vessel party/cost coverage blocks activation | Agreement owner; user/group snapshot and activation metadata |
+| UAT-03-06 | After activation try changing terms, replacing attached evidence bytes, rebinding a child and deleting the version | Activated terms/evidence and prior approval remain protected; amendment is the supported change path; no silent historical rewrite | Internal auditor; rejection evidence and unchanged hashes |
+| UAT-03-07 | Use the amendment wizard with an effective start/end and reason, inspect the copied draft, independently approve and activate it | New sequential version and predecessor link retained; original contract dates, payload and snapshot remain; new cutover is explicit | Contract owner; original/new version IDs and snapshots |
+| UAT-03-08 | Resolve the same vessel/cost category before and on the amendment cutover | Before-cutover uses the earlier applicable version; on/after-cutover uses the new applicable version, subject to its end date; no duplicate allocation | Finance/commercial owner; date, contract/version and party outputs |
+| UAT-03-09 | Query a date outside all contract validity, or two overlapping matching agreements without an explicit series selection | Missing or ambiguous responsibility stops for review; the engine does not choose the first visible agreement or silently apply type defaults | Finance owner; resolver request and error evidence |
+| UAT-03-10 | Restrict a user to vessel A; try a shared A+B agreement, its request, decisions, child records and attachment URLs | All-vessel aggregate scope prevents partial shared-contract disclosure; guessed IDs and additional operation roles do not widen access | Internal auditor; actual accumulated privileges and response evidence |
+| UAT-03-11 | Try a foreign-company vessel, category or contact, including direct API/import/default-context and child target writes | Server/company/parent checks reject inconsistent links; source permission does not authorize an unassigned destination vessel | Security/data owner; positive and negative reference checks |
+| UAT-03-12 | Allow the approval deadline to pass after a contract was activated, then resolve a date within its legal validity | Activation evidence remains historical authority; approval expiry alone neither rewrites activated terms nor changes the contractual validity period | Governance/legal owner; activation evidence and as-of result |
+| UAT-03-13 | Open agreement, amendment and Vessel 360° in Arabic/English on desktop/mobile; follow each actual navigation/action | Direction, labels, long names, accessible controls and native drill-downs remain usable; errors are reported with record/build references | Arabic/English users; screenshots and defect records |
+
 ## Sign-off record
 
 For each scenario record environment, build/revision, user/group snapshot,
@@ -54,8 +77,13 @@ reviewer and timestamp. Only the designated business/process owner may mark
 **Accepted**. Test automation establishes **Verified** for the behavior it covers;
 it does not replace operational UAT, technical certification or legal review.
 
-Future-phase UAT must add contractual responsibility/estimation/laytime, General
+Future-phase UAT must add the remaining commercial estimation/laytime, General
 Cargo tally/stowage, bunker/PMS, crew/QHSE/environment, financial closing,
 concurrent budgets, payment separation and ship-to-shore scenarios before those
 capabilities are released. This document does not imply those functions exist in
 the foundation release.
+
+SP03 policy applicability scenario: configure only a single-vessel-scoped policy,
+then submit a multi-vessel agreement. It must fail with no applicable route; an
+explicit agreement company/model policy is required. Shared amount/date/department/
+risk/budget conditions and all-vessel access remain independently enforced.

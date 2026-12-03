@@ -1,0 +1,8 @@
+<odoo>
+    <record id="group_agreement_manager" model="res.groups">
+        <field name="name">Vessel Agreement Manager</field>
+        <field name="privilege_id" ref="mg_maritime_governance.privilege_maritime_operations"/>
+        <field name="comment">Explicit authority to activate independently approved vessel agreement versions. No accounting, payment or user-administration authority is implied.</field>
+        <field name="implied_ids" eval="[Command.link(ref('mg_maritime_governance.group_maritime_configurator'))]"/>
+    </record>
+</odoo>

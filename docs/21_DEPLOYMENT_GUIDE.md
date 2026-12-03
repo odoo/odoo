@@ -19,8 +19,8 @@ and the authorized project's actual settings when establishing the target.
 - Shared compatible existing addons remain in place; the new suite manifest
   determines its actual dependency closure.
 - `scripts/mms_assess.py`: safe source/edition assessment.
-- `scripts/sp02_validate.sh`: current guarded clean/upgrade test entry point; `mms_validate.sh` retains foundation reproduction.
-- `.github/workflows/mg-mms-sp02.yml`: current Community-source CI; `mg-mms.yml` retains foundation CI; neither deploys.
+- `scripts/sp03_validate.sh`: current guarded clean/upgrade test entry point; `sp02_validate.sh` and `mms_validate.sh` retain prior-phase reproduction.
+- `.github/workflows/mg-mms-sp03.yml`: current Community-source CI; the retained SP02/foundation workflows provide their own scoped results; none deploys.
 - `deployment/release-checklist.md`: evidence gates for release.
 - `migration/`: preservation policy and future versioned migration instructions.
 
@@ -81,8 +81,8 @@ From the full supplied checkout, create `.venv` with `scripts/runtime_setup.py` 
 start the existing loopback development PostgreSQL helper if necessary. Run:
 
 ```bash
-MG_DB_NAME=mg_mms_sp02_test MG_TEST_HTTP_PORT=18082 \
-  bash scripts/sp02_validate.sh
+MG_DB_NAME=mg_mms_sp03_test MG_TEST_HTTP_PORT=18083 \
+  bash scripts/sp03_validate.sh
 ```
 
 Use a new database name for clean-install evidence. The development PostgreSQL
@@ -123,6 +123,45 @@ fingerprint. Any addon edit after validation requires a new relevant validation
 run before `scripts/sp02_package.py --evidence` can produce a release package.
 Packaging is not an installation or production promotion.
 
+## SP02 to SP03 upgrade gate
+
+Preserve the reviewed SP02 source and matching database/filestore backup. On an
+isolated restored copy, upgrade the complete changed maritime dependency closure
+and install `mg_vessel_management` through the suite. Do not uninstall existing
+vessel, voyage, approval or security addons. Model/XML identities, operational
+states, approval snapshots and legacy evidence must survive the additive upgrade.
+
+For an already-existing guarded local test database, select explicit upgrade mode:
+
+```bash
+MG_DB_NAME=mg_mms_sp03_upgrade_test SP03_VALIDATION_MODE=upgrade \
+  MG_TEST_HTTP_PORT=18083 bash scripts/sp03_validate.sh
+```
+
+The database must already exist in this mode; use a new disposable name and omit
+`SP03_VALIDATION_MODE` for clean installation. The script's actual dependency
+plan and executed test-bearing modules are authoritative. Full target-platform
+upgrade evidence belongs in `26_IMPLEMENTATION_STATUS.md`; these commands do
+not connect to production or verify Enterprise by themselves.
+
+Configure the Agreement Manager role, enabled companies and vessel assignments
+explicitly. Configure an approved company policy for the `mg.vessel.agreement`
+source model. No contract, legal party, allocation, production authority band or
+operational company is supplied as data. Confirm all-vessels access on shared
+contracts and their approval/evidence records, including accumulated privileges.
+
+Before rollout, rehearse an existing vessel's real native drill-downs and the
+complete agreement path: prepare, independent approval, manager activation,
+amendment draft, independent approval, explicit cutover and as-of responsibility
+resolution. Compare prior term/snapshot/file hashes and stable IDs. Missing or
+ambiguous applicable responsibilities must stop allocation rather than pick a
+visible record. The matrix creates no invoices, payments or ledger balances.
+
+Use `scripts/sp03_package.py --evidence` only after the coordinated current-source
+run. It rejects a tested-addon fingerprint mismatch and includes release evidence
+without private runtime fixtures, tokens, database or filestore copies. Archive
+integrity is not installation, owner acceptance or production authorization.
+
 ## Rollback
 
 Never assume reverting a Git commit reverses migrated data. Follow the reviewed
@@ -130,3 +169,10 @@ previous-build plus matching backup/filestore recovery procedure, considering an
 transactions written after deployment. See `20_DATA_MIGRATION.md` and
 `25_BACKUP_RECOVERY.md`. No production deployment or rollback was executed in
 the current development phases.
+
+SP03 adds a global MMSI uniqueness check. Inspect duplicate nonempty maritime
+identities on the restored staging database before installing/upgrading. Resolve
+any conflict through approved data stewardship; the upgrade does not silently
+merge vessels, delete transactions or manufacture new marine identities. A
+constraint failure is a blocked data-migration gate, not permission to discard
+existing records.
