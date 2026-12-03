@@ -8,7 +8,7 @@ patch(GeneratePrinterData.prototype, {
         if (this.company.account_fiscal_country_id?.code !== "PE" || !partner) {
             return data;
         }
-        const metadata = partner.available_additional_identifiers_metadata || {};
+        const metadata = this.config._additional_identifiers_metadata || {};
         const identifiers = Object.entries(partner.additional_identifiers || {});
         if (partner.vat) {
             // the RUC, kept in the vat, outranks the additional identifiers
