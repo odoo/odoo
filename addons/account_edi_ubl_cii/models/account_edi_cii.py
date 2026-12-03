@@ -465,6 +465,10 @@ class AccountEdiCii(models.AbstractModel):
                     else invoice.ref or invoice.name
                 },
             },
+            'ram:InvoiceReferenceDocument': {
+                'ram:IssuerAssignedID': {'_text': invoice.ref or invoice.name
+                },
+            },
             'ram:ContractReferencedDocument': {
                 'ram:IssuerAssignedID': {'_text': invoice.contract_reference
                     if 'contract_reference' in invoice._fields and invoice.contract_reference

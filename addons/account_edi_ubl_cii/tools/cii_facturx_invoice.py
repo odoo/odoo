@@ -137,6 +137,9 @@ SupplyChainTrade = {
         'ram:BuyerOrderReferencedDocument': {
             'ram:IssuerAssignedID': {},
         },
+        'ram:InvoiceReferenceDocument': {
+            'ram:IssuerAssignedID': {},
+        },
         'ram:ContractReferencedDocument': {
             'ram:IssuerAssignedID': {},
         },
