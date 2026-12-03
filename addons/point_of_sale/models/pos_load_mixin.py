@@ -40,6 +40,13 @@ class PosLoadMixin(models.AbstractModel):
         return []
 
     @api.model
+    def _load_pos_data_read_fields(self, config):
+        fields = list(self._load_pos_data_fields(config))
+        if fields and 'write_date' not in fields:
+            fields.append('write_date')
+        return fields
+
+    @api.model
     def _load_pos_data_read(self, records, config):
         """ Read specific fields from the given records """
         if not config:
@@ -47,9 +54,7 @@ class PosLoadMixin(models.AbstractModel):
         if not records:
             return []
 
-        fields = self._load_pos_data_fields(config)
-        if fields and 'write_date' not in fields:
-            fields.append('write_date')
+        fields = self._load_pos_data_read_fields(config)
         records = records._filtered_access("read").read(fields, load=False)
         return records or []
 
