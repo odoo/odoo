@@ -114,7 +114,7 @@ class AccountTax(models.Model):
         string='Children Taxes')
     sequence = fields.Integer(required=True, default=1,
         help="The sequence field is used to define order in which the tax lines are applied.")
-    amount = fields.Float(required=True, digits=(16, 4), default=0.0, tracking=True)
+    amount = fields.Float(required=True, decimal_places=4, default=0.0, tracking=True)
     description = fields.Html(string='Description', translate=html_translate)
     invoice_label = fields.Char(string='Label on Invoices', translate=True)
     tax_label = fields.Char(compute='_compute_tax_label')
@@ -5219,7 +5219,7 @@ class AccountTaxRepartitionLine(models.Model):
     factor_percent = fields.Float(
         string="%",
         default=100,
-        digits=(16, 12),
+        decimal_places=12,
         required=True,
         help="Factor to apply on the journal items generated from this distribution line, in percents",
     )

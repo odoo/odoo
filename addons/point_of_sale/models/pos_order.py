@@ -338,7 +338,7 @@ class PosOrder(models.Model):
     amount_paid = fields.Monetary(string='Paid', required=True)
     amount_return = fields.Monetary(string='Returned', required=True, readonly=True)
     margin = fields.Monetary(string="Margin", compute='_compute_margin')
-    margin_percent = fields.Float(string="Margin (%)", compute='_compute_margin', digits=(12, 4))
+    margin_percent = fields.Float(string="Margin (%)", compute='_compute_margin', decimal_places=4)
     is_total_cost_computed = fields.Boolean(compute='_compute_is_total_cost_computed',
         help="Allows to know if all the total cost of the order lines have already been computed")
     lines = fields.One2many('pos.order.line', 'order_id', string='Order Lines', copy=True)
@@ -351,7 +351,7 @@ class PosOrder(models.Model):
     session_id = fields.Many2one('pos.session', string='Session', index=True, ui_domain="[('state', '=', 'opened')]")
     config_id = fields.Many2one('pos.config', compute='_compute_order_config_id', string="Point of Sale", readonly=False, store=True, index=True)
     currency_id = fields.Many2one('res.currency', related='config_id.currency_id', string="Currency")
-    currency_rate = fields.Float("Currency Rate", compute='_compute_currency_rate', compute_sudo=True, store=True, digits=0, readonly=True,
+    currency_rate = fields.Float("Currency Rate", compute='_compute_currency_rate', compute_sudo=True, store=True, decimal_places=fields.EXACT, readonly=True,
         help='The rate of the currency to the currency of rate applicable at the date of the order')
 
     is_refund = fields.Boolean(string='Is Refund', readonly=True, default=False)

@@ -67,14 +67,14 @@ class ResCurrency(models.CachedModel):
     iso_numeric = fields.Integer(string="Currency numeric code.", help="Currency Numeric Code (ISO 4217).")
     full_name = fields.Char(string='Name')
     symbol = fields.Char(help="Currency sign, to be used when printing amounts.", required=True)
-    rate = fields.Float(compute='_compute_current_rate', string='Current Rate', digits=0,
+    rate = fields.Float(compute='_compute_current_rate', string='Current Rate', decimal_places=fields.EXACT,
                         help='The rate of the currency to the currency of rate 1.')
-    inverse_rate = fields.Float(compute='_compute_current_rate', digits=0, readonly=True,
+    inverse_rate = fields.Float(compute='_compute_current_rate', decimal_places=fields.EXACT, readonly=True,
                                 help='The currency of rate 1 to the rate of the currency.')
     rate_string = fields.Char(compute='_compute_current_rate')
     rate_date = fields.Date("Last Rate Update", compute='_compute_current_rate')
     rate_ids = fields.One2many('res.currency.rate', 'currency_id', string='Rates')
-    rounding = fields.Float(string='Rounding Factor', digits=(12, 6), default=0.01,
+    rounding = fields.Float(string='Rounding Factor', decimal_places=6, default=0.01,
         help='Amounts in this currency are rounded off to the nearest multiple of the rounding factor.')
     decimal_places = fields.Integer(compute='_compute_decimal_places', store=True,
         help='Decimal places taken into account for operations on amounts in this currency. It is determined by the rounding factor.')
@@ -422,20 +422,20 @@ class ResCurrencyRate(models.Model):
     name = fields.Date(string='Date', required=True, index=True,
                            default=fields.Date.context_today)
     rate = fields.Float(
-        digits=0,
+        decimal_places=fields.EXACT,
         aggregator="avg",
         help="Exchange rate expressed as reference-currency units per 1 unit of this currency",
         string='Technical Rate'
     )
     company_rate = fields.Float(
-        digits=0,
+        decimal_places=fields.EXACT,
         compute="_compute_company_rate",
         inverse="_inverse_company_rate",
         aggregator="avg",
         help="Value of 1 unit of this currency in the company currency",
     )
     inverse_company_rate = fields.Float(
-        digits=0,
+        decimal_places=fields.EXACT,
         compute="_compute_inverse_company_rate",
         inverse="_inverse_inverse_company_rate",
         aggregator="avg",

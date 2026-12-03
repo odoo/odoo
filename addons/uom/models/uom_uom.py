@@ -40,12 +40,12 @@ class UomUom(models.CachedModel):
     name = fields.Char('Unit Name', required=True, translate=True)
     sequence = fields.Integer(compute="_compute_sequence", store=True, readonly=False, precompute=True)
     relative_factor = fields.Float(
-        'Contains', default=1.0, digits=0, required=True,  # force NUMERIC with unlimited precision
+        'Contains', default=1.0, decimal_places=fields.EXACT, required=True,  # force NUMERIC with unlimited precision
         help='How much bigger or smaller this unit is compared to the reference UoM for this unit')
     active = fields.Boolean('Active', default=True, help="Uncheck the active field to disable a unit of measure without deleting it.")
     relative_uom_id = fields.Many2one('uom.uom', 'Reference Unit', ondelete='cascade', index='btree_not_null')
     related_uom_ids = fields.One2many('uom.uom', 'relative_uom_id', 'Related UoMs')
-    factor = fields.Float('Absolute Quantity', digits=0, compute='_compute_factor', recursive=True, store=True)
+    factor = fields.Float('Absolute Quantity', decimal_places=fields.EXACT, compute='_compute_factor', recursive=True, store=True)
     parent_path = fields.Char(index=True)
 
     _factor_gt_zero = models.Constraint(

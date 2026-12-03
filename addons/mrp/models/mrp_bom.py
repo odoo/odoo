@@ -42,7 +42,7 @@ class MrpBom(models.Model):
     byproduct_ids = fields.One2many('mrp.bom.byproduct', 'bom_id', 'By-products', copy=True)
     product_qty = fields.Float(
         'Quantity', default=1.0,
-        digits='Product Unit', required=True,
+        decimal_places='Product Unit', required=True,
         help="This should be the smallest quantity that this product can be produced in. If the BOM contains operations, make sure the work center capacity is accurate.")
     uom_id = fields.Many2one(
         'uom.uom', 'Unit',
@@ -83,7 +83,7 @@ class MrpBom(models.Model):
         string="Days to prepare", default=0,
         help="Create and confirm Manufacturing Orders this many days in advance, to have enough time to replenish components or manufacture semi-finished products.")
     show_set_bom_button = fields.Boolean(compute="_compute_show_set_bom_button")
-    batch_size = fields.Float('Batch Size Value', default=1.0, digits='Product Unit', help="All automatically generated manufacturing orders for this product will be of this size.")
+    batch_size = fields.Float('Batch Size Value', default=1.0, decimal_places='Product Unit', help="All automatically generated manufacturing orders for this product will be of this size.")
     enable_batch_size = fields.Boolean('Batch Size', default=False)
     json_popover = fields.Char('JSON data for the popover widget', compute='_compute_json_popover')
     note = fields.Html(string="Additional Notes", help="Additional notes for the manufacturing order. Notes added here will also be displayed in the Shop Floor.")
@@ -762,7 +762,7 @@ class MrpBomLine(models.Model):
         related='bom_id.company_id', store=True, index=True, readonly=True)
     product_qty = fields.Float(
         'Quantity', default=1.0,
-        digits='Product Unit', required=True)
+        decimal_places='Product Unit', required=True)
     uom_id = fields.Many2one(
         'uom.uom', 'Unit',
         default=_default_uom_id, required=True)
@@ -936,7 +936,7 @@ class MrpBomByproduct(models.Model):
     company_id = fields.Many2one(related='bom_id.company_id', store=True, index=True, readonly=True)
     product_qty = fields.Float(
         'Quantity',
-        default=1.0, digits='Product Unit', required=True)
+        default=1.0, decimal_places='Product Unit', required=True)
     uom_id = fields.Many2one('uom.uom', 'Unit', required=True,
                                      compute="_compute_uom_id", store=True, readonly=False, precompute=True)
     bom_id = fields.Many2one('mrp.bom', 'BoM', ondelete='cascade', index=True)
@@ -951,7 +951,7 @@ class MrpBomByproduct(models.Model):
         help="BOM Product Variants needed to apply this line.")
     sequence = fields.Integer("Sequence")
     cost_share = fields.Float(
-        "Cost Share (%)", digits=(5, 2),  # decimal = 2 is important for rounding calculations!!
+        "Cost Share (%)", decimal_places=2,  # decimal = 2 is important for rounding calculations!!
         help="The percentage of the final production cost for this by-product line (divided between the quantity produced)."
              "The total of all by-products' cost share must be less than or equal to 100.")
 

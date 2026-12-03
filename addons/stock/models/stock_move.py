@@ -54,11 +54,11 @@ class StockMove(models.Model):
     description_picking_manual = fields.Text(readonly=True)
     product_qty = fields.Float(
         'Demand in Product UoM', compute='_compute_product_qty', inverse='_set_product_qty',
-        digits=0, store=True, compute_sudo=True,
+        decimal_places=fields.EXACT, store=True, compute_sudo=True,
         help='Quantity in the default UoM of the product')
     product_uom_qty = fields.Float(
         'Demand',
-        digits='Product Unit',
+        decimal_places='Product Unit',
         default=0, required=True,
         help="This is the quantity of product that is planned to be moved."
              "Lowering this quantity does not generate a backorder."
@@ -169,12 +169,12 @@ class StockMove(models.Model):
     has_tracking = fields.Selection(related='product_id.tracking', string='Product with Tracking')
     has_lines_without_result_package = fields.Boolean(compute="_compute_has_lines_without_result_package")
     quantity = fields.Float(
-        'Quantity', compute='_compute_quantity', digits='Product Unit', inverse='_set_quantity', store=True,
+        'Quantity', compute='_compute_quantity', decimal_places='Product Unit', inverse='_set_quantity', store=True,
         write_sequence=25,  # ensure that the lot_ids changed is processed before processing the quantity change,
                             # to avoid unexpected lot_ids that will be re-added later in the process.
     )
     quantity_product_uom = fields.Float(
-        'Quantity in Product UoM', digits='Product Unit',
+        'Quantity in Product UoM', decimal_places='Product Unit',
         copy=False, compute='_compute_quantity_product_uom', store=True)
     picking_code = fields.Selection(related='picking_type_id.code', readonly=True)
     show_details_visible = fields.Boolean('Details Visible', compute='_compute_show_details_visible')
@@ -191,7 +191,7 @@ class StockMove(models.Model):
     next_serial = fields.Char('First SN/Lot')
     next_serial_count = fields.Integer('Number of SN/Lots')
     orderpoint_id = fields.Many2one('stock.warehouse.orderpoint', 'Original Reordering Rule', index=True)
-    forecast_availability = fields.Float('Forecast Availability', compute='_compute_forecast_information', digits='Product Unit', compute_sudo=True)
+    forecast_availability = fields.Float('Forecast Availability', compute='_compute_forecast_information', decimal_places='Product Unit', compute_sudo=True)
     forecast_expected_date = fields.Datetime('Forecasted Expected date', compute='_compute_forecast_information', compute_sudo=True)
     lot_ids = fields.Many2many('stock.lot', compute='_compute_lot_ids', inverse='_set_lot_ids', ui_domain="[('product_id', '=', product_id)]", string='Serial Numbers', readonly=False)
     reservation_date = fields.Date('Date to Reserve', compute='_compute_reservation_date', store=True, help="Computes when a move should be reserved")
@@ -202,7 +202,7 @@ class StockMove(models.Model):
     show_lots_text = fields.Boolean("Show lot_name", compute="_compute_show_info")
     scrap_reason_tag_ids = fields.Many2many('stock.scrap.reason.tag', string='Scrap Reason')
     should_replenish_scrapped = fields.Boolean('Should Replenish')
-    weight = fields.Float(compute='_compute_weight', digits='Stock Weight', store=True)
+    weight = fields.Float(compute='_compute_weight', decimal_places='Stock Weight', store=True)
 
     _product_location_index = models.Index("(product_id, location_id, location_dest_id, company_id, state)")
 

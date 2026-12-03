@@ -99,20 +99,20 @@ class ProductProduct(models.Model):
         help="""Value of the product (automatically computed in AVCO).
         Used to value the product when the purchase cost is not known (e.g. inventory adjustment).
         Used to compute margins on sale orders.""")
-    volume = fields.Float('Volume', digits='Volume')
-    weight = fields.Float('Weight', digits='Stock Weight')
-    qty_available = fields.Float('Quantity On Hand', company_dependent=True, digits='Product Unit')
+    volume = fields.Float('Volume', decimal_places='Volume')
+    weight = fields.Float('Weight', decimal_places='Stock Weight')
+    qty_available = fields.Float('Quantity On Hand', company_dependent=True, decimal_places='Product Unit')
     virtual_available = fields.Float(
         'Forecasted Quantity', compute='_compute_quantities', compute_sudo=False, search='_search_virtual_available',
-        digits='Product Unit', help="Forecasted quantity if all confirmed sales and purchase orders were delivered.")
+        decimal_places='Product Unit', help="Forecasted quantity if all confirmed sales and purchase orders were delivered.")
     incoming_qty = fields.Float(
-        'Incoming', compute='_compute_quantities', compute_sudo=False, search='_search_incoming_qty', digits='Product Unit',
+        'Incoming', compute='_compute_quantities', compute_sudo=False, search='_search_incoming_qty', decimal_places='Product Unit',
         help="Quantity of planned incoming quantities from all confirmed purchase orders not received.")
     outgoing_qty = fields.Float(
-        'Outgoing', compute='_compute_quantities', compute_sudo=False, search='_search_outgoing_qty', digits='Product Unit',
+        'Outgoing', compute='_compute_quantities', compute_sudo=False, search='_search_outgoing_qty', decimal_places='Product Unit',
         help="Quantity of planned outgoing quantities from all confirmed sale orders not delivered.")
     free_qty = fields.Float(
-        'Free To Use', compute='_compute_quantities', compute_sudo=False, digits='Product Unit',
+        'Free To Use', compute='_compute_quantities', compute_sudo=False, decimal_places='Product Unit',
         help="Quantity on hand minus outgoing quantity.")
     pricelist_rule_ids = fields.One2many(
         string="Pricelist Rules",
@@ -173,7 +173,7 @@ class ProductProduct(models.Model):
         default=1,
         # Force NUMERIC with unlimited precision, as for `uom.uom.relative_factor`,
         # to support very small ratios, e.g. one unit in a box of 10000.
-        digits=0,
+        decimal_places=fields.EXACT,
     )
     base_unit_id = fields.Many2one(
         string="Custom Unit of Measure",

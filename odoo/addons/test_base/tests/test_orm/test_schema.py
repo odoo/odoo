@@ -666,7 +666,7 @@ class TestRelatedFieldReflection(SchemaCommon, common.TransactionCase):
             )
             subject = fields.Char(translate=True, help='Updated message help', groups='base.group_system')
             code = fields.Char(size=32, trim=False, string='Expanded code', required=True, index=True)
-            score = fields.Float(digits=(16, 4), min_display_digits=2, aggregator='avg')
+            score = fields.Float(decimal_places=4, min_display_digits=2, aggregator='avg')
             reference_id = fields.Many2one(
                 'res.partner', context={'active_test': False}, domain=[('is_company', '=', True)],
             )

@@ -140,18 +140,18 @@ class StockPicking(models.Model):
     is_date_editable = fields.Boolean(
         'Is Scheduled Date Editable', compute='_compute_is_date_editable')
 
-    weight = fields.Float(compute='_compute_weight', digits='Stock Weight', store=True, help="Total weight of the products in the picking.")
+    weight = fields.Float(compute='_compute_weight', decimal_places='Stock Weight', store=True, help="Total weight of the products in the picking.")
     weight_bulk = fields.Float(
         'Bulk Weight', compute='_compute_bulk_weight', help="Total weight of products which are not in a package.")
     bulk_volume = fields.Float(
         'Bulk Volume', compute='_compute_bulk_volume', help="Total volume of products which are not in a package.")
     shipping_weight = fields.Float(
-        "Weight for Shipping", digits="Stock Weight", compute='_compute_shipping_weight', readonly=False, store=True,
+        "Weight for Shipping", decimal_places="Stock Weight", compute='_compute_shipping_weight', readonly=False, store=True,
         help="Total weight of packages and products not in a package. "
         "Packages with no shipping weight specified will default to their products' total weight. "
         "This is the weight used to compute the cost of the shipping.")
     shipping_volume = fields.Float(
-        "Volume for Shipping", digits="Stock Volume", compute="_compute_shipping_volume", readonly=False, store=True,
+        "Volume for Shipping", decimal_places="Stock Volume", compute="_compute_shipping_volume", readonly=False, store=True,
         help="Total Volume of packages."
             "Packages with no shipping volume specified will default to their inner pacakages' or products' total volume. ")
     weight_uom_name = fields.Char(string='Weight unit of measure label', compute='_compute_weight_uom_name')

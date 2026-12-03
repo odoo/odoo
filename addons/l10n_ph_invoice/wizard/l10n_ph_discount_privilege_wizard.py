@@ -351,7 +351,7 @@ class L10nPhDiscountPrivilegeWizardLine(models.TransientModel):
     )
     discount = fields.Float(
         string="Discount Applied (%)",
-        digits="Discount",
+        decimal_places="Discount",
         compute="_compute_preview_fields",
     )
     discount_amount = fields.Monetary(

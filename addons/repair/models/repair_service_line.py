@@ -18,7 +18,7 @@ class RepairServiceLine(models.Model):
         readonly=False, required=True, compute='_compute_uom_id', store=True, copy=True, precompute=True)
     allowed_uom_ids = fields.Many2many('uom.uom', compute='_compute_allowed_uom_ids')
     quantity = fields.Float(
-        'Quantity', digits='Product Unit', required=True, default=1.0)
+        'Quantity', decimal_places='Product Unit', required=True, default=1.0)
     company_id = fields.Many2one(related='repair_id.company_id')
     sale_line_id = fields.One2many('sale.order.line', 'repair_service_line_id', 'Sale Line', index='btree_not_null')
     invoice_line_ids = fields.One2many('account.move.line', 'repair_service_line_id', string='Invoice Line', index='btree_not_null')

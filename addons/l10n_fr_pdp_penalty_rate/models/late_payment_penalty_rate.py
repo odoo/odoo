@@ -15,7 +15,7 @@ class L10nFrPdpLatePaymentPenaltyRate(models.Model):
     _description = 'French PDP Late Payment Penalty Rate'
 
     period_start = fields.Date(required=True)
-    rate = fields.Float(required=True, digits=(16, 2))
+    rate = fields.Float(required=True, decimal_places=2)
 
     _period_start_unique = models.Constraint(
         'unique(period_start)',
