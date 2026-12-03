@@ -444,7 +444,7 @@ describe("system classes and attributes", () => {
         const p = el.querySelector("p");
         p.className = "";
         p.className = "y";
-        domObserverPlugin.stagePendingMutations();
+        domObserverPlugin.stageMutations();
         domObserverPlugin.revertMutations(domObserverPlugin.mutations);
 
         expect(getContent(el)).toBe(`<p class="y">a</p>`);
@@ -635,7 +635,7 @@ describe("makeSavePoint", () => {
 
 describe("makePreviewableOperation", () => {
     for (const method of ["makePreviewableOperation", "makePreviewableAsyncOperation"]) {
-        test(`${method} captures the live cursor without losing pending mutations`, async () => {
+        test(`${method} captures the live cursor without losing uncommitted mutations`, async () => {
             const { editor, el } = await setupEditor("<p>a[]bcd</p>");
             const p = el.querySelector("p");
 
@@ -801,12 +801,12 @@ describe("shortcut", () => {
         expect(getContent(el)).toBe("<p>b[]</p>");
     });
 
-    test("use on_pending_mutations_staged_handlers resource", async () => {
+    test("use on_mutations_staged_handlers resource", async () => {
         const onChange = () => {
             expect.step("onchange");
         };
         const resources = {
-            on_pending_mutations_staged_handlers: () => {
+            on_mutations_staged_handlers: () => {
                 expect.step("handleNewRecords");
             },
             on_content_updated_handlers: () => {
@@ -1088,7 +1088,7 @@ describe("history data", () => {
         history.apply("data1", 2);
         expect.verifySteps(["apply data1 2"]);
 
-        // Restore to the save point: all pending changes are discarded, then
+        // Restore to the save point: all staged changes are discarded, then
         // applied again up to the savepoint.
         restore();
         expect.verifySteps(["revert data1 2", "revert data1 1", "apply data1 1"]);
@@ -1316,7 +1316,7 @@ describe("history data", () => {
             expect(value.get()).toBe(2);
             expect.verifySteps(["apply A", "apply B"]);
 
-            // Once committed, stashing only affects pending changes.
+            // Once committed, stashing only affects staged changes.
             editor.shared.history.commit();
 
             // Do nothing.

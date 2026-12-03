@@ -259,10 +259,10 @@ export class SelectionPlugin extends Plugin {
                 this.setSerializedSelection(savePoint.state.selection_after);
             }
         },
-        // The draft is collected after the data is processed, which normalizes
-        // the DOM and registers the pending mutations: the selection refers to
-        // the nodes of the commit or savepoint, and the DOM doesn't change and
-        // invalidate it after staging it here.
+        // The DOM observer stages the mutations and normalizes the DOM before
+        // this handler runs: the selection refers to the nodes of the commit or
+        // savepoint, and the DOM doesn't change and invalidate it after staging
+        // it here.
         on_will_collect_history_draft_handlers: (type) => {
             const isSavePointWithoutSelection =
                 type === HISTORY_COMMIT_TYPES.SAVEPOINT && !getSelection(this.editable)?.anchorNode;
