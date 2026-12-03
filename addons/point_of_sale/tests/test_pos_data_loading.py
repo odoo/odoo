@@ -361,3 +361,93 @@ class TestPosDataLoading(CommonPosTest):
             self.assertIn('partner_id', fields)
         finally:
             manual_field.unlink()
+    def test_get_sale_details_and_closing_control_data(self):
+        session = self._get_session()
+        tax_10 = self.env['account.tax'].create({
+            'name': 'Sale 10%',
+            'amount': 10.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+        })
+        prod_a, prod_b = self.env['product.product'].create([
+            {'name': 'Prod A', 'list_price': 100.0, 'available_in_pos': True, 'taxes_id': [Command.set([tax_10.id])]},
+            {'name': 'Prod B', 'list_price': 50.0, 'available_in_pos': True, 'taxes_id': [Command.clear()]},
+        ])
+        payment_method = session.config_id.payment_method_ids[:1]
+        for idx in range(2):
+            self.env['pos.order'].create({
+                'session_id': session.id,
+                'amount_tax': 10.0,
+                'amount_total': 160.0,
+                'amount_paid': 160.0,
+                'amount_return': 0.0,
+                'state': 'paid',
+                'lines': [
+                    Command.create({
+                        'product_id': prod_a.id,
+                        'qty': 1,
+                        'price_unit': 100.0,
+                        'price_subtotal': 100.0,
+                        'price_subtotal_incl': 110.0,
+                        'tax_ids': [Command.set([tax_10.id])],
+                        'tax_ids_after_fiscal_position': [Command.set([tax_10.id])],
+                    }),
+                    Command.create({
+                        'product_id': prod_b.id,
+                        'qty': 1,
+                        'price_unit': 50.0,
+                        'price_subtotal': 50.0,
+                        'price_subtotal_incl': 50.0,
+                    }),
+                ],
+                'payment_ids': [Command.create({
+                    'payment_method_id': payment_method.id,
+                    'amount': 160.0,
+                    'session_id': session.id,
+                })],
+            })
+
+        closing = session.get_closing_control_data()
+        self.assertEqual(closing['orders_details']['quantity'], 2)
+        self.assertAlmostEqual(closing['orders_details']['amount'], 320.0)
+
+        details = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=session.ids)
+        self.assertAlmostEqual(details['total_paid'], 320.0)
+        tax_10_entry = next(t for t in details['taxes'] if t['name'] == 'Sale 10%')
+        self.assertAlmostEqual(tax_10_entry['base_amount'], 200.0)
+        self.assertAlmostEqual(tax_10_entry['tax_amount'], 20.0)
+
+        tax_20 = self.env['account.tax'].create({
+            'name': 'Sale 20%',
+            'amount': 20.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+        })
+        fpos = self.env['account.fiscal.position'].create({'name': 'Test FPOS'})
+        tax_20.write({'fiscal_position_ids': [Command.link(fpos.id)], 'original_tax_ids': [Command.link(tax_10.id)]})
+        self.env['pos.order'].create({
+            'session_id': session.id,
+            'fiscal_position_id': fpos.id,
+            'amount_tax': 20.0,
+            'amount_total': 120.0,
+            'amount_paid': 120.0,
+            'amount_return': 0.0,
+            'state': 'paid',
+            'lines': [Command.create({
+                'product_id': prod_a.id,
+                'qty': 1,
+                'price_unit': 100.0,
+                'price_subtotal': 100.0,
+                'price_subtotal_incl': 120.0,
+                'tax_ids': [Command.set([tax_10.id])],
+            })],
+            'payment_ids': [Command.create({
+                'payment_method_id': payment_method.id,
+                'amount': 120.0,
+                'session_id': session.id,
+            })],
+        })
+        details_fpos = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=session.ids)
+        tax_20_entry = next(t for t in details_fpos['taxes'] if t['name'] == 'Sale 20%')
+        self.assertAlmostEqual(tax_20_entry['base_amount'], 100.0)
+        self.assertAlmostEqual(tax_20_entry['tax_amount'], 20.0)

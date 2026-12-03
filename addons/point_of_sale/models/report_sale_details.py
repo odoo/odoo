@@ -109,19 +109,27 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
         products_cancelled = {}
         cancelled_taxes = {'base_amount': 0.0, 'taxes': {}}
 
+        precision = self.env['decimal.precision'].precision_get('Product Unit')
+        tax_cache = {}
         for line in lines:
             if line.order_id.config_id.module_pos_discount and line.product_id.id == line.order_id.config_id.discount_product_id.id:
                 continue
             currency = line.currency_id
             if not line.order_id.is_refund_or_negative():
-                products_sold, taxes = self._get_products_and_taxes_dict(line, products_sold, taxes, currency)
+                products_sold, taxes = self._get_products_and_taxes_dict(
+                    line, products_sold, taxes, currency, precision=precision, tax_cache=tax_cache,
+                )
             else:
-                refund_done, refund_taxes = self._get_products_and_taxes_dict(line, refund_done, refund_taxes, currency)
+                refund_done, refund_taxes = self._get_products_and_taxes_dict(
+                    line, refund_done, refund_taxes, currency, precision=precision, tax_cache=tax_cache,
+                )
 
         for order in cancel_orders:
             currency = order.session_id.currency_id
             for line in order.lines:
-                products_cancelled, cancelled_taxes = self._get_products_and_taxes_dict(line, products_cancelled, cancelled_taxes, currency)
+                products_cancelled, cancelled_taxes = self._get_products_and_taxes_dict(
+                    line, products_cancelled, cancelled_taxes, currency, precision=precision, tax_cache=tax_cache,
+                )
 
         taxes_info = self._get_taxes_info(taxes)
         refund_taxes_info = self._get_taxes_info(refund_taxes)
@@ -454,10 +462,14 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
         refund_sign = -1 if line.order_id.is_refund else 1
         return line.currency_id.round(line.price_unit * line.qty * (100 - line.discount) / 100.0) * refund_sign
 
-    def _get_products_and_taxes_dict(self, line, products, taxes, currency):
-        key2 = (line.product_id, line.price_unit, line.discount)
-        key1 = line.product_id.product_tmpl_id.pos_categ_ids[0].name if len(line.product_id.product_tmpl_id.pos_categ_ids) else _('Not Categorized')
-        precision = self.env['decimal.precision'].precision_get('Product Unit')
+    def _get_products_and_taxes_dict(self, line, products, taxes, currency, precision=None, tax_cache=None):
+        product = line.product_id
+        order = line.order_id
+        key2 = (product, line.price_unit, line.discount)
+        pos_categ_ids = product.product_tmpl_id.pos_categ_ids
+        key1 = pos_categ_ids[0].name if pos_categ_ids else _('Not Categorized')
+        if precision is None:
+            precision = self.env['decimal.precision'].precision_get('Product Unit')
         products.setdefault(key1, {})
         products[key1].setdefault(key2, [0.0, 0.0, 0.0, ''])
         products[key1][key2][0] = round(products[key1][key2][0] + abs(line.qty), precision)
@@ -469,8 +481,26 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             combo_products_label = ' (' + ", ".join(line.combo_line_ids.product_id.mapped('name')) + ')'
             products[key1][key2][3] = combo_products_label
 
-        if line.tax_ids_after_fiscal_position:
-            line_taxes = line.tax_ids_after_fiscal_position.sudo().compute_all(line.price_unit * (1-(line.discount or 0.0)/100.0), currency, line.qty, product=line.product_id, partner=line.order_id.partner_id or False)
+        if fpos := order.fiscal_position_id:
+            map_key = ('map_tax', fpos.id, tuple(line.tax_ids.ids))
+            line_tax_ids = tax_cache.get(map_key) if tax_cache is not None else None
+            if line_tax_ids is None:
+                line_tax_ids = fpos.map_tax(line.tax_ids)
+                if tax_cache is not None:
+                    tax_cache[map_key] = line_tax_ids
+        else:
+            line_tax_ids = line.tax_ids
+        if line_tax_ids:
+            price = line.price_unit * (1 - (line.discount or 0.0) / 100.0)
+            partner = order.partner_id or False
+            cache_key = (tuple(line_tax_ids.ids), price, currency.id, line.qty, partner and partner.id, product.id)
+            line_taxes = tax_cache.get(cache_key) if tax_cache is not None else None
+            if line_taxes is None:
+                line_taxes = line_tax_ids.sudo().compute_all(
+                    price, currency, line.qty, product=product, partner=partner,
+                )
+                if tax_cache is not None:
+                    tax_cache[cache_key] = line_taxes
             base_amounts = {}
             for tax in line_taxes['taxes']:
                 taxes['taxes'].setdefault(tax['id'], {'name': tax['name'], 'tax_amount': 0.0, 'base_amount': 0.0})
@@ -483,7 +513,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             taxes['taxes'].setdefault(0, {'name': _('No Taxes'), 'tax_amount': 0.0, 'base_amount': 0.0})
             taxes['taxes'][0]['base_amount'] += line.price_subtotal_incl
 
-        refund_sign = -1 if line.order_id.is_refund_or_negative() else 1
+        refund_sign = -1 if order.is_refund_or_negative() else 1
         taxes['base_amount'] += line.price_subtotal * refund_sign
         return products, taxes
 
