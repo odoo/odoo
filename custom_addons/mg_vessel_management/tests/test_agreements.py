@@ -14,6 +14,20 @@ from .common import AgreementFixture
 
 @tagged('post_install', '-at_install')
 class TestVesselAgreements(AgreementFixture, TransactionCase):
+    def test_cancelled_version_cannot_be_reopened_or_reused(self):
+        original = self._activate(self._agreement())
+        cancelled = self._amend(original)
+        cancelled.action_cancel()
+        replacement = self._amend(original)
+        with self.assertRaises(UserError):
+            cancelled.action_reset_approval()
+        with self.assertRaises(UserError):
+            cancelled.action_submit()
+        self.assertEqual(cancelled.state, 'cancelled')
+        self.assertEqual(cancelled.version_number, 2)
+        self.assertEqual(replacement.version_number, 3)
+        self.assertEqual(replacement.previous_version_id, original)
+
     def test_contract_type_never_supplies_default_parties_or_cost_allocation(self):
         agreement = self._agreement(agreement_type='bareboat', populate=False)
         self.assertFalse(agreement.party_ids)

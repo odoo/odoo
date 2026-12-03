@@ -177,6 +177,12 @@ class VesselAgreement(models.Model):
         self._transition('draft', {'pending', 'approved', 'rejected'})
         return True
 
+    def action_reset_approval(self):
+        self.check_access('write')
+        if any(record.state == 'cancelled' for record in self):
+            raise UserError(_('Cancelled contract versions remain historical. Create a new amendment.'))
+        return super().action_reset_approval()
+
     def action_activate(self):
         if not self.env.su and not self.env.user.has_group('mg_vessel_management.group_agreement_manager'):
             raise AccessError(_('Explicit vessel agreement manager permission is required to activate terms.'))
