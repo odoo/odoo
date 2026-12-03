@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import ipaddress
 import json
 import logging as logger
 import os
+import socket
 import struct
 import textwrap
 
@@ -13,6 +15,11 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from urllib.parse import urlsplit
+
+from requests.adapters import HTTPAdapter
+from requests.utils import get_environ_proxies
+from urllib3.connectionpool import HTTPSConnectionPool
+from urllib3.util import parse_url
 
 from .tools import jwt
 
@@ -117,17 +124,60 @@ def _encrypt_payload(content, device, record_size=MAX_PAYLOAD_SIZE):
     header += sender_public_key
     return header + body
 
+
+def check_endpoint(endpoint):
+    url = parse_url(endpoint)
+    host = (url.host or "").strip("[]")
+    # The TDL ".invalid" is intended for use in online construction of domain names that are sure to be invalid and
+    # which it is obvious at a glance are invalid.
+    # https://datatracker.ietf.org/doc/html/rfc2606#section-2
+    if url.scheme != "https" or not host or host.endswith(".invalid"):
+        raise DeviceUnreachableError("Device Unreachable")
+    try:
+        addresses = socket.getaddrinfo(host, url.port or 443, type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        # a server without public DNS reaches the push service through its proxy
+        if get_environ_proxies(endpoint):
+            return
+        raise
+    if not all(ipaddress.ip_address(address[4][0]).is_global for address in addresses):
+        raise DeviceUnreachableError("Device Unreachable")
+
+
+class PublicHTTPSConnectionPool(HTTPSConnectionPool):
+    def _new_conn(self):
+        conn = super()._new_conn()
+        new_socket = conn._new_conn
+
+        def new_public_socket():
+            sock = new_socket()
+            if not ipaddress.ip_address(sock.getpeername()[0]).is_global:
+                sock.close()
+                raise DeviceUnreachableError("Device Unreachable")
+            return sock
+
+        conn._new_conn = new_public_socket
+        return conn
+
+
+class PublicHTTPSAdapter(HTTPAdapter):
+    def init_poolmanager(self, *args, **kwargs):
+        super().init_poolmanager(*args, **kwargs)
+        self.poolmanager.pool_classes_by_scheme = {
+            **self.poolmanager.pool_classes_by_scheme,
+            "https": PublicHTTPSConnectionPool,
+        }
+
+
 def push_to_end_point(base_url, device, payload, vapid_private_key, vapid_public_key, session):
     """
     https://www.rfc-editor.org/rfc/rfc8291
     """
     endpoint = device["endpoint"]
     url = urlsplit(endpoint)
-    # The TDL ".invalid" is intended for use in online construction of domain names that are sure to be invalid and
-    # which it is obvious at a glance are invalid.
-    # https://datatracker.ietf.org/doc/html/rfc2606#section-2
-    if url.netloc.endswith(".invalid"):
-        raise DeviceUnreachableError("Device Unreachable")
+    check_endpoint(endpoint)
+    if not isinstance(session.get_adapter(endpoint), PublicHTTPSAdapter):
+        session.mount("https://", PublicHTTPSAdapter())
     jwt_claims = {
         # aud: The “Audience” is a JWT construct that indicates the recipient scheme and host
         # e.g. for an endpoint like https://updates.push.services.mozilla.com/wpush/v2/gAAAAABY...,
@@ -153,7 +203,7 @@ def push_to_end_point(base_url, device, payload, vapid_private_key, vapid_public
         'TTL': '60',
     }
 
-    response = session.post(endpoint, headers=headers, data=payload, timeout=5)
+    response = session.post(endpoint, headers=headers, data=payload, timeout=5, allow_redirects=False)
     if response.status_code == 201:
         _logger.debug('Sent push notification %s', endpoint)
     else:
