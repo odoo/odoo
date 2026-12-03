@@ -11,6 +11,7 @@ export class AccountProductCatalogSearchPanel extends ProductCatalogSearchPanel 
     static template = "account.ProductCatalogSearchPanel";
     static components = { ...ProductCatalogSearchPanel.components, SectionRow };
 
+    minWidth = 300;
     sectionTreeRef = signal.ref();
 
     setup() {
@@ -88,9 +89,8 @@ export class AccountProductCatalogSearchPanel extends ProductCatalogSearchPanel 
         });
     }
 
-    updateActiveValues() {
-        super.updateActiveValues();
-        this.state.sidebarExpanded ||= this.showSections;
+    computeHasContent() {
+        return super.computeHasContent() || this.showSections;
     }
 
     get selectedSectionId() {
