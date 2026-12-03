@@ -125,4 +125,4 @@ commercial/technical/financial/ship-shore/BI capabilities remain tracked in
 `BACKLOG.md` and [limitations](28_KNOWN_LIMITATIONS.md); parity with commercial
 benchmark products is not asserted.
 
-MG-SP03 actual common-code release evidence: clean118/upgrade118/mixed148 methods, all0 failures/0 errors; genuine SP02 archive upgrade, physical-connection amendment race and8 native EN/AR desktop/mobile form renders plus real activation/amendment workflow passed. Enterprise/Odoo.sh and owner acceptance remain separate. See document26 for scope and artifacts.
+MG-SP03 actual common-code release evidence: clean119/upgrade119/mixed149 methods, all0 failures/0 errors; genuine SP02 archive upgrade, physical-connection amendment race and8 native EN/AR desktop/mobile form renders plus real activation/amendment workflow passed. Enterprise/Odoo.sh and owner acceptance remain separate. See document26 for scope and artifacts.
