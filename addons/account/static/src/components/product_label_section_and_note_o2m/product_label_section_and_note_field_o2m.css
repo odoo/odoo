@@ -1,0 +1,24 @@
+/* On mobile, show the buttons after the records and keep the pager above them. */
+.o_field_product_label_section_and_note_field_o2m > .o_field_x2many_kanban {
+    display: flex;
+    flex-direction: column;
+
+    /* Unwrap the panel so its buttons and pager are placed separately. */
+    > .o_x2m_control_panel {
+        display: contents;
+    }
+    /* Margins the panel had (mt-1 mb-4) when it sat above the records. */
+    .o_cp_pager {
+        margin-top: var(--o-bs-spacer-1);
+        margin-bottom: var(--o-bs-spacer-4);
+    }
+    .o_cp_buttons {
+        order: 1;
+        width: 100%;
+        margin-top: var(--o-bs-spacer-1);
+        > button {
+            flex: 1;
+            white-space: nowrap;
+        }
+    }
+}

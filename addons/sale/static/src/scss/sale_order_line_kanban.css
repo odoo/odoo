@@ -1,33 +1,40 @@
-/* The x2many control panel (create buttons) is always rendered before the */
-/* record list by the framework (see X2ManyField.xml's `o_x2m_control_panel`), */
-/* regardless of arch order. Reorder visually so the "Line"/"Add Section"/ */
-/* "Note"/"Catalog" controls appear after the order lines instead of before. */
+/* The x2many control panel (create buttons and pager) is always rendered */
+/* before the records by the framework (see X2ManyField.xml's */
+/* `o_x2m_control_panel`), regardless of arch order. On mobile (kanban), show */
+/* the "Line"/"Section"/"Note"/"Catalog" controls after the order lines, but */
+/* keep the pager above them. The desktop list is left as is (pager above). */
 .o_sale_order_line_o2m {
-    > div {
+    > .o_field_x2many_kanban {
         display: flex;
         flex-direction: column;
 
-        .o_x2m_control_panel {
-            order: 2;
-            /* Bootstrap's mt-1/mb-4 (baked into X2ManyField's own template) assume */
-            /* the panel sits above the records; now that it's below, drop the */
-            /* bottom margin so it doesn't add extra gap before the buttons row */
-            /* that follows (Combo/Discount/...). */
-            margin-bottom: 0 !important;
+        /* Unwrap the panel so its buttons and pager are placed separately. */
+        /* Its mt-1/mb-4 no longer apply, so they are set on the pager instead */
+        /* (above the records); the buttons only keep the top one, so no extra */
+        /* gap is added before the buttons row that follows (Combo/Discount/...). */
+        > .o_x2m_control_panel {
+            display: contents;
         }
 
-        .o_kanban_renderer {
+        .o_cp_pager {
+            margin-top: var(--o-bs-spacer-1);
+            margin-bottom: var(--o-bs-spacer-4);
+        }
+
+        .o_cp_buttons {
             order: 1;
+            margin-top: var(--o-bs-spacer-1);
         }
     }
 
     /* .o_cp_buttons defaults to margin-right: auto (hugs the left, leaving */
-    /* room for a pager on the right - see control_panel.scss). Here there's */
-    /* no pager: stretch the group full width and spread the buttons evenly. */
+    /* room for a pager on the right - see control_panel.css). Here the pager */
+    /* sits above the records: stretch the group full width and spread the */
+    /* buttons evenly. */
     .o_cp_buttons {
         width: 100%;
 
-        /* .o_x2m_control_panel is flex/row without align-items set, so it */
+        /* .o_cp_buttons is a flex row without align-items set, so it */
         /* defaults to stretch: if one button's label wraps to two lines */
         /* (e.g. "Add Section" once squeezed to 1/4 width), every button in */
         /* the row grows to match it. Keep each button single-line so they */
