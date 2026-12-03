@@ -13,12 +13,12 @@ import { doMenuAction, getActionMenu } from "@spreadsheet/../tests/helpers/ui";
 import { createSpreadsheetWithPivot } from "@spreadsheet/../tests/helpers/pivot";
 import { waitForDataLoaded } from "@spreadsheet/helpers/model";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { registries } from "@odoo/o-spreadsheet";
 import { getCell, getCellFormula, getCellValue } from "@spreadsheet/../tests/helpers/getters";
 import { mockService, onRpc } from "@web/../tests/web_test_helpers";
 import { createSheet } from "../helpers/commands";
 
-const { cellMenuRegistry } = spreadsheet.registries;
+const { cellMenuRegistry } = registries;
 
 onRpc("ir.model", "display_name_for", (args) => {
     const models = args.args[0];

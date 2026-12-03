@@ -37,16 +37,14 @@ import { CommandResult } from "@spreadsheet/o_spreadsheet/cancelled_reason";
 import { localization } from "@web/core/l10n/localization";
 import { user } from "@web/core/user";
 
-import { Model } from "@odoo/o-spreadsheet";
-
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { Model, helpers, owlPlugins, registries } from "@odoo/o-spreadsheet";
 import { waitForDataLoaded } from "@spreadsheet/helpers/model";
 import { Partner, Product } from "../../helpers/data";
 import { createSheet, deleteSheet } from "../../helpers/commands";
 import { makeOwlPluginManager } from "@spreadsheet/../tests/helpers/owl_plugins";
-const { toZone } = spreadsheet.helpers;
-const { pivotRegistry, pivotNormalizationValueRegistry } = spreadsheet.registries;
-const { PivotSidePanelPlugin } = spreadsheet.owlPlugins;
+const { toZone } = helpers;
+const { pivotRegistry, pivotNormalizationValueRegistry } = registries;
+const { PivotSidePanelPlugin } = owlPlugins;
 
 describe.current.tags("headless");
 defineSpreadsheetModels();

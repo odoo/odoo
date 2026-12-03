@@ -37,7 +37,7 @@ import { LoadingDataError } from "@spreadsheet/o_spreadsheet/errors";
 import { toRangeData } from "@spreadsheet/../tests/helpers/zones";
 
 import { animationFrame } from "@odoo/hoot-mock";
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { EvaluationError, Model, constants, helpers, registries } from "@odoo/o-spreadsheet";
 import {
     defineSpreadsheetActions,
     defineSpreadsheetModels,
@@ -52,10 +52,9 @@ import { waitForDataLoaded } from "@spreadsheet/helpers/model";
 import { insertListInSpreadsheet } from "../helpers/list";
 
 import { createSheet, deleteSheet } from "../helpers/commands";
-const { DEFAULT_LOCALE, PIVOT_STATIC_TABLE_CONFIG } = spreadsheet.constants;
-const { deepCopy, toZone } = spreadsheet.helpers;
-const { cellMenuRegistry } = spreadsheet.registries;
-const Model = spreadsheet.Model;
+const { DEFAULT_LOCALE, PIVOT_STATIC_TABLE_CONFIG } = constants;
+const { deepCopy, toZone } = helpers;
+const { cellMenuRegistry } = registries;
 
 describe.current.tags("headless");
 defineSpreadsheetModels();
@@ -1521,7 +1520,7 @@ test("An error is displayed if the list has invalid model", async function () {
     expect(getCellValue(model, "A1")).toBe("#ERROR");
     expect(getEvaluatedCell(model, "A1").message).toBe(`The model "unknown" does not exist.`);
     const listDataSource = model.getters.getListDataSource(listId);
-    expect(() => listDataSource.getFields()).toThrow(spreadsheet.EvaluationError);
+    expect(() => listDataSource.getFields()).toThrow(EvaluationError);
 });
 
 test("Support field chaining in list", async function () {
@@ -2017,7 +2016,7 @@ test("Empty fieldPaths are treated as invalid fields in the datasource", async f
     // after the server call, the path were fetchd from the server but do not exist
     for (const fieldPath of ["", "badField"]) {
         expect(ds.getFieldFromFieldPath(fieldPath)).toBe(undefined);
-        expect(() => ds.getListCellValue(1, fieldPath)).toThrow(spreadsheet.EvaluationError);
-        expect(() => ds.getListHeaderValue(1, fieldPath)).toThrow(spreadsheet.EvaluationError);
+        expect(() => ds.getListCellValue(1, fieldPath)).toThrow(EvaluationError);
+        expect(() => ds.getListHeaderValue(1, fieldPath)).toThrow(EvaluationError);
     }
 });

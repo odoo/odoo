@@ -1,4 +1,10 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import {
+    CircularDependencyError,
+    NotAvailableError,
+    astToFormula,
+    helpers,
+    links,
+} from "@odoo/o-spreadsheet";
 import { getFirstListFunction, getListFunctions } from "../list_helpers";
 import { Domain } from "@web/core/domain";
 import { ListDataSource } from "../list_data_source";
@@ -6,9 +12,8 @@ import { OdooEvaluationPlugin } from "@spreadsheet/plugins";
 import { isDataSourceUrl, parseDataSourceUrl } from "../../data_sources/data_source_link";
 import { computeFormatFromCurrency } from "@spreadsheet/currency/helpers";
 
-const { astToFormula, NotAvailableError, CircularDependencyError } = spreadsheet;
-const { isMarkdownLink, parseMarkdownLink } = spreadsheet.links;
-const { unquote, isMatrix, isEvaluationError, PositionMap } = spreadsheet.helpers;
+const { isMarkdownLink, parseMarkdownLink } = links;
+const { unquote, isMatrix, isEvaluationError, PositionMap } = helpers;
 
 /**
  * @typedef {import("./list_core_plugin").SpreadsheetList} SpreadsheetList

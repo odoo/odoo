@@ -1,7 +1,6 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { constants, hooks, registries } from "@odoo/o-spreadsheet";
 import { Component, onMounted, onWillUnmount, signal, t, useProps } from "@odoo/owl";
 
-const { registries, constants, hooks } = spreadsheet;
 const { figureRegistry } = registries;
 
 const { useSpreadsheetProviders } = hooks;

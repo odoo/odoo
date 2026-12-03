@@ -18,7 +18,7 @@ import {
     onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { helpers, registries } from "@odoo/o-spreadsheet";
 import { user } from "@web/core/user";
 import {
     getBasicServerData,
@@ -29,8 +29,8 @@ import {
 import { waitForDataLoaded } from "@spreadsheet/helpers/model";
 import { createSheet, deleteSheet, setGlobalFilterValue } from "../../helpers/commands";
 
-const { chartDataSourceRegistry } = spreadsheet.registries;
-const { toZone } = spreadsheet.helpers;
+const { chartDataSourceRegistry } = registries;
+const { toZone } = helpers;
 
 const cumulativeDateServerData = getBasicServerData();
 cumulativeDateServerData.models.partner.records = [

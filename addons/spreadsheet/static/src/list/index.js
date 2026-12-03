@@ -1,6 +1,6 @@
 import { _t } from "@web/core/l10n/translation";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { registerCommand, registries } from "@odoo/o-spreadsheet";
 
 import "./list_functions";
 
@@ -9,7 +9,6 @@ import { ListCoreViewPlugin } from "@spreadsheet/list/plugins/list_core_view_plu
 import { ListUIPlugin } from "@spreadsheet/list/plugins/list_ui_plugin";
 
 import { SEE_RECORD_LIST, SEE_RECORD_LIST_VISIBLE } from "./list_actions";
-const { registerCommand } = spreadsheet;
 
 registerCommand("INSERT_ODOO_LIST", { category: "core", invalidatesEvaluation: true });
 registerCommand("RENAME_ODOO_LIST", { category: "core" });
@@ -26,7 +25,7 @@ registerCommand("RE_INSERT_ODOO_LIST_WITH_TABLE", { category: "local" });
 registerCommand("INSERT_NEW_ODOO_LIST", { category: "local" });
 registerCommand("DUPLICATE_ODOO_LIST_IN_NEW_SHEET", { category: "local" });
 
-const { cellMenuRegistry, dynamicToStaticFormulaRegistry } = spreadsheet.registries;
+const { cellMenuRegistry, dynamicToStaticFormulaRegistry } = registries;
 
 cellMenuRegistry.add(
     "list_see_record",

@@ -1,5 +1,5 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
-const { otRegistry } = spreadsheet.registries;
+import { registries } from "@odoo/o-spreadsheet";
+const { otRegistry } = registries;
 
 function isLinkedToDataSource(odooLink, dataSourceType, dataSourceCoreId) {
     return (
