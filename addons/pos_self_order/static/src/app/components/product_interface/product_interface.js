@@ -1,6 +1,6 @@
 import { Component, proxy, signal, t, useProps } from "@odoo/owl";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
-import { useScrollShadow } from "@pos_self_order/app/utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
 import { useStickyTitleObserver } from "@pos_self_order/app/hooks/use_sticky_title_observer";
 
 export class ProductInterface extends Component {

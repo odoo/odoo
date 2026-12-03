@@ -4,7 +4,7 @@ import { useService } from "@web/core/utils/hooks";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_widget";
 import { PresetInfoPopup } from "@pos_self_order/app/components/preset_info_popup/preset_info_popup";
-import { useScrollShadow } from "../../utils/scroll_shadow_hook";
+import { useScrollShadow } from "@pos_self_order/app/hooks/use_scroll_shadow";
 import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_popup";
 import { TextInputPopup } from "@point_of_sale/app/components/popups/text_input_popup/text_input_popup";
 import { NumberPopup } from "@pos_self_order/app/components/number_popup/number_popup";
