@@ -6,11 +6,12 @@
     'category': 'Accounting/Localizations/Point of Sale',
     'depends': [
         'l10n_in',
-        'point_of_sale'
+        'pos_payment_method_bank_qr',
+        'point_of_sale',
     ],
     'data': [
         'views/pos_order_line_views.xml',
-        'views/pos_payment_method_views.xml',
+        'views/electronic_payment_views.xml',
         'views/report_invoice.xml',
         'views/product_view.xml',
         'views/res_config_settings_views.xml',
@@ -21,7 +22,7 @@
     'demo': [
         'data/product_demo.xml',
     ],
-    'auto_install': True,
+    'auto_install': ['l10n_in', 'point_of_sale'],
     'assets': {
         'point_of_sale._assets_pos': [
             'l10n_in/static/src/helpers/hsn_summary.js',
