@@ -168,6 +168,7 @@ export const websiteService = {
                         viewXmlid,
                         defaultLangName,
                         langName,
+                        previewBanner,
                     } = dataset;
                     // We ignore multiple menus with the same `content_menu_id`
                     // in the DOM, since it's possible to have different
@@ -205,6 +206,7 @@ export const websiteService = {
                         lang: jsToPyLocale(document.documentElement.getAttribute("lang")),
                         defaultLangName: defaultLangName,
                         langName: langName,
+                        previewBanner: previewBanner || false,
                         direction: document.documentElement.querySelector("#wrapwrap.o_rtl")
                             ? "rtl"
                             : "ltr",
@@ -240,6 +242,9 @@ export const websiteService = {
             },
             get is404() {
                 return currentMetadata.viewXmlid === "website.page_404";
+            },
+            get previewBanner() {
+                return currentMetadata.previewBanner;
             },
             get currentLocation() {
                 const path = decodeURIComponent(this.contentWindow.location.pathname);

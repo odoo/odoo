@@ -95,6 +95,7 @@
             'data-can-optimize-seo': 'website_meta_description' in main_object._fields,
             'data-can-publish': 'can_publish' in main_object._fields and main_object.sudo(False).can_publish,
             'data-editable-in-backend': edit_in_backend or ('website_published' in main_object._fields and main_object._name != 'website.page'),
+            'data-preview-banner': preview_banner,
         })"/>
         <t t-if="editable or translatable" t-set="nothing" t-value="html_data.update({
             'data-editable': '1' if editable else None,
@@ -2914,16 +2915,13 @@
     <t t-set="head">
         <meta name="robots" content="noindex, nofollow"/>
     </t>
+        <t t-if="env.user.has_group('website.group_website_designer')">
+        <t t-if="is_view_active('website.show_website_info')" t-set="preview_banner" t-valuef.translate="To hide this page, uncheck it from the Style tab in edit mode."/>
+        <t t-else="" t-set="preview_banner" t-valuef.translate="To view the website information, enable it from the Style tab in edit mode."/>
+    </t>
     <t t-call="website.layout" head="head">
         <div id="wrap" class="o_website_info">
-            <section class="container">
-                <div class="alert alert-warning alert-dismissible mt16" groups="website.group_website_designer" role="status">
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    <p>
-                        Note: To view the website information, enable it from the Style tab in edit mode.
-                    </p>
-                </div>
-            </section>
+            <section class="container"/>
         </div>
     </t>
 </template>
@@ -2939,12 +2937,6 @@
                     Information about the <t t-out="res_company.name"/> instance of Odoo, the <a class="o_translate_inline" target="_blank" href="https://www.odoo.com">Open Source ERP</a>.
                 </p>
 
-                <div class="alert alert-warning alert-dismissible mt16" groups="website.group_website_designer" role="status">
-                   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                   <p>
-                     Note: To hide this page, uncheck it from the Style tab in edit mode.
-                   </p>
-                </div>
                 <h2>Installed Applications</h2>
                 <dl class="dl-horizontal" t-foreach="apps" t-as="app">
                     <dt>
