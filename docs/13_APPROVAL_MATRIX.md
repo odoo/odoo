@@ -45,3 +45,13 @@ for snapshots, route modes, conflicts, delegation, escalation, splitting,
 context/import forgery and expiry. Final executed outcomes and platform limits
 are recorded in [implementation status](26_IMPLEMENTATION_STATUS.md); source
 presence alone is not verification. User acceptance remains separate.
+
+## MG-SP03 contract activation
+
+Agreement preparation → independent SP02 approval → explicit manager activation
+→ controlled draft amendment → fresh independent approval → recorded cutover.
+The model uses company/model/normalized-amount and inherited applicable policy
+conditions; a single-vessel policy is not silently expanded to multi-vessel
+terms. Approval validity is required at activation; its subsequent expiry does
+not erase already binding dated terms. Cancelled versions stay terminal history.
+Future postings and payments still require their own independent authorization.

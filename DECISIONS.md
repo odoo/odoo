@@ -127,3 +127,8 @@ cargo, equipment, maintenance, crew, stock locations and analytic lines under
 native permissions. Analytic drilldown uses Odoo19 `auto_account_id` across plans.
 No inferred fuel balance, budget, accounting profit or future-domain button is
 installed. Added MMSI uniqueness requires duplicate preflight on existing data.
+
+Cancelled agreement versions remain terminal history. The agreement override
+blocks the inherited reset action; replacement amendments receive a new version
+number. A regression test covers cancellation followed by another amendment and
+an attempted reset/resubmission of the old version.

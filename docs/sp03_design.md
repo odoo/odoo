@@ -54,7 +54,9 @@ The amendment wizard requires the selected agreement, new effective dates and a
 reason. It copies explicit business terms to a new draft version and records the
 predecessor; it does not rewrite an approved original. A series-row lock and
 protected revision serialize version generation, supported by a unique
-company/reference/version key. Native transactions must retry stale snapshots.
+company/reference/version key. Native transactions must retry stale snapshots. Cancelled versions are terminal
+history: the inherited reset action cannot reopen them, and their sequence
+numbers are not reused.
 
 Activation of an amendment records the predecessor cutover. Original effective
 terms, immutable approval payload and actual activation evidence remain intact.

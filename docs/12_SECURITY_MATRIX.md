@@ -82,3 +82,22 @@ and submission and denial of direct-state/private-method bypass; this does not
 verify an external provider. Wider release gates remain explicit in the
 requirement register and later slices. No future role or menu inherits a waiver
 from this delivery.
+
+## MG-SP03 agreements and evidence
+
+The explicit Vessel Agreement Manager may activate independently approved
+versions; it grants no accounting, payment or user-administration authority.
+Operational users prepare draft terms and independently vote under configured
+company/model policies. Global company and complete assigned-vessel scope apply
+to versions, party/cost rules, authority history and amendment wizards, including
+revocation and archived excluded vessels. Normal related-record filtering cannot
+hide the excluded half of a multi-vessel agreement.
+
+Stored nonempty binary evidence with a matching checksum is snapshotted and
+frozen permanently on submission. URL evidence is rejected. Original-caller
+private attachment/binary authorization remains required; active/cancelled
+contract history cannot be reset to rewrite terms. See `sp03_design.md` for
+reviewed fixed-scope metadata lookups and `evidence/sp03-validation.json` for
+actual ORM/HTTP tests. User/medical/financial-domain and penetration assurance
+beyond these consumers remain later gates. UI captures stay in the local
+release archive; public GitHub review contains structured text evidence.

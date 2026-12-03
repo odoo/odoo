@@ -136,8 +136,8 @@ a separate verified criterion (MG-REQ-08-005). No item is Accepted without owner
 | SP03-RESPONSIBILITY | Verified | Explicit cost/party matrix; as-of resolver rejects missing, ambiguous and inaccessible competing terms; no entries/payments |
 | SP03-SECURITY | Verified | All-vessel scope including archived ships; requests/decisions/wizard revocation; private uploaded evidence frozen permanently; URLs rejected; real HTTP/RPC tests |
 | SP03-360 | Verified | Current contracts/voyages/cargo/maintenance/equipment/crew/stock/analytic drilldowns, extended history and MMSI uniqueness; native all-plan analytic source tested |
-| SP03-INSTALL | Verified | Clean install118 methods, upgrade118 methods, both0 failures/0 errors; addon fingerprint checked before/after |
-| SP03-COMPAT | Verified | Mixed legacy/maritime clean install148 methods,0/0; genuine released-SP02 source upgrade preserves existing records/authority/evidence |
+| SP03-INSTALL | Verified | Clean install119 methods, upgrade119 methods, both0 failures/0 errors; addon fingerprint checked before/after |
+| SP03-COMPAT | Verified | Mixed legacy/maritime clean install149 methods,0/0; genuine released-SP02 source upgrade preserves existing records/authority/evidence |
 | SP03-RACE | Verified | Physical PG backends1381/1383; competing amendment rejected; retry detects outstanding draft; cancelled version2 retained before version3 |
 | SP03-UI | Verified | Eight native form renders across EN/AR desktop/mobile; correctRTL/LTR, no overflow/JS errors; six native drilldowns and actual approve/activate/amendment wizard |
 | SP03-EE/UAT | Blocked | Licensed Enterprise/Odoo.sh environment, legal policy/owner acceptance and production release remain separate |
@@ -146,10 +146,10 @@ a separate verified criterion (MG-REQ-08-005). No item is Accepted without owner
 [amendment race](evidence/sp03-concurrency.json), [prior-source preservation](evidence/sp03-preservation.json),
 [browser result](evidence/sp03-ui.json), [implemented design](sp03_design.md).
 
-The source fingerprint is `0c44fe9d6425080c2daf244ee17cca5fef2402caf37050aacd8f840008fa1bfc`.
+The source fingerprint is `091389a3ded00313aeaa454d0ece662824ff234ca4a4babca76648a41416ab66`.
 Actual Odoo19 PO parsing read1482 records; traceability covers104 requirements
-across52 sections with131 executable references. The33 new addon methods run
-inside the118/148 totals, not as extra asserted test executions.
+across52 sections with132 executable references. The34 new addon methods run
+inside the119/149 totals, not as extra asserted test executions.
 
 The SP02 release archive checksum and129 extracted old custom source files were
 verified before the upgrade rehearsal. Existing vessel/history/certificate,
@@ -163,3 +163,24 @@ statutory approval, accounting recognition or bank execution. Current approval
 routing uses an explicit company/model policy, without expanding a single-vessel
 policy to a multi-vessel source. Native financial/stock/HR permissions remain
 independently required. Remote code review/CI results are recorded separately.
+
+### MG-SP03 remote review and CI
+
+[Draft PR3](https://github.com/yalnajjar2/odoo1/pull/3) is stacked on the SP02
+feature branch; it merges/deploys nothing. Application commit
+`b64ad4946672e4dca141b1a1cd0654931da6afb2` passed all three remote workflows:
+[SP03](https://github.com/yalnajjar2/odoo1/actions/runs/47175181345),
+[governance](https://github.com/yalnajjar2/odoo1/actions/runs/47175181159) and
+[foundation](https://github.com/yalnajjar2/odoo1/actions/runs/47175181070).
+SP03 executed149 methods on clean install and149 on upgrade, with0 failures/
+errors and a successful independent-connection amendment race. The combined
+source fingerprint matches the local checkout. [CI evidence](evidence/sp03-ci-result.json)
+records the exact tested commit and hashes. Subsequent documentation/evidence-only
+updates keep those addon bytes unchanged and skip redundant application tests.
+
+The native UI report verifies layout/direction, six current-source drilldowns and
+real independent approval/activation/amendment actions, not comprehensive
+cross-browser/accessibility certification. Public GitHub review contains the
+structured text report. Automatic approval review declined public publication of
+two UI screenshots because they could include test names/identifiers; all new UI
+images remain in the local delivery archive and are gitignored.
