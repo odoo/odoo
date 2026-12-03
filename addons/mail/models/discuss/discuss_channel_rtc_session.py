@@ -39,6 +39,10 @@ class DiscussChannelRtcSession(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        # Remove inactive sessions before creating new records so unlink closes
+        # calls if no active session remains.
+        member_ids = [vals["channel_member_id"] for vals in vals_list if vals.get("channel_member_id")]
+        self.env["discuss.channel.member"].browse(member_ids).channel_id.rtc_session_ids._delete_inactive_rtc_sessions()
         stores = Store.Stores()
         rtc_sessions = super().create(vals_list)
         for channel in rtc_sessions.channel_id.filtered(lambda c: len(c.rtc_session_ids) == 1):
