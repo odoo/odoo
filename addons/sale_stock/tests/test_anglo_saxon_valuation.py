@@ -1119,7 +1119,12 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.product_fifo_auto.categ_id.property_valuation = 'real_time'
         quantity = 50.0
         self.product_fifo_auto.list_price = 1.5
+        # Valuation compares dates: a move in the same second as the cost change would be revalued
+        frozen = freeze_time(fields.Datetime.now())
+        frozen_time = frozen.start()
+        self.addCleanup(frozen.stop)
         self.product_fifo_auto.standard_price = 2.0
+        frozen_time.tick(timedelta(seconds=1))
         unit_12 = self.env['uom.uom'].create({
             'name': 'Pack of 12 units',
             'relative_factor': 12,
@@ -1172,7 +1177,9 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(aml[3].credit, 0.0)
 
         # Create stock move 1
+        frozen_time.tick(timedelta(seconds=1))
         self._make_in_move(self.product_fifo_auto, quantity, 1.0)
+        frozen_time.tick(timedelta(seconds=1))
 
         # Create, confirm and deliver a sale order for 12@1.5 with reception (50 * 1.0, 50 * 0.0)(SO2)
         so_2 = self.env['sale.order'].sudo().create({
