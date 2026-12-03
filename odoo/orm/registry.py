@@ -58,6 +58,7 @@ _REGISTRY_CACHES = {
     'routing': 1024,  # 2 entries per website
     'routing.rewrites': 8192,  # url_rewrite entries
     'templates.cached_values': 2048, # arbitrary
+    'templates.code': 64,  # compiled qweb code, reloaded from ir.cache (see ir.qweb)
     'groups': 64,  # see res.groups
 }
 
@@ -67,9 +68,9 @@ _CACHES_BY_KEY = {
     'default': ('default', 'templates.cached_values'),
     'assets': ('assets', 'templates.cached_values'),
     'stable': ('stable', 'default', 'templates.cached_values'),
-    'templates': ('templates', 'templates.cached_values'),
+    'templates': ('templates', 'templates.cached_values', 'templates.code'),
     'routing': ('routing', 'routing.rewrites', 'templates.cached_values'),
-    'groups': ('groups', 'default', 'templates', 'templates.cached_values'),  # The processing of groups is saved in the view
+    'groups': ('groups', 'default', 'templates', 'templates.cached_values', 'templates.code'),  # The processing of groups is saved in the view
 }
 
 _REPLICA_RETRY_TIME = 20 * 60  # 20 minutes

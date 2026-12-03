@@ -355,6 +355,9 @@ class Website(models.CachedModel):
 
         result = super(Website, self - public_user_to_change_websites).write(values)
         default_policy_page_to_unlink.unlink()
+        # the version of the compiled templates depends on the website (see
+        # `ir.qweb._get_template_cache_version_sql_parts`)
+        self.env.transaction.invalidate_ormcache('templates')
 
         if 'logo' in values:
             self._ensure_logo_media_attachment()

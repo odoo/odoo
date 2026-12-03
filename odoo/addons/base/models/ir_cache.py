@@ -160,26 +160,7 @@ class IrCache(models.Model):
         """
         if not keys:
             return ()
-        secret = _get_ir_cache_secret(self.env)
-
-        if not isinstance(version, SQL):
-            version = SQL("SELECT key, %s AS version FROM entry", version)
-
-        rows = self.env.execute_query(SQL("""
-            WITH
-                entry AS MATERIALIZED (
-                    SELECT DISTINCT ON (key) key, version_data, version, create_date, signature
-                    FROM ir_cache
-                    WHERE kind = %s AND key = ANY(%s)
-                    ORDER BY key, id DESC
-                ),
-                -- computed once for all the entries, whatever the estimates
-                source AS MATERIALIZED (%s)
-            SELECT entry.key, entry.version_data, entry.version, entry.create_date, entry.signature
-            FROM entry
-            JOIN source ON source.key = entry.key
-            WHERE entry.version = source.version
-        """, kind, list(keys), version))
+        rows = self._select_entries__(kind, keys, version)
 
         # the entries added by this transaction with a read-only cursor (see
         # `_set__`): not more trustworthy than the table, check them like the
@@ -202,25 +183,84 @@ class IrCache(models.Model):
                 FROM entry
                 JOIN source ON source.key = entry.key
                 WHERE entry.version = source.version
-            """, SQL(", ").join(pending_sql), version)))
+            """, SQL(", ").join(pending_sql), self._get_version_sql__(version))))
 
+        result = self._check_entries__(kind, rows)
+        return tuple(result[key][1] if key in result else None for key in keys)
+
+    @api.model
+    def _get_filenames__(self, kind: str, version: SQL | str = '') -> dict[str, str]:
+        """ Return the names of the files of the values of the last entries
+        of ``kind`` whose signature is valid and whose source did not change
+        (see :meth:`_lookup_multi`), for a cache of the caller invalidated when the
+        source changes (e.g. ``ir.qweb._get_code_filenames__``). The files are
+        read and their signatures checked here: the caller reads them again,
+        a missing file (e.g. deleted by :meth:`_gc_cache`) is a miss. The entries added by the transaction with a
+        read-only cursor are not returned.
+
+        :param str kind: the type of the entries, e.g. ``'qweb'``
+        :param version: see :meth:`_lookup_multi`
+        :return: ``{key: name of the file of the value}``, in the directory
+            ``config.cache_dir(dbname)``
+        """
+        rows = self._select_entries__(kind, None, version)
+        return {key: filename for key, (filename, _data) in self._check_entries__(kind, rows).items()}
+
+    @api.model
+    def _get_version_sql__(self, version: SQL | str) -> SQL:
+        if isinstance(version, SQL):
+            return version
+        return SQL("SELECT key, %s AS version FROM entry", version)
+
+    @api.model
+    def _select_entries__(self, kind: str, keys: Sequence[str] | None, version: SQL | str) -> list[tuple]:
+        """ Return the last entry of each key (all the keys of ``kind`` if
+        ``keys`` is ``None``) whose ``version`` matches ``version``, as rows
+        ``(key, version_data, version, create_date, signature)``, signature
+        not checked. """
+        rows = self.env.execute_query(SQL("""
+            WITH
+                entry AS MATERIALIZED (
+                    SELECT DISTINCT ON (key) key, version_data, version, create_date, signature
+                    FROM ir_cache
+                    WHERE kind = %s %s
+                    ORDER BY key, id DESC
+                ),
+                -- computed once for all the entries, whatever the estimates
+                source AS MATERIALIZED (%s)
+            SELECT entry.key, entry.version_data, entry.version, entry.create_date, entry.signature
+            FROM entry
+            JOIN source ON source.key = entry.key
+            WHERE entry.version = source.version
+        """, kind, SQL() if keys is None else SQL("AND key = ANY(%s)", list(keys)), self._get_version_sql__(version)))
+        return rows
+
+    @api.model
+    def _check_entries__(self, kind: str, rows: list[tuple]) -> dict[str, tuple[str, bytes]]:
+        """ Read the files of the entries ``rows`` (see :meth:`_select_entries__`)
+        and check their signatures.
+
+        :return: ``{key: (name of the file, value)}`` of the valid entries
+        """
+        secret = _get_ir_cache_secret(self.env)
         directory = Path(config.cache_dir(self.env.cr.dbname))
         result = {}
         invalid = []
         for key, version_data, version_, create_date, signature in rows:
             signature = bytes(signature)
+            filename = _get_ir_cache_filename(kind, create_date, signature)
             try:
-                data = (directory / _get_ir_cache_filename(kind, create_date, signature)).read_bytes()
+                data = (directory / filename).read_bytes()
             except OSError:
                 continue  # e.g. deleted by the GC, or another server without the cache
             message = b'\0'.join([kind.encode(), key.encode(), json.dumps(version_data, sort_keys=True).encode(), version_.encode(), data])  # canonical, jsonb does not keep the formatting
             if not hmac_lib.compare_digest(signature, hmac_lib.digest(secret, message, 'sha256')):
                 invalid.append(key)
             else:
-                result[key] = data
+                result[key] = (filename, data)
         if invalid and kind != 'ir_cache' and self._check_secret():
             _logger.info("ir.cache: invalid signature of the %s entries %r, ignored", kind, invalid)
-        return tuple(result.get(key) for key in keys)
+        return result
 
     @api.model
     def _set__(self, kind: str, key: str, value: Buffer, version_data: list | tuple | dict | None = None, version: SQL | str = ''):

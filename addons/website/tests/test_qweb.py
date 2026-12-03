@@ -233,18 +233,21 @@ class TestQweb(TransactionCaseWithUserDemo):
 
         FIRST_SEARCH_FETCH = 1  # instead of the first SELECT visibility
         OTHER_SEARCH_FETCH = 3  # "SELECT id + fields from xmlid"
-        ARCH_COMBINE = 4  # SELECT RECURSIVE arch combine
+        # the files of all the compiled templates in ir.cache, read once
+        # per invalidation of the ormcache 'templates'
+        IR_CACHE = 1
 
         invalidate('templates', 'view')
         check('base.testing_content', 'test-cold-0',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
 
         invalidate('templates', 'view')
         check_website('base.testing_content', 'test-cold-0',
-                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
 
+        # the files of ir.cache are still in the ormcache
         check('base.testing_content', 'test-cold-0',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH)  # 4
 
         check('base.testing_content', 'test-hot-0', 0)
 
@@ -267,24 +270,24 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
 
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              0 + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 7
+              0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
 
         invalidate('templates')
         check_website(view.id, 'test-cold-id-1',
-                      0 + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 7
+                      0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
 
         # like 'test-cold-0' the first search query is replaced by a fetching
         invalidate('templates', 'view')
         check_website(view.id, 'test-cold-id-2',
-                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
 
         invalidate('templates', 'view')
         check(view.id, 'test-cold-id-2',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
 
         env = self.env(user=self.user_demo, context={
             'lang': 'en_US',
@@ -295,20 +298,20 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check('base.testing_content', 'test-cold-1',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
 
         invalidate('templates')
         check_website('base.testing_content', 'test-cold-1',
-                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 8
+                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
 
         # like 'test-cold-0'
         invalidate('templates')
         check_website(view.id, 'test-cold-id-3',
-                      0 + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 7
+                      0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
 
         invalidate('templates')
         check(view.id, 'test-cold-id-3',
-              0 + OTHER_SEARCH_FETCH + ARCH_COMBINE)  # 7
+              0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
 
 
 class TestQwebProcessAtt(TransactionCase):
@@ -591,7 +594,7 @@ class TestQwebDataSnippet(TransactionCase):
         ):
             t_call_snippets += 1
         fetch_snippets = 0  # number of fetches (normally performed with the previous search)
-        ir_cache = 1 + t_call_snippets  # compiled code read from ir.cache, in batch for each level of t-calls
+        ir_cache = 1  # the files of all the compiled templates in ir.cache, whatever the levels of t-calls
 
         all_ir_ui_view_queries = first_search + t_call_snippets + fetch_snippets + ir_cache
         self.assertEqual(len(ir_ui_view_queries), all_ir_ui_view_queries, f'ir_ui_view queries: {all_ir_ui_view_queries}')
