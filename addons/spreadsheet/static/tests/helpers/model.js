@@ -1,6 +1,5 @@
-import { after } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
-import { Model, owlPlugins, stores } from "@odoo/o-spreadsheet";
+import { Model, owlPlugins } from "@odoo/o-spreadsheet";
 import { OdooDataProvider } from "@spreadsheet/data_sources/odoo_data_provider";
 import {
     defineActions,
@@ -16,7 +15,6 @@ import { addRecordsFromServerData, addViewsFromServerData } from "./data";
 import { markRaw } from "@odoo/owl";
 import { makeOwlPluginManager } from "./owl_plugins";
 
-const { ModelStore, globalStores, proxifyStoreMutation, DependencyContainer } = stores;
 const { ModelPlugin } = owlPlugins;
 
 /**
@@ -38,35 +36,16 @@ export function setupDataSourceEvaluation(model) {
  * @param {Array} [params.owlPluginsConfig] config of the owl plugins
  */
 export function makeSpreadsheetActionTestEnv(model, params) {
-    let container = undefined;
     let getPlugin = undefined;
     if (params.createMockApp) {
-        ({ getPlugin, container } = makeOwlPluginManager(params.providedPlugins || [], {
+        ({ getPlugin } = makeOwlPluginManager(params.providedPlugins || [], {
             model,
             ...params.owlPluginsConfig,
         }));
-    } else {
-        container = new DependencyContainer();
-        container.inject(ModelStore, model);
     }
 
-    after(() => {
-        container.dispose();
-    });
-
-    if (params.createMockApp) {
-        // stores use owl plugins in their constructor, which requires the owl scope of the mock app
-        for (const store of globalStores.getAll()) {
-            container.get(store);
-        }
-    }
     return {
         model: getPlugin ? getPlugin(ModelPlugin).model : undefined,
-        getStore(Store) {
-            const store = container.get(Store);
-            return proxifyStoreMutation(store, () => container.trigger("store-updated"));
-        },
-        __spreadsheet_stores__: container,
         getPlugin,
     };
 }

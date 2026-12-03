@@ -39,8 +39,9 @@ class Parent extends Component {
 }
 
 /**
- * Parent of an isolated component: the `.o-spreadsheet` element with exactly the same plugins and
- * stores as the real Spreadsheet (see `useSpreadsheetProviders`), plus the given extra plugins.
+ * Parent of an isolated component: the `.o-spreadsheet` element with exactly
+ * the same plugins as the real Spreadsheet (see `useSpreadsheetProviders`),
+ * plus the given extra plugins.
  */
 class ComponentWithStores extends Component {
     static template = xml`
@@ -57,7 +58,7 @@ class ComponentWithStores extends Component {
     ref = signal.ref();
     setup() {
         useSpreadsheetNotificationPlugin();
-        const { stores } = useSpreadsheetProviders({
+        useSpreadsheetProviders({
             model: this.props.model,
             spreadsheetRef: this.ref,
             getPopoverContainerRect: () => this.ref().getBoundingClientRect(),
@@ -68,11 +69,9 @@ class ComponentWithStores extends Component {
         });
         onMounted(() => {
             this.props.model.on("update", this, () => render(this, true));
-            stores.on("store-updated", this, () => render(this, true));
         });
         onWillUnmount(() => {
             this.props.model.off("update", this);
-            stores.off("store-updated", this);
         });
     }
 }
