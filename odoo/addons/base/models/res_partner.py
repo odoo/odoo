@@ -386,9 +386,9 @@ class ResPartner(models.Model):
         'Share Partner', compute='_compute_partner_share', store=True,
         help="Either customer (not a user), either shared user. Indicated the current partner is a customer without "
              "access or with a limited access created for sharing data.")
-    contact_address = fields.Char(compute='_compute_address', string="Complete Address")
+    contact_address = fields.Char(compute='_compute_contact_address', string="Complete Address")
     address = fields.Char(compute='_compute_address', string="Address (without name)")
-    contact_address_inline = fields.Char(compute='_compute_address', string="Complete Address inline")
+    contact_address_inline = fields.Char(compute='_compute_contact_address', string="Complete Address inline")
     address_inline = fields.Char(compute='_compute_address', string="Address inline (without name)")
 
     # technical field used for managing commercial fields
@@ -595,10 +595,17 @@ class ResPartner(models.Model):
     @api.depends(lambda self: self._display_address_depends())
     def _compute_address(self):
         for partner in self:
-            partner.contact_address = partner._display_address()
-            partner.address = partner._display_address(without_name=True)
-            partner.contact_address_inline = partner._display_address(separator=', ')
-            partner.address_inline = partner._display_address(without_name=True, separator=', ')
+            lines = partner._display_address_lines(without_name=True)
+            partner.address = '\n'.join(lines)
+            partner.address_inline = ', '.join(lines)
+
+    @api.depends_context('lang')
+    @api.depends(lambda self: self._display_address_depends())
+    def _compute_contact_address(self):
+        for partner in self:
+            lines = partner._display_address_lines(without_name=False)
+            partner.contact_address = '\n'.join(lines)
+            partner.contact_address_inline = ', '.join(lines)
 
     def _compute_get_ids(self):
         for partner in self:
@@ -1335,13 +1342,11 @@ class ResPartner(models.Model):
             'state_name': self.state_id.name or '',
             'country_code': self.country_id.code or '',
             'country_name': self.country_name,
-            'parent_name': self.commercial_company_name or '',
+            'parent_name': '' if without_name else (self.commercial_company_name or ''),
         })
         for field in self._formatting_address_fields():
             args[field] = self[field] or ''
-        if without_name:
-            args['parent_name'] = ''
-        elif self.parent_id:
+        if not without_name and self.parent_id:
             address_format = '%(parent_name)s\n' + address_format
         return address_format, args
 
@@ -1355,10 +1360,13 @@ class ResPartner(models.Model):
             if not country is specified)
         :rtype: string
         '''
+        return separator.join(self._display_address_lines(without_name))
+
+    def _display_address_lines(self, without_name=False):
         address_format, args = self._prepare_display_address(without_name)
         address = address_format % args
         address = re.sub(r' {2,}', ' ', address)  # Remove extra space
-        return separator.join(val for line in address.splitlines() if (val := line.strip()))
+        return [val for line in address.splitlines() if (val := line.strip())]
 
     def _display_address_depends(self):
         # field dependencies of method _display_address()
