@@ -1434,7 +1434,7 @@ class PosOrder(models.Model):
             elif line.product_id.type != 'combo':
                 to_create.append({
                     'account.move.line': {
-                        'name': product.description_sale,
+                        'name': line._get_invoice_line_name(),
                         'display_type': 'product',
                         'quantity': base_line['quantity'],
                         'discount': base_line['discount'],
