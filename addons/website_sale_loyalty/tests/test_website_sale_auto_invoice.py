@@ -3,7 +3,7 @@
 from odoo.fields import Command
 from odoo.tests import tagged
 
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.checkout.payment import PaymentPortal
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
 
@@ -20,7 +20,7 @@ class TestWebsiteSaleAutoInvoice(WebsiteSaleCommon):
     def test_automatic_invoice_on_zero_amount(self):
         # Set automatic invoice
         self.env.company.sudo().sale_automatic_invoice = True
-        Controller = WebsiteSale()
+        Controller = PaymentPortal()
 
         # Create a discount code
         program = (

@@ -252,7 +252,7 @@ class Delivery(Address):
                     continue  # Express checkout doesn't allow selecting locations.
                 res[dm] = rate["price"]
         return res
-    
+
     @staticmethod
     def _get_rate(delivery_method, order, is_express_checkout_flow=False):
         """Compute the delivery rate and apply the taxes if relevant.
