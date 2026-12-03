@@ -54,7 +54,7 @@ export class SavePlugin extends Plugin {
 
     /** @type {import("plugins").BuilderResources} */
     resources = {
-        on_pending_mutations_staged_handlers: this.handleMutations.bind(this),
+        on_mutations_staged_handlers: this.handleMutations.bind(this),
         on_editor_started_handlers: this.startObserving.bind(this),
         // Resource definitions:
         clean_for_save_processors: (rootEl) => {

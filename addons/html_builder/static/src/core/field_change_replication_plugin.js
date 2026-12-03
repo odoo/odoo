@@ -12,8 +12,8 @@ export class FieldChangeReplicationPlugin extends Plugin {
 
     /** @type {import("plugins").BuilderResources} */
     resources = {
-        on_pending_mutations_staged_handlers: this.handleMutations.bind(this),
-        on_pending_mutations_normalized_handlers: this.onNormalizedPendingMutations.bind(this),
+        on_mutations_staged_handlers: this.handleMutations.bind(this),
+        on_staged_mutations_normalized_handlers: this.onNormalizedStagedMutations.bind(this),
     };
 
     setup() {
@@ -54,7 +54,7 @@ export class FieldChangeReplicationPlugin extends Plugin {
         }
     }
 
-    onNormalizedPendingMutations() {
+    onNormalizedStagedMutations() {
         const mutationsBySource = this.mutationsBySource;
         this.mutationsBySource = new Map();
         const touchedEls = new Set();

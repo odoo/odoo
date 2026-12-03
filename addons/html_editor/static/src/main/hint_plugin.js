@@ -35,7 +35,7 @@ export class HintPlugin extends Plugin {
             this.clearHints();
             this.updateHints();
         },
-        on_pending_mutations_staged_handlers: this.updateHints.bind(this),
+        on_mutations_staged_handlers: this.updateHints.bind(this),
         on_content_updated_handlers: this.updateHints.bind(this),
 
         /** Properties */

@@ -60,12 +60,12 @@ import { _t } from "@web/core/l10n/translation";
  * @typedef { (() => void)[] } on_history_rebased_handlers
  * @typedef { (() => void)[] } on_history_replayed_handlers
  * @typedef { (() => void)[] } on_history_reset_handlers
- * @typedef { ((stashedCommit: HistoryCommit<"stash">) => void)[] } on_pending_changes_unstashed_handlers
  * @typedef { ((newCommit: HistoryCommit) => void)[] } on_remote_history_commit_applied_handlers
  * @typedef { ((commit: HistoryCommit, options: { restoreFocus: boolean }) => void)[] } on_revert_history_commit_handlers
  * @typedef { ((savePoint: HistoryCommit<"savePoint">) => void)[] } on_savepoint_restored_handlers
+ * @typedef { ((stashedCommit: HistoryCommit<"stash">) => void)[] } on_staged_changes_unstashed_handlers
  * @typedef { ((type: HistoryCommitType) => void)[] } on_will_collect_history_draft_handlers
- * @typedef { (() => void)[] } on_will_invalidate_pending_changes_handlers
+ * @typedef { (() => void)[] } on_will_discard_staged_changes_handlers
  * @typedef { (() => void)[] } on_will_preview_handlers
  * @typedef { (() => void)[] } on_will_rebase_history_handlers
  * @typedef { ((options: { isRecorded: boolean }) => void)[] } on_will_replay_history_handlers
@@ -178,7 +178,7 @@ export class HistoryPlugin extends Plugin {
                 this.stage(id, savePoint.state[id]);
             }
         }),
-        on_pending_changes_unstashed_handlers: (stashedCommit) => {
+        on_staged_changes_unstashed_handlers: (stashedCommit) => {
             for (const id of this.changesProperties.keys()) {
                 // Applying the stash did not stage its data.
                 for (const data of stashedCommit.changes[id] ?? []) {
@@ -300,7 +300,7 @@ export class HistoryPlugin extends Plugin {
         if (this.currentStash.length > index) {
             const stashedCommit = this.currentStash.splice(index, 1)[0];
             this.applyCommit(stashedCommit);
-            this.trigger("on_pending_changes_unstashed_handlers", stashedCommit);
+            this.trigger("on_staged_changes_unstashed_handlers", stashedCommit);
         }
     }
 
@@ -345,12 +345,12 @@ export class HistoryPlugin extends Plugin {
     }
 
     /**
-     * Discard the pending changes of the draft: notify plugins to discard
+     * Discard the staged changes of the draft: notify plugins to discard
      * theirs, then revert the data of the changes properties and clear it.
      * State properties keep their draft.
      */
     discard() {
-        this.trigger("on_will_invalidate_pending_changes_handlers");
+        this.trigger("on_will_discard_staged_changes_handlers");
         this.replay(() => {
             for (const [id, { revert }] of this.changesProperties) {
                 const stagedData = this.stagedData[id] ?? [];

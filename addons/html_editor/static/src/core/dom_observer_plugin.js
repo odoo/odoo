@@ -102,8 +102,8 @@ export const EDITOR_MUTATION_TYPES = /** @type {const} */ ({
 
 /**
  * @typedef { ((root: HTMLElement) => void)[] } on_content_updated_handlers
- * @typedef { (() => void)[] } on_pending_mutations_normalized_handlers
- * @typedef { ((mutations: SerializedMutation[]) => void)[] } on_pending_mutations_staged_handlers
+ * @typedef { ((mutations: SerializedMutation[]) => void)[] } on_mutations_staged_handlers
+ * @typedef { (() => void)[] } on_staged_mutations_normalized_handlers
  * @typedef { ((mutations: NativeMutation[]) => void)[] } on_will_filter_mutations_handlers
  *
  * @typedef { ((node: Node, attributeName: string, attributeValue: string) => boolean)[] } set_attribute_overrides
@@ -207,7 +207,7 @@ export class DomObserverPlugin extends Plugin {
 
         // Replay
         on_will_replay_history_handlers: ({ isRecorded }) => {
-            this.stagePendingMutations();
+            this.stageMutations();
             this.replays.push({ isRecorded });
         },
         on_history_replayed_handlers: () => {
@@ -217,7 +217,7 @@ export class DomObserverPlugin extends Plugin {
             this.replays.pop();
         },
         // Stage the pending mutations, so that the history discards them.
-        on_will_invalidate_pending_changes_handlers: () => this.flush(),
+        on_will_discard_staged_changes_handlers: () => this.flush(),
 
         // Preview
         on_savepoint_restored_handlers: () => this.triggerContentUpdated(),
@@ -233,7 +233,7 @@ export class DomObserverPlugin extends Plugin {
     setup() {
         this.mutationFilteredClasses = new Set(this.getResource("system_classes"));
         this.mutationFilteredAttributes = new Set(this.getResource("system_attributes"));
-        this.observer = new MutationObserver((mutations) => this.stagePendingMutations(mutations));
+        this.observer = new MutationObserver((mutations) => this.stageMutations(mutations));
         this.ignoreMutationsIds = new Set();
         /**
          * The replays of history changes in progress, innermost last.
@@ -274,7 +274,7 @@ export class DomObserverPlugin extends Plugin {
      * Disconnect the observer to stop observing mutations.
      */
     disconnect() {
-        this.stagePendingMutations();
+        this.stageMutations();
         this.observer.disconnect();
         this.isObserverConnected = false;
     }
@@ -295,14 +295,14 @@ export class DomObserverPlugin extends Plugin {
     ignore(callback) {
         const ignoreId = Math.floor(Math.random() * Math.pow(2, 52)).toString();
         this.ignoreMutationsIds.add(ignoreId);
-        this.stagePendingMutations();
+        this.stageMutations();
         this.isIgnoring = true;
         try {
             return callback();
         } finally {
             this.ignoreMutationsIds.delete(ignoreId);
             if (!this.ignoreMutationsIds.size) {
-                this.stagePendingMutations();
+                this.stageMutations();
                 this.isIgnoring = false;
             }
         }
@@ -353,17 +353,6 @@ export class DomObserverPlugin extends Plugin {
     }
 
     /**
-     * Stage the given serialized mutations in the history draft.
-     *
-     * @param { SerializedMutation[] } mutations
-     */
-    stage(mutations) {
-        if (mutations.length) {
-            this.dependencies.history.stage("mutations", mutations);
-        }
-    }
-
-    /**
      * Process the given native mutation records (or take the observer's current
      * mutation records by default) and stage them, then notify plugins, unless
      * they replay history changes.
@@ -375,11 +364,11 @@ export class DomObserverPlugin extends Plugin {
      * @param { NativeMutation[] } [mutations = this.observer.takeRecords()]
      * @returns { SerializedMutation[] }
      */
-    stagePendingMutations(mutations = this.observer.takeRecords()) {
+    stageMutations(mutations = this.observer.takeRecords()) {
         const serializedMutations = this.flush(mutations);
         if (serializedMutations.length && !this.replays.length) {
             // TODO modify `handleMutations` of web_studio to handle `undoOperation`.
-            this.trigger("on_pending_mutations_staged_handlers", serializedMutations);
+            this.trigger("on_mutations_staged_handlers", serializedMutations);
             // Process potential new mutations caused by the handlers.
             this.flush();
         }
@@ -404,7 +393,9 @@ export class DomObserverPlugin extends Plugin {
             // The history already holds the changes it replays.
             return [];
         }
-        this.stage(serializedMutations);
+        if (serializedMutations.length) {
+            this.dependencies.history.stage("mutations", serializedMutations);
+        }
         return serializedMutations;
     }
 
@@ -417,7 +408,7 @@ export class DomObserverPlugin extends Plugin {
      */
     stageMutationsForCollection(type) {
         if (type === HISTORY_COMMIT_TYPES.SAVEPOINT) {
-            this.stagePendingMutations();
+            this.stageMutations();
             return;
         }
         const hasRelatedCommit = [
@@ -429,7 +420,7 @@ export class DomObserverPlugin extends Plugin {
         if (hasRelatedCommit) {
             this.flush();
         } else {
-            this.stagePendingMutations();
+            this.stageMutations();
         }
         const currentMutationsCount = this.mutations.length;
         if (currentMutationsCount) {
@@ -440,7 +431,7 @@ export class DomObserverPlugin extends Plugin {
                 // a related commit.
                 const commitRoot = this.getMutationsCommonAncestor(this.mutations) || this.editable;
                 this.dependencies.dom.normalize(commitRoot);
-                this.trigger("on_pending_mutations_normalized_handlers");
+                this.trigger("on_staged_mutations_normalized_handlers");
                 this.flush();
             }
         }
