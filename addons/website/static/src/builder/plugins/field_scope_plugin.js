@@ -2,7 +2,7 @@ import { Plugin } from "@html_editor/plugin";
 import { selectElements } from "@html_editor/utils/dom_traversal";
 import { registry } from "@web/core/registry";
 
-const FIELD_SELECTOR = "[data-oe-expression]"; // to change
+const FIELD_SELECTOR = "[data-oe-render-type='field']";
 const SCOPE_SELECTOR = "[data-field-scope]";
 
 export class FieldScopePlugin extends Plugin {

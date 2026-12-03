@@ -502,7 +502,7 @@ class IrUiView(models.Model):
 
     @api.model
     def extract_embedded_fields(self, arch):
-        return arch.xpath('//*[@data-oe-model != "ir.ui.view"]')
+        return arch.xpath('//*[@data-oe-render-type = "field"]')
 
     @api.model
     def extract_oe_structures(self, arch):
