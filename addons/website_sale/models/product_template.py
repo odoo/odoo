@@ -1712,7 +1712,7 @@ class ProductTemplate(models.Model):
         :return: A dict containing additional data about the specified product.
         """
         data = super()._get_additional_configurator_data(
-            product_or_template, date, currency, pricelist, **kwargs
+            product_or_template, date, currency, pricelist, uom=uom, **kwargs
         )
 
         if (
