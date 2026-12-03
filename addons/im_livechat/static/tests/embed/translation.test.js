@@ -13,6 +13,7 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { storeHandlerRegistry } from "@mail/../tests/mock_server/store_handler";
+import { toRawValue } from "@mail/utils/common/local_storage";
 import { describe, expect, test } from "@odoo/hoot";
 import { waitFor, waitForNone } from "@odoo/hoot-dom";
 import { mockTouch } from "@odoo/hoot-mock";
@@ -35,10 +36,12 @@ const LANGUAGES = {
  * @param {Object} [param0]
  * @param {boolean} [param0.hasAgentLanguages]
  * @param {() => Object|undefined} [param0.onLanguages] store values of the languages, none when they failed to load
+ * @param {string} [param0.pickedLang] language picked before the page is loaded
  */
 async function startVisitorTranslation({
     hasAgentLanguages = true,
     onLanguages = () => LANGUAGES,
+    pickedLang,
 } = {}) {
     patchWithCleanup(storeHandlerRegistry.handlers, {
         store_translate_languages(store) {
@@ -84,6 +87,12 @@ async function startVisitorTranslation({
             livechatUserId: serverState.publicUserId,
         })
     );
+    if (pickedLang) {
+        localStorage.setItem(
+            `mail.thread,discuss.channel AND ${channelId}:livechatTranslationLang`,
+            toRawValue(pickedLang)
+        );
+    }
     setupChatHub({ opened: [channelId] });
     await start({
         authenticateAs: { ...pyEnv["mail.guest"].read(guestId)[0], _name: "mail.guest" },
@@ -130,6 +139,29 @@ test("visitor translates the messages into the language picked in the header", a
     await click(".o-livechat-LivechatTranslationMenu [data-lang='he']");
     await expect.waitForSteps(["translate 1 message into he"]);
     await waitFor(".o-livechat-Message-translation[dir='rtl'] .o-livechat-Message-translated");
+});
+
+test("messages are loaded with their translation in the language picked before a reload", async () => {
+    onTranslate();
+    patchWithCleanup(storeHandlerRegistry.handlers, {
+        store_get_discuss_channel_messages(store, { channel_id, translation_lang }) {
+            super.store_get_discuss_channel_messages(...arguments);
+            expect.step(`load messages in ${translation_lang}`);
+            const MailMessage = this.env["mail.message"];
+            store.add(
+                MailMessage.browse(MailMessage.search([["res_id", "=", channel_id]])),
+                (res) => {
+                    res.attr("translationValue", ["markup", "<p>Comment ça va ?</p>"]);
+                    res.attr("translationSource", "Spanish");
+                }
+            );
+        },
+    });
+    await startVisitorTranslation({ pickedLang: "fr" });
+    await expect.waitForSteps(["load messages in fr"]);
+    await waitFor(
+        ".o-mail-Message-content:has(:text('Comment ça va ?')) .o-livechat-Message-translated[title='Translated from Spanish to French']"
+    );
 });
 
 test("language messages are translated into is pinned under View Original", async () => {
