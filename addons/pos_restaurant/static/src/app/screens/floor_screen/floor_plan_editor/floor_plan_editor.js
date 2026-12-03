@@ -14,7 +14,7 @@ import {
 
 import { KeydownMoveHandler } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/operations/keydown-move";
 import { TextEditHandler } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/operations/text_edit";
-import { useActionMenu } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/action_menu_hook";
+import { useActionMenu } from "@pos_restaurant/app/hooks/use_action_menu";
 import { isClickOnBorder } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/utils/border_detection";
 import { selectImage } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/utils/image";
 import { Snapping } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/utils/snapping";
