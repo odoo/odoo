@@ -312,6 +312,9 @@ export class VideoSelector extends Component {
                             videoId
                         )}`
                     );
+                    if (!thumbnailSrc) {
+                        return;
+                    }
                     this.state.vimeoPreviews.push({
                         id: videoId,
                         thumbnailSrc,
