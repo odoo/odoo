@@ -118,6 +118,7 @@ class AccountEdiProxyClientUser(models.Model):
     # -------------------------------------------------------------------------
 
     def _cron_peppol_get_new_documents(self):
+        self.env['peppol.message.request']._change_status()
         edi_users = self.search([('company_id.account_peppol_proxy_state', '=', 'receiver'), ('proxy_type', 'in', self._get_peppol_proxy_types())])
         edi_users._peppol_get_new_documents()
 
@@ -271,6 +272,11 @@ class AccountEdiProxyClientUser(models.Model):
 
             received_messages = messages.get('messages', [])
             has_more = messages.get('has_more', False)
+            if (retry_message_uuids := self._context.get('peppol_retry_message_uuids')) is not None:
+                # Retry specific messages only (see `peppol.message.request.action_retry`).
+                received_messages = [message for message in received_messages if message['uuid'] in retry_message_uuids]
+                has_more = False
+            message_request = edi_user.env['peppol.message.request']
             # Edge case: self-addressed messages (sender == receiver), i.e. a company genuinely
             # invoicing itself. The outgoing invoice already carries the message UUID, so the
             # duplicate check would wrongly discard the incoming document.
@@ -289,6 +295,7 @@ class AccountEdiProxyClientUser(models.Model):
                     "Messages with UUID %s could not be imported because they are identified as duplicates",
                     ', '.join(duplicate_message_uuids)
                 )
+                message_request._set_message_request_status(list(duplicate_message_uuids), 'done')
 
             # Remove the duplicates
             message_uuids = [
@@ -297,6 +304,8 @@ class AccountEdiProxyClientUser(models.Model):
             ]
             if not message_uuids:
                 continue
+
+            message_request._set_message_request_status(message_uuids, 'pending')
 
             need_retrigger = need_retrigger or has_more
 
@@ -309,11 +318,23 @@ class AccountEdiProxyClientUser(models.Model):
             uuid_to_sender = {message['uuid']: message.get('sender') for message in received_messages}
             for uuid, content in all_messages.items():
                 content.setdefault('sender', uuid_to_sender.get(uuid))
+            message_request._set_message_request_xml_files(edi_user, all_messages)
 
             processed_uuids, moves = edi_user._peppol_process_new_messages(all_messages)
 
             if not tools.config['test_enable']:
                 self.env.cr.commit()
+            message_request._set_message_request_status(processed_uuids, 'done')
+            message_request._set_message_request_status(
+                [uuid for uuid in all_messages if uuid not in processed_uuids],
+                'error',
+                'Import failed',
+            )
+            message_request._set_message_request_status(
+                [uuid for uuid in message_uuids if uuid not in all_messages],
+                'error',
+                'Not returned by the proxy',
+            )
             if processed_uuids:
                 edi_user._call_peppol_proxy(
                     endpoint=edi_user._get_peppol_proxy_endpoint('1/ack'),

@@ -1,5 +1,5 @@
 import json
-from base64 import b64encode
+from base64 import b64decode, b64encode
 from contextlib import contextmanager
 from lxml import etree
 from unittest.mock import patch
@@ -8,7 +8,8 @@ from urllib import parse
 from requests import PreparedRequest, Response, Session
 
 from odoo import Command
-from odoo.tests.common import tagged, freeze_time
+from odoo.exceptions import AccessError
+from odoo.tests.common import new_test_user, tagged, freeze_time
 from odoo.tools.misc import file_open
 
 from odoo.addons.account.tests.test_account_move_send import TestAccountMoveSendCommon
@@ -390,6 +391,57 @@ class TestPeppolMessage(TestPeppolMessageCommon):
                 'peppol_move_state': 'done',
                 'move_type': 'in_invoice',
             }])
+
+    def test_receive_peppol_message_request_retry(self):
+        """ A message whose import failed is tracked as 'error' and can be retried on its own. """
+        with patch.object(self.env.registry['account_edi_proxy_client.user'], '_peppol_import_invoice', return_value=False):
+            self.env['account_edi_proxy_client.user']._cron_peppol_get_new_documents()
+
+        request = self.env['peppol.message.request'].search([('peppol_message_uuid', '=', FAKE_UUID[1])])
+        self.assertRecordValues(request, [{'status': 'error', 'error_reason': 'Import failed', 'xml_filename': 'test_incoming.xml'}])
+        self.assertTrue(b64decode(request.xml_file).startswith(b'<?xml'), "the decrypted document should be kept")
+        self.assertFalse(self.env['account.move'].search([('peppol_message_uuid', '=', FAKE_UUID[1])]))
+
+        # Retrying another message does not import this one.
+        request.copy({'peppol_message_uuid': FAKE_UUID[0]}).action_retry()
+        self.assertRecordValues(request, [{'status': 'error'}])
+        self.assertFalse(self.env['account.move'].search([('peppol_message_uuid', '=', FAKE_UUID[1])]))
+
+        request.action_retry()
+
+        self.assertRecordValues(request, [{'status': 'done', 'error_reason': False}])
+        move = self.env['account.move'].search([('peppol_message_uuid', '=', FAKE_UUID[1])])
+        self.assertRecordValues(move, [{'peppol_move_state': 'done', 'move_type': 'in_invoice'}])
+
+    def test_receive_peppol_message_request_accountant(self):
+        """ The tracking works for an accountant fetching the documents, who cannot read the requests. """
+        accountant = new_test_user(
+            self.env, login='peppol_accountant', groups='account.group_account_invoice,base.group_partner_manager',
+            company_id=self.env.company.id,
+        )
+        journal = self.env['account.journal'].search([('company_id', '=', self.env.company.id), ('type', '=', 'purchase')], limit=1)
+        journal.with_user(accountant).peppol_get_new_documents()
+
+        request = self.env['peppol.message.request'].search([('peppol_message_uuid', '=', FAKE_UUID[1])])
+        self.assertRecordValues(request, [{'status': 'done'}])
+        with self.assertRaises(AccessError):
+            request.with_user(accountant).read(['status'])
+
+    def test_receive_peppol_message_request_not_returned(self):
+        """ A message listed by `get_all_documents` but not returned by `get_document` is tracked as 'error'. """
+        EdiUser = self.env.registry['account_edi_proxy_client.user']
+        call_peppol_proxy = EdiUser._call_peppol_proxy
+
+        def mock_call_peppol_proxy(edi_user, endpoint, params=None):
+            if endpoint.endswith('get_document'):
+                return {}
+            return call_peppol_proxy(edi_user, endpoint, params=params)
+
+        with patch.object(EdiUser, '_call_peppol_proxy', mock_call_peppol_proxy):
+            self.env['account_edi_proxy_client.user']._cron_peppol_get_new_documents()
+
+        request = self.env['peppol.message.request'].search([('peppol_message_uuid', '=', FAKE_UUID[1])])
+        self.assertRecordValues(request, [{'status': 'error', 'error_reason': 'Not returned by the proxy'}])
 
     def test_receive_peppol_document_parsing_failure_creates_empty_move(self):
         # return False to simulate an error during the parsing
