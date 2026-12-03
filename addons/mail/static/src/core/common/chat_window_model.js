@@ -100,7 +100,7 @@ export class ChatWindow extends Record {
             return;
         }
         if (this.thread?.model === "discuss.channel") {
-            this.thread.foldStateCount++;
+            this.thread.foldStateCount = Math.max(this.thread.foldStateCount + 1, Date.now());
             return rpc(
                 "/discuss/channel/fold",
                 {
