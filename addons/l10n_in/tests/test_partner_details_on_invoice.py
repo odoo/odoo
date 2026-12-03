@@ -1,4 +1,4 @@
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 import logging
 
 from odoo.addons.l10n_in.tests.common import L10nInTestInvoicingCommon
@@ -133,3 +133,12 @@ class TestReports(L10nInTestInvoicingCommon):
             'l10n_in_pan_entity_id': False,
             'l10n_in_tan': 'DELN10357E',
         }])
+
+    def test_gst_state_warning_without_fiscal_country(self):
+        """Test GST state warning computation when the company has no fiscal country."""
+        company = self.env['res.company'].create({'name': 'Company Without Country'})
+        partner_form = Form(self.env['res.partner'].with_context(allowed_company_ids=company.ids))
+        partner_form._values['fiscal_country_codes'] = False
+        partner_form.vat = 'DIFFERENT'
+
+        self.assertFalse(partner_form.l10n_in_gst_state_warning)
