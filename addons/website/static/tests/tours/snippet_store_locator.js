@@ -70,7 +70,7 @@ registerWebsitePreviewTour(
         ...insertSnippet({
             id: "s_store_locator",
             name: "Store Locator",
-            groupName: "Social",
+            groupName: "Contact & Forms",
         }),
         ...clickOnSnippet(".s_store_locator"),
         ...assertLocationCount(2),
