@@ -1,4 +1,4 @@
-import { Component, signal, types, useProps } from "@odoo/owl";
+import { Component, signal, types, usePlugin, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { useVisible } from "@mail/utils/common/hooks";
@@ -6,6 +6,7 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { DropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { Follower } from "@mail/core/web/follower";
 import { FollowerSubtypeDialog } from "@mail/core/web/follower_subtype_dialog";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class FollowerList extends Component {
     static template = "mail.FollowerList";
@@ -17,6 +18,7 @@ export class FollowerList extends Component {
         super.setup();
         this.action = useService("action");
         this.store = useService("mail.store");
+        this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({
             dropdown: types.instanceOf(DropdownState),
             onAddFollowers: types.function([]).optional(),
@@ -67,7 +69,7 @@ export class FollowerList extends Component {
     }
 
     async onClickEdit() {
-        this.env.services.dialog.add(FollowerSubtypeDialog, {
+        this.dialog.add(FollowerSubtypeDialog, {
             follower: this.props.thread.selfFollower,
             onFollowerChanged: (thread) => this.props.onFollowerChanged?.(thread),
         });

@@ -86,7 +86,7 @@ registerChannelMemberAction("remove-member", {
                   { member_name: member.name, channel_name: member.channel_id.displayName }
               );
         const moreInfo = _t("Don't worry, they can rejoin later or be invited back at any time.");
-        store.env.services.dialog.add(ConfirmationDialog, {
+        store.dialog.add(ConfirmationDialog, {
             body: markup`<p>${dialogTitle}</p><span class="text-muted small">${moreInfo}</span>`,
             confirmLabel: isMeeting ? _t("Remove") : _t("Remove Member"),
             cancel: () => {},

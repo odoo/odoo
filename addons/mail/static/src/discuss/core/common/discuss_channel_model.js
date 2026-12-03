@@ -737,11 +737,7 @@ export class DiscussChannel extends Record {
      * @param {ContextOptions} [options]
      */
     messagePin(message, options) {
-        this.store.env.services.dialog.add(
-            MessagePinDialog,
-            { message },
-            { rootRef: options?.rootRef }
-        );
+        this.store.dialog.add(MessagePinDialog, { message }, { rootRef: options?.rootRef });
     }
 
     /**
@@ -749,7 +745,7 @@ export class DiscussChannel extends Record {
      * @param {ContextOptions} [options]
      */
     messageUnpin(message, options) {
-        this.store.env.services.dialog.add(
+        this.store.dialog.add(
             MessagePinDialog,
             { message, isUnpin: true },
             { rootRef: options?.rootRef }

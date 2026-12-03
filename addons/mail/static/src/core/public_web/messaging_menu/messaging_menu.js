@@ -35,6 +35,7 @@ import { normalize } from "@web/core/l10n/utils";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { useDebounced } from "@web/core/utils/timing";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 /** How long the pointer rests on a tab for the shown list to change to it. */
 export const PEEK_TAB_DELAY = 50;
@@ -136,7 +137,7 @@ export class MessagingMenu extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors();
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.notification = useService("mail.notification.permission");
         this.store = useService("mail.store");
         this.ui = usePlugin(UIPlugin);

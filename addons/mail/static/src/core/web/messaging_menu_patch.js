@@ -1,9 +1,11 @@
+import { usePlugin } from "@odoo/owl";
 import { NotificationItem } from "@mail/core/public_web/notification_item";
 import { MessagingMenu } from "@mail/core/public_web/messaging_menu/messaging_menu";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 Object.assign(MessagingMenu.components, { NotificationItem });
 
@@ -12,7 +14,7 @@ const messagingMenuPatch = {
     setup() {
         super.setup(...arguments);
         this.action = useService("action");
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.attClassObjectToString = attClassObjectToString;
     },
     get showFailures() {

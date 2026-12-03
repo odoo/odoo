@@ -11,21 +11,22 @@ import { _t } from "@web/core/l10n/translation";
 import { useAutofocus, useService } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { useDebounced } from "@web/core/utils/timing";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 /**
  * Open the channel invitation UI as a centered dialog, reusing {@link ChannelInvitation}.
  *
- * @param {import("@web/env").OdooEnv} env environment providing the dialog service.
+ * @param {import("@web/core/dialog/dialog_plugin").DialogPlugin} dialog
  * @param {import("models").DiscussChannel} [channel] channel to invite people to.
  * @returns {void}
  */
-export function openChannelInvitationDialog(env, channel) {
-    env.services.dialog.add(ChannelActionDialog, {
+export function openChannelInvitationDialog(dialog, channel) {
+    dialog.add(ChannelActionDialog, {
         contentClass: "o-discuss-ChannelInvitation",
         contentComponent: ChannelInvitation,
         contentProps: {
             channel,
-            close: () => env.services.dialog.closeAll(),
+            close: () => dialog.closeAll(),
         },
         title: channel?.displayName ?? _t("New Chat"),
     });
@@ -44,6 +45,7 @@ export class ChannelInvitation extends Component {
         this.ancestors = useAncestors();
         this.orm = usePlugin(ORM);
         this.store = useService("mail.store");
+        this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({
             channel: t.instanceOf(this.store["discuss.channel"]).optional(),
             className: t.string().optional(),
@@ -181,7 +183,7 @@ export class ChannelInvitation extends Component {
     }
 
     onClickGenerateNewLink() {
-        this.env.services.dialog.add(ConfirmationDialog, {
+        this.dialog.add(ConfirmationDialog, {
             title: _t("Warning"),
             body: _t(
                 "You're about to create a new invite link. The current link will no longer grant guests access to the channel. Do you want to proceed?"

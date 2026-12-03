@@ -6,6 +6,7 @@ import { Component, proxy, signal, types, useOnChange, usePlugin, useProps } fro
 
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 export class LinkPreview extends Component {
     static components = { Gif };
@@ -21,7 +22,7 @@ export class LinkPreview extends Component {
         this.props = useProps({
             messageLinkPreview: types.instanceOf(this.store["mail.message.link.preview"]),
         });
-        this.dialogService = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         this.ui = usePlugin(UIPlugin);
         this.state = proxy({ startVideo: false, videoLoaded: false });
         useOnChange(
@@ -39,7 +40,7 @@ export class LinkPreview extends Component {
     }
 
     onClick() {
-        this.dialogService.add(LinkPreviewConfirmDelete, {
+        this.dialog.add(LinkPreviewConfirmDelete, {
             LinkPreview,
             messageLinkPreview: this.props.messageLinkPreview,
         });

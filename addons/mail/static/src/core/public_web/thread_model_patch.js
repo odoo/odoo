@@ -44,7 +44,7 @@ const threadModelPatch = {
     /** @param {string} body */
     async askLeaveConfirmation(body) {
         await new Promise((resolve) => {
-            this.store.env.services.dialog.add(ConfirmationDialog, {
+            this.store.dialog.add(ConfirmationDialog, {
                 body: body,
                 confirmLabel: _t("Leave Conversation"),
                 confirm: resolve,

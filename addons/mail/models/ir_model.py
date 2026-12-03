@@ -101,15 +101,3 @@ class IrModel(models.Model):
             if isinstance(self.env[model_name], self.env.registry['mail.activity.mixin']):
                 model_definition["has_activities"] = True
         return model_definitions
-
-    def _get_model_definitions(self, model_names_to_fetch):
-        model_definitions = super()._get_model_definitions(model_names_to_fetch)
-        for model_name, model_definition in model_definitions.items():
-            inherit_mail_thread = issubclass(self.env.registry[model_name], self.env.registry['mail.thread'])
-            tracked_field_names = self.env[model_name]._track_get_fields() if inherit_mail_thread else []
-            for fname, field in model_definition["fields"].items():
-                if fname in tracked_field_names:
-                    field['tracking'] = True
-            if isinstance(self.env[model_name], self.env.registry['mail.activity.mixin']):
-                model_definition["has_activities"] = True
-        return model_definitions

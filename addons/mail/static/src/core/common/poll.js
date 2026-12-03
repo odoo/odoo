@@ -10,12 +10,14 @@ import {
     signal,
     types,
     useEffect,
+    usePlugin,
     useProps,
 } from "@odoo/owl";
 
 import { hasTouch } from "@web/core/browser/feature_detection";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 const { DateTime } = luxon;
 
@@ -25,6 +27,7 @@ export class Poll extends Component {
     setup() {
         super.setup(...arguments);
         this.store = useService("mail.store");
+        this.dialog = usePlugin(DialogPlugin);
         this.props = useProps({
             poll: types.instanceOf(this.store["mail.poll"]),
         });
@@ -126,11 +129,7 @@ export class Poll extends Component {
     }
 
     onClickNumberOfVotes() {
-        this.env.services.dialog.add(
-            PollVotesPanel,
-            { poll: this.props.poll },
-            { rootRef: this.rootRef }
-        );
+        this.dialog.add(PollVotesPanel, { poll: this.props.poll }, { rootRef: this.rootRef });
     }
 
     onOptionCheckboxToggle(optionId, checked) {
