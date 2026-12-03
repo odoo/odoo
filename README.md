@@ -1,37 +1,36 @@
-# Odoo
+# إضافات المخازن لـ Odoo.sh 19
 
-[![Build Status](https://runbot.odoo.com/runbot/badge/flat/1/master.svg)](https://runbot.odoo.com/runbot)
-[![Tech Doc](https://img.shields.io/badge/master-docs-875A7B.svg?style=flat&colorA=8F8F8F)](https://www.odoo.com/documentation/master)
-[![Help](https://img.shields.io/badge/master-help-875A7B.svg?style=flat&colorA=8F8F8F)](https://www.odoo.com/forum/help-1)
-[![Nightly Builds](https://img.shields.io/badge/master-nightly-875A7B.svg?style=flat&colorA=8F8F8F)](https://nightly.odoo.com/)
+هذا الفرع يحتوي **30 إضافة**: حزمة المخازن المعدلة (26 إضافة) وأربع اعتماديات OCA.
+توضع مجلدات الوحدات داخل `addons/` ليكتشفها Odoo.sh عند بناء المشروع.
+يوفر Odoo.sh خادم Odoo نفسه؛ هذا الفرع مخصص لكود الإضافات.
 
-Odoo is a suite of web based open source business apps.
+## النشر على Odoo.sh
 
-The main Odoo Apps include an [Open Source CRM](https://www.odoo.com/page/crm),
-[Website Builder](https://www.odoo.com/app/website),
-[eCommerce](https://www.odoo.com/app/ecommerce),
-[Warehouse Management](https://www.odoo.com/app/inventory),
-[Project Management](https://www.odoo.com/app/project),
-[Billing &amp; Accounting](https://www.odoo.com/app/accounting),
-[Point of Sale](https://www.odoo.com/app/point-of-sale-shop),
-[Human Resources](https://www.odoo.com/app/employees),
-[Marketing](https://www.odoo.com/app/social-marketing),
-[Manufacturing](https://www.odoo.com/app/manufacturing),
-[...](https://www.odoo.com/)
+1. استخدم مستودع `yehia1002005-bit/odoo` والفرع `19`.
+2. تأكد أن إصدار المشروع في إعدادات Odoo.sh هو **19.0**؛ اسم الفرع لا يحدد إصدار الخادم.
+3. ابنِ الفرع في بيئة Development أولًا. يثبت إعداد «Install only my modules» وحدات
+   المستودع تلقائيًا في قواعد التطوير الجديدة.
+4. في قاعدة موجودة، افتح التطبيقات، فعّل وضع المطوّر وحدّث قائمة التطبيقات، ثم أزل
+   فلتر Apps. ثبّت الوحدات المطلوبة أو رقِّ الوحدات الموجودة.
+5. يمكن البدء بـ `stock_inventory` و`stock_inventory_discrepancy` و
+   `stock_inventory_justification`، وتفعيل بقية الوظائف حسب الحاجة.
+6. اختبر نسخة البيانات في Staging قبل نقل التغييرات إلى Production.
 
-Odoo Apps can be used as stand-alone applications, but they also integrate seamlessly so you get
-a full-featured [Open Source ERP](https://www.odoo.com) when you install several Apps.
+يتم النشر عبر GitHub. أداة «استيراد تطبيق ZIP» مخصصة لوحدات البيانات ولا تحمّل
+ملفات Python لهذه الإضافات. استخدامها يؤدي إلى خطأ النموذج
+`date_range.model_date_range_type` الظاهر في محاولة الاستيراد السابقة.
 
-## Getting started with Odoo
+## الملفات والاعتماديات
 
-For a standard installation please follow the [Setup instructions](https://www.odoo.com/documentation/master/administration/install/install.html)
-from the documentation.
+توجد كل الإضافات واعتمادياتها داخل `addons/`. تعتمد الحزمة كذلك على إضافات Odoo
+القياسية مثل `stock` و`account` و`resource` و`base_sparse_field`؛ يثبت Odoo
+الاعتماديات المطلوبة بالطريقة العادية. لا تحتاج الحزمة إلى متطلبات Python إضافية.
 
-To learn the software, we recommend the [Odoo eLearning](https://www.odoo.com/slides),
-or [Scale-up, the business game](https://www.odoo.com/page/scale-up-business-game).
-Developers can start with [the developer tutorials](https://www.odoo.com/documentation/master/developer/howtos.html).
+يسجل `deployment-manifest.json` إصدارات الوحدات ومراجع مصادرها المثبتة. تمت مراجعة
+نفس المصادر باختبارات Python الـ149 واختبارات واجهة Hoot الأربعة؛ كما تم التحقق
+من تثبيت الحزمة المصدرة عبر مجلد إضافات مستقل في Odoo 19.
 
-## Security
+## الترخيص
 
-If you believe you have found a security issue, check our [Responsible Disclosure page](https://www.odoo.com/security-report)
-for details and get in touch with us via email.
+ترخيص كل وحدة مذكور في ملف `__manifest__.py` وملفات مصدرها. تتضمن `LICENSES/`
+نصّي AGPL-3.0 وLGPL-3.0. تبقى بيانات حقوق المؤلف والمساهمين محفوظة داخل الوحدات.
