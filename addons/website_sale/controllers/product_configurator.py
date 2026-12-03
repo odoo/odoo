@@ -3,10 +3,10 @@
 from odoo.http import request, route
 
 from odoo.addons.sale.controllers.product_configurator import SaleProductConfiguratorController
-from odoo.addons.website_sale.controllers.main import WebsiteSale
+from odoo.addons.website_sale.controllers.shop import Shop
 
 
-class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController, WebsiteSale):
+class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController, Shop):
     @route(
         route="/website_sale/product_configurator/get_values",
         type="jsonrpc",
