@@ -724,3 +724,14 @@ class TestReportSession(TestPoSCommon):
             payment_method_closing={self.bank_pm1.id: 40, self.bank_split_pm1.id: 30})
         self.assertEqual(set(session.correction_move_ids.line_ids.mapped('name')), {'Banque', 'Banque fractionnée'})
         self.assertEqual(get_differences(session), {self.bank_pm1.id: -20, self.bank_split_pm1.id: -10})
+
+    def test_report_expected_cash_with_cash_moves(self):
+        product = self.create_product('Product A', self.categ_basic, 100)
+        session = self.open_new_session(30)
+        self._create_orders([{'pos_order_lines_ui_args': [(product, 1)]}])
+        session.try_cash_in_out('in', 50, 'Float', False)
+        session.close_session_from_ui({self.cash_pm1.id: 250})
+
+        report = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=[session.id])
+        cash = next(p for p in report['payments'] if p.get('id') == self.cash_pm1.id)
+        self.assertEqual((cash['final_count'], cash['money_difference']), (180, 70))

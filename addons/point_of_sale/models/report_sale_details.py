@@ -182,7 +182,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
 
         for session in sessions:
             cash_counted = session.closing_balance or 0
-            related_moves = cash_moves_by_session.get(session.id, [])
+            related_moves = cash_moves_by_session.get(session.id, StatementLine)
             is_cash_method = False
             for p in payments:
                 if p['session'] != session.id:
@@ -190,7 +190,19 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
 
                 if p['cash']:
                     is_cash_method = True
-                    p['final_count'] = p['total'] + session.opening_balance
+                    moves = related_moves.sorted('id')
+                    sale_moves = moves.filtered(
+                        lambda m: m.sudo()._seek_for_lines()[2].account_id.account_type == 'asset_receivable'
+                    )
+                    corrections = moves.filtered(
+                        lambda m: m.sudo()._seek_for_lines()[2].account_id
+                        & (m.journal_id.profit_account_id | m.journal_id.loss_account_id)
+                    )
+                    # The difference counted at closing is the last correction, the one at opening is the first line
+                    closing_correction = corrections[-1:]
+                    if session.state != 'closed' or closing_correction == moves[:1]:
+                        closing_correction = corrections[:0]
+                    p['final_count'] = p['total'] + session.opening_balance + sum((moves - sale_moves - closing_correction).mapped('amount'))
                     p['money_counted'] = cash_counted
                     p['money_difference'] = p['money_counted'] - p['final_count']
 
