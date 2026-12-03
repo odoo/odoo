@@ -79,7 +79,15 @@
                         <field name="name">Subtotal</field>
                         <field name="code">mt_I_subtotal</field>
                         <field name="expression_ids">
-                            <record id="tax_report_line_I_5_tag_column1" model="account.report.expression">
+                            <!--
+                                These xmlids don't follow the column1/column2 naming of the other lines on purpose.
+                                Both expressions used to share tax_report_line_I_5_tag_column1, so the tax_amount one
+                                overwrote the tax_base one, and in existing databases that xmlid points to the tax_amount
+                                expression. Keeping it on tax_amount and giving tax_base a new xmlid lets existing
+                                databases be updated or upgraded without breaking the unique (report_line_id, label)
+                                constraint on account.report.expression.
+                            -->
+                            <record id="tax_report_line_I_5_tag_base" model="account.report.expression">
                                 <field name="label">tax_base</field>
                                 <field name="engine">aggregation</field>
                                 <field name="formula">mt_I_1.tax_base + mt_I_2.tax_base + mt_I_3.tax_base + mt_I_4.tax_base</field>
@@ -351,7 +359,7 @@
                         </field>
                     </record>
                     <record id="tax_report_line_IV_6" model="account.report.line">
-                        <field name="name">Exempt without Credit</field>
+                        <field name="name">Services and overheads at 7%</field>
                         <field name="code">mt_IV_6</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_IV_6_tag_column1" model="account.report.expression">
@@ -367,7 +375,7 @@
                         </field>
                     </record>
                     <record id="tax_report_line_IV_7" model="account.report.line">
-                        <field name="name">Exempt without Credit</field>
+                        <field name="name">Services and overheads at 5%</field>
                         <field name="code">mt_IV_7</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_IV_7_tag_column1" model="account.report.expression">
