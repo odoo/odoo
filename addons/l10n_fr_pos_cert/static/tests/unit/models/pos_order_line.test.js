@@ -34,6 +34,10 @@ test("showOldUnitPrice", async () => {
     expect(line.showOldUnitPrice).toBe(false);
     store.config._pos_special_display_products_ids = [];
 
+    line.order_id.uiState.settlingInvoice = true;
+    expect(line.showOldUnitPrice).toBe(false);
+    line.order_id.uiState.settlingInvoice = false;
+
     const tipProduct = store.config.tip_product_id;
     line.product_id = tipProduct;
     expect(line.showOldUnitPrice).toBe(false);
