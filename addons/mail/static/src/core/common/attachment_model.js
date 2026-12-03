@@ -67,9 +67,15 @@ export class Attachment extends FileModelMixin(Record) {
             const video = document.createElement("video");
             video.preload = "metadata";
             video.src = this.defaultSource;
+            video.addEventListener("error", () => resolve(), { once: true });
             video.addEventListener(
                 "loadedmetadata",
                 () => {
+                    if (video.videoWidth === 0 || video.videoHeight === 0) {
+                        // No video track or browser can't decode the video: avoid drawing empty canvas
+                        resolve(null);
+                        return;
+                    }
                     const thumbnailCanvas = document.createElement("canvas");
                     const ratio = Math.min(320 / video.videoWidth, 196 / video.videoHeight);
                     const width = video.videoWidth * ratio;
@@ -187,11 +193,12 @@ export class Attachment extends FileModelMixin(Record) {
         if (this.isVideo) {
             thumbnail = await this.generateVideoThumbnail();
         }
-        if (thumbnail) {
+        // null: no video track or the browser couldn't decode the video, let the server set the fallback thumbnail
+        if (thumbnail !== undefined) {
             rpc(
                 `/mail/attachment/update_thumbnail`,
                 assignDefined(
-                    { attachment_id: this.id, thumbnail },
+                    { attachment_id: this.id, thumbnail: thumbnail ?? "" },
                     { access_token: this.ownership_token }
                 )
             );
