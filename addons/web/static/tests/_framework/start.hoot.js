@@ -12,6 +12,11 @@ function beforeFocusRequired(test) {
     }
 }
 
+const robotoFont = new FontFace(
+    "Roboto",
+    "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)"
+);
+
 definePreset("desktop", {
     icon: "desktop_windows",
     label: "Desktop",
@@ -42,13 +47,18 @@ defineTags(
     {
         name: "focus required",
         before: beforeFocusRequired,
+    },
+    {
+        name: "font-dependent",
+        before: () => document.fonts.add(robotoFont),
+        after: () => document.fonts.delete(robotoFont),
     }
 );
 
 // Invoke tests after the interface has finished loading.
-isHootReady.then(() =>
-    runTests({ fileSuffix: ".test" }).catch((error) => {
+Promise.all([isHootReady, robotoFont.load()])
+    .then(() => runTests({ fileSuffix: ".test" }))
+    .catch((error) => {
         // Bypass the logger, as the server does not stop on a "[HOOT]" error.
         globals.console.error("Test run aborted:", error);
-    })
-);
+    });

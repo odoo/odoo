@@ -1,5 +1,7 @@
+import { nodeSize } from "@html_editor/utils/position";
+import { test } from "@odoo/hoot";
 import { testEditor } from "../_helpers/editor";
-import { test, before } from "@odoo/hoot";
+import { unformat } from "../_helpers/format";
 import {
     setFontSize,
     setFontSizeClassName,
@@ -8,15 +10,6 @@ import {
     toggleUnorderedList,
 } from "../_helpers/user_actions";
 import { execCommand } from "../_helpers/userCommands";
-import { unformat } from "../_helpers/format";
-import { nodeSize } from "@html_editor/utils/position";
-
-before(async () => {
-    const font = new FontFace("Roboto", "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)");
-    await font.load();
-    document.fonts.add(font);
-    await document.fonts.ready;
-});
 
 test.tags("font-dependent");
 test("should apply font-size to completely selected list item (1)", async () => {
@@ -379,6 +372,7 @@ test("should remove font-size and its classes from partially selected list item 
     });
 });
 
+test.tags("font-dependent");
 test("should remove font-size and its classes from partially selected list item (3)", async () => {
     await testEditor({
         styleContent: "ol { font: 14px Roboto }",
