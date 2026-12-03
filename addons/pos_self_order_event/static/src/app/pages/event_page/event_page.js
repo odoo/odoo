@@ -7,7 +7,7 @@ import { useService } from "@web/core/utils/hooks";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { range } from "@web/core/utils/numbers";
-import { useStickyTitleObserver } from "@pos_self_order/app/utils/sticky_title_observer";
+import { useStickyTitleObserver } from "@pos_self_order/app/hooks/use_sticky_title_observer";
 
 export class EventPage extends Component {
     static template = "pos_self_order_event.EventPage";
