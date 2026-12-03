@@ -13,7 +13,7 @@ import {
 } from "@pos_restaurant/app/services/floor_plan/utils/floor_texture";
 import { useService } from "@web/core/utils/hooks";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { useFloorPlanStore } from "@pos_restaurant/app/hooks/floor_plan_hook";
+import { useFloorPlanStore } from "@pos_restaurant/app/hooks/use_floor_plan_store";
 import { Floor } from "@pos_restaurant/app/services/floor_plan/elements";
 
 export class EditFloorProperties extends Component {

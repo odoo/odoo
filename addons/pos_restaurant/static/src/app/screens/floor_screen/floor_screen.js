@@ -4,7 +4,7 @@ import { usePos } from "@point_of_sale/app/hooks/use_pos";
 import { FloorEditorToolBar } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/toolbar/toolbar";
 import { NumpadDropdown } from "@pos_restaurant/app/components/numpad_dropdown/numpad_dropdown";
 import { FloorPlan } from "@pos_restaurant/app/screens/floor_screen/floor_plan/floor_plan";
-import { useFloorPlanStore } from "@pos_restaurant/app/hooks/floor_plan_hook";
+import { useFloorPlanStore } from "@pos_restaurant/app/hooks/use_floor_plan_store";
 import { FloorPlanEditor } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/floor_plan_editor";
 
 export class FloorScreen extends Component {

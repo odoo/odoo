@@ -1,7 +1,7 @@
 import { Navbar, BurgerMenuDialog } from "@point_of_sale/app/components/navbar/navbar";
 import { patch } from "@web/core/utils/patch";
 import { FloorPlanEditorNavBar } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/navbar/navbar";
-import { useFloorPlanStore } from "@pos_restaurant/app/hooks/floor_plan_hook";
+import { useFloorPlanStore } from "@pos_restaurant/app/hooks/use_floor_plan_store";
 
 patch(Navbar.prototype, {
     setup() {
