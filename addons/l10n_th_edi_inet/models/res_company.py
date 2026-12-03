@@ -24,6 +24,14 @@ class ResCompany(models.Model):
              "its first 2 digits the province code.",
     )
 
+    def _get_company_root_delegated_field_names(self):
+        # EXTENDS 'base': INET registers a tax ID, the branches of a company send with its account.
+        return super()._get_company_root_delegated_field_names() + [
+            'l10n_th_edi_inet_staging_mode',
+            'l10n_th_edi_inet_api_key',
+            'l10n_th_edi_inet_authorization_code',
+        ]
+
     def _l10n_th_edi_get_branch_code(self):
         self.ensure_one()
         return self.partner_id._get_additional_identifier('TH_BRANCH_CODE') or '00000'
