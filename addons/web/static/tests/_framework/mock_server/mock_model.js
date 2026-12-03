@@ -678,7 +678,11 @@ function orderByField(model, orderBy, records) {
         orderBy = model._order;
     }
     const orderBys = safeSplit(orderBy);
-    const [fieldNameSpec, direction = "ASC"] = safeSplit(orderBys.pop(), " ");
+    const [fieldNameSpec, direction = "ASC", ...nullsSpec] = safeSplit(orderBys.pop(), " ");
+    // As in PostgreSQL, null values come first in descending order by default.
+    const nullsFirst = nullsSpec.length
+        ? nullsSpec.join(" ") === "NULLS FIRST"
+        : direction === "DESC";
     const field = getOrderByField(model.env[model._name], fieldNameSpec);
 
     // Prepares a values map if needed to easily retrieve the ordering
@@ -763,9 +767,9 @@ function orderByField(model, orderBy, records) {
         if (v1 === v2) {
             result = 0;
         } else if (v1 === false) {
-            result = 1;
+            return nullsFirst ? -1 : 1;
         } else if (v2 === false) {
-            result = -1;
+            return nullsFirst ? 1 : -1;
         } else {
             if (!["boolean", "number", "string"].includes(typeof v1) || typeof v1 !== typeof v2) {
                 throw new MockServerError(
