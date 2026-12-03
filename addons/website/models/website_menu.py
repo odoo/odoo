@@ -253,6 +253,15 @@ class WebsiteMenu(models.Model):
         if main_menu and main_menu in self:
             raise UserError(_("You cannot delete this website menu as this serves as the default parent menu for new websites (e.g., /shop, /event, ...)."))
 
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'search':
+            # TODO remove in master and remove the Group By URL from the view.
+            for node in arch.xpath("//filter[@name='group_by_url']"):
+                node.getparent().remove(node)
+        return arch, view
+
     def _compute_visible(self):
         for menu in self:
             visible = True
