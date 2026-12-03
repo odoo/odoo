@@ -10,13 +10,13 @@ import {
 import { parseAccountingDate } from "@spreadsheet_account/accounting_functions";
 import { sprintf } from "@web/core/utils/strings";
 
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { constants } from "@odoo/o-spreadsheet";
 import { waitForDataLoaded } from "@spreadsheet/helpers/model";
 
 describe.current.tags("headless");
 defineSpreadsheetAccountModels();
 
-const { DEFAULT_LOCALE: locale } = spreadsheet.constants;
+const { DEFAULT_LOCALE: locale } = constants;
 
 const serverData = getAccountingData();
 

@@ -1,6 +1,12 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
-const { tokenize, parse, convertAstNodes, astToFormula, helpers } = spreadsheet;
-const { migrationStepRegistry } = spreadsheet.registries;
+import {
+    astToFormula,
+    convertAstNodes,
+    helpers,
+    parse,
+    registries,
+    tokenize,
+} from "@odoo/o-spreadsheet";
+const { migrationStepRegistry } = registries;
 const { schemeToColorScale } = helpers;
 
 const MAP_V1 = {

@@ -14,10 +14,9 @@
  */
 
 /** TODO: Introduce a position parameter to the plugin registry in order to load them in a specific order */
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { registerCommand, registries } from "@odoo/o-spreadsheet";
 
-const { corePluginRegistry, evaluationPluginRegistry, featurePluginRegistry } =
-    spreadsheet.registries;
+const { corePluginRegistry, evaluationPluginRegistry, featurePluginRegistry } = registries;
 
 import {
     GlobalFiltersCorePlugin,
@@ -48,7 +47,7 @@ corePluginRegistry.add("ChartOdooLinkPlugin", ChartOdooLinkPlugin);
 
 // handled by the list and Odoo chart core view plugins, which are evaluation
 // plugins: it has to be an evaluation command to reach them.
-spreadsheet.registerCommand("REFRESH_ALL_DATA_SOURCES", {
+registerCommand("REFRESH_ALL_DATA_SOURCES", {
     category: "local",
     isEvaluationCommand: true,
 });

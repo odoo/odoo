@@ -1,18 +1,18 @@
 import { patch } from "@web/core/utils/patch";
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { components, helpers } from "@odoo/o-spreadsheet";
 import { _t } from "@web/core/l10n/translation";
 import { navigateToOdoolinkFromChart } from "../../odoo_chart/odoo_chart_helpers";
 import { SEE_RECORD_LIST, SEE_RECORD_LIST_VISIBLE } from "@spreadsheet/list/list_actions";
 import { SEE_RECORDS_PIVOT, SEE_RECORDS_PIVOT_VISIBLE } from "@spreadsheet/pivot/pivot_actions";
 
-const { computeCachedTextDimension, isFormula } = spreadsheet.helpers;
+const { computeCachedTextDimension, isFormula } = helpers;
 
 function inSection(ctx, mouseY, sectionY, sectionFont) {
     const sectionHeight = computeCachedTextDimension(ctx, "text", sectionFont).height;
     return sectionY - sectionHeight - 5 < mouseY && mouseY < sectionY + 5;
 }
 
-patch(spreadsheet.components.ScorecardChart.prototype, {
+patch(components.ScorecardChart.prototype, {
     async navigateToOdooLink(newWindow) {
         await navigateToOdoolinkFromChart(this.spEnv, this.props.chartId, newWindow);
     },
@@ -141,7 +141,7 @@ patch(spreadsheet.components.ScorecardChart.prototype, {
     },
 });
 
-patch(spreadsheet.components.GaugeChartComponent.prototype, {
+patch(components.GaugeChartComponent.prototype, {
     async navigateToOdooLink(newWindow) {
         await navigateToOdoolinkFromChart(this.spEnv, this.props.chartId, newWindow);
     },

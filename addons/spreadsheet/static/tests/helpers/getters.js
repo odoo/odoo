@@ -1,7 +1,7 @@
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { helpers } from "@odoo/o-spreadsheet";
 import { range } from "@web/core/utils/numbers";
 
-const { toCartesian, toZone, toXC } = spreadsheet.helpers;
+const { toCartesian, toZone, toXC } = helpers;
 
 /**
  * Get the value of the given cell

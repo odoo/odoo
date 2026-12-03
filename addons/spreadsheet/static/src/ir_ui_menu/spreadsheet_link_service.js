@@ -1,5 +1,5 @@
 import { registry } from "@web/core/registry";
-import * as spreadsheet from "@odoo/o-spreadsheet";
+import { EvaluationError, registries } from "@odoo/o-spreadsheet";
 
 import {
     isMarkdownIrMenuIdUrl,
@@ -12,8 +12,7 @@ import {
 import { _t } from "@web/core/l10n/translation";
 import { navigateTo } from "../actions/helpers";
 
-const { urlRegistry, errorTypes } = spreadsheet.registries;
-const { EvaluationError } = spreadsheet;
+const { urlRegistry, errorTypes } = registries;
 
 const LINK_ERROR = "#LINK";
 errorTypes.add(LINK_ERROR);

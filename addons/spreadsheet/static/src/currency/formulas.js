@@ -1,8 +1,8 @@
 import { _t } from "@web/core/l10n/translation";
-import * as spreadsheet from "@odoo/o-spreadsheet";
-import { EvaluationError } from "@odoo/o-spreadsheet";
-const { arg, toString, toJsDate, toNumber } = spreadsheet.helpers;
-const { functionRegistry } = spreadsheet.registries;
+import { EvaluationError, helpers, registries } from "@odoo/o-spreadsheet";
+
+const { arg, toString, toJsDate, toNumber } = helpers;
+const { functionRegistry } = registries;
 
 functionRegistry.add("ODOO.CURRENCY.RATE", {
     description: _t(
