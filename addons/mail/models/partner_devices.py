@@ -5,6 +5,7 @@ import logging as logger
 
 from odoo import api, fields, models
 from ..tools.jwt import generate_vapid_keys
+from ..web_push import DeviceUnreachableError, check_endpoint
 
 _logger = logger.getLogger(__name__)
 
@@ -53,8 +54,15 @@ class PartnerDevice(models.Model):
         browser_keys = kw.get('keys')
         if not endpoint or not browser_keys:
             return
+        try:
+            check_endpoint(endpoint)
+        except (DeviceUnreachableError, OSError, ValueError):
+            return
         search_endpoint = kw.get('previousEndpoint', endpoint)
-        user_device = self.sudo().search([('endpoint', '=', search_endpoint)])
+        domain = [('endpoint', '=', search_endpoint)]
+        if search_endpoint != endpoint:
+            domain.append(('partner_id', '=', self.env.user.partner_id.id))
+        user_device = self.sudo().search(domain)
         if user_device:
             if user_device.partner_id is not self.env.user.partner_id:
                 user_device.write({
@@ -77,7 +85,8 @@ class PartnerDevice(models.Model):
         if not endpoint:
             return
         user_device = self.sudo().search([
-            ('endpoint', '=', endpoint)
+            ('endpoint', '=', endpoint),
+            ('partner_id', '=', self.env.user.partner_id.id),
         ])
         if user_device:
             user_device.unlink()
