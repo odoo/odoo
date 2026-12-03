@@ -166,7 +166,8 @@ class ProductTemplate(models.Model):
         for sub_ids in split_every(self.env.cr.IN_MAX, self.ids):
             chunk = self.browse(sub_ids)
             chunk.write({'taxes_id': links})
-            chunk.invalidate_recordset(['taxes_id'])
+            self.env.flush_all()
+            chunk.invalidate_recordset()
 
     def _force_default_purchase_tax(self, companies):
         default_supplier_taxes = companies.filtered('account_purchase_tax_id').account_purchase_tax_id
@@ -176,7 +177,8 @@ class ProductTemplate(models.Model):
         for sub_ids in split_every(self.env.cr.IN_MAX, self.ids):
             chunk = self.browse(sub_ids)
             chunk.write({'supplier_taxes_id': links})
-            chunk.invalidate_recordset(['supplier_taxes_id'])
+            self.env.flush_all()
+            chunk.invalidate_recordset()
 
     def _force_default_tax(self, companies):
         self._force_default_sale_tax(companies)
