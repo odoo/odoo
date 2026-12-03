@@ -1,6 +1,6 @@
 import { Component, onMounted, onPatched, useProps, signal, t } from "@odoo/owl";
 import { useHorizontalScrollShadow } from "../../utils/scroll_shadow_hook";
-import { useDraggableScroll } from "../../utils/scroll_dnd_hook";
+import { useDraggableScroll } from "@pos_self_order/app/hooks/use_draggable_scroll";
 import { scrollItemIntoViewX } from "../../utils/scroll";
 
 export class Stepper extends Component {
