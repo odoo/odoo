@@ -22,10 +22,15 @@ class PrinterInterface(Interface):
 
             for printer in printers:
                 identifier = printer[2]
+                # The handle is only used to read the printer details: drivers open
+                # their own handle for each print job.
                 handle_printer = win32print.OpenPrinter(identifier)
-                # The value "2" is the level of detail we want to get from the printer, see:
-                # https://learn.microsoft.com/en-us/windows/win32/printdocs/getprinter#parameters
-                printer_details = win32print.GetPrinter(handle_printer, 2)
+                try:
+                    # The value "2" is the level of detail we want to get from the printer, see:
+                    # https://learn.microsoft.com/en-us/windows/win32/printdocs/getprinter#parameters
+                    printer_details = win32print.GetPrinter(handle_printer, 2)
+                finally:
+                    win32print.ClosePrinter(handle_printer)
                 printer_port = None
                 if printer_details:
                     # see: https://learn.microsoft.com/en-us/windows/win32/printdocs/printer-info-2#members
@@ -40,7 +45,6 @@ class PrinterInterface(Interface):
 
                 printer_devices[identifier] = {
                     'identifier': identifier,
-                    'printer_handle': handle_printer,
                     'port': printer_port,
                 }
         return printer_devices
