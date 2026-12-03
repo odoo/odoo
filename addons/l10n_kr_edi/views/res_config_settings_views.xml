@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.l10n_kr_edi</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="l10n_kr.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <setting id="l10n_kr_edi_activate_setting" position="after">
+                <setting id="l10n_kr_edi_barobill_setting"
+                         string="Barobill Integration"
+                         company_dependent="1"
+                         help="Connect your company's Barobill account.">
+                    <div class="content-group">
+                        <div class="row mt8" title="Send documents to the Barobill test environment instead of the National Tax Service. Enabled automatically when the database is duplicated.">
+                            <label for="l10n_kr_edi_staging_mode" string="Staging Mode" class="col-lg-4 o_light_label"/>
+                            <field name="l10n_kr_edi_staging_mode" class="w-50"/>
+                        </div>
+                        <div class="row mt8" title="The login ID of a user registered under your company on Barobill. Odoo uses it to issue and print documents with this account.">
+                            <label for="l10n_kr_edi_barobill_id" class="col-lg-4 o_light_label"/>
+                            <field name="l10n_kr_edi_barobill_id" class="w-50"/>
+                        </div>
+                        <div class="row mt8" title="The integration certificate key (CERTKEY) issued by Barobill. It allows Odoo to issue documents with your Barobill account.">
+                            <label for="l10n_kr_edi_certificate_key" class="col-lg-4 o_light_label"/>
+                            <field name="l10n_kr_edi_certificate_key" class="w-50" password="True"/>
+                        </div>
+                    </div>
+                </setting>
+            </setting>
+        </field>
+    </record>
+</odoo>
