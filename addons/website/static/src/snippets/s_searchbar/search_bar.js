@@ -154,19 +154,21 @@ export class SearchBar extends Interaction {
      */
     updateButtonContent(count) {
         this.hideLoadingSpinner();
-        this.resultsEl.querySelector(".o_search_count").textContent = count;
+        if (this.resultsEl) {
+            this.resultsEl.querySelector(".o_search_count").textContent = count;
+        }
     }
 
     hideLoadingSpinner() {
-        this.resultsEl.classList.toggle("d-none", !this.hasDropdown);
+        this.resultsEl?.classList.toggle("d-none", !this.hasDropdown);
         this.buttonContentEls.forEach((el) => el.classList.toggle("d-none", this.hasDropdown));
-        this.spinnerEl.classList.add("d-none");
+        this.spinnerEl?.classList.add("d-none");
     }
 
     showLoadingSpinner() {
-        this.resultsEl.classList.add("d-none");
+        this.resultsEl?.classList.add("d-none");
         this.buttonContentEls.forEach((el) => el.classList.add("d-none"));
-        this.spinnerEl.classList.remove("d-none");
+        this.spinnerEl?.classList.remove("d-none");
     }
 
     async onInput() {
