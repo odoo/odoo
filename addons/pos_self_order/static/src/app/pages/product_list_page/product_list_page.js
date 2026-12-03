@@ -7,7 +7,7 @@ import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_w
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
 import { CategoryListPopup } from "@pos_self_order/app/components/category_list_popup/category_list_popup";
 import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_popup";
-import { useCategoryScrollSpy } from "../../utils/category_scrollspy_hook";
+import { useCategoryScrollSpy } from "@pos_self_order/app/hooks/use_category_scroll_spy";
 import { useDraggableScroll } from "../../utils/scroll_dnd_hook";
 import { scrollItemIntoViewX } from "../../utils/scroll";
 import { useScrollShadow, useHorizontalScrollShadow } from "../../utils/scroll_shadow_hook";
