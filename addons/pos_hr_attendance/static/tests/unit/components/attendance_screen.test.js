@@ -19,8 +19,7 @@ test("shows the attendance kiosk", async () => {
     await mountWithCleanup(AttendanceScreen);
 
     expect(".o_attendance_background").toHaveCount(1);
-    expect(".o_hr_kiosk_mode_bottom button:first").toHaveText("Identify Manually");
-    expect(".o_hr_attendance_install_btn").toHaveCount(0);
+    expect(".o_attendance_identify_btn").toHaveText("Identify Manually");
 });
 
 test("shows an error instead of crashing when the kiosk info cannot be loaded", async () => {

@@ -136,7 +136,11 @@ class AccountChartTemplate(models.AbstractModel):
         super()._post_load_data(template_code, company, template_data)
         if template_code and template_code.startswith('in'):
             company = company or self.env.company
-            company._update_l10n_in_gst_registration_type()
+            if company.l10n_in_gst_registration_type:
+                # Activate the taxes matching the registration type
+                company._inverse_l10n_in_gst_registration_type()
+            else:
+                company._update_l10n_in_gst_registration_type()
 
             # The COA (Chart of Accounts) data is loaded after the initial compute methods are called.
             # During initial journal setup, the payment methods and accounts may not exist yet,
@@ -181,9 +185,9 @@ class AccountChartTemplate(models.AbstractModel):
         res = super()._load(template_code, company, install_demo, force_create)
         if is_indian_template:
             if company.l10n_in_tds_feature:
-                company._activate_l10n_in_taxes(['tds_it_act_25_group'], company)
+                company._l10n_in_set_tds_tcs_feature_active('tds', True)
             if company.l10n_in_tcs_feature:
-                company._activate_l10n_in_taxes(['tcs_it_act_25_group'], company)
+                company._l10n_in_set_tds_tcs_feature_active('tcs', True)
         return res
 
     @template('in', 'account.journal')

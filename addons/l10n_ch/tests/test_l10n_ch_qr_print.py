@@ -183,7 +183,7 @@ class QRPrintTest(AccountTestInvoicingCommon):
                 active_ids=[invoice_id.id],
 
                 # In test env, the pdf generation is skipped and switches to html
-                # rendering. However when company.qr_code is not set, the CH QR
+                # rendering. However when company.display_qr_code is not set, the CH QR
                 # code generation is only overriden for pdf rendering.
                 # This forces the pdf rendering to simulate the normal behavior.
                 force_report_rendering=True,

@@ -4362,6 +4362,7 @@ class AccountTax(models.Model):
         target_currency,
         raw_current_amount,
         raw_current_amount_precision_digits,
+        target_amount_precision_digits=None,
     ):
         """ Get the minimum missing amount having 'raw_current_amount_precision_digits' as precision
         to be added to 'raw_current_amount' to give 'target_amount' after rounding using 'target_currency'.
@@ -4377,13 +4378,17 @@ class AccountTax(models.Model):
         """
         target_amount_sign = -1 if target_amount < 0.0 else 1
         raw_current_amount_rounding = math.pow(10, -raw_current_amount_precision_digits)
+        if target_currency:
+            target_amount_rounding = target_currency.rounding
+        else:
+            target_amount_rounding = math.pow(10, -target_amount_precision_digits)
         tolerance_bounds = (
             float_round(
-                abs(target_amount) + (target_currency.rounding / 2) - raw_current_amount_rounding,
+                abs(target_amount) + (target_amount_rounding / 2) - raw_current_amount_rounding,
                 precision_digits=raw_current_amount_precision_digits,
             ),
             float_round(
-                abs(target_amount) - (target_currency.rounding / 2),
+                abs(target_amount) - (target_amount_rounding / 2),
                 precision_digits=raw_current_amount_precision_digits,
             ),
         )
@@ -4396,7 +4401,7 @@ class AccountTax(models.Model):
         else:
             return 0.0
 
-        return target_amount_sign * delta_raw_amount
+        return float_round(target_amount_sign * delta_raw_amount, precision_digits=raw_current_amount_precision_digits)
 
     @api.model
     def _round_raw_total_excluded(
@@ -4488,6 +4493,14 @@ class AccountTax(models.Model):
         tax_details = base_line['tax_details']
         raw_total_excluded = tax_details[f'raw_total_excluded{suffix}']
 
+        # The distributed global discount is part of 'raw_total_excluded' but is not affected by the line discount.
+        # It has to be removed before reverting the line discount.
+        if account_discount_base_lines:
+            raw_total_excluded -= sum(
+                discount_base_line['tax_details'][f'raw_total_excluded{suffix}']
+                for discount_base_line in base_line.get('discount_base_lines', [])
+            )
+
         discount_factor = 1 - (base_line['discount'] / 100.0)
         if discount_factor:
             raw_gross_total_excluded = raw_total_excluded / discount_factor
@@ -4497,11 +4510,6 @@ class AccountTax(models.Model):
             raw_gross_total_excluded = base_line['price_unit'] * base_line['quantity'] / base_line['rate']
         else:
             raw_gross_total_excluded = 0.0
-        if account_discount_base_lines:
-            raw_gross_total_excluded -= sum(
-                discount_base_line['tax_details'][f'raw_total_excluded{suffix}']
-                for discount_base_line in base_line.get('discount_base_lines', [])
-            )
 
         if precision_digits is not None:
             raw_gross_total_excluded = float_round(raw_gross_total_excluded, precision_digits=precision_digits)
@@ -4694,6 +4702,25 @@ class AccountTax(models.Model):
         suffix_currency = base_lines[0]['currency_id'] if in_foreign_currency else company.currency_id
         suffix = '_currency' if in_foreign_currency else ''
 
+        def distribute_delta_on_rounding_residuals(field, delta_amount):
+            # Give each cent to the line whose rounding moved it the farthest from its raw amount in the opposite direction.
+            # That way, each rounded amount stays within one cent of its raw amount and the rounding of 'gross_total_excluded'
+            # and 'discount_amount' can't accumulate in opposite directions on the same line (PEPPOL-EN16931-R040).
+            nb_of_errors = round(abs(delta_amount) / suffix_currency.rounding)
+            if not nb_of_errors:
+                return
+            sign = -1 if delta_amount < 0.0 else 1
+            sorted_base_lines = sorted(
+                base_lines,
+                key=lambda base_line: float_round(
+                    sign * (base_line['tax_details'][f'raw_{field}{suffix}'] - base_line['tax_details'][f'{field}{suffix}']),
+                    precision_digits=6,
+                ),
+                reverse=True,
+            )
+            for i in range(nb_of_errors):
+                sorted_base_lines[i % len(sorted_base_lines)]['tax_details'][f'{field}{suffix}'] += sign * suffix_currency.rounding
+
         # Raw rounding.
         current_gross_total_excluded = 0.0
         current_discount_amount = 0.0
@@ -4732,33 +4759,11 @@ class AccountTax(models.Model):
             value=current_raw_discount_amount,
             precision_rounding=suffix_currency.rounding,
         )
-
-        target_factors = [
-            {
-                'factor': 1.0,  # By default, we avoid to have more than one cent as a difference per line.
-                'base_line': base_line,
-            }
-            for base_line in base_lines
-        ]
-        amounts_to_distribute = self._distribute_delta_amount_smoothly(
-            precision_digits=suffix_currency.decimal_places,
-            delta_amount=expected_gross_total_excluded - current_gross_total_excluded,
-            target_factors=target_factors,
-        )
-        for target_factor, amount_to_distribute in zip(target_factors, amounts_to_distribute):
-            base_line = target_factor['base_line']
-            base_line['tax_details'][f'gross_total_excluded{suffix}'] += amount_to_distribute
+        distribute_delta_on_rounding_residuals('gross_total_excluded', expected_gross_total_excluded - current_gross_total_excluded)
 
         # Fix rounding issues for 'discount_amount'.
         expected_discount_amount = expected_gross_total_excluded - expected_total_excluded
-        amounts_to_distribute = self._distribute_delta_amount_smoothly(
-            precision_digits=suffix_currency.decimal_places,
-            delta_amount=expected_discount_amount - current_discount_amount,
-            target_factors=target_factors,
-        )
-        for target_factor, amount_to_distribute in zip(target_factors, amounts_to_distribute):
-            base_line = target_factor['base_line']
-            base_line['tax_details'][f'discount_amount{suffix}'] += amount_to_distribute
+        distribute_delta_on_rounding_residuals('discount_amount', expected_discount_amount - current_discount_amount)
 
     @api.model
     def _round_raw_tax_amounts(

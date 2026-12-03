@@ -1012,6 +1012,34 @@ class PaymentProvider(models.Model):
         self.ensure_one()
         return self.redirect_form_view_id
 
+    def _is_apple_pay_enabled(self):
+        """Return whether the provider accepts Apple Pay payments.
+
+        For a provider to accept Apple Pay payments, it must override this method and return
+        whether Apple Pay is enabled on it.
+
+        Note: `self.ensure_one()`
+
+        :return: Whether Apple Pay is enabled.
+        :rtype: bool
+        """
+        self.ensure_one()
+        return False
+
+    def _get_apple_pay_domain_association_file_path(self):
+        """Return the path of the Apple Pay domain association file of the provider.
+
+        For a provider to serve its domain association file, it must override this method and
+        return the path of the file.
+
+        Note: `self.ensure_one()`
+
+        :return: The path of the domain association file, if any.
+        :rtype: str
+        """
+        self.ensure_one()
+        return ""
+
     # === REQUEST HELPERS === #
 
     def _send_api_request(
@@ -1115,7 +1143,7 @@ class PaymentProvider(models.Model):
         :return: The basic HTTP Auth, if any.
         :rtype: tuple
         """
-        return tuple()
+        return tuple()  # noqa: C408
 
     def _log_request(self, method, url, payload, *, reference=None):
         """Log the request.

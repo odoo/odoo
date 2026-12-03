@@ -366,6 +366,18 @@ export class ListController extends Component {
     async onWillSaveRecord(record) {}
 
     async createRecord({ group, newWindow } = {}) {
+        const { onCreate } = this.archInfo;
+        if (onCreate) {
+            return this.actionService.doAction(onCreate, {
+                additionalContext: this.model.root.context,
+                onClose: async ({ noReload } = {}) => {
+                    if (!noReload) {
+                        await this.model.load();
+                    }
+                },
+                newWindow,
+            });
+        }
         if (!this.model.isReady() && !this.model.config.groupBy.length && this.editable) {
             // If the view isn't grouped and the list is editable, a new record row will be added,
             // in edition. In this situation, we must wait for the model to be ready.

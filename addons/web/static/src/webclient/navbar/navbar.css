@@ -1,0 +1,327 @@
+
+/* = Main Navbar */
+/* ============================================================================ */
+.o_main_navbar {
+    display: flex;
+    height: var(--o-navbar-height);
+    padding-top: var(--o-navbar-padding-v);
+    padding-bottom: var(--o-navbar-padding-v);
+    background: var(--o-navbar-background);
+    font-size: var(--o-navbar-font-size);
+
+    @media screen and (min-width: 768px), print and (min-width: 188mm) {
+        min-width: min-content;
+    }
+
+    /* = Entries, base and spacing */
+    /* -------------------------------------------------------------------------- */
+    .o_menu_toggle,
+    .o_nav_entry,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo),
+    .o_navbar_apps_menu .dropdown-toggle,
+    .o_menu_brand {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: auto;
+        height: var(--Navbar-entry-height, calc(var(--o-navbar-height) - var(--o-navbar-padding-v) * 2));
+        border-radius: var(--NavBar-entry-borderRadius, var(--o-navbar-entry-border-radius));
+        user-select: none;
+        background-color: inherit;
+        font-size: var(--o-navbar-entry-font-size);
+
+        color: var(--NavBar-entry-color, var(--o-navbar-entry-color));
+    }
+
+    .o_menu_toggle:hover, .o_menu_toggle:focus, .o_menu_toggle.focus,
+    .o_nav_entry:hover, .o_nav_entry:focus, .o_nav_entry.focus,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo):hover,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo):focus,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo).focus,
+    .o_navbar_apps_menu .dropdown-toggle:hover, .o_navbar_apps_menu .dropdown-toggle:focus, .o_navbar_apps_menu .dropdown-toggle.focus,
+    .o_menu_brand:hover, .o_menu_brand:focus, .o_menu_brand.focus {
+        color: var(--NavBar-entry-color--hover, var(--o-navbar-entry-color--hover));
+    }
+
+    .o_menu_toggle,
+    .o_nav_entry,
+    .dropdown-toggle:not(.o_dropdown_toggle_custo),
+    .o_menu_brand {
+        margin: var(--Navbar-entry-margin, 0);
+        margin-left: var(--NavBar-entry-margin-left, var(--o-navbar-entry-margin-h));
+        margin-right: var(--NavBar-entry-margin-right, var(--o-navbar-entry-margin-h));
+        padding: 0;
+        padding-left: var(--NavBar-entry-padding-left, var(--o-navbar-entry-padding-h));
+        padding-right: var(--NavBar-entry-padding-right, var(--o-navbar-entry-padding-h));
+        line-height: calc(var(--o-navbar-height) - var(--o-navbar-padding-v) * 2);
+    }
+
+    /* = Reset browsers defaults */
+    /* -------------------------------------------------------------------------- */
+    > ul {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    /* = General components & behaviours */
+    /* -------------------------------------------------------------------------- */
+
+    .o_menu_toggle {
+        --NavBar-entry-padding-left: var(--o-horizontal-padding);
+        --NavBar-entry-padding-right: calc(var(--o-horizontal-padding) * .5);
+
+        color: var(--NavBar-entry-color, var(--o-navbar-entry-color));
+
+        rect, g {
+            transform-origin: 0 50%;
+        }
+
+        &.o_menu_toggle_back {
+            transform: translateX(25%) rotateY(-180deg);
+
+            rect {
+                width: 6px;
+                height: 3px;
+
+                &:first-child {
+                    transform: translate(12%, 0) /* rtl:translate(-6%, 0) */;
+                    rx: 100%;
+                }
+            }
+
+            #o_menu_toggle_row_0 {
+                transform: scale3d(.5, 1, 1) translate(0, 45%) skewY(-22deg) /* rtl:scale3d(.5, 1, 1) translate(0, 41%) skewY(22deg) */;
+
+                + g rect {
+                    width: 0;
+                    height: 0;
+                }
+            }
+
+            #o_menu_toggle_row_2 {
+                transform: scale3d(.5, 1, 1) translate(0, -37%) skewY(22deg) /* rtl:scale3d(.5, 1, 1) translate(0, -35%) skewY(-22deg) */;
+            }
+        }
+
+        /* Animate on large screen without 'reduced-motion' only. */
+        /* -------------------------------------------------------------------- */
+        @media screen and (min-width: 768px), print and (min-width: 188mm) {
+            &.hasImage:not(.o_menu_toggle_back),
+            &.hasFaIcon:not(.o_menu_toggle_back) {
+                .o_menu_toggle_icon {
+                    opacity: 0;
+                }
+
+                &:hover {
+                    .o_menu_toggle_icon {
+                        opacity: 1;
+                    }
+
+                    .o_menu_brand_icon {
+                        opacity: 0;
+                    }
+                }
+            }
+
+            @media screen and (prefers-reduced-motion: no-preference) {
+                &:hover {
+                    rect {
+                        width: 6px;
+                        height: 3px;
+
+                        &:first-child {
+                            transform: translate(12%, 0) /* rtl:translate(-6%, 0) */;
+                            rx: 100%;
+                        }
+                    }
+
+                    #o_menu_toggle_row_0 {
+                        transform: scale3d(.5, 1, 1) translate(0, 45%) skewY(-22deg) /* rtl:scale3d(.5, 1, 1) translate(0, 41%) skewY(22deg) */;
+
+                        + g rect {
+                            width: 0;
+                            height: 0;
+                        }
+                    }
+
+                    #o_menu_toggle_row_2 {
+                        transform: scale3d(.5, 1, 1) translate(0, -37%) skewY(22deg) /* rtl:scale3d(.5, 1, 1) translate(0, -35%) skewY(-22deg) */;
+                    }
+                }
+
+                &, g {
+                    transition: transform .3s;
+                }
+
+                rect {
+                    transition: all .1s;
+                }
+
+                &.hasImage:not(.o_menu_toggle_back),
+                &.hasFaIcon:not(.o_menu_toggle_back) {
+                    transform: none;
+                    transition: none;
+
+                    .o_menu_toggle_icon, .o_menu_brand_icon, .o_menu_brand {
+                        will-change: transform;
+                        transition: all 0.1s;
+                    }
+
+                    .o_menu_toggle_icon {
+                        transform: translateX(75%);
+                    }
+
+                    &:hover {
+                        .o_menu_toggle_icon {
+                            transform: translateX(25%);
+                            transition: all .4s;
+                        }
+
+                        .o_menu_brand_icon {
+                            transform: rotateY(-90deg);
+                            transition: all .2s;
+                        }
+
+                        .o_menu_brand {
+                            transform: translateX(calc(var(--o-bs-spacer-2) * -1)) /*rtl:translateX(var(--o-bs-spacer-2))*/;
+                            transition: all .4s;
+                        }
+                    }
+                }
+            }
+
+            .o_menu_brand_icon {
+                --MenuBrandIcon-width: calc(var(--o-navbar-height) - (var(--o-navbar-padding-v) * 2) + var(--o-bs-spacer-1));
+
+                width: var(--MenuBrandIcon-width);
+                font-size: var(--MenuBrandIcon-width);
+                object-fit: cover;
+
+                &:before {
+                    transform: none;
+                }
+            }
+        }
+    }
+
+    .o_nav_entry, .dropdown-toggle:not(.o_dropdown_toggle_custo) {
+        border-color: transparent;
+    }
+
+    .o_menu_sections, .o_menu_systray:where(:not(.o_home_menu_background .o_menu_systray)) {
+        .dropdown-toggle:disabled {
+            --NavBar-entry-color--hover: var(--NavBar-entry-color, var(--o-navbar-entry-color));
+        }
+
+        .o_nav_entry, .dropdown-toggle:not(:disabled, .o_dropdown_toggle_custo) {
+            background: var(--NavBar-entry-backgroundColor, var(--o-navbar-background));
+            border: var(--border-width) solid transparent;
+
+            &:hover {
+                background: var(--NavBar-entry-backgroundColor--hover, var(--o-navbar-entry-bg--hover));
+            }
+
+            &:focus {
+                background: var(--NavBar-entry-backgroundColor--focus, var(--o-navbar-entry-bg--hover));
+            }
+
+            &:active {
+                background: var(--NavBar-entry-backgroundColor--active, var(--o-navbar-entry-bg--active));
+            }
+        }
+
+        .dropdown.show.dropdown-toggle:not(.o_dropdown_toggle_custo) {
+            border-color: var(--NavBar-entry-borderColor-active, transparent);
+            background: var(--NavBar-entry-backgroundColor--active, var(--o-navbar-entry-bg--active));
+            color: var(--NavBar-entry-color--active, var(--o-navbar-entry-color--active));
+        }
+    }
+
+    .dropdown-header.dropdown-menu_group {
+      margin-top: 0;
+    }
+
+    .dropdown-item + .dropdown-header:not(.o_more_dropdown_section_group) {
+      margin-top: .3em;
+    }
+
+    .o_dropdown_menu_group_entry.dropdown-item {
+        padding-left: calc(var(--o-dropdown-hpadding) * 1.5);
+
+        + .dropdown-item:not(.o_dropdown_menu_group_entry) {
+            margin-top: .8em;
+        }
+    }
+
+    /* = Navbar Sections & Children */
+    /* -------------------------------------------------------------------------- */
+    .o_navbar_apps_menu .dropdown-toggle {
+        --NavBar-entry-padding-left: var(--o-horizontal-padding);
+
+        font-size: var(--o-navbar-brand-font-size);
+    }
+
+    .o_menu_brand {
+        padding-left: 0;
+        font-size: var(--o-navbar-brand-font-size);
+
+        &:hover {
+            background: none;
+        }
+    }
+
+    .o_menu_brand, .o_navbar_breadcrumbs, .o_navbar_breadcrumbs .btn {
+        color: var(--NavBar-brand-color, var(--o-navbar-brand-color));
+    }
+
+    .o_menu_sections {
+        .o_more_dropdown_section_group {
+            margin-top: .8em;
+
+            &:first-child {
+                margin-top: calc(var(--o-bs-dropdown-padding-y) * -1);
+                padding-top: calc(var(--o-bs-dropdown-padding-y) * 1.5);
+            }
+        }
+    }
+
+    .o_menu_systray {
+        --NavBar-entry-padding-left: calc(var(--o-navbar-entry-padding-h) * 0.5);
+        --NavBar-entry-padding-right: calc(var(--o-navbar-entry-padding-h) * 0.5);
+
+        .badge {
+            margin-right: -.5em;
+            border: 0;
+            padding: calc(var(--o-navbar-badge-padding) * .5) var(--o-navbar-badge-padding);
+            background-color: var(--o-navbar-badge-bg);
+            font-size: var(--o-navbar-badge-size);
+            color: var(--o-navbar-badge-color);
+            text-shadow: var(--o-navbar-badge-text-shadow);
+            transform: translate(-0.2em, -48%);
+        }
+    }
+}
+
+.o_more_dropdown_section {
+    border-radius: var(--dropdown-item-border-radius);
+}
+
+
+/* = SuperUser Design */
+/* ============================================================================ */
+body.o_is_superuser .o_menu_systray {
+    border-image: repeating-linear-gradient(135deg, #d9b904, #d9b904 10px, #373435 10px, #373435 20px) 2;
+    border-image-width: var(--o-bs-border-width-2);
+}
+
+.o_app_menu_sidebar .o_burger_menu_content.o_burger_menu_app li {
+    color: var(--o-bs-dropdown-link-color);
+    font-weight: 400;
+}
+
+.o-navbar-section {
+    color: var(--o-bs-dropdown-header-color);
+    font-weight: 500;
+    font-size: var(--o-bs-font-size-sm);
+}

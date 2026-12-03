@@ -236,7 +236,7 @@
                             invisible="state not in ('draft', 'validated') or not is_manager or not id"
                             groups="hr_attendance.group_hr_attendance_officer"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,validated"
-                           options="{'clickable': '1'}" readonly="not is_manager or not id"/>
+                           options="{'clickable': '1'}" readonly="not is_manager" invisible="not id"/>
                 </header>
                 <sheet>
                     <field name="employee_tz" widget="attendance_tz_warning" class="d-block"/>
@@ -269,7 +269,7 @@
                                     readonly="id and not can_edit"
                                     groups="hr_attendance.group_hr_attendance_user"/>
                                 <field name="check_in" string="Check In/Out"
-                                    widget="daterange"
+                                    widget="attendance_daterange"
                                     options="{'end_date_field': 'check_out', 'always_range': True, 'rounding': 0}"
                                     readonly="not can_edit"/>
                                 <field name="check_out" options="{'rounding': 0}" invisible="1" readonly="not can_edit"/> <!-- end datetime of the check_in daterange widget and drives invisible of the Check Out log group -->
@@ -281,6 +281,7 @@
                                 <field name="expected_hours" widget="float_time"
                                        groups="hr_attendance.group_hr_attendance_officer"/>
                                 <field name="overtime_hours" widget="float_time"
+                                       decoration-danger="overtime_hours != 0"
                                        groups="hr_attendance.group_hr_attendance_officer"/>
                                 <field name="break_duration" widget="float_time" readonly="not can_edit"/>
                             </group>
@@ -454,8 +455,7 @@
         <field name="model">hr.attendance</field>
         <field name="arch" type="xml">
             <graph string="Worked Hours" type="line" stacked="0" sample="1">
-                <field name="employee_id" type="row"/>
-                <field name="check_in" interval="week" type="col"/>
+                <field name="check_in" interval="day" type="row"/>
                 <field name="worked_hours" type="measure" widget="float_time"/>
             </graph>
         </field>
@@ -470,11 +470,6 @@
             <graph position="attributes">
                 <attribute name="type">bar</attribute>
             </graph>
-            <field name="employee_id" position="replace"/>
-            <field name="check_in" position="attributes">
-                <attribute name="interval">day</attribute>
-                <attribute name="type">row</attribute>
-            </field>
         </field>
     </record>
 
@@ -486,6 +481,8 @@
                 <field name="employee_id" type="row"/>
                 <field name="check_in" type="col" interval="month"/>
                 <field name="worked_hours" type="measure" widget="float_time"/>
+                <field name="expected_hours" type="measure" widget="float_time"/>
+                <field name="overtime_hours" type="measure" widget="float_time"/>
             </pivot>
         </field>
     </record>
@@ -505,7 +502,8 @@
                 <filter string="Reviewed" name="state_validated" domain="[('state', '=', 'validated')]"/>
                 <filter string="Refused" name="state_refused" domain="[('state', '=', 'refused')]"/>
                 <separator/>
-                <filter string="At Work" name="nocheckout" domain="[('check_out', '=', False)]" />
+                <filter string="At Work" name="nocheckout"
+                        domain="['|', ('check_out', '=', False), '&amp;', ('check_in', '&lt;=', 'now'), ('check_out', '&gt;', 'now')]"/>
                 <filter string="Late Clock In" name="late_check_in" domain="[('is_late_check_in', '=', True)]"/>
                 <filter string="Early Clock Out" name="early_check_out" domain="[('is_early_check_out', '=', True)]"/>
                 <filter string="No Check-Out" name="auto_check" domain="[('out_mode', '=', 'auto_check_out')]"/>
@@ -520,7 +518,7 @@
                 <field name="day_of_date"/>
                 <field name="resource_calendar_id"/>
                 <separator invisible="1"/>
-                <filter string="Last 3 Months" invisible="1" name="last_three_months" domain="[('check_in','&gt;=', '-3m')]"/>
+                <filter string="Last 3 Months" invisible="1" name="last_three_months" domain="[('check_in', '&gt;=', '-3m =1d')]"/>
                 <filter string="Today" invisible="1" name="today" domain="['|', ('check_in', '&gt;=', 'today'), ('check_out', '=', False)]"/>
                 <group>
                     <filter string="Employee" name="employee" context="{'group_by': 'employee_id'}"/>
@@ -579,14 +577,10 @@
         <field name="name">Attendances</field>
         <field name="res_model">hr.attendance</field>
         <field name="path">attendance-report</field>
-        <field name="view_mode">pivot,graph</field>
+        <field name="view_mode">pivot,graph,list,kanban,calendar,form</field>
         <field name="search_view_id" ref="hr_attendance_view_filter"/>
-        <field name="context">
-            {
-                "search_default_employee": 2,
-                "search_default_last_three_months": 1
-            }
-        </field>
+        <!-- no group by: the pivot groups by employee and month, the graph by day (see their views) -->
+        <field name="context">{"search_default_last_three_months": 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">
                 No attendance records found

@@ -4,6 +4,8 @@ import { ListRenderer } from "@web/views/list/list_renderer";
 import { listView } from "@web/views/list/list_view";
 
 export class StockLocationHierarchyListRenderer extends ListRenderer {
+    static recordRowTemplate = "stock.StockLocationHierarchyListRenderer.RecordRow";
+
     setup() {
         super.setup();
         onWillRender(() => {
@@ -34,18 +36,10 @@ export class StockLocationHierarchyListRenderer extends ListRenderer {
         return allLocationIds.length - 1 - invisibleParentsCount;
     }
 
-    getCellClass(column, record) {
-        let classNames = super.getCellClass(column, record);
-        // Adds indentation to child records based on hierarchy depth in list view.
-        if (this.mustBeIndented(column, record)) {
-            // Hard limitation: the indentation works up to 10 levels, after that,
-            // all child records are on the same level even if some are parent of others.
-            const depth = Math.min(record.hierarchyDepth, 10);
-            if (depth > 0) {
-                classNames = `${classNames} o_list_indent_${depth}`;
-            }
+    getCellStyle(column, record) {
+        if (this.mustBeIndented(column, record) && record.hierarchyDepth > 0) {
+            return `padding-inline-start: ${record.hierarchyDepth * 1.5}%;`;
         }
-        return classNames;
     }
 
     getFormattedValue(column, record) {

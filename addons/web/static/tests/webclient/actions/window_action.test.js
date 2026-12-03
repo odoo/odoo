@@ -2801,7 +2801,7 @@ test("execute a window action with mobile_view_mode", async () => {
 test.tags("desktop");
 test("[Offline] navigate through window actions", async () => {
     expect.errors(6); // 6x ConnectionLostError
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     await mountWithCleanup(WebClient);
 
@@ -2855,12 +2855,20 @@ test("[Offline] navigate through window actions", async () => {
         `Connection to "/web/dataset/call_kw/partner/web_read" couldn't be established`,
         `Connection to "/web/dataset/call_kw/partner/web_read" couldn't be established`,
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_read",
+        "offline: /web/dataset/call_kw/partner/web_read",
+        "offline: /web/dataset/call_kw/partner/web_read",
+    ]);
 });
 
 test.tags("desktop");
 test("[Offline] execute unavailable action", async () => {
     expect.errors(2); // 2x ConnectionLostError
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     await mountWithCleanup(WebClient);
     await getService("action").doAction(3);
@@ -2888,12 +2896,16 @@ test("[Offline] execute unavailable action", async () => {
         // restore of previous action as action 4 threw an error
         `Connection to "/web/dataset/call_kw/partner/web_search_read" couldn't be established`,
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/get_views",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+    ]);
 });
 
 test.tags("desktop");
 test("[Offline] open the asked viewType", async () => {
     expect.errors(1); // 1x ConnectionLostError
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     await mountWithCleanup(WebClient);
 
@@ -2914,12 +2926,13 @@ test("[Offline] open the asked viewType", async () => {
     expect.waitForErrors([
         `Connection to "/web/dataset/call_kw/partner/web_search_read" couldn't be established`,
     ]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/web_search_read"]);
 });
 
 test.tags("desktop");
 test("[Offline] switch view with unavailable search", async () => {
     expect.errors(3); // 3x ConnectionLostError
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     Partner._views.search = `
         <search>
@@ -2967,12 +2980,17 @@ test("[Offline] switch view with unavailable search", async () => {
         `Connection to "/web/dataset/call_kw/partner/web_search_read" couldn't be established`,
         `Connection to "/web/dataset/call_kw/partner/web_search_read" couldn't be established`,
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+    ]);
 });
 
 test.tags("mobile");
 test("[Offline] switch view with unavailable search (mobile)", async () => {
     expect.errors(3); // 3x ConnectionLostError
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     Partner._views.search = `
         <search>
@@ -3017,5 +3035,10 @@ test("[Offline] switch view with unavailable search (mobile)", async () => {
         `Connection to "/web/dataset/call_kw/partner/web_search_read" couldn't be established`,
         `Connection to "/web/dataset/call_kw/partner/web_search_read" couldn't be established`,
         `Connection to "/web/dataset/call_kw/partner/web_search_read" couldn't be established`,
+    ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
+        "offline: /web/dataset/call_kw/partner/web_search_read",
     ]);
 });

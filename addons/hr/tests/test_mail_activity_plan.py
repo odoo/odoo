@@ -237,6 +237,30 @@ class TestActivitySchedule(ActivityScheduleHRCase):
             form.save()
             self.employee_manager.user_id = self.user_manager
 
+    def test_responsible_single_activity(self):
+        """A plan with a single activity finds its responsible from the employee, like a plan."""
+        self.plan_onboarding.template_ids[0].unlink()
+        self.assertEqual(len(self.plan_onboarding.template_ids), 1)
+        self.assertEqual(self.plan_onboarding.template_ids.responsible_type, 'employee')
+        # the employee has no user: the responsible is their manager (see `_determine_responsible`)
+        self.employee_2.user_id = False
+        form = self._instantiate_activity_schedule_wizard(self.employee_2.with_env(self.env))
+        form.plan_id = self.plan_onboarding
+        self.assertEqual(form.activity_user_id, self.user_manager)
+        self.assertFalse(form.has_warning)
+        with self._mock_activities():
+            form.save().action_schedule_activities()
+        self.assertEqual(self._new_activities.user_id, self.user_manager)
+
+        # in batch, the responsible depends on each employee: scheduled as a plan
+        form = self._instantiate_activity_schedule_wizard(self.employee_1 + self.employee_2)
+        form.plan_id = self.plan_onboarding
+        self.assertFalse(form.activity_type_id)
+        with self._mock_activities():
+            form.save().action_schedule_plan()
+        self.assertEqual(self.get_last_activities(self.employee_1, 1).user_id, self.user_employee_1)
+        self.assertEqual(self.get_last_activities(self.employee_2, 1).user_id, self.user_manager)
+
     @freeze_time('2023-08-31')
     @users('admin')
     def test_default_due_date(self):

@@ -582,7 +582,7 @@ test(`[Offline] editable list (create)`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -617,7 +617,11 @@ test(`[Offline] editable list (create)`, async () => {
         `Error: Connection to "/web/dataset/call_kw/foo/onchange" couldn't be established or was interrupted`,
         `Error: Connection to "/web/dataset/call_kw/foo/onchange" couldn't be established or was interrupted`,
     ]);
-    expect.verifySteps([]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/foo/onchange",
+        "offline: /web/dataset/call_kw/foo/web_save",
+        "offline: /web/dataset/call_kw/foo/onchange",
+    ]);
 
     await setOffline(false);
 
@@ -642,7 +646,7 @@ test(`[Offline] editable list (edit)`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -669,7 +673,7 @@ test(`[Offline] editable list (edit)`, async () => {
         "",
     ]);
 
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/foo/web_save"]);
 
     await setOffline(false);
 
@@ -703,7 +707,7 @@ test(`[Offline] editable list (edit): the skipped onchange is made when replayin
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -711,7 +715,10 @@ test(`[Offline] editable list (edit): the skipped onchange is made when replayin
     await setOffline(true);
     await contains(`.o_field_widget[name='foo'] input`).edit("Offline");
     await contains(`.o_control_panel`).click();
-    expect.verifySteps([]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/foo/onchange",
+        "offline: /web/dataset/call_kw/foo/web_save",
+    ]);
 
     await setOffline(false);
     await expect.waitForSteps(["web_save_offline foo"]);
@@ -738,7 +745,7 @@ test(`[Offline] disable new button if not previously visited`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -768,7 +775,7 @@ test(`[Offline] create record when offline`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(`tbody tr`).toHaveCount(4);
@@ -817,7 +824,15 @@ test(`[Offline] create record when offline`, async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save_offline"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/foo/onchange",
+        "offline: /web/dataset/call_kw/foo/web_save",
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+        "offline: /web/dataset/call_kw/foo/onchange",
+        "offline: /web/dataset/call_kw/foo/web_save",
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+        "web_save_offline",
+    ]);
     //The current view is not updated when the offline is sync.
     //In this case we don't see the newly created record, until the view is reloaded.
     expect(`tbody tr`).toHaveCount(4, { message: "The new record is not showed in the list." });
@@ -849,7 +864,7 @@ test(`[Offline] edit record when offline`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
     expect(queryAllTexts(`.o_data_cell`)).toEqual(["yop", "blip", "gnap", "blip"]);
@@ -906,7 +921,18 @@ test(`[Offline] edit record when offline`, async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save_offline"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/foo/web_read",
+        "offline: /web/dataset/call_kw/foo/web_save",
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+        "offline: /web/dataset/call_kw/foo/web_read",
+        "offline: /web/dataset/call_kw/foo/web_save",
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+        "offline: /web/dataset/call_kw/foo/web_read",
+        "offline: /web/dataset/call_kw/foo/web_save",
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+        "web_save_offline",
+    ]);
     //The current view is not updated when the offline is sync.
     //In this case we don't see the newly created record, until the view is reloaded.
     expect(queryAllTexts(`.o_data_cell`)).toEqual(["yop", "blip", "gnap", "blip"]);
@@ -919,7 +945,7 @@ test(`[Offline] edit record when offline`, async () => {
 
 test.tags("desktop");
 test(`[Offline] list with priority widget`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Foo._fields.priority = fields.Selection({
         selection: [
             [0, "Not Prioritary"],
@@ -949,7 +975,7 @@ test(`[Offline] list with priority widget`, async () => {
 
 test.tags("desktop");
 test(`[Offline] disable unavailable records when offline`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     patchWithCleanup(OfflinePlugin.prototype, {
         isAvailableOffline(actionId, viewType, resId) {
             if (actionId === 234 && viewType === "form") {
@@ -4032,6 +4058,43 @@ test(`action/type attributes on tree arch, type='action'`, async () => {
 
     await contains(`.o_data_cell`).click();
     expect.verifySteps(["doActionButton type action name a1", "web_search_read"]);
+});
+
+test(`on_create attribute on list arch`, async () => {
+    Foo._views = {
+        list: `<list editable="bottom" on_create="some.action"><field name="foo"/></list>`,
+        form: `<form><field name="foo"/></form>`,
+    };
+    defineActions([
+        {
+            id: 1,
+            res_model: "foo",
+            type: "ir.actions.act_window",
+            views: [[false, "list"]],
+        },
+        {
+            id: 2,
+            xml_id: "some.action",
+            res_model: "foo",
+            type: "ir.actions.act_window",
+            target: "new",
+            views: [[false, "form"]],
+        },
+    ]);
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(1);
+    expect(`.o_data_row`).toHaveCount(4);
+
+    await contains(`.o_list_button_add`).click();
+    expect(`.modal .o_form_view`).toHaveCount(1);
+    expect(`.o_selected_row`).toHaveCount(0);
+
+    await contains(`.modal [name=foo] input`).edit("new");
+    await contains(`.modal .o_form_button_save`).click();
+    expect(`.modal`).toHaveCount(0);
+    expect(`.o_data_row`).toHaveCount(5);
+    expect(queryAllTexts(`.o_data_row .o_data_cell`)).toInclude("new");
 });
 
 test.tags("desktop");
@@ -21337,7 +21400,7 @@ test(`cache web_read_group: do not send opening_info if not necessary`, async ()
     // This test ensures that the params of the web_read_group aren't polluted by the opening_info
     // kwargs when successively toggling different filters
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("web_read_group", async () => {
         expect.step("web_read_group");
     });
@@ -21391,11 +21454,15 @@ test(`cache web_read_group: do not send opening_info if not necessary`, async ()
         `Connection to "/web/dataset/call_kw/foo/web_read_group" couldn't be established`,
         `Connection to "/web/dataset/call_kw/foo/web_read_group" couldn't be established`,
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/foo/web_read_group",
+        "offline: /web/dataset/call_kw/foo/web_read_group",
+    ]);
 });
 
 test(`[Offline] cache web_search_read: browsing with pager online/offline`, async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     let searchReadDef;
     onRpc("web_search_read", () => {
@@ -21440,6 +21507,10 @@ test(`[Offline] cache web_search_read: browsing with pager online/offline`, asyn
         `Connection to "/web/dataset/call_kw/foo/web_search_read" couldn't be established`,
         `Connection to "/web/dataset/call_kw/foo/web_search_read" couldn't be established`,
     ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+    ]);
 });
 
 test(`[Offline] delete records`, async () => {
@@ -21458,7 +21529,7 @@ test(`[Offline] delete records`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -21482,7 +21553,7 @@ test(`[Offline] delete records`, async () => {
         "",
     ]);
 
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/foo/web_unlink"]);
 
     await setOffline(false);
 
@@ -21508,7 +21579,7 @@ test(`[Offline] archiving records`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -21532,7 +21603,7 @@ test(`[Offline] archiving records`, async () => {
         "",
     ]);
 
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/foo/action_archive"]);
 
     await setOffline(false);
 
@@ -21558,7 +21629,7 @@ test(`[Offline] unarchiving records`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -21581,7 +21652,7 @@ test(`[Offline] unarchiving records`, async () => {
         "",
     ]);
 
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/foo/action_unarchive"]);
 
     await setOffline(false);
 
@@ -21591,7 +21662,7 @@ test(`[Offline] unarchiving records`, async () => {
 
 test(`[Offline] cache web_search_read: enable filter online/offline`, async () => {
     expect.errors(2);
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     let searchReadDef;
     onRpc("web_search_read", () => {
@@ -21644,6 +21715,10 @@ test(`[Offline] cache web_search_read: enable filter online/offline`, async () =
     expect.verifyErrors([
         `Connection to "/web/dataset/call_kw/foo/web_search_read" couldn't be established`,
         `Connection to "/web/dataset/call_kw/foo/web_search_read" couldn't be established`,
+    ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/foo/web_search_read",
+        "offline: /web/dataset/call_kw/foo/web_search_read",
     ]);
 });
 

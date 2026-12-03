@@ -21,6 +21,7 @@ from odoo.addons.account.tools import format_structured_reference_iso
 from odoo.exceptions import UserError, ValidationError, AccessError, RedirectWarning
 from odoo.fields import Command, Domain
 from odoo.tools.misc import clean_context
+from odoo.tools.mimetypes import guess_mimetype
 from odoo.tools import (
     date_utils,
     float_compare,
@@ -491,9 +492,9 @@ class AccountMove(models.Model):
         string="Display QR-code",
         compute='_compute_display_qr_code',
     )
-    display_link_qr_code = fields.Boolean(
-        string="Display Link QR-code",
-        compute='_compute_display_link_qr_code',
+    display_payment_link = fields.Boolean(
+        string="Display Payment Link",
+        compute='_compute_display_payment_link',
     )
 
     # === Payment widget fields === #
@@ -561,7 +562,7 @@ class AccountMove(models.Model):
     )
     amount_total = fields.Monetary(
         string='Total',
-        compute='_compute_amount', store=True, readonly=True,
+        compute='_compute_amount', store=True, ui_readonly=True, copy=False,
         inverse='_inverse_amount_total',
     )
     amount_residual = fields.Monetary(
@@ -2333,15 +2334,15 @@ class AccountMove(models.Model):
         for move in self:
             move.display_qr_code = (
                 move.move_type in ('out_invoice', 'out_receipt', 'in_invoice', 'in_receipt')
-                and move.company_id.qr_code
+                and move.company_id.display_qr_code
             )
 
     @api.depends('company_id')
-    def _compute_display_link_qr_code(self):
+    def _compute_display_payment_link(self):
         for move in self:
-            move.display_link_qr_code = (
+            move.display_payment_link = (
                 move.move_type in ('out_invoice', 'out_receipt', 'in_invoice', 'in_receipt')
-                and move.company_id.link_qr_code
+                and move.company_id.display_payment_link
             )
 
     @api.depends('amount_total', 'currency_id')
@@ -6414,7 +6415,8 @@ class AccountMove(models.Model):
             move.line_ids._check_constrains_account_id_journal_id()
             if move.state in ['posted', 'cancel']:
                 validation_msgs.add(_('The entry %(name)s (id %(id)s) must be in draft.', name=move.name, id=move.id))
-            if not move.line_ids.filtered(lambda line: line.display_type not in ('line_section', 'line_subsection', 'line_note')):
+            lines = move.invoice_line_ids if move.is_invoice(include_receipts=True) else move.line_ids
+            if not lines.filtered(lambda line: line.display_type not in ('line_section', 'line_subsection', 'line_note')):
                 validation_msgs.add(_("Even magicians can't post nothing!"))
             if not soft and move.auto_post != 'no' and move.date > fields.Date.context_today(self):
                 date_msg = move.date.strftime(get_lang(self.env).date_format)
@@ -7033,7 +7035,13 @@ class AccountMove(models.Model):
         }
 
     def action_move_download_all(self):
-        moves_to_export = self.filtered(lambda m: m._get_move_zip_export_docs())
+        # A posted move without any stored file gets a proforma, so it is always exportable.
+        # Other moves are checked without generating anything: the download route does it.
+        moves_to_export = self.filtered(
+            lambda m: (
+                m.state == 'posted' and not (m.is_purchase_document(include_receipts=True) and m.attachment_ids)
+            ) or m._get_move_zip_export_docs(allow_fallback=False)
+        )
 
         if not moves_to_export:
             return {
@@ -7824,13 +7832,6 @@ class AccountMove(models.Model):
         unstruct_ref = self.payment_reference or self.name
         return self.partner_bank_id.build_qr_code_base64(self.amount_residual, unstruct_ref, self.payment_reference, self.currency_id, self.partner_id, qr_code_method, silent_errors=silent_errors)
 
-    def _generate_portal_payment_qr(self):
-        # This method is designed to prevent traceback.
-        # Scenario: A traceback occurs when `account.payment` is not installed, and the user attempts to
-        # preview or print the invoice.
-        self.ensure_one()
-        return None
-
     def _get_portal_payment_link(self):
         # This method is designed to prevent traceback.
         # Scenario: A traceback occurs when `account.payment` is not installed, and the user attempts to
@@ -8505,19 +8506,30 @@ class AccountMove(models.Model):
         """
         return []
 
-    def _get_move_zip_export_docs(self):
+    def _get_move_zip_export_docs(self, allow_fallback=True):
         self.ensure_one()
+        allow_fallback = allow_fallback and self.state == 'posted'
 
         if self.is_purchase_document(include_receipts=True):
             attachments = self.env['account.move.send']._get_invoice_extra_attachments(self)
             main = self.message_main_attachment_id
             if main and main not in attachments:
                 attachments = main | attachments
-            return [{
-                'filename': a.name,
-                'filetype': a.mimetype,
-                'content': a.raw,
-            } for a in attachments]
+            if not attachments:
+                # Files uploaded without being set as main attachment.
+                # XML e-invoices are never exported on their own.
+                attachments = self.attachment_ids.filtered(
+                    lambda a: not (a.mimetype == 'text/plain' and guess_mimetype(a.raw or b'').endswith('/xml'))
+                )
+            if attachments:
+                return [{
+                    'filename': a.name,
+                    'filetype': a.mimetype,
+                    'content': a.raw,
+                } for a in attachments]
+            if self.attachment_ids:
+                return []
+            return self._get_invoice_legal_documents_all(allow_fallback=allow_fallback)
 
         if self.state == 'draft' and (main := self.message_main_attachment_id):
             return [{
@@ -8526,7 +8538,7 @@ class AccountMove(models.Model):
                 'content': main.raw,
             }]
 
-        return self._get_invoice_legal_documents_all()
+        return self._get_invoice_legal_documents_all(allow_fallback=allow_fallback)
 
     def _get_move_lines_to_report(self):
         def show_line(line):

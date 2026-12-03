@@ -323,7 +323,7 @@ test("separator rendered only to separate group", async () => {
 });
 
 test("[Offline] render ActionMenus in form view", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         type: "form",
         resModel: "foo",
@@ -349,5 +349,8 @@ test("[Offline] render ActionMenus in form view", async () => {
         "No report available.",
         "Duplicate",
         "Delete",
+    ]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/ir.actions.report/get_valid_action_reports",
     ]);
 });

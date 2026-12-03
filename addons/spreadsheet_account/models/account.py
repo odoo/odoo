@@ -6,7 +6,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import models, api, _
 from odoo.fields import Domain
-from odoo.tools import date_utils
+from odoo.tools import date_utils, SQL
 from odoo.addons.spreadsheet.utils.helpers import spreadsheet_safe_batch
 
 
@@ -38,7 +38,9 @@ class AccountAccount(models.Model):
         elif period_type == "day":
             fiscal_day = company.fiscalyear_last_day
             fiscal_month = int(company.fiscalyear_last_month)
-            end = date(year, month, day)
+            # e.g. 29 February shifted to a non-leap year by a year offset
+            max_day = calendar.monthrange(year, month)[1]
+            end = date(year, month, min(day, max_day))
             start, _ = date_utils.get_fiscal_year(end, fiscal_day, fiscal_month)
         return start, end
 
@@ -63,19 +65,20 @@ class AccountAccount(models.Model):
             tag_ids = [int(tag_id) for tag_id in formula_params["account_tag_ids"]]
             account_id_domain = Domain('account_id.tag_ids', 'in', tag_ids) if tag_ids else Domain.FALSE
         elif 'codes' in formula_params:
-            # It is more optimized to (like) search for code directly in account.account than in account_move_line
-            codes = [code for code in formula_params.get("codes", []) if code]
+            codes = {code for code in formula_params.get("codes", []) if code}
+            Account = self.env["account.account"].with_company(company_id)
             if codes:
-                account_domain = Domain.OR(
-                    Domain.OR([Domain("code", "=like", f"{code}%"), Domain("name", "=", code)])
-                    for code in codes
-                )
+                query = Account._search([])
+                query.add_where(SQL(
+                    "(%s LIKE ANY(%s) OR %s IN %s)",
+                    query.table.code, [f"{code}%" for code in codes],
+                    query.table.name, tuple(codes),
+                ))
+                account_ids = query.get_result_ids()
             elif default_accounts:
-                account_domain = Domain('account_type', 'in', ['liability_payable', 'asset_receivable'])
+                account_ids = Account.search([('account_type', 'in', ['liability_payable', 'asset_receivable'])]).ids
             else:
                 return Domain.FALSE
-
-            account_ids = self.env["account.account"].with_company(company_id).search(account_domain).ids
             account_id_domain = [("account_id", "in", account_ids)]
         else:
             account_id_domain = Domain.FALSE

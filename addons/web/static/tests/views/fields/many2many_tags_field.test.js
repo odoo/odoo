@@ -168,7 +168,7 @@ test("Many2ManyTagsField with and without color on desktop", async () => {
 
 test.tags("desktop");
 test("[Offline] Many2ManyTagsField", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("web_save_offline", () => expect.step(`web_save_offline`));
 
     Partner._fields.partner_ids = fields.Many2many({
@@ -247,12 +247,18 @@ test("[Offline] Many2ManyTagsField", async () => {
     await setOffline(false);
 
     expect(getService(OfflinePlugin).isOffline()).toBe(false);
-    await expect.waitForSteps(["web_save_offline"]); // We sync when the connection returns
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_name_search",
+        "offline: /web/dataset/call_kw/partner/web_read",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline", // We sync when the connection returns
+    ]);
 });
 
 test.tags("desktop");
 test("[Offline] Many2ManyTagsField autopopulated", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
 
     Partner._fields.partner_ids = fields.Many2many({
         string: "Partner",
@@ -284,6 +290,7 @@ test("[Offline] Many2ManyTagsField autopopulated", async () => {
 
     await contains(".o_field_many2many_selection input").click();
     expect(queryAllTexts(`.o-autocomplete.dropdown li`)).toEqual(["first record", "aaa"]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/web_name_search"]);
 });
 
 test.tags("mobile");

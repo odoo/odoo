@@ -136,7 +136,7 @@ const threadPatch = {
         if (this.hasLoadingFailed && !this.channel.isDisplayed) {
             // Retry on open instead of showing an error for a thread the user never opened.
             this.hasLoadingFailed = false;
-            this.hasLoadingFailedError = undefined;
+            this.loadingFailedError = undefined;
             this.isLoaded = false;
             this.status = "new";
         }

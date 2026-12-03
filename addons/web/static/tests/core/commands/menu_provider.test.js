@@ -75,7 +75,7 @@ test("displays only apps if the search value is '/'", async () => {
 
 test.tags("desktop");
 test(`[Offline] disable unavailable menus when offline`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     patchWithCleanup(OfflinePlugin.prototype, {
         isAvailableOffline(actionId) {
             return actionId === 1001;

@@ -281,7 +281,7 @@ export class Thread extends Record {
     primary_email_field;
     hasLoadingFailed = false;
     /** @type {Error} */
-    hasLoadingFailedError;
+    loadingFailedError;
     /** @type {boolean|undefined} */
     hasReadAccess;
     /** @type {boolean|undefined} */
@@ -466,12 +466,12 @@ export class Thread extends Record {
         this.fetchMessagesPromise = promise;
         try {
             const { messages } = await this.fetchMessagesData({ fetchParams, routeParams });
-            this.hasLoadingFailedError = undefined;
+            this.loadingFailedError = undefined;
             this.hasLoadingFailed = false;
             return messages.reverse();
         } catch (e) {
             this.hasLoadingFailed = true;
-            this.hasLoadingFailedError = e;
+            this.loadingFailedError = e;
             throw e;
         } finally {
             this.isLoaded = true;

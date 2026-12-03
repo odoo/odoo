@@ -1,12 +1,13 @@
 import { setupInteractionWhiteList, startInteractions } from "@web/../tests/public/helpers";
 
+import { dummyBase64Img } from "@html_builder/../tests/helpers";
+
 import { describe, expect, test } from "@odoo/hoot";
 import { hover, queryOne } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
 
 import { onRpc } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
-import { onceAllImagesLoaded } from "@website/utils/images";
 
 setupInteractionWhiteList(["website.image_shape_hover_effect", "website.clickable_element"]);
 
@@ -23,7 +24,7 @@ test("image_shape_hover_effect changes image on enter & leave", async () => {
     const { core } = await startInteractions(`
         <div id="wrapwrap">
             <img class="img img-fluid mx-auto o_we_image_cropped o_animate_on_hover rounded-circle rounded"
-                src="/web/image/384-8a55a748/s_banner_3.svg" alt=""
+                src="${dummyBase64Img}" alt=""
                 data-mimetype="image/svg+xml" data-attachment-id="276" data-original-id="276"
                 data-original-src="/website/static/src/img/snippets_demo/s_banner_3.jpg"
                 data-mimetype-before-conversion="image/jpeg"
@@ -40,15 +41,14 @@ test("image_shape_hover_effect changes image on enter & leave", async () => {
         </div>
     `);
     onRpc(
-        "/web/image/384-8a55a748/s_banner_3.svg",
+        dummyBase64Img,
         () =>
             `<svg viewBox="0 0 300 100" width="500px"><g id="hoverEffects"><animate values="a=1;b=2"><rect width="100%" fill="red" height="100%" /></animate></g></svg>`
     );
     expect(core.interactions).toHaveLength(1);
-    await onceAllImagesLoaded(queryOne("#wrapwrap"));
     const imgEl = queryOne("img");
     const baseSrc = imgEl.getAttribute("src");
-    expect(imgEl).toHaveAttribute("src", "/web/image/384-8a55a748/s_banner_3.svg");
+    expect(imgEl).toHaveAttribute("src", dummyBase64Img);
     await hover(imgEl);
     await advanceTime(1);
     const altSrc = imgEl.getAttribute("src");
@@ -73,7 +73,7 @@ test("image_shape_hover_effect is triggered from stretched-link hover", async ()
                 <a class="stretched-link" href="#top"></a>
                 <figure class="o_card_img_wrapper ratio ratio-16x9 mb-0">
                     <img class="img img-fluid mx-auto o_we_image_cropped o_animate_on_hover rounded-circle rounded"
-                        src="/web/image/384-8a55a748/s_banner_3.svg" alt=""
+                        src="${dummyBase64Img}" alt=""
                         data-mimetype="image/svg+xml" data-attachment-id="276" data-original-id="276"
                         data-original-src="/website/static/src/img/snippets_demo/s_banner_3.jpg"
                         data-mimetype-before-conversion="image/jpeg"
@@ -97,15 +97,14 @@ test("image_shape_hover_effect is triggered from stretched-link hover", async ()
         </div>
     `);
     onRpc(
-        "/web/image/384-8a55a748/s_banner_3.svg",
+        dummyBase64Img,
         () =>
             `<svg viewBox="0 0 300 100" width="500px"><g id="hoverEffects"><animate values="a=1;b=2"><rect width="100%" fill="red" height="100%" /></animate></g></svg>`
     );
     expect(core.interactions).toHaveLength(2);
-    await onceAllImagesLoaded(queryOne("#wrapwrap"));
     const imgEl = queryOne("img");
     const baseSrc = imgEl.getAttribute("src");
-    expect(imgEl).toHaveAttribute("src", "/web/image/384-8a55a748/s_banner_3.svg");
+    expect(imgEl).toHaveAttribute("src", dummyBase64Img);
 
     await hover("figure > img");
     await advanceTime(1);

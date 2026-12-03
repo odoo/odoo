@@ -1,9 +1,15 @@
 import { describe, test, expect, beforeEach } from "@odoo/hoot";
 import { click, edit, queryAll, queryOne } from "@odoo/hoot-dom";
-import { mountView, onRpc, selectFieldDropdownItem } from "@web/../tests/web_test_helpers";
+import {
+    getService,
+    mountView,
+    mountWebClient,
+    onRpc,
+    selectFieldDropdownItem,
+} from "@web/../tests/web_test_helpers";
 import { defineHrHolidaysModels } from "@hr_holidays/../tests/hr_holidays_test_helpers";
 import { HrLeave } from "@hr_holidays/../tests/mock_server/mock_models/hr_leave";
-import { mockTimeZone } from "@odoo/hoot-mock";
+import { animationFrame, mockTimeZone } from "@odoo/hoot-mock";
 
 describe.current.tags("desktop");
 defineHrHolidaysModels();
@@ -212,4 +218,36 @@ test("leave stats reload when employee/department changes", async () => {
     await selectFieldDropdownItem("employee_id", "Jane");
     // Set department => should load department's data
     await selectFieldDropdownItem("department_id", "R&D");
+});
+
+test("view overlaps without the gantt view", async () => {
+    onRpc("hr.work.entry.type", "get_allocation_data_request", () => []);
+    Object.assign(HrLeave._records.find((leave) => leave.id === 14), {
+        request_date_from: "2016-10-15",
+        request_date_to: "2016-10-21",
+    });
+    HrLeave._views = {
+        form: `
+            <form string="Leave">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="request_date_from"/>
+                <field name="request_date_to"/>
+                <widget name="hr_leave_stats"/>
+            </form>`,
+        list: `<list><field name="employee_id"/></list>`,
+    };
+    await mountWebClient();
+    await getService("action").doAction({
+        type: "ir.actions.act_window",
+        res_model: "hr.leave",
+        res_id: 14,
+        views: [[false, "form"]],
+    });
+    await click("#o_leave_stats_department a:contains(View Overlaps)");
+    await animationFrame();
+    expect(".o_list_view").toHaveCount(1);
+    expect(".o_data_row").toHaveCount(2);
 });

@@ -142,7 +142,7 @@ export async function makeSpreadsheetMockEnv(params = {}) {
     if (!getTestApp()) {
         await makeTestApp();
     }
-    patchWithCleanup(stores.GridRenderer.prototype, {
+    patchWithCleanup(owlPlugins.GridRenderer.prototype, {
         getBoxesWithAnimations(boxes) {
             // disable animations for tests, as they won't work with hoot patched `requestAnimationFrame`
             return boxes;
@@ -158,4 +158,15 @@ export function createModelFromGrid(grid) {
         }
     }
     return model;
+}
+
+export async function makeOwlPluginManagerWithNewModel(
+    providedPlugins = [],
+    owlPluginsConfig = {}
+) {
+    if (!owlPluginsConfig.model) {
+        const { model } = await createModelWithDataSource({ createMockApp: false });
+        owlPluginsConfig.model = model;
+    }
+    return makeOwlPluginManager(providedPlugins, owlPluginsConfig);
 }

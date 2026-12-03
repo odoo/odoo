@@ -17,7 +17,7 @@ class TestL10nMMEmvQrCode(AccountTestInvoicingCommon):
     @AccountTestInvoicingCommon.setup_country('mm')
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_data['company'].qr_code = True
+        cls.company_data['company'].display_qr_code = True
         cls.company_data['company'].partner_id.update({
             'country_id': cls.env.ref('base.mm').id,
             'city': 'Yangon',
@@ -69,11 +69,11 @@ class TestL10nMMEmvQrCode(AccountTestInvoicingCommon):
         })
 
         # QR codes enabled on the company: its bank account shows the QR settings.
-        company.qr_code = True
+        company.display_qr_code = True
         self.assertTrue(company_bank.company_qr_code)
 
         # QR codes disabled on the company: its bank account hides the QR settings.
-        company.qr_code = False
+        company.display_qr_code = False
         company_bank.invalidate_recordset(['company_qr_code'])
         self.assertFalse(company_bank.company_qr_code)
 

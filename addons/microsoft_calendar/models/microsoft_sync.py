@@ -38,13 +38,15 @@ def after_commit(func):
         @self.env.cr.postcommit.add
         def called_after():
             db_registry = Registry(dbname)
-            with db_registry.cursor() as cr:
-                env = api.Environment(cr, uid, context)
-                try:
-                    func(self.with_env(env), *args, **kwargs)
-                except Exception as e:
-                    _logger.warning("Could not sync record now: %s" % self)
-                    _logger.exception(e)
+            try:
+                with db_registry.cursor() as cr:
+                    env = api.Environment(cr, uid, context)
+                    try:
+                        func(self.with_env(env), *args, **kwargs)
+                    except Exception:
+                        _logger.exception("Could not sync record now: %s", self)
+            except Exception:
+                _logger.exception("Could not commit sync of record: %s", self)
 
     return wrapped
 
@@ -461,6 +463,9 @@ class MicrosoftCalendarSync(models.AbstractModel):
                 # saves the event's id of the last user who synced the event (who might be or not the current user).
                 status, event = microsoft_service._get_single_event(self.ms_universal_event_id, token=token)
                 if status and event and event.get('value') and len(event.get('value')) == 1:
+                    # Outlook refuses any answer to a meeting cancelled by its organizer.
+                    if event.get('value')[0].get('isCancelled'):
+                        return
                     # Send the attendee answer with its own ms_organizer_event_id.
                     res = microsoft_service.answer(
                         event.get('value')[0].get('id'),

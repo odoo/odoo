@@ -184,6 +184,7 @@ export class CalendarCommonRenderer extends Component {
             dayHeaderContent: this.getHeaderHtml.bind(this),
             eventDisplay: "block", // Restore old render in daygrid view for single-day timed events
             eventTimeFormat: is24HourFormat() ? HOUR_FORMATS[24] : HOUR_FORMATS[12],
+            viewClass: (info) => this.hasWeekColumn(info.view) && "o_calendar_week_column",
             viewDidMount: this.viewDidMount.bind(this),
             fixedWeekCount: false,
         };
@@ -195,13 +196,18 @@ export class CalendarCommonRenderer extends Component {
         };
     }
 
-    viewDidMount({ el, view }) {
-        const showWeek = view.calendar.getOption("weekNumbers");
-        const weekText = view.calendar.getOption("weekTextShort");
-        const weekColumn = !this.customOptions.weekNumbersWithinDays;
+    hasWeekColumn(view) {
         // Only the month view has a row per week
-        if (showWeek && weekColumn && view.type === "dayGridMonth") {
-            makeWeekColumn({ el, weekText });
+        return (
+            view.calendar.getOption("weekNumbers") &&
+            !this.customOptions.weekNumbersWithinDays &&
+            view.type === "dayGridMonth"
+        );
+    }
+
+    viewDidMount({ el, view }) {
+        if (this.hasWeekColumn(view)) {
+            makeWeekColumn({ el, weekText: view.calendar.getOption("weekTextShort") });
         }
     }
 

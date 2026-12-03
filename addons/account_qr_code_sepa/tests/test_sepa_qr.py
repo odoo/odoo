@@ -13,7 +13,7 @@ class TestSEPAQRCode(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.company_data['company'].qr_code = True
+        cls.company_data['company'].display_qr_code = True
         cls.acc_sepa_iban = cls.env['res.partner.bank'].create({
             'account_number': 'BE15001559627230',
             'partner_id': cls.company_data['company'].partner_id.id,

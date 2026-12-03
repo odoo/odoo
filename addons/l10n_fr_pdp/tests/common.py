@@ -1,8 +1,9 @@
 import datetime
 import json
 
-from base64 import b64encode
 from contextlib import contextmanager
+from base64 import b64decode, b64encode
+from cryptography.fernet import Fernet
 from freezegun import freeze_time
 from unittest import mock
 from unittest.mock import patch
@@ -238,6 +239,32 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
         ))
 
     # -------------------------------------------------------------------------
+    # REQUEST HANDLING
+    # -------------------------------------------------------------------------
+
+    def _import_invoice_from_pdp(self, test_name, uuid, *, file_content=None):
+        """Simulate receiving an invoice through the PDP proxy."""
+        self.env.company.peppol_purchase_journal_id = self.company_data['default_journal_purchase']
+        if file_content is None:
+            _filename, file_content = self._import_file_content(test_name, 'xml')
+        enc_key = file_open(f'{FILE_PATH}/enc_key', mode='r').read()
+        fernet_key = self.private_key._decrypt(b64decode(enc_key))
+        document = b64encode(Fernet(fernet_key).encrypt(file_content)).decode()
+        documents = {
+            uuid: {
+                'accounting_supplier_party': None,
+                'filename': test_name,
+                'enc_key': enc_key,
+                'document': document,
+                'state': 'done',
+                'direction': 'incoming',
+                'document_type': 'Invoice',
+                'origin_message_uuid': uuid,
+            },
+        }
+        with mock_pdp_documents_retrieval(documents=documents):
+            self.env['account_edi_proxy_client.user']._cron_peppol_get_new_documents()
+        return self.env['account.move'].search([('peppol_message_uuid', '=', uuid)])
     # ACCOUNTING HELPERS
     # -------------------------------------------------------------------------
 

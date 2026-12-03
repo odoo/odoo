@@ -1,5 +1,6 @@
 import base64
 import io
+import warnings
 from collections import OrderedDict
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -5016,20 +5017,172 @@ class TestSelectionOndeleteAdvanced(TransactionCase):
 
 @tagged('at_install', '-post_install')
 class TestFieldParametersValidation(TransactionCase):
+    def assertSetupWarning(self, regex, **attrs):
+        """ Check that setting up a model with the given attributes warns. """
+        from odoo.orm.model_classes import add_to_registry  # noqa: PLC0415
+
+        Foo = type(models.Model)('Foo', (models.Model,), {
+            '__module__': __name__,
+            '_module': None,
+            '_name': 'test_orm.field_setup_warning',
+            '_description': 'test_orm.field_setup_warning',
+            **attrs,
+        })
+        if Foo._name not in self.registry:
+            self.addCleanup(self.registry.__delitem__, Foo._name)
+        with self.assertWarnsRegex(UserWarning, regex):
+            add_to_registry(self.registry, Foo)
+            self.registry._setup_models__(self.env.cr, [])  # incremental setup
+
     def test_invalid_parameter(self):
+        self.assertSetupWarning(
+            "unknown parameter 'invalid_parameter'",
+            name=fields.Char(invalid_parameter=42),
+        )
+
+    def test_not_boolean_parameter(self):
+        self.assertSetupWarning(
+            "property required should be a boolean",
+            name=fields.Char(required="1"),
+        )
+        self.assertSetupWarning(
+            "property ui_readonly should be a boolean or None",
+            name=fields.Char(ui_readonly="True"),
+        )
+        self.assertSetupWarning(
+            "groups must not contain spaces",
+            name=fields.Char(groups="base.group_user, base.group_system"),
+        )
+
+    def test_many2one_ondelete_not_stored(self):
+        self.assertSetupWarning(
+            "unexpected ondelete on non-stored field",
+            partner_id=fields.Many2one('res.partner', compute='_compute_partner_id', ondelete='cascade'),
+            _compute_partner_id=lambda self: self.update({'partner_id': False}),
+        )
+
+    def test_many2many_ondelete_not_stored(self):
+        self.assertSetupWarning(
+            "unexpected ondelete on non-stored field",
+            partner_ids=fields.Many2many('res.partner', compute='_compute_partner_ids', ondelete='restrict'),
+            _compute_partner_ids=lambda self: self.update({'partner_ids': False}),
+        )
+
+    def test_many2many_relation_not_stored(self):
+        self.assertSetupWarning(
+            "relation, column1 and column2 are ignored on non-stored field",
+            partner_ids=fields.Many2many('res.partner', 'foo_partner_rel', compute='_compute_partner_ids'),
+            _compute_partner_ids=lambda self: self.update({'partner_ids': False}),
+        )
+
+    def test_index_without_column(self):
+        self.assertSetupWarning(
+            "index is ignored on a field without a database column",
+            name=fields.Char(compute='_compute_name', index=True),
+            _compute_name=lambda self: self.update({'name': False}),
+        )
+        self.assertSetupWarning(
+            "index is ignored on a field without a database column",
+            data=fields.Binary(index=True),
+        )
+
+    def test_compute_attributes_without_compute(self):
+        self.assertSetupWarning(
+            "compute_sudo attribute makes sense only for a computed field",
+            name=fields.Char(compute_sudo=True),
+        )
+        self.assertSetupWarning(
+            "recursive attribute makes sense only for a computed field",
+            name=fields.Char(recursive=True),
+        )
+        self.assertSetupWarning(
+            "related_sudo attribute makes sense only for a related field",
+            name=fields.Char(compute='_compute_name', related_sudo=False),
+            _compute_name=lambda self: self.update({'name': False}),
+        )
+
+    def test_setup_warning_override(self):
+        """ Parameters given by an override are checked on the merged field. """
         from odoo.orm.model_classes import add_to_registry  # noqa: PLC0415
 
         class Foo(models.Model):
             _module = None
-            _name = _description = 'test_orm.field_parameter_validation'
+            _name = _description = 'test_orm.field_setup_warning'
+            name = fields.Char(compute='_compute_name')
 
-            name = fields.Char(invalid_parameter=42)
+            def _compute_name(self):
+                self.name = False
 
-        add_to_registry(self.registry, Foo)
-        self.addCleanup(self.registry.__delitem__, Foo._name)
+        class Foo2(models.Model):
+            _module = None
+            _inherit = 'test_orm.field_setup_warning'
+            name = fields.Char(recursive=True, compute_sudo=True)
 
-        with self.assertWarnsRegex(UserWarning, "unknown parameter 'invalid_parameter'"):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always')
+            add_to_registry(self.registry, Foo)
+            self.addCleanup(self.registry.__delitem__, Foo._name)
+            add_to_registry(self.registry, Foo2)
             self.registry._setup_models__(self.env.cr, [])  # incremental setup
+        self.assertFalse([str(w.message) for w in caught if Foo._name in str(w.message)])
+
+    def test_copy_not_stored(self):
+        self.assertSetupWarning(
+            "copy attribute has no effect",
+            name=fields.Char(compute='_compute_name', copy=True),
+            _compute_name=lambda self: self.update({'name': False}),
+        )
+
+    def test_translate_computed_not_stored(self):
+        self.assertSetupWarning(
+            "translate attribute has no effect on a non-stored computed field without inverse",
+            name=fields.Char(compute='_compute_name', translate=True),
+            _compute_name=lambda self: self.update({'name': False}),
+        )
+
+    def test_readonly_with_inverse(self):
+        self.assertSetupWarning(
+            "inverse of a readonly field is only called from code, use ui_readonly instead",
+            name=fields.Char(compute='_compute_name', inverse='_inverse_name', readonly=True),
+            _compute_name=lambda self: self.update({'name': False}),
+            _inverse_name=lambda self: None,
+        )
+
+    def test_default_export_compatible_not_exportable(self):
+        self.assertSetupWarning(
+            "default_export_compatible attribute makes no sense on a non-exportable field",
+            name=fields.Char(default_export_compatible=True, exportable=False),
+        )
+
+    def test_monetary_currency_field_type(self):
+        self.assertSetupWarning(
+            "currency_field 'partner_id' should be a many2one to res.currency",
+            partner_id=fields.Many2one('res.partner'),
+            amount=fields.Monetary(currency_field='partner_id'),
+        )
+
+    def test_html_sanitize_options_without_sanitize(self):
+        self.assertSetupWarning(
+            "strip_style ignored on a field with sanitize=False",
+            body=fields.Html(sanitize=False, strip_style=True),
+        )
+        self.assertSetupWarning(
+            "sanitize_overridable makes no sense on a field with sanitize=False",
+            body=fields.Html(sanitize=False, sanitize_overridable=True),
+        )
+
+    def test_check_company_without_company(self):
+        self.assertSetupWarning(
+            "check_company attribute makes no sense: res.country has no company_id field",
+            country_id=fields.Many2one('res.country', check_company=True),
+        )
+
+    def test_company_dependent_computed(self):
+        self.assertSetupWarning(
+            "computed company-dependent field is not supported",
+            name=fields.Char(company_dependent=True, compute='_compute_name', store=True),
+            _compute_name=lambda self: self.update({'name': False}),
+        )
 
 
 def select(model, *fnames):

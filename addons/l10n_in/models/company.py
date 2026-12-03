@@ -34,7 +34,6 @@ class ResCompany(models.Model):
              "Thus, PAN acts as an identifier for the person with the tax department.",
     )
     l10n_in_pan_type = fields.Selection(related="l10n_in_pan_entity_id.type", string="PAN Type")
-    l10n_in_tan = fields.Char(related="partner_id.l10n_in_tan", string="TAN", readonly=False)
     l10n_in_gst_state_warning = fields.Char(related="partner_id.l10n_in_gst_state_warning")
 
     # TDS/TCS settings
@@ -94,23 +93,36 @@ class ResCompany(models.Model):
         ]
 
     @api.depends('l10n_in_upi_id')
-    def _compute_qr_code(self):
+    def _compute_display_qr_code(self):
         # EXTENDS 'account'
         indian_companies = self.filtered(lambda c: c.country_code == 'IN')
         for company in indian_companies:
-            company.qr_code = bool(company.l10n_in_upi_id)
-        super(ResCompany, self - indian_companies)._compute_qr_code()
+            company.display_qr_code = bool(company.l10n_in_upi_id)
+        super(ResCompany, self - indian_companies)._compute_display_qr_code()
 
     def _inverse_l10n_in_tds_feature(self):
         for company in self:
-            self._activate_l10n_in_taxes(['tds_it_act_25_group'], company, company.l10n_in_tds_feature)
+            company._l10n_in_set_tds_tcs_feature_active('tds', company.l10n_in_tds_feature)
 
     def _inverse_l10n_in_tcs_feature(self):
         for company in self:
-            self._activate_l10n_in_taxes(['tcs_it_act_25_group'], company, company.l10n_in_tcs_feature)
+            company._l10n_in_set_tds_tcs_feature_active('tcs', company.l10n_in_tcs_feature)
+
+    def _l10n_in_set_tds_tcs_feature_active(self, feature, active):
+        self.ensure_one()
+        tax_group_ref, report_xmlids = {
+            'tds': ('tds_it_act_25_group', ('l10n_in.tds_report_it_act_25', 'l10n_in.tds_credit_report')),
+            'tcs': ('tcs_it_act_25_group', ('l10n_in.tcs_report_it_act_25', 'l10n_in.tcs_credit_report')),
+        }[feature]
+        self._activate_l10n_in_taxes([tax_group_ref], self, active)
+        reports = self.env['account.report'].browse([self.env.ref(xmlid).id for xmlid in report_xmlids])
+        for company in self.search([('id', 'child_of', self.id)]):
+            reports.with_company(company).active_selection = str(active)
 
     def _inverse_l10n_in_gst_registration_type(self):
         for company in self:
+            if not (company.chart_template or '').startswith('in'):
+                continue
             self._update_l10n_in_gst_taxes(company)
             if company.l10n_in_gst_registration_type:
                 # Set sale and purchase tax accounts when user registered under GST.
@@ -220,7 +232,7 @@ class ResCompany(models.Model):
             no_itc_tax_ids = self.env['ir.model.data'].search([
                 ('model', '=', 'account.tax'),
                 ('module', '=', 'account'),
-                ('name', '=like', f'{company.id}_%_purchase_%_composition'),
+                ('name', '=like', f'{company.root_id.id}_%_purchase_%_composition'),
             ]).mapped('res_id')
             if company.l10n_in_gst_registration_type == 'regular':
                 activate_domain = [('id', 'not in', no_itc_tax_ids)]

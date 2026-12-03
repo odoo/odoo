@@ -1,9 +1,10 @@
-from odoo.addons.mail.tests.common import mail_new_test_user
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, tagged, users
+
+from odoo.addons.mail.tests.common import MailCommon
 
 
 @tagged("mail_message")
-class TestMailMessageSearch(HttpCase):
+class TestMailMessageSearch(MailCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -40,7 +41,7 @@ class TestMailMessageSearch(HttpCase):
         """Ensure that poll messages are included in search results when searching
         by poll question or option label, including when searching bookmarked messages.
         """
-        user_employee = mail_new_test_user(self.env, "employee", groups="base.group_user")
+        user_employee = self.user_employee
         self.authenticate(user_employee.login, user_employee.login)
         poll_id = self.make_jsonrpc_request(
             "/mail/poll/create",
@@ -77,3 +78,38 @@ class TestMailMessageSearch(HttpCase):
             search_term="Burger",
         )
         self.assertEqual(result["messages"], poll.end_message_id)
+
+    @users("employee")
+    def test_message_search_matches_author_name(self):
+        partner = self.env["res.partner"].create(
+            {"name": "Zebulon Archived", "active": False},
+        )
+        partner_message, guest_message = self.env["mail.message"].create(
+            [
+                {
+                    "author_id": partner.id,
+                    "body": "Hello",
+                    "message_type": "comment",
+                    "model": "discuss.channel",
+                    "res_id": self.channel.id,
+                },
+                {
+                    "author_guest_id": self.guest.id,
+                    "body": "Hello",
+                    "message_type": "comment",
+                    "model": "discuss.channel",
+                    "res_id": self.channel.id,
+                },
+            ],
+        )
+        for search_term, message in (
+            ("zebulon", partner_message),
+            ("guest", guest_message),
+        ):
+            with self.subTest(search_term=search_term):
+                result = self.env["mail.message"]._message_fetch(
+                    domain=[],
+                    thread=self.channel,
+                    search_term=search_term,
+                )
+                self.assertEqual(result["messages"], message)

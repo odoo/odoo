@@ -1677,8 +1677,12 @@ class Website(Home):
             return json.dumps([])
         return json.dumps([sugg[0].attrib['data'] for sugg in xmlroot if len(sugg) and sugg[0].attrib['data']])
 
-    @http.route(['/website/get_alt_images'], type='jsonrpc', auth="user", website=True)
-    def get_alt_images(self, models):
+    @http.route(['/website/get_media_elements'], type='jsonrpc', auth="user", website=True)
+    def get_media_elements(self, models):
+        """Collect image alt text and embedded video descriptions for the SEO dialog.
+
+        Read the supplied HTML fields and include translation keys when needed.
+        """
         result = []
         current_lang = self.env.context.get('lang')
         is_translated = current_lang != self.env.website.default_lang_id.code
@@ -1687,6 +1691,12 @@ class Website(Home):
             field_name = 'arch_db' if model['field'] == 'arch' else model['field']
             record = record.with_context(edit_translations=True) if is_translated else record
             tree = html.fromstring(str(record[field_name]))
+            base = {
+                'updated': False,
+                'res_model': model['model'],
+                'res_id': model['id'],
+                'field': field_name,
+            }
             # Only process static img elements (with src) - skip dynamic
             # template images (t-att*)
             for index, el in enumerate(tree.xpath('//img[@src]')):
@@ -1706,50 +1716,83 @@ class Website(Home):
                         # No source term to translate from, skip.
                         continue
                     source_sha, raw_alt = match.group(1), match.group(2)
-                alt = (raw_alt or '').strip()
                 values = {
-                    "src": el.get("src"),
-                    "alt": alt,
-                    "decorative": False,
-                    "updated": False,
-                    "res_model": model['model'],
-                    "res_id": model['id'],
-                    "id": self._get_image_id(model['model'], model['id'], field_name, index),
-                    "field": field_name,
+                    **base,
+                    'type': 'img',
+                    'src': el.get('src'),
+                    'alt': (raw_alt or '').strip(),
+                    'decorative': False,
+                    'id': self._get_media_id(model['model'], model['id'], field_name, 'img', index),
                 }
                 if is_translated:
-                    values["source_sha"] = source_sha
+                    values['source_sha'] = source_sha
+                result.append(values)
+            for index, el in enumerate(tree.xpath("//div[hasclass('media_iframe_video')]")):
+                raw_description = el.get('data-video-description')
+                if is_translated:
+                    match = _TRANSLATION_MARKER_MATCHER.search(raw_description or '')
+                    if not match:
+                        # No source term to translate from, skip.
+                        continue
+                    source_sha, raw_description = match.group(1), match.group(2)
+                values = {
+                    **base,
+                    'type': 'video',
+                    'src': el.get('data-embed-url') or el.get('data-src') or el.get('data-oe-expression'),
+                    'description': (raw_description or '').strip(),
+                    'id': self._get_media_id(model['model'], model['id'], field_name, 'video', index),
+                }
+                if is_translated:
+                    values['source_sha'] = source_sha
                 result.append(values)
         return json.dumps(result)
 
-    @http.route(['/website/update_alt_images'], type='jsonrpc', auth="user", website=True)
-    def update_alt_images(self, imgs):
+    @http.route(['/website/update_media_elements'], type='jsonrpc', auth="user", website=True)
+    def update_media_elements(self, elements):
+        """Save image alt text and video descriptions edited in the SEO dialog.
+
+        Update image alt/role and video data-video-description attributes in source HTML.
+        Translated text is saved through the field translation route instead.
+        """
         if not request.env.user.has_group('website.group_website_restricted_editor'):
             raise werkzeug.exceptions.Forbidden()
-        for img in imgs:
-            record = request.env[img['res_model']].browse(img['res_id'])
+        # Group updates by (model, id, field) so that each record is parsed and
+        # written only once, avoiding redundant writes and potential overwrites.
+        updates_by_record = {}
+        for el in elements:
+            field = 'arch_db' if el['field'] == 'arch' else el['field']
+            key = (el['res_model'], el['res_id'], field)
+            updates_by_record.setdefault(key, {})[el['id']] = el
+        for (model, res_id, field), update_map in updates_by_record.items():
+            record = request.env[model].browse(res_id)
             if not record.has_access('write'):
                 continue
-            img['field'] = 'arch_db' if img['field'] == 'arch' else img['field']
-            tree = html.fromstring(str(record[img['field']]))
+            tree = html.fromstring(str(record[field]))
             modified = False
             for index, element in enumerate(tree.xpath('//img[@src]')):
-                imgId = self._get_image_id(img['res_model'], img['res_id'], img['field'], str(index))
-                if imgId == img['id']:
-                    if (img['decorative']):
-                        element.set('alt', '')
-                        element.set('role', 'presentation')
-                    else:
-                        element.set('alt', img['alt'])
-                        element.attrib.pop('role', None)
-                    modified = True
+                update = update_map.get(self._get_media_id(model, res_id, field, 'img', index))
+                if not update:
+                    continue
+                if update['decorative']:
+                    element.set('alt', '')
+                    element.set('role', 'presentation')
+                else:
+                    element.set('alt', update['alt'])
+                    element.attrib.pop('role', None)
+                modified = True
+            for index, element in enumerate(tree.xpath("//div[hasclass('media_iframe_video')]")):
+                update = update_map.get(self._get_media_id(model, res_id, field, 'video', index))
+                if not update:
+                    continue
+                element.set('data-video-description', update['description'])
+                modified = True
             if modified:
                 new_html_content = html.tostring(tree, encoding='unicode', method='html')
-                record.with_context(delay_translations=self._get_delay_translations()).write({img['field']: new_html_content})
+                record.with_context(delay_translations=self._get_delay_translations()).write({field: new_html_content})
 
     @staticmethod
-    def _get_image_id(model, model_id, field, index):
-        return f"{model}-{model_id}-{field}-{index}"
+    def _get_media_id(model, model_id, field, media_type, index):
+        return f"{model}-{model_id}-{field}-{media_type}-{index}"
 
     @http.route(['/website/update_broken_links'], type='jsonrpc', auth="user", website=True)
     def update_broken_links(self, links):
@@ -1950,15 +1993,9 @@ class Website(Home):
                 metadata['url'] = f"/web/font/{metadata.id}/{metadata['name']}"
         return json.loads(metadata.raw.content)
 
-    def _get_customize_data(self, keys, is_view_data):
-        model = 'ir.ui.view' if is_view_data else 'ir.asset'
-        Model = request.env[model].with_context(active_test=False)
-        domain = Domain("key", "in", keys) & self.env.website.website_domain()
-        return Model.search(domain).filter_duplicate()
-
     @http.route(['/website/theme_customize_data_get'], type='jsonrpc', auth='user', website=True, replica=True)
     def theme_customize_data_get(self, keys, is_view_data):
-        records = self._get_customize_data(keys, is_view_data)
+        records = self.env.website._get_customize_data(keys, is_view_data)
         return records.filtered('active').mapped('key')
 
     @http.route(['/website/theme_customize_data'], type='jsonrpc', auth='user', website=True)
@@ -1971,15 +2008,12 @@ class Website(Home):
         :param disable: list of views/assets keys to disable
         :param reset_view_arch: restore the default template after disabling
         """
-        if disable:
-            records = self._get_customize_data(disable, is_view_data).filtered('active')
-            if reset_view_arch:
-                records.reset_arch(mode='hard')
-            records.write({'active': False})
-
-        if enable:
-            records = self._get_customize_data(enable, is_view_data)
-            records.filtered(lambda x: not x.active).write({'active': True})
+        self.env.website._toggle_customize_data(
+            enable=enable,
+            disable=disable,
+            is_view_data=is_view_data,
+            reset_view_arch=reset_view_arch,
+        )
 
     @http.route(['/website/theme_customize_bundle_reload'], type='jsonrpc', auth='user', website=True, replica=True)
     def theme_customize_bundle_reload(self):
@@ -2009,7 +2043,7 @@ class Website(Home):
         }
 
         # Parse new footer template and get the content width
-        new_template = self._get_customize_data([template_key], is_view_data=True)
+        new_template = self.env.website._get_customize_data([template_key], is_view_data=True)
         if not new_template or not new_template[0].arch:
             return
 

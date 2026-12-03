@@ -927,7 +927,6 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         # Return 10 components
         return_pick = picking._create_return()
         return_pick.move_ids.product_uom_qty = 10
-        return_pick.action_assign()
 
         # Process all components and validate the return
         return_pick.button_validate()

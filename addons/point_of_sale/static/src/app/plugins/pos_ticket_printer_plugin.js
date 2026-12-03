@@ -144,12 +144,13 @@ export class PosTicketPrinterPlugin extends Plugin {
     }
 
     async print({ printer, iframe, image = null }) {
-        const finalImage =
-            image ||
-            (this.setIframeSizeFromPrinter(iframe, printer) && (await this.generateImage(iframe)));
         let status;
         try {
-            status = await printer._instance.print(finalImage);
+            if (!image) {
+                await this.setIframeSizeFromPrinter(iframe, printer);
+                image = await this.generateImage(iframe);
+            }
+            status = await printer._instance.print(image);
         } catch {
             status = {
                 successful: false,

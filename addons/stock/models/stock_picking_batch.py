@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+from datetime import timedelta
 
 from markupsafe import Markup
 
@@ -61,6 +62,7 @@ class StockPickingBatch(models.Model):
               - If manually set then scheduled date for all transfers in batch will automatically update to this date.
               - If not manually changed and transfers are added/removed/updated then this will be their earliest scheduled date
                 but this scheduled date will not be set for all transfers in batch.""")
+    end_date = fields.Datetime('End Date', compute='_compute_end_date', store=True)
     is_wave = fields.Boolean('This batch is a wave')
     show_lots_text = fields.Boolean(compute='_compute_show_lots_text')
     estimated_shipping_weight = fields.Float(
@@ -76,6 +78,12 @@ class StockPickingBatch(models.Model):
             return super()._compute_display_name()
         for batch in self:
             batch.display_name = f"{batch.name}: {batch.description}" if batch.description else batch.name
+
+    @api.depends('scheduled_date')
+    def _compute_end_date(self):
+        for batch in self:
+            if not batch.end_date or (batch.scheduled_date and batch.end_date < batch.scheduled_date):
+                batch.end_date = batch.scheduled_date + timedelta(hours=1) if batch.scheduled_date else False
 
     @api.depends('picking_type_id')
     def _compute_show_lots_text(self):
@@ -355,11 +363,12 @@ class StockPickingBatch(models.Model):
 
         target_batch = self[:1]
         other_batches = self[1:]
-        earliest_batch = self.filtered(lambda b: b.scheduled_date).sorted(key=lambda b: b.scheduled_date)[0]
-        merged_batch_vals = earliest_batch._get_merged_batch_vals()
+        earliest_batch = self.filtered(lambda b: b.scheduled_date).sorted(key=lambda b: b.scheduled_date)[:1]
+        merged_batch_vals = earliest_batch._get_merged_batch_vals() if earliest_batch else {}
         target_batch.move_line_ids |= other_batches.move_line_ids
         target_batch.picking_ids |= other_batches.picking_ids
-        target_batch.write(merged_batch_vals)
+        if merged_batch_vals:
+            target_batch.write(merged_batch_vals)
         other_batches.unlink()
         return {
             'type': 'ir.actions.client',

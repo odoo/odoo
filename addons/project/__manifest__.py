@@ -15,6 +15,7 @@
         'resource',
         'web',
         'web_tour',
+        'web_tutorial',
         'digest',
     ],
     'data': [
@@ -56,6 +57,7 @@
         'wizard/project_template_create_wizard.xml',
         'views/project_menus.xml',
         'security/ir.access.csv',
+        'data/project_tutorial.xml',
     ],
     'demo': [
         'data/mail_template_demo.xml',
@@ -119,7 +121,7 @@
             ('include', 'web._assets_bootstrap_backend'),
 
             ('include', 'web.icons_fonts'),
-            'web/static/src/webclient/navbar/navbar.scss',
+            'web/static/src/webclient/navbar/navbar.css',
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/mimetypes.scss',
             'web/static/src/scss/ui.scss',

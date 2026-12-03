@@ -31,7 +31,6 @@ import {
 import { THIS_YEAR_GLOBAL_FILTER } from "@spreadsheet/../tests/helpers/global_filter";
 import { createSpreadsheetWithList } from "@spreadsheet/../tests/helpers/list";
 import { createModelWithDataSource } from "@spreadsheet/../tests/helpers/model";
-import { makeStoreWithModel } from "@spreadsheet/../tests/helpers/stores";
 import { TEST_LOCALES } from "@spreadsheet/../tests/helpers/locale";
 import { CommandResult } from "@spreadsheet/o_spreadsheet/cancelled_reason";
 import { LoadingDataError } from "@spreadsheet/o_spreadsheet/errors";
@@ -56,7 +55,6 @@ import { createSheet, deleteSheet } from "../helpers/commands";
 const { DEFAULT_LOCALE, PIVOT_STATIC_TABLE_CONFIG } = spreadsheet.constants;
 const { deepCopy, toZone } = spreadsheet.helpers;
 const { cellMenuRegistry } = spreadsheet.registries;
-const { ClipboardStore } = spreadsheet.stores;
 const Model = spreadsheet.Model;
 
 describe.current.tags("headless");
@@ -1895,7 +1893,6 @@ test("Re-insert dynamic odoo lists", async () => {
 
 test("copying a part of a dynamic list gives its static formulas", async () => {
     const { model } = await createSpreadsheetWithList({ mode: "dynamic" });
-    makeStoreWithModel(model, ClipboardStore);
     copy(model, "A1:B3");
     paste(model, "F1");
     expect(getCellFormula(model, "F1")).toBe('=ODOO.LIST.HEADER(1,"foo")');
@@ -1909,7 +1906,6 @@ test("copying a part of a dynamic list gives its static formulas", async () => {
 
 test("copying only the dynamic list formula or the entire list keeps the dynamic formula", async () => {
     const { model } = await createSpreadsheetWithList({ mode: "dynamic" });
-    makeStoreWithModel(model, ClipboardStore);
     copy(model, "A1");
     paste(model, "F1");
     expect(getCellFormula(model, "F1")).toBe("=ODOO.LIST(1,10)");
@@ -1929,7 +1925,6 @@ test("copying a dynamic list with a hidden column gives the static formulas of t
             { name: "date", string: "Date" },
         ],
     });
-    makeStoreWithModel(model, ClipboardStore);
     copy(model, "B2");
     paste(model, "F1");
     expect(getCellFormula(model, "F1")).toBe('=ODOO.LIST.VALUE(1,1,"date")');

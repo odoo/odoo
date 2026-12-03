@@ -55,7 +55,7 @@ This module provides the core of the Odoo Web Client.
             ('include', 'web._assets_core'),
 
             ('include', 'web.icons_fonts'),
-            'web/static/src/webclient/navbar/navbar.scss',
+            'web/static/src/webclient/navbar/navbar.css',
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/mimetypes.scss',
             'web/static/src/scss/ui.scss',
@@ -169,7 +169,7 @@ This module provides the core of the Odoo Web Client.
             'web/static/src/scss/css_variables.scss',
 
             ('include', 'web.icons_fonts'),
-            'web/static/src/webclient/navbar/navbar.scss',
+            'web/static/src/webclient/navbar/navbar.css',
             'web/static/src/scss/animation.scss',
             'web/static/src/scss/base_frontend.css',
             'web/static/src/scss/mimetypes.scss',

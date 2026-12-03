@@ -17,6 +17,7 @@
         'resource',
         'utm',
         'web_tour',
+        'web_tutorial',
         'contacts',
         'digest',
         'phone_validation',
@@ -60,6 +61,7 @@
         'views/crm_helper_templates.xml',
         'views/crm_lead_templates.xml',
         'security/ir.access.csv',
+        'data/crm_tutorial.xml',
     ],
     'demo': [
         'data/crm_team_demo.xml',

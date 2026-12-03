@@ -36,7 +36,7 @@ class TestL10nSKQRCode(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.company = cls.company_data['company']
-        cls.company.qr_code = True
+        cls.company.display_qr_code = True
         cls.env.ref('base.EUR').active = True
 
         cls.sk_bank_account = cls.env['res.partner.bank'].create({

@@ -656,6 +656,10 @@ class SessionStore:
 
 @functools.cache
 def session_store():
+    return _session_store()
+
+
+def _session_store():  # can be patched
     _logger.debug('HTTP sessions stored in: %s', config.session_dir)
     return SessionStore(path=config.session_dir)
 

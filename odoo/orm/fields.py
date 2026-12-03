@@ -587,12 +587,19 @@ class Field[T, C]:
 
             if not isinstance(self.required, bool):
                 setup_warning(self, f'property required should be a boolean ({self.required})')
+            if not (self.ui_required is None or isinstance(self.ui_required, bool)):
+                setup_warning(self, f'property ui_required should be a boolean or None ({self.ui_required})')
 
             if not isinstance(self.readonly, bool):
                 setup_warning(self, f'property readonly should be a boolean ({self.readonly})')
+            if not (self.ui_readonly is None or isinstance(self.ui_readonly, bool)):
+                setup_warning(self, f'property ui_readonly should be a boolean or None ({self.ui_readonly})')
 
             if self.groups and ' ' in self.groups:
                 setup_warning(self, 'groups must not contain spaces')
+
+            if self.index and not (self.store and self.column_type) and not self.manual:
+                setup_warning(self, "index is ignored on a field without a database column")
 
             self._setup_done = True
             # column_type might be changed during Field.setup
@@ -639,10 +646,31 @@ class Field[T, C]:
 
     def _setup(self, model: BaseModel) -> None:
         """Implementation of the setup of the field."""
-        if not self.related:
-            return
+        # check the field parameters before the setup of related fields
+        # modifies them
+        if (
+            self.copy and (self.compute or self.related) and not self.store
+            and self.readonly and not self.inverse and not self.inherited
+        ):
+            setup_warning(self, "copy attribute has no effect on a readonly non-stored field without inverse")
+        if self.default_export_compatible and not self.exportable:
+            setup_warning(self, "default_export_compatible attribute makes no sense on a non-exportable field")
+        if self.inverse and self.readonly and not self.related:
+            setup_warning(self, "inverse of a readonly field is only called from code, use ui_readonly instead")
+        if self.company_dependent and (self.compute or self.related):
+            setup_warning(self, "computed company-dependent field is not supported")
 
-        """ Setup the attributes of a related field. """
+        if not self.related:
+            if 'related_sudo' in self.__dict__:
+                setup_warning(self, "related_sudo attribute makes sense only for a related field")
+            if not self.compute:
+                if 'compute_sudo' in self.__dict__:
+                    setup_warning(self, "compute_sudo attribute makes sense only for a computed field")
+                if self.recursive:
+                    setup_warning(self, "recursive attribute makes sense only for a computed field")
+
+            return  # the rest of checks are only for related fields
+
         if not isinstance(self.related, str):
             raise RegistrySetupError(f"{self}: related field must be a string, got {self.related!r}")
 

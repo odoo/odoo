@@ -83,6 +83,7 @@ export const odooCalendarTheme = {
             ...borderedGridClasses,
             dayHeaderInnerClass: (info) => !info.inPopover && "text-uppercase smaller",
             rowEventClass: "px-1",
+            tableBodyClass: "o_calendar_month_body",
         },
         multiMonth: {
             singleMonthClass: (info) =>

@@ -1481,6 +1481,39 @@ class Website(models.CachedModel):
         match = re.search(r'--o-icon-font-family:\s*"([^"]*)"', self._get_scss_exports())
         return match[1] if match else ''
 
+    def _get_customize_data(self, keys, is_view_data=True):
+        """Return the views (or assets) of the given keys as this website sees them,
+        archived ones included, so the builder options can read and toggle them.
+
+        :param keys: list of views/assets keys
+        :param is_view_data: True = "ir.ui.view", False = "ir.asset"
+        """
+        self.ensure_one()
+        model = 'ir.ui.view' if is_view_data else 'ir.asset'
+        Model = self.env[model].with_context(active_test=False, website_id=self.id)
+        domain = Domain('key', 'in', keys) & self.website_domain()
+        return Model.search(domain).filter_duplicate()
+
+    def _toggle_customize_data(
+        self, enable=None, disable=None, is_view_data=True, reset_view_arch=False,
+    ):
+        """Enable and/or disable views/assets on this website, as the builder options do.
+
+        :param enable: list of views/assets keys to enable
+        :param disable: list of views/assets keys to disable
+        :param is_view_data: True = "ir.ui.view", False = "ir.asset"
+        :param reset_view_arch: restore the default template after disabling
+        """
+        if disable:
+            records = self._get_customize_data(disable, is_view_data).filtered('active')
+            if reset_view_arch:
+                records.reset_arch(mode='hard')
+            records.write({'active': False})
+
+        if enable:
+            records = self._get_customize_data(enable, is_view_data)
+            records.filtered(lambda x: not x.active).write({'active': True})
+
     @api.model
     def new_page(self, name=False, add_menu=False, template='website.default_page', ispage=True, namespace=None, page_values=None, menu_values=None, sections_arch=None, page_title=None):
         """ Create a new website page, and assign it a xmlid based on the given one
@@ -1671,7 +1704,10 @@ class Website(models.CachedModel):
             domains = []
             for url, website_domain in search_criteria:
                 domains.append(Domain.AND([
-                    [(field_name, 'ilike', f'href=%{url}')],
+                    Domain.OR([
+                        [(field_name, 'ilike', f'href=%{url}')],
+                        [(field_name, 'ilike', f'data-success-page=%{url}')],
+                    ]),
                     website_domain if hasattr(Model, 'website_id') else [],
                 ]))
 
@@ -2042,10 +2078,6 @@ class Website(models.CachedModel):
             Returns a boolean, whether the page is considered to exist for the
             current website. This is a heuristic and is not perfectly reliable.
         """
-        # The page exists if there is a 'website.page' record with this url
-        if len(self._get_website_pages(domain=[('url', '=', page), ('view_id', '!=', False)], limit=1)) > 0:
-            return True
-
         # The page is considered to exist if there is a 'website.rewrite' record
         # that does a redirect 301 or 302, for simplicity we do not check
         # further whether the redirection points to an existing url.
@@ -2055,13 +2087,45 @@ class Website(models.CachedModel):
         if len(self.env['website.rewrite'].search(redirects_domain, limit=1)) > 0:
             return True
 
-        router = self.env['ir.http'].routing_map().bind('')
+        return page in self._get_served_urls({page})
+
+    def _get_served_urls(self, urls, only_published=False):
+        """
+            Returns the subset of ``urls`` that are served on the website by a
+            'website.page' record or by a route, for the current user. This is
+            a heuristic and is not perfectly reliable. The 'website.page'
+            records are fetched once for all the urls.
+
+            :param set[str] urls: the urls to check
+            :param bool only_published: whether to include only published
+                'website.page' records
+            :rtype: set[str]
+        """
+        self.ensure_one()
+        # The page exists if there is a 'website.page' record with this url
+        domain_by_url = {url: Domain('url', '=ilike', escape_like_value(url)) for url in urls}
+        page_domain = Domain.OR(domain_by_url.values())
+        if only_published:
+            page_domain &= Domain('is_published', '=', True)
+        pages = self.with_context(website_id=self.id)._get_website_pages(domain=page_domain)
+        served = {url for url, domain in domain_by_url.items() if pages.filtered_domain(domain)}
+
+        # The routes may differ per website (e.g. 'website.rewrite' 404 or 308)
+        router = self.env['ir.http'].with_context(website_id=self.id).routing_map().bind('')
+        served.update(url for url in urls - served if self._is_url_routed(router, url))
+        return served
+
+    def _is_url_routed(self, router, url):
+        """
+            Returns a boolean, whether the url is served by a route of the given
+            router, for the current user.
+        """
         # If there is no rules matching this page, it does not exists
-        if not router.test(path_info=page, method='GET'):
+        if not router.test(path_info=url, method='GET'):
             return False
 
         try:
-            rule, args = router.match(page, method='GET', return_rule=True)
+            rule, args = router.match(url, method='GET', return_rule=True)
         except werkzeug.routing.RequestRedirect:
             # The page is considered to exist if it redirects (this happens if
             # there is a 'website.rewrite' 308), for simplicity we do not check
@@ -2075,6 +2139,8 @@ class Website(models.CachedModel):
                 if isinstance(args[arg], models.BaseModel):
                     # Models from `router.match` are missing users in their env
                     args[arg] = args[arg].with_user(self.env.uid)
+                    if not args[arg].with_context(website_id=self.id).has_access('read'):
+                        return False
                     # For record that may be related to a website, we skip them
                     # if they are for a different website than the current one
                     if hasattr(args[arg], 'website_id') and args[arg].website_id and args[arg].website_id != self:

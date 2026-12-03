@@ -1,16 +1,17 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-mock";
-import { stores } from "@odoo/o-spreadsheet";
 import { defineSpreadsheetModels } from "@spreadsheet/../tests/helpers/data";
-import { makeStore } from "@spreadsheet/../tests/helpers/stores";
+import { owlPlugins } from "@spreadsheet/o_spreadsheet/o_spreadsheet";
+import { makeOwlPluginManagerWithNewModel } from "../../../../spreadsheet/static/tests/helpers/model";
 
 describe.current.tags("headless");
 defineSpreadsheetModels();
 
-const { CellComposerStore } = stores;
+const { CellComposerPlugin } = owlPlugins;
 
 test("ODOO.ACCOUNT.GROUP type", async function () {
-    const { store: composer } = await makeStore(CellComposerStore);
+    const { getPlugin } = await makeOwlPluginManagerWithNewModel();
+    const composer = getPlugin(CellComposerPlugin);
 
     composer.startEdition("=ODOO.ACCOUNT.GROUP(");
     await animationFrame();

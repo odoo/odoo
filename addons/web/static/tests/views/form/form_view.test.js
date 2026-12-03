@@ -264,7 +264,7 @@ test(`simple form rendering`, async () => {
 });
 
 test(`[Offline] form switches to readonly in offline mode`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountView({
         resModel: "partner",
         type: "form",
@@ -554,7 +554,7 @@ test(`[Offline] save a form view offline (autosave when leaving)`, async () => {
 
 test.tags("desktop");
 test(`[Offline] new record: onchange skipped offline is rerun when the connection is back`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Partner._onChanges = {
         parent_id(record) {
             record.int_field = 5;
@@ -592,7 +592,7 @@ test(`[Offline] new record: onchange skipped offline is rerun when the connectio
     await setOffline(true);
     await contains(".o_field_many2one input").click();
     await contains(`.dropdown .dropdown-item:contains(second record)`).click();
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/onchange"]);
 
     await setOffline(false);
     await animationFrame();
@@ -605,7 +605,7 @@ test(`[Offline] new record: onchange skipped offline is rerun when the connectio
 
 test.tags("desktop");
 test(`[Offline] onchange skipped offline is not rerun when the record is discarded`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     onRpc("onchange", ({ args }) => {
         if (args[2].length) {
             expect.step(`onchange ${args[2]}`);
@@ -639,12 +639,12 @@ test(`[Offline] onchange skipped offline is not rerun when the record is discard
     await contains(".o_form_button_cancel").click();
     await setOffline(false);
     await animationFrame();
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/onchange"]);
 });
 
 test.tags("desktop");
 test(`[Offline] the values set by the user are kept when the skipped onchange is rerun`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Partner._onChanges = {
         parent_id(record) {
             record.foo = "from onchange";
@@ -683,14 +683,17 @@ test(`[Offline] the values set by the user are kept when the skipped onchange is
     await contains(".o_field_widget[name=foo] input").edit("mine");
     await setOffline(false);
     await animationFrame();
-    expect.verifySteps(["onchange parent_id"]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "onchange parent_id",
+    ]);
     expect(".o_field_widget[name=foo] input").toHaveValue("mine");
     expect(".o_field_widget[name=int_field] input").toHaveValue("5");
 });
 
 test.tags("desktop");
 test(`[Offline] new record saved offline: skipped onchange is made before replaying the save`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Partner._onChanges = {
         parent_id(record) {
             record.int_field = 5;
@@ -724,7 +727,10 @@ test(`[Offline] new record saved offline: skipped onchange is made before replay
     await contains(".o_field_many2one input").click();
     await contains(`.dropdown .dropdown-item:contains(second record)`).click();
     await clickSave();
-    expect.verifySteps([]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+    ]);
 
     await setOffline(false);
     await expect.waitForSteps(["web_save_offline parent_id foo=My little Foo Value"]);
@@ -734,7 +740,7 @@ test(`[Offline] new record saved offline: skipped onchange is made before replay
 
 test.tags("desktop");
 test(`[Offline] new record saved offline: the values set by the user are kept when replaying the save`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Partner._onChanges = {
         parent_id(record) {
             record.foo = "from onchange";
@@ -772,7 +778,11 @@ test(`[Offline] new record saved offline: the values set by the user are kept wh
     await clickSave();
 
     await setOffline(false);
-    await expect.waitForSteps(["web_save_offline parent_id foo=mine"]);
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline parent_id foo=mine",
+    ]);
     await animationFrame();
     expect(MockServer.env["partner"].at(-1).foo).toBe("mine");
     expect(MockServer.env["partner"].at(-1).int_field).toBe(5);
@@ -780,7 +790,7 @@ test(`[Offline] new record saved offline: the values set by the user are kept wh
 
 test.tags("desktop");
 test(`[Offline] new record saved offline: the readonly fields are not set by the replayed onchange`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Partner._onChanges = {
         parent_id(record) {
             record.foo = "from onchange";
@@ -816,7 +826,11 @@ test(`[Offline] new record saved offline: the readonly fields are not set by the
     await clickSave();
 
     await setOffline(false);
-    await expect.waitForSteps(["web_save_offline parent_id"]);
+    await expect.waitForSteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "web_save_offline parent_id",
+    ]);
     await animationFrame();
     expect(MockServer.env["partner"].at(-1).int_field).toBe(5);
     expect(MockServer.env["partner"].at(-1).foo).not.toBe("from onchange");
@@ -894,7 +908,7 @@ test(`[Offline] reopen a record saved offline and save it again: the skipped onc
 
 test.tags("desktop");
 test(`[Offline] record saved offline twice: the skipped onchange is made once when replaying`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Partner._onChanges = {
         parent_id(record) {
             record.int_field = record.parent_id * 10;
@@ -931,7 +945,12 @@ test(`[Offline] record saved offline twice: the skipped onchange is made once wh
     await contains(".o_field_many2one input").click();
     await contains(`.dropdown .dropdown-item:contains(first record)`).click();
     await clickSave();
-    expect.verifySteps([]);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+    ]);
 
     await setOffline(false);
     await expect.waitForSteps(["web_save_offline parent_id foo=My little Foo Value"]);
@@ -941,7 +960,7 @@ test(`[Offline] record saved offline twice: the skipped onchange is made once wh
 
 test.tags("desktop");
 test(`[Offline] the skipped onchange replaces the values of an onchange made before going offline`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     Partner._onChanges = {
         parent_id(record) {
             record.int_field = record.parent_id * 10;
@@ -976,11 +995,15 @@ test(`[Offline] the skipped onchange replaces the values of an onchange made bef
     await animationFrame();
     expect(MockServer.env["partner"].at(-1).parent_id).toBe(2);
     expect(MockServer.env["partner"].at(-1).int_field).toBe(20);
+    expect.verifySteps([
+        "offline: /web/dataset/call_kw/partner/onchange",
+        "offline: /web/dataset/call_kw/partner/web_save",
+    ]);
 });
 
 test.tags("desktop");
 test(`[Offline] the error of a skipped onchange that fails is shown when the connection is back`, async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     let failOnchange = false;
     onRpc("onchange", () => {
         if (failOnchange) {
@@ -1018,7 +1041,7 @@ test(`[Offline] the error of a skipped onchange that fails is shown when the con
     await animationFrame();
     await animationFrame(); // wait for the error service
     expect.verifyErrors(["RPC_ERROR"]);
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/onchange"]);
 });
 
 test(`form rendering with class and style attributes`, async () => {
@@ -4864,7 +4887,7 @@ test(`[Offline] archiving a record`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -4888,7 +4911,7 @@ test(`[Offline] archiving a record`, async () => {
         "",
     ]);
 
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/action_archive"]);
 
     await setOffline(false);
 
@@ -4916,7 +4939,7 @@ test(`[Offline] Unarchiving a record`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -4937,7 +4960,7 @@ test(`[Offline] Unarchiving a record`, async () => {
         "",
     ]);
 
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/action_unarchive"]);
 
     await setOffline(false);
 
@@ -6955,7 +6978,7 @@ test(`[Offline] deleting a record`, async () => {
         },
     ]);
 
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     await mountWithCleanup(WebClient);
     await getService("action").doAction(1);
 
@@ -6979,7 +7002,7 @@ test(`[Offline] deleting a record`, async () => {
         "",
     ]);
 
-    expect.verifySteps([]);
+    expect.verifySteps(["offline: /web/dataset/call_kw/partner/web_unlink"]);
 
     await setOffline(false);
 

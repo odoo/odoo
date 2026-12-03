@@ -42,6 +42,8 @@ actions(Check in/Check out) performed by them.
             'hr_attendance/static/src/**/*.xml',
             'hr_attendance/static/src/scss/views/*.css',
             'hr_attendance/static/src/components/attendance_dashboard/*.css',
+            'hr_attendance/static/src/components/attendance_menu/*.css',
+            'hr_attendance/static/src/components/attendance_video_stream/*.css',
         ],
         'web.assets_unit_tests': [
             'hr_attendance/static/tests/*.test.js',
@@ -88,6 +90,7 @@ actions(Check in/Check out) performed by them.
             ('include', 'web.icons_fonts'),
             ('include', 'web._assets_core'),
 
+            'hr_attendance/static/src/scss/kiosk/kiosk_font_size.css',
             'hr_attendance/static/src/scss/kiosk/kiosk_root.css',
             ('include', 'hr_attendance._base_public_kiosk_assets'),
             "web/static/src/views/fields/formatters.js",

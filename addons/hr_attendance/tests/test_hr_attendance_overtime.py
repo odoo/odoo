@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import datetime, date
 
-from odoo.tests import Form, tagged
+from odoo.tests import new_test_user, tagged
 from odoo.tests.common import HttpCase, TransactionCase, freeze_time
 
 
@@ -180,12 +180,15 @@ class TestAttendanceOvertime(TransactionCase):
                 attendance = self._create(check_in, check_out, break_duration=break_duration)
                 self.assertAlmostEqual(attendance.overtime_hours, overtime, places=4)
 
-    def test_form_attendance_reviewed_at_once(self):
-        with Form(self.env['hr.attendance']) as form:
-            form.employee_id = self.employee
-            form.check_in = datetime(2026, 6, 8, 7, 0)
-            form.check_out = datetime(2026, 6, 8, 20, 0)
-        self.assertRecordValues(form.record, [{'state': 'validated', 'overtime_hours': 5.0}])
+    def test_attendance_reviewed_at_once(self):
+        officer = new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
+        self.employee.attendance_manager_id = officer
+        attendance = self.env['hr.attendance'].with_user(officer).create({
+            'employee_id': self.employee.id,
+            'check_in': datetime(2026, 6, 8, 7, 0),
+            'check_out': datetime(2026, 6, 8, 20, 0),
+        })
+        self.assertRecordValues(attendance, [{'state': 'validated', 'overtime_hours': 5.0}])
         self.assertEqual(self.employee.total_overtime, 5.0)
 
         # an attendance of a manager is reviewed at once, one from the kiosk waits for a review

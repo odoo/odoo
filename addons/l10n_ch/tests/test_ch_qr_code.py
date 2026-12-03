@@ -16,7 +16,7 @@ class TestSwissQRCode(AccountTestInvoicingCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.company_data['company'].qr_code = True
+        cls.company_data['company'].display_qr_code = True
 
         cls.swiss_iban = cls.env['res.partner.bank'].create({
             'account_number': 'CH15 3881 5158 3845 3843 7',

@@ -28,6 +28,7 @@ const TRANSLATED_ATTRS = [
     "alt",
     "aria-label",
     "value",
+    "data-video-description",
     "data-oe-translate-src",
     "data-oe-translate-srcset",
 ];
@@ -128,16 +129,6 @@ export class TranslationPlugin extends Plugin {
                 translatedEl.setAttribute("type", "text");
             }
         }
-
-        // On Firefox, the caret cannot be placed inside the editable content
-        // of a non-editable link, as the browser waits for a possible drag of
-        // the link instead.
-        for (const editableEl of this.editableEls) {
-            const linkEl = editableEl.parentElement.closest("a[href]");
-            if (linkEl && !linkEl.isContentEditable && !linkEl.hasAttribute("draggable")) {
-                linkEl.setAttribute("draggable", "false");
-            }
-        }
     }
     /**
      * Creates a map that links html elements to their attributes to translate.
@@ -164,7 +155,7 @@ export class TranslationPlugin extends Plugin {
         const translationRegex =
             /^\s*<span [^>]*data-oe-translation-source-sha="([^"]+)"[^>]*>([\s\S]*?)<\/span>\s*$/;
         const isEmpty = (el) => !el.hasChildNodes() || el.innerHTML.trim() === "";
-        const matchTag = (el) => el.matches("input, select, textarea, img");
+        const matchTag = (el) => el.matches("input, select, textarea, img, div.media_iframe_video");
 
         // Placeholder attributes on non-form elements (i.e. not input, select,
         // textarea) are intended for content editors, not visible text

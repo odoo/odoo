@@ -567,6 +567,7 @@ export class Composer extends Component {
     get wysiwygConfig() {
         return {
             content: this.props.composer().composerHtml,
+            allowChecklist: false,
             baseContainers: ["DIV", "P"],
             Plugins: !this.composerService.htmlEnabled
                 ? MAIL_TEXT_PLUGINS

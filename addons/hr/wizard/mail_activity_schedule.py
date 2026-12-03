@@ -52,3 +52,10 @@ class MailActivitySchedule(models.TransientModel):
                 else:
                     scheduler.plan_date = planned_due_date
         super(MailActivitySchedule, self - todo)._compute_plan_date()
+
+    @api.depends('is_batch_mode', 'plan_id.template_ids.responsible_type')
+    def _compute_schedule_as_plan(self):
+        super()._compute_schedule_as_plan()
+        for scheduler in self.filtered(lambda s: s.is_batch_mode and not s.schedule_as_plan):
+            # the responsible depends on each employee
+            scheduler.schedule_as_plan = scheduler.plan_id.template_ids.responsible_type in ('employee', 'manager')

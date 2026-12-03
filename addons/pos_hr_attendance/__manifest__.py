@@ -9,6 +9,9 @@ Manage employees attendance from Point Of Sale.
     'auto_install': True,
     'assets': {
         'point_of_sale._assets_pos': [
+            'hr_attendance/static/src/scss/kiosk/primary_variables.scss',
+            'hr_attendance/static/src/scss/css_variables.scss',
+            'hr_attendance/static/src/scss/kiosk/kiosk_font_size.css',
             ('include', 'hr_attendance._base_public_kiosk_assets'),
             'pos_hr_attendance/static/src/**/*',
         ],

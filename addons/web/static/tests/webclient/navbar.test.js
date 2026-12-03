@@ -576,7 +576,7 @@ test("Do not execute adapt when navbar is destroyed", async () => {
 
 test.tags("desktop");
 test("[Offline] unavailable menus are disabled", async () => {
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     patchWithCleanup(OfflinePlugin.prototype, {
         isAvailableOffline(actionId) {
             return [2, 10, 121].includes(actionId);

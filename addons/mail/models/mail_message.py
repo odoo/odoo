@@ -906,10 +906,10 @@ class MailMessage(models.Model):
         if not (self.env.su or self.env.user.has_group('base.group_user')):
             vals.pop('author_id', None)
             vals.pop('email_from', None)
-        record_changed = 'model' in vals or 'res_id' in vals
+        record_changed = {'message_type', 'model', 'res_id'} & vals.keys()
         if record_changed and not (self.env.su or self.env.user._is_system()):
-            raise AccessError(_("Only administrators can modify 'model' and 'res_id' fields."))
-        if record_changed or 'message_type' in vals:
+            raise AccessError(_("Only administrators can modify 'model', 'res_id' and 'message_type' fields."))
+        if record_changed:
             self._invalidate_documents()
         res = super().write(vals)
         if vals.get('attachment_ids'):
@@ -1076,10 +1076,9 @@ class MailMessage(models.Model):
             message_domain = Domain.OR([
                 # any!: access to attachment is allowed if you have access to the parent model
                 Domain("attachment_ids", "any!", attachment_domain),
-                # sudo: res.partner - allow searching by author name
-                [("author_id", "in", self.env["res.partner"].sudo()._search([("name", "ilike", search_term)]))],
-                # sudo: mail.guest - allow searching by guest name
-                [("author_guest_id", "in", self.env["mail.guest"].sudo()._search([("name", "ilike", search_term)]))],
+                # any!: the author is shown on every message the user can read
+                Domain("author_id", "any!", Domain("name", "ilike", search_term)),
+                Domain("author_guest_id", "any!", Domain("name", "ilike", search_term)),
                 [("body", "ilike", escape(search_term, quote=False))],
                 [("subject", "ilike", search_term)],
                 [("subtype_id.description", "ilike", search_term)],

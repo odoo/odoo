@@ -43,7 +43,7 @@
                                  help="Select the company's GST registration type (Regular or Composition). Leave empty for Unregistered.">
                             <div id="india_gst_number" class="row">
                                 <label string="Registration Type" for="l10n_in_gst_registration_type" class="col-lg-4 o_light_label"/>
-                                <field name="l10n_in_gst_registration_type" required="l10n_in_gstin and country_code =='IN'" placeholder="Unregistered"/>
+                                <field name="l10n_in_gst_registration_type" required="l10n_in_gstin and country_code =='IN'" readonly="not is_root_company" placeholder="Unregistered"/>
                                 <label string="GST Number" for="l10n_in_gstin" class="col-lg-4 o_light_label" invisible="not l10n_in_gst_registration_type"/>
                                 <field name="l10n_in_gstin" required="l10n_in_gst_registration_type and country_code =='IN'" invisible="not l10n_in_gst_registration_type"/>
                                 <label string="Tax Rate" for="l10n_in_composition_tax_rate" class="col-lg-4 o_light_label" invisible="l10n_in_gst_registration_type != 'composition'"/>
@@ -73,7 +73,7 @@
                                      groups="base.group_no_one">
                                 <field name="l10n_in_edi_production_env"/>
                                 <div class='mt8'
-                                    invisible="not l10n_in_edi_production_env or (not module_l10n_in_edi and not l10n_in_gstin_status_feature and not module_l10n_in_ewaybill and not l10n_in_gst_efiling_feature)">
+                                    invisible="not l10n_in_edi_production_env or (not module_l10n_in_edi and not l10n_in_gstin_status_feature and not module_l10n_in_ewaybill and not l10n_in_gst_registration_type)">
                                     <button name="l10n_in_edi_buy_iap"
                                             title="Costs 1 credit per transaction. Free 200 credits will be available for the first time."
                                             icon="arrow_forward"
@@ -106,12 +106,6 @@
                                         Save this page and come back here to set up the feature.
                                     </div>
                                 </div>
-                            </setting>
-                            <setting name="india_gstr"
-                                     help="Enable to access GST Reports &amp; return filing process"
-                                     company_dependent="1"
-                                     documentation="/applications/finance/fiscal_localizations/india.html#india-gstr">
-                                <field name="l10n_in_gst_efiling_feature" widget="upgrade_boolean"/>
                             </setting>
                             <setting name="india_gstin_status_api_settings"
                                      string="Check GST Number Status"

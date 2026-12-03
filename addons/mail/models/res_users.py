@@ -210,9 +210,10 @@ class ResUsers(models.Model):
         return users
 
     def write(self, vals):
-        log_portal_access = 'group_ids' in vals and not self.env.context.get('mail_create_nolog') and not self.env.context.get('mail_notrack')
+        log_portal_access = any(field in vals for field in ['active', 'group_ids']) \
+            and not self.env.context.get('mail_create_nolog') and not self.env.context.get('mail_notrack')
         user_portal_access_dict = {
-            user.id: user._is_portal()
+            user.id: user._is_portal() and user.active
             for user in self
         } if log_portal_access else {}
 
@@ -231,7 +232,7 @@ class ResUsers(models.Model):
         # log a portal status change (manual tracking)
         if log_portal_access:
             for user in self:
-                user_has_group = user._is_portal()
+                user_has_group = user._is_portal() and user.active
                 portal_access_changed = user_has_group != user_portal_access_dict[user.id]
                 if portal_access_changed:
                     body = user._get_portal_access_update_body(user_has_group)
@@ -269,6 +270,14 @@ class ResUsers(models.Model):
                 Store(bus_channel=user).add(user, ["notification_type"])
 
         return write_res
+
+    @api.ondelete(at_uninstall=False)
+    def _archive_activity_plans(self):
+        # without users, the plan would become visible to everyone
+        self.env['mail.activity.plan'].sudo().search([
+            ('user_ids', 'in', self.ids),
+            ('user_ids', 'not any', [('id', 'not in', self.ids)]),
+        ]).action_archive()
 
     def action_archive(self):
         activities_sudo = self.env['mail.activity'].sudo().search_fetch(

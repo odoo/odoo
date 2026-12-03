@@ -278,3 +278,122 @@ class TestSaleMrpMargin(test_sale_mrp_flow.TestSaleMrpFlowCommon):
             self.assertEqual(delivery.state, 'done')
             self.assertEqual(product_a.standard_price, 7.5)
             self.assertEqual(so.order_line.purchase_price, 7.5)
+
+    def test_fifo_kit_return_and_redelivery_purchase_price(self):
+        """ A FIFO kit of 2 components is delivered with components at 100, returned, then the return
+        is returned to the customer and consumes the components received at 1. The cost of the
+        delivered kit is the one of the second delivery: 2 x 1 = 2.
+        """
+        warehouse = self.company_data['default_warehouse']
+        kit = self._cls_create_product('Kit', self.uom_unit)
+        (kit + self.component_a).categ_id = self.stock_account_product_categ
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': self.component_a.id, 'product_qty': 2.0})],
+        })
+        for price_unit in (100.0, 1.0):
+            receipt_move = self.env['stock.move'].create({
+                'product_id': self.component_a.id,
+                'product_uom_qty': 2.0,
+                'location_id': self.env.ref('stock.stock_location_suppliers').id,
+                'location_dest_id': warehouse.lot_stock_id.id,
+                'picking_type_id': warehouse.in_type_id.id,
+                'price_unit': price_unit,
+                'value_manual': 2.0 * price_unit,
+            })
+            receipt_move._action_confirm()
+            receipt_move.picked = True
+            receipt_move._action_done()
+
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': kit.id, 'product_uom_qty': 1.0})],
+        })
+        so.action_confirm()
+        picking = so.picking_ids
+        picking.button_validate()
+        for _ in range(2):
+            picking = picking._create_return()
+            picking.move_ids.product_uom_qty = 2.0
+            picking.action_confirm()
+            picking.action_assign()
+            picking.button_validate()
+        self.assertRecordValues(so.order_line, [{'qty_delivered': 1.0, 'purchase_price': 2.0}])
+
+    def test_kit_with_dropshipped_component_purchase_price(self):
+        """ A FIFO kit of 1 dropshipped component bought at 10 and 2 components from stock at 20
+        is delivered. The cost of the kit is 1 x 10 + 2 x 20 = 50.
+        """
+        try:
+            dropship_route = self.env.ref('stock_dropshipping.route_drop_shipping')
+        except ValueError:
+            self.skipTest('This test requires the following module: stock_dropshipping')
+
+        kit = self._cls_create_product('Kit', self.uom_unit)
+        (kit + self.component_a + self.component_b).categ_id = self.stock_account_product_categ
+        self.component_a.write({
+            'route_ids': [Command.link(dropship_route.id)],
+            'seller_ids': [Command.create({'partner_id': self.partner_b.id, 'price': 10})],
+        })
+        self.component_b.standard_price = 20
+        self.env['stock.quant'].with_context(inventory_mode=True).create({
+            'product_id': self.component_b.id,
+            'location_id': self.company_data['default_warehouse'].lot_stock_id.id,
+            'inventory_quantity': 2,
+        }).action_apply_inventory()
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': self.component_a.id, 'product_qty': 1}),
+                Command.create({'product_id': self.component_b.id, 'product_qty': 2}),
+            ],
+        })
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': kit.id})],
+        })
+        so.action_confirm()
+
+        self.env['purchase.order'].search([('origin', '=', so.name)]).button_confirm()  # noqa: OLS03001
+        so.picking_ids.button_validate()
+        self.assertRecordValues(so.order_line, [{'qty_delivered': 1, 'purchase_price': 50}])
+
+    def test_avco_kit_partial_exchange_purchase_price(self):
+        """ An AVCO kit of 1 component A at 300 and 1 component B at 600 is delivered, then only A
+        is returned for exchange and delivered again. The cost of the kit stays 300 + 600 = 900.
+        """
+        self.product_category.property_cost_method = 'average'
+        kit = self._cls_create_product('Kit', self.uom_unit)
+        (kit + self.component_a + self.component_b).categ_id = self.product_category
+        self.component_a.standard_price = 300
+        self.component_b.standard_price = 600
+        self.env['stock.quant'].with_context(inventory_mode=True).create([{
+            'product_id': component.id,
+            'location_id': self.company_data['default_warehouse'].lot_stock_id.id,
+            'inventory_quantity': 1,
+        } for component in (self.component_a, self.component_b)]).action_apply_inventory()
+        self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [
+                Command.create({'product_id': self.component_a.id, 'product_qty': 1}),
+                Command.create({'product_id': self.component_b.id, 'product_qty': 1}),
+            ],
+        })
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': kit.id})],
+        })
+        so.action_confirm()
+        delivery = so.picking_ids
+        delivery.button_validate()
+
+        return_picking = delivery._create_return()
+        return_picking.move_ids.filtered(lambda m: m.product_id == self.component_a).product_uom_qty = 1
+        return_picking.action_assign()
+        return_picking.button_validate()
+        return_picking.action_exchange()
+        (so.picking_ids - delivery - return_picking).button_validate()
+        self.assertRecordValues(so.order_line, [{'qty_delivered': 1, 'purchase_price': 900}])

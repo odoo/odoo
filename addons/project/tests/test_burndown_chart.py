@@ -336,6 +336,93 @@ class TestBurndownChart(TestBurndownChartCommon):
         del expected_dict[('March %s' % (self.current_year - 1), self.stage_3.id)]
         self.check_read_group_results(self.deleted_domain, expected_dict)
 
+    def test_burndown_chart_hide_stages_from_other_projects(self):
+        """ Stages of the previous project of a task should not be displayed in the burndown chart of its current project. """
+        stage_p1, stage_p2 = self.env['project.task.type'].create([
+            {'name': 'S1', 'sequence': 1},
+            {'name': 'S2', 'sequence': 2},
+        ])
+        project_1, project_2 = self.env['project.project'].create([
+            {'name': 'P1', 'type_ids': [Command.link(stage_p1.id)]},
+            {'name': 'P2', 'type_ids': [Command.link(stage_p2.id)]},
+        ])
+        with self.mock_datetime_and_now(datetime(self.current_year - 1, 1, 5)):
+            task = self.env['project.task'].create({
+                'name': 'Moved Task',
+                'project_id': project_1.id,
+                'stage_id': stage_p1.id,
+            })
+            self.env.cr.flush()
+        with self.mock_datetime_and_now(datetime(self.current_year - 1, 9, 5)):
+            task.write({'project_id': project_2.id, 'stage_id': stage_p2.id})
+            self.env.cr.flush()
+
+        # The task is displayed in S2 from the date it moved to P2, and S1 is not displayed.
+        expected_dict = {(f'September {self.current_year - 1}', stage_p2.id): 1}
+        self.check_read_group_results([('project_id', '=', project_2.id)], expected_dict)
+        # The task is no longer in P1, so nothing is displayed in its burndown chart.
+        self.check_read_group_results([('project_id', '=', project_1.id)], {})
+
+    def test_burndown_chart_current_stage_unlinked_from_project(self):
+        """ The current stage of a task should be kept in the burndown chart of its project, even if that stage is
+        no longer linked to the project, so that the time spent in it is not lost for the earlier stages.
+        """
+        stage_a, stage_b = self.env['project.task.type'].create([
+            {'name': 'A', 'sequence': 1},
+            {'name': 'B', 'sequence': 2},
+        ])
+        project_1, project_3 = self.env['project.project'].create([
+            {'name': 'P1'},
+            {'name': 'P3', 'type_ids': [Command.link(stage_a.id), Command.link(stage_b.id)]},
+        ])
+        with self.mock_datetime_and_now(datetime(self.current_year - 1, 1, 5)):
+            task = self.env['project.task'].create({
+                'name': 'Task',
+                'project_id': project_3.id,
+                'stage_id': stage_a.id,
+            })
+            self.env.cr.flush()
+        with self.mock_datetime_and_now(datetime(self.current_year - 1, 9, 5)):
+            task.write({'stage_id': stage_b.id})
+            self.env.cr.flush()
+
+        expected_dict = {
+            (f'January {self.current_year - 1}', stage_a.id): 1,
+            (f'September {self.current_year - 1}', stage_b.id): 1,
+        }
+        self.check_read_group_results([('project_id', '=', project_3.id)], expected_dict)
+
+        # Move the current stage of the task to another project: the chart of P3 must not change.
+        stage_b.project_ids = project_1
+        self.check_read_group_results([('project_id', '=', project_3.id)], expected_dict)
+        self.check_read_group_results([('project_id', '=', project_1.id)], {})
+
+    def test_burndown_chart_shared_stages_keep_history(self):
+        """ Known limitation: when projects share the same stages (e.g. a duplicated project or one created from a
+        template), the time spent in those stages before the move is kept, as `duration_tracking` doesn't store the
+        project. If the burndown chart becomes project-aware in the future, feel free to remove this test.
+        """
+        shared_stage = self.env['project.task.type'].create({'name': 'Shared Stage', 'sequence': 1})
+        project_1, project_2 = self.env['project.project'].create([
+            {'name': 'P1', 'type_ids': [Command.link(shared_stage.id)]},
+            {'name': 'P2', 'type_ids': [Command.link(shared_stage.id)]},
+        ])
+        with self.mock_datetime_and_now(datetime(self.current_year - 1, 1, 5)):
+            task = self.env['project.task'].create({
+                'name': 'Moved Task',
+                'project_id': project_1.id,
+                'stage_id': shared_stage.id,
+            })
+            self.env.cr.flush()
+        with self.mock_datetime_and_now(datetime(self.current_year - 1, 9, 5)):
+            task.write({'project_id': project_2.id})
+            self.env.cr.flush()
+
+        # The task is displayed in P2 from January, while it only moved there in September.
+        expected_dict = {(f'January {self.current_year - 1}', shared_stage.id): 1}
+        self.check_read_group_results([('project_id', '=', project_2.id)], expected_dict)
+        self.check_read_group_results([('project_id', '=', project_1.id)], {})
+
     def get_expected_dict(self):
         expected_dict = {
             ('January %s' % (self.current_year - 1), self.stage_1.id): 1,

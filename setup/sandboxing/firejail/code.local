@@ -39,6 +39,8 @@ mkdir ${HOME}/.cache/claude
 mkdir ${HOME}/.cache/claude-cli-nodejs
 mkdir ${HOME}/.claude
 mkdir ${HOME}/.local/state/claude
+noblacklist ${HOME}/.claude
+noblacklist ${HOME}/.claude.json
 whitelist ${HOME}/.cache/claude
 whitelist ${HOME}/.cache/claude-cli-nodejs
 whitelist ${HOME}/.claude

@@ -445,7 +445,7 @@ test("scheduleORM", async () => {
 test("syncORM ConnectionLost", async () => {
     // If a ConnectionLost is detected when syncing,
     // we should stop the syncing and don't put the scheduledORM as in error.
-    const setOffline = mockOffline();
+    const setOffline = mockOffline((route) => expect.step(`offline: ${route}`));
     const def = Promise.withResolvers();
 
     onRpc("partner", "create", async () => {
@@ -494,7 +494,10 @@ test("syncORM ConnectionLost", async () => {
 
     // SyncORM !
     // Only the first should be try to be sync, as we go offline in the middle of the first sync
-    await expect.waitForSteps(["partner create was called: returned connection lost"]);
+    await expect.waitForSteps([
+        "partner create was called: returned connection lost",
+        "offline: /web/dataset/call_kw/partner/create",
+    ]);
 
     expect(getService(OfflinePlugin).syncingORM()).toBe(false);
 

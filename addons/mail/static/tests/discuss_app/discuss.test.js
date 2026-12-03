@@ -2114,7 +2114,7 @@ test("failure on loading messages should display error", async () => {
         {
             onRpc() {
                 if (messageFetchShouldFail) {
-                    return Promise.reject();
+                    return Promise.reject("Network down");
                 }
             },
         }
@@ -2128,6 +2128,7 @@ test("failure on loading messages should display error", async () => {
     await waitFor(
         ".o-mail-Thread:has(:text('An error occurred while loading messages.')):count(1)"
     );
+    await waitFor(".o-mail-Thread span:text('RPC_ERROR: Network down'):count(1)");
 });
 
 test("failure on loading messages should prompt retry button", async () => {

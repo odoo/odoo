@@ -6,6 +6,7 @@ import json
 from lxml import html
 
 from odoo.addons.http_routing.tests.common import MockRequest
+from odoo.addons.website.tests.common import set_url_code
 from odoo.addons.website_forum.controllers.website_forum import WebsiteForum
 from odoo.tests import tagged
 
@@ -19,6 +20,7 @@ class TestForumController(TestForumCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        set_url_code(cls.env.ref('base.lang_fr'))
         cls._activate_multi_website()
         cls.minimum_karma_allowing_to_post = KARMA['ask']
         cls.forums = cls.env['forum.forum'].create([{

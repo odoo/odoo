@@ -89,6 +89,17 @@ class _Relational[C](Field[BaseModel, C]):
             raise RegistrySetupError(f"Field {self} with unknown comodel_name {self.comodel_name or '???'!r}")
         if isinstance(self.domain, str):
             setup_warning(self, "string is not accepted as domain, use ui_domain")
+        if self.check_company:
+            comodel_cls = model.pool[self.comodel_name]
+            if (
+                'company_id' not in comodel_cls._fields
+                and comodel_cls._check_company_domain is BaseModel._check_company_domain
+            ):
+                setup_warning(
+                    self,
+                    f"check_company attribute makes no sense: {self.comodel_name} has no company_id field "
+                    "and does not override _check_company_domain"
+                )
 
     def setup_inverses(self, registry: Registry, inverses: Collector[Field, Field]):
         """ Populate ``inverses`` with ``self`` and its inverse fields. """
@@ -274,36 +285,39 @@ class Many2one(_Relational['IdType']):
 
     def _setup(self, model):
         super()._setup(model)
-        if self.related:
-            return
-        # 3 cases:
-        # 1) The ondelete attribute is not defined, we assign it a sensible default
-        # 2) The ondelete attribute is defined and its definition makes sense
-        # 3) The ondelete attribute is explicitly defined as 'set null' for a required m2o,
-        #    this is considered a programming error.
-        if not self.ondelete:
-            comodel = model.env[self.comodel_name]
-            # Safe to update shared fields' attributes
-            # because _check_model_extension guarantees model_cls._transient is not overridable.
-            if model.is_transient() and not comodel.is_transient():
-                # Many2one relations from TransientModel Model are annoying because
-                # they can block deletion due to foreign keys. So unless stated
-                # otherwise, we default them to ondelete='cascade'.
-                self.ondelete = 'cascade' if self.required else 'set null'
-            else:
-                self.ondelete = 'restrict' if self.required else 'set null'
-        if self.ondelete == 'set null' and self.required:
-            raise RegistrySetupError(
-                "The m2o field %s of model %s is required but declares its ondelete policy "
-                "as being 'set null'. Only 'restrict' and 'cascade' make sense."
-                % (self.name, model._name)
-            )
-        if self.ondelete == 'restrict' and self.comodel_name in IR_MODELS:
-            raise RegistrySetupError(
-                f"Field {self.name} of model {model._name} is defined as ondelete='restrict' "
-                f"while having {self.comodel_name} as comodel, the 'restrict' mode is not "
-                f"supported for this type of field as comodel."
-            )
+        if self.store or self.delegate:
+            # 3 cases:
+            # 1) The ondelete attribute is not defined, we assign it a sensible default
+            # 2) The ondelete attribute is defined and its definition makes sense
+            # 3) The ondelete attribute is explicitly defined as 'set null' for a required m2o,
+            #    this is considered a programming error.
+            if not self.ondelete:
+                comodel = model.env[self.comodel_name]
+                # Safe to update shared fields' attributes
+                # because _check_model_extension guarantees model_cls._transient is not overridable.
+                if model.is_transient() and not comodel.is_transient():
+                    # Many2one relations from TransientModel Model are annoying because
+                    # they can block deletion due to foreign keys. So unless stated
+                    # otherwise, we default them to ondelete='cascade'.
+                    self.ondelete = 'cascade' if self.required else 'set null'
+                else:
+                    self.ondelete = 'restrict' if self.required else 'set null'
+            if self.ondelete == 'set null' and self.required:
+                raise RegistrySetupError(
+                    "The m2o field %s of model %s is required but declares its ondelete policy "
+                    "as being 'set null'. Only 'restrict' and 'cascade' make sense."
+                    % (self.name, model._name)
+                )
+            if self.ondelete == 'restrict' and self.comodel_name in IR_MODELS:
+                raise RegistrySetupError(
+                    f"Field {self.name} of model {model._name} is defined as ondelete='restrict' "
+                    f"while having {self.comodel_name} as comodel, the 'restrict' mode is not "
+                    f"supported for this type of field as comodel."
+                )
+        elif self.ondelete:
+            # no foreign key, hence no ondelete; delegate fields must declare
+            # their ondelete, even when not stored
+            setup_warning(self, "unexpected ondelete on non-stored field")
 
     def update_db(self, model, columns):
         comodel = model.env[self.comodel_name]
@@ -1358,6 +1372,10 @@ class Many2many(_RelationalMulti):
         )
 
     def _setup(self, model):
+        if not self.store and 'ondelete' in self.__dict__:
+            setup_warning(self, "unexpected ondelete on non-stored field")
+        if not self.store and (self.relation or self.column1 or self.column2):
+            setup_warning(self, "relation, column1 and column2 are ignored on non-stored field")
         super()._setup(model)
 
         # 2 cases:

@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError, RedirectWarning
 from odoo.tools.sql import column_exists, create_column
 from odoo.tools import SQL
@@ -49,8 +49,9 @@ class ResConfigSettings(models.TransientModel):
         readonly=False
     )
     l10n_in_tan = fields.Char(
-        related='company_id.l10n_in_tan',
-        readonly=False
+        string="TAN",
+        compute='_compute_l10n_in_tan',
+        inverse='_inverse_l10n_in_tan'
     )
 
     # GST settings
@@ -71,31 +72,28 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.l10n_in_composition_tax_rate',
         readonly=False
     )
-    l10n_in_gst_efiling_feature = fields.Boolean(string="GST Reports & E-Filing")
     l10n_in_disable_b2c_hsn_reporting = fields.Boolean(related='company_id.l10n_in_disable_b2c_hsn_reporting', readonly=False)
     l10n_in_fetch_vendor_edi_feature = fields.Boolean(string="Fetch Vendor E-Invoiced Document")
     l10n_in_enet_vendor_batch_payment_feature = fields.Boolean(string="ENet Vendor Batch Payment")
 
-    module_l10n_in_reports = fields.Boolean("GST E-Filing & Matching")
     module_l10n_in_edi = fields.Boolean("Indian Electronic Invoicing")
     module_l10n_in_ewaybill = fields.Boolean("Indian Electronic Waybill")
     module_l10n_in_boe = fields.Boolean("Bill of Entry")
 
+    @api.depends('company_id.partner_id.additional_identifiers')
+    def _compute_l10n_in_tan(self):
+        for settings in self:
+            settings.l10n_in_tan = settings.company_id.partner_id._get_additional_identifier('IN_TAN')
+
+    def _inverse_l10n_in_tan(self):
+        for settings in self:
+            settings.company_id.partner_id._set_additional_identifier('IN_TAN', settings.l10n_in_tan)
+
     def set_values(self):
         super().set_values()
         if self.country_code == 'IN':
-            if (
-                not self.module_l10n_in_reports
-                and (
-                    self.l10n_in_fetch_vendor_edi_feature
-                    or self.l10n_in_gst_efiling_feature
-                    or self.l10n_in_enet_vendor_batch_payment_feature
-                )
-            ):
-                self.module_l10n_in_reports = True
             for l10n_in_feature in (
                 "l10n_in_fetch_vendor_edi_feature",
-                "l10n_in_gst_efiling_feature",
                 "l10n_in_enet_vendor_batch_payment_feature",
             ):
                 if self[l10n_in_feature]:
@@ -122,7 +120,7 @@ class ResConfigSettings(models.TransientModel):
                 self.module_l10n_in_edi
                 or self.module_l10n_in_ewaybill
                 or self.l10n_in_gstin_status_feature
-                or self.l10n_in_gst_efiling_feature
+                or self.l10n_in_gst_registration_type
             )
         ):
             raise ValidationError(_(

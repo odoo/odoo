@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 
@@ -23,7 +23,8 @@ class TestDropshipMargin(TestStockValuationCommon):
 
     def test_dropship_fifo_purchase_price(self):
         """ Check that when the product is dropshipped, the purchase_price used is based on the unit
-        price of the purchase order.
+        price of the purchase order. A second dropship at 40 that is returned is deducted: 1 unit
+        is delivered at 20 and 1 is still to deliver at the standard price of 10.
         """
         dropship_route = self.env.ref('stock_dropshipping.route_drop_shipping')
         self.product_fifo_auto.write({
@@ -53,3 +54,13 @@ class TestDropshipMargin(TestStockValuationCommon):
         so.picking_ids.button_validate()
         self.assertEqual(po.order_line.price_unit, 20)
         self.assertEqual(so.order_line.purchase_price, 20)
+
+        self.product_fifo_auto.seller_ids.price = 40
+        with Form(so) as so_form:
+            with so_form.order_line.edit(0) as line:
+                line.product_uom_qty = 2
+        self.env['purchase.order'].search([('origin', '=', so.name), ('state', '=', 'draft')]).button_confirm()  # noqa: OLS03001
+        dropship_2 = so.picking_ids.filtered(lambda picking: picking.state != 'done')
+        dropship_2.button_validate()
+        self._make_return(dropship_2.move_ids, 1)
+        self.assertRecordValues(so.order_line, [{'qty_delivered': 1, 'purchase_price': 15}])

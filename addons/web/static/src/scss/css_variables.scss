@@ -16,6 +16,9 @@
     --o-avatar-size: #{$o-avatar-size};
     --o-badge-min-width: #{$o-badge-min-width};
     --o-black: #{$o-black};
+    @each $-name in primary, info, success, warning, danger, dark {
+        --o-bg-#{$-name}-light-contrast: #{color-contrast(mix(map-get($theme-colors, $-name), $o-view-background-color))};
+    }
     --o-border-radius-lg: #{$o-border-radius-lg};
     --o-border-radius-xl: #{$o-border-radius-xl};
     --o-brand-lightsecondary: #{$o-brand-lightsecondary};
@@ -135,12 +138,17 @@
     --o-navbar-badge-color: #{$o-navbar-badge-color};
     --o-navbar-badge-padding: #{$o-navbar-badge-padding};
     --o-navbar-badge-size: #{$o-navbar-badge-size};
+    --o-navbar-badge-text-shadow: #{$o-navbar-badge-text-shadow};
     --o-navbar-brand-color: #{$o-navbar-brand-color};
     --o-navbar-brand-font-size: #{$o-navbar-brand-font-size};
     --o-navbar-entry-bg--active: #{$o-navbar-entry-bg--active};
     --o-navbar-entry-bg--hover: #{$o-navbar-entry-bg--hover};
+    --o-navbar-entry-border-radius: #{$o-navbar-entry-border-radius};
     --o-navbar-entry-color: #{$o-navbar-entry-color};
     --o-navbar-entry-color--active: #{$o-navbar-entry-color--active};
+    --o-navbar-entry-color--hover: #{$o-navbar-entry-color--hover};
+    --o-navbar-entry-font-size: #{$o-navbar-entry-font-size};
+    --o-navbar-entry-margin-h: #{$o-navbar-entry-margin-h};
     --o-navbar-entry-padding-h: #{$o-navbar-entry-padding-h};
     --o-navbar-font-size: #{$o-navbar-font-size};
     --o-navbar-height: #{$o-navbar-height};
@@ -193,6 +201,10 @@
     --o-bs-btn-font-size: #{$btn-font-size};
     --o-bs-btn-font-size-lg: #{$btn-font-size-lg};
     --o-bs-btn-font-size-sm: #{$btn-font-size-sm};
+    @if not $enable-gradients {
+        /* Only where buttons have no gradient: elsewhere, readers fall back on the one of their context */
+        --o-bs-btn-gradient-off: none;
+    }
     --o-bs-btn-line-height: #{$btn-line-height};
     --o-bs-btn-link-disabled-color: #{$btn-link-disabled-color};
     --o-bs-btn-link-focus-shadow-rgb: #{$btn-link-focus-shadow-rgb};
@@ -239,6 +251,7 @@
     --o-bs-dropdown-border-radius: #{$dropdown-border-radius};
     --o-bs-dropdown-item-padding-y: #{$dropdown-item-padding-y};
     --o-bs-dropdown-link-color: #{$dropdown-link-color};
+    --o-bs-dropdown-link-disabled-color: #{$dropdown-link-disabled-color};
     --o-bs-dropdown-link-hover-bg: #{$dropdown-link-hover-bg};
     --o-bs-dropdown-link-hover-color: #{$dropdown-link-hover-color};
     --o-bs-dropdown-padding-x: #{$dropdown-padding-x};
@@ -270,6 +283,7 @@
     --o-bs-h3-font-size-fluid: #{rfs-fluid-value($h3-font-size)};
     --o-bs-h4-font-size: #{$h4-font-size};
     --o-bs-h5-font-size: #{$h5-font-size};
+    --o-bs-h5-font-size-fluid: #{rfs-fluid-value($h5-font-size)};
     --o-bs-h6-font-size: #{$h6-font-size};
     --o-bs-headings-font-weight: #{$headings-font-weight};
     --o-bs-headings-line-height: #{$headings-line-height};
@@ -296,6 +310,10 @@
     --o-bs-input-padding-y: #{$input-padding-y};
     --o-bs-input-placeholder-color: #{$input-placeholder-color};
     --o-bs-input-transition: #{$input-transition};
+    /* Only the backend defines it */
+    @if variable-exists(kbd-box-shadow) {
+        --o-bs-kbd-box-shadow: #{$kbd-box-shadow};
+    }
     --o-bs-lead-font-size: #{$lead-font-size};
     --o-bs-lead-font-weight: #{$lead-font-weight};
     --o-bs-line-height-base: #{$line-height-base};
@@ -373,6 +391,8 @@
     --o-bs-tooltip-padding-x: #{$tooltip-padding-x};
     --o-bs-tooltip-padding-y: #{$tooltip-padding-y};
     --o-bs-transition-base: #{$transition-base};
+    --o-bs-transition-base-duration: #{nth($transition-base, 2)};
+    --o-bs-transition-base-timing-function: #{nth($transition-base, 3)};
     --o-bs-transition-collapse: #{$transition-collapse};
     --o-bs-transition-collapse-width: #{$transition-collapse-width};
     --o-bs-transition-fade: #{$transition-fade};

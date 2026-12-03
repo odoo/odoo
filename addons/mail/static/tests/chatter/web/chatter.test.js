@@ -30,10 +30,12 @@ import {
 } from "@mail/../tests/mail_test_helpers_composer";
 import { Message } from "@mail/core/common/message";
 import { HIGHLIGHT_CLASS } from "@mail/core/common/message_search_plugin";
+import { Thread } from "@mail/core/common/thread";
 import { describe, expect, mockUserAgent, rightClick, test } from "@odoo/hoot";
 import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 
 import { range } from "@web/core/utils/numbers";
+import { patch } from "@web/core/utils/patch";
 import {
     clickSave,
     contains,
@@ -1245,7 +1247,20 @@ test("loading more messages excludes the known messages older than the loaded on
 test("fetching new messages after posting in an empty chatter loads them from the oldest", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Frodo" });
-    listenStoreFetch("/mail/thread/messages", { logParams: ["/mail/thread/messages"] });
+    // Holds the fetch after the post until the thread finds the newer end of the list visible.
+    let postFetch;
+    listenStoreFetch("/mail/thread/messages", {
+        logParams: ["/mail/thread/messages"],
+        async onRpc() {
+            await postFetch?.promise;
+        },
+    });
+    patch(Thread.prototype, {
+        get shouldTriggerLoadOnVisible() {
+            postFetch?.resolve();
+            return super.shouldTriggerLoadOnVisible;
+        },
+    });
     await start();
     await openFormView("res.partner", partnerId);
     await waitFor(".o-mail-Thread:has(:text('No messages yet.')):count(1)");
@@ -1253,6 +1268,7 @@ test("fetching new messages after posting in an empty chatter loads them from th
     await waitStoreFetch([
         ["/mail/thread/messages", { ...threadParams, fetch_params: { limit: 30 } }],
     ]);
+    postFetch = Promise.withResolvers();
     // Posted by someone else while the chatter is open: not received from the bus.
     const messageIds = [];
     for (let i = 0; i < 31; i++) {

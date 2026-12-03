@@ -28,6 +28,9 @@ export class EventTrackLocationDisplay extends Interaction {
     }
 
     async refreshContent() {
+        if (!/^\/event\/\d+\/location-display\/\d+\/content$/.test(this.el.dataset.refreshUrl)) {
+            return;
+        }
         try {
             const html = await this.waitFor(rpc(this.el.dataset.refreshUrl, {}, { silent: true }));
             const content = new DOMParser()

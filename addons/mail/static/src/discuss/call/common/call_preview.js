@@ -34,6 +34,8 @@ import { useService } from "@web/core/utils/hooks";
 export class CallPreview extends Component {
     static template = "mail.CallPreview";
     static components = { ActionList, CameraPreview, DeviceSelect };
+    /** id of the latest microphone request, older ones are discarded */
+    micRequestId = 0;
 
     audioRef = signal.ref();
     /**
@@ -231,19 +233,21 @@ export class CallPreview extends Component {
     });
 
     async enableMicrophone() {
+        const micRequestId = ++this.micRequestId;
         if (
             this.rtc.microphonePermission !== "granted" &&
             !(await this.rtc.askForBrowserPermission({ audio: true }))
         ) {
             return;
         }
-        this.state.audioStream = await navigator.mediaDevices.getUserMedia({
+        const audioStream = await navigator.mediaDevices.getUserMedia({
             audio: this.store.settings.audioConstraints,
         });
-        if (this.scope.isDestroyed()) {
-            closeStream(this.state.audioStream);
+        if (this.scope.isDestroyed() || micRequestId !== this.micRequestId) {
+            closeStream(audioStream);
             return;
         }
+        this.state.audioStream = audioStream;
         if (this.audioRef()) {
             this.audioRef().srcObject = this.state.audioStream;
         }
@@ -251,6 +255,7 @@ export class CallPreview extends Component {
     }
 
     disableMicrophone() {
+        this.micRequestId++;
         closeStream(this.state.audioStream);
         this.state.audioStream = null;
         if (this.audioRef()) {

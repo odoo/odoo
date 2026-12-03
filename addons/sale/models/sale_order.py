@@ -363,9 +363,7 @@ class SaleOrder(models.Model):
         aggregator=None,
     )
     amount_to_pay = fields.Monetary(string="Amount to Pay", compute="_compute_amount_to_pay")
-    amount_to_invoice = fields.Monetary(
-        string="Un-invoiced Balance", compute="_compute_amount_to_invoice"
-    )
+    amount_to_invoice = fields.Monetary(string="To Invoice", compute="_compute_amount_to_invoice")
     amount_invoiced = fields.Monetary(string="Already invoiced", compute="_compute_amount_invoiced")
 
     invoice_count = fields.Integer(string="Invoice Count", compute="_get_invoiced")
@@ -1078,7 +1076,7 @@ class SaleOrder(models.Model):
             "state",
         ])
 
-        accessible_orders = self.env['sale.order']._search([])
+        accessible_orders = self.env["sale.order"]._search([])
 
         result = self.env.execute_query(
             SQL(
@@ -1173,6 +1171,7 @@ class SaleOrder(models.Model):
                 record.tax_country_id = record.company_id.account_fiscal_country_id
 
     @api.depends("order_line.amount_to_invoice")
+    @api.depends_context("credit_limit")
     def _compute_amount_to_invoice(self):
         for order in self:
             order.amount_to_invoice = sum(order.order_line.mapped("amount_to_invoice"))
@@ -1776,6 +1775,11 @@ class SaleOrder(models.Model):
         cron = self.env.ref("sale.send_pending_emails_cron", raise_if_not_found=False)
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
+            if self.pending_email_template_id and mail_template == self.env.ref(
+                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+            ):
+                # Only one email can wait, and the waiting one is what the customer expects.
+                return
             # Schedule the email to be sent asynchronously.
             self.pending_email_template_id = mail_template
             cron._trigger()
