@@ -216,6 +216,7 @@ registry.category("web_tour.tours").add("RefundFewQuantities", {
             Dialog.confirm("Open Register"),
             ProductScreen.clickDisplayedProduct("Sugar"),
             inLeftSide([
+                ...ProductScreen.ensureSelectedOrderlineHas("Sugar"),
                 ...["0", "."].map(Numpad.click),
                 ...ProductScreen.selectedOrderlineHasDirect("Sugar", "0", "0.00"),
                 ...["0", "2"].map(Numpad.click),
@@ -323,6 +324,7 @@ registry.category("web_tour.tours").add("refund_multiple_products_amounts_compli
             Dialog.confirm("Open Register"),
             ProductScreen.clickDisplayedProduct("Test Product"),
             inLeftSide([
+                ...ProductScreen.ensureSelectedOrderlineHas("Test Product"),
                 ...["2"].map(Numpad.click),
                 ...ProductScreen.selectedOrderlineHasDirect("Test Product", "2", "20"),
             ]),

@@ -12,7 +12,7 @@ registry.category("web_tour.tours").add("test_combo_price_unchanged_with_lot_tra
             Dialog.confirm("Open Register"),
             ProductScreen.clickDisplayedProduct("Test Combo"),
             inLeftSide([
-                ...ProductScreen.selectedOrderlineHasDirect("Test Combo"),
+                ...ProductScreen.ensureSelectedOrderlineHas("Test Combo"),
                 ...ProductScreen.orderLineHas("Product A", "1.0"),
             ]),
             ProductScreen.totalAmountIs("8.05"),

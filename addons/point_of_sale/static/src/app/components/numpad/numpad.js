@@ -1,6 +1,7 @@
 import { Component, useProps, t, usePlugin } from "@odoo/owl";
 import { PosNumberBufferPlugin } from "@point_of_sale/app/plugins/pos_number_buffer_plugin";
 import { localization } from "@web/core/l10n/localization";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 
 export const buttonsType = t.array(
     t.or([
@@ -70,6 +71,7 @@ export class Numpad extends Component {
         return this.props.buttons || getButtons([DECIMAL, ZERO, BACKSPACE]);
     }
     setup() {
+        this.ui = usePlugin(UIPlugin);
         if (!this.props.onClick) {
             this.numberBuffer = usePlugin(PosNumberBufferPlugin);
             this.onClick = (buttonValue) => this.numberBuffer.sendKey(buttonValue);
