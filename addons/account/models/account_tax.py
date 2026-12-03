@@ -1151,6 +1151,7 @@ class AccountTax(models.Model):
         manual_tax_amounts=None,
         filter_tax_function=None,
         document_tax_mode=None,
+        formula_values=None,
     ):
         """ Compute the tax/base amounts for the current taxes.
 
@@ -1174,6 +1175,7 @@ class AccountTax(models.Model):
                             as input and 'round_globally' computation. Otherwise, it's not guaranteed.
         :param filter_tax_function: Optional function to filter out some taxes from the computation.
         :param document_tax_mode:   The tax mode of the document.
+        :param formula_values:      The values of the line that formula taxes may read.
         :return: A dict containing:
             'evaluation_context':       The evaluation_context parameter.
             'taxes_data':               A list of dictionaries, one per tax containing:
@@ -1241,6 +1243,7 @@ class AccountTax(models.Model):
             'uom': sorted_taxes._eval_taxes_computation_turn_to_product_uom_values(product_uom=product_uom),
             'price_unit': price_unit,
             'quantity': quantity,
+            'formula_values': formula_values or {},
             'raw_base': raw_base,
             'special_mode': special_mode,
             'document_tax_mode': document_tax_mode,
@@ -1419,6 +1422,8 @@ class AccountTax(models.Model):
         if base_line['manual_tax_amounts']:
             results['manual_tax_amounts'] = base_line['manual_tax_amounts']
             store_source_data = True
+        if base_line.get('formula_values'):
+            results['formula_values'] = base_line['formula_values']
 
         if store_source_data:
             results.update({
@@ -1446,6 +1451,8 @@ class AccountTax(models.Model):
         results = {}
         if extra_tax_data and extra_tax_data.get('computation_key'):
             results['computation_key'] = extra_tax_data['computation_key']
+        if extra_tax_data and extra_tax_data.get('formula_values'):
+            results['formula_values'] = extra_tax_data['formula_values']
 
         manual_tax_amounts = extra_tax_data.get('manual_tax_amounts') or {} if extra_tax_data else None
         extra_tax_data_tax_ids = set(manual_tax_amounts or {})
@@ -1687,6 +1694,10 @@ class AccountTax(models.Model):
             'manual_total_excluded_currency': kwargs.get('manual_total_excluded_currency') or extra_tax_data.get('manual_total_excluded_currency'),
             'manual_total_excluded': kwargs.get('manual_total_excluded') or extra_tax_data.get('manual_total_excluded'),
             'manual_tax_amounts': kwargs.get('manual_tax_amounts') or extra_tax_data.get('manual_tax_amounts'),
+
+            'formula_values': (  # the values of the line that formula taxes may read
+                kwargs.get('formula_values') or extra_tax_data.get('formula_values') or {}
+            ),
         })
         if 'price_unit' in extra_tax_data:
             base_line['price_unit'] = extra_tax_data['price_unit']
@@ -1782,6 +1793,7 @@ class AccountTax(models.Model):
             special_mode=base_line['special_mode'],
             filter_tax_function=base_line['filter_tax_function'],
             document_tax_mode=base_line['document_tax_mode'],
+            formula_values=base_line.get('formula_values'),
         )
 
         # Only python side for professional with reverse charge
