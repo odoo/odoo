@@ -44,7 +44,7 @@ Vessel adds beneficial_owner_id, ism_company_id, shipyard_id, delivery_date, bal
 
 ## Planned entities
 
-Contract version/responsibility, estimate/forecast/scenario, package/tally/stowage, port PDA/FDA, laytime period/claim, tank/fuel movement, PMS plan/due occurrence, hull inspection, drydock package, crew certificate/rest, QHSE procedure/incident, emission factor/version, budget source/stage and sync message/digest remain phase-specific planned schemas. A dictionary entry does not create a model/API.
+Estimate/forecast/scenario, package/tally/stowage, port PDA/FDA, laytime period/claim, tank/fuel movement, PMS plan/due occurrence, hull inspection, drydock package, crew certificate/rest, QHSE procedure/incident, emission factor/version, budget source/stage and sync message/digest remain phase-specific planned schemas. A dictionary entry does not create a model/API.
 
 
 The dashboard adds `res.company.mg_certificate_alert_days` as a configurable calendar alert horizon, not a statutory rule. Standard `maintenance.equipment.mg_mms_crane_revision` is a protected shared-row binding revision for incoming crane references and reverse reassignment integrity; it is not a financial or running-hours balance.
@@ -74,3 +74,27 @@ signature or protection from trusted database administrators.
 Policy currency is the company's standard currency. Other document currencies
 use Odoo's submission-date rate; no parallel FX table is stored. The relation
 and constraints in the actual addon source remain authoritative.
+
+## SP03 vessel agreement and responsibility fields
+
+| Model | Important fields | Integrity / meaning |
+|---|---|---|
+| `mg.vessel.agreement` | Stable company/reference, `version_number`, `previous_version_id`, type, covered `vessel_ids`, effective dates, amount/currency/partner, `party_ids`, `responsibility_ids`, amendment reason | Each row is a contract version; unique company/reference/version; source material/children included in SP02 snapshots. No type-derived financial party defaults. |
+| `mg.vessel.agreement` lifecycle | `activated_by_id`, `activated_at`, `superseded_on`, protected series revision and existing authority fields | Independent approval precedes explicit manager activation; terms frozen after approval; a new amendment preserves original dates/snapshot. Native lock/revision guards series races. |
+| `mg.vessel.agreement.party` | Agreement, vessel, role, `partner_id`, company | Vessel must be covered; one role assignment per agreement/vessel/role; ordinary line reparenting is denied. |
+| `mg.vessel.responsibility` | Agreement/vessel/cost category, responsible party, cost bearer, payer, revenue beneficiary, rebill flag/party | Cost category is standard configurable `mg.reference.type` kind `cost`; company checks, explicit rebill validation and scoped uniqueness. Resolver requires one applicable authorized result. |
+| `mg.vessel.agreement.amendment` | Agreement, new effective dates and reason | Transient wizard creates a new draft version, never a silent overwrite of an activated version. |
+| `mg.approval.request` domain bridge | `mg_vessel_agreement_id` | Typed relationship captured by the agreement workflow, allowing multi-vessel rules to constrain shared authority history. |
+| `mg.vessel` SP03 extension | Real model counts and native smart actions | `agreement_ids`, agreement/voyage/cargo/equipment/maintenance/current-crew/store counts, per-register read flags and native actions. Existing IDs retained; destination rights apply, no unrestricted counts or invented financial totals. |
+
+The applicability end is inclusive; a superseding version takes effect from its
+new start, with the predecessor applicable before that cutover. An activation
+approval deadline is not a legal automatic expiry of an activated contract.
+The resolver creates no account move, invoice, payment or parallel balance.
+
+SP03 also extends retained vessel history with beneficial owner, ISM company,
+classification society, registry port and technical condition/reference snapshots.
+`mg.vessel.mmsi` gains a global uniqueness constraint; assess existing duplicated
+identities before upgrade, without silently merging or deleting operational rows.
+Native analytic drilldown uses Odoo19 `account.analytic.line.auto_account_id`,
+covering native plan columns rather than assuming one fixed primary plan.

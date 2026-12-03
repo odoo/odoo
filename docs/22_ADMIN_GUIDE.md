@@ -1,6 +1,6 @@
 # MG-MMS 19 administrator guide
 
-Scope: MG-SP00/SP01 baseline plus MG-SP02 governance and security. Refer to
+Scope: MG-SP00/SP01 baseline, MG-SP02 governance/security and the MG-SP03 vessel-management slice. Refer to
 `26_IMPLEMENTATION_STATUS.md` and the executed test report before treating a
 capability as Verified. Enterprise/Odoo.sh acceptance requires the licensed
 Enterprise target; local Community test results do not establish that outcome.
@@ -178,3 +178,77 @@ phase, so do not collect sensitive approvals or payments through a supposed
 offline interface. Before upgrading, back up database and filestore, preserve
 technical IDs, run migration checks on a restored copy, and retain rollback
 instructions. Production access and release acceptance require separate approval.
+
+## SP03 agreement administration and Vessel 360°
+
+`mg_vessel_management` extends the existing vessel record and provides a
+versioned contractual record in `mg.vessel.agreement`. Each approved/activated
+version retains its own identity and terms under the same company reference.
+The suite adds this capability; it does not replace the vessel, contact,
+approval, inventory or analytic records already in use.
+
+Assign the explicit **Agreement Manager** group only to approved contract
+administrators. It is separate from independent approval authority. An operator
+may prepare and participate in an eligible independent route, but cannot infer
+activation authority from an operations or job-title designation. The manager
+must still have enabled-company and all-covered-vessel access. Configure a
+company/model approval policy for `mg.vessel.agreement` and review conflicts,
+amount/currency and delegation as in SP02. No production policy is seeded.
+
+For shared agreements, a user restricted to assigned vessels must have access to
+all covered vessels. Access to A does not reveal a joint A+B contract, its terms,
+request, decisions or attachments. Children also require source and destination
+vessel access. Verify the actual accumulated role set; a finance or maintenance
+role must not quietly widen maritime contract scope. Do not solve an access
+error by publishing evidence or granting a shared superuser account.
+
+Prepare approved standard Contacts, vessel references and company cost
+categories (`mg.reference.type`, kind `cost`). The contract administrator records
+the agreement type, covered vessels and inclusive validity dates, then explicitly
+records parties and responsibilities. Each covered vessel needs party and cost
+responsibility coverage before activation. The financial dimensions are separate:
+responsible party, cost bearer, payer, revenue beneficiary and, where applicable,
+rebilling recipient. Agreement type supplies no automatic allocation; the
+administrator must enter the actual reviewed terms. These records are not a
+parallel ledger and do not create invoices, payment execution or balances.
+
+Use the native submission/decision workflow first, then the manager activation
+action with current independent approval. Terms are protected after approval and
+activation. Review the recorded activation actor/time and immutable approval
+snapshot. A contract's recorded validity dates govern as-of responsibility after
+activation; later approval-deadline expiry alone does not change those terms.
+The software does not establish that a contract is legally enforceable.
+
+Amend activated terms through the amendment wizard, supplying an effective start,
+optional end and reason. Review the copied draft and change only the new version;
+submit it to independent approval and then activate it explicitly. The new
+version identifies its predecessor, while the older dates, material terms and
+snapshot remain retained. The explicit supersession date defines cutover; dates
+before it retain the older applicable version. Concurrent amendments must not
+create duplicate version numbers or fork the series.
+
+Missing or multiple applicable responsibility rows stop resolution. If several
+agreements may apply, select the reviewed agreement series or correct the terms;
+never add a type-based fallback or choose the first visible record. Private
+candidate checking also stops a hidden match from being silently ignored.
+Investigate the contract, vessel, cost category and requested date with an
+appropriately scoped administrator without exposing other vessels' terms.
+
+Vessel 360° exposes working links only to installed, authorized data: agreements,
+voyages and cargo references, equipment/maintenance, crew, certificates and native
+inventory/analytic records where available. Smart-button access is checked again
+on the server. A native analytic link is not a new vessel P&L, financial-close
+wizard, bunker ledger, full PMS, insurance engine or future commercial module.
+Master owner/manager contacts remain the vessel's recorded profile; an agreement
+version does not silently overwrite that profile or invent historical changes.
+
+For acceptance, use the SP03 UAT cases and actual evidence in document26. Keep
+Enterprise/Odoo.sh staging, legal/financial policy review, later consumer
+integrations and owner sign-off as separate gates.
+
+SP03 approval-policy boundary: configure an explicit `mg.vessel.agreement`
+company/model route with normalized amount and applicable shared effective-date,
+department, risk and budget-reference conditions. A single-vessel `vessel_id`
+policy does not match this multi-vessel source. Do not infer approval authority
+for an A+B agreement from A's route. All-vessel record permissions and contract
+as-of dates remain distinct checks.

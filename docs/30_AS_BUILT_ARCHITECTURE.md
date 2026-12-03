@@ -1,8 +1,8 @@
-# As-Built Architecture — MG-SP00 / MG-SP01 / MG-SP02
+# As-Built Architecture — MG-SP00 through MG-SP03
 
 **Brief:** maritime-only MG-MMS19, 2026-12-02. **Repository:** public fork
 `yalnajjar2/odoo1`. **Current feature branch:**
-`feature/mg-mms19-sp02-governance`, based on the reviewed SP00/SP01 branch.
+`feature/mg-mms19-sp03-vessel-management`, retaining the SP00–SP02 feature history.
 **Vendor source:** actual Community19 at
 `aa255c890a231708f4b16a467edf9a8235b0020a`. Work does not deploy production.
 
@@ -12,7 +12,7 @@ Earlier logistics addons remain on disk and retain their records. `mg.vessel`,
 `mg.voyage`, `mg.shipment`, `mg.location`, shared policy/audit/history and analytic
 links remain the same models/tables/IDs. New maritime wrappers use `_inherit`
 and add necessary specialized models. Legacy land/container/land-dependent
-accounting bundles remain outside the eleven-addon maritime closure.
+accounting bundles remain outside the twelve-addon maritime closure.
 
 | Physical addon | Delivered responsibility |
 |---|---|
@@ -26,6 +26,7 @@ accounting bundles remain outside the eleven-addon maritime closure.
 | `mg_maritime_security` | Static vessel scope, global accumulated-role rules, guarded assignments, private source evidence/native binary checks |
 | `mg_maritime_audit` | Native permission mutation metadata with original actor, IDs and secret omission |
 | `mg_maritime_dashboard` | Native OWL foundation workspace and scoped design tokens, actual authorized counts/drilldowns |
+| `mg_vessel_management` | Contract versions, explicit party/cost responsibility, amendments, multi-vessel authority/evidence bridge and real Vessel360 native navigation |
 | `mg_maritime_suite` | Installation composition of these implemented domains; no placeholder capability modules |
 
 Actual manifests and the installed registry are authoritative. The generated
@@ -65,21 +66,54 @@ Reviewed narrow elevation purposes are enumerated in [SP02 design](sp02_design.m
 Settings administrators, superuser, trusted addon code and database administrators
 remain explicit trust boundaries; this is not externally anchored audit storage.
 
+## SP03 agreement/operational boundary
+
+A `mg.vessel.agreement` row is an immutable approved contract version, with a
+stable company/reference series, predecessor, covered vessels and applicability
+dates. Party and cost responsibility children are explicit standard contacts and
+classifications. The existing approval engine snapshots their material fields;
+only an explicitly authorized manager activates a currently approved version.
+A new amendment creates a new draft and records a cutover without changing the
+old version's dates/snapshot. Series row revisions and uniqueness guard concurrent
+numbering and activation. No type-based cost party rule is inferred.
+
+Resolution receives an authorized company/vessel/category/date scope and optional
+agreement series. It fails on missing, multiple or hidden competing candidates.
+Only fixed-scope metadata is elevated to detect hidden ambiguity, followed by the
+original caller's read authorization. The result consists of source identifiers;
+standard Accounting remains the only ledger. Activation is not payment execution
+or a statutory/legal certification. Approval expiry controls administrative
+activation, not automatic retroactive cancellation of an active contract.
+
+Shared agreements require every covered vessel under global asset/company rules.
+A typed `mg.approval.request.mg_vessel_agreement_id` bridge prevents generic
+single-vessel metadata exposing multi-vessel history. The security layer exposes
+an overridable maritime-model classification hook so this domain can protect its
+own private evidence without shared security depending on the higher module.
+
+The retained vessel record offers actual native model navigation for current
+agreements and existing voyages/cargo, crew/certificates, equipment/maintenance,
+inventory and analytic references. Destination rights apply and missing later
+financial domains are not represented as completed P&L. Existing card contact and
+history fields are preserved; they are not rewritten silently from an agreement.
+See [SP03 design](sp03_design.md) for the domain contract and reviewed boundaries.
+
 ## Validation boundary
 
 Current Odoo TransactionCase/HttpCase tests cover the implemented invariants;
 independent physical-connection scripts test vote and exposure contention;
 SP01-source preservation and native bilingual form smoke are release rehearsals.
-`scripts/sp02_validate.sh` derives the closure, runs actual install/upgrade/tests
-and records a custom-source fingerprint. The evidence package refuses source
-changes after validation. Final executed outcomes are in
+`scripts/sp03_validate.sh` derives the closure, runs actual install/upgrade/tests
+and compares before/after custom-source fingerprints. The evidence package
+requires both clean-install and upgrade evidence and refuses source changes
+after validation. Final executed outcomes are in
 [implementation status](26_IMPLEMENTATION_STATUS.md), never inferred from file
 counts or source declarations.
 
 ## Outside the as-built scope
 
 Licensed Enterprise integrations and Odoo.sh staging remain unavailable in this
-checkout. Full ownership responsibility/chartering/estimation/laytime, cargo
+checkout. Full commercial chartering/estimation/laytime, cargo
 stowage/tally, agency accounts, bunker/PMS/hull/drydock, crew/QHSE/environment/
 insurance, maritime finance/budget/treasury/intercompany, tested encrypted offline
 ship-shore and eight full dashboards remain future requirements. Broader

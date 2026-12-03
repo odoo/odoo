@@ -6,6 +6,8 @@ MG-SP00 verifies the actual checkout, source series, capabilities and environmen
 boundaries. MG-SP01 verifies usable maritime master data and its shared security,
 governance and native user interface. MG-SP02 tests versioned approval, delegated
 authority, assigned-vessel evidence and security-change audit on real models.
+MG-SP03 adds versioned ownership/management agreements, explicit cost roles,
+multi-vessel authority scope, amendments and real Vessel360 drilldowns.
 Later commercial, technical and financial
 requirements remain tracked acceptance tests until their vertical slices exist.
 
@@ -35,32 +37,63 @@ Run from the supplied full checkout after runtime setup, against a **new** owned
 `mg_*test*` database. This is actual Community19 validation, not Enterprise:
 
 ```bash
-MG_DB_NAME=mg_mms_sp02_test MG_TEST_HTTP_PORT=18082 \
-  bash scripts/sp02_validate.sh
+MG_DB_NAME=mg_mms_sp03_test MG_TEST_HTTP_PORT=18082 \
+  bash scripts/sp03_validate.sh
 ```
 
 The script derives the real maritime manifest closure, requires governance,
-security and audit, and rejects land/container/legacy-finance coupling. It runs
+security, audit and vessel management, and rejects land/container/legacy-finance coupling. It runs
 source/PO/traceability checks, clean installation, all selected test-bearing
 modules and full module upgrades. Missing, empty or failing test summaries fail
-the run. A custom-source fingerprint in `.runtime/sp02-validation.json` binds
+the run. A custom-source fingerprint in `.runtime/sp03-validation.json` binds
 results to the addon files. The evidence packager rejects changed addon sources.
 
 The default `all` mode refuses to claim a clean install over an existing
 database. For a separately identified explicit upgrade run use:
 
 ```bash
-MG_DB_NAME=mg_mms_sp02_test SP02_VALIDATION_MODE=upgrade \
-  bash scripts/sp02_validate.sh
+MG_DB_NAME=mg_mms_sp03_test SP03_VALIDATION_MODE=upgrade \
+  bash scripts/sp03_validate.sh
 ```
 
 For the separate legacy-plus-maritime regression, select another new disposable
-database and set `SP02_INCLUDE_LEGACY=1`. This deliberately tests the old suite
+database and set `SP03_INCLUDE_LEGACY=1`. This deliberately tests the old suite
 too; it does not add legacy addons to the new maritime manifest/package closure.
 Use an unoccupied `MG_TEST_HTTP_PORT`: Odoo tests may start HTTP despite
 `--no-http`. Root coordinates shared database/port ownership.
 
-## SP02 critical test coverage
+## SP03 critical test coverage
+
+- Version/company/reference uniqueness; safe create/context defaults; protected
+  workflow, predecessor, activation and cutover fields; no direct-state/import
+  authority injection.
+- Explicit company/model/shared-condition agreement policy; single-vessel-scoped
+  policies must fail closed for a multi-vessel source rather than expanding
+  one vessel's authority implicitly.
+- Independent approval over explicit material vessel/party/responsibility lines;
+  child edits lock and touch the parent revision, and approved/activated terms
+  cannot be overwritten.
+- Explicit manager activation, minimum configured coverage, no type-derived
+  cost/payer/revenue party defaults and no automatic accounting effects.
+- Amendment copies create a new draft with explicit date/reason; series locking,
+  stale-snapshot retry and unique version keys protect concurrency. Preserve
+  original effective dates, snapshots and historical as-of resolution.
+- Missing, ambiguous and hidden competing responsibility candidates fail closed;
+  company/vessel/category scope and original caller rights govern resolution.
+- Multi-vessel agreements and authority history require all covered vessels;
+  accumulated groups, target-parent rebinding, private attachments and native
+  binary/API access must not expose partial shared terms.
+- Vessel360 counts and actions follow source/destination model rights. Native
+  equipment, HR, inventory and analytic records remain their existing identities;
+  no test treats an analytic link as a finished maritime P&L.
+
+The runner records addon fingerprints before and after execution, rejecting a
+source change during the run. A release archive requires both clean install and
+upgrade results; an upgrade-only run is useful for diagnosis but not sufficient
+release evidence. Source syntax checks and this strategy are not executed tests.
+Actual root-coordinated outcomes belong in document26.
+
+## Retained SP02 critical test coverage
 
 - Immutable material/policy snapshots, policy revisions, child write protection,
   live scope/expiry and source-access revalidation; old authority is never
@@ -111,7 +144,9 @@ policy, request, delegation and voyage forms in Arabic/English and desktop/mobil
 plus an independent approval action. Fixture accounts live only in ignored
 private `.runtime` files and must be archived/removed after the browser run.
 
-Public CI `.github/workflows/mg-mms-sp02.yml` runs the Community common-code job.
+Public CI `.github/workflows/mg-mms-sp03.yml` runs the current Community vessel
+management/common-code job with legacy regression. The SP02 workflow remains
+independent historical reproduction.
 Remote verification requires its real successful run URL/artifact; configuration
 alone does not establish that outcome. Enterprise/Odoo.sh remains a separate
 licensed installation, upgrade and owner-UAT gate.
@@ -141,7 +176,8 @@ integration need their own repeatable measurements and acceptance environment.
 
 ## Evidence retention
 
-Final local evidence is kept under `.runtime/sp02-*` (retained foundation: `.runtime/mms-*`) and selected safe reports may
+Final local SP03 evidence is kept under `.runtime/sp03-*` (retained SP02 and
+foundation evidence: `.runtime/sp02-*` and `.runtime/mms-*`) and selected safe reports may
 be bundled under `verification/`. Keep historical failed runs for diagnosis;
 publish only clearly named final results. Never archive production database rows,
 filestore, credential material or private employee/client details in GitHub CI

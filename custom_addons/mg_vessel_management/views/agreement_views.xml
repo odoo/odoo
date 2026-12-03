@@ -1,0 +1,130 @@
+<odoo>
+    <record id="agreement_list" model="ir.ui.view">
+        <field name="name">mg.vessel.agreement.list</field>
+        <field name="model">mg.vessel.agreement</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ['cancelled', 'superseded']" decoration-info="state == 'pending'" decoration-success="state == 'active'">
+                <field name="reference"/>
+                <field name="version_number"/>
+                <field name="agreement_type"/>
+                <field name="vessel_ids" widget="many2many_tags"/>
+                <field name="partner_id"/>
+                <field name="effective_from"/>
+                <field name="effective_until"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="agreement_search" model="ir.ui.view">
+        <field name="name">mg.vessel.agreement.search</field>
+        <field name="model">mg.vessel.agreement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/>
+                <field name="vessel_ids"/>
+                <field name="partner_id"/>
+                <field name="agreement_type"/>
+                <filter name="pending" string="Awaiting Approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="active" string="Activated Versions" domain="[('state', '=', 'active')]"/>
+                <filter name="superseded" string="Superseded Versions" domain="[('state', '=', 'superseded')]"/>
+                <group>
+                    <filter name="by_reference" string="Contract" context="{'group_by': 'reference'}"/>
+                    <filter name="by_type" string="Agreement Type" context="{'group_by': 'agreement_type'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="agreement_form" model="ir.ui.view">
+        <field name="name">mg.vessel.agreement.form</field>
+        <field name="model">mg.vessel.agreement</field>
+        <field name="arch" type="xml">
+            <form class="o_mg_vessel_agreement">
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval" class="oe_highlight" invisible="state not in ['draft', 'rejected']"/>
+                    <button name="action_approve" type="object" string="Approve" invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'"/>
+                    <button name="action_activate" type="object" string="Activate Version" class="oe_highlight" groups="mg_vessel_management.group_agreement_manager" invisible="state != 'approved'"/>
+                    <button name="action_revise_draft" type="object" string="Return to Draft" invisible="state not in ['pending', 'approved', 'rejected']"/>
+                    <button name="action_new_version" type="object" string="Prepare Amendment" invisible="state != 'active'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ['draft', 'pending', 'approved', 'rejected']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,active,superseded"/>
+                </header>
+                <sheet>
+                    <div class="o_mg_agreement_heading">
+                        <span class="o_mg_maritime_eyebrow">MAJESTIC GLOBAL · VESSEL MANAGEMENT</span>
+                        <div class="oe_title">
+                            <h1><field name="reference" placeholder="Contract reference" readonly="id"/></h1>
+                        </div>
+                        <div class="o_mg_agreement_revision"><span>Version</span><field name="version_number" readonly="1" class="oe_inline"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="agreement_type" readonly="state not in ['draft', 'rejected']"/>
+                            <field name="partner_id" readonly="state not in ['draft', 'rejected']"/>
+                            <field name="company_id" readonly="id"/>
+                            <field name="vessel_ids" widget="many2many_tags" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="effective_from" readonly="state not in ['draft', 'rejected']"/>
+                            <field name="effective_until" readonly="state not in ['draft', 'rejected']"/>
+                            <field name="previous_version_id" readonly="1"/>
+                            <field name="superseded_on" readonly="1"/>
+                            <field name="amendment_reason" readonly="state not in ['draft', 'rejected']"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Contract Parties" name="parties">
+                            <field name="party_ids" readonly="state not in ['draft', 'rejected']" context="{'default_company_id': company_id}">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="vessel_id" domain="[('id', 'in', parent.vessel_ids)]" options="{'no_create': True}"/>
+                                    <field name="role"/>
+                                    <field name="partner_id" options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Responsibility Matrix" name="responsibilities">
+                            <div class="o_mg_agreement_note">Record the responsible party, cost bearer, payer and revenue beneficiary explicitly for each vessel and cost category.</div>
+                            <field name="responsibility_ids" readonly="state not in ['draft', 'rejected']" context="{'default_company_id': company_id}">
+                                <list editable="bottom">
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="vessel_id" domain="[('id', 'in', parent.vessel_ids)]" options="{'no_create': True}"/>
+                                    <field name="cost_category_id" domain="[('kind', '=', 'cost')]" options="{'no_create': True}"/>
+                                    <field name="responsible_partner_id" options="{'no_create': True}"/>
+                                    <field name="cost_bearer_id" options="{'no_create': True}"/>
+                                    <field name="payer_id" options="{'no_create': True}"/>
+                                    <field name="revenue_beneficiary_id" options="{'no_create': True}" optional="show"/>
+                                    <field name="rebillable"/>
+                                    <field name="rebill_to_id" required="rebillable" options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Approval Evidence" name="approval_evidence">
+                            <group>
+                                <group><field name="amount" readonly="state not in ['draft', 'rejected']"/><field name="currency_id" readonly="state not in ['draft', 'rejected']"/><field name="approval_department_id" readonly="state not in ['draft', 'rejected']"/><field name="approval_risk_level" readonly="state not in ['draft', 'rejected']"/><field name="approval_budget_reference" readonly="state not in ['draft', 'rejected']"/></group>
+                                <group><field name="approval_request_id" readonly="1"/><field name="approval_valid" readonly="1"/><field name="approval_deadline" readonly="1"/><field name="approval_snapshot_hash" readonly="1"/><field name="activated_by_id" readonly="1"/><field name="activated_at" readonly="1"/></group>
+                            </group>
+                            <field name="approval_snapshot" widget="json" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_agreements" model="ir.actions.act_window">
+        <field name="name">Vessel Agreements</field>
+        <field name="res_model">mg.vessel.agreement</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="agreement_search"/>
+    </record>
+
+    <menuitem id="menu_agreements" name="Ownership and Management" parent="mg_maritime_core.menu_maritime_root" action="action_agreements" sequence="25" groups="mg_logistics_core.group_logistics_user"/>
+</odoo>

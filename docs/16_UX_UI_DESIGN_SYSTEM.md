@@ -118,3 +118,12 @@ teal used for large metrics/focus meets3:1. This is not a complete WCAG or assis
 technology certification. No external font was required. LocalArabicCSS compilation
 used user-installed `rtlcss` because that binary was initially absent; verify it
 when configuring a non-Odoo.sh development server.
+
+## MG-SP03 native Vessel360 surface
+
+The inherited vessel form uses scoped maritime SCSS, a navy/teal heading and
+Odoo native smart buttons, tabs, lists and dialogs. Native More navigation keeps
+large button sets usable on smaller widths. Eight actual form renders cover
+EN/AR desktop/mobile with no horizontal overflow or JavaScript errors. The
+contract workflow uses real independent approval, manager activation and a
+controlled amendment dialog; future-domain placeholders are not displayed.

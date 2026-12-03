@@ -23,7 +23,7 @@ Important retained keys are mg.vessel.id, mg.voyage.id, mg.shipment.id and mg.lo
 
 ## Planned commercial topology
 
-Contract→version→responsibility lines; contract version→vessel allocations→vessels; contract version→voyage allocations→voyages; contract version→cargo allocations→shipments. These intermediaries permit many vessels/cargoes/voyages per contract without copying source identity. An estimate has immutable/revised versions. Voyage→port calls→agency account versions distinguishes port operations from itinerary. Contract version→laytime calculation→explained counting periods→commercial claim preserves reviewable contractual logic.
+The implemented agreement-version/party/cost topology is described below. Future contract version→voyage allocations→voyages; contract version→cargo allocations→shipments. These intermediaries permit many vessels/cargoes/voyages per contract without copying source identity. An estimate has immutable/revised versions. Voyage→port calls→agency account versions distinguishes port operations from itinerary. Contract version→laytime calculation→explained counting periods→commercial claim preserves reviewable contractual logic.
 
 This second topology is planned, not an assertion that those tables exist. Recognition connects operational source to standard account move lines through a later bridge. Budget source keys track alternative stages, not a second general ledger.
 
@@ -95,3 +95,30 @@ record. Each decision retains the grant reference and dated identity snapshot;
 revoking a grant does not rewrite an already recorded decision. Static vessel
 assignments govern access separately from operational crew or voyage assignments.
 No financial balance or general-ledger relation is replaced by these models.
+
+## SP03 contract versions and vessel scope
+
+```mermaid
+erDiagram
+    RES_COMPANY ||--o{ MG_VESSEL_AGREEMENT : isolates
+    MG_VESSEL_AGREEMENT |o--o{ MG_VESSEL_AGREEMENT : predecessor
+    MG_VESSEL_AGREEMENT }o--o{ MG_VESSEL : covers
+    MG_VESSEL_AGREEMENT ||--o{ MG_VESSEL_AGREEMENT_PARTY : assigns_roles
+    MG_VESSEL ||--o{ MG_VESSEL_AGREEMENT_PARTY : scopes
+    RES_PARTNER ||--o{ MG_VESSEL_AGREEMENT_PARTY : identifies_party
+    MG_VESSEL_AGREEMENT ||--o{ MG_VESSEL_RESPONSIBILITY : defines_cost_roles
+    MG_VESSEL ||--o{ MG_VESSEL_RESPONSIBILITY : scopes
+    MG_REFERENCE_TYPE ||--o{ MG_VESSEL_RESPONSIBILITY : cost_category
+    RES_PARTNER ||--o{ MG_VESSEL_RESPONSIBILITY : explicit_financial_roles
+    MG_VESSEL_AGREEMENT |o--o{ MG_APPROVAL_REQUEST : typed_authority_source
+```
+
+Company/reference/version is the agreement-series key; each approved version
+keeps its own terms and predecessor. The amendment wizard is transient and does
+not become a second legal-contract identity. Each responsibility line belongs
+to a covered vessel and one configured cost category; payer, cost bearer and
+revenue beneficiary may be different standard contacts. The generic approval
+request bridge constrains history by every covered vessel, not one arbitrary
+representative vessel. No voyage/cargo one-to-one relationship is imposed.
+Future commercial allocations can link these retained version IDs without
+copying ships or replacing standard accounting sources.

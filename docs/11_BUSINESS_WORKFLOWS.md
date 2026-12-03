@@ -86,3 +86,43 @@ Incident/near-miss reporting is immediate and never conditional on financial app
 ## Future ship/shore
 
 Encrypted local operational draft with UUID/event time→queue→authenticated sync→assignment/company/schema check→digest/idempotency→version-conflict review→atomic effect/outbox→acknowledgement. Same payload retry has one effect; key reuse with changed payload fails. No offline approval/posting/payment commands.
+
+## SP03 contractual responsibility and amendments
+
+Authorized preparer creates a draft agreement version → chooses company, type,
+covered vessels and effective dates → records explicit vessel parties and
+cost/payer/revenue/rebill responsibilities → submits under an explicit SP02
+policy → independent route approves → separately authorized Agreement Manager
+activates while approval is current. Missing explicit coverage, cross-company
+links, unauthorized target vessels or forged state/version fields block the
+operation. Type alone never selects a party or cost allocation.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Pending: submit immutable material payload
+    Pending --> Approved: independent route completes
+    Pending --> Rejected: eligible rejection
+    Approved --> Active: explicit manager activation
+    Active --> Superseded: approved amendment cutover
+    Active --> DraftAmendment: wizard creates separate version
+    DraftAmendment --> Pending: review new terms and submit
+```
+
+The amendment wizard requires dates and a reason; it copies explicit terms to a
+new draft, then follows the same approval/activation path. It does not turn the
+old contract row back into draft. Series locking/revision and a unique version
+key prevent concurrent conflicting numbering. Old dates and snapshots remain;
+applicability switches at the recorded cutover, with inclusive configured ends.
+
+An authorized caller resolves a vessel/cost category/date, optionally within one
+agreement series. Exactly one applicable result is required. Missing or multiple
+matches fail closed, including hidden competing contracts; a visible candidate
+is not assumed to be authoritative because another record is outside scope.
+Resolution returns source identifiers only and never posts or pays automatically.
+Later administrative policy expiry does not silently invalidate already activated
+contract terms; payment/posting consumers still require their own approvals.
+
+Vessel360 opens real native registers under current source/destination rights.
+The card's operational contacts/history remain independent preserved records;
+activation does not silently rewrite prior ownership/operator history.
