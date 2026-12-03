@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Keep in sync with the "survey.survey_qanda_question_card" QWeb template -->
+    <t t-name="survey.QandaQuestionCard">
+        <div t-attf-class="o_survey_qanda_card card bg-body p-3 {{question.state === 'answered' ? 'border-success' : ''}}"
+             t-att-data-question-id="question.id"
+             t-att-data-vote-count="question.vote_count">
+            <div class="d-flex gap-3">
+                <button type="button"
+                        class="o_survey_qanda_vote btn btn-sm btn-outline-primary d-flex flex-column align-items-center align-self-start"
+                        aria-pressed="false" aria-label="Upvote">
+                    <i class="oi" data-icon="keyboard_arrow_up" role="img" aria-hidden="true"/>
+                    <span class="o_survey_qanda_vote_count" t-out="question.vote_count"/>
+                </button>
+                <div class="flex-grow-1">
+                    <div class="o_survey_qanda_body text-break" t-out="question.body"/>
+                    <div class="d-flex gap-2 small text-muted">
+                        <span t-if="question.author_name" t-out="question.author_name"/>
+                    </div>
+                    <div t-if="question.answer" class="o_survey_qanda_answer alert alert-success text-break mt-2 mb-0" t-out="question.answer"/>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="survey.QandaPresentBoard">
+        <div class="d-flex flex-column gap-3">
+            <div t-if="spotlight" class="o_survey_qanda_present_spotlight p-4 p-md-5 rounded-3 bg-black-50 border border-2 border-white">
+                <p class="display-6 text-break mb-2" t-out="spotlight.body"/>
+                <p t-if="spotlight.author_name" class="fs-4 fst-italic opacity-75 mb-2" t-out="spotlight.author_name"/>
+                <p t-if="spotlight.answer" class="fs-3 text-break mb-0" t-out="spotlight.answer"/>
+            </div>
+            <p t-if="!spotlight and !questions.length" class="fs-3 text-center p-5 rounded-3 bg-black-50 mb-0">
+                No questions yet: scan the code and ask yours!
+            </p>
+            <div t-foreach="questions" t-as="question" t-key="question.id"
+                 class="o_survey_qanda_present_item d-flex gap-3 align-items-start p-3 rounded-3 bg-black-50">
+                <span class="badge rounded-pill text-bg-light fs-5" title="Votes">
+                    <i class="oi" data-icon="keyboard_arrow_up" role="img" aria-hidden="true"/>
+                    <t t-out="question.vote_count"/>
+                </span>
+                <div class="flex-grow-1">
+                    <div class="fs-4 text-break" t-out="question.body"/>
+                    <div t-if="question.author_name" class="fst-italic opacity-75" t-out="question.author_name"/>
+                    <div t-if="question.answer" class="fs-5 text-break mt-1">
+                        <i class="oi me-1" data-icon="check" role="img" aria-hidden="true"/>
+                        <t t-out="question.answer"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

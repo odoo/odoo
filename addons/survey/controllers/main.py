@@ -19,6 +19,10 @@ from odoo.addons.base.models.ir_qweb import keep_query
 
 _logger = logging.getLogger(__name__)
 
+QANDA_BODY_MAX_LENGTH = 1000
+QANDA_AUTHOR_MAX_LENGTH = 64
+QANDA_MAX_QUESTIONS_PER_SUBMIT = 10
+
 
 class Survey(http.Controller):
 
@@ -81,7 +85,10 @@ class Survey(http.Controller):
         if not survey_sudo.active and (not answer_sudo or not answer_sudo.test_entry):
             return 'survey_closed'
 
-        if (not survey_sudo.page_ids and survey_sudo.questions_layout == 'page_per_section') or not survey_sudo.question_ids:
+        # a Live Q&A only holds questions from the audience (survey.audience.question)
+        if survey_sudo.survey_type != 'qanda' and (
+            (not survey_sudo.page_ids and survey_sudo.questions_layout == 'page_per_section') or not survey_sudo.question_ids
+        ):
             return 'survey_void'
 
         if answer_sudo and answer_sudo.deadline and answer_sudo.deadline < datetime.now():
@@ -442,12 +449,71 @@ class Survey(http.Controller):
         if access_data['validity_code'] is not True:
             return self._redirect_with_error(access_data, access_data['validity_code'])
 
-        answer_sudo = access_data['answer_sudo']
+        survey_sudo, answer_sudo = access_data['survey_sudo'], access_data['answer_sudo']
+        if survey_sudo.survey_type == 'qanda':
+            return request.render('survey.survey_qanda_page', self._prepare_qanda_data(survey_sudo, answer_sudo))
+
         if answer_sudo.state != 'done' and answer_sudo.survey_time_limit_reached:
             answer_sudo._mark_done()
 
         return request.render('survey.survey_page_fill',
             self._prepare_survey_data(access_data['survey_sudo'], answer_sudo, **post))
+
+    # ------------------------------------------------------------
+    # LIVE Q&A
+    # ------------------------------------------------------------
+
+    def _prepare_qanda_data(self, survey_sudo, answer_sudo):
+        questions_sudo = survey_sudo.audience_question_ids
+        return {
+            'survey': survey_sudo,
+            'answer': answer_sudo,
+            'questions': questions_sudo,
+            'voted_question_ids': questions_sudo.filtered(lambda q: answer_sudo in q.voter_ids).ids,
+            'is_html_empty': is_html_empty,
+        }
+
+    def _get_qanda_access_data(self, survey_token, answer_token):
+        """ Return (survey_sudo, answer_sudo, error) for the participant routes of an open Live Q&A. """
+        access_data = self._get_access_data(survey_token, answer_token, ensure_token=True)
+        survey_sudo, answer_sudo = access_data['survey_sudo'], access_data['answer_sudo']
+        if access_data['validity_code'] is not True:
+            return survey_sudo, answer_sudo, access_data['validity_code']
+        if survey_sudo.survey_type != 'qanda' or survey_sudo.session_state != 'in_progress':
+            return survey_sudo, answer_sudo, 'session_closed'
+        return survey_sudo, answer_sudo, None
+
+    @http.route('/survey/qanda/submit/<string:survey_token>/<string:answer_token>', type='jsonrpc', auth='public', website=True)
+    def survey_qanda_submit(self, survey_token, answer_token, bodies=None, author_name=None):
+        survey_sudo, answer_sudo, error = self._get_qanda_access_data(survey_token, answer_token)
+        if error:
+            return {'error': error}
+
+        bodies = [
+            body.strip()[:QANDA_BODY_MAX_LENGTH]
+            for body in (bodies if isinstance(bodies, list) else [])[:QANDA_MAX_QUESTIONS_PER_SUBMIT]
+            if isinstance(body, str) and body.strip()
+        ]
+        if not bodies:
+            return {'error': 'question_empty'}
+        author_name = author_name.strip()[:QANDA_AUTHOR_MAX_LENGTH] if isinstance(author_name, str) else ''
+
+        questions_sudo = survey_sudo._qanda_submit(answer_sudo, bodies, author_name=author_name or False)
+        return {'questions': [question._qanda_public_values() for question in questions_sudo]}
+
+    @http.route('/survey/qanda/vote/<string:survey_token>/<string:answer_token>', type='jsonrpc', auth='public', website=True)
+    def survey_qanda_vote(self, survey_token, answer_token, question_id, vote=True):
+        survey_sudo, answer_sudo, error = self._get_qanda_access_data(survey_token, answer_token)
+        if error:
+            return {'error': error}
+
+        question_sudo = request.env['survey.audience.question'].sudo().search([
+            ('id', '=', int(question_id)),
+            ('survey_id', '=', survey_sudo.id),
+        ], limit=1)
+        if not question_sudo:
+            return {'error': 'question_wrong'}
+        return {'voted': question_sudo._qanda_vote(answer_sudo, bool(vote)), 'vote_count': question_sudo.vote_count}
 
     # --------------------------------------------------------------------------
     # ROUTES to handle question images + survey background transitions + Tool

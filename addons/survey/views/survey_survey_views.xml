@@ -17,9 +17,17 @@
                     <button name="action_start_session" string="Create Live Session" type="object" class="d-none d-sm-block"
                         invisible="session_state or not active or not session_available"/>
                     <button name="action_open_session_manager" string="Open Session Manager" type="object" class="d-none d-sm-block"
-                        invisible="not session_state" />
+                        invisible="not session_state or survey_type == 'qanda'" />
                     <button name="action_end_session" string="Close Live Session" type="object" class="d-none d-sm-block"
-                        invisible="session_state not in ['ready', 'in_progress']" />
+                        invisible="session_state not in ['ready', 'in_progress'] or survey_type == 'qanda'" />
+                    <button name="action_qanda_open" string="Open Q&amp;A" type="object" class="btn-primary d-none d-sm-block"
+                        invisible="survey_type != 'qanda' or session_state or not active"/>
+                    <button name="action_open_qanda_board" string="Q&amp;A Board" type="object" class="btn-primary d-none d-sm-block"
+                        invisible="survey_type != 'qanda'"/>
+                    <button name="action_open_qanda_presenter" string="Presenter Screen" type="object" class="d-none d-sm-block"
+                        invisible="survey_type != 'qanda'"/>
+                    <button name="action_qanda_close" string="Close Q&amp;A" type="object" class="d-none d-sm-block"
+                        invisible="survey_type != 'qanda' or not session_state"/>
                     <button name="action_test_survey" string="Test" type="object" invisible="not active or not question_ids"/>
                     <button name="action_unarchive" string="Reopen" class="btn-primary" type="object" invisible="active"/>
                     <button name="action_archive" string="Close" type="object" invisible="not active"/>
@@ -57,6 +65,7 @@
                                 'live_session': 'bar_chart',
                                 'assessment': 'school',
                                 'custom': 'design_services',
+                                'qanda': 'forum',
                                 'recruitment': 'work',
                                 'appraisal': 'star_half'
                             },
@@ -81,7 +90,20 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Questions" name="questions">
+                        <page string="Audience Questions" name="audience_questions" invisible="survey_type != 'qanda'">
+                            <field name="audience_question_ids" nolabel="1" context="{'default_survey_id': id}">
+                                <list editable="bottom" default_order="state desc, vote_count desc, id"
+                                      decoration-success="state == 'answered'">
+                                    <field name="body"/>
+                                    <field name="author_name" optional="show"/>
+                                    <field name="answer" readonly="1"/>
+                                    <field name="vote_count" optional="show"/>
+                                    <field name="state" widget="badge" readonly="1"
+                                           decoration-warning="state == 'pending'" decoration-success="state == 'answered'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Questions" name="questions" invisible="survey_type == 'qanda'">
                             <field name="question_and_page_ids" nolabel="1" widget="question_page_one2many" mode="list,kanban" context="{'default_survey_id': id}">
                                 <list decoration-bf="is_page">
                                     <field name="sequence" widget="handle"/>
@@ -190,7 +212,7 @@
                                         </div>
                                     </div>
                                 </group>
-                                <group string="Live Session" name="live_session" invisible="not session_available">
+                                <group string="Live Session" name="live_session" invisible="not session_available and survey_type != 'qanda'">
                                     <field name="access_token" invisible="1"/>  <!-- dependency of 'session_code' -->
                                     <field name="session_code" />
                                     <field name="session_link" widget="CopyClipboardChar" />
@@ -308,6 +330,8 @@
                 <field name="scoring_type"/>
                 <field name="session_state"/>
                 <field name="session_available"/>
+                <field name="survey_type"/>
+                <field name="audience_question_pending_count"/>
                 <templates>
                     <div t-name="menu" t-if="widget.editable">
                         <a role="menuitem" type="open" class="dropdown-item">Edit Survey</a>
@@ -373,13 +397,13 @@
                                 <button name="action_test_survey"
                                         string="Test" type="object"
                                         class="btn btn-secondary text-nowrap"
-                                        invisible="not active">
+                                        invisible="not active or survey_type == 'qanda'">
                                     Test
                                 </button>
                                 <button name="action_result_survey"
                                         string="See results" type="object"
                                         class="btn btn-secondary text-nowrap"
-                                        invisible="not active">
+                                        invisible="not active or survey_type == 'qanda'">
                                         Results
                                 </button>
                                 <button name="action_start_session"
@@ -391,8 +415,29 @@
                                 <button name="action_end_session"
                                         string="End Live Session" type="object"
                                         class="btn btn-secondary text-nowrap"
-                                        invisible="session_state not in ['ready', 'in_progress'] or not active">
+                                        invisible="session_state not in ['ready', 'in_progress'] or not active or survey_type == 'qanda'">
                                     End Live Session
+                                </button>
+                                <button name="action_qanda_open"
+                                        string="Open Q&amp;A" type="object"
+                                        class="btn btn-secondary text-nowrap"
+                                        invisible="survey_type != 'qanda' or session_state or not active">
+                                    Open Q&amp;A
+                                </button>
+                                <button name="action_open_qanda_board"
+                                        string="Q&amp;A Board" type="object"
+                                        class="btn btn-secondary text-nowrap"
+                                        invisible="survey_type != 'qanda'">
+                                    Q&amp;A Board
+                                    <span t-if="record.audience_question_pending_count.raw_value" class="badge text-bg-warning ms-1">
+                                        <field name="audience_question_pending_count"/>
+                                    </span>
+                                </button>
+                                <button name="action_qanda_close"
+                                        string="Close Q&amp;A" type="object"
+                                        class="btn btn-secondary text-nowrap"
+                                        invisible="survey_type != 'qanda' or not session_state">
+                                    Close Q&amp;A
                                 </button>
                             </div>
                             <field t-if="!selection_mode" name="activity_ids" widget="kanban_activity"/>

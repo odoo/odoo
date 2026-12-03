@@ -44,6 +44,7 @@ class SurveySurvey(models.Model):
         ('live_session', 'Live session'),
         ('assessment', 'Assessment'),
         ('custom', 'Custom'),
+        ('qanda', 'Live Q&A'),
     ],
         string='Survey Type', required=True, default='custom')
     lang_ids = fields.Many2many(
@@ -174,6 +175,14 @@ class SurveySurvey(models.Model):
     session_speed_rating = fields.Boolean("Reward quick answers", help="Attendees get more points if they answer quickly")
     session_speed_rating_time_limit = fields.Integer(
         "Time limit (seconds)", help="Default time given to receive additional points for right answers")
+    # live Q&A
+    audience_question_ids = fields.One2many('survey.audience.question', 'survey_id', string='Audience Questions')
+    audience_question_count = fields.Integer('Audience Questions Count', compute='_compute_audience_question_count')
+    audience_question_pending_count = fields.Integer(
+        'Audience Questions To Answer Count', compute='_compute_audience_question_count')
+    qanda_displayed_question_id = fields.Many2one(
+        'survey.audience.question', string='Displayed Question', copy=False, index='btree_not_null',
+        help="The audience question currently shown on the Q&A presenter screen.")
     # conditional questions management
     has_conditional_questions = fields.Boolean("Contains conditional questions", compute="_compute_has_conditional_questions")
 
@@ -355,6 +364,18 @@ class SurveySurvey(models.Model):
             survey.session_show_leaderboard = survey.scoring_type != 'no_scoring' and \
                 any(question.save_as_nickname for question in survey.question_and_page_ids)
 
+    @api.depends('audience_question_ids.state')
+    def _compute_audience_question_count(self):
+        counts = defaultdict(lambda: [0, 0])
+        for survey, state, count in self.env['survey.audience.question']._read_group(
+            [('survey_id', 'in', self.ids)], ['survey_id', 'state'], ['__count'],
+        ):
+            counts[survey.id][0] += count
+            if state == 'pending':
+                counts[survey.id][1] += count
+        for survey in self:
+            survey.audience_question_count, survey.audience_question_pending_count = counts[survey.id]
+
     @api.depends('question_and_page_ids.triggering_answer_ids')
     def _compute_has_conditional_questions(self):
         for survey in self:
@@ -398,6 +419,7 @@ class SurveySurvey(models.Model):
             'live_session',
             'assessment',
             'custom',
+            'qanda',
         ] if self.env.user.has_group('survey.group_survey_user') else []
 
     @api.onchange('survey_type')
@@ -423,6 +445,14 @@ class SurveySurvey(models.Model):
             self.update({
                 'access_mode': 'token',
                 'scoring_type': 'scoring_with_answers',
+            })
+        elif self.survey_type == 'qanda':
+            self.update({
+                'access_mode': 'public',
+                'certification': False,
+                'is_attempts_limited': False,
+                'is_time_limited': False,
+                'scoring_type': 'no_scoring',
             })
 
     @api.onchange('session_speed_rating', 'session_speed_rating_time_limit')
@@ -1158,6 +1188,9 @@ class SurveySurvey(models.Model):
             raise AccessError(_('Only survey users can manage sessions.'))
 
         self.ensure_one()
+        if self.survey_type == 'qanda':
+            self.action_qanda_open()
+            return self.action_open_qanda_presenter()
         self.sudo().write({
             'questions_layout': 'page_per_question',
             'session_start_time': fields.Datetime.now(),
@@ -1189,6 +1222,69 @@ class SurveySurvey(models.Model):
 
     def get_start_url(self):
         return '/survey/start/%s' % self.access_token
+
+    # ------------------------------------------------------------
+    # LIVE Q&A
+    # ------------------------------------------------------------
+
+    def action_qanda_open(self):
+        """ Sudo'ed like 'action_start_session': a survey user can run the Q&A of a
+        survey they do not own. """
+        if not self.env.user.has_group('survey.group_survey_user'):
+            raise AccessError(_('Only survey users can manage sessions.'))
+
+        self.sudo().write(self._prepare_qanda_open_values())
+        self.sudo().flush_recordset(['session_state'])
+
+    def _prepare_qanda_open_values(self):
+        return {
+            'session_start_time': fields.Datetime.now(),
+            'session_state': 'in_progress',
+            'qanda_displayed_question_id': False,
+        }
+
+    def action_qanda_close(self):
+        self.action_end_session()
+        self.sudo().action_qanda_hide_question()
+
+    def action_open_qanda_board(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'survey_qanda_board',
+            'name': self.title,
+            'context': {'active_id': self.id},
+            'params': {'survey_id': self.id},
+        }
+
+    def action_open_qanda_presenter(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_url',
+            'name': 'Open Q&A Presenter',
+            'target': 'new',
+            'url': '/survey/qanda/present/%s' % self.access_token,
+        }
+
+    def action_qanda_hide_question(self):
+        self.qanda_displayed_question_id = False
+        for survey in self:
+            survey._qanda_notify('survey_qanda_display', {})
+
+    def _qanda_submit(self, user_input, bodies, author_name=False):
+        self.ensure_one()
+        return self.env['survey.audience.question'].sudo().create([{
+            'survey_id': self.id,
+            'user_input_id': user_input.id,
+            'author_name': author_name,
+            'body': body,
+        } for body in bodies])
+
+    def _qanda_notify(self, notification_type, payload):
+        """ Live Q&A updates go to the channel of the access token, already used by
+        live sessions: every participant, presenter screen and board listens to it. """
+        self.ensure_one()
+        self.env['bus.bus']._sendone(self.access_token, notification_type, payload)
 
     def get_start_short_url(self):
         """ See controller method docstring for more details. """
