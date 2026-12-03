@@ -592,14 +592,12 @@ class DiscussChannelMember(models.Model):
 
     def _join_sfu(self, ice_servers=None, force=False):
         session_count = len(self.channel_id.rtc_session_ids)
-        if not session_count or (session_count < 2 and not force):
-            return
         if session_count < SFU_MODE_THRESHOLD and not force:
             if self.channel_id.sfu_channel_uuid:
                 self.channel_id.sfu_channel_uuid = None
                 self.channel_id.sfu_server_url = None
             return
-        if self.channel_id.sfu_channel_uuid and self.channel_id.sfu_server_url:
+        if not session_count or (self.channel_id.sfu_channel_uuid and self.channel_id.sfu_server_url):
             return
         sfu_server_url = discuss.get_sfu_url(self.env)
         if not sfu_server_url:
