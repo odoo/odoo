@@ -1,8 +1,9 @@
-import { Component, t } from "@odoo/owl";
+import { Component, t, usePlugin } from "@odoo/owl";
 
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class ActivityMailTemplate extends Component {
     static template = "mail.ActivityMailTemplate";
@@ -10,6 +11,7 @@ export class ActivityMailTemplate extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
+        this.action = usePlugin(ActionPlugin);
         this.props = usePropsPlus({
             activity: propStatic(t.signal(t.instanceOf(this.store["mail.activity"]))),
             onActivityChanged: propStatic(
@@ -45,7 +47,7 @@ export class ActivityMailTemplate extends Component {
             model: this.props.activity().res_model,
             id: this.props.activity().res_id,
         });
-        this.env.services.action.doAction(action, {
+        this.action.doAction(action, {
             onClose: () => this.props.onActivityChanged?.(thread),
         });
     }

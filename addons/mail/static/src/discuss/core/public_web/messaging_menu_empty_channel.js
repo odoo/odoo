@@ -34,7 +34,7 @@ export class MessagingMenuEmptyChannel extends Component {
     }
 
     onClickFindMoreChannels() {
-        this.env.services.action.doAction("mail.discuss_channel_action");
+        this.store.action.doAction("mail.discuss_channel_action");
         this.props.close?.();
     }
 

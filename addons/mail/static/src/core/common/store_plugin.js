@@ -198,6 +198,8 @@ export class Store extends BaseStore {
     popover;
     /** @type {UIPlugin} */
     ui;
+    /** @type {import("@web/webclient/actions/action_plugin").ActionPlugin | undefined} */
+    action;
     /** @type {NotificationPlugin} */
     notification;
     /** @type {ORM} */

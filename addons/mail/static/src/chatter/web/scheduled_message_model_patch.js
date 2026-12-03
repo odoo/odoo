@@ -57,9 +57,7 @@ const ScheduledMessagePatch = {
             this.notifyAlreadySent();
             return;
         }
-        return new Promise((resolve) =>
-            this.store.env.services.action.doAction(action, { onClose: resolve })
-        );
+        return new Promise((resolve) => this.store.action.doAction(action, { onClose: resolve }));
     },
 
     notifyAlreadySent() {

@@ -1,9 +1,11 @@
-import { Store } from "@mail/core/common/store_plugin";
+import { usePlugin } from "@odoo/owl";
+import { Store, StorePlugin } from "@mail/core/common/store_plugin";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 let unread_store;
 
@@ -112,7 +114,7 @@ const StorePatch = {
                 : {}),
         };
         await new Promise((resolve) =>
-            this.env.services.action.doAction(
+            this.action.doAction(
                 {
                     type: "ir.actions.act_window",
                     name:
@@ -218,7 +220,7 @@ const StorePatch = {
         ) {
             ev.preventDefault();
             Promise.resolve(
-                this.env.services.action.doAction({
+                this.action.doAction({
                     type: "ir.actions.act_window",
                     res_model: model,
                     views: [[false, "form"]],
@@ -233,6 +235,13 @@ const StorePatch = {
     onLinkFollowed(fromThread) {},
 };
 patch(Store.prototype, StorePatch);
+
+patch(StorePlugin.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.store.action = usePlugin(ActionPlugin);
+    },
+});
 
 registry.category("actions").add("mail.store_insert", function storeInsertAction(action) {
     const store = useService("mail.store");
