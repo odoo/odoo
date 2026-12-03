@@ -69,6 +69,9 @@
         <BuilderRow label.translate="Blur" level="2" t-if="this.domState.isBlurAvailable">
             <BuilderRange action="'customizeWebsiteVariable'" actionParam="'header-bg-blur'" min="0" max="10" step="0.5" />
         </BuilderRow>
+        <BuilderRow label.translate="Text Color" level="1">
+            <BuilderColorPicker action="'customizeWebsiteVariable'" actionParam="'header-text-color'" enabledTabs="['solid', 'custom']"/>
+        </BuilderRow>
         <t t-set="noPreviewOptionsContentWidth" t-value="[
             'header_boxed_opt',
             'header_search_opt',
@@ -157,9 +160,6 @@
                     <span>Fade Out</span>
                 </BuilderSelectItem>
             </BuilderSelect>
-        </BuilderRow>
-        <BuilderRow t-if="!this.isActiveItem('header_sidebar_opt')" label.translate="Add Banner">
-            <BuilderCheckbox action="'websiteConfig'" actionParam="{ views: ['website.option_header_disclaimer'] }"/>
         </BuilderRow>
     </t>
 

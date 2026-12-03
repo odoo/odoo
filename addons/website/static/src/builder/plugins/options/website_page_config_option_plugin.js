@@ -1,4 +1,6 @@
 import { Plugin, shared } from "@html_editor/plugin";
+import { BG_CLASSES_REGEX, TEXT_CLASSES_REGEX } from "@html_editor/utils/color";
+import { getCSSVariableValue } from "@html_editor/utils/formatting";
 import { registry } from "@web/core/registry";
 import { rgbaToHex } from "@web/core/utils/colors";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -236,7 +238,7 @@ export class BaseWebsitePageConfigAction extends BuilderAction {
     resetColor(type) {
         const el = this.websitePageConfig.getTarget(type);
         el.style.removeProperty("background-color");
-        const classes = [...el.classList].filter((cls) => cls.startsWith("bg-o-color-"));
+        const classes = [...el.classList].filter((cls) => BG_CLASSES_REGEX.test(cls));
         if (classes.length) {
             el.classList.remove(...classes);
         }
@@ -251,7 +253,7 @@ export class BaseWebsitePageConfigAction extends BuilderAction {
     resetTextColor(type) {
         const el = this.websitePageConfig.getTarget(type);
         el.style.removeProperty("color");
-        const classes = [...el.classList].filter((cls) => cls.startsWith("text-o-color-"));
+        const classes = [...el.classList].filter((cls) => TEXT_CLASSES_REGEX.test(cls));
         if (classes.length) {
             el.classList.remove(...classes);
         }
@@ -303,8 +305,28 @@ export class SetWebsiteFooterVisibleAction extends BaseWebsitePageConfigAction {
 
 export class SetPageWebsiteDirtyAction extends BaseWebsitePageConfigAction {
     static id = "setPageWebsiteDirty";
-    apply({ editingElement, isPreviewing }) {
-        this.websitePageConfig.setDirty(isPreviewing);
+    static dependencies = [...BaseWebsitePageConfigAction.dependencies, "builderActions"];
+    get styleAction() {
+        return this.dependencies.builderActions.getAction("styleAction");
+    }
+    getValue(context) {
+        // Once scrolled, CSS hides the header page color, so the computed
+        // style is not the page value.
+        const el = context.editingElement;
+        const styleName = context.params.mainParam;
+        const classPrefix = styleName === "color" ? "text-" : "bg-";
+        const style = getComputedStyle(el);
+        const classColor = [...el.classList]
+            .filter((cls) => cls.startsWith(classPrefix))
+            .map((cls) => getCSSVariableValue(cls.slice(classPrefix.length), style))
+            .find(Boolean);
+        return (
+            el.style.getPropertyValue(styleName) || classColor || this.styleAction.getValue(context)
+        );
+    }
+    apply(context) {
+        this.styleAction.apply(context);
+        this.websitePageConfig.setDirty(context.isPreviewing);
     }
 }
 

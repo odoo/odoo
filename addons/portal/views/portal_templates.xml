@@ -115,7 +115,7 @@
 
     <template id="user_dropdown" name="Portal User Dropdown">
         <t t-set="is_connected" t-value="not user_id._is_public()"/>
-        <li t-if="is_connected" t-attf-class="#{_item_class} o_no_autohide_item">
+        <li t-if="is_connected" t-attf-class="#{_item_class} o_no_autohide_item o_header_user_dropdown">
             <a href="#" role="button" data-bs-toggle="dropdown" t-attf-class="#{'' if _no_caret else 'dropdown-toggle'} #{_link_class}">
                 <t t-if="_avatar">
                     <t t-set="avatar_source" t-value="image_data_uri(user_id.avatar_256)"/>

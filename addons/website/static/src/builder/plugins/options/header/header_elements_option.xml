@@ -74,6 +74,10 @@
             iconImg="'/website/static/src/img/snippets_options/header_extra_element_cta.svg'"
         />
     </BuilderRow>
+
+    <BuilderRow t-if="!this.isActiveItem('header_sidebar_opt')" label.translate="Add Banner">
+        <BuilderCheckbox action="'websiteConfig'" actionParam="{ views: ['website.option_header_disclaimer'] }"/>
+    </BuilderRow>
 </t>
 
 </templates>

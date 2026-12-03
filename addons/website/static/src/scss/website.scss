@@ -644,6 +644,23 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+@each $-name, $-selector in $o-header-elements {
+    $-color: o-website-value('header-#{$-name}-color');
+    $-bg-color: o-website-value('header-#{$-name}-bg-color');
+
+    // The `#top` id is needed to win over the `header-text-color` rule above.
+    #wrapwrap > header#top #{$-selector} {
+        @if $-color {
+            &, &::after, > *:not(.badge), .nav-link {
+                color: format-color($-color) !important;
+            }
+        }
+        @if $-bg-color {
+            background-color: format-color($-bg-color) !important;
+        }
+    }
+}
+
 .o_navlink_background {
     background: var(--NavLinkWithBackground-bg-color, rgba(var(--#{$variable-prefix}emphasis-color-rgb), .05));
 
@@ -2477,6 +2494,11 @@ header {
         &:not(.o_top_menu_collapse_shown) > .navbar {
             @include o-apply-colors(1); /* Reset to default colored components */
 
+            .navbar-nav .nav-link {
+                &, &:hover {
+                    color: inherit;
+                }
+            }
             .nav-item {
                 > .nav-link {
                     &, &:hover {
