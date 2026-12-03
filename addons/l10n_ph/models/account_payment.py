@@ -6,6 +6,15 @@ from odoo import models
 class AccountPayment(models.Model):
     _inherit = "account.payment"
 
+    def _l10n_ph_is_bir_payment_receipt(self):
+        """ Whether the BIR payment receipt applies: a payment received from a customer by a PH company. """
+        self.ensure_one()
+        return (
+            self.company_id.account_fiscal_country_id.code == 'PH'
+            and self.partner_type == 'customer'
+            and self.payment_type == 'inbound'
+        )
+
     def _get_aggregated_bill_lines_with_totals(self):
         self.ensure_one()
 

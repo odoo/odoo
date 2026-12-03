@@ -22,6 +22,7 @@
         'views/res_partner_views.xml',
         'views/report_disbursement_voucher_template.xml',
         'views/report_disbursement_voucher_internal_template.xml',
+        'views/report_bir_payment_receipt_templates.xml',
         'views/account_report.xml',
         'views/report_templates.xml',
         'views/report_invoice.xml',
