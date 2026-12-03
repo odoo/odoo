@@ -1812,3 +1812,140 @@ class TestThemeViews(common.TransactionCase):
         test_theme_module.with_context(load_all_views=True)._theme_load(website_1)
         self.assertEqual(specific_main_view_children.arch, new_arch, "View arch shouldn't have been overrided on theme update as it was modified by user.")
         self.assertEqual(specific_main_view_children.name, 'Test Child View modified', "View should receive modification on theme update.")
+
+
+@tagged('-at_install', 'post_install')
+class TestResetSpecificViewArch(common.TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env.ref('website.default_website')
+        cls.generic_view = cls.env.ref('website.lang_flag')
+        cls.generic_arch_fs = 'website/views/website_templates.xml'
+
+    def _create_cow_view(self):
+        """ Customize the generic view on the website. This creates a website-
+        specific copy of the view (COW).
+        """
+        self.generic_view.with_context(website_id=self.website.id).write({
+            'arch': '<t t-name="website.lang_flag"><span>Customized</span></t>',
+        })
+        specific_view = self.env['ir.ui.view'].search([
+            ('key', '=', 'website.lang_flag'),
+            ('website_id', '=', self.website.id),
+        ])
+        self.assertEqual(len(specific_view), 1)
+        self.assertEqual(specific_view.arch_fs, self.generic_arch_fs)
+        # the source of the generic view is the same: do not try it two times
+        self.assertEqual(specific_view._get_file_arch_sources(), [
+            (self.generic_arch_fs, 'website.lang_flag'),
+        ])
+        return specific_view
+
+    def _hard_reset_wizard(self, view):
+        return self.env['reset.view.arch.wizard'].create({
+            'view_id': view.id,
+            'reset_mode': 'hard',
+        })
+
+    def test_hard_reset_cow_view_with_outdated_arch_fs(self):
+        """ A COW view keeps an old arch_fs if a module update moves its source
+        file. The hard reset must then use the source of the generic view.
+        """
+        specific_view = self._create_cow_view()
+        # simulate a source file that a module update moved
+        specific_view.arch_fs = 'website/views/old_website_templates.xml'
+
+        self.assertEqual(specific_view._get_file_arch_sources(), [
+            ('website/views/old_website_templates.xml', 'website.lang_flag'),
+            (self.generic_arch_fs, 'website.lang_flag'),
+        ])
+        # the own source fails, the generic source gives the arch: no warning
+        with self.assertNoLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+            wizard = self._hard_reset_wizard(specific_view)
+            self.assertTrue(wizard.has_diff)
+            self.assertFalse(wizard.file_arch_error)
+            # warn that the reset uses another file
+            self.assertIn('website/views/old_website_templates.xml', wizard.file_arch_fallback)
+            self.assertIn(self.generic_arch_fs, wizard.file_arch_fallback)
+            wizard.reset_view_button()
+
+        self.assertNotIn('Customized', specific_view.arch_db)
+        self.assertIn('o_lang_flag', specific_view.arch_db)
+        self.assertEqual(specific_view.website_id, self.website, "The hard reset must not remove the specific view")
+        self.assertIn('o_lang_flag', self.generic_view.arch_db)
+
+    def test_hard_reset_cow_view_uses_own_source_first(self):
+        """ If the own source of a COW view gives an arch, do not use the
+        source of the generic view.
+        """
+        from odoo.addons.base.models import ir_ui_view  # noqa: PLC0415
+
+        specific_view = self._create_cow_view()
+        self.generic_view.arch_fs = 'website/views/other_website_templates.xml'
+        self.assertEqual(specific_view._get_file_arch_sources(), [
+            (self.generic_arch_fs, 'website.lang_flag'),
+            ('website/views/other_website_templates.xml', 'website.lang_flag'),
+        ])
+
+        with patch.object(ir_ui_view, 'get_view_arch_from_file', wraps=ir_ui_view.get_view_arch_from_file) as read_file:
+            arch = specific_view.with_context(lang=None)._get_file_arch()
+        self.assertIn('o_lang_flag', arch)
+        # only the own source is read
+        self.assertEqual(read_file.call_count, 1)
+        self.assertTrue(read_file.call_args.args[0].endswith(self.generic_arch_fs))
+        # the reset uses the own source: no warning
+        self.assertFalse(self._hard_reset_wizard(specific_view).file_arch_fallback)
+
+    def test_hard_reset_no_generic_source_for_non_cow_views(self):
+        """ Some website-specific views can get their arch on purpose from
+        their own file. Do not use the source of the generic view for these
+        views:
+        - a view with an external ID of a module,
+        - a view of a theme,
+        - a view whose file is in a module that is not the module of its key
+          or of the generic view (e.g. a view declared by a module that lost
+          its external ID when the COW of its parent view copied it).
+        """
+        theme_view = self.env['theme.ir.ui.view'].create({
+            'name': 'Test Theme Language Flag',
+            'key': 'website.lang_flag',
+            'arch': '<t t-name="website.lang_flag"><span>Theme</span></t>',
+        })
+        cases = [
+            ('module external ID', 'website/views/missing_file.xml', {}),
+            ('theme view', 'website/views/missing_file.xml', {'theme_template_id': theme_view.id}),
+            ('file of another module', 'test_other_module/views/missing_file.xml', {}),
+        ]
+        for name, arch_fs, extra_vals in cases:
+            with self.subTest(case=name):
+                view = self.env['ir.ui.view'].create({
+                    'name': 'Test Specific Language Flag',
+                    'type': 'qweb',
+                    'key': 'website.lang_flag',
+                    'arch': '<t t-name="website.lang_flag"><span>Specific</span></t>',
+                    'arch_fs': arch_fs,
+                    'website_id': self.website.id,
+                    **extra_vals,
+                })
+                xml_id = 'website.lang_flag'
+                if name == 'module external ID':
+                    self.env['ir.model.data'].create({
+                        'module': 'website',
+                        'name': 'test_reset_specific_lang_flag',
+                        'model': 'ir.ui.view',
+                        'res_id': view.id,
+                    })
+                    view.invalidate_recordset(['xml_id'])
+                    xml_id = 'website.test_reset_specific_lang_flag'
+
+                self.assertEqual(view._get_file_arch_sources(), [(arch_fs, xml_id)])
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    wizard = self._hard_reset_wizard(view)
+                    self.assertFalse(wizard.has_diff)
+                    self.assertEqual(wizard.file_arch_error, arch_fs)
+                arch_db = view.arch_db
+                with self.assertLogs('odoo.addons.base.models.ir_ui_view', 'WARNING'):
+                    view.reset_arch('hard')
+                self.assertEqual(view.arch_db, arch_db)

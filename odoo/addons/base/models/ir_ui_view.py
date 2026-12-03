@@ -125,7 +125,6 @@ def get_view_arch_from_file(filepath, xmlid):
             node.attrib.pop('id', None)
             return etree.tostring(node, encoding='unicode')
 
-    _logger.warning("Could not find view arch definition in file '%s' for xmlid '%s'", filepath, xmlid)
     return None
 
 
@@ -204,6 +203,44 @@ actual arch.
 
     invalid_locators = fields.Json(compute='_compute_invalid_locators')
 
+    def _get_file_arch_sources(self):
+        """ Return the possible sources of the file arch of the view, in the
+        order to try them, as a list of (path, xml_id) pairs. The path is
+        relative to the addons path. The xml_id is the ID of the view
+        definition in that file.
+
+        This method can be extended to add fallback sources. For example,
+        website adds the source of the generic view after the source of a
+        website-specific view.
+        """
+        self.ensure_one()
+        xml_id = self.xml_id or self.key
+        if self.arch_fs and xml_id:
+            return [(self.arch_fs, xml_id)]
+        return []
+
+    def _read_file_arch_source(self):
+        """ Return the raw arch of the view from the first source that gives an
+        arch (see `_get_file_arch_sources`), as an (arch, path, xml_id) tuple.
+        Return (None, None, None) if no source gives an arch.
+        """
+        self.ensure_one()
+        sources = self._get_file_arch_sources()
+        failures = []
+        for arch_fs_path, xml_id in sources:
+            try:
+                # reading the file will raise an OSError if it is unreadable
+                arch_fs = get_view_arch_from_file(file_path(arch_fs_path, check_exists=False), xml_id)
+            except OSError:
+                failures.append(("View %s: file %r cannot be found.", self.id, arch_fs_path))
+                continue
+            if arch_fs:
+                return arch_fs, arch_fs_path, xml_id
+            failures.append(("View %s: file %r has no definition for %r.", self.id, arch_fs_path, xml_id))
+        for failure in failures:
+            _logger.warning(*failure)
+        return None, None, None
+
     def _get_file_arch(self):
         """ Return the arch of the view from its source file, with external IDs
         replaced and translations applied. Return False if the view has no
@@ -219,15 +256,7 @@ actual arch.
             return re.sub(r'(?P<prefix>[^%])%\((?P<xmlid>.*?)\)[ds]', replacer, arch_fs)
 
         self.ensure_one()
-        xml_id = self.xml_id or self.key
-        if not self.arch_fs or not xml_id:
-            return False
-        try:
-            # reading the file will raise an OSError if it is unreadable
-            arch_fs = get_view_arch_from_file(file_path(self.arch_fs, check_exists=False), xml_id)
-        except OSError:
-            _logger.warning("View %s: Full path [%s] cannot be found.", xml_id, self.arch_fs)
-            return False
+        arch_fs, _path, xml_id = self._read_file_arch_source()
         if not arch_fs:
             return False
 
@@ -2723,6 +2752,9 @@ class ResetViewArchWizard(models.TransientModel):
     arch_to_compare = fields.Text('Arch To Compare To', compute='_compute_arch_diff')
     # path of the source file when the file arch of the view cannot be read
     file_arch_error = fields.Char('File Arch Error', compute='_compute_arch_diff')
+    # message to show when the file arch comes from a fallback source, not from
+    # the own source of the view
+    file_arch_fallback = fields.Char('File Arch Fallback', compute='_compute_arch_diff')
 
     @api.model
     def default_get(self, fields):
@@ -2755,6 +2787,7 @@ class ResetViewArchWizard(models.TransientModel):
             diff_to = False
             diff_to_name = False
             view.file_arch_error = False
+            view.file_arch_fallback = False
             if view.reset_mode == 'soft':
                 diff_to = view.view_id.arch_prev
                 diff_to_name = _("Previous Arch")
@@ -2764,8 +2797,23 @@ class ResetViewArchWizard(models.TransientModel):
             elif view.reset_mode == 'hard' and view.view_id.arch_fs:
                 diff_to = view.view_id.with_context(lang=None)._get_file_arch()
                 diff_to_name = _("File Arch")
+                sources = view.view_id._get_file_arch_sources()
                 if not diff_to:
-                    view.file_arch_error = view.view_id.arch_fs
+                    # show all the paths that were tried
+                    view.file_arch_error = ", ".join(dict.fromkeys(
+                        path for path, _xml_id in sources
+                    ))
+                else:
+                    _arch, path, xml_id = view.view_id._read_file_arch_source()
+                    if (path, xml_id) != sources[0]:
+                        # the own source of the view cannot be read: show
+                        # which source the reset uses
+                        view.file_arch_fallback = _(
+                            "The source file of this view, or the view definition in that file, "
+                            "cannot be found: %(own_path)s. The hard reset uses another file: "
+                            "%(path)s. Make sure that this is the version you want.",
+                            own_path=sources[0][0], path=path,
+                        )
 
             view.arch_to_compare = diff_to
 

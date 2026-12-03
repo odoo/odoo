@@ -6275,6 +6275,7 @@ class TestResetViewArch(common.TransactionCase):
         self.assertTrue(wizard.has_diff)
         self.assertTrue(wizard.arch_diff)
         self.assertFalse(wizard.file_arch_error)
+        self.assertFalse(wizard.file_arch_fallback)
 
         wizard.reset_view_button()
         self.assertNotIn('Customized', view.arch_db)
@@ -6289,7 +6290,7 @@ class TestResetViewArch(common.TransactionCase):
         cases = [
             ('base/views/missing_file.xml', "cannot be found"),
             # the file exists, but does not define the view
-            ('base/views/ir_qweb_widget_templates.xml', "Could not find view arch definition"),
+            ('base/views/ir_qweb_widget_templates.xml', "no definition for 'base.test_reset_view_arch'"),
         ]
         for arch_fs, message in cases:
             with self.subTest(arch_fs=arch_fs):
