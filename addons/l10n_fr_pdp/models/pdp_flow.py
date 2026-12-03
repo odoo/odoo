@@ -520,13 +520,14 @@ class PdpFlow(models.Model):
                     ('l10n_fr_pdp_flow_10_report_type', '=', self.report_type),
                     ('l10n_fr_pdp_flow_10_operation_type', '=', self.operation_type),
                 ],
-                field_names=['l10n_fr_pdp_status'],
+                field_names=['l10n_fr_pdp_status', 'l10n_fr_pdp_has_error'],
                 order='id',
             )
         # To prevent computing all moves linked to a partner when a change is made to a partner,
         # the l10n_fr_pdp_has_error compute does not depends on all fields that might influance it's value.
         # This triggers a compute on moves that matter.
-        moves._compute_l10n_fr_pdp_has_error()
+        if moves:
+            moves._fields['l10n_fr_pdp_has_error'].compute_value(moves)
         return moves
 
     # -------------------------------------------------------------------------
@@ -600,14 +601,21 @@ class PdpFlow(models.Model):
         companies = self.env['res.company'].search([
             ('l10n_fr_f10_enable_reporting', '=', True),
         ])
-        for company in companies:
+        done = 0
+        for idx, company in enumerate(companies):
             _logger.info('Running PDP flow handler cron for company %s', company.id)
+            has_more_companies = idx < len(companies) - 1
             try:
-                self._cron_process_company(company)
+                done = self._cron_process_company(
+                    company,
+                    done_count=done,
+                    has_more_companies=has_more_companies,
+                )
             except Exception:
                 _logger.exception('Failed to handle PDP flows for company %s', company.id)
+        self.env['ir.cron']._notify_progress(done=done, remaining=0)
 
-    def _cron_process_company(self, company):
+    def _cron_process_company(self, company, done_count=0, has_more_companies=False):
         today = fields.Date.today()
         sudo_ready_flows = self.sudo().search([
             ('company_id', '=', company.id),
@@ -617,22 +625,33 @@ class PdpFlow(models.Model):
             ('due_period_start', '>=', today),
             ('due_period_end', '<=', today),
         ])
-        for flow in sudo_ready_flows:
+        can_commit = self.env['account.move']._can_commit()
+        for idx, flow in enumerate(sudo_ready_flows):
             try:
-                if flow.transmission_type == 'initial':
-                    if today < flow.due_period_start:
-                        continue
-                    if flow.error_moves_count and today < flow.due_period_end:
-                        continue
-                else:
-                    # RE flows: send immediately when ready (no deadline constraint)
-                    if flow.state != 'ready' or flow.error_moves_count:
-                        continue
-                flow.with_company(flow.company_id).sudo().action_send(check_totp=False)
-                flow._log_cron_event(
-                    self.env._("Flow automatically sent by cron (status: %(status)s). %(extra)s",
-                      status=flow.transport_status or flow.state,
-                      extra=self.env._("Invalid invoices were excluded.") if flow.error_moves_count else ""),
-                )
+                with self.env.cr.savepoint():
+                    should_send = True
+                    if flow.transmission_type == 'initial':
+                        if today < flow.due_period_start or (today < flow.due_period_end and flow.error_moves_count):
+                            should_send = False
+                    else:
+                        # RE flows: send immediately when ready (no deadline constraint)
+                        if flow.state != 'ready' or flow.error_moves_count:
+                            should_send = False
+                    if should_send:
+                        flow.with_company(flow.company_id).sudo().action_send(check_totp=False)
+                        flow._log_cron_event(
+                            self.env._(
+                                "Flow automatically sent by cron (status: %(status)s). %(extra)s",
+                                status=flow.transport_status or flow.state,
+                                extra=self.env._("Invalid invoices were excluded.") if flow.error_moves_count else "",
+                            ),
+                        )
             except Exception:
                 _logger.exception('Failed to send Flow 10 %s', flow.name)
+
+            done_count += 1
+            remaining = (len(sudo_ready_flows) - idx - 1) + int(has_more_companies)
+            self.env['ir.cron']._notify_progress(done=done_count, remaining=remaining)
+            if can_commit:
+                self.env.cr.commit()
+        return done_count

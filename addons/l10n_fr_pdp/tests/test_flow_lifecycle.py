@@ -3194,3 +3194,38 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
         )
         self.assertTrue(branch.l10n_fr_f10_enable_reporting)
         self.assertTrue(invoice.l10n_fr_pdp_last_flow_id)
+
+    def test_get_moves_recomputes_has_error_without_orm_write(self):
+        invalid_invoice = self._create_reporting_invoice(
+            partner=self.b2bi_invalid_customer,
+            invoice_date='2025-09-03',
+        )
+        valid_invoice = self._create_reporting_invoice(
+            partner=self.b2c_customer,
+            invoice_date='2025-09-04',
+        )
+        flow = invalid_invoice.l10n_fr_pdp_last_flow_id
+        self.assertEqual(flow, valid_invoice.l10n_fr_pdp_last_flow_id)
+        self.assertTrue(invalid_invoice.l10n_fr_pdp_has_error)
+        self.assertFalse(valid_invoice.l10n_fr_pdp_has_error)
+
+        # Fix the partner without modifying the invoice directly
+        self._correct_partner(invalid_invoice)
+
+        account_move_cls = self.env.registry['account.move']
+        orig_write = account_move_cls.write
+        write_calls = []
+
+        def spy_write(records, vals):
+            write_calls.append((records.ids, set(vals.keys())))
+            return orig_write(records, vals)
+
+        self.env.invalidate_all()
+        with patch.object(account_move_cls, 'write', spy_write):
+            moves = flow._get_moves()
+            self.env.flush_all()
+
+        self.assertEqual(moves, invalid_invoice | valid_invoice)
+        self.assertEqual(write_calls, [])
+        self.assertFalse(invalid_invoice.l10n_fr_pdp_has_error)
+        self.assertEqual(flow.error_moves_count, 0)
