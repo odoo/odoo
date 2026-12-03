@@ -74,6 +74,15 @@
             iconImg="'/website/static/src/img/snippets_options/header_extra_element_cta.svg'"
         />
     </BuilderRow>
+
+    <BuilderRow label.translate="Display Sign In Button" tooltip.translate="Show what the sign in button looks like to edit it" applyTo="'.o_header_sign_in'" level="1">
+        <BuilderButton id="'header_sign_in_preview_opt'" action="'previewHeaderSignIn'" preview="false"
+            icon="this.isActiveItem('header_sign_in_preview_opt') ? 'visibility' : 'visibility_off'" title.translate="Display Sign In Button"/>
+    </BuilderRow>
+
+    <BuilderRow t-if="!this.isActiveItem('header_sidebar_opt')" label.translate="Add Banner">
+        <BuilderCheckbox action="'websiteConfig'" actionParam="{ views: ['website.option_header_disclaimer'] }"/>
+    </BuilderRow>
 </t>
 
 </templates>

@@ -1,3 +1,4 @@
+import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin, shared } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
@@ -24,6 +25,7 @@ export class HeaderOptionPlugin extends Plugin {
     resources = {
         builder_actions: {
             HeaderTemplateConfigAction,
+            PreviewHeaderSignInAction,
         },
         builder_header_middle_buttons: [
             {
@@ -119,6 +121,30 @@ export class HeaderTemplateConfigAction extends WebsiteConfigAction {
         applySpec.params.views.push(...alignmentViews);
         await super.apply(applySpec);
         return;
+    }
+}
+
+export class PreviewHeaderSignInAction extends BuilderAction {
+    static id = "previewHeaderSignIn";
+    static dependencies = ["domObserver", "builderOptions"];
+
+    isApplied({ editingElement }) {
+        return !editingElement.classList.contains("d-none");
+    }
+    apply({ editingElement }) {
+        this.toggle(editingElement, true);
+    }
+    clean({ editingElement }) {
+        this.toggle(editingElement, false);
+    }
+    toggle(el, visible) {
+        // The preview is not saved, so it must not count as a change.
+        this.dependencies.domObserver.ignore(() => el.classList.toggle("d-none", !visible));
+        const { getTarget, updateContainers } = this.dependencies.builderOptions;
+        if (!visible && el.contains(getTarget())) {
+            updateContainers(el.closest("header"));
+        }
+        this.trigger("on_dom_updated_handlers");
     }
 }
 

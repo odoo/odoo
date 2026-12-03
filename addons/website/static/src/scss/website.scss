@@ -644,6 +644,25 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+// The `#top` id is needed to win over the `header-text-color` rule above.
+@each $-name, $-selector in $o-header-elements {
+    $-color: o-website-value('header-#{$-name}-color');
+    $-bg-color: o-website-value('header-#{$-name}-bg-color');
+
+    #wrapwrap > header#top #{$-selector} {
+        @if $-color {
+            // Deeper nodes inherit, so that a color set on a part of the text
+            // element still applies.
+            &, &::after, > *:not(.badge, .text-danger), .nav-link {
+                color: format-color($-color) !important;
+            }
+        }
+        @if $-bg-color {
+            background-color: format-color($-bg-color) !important;
+        }
+    }
+}
+
 .o_navlink_background {
     background: var(--NavLinkWithBackground-bg-color, rgba(var(--#{$variable-prefix}emphasis-color-rgb), .05));
 

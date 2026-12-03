@@ -115,7 +115,7 @@ export class Tracking extends Interaction {
     }
 
     onOrder() {
-        if (document.querySelector('header#top [href="/web/login"]')) {
+        if (document.querySelector('header#top :not(.d-none) > [href="/web/login"]')) {
             this._vpv('/stats/ecom/customer_signup');
         }
         this._vpv('/stats/ecom/order_checkout');

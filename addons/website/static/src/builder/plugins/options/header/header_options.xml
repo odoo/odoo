@@ -27,6 +27,11 @@
             applyTo=".navbar:not(.d-none)"
             editableOnly="false"
             groups='["website.group_website_designer"]'/>
+        <header_icon_background_option
+            template="website.HeaderIconBackgroundOption"
+            selector="#wrapwrap > header"
+            editableOnly="false"
+            groups='["website.group_website_designer"]'/>
         <language_selector_option
             template="website.LanguageSelectorOption"
             selector="#wrapwrap > header nav.navbar .o_header_language_selector"
@@ -42,9 +47,27 @@
             selector="#wrapwrap > header"
             editableOnly="false"
             groups='["website.group_website_designer"]'/>
-        <header_icon_background_option
-            template="website.HeaderIconBackgroundOption"
-            selector="#wrapwrap > header"
+        <header_element_option
+            selector="#wrapwrap > header .o_header_sign_in"
+            title="Sign In"
+            props='{"variable": "header-sign-in"}'
+            editableOnly="false"
+            groups='["website.group_website_designer"]'/>
+        <header_element_option
+            selector="#wrapwrap > header .o_header_user_dropdown"
+            title="User Menu"
+            props='{"variable": "header-user-dropdown"}'
+            editableOnly="false"
+            groups='["website.group_website_designer"]'/>
+        <header_element_option
+            selector="#wrapwrap > header .o_header_text_element"
+            title="Text Element"
+            props='{"variable": "header-text-element"}'
+            editableOnly="false"
+            groups='["website.group_website_designer"]'/>
+        <header_element_option
+            selector="#wrapwrap > header .o_header_searchbar"
+            props='{"variable": "header-search"}'
             editableOnly="false"
             groups='["website.group_website_designer"]'/>
     </xpath>

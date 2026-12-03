@@ -115,7 +115,7 @@
 
     <template id="user_dropdown" name="Portal User Dropdown">
         <t t-set="is_connected" t-value="not user_id._is_public()"/>
-        <li t-if="is_connected" t-attf-class="#{_item_class} o_no_autohide_item">
+        <li t-if="is_connected" t-attf-class="#{_item_class} o_no_autohide_item o_header_user_dropdown">
             <a href="#" role="button" data-bs-toggle="dropdown" t-attf-class="#{'' if _no_caret else 'dropdown-toggle'} #{_link_class}">
                 <t t-if="_avatar">
                     <t t-set="avatar_source" t-value="image_data_uri(user_id.avatar_256)"/>
@@ -208,7 +208,7 @@
 
     <template id="user_sign_in" name="User Sign In" inherit_id="portal.placeholder_user_sign_in">
         <xpath expr="." position="inside">
-            <li groups="base.group_public" t-attf-class="#{_item_class} o_no_autohide_item">
+            <li t-if="editable or user_id._is_public()" t-attf-class="#{_item_class} o_no_autohide_item o_header_sign_in #{'' if user_id._is_public() else 'd-none'}">
                 <a t-attf-href="/web/login" t-attf-class="#{_link_class}">Sign in<span t-if="request.session.get('profile_session')" class="oi oi-filled text-danger" data-icon="circle"/></a>
             </li>
         </xpath>
