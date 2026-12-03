@@ -112,12 +112,22 @@ class AddPageTemplatePreview extends Component {
                 });
             }
             // Apply styles.
+<<<<<<< 577c5b7f1ad45c3dfa141a0188be5c1fac580bec
             const cssLinkEls = await this.env.getCssLinkEls();
             if (status(this) === "destroyed") {
                 return;
             }
             const cssLoadPromises = [];
             for (const cssLinkEl of cssLinkEls) {
+||||||| fbeab7b4c3674ce7bfb79a217690376399b457a1
+            for (const cssLinkEl of await this.env.getCssLinkEls()) {
+=======
+            const cssLinkEls = await this.env.getCssLinkEls();
+            if (status(this) === "destroyed") {
+                return;
+            }
+            for (const cssLinkEl of cssLinkEls) {
+>>>>>>> ed7901ce712bc549e4fba61b525f36313f1a580a
                 const preloadLinkEl = document.createElement("link");
                 preloadLinkEl.setAttribute("rel", "preload");
                 preloadLinkEl.setAttribute("href", cssLinkEl.getAttribute("href"));
