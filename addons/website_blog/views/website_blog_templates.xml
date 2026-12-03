@@ -27,6 +27,7 @@ list of filtered posts (by date or tag).
         <link t-if="blog" t-att-href="'/blog/%s/feed' % slug(blog)" type="application/atom+xml" rel="alternate" title="Atom Feed"/>
         <meta t-if="active_tag_ids" name="robots" t-attf-content="none"/>
     </t>
+    <t t-if="not posts and env.user.has_group('website.group_website_designer')" t-set="preview_banner" t-valuef.translate="Click on &quot;New&quot; in the top-right corner to write your first blog post."/>
     <t t-call="website_blog.index"
         head="head">
 

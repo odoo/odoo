@@ -44,6 +44,7 @@
 </template>
 
 <template id="index" name="Jobs">
+    <t t-if="not jobs and env.user.has_group('hr_recruitment.group_hr_recruitment_manager')" t-set="preview_banner" t-valuef.translate="Create new job pages from the &quot;New&quot; top-right button."/>
     <t t-call="website.layout">
         <div id="wrap" class="o_website_hr_recruitment_jobs_list">
             <!-- Snippet area -->
@@ -67,9 +68,6 @@
                                 <div class="col">
                                     <div t-if="search" class="alert alert-warning text-center" role="alert">
                                         No results found for '<span t-out="search"/>'.
-                                    </div>
-                                    <div class="alert alert-info text-center text-muted" groups="hr_recruitment.group_hr_recruitment_manager">
-                                        Create new job pages from the <strong>+ <i>New</i></strong> top-right button.
                                     </div>
                                     <div class="col-lg-12 text-center pt24">
                                         <p class="h5 fw-light text-muted pb24">
