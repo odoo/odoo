@@ -2147,6 +2147,32 @@ class AccountMoveLine(models.Model):
             self = line_to_write
             if not self:
                 return True
+<<<<<<< 39db8c43188e8aced2c5de23a6057b1d52a1144e
+||||||| 2bca6c8c87fc5d8e74ad5be26f22013938f5edc9
+            # Tracking stuff can be skipped for perfs using tracking_disable context key
+            if not self.env.context.get('tracking_disable', False):
+                # Get all tracked fields (without related fields because these fields must be manage on their own model)
+                tracking_fields = []
+                for value in vals:
+                    field = self._fields[value]
+                    if hasattr(field, 'related') and field.related:
+                        continue # We don't want to track related field.
+                    if hasattr(field, 'tracking') and field.tracking:
+                        tracking_fields.append(value)
+                ref_fields = self.env['account.move.line'].fields_get(tracking_fields)
+=======
+            # Tracking stuff can be skipped for perfs using tracking_disable context key
+            if not self.env.context.get('tracking_disable', False):
+                # Get all tracked fields (without related fields because these fields must be manage on their own model)
+                tracking_fields = []
+                for value in vals:
+                    field = self._fields[value]
+                    if hasattr(field, 'related') and field.related:
+                        continue # We don't want to track related field.
+                    if hasattr(field, 'tracking') and field.tracking:
+                        tracking_fields.append(value)
+                ref_fields = self.env['account.move.line'].fields_get(tracking_fields) if tracking_fields else {}
+>>>>>>> 2041aeff499f09dac2a7e316209315926d0a1950
 
             # Log changes to move lines on each move
             if not self._track_disabled():
