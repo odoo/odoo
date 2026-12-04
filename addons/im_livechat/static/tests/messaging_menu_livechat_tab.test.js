@@ -11,14 +11,52 @@ import {
     startServer,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
+import { withGuest } from "@mail/../tests/mock_server/mail_mock_server";
 
-import { describe, expect, test } from "@odoo/hoot";
-import { waitFor } from "@odoo/hoot-dom";
+import { animationFrame, describe, expect, mockDate, test } from "@odoo/hoot";
+import { waitFor, waitForNone } from "@odoo/hoot-dom";
 
 import { Command, mockService, serverState } from "@web/../tests/web_test_helpers";
+import { rpc } from "@web/core/network/rpc";
 
 describe.current.tags("desktop");
 defineLivechatModels();
+
+test("live chat tab appears when a session of a non-operator gets pinned", async () => {
+    mockDate("2023-01-03 12:00:00"); // so that it's after last interest (mock server is in 2019 by default!)
+    const pyEnv = await startServer();
+    const guestId = pyEnv["mail.guest"].create({ name: "Visitor" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({
+                unpin_dt: "2021-01-01 12:00:00",
+                last_interest_dt: "2021-01-01 10:00:00",
+                livechat_member_type: "agent",
+                partner_id: serverState.partnerId,
+            }),
+            Command.create({ guest_id: guestId, livechat_member_type: "visitor" }),
+        ],
+        channel_type: "livechat",
+    });
+    await start();
+    await openMessagingMenu();
+    await waitFor(".o-mail-MessagingMenu-tab[data-id='chat']:count(1)");
+    await animationFrame();
+    await waitForNone(".o-mail-MessagingMenu-tab[data-id='livechat']");
+    await withGuest(guestId, () =>
+        rpc("/mail/message/post", {
+            post_data: {
+                body: "Hello, I need help!",
+                message_type: "comment",
+                subtype_xmlid: "mail.mt_comment",
+            },
+            thread_id: channelId,
+            thread_model: "discuss.channel",
+        })
+    );
+    await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
+    await waitFor(".o-mail-NotificationItem:has(:text('Visitor')):count(1)");
+});
 
 test("live chat tab displays kanban action when empty", async () => {
     const pyEnv = await startServer();
@@ -168,4 +206,23 @@ test("light user's messaging menu only has the discuss tabs", async () => {
     await waitFor(".o-mail-MessagingMenu-tab[data-id='chat']:count(1)");
     await waitFor(".o-mail-MessagingMenu-tab[data-id='channel']:count(1)");
     await waitFor(".o-mail-MessagingMenu-tab[data-id='meeting']:count(1)");
+});
+
+test("live chat tab of a non-operator has no connect action when empty", async () => {
+    const pyEnv = await startServer();
+    const guestId = pyEnv["mail.guest"].create({ name: "Visitor" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
+            Command.create({ guest_id: guestId, livechat_member_type: "visitor" }),
+        ],
+        channel_type: "livechat",
+    });
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.LIVECHAT);
+    await waitFor(".o-mail-NotificationItem:has(:text('Visitor')):count(1)");
+    // The session is deleted while the page is open: the tab stays until reload, empty.
+    pyEnv["discuss.channel"].unlink([channelId]);
+    await waitFor(".o-mail-MessagingMenuEmpty .fw-bold:text('No Livechat Session!'):count(1)");
+    await waitForNone(".o-mail-MessagingMenuEmpty button:text(Connect)");
 });

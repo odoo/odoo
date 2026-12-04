@@ -32,6 +32,8 @@ declare module "models" {
     }
     export interface Store {
         channel_types_with_seen_infos: string[];
+        channel_types_with_tab: string[];
+        channelTypesWithTab: Set<string>;
         companyName: string|undefined;
         createGroupChat: (param0: { default_display_mode: string, users_to: number[], name: string }) => Promise<DiscussChannel>;
         "discuss.category": StaticMailRecord<DiscussCategory, typeof DiscussCategoryClass>;
@@ -46,6 +48,7 @@ declare module "models" {
         has_hidden_channels: boolean|undefined;
         is_welcome_page_displayed: boolean|undefined;
         isChannelTokenSecret: boolean|undefined;
+        pinnedChannels: DiscussChannel[];
         sortMembers: (m1: ChannelMember, m2: ChannelMember) => number;
         startChat: (partnerIds: number[]) => Promise<DiscussChannel>;
     }
