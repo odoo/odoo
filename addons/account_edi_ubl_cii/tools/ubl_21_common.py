@@ -298,6 +298,14 @@ OrderLineReference = {
     'cbc:LineID': {},
 }
 
+# The DespatchLineReference, ReceiptLineReference, ... of a line.
+LineReference = {
+    'cbc:LineID': {},
+    'cbc:UUID': {},
+    'cbc:LineStatusCode': {},
+    'cac:DocumentReference': DocumentReference,
+}
+
 PricingReference = {
     'cac:AlternativeConditionPrice': {
         'cbc:PriceAmount': {},

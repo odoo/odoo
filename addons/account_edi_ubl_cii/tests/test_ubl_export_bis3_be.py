@@ -1,6 +1,8 @@
 from odoo import Command, fields
 from lxml import etree
 from odoo.addons.account_edi_ubl_cii.tests.common import TestUblBis3Common, TestUblCiiBECommon
+from odoo.addons.account_edi_ubl_cii.ubl_format import XmlContext
+from odoo.addons.account_edi_ubl_cii.ubl_format.pint import PINT_UBL
 from odoo.addons.base.tests.files import DOCX_RAW, XLSX_RAW
 
 from odoo.exceptions import ValidationError
@@ -700,15 +702,16 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_cash_rounding_biggest_tax')
 
     def test_pint_cash_rounding_line_without_tax_category(self):
-        # testing PINT itself, not on an exported file: BIS3 also inherits the EN 16931
-        # since another format could be exluding the line by itself.
-        vals = {'customer': self.partner_be, 'supplier': self.env.company.partner_id}
+        # Testing the tax categories of PINT_UBL itself, not on an exported file: a cash rounding line has
+        # no tax category, even without tax.
+        ctx = XmlContext(PINT_UBL, self.env['account.edi.xml.ubl_bis3'], {'customer': self.partner_be, 'supplier': self.env.company.partner_id})
+        tax_categories = PINT_UBL.sections['tax_category']
         currency = self.env.company.currency_id
         cash_rounding_line = {'special_type': 'cash_rounding'}
         product_line = {'special_type': False}
 
-        self.assertTrue(self.env['account.edi.ubl_pint']._ubl_default_tax_category_grouping_key(product_line, None, vals, currency))
-        self.assertFalse(self.env['account.edi.ubl_pint']._ubl_default_tax_category_grouping_key(cash_rounding_line, None, vals, currency))
+        self.assertTrue(tax_categories.key(ctx, product_line, None, currency))
+        self.assertFalse(tax_categories.key(ctx, cash_rounding_line, None, currency))
 
     def test_invoice_tax_currency_code_tax_totals_foreign_currency(self):
         tax_21 = self.percent_tax(21.0)

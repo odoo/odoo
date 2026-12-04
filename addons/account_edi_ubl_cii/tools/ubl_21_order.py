@@ -3,20 +3,53 @@
 
 import odoo.addons.account_edi_ubl_cii.tools.ubl_21_common as cac
 
+LineItem = {
+    'cbc:ID': {},
+    'cbc:SalesOrderID': {},
+    'cbc:UUID': {},
+    'cbc:Note': {},
+    'cbc:LineStatusCode': {},
+    'cbc:Quantity': {},
+    'cbc:LineExtensionAmount': {},
+    'cbc:TotalTaxAmount': {},
+    'cbc:MinimumQuantity': {},
+    'cbc:MaximumQuantity': {},
+    'cbc:MinimumBackorderQuantity': {},
+    'cbc:MaximumBackorderQuantity': {},
+    'cbc:InspectionMethodCode': {},
+    'cbc:PartialDeliveryIndicator': {},
+    'cbc:BackOrderAllowedIndicator': {},
+    'cbc:AccountingCostCode': {},
+    'cbc:AccountingCost': {},
+    'cbc:WarrantyInformation': {},
+    'cac:Delivery': cac.Delivery,
+    'cac:DeliveryTerms': cac.Delivery['cac:DeliveryTerms'],
+    'cac:OriginatorParty': cac.Party,
+    'cac:OrderedShipment': None,
+    'cac:PricingReference': cac.PricingReference,
+    'cac:AllowanceCharge': cac.AllowanceCharge,
+    'cac:Price': cac.Price,
+    'cac:Item': cac.Item,
+    'cac:SubLineItem': None,
+    'cac:WarrantyValidityPeriod': cac.Period,
+    'cac:WarrantyParty': cac.Party,
+    'cac:TaxTotal': cac.TaxTotal,
+    'cac:ItemPriceExtension': cac.ItemPriceExtension,
+    'cac:LineReference': cac.LineReference,
+}
+LineItem['cac:SubLineItem'] = LineItem
+
 OrderLine = {
-    'cac:LineItem': {
-        'cbc:ID': {},
-        'cbc:UUID': {},
-        'cbc:Note': {},
-        'cbc:Quantity': {},
-        'cbc:LineExtensionAmount': {},
-        'cbc:TotalTaxAmount': {},
-        'cac:AllowanceCharge': cac.AllowanceCharge,
-        'cac:Price': cac.Price,
-        'cac:Item': cac.Item,
-        'cac:TaxTotal': cac.TaxTotal,
-        'cac:ItemPriceExtension': cac.ItemPriceExtension,
-    }
+    'cbc:SubstitutionStatusCode': {},
+    'cbc:Note': {},
+    'cac:LineItem': LineItem,
+    'cac:SellerProposedSubstituteLineItem': LineItem,
+    'cac:SellerSubstitutedLineItem': LineItem,
+    'cac:BuyerProposedSubstituteLineItem': LineItem,
+    'cac:CatalogueLineReference': cac.LineReference,
+    'cac:QuotationLineReference': cac.LineReference,
+    'cac:OrderLineReference': cac.OrderLineReference,
+    'cac:DocumentReference': cac.DocumentReference,
 }
 
 Order = {

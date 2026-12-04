@@ -15,6 +15,7 @@ from odoo.tools.misc import formatLang, html_escape
 from odoo.tools.translate import _lt
 from odoo.tools.xml_utils import find_xml_value
 
+from odoo.addons.account.tools import dict_to_xml
 from odoo.addons.base.models.res_country import EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
 
 _logger = logging.getLogger(__name__)
@@ -186,6 +187,43 @@ class FloatFmt(float):
 class AccountEdiCommon(models.AbstractModel):
     _name = 'account.edi.common'
     _description = "Common functions for EDI documents: generate the data, the constraints, etc"
+
+    # -------------------------------------------------------------------------
+    # FORMAT
+    # -------------------------------------------------------------------------
+
+    def _xml_format(self):
+        """ The XmlFormat of this builder, a UblFormat or a CiiFormat (see account_edi_ubl_cii/ubl_format/):
+        it prepares the export values, builds and checks the document, and reads the documents it imports.
+
+        A builder returns its format. A module customises a format by overriding `_xml_format()` of its
+        builder to derive it: its sections, line sections, rule packs, readers and line readers.
+        """
+        raise NotImplementedError
+
+    def _xml_export(self, fmt, record):
+        """ The document of `record` (an invoice, an order, ...) built by `fmt`, and its XmlContext. """
+        # The formats import this file (FloatFmt).
+        from odoo.addons.account_edi_ubl_cii.ubl_format import XmlContext  # noqa: PLC0415
+
+        ctx = XmlContext(fmt, self, fmt.prepare(self, record))
+        document_node = fmt.render(ctx)
+        xml_content = dict_to_xml(document_node, nsmap=document_node['_nsmap'], template=document_node['_template'])
+        return fmt.finalize(ctx, xml_content), ctx
+
+    def _export_invoice(self, invoice):
+        """ The document of `invoice`, built and checked by the format, and its errors. """
+        fmt = self._xml_format()
+        self._validate_taxes(invoice.invoice_line_ids.tax_ids)
+        xml_content, ctx = self._xml_export(fmt, invoice)
+        return xml_content, {error for error in fmt.check(ctx).values() if error}
+
+    def _xml_import_context(self, collected_values):
+        """ The XmlImportContext of the readers of the format, for the import helpers below. """
+        # The formats import this file (FloatFmt).
+        from odoo.addons.account_edi_ubl_cii.ubl_format import XmlImportContext  # noqa: PLC0415
+
+        return XmlImportContext(self._xml_format(), self, collected_values)
 
     # -------------------------------------------------------------------------
     # HELPERS
@@ -603,58 +641,12 @@ class AccountEdiCommon(models.AbstractModel):
         return quantity, discount, price_unit
 
     def _import_invoice_ubl_cii(self, invoice, file_data, new=False):
-        invoice.ensure_one()
+        """ Fills `invoice`, without lines, from the document of `file_data` with the readers of the format
+        (see ubl_format/reading.py).
+        """
         if invoice.invoice_line_ids:
             return invoice._reason_cannot_decode_has_invoice_lines()
-
-        tree = file_data['xml_tree']
-
-        # Not able to decode the move_type from the xml.
-        move_type, qty_factor = self._get_import_document_amount_sign(tree)
-        if not move_type:
-            return
-
-        # Check for inconsistent move_type.
-        journal = invoice.journal_id
-        if journal.type == 'sale':
-            move_type = 'out_' + move_type
-        elif journal.type == 'purchase':
-            move_type = 'in_' + move_type
-        else:
-            return
-        if not new and invoice.move_type != move_type:
-            # with an email alias to create account_move, first the move is created (using alias_defaults, which
-            # contains move_type = 'out_invoice') then the attachment is decoded, if it represents a credit note,
-            # the move type needs to be changed to 'out_refund'
-            types = {move_type, invoice.move_type}
-            if types == {'out_invoice', 'out_refund'} or types == {'in_invoice', 'in_refund'}:
-                invoice.move_type = move_type
-            else:
-                return
-
-        # Update the invoice.
-        invoice.move_type = move_type
-        with invoice.with_context(disable_onchange_name_predictive=['all'])._get_edi_creation() as invoice:
-            fill_invoice_logs = self._import_fill_invoice(invoice, tree, qty_factor)
-
-        # For UBL, we should override the computed tax amount if it is less than 0.05 different of the one in the xml.
-        # In order to support use case where the tax total is adapted for rounding purpose.
-        # This has to be done after the first import in order to let Odoo compute the taxes before overriding if needed.
-        with invoice._get_edi_creation() as invoice:
-            self._correct_invoice_tax_amount(tree, invoice)
-
-        # Set XML as ubl_cii_xml_file (XML used to import)
-        if file_data['attachment'] and invoice.is_purchase_document(include_receipts=True):
-            file_data['attachment'].write({
-                'res_field': 'ubl_cii_xml_file',
-                'res_model': invoice._name,
-                'res_id': invoice.id,
-            })
-
-        source_attachment = file_data['attachment'] or self.env['ir.attachment']
-        attachments = source_attachment + self._generate_pdf_attachment(invoice, tree)
-
-        self._log_import_invoice_ubl_cii(invoice, invoice_logs=fill_invoice_logs, attachments=attachments)
+        self._xml_format().import_invoice(self, invoice, file_data)
 
     def _add_logs_import_invoice_ubl_cii(self, invoice, invoice_logs=None):
         invoice.ensure_one()
@@ -1327,9 +1319,6 @@ class AccountEdiCommon(models.AbstractModel):
         # OVERRIDE
         pass
 
-    def _correct_invoice_tax_amount(self, tree, invoice):
-        pass  # To be implemented by the format if needed
-
     def _import_init_collected_values(self, invoice, file_data):
         tree = file_data['xml_tree']
         company = invoice.company_id
@@ -1343,12 +1332,6 @@ class AccountEdiCommon(models.AbstractModel):
             'logs': [],
             'to_write': {},
         }
-
-    def _import_invoice_document_sign(self, collected_values):
-        tree = collected_values['tree']
-        suffix_invoice_type, document_sign = self._get_import_document_amount_sign(tree)
-        collected_values['is_refund'] = suffix_invoice_type == 'refund'
-        collected_values['file_document_sign'] = document_sign or 1
 
     def _import_invoice_update_move_type(self, collected_values):
         invoice = collected_values['invoice']
@@ -1391,15 +1374,9 @@ class AccountEdiCommon(models.AbstractModel):
         return self.env.ref(f'base.{country_code.lower()}', raise_if_not_found=False)
 
     def _import_retrieve_customer_search_plan(self, collected_values):
-        ResPartner = self.env['res.partner']
-        return [
-            ResPartner._import_retrieve_customer_from_vat,
-            ResPartner._import_retrieve_customer_from_additional_identifiers,
-            ResPartner._import_retrieve_customer_from_routing_identifier,
-            ResPartner._import_retrieve_customer_from_email,
-            ResPartner._import_retrieve_customer_from_phone,
-            ResPartner._import_retrieve_customer_from_name,
-        ]
+        """ The functions searching the partner, by priority: the 'customer' reader of the format knows them. """
+        ictx = self._xml_import_context(collected_values)
+        return ictx.reader('customer').search_plan(ictx)
 
     def _check_customer_vat_match(self, customer, vat, collected_values):
         """
@@ -1479,7 +1456,9 @@ class AccountEdiCommon(models.AbstractModel):
             partner_create_values['country_id'] = country.id
         if vat := customer_values.get('vat'):
             partner_create_values['vat'], _country_code = self.env['res.partner']._run_vat_checks(country, vat, validation='setnull')
-        return partner_create_values
+
+        ictx = self._xml_import_context(collected_values)
+        return ictx.reader('customer').partner_create_values(ictx, partner_create_values)
 
     def _import_invoice_add_currency(self, collected_values):
         currency_values = collected_values['currency_values']
@@ -1740,6 +1719,37 @@ class AccountEdiCommon(models.AbstractModel):
                     tax_values['amount'],
                 ))
 
+    def _import_invoice_retrieve_vehicles(self, collected_values):
+        company = collected_values['company']
+        cache = {}
+        for line_collected_values in collected_values['lines_collected_values']:
+            vehicle_values = line_collected_values.get('vehicle_values', {})
+            if not vehicle_values:
+                continue
+
+            name = ' '.join([line_collected_values['name']] + [
+                value
+                for fname, value in vehicle_values
+                if value not in line_collected_values['name']
+            ])
+            line_collected_values['name'] = line_collected_values['to_write']['name'] = name
+
+            if not self.module_installed('account_fleet'):
+                continue
+
+            if vehicle_values in cache:
+                vehicles = cache[vehicle_values]
+            else:
+                vehicles = self.env['fleet.vehicle'].sudo().search([  # noqa: OLS03001
+                    ('company_id', '=', company.id),
+                ] + Domain.OR([
+                    [(field, 'in', vals)] for field, vals in vehicle_values
+                ]), limit=2)
+                cache[vehicle_values] = vehicles
+
+            if len(vehicles) == 1:
+                line_collected_values['to_write']['vehicle_id'] = vehicles.id
+
     def _import_invoice_get_default_base_line_kwargs(self, collected_values):
         invoice = collected_values['invoice']
 
@@ -1836,7 +1846,14 @@ class AccountEdiCommon(models.AbstractModel):
         return base_line_kwargs
 
     def _import_invoice_line_add_optional_fields(self, collected_values):
-        return {}
+        """ The other values of a line: the ones of the 'lines' reader (e.g. Studio fields), then the ones
+        of the line readers.
+        """
+        ictx = self._xml_import_context(collected_values)
+        return {
+            **ictx.reader('lines').optional_fields(ictx, collected_values),
+            **collected_values['create_values'],
+        }
 
     def _import_invoice_add_base_lines(self, collected_values):
         AccountTax = self.env['account.tax']
