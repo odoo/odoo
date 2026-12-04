@@ -19,9 +19,13 @@ class TestUpdateEmployeesCommon(BaseCommon):
 class TestUpdateEmployeesWithoutUser(TestUpdateEmployeesCommon):
 
     def test_count_employees(self):
-        company = self.env['res.company'].create({'name': 'OTHER COMPANY'})
+        company = self.add_company('base.test_company_template', {'name': 'OTHER COMPANY'})
         Employee = self.env['hr.employee']
         before = self._count()
+        Contract = self.env.registry['publisher_warranty.contract']
+        # the employees already in the database without activity (e.g. test data) count once every employee has some
+        with patch.object(Contract, '_get_activity_filters', lambda self: [SQL("TRUE")]):
+            before_with_activity = self._count()
         Employee.create({'name': 'No user', 'company_id': company.id})
         Employee.create({
             'name': 'Portal',
@@ -41,12 +45,11 @@ class TestUpdateEmployeesWithoutUser(TestUpdateEmployeesCommon):
         # Employee without activity shouldn't count
         self.assertEqual(self._count(), before)
 
-        Contract = self.env.registry['publisher_warranty.contract']
         # pretend every employee has some activity in an application
         with patch.object(Contract, '_get_activity_filters', lambda self: [SQL("TRUE")]):
             # Count employee without any user, link to a portal user and link to an archive internal user
-            self.assertEqual(self._count(), before + 4)
+            self.assertEqual(self._count(), before_with_activity + 4)
             # archived employees are never counted
             employee.active = False
             self.env.flush_all()
-            self.assertEqual(self._count(), before + 3)
+            self.assertEqual(self._count(), before_with_activity + 3)
