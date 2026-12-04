@@ -1135,9 +1135,11 @@
                                                optional="show"
                                                widget="product_label_section_and_note_field"
                                                domain="
-                                                    context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt')
-                                                    and [('sale_ok', '=', True)]
-                                                    or [('purchase_ok', '=', True)]
+                                                    [('sale_ok', '=', True)]
+                                                    if parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')
+                                                    else [('purchase_ok', '=', True)]
+                                                    if parent.move_type in ('in_invoice', 'in_refund', 'in_receipt')
+                                                    else []
                                                "/>
                                         <field name="name" widget="section_and_note_text" optional="show"/>
                                         <field name="account_id"
