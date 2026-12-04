@@ -136,32 +136,32 @@ class Attachment(models.Model):
         self._mg_touch_commercial_sources(sources)
         return super().create(vals_list)
 
-    def write(self, values):
-        if 'mg_commercial_evidence_frozen' in values:
+    def write(self, vals):
+        if 'mg_commercial_evidence_frozen' in vals:
             raise AccessError(_('Commercial evidence freeze markers are server controlled.'))
-        content_change = bool(EVIDENCE_CONTENT & values.keys() or {'res_model', 'res_id'} & values.keys())
-        if content_change or 'company_id' in values:
+        content_change = bool(EVIDENCE_CONTENT & vals.keys() or {'res_model', 'res_id'} & vals.keys())
+        if content_change or 'company_id' in vals:
             self.check_access('write')
             self.lock_for_update()
             sources = self._mg_commercial_sources()
             if content_change and any(self.mapped('mg_commercial_evidence_frozen')):
                 raise AccessError(_('Submitted commercial evidence cannot be changed. Upload evidence for a new revision.'))
-            if 'company_id' in values and any(parent.company_id.id != values['company_id'] for parent in sources):
+            if 'company_id' in vals and any(parent.company_id.id != vals['company_id'] for parent in sources):
                 raise ValidationError(_('Commercial evidence must remain in its source company.'))
             for attachment in self.sudo().with_context(prefetch_fields=False):
                 parent = self._mg_commercial_parent(
-                    values.get('res_model', attachment.res_model),
-                    values.get('res_id', attachment.res_id))
+                    vals.get('res_model', attachment.res_model),
+                    vals.get('res_id', attachment.res_id))
                 if parent:
-                    company_id = values.get('company_id', attachment.company_id.id)
+                    company_id = vals.get('company_id', attachment.company_id.id)
                     if company_id and company_id != parent.company_id.id:
                         raise ValidationError(_('Commercial evidence must belong to its source company.'))
                     self._mg_check_commercial_evidence_type(
-                        values.get('type', attachment.type), values.get('url', attachment.url))
+                        vals.get('type', attachment.type), vals.get('url', attachment.url))
                     sources.append(parent)
             if content_change:
                 self._mg_touch_commercial_sources(sources)
-        return super().write(values)
+        return super().write(vals)
 
     def unlink(self):
         self.check_access('unlink')

@@ -252,3 +252,52 @@ class TestCharterHTTP(CharterFixture, AccountTestInvoicingCommon, HttpCase):
         fixture.invalidate_recordset()
         self.assertEqual(fixture.state, 'draft')
         self.assertEqual(fixture.sale_order_id.state, 'draft')
+
+    def test_native_json2_crm_and_attachment_vals_keep_native_writes_and_evidence_guards(self):
+        ordinary = self._lead(user=self.native_sales)
+        ordinary_file = self._as(self.env['ir.attachment'], self.native_sales).create({
+            'name': 'Ordinary native CRM document.txt', 'res_model': ordinary._name,
+            'res_id': ordinary.id, 'datas': base64.b64encode(b'Native CRM attachment')})
+        shared_lead = self._lead()
+        fixture = self._fixture(quote=self._quote(lead=shared_lead),
+            vessels=self.vessel | self.vessel_b)
+        evidence = self._as(self.env['ir.attachment']).create({
+            'name': 'Submitted fixture document.txt', 'company_id': self.company.id,
+            'res_model': fixture._name, 'res_id': fixture.id,
+            'datas': base64.b64encode(b'Immutable commercial evidence')})
+        fixture.action_submit()
+        keys = {}
+        for actor in (self.native_sales, self.manager, self.scoped):
+            keys[actor.id] = self.env['res.users.apikeys'].with_user(actor)._generate(
+                'rpc', 'Disposable SP04 native CRM and attachment API test',
+                fields.Datetime.now() + timedelta(hours=1))
+        requests = (
+            (self.native_sales, ordinary, {'name': 'Native CRM vals revision'}, 200),
+            (self.native_sales, ordinary_file, {'name': 'Native attachment vals revision.txt'}, 200),
+            (self.manager, evidence, {'datas': base64.b64encode(b'Rewritten evidence').decode()}, 403),
+            (self.manager, evidence, {'public': True}, 403),
+            (self.manager, evidence, {'mg_commercial_evidence_frozen': False}, 403),
+            (self.manager, shared_lead, {'mg_charter_fixture_ids': [Command.link(fixture.id)]}, 403),
+            (self.scoped, shared_lead, {'description': 'Unauthorized shared-source edit'}, 403),
+            (self.scoped, evidence, {'name': 'Unauthorized evidence edit.txt'}, 403),
+        )
+        for actor, record, values, expected_status in requests:
+            with self.subTest(model=record._name, field=next(iter(values))), mute_logger('odoo.http'):
+                response = self.url_open('/json/2/%s/write' % record._name,
+                    headers={'Content-Type': 'application/json',
+                             'Authorization': 'Bearer ' + keys[actor.id],
+                             'X-Odoo-Database': self.env.cr.dbname},
+                    data=json.dumps({'ids': record.ids, 'vals': values,
+                        'context': {'allowed_company_ids': self.company.ids,
+                            'mg_skip_approval': True, 'mg_charter_internal': True}}))
+                self.assertEqual(response.status_code, expected_status, response.text)
+        ordinary.invalidate_recordset()
+        ordinary_file.invalidate_recordset()
+        evidence.invalidate_recordset()
+        fixture.invalidate_recordset()
+        self.assertEqual(ordinary.name, 'Native CRM vals revision')
+        self.assertEqual(ordinary_file.name, 'Native attachment vals revision.txt')
+        self.assertEqual(evidence.raw, b'Immutable commercial evidence')
+        self.assertTrue(evidence.mg_commercial_evidence_frozen)
+        self.assertFalse(evidence.public)
+        self.assertEqual(fixture.state, 'pending')

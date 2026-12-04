@@ -42,20 +42,20 @@ class Lead(models.Model):
                 values['company_id'] = values.get('company_id') or self.env.company.id
         return super().create(vals_list)
 
-    def write(self, values):
-        if {'mg_charter_fixture_ids', 'fixture_count'} & values.keys():
+    def write(self, vals):
+        if {'mg_charter_fixture_ids', 'fixture_count'} & vals.keys():
             raise AccessError(_('Maintain fixture links through the chartering desk.'))
-        if {'mg_vessel_ids', 'company_id', 'mg_maritime_inquiry'} & values.keys():
+        if {'mg_vessel_ids', 'company_id', 'mg_maritime_inquiry'} & vals.keys():
             self.check_access('write')
             self.lock_for_update()
-            if 'mg_vessel_ids' in values: self._mg_check_vessel_commands(values['mg_vessel_ids'])
-            if 'company_id' in values:
+            if 'mg_vessel_ids' in vals: self._mg_check_vessel_commands(vals['mg_vessel_ids'])
+            if 'company_id' in vals:
                 # Existence metadata only: a native CRM user never receives
                 # fixture names/terms through this classification query.
                 bound = self.env['mg.charter.fixture'].sudo().search_count([('lead_id', 'in', self.ids)], limit=1)
-                if bound and any(lead.company_id.id != values['company_id'] for lead in self):
+                if bound and any(lead.company_id.id != vals['company_id'] for lead in self):
                     raise ValidationError(_('An opportunity with maritime fixtures must remain in its legal entity.'))
-        return super().write(values)
+        return super().write(vals)
 
     @api.constrains('mg_vessel_ids', 'company_id', 'mg_maritime_inquiry')
     def _check_mg_company_scope(self):
