@@ -1,9 +1,20 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
+from markupsafe import Markup
+
 from odoo import _, api, Command, fields, models
 from odoo.tools import OrderedSet, float_is_zero
 from odoo.exceptions import ValidationError
+
+
+# To change a scrap move of a component without changing its quantity to consume, procuring it, nor its state
+SCRAP_MOVE_WRITE_CONTEXT = {
+    'skip_scrap_demand_update': True,
+    'no_procurement': True,
+    'preserve_state': True,
+    'do_not_unreserve': True,
+}
 
 
 class StockMove(models.Model):
@@ -53,6 +64,21 @@ class StockMove(models.Model):
     unit_factor = fields.Float('Unit Factor', compute='_compute_unit_factor', store=True,
         init_storage=lambda self: self.env.cr.execute("UPDATE stock_move SET unit_factor = 1 WHERE unit_factor IS NULL"))
     should_consume_qty = fields.Float('Quantity To Consume', compute='_compute_should_consume_qty', digits='Product Unit')
+    scrap_qty = fields.Float(
+        'Scrap', digits='Product Unit', compute='_compute_scrap_qty', readonly=False, store=True,
+        init_storage=lambda model: None,  # existing moves have no scrap, don't compute it for all of them
+        help="Part of the quantity to consume of this component that is lost as scrap.")
+    is_expected_scrap = fields.Boolean(
+        'Is Expected Scrap',
+        help='Technical field to check whether scrap was created from BoM expected scrap.',
+    )
+    without_scrap_qty = fields.Float('Without Scrap', compute='_compute_without_scrap_qty', digits='Product Unit', help="Quantity to consume without scrap.")
+    scrap_move_ids = fields.One2many(
+        'stock.move', 'scrap_component_move_id', 'Scrap Moves', readonly=True, copy=False,
+        help="Scrap moves of this component. Their total quantity is the scrap of the component once it is confirmed.")
+    scrap_component_move_id = fields.Many2one(
+        'stock.move', 'Component Scrap Move', readonly=True, copy=False, index='btree_not_null',
+        help="Component of a manufacturing order of which this move scraps a part.")
     cost_share = fields.Float(
         "Cost Share (%)", digits=0,
         help="The percentage of the final production cost for this by-product. The total of all by-products' cost share must be smaller or equal to 100.")
@@ -173,6 +199,26 @@ class StockMove(models.Model):
                 moves_with_reference |= move
         super(StockMove, self - moves_with_reference)._compute_reference()
 
+    @api.depends('uom_id', 'scrap_move_ids.state', 'scrap_move_ids.quantity', 'scrap_move_ids.uom_id')
+    def _compute_scrap_qty(self):
+        for move in self:
+            if move.state in ('draft', 'cancel'):
+                continue
+
+            move.scrap_qty = sum(
+                scrap.uom_id._compute_quantity(scrap.quantity, move.uom_id)
+                for scrap in move.scrap_move_ids if scrap.state != 'cancel'
+            )
+
+    @api.depends('product_uom_qty')
+    def _compute_without_scrap_qty(self):
+        for move in self:
+            move.without_scrap_qty = move.product_uom_qty - move.scrap_qty
+
+    @api.onchange('scrap_qty')
+    def _onchange_scrap_qty(self):
+        self.product_uom_qty = self.without_scrap_qty + self.scrap_qty
+
     def _set_references(self):
         super()._set_references()
         for move in self:
@@ -285,9 +331,21 @@ class StockMove(models.Model):
                         values['forecasted_location_id'] = sam_rule.location_dest_id.id or mo.location_dest_id.id
                     else:
                         values['forecasted_location_id'] = mo.location_dest_id.id
-        return super().create(vals_list)
+        # get previous scrap quantities to update product_uom_qty after the new ones are linked
+        scrap_qties = self.browse({
+            vals['scrap_component_move_id'] for vals in vals_list if vals.get('scrap_component_move_id')
+        })._get_scrap_qties()
+        moves = super().create(vals_list)
+        self._update_demand_from_scrap(scrap_qties)
+        # components created with a scrap on a running MO, e.g. the ones of a backorder
+        moves.filtered(lambda m: m.raw_material_production_id and m.scrap_qty)._create_expected_scrap_moves()
+        return moves
 
     def write(self, vals):
+        # the scrap of the components of these scrap moves, before this change
+        scrap_qties = (
+            self.scrap_component_move_id | self.browse(vals.get('scrap_component_move_id') or [])
+        )._get_scrap_qties()
         moves_to_update = False
         if self.env.context.get('force_move_picked') and 'quantity' in vals:
             moves_to_update = self.filtered(lambda move: move.uom_id.compare(move.quantity, vals['quantity']))
@@ -298,6 +356,7 @@ class StockMove(models.Model):
             super().write({'move_line_ids': move_line_vals})
         old_demand = {move.id: move.product_uom_qty for move in self}
         res = super().write(vals)
+        self._update_demand_from_scrap(scrap_qties)
         if moves_to_update:
             moves_to_update.write({'picked': True})
         if 'product_uom_qty' in vals and not self.env.context.get('no_procurement', False):
@@ -311,6 +370,141 @@ class StockMove(models.Model):
                 if deadline and production.date_deadline != deadline:
                     production.date_deadline = deadline
         return res
+
+    def unlink(self):
+        scrap_qties = self.scrap_component_move_id._get_scrap_qties()
+        res = super().unlink()
+        self._update_demand_from_scrap(scrap_qties)
+        return res
+
+    def _get_scrap_qties(self):
+        """ Snapshot of the scrap of these components, to update their quantity to consume by as much
+        as their scrap changes (see `_update_demand_from_scrap`). """
+        if self.env.context.get('skip_scrap_demand_update'):
+            return {}
+        return {move: move.scrap_qty for move in self}
+
+    @api.model
+    def _update_demand_from_scrap(self, old_scrap_qties):
+        """ Change the quantity to consume of the components by as much as their scrap changed since
+        `old_scrap_qties`, so that their quantity without scrap doesn't change.
+        In draft, the onchange of the scrap does it instead. """
+        for move, old_scrap_qty in old_scrap_qties.items():
+            if not move.exists() or move.state in ('draft', 'done', 'cancel') \
+                    or move.raw_material_production_id.state not in ('confirmed', 'progress', 'to_close'):
+                continue
+            delta = move.scrap_qty - old_scrap_qty
+            if not move.uom_id.is_zero(delta):
+                move.product_uom_qty += delta
+
+    def _get_expected_scrap_qty(self):
+        """ Quantity of this component expected to be scrapped and not scrapped yet, in its unit. """
+        self.ensure_one()
+        if self.state == 'draft':
+            return self.scrap_qty
+        return sum(
+            scrap.uom_id._compute_quantity(scrap.quantity, self.uom_id)
+            for scrap in self.scrap_move_ids if scrap.is_expected_scrap and scrap.state not in ('done', 'cancel')
+        )
+
+    def _set_expected_scrap_qty(self, quantity):
+        """ Set the quantity of this component expected to be scrapped: on the move itself while it's draft,
+        on its open expected scrap move otherwise. It doesn't change the quantity to consume. """
+        self.ensure_one()
+        if self.state == 'draft':
+            if self.uom_id.compare(self.scrap_qty, quantity):
+                self.scrap_qty = quantity
+            return
+        if self.state in ('done', 'cancel'):
+            return
+        scrap_move = self.scrap_move_ids.filtered(lambda m: m.is_expected_scrap and m.state not in ('done', 'cancel'))
+        if self.uom_id.is_zero(quantity):
+            scrap_move.with_context(skip_scrap_demand_update=True)._action_cancel_expected_scrap()
+        elif scrap_move:
+            scrap_move.with_context(**SCRAP_MOVE_WRITE_CONTEXT).write({
+                'uom_id': self.uom_id.id,
+                'product_uom_qty': quantity,
+                'quantity': quantity,
+            })
+        elif self.raw_material_production_id.state in ('confirmed', 'progress', 'to_close'):
+            scrap_move_vals = self._prepare_expected_scrap_move_vals()
+            scrap_move_vals['product_uom_qty'] = quantity
+            scrap_move_vals['quantity'] = quantity
+            self.env['stock.move'].with_context(skip_scrap_demand_update=True).create(scrap_move_vals)
+
+    def _prepare_expected_scrap_move_vals(self):
+        self.ensure_one()
+        production = self.raw_material_production_id
+        return {
+            'is_scrap': True,
+            'product_id': self.product_id.id,
+            'uom_id': self.uom_id.id,
+            'product_uom_qty': self.scrap_qty,
+            'quantity': self.scrap_qty,
+            'location_id': self.location_dest_id.id,
+            'location_dest_id': production.company_id.scrap_location_id.id,
+            'raw_material_production_id': production.id,
+            'company_id': self.company_id.id,
+            'origin': production.name,
+            'is_expected_scrap': True,
+            'scrap_component_move_id': self.id,
+        }
+
+    def _create_expected_scrap_moves(self):
+        """ Create the draft expected scrap move of the components with a scrap once their MO is confirmed.
+        It is validated with its component when the MO is done. """
+        moves = self.filtered(lambda m: not m.is_scrap and m.state not in ('done', 'cancel')
+                              and m.raw_material_production_id.state in ('confirmed', 'progress', 'to_close')
+                              and not m.scrap_move_ids and not m.uom_id.is_zero(m.scrap_qty))
+        if moves:
+            self.env['stock.move'].create([move._prepare_expected_scrap_move_vals() for move in moves])
+
+    def _action_expected_scrap_done(self):
+        """ Validate the expected scrap of the consumed components along with them. """
+        scrap_moves = self.scrap_move_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
+        for scrap_move in scrap_moves:
+            scrap_move._action_scrap()
+        scrap_moves.filtered(lambda m: m.state == 'done')._post_expected_scrap_message()
+
+    def _action_cancel_expected_scrap(self):
+        """ Cancel these scrap moves. All of them, as they are all validated with their component. """
+        scrap_moves = self.filtered(lambda m: m.state not in ('done', 'cancel'))
+        if not scrap_moves:
+            return
+        scrap_moves.with_context(skip_mo_check=True)._action_cancel()
+        scrap_moves._post_expected_scrap_message(status='cancel')
+
+    def _action_reset_expected_scrap(self):
+        """ Reverse the validated expected scrap moves and set them back to draft. """
+        scrap_moves = self.filtered(lambda m: m.state == 'done' and m.is_expected_scrap)
+        if not scrap_moves:
+            return
+        scrap_moves._action_reset_to_progress()
+        scrap_moves.write({'state': 'draft', 'picked': False})
+        scrap_moves._post_expected_scrap_message(status='reset')
+
+    def _post_expected_scrap_message(self, status='done'):
+        """
+        Log in the chatter of their MO that these expected scrap moves were validated,
+        cancelled or reverted automatically.
+        """
+        messages = {
+            'done': self.env._('%(quantity)s %(uom)s of %(product)s scrapped automatically (expected process loss).'),
+            'cancel': self.env._('Expected scrap of %(quantity)s %(uom)s of %(product)s cancelled.'),
+            'reset': self.env._('Expected scrap of %(quantity)s %(uom)s of %(product)s reverted and set back to draft.'),
+        }
+        for production, scrap_moves in self.grouped('raw_material_production_id').items():
+            if not production:
+                continue
+            lines = [
+                messages[status] % {
+                    'quantity': scrap_move.product_uom_qty,
+                    'uom': scrap_move.uom_id.name,
+                    'product': scrap_move.product_id.display_name,
+                }
+                for scrap_move in scrap_moves
+            ]
+            production.message_post(body=Markup('<br/>').join(lines))
 
     def _run_procurement(self, old_qties=False):
         procurements = []
@@ -469,7 +663,11 @@ class StockMove(models.Model):
         return workorder.with_context(child_field='move_raw_ids').action_add_from_catalog()
 
     def _action_cancel(self):
-        res = super(StockMove, self)._action_cancel()
+        scrap_moves = self.scrap_move_ids
+        scrap_qties = self.scrap_component_move_id._get_scrap_qties()
+        res = super(StockMove, self.with_context(skip_scrap_demand_update=True))._action_cancel()
+        self._update_demand_from_scrap(scrap_qties)
+        scrap_moves._action_cancel_expected_scrap()
         if not 'skip_mo_check' in self.env.context:
             mo_to_cancel = self.mapped('raw_material_production_id').filtered(lambda p: all(m.state == 'cancel' for m in p.move_raw_ids))
             if mo_to_cancel:
@@ -743,6 +941,11 @@ class StockMove(models.Model):
     def _prepare_scrap_move_vals(self):
         self.ensure_one()
         res = super()._prepare_scrap_move_vals()
+
+        # skip resetting if the move was auto scrapped
+        if self.raw_material_production_id:
+            return res
+
         res.update({
             'production_id': False,
             'raw_material_production_id': False,
@@ -752,3 +955,20 @@ class StockMove(models.Model):
         else:
             res['raw_material_production_id'] = self.production_id.id
         return res
+
+    def _update_scrap_moves(self, factor):
+        """ Multiply by `factor` the expected scrap of this component that isn't scrapped yet: its planned scrap
+        while it's draft, its open expected scrap moves otherwise. The other scraps don't follow the quantity
+        to produce. It doesn't change the quantity to consume. """
+        self.ensure_one()
+        if self.state == 'draft':
+            if self.scrap_qty:
+                self.scrap_qty = self.uom_id.round(self.scrap_qty * factor, rounding_method='UP')
+            return
+        for scrap_move in self.scrap_move_ids.filtered(lambda m: m.is_expected_scrap and m.state not in ('done', 'cancel')):
+            quantity = scrap_move.uom_id.round(scrap_move.quantity * factor, rounding_method='UP')
+            # keep the demand in line, otherwise the rest would be split in a new scrap move when it's done
+            scrap_move.with_context(**SCRAP_MOVE_WRITE_CONTEXT).write({
+                'product_uom_qty': quantity,
+                'quantity': quantity,
+            })

@@ -116,6 +116,8 @@
                                     <field name="product_id" context="{'default_is_storable': True}"/>
                                     <field name="product_qty"/>
                                     <field name="uom_id" options="{'no_open': True, 'no_create': True, 'quantity_field': 'product_qty'}" groups="uom.group_uom" widget="many2one_uom"/>
+                                    <field name="expected_scrap_percentage" optional="hide" column_invisible="parent.type != 'normal'"/>
+                                    <field name="gross_product_qty" optional="hide" column_invisible="parent.type != 'normal'"/>
                                     <field name="possible_bom_product_template_attribute_value_ids" column_invisible="True"/> <!-- used in the python-declared domain of bom_product_template_attribute_value_ids -->
                                     <field name="allowed_operation_ids" column_invisible="True"/> <!-- used in the python-declared domain of operation_id -->
                                     <field name="operation_id" groups="mrp.group_mrp_routings" optional="show" column_invisible="parent.type not in ('normal', 'phantom')"
