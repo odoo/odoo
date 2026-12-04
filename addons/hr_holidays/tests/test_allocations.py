@@ -8,6 +8,7 @@ from odoo.fields import Date, Datetime
 from odoo.tests import Form, tagged, users
 from odoo.tools import format_date
 
+from odoo.addons.hr.tests.common import ENABLED_MAIL_CONTEXT
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 
@@ -115,6 +116,7 @@ class TestAllocations(TestHrHolidaysCommon):
 
     def test_allocation_validated_notification(self):
         """ The employee is only notified of the approval of the allocations they requested themselves. """
+        self.env = self.env(context=dict(self.env.context, **ENABLED_MAIL_CONTEXT))
         self.work_entry_type.allocation_validation_type = 'hr'
         subtype = self.env.ref('hr_holidays.mt_leave_allocation')
         partner = self.employee_emp.work_contact_id
