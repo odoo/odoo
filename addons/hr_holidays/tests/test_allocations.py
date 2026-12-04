@@ -12,6 +12,7 @@ from odoo.tools.float_utils import float_compare
 
 from odoo.addons.hr_holidays.tools.leave_consumption_utils import LEAVE_CONSUMPTION_PRECISION
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
+from odoo.addons.mail.tests.common import ENABLED_MAIL_CONTEXT
 
 
 @tagged('allocation')
@@ -118,6 +119,7 @@ class TestAllocations(TestHrHolidaysCommon):
 
     def test_allocation_validated_notification(self):
         """ The employee is only notified of the approval of the allocations they requested themselves. """
+        self.env = self.env(context=dict(self.env.context, **ENABLED_MAIL_CONTEXT))
         self.work_entry_type.allocation_validation_type = 'hr'
         subtype = self.env.ref('hr_holidays.mt_leave_allocation')
         partner = self.employee_emp.work_contact_id
