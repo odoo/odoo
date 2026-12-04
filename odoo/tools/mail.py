@@ -620,6 +620,13 @@ def create_link(url, label):
     return f'<a href="{url}" target="_blank" rel="noreferrer noopener">{label}</a>'
 
 
+# Opening and closing marks of inline tags for text shown as is, e.g. push notifications and SMS:
+# *bold* and /emphasis/, and no marks for the others
+LEGACY_MARKS = {
+    **dict.fromkeys(('b', 'strong'), ('*', '*')),
+    'em': ('/', '/'),
+    **dict.fromkeys(('del', 'i', 'q', 's', 'strike', 'sup', 'u'), ('', '')),
+}
 # No marks for inline tags, for plain text
 NO_INLINE_MARKS = dict.fromkeys(('b', 'del', 'em', 'i', 's', 'strike', 'strong', 'sup', 'u'), ('', ''))
 

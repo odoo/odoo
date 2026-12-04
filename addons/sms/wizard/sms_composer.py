@@ -8,6 +8,7 @@ from odoo import api, fields, models, _
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.sms.tools.sms_tools import sms_content_to_rendered_html
 from odoo.tools import html2plaintext, plaintext2html
+from odoo.tools.mail import LEGACY_MARKS
 from odoo.exceptions import UserError
 
 
@@ -200,7 +201,7 @@ class SmsComposer(models.TransientModel):
     def _compute_body(self):
         for record in self:
             if record.mail_scheduled_message_id:
-                record.body = html2plaintext(record.mail_scheduled_message_id.body)
+                record.body = html2plaintext(record.mail_scheduled_message_id.body, inline_marks=LEGACY_MARKS)
             elif record.template_id and record.composition_mode == 'comment' and record.res_id:
                 additional_context = record._get_additional_render_context().get('body', {})
                 record.body = record.template_id._render_field('body', [record.res_id], compute_lang=True, add_context=additional_context)[record.res_id]
