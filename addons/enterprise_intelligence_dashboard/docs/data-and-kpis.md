@@ -81,3 +81,7 @@ Historical receivables require original line balance and dated partial reconcili
 - Zero denominators produce N/A. Unsupported measurements remain unavailable. Access errors are not suppressed into zero or demo values.
 - Global period filters apply to dated flows. Current stock and current receivables must be labeled current, regardless of the selected sales period.
 - KPI goals, budgets, capacity, quality observations, promises and industry conversions require approved configured data. None are inferred from absent inputs.
+
+## Allocated available / reserved current value
+
+`stock.quant.eid_reserved_value` allocates native `value` in proportion to `reserved_quantity / quantity`; `eid_available_value` is the remainder. Both use native product/lot valuation, preserve negative balances and zero-quantity native-value policy, and expose native computed aggregation under stock-manager field permissions. They are current cost allocations, not separate reservation-specific costs or historical valuation. Transaction tests reconcile 250 = 150 available + 100 reserved and reject unauthorized direct reads and aggregations.

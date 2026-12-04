@@ -36,4 +36,4 @@ Templates are code-owned: the custom action disables native edit/builder control
 - [Odoo.sh installation](installation.md): staging installation, verification and rollback.
 - [Validation report and test plan](validation.md): implemented automated checks and unexecuted acceptance work.
 
-The three reference images and a representative company data set were not supplied with the request. Exact reference-image matching, accounting reconciliation, load benchmarks and production approval require those inputs and recorded staging results.
+The three reference images were supplied in the follow-up and now guide the compact default presentations. A representative operational company dataset is still needed for populated-chart acceptance, full accounting reconciliation, load benchmarks and production approval. Current screenshots use the actual empty local test database.

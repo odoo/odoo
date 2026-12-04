@@ -57,15 +57,17 @@ const { chromium } = require("playwright");
             const model = odoo.__WOWL_DEBUG__.root.env.services.spreadsheet_dashboard_loader.getActiveDashboard().model;
             const invalid = [];
             const values = [];
-            for (let row = 1; row < 20; row++) {
-                const cell = model.getters.getEvaluatedCell({ sheetId: "data", col: 1, row });
+            const rows = model.getters.getEidPresentation?.()?.metrics.map(m => m.row) || Array.from({length:19}, (_,i) => i + 2);
+            for (const row of rows) {
+                const cell = model.getters.getEvaluatedCell({ sheetId: "data", col: 1, row: row - 1 });
                 if (cell.type === "error") invalid.push(cell.message);
                 if (cell.type !== "empty") values.push(cell.formattedValue);
             }
-            return { invalid, values, background: getComputedStyle(document.querySelector(".eid_header")).backgroundColor };
+            return { invalid, values, background: getComputedStyle(document.querySelector(".eid_header")).backgroundImage };
         });
         assert.deepEqual(check.invalid, [], "Spreadsheet KPI formula errors");
-        assert.equal(check.background, "rgb(7, 20, 38)", "Command Center skin is applied");
+        assert(check.background.includes("linear-gradient"), "Command Center navy gradient skin is applied");
+        assert(!(await page.locator(".o_notification_content").allTextContents()).some(t => /Style error|compilation failed/i.test(t)), "Asset styles compile successfully");
         return check;
     }
     try {
@@ -75,7 +77,7 @@ const { chromium } = require("playwright");
         const names = ["Executive Command Center", "Sales Intelligence", "Collections & Receivables",
             "Inventory Intelligence", "Warehouse & Replenishment", "Procurement Intelligence", "Ledger Profitability"];
         for (const name of names) {
-            await page.locator(".o_spreadsheet_dashboard_search_panel [data-name]").filter({ hasText: name }).click();
+            await page.locator(`.o_spreadsheet_dashboard_search_panel [data-name="${name}"]`).click();
             results.push({ language: "en", name, ...(await ready()) });
         }
         await page.locator('[data-name="Executive Command Center"]').click();
@@ -84,7 +86,11 @@ const { chromium } = require("playwright");
         await page.locator(".eid_refresh").click();
         await ready();
         assert(await page.locator(".eid_refresh_note").isVisible());
-        await page.locator(".o-chart-container").first().click();
+        if (await page.locator("button.eid_ref_kpi").count()) {
+            await page.locator("button.eid_ref_kpi").first().click();
+        } else {
+            await page.locator(".o-chart-container").first().click();
+        }
         await page.locator(".o_list_view").waitFor();
         results.push({ drillThrough: "native list opened from executive KPI" });
         await setLang("ar_001");

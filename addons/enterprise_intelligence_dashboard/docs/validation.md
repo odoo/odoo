@@ -2,12 +2,12 @@
 
 ## Current evidence boundary
 
-This document records the checks executed below and defines the remaining acceptance plan. Unrun financial reconciliation, visual comparison and load benchmarks remain **not executed**. The three requested visual-reference images were not supplied.
+This document records the checks executed below and defines the remaining acceptance plan. Full financial/stock acceptance and load benchmarks remain **not executed**. The three supplied visual references were reviewed manually and translated into compact live presentations; automated geometry checks exercise 1280×720.
 
 | Executed check | Result | Evidence / boundary |
 |---|---|---|
 | Local Odoo 19 installation and addon upgrade | Succeeded in the current development environment | Parent installation log `/workspace/eid-install.log`; follow-up upgrade/test log `/workspace/eid-test2.log`; this is not Odoo.sh or production deployment |
-| Odoo integration tests, 2026-12-04 | 17 methods; 0 failures, 0 errors; 2.58 seconds | Final run in `/workspace/eid-test5.log`; native queries and security serialization on the local test database, including share-reassignment, legacy-share serving, governance-metadata and explicit-copy-default regressions; not representative financial reconciliation |
+| Odoo integration tests, 2026-12-04 | 20 methods; 0 failures, 0 errors | Latest run in `evidence/odoo-tests.log`; native queries and security serialization on the local test database, including share-reassignment, legacy-share serving, governance-metadata and explicit-copy-default regressions; not representative financial reconciliation |
 | Nonzero confirmed-sales reconciliation | Passed for two companies | Transactional test fixtures create confirmed service orders of 270 (after a 10% discount) and 1,100 untaxed; each serialized native sales source returns exactly its own company's subtotal and excludes the other company; fixture data rolls back |
 | Standalone generated-JSON and format checks | 7 passed | `evidence/workbook-tests.log` |
 | HOOT scorecard component tests | 5 passed | Actual runner result in `evidence/hoot-tests.png` |
@@ -59,3 +59,5 @@ Repeat for FIFO, AVCO, standard cost, lot valuation, landed costs and product-un
 Use the role/company matrix in [security](security.md). Inspect native source RPC requests, data returned, original-record actions, downloads and sharing endpoints. Confirm an unauthorized user cannot serialize an EID workbook and native source ACLs still reject confidential fields.
 
 Measure cold/warm opening, common filter refresh, detail opening and concurrency on representative data. Record Odoo workers, PostgreSQL version, record counts, users, browser, hardware and percentile timings. The brief's 3-second/2-second targets are acceptance goals, not measured results. Investigate quant value aggregation cost at scale and chart/list cardinality before production.
+
+The reference-specific visual smoke also passed for all three screens at 1280×720: right navigation, left exception rail, six analytic panels, expected KPI strips, no horizontal/vertical overflow in the reference viewport, native worksheet toggle and Odoo app menu. See `evidence/reference-results.json`. Native available/reserved current-cost allocations reconcile 250 = 150 + 100 with protected direct-read/aggregate access in three additional transaction tests.

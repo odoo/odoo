@@ -8,15 +8,18 @@ defineSpreadsheetDashboardModels();
 
 test("scorecard source metadata survives a native model export and import", async () => {
     const mapping = { "eid-card": "eid-pivot" };
+    const presentation = { key: "inventory", metrics: [], top: [] };
     const { model } = await createModelWithDataSource({
-        spreadsheetData: { eidScorecardPivots: mapping },
+        spreadsheetData: { eidScorecardPivots: mapping, eidPresentation: presentation },
     });
     expect(model.getters.getEidScorecardPivot("eid-card")).toBe("eid-pivot");
     const exported = model.exportData();
     expect(exported.eidScorecardPivots).toEqual(mapping);
+    expect(exported.eidPresentation).toEqual(presentation);
     const { model: restored } = await createModelWithDataSource({ spreadsheetData: exported });
     expect(restored.getters.getEidScorecardPivot("eid-card")).toBe("eid-pivot");
     expect(restored.getters.getEidScorecardPivot("ordinary-card")).toBe(undefined);
+    expect(restored.getters.getEidPresentation()).toEqual(presentation);
 });
 
 test("source drill keeps the loaded company and global-filter domain and context", async () => {

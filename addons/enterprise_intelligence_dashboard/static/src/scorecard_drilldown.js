@@ -9,26 +9,31 @@ import { patch } from "@web/core/utils/patch";
 
 /** Preserve this addon's chart-to-source metadata through native serialization. */
 export class EidScorecardCorePlugin extends OdooCorePlugin {
-    static getters = ["getEidScorecardPivot"];
+    static getters = ["getEidScorecardPivot", "getEidPresentation"];
 
     constructor(config) {
         super(config);
         this.eidScorecardPivots = {};
+        this.eidPresentation = null;
     }
 
     import(data) {
         this.eidScorecardPivots = { ...(data.eidScorecardPivots || {}) };
+        this.eidPresentation = data.eidPresentation || null;
     }
 
     export(data) {
         if (Object.keys(this.eidScorecardPivots).length) {
             data.eidScorecardPivots = { ...this.eidScorecardPivots };
         }
+        if (this.eidPresentation) data.eidPresentation = this.eidPresentation;
     }
 
     getEidScorecardPivot(chartId) {
         return this.eidScorecardPivots[chartId];
     }
+
+    getEidPresentation() { return this.eidPresentation; }
 }
 
 registries.corePluginRegistry.add("EidScorecardCorePlugin", EidScorecardCorePlugin);

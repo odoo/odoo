@@ -4,7 +4,7 @@
 
 Seven bilingual live-data dashboard templates: executive, sales orders, collections/current receivables, current inventory, warehouse/replenishment, procurement, and ledger profitability. Native OWL dashboard rendering, native pivots and charts, filtered record drill-through, company-currency boundaries and functional role gates. No demo business data or core changes.
 
-This is the implemented baseline, **not completion of all 26 dashboards or a production certification**. Advanced historical, predictive, operational measurement and configuration capabilities require the work explicitly tracked in [scope](docs/scope.md). Supplied visual-reference images were not available.
+This is the implemented baseline, **not completion of all 26 dashboards or a production certification**. Advanced historical, predictive, operational measurement and configuration capabilities require the work explicitly tracked in [scope](docs/scope.md). The three supplied visual references now drive the compact default executive, inventory and warehouse presentations. They use the same native Spreadsheet model and figure components; the original worksheet view remains accessible.
 
 ## Use
 
@@ -22,6 +22,7 @@ Arabic content is selected for Arabic users, English otherwise. The shell follow
 - [Validation evidence and outstanding acceptance](docs/validation.md)
 - [Implementation report and actual screenshots](docs/implementation-report.md)
 - [Implemented design system](docs/design-system.md)
+- [Visual reference comparison](docs/visual-comparison.md)
 - [User and administration notes](docs/README.md)
 
 ## Development

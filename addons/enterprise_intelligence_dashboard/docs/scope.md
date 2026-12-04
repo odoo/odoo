@@ -37,6 +37,6 @@ Status meanings: **Baseline** = one of the seven supplied native Spreadsheet wor
 - No capacity heatmap, industry conversion or stock aging data is invented.
 - Live data is retrieved by native Odoo sources under user authorization, with optional 60-second polling. This is distinct from event-driven refresh or a measured latency SLA.
 - Scope does not include generating procurement orders automatically.
-- Visual identity follows the supplied navy/gold palette. Exact similarity to absent reference images is unverified.
+- Visual identity follows the supplied navy/gold palette. The supplied three references guide the compact presentation; see visual-comparison.md for implemented geometry and remaining data-dependent differences.
 - Arabic labels, right alignment/mirrored cards and Odoo's RTL shell are supported; a fully RTL native Spreadsheet grid is not supported by the installed library.
 - Financial reconciliation, security testing with production roles, large-data load tests, browser/RTL regression and Odoo.sh installation remain acceptance gates until executed and recorded.

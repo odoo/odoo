@@ -11,6 +11,10 @@ import copy
 import json
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from reference_layout import apply_reference_layout
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "files"
@@ -276,7 +280,9 @@ def build(key, spec, lang):
         dashboard["cells"][f"A{r}"] = text(note)
         dashboard["merges"].append(f"A{r}:L{r+2}")
         dashboard["styles"][f"A{r}:L{r+2}"] = 6
-    return dict(version="18.5.10",sheets=[dashboard,data,dictionary],styles=styles,formats={"1":"#,##0.00","2":"0.0%","3":"#,##0"},borders={},revisionId="START_REVISION",uniqueFigureIds=True,settings={"locale":dict(name="English (US)",code="en_US",thousandsSeparator=",",decimalSeparator=".",dateFormat="yyyy-mm-dd",timeFormat="hh:mm:ss",formulaArgSeparator=",",weekStart=7)},pivots=pivots,pivotNextId=len(pivots)+1,customTableStyles={},globalFilters=filters,lists={},listNextId=1,chartOdooMenusReferences={},eidScorecardPivots=scorecard_pivots)
+    book = dict(version="18.5.10",sheets=[dashboard,data,dictionary],styles=styles,formats={"1":"#,##0.00","2":"0.0%","3":"#,##0"},borders={},revisionId="START_REVISION",uniqueFigureIds=True,settings={"locale":dict(name="English (US)",code="en_US",thousandsSeparator=",",decimalSeparator=".",dateFormat="yyyy-mm-dd",timeFormat="hh:mm:ss",formulaArgSeparator=",",weekStart=7)},pivots=pivots,pivotNextId=len(pivots)+1,customTableStyles={},globalFilters=filters,lists={},listNextId=1,chartOdooMenusReferences={},eidScorecardPivots=scorecard_pivots)
+
+    return apply_reference_layout(book, key, spec, lang)
 
 
 def main():

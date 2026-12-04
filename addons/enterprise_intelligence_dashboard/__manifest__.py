@@ -1,7 +1,7 @@
 {
     "name": "Enterprise Intelligence Command Center",
     "summary": "Live native Spreadsheet command center for Odoo 19",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Productivity/Dashboard",
     "license": "LGPL-3",
     "author": "Enterprise Intelligence",
@@ -11,9 +11,12 @@
         "web.assets_backend": [
             "enterprise_intelligence_dashboard/static/src/action_loader.js",
             "enterprise_intelligence_dashboard/static/src/command_center.scss",
+            "enterprise_intelligence_dashboard/static/src/reference_board.scss",
         ],
         "spreadsheet.o_spreadsheet": [
             "enterprise_intelligence_dashboard/static/src/scorecard_drilldown.js",
+            "enterprise_intelligence_dashboard/static/src/reference_board.js",
+            "enterprise_intelligence_dashboard/static/src/reference_board.xml",
             "enterprise_intelligence_dashboard/static/src/command_center.js",
             "enterprise_intelligence_dashboard/static/src/command_center.xml",
         ],

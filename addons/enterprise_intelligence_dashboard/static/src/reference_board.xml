@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="enterprise_intelligence_dashboard.ReferenceBoard">
+        <section class="o_eid_reference_board o-spreadsheet" t-att-class="{'eid_reference_rtl': isArabic, 'eid_reference_dense': topMetrics.length > 10, 'eid_reference_inventory': presentation.key === 'inventory', 'eid_reference_warehouse': presentation.key === 'warehouse', 'eid_reference_executive': presentation.key === 'executive'}" t-att-aria-label="presentation.title">
+            <div class="eid_kpi_strip eid_kpi_top" t-att-style="topStyle">
+                <t t-foreach="topMetrics" t-as="metric" t-key="metric_index">
+                    <button t-if="metric.pivotId and !metric.unavailable" type="button" class="eid_ref_kpi" t-att-title="metric.definition" t-on-click="() => this.drill(metric.pivotId, metric.label)">
+                        <t t-call="enterprise_intelligence_dashboard.ReferenceMetric"/>
+                    </button>
+                    <div t-else="" class="eid_ref_kpi eid_ref_unavailable" t-att-title="metric.definition"><t t-call="enterprise_intelligence_dashboard.ReferenceMetric"/></div>
+                </t>
+            </div>
+            <div class="eid_kpi_strip eid_kpi_secondary" t-if="presentation.key === 'warehouse'" t-att-style="bottomStyle">
+                <t t-foreach="bottomMetrics" t-as="metric" t-key="metric_index"><button t-if="metric.pivotId and !metric.unavailable" class="eid_ref_kpi" t-att-title="metric.definition" t-on-click="() => this.drill(metric.pivotId, metric.label)"><t t-call="enterprise_intelligence_dashboard.ReferenceMetric"/></button><div t-else="" class="eid_ref_kpi eid_ref_unavailable" t-att-title="metric.definition"><t t-call="enterprise_intelligence_dashboard.ReferenceMetric"/></div></t>
+            </div>
+            <div class="eid_reference_main">
+                <aside class="eid_exception_rail">
+                    <div class="eid_exception_heading"><i class="fa fa-bell-o"/><strong t-esc="labels.alerts"/></div>
+                    <t t-foreach="presentation.alerts || []" t-as="alert" t-key="alert_index">
+                        <button t-if="alert.pivotId" type="button" class="eid_exception_card" t-att-class="alertClass(alert)" t-att-title="alert.definition || alert.detail" t-on-click="() => this.drill(alert.pivotId, alert.label)">
+                            <span class="eid_exception_icon"><i t-att-class="'fa ' + (alert.icon || 'fa-exclamation-triangle')"/></span>
+                            <span class="eid_exception_copy"><strong t-esc="alert.label"/><span class="eid_exception_value" dir="ltr" t-esc="cell(alert).text"/><small t-esc="alertDetail(alert)"/></span>
+                        </button>
+                        <div t-else="" class="eid_exception_card is-unavailable"><strong t-esc="alert.label"/><span>N/A</span><small t-esc="alert.detail"/></div>
+                    </t>
+                    <div class="eid_rail_policy"><i class="fa fa-shield"/><span t-esc="labels.live"/><small t-foreach="(presentation.notes || []).slice(0, 1)" t-as="note" t-key="note_index" t-esc="note"/></div>
+                </aside>
+                <div class="eid_analytic_grid">
+                    <article class="eid_analytic_panel" t-foreach="presentation.panels || []" t-as="panel" t-key="panel_index">
+                        <header class="eid_panel_heading"><strong t-esc="panel.title"/><i t-att-class="panelIcon(panel)" aria-hidden="true"/></header>
+                        <t t-if="panel.chartIndex !== undefined and figure(panel.chartIndex)">
+                            <t t-set="nativeFigure" t-value="figure(panel.chartIndex)"/>
+                            <div class="eid_native_figure o-figure position-relative" style="direction:ltr;">
+                                <t t-component="figureComponent(nativeFigure)" figureUI="nativeFigure"/>
+                                <small t-if="chartEmpty(panel.chartIndex)" class="eid_chart_no_data" t-esc="labels.empty"/>
+                            </div>
+                        </t>
+                        <t t-elif="panel.kind === 'gauge'">
+                            <t t-set="gauge" t-value="gaugeMetric(panel)"/>
+                            <button type="button" class="eid_ref_gauge" t-att-title="gauge.definition" t-on-click="() => this.drill(gauge.pivotId, gauge.label)">
+                                <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M20,100 A80,80 0 0,1 180,100" pathLength="100" fill="none" stroke="#e5e9ee" stroke-width="19"/><path d="M20,100 A80,80 0 0,1 180,100" pathLength="100" fill="none" stroke="#d4a843" stroke-width="19" t-att-stroke-dasharray="gaugeArc(panel)"/></svg>
+                                <strong dir="ltr" t-esc="cell(gauge).text"/><small t-esc="isArabic ? 'الجاهزة من العمليات المفتوحة' : 'Ready / open operations'"/>
+                            </button>
+                        </t>
+                        <t t-elif="panel.kind === 'table' and panelTable(panel)">
+                            <t t-set="table" t-value="panelTable(panel)"/>
+                            <t t-set="data" t-value="tableData(table)"/>
+                            <div class="eid_ref_table_wrap">
+                                <table class="eid_ref_table" t-if="data.status === 'ready'">
+                                    <tbody><tr t-foreach="data.rows" t-as="row" t-key="row_index" t-att-class="{'eid_table_header': row.isHeader}" t-on-click="() => !row.isHeader and this.drill(table.pivotId, table.title, row.domainArgs)">
+                                        <td t-foreach="row.cells" t-as="value" t-key="value_index" t-esc="value"/>
+                                    </tr></tbody>
+                                </table>
+                                <div t-else="" class="eid_ref_empty"><i t-att-class="data.status === 'loading' ? 'fa fa-circle-o-notch fa-spin' : 'fa fa-database'"/><span t-esc="data.status === 'loading' ? labels.loading : (data.status === 'error' ? labels.error : labels.empty)"/></div>
+                            </div>
+                            <button type="button" class="eid_source_link" t-on-click="() => this.drill(table.pivotId, table.title)"><span t-esc="labels.source"/><i class="fa fa-angle-left"/></button>
+                        </t>
+                        <div t-else="" class="eid_ref_empty"><i class="fa fa-info-circle"/><span t-esc="panel.note || labels.unavailable"/></div>
+                        <div t-if="panel.note and panel.chartIndex !== undefined" class="eid_panel_note" t-esc="panel.note"/>
+                    </article>
+                </div>
+            </div>
+            <div class="eid_kpi_strip eid_kpi_bottom" t-if="bottomMetrics.length and presentation.key !== 'warehouse'" t-att-style="bottomStyle">
+                <t t-foreach="bottomMetrics" t-as="metric" t-key="metric_index">
+                    <button t-if="metric.pivotId and !metric.unavailable" type="button" class="eid_ref_kpi" t-att-title="metric.definition" t-on-click="() => this.drill(metric.pivotId, metric.label)"><t t-call="enterprise_intelligence_dashboard.ReferenceMetric"/></button>
+                    <div t-else="" class="eid_ref_kpi eid_ref_unavailable" t-att-title="metric.definition"><t t-call="enterprise_intelligence_dashboard.ReferenceMetric"/></div>
+                </t>
+            </div>
+            <details class="eid_reference_notes"><summary t-esc="labels.methodology"/><p t-foreach="presentation.notes || []" t-as="note" t-key="note_index" t-esc="note"/></details>
+        </section>
+    </t>
+    <t t-name="enterprise_intelligence_dashboard.ReferenceMetric">
+        <span class="eid_ref_kpi_label"><i t-att-class="'fa ' + (metric.icon || 'fa-bar-chart')"/><span t-esc="metric.label"/></span>
+        <strong class="eid_ref_kpi_value" t-att-class="{'eid_value_unavailable': cell(metric).status === 'unavailable' || cell(metric).status === 'error'}" dir="ltr" t-esc="cell(metric).text"/>
+        <span class="eid_ref_kpi_unit" t-esc="unit(metric)"/>
+        <span class="eid_ref_kpi_badge" t-att-class="{'eid_badge_na': cell(metric).status !== 'ready'}" t-esc="metricStatusText(metric)"/>
+    </t>
+</templates>
