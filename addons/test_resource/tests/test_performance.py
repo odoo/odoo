@@ -33,7 +33,9 @@ class TestResourcePerformance(TransactionCase):
     def test_performance_attendance_intervals_batch(self):
         # Tests the performance of _attendance_intervals_batch with a batch of 100 resources
         # +1 detecting a flexible resource now requires reading the calendar's attendance_ids
-        with self.assertQueryCount(__system__=4):
+        # +1 the attendances of a fixed calendar are read from the calendar instead of searched by date:
+        # one more query on a single call, none on the next calls for the same calendar
+        with self.assertQueryCount(__system__=5):
             # Generate attendances for a whole year
             start = datetime.now(UTC) + relativedelta(month=1, day=1)
             stop = datetime.now(UTC) + relativedelta(month=12, day=31)
