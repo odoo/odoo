@@ -24,9 +24,16 @@ Features include:
         'point_of_sale._assets_pos': [
             'pos_pine_labs/static/src/**/*',
         ],
+<<<<<<< a6982c92bd7f2371de5d321abb2f8308a0524a13
         'web.assets_unit_tests': [
             'pos_pine_labs/static/tests/unit/data/**/*',
         ],
+||||||| aed5117e111c4dfd64a1265a6b73a0800006049d
+=======
+        'web.assets_unit_tests': [
+            'pos_pine_labs/static/tests/unit/**/*',
+        ],
+>>>>>>> 7532b3480063feb38d771873d74ae37f30bf16a5
     },
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
