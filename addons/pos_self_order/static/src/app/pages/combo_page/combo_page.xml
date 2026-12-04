@@ -29,7 +29,7 @@
                                             <t t-out="extraPrice > 0 ? '+ ' : '- '"/><t t-out="this.selfOrder.formatMonetary(Math.abs(extraPrice))"/>
                                         </span>
                                         <t t-set="extraPriceSelected" t-value="this.getExtraPriceForItem(comboItem)"/>
-                                        <div t-if="extraPriceSelected" class="badge px-2 py-1 rounded-3 text-bg-primary fw-medium">
+                                        <div t-if="extraPriceSelected" class="badge align-self-start align-self-md-auto px-2 py-1 rounded-3 text-bg-primary fw-medium">
                                             Extra: <t t-out="this.selfOrder.formatMonetary(extraPriceSelected)"/>
                                         </div>
                                         <div t-if="this.hasMultiItemSelection" class="item_qty_container d-flex flex-grow-1 align-items-end mt-2 pb-2">
@@ -66,7 +66,7 @@
                             </div>
                             <div class="o_self_variant_description d-flex flex-column justify-content-center">
                                 <h2 t-out="this.formatProductName(product)" class="mb-0 text-white"/>
-                                <span t-if="product.public_description" t-out="product.productDescriptionMarkup" class="product-description mt-1"/>
+                                <div t-if="product.public_description" t-out="product.productDescriptionMarkup" class="product-description mt-1"/>
                             </div>
                         </div>
                         <!-- Attributes -->
@@ -79,9 +79,11 @@
                     <div t-else="" class="o_self_combo_confirmation d-flex flex-column o_self_fade" id="k-combo-scroll-target">
                         <h2 class="mb-3">Validate your selection</h2>
                         <div class="confirmation_box d-flex flex-column p-3 rounded-4 bg-white shadow-sm">
-                            <t t-foreach="this.getSelection()" t-as="selection" t-key="selection.combo_choice_id.id">
+                            <t t-set="selections" t-value="this.getSelection()"/>
+                            <t t-set="lastComboItem" t-value="selections.flatMap((s) => s.combo_items).at(-1)"/>
+                            <t t-foreach="selections" t-as="selection" t-key="selection.combo_choice_id.id">
                                 <t t-foreach="selection.combo_items" t-as="combo_item" t-key="combo_item.combo_item_id.id">
-                                    <div role="button" t-attf-class="d-flex align-items-center cursor-pointer {{!combo_item_last || !selection_last ? ' pb-3 mb-3 border-bottom border-medium' : 'mb-0'}}" t-on-click="()=>this.onChoiceClicked(selection_index)" >
+                                    <div role="button" t-attf-class="d-flex align-items-center cursor-pointer {{combo_item !== lastComboItem ? 'pb-3 mb-3 border-bottom border-medium' : 'mb-0'}}" t-on-click="()=>this.onChoiceClicked(selection_index)" >
                                         <t t-set="product" t-value="combo_item.product_id"/>
                                         <t t-set="item_qty" t-value="combo_item.qty"/>
                                         <t t-set="attributes" t-value="combo_item.attributes"/>

@@ -121,7 +121,7 @@
                     </div>
                 </div>
             </div>
-            <div class="o_self_footer border-top border-bottom bg-white py-2 py-lg-3" t-att-class="{'o_self_shadow_bottom': this.scrollShadow.bottom}">
+            <div class="o_self_footer border-top bg-white py-2 py-lg-3" t-att-class="{'o_self_shadow_bottom': this.scrollShadow.bottom, 'border-bottom': !this.ui.isSmall}">
                 <div class="container o_self_container order-price d-flex flex-column gap-0 gap-lg-1 align-items-end px-md-4" >
                     <t t-set="service_fee" t-value="this.serviceFeePrice"/>
                     <div t-if="service_fee" class="o_self_service_fee fs-4 o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4 text-muted">
