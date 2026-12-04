@@ -201,6 +201,15 @@ class TestDiscussSubChannels(BusCase, HttpCase):
         parent._message_update_content(message, body="")
         sub_channel = parent._create_sub_channel(from_message_id=message.id)
         self.assertEqual(sub_channel.name, "This message has been removed")
+        attachment = self.env["ir.attachment"].create({
+            "name": "file2.txt",
+            "raw": b"hi there",
+            "res_model": "discuss.channel",
+            "res_id": parent.id,
+        })
+        message = parent.message_post(attachment_ids=attachment.ids, message_type="comment")
+        sub_channel = parent._create_sub_channel(from_message_id=message.id)
+        self.assertEqual(sub_channel.name, "New Thread")
 
     def test_12_unlink_children_members_only_once(self):
         parent = self.env["discuss.channel"].create({"name": "General"})
