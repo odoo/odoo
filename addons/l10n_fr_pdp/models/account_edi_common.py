@@ -42,6 +42,8 @@ class AccountEdiCommon(models.AbstractModel):
         # B7 : Dépôt d'une facture de bien ayant fait l'objet d'un e-reporting (TVA déjà collectée)
         # S7 : Dépôt d'une facture de prestation de service ayant fait l'objet d'un e-reporting (TVA déjà collectée)
 
+        # FIXME: only the cadres 1, 2 and 4 are computed: not S3 nor 5 to 9 (subcontractor, co-contractor,
+        # e-reporting already done, ...) [BR-FR-08].
         tax_scopes = set(invoice.invoice_line_ids.tax_ids.mapped('tax_scope'))
         profile_scope = "B"
         if {'service', 'consu'}.issubset(tax_scopes):
@@ -50,7 +52,7 @@ class AccountEdiCommon(models.AbstractModel):
             profile_scope = "S"
 
         profile_number = "1"
-        if vals['currency_id'].is_zero(invoice.amount_residual) and invoice.payment_state in PAID_STATES:
+        if invoice.currency_id.is_zero(invoice.amount_residual) and invoice.payment_state in PAID_STATES:
             # Already paid
             profile_number = "2"
         elif not invoice._is_downpayment() and invoice.invoice_line_ids._get_downpayment_lines():

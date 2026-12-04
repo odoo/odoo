@@ -5,7 +5,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.addons.mail.tests.common import MailCase
 
-from odoo.addons.l10n_fr_pdp.models.account_edi_xml_ubl_21_fr import CPRO_INVOICE_IDENTIFIER
+from odoo.addons.l10n_fr_pdp.tools.ubl_format import CPRO_INVOICE_IDENTIFIER
 
 from .common import TestL10nFrPdpCommon, mock_pdp_annuaire_lookup, mock_pdp_peppol_lookup_not_found, mock_pdp_peppol_lookup_success
 

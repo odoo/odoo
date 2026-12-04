@@ -1,9 +1,11 @@
 from unittest.mock import patch
 
+from lxml import etree
+
 from odoo import Command
 from odoo.tests import tagged
 
-from odoo.addons.l10n_fr_pdp.models.account_edi_xml_ubl_21_fr import CPRO_INVOICE_IDENTIFIER
+from odoo.addons.l10n_fr_pdp.tools.ubl_format import CPRO_INVOICE_IDENTIFIER
 
 from .common import TestL10nFrPdpCommon
 
@@ -150,6 +152,35 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         wizard = self.create_send_and_print(invoice, sending_methods=['manual'], extra_edis=['ubl_21_fr'])
         wizard.action_send_and_print()
         self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_no_vat_invoice")
+
+    def test_export_long_note_not_truncated(self):
+        """ [BR-FR-CPRO-42] only caps the note of a B2G invoice. [BR-FR-MAP-18] caps the extract sent to
+        the PPF, not the invoice.
+        """
+        narration = 'x' * 1500
+        invoice = self._create_french_invoice(narration=narration)
+        invoice.action_post()
+        xml_content, _errors = self.env['account.edi.xml.ubl_21_fr']._export_invoice(invoice)
+        notes = etree.fromstring(xml_content).findall('./{*}Note')
+        self.assertEqual(notes[0].text, narration)
+
+    def test_export_self_billed_credit_note(self):
+        """ [BR-FR-CO-05] A self-billed credit note references the invoice it reverses, with its issue date. """
+        bill = self._create_french_invoice(move_type='in_invoice')
+        bill.action_post()
+        self.env['account.move.reversal'].with_company(self.company).create({
+            'move_ids': [Command.set(bill.ids)],
+            'date': '2017-01-01',
+            'journal_id': bill.journal_id.id,
+        }).reverse_moves()
+        refund = bill.reversal_move_ids
+        refund.action_post()
+
+        xml_content, _errors = self.env['account.edi.xml.ubl_21_fr']._export_invoice(refund)
+        tree = etree.fromstring(xml_content)
+        self.assertEqual(tree.findtext('./{*}CreditNoteTypeCode'), '261')
+        self.assertEqual(tree.findtext('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID'), bill.name)
+        self.assertEqual(tree.findtext('./{*}BillingReference/{*}InvoiceDocumentReference/{*}IssueDate'), '2017-01-01')
 
     def test_import_downpayments_partner_fr(self):
         downpayment_invoice = self._import_invoice_as_attachment_on('ubl_21_fr_in_downpayment_invoice')
