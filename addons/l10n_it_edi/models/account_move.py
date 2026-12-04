@@ -1437,6 +1437,13 @@ class AccountMove(models.Model):
         # To retrieve the correct purchase tax, we examine the sale tax's l10n_it_exempt_reason.
         # We determine whether the l10n_it_exempt_reason is specific to reverse charge.
         reversed_tax_tag = self._l10n_it_edi_exempt_reason_tag_mapping().get(l10n_it_exempt_reason, '')
+        # N3.2 and N3.3 are only reverse charged for a foreign seller (e.g. not for an Italian art. 58 triangulation)
+        if (
+            l10n_it_exempt_reason in ('N3.2', 'N3.3')
+            and self.is_purchase_document(include_receipts=True)
+            and self.commercial_partner_id.country_code == 'IT'
+        ):
+            reversed_tax_tag = ''
         if not reversed_tax_tag:
             # Normal VAT taxes have a known percentage and generally have all positive repartition lines
             domain += [('amount', '=', percentage), ('l10n_it_exempt_reason', '=', l10n_it_exempt_reason)]
