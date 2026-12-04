@@ -3,6 +3,8 @@ from odoo.exceptions import AccessError
 from datetime import date, datetime
 from odoo.tests import new_test_user
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged('hr_attendance_self_edit_role')
 @tagged('at_install', '-post_install')
@@ -11,6 +13,7 @@ class TestHrAttendanceSelfEdit(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us').id
         cls.company = cls.env['res.company'].create({
             'name': 'SweatChipChop Inc.',

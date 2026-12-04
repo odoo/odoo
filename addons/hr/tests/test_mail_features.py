@@ -1,5 +1,5 @@
 from odoo.addons.hr.tests.common import TestHrCommon
-from odoo.addons.mail.tests.common import MailCommon
+from odoo.addons.mail.tests.common import ENABLED_MAIL_CONTEXT, MailCommon
 from odoo.tests.common import tagged
 
 
@@ -9,6 +9,8 @@ class TestHrEmployeeMail(TestHrCommon, MailCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # mail is what this class tests: undo the mail-less context of TestHrCommon
+        cls.env = cls.env(context=dict(cls.env.context, **ENABLED_MAIL_CONTEXT))
         cls.test_template_employee = cls.env['mail.template'].with_user(cls.user_admin).create({
             'auto_delete': True,
             'body_html': '<p>Hello <t t-out="object.name"/></p>',
