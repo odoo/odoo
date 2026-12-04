@@ -1,8 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import math
 from collections import defaultdict
 from datetime import date, timedelta
 
 from dateutil.relativedelta import relativedelta
+from dateutil.rrule import DAILY, WEEKLY, rrule
 
 from odoo import api, fields, models
 from odoo.addons.resource.models.utils import get_collision_new_rucurrency
@@ -414,6 +416,35 @@ class ResourceCalendarAttendance(models.Model):
                 )
             return a.date == date if a.date else a.dayofweek == str(date.weekday())
         return self.filtered(date_filter)
+
+    def _get_occurrence_dates(self, date_from, date_to):
+        """ Return the dates between ``date_from`` and ``date_to`` (included) on which this
+        recurring attendance occurs, excluded occurrences left out: the same days as the ones
+        :meth:`_filter_by_date` keeps it for, without testing each day of the period.
+
+        :rtype: list of ``date``
+        """
+        self.ensure_one()
+        frequency = {'days': DAILY, 'weeks': WEEKLY}.get(self.recurrency_type)
+        if not self.recurrency or not self.recurrency_interval or not frequency:
+            return []
+        step = timedelta(**{self.recurrency_type: self.recurrency_interval})
+        first_occurrence = self.date
+        if first_occurrence < date_from:
+            # jump to the first occurrence on or after date_from, the recurrence may start years before
+            first_occurrence += math.ceil((date_from - first_occurrence) / step) * step
+        occurrences = rrule(
+            frequency,
+            dtstart=first_occurrence,
+            interval=self.recurrency_interval,
+            until=min(date_to, self.recurrency_until),
+        )
+        excluded_occurrences = set(self.recurrency_excluded_occurences or [])
+        return [
+            occurrence.date()
+            for occurrence in occurrences
+            if fields.Date.to_string(occurrence) not in excluded_occurrences
+        ]
 
     def _filter_between_dates(self, date_from, date_to):
         """ Return the attendances of ``self`` that may occur between ``date_from`` and
