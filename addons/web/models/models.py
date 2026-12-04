@@ -210,7 +210,7 @@ class Base(models.AbstractModel):
         :return: A list of dictionaries representing the requested records.
         """
         ctx = self.env.context
-        attachments = self.env['ir.attachment'].browse(ctx.get(PENDING_ATTACHMENTS_KEY, ()))
+        attachments = self.env['ir.attachment'].browse(ctx.get(PENDING_ATTACHMENTS_KEY, ())).exists()
         if attachments:
             attachments.check_access('read')
             ctx = {k: v for k, v in ctx.items() if k != PENDING_ATTACHMENTS_KEY}
