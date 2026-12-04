@@ -33,14 +33,27 @@ patch(PosStore.prototype, {
     get openOrder() {
         if (this.config.module_pos_restaurant) {
             return (
-                this.models["pos.order"].find((o) => o.state === "draft" && o.isDirectSale) ||
-                this.addNewOrder()
+                this.models["pos.order"].find(
+                    (o) =>
+                        o.state === "draft" &&
+                        (o.isDirectSale || (this.floorPlan?.isEmpty() && o.isEmptyOrder()))
+                ) || this.addNewOrder()
             );
         }
         return super.openOrder;
     },
+    navigate(routeName) {
+        if (routeName === "FloorScreen" && this.floorPlan?.isEmpty()) {
+            return this.showDefault();
+        }
+        return super.navigate(...arguments);
+    },
     get defaultPage() {
-        if (this.config.module_pos_restaurant && this.config.default_screen === "tables") {
+        if (
+            this.config.module_pos_restaurant &&
+            this.config.default_screen === "tables" &&
+            !this.floorPlan?.isEmpty()
+        ) {
             return {
                 page: "FloorScreen",
                 params: {},
@@ -61,6 +74,10 @@ patch(PosStore.prototype, {
     },
     createNewOrder() {
         const order = super.createNewOrder(...arguments);
+
+        if (this.floorPlan?.isEmpty() && order.isDirectSaleCandidate) {
+            order.floating_order_name = order.tracking_number;
+        }
 
         if (order.table_id) {
             order.setCustomerCount(order.table_id.seats);
@@ -377,7 +394,9 @@ patch(PosStore.prototype, {
             this.router.currentScreen() === "ProductScreen"
         ) {
             this.navigate("FloorScreen");
-            this.setOrder(null);
+            if (!this.floorPlan?.isEmpty()) {
+                this.setOrder(null);
+            }
         }
     },
     removeOrderShouldRedirect(order, hasBeenRemoved) {
