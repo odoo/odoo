@@ -1296,7 +1296,7 @@ class ResCompany(models.Model):
         accrual_moves = self.env['account.move']
         accrual_data = {}
         if include_accruals:
-            accrual_data = self.with_context(tz=self._get_company_tz())._get_accrual_data(date=at_date)
+            accrual_data = self.with_context(tz=self._get_company_tz(), allowed_company_ids=self.ids)._get_accrual_data(date=at_date)
             for vals in accrual_data.values():
                 accrual_moves |= vals['move']
 
@@ -1463,15 +1463,12 @@ class ResCompany(models.Model):
 
     @api.model
     def _cron_post_stock_valuation(self):
-        companies = self.env['res.company'].search([
-            ('inventory_period', 'in', ['daily', 'monthly']),
-            ('inventory_valuation', '!=', 'real_time'),
-        ])
+        companies = self.env['res.company'].search([('inventory_period', 'in', ['daily', 'monthly'])])
         for company in companies:
             today = company._get_company_today()
             if company.inventory_period == 'monthly' and today != today + relativedelta(day=31):
                 continue
-            company.action_close_stock_valuation(auto_post=True, raise_error_if_closed=False)
+            company.action_close_stock_valuation(auto_post=True, raise_error_if_closed=False, include_accruals=True)
 
     def _get_inventory_valuation_products_domain(self):
         return [('is_storable', '=', True)]
