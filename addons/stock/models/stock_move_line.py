@@ -1412,6 +1412,9 @@ class StockMoveLine(models.Model):
             notification_title = _('The following batch transfer has been updated')
         line_by_picking = defaultdict(lambda: self.env['stock.move.line'])
         for line in self:
+            # Don't split a move for a line with nothing to pick
+            if line.uom_id.is_zero(line.quantity) and line.move_id.move_line_ids - self:
+                continue
             line_by_picking[line.picking_id] |= line
         picking_to_wave_vals_list = []
         split_pickings_ids = set()
