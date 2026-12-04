@@ -74,7 +74,11 @@ class WebsiteSale(payment_portal.PaymentPortal):
         # OrderBy will be parsed in orm and so no direct sql injection
         # id is added to be sure that order is a unique sort key
         order = post.get("order") or self.env.website.shop_default_sort
-        return "is_published desc, %s, id desc" % order
+        if request.env.user._is_internal():
+            # Only internal users see unpublished products: show the published ones first
+            return "is_published desc, %s, id desc" % order
+        # Leading with `is_published` would prevent the use of an index for the sort
+        return "%s, id desc" % order
 
     def _add_search_subdomains_hook(self, _search):
         return []
@@ -1837,7 +1841,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         sale_order_id = request.session.get("sale_last_order_id")
         if sale_order_id:
             sale_order = self.env["sale.order"].sudo().browse(sale_order_id)
-            filename = "%s.pdf" % (f"Order - {sale_order.name}" or "Order")
+            order_name = sale_order.name
+            filename = "%s.pdf" % (f"Order - {order_name}" if order_name else "Order")
             pdf, _ = (
                 self
                 .env["ir.actions.report"]
