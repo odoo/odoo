@@ -98,8 +98,11 @@ class TestHrHolidaysAccessRightsCommon(TestHrHolidaysCommon):
         })
         return self.env['hr.leave'].with_user(user_id).with_context(leave_fast_create=True).create(values)
 
-@tests.tagged('access_rights', 'access_rights_create')
-class TestAccessRightsCreate(TestHrHolidaysAccessRightsCommon):
+@tests.tagged('access_rights')
+class TestAccessRights(TestHrHolidaysAccessRightsCommon):
+
+    # create
+
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_base_user_create_self(self):
         """ A simple user can create a leave for himself """
@@ -192,9 +195,7 @@ class TestAccessRightsCreate(TestHrHolidaysAccessRightsCommon):
         }
         self.request_leave(self.user_hrmanager_id, date.today() + relativedelta(days=5), 1, values)
 
-
-@tests.tagged('access_rights', 'access_rights_read')
-class TestAccessRightsRead(TestHrHolidaysAccessRightsCommon):
+    # read
     # base.group_user
 
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
@@ -232,9 +233,7 @@ class TestAccessRightsRead(TestHrHolidaysAccessRightsCommon):
         res = self.employee_leave.read(['name', 'number_of_days', 'state'])
         self.assertEqual(res[0]['name'], 'Test')
 
-
-@tests.tagged('access_rights', 'access_rights_write')
-class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
+    # write
     # base.group_user
 
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
@@ -483,7 +482,7 @@ class TestAccessRightsWrite(TestHrHolidaysAccessRightsCommon):
 
     # TODO Can always cancel with great powers comes great responbilities
 
-class TestAccessRightsUnlink(TestHrHolidaysAccessRightsCommon):
+    # unlink
 
     # base.group_user
 
