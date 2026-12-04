@@ -11,7 +11,6 @@ from odoo.tests.common import tagged
 from odoo.fields import Command, Date
 from odoo.addons.hr_work_entry.tests.common import TestWorkEntryBase
 from odoo.addons.hr_holidays.tests.common import TestHolidayContract
-from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 @tagged('work_entry')
@@ -59,16 +58,6 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             'count_as': 'absence',
             'request_unit': 'hour',
             'requires_allocation': False,
-        })
-
-        cls.external_company = cls.env['res.company'].create({'name': 'External Test company'})
-        cls.external_user_employee = mail_new_test_user(cls.env, login='external', password='external', groups='base.group_user')
-        cls.employee_external = cls.env['hr.employee'].create({
-            'name': 'external Employee',
-            'user_id': cls.external_user_employee.id,
-            'company_id': cls.external_company.id,
-            'date_version': cls.start.date() - relativedelta(days=5),
-            'contract_date_start': cls.start.date() - relativedelta(days=5),
         })
 
     def test_time_week_leave_work_entry(self):
