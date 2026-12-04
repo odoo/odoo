@@ -367,7 +367,8 @@ class PurchaseOrder(models.Model):
             'partner_id': self.partner_id.id,
             'user_id': False,
             'origin': self.name,
-            'location_dest_id': self._get_destination_location(),
+            # sudo: the destination may depend on documents the purchase user cannot access
+            'location_dest_id': self.sudo()._get_destination_location(),
             'location_id': self.partner_id.property_stock_supplier.id,
             'company_id': self.company_id.id,
             'state': 'draft',

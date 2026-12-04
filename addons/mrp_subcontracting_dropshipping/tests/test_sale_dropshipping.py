@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.tests import Form
+from odoo.exceptions import AccessError
+from odoo.tests import Form, new_test_user
 from odoo.fields import Command
 
 from odoo.addons.mrp_subcontracting.tests.common import TestMrpSubcontractingCommon
@@ -383,6 +384,48 @@ class TestSaleDropshippingFlows(TestMrpSubcontractingCommon):
         compo_move = sale_order.order_line.move_ids.filtered(lambda sm: sm.product_id == compo)
         compo_bom_line = kit_bom.bom_line_ids.filtered(lambda bl: bl.product_id == compo)
         self.assertTrue(compo_move.bom_line_id == compo_bom_line, "The bom_line_id on the stock move was set incorrectly")
+
+    def test_purchase_user_dropships_kit(self):
+        """ A user who cannot read the sale order line of a kit can confirm the purchase order of
+        its component, and the move is linked to the sold kit. """
+        compo, kit = self.env['product.product'].create([{
+            'name': name,
+            'type': 'consu',
+            'route_ids': [Command.set(self.dropship_route.ids)],
+            'seller_ids': [Command.create({'partner_id': self.supplier.id})],
+        } for name in ('Compo', 'Kit')])
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': compo.id, 'product_qty': 2})],
+        })
+        for login, groups in (
+            ('purchase_user', 'purchase.group_purchase_user'),
+            ('purchase_own_sales_user', 'purchase.group_purchase_user,sales_team.group_sale_salesman'),
+        ):
+            user = new_test_user(self.env, login=login, groups=groups)
+            with self.subTest(user=login):
+                sale_order = self.env['sale.order'].create({
+                    'partner_id': self.customer.id,
+                    'user_id': self.env.ref('base.user_admin').id,
+                    'order_line': [Command.create({'product_id': kit.id, 'product_uom_qty': 1})],
+                })
+                sale_order.action_confirm()
+                purchase_order = sale_order._get_purchase_orders()
+
+                # access rights are not checked on values that are already in cache
+                self.env.flush_all()
+                self.env.invalidate_all()
+                purchase_order.with_user(user).button_confirm()
+
+                self.env.flush_all()
+                self.env.invalidate_all()
+                with self.assertRaises(AccessError):
+                    sale_order.order_line.with_user(user).read(['product_id'])
+                move = purchase_order.picking_ids.move_ids
+                self.assertEqual(move.product_uom_qty, 2)
+                self.assertEqual(move.bom_line_id, bom.bom_line_ids)
+                self.assertEqual(move.sale_line_id, sale_order.order_line)
 
     def test_mixed_mto_manufacture_and_dropship_so_keeps_links_separate(self):
         warehouse = self.env.ref('stock.warehouse0')
