@@ -655,6 +655,20 @@ class AccountMove(models.Model):
             errors.append(self.env._(
                 "A fapiao computes the tax of each line: set the Rounding Method to Round per Line in the Accounting settings.",
             ))
+        if reversals := self.reversal_move_ids.filtered(lambda move: move.state == 'posted'):
+            errors.append(self.env._(
+                "This invoice is reversed by %(credit_notes)s. Reset the credit note to draft first.",
+                credit_notes=", ".join(reversals.mapped('name')),
+            ))
+        if any(line.display_type == 'rounding' for line in self.line_ids):
+            errors.append(self.env._(
+                "A fapiao can't show a cash rounding. Give the 抹零 as a discount on a line, or write it off when registering the payment.",
+            ))
+        payment_term = self.invoice_payment_term_id
+        if payment_term.early_discount and payment_term.early_pay_discount_computation != 'excluded':
+            errors.append(self.env._(
+                "In China, a cash discount doesn't reduce VAT: set the payment term's Cash Discount Tax Reduction to Never.",
+            ))
         if self.l10n_cn_edi_invoice_type_code == '01' and not self.commercial_partner_id.vat:
             errors.append(self.env._(
                 "A special fapiao (专票) needs the customer's Tax ID: %(customer)s has none.",
@@ -674,6 +688,11 @@ class AccountMove(models.Model):
                 errors.append(self.env._("Missing Tax Category Code on line: %(line)s", line=name))
             if tax._l10n_cn_edi_rate() not in TAX_RATES:
                 errors.append(self.env._("Yunshui does not accept a %(rate)s%% tax rate (line %(line)s).", rate=abs(tax.amount), line=name))
+            if not line.price_unit:
+                errors.append(self.env._(
+                    "Line %(line)s: a fapiao line needs a unit price. For a free gift (赠品), enter its price and a 100%% discount.",
+                    line=name,
+                ))
         if negative_lines and len({(line.tax_ids.amount, line.tax_ids.price_include) for line in product_lines}) > 1:
             errors.append(self.env._(
                 "Global negative lines spanning multiple tax groups are not supported for e-Fapiao. "
