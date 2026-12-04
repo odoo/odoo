@@ -663,6 +663,10 @@ class MailMessage(models.Model):
         if invalid := (set((kwargs or {}).keys()) - allowed_params):
             _logger.warning("Invalid parameters to _get_with_access: %s", invalid)
 
+        # sudo: mail.message - reading whether the message is internal is allowed, to refuse it to non-employees
+        if not self.env.user._is_internal() and not message.sudo().filtered_domain(self._get_search_domain_share()):
+            return self.browse()
+
         if self.env.user._is_public() and self.env["mail.guest"]._get_guest_from_context():
             # Don't check_access_rights for public user with a guest, as the rules are
             # incorrect due to historically having no reason to allow operations on messages to
