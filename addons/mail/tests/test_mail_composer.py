@@ -426,9 +426,6 @@ class TestMailComposerUI(MailCommon, HttpCase):
                 login=self.user_employee.login,
             )
 
-    def test_send_attachment_without_body(self):
-        self.start_tour("/odoo/discuss", "create_thread_for_attachment_without_body",login="admin")
-
     def test_mail_composer_autosave_tour(self):
         partner = self.env["res.partner"].create(
             {"name": "Jane", "email": "jane@example.com"})

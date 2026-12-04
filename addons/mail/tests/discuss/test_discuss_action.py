@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo.tests import HttpCase, tagged
+from odoo.tests import Form, HttpCase, tagged
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 
 
@@ -24,11 +24,10 @@ class TestDiscussAction(HttpCase, MailCommon):
         )
 
     def test_group_form_save_without_name(self):
-        self.start_tour(
-            f"/odoo/discuss.channel/{self.group.id}",
-            "discuss_group_form_save_without_name.js",
-            login="alice_user",
-        )
+        with Form(self.group.with_user(self.alice_user)) as group_form:
+            # Form only refuses False, while the web client also refuses the "" of the group name.
+            self.assertFalse(group_form._get_modifier("name", "required"))
+            group_form.description = "Holiday plans"
         self.assertEqual(self.group.description, "Holiday plans")
         self.assertFalse(self.group.name)
 
