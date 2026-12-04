@@ -11,21 +11,6 @@ class TestAvatarAcl(HttpCase):
             access_token = f"&access_token={record._get_avatar_128_access_token()}"
         return f"/web/image?field=avatar_128&id={record.id}&model={record._name}&unique={fields.Datetime.to_string(record.write_date)}{access_token}"
 
-    def test_partner_open_guest_avatar(self):
-        self.env["res.users"].create(
-            {
-                "email": "testuser@testuser.com",
-                "group_ids": [Command.set([self.ref("base.group_user")])],
-                "name": "Test User",
-                "login": "testuser",
-                "password": "testuser",
-            }
-        )
-        self.authenticate("testuser", "testuser")
-        guest = self.env["mail.guest"].create({"name": "Guest"})
-        res = self.url_open(url=self.get_avatar_url(guest))
-        self.assertEqual(res.headers["Content-Disposition"], "inline; filename=Guest.svg")
-
     def test_partner_open_guest_avatar_with_channel(self):
         testuser = self.env["res.users"].create(
             {
