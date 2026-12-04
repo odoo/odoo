@@ -3,6 +3,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
+from odoo.models import Query
+from odoo.tools import SQL
 
 
 class ProductCategory(models.Model):
@@ -12,14 +14,19 @@ class ProductCategory(models.Model):
     _parent_name = "parent_id"
     _parent_store = True
     _rec_name = 'complete_name'
-    _order = 'parent_path'
+    _order = 'parent_path'  # Make sure the deeper categories are last, so that pricelist rules
+    # targeting deeper rules take precedence over more global one (thanks to the descending order)
+    # on categ_id field. It's more efficient than using the complete_name which is quite complex,
+    # even with the compute_sql support.
 
     name = fields.Char('Name', index='trigram', required=True, translate=True)
     complete_name = fields.Char(
         string='Complete Name',
         compute='_compute_complete_name',
         search='_search_complete_name',
+        compute_sql='_compute_sql_complete_name',
         recursive=True,
+        compute_sudo=True,
     )
     parent_id = fields.Many2one('product.category', 'Parent Category', index=True, ondelete='cascade')
     parent_path = fields.Char(index=True)
@@ -40,6 +47,25 @@ class ProductCategory(models.Model):
                 category.complete_name = '%s / %s' % (category.parent_id.complete_name, category.name)
             else:
                 category.complete_name = category.name
+
+    def _compute_sql_complete_name(self, table):
+        model = table._model
+        alias = Query.make_alias(self._table, 'ancestor')
+        ancestor = Query(model, alias).table
+        return SQL(
+            """(
+                SELECT string_agg(%(ancestor_name)s, ' / ' ORDER BY path.ord)
+                  FROM unnest(string_to_array(rtrim(%(parent_path)s, '/'), '/'))
+                       WITH ORDINALITY AS path(ancestor_id, ord)
+                  JOIN %(ancestor_table)s AS %(ancestor_alias)s
+                    ON %(ancestor_id)s = path.ancestor_id::int
+            )""",
+            ancestor_name=ancestor['name'],
+            ancestor_id=ancestor['id'],
+            parent_path=table['parent_path'],
+            ancestor_table=SQL.identifier(self._table),
+            ancestor_alias=SQL.identifier(alias),
+        )
 
     def _search_complete_name(self, operator, value):
         if operator in Domain.NEGATIVE_OPERATORS:
