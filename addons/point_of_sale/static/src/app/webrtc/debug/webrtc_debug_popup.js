@@ -45,7 +45,7 @@ export class WebrtcDebugPopup extends Component {
     }
 
     broadcastHi() {
-        this.webrtc.broadcast({ type: "text", text: "Hi" });
+        this.webrtc.broadcast({ type: "text", text: "Hi" }, { relay: false });
     }
 
     announce() {

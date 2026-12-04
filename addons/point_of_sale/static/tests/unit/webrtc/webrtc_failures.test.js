@@ -719,7 +719,8 @@ describe("degraded environments", () => {
         webrtc.bus.subscribe(webrtcSignalType(odoo.pos_config_id), () => expect.step("received"));
         sendOnBus({ type: "announce", from: T2 });
         await expect.waitForSteps(["received"]);
-        webrtc.broadcast({ type: "text", text: "Hi" });
+        // Still relayed through the server: tested apart.
+        webrtc.broadcast({ type: "text", text: "Hi" }, { relay: false });
         // Websocket reconnects, page back from the bfcache: still nothing.
         await dropWebsocket();
         await webrtc.resume();

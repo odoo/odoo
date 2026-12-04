@@ -7,6 +7,7 @@ import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { WEBSOCKET_CLOSE_CODES } from "@bus/workers/websocket_worker";
 import { WebRtcPlugin } from "@point_of_sale/app/webrtc/webrtc_plugin";
 import { webrtcChannel, webrtcSignalType } from "@point_of_sale/app/webrtc/webrtc_signaling";
+import { webrtcRelayType } from "@point_of_sale/app/webrtc/webrtc_relay";
 import { WebRtcLogger } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
 import { setupPosEnv } from "../utils";
 import { FakeRTCPeerConnection, fakeSdp, sentCandidate } from "./webrtc_fakes";
@@ -24,6 +25,7 @@ export const HELLO = "Hello";
 // Timeouts
 export const ATTEMPT_TIMEOUT = 15000;
 export const RETRY_DELAYS = [1000, 2000, 4000, 8000];
+export const MAX_RETRY_DELAY = 8000;
 export const RESTART_DELAY = 5000;
 
 // Heartbeat
@@ -32,6 +34,14 @@ export const HEARTBEAT_TIMEOUT = 30000;
 
 // Margin before the end of a delay (the real time also flows)
 export const MARGIN = 500;
+
+// Ids of the last messages handled, as in the plugin
+export const MAX_HANDLED_IDS = 500;
+
+// Relay limits, as on the server
+const MAX_ID_LENGTH = 64;
+const MAX_EXCLUDED = 100;
+const MAX_MESSAGE_SIZE = 64 * 1024;
 
 // ----- Setup ----- //
 
@@ -42,7 +52,12 @@ let sentMessages = [];
  * Prepares the device under test, before `setupPosEnv`: WebRTC enabled, id
  * `id`, fake `RTCPeerConnection`, "Hello" sent on open, errors only logged.
  * The signaling route relays on the bus with a step per message (e.g. "offer
- * to device2"), driven by `server` (reachable, error, held).
+ * to device2"), driven by `server` (reachable, error, held). The relay route
+ * relays on the bus and records each request in `relay.sent` (the `messageId`
+ * of the message in `relay.messageIds`), driven by `relay` (reachable: false =
+ * connection lost, read when the request arrives; error; held), counting the
+ * lost requests in `relay.lost`; no step, so that the steps stay the signaling
+ * messages.
  *
  * @param {Object} [params]
  * @param {string|null} [params.id] - id of the device under test (null: a real one)
@@ -51,10 +66,27 @@ let sentMessages = [];
  *  error: Error|null,
  *  held: Promise|null,
  *  waiting: number,
+ * }, relay: {
+ *  reachable: boolean,
+ *  error: Error|null,
+ *  held: Promise|null,
+ *  waiting: number,
+ *  sent: { config_id: number, sender: string, message: Object, exclude: string[] }[],
+ *  messageIds: (string|undefined)[],
+ *  lost: number,
  * } }}
  */
 export function setupWebrtc({ id = T1 } = {}) {
     const server = { reachable: true, error: null, held: null, waiting: 0 };
+    const relay = {
+        reachable: true,
+        error: null,
+        held: null,
+        waiting: 0,
+        sent: [],
+        messageIds: [],
+        lost: 0,
+    };
     sentMessages = [];
     // `id: null`: the device builds its ids as in real life.
     if (id) {
@@ -94,7 +126,61 @@ export function setupWebrtc({ id = T1 } = {}) {
         sendOnBus(message);
         return true;
     });
-    return { server };
+    onRpc("/pos/webrtc/relay", async (request) => {
+        // Unreachable when sent, even if reachable again once released.
+        const reachable = relay.reachable;
+        if (relay.held) {
+            relay.waiting++;
+            await relay.held;
+            relay.waiting--;
+        }
+        if (relay.error) {
+            throw relay.error;
+        }
+        if (!reachable) {
+            // Like a proxy without the server behind: `rpc` throws a ConnectionLostError.
+            relay.lost++;
+            return new Response("Bad Gateway", { status: 502 });
+        }
+        const { params } = await request.json();
+        if (!isValidRelay(params)) {
+            throw makeServerError({ type: "ValidationError", message: "Invalid relay" });
+        }
+        const { messageId, ...content } = params.message;
+        relay.sent.push({ ...params, message: content });
+        relay.messageIds.push(messageId);
+        // Relayed to every device of the config, the sender included.
+        const { config_id, sender, message, exclude } = params;
+        MockServer.env["bus.bus"]._sendone(webrtcChannel(config_id), webrtcRelayType(config_id), {
+            from: sender,
+            message,
+            exclude,
+        });
+        return true;
+    });
+    return { server, relay };
+}
+
+/**
+ * Whether the relay route accepts `params`, checked like the server (but the
+ * session tag of the sender), so that a test can't pass with a request the
+ * server refuses.
+ *
+ * @param {Object} params
+ * @returns {boolean}
+ */
+function isValidRelay({ sender, message, exclude }) {
+    const isId = (value) =>
+        typeof value === "string" && value.length > 0 && value.length <= MAX_ID_LENGTH;
+    return (
+        isId(sender) &&
+        typeof message?.type === "string" &&
+        message.type.length > 0 &&
+        Array.isArray(exclude) &&
+        exclude.length <= MAX_EXCLUDED &&
+        exclude.every(isId) &&
+        new TextEncoder().encode(JSON.stringify(message)).length <= MAX_MESSAGE_SIZE
+    );
 }
 
 /** `setLocalDescription` waits for `releaseLocalDescription`. */
@@ -113,9 +199,10 @@ export function hangWhenClosed() {
 }
 
 /**
- * Holds the signaling requests until the returned function is called.
+ * Holds the signaling (or relay) requests until the returned function is
+ * called.
  *
- * @param {{ held: Promise|null }} server - from `setupWebrtc`
+ * @param {{ held: Promise|null }} server - `server` (or `relay`) from `setupWebrtc`
  * @returns {() => void} lets the requests go on
  */
 export function holdServer(server) {
@@ -148,10 +235,8 @@ export function lastSent(type) {
 /** Starts the PoS, and waits for the device to listen to the bus. */
 export async function startDevice() {
     const store = await setupPosEnv();
-    // Without WebRTC, the plugin doesn't listen to its channel.
-    await waitForChannels(
-        window.RTCPeerConnection ? [webrtcChannel(odoo.pos_config_id)] : [odoo.access_token]
-    );
+    // Listened to even without WebRTC, for the relayed messages.
+    await waitForChannels([webrtcChannel(odoo.pos_config_id)]);
     return store;
 }
 
@@ -172,6 +257,28 @@ export function sendManyOnBus(messages) {
     const channel = webrtcChannel(configId);
     const type = webrtcSignalType(configId);
     MockServer.env["bus.bus"]._sendmany(messages.map((message) => [channel, type, message]));
+}
+
+/**
+ * Sends a message relayed by the server from another device, and waits for the
+ * device under test to receive it (handled or ignored).
+ *
+ * @param {Object} webrtc
+ * @param {Object} params
+ * @param {string} params.from - the sending device
+ * @param {Object} params.message
+ * @param {string[]} [params.exclude] - the devices it reached over WebRTC
+ */
+export async function receiveRelay(webrtc, { from, message, exclude = [] }) {
+    const configId = odoo.pos_config_id;
+    const type = webrtcRelayType(configId);
+    const { promise, resolve } = Promise.withResolvers();
+    // Subscribed after the plugin: called once the plugin got it.
+    const onRelay = () => resolve();
+    webrtc.bus.subscribe(type, onRelay);
+    MockServer.env["bus.bus"]._sendone(webrtcChannel(configId), type, { from, message, exclude });
+    await promise;
+    webrtc.bus.unsubscribe(type, onRelay);
 }
 
 // ----- Other devices ----- //
