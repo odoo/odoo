@@ -212,6 +212,15 @@ class PeppolRegistration(models.TransientModel):
                         'action_text': pdp_info['action_name'],
                         'action': pdp_info['action'],
                     }
+            if wizard.company_id.country_code == 'SK':
+                sk_module_info = self.env['res.config.settings']._get_sk_peppol_module_info()
+                if not sk_module_info['is_installed']:
+                    peppol_warnings['company_sk_module_warning'] = {
+                        'level': 'warning',
+                        'message': sk_module_info['warning_message'],
+                        'action_text': sk_module_info['action_name'],
+                        'action': sk_module_info['action'],
+                    }
             if all((
                 wizard.peppol_eas,
                 wizard.peppol_endpoint,
@@ -334,6 +343,20 @@ class PeppolRegistration(models.TransientModel):
             message=pdp_info['warning_message'],
             action=pdp_info['action'],
             button_text=pdp_info['action_name'],
+        )
+
+    def _ensure_sk_peppol_module_is_installed(self):
+        if self.company_id.country_code != 'SK':
+            return
+        sk_module_info = self.env['res.config.settings']._get_sk_peppol_module_info()
+        if sk_module_info['is_installed']:
+            return
+        if not sk_module_info['action']:
+            raise UserError(sk_module_info['warning_message'])
+        raise RedirectWarning(
+            message=sk_module_info['warning_message'],
+            action=sk_module_info['action'],
+            button_text=sk_module_info['action_name'],
         )
 
     def _action_open_peppol_form(self, reopen=True):
@@ -512,6 +535,7 @@ class PeppolRegistration(models.TransientModel):
         self.ensure_one()
         self._ensure_mandatory_fields()
         self._ensure_pdp_not_sent_through_peppol()
+        self._ensure_sk_peppol_module_is_installed()
 
         # Make sure we archive possible existing proxy user when (re-)registering
         old_proxy_users = self.env['account_edi_proxy_client.user'].search([
