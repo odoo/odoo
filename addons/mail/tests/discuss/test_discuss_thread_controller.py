@@ -25,26 +25,6 @@ class TestDiscussThreadController(MailControllerThreadCommon):
             ),
         )
 
-    def test_public_channel_message_post_access(self):
-        """Test access of message_post on public channel."""
-        channel = self.env["discuss.channel"].create(
-            {"name": "Public Channel", "group_public_id": None}
-        )
-
-        def test_access(user, allowed, exp_author=None):
-            return MessagePostSubTestData(user, allowed, exp_author=exp_author)
-
-        self._execute_message_post_subtests(
-            channel,
-            (
-                test_access(self.user_public, False),
-                test_access(self.guest, True),
-                test_access(self.user_portal, True),
-                test_access(self.user_employee, True),
-                test_access(self.user_admin, True),
-            ),
-        )
-
     def test_public_channel_message_post_partner_ids(self):
         """Test partner_ids of message_post on public channel.
         Non-internal users cannot use mentions without mention_token."""

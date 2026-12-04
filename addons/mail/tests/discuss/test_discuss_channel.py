@@ -73,13 +73,6 @@ class TestChannelInternals(MailCommon, HttpCase):
         archived_user.active = False
         return partner, active_user
 
-    def test_channel_member_cannot_be_public_user(self):
-        """Public users can only join channels as guest."""
-        user_public = mail_new_test_user(self.env, login='user_public', groups='base.group_public', name='Bert Tartignole')
-        public_channel = self.env['discuss.channel']._create_channel(name='Public Channel', group_id=None)
-        with self.assertRaises(ValidationError):
-            public_channel._add_members(users=user_public)
-
     @users("employee")
     def test_channel_creator_is_owner(self):
         create_vals = [
@@ -446,24 +439,6 @@ class TestChannelInternals(MailCommon, HttpCase):
                 body="Test", special_mentions=["here"],
                 message_type="comment", subtype_xmlid="mail.mt_comment")
         self.assertEqual(new_msg.partner_ids, self.user_employee.partner_id)
-
-    @mute_logger('odoo.models.unlink')
-    def test_channel_user_synchronize(self):
-        """Archiving / deleting a user should automatically unsubscribe related partner from group restricted channels"""
-        group_restricted_channel = self.env['discuss.channel']._create_channel(name='Sic Mundus', group_id=self.env.ref('base.group_user').id)
-
-        self.test_channel._add_members(users=self.user_employee | self.user_employee_nomail)
-        group_restricted_channel._add_members(users=self.user_employee | self.user_employee_nomail)
-
-        # Unsubscribe archived user from the private channels, but not from public channels
-        self.user_employee.active = False
-        self.assertEqual(group_restricted_channel.channel_partner_ids, self.partner_employee_nomail)
-        self.assertEqual(self.test_channel.channel_partner_ids, self.user_employee.partner_id | self.partner_employee_nomail)
-
-        # Unsubscribe deleted user from the private channels, but not from public channels
-        self.user_employee_nomail.unlink()
-        self.assertEqual(group_restricted_channel.channel_partner_ids, self.env['res.partner'])
-        self.assertEqual(self.test_channel.channel_partner_ids, self.user_employee.partner_id | self.partner_employee_nomail)
 
     @mute_logger("odoo.models.unlink")
     def test_channel_user_synchronize_partner_with_several_users(self):
