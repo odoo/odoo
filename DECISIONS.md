@@ -132,3 +132,15 @@ Cancelled agreement versions remain terminal history. The agreement override
 blocks the inherited reset action; replacement amendments receive a new version
 number. A regression test covers cancellation followed by another amendment and
 an attempted reset/resubmission of the old version.
+
+## ADR16 · Native Sales is the sole fixture billing path
+
+A fixture binds one existing quotation permanently, while an activated agreement may support many fixtures and vessels. Native CRM opportunities, Sales pricing/taxes and native invoices retain their own models. Independent source approval precedes explicit manager confirmation; imported states and public context flags convey no authority. Quote edits invalidate unconsumed authority. Fixed terms and invoice counter inputs are protected. Native billing rechecks source authority and current quotation metadata; expired authority or changed tax/UOM/product policy fails closed. Post-fix downpayment line creation and financial reapproval/amendment are deferred, rather than accepted through a context exemption.
+
+## ADR17 · Estimates preserve separate commercial and accounting bases
+
+Original, forecast and scenario are separate records. The native revision wizard allocates monotonically increasing numbers under a shared original row/revision lock. Captured FX uses real native company rates; no missing-rate fallback is accepted. TCE uses an explicit dated company policy whose formula freezes on approval. Actuals read original-actor-visible posted native analytic distributions in company currency. Their scope is the selected analytic account, not a complete voyage close or inferred recognized commercial profit.
+
+## ADR18 · Whole commercial source scope and immutable uploaded evidence
+
+Global ID-only native any!/not any! scopes intersect company and native Sales/CRM rules, requiring every fixture/contract vessel including archived assets. The finite CRM/fixture expression has no recursive rule expansion. Typed source links protect approval snapshots. Stored binary commercial evidence freezes permanently on submission; native quotation sharing retains native Sales semantics and is not converted into private maritime attachment behavior. No public screenshots are included in GitHub source delivery.

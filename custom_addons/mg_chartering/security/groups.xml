@@ -1,0 +1,4 @@
+<odoo>
+<record id="group_chartering_user" model="res.groups"><field name="name">Chartering Desk User</field><field name="privilege_id" ref="mg_maritime_governance.privilege_maritime_operations"/><field name="implied_ids" eval="[Command.link(ref('mg_logistics_core.group_logistics_user')), Command.link(ref('sales_team.group_sale_salesman'))]"/></record>
+<record id="group_chartering_manager" model="res.groups"><field name="name">Chartering Manager</field><field name="privilege_id" ref="mg_maritime_governance.privilege_maritime_operations"/><field name="implied_ids" eval="[Command.link(ref('mg_maritime_governance.group_maritime_configurator')), Command.link(ref('sales_team.group_sale_manager')), Command.link(ref('mg_chartering.group_chartering_user'))]"/></record>
+</odoo>

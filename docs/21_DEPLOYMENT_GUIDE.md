@@ -176,3 +176,20 @@ any conflict through approved data stewardship; the upgrade does not silently
 merge vessels, delete transactions or manufacture new marine identities. A
 constraint failure is a blocked data-migration gate, not permission to discard
 existing records.
+
+## SP04 release commands
+
+Use a feature branch and draft PR; install `mg_maritime_suite` to pull the14-addon maritime closure including native CRM/Sales dependencies. Local tests use Community19 common code. Run `MG_DB_NAME=mg_mms_sp04_test bash scripts/sp04_validate.sh`, then the concurrency/preservation harnesses and UI smoke as documented in the SP04 report. Package with `python3 scripts/sp04_package.py --evidence`. Enterprise build, Odoo.sh staging, owner UAT and independently approved production release remain separate gates.
+
+## Local Arabic CSS prerequisite
+
+The native Odoo RTL asset pipeline requires `rtlcss` on the Odoo process PATH.
+The SP04 local rehearsal uses task-local rtlcss4.3.0 under
+`.runtime/node-tools/node_modules/.bin`, installed with
+`npm install --prefix .runtime/node-tools rtlcss@4.3.0`. Start the disposable UI
+server with that directory prepended to PATH and `--http-interface=127.0.0.1`.
+If RTL assets were generated before the converter was installed, regenerate
+only the disposable database's cached `/web/assets/` RTL CSS attachments; do not
+delete private maritime evidence. Odoo.sh/Enterprise must verify its own standard
+runtime dependency before Arabic acceptance. This changes neither Odoo core nor
+the product's translation direction.

@@ -104,3 +104,13 @@ automatically overwriting them when an agreement is activated. Added MMSI
 uniqueness requires existing-data duplicate preflight; no automatic data deletion
 or identity rewriting is performed. Broader statutory/privacy/financial-domain
 assurance and Enterprise/Odoo.sh/UAT remain separate gates.
+
+## SP04 commercial boundaries
+
+Implemented chartering is a controlled fixture/native quote path, not the entire market desk, vessel availability optimizer, freight/hire instalment scheduler, brokerage settlement or commercial commitment engine. Contract versions support multiple fixture/vessel references; full voyage/cargo contractual allocations remain later slices.
+
+Native final and partial service invoicing is the billing path. Creating a post-fix downpayment line is deliberately denied because it alters frozen commercial lines. No financial amendment or renewed authority workflow for an already fixed fixture is delivered; changed master terms or expired approval block billing pending that workflow. Native quotation portal/report sharing remains native Sales; private fixtures/estimates and their evidence use maritime access controls. Full portal/export penetration assurance remains future work.
+
+Sensitivity uses explicit scenario factors and stored linked records; no automatic matrix sweep, market forecast or route optimization is claimed. Actuals cover the selected native analytic account and accessible posted income/expense lines. They do not prove complete allocation, period cut-off, revenue recognition, vessel/voyage P&L or financial closing. Enterprise optional bridges and real Odoo.sh remain Blocked.
+
+Native Sales-generated refunds on bound fixed fixtures are blocked pending a typed financial/refund workflow. Native Accounting credit notes retain their standard accounting permissions; fixture approval is not a substitute for accounting authorization.

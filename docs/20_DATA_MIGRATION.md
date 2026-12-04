@@ -72,3 +72,7 @@ No versioned destructive migration script is shipped for MG-SP01 because valid
 technical identifiers are retained and the changes are additive. Future breaking
 changes require per-addon versioned upgrade scripts, an explicit mapping,
 data-integrity assertions and a rehearsed rollback. See `migration/README.md`.
+
+## SP03 → SP04 additive upgrade
+
+Retain existing technical IDs, activated contract versions, source snapshots/decisions and frozen evidence bytes. New fixture/study records are not manufactured from prior agreements. The preservation harness uses the actual SP03 Git revision, then installs the current suite on that database and compares retained IDs/state/digests. No production migration is authorized by this rehearsal.

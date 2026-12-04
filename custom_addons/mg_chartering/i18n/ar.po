@@ -1,0 +1,1217 @@
+# Arabic translations for MG-MMS 19.
+# Copyright (C) 2026 Majestic Global
+# This file is distributed under the same license as the MG-MMS 19 project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MG-MMS 19 19.0.4.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 00:00+0000\n"
+"Last-Translator: Majestic Global\n"
+"Language: ar\n"
+"Language-Team: Arabic\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && "
+"n%100<=99 ? 4 : 5;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "<span class=\"o_mg_maritime_eyebrow\">MAJESTIC GLOBAL · CHARTERING DESK</span>"
+msgstr "<span class=\"o_mg_maritime_eyebrow\">ماجيستك جلوبال · مكتب التأجير</span>"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_kanban
+msgid "<span>Cargo (tonnes)</span>"
+msgstr "<span>الحمولة (طن)</span>"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_kanban
+msgid "<span>Laycan</span>"
+msgstr "<span>نافذة التحميل</span>"
+
+#. module: mg_chartering
+#: model:ir.model.constraint,message:mg_chartering.constraint_mg_charter_fixture_quotation_unique
+msgid "A Sales quotation can be bound to only one maritime fixture."
+msgstr "لا يمكن ربط عرض سعر مبيعات إلا باتفاق تأجير بحري واحد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:438
+msgid "A bound maritime quotation line cannot move to another quotation."
+msgstr "لا يمكن نقل بند عرض سعر بحري مرتبط إلى عرض سعر آخر."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:199
+msgid "A bound maritime quotation's company cannot be changed."
+msgstr "لا يمكن تغيير شركة عرض سعر بحري مرتبط."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:169
+msgid "A fixture and its approval history cannot be transferred to another company."
+msgstr "لا يمكن نقل اتفاق التأجير وسجل اعتماده إلى شركة أخرى."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:165
+msgid "A fixture quotation binding is permanent; use a new quotation for a new fixture."
+msgstr "ربط عرض السعر باتفاق التأجير دائم؛ استخدم عرض سعر جديدًا لاتفاق جديد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:102
+msgid "A fixture vessel does not exist."
+msgstr "إحدى سفن اتفاق التأجير غير موجودة."
+
+#. module: mg_chartering
+#: model:ir.model.constraint,message:mg_chartering.constraint_sale_order_mg_fixture_unique
+msgid "A maritime fixture can be bound to only one native quotation."
+msgstr "لا يمكن ربط اتفاق التأجير البحري إلا بعرض سعر قياسي واحد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:66
+msgid "A maritime opportunity requires an explicit legal entity."
+msgstr "تتطلب الفرصة البحرية تحديد الكيان القانوني صراحةً."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:140
+msgid "A maritime quotation opportunity needs the same explicit legal entity."
+msgstr "تتطلب فرصة عرض السعر البحري الكيان القانوني الصريح نفسه."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:325
+msgid "A tax hierarchy cannot contain a cycle."
+msgstr "لا يجوز أن يتضمن التسلسل الهرمي للضرائب علاقة دائرية."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_needaction
+msgid "Action Needed"
+msgstr "يتطلب إجراءً"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "تمييز استثناء النشاط"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:57
+msgid "An opportunity with maritime fixtures must remain in its legal entity."
+msgstr "يجب أن تبقى الفرصة المرتبطة باتفاقات تأجير بحرية ضمن كيانها القانوني."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:155 code:addons/mg_chartering/models/sale.py:359
+msgid "Analytic distribution percentages must be finite."
+msgstr "يجب أن تكون نسب التوزيع التحليلي قيمًا عددية محدودة."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_budget_reference
+msgid "Approval Budget Reference"
+msgstr "مرجع الموازنة للاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_content_revision
+msgid "Approval Content Revision"
+msgstr "رقم مراجعة محتوى الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_deadline
+msgid "Approval Deadline"
+msgstr "الموعد النهائي للاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_department_id
+msgid "Approval Department"
+msgstr "إدارة الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_emergency_reason
+msgid "Approval Emergency Reason"
+msgstr "سبب طلب اعتماد الطوارئ"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Approval Evidence"
+msgstr "أدلة الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_policy_id
+msgid "Approval Policy"
+msgstr "سياسة الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_quorum
+msgid "Approval Quorum"
+msgstr "نصاب الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_request_id
+msgid "Approval Request"
+msgstr "طلب الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_resume_state
+msgid "Approval Resume State"
+msgstr "الحالة التشغيلية المحفوظة لإعادة الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_revision
+msgid "Approval Revision"
+msgstr "إصدار الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_risk_level
+msgid "Approval Risk Level"
+msgstr "مستوى مخاطر الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_approver_ids
+msgid "Approval Route"
+msgstr "مسار الاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_sequential
+msgid "Approval Sequential"
+msgstr "اعتماد متسلسل"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_snapshot
+msgid "Approval Snapshot"
+msgstr "النسخة الثابتة للاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_snapshot_hash
+msgid "Approval Snapshot Hash"
+msgstr "بصمة النسخة الثابتة للاعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_valid
+msgid "Approval Valid"
+msgstr "الاعتماد ساري"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_vote_user_ids
+msgid "Approval Vote User"
+msgstr "المستخدم المعتمِد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_voyage_id
+msgid "Approval Voyage"
+msgstr "رحلة الاعتماد"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: mg_chartering
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_charter_fixture__state__approved
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__approval_voter_ids
+msgid "Approved By"
+msgstr "اعتمد بواسطة"
+
+#. module: mg_chartering
+#: model:ir.model,name:mg_chartering.model_mg_charter_fixture
+msgid "Approved Maritime Commercial Fixture"
+msgstr "اتفاق التأجير البحري التجاري المعتمد"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Approved to Fix"
+msgstr "معتمد للتثبيت"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Awaiting Approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:126
+msgid ""
+"Bind a quotation without existing invoice history. Existing invoices do not gain retrospective maritime "
+"approval."
+msgstr "اربط عرض سعر لا يرتبط بسجل فواتير سابق. لا تكتسب الفواتير القائمة اعتمادًا بحريًا بأثر رجعي."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:124
+msgid "Bind an unconfirmed draft or sent Sales quotation."
+msgstr "اربط عرض سعر مبيعات مسودة أو مرسلًا وغير مؤكد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:84
+msgid "Bind maritime quotations through the fixture workflow."
+msgstr "اربط عروض الأسعار البحرية من خلال مسار اتفاق التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:121
+msgid "Bind the quotation using the original transaction and user."
+msgstr "اربط عرض السعر باستخدام المعاملة والمستخدم الأصليين."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:295
+msgid "Cancel the native Sales order before recording fixture cancellation."
+msgstr "ألغِ أمر المبيعات الأصلي قبل تسجيل إلغاء اتفاق التأجير."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Cancel this fixture and its Sales order? Posted invoices remain in Accounting."
+msgstr "هل تريد إلغاء هذا الاتفاق وأمر البيع المرتبط به؟ تبقى الفواتير المرحّلة في المحاسبة."
+
+#. module: mg_chartering
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_charter_fixture__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: mg_chartering
+msgid "Cargo (tonnes)"
+msgstr "الحمولة (طن)"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__cargo_description
+msgid "Cargo Description"
+msgstr "وصف البضاعة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__cargo_tonnes
+msgid "Cargo Quantity (metric tonnes)"
+msgstr "كمية البضاعة (طن متري)"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Cargo and Terms"
+msgstr "البضاعة والشروط"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:189
+msgid "Cargo quantity must be finite and nonnegative."
+msgstr "يجب أن تكون كمية البضاعة محدودة وغير سالبة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:161
+msgid "Change quotation pricing, customer and currency in native Sales."
+msgstr "غيّر تسعير عرض السعر والعميل والعملة في تطبيق المبيعات الأصلي."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.vessel_charter_fixtures_form
+msgid "Charter Fixtures"
+msgstr "اتفاقات التأجير"
+
+#. module: mg_chartering
+#: model:ir.actions.act_window,name:mg_chartering.action_charter_fixtures
+#: model:ir.ui.menu,name:mg_chartering.menu_chartering
+msgid "Chartering Desk"
+msgstr "مكتب التأجير"
+
+#. module: mg_chartering
+#: model:res.groups,name:mg_chartering.group_chartering_user
+msgid "Chartering Desk User"
+msgstr "مستخدم مكتب التأجير"
+
+#. module: mg_chartering
+#: model:res.groups,name:mg_chartering.group_chartering_manager
+msgid "Chartering Manager"
+msgstr "مدير التأجير"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__commercial_notes
+msgid "Commercial Notes"
+msgstr "ملاحظات تجارية"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__lead_id
+msgid "Commercial Opportunity"
+msgstr "الفرصة التجارية"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Commercial Source"
+msgstr "المصدر التجاري"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/security.py:58
+msgid "Commercial approval history must bind to its actual fixture source."
+msgstr "يجب ربط سجل الاعتماد التجاري باتفاق التأجير الفعلي الذي صدر عنه."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:91
+msgid "Commercial evidence can only be added or revised before submission."
+msgstr "لا يمكن إضافة الأدلة التجارية أو تعديلها إلا قبل الإرسال للاعتماد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:121 code:addons/mg_chartering/models/evidence.py:141
+msgid "Commercial evidence freeze markers are server controlled."
+msgstr "يتحكم الخادم في علامات تثبيت الأدلة التجارية."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:133 code:addons/mg_chartering/models/evidence.py:158
+msgid "Commercial evidence must belong to its source company."
+msgstr "يجب أن تتبع الأدلة التجارية شركة مصدرها."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:64
+msgid "Commercial evidence must bind to a valid source identifier."
+msgstr "يجب ربط الدليل التجاري بمعرّف مصدر صحيح."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:67
+msgid "Commercial evidence must bind to an existing source record."
+msgstr "يجب ربط الدليل التجاري بسجل مصدر موجود."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:106
+msgid "Commercial evidence must contain a stored file matching its checksum before submission."
+msgstr "يجب أن تتضمن الأدلة التجارية ملفًا محفوظًا يطابق بصمته قبل الإرسال للاعتماد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:150
+msgid "Commercial evidence must remain in its source company."
+msgstr "يجب أن تبقى الأدلة التجارية ضمن شركة مصدرها."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__company_id
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Company"
+msgstr "الشركة"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:152
+msgid "Configure an available charter fixture sequence for this company."
+msgstr "هيّئ تسلسل ترقيم متاحًا لتثبيتات التأجير لهذه الشركة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:253
+msgid "Confirm the fixture only from an unconfirmed Sales quotation."
+msgstr "أكّد اتفاق التأجير انطلاقًا من عرض سعر مبيعات غير مؤكد فقط."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Confirm this fixture and its linked sales quotation?"
+msgstr "هل تريد تثبيت هذا الاتفاق وتأكيد عرض السعر المرتبط به؟"
+
+#. module: mg_chartering
+#: model_terms:ir.actions.act_window,help:mg_chartering.action_charter_fixtures
+msgid ""
+"Connect vessels, laycan and an approved management agreement, then submit the commercial terms for "
+"independent approval."
+msgstr "اربط السفن ونافذة التحميل واتفاقية الإدارة المعتمدة، ثم أرسل الشروط التجارية للاعتماد المستقل."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__agreement_id
+msgid "Contract Version"
+msgstr "إصدار العقد"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:133
+msgid "Create a fixture only within your enabled companies."
+msgstr "أنشئ اتفاق التأجير ضمن الشركات المفعّلة لك فقط."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:331
+msgid "Create a new fixture with its own unbound native Sales quotation."
+msgstr "أنشئ اتفاق تأجير جديدًا بعرض سعر مبيعات أصلي غير مرتبط."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:37
+msgid "Create maritime fixtures through the chartering desk."
+msgstr "أنشئ اتفاقات التأجير البحري من خلال مكتب التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:96
+msgid "Create or edit vessel assets in the vessel register before linking them."
+msgstr "أنشئ أصول السفن أو عدّلها في سجل السفن قبل ربطها."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__currency_id
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Currency"
+msgstr "العملة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__partner_id
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Customer"
+msgstr "العميل"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_crm_lead__display_name
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__display_name
+#: model:ir.model.fields,field_description:mg_chartering.field_sale_order__display_name
+#: model:ir.model.fields,field_description:mg_chartering.field_sale_order_line__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: mg_chartering
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_charter_fixture__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:182
+msgid "Evidence cannot be frozen for another commercial source."
+msgstr "لا يمكن تثبيت الدليل لمصدر تجاري آخر."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:240
+msgid "Explicit chartering manager permission is required to fix or cancel a fixture."
+msgstr "يتطلب تثبيت اتفاق التأجير أو إلغاؤه صلاحية مدير التأجير الصريحة."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Fix and Confirm Quotation"
+msgstr "تثبيت الاتفاق وتأكيد عرض السعر"
+
+#. module: mg_chartering
+#: model:ir.model.fields.selection,name:mg_chartering.selection__mg_charter_fixture__state__fixed
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Fixed"
+msgstr "مثبّت"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__fixed_at
+msgid "Fixed At"
+msgstr "وقت التثبيت"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__fixed_by_id
+msgid "Fixed By"
+msgstr "ثبّت بواسطة"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:318
+msgid "Fixed and cancelled fixtures remain historical; use a new quotation and fixture."
+msgstr "تبقى اتفاقات التأجير المثبّتة والملغاة سجلات تاريخية؛ استخدم عرض سعر واتفاقًا جديدين."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_crm_lead__fixture_count
+msgid "Fixture Count"
+msgstr "عدد اتفاقات التأجير"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_pivot
+msgid "Fixture Counts"
+msgstr "عدد اتفاقات التأجير"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Fixture Planning"
+msgstr "تخطيط اتفاق التأجير"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__vessel_ids
+msgid "Fixture Vessels"
+msgstr "سفن اتفاق التأجير"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:163
+msgid "Fixture fixing evidence is server controlled."
+msgstr "يتحكم الخادم في أدلة تثبيت اتفاق التأجير."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_graph
+msgid "Fixtures by Status"
+msgstr "اتفاقات التأجير حسب الحالة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون من جهات الاتصال"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font Awesome، مثل fa-tasks"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_crm_lead__id
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__id
+#: model:ir.model.fields,field_description:mg_chartering.field_sale_order__id
+#: model:ir.model.fields,field_description:mg_chartering.field_sale_order_line__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تشير إلى نشاط استثنائي."
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "عند تفعيل هذا الخيار، تتطلب الرسائل الجديدة انتباهك."
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__message_has_error
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "عند تفعيل هذا الخيار، توجد رسائل تعذر تسليمها."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "In Preparation"
+msgstr "قيد الإعداد"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:270
+msgid "Invoice a maritime quotation only after approved fixing."
+msgstr "لا تُصدر فاتورة عرض السعر البحري إلا بعد التثبيت المعتمد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:275
+msgid "Invoice quantities must be finite."
+msgstr "يجب أن تكون كميات الفاتورة قيمًا عددية محدودة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:287
+msgid ""
+"Invoice quantities must remain within the approved quotation. Prepare an independently approved quotation "
+"for additional services."
+msgstr "يجب أن تبقى كميات الفاتورة ضمن عرض السعر المعتمد. أعدّ عرض سعر معتمدًا بصورة مستقلة للخدمات الإضافية."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__write_date
+msgid "Last Updated on"
+msgstr "تاريخ آخر تحديث"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Laycan"
+msgstr "نافذة التحميل"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__laycan_from
+msgid "Laycan From"
+msgstr "بداية نافذة التحميل"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__laycan_to
+msgid "Laycan To"
+msgstr "نهاية نافذة التحميل"
+
+#. module: mg_chartering
+#: model:ir.model,name:mg_chartering.model_crm_lead
+msgid "Lead"
+msgstr "عميل محتمل"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:26
+msgid "Link existing vessels maintained in the vessel register."
+msgstr "اربط سفنًا موجودة في سجل السفن."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:167
+msgid "Link the commercial opportunity in native Sales before binding a new fixture."
+msgstr "اربط الفرصة التجارية في المبيعات الأصلية قبل ربط اتفاق تأجير جديد."
+
+#. module: mg_chartering
+msgid "MAJESTIC GLOBAL · CHARTERING DESK"
+msgstr "ماجيستك جلوبال · مكتب التأجير"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:47
+msgid "Maintain fixture links through the chartering desk."
+msgstr "أدر روابط اتفاقات التأجير من خلال مكتب التأجير."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid ""
+"Maintain prices, quotation lines, taxes and invoicing in the linked Sales quotation. Changes to material "
+"quotation terms require fresh fixture approval."
+msgstr ""
+"تُدار الأسعار وبنود العرض والضرائب والفوترة في عرض سعر المبيعات المرتبط. يتطلب تغيير الشروط الجوهرية إعادة "
+"اعتماد اتفاق التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:312
+#: model:ir.model.fields,field_description:mg_chartering.field_sale_order__mg_charter_fixture_id
+#: model_terms:ir.ui.view,arch_db:mg_chartering.sale_order_maritime_form
+msgid "Maritime Fixture"
+msgstr "اتفاق التأجير البحري"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:74 model_terms:ir.ui.view,arch_db:mg_chartering.crm_lead_maritime_form
+msgid "Maritime Fixtures"
+msgstr "اتفاقات التأجير البحري"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_crm_lead__mg_maritime_inquiry
+msgid "Maritime Inquiry"
+msgstr "استفسار بحري"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_crm_lead__mg_vessel_ids
+msgid "Maritime Vessel Scope"
+msgstr "نطاق السفن للفرصة البحرية"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__cargo_tonnes
+msgid "Maritime planning quantity; never creates company-owned stock."
+msgstr "كمية للتخطيط البحري؛ لا تُنشئ مخزونًا مملوكًا للشركة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:197
+msgid "Maritime quotation currency and totals are derived by native Sales."
+msgstr "يحدد تطبيق المبيعات الأصلي عملة عرض السعر البحري وإجمالياته."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_crm_lead__mg_charter_fixture_ids
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_approval_request__mg_charter_fixture_id
+msgid "Mg Charter Fixture"
+msgstr "اتفاق التأجير البحري"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_ir_attachment__mg_commercial_evidence_frozen
+#: model:ir.model.fields,field_description:mg_chartering.field_product_document__mg_commercial_evidence_frozen
+#: model:ir.model.fields,field_description:mg_chartering.field_quotation_document__mg_commercial_evidence_frozen
+msgid "Mg Commercial Evidence Frozen"
+msgstr "الأدلة التجارية مثبّتة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_vessel__mg_fixture_count
+msgid "Mg Fixture Count"
+msgstr "عدد اتفاقات التأجير"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطي"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:420 code:addons/mg_chartering/models/sale.py:440
+msgid "Native Sales computes maritime quotation line totals."
+msgstr "يحتسب تطبيق المبيعات الأصلي إجماليات بنود عرض السعر البحري."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث التقويم للنشاط التالي"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي تعذر تسليمها"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__sale_order_id
+msgid "One existing native Sales quotation is permanently bound to this fixture."
+msgstr "يرتبط عرض سعر مبيعات أصلي واحد موجود باتفاق التأجير هذا بصورة دائمة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:245
+msgid "Only a chartering manager can cancel a maritime quotation."
+msgstr "يقتصر إلغاء عرض السعر البحري على مدير التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:133
+msgid "Only a draft or sent quotation can be bound to a fixture."
+msgstr "يمكن ربط عرض سعر مسودة أو مرسل فقط باتفاق تأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:249
+msgid "Only an independently approved fixture can be fixed."
+msgstr "لا يُثبّت اتفاق التأجير إلا بعد اعتماده بصورة مستقلة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:207
+msgid "Only an unconfirmed fixture can enter commercial approval."
+msgstr "يمكن إرسال اتفاق تأجير غير مثبّت فقط للاعتماد التجاري."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:68
+msgid "Opportunity vessels must belong to its legal entity."
+msgstr "يجب أن تتبع سفن الفرصة كيانها القانوني."
+
+#. module: mg_chartering
+msgid "Partner"
+msgstr "العميل"
+
+#. module: mg_chartering
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_charter_fixture__state__pending
+msgid "Pending Approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: mg_chartering
+#: model_terms:ir.actions.act_window,help:mg_chartering.action_charter_fixtures
+msgid "Prepare a fixture from a native Sales quotation."
+msgstr "أعدّ اتفاق تأجير من عرض سعر مبيعات أصلي."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__amount
+msgid "Quotation Total"
+msgstr "إجمالي عرض السعر"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:161
+msgid "Quotation payment term parameters must be finite."
+msgstr "يجب أن تكون معاملات شروط سداد عرض السعر قيمًا عددية محدودة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:153 code:addons/mg_chartering/models/sale.py:356
+msgid "Quotation quantities, prices and discounts must be finite."
+msgstr "يجب أن تكون كميات عرض السعر وأسعاره وخصوماته قيمًا عددية محدودة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:328
+msgid "Quotation tax amounts must be finite."
+msgstr "يجب أن تكون مبالغ ضرائب عرض السعر قيمًا عددية محدودة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:158
+msgid "Quotation tax parameters must be finite."
+msgstr "يجب أن تكون معاملات ضريبة عرض السعر قيمًا عددية محدودة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:114
+msgid "Quotation totals, customer, currency and fixing evidence are server controlled."
+msgstr "يتحكم الخادم في إجماليات عرض السعر والعميل والعملة وأدلة التثبيت."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:281
+msgid "Record a fixed fixture only after successful native Sales confirmation."
+msgstr "لا تُسجّل اتفاق التأجير كمثبّت إلا بعد نجاح تأكيد المبيعات الأصلي."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: mg_chartering
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_charter_fixture__state__rejected
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:224
+msgid "Retain bound maritime quotations and cancel them through their workflow."
+msgstr "احتفظ بعروض الأسعار البحرية المرتبطة وألغها من خلال مسار العمل المعتمد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:175
+msgid ""
+"Return an unconfirmed fixture to draft before changing commercial terms. Fixed and cancelled terms remain "
+"frozen."
+msgstr ""
+"أعد اتفاق التأجير غير المثبّت إلى المسودة قبل تغيير شروطه التجارية. تبقى الشروط المثبّتة والملغاة غير قابلة"
+" للتعديل."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Return to Preparation"
+msgstr "إعادة إلى الإعداد"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسالة النصية"
+
+#. module: mg_chartering
+#: model:ir.model,name:mg_chartering.model_sale_order
+msgid "Sales Order"
+msgstr "أمر البيع"
+
+#. module: mg_chartering
+#: model:ir.model,name:mg_chartering.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "بند أمر البيع"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:326
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__sale_order_id
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Sales Quotation"
+msgstr "عرض سعر المبيعات"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__approval_budget_reference
+msgid "Scope identifier only. A budget balance/control engine belongs to the treasury phase."
+msgstr "معرّف نطاق فقط؛ رصيد الموازنة ومحرك الرقابة عليها ضمن مرحلة الخزينة."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:265
+msgid "Select an activated contract version before fixing the fixture."
+msgstr "اختر إصدار عقد مفعّلًا قبل تثبيت اتفاق التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:117
+msgid "Select an existing native Sales quotation."
+msgstr "اختر عرض سعر مبيعات أصليًا موجودًا."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:213
+msgid "Select at least one fixture vessel before requesting approval."
+msgstr "اختر سفينة واحدة على الأقل لاتفاق التأجير قبل طلب الاعتماد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:256
+msgid "Select at least one fixture vessel."
+msgstr "اختر سفينة واحدة على الأقل لاتفاق التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/crm.py:30
+msgid "Select existing vessels."
+msgstr "اختر سفنًا موجودة في السجل."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:89
+msgid "Select fixture vessels using relation commands."
+msgstr "اختر سفن اتفاق التأجير باستخدام أوامر الربط."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:136
+msgid "Select the same commercial opportunity as the native quotation."
+msgstr "اختر الفرصة التجارية نفسها المحددة في عرض السعر الأصلي."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:98
+msgid "Select valid vessel identifiers."
+msgstr "اختر معرّفات سفن صحيحة."
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة بحسب الأنشطة\n"
+"متأخر: انقضى تاريخ الاستحقاق\n"
+"اليوم: موعد النشاط اليوم\n"
+"مخطط: أنشطة مستقبلية."
+
+#. module: mg_chartering
+#: model_terms:ir.ui.view,arch_db:mg_chartering.charter_fixture_form
+msgid "Submit for Approval"
+msgstr "إرسال للاعتماد"
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:148
+msgid "Submitted commercial evidence cannot be changed. Upload evidence for a new revision."
+msgstr "لا يمكن تغيير الأدلة التجارية المرسلة للاعتماد. ارفع أدلة لإصدار جديد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:170
+msgid "Submitted commercial evidence cannot be deleted."
+msgstr "لا يمكن حذف الأدلة التجارية المرسلة للاعتماد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:267
+msgid "The activated contract version must cover every fixture vessel."
+msgstr "يجب أن يشمل إصدار العقد المفعّل جميع سفن اتفاق التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:129
+msgid "The fixture and its quotation must belong to the same company."
+msgstr "يجب أن يتبع اتفاق التأجير وعرض السعر الشركة نفسها."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:131
+msgid "The fixture and native quotation must reference the same commercial opportunity."
+msgstr "يجب أن يشير اتفاق التأجير وعرض السعر الأصلي إلى الفرصة التجارية نفسها."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:203
+msgid "The fixture and quotation opportunity must remain consistent."
+msgstr "يجب أن تبقى فرصة اتفاق التأجير متطابقة مع فرصة عرض السعر."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:131
+msgid "The fixture company must be the quotation company."
+msgstr "يجب أن تكون شركة اتفاق التأجير هي شركة عرض السعر."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:211
+msgid "The fixture needs an unconfirmed native Sales quotation."
+msgstr "يتطلب اتفاق التأجير عرض سعر مبيعات أصليًا غير مؤكد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:187
+msgid "The laycan end cannot precede its start."
+msgstr "لا يجوز أن تسبق نهاية نافذة التحميل بدايتها."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:193
+msgid "The maritime fixture binding cannot be changed directly."
+msgstr "لا يمكن تغيير ربط اتفاق التأجير البحري مباشرةً."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:198
+msgid "The native quotation binding and fixture company must remain consistent."
+msgstr "يجب أن يبقى ربط عرض السعر الأصلي متوافقًا مع شركة اتفاق التأجير."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:230
+msgid "The quotation terms of a fixed or cancelled fixture are frozen."
+msgstr "شروط عرض السعر لاتفاق التأجير المثبّت أو الملغى غير قابلة للتعديل."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:120
+msgid "The selected Sales quotation does not exist."
+msgstr "عرض سعر المبيعات المحدد غير موجود."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:271
+msgid "The selected activated contract version must cover the entire laycan window."
+msgstr "يجب أن يغطي إصدار العقد المفعّل المحدد كامل نافذة التحميل."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/fixture.py:128
+msgid "This quotation already belongs to a maritime fixture."
+msgstr "عرض السعر مرتبط مسبقًا باتفاق تأجير بحري."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:310
+msgid "This quotation has no maritime fixture."
+msgstr "لا يرتبط عرض السعر هذا باتفاق تأجير بحري."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:136
+msgid "This quotation is already bound to another fixture."
+msgstr "عرض السعر مرتبط مسبقًا باتفاق تأجير آخر."
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/evidence.py:97
+msgid "Upload commercial evidence as stored files. External URL content cannot be frozen or approved."
+msgstr "ارفع الأدلة التجارية كملفات محفوظة. لا يمكن تثبيت محتوى الروابط الخارجية أو اعتماده."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:214
+msgid "Use the approved maritime confirmation or cancellation workflow."
+msgstr "استخدم مسار التأكيد أو الإلغاء البحري المعتمد."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/sale.py:284 code:addons/mg_chartering/models/sale.py:299
+msgid ""
+"Use the authorized native Accounting credit-note workflow. Maritime Sales refund approval is not "
+"implemented."
+msgstr "استخدم مسار الإشعار الدائن المصرّح به في المحاسبة الأصلية. لم يُنفّذ اعتماد المرتجعات في المبيعات البحرية."
+
+#. module: mg_chartering
+#. odoo-python
+#: code:addons/mg_chartering/models/vessel.py:18
+msgid "Vessel Fixtures"
+msgstr "اتفاقات تأجير السفينة"
+
+#. module: mg_chartering
+#: model:ir.model.fields,field_description:mg_chartering.field_mg_charter_fixture__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: mg_chartering
+#: model:ir.model.fields,help:mg_chartering.field_mg_charter_fixture__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع الإلكتروني"

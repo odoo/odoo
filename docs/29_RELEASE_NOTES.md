@@ -126,3 +126,7 @@ commercial/technical/financial/ship-shore/BI capabilities remain tracked in
 benchmark products is not asserted.
 
 MG-SP03 actual common-code release evidence: clean119/upgrade119/mixed149 methods, all0 failures/0 errors; genuine SP02 archive upgrade, physical-connection amendment race and8 native EN/AR desktop/mobile form renders plus real activation/amendment workflow passed. Enterprise/Odoo.sh and owner acceptance remain separate. See document26 for scope and artifacts.
+
+## 19.0.4.0.0 · MG-SP04
+
+Adds `mg_chartering` and `mg_voyage_estimation` to the actual suite closure. Preserves prior IDs and adds native CRM/Sales commercial controls, versioned studies and posted analytic drilldowns. See [SP04 design](sp04_design.md), document26 for actual evidence and document28 for unimplemented commercial/Enterprise gates. No production data was changed.

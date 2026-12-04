@@ -25,3 +25,36 @@ Optional later bridges add Assets, Documents, Sign, Payroll, Spreadsheet and Gan
 ## Trust/deployment
 
 Company rules intersect role restrictions. Vessel-specific authorization needs explicit assignment semantics and tests; labels are not enforcement. Controllers distrust client IDs/company/offline roles. Odoo.sh feature→development→staging→UAT→production preserves database+filestore backups. Production is outside this slice. See [technical design](07_TECHNICAL_DESIGN.md), [dependencies](08_MODULE_DEPENDENCIES.md) and [deployment](21_DEPLOYMENT_GUIDE.md).
+
+## MG-SP04 commercial slice — Implemented — Not Verified
+
+`mg_chartering` is a higher-level domain over the retained agreement, governance
+and vessel-security services. It binds a maritime fixture to one existing native
+Sales quotation. `sale_crm` supplies the standard opportunity/order relation;
+`mg_voyage_estimation` consumes that fixture and supplies independent commercial
+studies. Neither new module is imported by a lower shared domain. The suite adds
+these two modules to its former twelve-addon closure.
+
+The commercial source, quotation and estimate remain different records. Fixture
+approval authorizes the captured quotation and maritime terms, while estimate
+approval authorizes the total estimated cost under an explicit TCE methodology.
+Only an explicit chartering manager fixes the fixture and confirms the existing
+Sales order. Sales remains the sole invoice-generation path. Native service/final
+invoicing rechecks unchanged approved fixture terms; expired approval or changed
+master tax/quotation terms fails closed. Post-fix downpayment creation is blocked
+until a separately tested typed native-wizard bridge is provided.
+
+Original estimates, revised forecasts and scenarios are separate source rows with
+retained predecessor/root identities. Posted actuals are a read-only projection of
+native analytic entries linked to posted journal items, in company currency. They
+do not replace the original study, recognize revenue, create a journal or assert
+complete voyage P&L. Access to the estimate never grants native accounting access.
+
+Global company and complete-vessel rules intersect native CRM/Sales roles and
+protect fixture/estimate approval history through typed source links. Native
+customer quotation sharing retains its standard Sales semantics; private internal
+fixture/study evidence is a separate maritime security boundary. Documents, Sign,
+Assets and other licensed Enterprise bridges remain Blocked by absent source and
+runtime. See [technical design](07_TECHNICAL_DESIGN.md), [financial source
+semantics](14_ACCOUNTING_INTEGRATION.md) and [implementation
+status](26_IMPLEMENTATION_STATUS.md) for the executed verification gates.

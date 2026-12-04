@@ -55,3 +55,7 @@ conditions; a single-vessel policy is not silently expanded to multi-vessel
 terms. Approval validity is required at activation; its subsequent expiry does
 not erase already binding dated terms. Cancelled versions stay terminal history.
 Future postings and payments still require their own independent authorization.
+
+## SP04 consumers
+
+Configure company-specific authority for `mg.charter.fixture` (native quote total) and `mg.voyage.estimate` (total voyage plus operating cost). No production limits or TCE policies are seeded. Quotation product/tax/UOM metadata and private uploaded bytes enter immutable snapshots. A manager cannot self-approve a submission. Fixed billing fails closed if authority expires or material master data changes; the financial amendment workflow remains future work.

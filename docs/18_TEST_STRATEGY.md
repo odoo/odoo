@@ -192,3 +192,7 @@ database; do not commit the private account file. It can use an installed compat
 browser via `MMS_BROWSER_EXECUTABLE=/usr/bin/chromium`. Test data, virtualenv and
 private files remain outside Git. Local RTL assets need `rtlcss` on the server PATH.
 The actual executed report and selected screenshots live in `docs/evidence/`.
+
+## SP04 executable validation
+
+Run `scripts/sp04_validate.sh` against a new disposable mg_*test* database for clean install and all-closure upgrade. Set SP04_INCLUDE_LEGACY=1 for preserved legacy regression. `sp04_concurrency.py` uses separate physical PostgreSQL backends; `sp04_preservation.py` installs actual previous-commit source before current-suite upgrade. Native HttpCase covers JSON-2/RPC/import/download denial. UI smoke uses real records in English/Arabic desktop/mobile and private local screenshots. Syntax checks alone do not satisfy these gates.
