@@ -35,7 +35,7 @@ class HrJob(models.Model):
         'hr.employee',
         "Recruiter",
         domain=lambda self: str(self._recruiter_domain()),
-        default=lambda self: self.env.user.employee_id,
+        compute='_compute_recruiter_id', store=True, readonly=False, precompute=True,
         groups="hr.group_hr_user",
         tracking=True,
         help="The Recruiter will be the default value for all Applicants in this job \
@@ -53,6 +53,15 @@ class HrJob(models.Model):
         'CHECK(no_of_recruitment >= 0)',
         'The expected number of new employees must be positive.',
     )
+
+    @api.depends('company_id')
+    def _compute_recruiter_id(self):
+        for job in self:
+            recruiter = job.recruiter_id or (not job._origin and self.env.user.employee_id)
+            if recruiter and job.company_id and recruiter.company_id and recruiter.company_id != job.company_id:
+                recruiter = recruiter.user_id.sudo().all_employee_ids.filtered(
+                    lambda employee: employee.company_id == job.company_id)[:1]
+            job.recruiter_id = recruiter
 
     @api.depends('no_of_recruitment', 'employee_ids.job_id', 'employee_ids.active')
     def _compute_employees(self):
