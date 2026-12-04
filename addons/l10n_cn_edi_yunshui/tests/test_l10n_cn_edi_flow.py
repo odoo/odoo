@@ -771,13 +771,62 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         with self.assertRaisesRegex(UserError, f"{credit_note.name} already reverses fapiao 24442000000071309399"):
             self._reverse(invoice).action_l10n_cn_edi_request_red_form()
 
-    def test_only_a_full_reversal_gets_a_red_fapiao(self):
-        credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
-        credit_note.invoice_line_ids.price_unit /= 2
+    def test_red_form_credits_part_of_a_fapiao(self):
+        tax = self._sale_tax(13)
+        invoice = self._invoice_of([
+            {'price_unit': 100.0, 'quantity': 4.0, 'tax_ids': tax.ids},
+            {'product_id': self.product_b.id, 'price_unit': 50.0, 'tax_ids': tax.ids},
+        ])
+        invoice.action_post()
+        invoice.l10n_cn_edi_fapiao_no = '24442000000071309399'
+        # As the bureau prefills them: what is left to credit on each line.
+        blue_lines = [
+            {'xh': 1, 'lzmxxh': 1, 'fpspdj': '100', 'fpspsl': '-4', 'je': '-400.00', 'se': '-52.00', 'sl': '0.13'},
+            {'xh': 2, 'lzmxxh': 2, 'fpspdj': '50', 'fpspsl': '-1', 'je': '-50.00', 'se': '-6.50', 'sl': '0.13'},
+        ]
+        credit_note = self._reverse(invoice)
+        self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines), blue_lines)
 
-        with self.assertRaisesRegex(UserError, "whole fapiao"):
-            credit_note.action_l10n_cn_edi_request_red_form()
-        self.assertNotIn('issue', [method for method, _args in self.client.calls])
+        credit_note.invoice_line_ids[0].quantity = 1.0
+        credit_note.invoice_line_ids[1].price_unit = 10.0
+
+        self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines), [
+            {**blue_lines[0], 'fpspsl': '-1', 'je': '-100.00', 'se': '-13.00'},
+            {**blue_lines[1], 'fpspsl': '', 'fpspdj': '', 'je': '-10.00', 'se': '-1.30'},
+        ])
+        credit_note.invoice_line_ids[0].quantity = 5.0
+        with self.assertRaisesRegex(UserError, "credits 500.00, but only 400.00 is left to credit"):
+            credit_note._l10n_cn_edi_prepare_red_lines(blue_lines)
+
+    def test_red_form_finds_the_line_among_alike_ones(self):
+        tax = self._sale_tax(13)
+        invoice = self._invoice_of([{'price_unit': 600.0, 'tax_ids': tax.ids}, {'price_unit': 1800.0, 'tax_ids': tax.ids}])
+        invoice.action_post()
+        invoice.l10n_cn_edi_fapiao_no = '24442000000071309399'
+        blue_lines = [
+            {'xh': 1, 'lzmxxh': 1, 'je': '-600.00', 'se': '-78.00', 'sl': '0.13'},
+            {'xh': 2, 'lzmxxh': 2, 'je': '-1800.00', 'se': '-234.00', 'sl': '0.13'},
+        ]
+        credit_note = self._reverse(invoice)
+        credit_note.invoice_line_ids[0].unlink()
+
+        self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines), [blue_lines[1]])
+        self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines[1:]), [blue_lines[1]])
+        with self.assertRaisesRegex(UserError, "only 600.00 is left to credit"):
+            credit_note._l10n_cn_edi_prepare_red_lines(blue_lines[:1])
+
+    def test_second_partial_credit_note_is_allowed(self):
+        invoice = self._create_posted_invoice(fapiao_no='24442000000071309399')
+        first = self._reverse(invoice)
+        first.invoice_line_ids.price_unit /= 2
+        self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
+        first.action_l10n_cn_edi_request_red_form()
+        second = self._reverse(invoice)
+        second.invoice_line_ids.price_unit /= 2
+
+        second.action_l10n_cn_edi_request_red_form()
+
+        self.assertEqual(second.l10n_cn_edi_state, 'issued')
 
     def test_credit_note_opens_without_a_provider(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
@@ -1138,15 +1187,20 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
     def test_issued_credit_note_must_keep_the_red_amount(self):
         invoice = self._create_posted_invoice(fapiao_no='24442000000071309399')
         credit_note = self._reverse(invoice)
-        self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
+        self.responses['request_red_form'] = {
+            **RED_FORM_ISSUED_AT_ONCE, 'bureau_state': '02', 'red_fapiao_no': False,
+            'amount_untaxed': -credit_note.amount_untaxed, 'amount_tax': -credit_note.amount_tax,
+        }
         credit_note.action_l10n_cn_edi_request_red_form()
         # Changed behind the edit guard's back.
         self.env.flush_all()
-        self.env.cr.execute("UPDATE account_move SET amount_total = 1 WHERE id = %s", [credit_note.id])
-        credit_note.invalidate_recordset(['amount_total'])
+        self.env.cr.execute("UPDATE account_move SET amount_untaxed_signed = 1 WHERE id = %s", [credit_note.id])
+        credit_note.invalidate_recordset(['amount_untaxed_signed'])
 
-        with self.assertRaisesRegex(UserError, 'no longer credits the amount of its red fapiao red-fapiao-789'):
-            credit_note.action_post()
+        credit_note.l10n_cn_edi_document_ids._l10n_cn_edi_apply_red_form_result(RED_FORM_ISSUED_AT_ONCE)
+
+        self.assertEqual(credit_note.state, 'draft')
+        self.assertIn('no longer credits the amount of its red fapiao red-fapiao-789', credit_note.message_ids[0].body)
 
     def test_inbound_poll_window_uses_progress_watermark(self):
         company = self.company_data['company']
