@@ -190,7 +190,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
             **self._get_report_header(product_template_ids, product_ids, locations.ids),
             'warehouses': warehouses.read(fields=['id', 'display_name']),
             'warehouse_ids': warehouses.ids,
-            'multiple_warehouses': len(warehouses) > 1,
+            'multiple_warehouse': len(warehouses) > 1,
             'lines': lines,
             'user_can_edit_pickings': self.env.user.has_group('stock.group_stock_user'),
         }

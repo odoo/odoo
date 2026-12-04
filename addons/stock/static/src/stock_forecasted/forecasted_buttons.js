@@ -51,7 +51,7 @@ export class ForecastedButtons extends Component {
     }
 
     get productId() {
-        return this.resModel === 'product.product' ? this.context.variant_id : this.context.active_id;
+        return this.resModel === 'product.product' ? this.context.variant_id || this.context.active_id : this.context.active_id;
     }
 
     get resModel() {

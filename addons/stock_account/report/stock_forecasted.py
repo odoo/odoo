@@ -3,7 +3,6 @@
 from collections import defaultdict
 
 from odoo import models
-from odoo.tools import format_amount
 
 
 class StockForecasted_Product_Product(models.AbstractModel):
@@ -12,7 +11,9 @@ class StockForecasted_Product_Product(models.AbstractModel):
     def _get_report_header(self, product_template_ids, product_ids, wh_location_ids):
         """ Overrides to computes the valuations of the stock. """
         res = super()._get_report_header(product_template_ids, product_ids, wh_location_ids)
-        if not self.env.user.has_group('stock.group_stock_manager') or not wh_location_ids:
+        is_stock_manager = self.env.user.has_group('stock.group_stock_manager')
+        res['is_stock_manager'] = is_stock_manager
+        if not is_stock_manager or not wh_location_ids:
             return res
         locations = self.env['stock.location'].browse(wh_location_ids)
         domain_quants = [('location_id', 'in', wh_location_ids)]
@@ -26,15 +27,21 @@ class StockForecasted_Product_Product(models.AbstractModel):
         currency = self.env.company.currency_id
         values_per_warehouse = defaultdict(float)
         for quant in quants:
-            values_per_warehouse[quant.warehouse_id.id] += quant.value
+            values_per_warehouse[self._product_warehouse_key(quant.product_id.id, quant.warehouse_id.id)] += quant.value
 
-        total_value = 0.0
         res['values_per_warehouse'] = {}
-        for warehouse in warehouses:
-            value = values_per_warehouse[warehouse.id]
-            warehouse_currency = warehouse.company_id.currency_id
-            res['values_per_warehouse'][warehouse.id] = format_amount(self.env, value, warehouse_currency)
-            total_value += warehouse_currency._convert(value, currency, warehouse.company_id)
-        res['total_value'] = format_amount(self.env, total_value, currency)
+
+        for product in self._get_products(product_template_ids, product_ids):
+            for warehouse in warehouses:
+                key = self._product_warehouse_key(product.id, warehouse.id)
+                value = values_per_warehouse[key]
+                warehouse_currency = warehouse.company_id.currency_id
+                converted_value = warehouse_currency._convert(value, currency)
+                res['values_per_warehouse'][key] = {
+                    'value': value,
+                    'converted_value': converted_value,
+                }
+        res['currency_id'] = currency.id
+        res['warehouse_currency_ids'] = {warehouse.id: warehouse.company_id.currency_id.id for warehouse in warehouses}
 
         return res

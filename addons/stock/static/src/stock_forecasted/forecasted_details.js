@@ -316,7 +316,7 @@ export class ForecastedDetails extends Component {
     }
 
     get multipleWarehouses() {
-        return this.props.docs.multiple_warehouses;
+        return this.props.docs.multiple_warehouse;
     }
 
     get productIds() {

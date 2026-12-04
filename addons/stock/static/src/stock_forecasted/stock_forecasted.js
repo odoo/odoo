@@ -101,6 +101,10 @@ export class StockForecasted extends Component {
         return this.context.warehouse_id || 0;
     }
 
+    get variantId() {
+        return this.context.variant_id || 0;
+    }
+
     _dropdownItems(allLabel, records, selectedId, onSelect) {
         return [{ id: 0, display_name: allLabel }, ...records].map((record) => ({
             id: record.id,
@@ -110,11 +114,7 @@ export class StockForecasted extends Component {
         }));
     }
 
-    get variantId() {
-        return this.context.variant_id || 0;
-    }
-
-    get warehousesItems() {
+    get warehouseItems() {
         return this._dropdownItems(_t("All Warehouses"), this.docs.warehouses, this.warehouseId, (id) =>
             this.updateWarehouse(id)
         );
@@ -127,7 +127,7 @@ export class StockForecasted extends Component {
     }
 
     get activeWarehouseName() {
-        return this.warehousesItems.find((item) => item.id === this.warehouseId)?.label;
+        return this.warehouseItems.find((item) => item.id === this.warehouseId)?.label;
     }
 
     get activeVariantName() {
@@ -141,7 +141,7 @@ export class StockForecasted extends Component {
         if (!variant && !warehouse) {
             return this.docs;
         }
-        return{
+        return {
             ...this.docs,
             lines: this.docs.lines.filter(
                 (l) =>
@@ -157,10 +157,14 @@ export class StockForecasted extends Component {
                     );
                 })
             ),
-            multiple_product: !variant,
-            multiple_warehouses: !warehouse,
+            multiple_product: variant ? false : this.docs.multiple_product,
+            multiple_warehouse: warehouse ? false : this.docs.multiple_warehouse,
             warehouse_ids: warehouse ? [warehouse] : this.docs.warehouse_ids,
             product_variants_ids: variant ? [variant] : this.docs.product_variants_ids,
+            product_templates: variant ? false : this.docs.product_templates,
+            product_variants: variant
+                ? this.docs.product_variants.filter((v) => v.id === variant)
+                : this.docs.product_variants,
         };
     }
 

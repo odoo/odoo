@@ -11,7 +11,7 @@
                         <span class="oi" data-icon="account_tree" /> Variant: <t t-out="this.activeVariantName"/>
                     </button>
                 </Dropdown>
-                <Dropdown t-if="this.docs.multiple_warehouses" items="this.warehousesItems">
+                <Dropdown t-if="this.docs.multiple_warehouse" items="this.warehouseItems">
                     <button class="btn btn-secondary text-truncate" style="max-width: 30ch">
                         <span class="oi" data-icon="home" /> Warehouse: <t t-out="this.activeWarehouseName"/>
                     </button>

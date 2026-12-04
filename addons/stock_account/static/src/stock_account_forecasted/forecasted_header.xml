@@ -2,12 +2,10 @@
 <templates id="template">
     <t t-name="stock_account.ForecastedHeader" t-inherit="stock.ForecastedHeader" t-inherit-mode="extension">
         <xpath expr="//h3[@name='product_name']" position="after">
-            <h6 t-if="this.isStockManager">
+            <h6 t-if="this.props.docs.is_stock_manager">
                 Value On Hand:
                 <a href="#"
-                    t-out="this.props.docs.warehouse_ids.length > 1
-                        ? this.props.docs.total_value
-                        : this.props.docs.values_per_warehouse[this.props.docs.warehouse_ids[0]]"
+                    t-out="this.value"
                     t-on-click.prevent="this._onClickValuation"/>
             </h6>
         </xpath>
