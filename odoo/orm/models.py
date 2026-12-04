@@ -4115,11 +4115,9 @@ class BaseModel(metaclass=MetaModel):
 
         # force the computation of fields that are computed with some assigned
         # fields, but are not assigned themselves
-        to_compute = [field.name
-                      for field in protected
-                      if field.compute and field.name not in vals]
-        if to_compute:
-            self._recompute_recordset(to_compute)
+        for field in protected:
+            if field.compute and field.store and field.name not in vals:
+                field.recompute(self)
 
         # protect fields being written against recomputation
         with env.protecting(protected, self):
@@ -6131,9 +6129,18 @@ class BaseModel(metaclass=MetaModel):
 
         :param fnames: optional iterable of field names to flush
         """
-        self._recompute_model(fnames)
+        if fnames is None:
+            fields = self._fields.values()
+        else:
+            fields = [self._fields[fname] for fname in fnames]
+        tocompute = self.env.transaction.tocompute
+        for field in fields:
+            if field.compute and field.store and (ids := tocompute.get(field)):
+                # do not force recomputation on new records; those will be
+                # recomputed by accessing the field on the records
+                field.recompute(self.browse(id_ for id_ in ids if id_))
         dirty_fields = self.env._field_dirty
-        if fnames is None or any(self._fields[fname] in dirty_fields for fname in fnames):
+        if fnames is None or any(field in dirty_fields for field in fields):
             self._flush()
 
     @api.private
@@ -6147,11 +6154,15 @@ class BaseModel(metaclass=MetaModel):
         """
         if not self:
             return
-        self._recompute_recordset(fnames)
         if fnames is None:
             fields = self._fields.values()
         else:
             fields = [self._fields[fname] for fname in fnames]
+        # do not force recomputation on new records; those will be
+        # recomputed by accessing the field on the records
+        for field in fields:
+            if field.compute and field.store:
+                field.recompute(self.browse(id_ for id_ in self._ids if id_))
         ids = set(self._ids)
         dirty_fields = self.env._field_dirty
         if not all(ids.isdisjoint(dirty_fields.get(field, ())) for field in fields):
@@ -6583,6 +6594,60 @@ class BaseModel(metaclass=MetaModel):
 
     @typing.final
     @api.private
+    def mark_to_compute(self, fnames: Collection[str]) -> None:
+        """ Mark the fields ``fnames`` to be recomputed on ``self``, together
+        with all the fields that depend on them.
+
+        Stored computed fields are marked to compute, and non-stored computed
+        fields are invalidated from the cache; both are recomputed when accessed
+        (or flushed, for stored ones). Fields that are not computed are
+        ignored, and so are their dependents.
+
+        This is useful when a value changed without the ORM noticing it, for
+        instance when the result of a compute method depends on data that is
+        not declared as a dependency.
+
+        Records that are protected for a field (see
+        :meth:`~odoo.api.Environment.protecting`) keep their value for that
+        field, as well as new records whose origin is protected. The fields
+        depending on it are marked anyway, unless the field is protected on all
+        the records.
+        """
+        fields = [f for fname in fnames if (f := self._fields[fname]).compute]
+        records = None
+        for field in fields:
+            if protected_ids := self.env._protected.get(field):
+                frecs = self.browse(
+                    id_ for id_ in self._ids
+                    if id_ not in protected_ids
+                    # protection is usually set on the real record, while
+                    # onchange code works on its new counterpart, whose value
+                    # must not be recomputed either
+                    and (id_ or id_.origin not in protected_ids)
+                )
+            else:
+                frecs = self
+            if frecs:
+                if records is not None and frecs != records:
+                    raise ValueError('mark_to_compute mixes protected and unprotected records')
+                records = frecs
+        if not records:
+            return
+
+        self.modified([f.name for f in fields if self.pool.is_modifying_relations(f)], before=True)
+
+        modified_fnames = []
+        for field in fields:
+            modified_fnames.append(field.name)
+            if field.store:
+                self.env.add_to_compute(field, records)
+            else:
+                records.invalidate_recordset([field.name], flush=False)
+
+        self.modified(modified_fnames, before=True)
+
+    @typing.final
+    @api.private
     def modified(self, fnames: Collection[str], create: bool = False, before: bool = False) -> None:
         """ Notify that fields will be or have been modified on ``self``. This
         invalidates the cache where necessary, and prepares the recomputation of
@@ -6753,48 +6818,6 @@ class BaseModel(metaclass=MetaModel):
                     records |= cache_records.filtered(lambda r: not set(r[field.name]._ids).isdisjoint(new_ids))
 
             yield from records._modified_triggers(subtree)
-
-    def _recompute_model(self, fnames: Collection[str] | None = None) -> None:
-        """ Process the pending computations of the fields of ``self``'s model.
-
-        :param fnames: optional iterable of field names to compute
-        """
-        if fnames is None:
-            fields = self._fields.values()
-        else:
-            fields = [self._fields[fname] for fname in fnames]
-
-        for field in fields:
-            if field.compute and field.store:
-                self._recompute_field(field)
-
-    def _recompute_recordset(self, fnames: Collection[str] | None = None) -> None:
-        """ Process the pending computations of the fields of the records in ``self``.
-
-        :param fnames: optional iterable of field names to compute
-        """
-        if fnames is None:
-            fields = self._fields.values()
-        else:
-            fields = [self._fields[fname] for fname in fnames]
-
-        for field in fields:
-            if field.compute and field.store:
-                self._recompute_field(field, self._ids)
-
-    def _recompute_field(self, field: Field, ids: Sequence[IdType] | None = None) -> None:
-        ids_to_compute = self.env.transaction.tocompute.get(field, ())
-        if ids is None:
-            ids = ids_to_compute
-        else:
-            ids = [id_ for id_ in ids if id_ in ids_to_compute]
-        if not ids:
-            return
-
-        # do not force recomputation on new records; those will be
-        # recomputed by accessing the field on the records
-        records = self.browse(tuple(id_ for id_ in ids if id_))
-        field.recompute(records)
 
     #
     # Generic onchange method

@@ -897,8 +897,9 @@ class AccountMove(models.Model):
             if accounting_date and accounting_date != move.date:
                 move.date = accounting_date
                 # _affect_tax_report may trigger premature recompute of line_ids.date
-                self.env.add_to_compute(move.line_ids._fields['date'], move.line_ids)
-                # might be protected because `_get_accounting_date` requires the `name`
+                move.line_ids.mark_to_compute(['date'])
+                # might be protected because `_get_accounting_date` requires the `name`;
+                # not mark_to_compute(), which would skip it
                 self.env.add_to_compute(self._fields['name'], move)
 
     @api.depends('auto_post')
@@ -950,7 +951,7 @@ class AccountMove(models.Model):
         ]
 
         journal = None
-        # the currency is not a hard dependence, it triggers via manual add_to_compute
+        # the currency is not a hard dependency; it is triggered via a manual mark_to_compute()
         # avoid computing the currency before all it's dependences are set (like the journal...)
         if self.id in self._fields['currency_id']._get_cache(self.env):
             currency_id = self.currency_id.id or self.env.context.get('default_currency_id')
@@ -4351,7 +4352,9 @@ class AccountMove(models.Model):
     def _flush(self):
         if self._fields['move_type'] in self.env._field_dirty:
             # `_flush` writes every dirty `move_type`, `_check_document_tax_mode_set` needs their tax mode computed first
-            self._recompute_model(['document_tax_mode'])
+            field = self._fields['document_tax_mode']
+            if moves := self.env.records_to_compute(field):
+                moves.mapped('document_tax_mode')
         return super()._flush()
 
     @api.depends('partner_id', 'date', 'state', 'move_type')
@@ -6893,9 +6896,9 @@ class AccountMove(models.Model):
                 )
         container = {'records': self}
         with self._check_balanced(container), self._sync_dynamic_lines(container):
-            self.env.add_to_compute(lines_to_recompute._fields['price_unit'], lines_to_recompute)
-            self.env.add_to_compute(self.invoice_line_ids._fields['tax_ids'], self.invoice_line_ids)
-            self.env.add_to_compute(self.line_ids._fields['account_id'], self.line_ids)
+            lines_to_recompute.mark_to_compute(['price_unit'])
+            self.invoice_line_ids.mark_to_compute(['tax_ids'])
+            self.line_ids.mark_to_compute(['account_id'])
 
     def open_created_caba_entries(self):
         self.ensure_one()
@@ -7357,7 +7360,7 @@ class AccountMove(models.Model):
         self.ensure_one()
         if self.payment_state == 'blocked':
             self.payment_state = 'not_paid'
-            self.env.add_to_compute(self._fields['payment_state'], self)
+            self.mark_to_compute(['payment_state'])
         else:
             if self.payment_state in ('paid', 'in_payment'):
                 raise UserError(_("You can't block a paid invoice."))
@@ -8406,14 +8409,11 @@ class AccountMove(models.Model):
     # -------------------------------------------------------------------------
 
     def _conditional_add_to_compute(self, fname, condition):
-        field = self._fields[fname]
-        to_reset = self.filtered(lambda move:
+        # on a new record without origin, only fill in empty fields
+        self.filtered(lambda move:
             condition(move)
-            and not self.env.is_protected(field, move._origin)
             and (move._origin or not move[fname])
-        )
-        to_reset.invalidate_recordset([fname])
-        self.env.add_to_compute(field, to_reset)
+        ).mark_to_compute([fname])
 
     # -------------------------------------------------------------------------
     # HOOKS
