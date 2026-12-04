@@ -99,7 +99,11 @@ export class HtmlField extends Component {
         this.mutex = new Mutex();
 
         const { model } = this.props.record;
-        useBus(model.bus, "WILL_SAVE_URGENTLY", () => this.commitChanges({ urgent: true }));
+        useBus(model.bus, "WILL_SAVE_URGENTLY", () => {
+            // An urgent save doesn't call `onWillSaveRecord`.
+            this.pendingAttachmentsService.addAttachmentsIdsToContext(this.props.record);
+            this.commitChanges({ urgent: true });
+        });
         useBus(model.bus, "NEED_LOCAL_CHANGES", ({ detail }) =>
             detail.proms.push(this.commitChanges())
         );
@@ -153,20 +157,24 @@ export class HtmlField extends Component {
         const onRecordDiscarded = model.hooks.onRecordDiscarded;
         const onWillSaveRecord = model.hooks.onWillSaveRecord;
         const onRecordSaved = model.hooks.onRecordSaved;
-        model.hooks.onRecordDiscarded = (...args) => {
-            if (this.props.record.isNew) {
-                this.pendingAttachmentsService.unlinkPendingAttachments(this.props.record?.resId);
+        model.hooks.onRecordDiscarded = (record, ...args) => {
+            if (record.isNew) {
+                this.pendingAttachmentsService.unlinkPendingAttachments(record.id);
             }
-            return onRecordDiscarded(...args);
+            return onRecordDiscarded(record, ...args);
         };
-        model.hooks.onWillSaveRecord = (...args) => {
-            this.pendingAttachmentsService.addAttachmentsIdsToContext(this.props.record);
-            return onWillSaveRecord(...args);
+        model.hooks.onWillSaveRecord = (record, ...args) => {
+            if (record.id === this.props.record.id) {
+                this.pendingAttachmentsService.addAttachmentsIdsToContext(record);
+            }
+            return onWillSaveRecord(record, ...args);
         };
-        model.hooks.onRecordSaved = (...args) => {
-            this.pendingAttachmentsService.clearPendingAttachments(false);
-            this.pendingAttachmentsService.clearAttachmentsIdsFromContext(this.props.record);
-            return onRecordSaved(...args);
+        model.hooks.onRecordSaved = (record, ...args) => {
+            if (record.id === this.props.record.id) {
+                this.pendingAttachmentsService.clearPendingAttachments(record.id);
+                this.pendingAttachmentsService.clearAttachmentsIdsFromContext(record);
+            }
+            return onRecordSaved(record, ...args);
         };
     }
 
@@ -267,8 +275,9 @@ export class HtmlField extends Component {
             return;
         }
         this.pendingAttachmentsService.addPendingAttachments(
-            recordResId,
-            extractUnmappedAttachmentsIds(editable)
+            this.props.record.id,
+            extractUnmappedAttachmentsIds(editable),
+            this.props.record.isNew
         );
         const content = el.innerHTML;
         this.clearElementToCompare(el);
@@ -349,12 +358,13 @@ export class HtmlField extends Component {
             resources: {},
             getPendingAttachmentsIds: () => {
                 this.pendingAttachmentsService.addPendingAttachments(
-                    this.props.record?.resId,
-                    extractUnmappedAttachmentsIds(this.editor.editable)
+                    this.props.record.id,
+                    extractUnmappedAttachmentsIds(this.editor.editable),
+                    this.props.record.isNew
                 );
-                return this.pendingAttachmentsService.pendingAttachmentIds[
-                    this.props.record?.resId
-                ];
+                return (
+                    this.pendingAttachmentsService.pendingAttachmentIds[this.props.record.id] || []
+                );
             },
             ...this.props.editorConfig,
         };
@@ -531,17 +541,18 @@ export class PendingAttachmentPlugin extends Plugin {
     pendingAttachmentIds = {};
 
     async unlinkPendingAttachments(recordId) {
-        if (this.pendingAttachmentIds[recordId]?.length) {
-            this.#orm.unlink("ir.attachment", [...new Set(this.pendingAttachmentIds[recordId])]);
-            this.clearPendingAttachments(recordId);
+        const ids = this.pendingAttachmentIds[recordId];
+        this.clearPendingAttachments(recordId);
+        if (ids?.length) {
+            await this.#orm.unlink("ir.attachment", [...new Set(ids)]);
         }
     }
 
-    addPendingAttachments(recordId, ids) {
-        if (!this.pendingAttachmentIds[recordId]) {
-            this.pendingAttachmentIds[recordId] = [];
-        }
-        if (ids) {
+    addPendingAttachments(recordId, ids, isNewRecord) {
+        if (ids?.length && isNewRecord) {
+            if (!this.pendingAttachmentIds[recordId]) {
+                this.pendingAttachmentIds[recordId] = [];
+            }
             this.pendingAttachmentIds[recordId].push(...ids);
         }
     }
@@ -551,8 +562,10 @@ export class PendingAttachmentPlugin extends Plugin {
     }
 
     addAttachmentsIdsToContext(record) {
-        if (this.pendingAttachmentIds[record?.resId]) {
-            record.context["pending_attachment_ids"] = this.pendingAttachmentIds[record?.resId];
+        if (record.isNew && this.pendingAttachmentIds[record.id]) {
+            record.context["pending_attachment_ids"] = [
+                ...new Set(this.pendingAttachmentIds[record.id]),
+            ];
         }
     }
 
