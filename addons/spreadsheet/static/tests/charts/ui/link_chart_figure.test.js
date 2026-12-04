@@ -276,7 +276,7 @@ test("click on icon external link on chart redirect to the datasource action", a
         actionXmlId: "menuAction2",
         createMockApp: false,
     });
-    const fixture = await mountSpreadsheet(model);
+    const { fixture } = await mountSpreadsheet(model);
 
     createBasicChart(model, chartId);
     model.dispatch("UPDATE_ODOO_LINK_TO_CHART", {
