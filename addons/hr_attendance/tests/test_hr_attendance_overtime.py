@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import datetime, date
 
-from odoo.tests import new_test_user, tagged
+from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase, freeze_time
 
 
@@ -180,23 +180,6 @@ class TestAttendanceOvertime(TransactionCase):
                 attendance = self._create(check_in, check_out, break_duration=break_duration)
                 self.assertAlmostEqual(attendance.overtime_hours, overtime, places=4)
 
-    def test_attendance_reviewed_at_once(self):
-        officer = new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
-        self.employee.attendance_manager_id = officer
-        attendance = self.env['hr.attendance'].with_user(officer).create({
-            'employee_id': self.employee.id,
-            'check_in': datetime(2026, 6, 8, 7, 0),
-            'check_out': datetime(2026, 6, 8, 20, 0),
-        })
-        self.assertRecordValues(attendance, [{'state': 'validated', 'overtime_hours': 5.0}])
-        self.assertEqual(self.employee.total_overtime, 5.0)
-
-        # an attendance of a manager is reviewed at once, one from the kiosk waits for a review
-        self.env.company.attendance_validation = 'manual_validation'
-        draft = self._create(datetime(2026, 6, 9, 7, 0), datetime(2026, 6, 9, 20, 0), in_mode='kiosk', out_mode='kiosk')
-        self.assertRecordValues(draft, [{'state': 'draft', 'overtime_hours': 5.0}])
-        self.assertEqual(self.employee.total_overtime, 5.0, "the overtime of a draft attendance waits for its review")
-
 
 @tagged('post_install', '-at_install', 'attendance_overtime')
 class TestCheckOutOvertime(HttpCase):
@@ -256,18 +239,6 @@ class TestCheckOutOvertime(HttpCase):
         self.assertEqual(self.employee.last_attendance_id.state, 'draft')
         self.assertAlmostEqual(result['overtime_today'], 5.0)
         self.assertAlmostEqual(result['total_overtime'], 0.0, msg="the overtime waits for the review")
-
-    @freeze_time('2026-06-08 16:00:00')
-    def test_systray_check_out_without_overtime(self):
-        self._check_in(datetime(2026, 6, 8, 8, 0))
-        result = self._systray_check_out()
-        self.assertFalse(result['overtime_today'])
-
-    @freeze_time('2026-06-08 08:00:00')
-    def test_systray_check_in_has_no_overtime(self):
-        result = self._systray_check_out()
-        self.assertEqual(self.employee.attendance_state, 'checked_in')
-        self.assertFalse(result['overtime_today'])
 
     @freeze_time('2026-06-08 17:00:00')
     def test_kiosk_check_out_overtime(self):

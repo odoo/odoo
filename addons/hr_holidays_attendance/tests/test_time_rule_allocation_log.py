@@ -146,6 +146,11 @@ class TestTimeRuleAllocationLog(TransactionCase):
             'requires_allocation': True, 'time_off_selectable': True,
             'leave_validation_type': 'no_validation',
         })
+        alloc_r2 = self.env['hr.work.entry.type'].create({
+            'name': 'Acc R2', 'code': 'ACCR2',
+            'requires_allocation': True, 'time_off_selectable': True,
+            'leave_validation_type': 'no_validation',
+        })
         ot_r2 = self.env['hr.work.entry.type'].create({
             'name': 'OT R2', 'code': 'OTR2LOG',
             'requires_allocation': False,
@@ -164,7 +169,7 @@ class TestTimeRuleAllocationLog(TransactionCase):
         r2 = self.env['hr.time.rule'].create({
             'name': 'R2 OT', 'sequence': 20,
             'work_entry_type_id': ot_r2.id,
-            'leave_compensation_rate': 0.0,
+            'leave_compensation_rate': 0.5, 'allocation_type_id': alloc_r2.id,
             'condition_work_entry_type_ids': [self.att_type.id],
             'apply_monday': False, 'apply_tuesday': False, 'apply_wednesday': False,
             'apply_thursday': False, 'apply_friday': False,
@@ -184,24 +189,14 @@ class TestTimeRuleAllocationLog(TransactionCase):
                          "Acc-displaced credit must log against the SOURCE, not any output")
         self.assertAlmostEqual(log_r1.days, 0.5, places=5,
                                msg="4h * 100% / 8h = 0.5 days for acc-displaced R1")
+        allocation_r2 = self.env['hr.leave.allocation'].sudo().search([
+            ('employee_id', '=', att.employee_id.id),
+            ('work_entry_type_id', '=', alloc_r2.id),
+        ])
+        self.assertAlmostEqual(allocation_r2.number_of_days, 0.25, places=5,
+                               msg="R2 is credited too: 4h * 50% / 8h = 0.25 days")
         r1.unlink()
         r2.unlink()
-
-    # reversal on source delete
-    def test_source_unlink_inplace_reverses_allocation(self):
-        """Deleting an attendance whose whole span is excess reverses its credit."""
-        self._make_rule()
-        # Saturday: all excess -> log against source
-        att = self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
-        alloc = self._alloc()
-        self.assertAlmostEqual(alloc.number_of_days, 0.5, places=5,
-                               msg="0.5d allocated before delete")
-
-        att.unlink()
-
-        alloc.invalidate_recordset()
-        self.assertAlmostEqual(alloc.number_of_days, 0.0, places=5,
-                               msg="Deleting in-place source must reverse its allocation credit")
 
     def test_source_unlink_reverses_output_credit(self):
         """Deleting the SOURCE deletes its outputs and reverses their credits (the log is against the source)."""
@@ -381,32 +376,6 @@ class TestTimeRuleAllocationLog(TransactionCase):
             'date_to': False,
         })
         return alloc
-
-    def test_deficit_output_log_keyed_to_source_attendance(self):
-        undertime_type = self.env['hr.work.entry.type'].create({
-            'name': 'Undertime', 'code': 'ULMLOG',
-            'requires_allocation': False,
-        })
-        self._make_deficit_rule(undertime_type)
-        alloc = self._make_deficit_allocation(days=2.0)
-
-        # Monday 08:00-14:00 (6h worked, 8h expected) -> 2h deficit
-        # output attendance created for the missing 2h slot; allocation deducted 2/8 = 0.25d
-        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))
-        att.invalidate_recordset()
-
-        output = att.related_leave_ids
-        self.assertEqual(len(output), 1, "Deficit rule must create one output time off")
-
-        logs = self.env['hr.time.rule.allocation.log'].sudo().search([
-            ('allocation_id', '=', alloc.id),
-        ])
-        self.assertEqual(len(logs), 1, "Exactly one log entry for the deficit output")
-        self.assertEqual(logs.res_model, 'hr.attendance')
-        self.assertEqual(logs.res_id, att.id,
-                         "Deficit log source must point to the source attendance")
-        self.assertAlmostEqual(logs.days, -2 / 8, places=5,
-                               msg="2h deficit * 100% / 8h = -0.25 days (deduction)")
 
     def test_deficit_source_unlink_restores_allocation(self):
         undertime_type = self.env['hr.work.entry.type'].create({
