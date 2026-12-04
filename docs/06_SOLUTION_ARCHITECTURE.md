@@ -26,7 +26,7 @@ Optional later bridges add Assets, Documents, Sign, Payroll, Spreadsheet and Gan
 
 Company rules intersect role restrictions. Vessel-specific authorization needs explicit assignment semantics and tests; labels are not enforcement. Controllers distrust client IDs/company/offline roles. Odoo.sh feature→development→staging→UAT→production preserves database+filestore backups. Production is outside this slice. See [technical design](07_TECHNICAL_DESIGN.md), [dependencies](08_MODULE_DEPENDENCIES.md) and [deployment](21_DEPLOYMENT_GUIDE.md).
 
-## MG-SP04 commercial slice — Implemented — Not Verified
+## MG-SP04 commercial slice — Verified for the stated SP04 common-code slice
 
 `mg_chartering` is a higher-level domain over the retained agreement, governance
 and vessel-security services. It binds a maritime fixture to one existing native

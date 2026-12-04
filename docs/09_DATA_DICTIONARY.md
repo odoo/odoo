@@ -99,7 +99,7 @@ identities before upgrade, without silently merging or deleting operational rows
 Native analytic drilldown uses Odoo19 `account.analytic.line.auto_account_id`,
 covering native plan columns rather than assuming one fixed primary plan.
 
-## SP04 commercial and estimation fields — Implemented — Not Verified
+## SP04 commercial and estimation fields — Verified for the stated SP04 common-code slice
 
 | Model | Important fields | Integrity / meaning |
 |---|---|---|

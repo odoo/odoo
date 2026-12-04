@@ -27,8 +27,8 @@ accounting bundles remain outside the fourteen-addon maritime closure.
 | `mg_maritime_audit` | Native permission mutation metadata with original actor, IDs and secret omission |
 | `mg_maritime_dashboard` | Native OWL foundation workspace and scoped design tokens, actual authorized counts/drilldowns |
 | `mg_vessel_management` | Contract versions, explicit party/cost responsibility, amendments, multi-vessel authority/evidence bridge and real Vessel360 native navigation |
-| `mg_chartering` | Native CRM/Sales fixture binding, independent approval, guarded fixing and native invoicing boundary; SP04 Implemented — Not Verified |
-| `mg_voyage_estimation` | Commercial studies, captured FX, TCE policies, versioned forecasts/scenarios and accessible posted analytic actuals; SP04 Implemented — Not Verified |
+| `mg_chartering` | Native CRM/Sales fixture binding, independent approval, guarded fixing and native invoicing boundary; SP04 Verified for the stated SP04 common-code slice |
+| `mg_voyage_estimation` | Commercial studies, captured FX, TCE policies, versioned forecasts/scenarios and accessible posted analytic actuals; SP04 Verified for the stated SP04 common-code slice |
 | `mg_maritime_suite` | Installation composition of these implemented domains; no placeholder capability modules |
 
 Actual manifests and the installed registry are authoritative. The generated
@@ -126,7 +126,7 @@ No production deployment, owner acceptance or certified maritime engineering/
 legal/regulatory result follows from this implementation. Continue through the
 existing backlog and requirement IDs; do not reconstruct valid models next session.
 
-## SP04 commercial slice — Implemented — Not Verified
+## SP04 commercial slice — Verified for the stated SP04 common-code slice
 
 `mg_chartering` adds fixtures over native CRM/Sales and activated management
 agreement versions. It consumes existing shared approvals and complete-vessel

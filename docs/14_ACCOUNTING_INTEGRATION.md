@@ -36,8 +36,8 @@ Enterprise/localization/Assets/Payroll/bank integration and complete financial a
 
 ## SP04 implemented commercial and actual-result boundary
 
-Status: **Implemented — Not Verified** pending the root-coordinated Odoo runtime
-and release evidence. No new posting, payment or reconciliation engine is added.
+Status: **Verified for the stated SP04 common-code slice**, with actual native Odoo
+and release evidence recorded in document26. No new posting, payment or reconciliation engine is added.
 
 A fixture binds one native Sales quotation and derives its total, customer and
 currency. Fixing confirms that same order after independent approval and manager

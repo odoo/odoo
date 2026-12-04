@@ -12,7 +12,7 @@ need owner setup.
 
 ## Business capability
 
-This cumulative release implements the MG-SP00/SP01 foundation and the current MG-SP02 governance/security slice. It preserves earlier models
+This cumulative release implements the MG-SP00/SP01 foundation, SP02 governance/security, SP03 vessel agreements and the stated SP04 chartering/estimation slice. It preserves earlier models
 but does not claim parity with Veson, DNV or AMOS. Benchmark research supplies
 public functional patterns only; no proprietary code/design has been copied.
 

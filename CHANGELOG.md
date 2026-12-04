@@ -42,6 +42,6 @@ Initial logistics/land/maritime subset with ten addons. Historical validation
 reported43 tests, fresh/upgrade checks and a voyage reservation concurrency test.
 Those results describe the older release; current phase evidence is independent.
 
-## 19.0.4.0.0 — MG-SP04 (verification in progress)
+## 19.0.4.0.0 — MG-SP04 common-code verified
 
 Added native chartering fixtures with guarded CRM/Sales confirmation and billing; complete asset scope; immutable uploaded commercial evidence; versioned voyage estimates, captured FX, explicit TCE policy and scenario/forecast wizard; separate posted analytic result drilldown; native bilingual commercial workspaces and Vessel360 links. Runtime outcomes and release gates are recorded in document26.

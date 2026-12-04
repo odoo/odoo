@@ -4,9 +4,11 @@
 
 MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
 specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
-(maritime foundation) and MG-SP02 governance form the retained baseline. The active
+(maritime foundation) and MG-SP02 governance form the retained baseline. The delivered
 slice is MG-SP04 (native chartering fixtures and versioned voyage estimation),
-retaining MG-SP03 Vessel360 and ownership/responsibility agreements. Later phases remain
+verified on Community19 with 225 clean / 225 upgrade / 255 mixed methods, native UI and CI.
+MG-SP05 is next: refine voyage/report requirement IDs before creating new models;
+preserve all SP00–SP04 models, workflows, approvals and operational identities. Later phases remain
 tracked requirements, not installed placeholder addons. Existing logistics and
 land addons are preserved for data compatibility but are outside the new suite.
 
@@ -73,3 +75,5 @@ land addons are preserved for data compatibility but are outside the new suite.
 - Stored FX inputs preserve historical results; actuals read accessible posted native analytic entries in company currency.
 - Multi-vessel source scope intersects CRM, Sales, snapshots, child records and private evidence.
 - Post-fix downpayments and in-place financial reapproval are not delivered; fail closed.
+
+- Native standard-model overrides must preserve JSON-2 keyword signatures (`write(self, vals)` for CRM/Sales/attachments). Custom approval sources retain their documented typed interface.

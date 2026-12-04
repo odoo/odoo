@@ -524,10 +524,14 @@
         "TestCharterFixture.test_existing_invoice_history_cannot_receive_retrospective_fixture_authority",
         "TestCharterFixture.test_native_fiscal_refund_detection_rolls_back_the_draft_move_completely"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json"
       ]
     },
     {
@@ -562,12 +566,17 @@
         "TestVoyageEstimateEvidence.test_external_links_and_empty_uploads_cannot_be_approved_as_stored_evidence",
         "TestVoyageEstimateEvidence.test_context_or_public_writes_cannot_forge_or_remove_evidence_freeze",
         "TestVoyageEstimateEvidence.test_forecast_documents_do_not_rewrite_original_approved_evidence",
-        "TestVoyageEstimateEvidence.test_child_documents_inherit_whole_fixture_scope_and_source_company"
+        "TestVoyageEstimateEvidence.test_child_documents_inherit_whole_fixture_scope_and_source_company",
+        "TestCharterHTTP.test_native_json2_crm_and_attachment_vals_keep_native_writes_and_evidence_guards"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json"
       ]
     },
     {
@@ -590,10 +599,14 @@
         "TestVoyageEstimation.test_foreign_currency_without_explicit_rate_fails_closed",
         "TestVoyageEstimation.test_nonfinite_numeric_defaults_are_rejected_before_assumption_computation"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json"
       ]
     },
     {
@@ -614,10 +627,14 @@
         "TestVoyageEstimation.test_positive_distance_requires_positive_speed",
         "TestVoyageEstimation.test_nonfinite_numeric_defaults_are_rejected_before_assumption_computation"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json"
       ]
     },
     {
@@ -639,10 +656,14 @@
         "TestVoyageEstimation.test_emergency_submission_cannot_bypass_required_tce_methodology",
         "TestVoyageEstimation.test_governance_reapproval_cannot_bypass_required_tce_methodology"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json"
       ]
     },
     {
@@ -673,10 +694,14 @@
         "TestVoyageEstimation.test_revision_and_original_preserve_commercial_scope_after_branching",
         "TestVoyageEstimation.test_vessel_estimate_count_and_drilldown_respect_full_fixture_scope"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json"
       ]
     },
     {
@@ -700,10 +725,14 @@
         "TestVoyageEstimation.test_conversion_factor_cannot_be_written_by_api_or_context",
         "TestVoyageEstimation.test_revision_and_original_preserve_commercial_scope_after_branching"
       ],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json"
       ]
     },
     {
@@ -716,10 +745,16 @@
       "business_rule": "Shared original-row revision and unique revision numbers serialize public scenario allocation; cancelled numbers are retained.",
       "acceptance": "Two physical PostgreSQL backends cannot allocate the same series revision; a fresh retry advances the next number and original inputs remain unchanged.",
       "test_ids": [],
-      "status": "Implemented — Not Verified",
+      "status": "Verified",
       "evidence": [
         "docs/sp04_design.md",
-        "docs/26_IMPLEMENTATION_STATUS.md"
+        "docs/26_IMPLEMENTATION_STATUS.md",
+        "docs/evidence/sp04-validation.json",
+        "docs/evidence/sp04-mixed-result.json",
+        "docs/evidence/sp04-ui.json",
+        "docs/evidence/sp04-ci-result.json",
+        "scripts/sp04_concurrency.py",
+        "docs/evidence/sp04-concurrency.json"
       ]
     },
     {

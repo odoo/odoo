@@ -1,0 +1,56 @@
+{
+  "install": {
+    "failed": 0,
+    "errors": 0,
+    "methods": 225,
+    "log": "/workspace/odoo1/.runtime/sp04-install.log"
+  },
+  "upgrade": {
+    "failed": 0,
+    "errors": 0,
+    "methods": 225,
+    "log": "/workspace/odoo1/.runtime/sp04-upgrade.log"
+  },
+  "database": "mg_mms_sp04_clean_test_04",
+  "mode": "all",
+  "plan": {
+    "custom_modules": [
+      "mg_logistics_core",
+      "mg_logistics_approval",
+      "mg_vessel",
+      "mg_shipment",
+      "mg_voyage",
+      "mg_maritime_core",
+      "mg_maritime_governance",
+      "mg_maritime_dashboard",
+      "mg_maritime_security",
+      "mg_maritime_audit",
+      "mg_vessel_management",
+      "mg_chartering",
+      "mg_voyage_estimation",
+      "mg_maritime_suite"
+    ],
+    "test_modules": [
+      "mg_vessel",
+      "mg_shipment",
+      "mg_voyage",
+      "mg_maritime_core",
+      "mg_maritime_governance",
+      "mg_maritime_dashboard",
+      "mg_maritime_security",
+      "mg_maritime_audit",
+      "mg_vessel_management",
+      "mg_chartering",
+      "mg_voyage_estimation",
+      "mg_maritime_suite"
+    ],
+    "install": "mg_maritime_suite",
+    "upgrade": "mg_logistics_core,mg_logistics_approval,mg_vessel,mg_shipment,mg_voyage,mg_maritime_core,mg_maritime_governance,mg_maritime_dashboard,mg_maritime_security,mg_maritime_audit,mg_vessel_management,mg_chartering,mg_voyage_estimation,mg_maritime_suite",
+    "tags": "/mg_vessel,/mg_shipment,/mg_voyage,/mg_maritime_core,/mg_maritime_governance,/mg_maritime_dashboard,/mg_maritime_security,/mg_maritime_audit,/mg_vessel_management,/mg_chartering,/mg_voyage_estimation,/mg_maritime_suite",
+    "legacy_regression_included": false,
+    "custom_source_sha256_before": "7d2420c4862892bcc9b55bd9ac06f935a0bd6d921a461df5c71c69de46f7d6b4"
+  },
+  "completed_at_utc": "2026-12-04T05:39:26.687993+00:00",
+  "edition": "Actual Community19 validation; Enterprise/Odoo.sh and owner UAT remain separate gates",
+  "custom_source_sha256": "7d2420c4862892bcc9b55bd9ac06f935a0bd6d921a461df5c71c69de46f7d6b4"
+}
