@@ -506,3 +506,82 @@ class TestForum(TestForumCommon):
                 'forum_id': self.forum.id,
             })
         self.assertEqual(post.content, '<p>This is a test link: <a rel="nofollow" href="https://www.example.com/route?param1=a&amp;param2=b">test</a> Let make sure it works.</p>')
+
+    def test_move_post_to_other_forum(self):
+        self.forum.write({'karma_dofollow': 0, 'karma_post': 0})
+        self.user_portal.karma = 50
+        Post = self.env['forum.post'].with_user(self.user_portal)
+        question = Post.create({
+            'name': "Question with a link",
+            'content': '<p><a href="https://www.example.com">link</a></p>',
+            'forum_id': self.forum.id,
+        })
+        answer = Post.create({
+            'name': "Answer",
+            'content': '<p>answer</p>',
+            'forum_id': self.forum.id,
+            'parent_id': question.id,
+        })
+        self.assertEqual(question.state, 'active')
+        self.forum.karma_post = 100
+        question.write({'forum_id': self.forum.id})
+        self.assertEqual(question.state, 'active')
+        for post, rule in [
+            (question, 'karma_editor'),
+            (question, 'karma_ask'),
+            (question, 'karma_edit_own'),
+            (answer, 'karma_answer'),
+        ]:
+            with self.subTest(rule=rule):
+                other_forum = self.forum.copy({'name': f"Forum {rule}", rule: 100})
+                with self.assertRaises(AccessError):
+                    post.write({'forum_id': other_forum.id})
+                self.assertEqual(post.forum_id, self.forum)
+        other_forum = self.forum.copy({'name': "Other Forum", 'karma_dofollow': 500, 'karma_post': 100})
+        question.write({'forum_id': other_forum.id})
+        self.assertEqual(question.forum_id, other_forum)
+        self.assertEqual(question.content, '<p><a rel="nofollow" href="https://www.example.com">link</a></p>')
+        self.assertEqual(question.state, 'pending')
+        self.assertIn('require your validation', question.sudo().message_ids[0].body)
+
+    def test_move_post_to_other_forum_as_admin(self):
+        self.forum.karma_dofollow = 0
+        question = self.env['forum.post'].create({
+            'name': "Question with a link",
+            'content': '<p><a href="https://www.example.com">link</a></p>',
+            'forum_id': self.forum.id,
+        })
+        other_forum = self.forum.copy({'name': "Other Forum", 'karma_editor': 100, 'karma_ask': 100})
+        user_admin = self.env.ref('base.user_admin')
+        user_admin.karma = 0
+        question.with_user(user_admin).write({'forum_id': other_forum.id})
+        self.assertEqual(question.forum_id, other_forum)
+        self.assertEqual(question.content, '<p><a href="https://www.example.com">link</a></p>')
+
+    def test_create_karma_rules(self):
+        self.user_portal.karma = KARMA['ask']
+        with self.assertRaises(AccessError):
+            self.env['forum.tag'].with_user(self.user_portal).with_context(default_forum_id=self.forum.id).create({
+                'name': "New Tag",
+            })
+        with self.assertRaises(AccessError):
+            self.env['forum.post'].with_user(self.user_portal).with_context(default_forum_id=self.forum.id).create({
+                'name': "Question with an image",
+                'content': '<p><img src="/web/image/website.default_website_logo"></p>',
+            })
+
+    def test_edit_content_of_posts_of_several_forums(self):
+        self.forum.karma_dofollow = 0
+        other_forum = self.forum.copy({'name': "Other Forum", 'karma_dofollow': 500})
+        self.user_portal.karma = 50
+        Post = self.env['forum.post'].with_user(self.user_portal)
+        posts = Post.create([{
+            'name': "Question",
+            'content': '<p>question</p>',
+            'forum_id': forum.id,
+        } for forum in self.forum | other_forum])
+        posts.write({'content': '<p><a href="https://www.example.com">link</a></p>'})
+        self.assertEqual(posts.mapped('content'), [
+            '<p><a href="https://www.example.com">link</a></p>',
+            '<p><a rel="nofollow" href="https://www.example.com">link</a></p>',
+        ])
