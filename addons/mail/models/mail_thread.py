@@ -45,7 +45,7 @@ from odoo.tools.mail import (
     email_split_and_format, email_split_and_format_normalize, email_split_and_normalize,
     formataddr, html_sanitize,
     generate_tracking_message_id,
-    unfold_references,
+    unfold_references, LEGACY_MARKS,
 )
 
 if typing.TYPE_CHECKING:
@@ -4137,7 +4137,7 @@ class MailThread(models.AbstractModel):
                     )
                 body = f"{symbol}\N{NO-BREAK SPACE}\N{NO-BREAK SPACE}{label}"
 
-        body = html2plaintext(body, include_references=False)
+        body = html2plaintext(body, include_references=False, inline_marks=LEGACY_MARKS)
         if prefix := self._notify_by_push_get_body_prefix(message):
             body = f"{prefix}{body}"
         return body
