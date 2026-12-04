@@ -1259,7 +1259,7 @@ patch(PosOrder.prototype, {
         // Other discounts may already cover part of the discountable lines
         const totalFactor = discountable > 0 ? Math.min(1, this.priceIncl / discountable) : 1;
         discountable = Math.min(this.priceIncl, discountable);
-        if (floatIsZero(discountable)) {
+        if (floatIsZero(discountable, this.currency.decimal_places)) {
             return [];
         }
         let maxDiscount = reward.discount_max_amount || Infinity;
