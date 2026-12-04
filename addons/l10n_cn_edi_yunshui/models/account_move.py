@@ -435,11 +435,12 @@ class AccountMove(models.Model):
                 number=inbound.red_form_number,
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
             ))
-        if (original_move.reversal_move_ids - self).filtered(
+        if other_credit_notes := (original_move.reversal_move_ids - self).filtered(
             lambda move: move.l10n_cn_edi_state in ('sent', 'issued') or move._l10n_cn_edi_has_active_red_form(),
         ):
             raise UserError(self.env._(
-                "Another Credit Note already requested or carries the red fapiao of %(fapiao)s.",
+                "%(credit_notes)s already reverses fapiao %(fapiao)s.",
+                credit_notes=", ".join(other_credit_notes.mapped('name')),
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
             ))
         if self.currency_id.compare_amounts(self.amount_total, original_move.amount_total):

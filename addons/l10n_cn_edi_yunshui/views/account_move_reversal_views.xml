@@ -13,6 +13,10 @@
                        invisible="not l10n_cn_edi_use_red_form_reason"
                        required="l10n_cn_edi_use_red_form_reason"/>
             </xpath>
+            <!-- The credit note of a fapiao waits for its red fapiao: it can't be posted with the new invoice. -->
+            <xpath expr="//button[@name='modify_moves']" position="attributes">
+                <attribute name="invisible">move_type == 'entry' or (l10n_cn_edi_use_red_form_reason and move_type == 'out_invoice')</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
