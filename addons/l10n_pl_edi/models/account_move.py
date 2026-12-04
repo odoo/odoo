@@ -608,6 +608,19 @@ class AccountMove(models.Model):
     @api.model
     def l10n_pl_edi_get_ksef_bill_vals_from_xml(self, xml_content):
 
+        p13_to_tax_name_map = {
+            'P_13_1': '23',
+            'P_13_2': '8',
+            'P_13_3': '5',
+            'P_13_6_1': '0 KR',
+            'P_13_6_2': '0 WDT',
+            'P_13_6_3': '0 EX',
+            'P_13_7': 'zw',
+            'P_13_8': 'np I',
+            'P_13_9': 'np II',
+            'P_13_10': 'oo',
+        }
+
         p12_to_tax_xml_id_map = {
             "23": "vz_kraj_23",
             "8": "vz_kraj_8",
@@ -655,12 +668,102 @@ class AccountMove(models.Model):
                     return tax
                 raise UserError(self.env._("Purchase tax corresponding to '%s' required for the KSeF import was not found in the system.", tax_name))
 
+        def line_amount(line):
+            return line['quantity'] * line['price_unit']
+
+        def merge_opposite_variation_lines(variation_lines, currency):
+            """ A correction can list a line of the original invoice twice: as it was before
+                (StanPrzed) and as it is after. Keep one line with the difference, described
+                as after. """
+            before_lines, after_lines, variation = [], [], 0.0
+            for line in variation_lines:
+                target_group = before_lines if line['is_before'] else after_lines
+                sign = -1 if line['is_before'] else 1
+                target_group.append(line)
+                variation += sign * line_amount(line)
+
+            if not before_lines:
+                return variation_lines
+            if not after_lines:
+                return [{**before_lines[-1], 'quantity': -before_lines[-1]['quantity']}]
+
+            variation = currency.round(variation)
+            if currency.is_zero(variation):
+                return []
+            variation_line = {
+                **after_lines[-1],
+                'quantity': 1.0 if variation > 0 else -1.0,
+                'price_unit': abs(variation),
+            }
+            return [variation_line]
+
+        def merge_variations_by_original_line(lines, currency):
+            """ Find the lines that describe the same line of the original invoice, as it was
+                before the correction and as it is after: by line number when the invoice
+                repeats it, as in the official examples, else by description. Lines with
+                different VAT rates are never merged. """
+            numbers_repeat = len({line['number'] for line in lines}) < len(lines)
+            lines_by_original_line = {}
+            for line in lines:
+                original_line_key = (line['number'] if numbers_repeat else line['name'], line['tax_name'])
+                lines_by_original_line.setdefault(original_line_key, []).append(line)
+
+            merged_lines = []
+            for variation_lines in lines_by_original_line.values():
+                merged_lines += merge_opposite_variation_lines(variation_lines, currency)
+            return merged_lines
+
+        def search_original_bill(data, partner):
+            """ The bill a credit note reverses: the supplier's bill matching every number the
+                correction gives (invoice number, KSeF number). A correction of several invoices
+                links the first. """
+            original_bill_refs = next(iter(data['corrected_invoices']), {})
+            original_bill_domain = [
+                (field, '=', ref)
+                for field, ref in [
+                    ('ref', original_bill_refs.get('number')),
+                    ('l10n_pl_edi_number', original_bill_refs.get('ksef_number')),
+                ]
+                if ref
+            ]
+            if not original_bill_domain:
+                return self.env['account.move']
+            return self.search([
+                *original_bill_domain,
+                *self._check_company_domain(self.env.company),
+                ('move_type', '=', 'in_invoice'),
+                ('partner_id', '=', partner.id),
+            ], limit=1)
+
         def parse_fa3_bill_xml(xml_content):
             root = etree.fromstring(xml_content)
 
             def get_value(node, xpath):
                 res_node = node.find(xpath)
                 return res_node.text if res_node is not None else None
+
+            def get_variation_lines(invoice_node, lines):
+                """ On a correction, the lines that carry the variation. A line brought to zero
+                    is cancelled: only its line before the correction counts. When no line is
+                    left, e.g. a discount on a period's purchases, the totals give one line per
+                    VAT rate. """
+                lines = [line for line in lines if line_amount(line)]
+                if lines:
+                    return lines
+
+                variation_name = get_value(invoice_node, '{*}PrzyczynaKorekty') or self.env._("Variation")
+                total_lines = []
+                for total_field, tax_name in p13_to_tax_name_map.items():
+                    if net_total := float(get_value(invoice_node, f'{{*}}{total_field}') or 0.0):
+                        total_lines.append({
+                            'name': variation_name,
+                            'quantity': -1.0 if net_total < 0 else 1.0,
+                            'price_unit': abs(net_total),
+                            'tax_name': tax_name,
+                            'is_before': False,
+                            'number': None,
+                        })
+                return total_lines
 
             invoice_node = root.find('{*}Fa')
             vendor_node = root.find('{*}Podmiot1')
@@ -673,6 +776,13 @@ class AccountMove(models.Model):
             invoice_date_due = get_value(invoice_node, '{*}Platnosc/{*}TerminPlatnosci/{*}Termin')
             invoice_number = get_value(invoice_node, '{*}P_2')
             currency_code = get_value(invoice_node, '{*}KodWaluty')
+            invoice_type = get_value(invoice_node, '{*}RodzajFaktury') or ''
+            amount_total = float(get_value(invoice_node, '{*}P_15') or 0.0)
+            correction_nodes = invoice_node.findall('{*}DaneFaKorygowanej')
+            corrected_invoices = [{
+                'ksef_number': get_value(node, '{*}NrKSeFFaKorygowanej'),
+                'number': get_value(node, '{*}NrFaKorygowanej'),
+            } for node in correction_nodes]
             move_line_nodes = invoice_node.findall("{*}FaWiersz")
 
             lines = []
@@ -693,15 +803,26 @@ class AccountMove(models.Model):
                 if P_10 := get_value(line_node, '{*}P_10'):
                     price_unit = float(Decimal(str(price_unit)) - Decimal(P_10))
 
+                quantity = float(get_value(line_node, '{*}P_8B') or 0.0)
+                if not quantity and (P_11 := get_value(line_node, '{*}P_11')):
+                    # a correction of the value only, e.g. a discount granted after the sale
+                    quantity = -1.0 if float(P_11) < 0 else 1.0
+                    price_unit = abs(float(P_11))
+
                 lines.append(
                     {
                         'name': name,
                         'uom_name': get_value(line_node, '{*}P_8A') or '',
-                        'quantity': float(get_value(line_node, '{*}P_8B') or 0.0),
+                        'quantity': quantity,
                         'price_unit': price_unit,
                         'tax_name': tax_name,
+                        'is_before': get_value(line_node, '{*}StanPrzed') == '1',
+                        'number': get_value(line_node, '{*}NrWierszaFa'),
                     }
                 )
+
+            if invoice_type.startswith('KOR'):
+                lines = get_variation_lines(invoice_node, lines)
 
             return {
                 'vendor_nip': vendor_nip,
@@ -711,6 +832,11 @@ class AccountMove(models.Model):
                 'invoice_date_due': invoice_date_due,
                 'invoice_number': invoice_number,
                 'currency_code': currency_code,
+                'is_correction': invoice_type.startswith('KOR'),
+                # a correction invoice decreasing the amount is a credit note
+                'is_refund': invoice_type.startswith('KOR') and amount_total < 0,
+                'corrected_invoices': corrected_invoices,
+                'correction_reason': get_value(invoice_node, '{*}PrzyczynaKorekty'),
                 'lines': lines,
             }
 
@@ -747,7 +873,7 @@ class AccountMove(models.Model):
             fiscal_position = self.env['account.fiscal.position']._get_fiscal_position(partner)
 
             move_vals = {
-                'move_type': 'in_invoice',
+                'move_type': 'in_refund' if data['is_refund'] else 'in_invoice',
                 'partner_id': partner.id,
                 'invoice_date': data['invoice_date'],
                 'invoice_date_due': data['invoice_date_due'],
@@ -755,7 +881,22 @@ class AccountMove(models.Model):
                 'currency_id': currency.id,
                 'invoice_line_ids': [],
             }
+            original_bill = search_original_bill(data, partner) if data['is_correction'] else self.env['account.move']
+            original_bill_name = original_bill.name or original_bill.ref
+            reason = data['correction_reason']
+            if original_bill and data['is_refund']:
+                move_vals['reversed_entry_id'] = original_bill.id
+                move_vals['ref'] = (
+                    self.env._("Reversal of: %(move_name)s, %(reason)s", move_name=original_bill_name, reason=reason)
+                    if reason
+                    else self.env._("Reversal of: %s", original_bill_name)
+                )
+            elif original_bill and 'debit_origin_id' in self._fields:
+                move_vals['debit_origin_id'] = original_bill.id
+                move_vals['ref'] = f'{original_bill_name}, {reason}' if reason else original_bill_name
 
+            if data['is_correction']:
+                data['lines'] = merge_variations_by_original_line(data['lines'], currency)
             for line in data['lines']:
 
                 tax_name = line['tax_name']
@@ -767,7 +908,7 @@ class AccountMove(models.Model):
                     Command.create(
                         {
                             'name': line['name'],
-                            'quantity': line['quantity'],
+                            'quantity': -line['quantity'] if data['is_refund'] else line['quantity'],
                             'price_unit': line['price_unit'],
                             'tax_ids': [Command.set(mapped_tax.ids)],
                         }
@@ -810,7 +951,7 @@ class AccountMove(models.Model):
 
         last_processed_move = self.search([
             ('l10n_pl_edi_number', '!=', False),
-            ('move_type', '=', 'in_invoice'),
+            ('move_type', 'in', ('in_invoice', 'in_refund')),
             ('invoice_date', '!=', False),
             *self._check_company_domain(self.env.company),
         ], order='invoice_date DESC', limit=1)
@@ -859,7 +1000,7 @@ class AccountMove(models.Model):
 
         already_processed = set(self.env['account.move'].search([
             ('l10n_pl_edi_number', 'in', list(invoice_numbers)),
-            ('move_type', '=', 'in_invoice'),
+            ('move_type', 'in', ('in_invoice', 'in_refund')),
             *self._check_company_domain(self.env.company),
         ]).mapped('l10n_pl_edi_number'))
 
@@ -891,6 +1032,7 @@ class AccountMove(models.Model):
                         'l10n_pl_edi_header': 'Fetched From KSeF',
                         **bill_data
                     })
+                    bill._l10n_pl_edi_log_original_bill()
                     bill.message_post(body=self.env._("Bill Fetched Successfully from KSeF"))
             except UserError as e:
                 bill.l10n_pl_edi_status = 'fetch_failed'
@@ -927,12 +1069,27 @@ class AccountMove(models.Model):
                         "The KSeF XML was imported, but its PDF visualization could not be generated."
                     ))
 
+    def _l10n_pl_edi_log_original_bill(self):
+        """Link an imported credit note and its original bill in both chatters,
+        as the credit note wizard does: the 18.0 form doesn't show the link."""
+        for credit_note in self.filtered('reversed_entry_id'):
+            original_bill = credit_note.reversed_entry_id
+            credit_note._message_log(body=self.env._(
+                "This entry has been reversed from %s",
+                original_bill._get_html_link(),
+            ))
+            original_bill._message_log(body=self.env._(
+                "This entry has been %s",
+                credit_note._get_html_link(title=self.env._("reversed")),
+            ))
+
     def _decode_fa3_ksef(self, invoice, file_data, new):
         xml_content = file_data.get('content')
         move_vals = self.l10n_pl_edi_get_ksef_bill_vals_from_xml(xml_content)
 
         if move_vals:
             invoice.write(move_vals)
+            invoice._l10n_pl_edi_log_original_bill()
             return True
 
         return False
