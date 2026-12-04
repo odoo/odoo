@@ -68,7 +68,6 @@ import { _t } from "@web/core/l10n/translation";
  * @typedef { ((newCommit: HistoryCommit) => void)[] } on_remote_history_commit_applied_handlers
  * @typedef { ((commit: HistoryCommit, options: { restoreFocus: boolean }) => void)[] } on_revert_history_commit_handlers
  * @typedef { ((savePoint: HistoryCommit<"savePoint">) => void)[] } on_savepoint_restored_handlers
- * @typedef { ((stashedCommit: HistoryCommit<"stash">) => void)[] } on_staged_changes_unstashed_handlers
  * @typedef { ((type: HistoryCommitType) => void)[] } on_will_collect_history_draft_handlers
  * @typedef { (() => void)[] } on_will_discard_staged_changes_handlers
  * @typedef { (() => void)[] } on_will_preview_handlers
@@ -76,7 +75,6 @@ import { _t } from "@web/core/l10n/translation";
  * @typedef { ((options: { isRecorded: boolean }) => void)[] } on_will_replay_history_handlers
  * @typedef { (() => void)[] } on_will_reset_history_handlers
  *
- * @typedef { ((commit: HistoryCommit) => boolean | undefined)[] } has_history_commit_changes_predicates
  * @typedef { ((commit: HistoryCommit) => boolean | undefined)[] } is_history_commit_reversible_predicates
  */
 
@@ -183,19 +181,6 @@ export class HistoryPlugin extends Plugin {
                 this.stage(id, savePoint.state[id]);
             }
         }),
-        on_staged_changes_unstashed_handlers: (stashedCommit) => {
-            for (const id of this.changesProperties.keys()) {
-                // Applying the stash did not stage its data.
-                for (const data of stashedCommit.changes[id] ?? []) {
-                    this.stage(id, data, { isApplied: true });
-                }
-            }
-        },
-        has_history_commit_changes_predicates: (commit) => {
-            if (this.hasChanges(commit)) {
-                return true;
-            }
-        },
     };
 
     setup() {
@@ -311,7 +296,12 @@ export class HistoryPlugin extends Plugin {
         if (this.currentStash.length > index) {
             const stashedCommit = this.currentStash.splice(index, 1)[0];
             this.applyCommit(stashedCommit);
-            this.trigger("on_staged_changes_unstashed_handlers", stashedCommit);
+            for (const id of this.changesProperties.keys()) {
+                // Applying the stash did not stage its data.
+                for (const data of stashedCommit.changes[id] ?? []) {
+                    this.stage(id, data, { isApplied: true });
+                }
+            }
         }
     }
 
@@ -588,7 +578,8 @@ export class HistoryPlugin extends Plugin {
         // this._resetLinkZws();
         // @todo @phoenix sanitize plugin
         // this.sanitize();
-        if (this.checkPredicates("has_history_commit_changes_predicates", commit) ?? false) {
+
+        if (this.hasChanges(commit)) {
             this.commits.push(commit);
             // @todo @phoenix add this in the linkzws plugin.
             // this._setLinkZws();
