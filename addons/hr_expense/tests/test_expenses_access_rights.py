@@ -386,6 +386,9 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
             - Expense Manager: Sees all employees across the company.
             - Team Approver: Sees only themselves and their direct reports.
             - Base Employee: Sees only their own employee record.
+            The same filter applies on hr.employee.public, used by the employee field of the
+            expense form for the users without access to hr.employee, who can still change and
+            save the employee of an expense.
         """
         hr_admin_user = new_test_user(self.env, login='hr_admin_user', groups='base.group_user,hr.group_hr_user')
         Employee = self.env['hr.employee'].with_user(hr_admin_user)
@@ -406,6 +409,13 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
             with self.subTest(case_name=case_name):
                 employees = self.env['hr.employee'].with_user(user).search([('filter_for_expense', '=', True)])
                 self.assertEqual(employees, expected_employees)
+                public_employees = self.env['hr.employee.public'].with_user(user).search([('filter_for_expense', '=', True)])
+                self.assertCountEqual(public_employees.ids, expected_employees.ids)
+
+        expense = self.create_expenses({'name': 'Expense of base employee', 'employee_id': base_employee.id})
+        with Form(expense.with_user(self.expense_user_manager)) as expense_form:
+            expense_form.employee_id = self.expense_employee
+        self.assertEqual(expense.employee_id, self.expense_employee)
 
     def test_expense_create_without_employee_in_current_company(self):
         """ A user whose employee belongs to another company than the current one must be able
