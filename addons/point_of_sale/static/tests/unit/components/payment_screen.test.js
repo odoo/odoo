@@ -1,6 +1,11 @@
 import { test, animationFrame, expect } from "@odoo/hoot";
 import { advanceTime } from "@odoo/hoot-mock";
-import { mountWithCleanup, mockService, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import {
+    mountWithCleanup,
+    mockService,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
 import { setupPosEnv, getFilledOrder, expectFormattedPrice } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
@@ -175,6 +180,26 @@ test("invoice button stays enabled for a refund whose original order was not inv
 
     const invoiceBtn = queryOne(".js_invoice");
     expect(invoiceBtn.disabled).toBe(false);
+});
+
+test("refund of an order invoiced from the backend after the PoS loaded it is invoiced", async () => {
+    const store = await setupPosEnv();
+    const originalOrder = await getPaidOrder(store);
+    await store.syncAllOrders();
+    // Invoiced from the backend while the PoS still has the order without invoice.
+    onRpc("pos.order", "read_pos_orders", () => ({
+        "pos.order": [{ ...originalOrder.raw, account_move: 1 }],
+        "account.move": [{ id: 1 }],
+    }));
+    const refundOrder = getRefundOrderFor(store, originalOrder);
+
+    await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: refundOrder.uuid },
+    });
+    await animationFrame();
+
+    expect(refundOrder.isToInvoice()).toBe(true);
+    expect(queryOne(".js_invoice").disabled).toBe(true);
 });
 
 test("invoice button is enabled for normal orders", async () => {
