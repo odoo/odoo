@@ -6,6 +6,8 @@ from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase, freeze_time
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 class TimeRuleOutputsCommon:
     """Helpers reading the time off written by the time rules for the attendances."""
@@ -38,6 +40,7 @@ class TestTimeRuleSplitOutputs(TimeRuleOutputsCommon, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us')
         calendar = cls.env['resource.calendar'].create({
             'name': '40h/week',
@@ -349,6 +352,7 @@ class TestAttendanceOutputs(TimeRuleOutputsCommon, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.att_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
         cls.ot_type = cls.env['hr.work.entry.type'].create({
             'name': 'Preview Test Overtime',
@@ -552,7 +556,8 @@ class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company = cls.env['res.company'].create({'name': 'Split Check-Out Company'})
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
+        cls.company = cls.add_class_company('base.test_company', {'name': 'Split Check-Out Company'})
         cls.att_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
         cls.ot_type = cls.env['hr.work.entry.type'].create({
             'name': 'Check-Out Test Overtime',
