@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-11-05 15:33+0000\n"
+"PO-Revision-Date: 2026-11-24 14:36+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-20/"
 "project_sms/sv/>\n"
@@ -18,12 +18,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: project_sms
 #: model:ir.model,website_form_label:project_sms.model_project_task
 msgid "Create a Task"
-msgstr ""
+msgstr "Skapa en uppgift"
 
 #. module: project_sms
 #: model:ir.model.fields,field_description:project_sms.field_project_project__display_name
@@ -47,8 +47,8 @@ msgid ""
 "If set, an SMS Text Message will be automatically sent to the customer when "
 "the project reaches this stage."
 msgstr ""
-"Om inställt kommer ett SMS-textmeddelande automatiskt att skickas till "
-"kunden när projektet når detta stadium."
+"Om detta är aktiverat, så skickas ett sms automatiskt till kunden när "
+"projektet når etappen."
 
 #. module: project_sms
 #: model:ir.model.fields,help:project_sms.field_project_task_type__sms_template_id
@@ -56,14 +56,14 @@ msgid ""
 "If set, an SMS Text Message will be automatically sent to the customer when "
 "the task reaches this stage."
 msgstr ""
-"Om inställt kommer ett SMS-textmeddelande automatiskt att skickas till "
-"kunden när uppgiften når detta stadium."
+"Om detta är aktiverat, så skickas ett sms automatiskt till kunden när "
+"uppgiften når etappen."
 
 #. module: project_sms
 #: model_terms:ir.ui.view,arch_db:project_sms.project_project_stage_view_form_inherit_project_sms
 #: model_terms:ir.ui.view,arch_db:project_sms.task_type_edit_view_form_inherit_project_sms
 msgid "No text message"
-msgstr ""
+msgstr "Inget meddelande"
 
 #. module: project_sms
 #: model:ir.model,name:project_sms.model_project_project
@@ -73,40 +73,40 @@ msgstr "Projekt"
 #. module: project_sms
 #: model:ir.module.module,shortdesc:base.module_project_sms
 msgid "Project - SMS"
-msgstr ""
+msgstr "Projekt - Sms"
 
 #. module: project_sms
 #: model:ir.model,name:project_sms.model_project_project_stage
 msgid "Project Stage"
-msgstr "Projektfas"
+msgstr "Projektetapp"
 
 #. module: project_sms
 #: model:ir.model.fields,field_description:project_sms.field_project_project_stage__sms_template_id
 #: model:ir.model.fields,field_description:project_sms.field_project_task_type__sms_template_id
 msgid "SMS Template"
-msgstr "SMS-mall"
+msgstr "Sms-mall"
 
 #. module: project_sms
 #: model:ir.actions.act_window,name:project_sms.project_project_act_window_sms_composer
 #: model:ir.actions.act_window,name:project_sms.project_task_act_window_sms_composer
 msgid "Send SMS"
-msgstr "Skicka SMS"
+msgstr "Skicka sms"
 
 #. module: project_sms
 #: model:ir.module.module,description:base.module_project_sms
 #: model:ir.module.module,summary:base.module_project_sms
 msgid "Send text messages when project/task stage move"
-msgstr ""
+msgstr "Skicka sms när ett projekt/en uppgift är i en ny etapp"
 
 #. module: project_sms
 #: model:ir.model,name:project_sms.model_project_task
 msgid "Task"
-msgstr "Aktivitet"
+msgstr "Uppgift"
 
 #. module: project_sms
 #: model:ir.model,name:project_sms.model_project_task_type
 msgid "Task Stage"
-msgstr "Aktivitetsetapper"
+msgstr "Uppgiftsetapp"
 
 #. module: project_sms
 #: model:ir.model.fields,help:project_sms.field_project_task__display_name
@@ -123,3 +123,14 @@ msgid ""
 "        Make sure to use the right format and order e.g. Improve the "
 "configuration screen 5h #feature #v16 @Mitchell !"
 msgstr ""
+"Ange följande nyckelord i rubriken när du skapar nya uppgifter:\n"
+"\n"
+"        30h Tilldela 30 arbetstimmar till uppgiften\n"
+"        #tags Ange taggar på uppgiften\n"
+"        @user Tilldela uppgiften till en specifik användare\n"
+"        ! Ange uppgiftens prioritetsnivå som medel\n"
+"        !! Ange uppgiftens prioritetsnivå som hög\n"
+"        !!! Ange uppgiftens prioritetsnivå som brådskande\n"
+"\n"
+"        Var noga med att använda rätt format och ordningsföljd, t.ex. "
+"Förbättra konfigurationsskärmen 5h #funktion #v16 @Mitchell !"

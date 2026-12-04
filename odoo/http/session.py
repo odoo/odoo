@@ -99,6 +99,7 @@ class Session(MutableMapping):
         'is_new',
         'should_rotate',
         'sid',
+        'version',
     )
 
     def __init__(self, data, sid, /, new: bool = False):
@@ -109,6 +110,7 @@ class Session(MutableMapping):
         self.is_new = new
         self.should_rotate: bool = False
         self.sid = sid
+        self.version: tuple[int, int] | None = None
 
     def __getitem__(self, item):
         return self.__data[item]
@@ -541,7 +543,10 @@ class SessionStore:
             with open(self.get_session_path(sid), encoding='utf-8') as f:
                 try:
                     data = json.load(f)
-                    return self.session_cls(data, sid, new=False)
+                    session = self.session_cls(data, sid, new=False)
+                    st = os.fstat(f.fileno())
+                    session.version = (st.st_mtime_ns, st.st_ino)
+                    return session
                 except ValueError:
                     _logger.debug("Could not load session data. Use empty session.", exc_info=True)
                     # The session file exists on the filesystem (the sid must be retained)
@@ -653,9 +658,52 @@ class SessionStore:
                 del session['gc_previous_sessions']
                 self.save(session)
 
+    def refresh(self, sessions: Iterable[Session]) -> dict[str, Session]:
+        """
+        Get the latest version of each session, keyed by the given sid.
+
+        A rotated session is replaced by its latest successor (``next_sid``).
+        Sessions that are deleted or expired (``deletion_time``) are left out.
+        Old rotated sessions are garbage collected (``delete_old_sessions``).
+
+        A session is only loaded again when its file changed since it was
+        loaded, else the given session itself is returned.
+        """
+        now = time.time()
+        refreshed_by_sid = {}
+        for session in sessions:
+            sid = session.sid
+            if sid in refreshed_by_sid:
+                continue
+            try:
+                # open+fstat instead of stat: close to open consistency.
+                # NFS clients cache file attributes (acregmin/acregmax)
+                # which could hide a delete from another node sharing
+                # `session_dir`. Opening forces a revalidation.
+                with open(self.get_session_path(sid), 'rb', buffering=0) as file:
+                    st = os.fstat(file.fileno())
+                    # ``save`` always writes a new file (mkstemp+os.replace),
+                    # the inode tiebreaks two writes on the same mtime.
+                    if session.version != (st.st_mtime_ns, st.st_ino):
+                        session = self.get(sid)
+            except (OSError, ValueError):
+                continue  # session no longer exists
+            while next_sid := session.get('next_sid'):
+                session = self.get(next_sid)
+            if session.is_new:
+                continue  # session has just been deleted from disk
+            self.delete_old_sessions(session)
+            if session.get('deletion_time', float('inf')) > now:
+                refreshed_by_sid[sid] = session
+        return refreshed_by_sid
+
 
 @functools.cache
 def session_store():
+    return _session_store()
+
+
+def _session_store():  # can be patched
     _logger.debug('HTTP sessions stored in: %s', config.session_dir)
     return SessionStore(path=config.session_dir)
 

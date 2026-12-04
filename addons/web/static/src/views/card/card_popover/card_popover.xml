@@ -10,7 +10,7 @@
         <div class="o_popover_body o_cw_body flex-grow-1 flex-shrink-1 overflow-y-auto p-3">
             <t t-call="web.CardRenderer"/>
         </div>
-        <div class="o_popover_footer flex-shrink-0 d-flex gap-1 p-3 border-top">
+        <div class="o_popover_footer flex-shrink-0 d-flex flex-wrap gap-1 p-3 border-top">
             <t t-call-slot="defaultFooter"/>
             <t t-if="this.templates[this.constructor.FOOTER_ATTRIBUTE]">
                 <t t-call="{{ this.templates[this.constructor.FOOTER_ATTRIBUTE] }}"

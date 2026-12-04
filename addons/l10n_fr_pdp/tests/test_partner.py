@@ -1,7 +1,7 @@
 from unittest import mock
 
-from odoo import api
-from odoo.exceptions import UserError
+from odoo import api, Command, fields
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 from odoo.addons.mail.tests.common import MailCase
 
@@ -65,6 +65,28 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
 
         partner.invoice_sending_method = 'email'
         partner.invoice_edi_format = 'ubl_bis3'
+
+    def test_create_partner_with_pdp_einvoicing_info(self):
+        """Check that a new contact without a country can be saved with French e-invoicing information filled in."""
+        partner = self.env['res.partner'].create({
+            'name': 'New French e-invoicing partner',
+            'invoice_sending_method': 'peppol',
+            'invoice_edi_format': 'ubl_21_fr',
+            'routing_scheme': '0225',
+        })
+        self.assertRecordValues(partner, [{
+            'invoice_sending_method': 'peppol',
+            'invoice_edi_format': 'ubl_21_fr',
+            'routing_scheme': '0225',
+        }])
+
+        with self.assertRaisesRegex(ValidationError, r'only France E-Invoicing \(UBL 2.1\) is supported'):
+            self.env['res.partner'].create({
+                'name': 'New French e-invoicing partner',
+                'invoice_sending_method': 'peppol',
+                'invoice_edi_format': 'ubl_bis3',
+                'routing_scheme': '0225',
+            })
 
     def test_einvoicing_terminology_by_company(self):
         self.assertEqual(self.env.company._get_einvoicing_network_name(), "the Approved Platform")
@@ -454,3 +476,22 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
                 'pdp_verification_display_state': 'pdp_valid',
             }])
             self.assertTrue(peppol_box.get('checked'))
+
+    def test_enable_pilot_phase_with_branch(self):
+        proxy_client = self.env['account_edi_proxy_client.user'].search([('proxy_type', '=', 'pdp')], limit=1)
+        branch = self.env['res.company'].create([{
+            'name': "Branch",
+            'parent_id': self.company_data['company'].id,
+            'l10n_fr_pdp_pilot_phase': False,
+            'account_fiscal_country_id': self.company_data['company'].account_fiscal_country_id.id,
+            'account_edi_proxy_client_ids': [Command.set(proxy_client.ids)],
+            'currency_id': self.env.ref('base.EUR').id,
+            'l10n_fr_pdp_annuaire_start_date': fields.Date.today(),
+        }])
+
+        # Enabling the pilot phase on an authenticated branch should not raise a traceback
+        branch.write({
+            'l10n_fr_pdp_pilot_phase': True,
+        })
+        branch.env.flush_all()
+        self.assertTrue(branch.l10n_fr_f10_enable_reporting)

@@ -41,7 +41,7 @@ class AccountAnalyticLine(models.Model):
         'account.move.line',
         string='Journal Item',
         ondelete='cascade',
-        index=True,
+        index='btree_not_null',
         check_company=True,
     )
     code = fields.Char(size=8)

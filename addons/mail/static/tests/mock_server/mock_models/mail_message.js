@@ -1,6 +1,6 @@
 import { Store } from "@mail/../tests/mock_server/store";
 
-import { fields, getKwArgs, models, serverState } from "@web/../tests/web_test_helpers";
+import { fields, getKwArgs, makeKwArgs, models, serverState } from "@web/../tests/web_test_helpers";
 import { Domain } from "@web/core/domain";
 import { serializeDateTime } from "@web/core/l10n/dates";
 
@@ -658,7 +658,10 @@ export class MailMessage extends models.ServerModel {
                 .replace(/>/g, "&gt;");
             const subtypeIds = MailMessageSubtype.search([["description", "ilike", search_term]]);
             const irAttachmentIds = IrAttachment.search([["name", "ilike", search_term]]);
-            const authorIds = this.env["res.partner"].search([["name", "ilike", search_term]]);
+            const authorIds = this.env["res.partner"].search(
+                [["name", "ilike", search_term]],
+                makeKwArgs({ context: { active_test: false } })
+            );
             const guestIds = this.env["mail.guest"].search([["name", "ilike", search_term]]);
             const message_domain = Domain.or([
                 [["body", "ilike", html_search_term]],

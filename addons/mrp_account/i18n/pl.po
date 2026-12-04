@@ -20,9 +20,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-16 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 15:15+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-11-26 10:12+0000\n"
+"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
+"Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/"
 "mrp_account/pl/>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -31,7 +31,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp_account
 #: model:ir.module.module,description:base.module_mrp_account
@@ -50,6 +50,19 @@ msgid ""
 "entries will be created.\n"
 "\n"
 msgstr ""
+"\n"
+"Księgowość analityczna w MRP\n"
+"==========================\n"
+"\n"
+"* Raport struktury kosztów\n"
+"\n"
+"Umożliwia również obliczenie kosztu produktu na podstawie jego BoM, przy "
+"użyciu kosztów jego komponentów i operacji centrum roboczego.\n"
+"Dodaje przycisk na samym produkcie, ale także akcję w widoku listy "
+"produktów.\n"
+"Jeśli automatyczna wycena zapasów jest aktywna, zostaną utworzone niezbędne "
+"zapisy księgowe.\n"
+"\n"
 
 #. module: mrp_account
 #. odoo-python
@@ -126,7 +139,7 @@ msgstr "Pozycja zapisu księgowego"
 #. module: mrp_account
 #: model:ir.module.module,shortdesc:base.module_mrp_account
 msgid "Accounting - MRP"
-msgstr ""
+msgstr "Księgowość - MRP"
 
 #. module: mrp_account
 #: model:ir.model,name:mrp_account.model_account_analytic_account
@@ -156,7 +169,7 @@ msgstr "Dokładność analityczna"
 #. module: mrp_account
 #: model:ir.module.module,summary:base.module_mrp_account
 msgid "Analytic accounting in Manufacturing"
-msgstr ""
+msgstr "Księgowość analityczna dla produkcji"
 
 #. module: mrp_account
 #: model:ir.model,name:mrp_account.model_report_mrp_report_bom_structure
@@ -193,7 +206,7 @@ msgstr "Kategoria"
 #. module: mrp_account
 #: model:ir.model,name:mrp_account.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Firma"
 
 #. module: mrp_account
 #: model:ir.actions.server,name:mrp_account.action_compute_price_bom_product

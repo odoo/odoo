@@ -24,7 +24,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:38+0000\n"
-"PO-Revision-Date: 2026-11-19 09:18+0000\n"
+"PO-Revision-Date: 2026-11-25 13:51+0000\n"
 "Last-Translator: Lukáš Matějovský <lukas.matejovsky.71@gmail.com>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-20/sale/cs/>\n"
 "Language: cs\n"
@@ -39,7 +39,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sale/static/src/views/sale_file_upload_kanban/sale_file_upload_kanban_renderer.js:0
 #: code:addons/sale/static/src/views/sale_file_upload_list/sale_file_upload_list_renderer.js:0
-#, fuzzy
 msgid ""
 "\n"
 "            If your customer runs on Odoo 18 or higher, customer data and "
@@ -857,7 +856,6 @@ msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
-#, fuzzy
 msgid "<span id=\"o_sale_portal_use_amount_total\">By paying,</span>"
 msgstr "<span id=\"o_sale_portal_use_amount_total\">Zaplacením</span>"
 
@@ -946,6 +944,9 @@ msgid ""
 "                        Invoicing Address\n"
 "                    </strong>"
 msgstr ""
+"<strong>\n"
+"                        Fakturační adresa\n"
+"                    </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -954,6 +955,9 @@ msgid ""
 "                        Shipping Address\n"
 "                    </strong>"
 msgstr ""
+"<strong>\n"
+"                        Dodací adresa\n"
+"                    </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -962,10 +966,12 @@ msgid ""
 "                    Invoicing and Shipping Address\n"
 "                </strong>"
 msgstr ""
+"<strong>\n"
+"                        Fakturační a dodací adresa\n"
+"                    </strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
-#, fuzzy
 msgid "<strong>Contact</strong>"
 msgstr "<strong>Kontakt</strong>"
 
@@ -986,9 +992,8 @@ msgstr "<strong>Poznámka k daňové pozici:</strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
-#, fuzzy
 msgid "<strong>Incoterm</strong>"
-msgstr "<strong>Incoterm:</strong>"
+msgstr "<strong>Incoterm</strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1061,7 +1066,6 @@ msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order_line__is_storable
-#, fuzzy
 msgid "A storable product is a product for which you manage stock."
 msgstr "Skladovatelný produkt je produkt, u kterého spravujete zásoby."
 
@@ -1214,17 +1218,17 @@ msgstr "Přidat"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Add Line"
-msgstr ""
+msgstr "Přidat řádek"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Add Note"
-msgstr ""
+msgstr "Přidat poznámku"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Add Section"
-msgstr ""
+msgstr "Přidat sekci"
 
 #. module: sale
 #. odoo-javascript
@@ -1246,7 +1250,6 @@ msgstr "Přidat do objednávky z mřížky několik variant"
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/combo_configurator_dialog/combo_configurator_dialog.xml:0
-#, fuzzy
 msgid "Add to order"
 msgstr "Přidat k objednávce"
 
@@ -1258,7 +1261,7 @@ msgstr "Přidat/odebrat sledující"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__allow_invoice_overages
 msgid "Allow Invoice Overages"
-msgstr ""
+msgstr "Povolit překročení fakturace"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__allowed_uom_ids
@@ -1332,7 +1335,6 @@ msgstr "Částka:"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__analytic_account_id
-#, fuzzy
 msgid "Analytic Account"
 msgstr "Analytický účet"
 
@@ -1440,19 +1442,17 @@ msgstr "Autorizované transakce"
 #: model:ir.model.fields,field_description:sale.field_res_company__sale_automatic_invoice
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__sale_automatic_invoice
 msgid "Automatic Invoicing"
-msgstr ""
+msgstr "Automatická fakturace"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/quantity_availability/qty_at_date_widget.xml:0
-#, fuzzy
 msgid "Availability"
 msgstr "Dostupnost"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/quantity_availability/qty_at_date_widget.js:0
-#, fuzzy
 msgid "Available"
 msgstr "Dostupný"
 
@@ -1564,9 +1564,8 @@ msgstr "Zrušit objednávku"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
-#, fuzzy
 msgid "Cancel Order"
-msgstr "Zrušit objednávku"
+msgstr "Zrušit objednávky"
 
 #. module: sale
 #: model:ir.model,name:sale.model_sale_mass_cancel_orders
@@ -1642,7 +1641,6 @@ msgstr "Katalog"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
-#, fuzzy
 msgid "Category"
 msgstr "Kategorie"
 
@@ -1671,7 +1669,6 @@ msgstr "Klikněte zde pro přidání některých produktů nebo služeb do nabí
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/product_card/product_card.xml:0
-#, fuzzy
 msgid "Click to configure"
 msgstr "Klikněte pro konfiguraci"
 
@@ -1694,13 +1691,11 @@ msgstr "Uzavřít fakturaci"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__collapse_composition
-#, fuzzy
 msgid "Collapse Composition"
 msgstr "Sbalit složení"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__collapse_prices
-#, fuzzy
 msgid "Collapse Prices"
 msgstr "Sbalit ceny"
 
@@ -1718,7 +1713,6 @@ msgstr "Položka kombinace"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
-#, fuzzy
 msgid "Combo Product"
 msgstr "Produkt Combo"
 
@@ -1792,14 +1786,13 @@ msgstr "Potvrdit"
 
 #. module: sale
 #: model:ir.actions.server,name:sale.model_sale_order_action_quotation_confirm
-#, fuzzy
 msgid "Confirm Orders"
-msgstr "Potvrdit objednávky"
+msgstr "Potvrdit objednávku"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Confirmation"
-msgstr ""
+msgstr "Potvrzení"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_payment_link_wizard__confirmation_message
@@ -1808,7 +1801,6 @@ msgstr "Potvrzovací zpráva"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-#, fuzzy
 msgid "Connect"
 msgstr "Připojit"
 
@@ -1830,7 +1822,7 @@ msgstr "Konsolidovaná fakturace"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__consolidation_currency_id
 msgid "Consolidation Currency"
-msgstr ""
+msgstr "Konsolidační měna"
 
 #. module: sale
 #: model:ir.model,name:sale.model_res_partner
@@ -2020,7 +2012,6 @@ msgstr "Stát zákazníka"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__partner_tag_ids
 #: model_terms:ir.ui.view,arch_db:sale.view_order_product_search
-#, fuzzy
 msgid "Customer Tags"
 msgstr "Štítky zákazníků"
 
@@ -2168,14 +2159,12 @@ msgstr "Množství dodání"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__delivery_status
-#, fuzzy
 msgid "Delivery Status"
-msgstr "Stav dodání"
+msgstr "Stav doručení"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_product__sale_delay
 #: model:ir.model.fields,field_description:sale.field_product_template__sale_delay
-#, fuzzy
 msgid "Delivery Time"
 msgstr "Dodací lhůta"
 
@@ -2195,13 +2184,12 @@ msgstr ""
 #. module: sale
 #: model:ir.model.fields,help:sale.field_product_product__sale_delay
 #: model:ir.model.fields,help:sale.field_product_template__sale_delay
-#, fuzzy
 msgid ""
 "Delivery lead time, in days. It's the number of days, promised to the "
 "customer, between the confirmation of the sales order and the delivery."
 msgstr ""
-"Dodací lhůta, ve dnech. Je to počet dní, které byly zákazníkovi slíbeny, "
-"mezi potvrzením prodejní objednávky a dodávkou."
+"Dodací lhůta ve dnech. Jedná se o počet dní přislíbených zákazníkovi mezi "
+"potvrzením prodejní objednávky a dodáním."
 
 #. module: sale
 #: model:product.template,name:sale.advance_product_0_product_template
@@ -2353,7 +2341,6 @@ msgstr "Zobrazit obrázky produktů"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__display_qty_widget
-#, fuzzy
 msgid "Display Qty Widget"
 msgstr "Zobrazit widget množství"
 
@@ -2368,7 +2355,7 @@ msgstr "Typ zobrazení"
 #: model:ir.model.fields,help:sale.field_sale_order__show_sol_numbers
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Display line numbers on Sales Orders."
-msgstr ""
+msgstr "Zobrazovat čísla řádků v prodejních objednávkách."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__distribution_analytic_account_ids
@@ -2379,7 +2366,7 @@ msgstr "Distribuční analytický účet"
 #: model:ir.model.fields,field_description:sale.field_sale_order__document_tax_mode
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__document_tax_mode
 msgid "Document Tax Mode"
-msgstr ""
+msgstr "Daňový režim dokladu"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
@@ -2559,20 +2546,18 @@ msgstr "Vypršení"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_view_search_inherit_quotation
-#, fuzzy
 msgid "Expired"
-msgstr "Vypršelo"
+msgstr "Vypršené"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__extra_tax_data
-#, fuzzy
 msgid "Extra Tax Data"
 msgstr "Dodatečné daňové údaje"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__extra_total_fields
 msgid "Extra Total Fields"
-msgstr ""
+msgstr "Další součtová pole"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__product_no_variant_attribute_value_ids
@@ -2587,7 +2572,6 @@ msgstr "Další řádek s %s"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
-#, fuzzy
 msgid "Financial Account"
 msgstr "Finanční účet"
 
@@ -2598,15 +2582,13 @@ msgstr "Fiskální pozice"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__fiscal_position_id
-#, fuzzy
 msgid ""
 "Fiscal positions are used to adapt taxes and accounts for particular "
 "customers or sales orders/invoices. The default value comes from the "
 "customer."
 msgstr ""
-"Fiskální pozice se využívají k přizpůsobení použitých daní a účtů pro "
-"konkrétní zákazníky nebo prodejní objednávky/faktury. Výchozí hodnota "
-"pochází ze zákaznické karty."
+"Fiskální pozice slouží k přizpůsobení daní a účtů pro konkrétní zákazníky "
+"nebo prodejní objednávky/faktury. Výchozí hodnota pochází od zákazníka."
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__amount
@@ -2642,7 +2624,6 @@ msgstr "Zakázané hodnoty na řádku nezodpovědné objednávky"
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/quantity_availability/qty_at_date_widget.js:0
-#, fuzzy
 msgid "Forecasted Stock"
 msgstr "Předpokládané zásoby"
 
@@ -2754,7 +2735,6 @@ msgstr "Má archivované produkty"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__has_authorized_transaction_ids
-#, fuzzy
 msgid "Has Authorized Transactions"
 msgstr "Má autorizované transakce"
 
@@ -2771,7 +2751,7 @@ msgstr "Má zprávu"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__has_overages
 msgid "Has Overages"
-msgstr ""
+msgstr "Má překročení"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__has_down_payments
@@ -2900,7 +2880,6 @@ msgstr "Importovat šablonu pro produkty"
 #. odoo-javascript
 #: code:addons/sale/static/src/views/sale_file_upload_kanban/sale_file_upload_kanban_renderer.js:0
 #: code:addons/sale/static/src/views/sale_file_upload_list/sale_file_upload_list_renderer.js:0
-#, fuzzy
 msgid "Import a request for quotation from a customer"
 msgstr "Importovat žádost o cenovou nabídku od zákazníka"
 
@@ -2912,7 +2891,6 @@ msgstr "V objednávce"
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/combo_configurator_dialog/combo_configurator_dialog.xml:0
-#, fuzzy
 msgid "Included"
 msgstr "Včetně"
 
@@ -2920,7 +2898,6 @@ msgstr "Včetně"
 #: model:ir.model.fields,field_description:sale.field_res_partner__incoterm_id
 #: model:ir.model.fields,field_description:sale.field_res_users__incoterm_id
 #: model:ir.model.fields,field_description:sale.field_sale_order__incoterm
-#, fuzzy
 msgid "Incoterm"
 msgstr "Incoterm"
 
@@ -2928,7 +2905,6 @@ msgstr "Incoterm"
 #: model:ir.model.fields,field_description:sale.field_res_partner__incoterm_location
 #: model:ir.model.fields,field_description:sale.field_res_users__incoterm_location
 #: model:ir.model.fields,field_description:sale.field_sale_order__incoterm_location
-#, fuzzy
 msgid "Incoterm Location"
 msgstr "Incoterm lokace"
 
@@ -2936,7 +2912,6 @@ msgstr "Incoterm lokace"
 #: model:ir.model.fields,help:sale.field_account_bank_statement_line__sale_warning_text
 #: model:ir.model.fields,help:sale.field_account_move__sale_warning_text
 #: model:ir.model.fields,help:sale.field_sale_order__sale_warning_text
-#, fuzzy
 msgid "Internal warning for the partner or the products as set by the user."
 msgstr "Interní varování pro partnera nebo produkty podle nastavení uživatele."
 
@@ -2944,13 +2919,12 @@ msgstr "Interní varování pro partnera nebo produkty podle nastavení uživate
 #: model:ir.model.fields,help:sale.field_res_partner__incoterm_id
 #: model:ir.model.fields,help:sale.field_res_users__incoterm_id
 #: model:ir.model.fields,help:sale.field_sale_order__incoterm
-#, fuzzy
 msgid ""
 "International Commercial Terms are a series of predefined commercial terms "
 "used in international transactions."
 msgstr ""
-"Mezinárodní obchodní podmínky jsou série předem definovaných obchodních "
-"termínů používaných v mezinárodních transakcích."
+"Mezinárodní obchodní podmínky jsou souborem předem definovaných obchodních "
+"doložek používaných v mezinárodních transakcích."
 
 #. module: sale
 #. odoo-python
@@ -2973,7 +2947,6 @@ msgstr "Neplatná data podpisu."
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_account_analytic_line__reinvoice_move_id
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
-#, fuzzy
 msgid "Invoice"
 msgstr "Faktura"
 
@@ -3002,17 +2975,15 @@ msgstr "Položky faktury"
 #: model:ir.model.fields,field_description:sale.field_sale_advance_payment_inv__invoice_overages
 #: model:ir.model.fields,field_description:sale.field_sale_order__invoice_overages
 msgid "Invoice Overages"
-msgstr ""
+msgstr "Překročení fakturace"
 
 #. module: sale
 #: model:mail.message.subtype,name:sale.mt_salesteam_invoice_paid
-#, fuzzy
 msgid "Invoice Paid"
 msgstr "Faktura zaplacena"
 
 #. module: sale
 #: model:mail.message.subtype,name:sale.mt_salesteam_invoice_posted
-#, fuzzy
 msgid "Invoice Posted"
 msgstr "Faktura odeslána"
 
@@ -3168,7 +3139,7 @@ msgstr "Je archivovaný produkt"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__mandatory_product
 msgid "Is Product Mandatory"
-msgstr ""
+msgstr "Je produkt povinný"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__is_downpayment
@@ -3218,7 +3189,7 @@ msgstr ""
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__journal_id
 msgid "Journal"
-msgstr ""
+msgstr "Účetní deník"
 
 #. module: sale
 #: model:ir.model,name:sale.model_account_move
@@ -3313,7 +3284,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__show_sol_numbers
 #: model:ir.model.fields,field_description:sale.field_sale_order__show_sol_numbers
 msgid "Line Numbers"
-msgstr ""
+msgstr "Čísla řádků"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__linked_line_id
@@ -3382,7 +3353,7 @@ msgstr "Spravujte prodejní a týmové cíle a provize"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__sale_order_mandatory_product
 msgid "Mandatory Product"
-msgstr ""
+msgstr "Povinný produkt"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_line__qty_delivered_method__manual
@@ -3429,7 +3400,7 @@ msgstr ""
 #. module: sale
 #: model:ir.actions.server,name:sale.model_sale_order_action_quotation_sent
 msgid "Mark as Sent"
-msgstr ""
+msgstr "Označit jako odeslané"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
@@ -3439,7 +3410,7 @@ msgstr "Marketing"
 #. module: sale
 #: model:ir.ui.menu,name:sale.menu_sale_marketplaces
 msgid "Marketplaces"
-msgstr ""
+msgstr "Tržiště"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__activity_type_icon
@@ -3488,14 +3459,12 @@ msgstr "Mitchell Admin"
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/sale_order_line_field/sale_order_line_field.xml:0
-#, fuzzy
 msgid "Move Down"
 msgstr "Přesunout dolů"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/sale_order_line_field/sale_order_line_field.xml:0
-#, fuzzy
 msgid "Move Up"
 msgstr "Přesunout nahoru"
 
@@ -3600,7 +3569,6 @@ msgstr "Po potvrzení již objednávky neupravujte"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
-#, fuzzy
 msgid "No, go back"
 msgstr "Ne, zpět"
 
@@ -3618,9 +3586,8 @@ msgstr ""
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__pending
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_orders
-#, fuzzy
 msgid "Not Delivered"
-msgstr "Nedodáno"
+msgstr "Nedoručeno"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_line__display_type__line_note
@@ -3670,16 +3637,14 @@ msgstr "Počet zpráv s chybou při doručení"
 
 #. module: sale
 #: model:product.template,description_sale:sale.product_product_1_product_template
-#, fuzzy
 msgid "Office chairs can harm your floor: protect it"
 msgstr "Kancelářské židle mohou poškodit podlahu: chraňte ji"
 
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/quantity_availability/qty_at_date_widget.xml:0
-#, fuzzy
 msgid "On"
-msgstr "Na"
+msgstr "Dne"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__sol_discount
@@ -3699,6 +3664,9 @@ msgid ""
 "to track if something gets invoiced or delivered).\n"
 "Set the quantity to 0 instead."
 msgstr ""
+"Po potvrzení prodejní objednávky nelze odstranit žádný z jejích řádků "
+"(musíme sledovat, zda se něco fakturuje nebo dodává).\n"
+"Místo toho nastavte množství na 0."
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.act_res_partner_2_sale_order
@@ -3825,7 +3793,7 @@ msgstr "Stav faktury objednávky"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__line_name
 msgid "Order Line Name"
-msgstr ""
+msgstr "Název řádku objednávky"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__order_line
@@ -3938,20 +3906,17 @@ msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__parent_id
-#, fuzzy
 msgid "Parent Section Line"
 msgstr "Řádek nadřazené sekce"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__partial
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_orders
-#, fuzzy
 msgid "Partially Delivered"
-msgstr "Částečně dodáno"
+msgstr "Částečně doručeno"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
-#, fuzzy
 msgid "Partner"
 msgstr "Partner"
 
@@ -3988,7 +3953,7 @@ msgstr "Platba"
 #. module: sale
 #: model:ir.actions.act_window,name:sale.action_sale_order_generate_link
 msgid "Payment Link"
-msgstr ""
+msgstr "Odkaz na platbu"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__preferred_payment_method_line_id
@@ -4029,7 +3994,6 @@ msgstr "Platby"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__pending_email_template_id
-#, fuzzy
 msgid "Pending Email Template"
 msgstr "Šablona e-mailu čekající na vyřízení"
 
@@ -4053,12 +4017,11 @@ msgstr "URL portálového přístupu"
 #: model:ir.model.fields,field_description:sale.field_res_config_settings__prepayment_percent
 #: model:ir.model.fields,field_description:sale.field_sale_order__prepayment_percent
 msgid "Prepayment"
-msgstr ""
+msgstr "Platba předem"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_payment_link_wizard__prepayment_amount
 #: model:ir.model.fields,field_description:sale.field_sale_order__prepayment_amount
-#, fuzzy
 msgid "Prepayment Amount"
 msgstr "Výše zálohy"
 
@@ -4072,7 +4035,7 @@ msgstr "Procento zálohy musí být platné procento."
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Prevent selling without a linked product"
-msgstr ""
+msgstr "Zabránit prodeji bez propojeného produktu"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -4240,7 +4203,6 @@ msgstr "Množství"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_available_today
-#, fuzzy
 msgid "Qty Available Today"
 msgstr "Množství dostupné dnes"
 
@@ -4262,7 +4224,7 @@ msgstr "Množ. objednané"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__qty_overage
 msgid "Qty Overage"
-msgstr ""
+msgstr "Překročení mn."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_report__qty_to_deliver
@@ -4317,7 +4279,6 @@ msgstr "Nabídka číslo"
 
 #. module: sale
 #: model:ir.actions.report,name:sale.action_report_saleorder
-#, fuzzy
 msgid "Quotation / Order"
 msgstr "Nabídka / Objednávka"
 
@@ -4412,7 +4373,7 @@ msgstr "Nabídek ke schválení"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__consolidation_rate
 msgid "Rate"
-msgstr ""
+msgstr "Sazba"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__rating_ids
@@ -4444,7 +4405,6 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
-#, fuzzy
 msgid "Reference"
 msgstr "Reference"
 
@@ -4476,7 +4436,6 @@ msgstr ""
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/product/product.xml:0
-#, fuzzy
 msgid "Remove"
 msgstr "Odebrat"
 
@@ -4571,7 +4530,6 @@ msgstr "Prodej"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_account_move_line__sale_line_warn_msg
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__sale_line_warn_msg
-#, fuzzy
 msgid "Sale Line Warn Msg"
 msgstr "Varovná zpráva prodejního řádku"
 
@@ -4612,7 +4570,6 @@ msgstr "Počet objednávek prodeje"
 #: model:ir.model.fields,field_description:sale.field_account_bank_statement_line__sale_warning_text
 #: model:ir.model.fields,field_description:sale.field_account_move__sale_warning_text
 #: model:ir.model.fields,field_description:sale.field_sale_order__sale_warning_text
-#, fuzzy
 msgid "Sale Warning"
 msgstr "Upozornění na prodej"
 
@@ -4723,7 +4680,6 @@ msgstr "Položka prodejní objednávky"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_product_product__sale_line_warn_msg
 #: model:ir.model.fields,field_description:sale.field_product_template__sale_line_warn_msg
-#, fuzzy
 msgid "Sales Order Line Warning"
 msgstr "Varování položky prodejní objednávky"
 
@@ -4834,7 +4790,6 @@ msgstr "Prodej: Odeslat nabídku"
 
 #. module: sale
 #: model:ir.actions.server,name:sale.send_pending_emails_cron_ir_actions_server
-#, fuzzy
 msgid "Sales: Send pending emails"
 msgstr "Prodej: Odeslat nevyřízené e-maily"
 
@@ -4884,7 +4839,6 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_content
-#, fuzzy
 msgid "Section Summary"
 msgstr "Shrnutí sekce"
 
@@ -4963,9 +4917,8 @@ msgstr "Počet řádků služeb"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
-#, fuzzy
 msgid "Services"
-msgstr "Servisní služby"
+msgstr "Služby"
 
 #. module: sale
 #: model:ir.actions.act_window,name:sale.action_service_material
@@ -5019,11 +4972,10 @@ msgstr "Synchronizace Shopee"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__show_ship_button
 msgid "Show Ship Button"
-msgstr ""
+msgstr "Zobrazit tlačítko Odeslat"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
-#, fuzzy
 msgid "Show all records whose next activity date is past"
 msgstr "Zobrazit všechny záznamy, jejichž datum další aktivity již uplynulo"
 
@@ -5065,7 +5017,6 @@ msgstr "Přihlášen"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.mass_cancel_orders_view_form
-#, fuzzy
 msgid "So, are you sure you want to cancel these"
 msgstr "Opravdu chcete zrušit tyto"
 
@@ -5165,13 +5116,11 @@ msgstr ""
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_line__display_type__line_subsection
-#, fuzzy
 msgid "Subsection"
 msgstr "Subsekce"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
-#, fuzzy
 msgid "Subsection Name"
 msgstr "Název podsekce"
 
@@ -5388,7 +5337,6 @@ msgstr "Přístupový token je neplatný."
 #. module: sale
 #. odoo-python
 #: code:addons/sale/controllers/portal.py:0
-#, fuzzy
 msgid "The amount is lower than the prepayment amount."
 msgstr "Částka je nižší než částka předplatného."
 
@@ -5738,7 +5686,6 @@ msgstr ""
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
-#, fuzzy
 msgid "Today"
 msgstr "Dnes"
 
@@ -5761,7 +5708,7 @@ msgstr "Celkem"
 #. odoo-python
 #: code:addons/sale/models/sale_order.py:0
 msgid "Total Advantage"
-msgstr ""
+msgstr "Celková výhoda"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_product_sale_tree_view
@@ -5793,7 +5740,6 @@ msgstr "Celkem: %s"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__is_storable
-#, fuzzy
 msgid "Track Inventory"
 msgstr "Sledovat skladové zásoby"
 
@@ -5811,7 +5757,7 @@ msgstr "Sledování"
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__transaction_count
 msgid "Transaction Count"
-msgstr ""
+msgstr "Počet transakcí"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__transaction_ids
@@ -5919,7 +5865,6 @@ msgstr "Celkem bez daně"
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/upload_rfq_cog_menu/upload_rfq_cog_menu.xml:0
-#, fuzzy
 msgid "Upload Request For Quotation"
 msgstr "Nahrát žádost o cenovou nabídku"
 
@@ -5987,10 +5932,10 @@ msgid ""
 "Validity of the quotation. After this date, you will no longer be able to "
 "sign and pay it."
 msgstr ""
+"Platnost nabídky. Po tomto datu ji již nebudete moci podepsat a zaplatit."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-#, fuzzy
 msgid "Values set here are company-specific."
 msgstr "Zde nastavené hodnoty jsou specifické pro společnost."
 
@@ -6011,7 +5956,6 @@ msgstr "Zobrazit podrobnosti"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
-#, fuzzy
 msgid "View Other Providers"
 msgstr "Zobrazit ostatní poskytovatele"
 
@@ -6028,9 +5972,8 @@ msgstr "Virtuální"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__virtual_available_at_date
-#, fuzzy
 msgid "Virtual Available At Date"
-msgstr "Virtuální dostupnost k datu"
+msgstr "Virtuálně dostupné dne"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -6058,13 +6001,11 @@ msgstr "Upozornění na změnu společnosti vaší nabídky"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_template_form_view
-#, fuzzy
 msgid "Warning on Sales Orders"
 msgstr "Upozornění k prodejním objednávkám"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_partner_view_buttons
-#, fuzzy
 msgid "Warning on Sales Orders and Invoices"
 msgstr "Upozornění týkající se prodejních objednávek a faktur"
 
@@ -6162,6 +6103,9 @@ msgid ""
 "in sales orders. Changing it may affect how the related order lines are "
 "delivered."
 msgstr ""
+"Neměli byste měnit typ produktu, protože tento produkt se již používá v "
+"prodejních objednávkách. Změna může ovlivnit způsob dodání souvisejících "
+"položek objednávky."
 
 #. module: sale
 #: model:portal.entry,name:sale.portal_your_orders
@@ -6172,7 +6116,6 @@ msgstr "Vaše objednávky"
 #. module: sale
 #. odoo-javascript
 #: code:addons/sale/static/src/js/sale_action_helper/sale_action_helper_dialog.xml:0
-#, fuzzy
 msgid "Your browser does not support iframe."
 msgstr "Váš prohlížeč nepodporuje iframe."
 
@@ -6247,14 +6190,12 @@ msgstr "dny"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_partner_view_buttons
-#, fuzzy
 msgid "e.g. This customer has reported recurring issues with previous orders."
 msgstr ""
 "Např. Tento zákazník hlásil opakované problémy s předchozími objednávkami."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_template_form_view
-#, fuzzy
 msgid "e.g. This product is defective."
 msgstr "Např. Tento výrobek je vadný."
 
@@ -6271,7 +6212,6 @@ msgstr "pro tento prodejní příkaz."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.mass_cancel_orders_view_form
-#, fuzzy
 msgid "items?"
 msgstr "položky?"
 
@@ -6300,7 +6240,6 @@ msgstr "jednotky"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
-#, fuzzy
 msgid "you confirm acceptance on behalf of"
 msgstr "potvrzujete přijetí jménem"
 
@@ -6338,6 +6277,9 @@ msgid ""
 "'Quotation' or 'Order' }} {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
+"{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
+"'Nabídka' or 'Objednávka' }} {{ object.name or 'n/a' }} {{ "
+"object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0px; padding: 0px;\">\n"

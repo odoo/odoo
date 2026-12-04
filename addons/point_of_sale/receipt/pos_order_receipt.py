@@ -108,6 +108,7 @@ class PosOrderReceipt(models.AbstractModel):
             'subtotal_amount': self._order_receipt_format_currency(sign * tax_totals['base_amount_currency']),
             'taxes': [{
                 'name': tax['group_name'],
+                'label': tax['group_label'],
                 'amount': self._order_receipt_format_currency(sign * tax['tax_amount']),
                 'amount_base': self._order_receipt_format_currency(sign * tax['base_amount_currency']),
             } for tax in tax_totals['subtotals'][0]['tax_groups']] if len(tax_totals['subtotals']) > 0 else [],
@@ -117,7 +118,7 @@ class PosOrderReceipt(models.AbstractModel):
         payment_fields = self.env['pos.payment']._load_pos_data_fields(self.config_id)
 
         payments = []
-        for line in self.payment_ids:
+        for line in self.payment_ids.filtered(lambda p: not p.is_change):
             data = line.read(payment_fields, load=False)[0]
             data['payment_method_data'] = {'name': line.payment_method_id.name}
             currency = line.foreign_currency_id or self.currency_id
@@ -125,6 +126,14 @@ class PosOrderReceipt(models.AbstractModel):
             payments.append(data)
 
         return payments
+
+    def _order_receipt_generate_change_amount(self):
+        change_line = self.payment_ids.filtered('is_change')[:1]
+        if not change_line:
+            return False
+        if change_line.foreign_currency_id:
+            return self._order_receipt_format_currency(abs(change_line.amount_currency), change_line.foreign_currency_id)
+        return self._order_receipt_format_currency(abs(change_line.amount))
 
     def _order_receipt_generate_line_data(self):
         lines_fields = self.env['pos.order.line']._load_pos_data_fields(self.config_id)
@@ -144,6 +153,9 @@ class PosOrderReceipt(models.AbstractModel):
             product_data = product_by_id[data['product_id']]
             data['product_data'] = {**product_data, 'display_name': line.full_product_name or product_data['display_name']}
             data['product_uom_name'] = line.product_id.uom_id.name
+            data['tax_group_labels'] = ' '.join(dict.fromkeys(
+                label for label in line.tax_ids_after_fiscal_position.tax_group_id.mapped('pos_receipt_label') if label
+            ))
             field = 'price_subtotal_incl' if display_price_incl else 'price_subtotal'
             display_price = sum((line | line.combo_line_ids).mapped(field))
             data['price_subtotal_incl'] = self._order_receipt_format_currency(display_price)
@@ -241,6 +253,7 @@ class PosOrderReceipt(models.AbstractModel):
                     for p in tip_percentage
                 ] if tip_percentage else False,
                 'total_item_count': self._get_total_item_count(),
+                'change_amount': self._order_receipt_generate_change_amount(),
             },
         }
 
@@ -450,7 +463,7 @@ class PosOrderReceipt(models.AbstractModel):
                 }),
             )
 
-        if order_change.get("internal_note") or order_change.get("general_customer_note"):
+        if not receipts_data and (order_change.get("internal_note") or order_change.get("general_customer_note")):
             receipts_data.append(
                 self._prepare_preparation_grouped_data({"title": "", "data": []})
             )
@@ -470,8 +483,8 @@ class PosOrderReceipt(models.AbstractModel):
                     'order_label': self.floating_order_name,
                     "reprint": False,
                     "time": format_datetime(self.env, fields.Datetime.now(), tz=receipt_tz, dt_format='HH:mm'),
-                    "internal_note": _get_str_notes(change.get("internal_note")) or False,
-                    "general_customer_note": _get_str_notes(change.get("general_customer_note")) or False,
+                    "internal_note": _get_str_notes(order_change.get("internal_note")) or False,
+                    "general_customer_note": _get_str_notes(order_change.get("general_customer_note")) or False,
                     "employee_name": self.user_id.name,  # PoS HR not needed, this will only be used by self order.
                     "preset_time": self._order_receipt_preset_datetime(),
                     "customer": self._get_preset_customer_info() if self.preset_id else False,

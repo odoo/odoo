@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import re
+
 import markupsafe
 
 from odoo import api, fields, models, release
@@ -181,4 +183,12 @@ class ResCompany(models.Model):
 
     def _l10n_es_freelancer(self):
         self.ensure_one()
+        # Civil partnerships (NIF starting with J) are under income attribution, so Bizkaia's LROE
+        # treats them like the freelancers (model 140). They stay legal entities everywhere else
+        # (is_company, Facturae), hence not in the partner's helper.
+        vat = self.vat or ''
+        if vat.startswith('ES'):
+            vat = vat[2:]
+        if re.fullmatch(r"J\d{7}[A-J0-9]", vat):
+            return True
         return self.partner_id._l10n_es_freelancer()

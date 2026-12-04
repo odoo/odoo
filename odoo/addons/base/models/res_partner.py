@@ -295,7 +295,7 @@ class ResPartner(models.Model):
         # protection for `default_type` values leaking from menu action context (e.g. for crm's email)
         if 'type' in fields and values.get('type'):
             if values['type'] not in self._fields['type'].get_values(self.env):
-                values['type'] = None
+                values['type'] = 'contact'
         return values
 
     name = fields.Char(index=True, default_export_compatible=True)
@@ -304,7 +304,7 @@ class ResPartner(models.Model):
     # It's Stored intentionally and will act in place of `company_name`
     parent_name = fields.Char(related='parent_id.name', readonly=True, store=False, string='Parent name')
     child_ids: ResPartner = fields.One2many('res.partner', 'parent_id', string='Related Contacts', domain=[('active', '=', True)], context={'active_test': False})
-    ref = fields.Char(string='Reference', index=True)
+    ref = fields.Char(string='Reference', index='btree_not_null')
     lang = fields.Selection(_lang_get, string='Language',
                             compute='_compute_lang', readonly=False, store=True,
                             help="All the emails and documents sent to this contact will be translated in this language.")
@@ -690,9 +690,26 @@ class ResPartner(models.Model):
 
     @api.constrains('barcode')
     def _check_barcode_unicity(self):
-        for partner in self:
-            if partner.barcode and self.env['res.partner'].search_count([('barcode', '=', partner.barcode)]) > 1:
-                raise ValidationError(_('Another partner already has this barcode'))
+        barcodes = {partner.barcode for partner in self if partner.barcode}
+        if not barcodes:
+            return
+
+        if len(barcodes) == 1:
+            barcode = next(iter(barcodes))
+            has_duplicate = self.env['res.partner'].search_count([('barcode', '=', barcode)], limit=2) > 1
+        else:
+            has_duplicate = bool(self.env['res.partner']._read_group(
+                domain=[('barcode', 'in', list(barcodes))],
+                groupby=['barcode'],
+                having=[('__count', '>', 1)],
+                limit=1,
+            ))
+        if has_duplicate:
+            raise ValidationError(_('Another partner already has this barcode'))
+
+    @api.constrains('email')
+    def _check_users_email(self):
+        self.user_ids.filtered('active')._check_email()
 
     def _convert_fields_to_values(self, field_names):
         """ Returns dict of write() values for synchronizing ``field_names`` """
@@ -990,6 +1007,9 @@ class ResPartner(models.Model):
                                             'Linked active users :\n%(names)s', names=", ".join([u.display_name for u in users])))
         if vals.get('website'):
             vals['website'] = self._clean_website(vals['website'])
+        if 'type' in vals and not vals['type']:
+            # prevent to lose the contact type as we need one in most functional addons, but do not force reset to contact.
+            vals.pop('type')
         if vals.get('name'):
             for partner in self:
                 for bank in partner.bank_ids:
@@ -1044,6 +1064,9 @@ class ResPartner(models.Model):
             self._clean_additional_identifiers(vals)
             if vals.get('website'):
                 vals['website'] = self._clean_website(vals['website'])
+            if 'type' in vals and not vals['type']:
+                # prevent to lose the contact type as we need one in most functional addons, but do not force reset to contact.
+                vals.pop('type')
         create_self = self
         if 'default_user_ids' in self.env.context:
             # default_user_ids targets other models (e.g. task assignees); as

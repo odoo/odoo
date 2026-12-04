@@ -167,8 +167,25 @@ class AccountMove(models.Model):
     # === Inverses === #
 
     def _inverse_delivery_date(self):
+        """ Update the invoice_currency_rate when the delivery date changes.
+
+        For Hungarian invoices, the exchange rate usually corresponds to the delivery date.
+        If the current exchange rate matches the rate we'd expect based on the invoice date
+        (i.e. it was likely not manually overridden), update it using the new delivery date.
+        """
         super()._inverse_delivery_date()
-        self._conditional_add_to_compute('invoice_currency_rate', lambda m: m.country_code == 'HU')
+
+        for move in self:
+            if (
+                move.country_code == 'HU'
+                and move.is_invoice(include_receipts=True)
+                and move.delivery_date
+                and move.expected_currency_rate != move.invoice_currency_rate
+            ):
+                date = move.invoice_date or fields.Date.context_today(self)
+
+                if move.invoice_currency_rate == move._get_expected_currency_rate_at(date):
+                    move.invoice_currency_rate = move.expected_currency_rate
 
     # === Overrides === #
 

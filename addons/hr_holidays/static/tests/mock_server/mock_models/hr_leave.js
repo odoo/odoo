@@ -15,6 +15,8 @@ export class HrLeave extends models.Model {
     });
     date_from = fields.Datetime();
     date_to = fields.Datetime();
+    request_date_from = fields.Date();
+    request_date_to = fields.Date();
     work_entry_type_id = fields.Many2one({
         relation: "hr.work.entry.type",
     });

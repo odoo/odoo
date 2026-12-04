@@ -16,9 +16,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-10-11 06:34+0000\n"
-"Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-23 06:35+0000\n"
+"Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/hr_holidays/zh_Hans/>\n"
 "Language: zh_CN\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -80,6 +80,26 @@ msgid ""
 "also possible in order to automatically create a meeting when a time off "
 "request is accepted by setting up a type of meeting in the time type.\n"
 msgstr ""
+"\n"
+"管理休息时间申请和分配\n"
+"========================================\n"
+"\n"
+"此应用可管理贵公司的休息时间安排。员工可通过它申请休息时间，经理随后可审核休"
+"息时间申请并予以批准或拒绝。通过这种方式，您可以掌控公司或部门的整体休息时间"
+"计划。\n"
+"\n"
+"您可以配置多种休息时间（病假、带薪假……），并使用休息时间分配快速为员工或部门"
+"分配休息时间。员工也可以通过提交新的休息时间分配来申请更多休息天数。如果申请"
+"获得批准，该时间类型的可用总天数将会增加。\n"
+"\n"
+"您可以通过以下报表以不同方式跟踪休息时间：\n"
+"\n"
+"* 休息时间汇总\n"
+"* 按部门统计休息时间\n"
+"* 休息时间分析\n"
+"\n"
+"通过在时间类型中设置会议类型，还可以与内部日程（客户关系管理系统模块的“会"
+"议”）同步，从而在休息时间申请获得批准时自动创建会议。\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -263,6 +283,12 @@ msgstr "%(person)s：%(duration)s（%(start)s）"
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(start_date)s → %(end_date)s (%(duration)s)"
 msgstr "%(start_date)s → %(end_date)s (%(duration)s)"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "%(success_count)s time off request(s) created successfully."
+msgstr ""
 
 #. module: hr_holidays
 #. odoo-python
@@ -479,14 +505,15 @@ msgstr ""
 "title=\"员工\" name=\"employee_id\"/>"
 
 #. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"to\" title=\"To\"/>"
+msgstr ""
+
+#. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
 msgid "<i class=\"oi\" data-icon=\"attach_file\" title=\"Attachments\"/>"
 msgstr "<i class=\"oi\" data-icon=\"attach_file\" title=\"附件\"/>"
-
-#. module: hr_holidays
-#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
-msgid "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"To\"/>"
-msgstr "<i class=\"oi\" data-icon=\"east\" aria-label=\"至\" title=\"至\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_activity
@@ -2210,6 +2237,7 @@ msgstr "符合应计比率条件"
 #: model:res.groups,name:hr_holidays.group_hr_holidays_employee
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_employee_report_filter
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_calendar_view_search
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_dashboard_manager_new_time_off
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_manager
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter_report
@@ -2289,8 +2317,8 @@ msgstr "排除已拒绝"
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
-msgid "External ID (update only)"
-msgstr "外部 ID（仅更新）"
+msgid "External ID"
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__employee_requests
@@ -4555,6 +4583,12 @@ msgid "Time Off Description"
 msgstr "休假描述"
 
 #. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "Time Off Generated"
+msgstr ""
+
+#. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__leave_notif_subtype_id
 msgid "Time Off Notification Subtype"
 msgstr "休假通知子类型"
@@ -5511,6 +5545,8 @@ msgid ""
 "have already been taken for this time type. Changing it now would affect "
 "existing employee balances."
 msgstr ""
+"您无法修改“时长计数”设置，因为此时间类型已有一次或多次休假。现在更改将会影响"
+"现有的员工余额。"
 
 #. module: hr_holidays
 #. odoo-python
@@ -5914,6 +5950,12 @@ msgstr "完成送出"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "年"
+
+#~ msgid "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"To\"/>"
+#~ msgstr "<i class=\"oi\" data-icon=\"east\" aria-label=\"至\" title=\"至\"/>"
+
+#~ msgid "External ID (update only)"
+#~ msgstr "外部 ID（仅更新）"
 
 #~ msgid ""
 #~ "\n"

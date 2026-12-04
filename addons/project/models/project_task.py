@@ -755,9 +755,10 @@ class ProjectTask(models.Model):
         for task in self:
             task.display_parent_task_button = task.parent_id in accessible_parent_tasks
 
+    @api.depends_context('uid')
     def _compute_display_follow_button(self):
         if not self.env.user.share:
-            self.display_follow_button = False
+            self.display_follow_button = self.env.user.has_group('project.group_project_user')
             return
         collaborator_projects = self.env['project.collaborator'].sudo().search([
             ('project_id', 'in', self.project_id.ids),
@@ -984,7 +985,9 @@ class ProjectTask(models.Model):
         return task_mapping, task_dependencies
 
     def _portal_get_parent_hash_token(self, pid):
-        return self.project_id._sign_token(pid)
+        if self.project_id:
+            return self.project_id._sign_token(pid)
+        return super()._portal_get_parent_hash_token(pid)
 
     def _resolve_copied_dependencies(self, copied_tasks):
         task_mapping, task_dependencies = self._create_task_mapping(copied_tasks)

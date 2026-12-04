@@ -17,7 +17,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-09-24 12:16+0000\n"
+"PO-Revision-Date: 2026-11-25 07:39+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/"
 "stock_account/fr/>\n"
@@ -27,7 +27,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock_account
 #: model:ir.module.module,description:base.module_stock_account
@@ -47,6 +47,20 @@ msgid ""
 "------------------------------------------------------\n"
 "* Stock Inventory Value at given date (support dates in the past)\n"
 msgstr ""
+"\n"
+"Module de comptabilité WMS\n"
+"======================\n"
+"Ce module assure la liaison entre les modules 'stock' et 'account' et permet "
+"de créer des écritures comptables pour valoriser les mouvements de stock\n"
+"\n"
+"Fonctionnalités principales\n"
+"------------\n"
+"* Valorisation des stocks (périodique ou automatique)\n"
+"* Facturation à partir d’un transfert\n"
+"\n"
+"Les tableaux de bord / rapports de gestion des entrepôts comprennent :\n"
+"------------------------------------------------------\n"
+"* Valeur du stock à une date donnée (y compris dans le passé)\n"
 
 #. module: stock_account
 #. odoo-python
@@ -61,6 +75,8 @@ msgid ""
 "%(lot)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by %"
 "(user)s"
 msgstr ""
+"Mise à jour du coût de %(lot)s de %(old_value)s à %(new_value)s pour %"
+"(quantity)s par %(user)s"
 
 #. module: stock_account
 #. odoo-python
@@ -69,6 +85,8 @@ msgid ""
 "%(move)s cost update from %(old_value)s to %(new_value)s for %(quantity)s by "
 "%(user)s"
 msgstr ""
+"Mise à jour du coût de %(move)s de %(old_value)s à %(new_value)s pour %"
+"(quantity)s par %(user)s"
 
 #. module: stock_account
 #. odoo-python
@@ -79,7 +97,7 @@ msgstr "%(quantity)s %(uom)s au coût du produit"
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.view_move_form
 msgid "<span class=\"o_stat_text\">Product Value</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Valeur du produit</span>"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
@@ -114,17 +132,19 @@ msgstr "Valeur AVCO"
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Groupes d'accès"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__account_move_id
 msgid "Account Move"
-msgstr ""
+msgstr "Pièce comptable"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_move__cogs_aml_ids
 msgid "Account move lines using this move in order to compute their COGS"
 msgstr ""
+"Écritures comptables utilisant ce mouvement pour calculer leur coût des "
+"marchandises vendues"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_inventory_adjustment_name__accounting_date
@@ -177,12 +197,12 @@ msgstr "Ajusté le %(date)s par %(user)s"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__adjustment
 msgid "Adjustment"
-msgstr ""
+msgstr "Ajustement"
 
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_search_view
 msgid "Adjustments"
-msgstr ""
+msgstr "Ajustements"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_res_config_settings__module_stock_landed_costs
@@ -233,12 +253,12 @@ msgstr "Bacon"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__cogs_aml_ids
 msgid "COGS lines"
-msgstr ""
+msgstr "Lignes du coût des marchandises vendues"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_move_line__cogs_move_ids
 msgid "COGS stock moves"
-msgstr ""
+msgstr "Mouvements de stock liés au coût des marchandises vendues"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_account_bank_statement_line__closing_datetime
@@ -309,6 +329,8 @@ msgstr "Coût de production"
 msgid ""
 "Cost update from %(old_value)s to %(new_value)s for %(quantity)s by %(user)s"
 msgstr ""
+"Mise à jour du coût de %(old_value)s à %(new_value)s pour %(quantity)s par %"
+"(user)s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_category__property_cost_method
@@ -415,7 +437,7 @@ msgstr "Affichage du numéro de série et de lot sur les factures"
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
 msgid "Done By"
-msgstr ""
+msgstr "Effectué par"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_location__valuation_account_id
@@ -487,6 +509,8 @@ msgid ""
 "If the move originates from a document from another company, contains that "
 "company's partner, otherwise the move's partner."
 msgstr ""
+"Si le mouvement provient d’un document d’une autre société, contient le "
+"contact de cette société ; sinon, le contact du mouvement."
 
 #. module: stock_account
 #. odoo-python
@@ -516,11 +540,13 @@ msgstr "Perte d'inventaire"
 #: model:ir.model.fields,help:stock_account.field_account_move_line__cogs_move_ids
 msgid "Inventory moves used to compute COGS values."
 msgstr ""
+"Mouvements de stock utilisés pour calculer les valeurs du coût des "
+"marchandises vendues."
 
 #. module: stock_account
 #: model:ir.module.module,summary:base.module_stock_account
 msgid "Inventory, Logistic, Valuation, Accounting"
-msgstr ""
+msgstr "Inventaire, Logistique, Valorisation, Comptabilité"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__invoice_line_ids
@@ -617,7 +643,7 @@ msgstr "Mouvement"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__new_cost
 msgid "New Unit Cost"
-msgstr ""
+msgstr "Nouveau coût unitaire"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__new_value
@@ -628,12 +654,12 @@ msgstr "Nouvelle valeur"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__old_cost
 msgid "Old Unit Cost"
-msgstr ""
+msgstr "Ancien coût unitaire"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__old_value
 msgid "Old Value"
-msgstr ""
+msgstr "Ancienne valeur"
 
 #. module: stock_account
 #. odoo-python
@@ -649,22 +675,24 @@ msgid ""
 "Only set if the move is generated from a document belonging to another "
 "company"
 msgstr ""
+"Défini uniquement si le mouvement est généré à partir d’un document "
+"appartenant à une autre société"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__order_partner_id
 msgid "Order Partner"
-msgstr ""
+msgstr "Contact de la commande"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_move__origin_company_id
 msgid "Origin Company"
-msgstr ""
+msgstr "Société d'origine"
 
 #. module: stock_account
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Others"
-msgstr ""
+msgstr "Autres"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking_type
@@ -729,6 +757,8 @@ msgid ""
 "Product should be passed as an argument in order to get the unit price for "
 "moves in a kit."
 msgstr ""
+"Le produit doit être passé en argument pour obtenir le prix unitaire des "
+"mouvements dans un kit."
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_res_company__account_production_wip_account_id
@@ -748,7 +778,7 @@ msgstr "Qté"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__quantity
 msgid "Quantity"
-msgstr ""
+msgstr "Quantité"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_stock_avco_report__reference
@@ -795,6 +825,11 @@ msgid ""
 "cost.\n"
 "        "
 msgstr ""
+"Prix standard : les produits sont valorisés à leur coût standard défini sur "
+"le produit.\n"
+"        Coût moyen (AVCO) : les produits sont valorisés au coût moyen "
+"pondéré.\n"
+"        "
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_avco_report
@@ -831,6 +866,8 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"Champ technique contenant la méthode de suivi. La valeur False sur un "
+"produit stockable signifie qu’il est suivi uniquement par quantité."
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_product_product__company_currency_id
@@ -902,7 +939,7 @@ msgstr "Valeur totale"
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__product_tracking
 msgid "Tracking Method"
-msgstr ""
+msgstr "Méthode de suivi"
 
 #. module: stock_account
 #: model:ir.model,name:stock_account.model_stock_picking
@@ -956,7 +993,7 @@ msgstr "Valorisation"
 #: model:ir.actions.act_window,name:stock_account.product_value_list_action
 #: model:ir.ui.menu,name:stock_account.valuation_adjustments_menu
 msgid "Valuation Adjustments"
-msgstr ""
+msgstr "Ajustements de valorisation"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_product__company_currency_id
@@ -975,7 +1012,7 @@ msgstr "Valorisation par lot / numéro de série"
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Valuation correction following a cost change on: %s"
-msgstr ""
+msgstr "Correction de valorisation à la suite d’un changement de coût sur : %s"
 
 #. module: stock_account
 #: model:ir.model.fields,field_description:stock_account.field_product_value__value
@@ -1007,7 +1044,7 @@ msgstr "Valeur basée sur le mouvement d’origine %(reference)s"
 #. odoo-python
 #: code:addons/stock_account/models/stock_move.py:0
 msgid "Value from previous move %(references)s"
-msgstr ""
+msgstr "Valeur issue du mouvement précédent %(references)s"
 
 #. module: stock_account
 #: model:ir.model.fields,help:stock_account.field_stock_lot__standard_price
@@ -1025,12 +1062,12 @@ msgstr ""
 #. module: stock_account
 #: model_terms:ir.ui.view,arch_db:stock_account.product_value_list_view
 msgid "View Account Move"
-msgstr ""
+msgstr "Voir la pièce comptable"
 
 #. module: stock_account
 #: model:ir.module.module,shortdesc:base.module_stock_account
 msgid "WMS Accounting"
-msgstr ""
+msgstr "Comptabilité de la gestion des entrepôts"
 
 #. module: stock_account
 #. odoo-python

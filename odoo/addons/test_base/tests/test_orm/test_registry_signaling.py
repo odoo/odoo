@@ -7,7 +7,7 @@ from unittest.mock import patch
 import psycopg2
 from psycopg2.extensions import ISOLATION_LEVEL_REPEATABLE_READ
 
-from odoo import api
+from odoo import api, sql_db
 from odoo.modules.registry import Registry
 from odoo.sql_db import db_connect
 from odoo.tests import common, tagged
@@ -354,6 +354,17 @@ class TestRealCursor(BaseCase):
         with self.cursor() as cr:
             self.assertEqual(cr.connection.isolation_level, ISOLATION_LEVEL_REPEATABLE_READ)
 
+    def test_has_db_replica_is_bool(self):
+        with patch.dict(config.options, {'db_replica_host': '1.1.1.1'}):
+            self.assertIs(config.has_db_replica, True)
+
+    def test_failed_cursor_does_not_leak(self):
+        pool = sql_db._Pool
+        used_before = len(pool._used_connections)
+        with self.assertRaises(ValueError):
+            db_connect(common.get_db_name()).cursor(readonly='not a valid value')
+        self.assertEqual(len(pool._used_connections), used_before)
+
     def test_connection_readonly(self):
         # even without db_replica, we expect the connection to be readonly for consistency
         with self.registry.cursor(readonly=False) as cr:
@@ -380,23 +391,18 @@ class TestRealCursor(BaseCase):
 @tagged('at_install', '-post_install')  # LEGACY at_install
 class TestHTTPCursor(HttpCase):
     def test_cursor_keeps_readwriteness(self):
-        with self.env.registry.cursor(readonly=False) as cr:
-            self.assertFalse(cr.readonly)
-            cr.execute("SELECT 1")
-            cr.rollback()
-            self.assertFalse(cr.readonly)
-            cr.execute("SELECT 1")
-            cr.commit()
-            self.assertFalse(cr.readonly)
-
-        with self.env.registry.cursor(readonly=True) as cr:
-            self.assertTrue(cr.readonly)
-            cr.execute("SELECT 1")
-            cr.rollback()
-            self.assertTrue(cr.readonly)
-            cr.execute("SELECT 1")
-            cr.commit()
-            self.assertTrue(cr.readonly)
+        for has_db_replica in (True, False):
+            for readonly in (True, False):
+                with (self.subTest(has_db_replica=has_db_replica, readonly=readonly),
+                      patch('odoo.tools.config.configmanager.has_db_replica', has_db_replica)):
+                    with self.env.registry.cursor(readonly=readonly) as cr:
+                        self.assertEqual(cr.readonly, readonly)
+                        cr.execute("SELECT 1")
+                        cr.rollback()
+                        self.assertEqual(cr.readonly, readonly)
+                        cr.execute("SELECT 1")
+                        cr.commit()
+                        self.assertEqual(cr.readonly, readonly)
 
     def test_call_kw_readonly(self):
         self.authenticate('admin', 'admin')

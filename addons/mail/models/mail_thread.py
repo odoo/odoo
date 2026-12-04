@@ -30,6 +30,7 @@ from werkzeug import urls
 
 from odoo import _, api, Command, exceptions, fields, models, modules, tools
 from odoo.addons.mail.models.mail_message import SHARE_DOMAIN
+from odoo.addons.mail.models.mail_poll import PollValues
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.mail.tools.web_push import (
     push_to_end_point, DeviceUnreachableError,
@@ -1417,6 +1418,12 @@ class MailThread(models.AbstractModel):
                 ModelCtx = ModelCtx.sudo()
             if thread_id and hasattr(ModelCtx, 'message_update'):
                 thread = ModelCtx.browse(thread_id)
+                for domain, operation in thread._mail_get_operation_for_mail_message_operation('create'):
+                    if thread.sudo().filtered_domain(domain):
+                        thread.check_access(operation)
+                        break
+                else:
+                    raise AccessError(_("You cannot post on this record."))
                 thread.message_update(message_dict)
             else:
                 # if a new thread is created, parent is irrelevant
@@ -2467,7 +2474,7 @@ class MailThread(models.AbstractModel):
         """ Hook to add custom behavior after having posted the message. Both
         message and computed value are given, to try to lessen query count by
         using already-computed values instead of having to rebrowse things. """
-        if poll_values := self.env.context.get("mail_create_poll_values"):
+        if isinstance(poll_values := self.env.context.get("mail_create_poll_values"), PollValues):
             # sudo: mail.poll - can create a poll on an accessible thread.
             self.env["mail.poll"].sudo().create({**poll_values, "start_message_id": message.id})
         elif poll := self.env.context.get("mail_end_poll"):
@@ -3690,7 +3697,7 @@ class MailThread(models.AbstractModel):
             # If a chunk only contains canceled notifications, no MailMail is created
             # to avoid pointless work.
             email_to_deduplicated_recipient_id = {
-                email_address: recipient_id for recipient_id, email_address in reversed(recipients_to_emails.items())
+                email_address: recipient_id for recipient_id, email_address in sorted(recipients_to_emails.items(), reverse=True)
                 if recipient_id
             }
             deduplicated_recipient_ids = set(email_to_deduplicated_recipient_id.values())

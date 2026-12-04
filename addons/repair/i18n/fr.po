@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:38+0000\n"
-"PO-Revision-Date: 2026-09-24 12:17+0000\n"
+"PO-Revision-Date: 2026-11-24 12:56+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/repair/"
 "fr/>\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: repair
 #: model:ir.module.module,description:base.module_repair
@@ -41,6 +41,18 @@ msgid ""
 "    * Repair quotation report\n"
 "    * Notes for the technician and for the final customer\n"
 msgstr ""
+"\n"
+"L'objectif est de disposer d'un module complet pour gérer toutes les "
+"réparations de produits.\n"
+"====================================================================\n"
+"\n"
+"Ce module couvre les sujets suivants :\n"
+"------------------------------------------------------\n"
+"    * Ajouter/retirer des produits lors de la réparation\n"
+"    * Impact sur les stocks\n"
+"    * Notion de garantie\n"
+"    * Rapport de devis de réparation\n"
+"    * Notes pour le technicien et pour le client final\n"
 
 #. module: repair
 #. odoo-python
@@ -72,6 +84,13 @@ msgid ""
 "* The 'Done' status is set when repairing is completed.\n"
 "* The 'Cancelled' status is used when user cancel repair order."
 msgstr ""
+"* Le statut 'Nouveau' est utilisé lorsqu'un utilisateur saisit un nouvel "
+"ordre de réparation non confirmé.\n"
+"* Le statut 'Confirmé' est utilisé lorsqu'un utilisateur confirme l'ordre de "
+"réparation.\n"
+"* Le statut 'Terminé' est défini lorsque la réparation est terminée.\n"
+"* Le statut 'Annulé' est utilisé lorsque l'utilisateur annule l'ordre de "
+"réparation."
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.report_repairorder
@@ -499,7 +518,7 @@ msgstr "Nom d'affichage"
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__state__done
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form_filter
 msgid "Done"
-msgstr ""
+msgstr "Terminé"
 
 #. module: repair
 #: model_terms:ir.ui.view,arch_db:repair.view_repair_order_form
@@ -638,7 +657,7 @@ msgstr "Mouvements de stock"
 #. module: repair
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__invisible
 msgid "Invisible"
-msgstr ""
+msgstr "Invisible"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__invoice_ids
@@ -748,7 +767,7 @@ msgstr "Lot/série"
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Icône Material Symbols, par ex. checklist"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__message_has_error
@@ -941,7 +960,7 @@ msgstr "Veuillez définir le premier numéro de série ou une séquence par déf
 #. module: repair
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__primary
 msgid "Primary"
-msgstr ""
+msgstr "Principal"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__priority
@@ -1205,13 +1224,13 @@ msgstr "Étiquette de réparation"
 #. module: repair
 #: model:ir.module.module,summary:base.module_repair
 msgid "Repair damaged products"
-msgstr ""
+msgstr "Réparer les produits endommagés"
 
 #. module: repair
 #. odoo-python
 #: code:addons/repair/models/repair.py:0
 msgid "Repair must be confirmed in order to end reparation."
-msgstr ""
+msgstr "La réparation doit être confirmée pour pouvoir être terminée."
 
 #. module: repair
 #. odoo-python
@@ -1338,7 +1357,7 @@ msgstr "Rechercher un ordre de réparation"
 #. module: repair
 #: model:ir.model.fields.selection,name:repair.selection__repair_order__validate_button_style__secondary
 msgid "Secondary"
-msgstr ""
+msgstr "Secondaire"
 
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_service_line__sequence
@@ -1436,6 +1455,8 @@ msgid ""
 "Technical field holding the tracking method. False on a storable product "
 "means it's tracked by quantity only."
 msgstr ""
+"Champ technique contenant la méthode de suivi. La valeur False pour un "
+"produit stockable signifie qu'il est suivi uniquement par quantité."
 
 #. module: repair
 #: model:ir.model.fields,help:repair.field_repair_order__reserve_visible
@@ -1622,7 +1643,7 @@ msgstr "Urgent"
 #. module: repair
 #: model:ir.model.fields,field_description:repair.field_repair_order__validate_button_style
 msgid "Validate Button Style"
-msgstr ""
+msgstr "Style du bouton de validation"
 
 #. module: repair
 #: model:ir.model,name:repair.model_stock_warehouse

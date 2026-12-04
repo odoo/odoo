@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-13 10:36+0000\n"
+"PO-Revision-Date: 2026-11-25 15:33+0000\n"
 "Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "pos_discount/pt/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_discount
 #: model:ir.module.module,description:base.module_pos_discount
@@ -34,16 +34,20 @@ msgid ""
 "discount to a customer.\n"
 "\n"
 msgstr ""
+"\n"
+"\n"
+"Este módulo permite que o operador de caixa aplique rapidamente um desconto "
+"percentual a um cliente.\n"
 
 #. module: pos_discount
 #: model_terms:ir.ui.view,arch_db:pos_discount.pos_session_sales_details
 msgid "<strong>Amount of global discounts</strong>:"
-msgstr ""
+msgstr "<strong>Valor dos descontos globais</strong>:"
 
 #. module: pos_discount
 #: model_terms:ir.ui.view,arch_db:pos_discount.pos_session_sales_details
 msgid "<strong>Number of global discounts</strong>:"
-msgstr ""
+msgstr "<strong>Número de descontos globais</strong>:"
 
 #. module: pos_discount
 #. odoo-python
@@ -52,13 +56,14 @@ msgid ""
 "A discount product is needed to use the Global Discount feature. Go to Point "
 "of Sale > Configuration > Settings to set it."
 msgstr ""
-"É necessário um produto de desconto para utilizar o recurso de desconto "
-"global. Acesse Ponto de Venda > Configuração > Definições para configurá-lo."
+"É necessário um produto de desconto para utilizar a funcionalidade de "
+"desconto global. Para o configurar, aceda a Ponto de venda > Configuração > "
+"Definições."
 
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__iface_discount
 msgid "Allow the cashier to give discounts on the whole order."
-msgstr "Permitir que o caixa atribua descontos em toda a encomenda."
+msgstr "Permitir que o operador de caixa aplique descontos à encomenda inteira."
 
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_res_config_settings
@@ -77,14 +82,14 @@ msgstr "Desconto"
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_product_id
 #: model_terms:ir.ui.view,arch_db:pos_discount.res_config_settings_view_form
 msgid "Discount Product"
-msgstr "Desconto em Produto"
+msgstr "Produto de desconto"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__discount_pc
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_pc
 #: model_terms:ir.ui.view,arch_db:pos_discount.res_config_settings_view_form
 msgid "Discount Value"
-msgstr ""
+msgstr "Valor do desconto"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_account_move_line__display_name
@@ -107,44 +112,44 @@ msgstr "ID"
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "Registo contabilístico"
 
 #. module: pos_discount
 #. odoo-javascript
 #: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "No discount product found"
-msgstr "Nenhum produto de desconto encontrado"
+msgstr "Não foi encontrado nenhum produto de desconto"
 
 #. module: pos_discount
 #. odoo-javascript
 #: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "Oh snap !"
-msgstr ""
+msgstr "Ups!"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_pos_config__iface_discount
 msgid "Order Discounts"
-msgstr "Descontos da Encomenda"
+msgstr "Descontos da encomenda"
 
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_pos_config
 msgid "Point of Sale Configuration"
-msgstr "Configuração do Ponto de Venda"
+msgstr "Configuração do POS"
 
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_report_point_of_sale_report_saledetails
 msgid "Point of Sale Details"
-msgstr ""
+msgstr "Detalhes do POS"
 
 #. module: pos_discount
 #: model:ir.module.module,shortdesc:base.module_pos_discount
 msgid "Point of Sale Discounts"
-msgstr ""
+msgstr "Descontos do POS"
 
 #. module: pos_discount
 #: model:ir.model.fields,field_description:pos_discount.field_res_config_settings__pos_discount_product_id
 msgid "Pos Discount Product"
-msgstr "Produto de desconto do PDV"
+msgstr "Produto de desconto do POS"
 
 #. module: pos_discount
 #: model:ir.model,name:pos_discount.model_product_template
@@ -154,13 +159,13 @@ msgstr "Produto"
 #. module: pos_discount
 #: model:ir.module.module,summary:base.module_pos_discount
 msgid "Simple Discounts in the Point of Sale "
-msgstr ""
+msgstr "Descontos simples do POS"
 
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__discount_pc
 #: model:ir.model.fields,help:pos_discount.field_res_config_settings__pos_discount_pc
 msgid "The default discount value when clicking on the Discount button"
-msgstr ""
+msgstr "Valor de desconto predefinido ao clicar no botão \"Desconto\""
 
 #. module: pos_discount
 #. odoo-javascript
@@ -169,19 +174,20 @@ msgid ""
 "The discount product seems misconfigured. Make sure it is flagged as 'Can be "
 "Sold' and 'Available in Point of Sale'."
 msgstr ""
-"O produto de desconto parece mal configurado. Certifique-se de que está "
-"marcado como 'Pode ser vendido' e 'Disponível no ponto de venda'."
+"O produto de desconto parece estar mal configurado. Certifique-se de que as "
+"opções \"Pode ser vendido\" e \"Disponível no ponto de venda\" estão "
+"ativadas."
 
 #. module: pos_discount
 #: model:ir.model.fields,help:pos_discount.field_pos_config__discount_product_id
 msgid "The product used to apply the discount on the ticket."
-msgstr "O produto utilizado para aplicar o desconto no ticket."
+msgstr "Produto utilizado para aplicar o desconto à encomenda."
 
 #. module: pos_discount
 #. odoo-javascript
 #: code:addons/pos_discount/static/src/app/services/pos_store.js:0
 msgid "You cannot edit a discount line."
-msgstr ""
+msgstr "Não é possível editar uma linha de desconto."
 
 #~ msgid "Discount %"
 #~ msgstr "Desconto %"

@@ -13,51 +13,52 @@
 # aleksandar ivanov, 2023
 # Maria Boyadjieva <marabo2000@gmail.com>, 2023
 # "Tiffany Chang (tic)" <tic@odoo.com>, 2025.
+# Toma Tomov <toma.tomov@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-23 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 16:21+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-11-28 22:41+0000\n"
+"Last-Translator: Toma Tomov <toma.tomov@gmail.com>\n"
+"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-20/"
 "google_calendar/bg/>\n"
 "Language: bg\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/google_event_sync.py:0
 msgid "%(id)s and %(length)s following"
-msgstr ""
+msgstr "%(id)s и %(length)s следващи"
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/calendar_event.py:0
 msgid "%(reminder_type)s - %(duration)s Days"
-msgstr ""
+msgstr "%(reminder_type)s - %(duration)s дни"
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/calendar_event.py:0
 msgid "%(reminder_type)s - %(duration)s Hours"
-msgstr ""
+msgstr "%(reminder_type)s - %(duration)s часа"
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/calendar_event.py:0
 msgid "%(reminder_type)s - %(duration)s Minutes"
-msgstr ""
+msgstr "%(reminder_type)s - %(duration)s минути"
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/calendar_event.py:0
 msgid "(No title)"
-msgstr ""
+msgstr "(Без заглавие)"
 
 #. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
@@ -98,6 +99,10 @@ msgid ""
 "secret on the Google APIs plateform or try to stop and restart your calendar "
 "synchronization."
 msgstr ""
+"Възникна грешка при генериране на токена. Вашият код за оторизация може да е "
+"невалиден или вече е изтекъл [%s]. Проверете своя Client ID и secret в "
+"платформата Google APIs или опитайте да спрете и рестартирате "
+"синхронизацията на календара."
 
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_calendar_attendee
@@ -161,7 +166,7 @@ msgstr "Конфигурация"
 #. odoo-javascript
 #: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_controller.js:0
 msgid "Configure"
-msgstr ""
+msgstr "Конфигурирайте"
 
 #. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.google_calendar_reset_account_view_form
@@ -223,12 +228,12 @@ msgstr "Имейл"
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_calendar_alarm_manager
 msgid "Event Alarm Manager"
-msgstr ""
+msgstr "Управление на аларми за събития"
 
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_calendar_recurrence
 msgid "Event Recurrence Rule"
-msgstr ""
+msgstr "Правило за повторение на събитие"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_user__is_filter_checked
@@ -244,7 +249,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_controller.xml:0
 msgid "Google"
-msgstr ""
+msgstr "Google"
 
 #. module: google_calendar
 #: model:ir.module.module,shortdesc:base.module_google_calendar
@@ -255,7 +260,7 @@ msgstr "Календар на Google"
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_google_calendar_account_reset
 msgid "Google Calendar Account Reset"
-msgstr ""
+msgstr "Нулиране на акаунт в Google Календар"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_res_users__google_account_email
@@ -274,7 +279,7 @@ msgstr "ИН на събитие в Google календар"
 #: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__google_id
 #: model:ir.model.fields,field_description:google_calendar.field_google_sync__google_id
 msgid "Google Calendar Id"
-msgstr ""
+msgstr "ID в Google Календар"
 
 #. module: google_calendar
 #: model:ir.actions.server,name:google_calendar.ir_cron_sync_all_cals_ir_actions_server
@@ -289,7 +294,7 @@ msgstr ""
 #. module: google_calendar
 #: model:ir.model.fields.selection,name:google_calendar.selection__calendar_event__videocall_source__google_meet
 msgid "Google Meet"
-msgstr ""
+msgstr "Google Meet"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__google_sync_enabled
@@ -303,24 +308,24 @@ msgstr ""
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_res_config_settings__cal_sync_paused
 msgid "Google Synchronization Paused"
-msgstr ""
+msgstr "Синхронизацията с Google е на пауза"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_res_users__google_synchronization_stopped
 #: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__google_synchronization_stopped
 msgid "Google Synchronization stopped"
-msgstr ""
+msgstr "Синхронизацията с Google е спряна"
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/google_event_sync.py:0
 msgid "Google gave the following explanation: %s"
-msgstr ""
+msgstr "Google даде следното обяснение: %s"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_event__guests_readonly
 msgid "Guests Event Modification Permission"
-msgstr ""
+msgstr "Право на гостите да променят събитието"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_alarm_manager__id
@@ -350,7 +355,7 @@ msgstr ""
 #. module: google_calendar
 #: model:ir.model.fields,help:google_calendar.field_res_config_settings__cal_sync_paused
 msgid "Indicates if synchronization with Google Calendar is paused or not."
-msgstr ""
+msgstr "Указва дали синхронизацията с Google Календар е на пауза или не."
 
 #. module: google_calendar
 #. odoo-python
@@ -382,7 +387,7 @@ msgstr "Последно актуализирано на"
 #: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__need_sync
 #: model:ir.model.fields,field_description:google_calendar.field_google_sync__need_sync
 msgid "Need Sync"
-msgstr ""
+msgstr "Нужда от синхронизация"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__is_import_pending
@@ -416,7 +421,7 @@ msgstr ""
 #. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
 msgid "Pause Synchronization"
-msgstr ""
+msgstr "Пауза на синхронизацията"
 
 #. module: google_calendar
 #: model:ir.model.fields.selection,name:google_calendar.selection__calendar_user__access_role__reader
@@ -432,7 +437,7 @@ msgstr "Рестартиране на токена"
 #. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.view_users_form
 msgid "Reset Account"
-msgstr ""
+msgstr "Нулиране на акаунт"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_user__is_filter_active
@@ -448,7 +453,7 @@ msgstr ""
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_google_sync
 msgid "Synchronize a record with Google Calendar"
-msgstr ""
+msgstr "Синхронизиране на запис с Google Календар"
 
 #. module: google_calendar
 #. odoo-javascript
@@ -467,12 +472,14 @@ msgid ""
 "The following event can only be updated by the organizer according to the "
 "event permissions set on Google Calendar."
 msgstr ""
+"Следното събитие може да бъде обновявано само от организатора съгласно "
+"правата за събитието, зададени в Google Календар."
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/google_event_sync.py:0
 msgid "The following event could not be synced with Google Calendar."
-msgstr ""
+msgstr "Следното събитие не можа да бъде синхронизирано с Google Календар."
 
 #. module: google_calendar
 #. odoo-python
@@ -509,7 +516,7 @@ msgstr ""
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_res_users_settings
 msgid "User Settings"
-msgstr ""
+msgstr "Потребителски настройки"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_res_users__google_calendar_token
@@ -520,7 +527,7 @@ msgstr "Потребителски токен"
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_event__videocall_source
 msgid "Videocall Source"
-msgstr ""
+msgstr "Източник за видеоразговор"
 
 #. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.google_calendar_reset_account_view_form
@@ -541,14 +548,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/google_calendar/models/google_event_sync.py:0
 msgid "undefined time"
-msgstr ""
+msgstr "недефинирано време"
 
 #. module: google_calendar
 #. odoo-python
 #: code:addons/google_calendar/models/google_event_sync.py:0
 msgid ""
 "you don't seem to have permission to modify this event on Google Calendar"
-msgstr ""
+msgstr "изглежда нямате права да променяте това събитие в Google Календар"
 
 #~ msgid "Calendar ID"
 #~ msgstr "ИН на календар"

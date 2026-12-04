@@ -304,8 +304,11 @@ class BaseString(Field[str | typing.Literal[False]]):
             return super()._inverse_related(records)
         # store record values, otherwise they may be lost by cache invalidation!
         field_cache = records.env.transaction.field_data[self]
+        # Prefer the raw cache value, which may hold several languages. Only
+        # read the field on a cache miss: reading a protected field whose cache
+        # value lacks the current language would replace it with None.
         record_value = {
-            record: field_cache.get(record.id, record[self.name])
+            record: field_cache[record.id] if record.id in field_cache else record[self.name]
             for record in records
         }
         path = self.related.split('.')[:-1]

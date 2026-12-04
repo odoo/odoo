@@ -1,5 +1,7 @@
 // ! WARNING: this module cannot depend on modules not ending with ".hoot" (except libs) !
 
+import { after } from "@odoo/hoot";
+
 const { loader } = odoo;
 
 /**
@@ -31,6 +33,22 @@ function startWithMockModules(moduleName, mockModules) {
     return result;
 }
 
+/**
+ * @param {Promise<unknown>} promise
+ * @param {() => void} forget
+ */
+function forgetIfPendingAfterTest(promise, forget) {
+    let isPending = true;
+    const onSettled = () => (isPending = false);
+    promise.then(onSettled, onSettled);
+    // Forget a promise pending at the end of its test: Hoot never settles its fetch.
+    after(() => {
+        if (isPending) {
+            forget();
+        }
+    });
+}
+
 //-----------------------------------------------------------------------------
 // Exports
 //-----------------------------------------------------------------------------
@@ -46,6 +64,49 @@ export function mockAssetsFactory(name) {
         if (loader.modules.has(name)) {
             return loader.modules.get(name);
         }
-        return startWithMockModules(name, { "@web/session": { session: {} } });
+        const assetsModule = startWithMockModules(name, { "@web/session": { session: {} } });
+        const { assets } = assetsModule;
+        const { getBundle } = assets;
+        assets.getBundle = function mockGetBundle(bundleName) {
+            const { globalCache } = assets;
+            const isCached = globalCache.has(bundleName);
+            const promise = getBundle(bundleName);
+            if (!isCached) {
+                forgetIfPendingAfterTest(promise, () => {
+                    if (globalCache.get(bundleName) === promise) {
+                        globalCache.delete(bundleName);
+                    }
+                });
+            }
+            return promise;
+        };
+        return assetsModule;
+    };
+}
+
+/**
+ * @param {string} name
+ */
+export function mockEmojiLoaderFactory(name) {
+    return function mockEmojiLoader() {
+        if (loader.modules.has(name)) {
+            return loader.modules.get(name);
+        }
+        const emojiLoaderModule = loader.startModule(name);
+        const { emojiLoader } = emojiLoaderModule;
+        const { load } = emojiLoader;
+        emojiLoader.load = function mockLoad() {
+            const isLoading = Boolean(emojiLoader._loadingPromise);
+            const promise = load.call(emojiLoader, ...arguments);
+            if (!isLoading) {
+                forgetIfPendingAfterTest(promise, () => {
+                    if (emojiLoader._loadingPromise === promise) {
+                        emojiLoader._loadingPromise = null;
+                    }
+                });
+            }
+            return promise;
+        };
+        return emojiLoaderModule;
     };
 }

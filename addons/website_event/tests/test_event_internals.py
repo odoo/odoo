@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from odoo.exceptions import UserError
 from odoo.fields import Command, Datetime as FieldsDatetime
 from odoo.tests.common import tagged, users
+from odoo.addons.website.tests.common import set_url_code
 from odoo.addons.website.tests.test_website_visitor import MockVisitor
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website_event.controllers.main import WebsiteEventController
@@ -28,6 +29,7 @@ class TestEventData(EventCase, MockVisitor):
     @classmethod
     def setUpClass(cls):
         super(TestEventData, cls).setUpClass()
+        set_url_code(cls.env.ref('base.lang_fr'))
         cls.event_public, cls.event_link_only, cls.event_logged_users = cls.env['event.event'].sudo().create([{
             'name': 'event',
             'website_visibility': website_visibility,

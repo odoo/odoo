@@ -281,7 +281,7 @@ class ResCompanyLdap(models.Model):
         try:
             conn = self._connect(conf)
             conn.simple_bind_s(ldap_binddn, ldap_password)
-            conn.modify_s(dn, [(ldap.MOD_REPLACE, "userPassword", new_passwd.encode())])
+            conn.passwd_s(dn, None, new_passwd)
             changed = True
             conn.unbind()
         except ldap.INVALID_CREDENTIALS:

@@ -26,6 +26,9 @@ registry.category("web_tour.tours").add("ProductScreenTour", {
             Dialog.confirm("Open Register"),
             OfflineUtil.setOfflineMode(),
             Dialog.cancel(), // Offline mode after opening register will trigger the offline popup since the device try to sync
+            // ensure that even after refreshing the page while being offline all data is correctly reloaded
+            refresh(),
+            Dialog.confirm("Continue with limited functionality"),
             inLeftSide([
                 ...ProductScreen.clickControlButtonMore(),
                 // check that cancel order button is disabled if there is no orderline in the order
@@ -526,10 +529,25 @@ registry.category("web_tour.tours").add("test_fiscal_position_tax_group_labels",
             PaymentScreen.clickValidate(),
             FeedbackScreen.isShown(),
             FeedbackScreen.checkTicketData({
+                orderlines: [
+                    {
+                        name: "Test Product",
+                        cssRules: [
+                            {
+                                css: ".tax-group",
+                                text: "Tax Group 1",
+                            },
+                        ],
+                    },
+                ],
                 cssRules: [
                     {
                         css: "tr[name='taxes_line']",
                         text: "Tax Group 15%",
+                    },
+                    {
+                        css: "tr[name='taxes_line'] .tax-group-label",
+                        text: "(Tax Group 1)",
                     },
                 ],
             }),
@@ -543,10 +561,25 @@ registry.category("web_tour.tours").add("test_fiscal_position_tax_group_labels",
             PaymentScreen.clickValidate(),
             FeedbackScreen.isShown(),
             FeedbackScreen.checkTicketData({
+                orderlines: [
+                    {
+                        name: "Test Product",
+                        cssRules: [
+                            {
+                                css: ".tax-group",
+                                text: "Tax Group 2",
+                            },
+                        ],
+                    },
+                ],
                 cssRules: [
                     {
                         css: "tr[name='taxes_line']",
                         text: "Tax Group 5%",
+                    },
+                    {
+                        css: "tr[name='taxes_line'] .tax-group-label",
+                        text: "(Tax Group 2)",
                     },
                 ],
             }),
@@ -755,7 +788,8 @@ registry
                 FeedbackScreen.isShown(),
                 FeedbackScreen.clickScreen(),
                 Dialog.confirm(),
-                FeedbackScreen.clickNextOrder(),
+                FeedbackScreen.isContinueEnabled(),
+                FeedbackScreen.clickScreen(),
                 ProductScreen.isShown(),
                 ProductScreen.clickDisplayedProduct("Desk Organizer"),
                 ProductScreen.clickPayButton(),

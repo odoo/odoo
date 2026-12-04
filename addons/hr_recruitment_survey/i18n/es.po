@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-10 12:13+0000\n"
+"PO-Revision-Date: 2026-11-24 18:40+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "hr_recruitment_survey/es/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_recruitment_survey
 #: model:ir.module.module,description:base.module_hr_recruitment_survey
@@ -34,9 +34,9 @@ msgid ""
 "to allow you to define interviews for different jobs.\n"
 msgstr ""
 "\n"
-"Use formularios de entrevista durante el proceso de reclutamiento.\n"
-"Este módulo está integrado con el módulo de encuestas para permitir definir "
-"entrevistas personalizadas para distintos puestos de trabajo.\n"
+"Utiliza formularios de entrevista durante el proceso de selección.\n"
+"Este módulo está integrado con el módulo de encuestas para que puedas "
+"definir entrevistas personalizadas para distintos puestos de trabajo.\n"
 
 #. module: hr_recruitment_survey
 #: model:mail.template,body_html:hr_recruitment_survey.mail_template_applicant_interview_invite
@@ -72,11 +72,41 @@ msgid ""
 "</div>\n"
 "            "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
+"        Estimado/a <t t-out=\"object.partner_id.name or 'candidato/a'\">"
+"[nombre del candidato]</t><br><br>\n"
+"        <t>\n"
+"            Has avanzado en el proceso de reclutamiento y nos gustaría que "
+"respondieras a algunas preguntas.\n"
+"        </t>\n"
+"        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
+"            <a t-att-href=\"(object.get_start_url())\" t-attf-"
+"style=\"background-color: {{user.company_id.email_secondary_color or "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
+"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"font-size:13px;\">\n"
+"                <t>\n"
+"                    Iniciar la entrevista escrita\n"
+"                </t>\n"
+"            </a>\n"
+"        </div>\n"
+"        <t t-if=\"object.deadline\">\n"
+"            Por favor, responde a la entrevista para el <t t-"
+"out=\"format_date(object.deadline)\">[fecha límite]</t>.<br><br>\n"
+"        </t>\n"
+"        <t>\n"
+"            ¡Te deseamos mucha suerte! Gracias de antemano por tu "
+"participación.\n"
+"        </t>\n"
+"    \n"
+"</div>\n"
+"            "
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_recruitment_survey_button_form_view
 msgid "<i class=\"oi me-2\" data-icon=\"east\"/>Go to Recruitment"
-msgstr ""
+msgstr "<i class=\"oi me-2\" data-icon=\"east\"/> Ir a Reclutamiento"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.hr_applicant_view_form_inherit
@@ -90,22 +120,22 @@ msgstr ""
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.survey_survey_view_form
 msgid "<span class=\"o_stat_text\">Jobs</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Puestos de trabajo</span>"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1
 msgid "About you"
-msgstr "Sobre usted"
+msgstr "Sobre ti"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__accessible_by_current_user
 msgid "Accessible By Current User"
-msgstr ""
+msgstr "Accesible para el usuario actual"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__accessible_by_interviewer_user
 msgid "Accessible By Interviewer User"
-msgstr ""
+msgstr "Accesible para el usuario entrevistador"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q7
@@ -119,18 +149,16 @@ msgstr "Añadir una nueva encuesta"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__emails
-#, fuzzy
 msgid "Additional emails"
 msgstr "Correos electrónicos adicionales"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__all_surveys_are_recruitment
 msgid "All Surveys Are Recruitment"
-msgstr ""
+msgstr "Todas las encuestas son de reclutamiento"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__deadline
-#, fuzzy
 msgid "Answer deadline"
 msgstr "Fecha límite de respuesta"
 
@@ -149,29 +177,25 @@ msgstr "Candidato: entrevista"
 #. module: hr_recruitment_survey
 #: model:ir.model,website_form_label:hr_recruitment_survey.model_hr_applicant
 msgid "Apply for a Job"
-msgstr "Solicite un puesto de trabajo"
+msgstr "Solicitar un puesto de trabajo"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__attachment_ids
-#, fuzzy
 msgid "Attachments"
 msgstr "Archivos adjuntos"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__author_id
-#, fuzzy
 msgid "Author"
 msgstr "Autor"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__body_has_template_value
-#, fuzzy
 msgid "Body content is the same as the template"
 msgstr "El contenido del cuerpo es el mismo que el de la plantilla"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__can_edit_body
-#, fuzzy
 msgid "Can Edit Body"
 msgstr "Puede editar el cuerpo"
 
@@ -182,24 +206,22 @@ msgid ""
 "Choose an interview form for this job position and you will be able to print/"
 "answer this interview from all applicants who apply for this job"
 msgstr ""
-"Elige un formulario de entrevista para usarlo con todos los candidatos que "
-"soliciten este puesto de trabajo"
+"Elige un formulario de entrevista para este puesto de trabajo y podrás "
+"imprimir o responder esta entrevista para todos los candidatos que lo "
+"soliciten"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__body
-#, fuzzy
 msgid "Contents"
 msgstr "Contenidos"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__create_uid
-#, fuzzy
 msgid "Created by"
 msgstr "Creado por"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__create_date
-#, fuzzy
 msgid "Created on"
 msgstr "Creado el"
 
@@ -224,20 +246,18 @@ msgstr "Educación"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_partner_ids
-#, fuzzy
 msgid "Existing Partner"
 msgstr "Contacto existente"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_emails
-#, fuzzy
 msgid "Existing emails"
 msgstr "Correos electrónicos existentes"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q2
 msgid "From which university did or will you graduate?"
-msgstr "¿De qué universidad se graduó o se graduará?"
+msgstr "¿En qué universidad te has graduado o te graduarás?"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row2
@@ -247,18 +267,17 @@ msgstr "Tener buena relación con los compañeros de trabajo"
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row8
 msgid "Getting perks such as free parking, gym passes"
-msgstr "Tener beneficios como estacionamiento gratuito, pases de gimnasio"
+msgstr "Disfrutar de ventajas como aparcamiento gratuito o abonos de gimnasio"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_mode
-#, fuzzy
 msgid "Handle existing"
 msgstr "Gestionar existente"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__has_many_applicants
 msgid "Has Many Applicants"
-msgstr ""
+msgstr "Tiene muchos candidatos"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row1
@@ -273,12 +292,12 @@ msgstr "Un ambiente agradable en la oficina"
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row7
 msgid "Having freebies such as tea, coffee and stationery"
-msgstr "Regalos gratís como té, café y artículos de papelería"
+msgstr "Obsequios gratuitos como té, café y material de oficina"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__hide_url
 msgid "Hide Url"
-msgstr ""
+msgstr "Ocultar URL"
 
 #. module: hr_recruitment_survey
 #: model:ir.module.module,shortdesc:base.module_hr_recruitment_survey
@@ -296,7 +315,6 @@ msgstr "ID"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_login_required
-#, fuzzy
 msgid ""
 "If checked, users have to login before answering even with a valid token."
 msgstr ""
@@ -324,13 +342,13 @@ msgstr "Formulario de entrevista: %s"
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
 msgid "Interview Invitation"
-msgstr ""
+msgstr "Invitación a la entrevista"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
 msgid "Interview Invitation: %(survey_name)s"
-msgstr ""
+msgstr "Invitación a la entrevista: %(survey_name)s"
 
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.res_config_settings_view_form
@@ -346,21 +364,19 @@ msgstr "Entrevistas"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__is_mail_template_editor
-#, fuzzy
 msgid "Is Editor"
-msgstr "Es un editor"
+msgstr "Es editor"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
-#, fuzzy
 msgid "Job"
-msgstr "Empleo"
+msgstr "Puesto de trabajo"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_survey_survey__job_count
 msgid "Job Count"
-msgstr ""
+msgstr "Número de puestos de trabajo"
 
 #. module: hr_recruitment_survey
 #: model:ir.model,name:hr_recruitment_survey.model_hr_job
@@ -375,25 +391,21 @@ msgstr "Información"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__lang
-#, fuzzy
 msgid "Language"
 msgstr "Idioma"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__write_uid
-#, fuzzy
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__write_date
-#, fuzzy
 msgid "Last Updated on"
 msgstr "Última actualización el"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__template_id
-#, fuzzy
 msgid "Mail Template"
 msgstr "Plantilla de correo electrónico"
 
@@ -414,7 +426,6 @@ msgstr "Ubicación de la oficina"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__lang
-#, fuzzy
 msgid ""
 "Optional translation language (ISO code) to select when sending out an "
 "email. If not set, the main partner's language will be used. This should "
@@ -428,14 +439,13 @@ msgstr ""
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__mail_server_id
-#, fuzzy
 msgid "Outgoing mail server"
-msgstr "Servidor de correo de salida"
+msgstr "Servidor de correos salientes"
 
 #. module: hr_recruitment_survey
 #: model:mail.template,subject:hr_recruitment_survey.mail_template_applicant_interview_invite
 msgid "Participate to {{ object.survey_id.display_name }} interview"
-msgstr "Participar en la encuesta {{ object.survey_id.display_name }}"
+msgstr "Participa en la encuesta {{ object.survey_id.display_name }}"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q5
@@ -448,8 +458,8 @@ msgid ""
 "Please answer those questions to help recruitment officers to preprocess "
 "your application."
 msgstr ""
-"Responda estas preguntas para ayudar a los reclutadores a procesar su "
-"solicitud."
+"Responde a estas preguntas para ayudar al equipo de selección a tramitar tu "
+"candidatura."
 
 #. module: hr_recruitment_survey
 #: model_terms:survey.question,description:hr_recruitment_survey.survey_recruitment_form_p1
@@ -458,15 +468,15 @@ msgid ""
 "experience, and activities.\n"
 "    It will help us managing your application."
 msgstr ""
-"Proporcione la siguiente información: quién es, qué estudió, cuál es su "
+"Rellena tus datos personales: quién eres y cuáles son tu formación, "
 "experiencia y actividades.\n"
-"    Esto nos ayudará a gestionar su solicitud."
+"    Nos ayudará a gestionar tu candidatura."
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/hr_applicant.py:0
 msgid "Please provide an applicant name."
-msgstr "Indique el nombre del candidato."
+msgstr "Indica el nombre del candidato."
 
 #. module: hr_recruitment_survey
 #: model_terms:survey.question,description:hr_recruitment_survey.survey_recruitment_form_p1_q4
@@ -474,7 +484,7 @@ msgstr "Indique el nombre del candidato."
 msgid ""
 "Please summarize your education history: schools, location, diplomas, ..."
 msgstr ""
-"Haga un resumen sobre su historial académico: escuelas, ubicación, diplomas, "
+"Resume tu historial académico: centros educativos, ubicación, titulaciones, "
 "etc."
 
 #. module: hr_recruitment_survey
@@ -482,11 +492,10 @@ msgstr ""
 msgid ""
 "Please tell us a bit more about yourself: what are your main activities, ..."
 msgstr ""
-"Cuéntenos más sobre usted: cuáles son sus actividades principales, etc."
+"Cuéntanos un poco más sobre ti: cuáles son tus actividades principales, etc."
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__partner_ids
-#, fuzzy
 msgid "Recipients"
 msgstr "Destinatarios"
 
@@ -498,29 +507,26 @@ msgstr "Reclutamiento"
 #. module: hr_recruitment_survey
 #: model:survey.survey,title:hr_recruitment_survey.survey_recruitment_form
 msgid "Recruitment Form"
-msgstr "Formulario de reclutamiento"
+msgstr "Formulario de selección"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
 msgid "Related Jobs"
-msgstr ""
+msgstr "Puestos de trabajo relacionados"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__render_model
-#, fuzzy
 msgid "Rendering Model"
 msgstr "Modelo de visualización"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_login_required
-#, fuzzy
 msgid "Require Login"
 msgstr "Es necesario iniciar sesión"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__existing_text
-#, fuzzy
 msgid "Resend Comment"
 msgstr "Reenviar comentario"
 
@@ -531,7 +537,6 @@ msgstr "Respuestas"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__scheduled_date
-#, fuzzy
 msgid "Scheduled Date"
 msgstr "Fecha programada"
 
@@ -542,7 +547,6 @@ msgstr "Ver el informe de la entrevista"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__send_email
-#, fuzzy
 msgid "Send Email"
 msgstr "Enviar correo electrónico"
 
@@ -555,22 +559,21 @@ msgstr "Enviar entrevista"
 #. module: hr_recruitment_survey
 #: model_terms:ir.ui.view,arch_db:hr_recruitment_survey.crm_case_tree_view_job_inherit
 msgid "Send Interviews"
-msgstr ""
+msgstr "Enviar entrevistas"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/hr_applicant.py:0
 msgid "Send interviews"
-msgstr ""
+msgstr "Enviar entrevistas"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__single_survey_id
 msgid "Single Survey"
-msgstr ""
+msgstr "Encuesta única"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__subject
-#, fuzzy
 msgid "Subject"
 msgstr "Asunto"
 
@@ -586,7 +589,7 @@ msgstr "Encuesta"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_access_mode
 msgid "Survey Access Mode"
-msgstr ""
+msgstr "Modo de acceso a la encuesta"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_survey_survey__survey_type
@@ -595,9 +598,8 @@ msgstr "Tipo de encuesta"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_start_url
-#, fuzzy
 msgid "Survey URL"
-msgstr "URL de encuesta"
+msgstr "URL de la encuesta"
 
 #. module: hr_recruitment_survey
 #: model:ir.model,name:hr_recruitment_survey.model_survey_user_input
@@ -607,20 +609,21 @@ msgstr "Entrada de usuario en la encuesta"
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_ids
 #: model:ir.module.module,summary:base.module_hr_recruitment_survey
-#, fuzzy
 msgid "Surveys"
 msgstr "Encuestas"
 
 #. module: hr_recruitment_survey
 #: model_terms:survey.survey,description_done:hr_recruitment_survey.survey_recruitment_form
 msgid "Thank you for answering this survey. We will come back to you soon."
-msgstr "Gracias por responder esta encuesta. Nos pondremos en contacto pronto."
+msgstr ""
+"Gracias por responder a esta encuesta. Nos pondremos en contacto contigo "
+"pronto."
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_user_input.py:0
 msgid "The applicant \"%s\" has finished the survey."
-msgstr "El solicitante \"%s\" ha terminado la encuesta."
+msgstr "El candidato «%s» ha finalizado la encuesta."
 
 #. module: hr_recruitment_survey
 #. odoo-python
@@ -629,16 +632,18 @@ msgid ""
 "The following emails you just entered are invalid:\n"
 "%s"
 msgstr ""
+"Los siguientes correos electrónicos que acabas de introducir no son "
+"válidos:\n"
+"%s"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
-#, fuzzy
 msgid ""
 "The following recipients have no user account: %s. You should create user "
 "accounts for them or allow external signup in configuration."
 msgstr ""
-"Los siguientes destinatarios no tienen cuenta de usuario: %s. Debe crear "
+"Los siguientes destinatarios no tienen cuenta de usuario: %s. Debes crear "
 "cuentas de usuario para ellos o permitir el registro externo en la "
 "configuración."
 
@@ -646,22 +651,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
 msgid "The survey %(survey_link)s has been sent to %(partner_link)s"
-msgstr "Se envió la encuesta %(survey_link)s a %(partner_link)s"
+msgstr "Se ha enviado la encuesta %(survey_link)s a %(partner_link)s"
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/wizard/hr_recruitment_survey_invite.py:0
-#, fuzzy
 msgid ""
 "This survey does not allow external people to participate. You should create "
 "user accounts or update survey access mode accordingly."
 msgstr ""
-"Esta encuesta no permite la participación de personas externas. Debe crear "
+"Esta encuesta no permite la participación de personas externas. Debes crear "
 "cuentas de usuario o actualizar el modo de acceso a la encuesta."
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_can_signup
-#, fuzzy
 msgid "Users can signup"
 msgstr "Los usuarios pueden registrarse"
 
@@ -673,24 +676,24 @@ msgstr "Muy importante"
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q3
 msgid "Were you referred by an employee?"
-msgstr "¿Un empleado lo recomendó?"
+msgstr "¿Te ha recomendado algún empleado?"
 
 #. module: hr_recruitment_survey
 #: model_terms:survey.question,description:hr_recruitment_survey.survey_recruitment_form_p1_q6
 msgid "What are your main knowledge regarding the job you are applying to?"
 msgstr ""
-"¿Cuáles son sus aptitudes más importantes en relación con el puesto que "
-"solicita?"
+"¿Cuáles son tus principales conocimientos respecto al puesto de trabajo que "
+"solicitas?"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q8
 msgid "What is important for you?"
-msgstr "¿Qué es importante para usted?"
+msgstr "¿Qué es importante para ti?"
 
 #. module: hr_recruitment_survey
 #: model:survey.question,title:hr_recruitment_survey.survey_recruitment_form_p1_q1
 msgid "Which country are you from?"
-msgstr "¿Cuál es su país de origen?"
+msgstr "¿Cuál es tu país de origen?"
 
 #. module: hr_recruitment_survey
 #: model:ir.model,name:hr_recruitment_survey.model_hr_recruitment_survey_invite
@@ -698,6 +701,8 @@ msgid ""
 "Wizard for sending interview invitations to job applicants during "
 "recruitment process"
 msgstr ""
+"Asistente para enviar invitaciones a entrevistas a los candidatos durante el "
+"proceso de selección"
 
 #. module: hr_recruitment_survey
 #: model:survey.question.answer,value:hr_recruitment_survey.survey_recruitment_form_p1_q8_row4
@@ -710,25 +715,24 @@ msgid ""
 "You can create surveys used for recruitments. Design easily your interview,\n"
 "                send invitations and analyze answers."
 msgstr ""
-"Puede crear encuestas para reclutar. Elabore sus entrevistas con facilidad,\n"
-"                envíe las invitaciones y analice las respuestas."
+"Puedes crear encuestas para procesos de selección. Diseña fácilmente tu "
+"entrevista,\n"
+"                envía las invitaciones y analiza las respuestas."
 
 #. module: hr_recruitment_survey
 #. odoo-python
 #: code:addons/hr_recruitment_survey/models/survey_survey.py:0
-#, fuzzy
 msgid "id"
-msgstr "ID"
+msgstr "id"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__scheduled_date
-#, fuzzy
 msgid ""
 "send emails after that date. This date is considered as being in UTC "
 "timezone."
 msgstr ""
-"Envíe correos después de esa fecha. Esta fecha se considera en la zona "
-"horaria UTC."
+"Envía correos electrónicos después de esa fecha. Esta fecha se considera en "
+"la zona horaria UTC."
 
 #~ msgid ""
 #~ "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"

@@ -507,6 +507,22 @@ class TestSaleOrder(SaleCommon):
             msg="The email should be sent synchronously when requested by the cron.",
         )
 
+    def test_async_emails_payment_email_keeps_the_pending_email(self):
+        """ Test that a payment email does not replace the email that still waits. """
+        self.env['ir.config_parameter'].sudo().set_bool('sale.async_emails', True)
+        payment_email_template = self.env.ref('sale.mail_template_sale_payment_executed')
+        self.sale_order._send_order_notification_mail(self.confirmation_email_template)
+
+        with patch.object(
+            self.registry['sale.order'], 'message_post_with_source', autospec=True,
+        ) as message_post_mock:
+            self.sale_order._send_order_notification_mail(payment_email_template)
+        message_post_mock.assert_not_called()
+        self.assertEqual(
+            self.sale_order.pending_email_template_id, self.confirmation_email_template,
+            msg="The confirmation email should keep waiting for the cron.",
+        )
+
     def test_scheduled_mark_so_as_sent(self):
         """Check that a order gets marked as sent after a scheduled message was sent."""
         order = self.sale_order
@@ -1172,6 +1188,49 @@ class TestSalesTeam(SaleCommon):
 
         self.assertEqual(get_distribution.call_count, 1, "The analytic distribution should be computed once")
         self.assertEqual(sale_order.order_line.analytic_distribution, {str(analytic_account.id): 100})
+
+    def test_sale_order_analytic_distribution_computed_once_per_criteria(self):
+        """Lines sharing the same criteria should look up the analytic distribution models only once."""
+        self.env.user.group_ids += self.env.ref("analytic.group_analytic_accounting")
+
+        analytic_plan = self.env["account.analytic.plan"].create({"name": "Plan Test"})
+        analytic_account_super, analytic_account_great = self.env["account.analytic.account"].create([
+            {"name": "Super Account", "plan_id": analytic_plan.id},
+            {"name": "Great Account", "plan_id": analytic_plan.id},
+        ])
+        super_product, great_product = self.env["product.product"].create([
+            {"name": "Super Product"},
+            {"name": "Great Product"},
+        ])
+        self.env["account.analytic.distribution.model"].create([
+            {"analytic_distribution": {analytic_account_super.id: 100}, "product_id": super_product.id},
+            {"analytic_distribution": {analytic_account_great.id: 100}, "product_id": great_product.id},
+        ])
+
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [
+                Command.create({"product_id": super_product.id}),
+                Command.create({"product_id": super_product.id}),
+                Command.create({"product_id": super_product.id}),
+                Command.create({"product_id": great_product.id}),
+            ],
+        })
+
+        other_partner = self.env["res.partner"].create({"name": "Other Partner"})
+
+        DistributionModel = self.registry["account.analytic.distribution.model"]
+        with patch.object(DistributionModel, "_get_distribution", autospec=True, side_effect=DistributionModel._get_distribution) as get_distribution:
+            sale_order.partner_id = other_partner
+            sale_order.flush_recordset()
+
+        self.assertEqual(get_distribution.call_count, 2, "The distribution should be looked up once per distinct criteria")
+        self.assertEqual(sale_order.order_line.mapped("analytic_distribution"), [
+            {str(analytic_account_super.id): 100},
+            {str(analytic_account_super.id): 100},
+            {str(analytic_account_super.id): 100},
+            {str(analytic_account_great.id): 100},
+        ])
 
     def test_cannot_assign_tax_of_mismatch_company(self):
         """Test that sol cannot have assigned tax belonging to a different company."""

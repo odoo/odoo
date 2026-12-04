@@ -25,7 +25,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:38+0000\n"
-"PO-Revision-Date: 2026-10-15 10:33+0000\n"
+"PO-Revision-Date: 2026-11-24 10:35+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-20/"
 "purchase_stock/fi/>\n"
@@ -34,12 +34,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_order_view_form_inherit
 msgid "% On Time"
-msgstr ""
+msgstr "% ajallaan"
 
 #. module: purchase_stock
 #. odoo-python
@@ -65,23 +65,23 @@ msgstr ""
 #. odoo-python
 #: code:addons/purchase_stock/models/stock_rule.py:0
 msgid "+ %d days"
-msgstr ""
+msgstr "+ %d päivää"
 
 #. module: purchase_stock
 #. odoo-python
 #: code:addons/purchase_stock/models/stock_rule.py:0
 msgid "+ %s days"
-msgstr ""
+msgstr "+ %s päivää"
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.product_view_kanban_catalog_purchase_only
 msgid "<small class=\"text-muted ms-1\"> / month</small>"
-msgstr ""
+msgstr "<small class=\"text-muted ms-1\"> / kuukausi</small>"
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.product_view_kanban_catalog_purchase_only
 msgid "<small class=\"text-muted\">Demand: </small>"
-msgstr ""
+msgstr "<small class=\"text-muted\">Kysyntä: </small>"
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_partner_view_purchase_buttons_inherit
@@ -221,12 +221,12 @@ msgstr "Täydennä ostaen"
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_res_company
 msgid "Company"
-msgstr ""
+msgstr "Yritys"
 
 #. module: purchase_stock
 #: model:ir.model.fields,help:purchase_stock.field_purchase_order__effective_date
 msgid "Completion date of the last receipt order."
-msgstr ""
+msgstr "Viimeisimmän tilauksen valmistumispäivä."
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_res_config_settings
@@ -270,6 +270,8 @@ msgid ""
 "Date promised by the vendor for at least 1 or more products to be delivered "
 "by."
 msgstr ""
+"Päivämäärä, johon mennessä tavarantoimittaja on luvannut toimittaa vähintään "
+"yhden tai useamman tuotteen."
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_picking__days_to_arrive
@@ -459,7 +461,7 @@ msgstr "Ennustettu liikkeeseenlasku"
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_purchase_order_line__forecasted_location_id
 msgid "Forecasted Location"
-msgstr ""
+msgstr "Ennustettu sijainti"
 
 #. module: purchase_stock
 #: model:ir.model.fields.selection,name:purchase_stock.selection__res_partner__group_on__5
@@ -544,7 +546,7 @@ msgstr "Vastaanotot"
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_stock_route
 msgid "Inventory Route"
-msgstr ""
+msgstr "Varastoinnin reitti"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_purchase_order__is_shipped
@@ -599,7 +601,7 @@ msgstr "Viime vuoden kvartaali"
 #. module: purchase_stock
 #: model:ir.model.fields,help:purchase_stock.field_purchase_order_line__forecasted_location_id
 msgid "Location used in the computation of the forecast."
-msgstr ""
+msgstr "Ennusteen laskennassa käytetty sijainti."
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_config_settings_view_form_purchase
@@ -625,7 +627,7 @@ msgstr "Minimivarastosääntö"
 #. odoo-python
 #: code:addons/purchase_stock/models/stock.py:0
 msgid "Missing products in receipt"
-msgstr ""
+msgstr "Vastaanotosta puuttuvat tuotteet"
 
 #. module: purchase_stock
 #: model:ir.model.fields.selection,name:purchase_stock.selection__res_partner__group_on__1
@@ -713,7 +715,7 @@ msgstr "Ajanmukaisuusaste"
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.exception_on_picking
 msgid "Only"
-msgstr ""
+msgstr "Vain"
 
 #. module: purchase_stock
 #. odoo-python
@@ -780,7 +782,7 @@ msgstr "Tuotevariantti"
 #: model:ir.model.fields,field_description:purchase_stock.field_purchase_order__date_promised
 #: model:ir.model.fields,field_description:purchase_stock.field_purchase_order_line__date_promised
 msgid "Promised Date"
-msgstr ""
+msgstr "Luvattu päivämäärä"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_purchase_order_line__propagate_cancel
@@ -815,7 +817,7 @@ msgstr "Ostotilaukset"
 #. module: purchase_stock
 #: model:ir.module.module,summary:base.module_purchase_stock
 msgid "Purchase Orders, Receipts, Vendor Bills for Stock"
-msgstr ""
+msgstr "Varaston ostotilaukset, vastaanotot ja tavarantoimittajien laskut"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_purchase_report
@@ -825,7 +827,7 @@ msgstr "Ostoraportti"
 #. module: purchase_stock
 #: model:ir.module.module,shortdesc:base.module_purchase_stock
 msgid "Purchase Stock"
-msgstr ""
+msgstr "Ostot, varasto"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_lot__purchase_order_count
@@ -876,7 +878,7 @@ msgstr "Vastaanotettu määrä Menetelmä"
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.exception_on_picking
 msgid "Received quantity is less than the expected quantity for transfer"
-msgstr ""
+msgstr "Vastaanotettu määrä on pienempi kuin siirron odotettu määrä"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_purchase_order__picking_ids
@@ -955,7 +957,7 @@ msgstr "Näytä toimittaja-sarake"
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_stock_allocation_report
 msgid "Stock Allocation Report"
-msgstr ""
+msgstr "Varaston kohdennusraportti"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_stock_move
@@ -981,7 +983,7 @@ msgstr "Varastosääntö"
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_stock_replenishment_info
 msgid "Stock delivery time information"
-msgstr ""
+msgstr "Varaston toimitusajan tiedot"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_report_stock_report_stock_rule
@@ -1040,7 +1042,7 @@ msgstr "Sunnuntai"
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_product_replenish__partner_id
 msgid "Supplier"
-msgstr ""
+msgstr "Tavarantoimittaja"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_stock_warehouse_orderpoint__supplier_id_placeholder
@@ -1105,6 +1107,9 @@ msgid ""
 "company receiving the purchased products. Please ensure the company is the "
 "same or that the Contact has no company restriction set."
 msgstr ""
+"Tavarantoimittajalle rajoitettu yritys ja ostetut tuotteet vastaanottava "
+"yritys eivät täsmää. Varmista, että yritys on sama tai että yhteyshenkilölle "
+"ei ole asetettu yritysrajoitusta."
 
 #. module: purchase_stock
 #. odoo-python
@@ -1198,7 +1203,7 @@ msgstr "Tilattavat"
 #. odoo-javascript
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.xml:0
 msgid "Total"
-msgstr ""
+msgstr "Yhteensä"
 
 #. module: purchase_stock
 #: model:ir.model.fields,field_description:purchase_stock.field_vendor_delay_report__qty_total
@@ -1266,7 +1271,7 @@ msgstr "Toimittajat"
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.product_product_tree_view_stock
 msgid "View Forecast"
-msgstr ""
+msgstr "Katso ennuste"
 
 #. module: purchase_stock
 #: model:ir.model,name:purchase_stock.model_stock_warehouse
@@ -1319,11 +1324,14 @@ msgstr ""
 #: code:addons/purchase_stock/models/purchase_order_line.py:0
 msgid "You must set a Vendor Location for partner %(partner_name)s"
 msgstr ""
+"Kumppanille %(partner_name)s on määritettävä tavarantoimittajan sijainti"
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.exception_on_picking
 msgid "and no backorder is planned. Manual action may be needed."
 msgstr ""
+"eikä jälkitoimitusta ole suunniteltu. Saattaa vaatia manuaalista "
+"toimenpidettä."
 
 #. module: purchase_stock
 #. odoo-javascript
@@ -1345,7 +1353,7 @@ msgstr "tilattu sen sijasta"
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.exception_on_picking
 msgid "received in contrast to the expected"
-msgstr ""
+msgstr "vastaanotettu verrattuna odotettuun"
 
 #. module: purchase_stock
 #. odoo-python
@@ -1356,7 +1364,7 @@ msgstr "tämä tuote tulee täydentää manuaalisesti."
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.product_view_kanban_catalog_purchase_only
 msgid "units"
-msgstr ""
+msgstr "yksiköt"
 
 #. module: purchase_stock
 #. odoo-javascript

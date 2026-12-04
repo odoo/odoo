@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-11-27 18:24+0000\n"
 "PO-Revision-Date: 2026-10-22 12:00+0000\n"
 "Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-20/"
@@ -44,8 +44,8 @@ msgid ""
 "Analytical entries will be generated in real time for components and labour "
 "consumption."
 msgstr ""
-"سيقوم النظام بإنشاء القيود التحليلية تلقائيًا وفور حدوثها لتتبع استهلاك المواد "
-"والعمالة."
+"سيقوم النظام بإنشاء القيود التحليلية تلقائيًا وفور حدوثها لتتبع استهلاك "
+"المواد والعمالة."
 
 #. module: project_mrp_account
 #: model:product.template,name:project_mrp_account.product_product_dinning_table_product_template
@@ -112,10 +112,16 @@ msgid ""
 "The Project linked to the Manufacturing Order is missing a mandatory "
 "distribution for the analytic plan(s) %(missing_plan_names)s."
 msgstr ""
-"يتعذر إكمال العملية لأن المشروع المرتبط بأمر التصنيع الحالي يتطلب تحديد توزيع "
-"إجباري غير مكتمل للخطط التحليلية التالية: %(missing_plan_names)s."
+"يتعذر إكمال العملية لأن المشروع المرتبط بأمر التصنيع الحالي يتطلب تحديد "
+"توزيع إجباري غير مكتمل للخطط التحليلية التالية: %(missing_plan_names)s."
 
 #. module: project_mrp_account
 #: model:ir.model,name:project_mrp_account.model_mrp_workorder
 msgid "Work Order"
 msgstr "أمر العمل"
+
+#. module: project_mrp_account
+#. odoo-python
+#: code:addons/project_mrp_account/models/stock_move.py:0
+msgid "[EXTRA COST] %s"
+msgstr ""

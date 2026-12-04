@@ -1050,6 +1050,7 @@ class PosOrder(models.Model):
             'amount_paid': 0,
             'is_total_cost_computed': False,
             'is_refund': True,
+            'to_invoice': bool(self.account_move),
         }
 
     def _prepare_mail_values(self, email, ticket, basic_ticket):
@@ -1307,29 +1308,12 @@ class PosOrder(models.Model):
         if product:
             name = product.description_sale
 
-        # Untaxed lines get no manual amounts, so the global rounding delta
-        # allocated to them must be kept in the price, or the move is unbalanced.
-        total = base_line['price_unit']
-        tax_details = base_line['tax_details']
-        if not tax_details['taxes_data']:
-            total = tax_details['total_excluded_currency'] + tax_details['delta_total_excluded_currency']
-
-        if self.config_id._is_quantities_set():
-            quantity = base_line['_aggregated_quantity']
-            price_unit = total / quantity if quantity else total
-        else:
-            quantity, price_unit = 1.0, total
-
         line_vals = {
             'name': name,
-            'quantity': quantity,
-            'price_unit': price_unit,
+            'quantity': base_line['quantity'],
+            'price_unit': base_line['price_unit'],
             'display_type': 'product',
-            'extra_tax_data': self.env['account.tax']._export_base_line_extra_tax_data({
-                **base_line,
-                'quantity': quantity,
-                'price_unit': price_unit,
-            }),
+            'extra_tax_data': self.env['account.tax']._export_base_line_extra_tax_data(base_line),
             'account_id': base_line['account_id'].id,
             'tax_ids': [(6, 0, base_line['tax_ids'].ids)],
         }
@@ -1345,17 +1329,25 @@ class PosOrder(models.Model):
 
         AccountTax = self.env['account.tax']
         company = self.company_id
-        aggregated = AccountTax._reduce_base_lines_with_grouping_function(
+        reduced_base_lines = AccountTax._reduce_base_lines_with_grouping_function(
             base_lines,
             grouping_function=self._grouping_function,
             aggregate_function=aggregate_function,
         )
+
+        if self.config_id._is_quantities_set():
+            for base_line in reduced_base_lines:
+                if quantity := base_line['_aggregated_quantity']:
+                    base_line['price_unit'] /= quantity
+                    base_line['quantity'] = quantity
+
         AccountTax._fix_base_lines_tax_details_on_manual_tax_amounts(
-            aggregated,
+            reduced_base_lines,
             company,
         )
+
         to_create = []
-        for base_line in aggregated:
+        for base_line in reduced_base_lines:
             to_create.append({
                 'account.move.line': self._prepare_move_line_vals_from_base_line(base_line),
                 'metadata': {
@@ -1767,17 +1759,16 @@ class PosOrder(models.Model):
             session._reconcile_partial_reversal_move(orders, invoice, move)
 
         name_str = " - ".join(self.mapped('name')) if len(self) > 1 else self.name
-        all_payment_lines = self.env['account.move.line']
-        payment_term_lines = invoice.line_ids.filtered(
+        payment_term_lines = iter(invoice.line_ids.filtered(
             lambda line: line.display_type == 'payment_term',
-        )
+        ))
 
         for session, payments in total_payments_by_session.items():
             for payment in payments:
                 metadata = payment['metadata']
                 pm = metadata['payment_method_id']
 
-                all_payment_lines |= pm._create_payment_line(
+                payment_line = pm._create_payment_line(
                     session,
                     metadata['amount'],
                     self.partner_id.property_account_receivable_id,
@@ -1787,10 +1778,11 @@ class PosOrder(models.Model):
                     metadata['amount_currency'],
                 )
 
-        to_reconcile = (payment_term_lines | all_payment_lines).filtered(
-            lambda line: not line.reconciled,
-        )
-        to_reconcile.with_context(skip_invoice_sync=True).reconcile()
+                to_reconcile = (next(payment_term_lines) + payment_line).filtered(
+                    lambda line: not line.reconciled,
+                )
+                if len(to_reconcile) > 1:
+                    to_reconcile.with_context(skip_invoice_sync=True).reconcile()
 
         body = _("This invoice has been created from the point of sale session:%s",
             Markup().join(Markup("%s ") % order._get_html_link() for order in self),

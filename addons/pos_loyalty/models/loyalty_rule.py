@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import datetime
+
 from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.tools import float_round
@@ -24,6 +26,21 @@ class LoyaltyRule(models.Model):
         return [('program_id', 'in', data['pos.config']._get_program_ids().ids)]
 
     @api.model
+    def _read_pos_data_from_metadata(self, server_data, local_data, config_id):
+        # valid_product_ids is computed: products entering or leaving a rule do not change its write_date
+        cached_dates = [
+            date
+            for model in ('product.product', 'product.template')
+            for date in local_data['records'].get(model, {}).values()
+        ]
+        last_cached = cached_dates and datetime.fromtimestamp(max(cached_dates))
+        if not last_cached or self.env['product.product'].with_context(active_test=False).search_count([
+            '|', ('write_date', '>', last_cached), ('product_tmpl_id.write_date', '>', last_cached),
+        ], limit=1):
+            local_data = {**local_data, 'records': {**local_data['records'], self._name: {}}}
+        return super()._read_pos_data_from_metadata(server_data, local_data, config_id)
+
+    @api.model
     def _load_pos_data_fields(self, config):
         return ['program_id', 'valid_product_ids', 'currency_id', 'reward_point_amount', 'reward_point_mode',
                 'minimum_qty', 'minimum_amount', 'minimum_amount_tax_mode', 'mode', 'code', 'any_product',
@@ -31,19 +48,44 @@ class LoyaltyRule(models.Model):
 
     @api.depends('product_ids', 'product_category_id', 'product_tag_id', 'product_domain')  # TODO later: product tags
     def _compute_valid_product_ids(self):
+        domain_by_rules = {}
         for key, rules in self.grouped(lambda rule: (
             tuple(rule.product_ids.ids),
             rule.product_category_id.id,
             rule.product_tag_id.id,
-            '' if rule.product_domain in ('[]', "[['sale_ok', '=', True]]") else rule.product_domain,
+            rule.product_domain or '[]',
         )).items():
-            if any(key):
-                domain = Domain.AND([[('available_in_pos', '=', True)], rules[:1]._get_valid_product_domain()])
-                rules.valid_product_ids = self.env['product.product'].search(domain, order="id")
+            if any(key[:3]) or key[3] not in ('[]', "[['sale_ok', '=', True]]"):
+                domain_by_rules[rules] = rules[:1]._get_valid_product_domain()
                 rules.any_product = False
             else:
-                rules.valid_product_ids = self.env['product.product']
+                rules.valid_product_ids = False
                 rules.any_product = True
+        if domain_by_rules:
+            products = self.env['product.product'].search(Domain.AND([
+                [('available_in_pos', '=', True)],
+                Domain.OR(domain_by_rules.values()),
+            ]), order="id")
+            tag_ids = self.product_tag_id.ids
+            products_by_tag = {tag_id: set() for tag_id in tag_ids}
+            if tag_ids:
+                for field in ('product_tag_ids', 'additional_product_tag_ids'):
+                    for tag, product_ids in self.env['product.product'].sudo().with_context(active_test=False)._read_group(
+                        domain=[('available_in_pos', '=', True), (field, 'in', tag_ids)],
+                        groupby=[field],
+                        aggregates=['id:array_agg'],
+                    ):
+                        if tag.id in products_by_tag:
+                            products_by_tag[tag.id].update(product_ids)
+
+            for rules, domain in domain_by_rules.items():
+                if tag_id := rules[0].product_tag_id.id:
+                    tag_condition = Domain('all_product_tag_ids', 'in', tag_id)
+                    product_condition = Domain('id', 'in', products_by_tag[tag_id])
+                    domain = domain.map_conditions(
+                        lambda condition: product_condition if condition == tag_condition else condition
+                    )
+                rules.valid_product_ids = products.filtered_domain(domain)
 
     @api.depends('code')
     def _compute_promo_barcode(self):

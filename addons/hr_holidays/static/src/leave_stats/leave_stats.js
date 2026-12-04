@@ -115,7 +115,13 @@ export class LeaveStatsComponent extends Component {
             name: _t("View Overlaps"),
             type: "ir.actions.act_window",
             res_model: "hr.leave",
-            views: [[false, "gantt"]],
+            // the gantt view is not available in community
+            views: registry.category("views").contains("gantt")
+                ? [[false, "gantt"]]
+                : [
+                      [false, "list"],
+                      [false, "form"],
+                  ],
             domain: [["id", "in", this.state.departmentLeavesIds]],
             context: {
                 default_start_date: serializeDate(this.props.record.data.request_date_from),

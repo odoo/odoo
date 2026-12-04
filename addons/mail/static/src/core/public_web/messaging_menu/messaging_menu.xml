@@ -78,6 +78,8 @@
                         </t>
                     </t>
                 </t>
+                <!-- Re-created by each page adding records, to load the next one while the end of the list stays visible. -->
+                <span t-if="this.canLoadMore" t-key="this.activeTab().loadMoreExcludeIds.length" class="flex-shrink-0 pt-1" t-ref="this.loadMoreRef"/>
             </div>
         </div>
     </div>

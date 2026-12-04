@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~15.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:42+0000\n"
-"PO-Revision-Date: 2026-11-12 12:44+0000\n"
+"PO-Revision-Date: 2026-11-25 15:33+0000\n"
 "Last-Translator: Cristina Paniagua Ramiro <crpan@odoo.com>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-20/"
 "base_address_extended/pt/>\n"
@@ -28,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: base_address_extended
 #: model:ir.module.module,description:base.module_base_address_extended
@@ -42,6 +42,15 @@ msgid ""
 "\n"
 "It is primarily used for EDIs that might need a special city code.\n"
 msgstr ""
+"\n"
+"Gestão avançada de moradas\n"
+"=============================\n"
+"\n"
+"Este módulo permite selecionar uma localidade a partir de uma lista (em "
+"determinados países).\n"
+"\n"
+"É utilizado principalmente em EDI que possam necessitar de um código de "
+"localidade específico.\n"
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.view_res_country_city_extended_form
@@ -51,7 +60,7 @@ msgstr "<span class=\"o_stat_text\">Cidades</span>"
 #. module: base_address_extended
 #: model:ir.module.module,summary:base.module_base_address_extended
 msgid "Add extra fields on addresses"
-msgstr ""
+msgstr "Adicionar campos adicionais às moradas"
 
 #. module: base_address_extended
 #: model:ir.model.fields,help:base_address_extended.field_res_country__enforce_cities
@@ -61,8 +70,8 @@ msgid ""
 "Check this box to ensure every address created in that country has a 'City' "
 "chosen in the list of the country's cities."
 msgstr ""
-"Selecione esta caixa para garantir que todos as moradas criadas naquele país "
-"têm uma 'Cidade' escolhida na lista de cidades do país."
+"Selecione esta caixa para garantir que todas as moradas criadas nesse país "
+"têm uma localidade selecionada a partir da lista de localidades desse país."
 
 #. module: base_address_extended
 #: model:ir.actions.act_window,name:base_address_extended.action_res_city_tree
@@ -97,7 +106,7 @@ msgstr "País"
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__country_code
 msgid "Country Code"
-msgstr ""
+msgstr "Código do país"
 
 #. module: base_address_extended
 #: model:ir.model,website_form_label:base_address_extended.model_res_partner
@@ -129,10 +138,11 @@ msgid ""
 "country separately\n"
 "                to enforce any address of it to have a city in this list."
 msgstr ""
-"Exibir e gerir a lista de todas as cidades que podem ser atribuídas aos\n"
-"                seus registos de parceiros. Note que uma opção pode ser "
-"definida separadamente em cada país\n"
-"                para forçar qualquer morada do mesmo para ter uma cidade "
+"Apresente e faça a gestão da lista de todas as cidades que podem ser "
+"atribuídas\n"
+" aos registos dos seus contactos. Tenha em atenção que pode ser definida uma "
+"opção separadamente para cada país,\n"
+" de modo a exigir que todas as moradas desse país tenham uma cidade incluída "
 "nesta lista."
 
 #. module: base_address_extended
@@ -146,18 +156,18 @@ msgstr "Porta"
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__country_enforce_cities
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__country_enforce_cities
 msgid "Enforce Cities"
-msgstr "Forçar Cidades"
+msgstr "Exigir localidades"
 
 #. module: base_address_extended
 #: model:ir.module.module,shortdesc:base.module_base_address_extended
 msgid "Extended Addresses"
-msgstr ""
+msgstr "Moradas avançadas"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_number
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_number
 msgid "House"
-msgstr "Casa"
+msgstr "Número"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__id
@@ -169,12 +179,12 @@ msgstr "ID"
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__write_uid
 msgid "Last Updated by"
-msgstr "Última Atualização por"
+msgstr "Última atualização por"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__write_date
 msgid "Last Updated on"
-msgstr "Última Atualização em"
+msgstr "Última atualização em"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__name
@@ -185,18 +195,18 @@ msgstr "Nome"
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.view_city_filter
 msgid "Search City"
-msgstr "Procurar Cidade"
+msgstr "Procurar cidade"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__state_id
 msgid "State"
-msgstr "Estado"
+msgstr "Distrito"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_partner__street_name
 #: model:ir.model.fields,field_description:base_address_extended.field_res_users__street_name
 msgid "Street Name"
-msgstr "Nome da Rua"
+msgstr "Nome da rua"
 
 #. module: base_address_extended
 #: model:ir.model.fields,help:base_address_extended.field_res_city__country_code
@@ -204,21 +214,23 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
+"O código ISO do país com dois caracteres.\n"
+"Pode utilizar este campo para uma pesquisa rápida."
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.res_city_view_form
 msgid "ZIP"
-msgstr "Código Postal"
+msgstr "CP"
 
 #. module: base_address_extended
 #: model:ir.model.fields,field_description:base_address_extended.field_res_city__zipcode
 msgid "Zip"
-msgstr "Código Postal"
+msgstr "CP"
 
 #. module: base_address_extended
 #: model_terms:ir.ui.view,arch_db:base_address_extended.res_city_view_form
 msgid "e.g. London"
-msgstr ""
+msgstr "ex.: Londres"
 
 #~ msgid "<span> - </span>"
 #~ msgstr "<span> - </span>"

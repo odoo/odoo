@@ -137,8 +137,7 @@ test("Change the background position and click out of the iframe", async () => {
 test("Change the background position and save with Alt+S", async () => {
     await dragAndDropBgImage();
     await press(["alt", "s"]);
-    await animationFrame();
-    expect(".o_we_image_position_overlay").toHaveCount(0);
+    await waitForNone(".o_we_image_position_overlay");
 });
 
 test("Background position overlay layout", async () => {
@@ -336,6 +335,20 @@ test("Color filter doesn't disappear when video background is set", async () => 
     expect(":iframe .gradient-target .o_we_bg_filter").toHaveCount(1);
 });
 
+test("Color filter set with a color class doesn't disappear when video background is set", async () => {
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <section class="o_background_video" data-snippet="s_text_image" data-name="Text - Image" data-bg-video-src="/test_route">
+            <div class="o_bg_video_container" contenteditable="false">
+                <div class="o_bg_video_loading d-flex justify-content-center align-items-center text-primary"></div>
+            </div>
+            <div class="o_we_bg_filter bg-white-50"></div>
+            <div class="container"><p>Some text</p></div>
+        </section>`);
+    await contains(":iframe section").click();
+    await waitSidebarUpdated();
+    expect(":iframe section > .o_we_bg_filter").toHaveClass("bg-white-50");
+});
+
 async function openBgPositionOverlay(editingElement, waitSidebarUpdated) {
     await contains(editingElement).click();
     await waitSidebarUpdated();
@@ -450,7 +463,7 @@ test("remove background image removes color filter", async () => {
             <div class="o_we_bg_filter bg-black-50"><br></div>
         </section>`);
     await contains(":iframe section").click();
-    expect(":iframe section .o_we_bg_filter").toHaveCount();
+    expect(":iframe section .o_we_bg_filter").toHaveCount(1);
     await contains("[data-action-id='toggleBgImage']").click();
     expect(":iframe section .o_we_bg_filter").not.toHaveCount();
 });
@@ -738,7 +751,7 @@ test("Change the background position when multiple background layer is applied",
     await contains("[data-label='Position'] .dropdown-toggle").click();
     await contains("[data-action-value='repeat-pattern']").click();
     expect(section).toHaveClass("o_bg_img_opt_repeat");
-    expect(section).toHaveStyle({"background-size": /^100px.+cover$/});
+    expect(section).toHaveStyle({ "background-size": /^100px.+cover$/ });
     expect("[data-action-value='repeat-pattern']").toHaveClass("active");
 });
 

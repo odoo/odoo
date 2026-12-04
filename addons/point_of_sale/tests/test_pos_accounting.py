@@ -1298,6 +1298,35 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(line_ids[1].debit, 0)                          # Line should be at 0 since it's a zero amount order
         self.assertEqual(line_ids[1].credit, 0)                         # Line should be at 0 since it's a zero amount order
 
+    def test_close_session_with_only_fully_discounted_orders(self):
+        session = self.open_pos_session()
+        orders = self.env['pos.order']
+        for qty in (1, -1):
+            order = self.create_pos_order(products=[[self.product_6, {'discount': 100, 'qty': qty}]])
+            order.with_context(generate_pdf=False)._process_saved_order(False)
+            self.assertEqual(order.state, 'paid')
+            self.assertEqual(order.amount_total, 0)
+            orders |= order
+
+        session.close_session_from_ui({self.cash_pm.id: 0})
+        self.assertEqual(session.state, 'closed')
+        self.assertEqual(orders.mapped('state'), ['done', 'done'])
+        self.assertFalse(session.move_ids)
+
+    def test_close_session_with_only_zero_total_order_paid_by_zero_payment(self):
+        session = self.open_pos_session()
+        order = self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 0}]],
+            products=[[self.product_6, {'qty': 1}], [self.product_6, {'qty': -1}]],
+        )
+        self.assertEqual(order.state, 'paid')
+        self.assertEqual(order.amount_total, 0)
+
+        session.close_session_from_ui({self.cash_pm.id: 0})
+        self.assertEqual(session.state, 'closed')
+        self.assertEqual(order.state, 'done')
+        self.assertFalse(session.move_ids)
+
     def test_various_orders(self):
         StatementLine = self.env['account.bank.statement.line']
         BankPayment = self.env['account.payment']
@@ -2564,3 +2593,14 @@ class TestPosAccounting(AccountTestInvoicingCommon):
             'journal_id': company_2_data['default_journal_bank'].id,
         })
         self.assertIn(company_2_data['company'], company_2_pm.outstanding_account_id.company_ids)
+
+    def test_invoice_payments_widget_two_payment_methods(self):
+        """
+        Tests that the number payments is correct after invoicing with multiple payments
+        """
+        self.open_pos_session()
+        order = self._create_invoiced_order([(self.cash_pm, 5), (self.bank_pm, 7.1)])
+
+        payments = order.account_move.invoice_payments_widget['content']
+        self.assertEqual(len(payments), 2)
+        self.assertEqual(sorted(p['amount'] for p in payments), [5, 7.1])

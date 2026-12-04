@@ -10,10 +10,6 @@ class TestAnalyticToSaleToInvoice(SaleCommon):
         'sales_team.group_sale_salesman',
         'sales_team.group_sale_manager',
         'analytic.group_analytic_accounting',
-        # FIXME: group_system is required because the business code reads ir.config_parameter
-        # without sudo (sale/models/account_analytic_line.py _sync_so_accounts_and_partners
-        # get_int). To be adapted by the team.
-        'base.group_system',
         # FIXME: cross-module regression (group ignored when its module is absent):
         # 'hr_timesheet.group_hr_timesheet_approver' is required because writing
         # product_id/so_line/amount on an analytic line that is another user's timesheet triggers

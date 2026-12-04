@@ -23,6 +23,8 @@ declare module "models" {
         channels: DiscussChannel[];
         channelsWithCounter: DiscussChannel[];
         compareChannels: (c1: DiscussChannel, c2: DiscussChannel) => number;
+        foldedChannelSectionIds: string[];
+        getChannelSection: ((channel: DiscussChannel) => { id: string, title: string, isFoldable?: boolean, limit?: number }) | undefined;
         getSortedChannels: (filter: MessagingMenuTabFilter, channels: DiscussChannel[]) => DiscussChannel[];
         includesChannel: (channel: DiscussChannel) => boolean;
     }

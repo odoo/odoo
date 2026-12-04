@@ -2967,6 +2967,24 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         hourly_leave.invalidate_recordset()
         self.assertEqual(hourly_leave.state, 'validate')
 
+    def test_flexible_schedule_hourly_leave_days(self):
+        """Check that an hourly time off of a flexible employee counts its days on the average hours per day."""
+        self.employee_emp.resource_calendar_id = self.calendar_flexible_40_8
+        self.holidays_type_1.request_unit = 'hour'
+
+        leave = self.env['hr.leave'].create({
+            'name': 'Hourly Leave',
+            'employee_id': self.employee_emp.id,
+            'work_entry_type_id': self.holidays_type_1.id,
+            'request_date_from': '2025-08-29',
+            'request_date_to': '2025-08-29',
+            'request_hour_from': 8,
+            'request_hour_to': 12,
+        })
+
+        self.assertEqual(leave.number_of_hours, 4.0)
+        self.assertEqual(leave.number_of_days, 0.5)
+
     def test_leave_request_both_notified_users(self):
         """ Test the Fallback to Responsible Users are notified when a leave request is made
         with ("both","By Employee's Approver and Time Off Officer") set for leave_validation_type,
@@ -3198,6 +3216,15 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             self.assertEqual(form.request_date_from, self.tuesday)
             self.assertEqual(form.request_date_to, self.tuesday)
         self.assertEqual((form.record.request_hour_from, form.record.request_hour_to), (9, 13))
+
+    def test_a_request_in_hours_saved_from_the_form_counts_its_days(self):
+        """ A request in hours saved from the form is counted in days too. """
+        with Form(self.env['hr.leave']) as form:
+            form.employee_id = self.employee_emp
+            form.work_entry_type_id = self.holidays_type_hours
+            form.request_date_hour_from = self._utc(datetime(2030, 9, 3, 9, 0))
+            form.request_date_hour_to = self._utc(datetime(2030, 9, 3, 12, 0))
+        self.assertRecordValues(form.record, [{'number_of_hours': 3, 'number_of_days': 0.5}])
 
     def test_a_write_that_moves_one_bound_answers_the_other(self):
         """ A save has nothing of the pair in cache: the bound the client did not write

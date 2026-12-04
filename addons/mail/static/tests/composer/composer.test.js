@@ -1,5 +1,10 @@
 import { useSubEnv } from "@web/owl2/utils";
-import { pasteHtml, pasteText, tripleClick } from "@html_editor/../tests/_helpers/user_actions";
+import {
+    insertSpace,
+    pasteHtml,
+    pasteText,
+    tripleClick,
+} from "@html_editor/../tests/_helpers/user_actions";
 
 import {
     SIZES,
@@ -29,6 +34,7 @@ import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import { advanceTime, animationFrame, tick } from "@odoo/hoot-mock";
 import {
     Command,
+    clickSave,
     destroyApp,
     getMockEnv,
     getService,
@@ -41,7 +47,13 @@ import {
 } from "@web/../tests/web_test_helpers";
 
 import { Composer } from "@mail/core/common/composer";
-import { edit, press, queryFirst, waitFor } from "@odoo/hoot-dom";
+import {
+    edit,
+    manuallyDispatchProgrammaticEvent,
+    press,
+    queryFirst,
+    waitFor,
+} from "@odoo/hoot-dom";
 import { MailComposerFormController } from "@mail/chatter/web/mail_composer_form";
 import { getIndexedDB } from "../mail_test_helpers";
 import { waitNotifications } from "@bus/../tests/bus_test_helpers";
@@ -648,6 +660,161 @@ test("post message on channel with 'Enter' keyboard shortcut", async () => {
     await contains(".o-mail-Message");
 });
 
+/** @param {HTMLElement} editable */
+async function pressShiftEnter(editable) {
+    await press("shift+Enter");
+    // the browser follows a Shift+Enter keydown with this input
+    await manuallyDispatchProgrammaticEvent(editable, "beforeinput", {
+        inputType: "insertLineBreak",
+    });
+}
+
+test.tags("html composer");
+test("Shift+Enter adds a list item or leaves the list from an empty one, Enter posts the list", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "-");
+    await insertSpace(editor);
+    await htmlInsertText(editor, "Apple");
+    await waitFor(".o-mail-Composer-html ul > li:only-child:text('Apple')");
+    await pressShiftEnter(editor.editable);
+    await htmlInsertText(editor, "Banana");
+    await waitFor(".o-mail-Composer-html ul > li:first-child:text('Apple')");
+    await waitFor(".o-mail-Composer-html ul > li:last-child:text('Banana')");
+    await pressShiftEnter(editor.editable);
+    await pressShiftEnter(editor.editable);
+    await htmlInsertText(editor, "Total");
+    await waitFor(".o-mail-Composer-html ul + *:text('Total')");
+    await press("Enter");
+    await waitFor(".o-mail-Message-body ul > li:first-child:text('Apple')");
+    await waitFor(".o-mail-Message-body ul > li:last-child:text('Banana')");
+    await waitFor(".o-mail-Message-body ul + *:text('Total')");
+});
+
+test.tags("html composer");
+test("Backspace right after a list shorthand keeps the typed text", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "-");
+    await insertSpace(editor);
+    await waitFor(".o-mail-Composer-html ul > li:only-child");
+    await press("Backspace");
+    await htmlInsertText(editor, "not a list");
+    await waitFor(".o-mail-Composer-html > .o-paragraph:only-child:text('- not a list')");
+});
+
+test.tags("html composer");
+test("Backspace right after a list shorthand on a later line keeps the typed text", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "Groceries:");
+    await pressShiftEnter(editor.editable);
+    await htmlInsertText(editor, "-");
+    await insertSpace(editor);
+    await waitFor(".o-mail-Composer-html *:text('Groceries:') + ul > li:only-child");
+    await press("Backspace");
+    await htmlInsertText(editor, "pepper");
+    await waitFor(".o-mail-Composer-html > .o-paragraph:only-child:contains('- pepper')");
+});
+
+test.tags("html composer");
+test("Backspace in an empty list item leaves the list", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "-");
+    await insertSpace(editor);
+    await htmlInsertText(editor, "Apple");
+    await pressShiftEnter(editor.editable);
+    await waitFor(".o-mail-Composer-html ul > li:first-child:text('Apple') + li:last-child");
+    await press("Backspace");
+    await htmlInsertText(editor, "Total");
+    await waitFor(".o-mail-Composer-html ul > li:only-child:text('Apple')");
+    await waitFor(".o-mail-Composer-html ul + *:text('Total')");
+});
+
+test.tags("html composer");
+test("a list can be started again after posting a message", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "-");
+    await insertSpace(editor);
+    await htmlInsertText(editor, "Apple");
+    await press("Enter");
+    await waitFor(".o-mail-Message-body ul > li:only-child:text('Apple')");
+    await htmlInsertText(editor, "-");
+    await insertSpace(editor);
+    await htmlInsertText(editor, "Banana");
+    await waitFor(".o-mail-Composer-html ul > li:only-child:text('Banana')");
+});
+
+test.tags("html composer");
+test("Backspace after turning a shorthand list into a numbered one leaves the list", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    await start();
+    const composerService = getService("mail.composer");
+    composerService.setHtmlComposer();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html.odoo-editor-editable");
+    const editor = {
+        document,
+        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
+    };
+    await htmlInsertText(editor, "-");
+    await insertSpace(editor);
+    await waitFor(".o-mail-Composer-html ul > li:only-child");
+    await press("control+shift+7");
+    await waitFor(".o-mail-Composer-html ol > li:only-child");
+    await press("Backspace");
+    await htmlInsertText(editor, "Apple");
+    await waitFor(".o-mail-Composer-html > .o-paragraph:only-child:text('Apple')");
+});
+
 test("Can handle leave notification from unknown member", async () => {
     const pyEnv = await startServer();
     const userId = pyEnv["res.users"].create({ name: "Dobby" });
@@ -985,6 +1152,47 @@ test("removing attachment from composer should not delete it from template", asy
     expect(updatedTemplate.attachment_ids).toEqual([attachmentId], {
         message: "The attachment must remain on the template after being removed from the composer",
     });
+});
+
+test("a file dropped in a composer for several records is uploaded once", async () => {
+    patchWithCleanup(MailComposerFormController.prototype, {
+        setup() {
+            if (!this.env.dialogData) {
+                useSubEnv({ dialogData: {} });
+            }
+            super.setup();
+        },
+    });
+    const pyEnv = await startServer();
+    const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([
+        { name: "Alice" },
+        { name: "Bob" },
+    ]);
+    registerArchs({
+        "mail.compose.message,false,form": `
+            <form string="Compose Email" js_class="mail_composer_form">
+                <field name="model" invisible="1"/>
+                <field name="res_ids" invisible="1"/>
+                <field name="attachment_ids" widget="mail_composer_attachment_list"/>
+            </form>`,
+    });
+    onRpc("/mail/attachment/upload", async (request) => {
+        const body = await request.clone().formData();
+        expect.step(`upload on ${body.get("thread_id")}`);
+    });
+    onRpc("web_save", () => expect.step("web_save"));
+    await start();
+    const composerId = pyEnv["mail.compose.message"].create({
+        model: "res.partner",
+        res_ids: JSON.stringify([partnerId_1, partnerId_2]),
+    });
+    await openFormView("mail.compose.message", composerId);
+    const file = new File(["hello, world"], "text.txt", { type: "text/plain" });
+    await dragenterFiles(".o_form_renderer", [file]);
+    await dropFiles(".o-Dropzone", [file]);
+    await waitFor(".o_field_mail_composer_attachment_list:contains(text.txt)");
+    await clickSave();
+    await expect.waitForSteps([`upload on ${partnerId_1}`, "web_save"]);
 });
 
 test("remove an uploading attachment", async () => {

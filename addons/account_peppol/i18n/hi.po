@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:39+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
 "PO-Revision-Date: 2026-11-20 10:08+0000\n"
 "Last-Translator: \"Ujjawal Pathak (pauj)\" <pauj@odoo.com>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-20/"
@@ -93,8 +93,7 @@ msgstr "%(peppol_label)s%(disable_reason)s%(peppol_proxy_mode)s"
 #, fuzzy
 msgid ""
 "%(processed)s Peppol document(s) processed, %(deleted)s document(s) deleted"
-msgstr ""
-"%(processed)s Peppol दस्तावेज़ प्रोसेस किए गए, %(deleted)s दस्तावेज़ हटाए गए"
+msgstr "%(processed)s Peppol दस्तावेज़ प्रोसेस किए गए, %(deleted)s दस्तावेज़ हटाए गए"
 
 #. module: account_peppol
 #. odoo-python
@@ -696,8 +695,7 @@ msgstr "Peppol रद्द करें"
 #: code:addons/account_peppol/models/account_move.py:0
 #, fuzzy
 msgid "Cannot cancel an entry that has already been sent via %(network_name)s"
-msgstr ""
-"%(network_name)s के ज़रिए पहले ही भेजी जा चुकी एंट्री को रद्द नहीं किया जा सकता"
+msgstr "%(network_name)s के ज़रिए पहले ही भेजी जा चुकी एंट्री को रद्द नहीं किया जा सकता"
 
 #. module: account_peppol
 #. odoo-python
@@ -706,8 +704,8 @@ msgid ""
 "Cannot initiate KYC for the selected scheme (unsupported, deprecated, or "
 "removed). Please select a different scheme."
 msgstr ""
-"चुनी गई स्कीम के लिए KYC शुरू नहीं किया जा सकता (अनसपोर्टेड, डेप्रिकेटेड या हटा दी गई है)"
-". कृपया कोई दूसरी स्कीम चुनें।"
+"चुनी गई स्कीम के लिए KYC शुरू नहीं किया जा सकता (अनसपोर्टेड, डेप्रिकेटेड या हटा दी गई "
+"है). कृपया कोई दूसरी स्कीम चुनें।"
 
 #. module: account_peppol
 #. odoo-python
@@ -1212,8 +1210,7 @@ msgstr "विविध:"
 msgid ""
 "Missing Buyer Country. Please add the Country Code to the client's contact "
 "information."
-msgstr ""
-"खरीदार का देश मौजूद नहीं है. कृपया क्लाइंट की कॉन्टैक्ट जानकारी में कंट्री कोड जोड़ें।"
+msgstr "खरीदार का देश मौजूद नहीं है. कृपया क्लाइंट की कॉन्टैक्ट जानकारी में कंट्री कोड जोड़ें।"
 
 #. module: account_peppol
 #. odoo-python
@@ -2356,6 +2353,14 @@ msgid "There is no message available for pulling from this MPC at this moment."
 msgstr "अभी इस मैसेज प्रोसेसिंग चैनल (एमपीसी) पर लेने के लिए कोई संदेश नहीं है।"
 
 #. module: account_peppol
+#. odoo-python
+#: code:addons/account_peppol/models/account_edi_proxy_user.py:0
+msgid ""
+"There was an error while importing the bill, you can find attached the "
+"incoming XML"
+msgstr ""
+
+#. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_move_form
 msgid "There was an error while sending this invoice via Peppol."
 msgstr "यह इनवॉइस Peppol के ज़रिए भेजते वक्त कोई गलती हो गई।"
@@ -2657,14 +2662,6 @@ msgstr ""
 msgid ""
 "You cannot delete invoices that were sent via Peppol / PDP. If you need to "
 "modify them, you must issue a credit or debit note."
-msgstr ""
-
-#. module: account_peppol
-#. odoo-python
-#: code:addons/account_peppol/models/account_move.py:0
-msgid ""
-"You cannot reset to draft invoices that were sent via Peppol / PDP. If you "
-"need to modify them, you must issue a credit or debit note."
 msgstr ""
 
 #. module: account_peppol

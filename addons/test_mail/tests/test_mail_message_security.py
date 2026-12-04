@@ -2,6 +2,7 @@ from markupsafe import Markup
 from unittest.mock import patch
 
 from odoo import SUPERUSER_ID
+from odoo.addons.mail.models import mail_message as mail_message_module
 from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
 from odoo.addons.test_mail.models.mail_test_access import MailTestAccess
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
@@ -527,6 +528,20 @@ class TestMailMessageAccess(MessageAccessCommon):
             messages_all.with_user(self.user_portal).read(['subject'])
         messages_all.with_user(self.user_admin).read(['subject'])
 
+    def test_access_read_orphan(self):
+        """ Message of a removed document is not accessible, and does not crash
+        access check of other messages checked in batch. """
+        record, removed = self.env['mail.test.access.custo'].create([{'name': 'Open'}, {'name': 'Removed'}])
+        removed_id = removed.id
+        removed.unlink()
+        message = record.message_post(body='Valid', subtype_id=self.env.ref('mail.mt_comment').id)
+        orphan = self.env['mail.message'].create({
+            'body': 'Orphan', 'model': 'mail.test.access.custo', 'res_id': removed_id,
+        })
+        messages_su = (message + orphan).with_user(self.user_employee).sudo()
+        self.assertFalse(messages_su[1]._get_with_access())
+        self.assertEqual(messages_su[0]._get_with_access(), message)
+
     def test_access_read_portal(self):
         """ Read access check for portal users """
         for msg, msg_vals, should_crash, reason in [
@@ -765,10 +780,21 @@ class TestMailMessageAccess(MessageAccessCommon):
         message.write({'partner_ids': [(4, self.user_portal_2.partner_id.id)]})
         with self.assertRaises(AccessError):
             message.write({'res_id': self.record_public.id})
+        with self.assertRaises(AccessError):
+            message.message_type = 'notification'
         # To change in 18+
         message.write({'notification_ids': [
             (0, 0, {'res_partner_id': self.user_portal_2.partner_id.id})
         ]})
+
+        user_notification = self.env['mail.thread'].with_user(self.user_employee).message_notify(
+            body='Test',
+            model=self.record_admin._name,
+            partner_ids=self.user_employee.partner_id.ids,
+            res_id=self.record_admin.id,
+        )
+        with self.assertRaises(AccessError):
+            user_notification.message_type = 'comment'
 
     @mute_logger('odoo.addons.base.models.ir_access')
     def test_access_write_portal_notification(self):
@@ -891,7 +917,11 @@ class TestMailMessageAccess(MessageAccessCommon):
         ]):
             with self.subTest(test_user=test_user.name, add_domain=add_domain):
                 self.env.invalidate_all()
-                domain = [('subject', 'like', '_ZTest')] + add_domain
+                domain = [
+                    ("model", "in", [False, "mail.test.access"]),
+                    ("subject", "like", "_ZTest"),
+                    *add_domain,
+                ]
                 self.assertEqual(self.env['mail.message'].with_user(test_user).search(domain), exp_messages)
 
     def test_search_customized(self):
@@ -911,11 +941,13 @@ class TestMailMessageAccess(MessageAccessCommon):
                 messages_all += new.sudo()
 
         found_emp = self.env['mail.message'].with_user(self.user_employee).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_emp, messages_all)
         found_por = self.env['mail.message'].with_user(self.user_portal).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_por, messages_all)
 
@@ -925,15 +957,28 @@ class TestMailMessageAccess(MessageAccessCommon):
         records[2].flush_recordset()
         self.env.transaction.invalidate_access_cache()
         found_emp = self.env['mail.message'].with_user(self.user_employee).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_emp, messages_all.filtered(lambda m: m.res_id != records[2].id), 'Should filter like read')
         found_emp.read(['subject'])
         found_por = self.env['mail.message'].with_user(self.user_portal).search([
-            ('body', 'ilike', 'AnchorForSearch')
+            ('model', '=', 'mail.test.access.custo'),
+            ('body', 'ilike', 'AnchorForSearch'),
         ])
         self.assertEqual(found_por, messages_all.filtered(lambda m: m.res_id != records[2].id), 'Should filter like read')
         found_por.read(['subject'])
+
+    def test_search_needaction(self):
+        message = self.record_internal.message_post(
+            body="Test Notified",
+            message_type="comment",
+            partner_ids=self.user_employee.partner_id.ids,
+            subtype_id=self.env.ref("mail.mt_comment").id,
+        )
+        self.patch(mail_message_module, "MAX_SEARCH_LIMIT", 2)
+        messages = self.env["mail.message"].with_user(self.user_employee)
+        self.assertEqual(messages.search([("needaction", "=", True)]), message)
 
 
 @tagged('mail_message', 'security', 'post_install', '-at_install')

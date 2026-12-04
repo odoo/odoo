@@ -213,7 +213,7 @@
                                                     <td name="td_quantity" class="o_td_quantity text-end">
                                                         <span t-field="line.quantity" class="text-nowrap">3.00</span>
                                                         <span t-field="line.product_uom_id"  groups="uom.group_uom">units</span>
-                                                        <span t-if="line.product_uom_id != line.product_id.uom_id" groups="uom.group_uom" class="text-muted small">
+                                                        <span t-if="line.product_uom_id and line.product_uom_id != line.product_id.uom_id" groups="uom.group_uom" class="text-muted small">
                                                             <br/>
                                                             <t t-set="product_uom_qty" t-value="line.product_uom_id._compute_quantity(line.quantity, line.product_id.uom_id)"/>
                                                             <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-field="line.product_id.uom_id" data-oe-demo="units"/>
@@ -235,7 +235,7 @@
                                                     </td>
                                                 </t>
                                                 <t t-elif="line.display_type in ('line_section', 'line_subsection')" name="account_invoice_line_section">
-                                                    <t t-set="section_subtotal" t-value="line.get_section_subtotal() if o.company_price_include == 'tax_excluded' else line.get_section_total()"/>
+                                                    <t t-set="section_subtotal" t-value="line.get_section_subtotal() if o.document_tax_mode == 'tax_excluded' else line.get_section_total()"/>
                                                     <!-- For desktop -->
                                                     <td name="line_name_td"
                                                         t-att-colspan="(1 if is_product else line_colspan)"
@@ -311,7 +311,7 @@
                                                             <span t-out="grouped_line['quantity']" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}">1.00</span>
                                                             <t t-if="grouped_line.get('line_uom')">
                                                                 <span t-out="grouped_line['line_uom'].display_name" groups="uom.group_uom">Unit</span>
-                                                                <span t-if="grouped_line.get('product_uom') != grouped_line['line_uom']" groups="uom.group_uom" class="text-muted small">
+                                                                <span t-if="grouped_line.get('product_uom') and grouped_line.get('product_uom') != grouped_line['line_uom']" groups="uom.group_uom" class="text-muted small">
                                                                     <br/>
                                                                     <t t-set="product_uom_qty" t-value="grouped_line['line_uom']._compute_quantity(grouped_line['quantity'], grouped_line['product_uom'])"/>
                                                                     <span t-out="product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'Product Unit'}" data-oe-demo="3.00"/> <span t-out="grouped_line['product_uom'].display_name" data-oe-demo="units"/>

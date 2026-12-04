@@ -27,6 +27,23 @@ const messagingMenuTabPatch = {
          * @type {(c1: import("models").DiscussChannel, c2: import("models").DiscussChannel) => number}
          */
         this.compareChannels = undefined;
+        /**
+         * Section of a channel of this tab. When the listed channels belong to several
+         * sections, the title of each section is shown above its first channel, so the
+         * comparator should keep the channels of a section together. Without a filter or a
+         * search, a foldable section always shows its title, and a section with a `limit`
+         * lists that many channels before a button showing the others.
+         *
+         * @type {((channel: import("models").DiscussChannel) => {
+         *   id: string,
+         *   title: string,
+         *   isFoldable?: boolean,
+         *   limit?: number,
+         * })|undefined}
+         */
+        this.getChannelSection = undefined;
+        /** @type {string[]} */
+        this.foldedChannelSectionIds = this.localStorage([]);
     },
 
     /**

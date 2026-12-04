@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 15.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 18:19+0000\n"
+"POT-Creation-Date: 2026-11-27 18:55+0000\n"
 "PO-Revision-Date: 2026-11-05 10:17+0000\n"
 "Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-20/"
@@ -36,8 +36,8 @@ msgid ""
 "                    "
 msgstr ""
 "\n"
-"                        يتجاوز وصف المنتج الحد الأقصى المسموح به في أنظمة ETA "
-"البالغ 500 حرف (بما في ذلك المسافات) لبعض\n"
+"                        يتجاوز وصف المنتج الحد الأقصى المسموح به في أنظمة "
+"ETA البالغ 500 حرف (بما في ذلك المسافات) لبعض\n"
 "                        بنود الفاتورة. يرجى تقصير الوصف والمحاولة مرة أخرى.\n"
 "                    "
 
@@ -73,6 +73,14 @@ msgstr ""
 "مصلحة الضرائب.\n"
 
 #. module: l10n_eg_edi_eta
+#. odoo-python
+#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
+msgid ""
+" Make sure to enable the use of Units of Measure in the accounting settings "
+"in order to display the weight on products."
+msgstr ""
+
+#. module: l10n_eg_edi_eta
 #: model_terms:ir.ui.view,arch_db:l10n_eg_edi_eta.res_config_settings_view_form
 msgid "1. There are three modes available:"
 msgstr "1. هناك ثلاثة أوضاع متاحة:"
@@ -86,8 +94,9 @@ msgid ""
 "                                set your ETA Branch, ETA Branch ID, and ETA "
 "Activity Code."
 msgstr ""
-"2. بمجرد اختيار الوضع المناسب، توجه إلى قسم <span class=\"o_form_label\">"
-"المحاسبة > التهيئات > دفاتر اليومية > النوع=المبيعات </span>\n"
+"2. بمجرد اختيار الوضع المناسب، توجه إلى قسم <span "
+"class=\"o_form_label\">المحاسبة > التهيئات > دفاتر اليومية > النوع=المبيعات "
+"</span>\n"
 "                                وقم بتعيين فرع مصلحة الضرائب المصرية (ETA)، "
 "معرّف الفرع، ورقم كود النشاط الخاص بك."
 
@@ -126,8 +135,8 @@ msgid ""
 "credentials needed to connect to the live ETA environment"
 msgstr ""
 "<span class=\"o_form_label\">بيئة التشغيل الفعلي (الإنتاج المباشر)</span> - "
-"يلزم توفير بيانات الاعتماد الخاصة ببيئة التشغيل المباشر لإتمام الربط والتكامل "
-"مع بيئة منظومة الفاتورة الإلكترونية لمصلحة الضرائب المصرية (ETA)"
+"يلزم توفير بيانات الاعتماد الخاصة ببيئة التشغيل المباشر لإتمام الربط "
+"والتكامل مع بيئة منظومة الفاتورة الإلكترونية لمصلحة الضرائب المصرية (ETA)"
 
 #. module: l10n_eg_edi_eta
 #: model_terms:ir.ui.view,arch_db:l10n_eg_edi_eta.egyptian_invoice
@@ -186,6 +195,15 @@ msgid ""
 msgstr ""
 "عنوان الفرع التابع للشركة.  يمكنك الاكتفاء بذكر الشريك في الشركة إذا كان هذا "
 "العنوان مخصصًا للفرع الرئيسي."
+
+#. module: l10n_eg_edi_eta
+#. odoo-python
+#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
+msgid ""
+"All product weights must be greater than 0 for export invoices, as required "
+"by the Egyptian Tax Authority (ETA). Please update the weight on the product "
+"form to proceed."
+msgstr ""
 
 #. module: l10n_eg_edi_eta
 #: model:l10n_eg_edi.uom.code,name:l10n_eg_edi_eta.l10n_eg_edi_uom_code_AMP
@@ -324,9 +342,9 @@ msgstr "لا يمكن إلغاء فاتورة تم إلغاؤها بالفعل!"
 #: code:addons/l10n_eg_edi_eta/models/account_move.py:0
 msgid "Cannot fetch PDF if the invoice company's ETA API mode is in Demo."
 msgstr ""
-"تعذر استرداد أو تنزيل ملف PDF الخاص بالفاتورة عندما يكون وضع الاتصال بالواجهة "
-"البرمجية لمصلحة الضرائب المصرية (ETA) المسجل لشركة الفاتورة محدداً على البيئة "
-"التجريبية (Demo)."
+"تعذر استرداد أو تنزيل ملف PDF الخاص بالفاتورة عندما يكون وضع الاتصال "
+"بالواجهة البرمجية لمصلحة الضرائب المصرية (ETA) المسجل لشركة الفاتورة محدداً "
+"على البيئة التجريبية (Demo)."
 
 #. module: l10n_eg_edi_eta
 #: model:l10n_eg_edi.uom.code,name:l10n_eg_edi_eta.l10n_eg_edi_uom_code_NC
@@ -724,12 +742,6 @@ msgstr "حدث خطأ أثناء محاولة إلغاء الفاتورة: [%(co
 
 #. module: l10n_eg_edi_eta
 #. odoo-python
-#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
-msgid "Error occured while fetching access token: [%(code)s] %(message)s"
-msgstr "حدث خطأ أثناء جلب رمز الوصول: [%(code)s] %(message)s"
-
-#. module: l10n_eg_edi_eta
-#. odoo-python
 #: code:addons/l10n_eg_edi_eta/models/eta_submission.py:0
 msgid "Error occured while trying to retry sending invoice: %s"
 msgstr "حدث خطأ أثناء محاولة إعادة إرسال الفاتورة: %s"
@@ -757,16 +769,6 @@ msgid ""
 msgstr ""
 "خطأ: تعذر التوقيع على الفاتورة.\n"
 "لا يمكن الاتصال بالوسيط (middleware)"
-
-#. module: l10n_eg_edi_eta
-#. odoo-python
-#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
-msgid ""
-"Failed to authenticate with the ETA server. Please verify your ETA "
-"credentials!"
-msgstr ""
-"فشل الاتصال بخادم مصلحة الضرائب المصرية (ETA). يرجى التحقق من بيانات اعتماد "
-"ETA الخاصة بك!"
 
 #. module: l10n_eg_edi_eta
 #. odoo-python
@@ -916,6 +918,11 @@ msgstr ""
 #: code:addons/l10n_eg_edi_eta/models/account_move.py:0
 msgid "Invoice needs to be signed before ETA submission."
 msgstr "يجب توقيع الفاتورة قبل إرسالها إلى مصلحة الضرائب المصرية (ETA)."
+
+#. module: l10n_eg_edi_eta
+#: model:ir.model.fields,field_description:l10n_eg_edi_eta.field_l10n_eg_edi_eta_submission__is_latest
+msgid "Is Latest"
+msgstr ""
 
 #. module: l10n_eg_edi_eta
 #: model:ir.model.fields,field_description:l10n_eg_edi_eta.field_account_bank_statement_line__l10n_eg_is_signed
@@ -1268,18 +1275,6 @@ msgid "Ohm ( Ohm )"
 msgstr "أوم ( Ohm )"
 
 #. module: l10n_eg_edi_eta
-#. odoo-python
-#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
-msgid ""
-"Only invoices from one company can be signed at a time.\n"
-"                        Please select invoices from a single company to sign "
-"and send to ETA."
-msgstr ""
-"يمكن توقيع فواتير شركة واحدة فقط في المرة الواحدة.\n"
-"                        يرجى تحديد فواتير من شركة واحدة لتوقيعها وإرسالها "
-"إلى مصلحة الضرائب المصرية (ETA)."
-
-#. module: l10n_eg_edi_eta
 #: model:l10n_eg_edi.uom.code,name:l10n_eg_edi_eta.l10n_eg_edi_uom_code_ONZ
 msgid "Ounce ( oz )"
 msgstr "أونصة ( oz )"
@@ -1347,14 +1342,21 @@ msgstr "لوح / صفيحة معدنية"
 #. module: l10n_eg_edi_eta
 #. odoo-python
 #: code:addons/l10n_eg_edi_eta/models/account_move.py:0
-msgid "Please configure Client ID and Secret Key for the company %s."
-msgstr "يرجى تهيئة معرف العميل والمفتاح السري للشركة %s."
+msgid "Please configure Client ID and Secret Key for the Company(s)."
+msgstr ""
 
 #. module: l10n_eg_edi_eta
 #. odoo-python
 #: code:addons/l10n_eg_edi_eta/models/account_move.py:0
 msgid "Please configure Egyptian ETA Settings on the Journal(s)."
 msgstr "يُرجى ضبط إعدادات مصلحة الضرائب المصرية (ETA) في دفتر (دفاتر) اليومية."
+
+#. module: l10n_eg_edi_eta
+#. odoo-python
+#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
+msgid ""
+"Please create this export credit/debit note from the original export invoice."
+msgstr ""
 
 #. module: l10n_eg_edi_eta
 #. odoo-python
@@ -1405,6 +1407,18 @@ msgstr "يرجى التأكد من وجود ضريبة في كل بند من ب�
 #: code:addons/l10n_eg_edi_eta/models/account_move.py:0
 msgid "Please only sign invoices from one company at a time."
 msgstr "يُرجى التوقيع على فواتير كل شركة على حدة."
+
+#. module: l10n_eg_edi_eta
+#. odoo-python
+#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
+msgid "Please send the original export invoices to the ETA first."
+msgstr ""
+
+#. module: l10n_eg_edi_eta
+#. odoo-python
+#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
+msgid "Please set the delivery date."
+msgstr ""
 
 #. module: l10n_eg_edi_eta
 #. odoo-python
@@ -1513,8 +1527,8 @@ msgstr "حدد وضع إرسال فواتير مصلحة الضرائب المص
 #: code:addons/l10n_eg_edi_eta/models/account_move_send.py:0
 msgid "Send the e-invoice to Egyptian EDI (ETA) Pre-production environment"
 msgstr ""
-"أرسل الفاتورة الإلكترونية عبر آلية التبادل الإلكتروني للبيانات (EDI) إلى بيئة "
-"الاختبار والتأهيل المسبق التابعة لمصلحة الضرائب المصرية (ETA)"
+"أرسل الفاتورة الإلكترونية عبر آلية التبادل الإلكتروني للبيانات (EDI) إلى "
+"بيئة الاختبار والتأهيل المسبق التابعة لمصلحة الضرائب المصرية (ETA)"
 
 #. module: l10n_eg_edi_eta
 #. odoo-python
@@ -1847,6 +1861,12 @@ msgstr "فيال"
 #. module: l10n_eg_edi_eta
 #. odoo-python
 #: code:addons/l10n_eg_edi_eta/models/account_move.py:0
+msgid "View Company(s)"
+msgstr ""
+
+#. module: l10n_eg_edi_eta
+#. odoo-python
+#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
 msgid "View Invoices"
 msgstr "عرض الفواتير"
 
@@ -1867,6 +1887,12 @@ msgstr "عرض الشركاء"
 #: code:addons/l10n_eg_edi_eta/models/account_move.py:0
 msgid "View Products"
 msgstr "عرض المنتجات"
+
+#. module: l10n_eg_edi_eta
+#. odoo-python
+#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
+msgid "View branches"
+msgstr ""
 
 #. module: l10n_eg_edi_eta
 #: model:l10n_eg_edi.uom.code,name:l10n_eg_edi_eta.l10n_eg_edi_uom_code_VLT
@@ -1915,8 +1941,8 @@ msgstr ""
 #: code:addons/l10n_eg_edi_eta/models/ir_attachment.py:0
 msgid "You cannot delete PDF of invoice which is already sent to ETA."
 msgstr ""
-"لا يمكنك حذف ملف PDF الخاص بالفاتورة التي تم إرسالها بالفعل إلى مصلحة الضرائب "
-"المصرية (ETA)."
+"لا يمكنك حذف ملف PDF الخاص بالفاتورة التي تم إرسالها بالفعل إلى مصلحة "
+"الضرائب المصرية (ETA)."
 
 #. module: l10n_eg_edi_eta
 #. odoo-python
@@ -1949,11 +1975,30 @@ msgstr "غالون ( gal )"
 msgid "pounds"
 msgstr "أرطال"
 
-#. module: l10n_eg_edi_eta
-#. odoo-python
-#: code:addons/l10n_eg_edi_eta/models/account_move.py:0
-msgid "view branches"
-msgstr "عرض الفروع"
+#~ msgid "Error occured while fetching access token: [%(code)s] %(message)s"
+#~ msgstr "حدث خطأ أثناء جلب رمز الوصول: [%(code)s] %(message)s"
+
+#~ msgid ""
+#~ "Failed to authenticate with the ETA server. Please verify your ETA "
+#~ "credentials!"
+#~ msgstr ""
+#~ "فشل الاتصال بخادم مصلحة الضرائب المصرية (ETA). يرجى التحقق من بيانات "
+#~ "اعتماد ETA الخاصة بك!"
+
+#~ msgid ""
+#~ "Only invoices from one company can be signed at a time.\n"
+#~ "                        Please select invoices from a single company to "
+#~ "sign and send to ETA."
+#~ msgstr ""
+#~ "يمكن توقيع فواتير شركة واحدة فقط في المرة الواحدة.\n"
+#~ "                        يرجى تحديد فواتير من شركة واحدة لتوقيعها وإرسالها "
+#~ "إلى مصلحة الضرائب المصرية (ETA)."
+
+#~ msgid "Please configure Client ID and Secret Key for the company %s."
+#~ msgstr "يرجى تهيئة معرف العميل والمفتاح السري للشركة %s."
+
+#~ msgid "view branches"
+#~ msgstr "عرض الفروع"
 
 #~ msgid "EDI format"
 #~ msgstr "صيغة EDI "

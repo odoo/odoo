@@ -677,6 +677,14 @@ class AccountChartTemplate(models.AbstractModel):
             },
         }
 
+    @template(model='ir.attachment', demo=True)
+    def _get_demo_data_attachment(self, template_code):
+        return {} if template_code == 'in' else super()._get_demo_data_attachment(template_code)
+
+    @template(model='mail.message', demo=True)
+    def _get_demo_data_mail_message(self, template_code):
+        return {} if template_code == 'in' else super()._get_demo_data_mail_message(template_code)
+
     @template(model='mail.activity', demo=True)
     def _get_demo_data_mail_activity(self, template_code):
         return {} if template_code == 'in' else super()._get_demo_data_mail_activity(template_code)

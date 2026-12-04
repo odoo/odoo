@@ -44,6 +44,7 @@
                                                     <t t-out="tax['name']"/>
                                                 </t>
                                             </span>
+                                            <span t-if="tax.get('label')" class="tax-group-label ms-1">(<t t-out="tax['label']" />)</span>
                                         </td>
                                         <td class="text-end w-30 text-break">
                                             <span class="font-monospace"><t t-out="tax['amount']" /></span>
@@ -76,10 +77,9 @@
                                         <td class="text-end w-30 font-monospace" t-out="payment['amount']" />
                                     </tr>
                                 </t>
-                                <tr class="text-bold" t-if="order.get('amount_return') != 0 or order.get('amount_return_currency') != 0">
+                                <tr class="text-bold" t-if="extra_data.get('change_amount')">
                                     <td class="text-start w-70" name="change">Change:</td>
-                                    <td t-if="order.get('amount_return_currency')" class="text-end w-30 change-amount font-monospace" t-out="order['amount_return_currency']" />
-                                    <td t-else="" class="text-end w-30 change-amount font-monospace" t-out="order['amount_return']" />
+                                    <td class="text-end w-30 change-amount font-monospace" t-out="extra_data['change_amount']" />
                                 </tr>
                             </tbody>
                         </table>
@@ -163,6 +163,7 @@
                                         <t t-out="extra_data['partner_vat_label']"/> <t t-out="partner['vat']" />
                                     </div>
                                     <div t-if="partner.get('street')"><span t-out="partner['street']"/></div>
+                                    <div t-if="partner.get('street2')"><span t-out="partner['street2']"/></div>
                                     <div t-if="partner.get('city') or partner.get('zip')">
                                         <span t-out="partner.get('zip') or ''"/><t t-if="partner.get('city') and partner.get('zip')">&#160;</t><span t-out="partner.get('city') or ''"/>
                                     </div>
@@ -206,6 +207,7 @@
                 </td>
                 <td name="price_subtotal_incl" t-if="not conditions['basic_receipt']" class="text-end w-30 text-large top price-incl font-monospace">
                     <t t-out="line['price_subtotal_incl']" />
+                    <span t-if="line.get('tax_group_labels')" class="tax-group ms-3" t-out="line['tax_group_labels']" />
                 </td>
             </tr>
             <tr t-else="" name="combo-child-line" class="lines">

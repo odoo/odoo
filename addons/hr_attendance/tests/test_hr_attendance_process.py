@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime, timedelta
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from odoo import fields
@@ -452,6 +453,70 @@ class TestHrAttendance(HttpCase, TransactionCase):
             self.assertEqual(att.worked_hours, 8)
             self.assertEqual(att.check_out, datetime(2025, 3, 12, 16, 0))
 
+    @freeze_time("2024-02-01 23:00:00")
+    def test_auto_check_out_with_later_attendance(self):
+        """ An open attendance followed by a later closed attendance on the same day must be
+        checked out before the later one starts, instead of overlapping it."""
+        self.company.write({
+            'auto_check_out': True,
+            'auto_check_out_tolerance': 1
+        })
+        open_attendance, later_attendance = self.env['hr.attendance'].create([
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 7, 0),
+            },
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 13, 0),
+                'check_out': datetime(2024, 2, 1, 15, 0),
+            },
+        ])
+
+        self.env['hr.attendance']._cron_auto_check_out()
+
+        self.assertEqual(open_attendance.check_out, later_attendance.check_in)
+        self.assertEqual(open_attendance.out_mode, 'auto_check_out')
+        self.assertEqual(later_attendance.check_out, datetime(2024, 2, 1, 15, 0))
+
+    @freeze_time("2024-02-01 23:00:00")
+    def test_auto_check_out_skip_faulty_attendance(self):
+        """ An error on one attendance must not prevent the others from being checked out."""
+        self.company.write({
+            'auto_check_out': True,
+            'auto_check_out_tolerance': 1
+        })
+        faulty_attendance, other_attendance = self.env['hr.attendance'].create([
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 8, 0),
+            },
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 1, 7, 0),
+            },
+        ])
+
+        HrEmployee = self.registry['hr.employee']
+        get_expected_attendances = HrEmployee._get_expected_attendances
+
+        def _get_expected_attendances(employee, *args, **kwargs):
+            if employee == self.employee:
+                raise ValidationError("Faulty attendance")
+            return get_expected_attendances(employee, *args, **kwargs)
+
+        with (
+            patch.object(HrEmployee, '_get_expected_attendances', _get_expected_attendances),
+            self.assertLogs('odoo.addons.hr_attendance.models.hr_attendance', level='WARNING') as logs,
+        ):
+            self.env['hr.attendance']._cron_auto_check_out()
+
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn(f"Automatic check-out skipped for attendance {faulty_attendance.id}", logs.output[0])
+        self.assertFalse(faulty_attendance.check_out)
+        self.assertTrue(other_attendance.check_out)
+        self.assertEqual(other_attendance.out_mode, 'auto_check_out')
+
     def test_write_multi_attendance(self):
         attendance_1 = self.env['hr.attendance'].create({
             'employee_id': self.test_employee.id,
@@ -645,6 +710,33 @@ class TestAbsenceDetectionCron(TransactionCase):
             before.ids, after.ids,
             "Cron must not create technical attendances for employees who already checked in",
         )
+
+    @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
+    def test_attendance_overlapping_local_day_not_targeted(self):
+        """An attendance that starts before the local day of the employee and ends during or
+        after it covers that day: the employee is not absent."""
+        brussels_employee, tokyo_employee = self.env['hr.employee'].create([{
+            'name': f'Employee {tz}',
+            'tz': tz,
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3000,
+        } for tz in ('Europe/Brussels', 'Asia/Tokyo')])
+        attendances = self.env['hr.attendance'].create([{
+            # Sunday 23:30 to Monday 00:30 in Europe/Brussels
+            'employee_id': brussels_employee.id,
+            'check_in': datetime(2023, 12, 31, 22, 30),
+            'check_out': datetime(2023, 12, 31, 23, 30),
+        }, {
+            # Sunday 23:00 to Tuesday 01:00 in Asia/Tokyo
+            'employee_id': tokyo_employee.id,
+            'check_in': datetime(2023, 12, 31, 14, 0),
+            'check_out': datetime(2024, 1, 1, 16, 0),
+        }])
+
+        self.env['hr.attendance']._cron_absence_detection()
+
+        self.assertEqual((brussels_employee | tokyo_employee).attendance_ids, attendances)
 
 
 @tagged('attendance_process')

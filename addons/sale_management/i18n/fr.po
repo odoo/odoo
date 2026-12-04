@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-25 17:37+0000\n"
-"PO-Revision-Date: 2026-09-24 12:17+0000\n"
+"PO-Revision-Date: 2026-11-24 12:56+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/"
 "sale_management/fr/>\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_management
 #: model:ir.module.module,description:base.module_sale_management
@@ -62,30 +62,62 @@ msgid ""
 "* My Quotations\n"
 "* Monthly Turnover (Graph)\n"
 msgstr ""
+"\n"
+"Gérer les devis et les commandes clients\n"
+"==================================\n"
+"\n"
+"Cette application vous permet de gérer vos objectifs de vente de manière "
+"efficace et efficiente en\n"
+"assurant le suivi de toutes les commandes clients et de leur historique.\n"
+"\n"
+"Elle gère l’ensemble du processus de vente :\n"
+"\n"
+"* **Devis** -> **Commande client** -> **Facture**\n"
+"\n"
+"Préférences (uniquement si la gestion des entrepôts est installée)\n"
+"------------------------------------------------------\n"
+"\n"
+"Si vous avez également installé la gestion des entrepôts, vous pouvez gérer "
+"les préférences suivantes :\n"
+"\n"
+"* Expédition : choix entre une livraison en une seule fois ou une livraison "
+"partielle\n"
+"* Facturation : choisir comment les factures seront payées\n"
+"* Incoterms : conditions commerciales internationales\n"
+"\n"
+"\n"
+"Avec ce module, vous pouvez personnaliser les rapports de commande client et "
+"de facture avec\n"
+"des catégories, des sous-totaux ou des sauts de page.\n"
+"\n"
+"Le tableau de bord du responsable des ventes comprendra\n"
+"------------------------------------------------\n"
+"* Mes devis\n"
+"* Chiffre d’affaires mensuel (graphique)\n"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template_line.py:0
 msgid "%(attribute)s: %(values)s"
-msgstr ""
+msgstr "%(attribute)s: %(values)s"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Acoustic ceiling"
-msgstr ""
+msgstr "Plafond acoustique"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Acoustic underlay"
-msgstr ""
+msgstr "Sous-couche acoustique"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Acoustic wall insulation"
-msgstr ""
+msgstr "Isolation acoustique des murs"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__active
@@ -137,19 +169,19 @@ msgstr "Archivé"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_template_attribute_value_ids
 msgid "Attribute Values"
-msgstr ""
+msgstr "Valeurs d’attribut"
 
 #. module: sale_management
 #. odoo-javascript
 #: code:addons/sale_management/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Template"
-msgstr ""
+msgstr "Retour au modèle"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Brainstorm Whiteboard"
-msgstr ""
+msgstr "Tableau blanc de brainstorming"
 
 #. module: sale_management
 #. odoo-python
@@ -158,6 +190,8 @@ msgid ""
 "Camera\n"
 "PTZ conference camera, auto-framing"
 msgstr ""
+"Caméra\n"
+"Caméra de visioconférence PTZ, cadrage automatique"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__user_has_access
@@ -167,7 +201,7 @@ msgstr "Accès utilisateur possible"
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Catalog"
-msgstr ""
+msgstr "Catalogue"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__collapse_composition
@@ -190,7 +224,7 @@ msgstr "Société"
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Conference Room"
-msgstr ""
+msgstr "Salle de conférence"
 
 #. module: sale_management
 #: model:ir.model,name:sale_management.model_res_config_settings
@@ -211,7 +245,7 @@ msgstr "E-mail de confirmation"
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Connectivity"
-msgstr ""
+msgstr "Connectivité"
 
 #. module: sale_management
 #: model_terms:ir.actions.act_window,help:sale_management.sale_order_template_action
@@ -238,7 +272,7 @@ msgstr "Devise"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_custom_attribute_value_ids
 msgid "Custom Values"
-msgstr ""
+msgstr "Valeurs personnalisées"
 
 #. module: sale_management
 #. odoo-javascript
@@ -274,6 +308,8 @@ msgid ""
 "Display / TV\n"
 "65\" 4K screen + wall mount + HDMI/USB-C inputs"
 msgstr ""
+"Écran / TV\n"
+"Écran 4K de 65\" + support mural + entrées HDMI/USB-C"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_digest_digest__display_name
@@ -294,18 +330,18 @@ msgstr "Type d'affichage"
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Enter a Description"
-msgstr ""
+msgstr "Saisir une description"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_no_variant_attribute_value_ids
 msgid "Extra Values"
-msgstr ""
+msgstr "Valeurs supplémentaires"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Flooring parquet"
-msgstr ""
+msgstr "Revêtement de sol en parquet"
 
 #. module: sale_management
 #: model:ir.model.constraint,message:sale_management.constraint_sale_order_template_line_non_accountable_fields_null
@@ -319,11 +355,13 @@ msgstr ""
 msgid ""
 "Forbidden section quantity or section UoM on non section sale quote line"
 msgstr ""
+"Quantité ou unité de mesure de section interdite sur une ligne de devis qui "
+"n’est pas une section"
 
 #. module: sale_management
 #: model:ir.module.module,summary:base.module_sale_management
 msgid "From quotations to invoices"
-msgstr ""
+msgstr "Des devis aux factures"
 
 #. module: sale_management
 #: model:ir.model.fields,help:sale_management.field_sale_order_template_line__sequence
@@ -368,7 +406,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Individual Work Station"
-msgstr ""
+msgstr "Poste de travail individuel"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
@@ -383,7 +421,7 @@ msgstr "Le produit est obligatoire"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__is_configurable_product
 msgid "Is the product configurable?"
-msgstr ""
+msgstr "Le produit est-il configurable ?"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__journal_id
@@ -398,7 +436,7 @@ msgstr "Kpi Valeur totale des ventes"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__label
 msgid "Label"
-msgstr ""
+msgstr "Libellé"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__write_uid
@@ -425,6 +463,8 @@ msgid ""
 "Microphone system\n"
 "Ceiling/table array mic with echo cancellation"
 msgstr ""
+"Système de microphones\n"
+"Réseau de microphones de plafond/table avec annulation de l’écho"
 
 #. module: sale_management
 #: model:ir.model.constraint,message:sale_management.constraint_sale_order_template_line_accountable_product_id_required
@@ -465,7 +505,7 @@ msgstr "Nombres de jours de validité calculé pour le devis"
 #. module: sale_management
 #: model:sale.order.template,name:sale_management.sale_order_template_1
 msgid "Office Furniture"
-msgstr ""
+msgstr "Mobilier de bureau"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__require_signature
@@ -478,17 +518,19 @@ msgid ""
 "Only one Custom Value is allowed per Attribute Value per Quotation Template "
 "Line."
 msgstr ""
+"Une seule valeur personnalisée est autorisée par valeur d’attribut et par "
+"ligne du modèle de devis."
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Open Space Renovation"
-msgstr ""
+msgstr "Rénovation d’un espace de travail ouvert"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_form_quote
 msgid "Optional"
-msgstr ""
+msgstr "Facultatif"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_line__is_optional
@@ -500,7 +542,7 @@ msgstr "Ligne optionnelle"
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Options"
-msgstr ""
+msgstr "Options"
 
 #. module: sale_management
 #: model:ir.model,name:sale_management.model_sale_order_template
@@ -516,12 +558,12 @@ msgstr "Ligne de section parente"
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Parquet installation"
-msgstr ""
+msgstr "Pose de parquet"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template__prepayment_percent
 msgid "Prepayment"
-msgstr ""
+msgstr "Acompte"
 
 #. module: sale_management
 #. odoo-python
@@ -538,17 +580,17 @@ msgstr "Produit"
 #. module: sale_management
 #: model:ir.model,name:sale_management.model_product_attribute_custom_value
 msgid "Product Attribute Custom Value"
-msgstr ""
+msgstr "Valeur personnalisée d’attribut de produit"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_template_id
 msgid "Product Template"
-msgstr ""
+msgstr "Modèle de produit"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Product Variant"
-msgstr ""
+msgstr "Variante de produit"
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_uom_qty
@@ -657,7 +699,7 @@ msgstr "Section"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__section_qty
 msgid "Section Quantity"
-msgstr ""
+msgstr "Quantité de la section"
 
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_search
@@ -667,7 +709,7 @@ msgstr "Modèles de section"
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__section_uom_id
 msgid "Section Unit of Measure"
-msgstr ""
+msgstr "Unité de mesure de la section"
 
 #. module: sale_management
 #. odoo-javascript
@@ -732,7 +774,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Subfloor preparation"
-msgstr ""
+msgstr "Préparation du support de sol"
 
 #. module: sale_management
 #: model:ir.model.fields.selection,name:sale_management.selection__sale_order_template_line__display_type__line_subsection
@@ -818,7 +860,7 @@ msgstr "Type"
 #. module: sale_management
 #: model_terms:ir.ui.view,arch_db:sale_management.sale_order_template_view_form
 msgid "Type to find a product..."
-msgstr ""
+msgstr "Saisissez du texte pour rechercher un produit..."
 
 #. module: sale_management
 #: model:ir.model.fields,field_description:sale_management.field_sale_order_template_line__product_uom_id
@@ -861,13 +903,13 @@ msgstr "Visible pour tous"
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Whiteboard"
-msgstr ""
+msgstr "Tableau blanc"
 
 #. module: sale_management
 #. odoo-python
 #: code:addons/sale_management/models/sale_order_template.py:0
 msgid "Whiteboard Pen"
-msgstr ""
+msgstr "Marqueur pour tableau blanc"
 
 #. module: sale_management
 #. odoo-python

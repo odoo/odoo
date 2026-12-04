@@ -15,7 +15,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-10-23 16:22+0000\n"
+"PO-Revision-Date: 2026-11-23 11:34+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/"
 "pos_restaurant/fr/>\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_restaurant
 #: model:ir.module.module,description:base.module_pos_restaurant
@@ -40,12 +40,23 @@ msgid ""
 "bar printers\n"
 "\n"
 msgstr ""
+"\n"
+"\n"
+"Ce module ajoute au Point de Vente plusieurs fonctionnalités propres à la "
+"gestion des restaurants :\n"
+"- Impression de l’addition : permet d’imprimer un ticket avant le paiement "
+"de la commande\n"
+"- Partage de l’addition : permet de diviser une commande en plusieurs "
+"commandes\n"
+"- Impression des commandes en cuisine : permet d’imprimer les modifications "
+"des commandes sur les imprimantes de cuisine ou de bar\n"
+"\n"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/models/restaurant_table.js:0
 msgid "%s'"
-msgstr ""
+msgstr "%s'"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -57,13 +68,13 @@ msgstr "%s, envoyé à la cuisine"
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/models/restaurant_table.js:0
 msgid "%sh"
-msgstr ""
+msgstr "%sh"
 
 #. module: pos_restaurant
 #. odoo-javascript
 #: code:addons/pos_restaurant/static/src/app/models/restaurant_table.js:0
 msgid "%sh%s'"
-msgstr ""
+msgstr "%sh%s'"
 
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.pos_order_receipt_header
@@ -99,7 +110,7 @@ msgstr ""
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.pos_order_change_receipt
 msgid "<span class=\"text-bold\">T </span>"
-msgstr ""
+msgstr "<span class=\"text-bold\">T </span>"
 
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.pos_restaurant_pos_category_kanban_view
@@ -259,7 +270,7 @@ msgstr "Burger au bacon"
 #. module: pos_restaurant
 #: model:pos.config,name:pos_restaurant.pos_config_main_bar
 msgid "Bar"
-msgstr ""
+msgstr "Bar"
 
 #. module: pos_restaurant
 #: model:product.attribute.value,name:pos_restaurant.pav_sides_fries
@@ -554,7 +565,7 @@ msgstr "Dupliquer"
 #. module: pos_restaurant
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_order__duration
 msgid "Duration"
-msgstr ""
+msgstr "Durée"
 
 #. module: pos_restaurant
 #: model:ir.model,name:pos_restaurant.model_pos_preset
@@ -633,6 +644,9 @@ msgid ""
 "Failed to read data from the server. If the order was updated by someone "
 "else, you might not have the latest changes."
 msgstr ""
+"Impossible de lire les données du serveur. Si la commande a été mise à jour "
+"par une autre personne, il se peut que vous ne disposiez pas des dernières "
+"modifications."
 
 #. module: pos_restaurant
 #: model:product.template,name:pos_restaurant.fanta_product_template
@@ -822,6 +836,7 @@ msgstr "Images"
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.res_config_settings_view_form
 msgid "Include the products when printing a fired course ticket"
 msgstr ""
+"Inclure les produits lors de l’impression du ticket d’envoi d’un service"
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1223,7 +1238,7 @@ msgstr "Table de restaurant"
 #. module: pos_restaurant
 #: model:ir.module.module,summary:base.module_pos_restaurant
 msgid "Restaurant extensions for the Point of Sale "
-msgstr ""
+msgstr "Extensions du Point de Vente pour les restaurants "
 
 #. module: pos_restaurant
 #: model:ir.model.fields.selection,name:pos_restaurant.selection__restaurant_table__parent_side__right
@@ -1306,6 +1321,8 @@ msgid ""
 "Self-orders cannot be transferred or merged, whether they are the order "
 "being moved or the one receiving it."
 msgstr ""
+"Les commandes autonomes ne peuvent pas être transférées ni fusionnées, qu’il "
+"s’agisse de la commande transférée ou de celle qui la reçoit."
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1379,23 +1396,25 @@ msgstr "Formes"
 #: model:ir.model.fields,field_description:pos_restaurant.field_pos_config__use_show_items_on_course_ticket
 #: model:ir.model.fields,field_description:pos_restaurant.field_res_config_settings__pos_use_show_items_on_course_ticket
 msgid "Show Items on Fired Course Ticket"
-msgstr ""
+msgstr "Afficher les articles sur le ticket d’envoi du service"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_pos_config__use_show_items_on_course_ticket
 #: model:ir.model.fields,help:pos_restaurant.field_res_config_settings__pos_use_show_items_on_course_ticket
 msgid "Show items again on the fired course ticket in preparation printer"
 msgstr ""
+"Afficher à nouveau les articles sur le ticket d’envoi du service imprimé par "
+"l’imprimante de préparation"
 
 #. module: pos_restaurant
 #: model_terms:ir.ui.view,arch_db:pos_restaurant.res_config_settings_view_form
 msgid "Show items on fired course ticket"
-msgstr ""
+msgstr "Afficher les articles sur le ticket d’envoi du service"
 
 #. module: pos_restaurant
 #: model:ir.model.fields,help:pos_restaurant.field_pos_order__duration
 msgid "Shows how long the table has been occupied."
-msgstr ""
+msgstr "Indique depuis combien de temps la table est occupée."
 
 #. module: pos_restaurant
 #. odoo-javascript
@@ -1424,6 +1443,8 @@ msgstr "Continu"
 #: code:addons/pos_restaurant/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Someone else just updated the order; please check it before paying."
 msgstr ""
+"Une autre personne vient de mettre à jour la commande ; veuillez la vérifier "
+"avant de procéder au paiement."
 
 #. module: pos_restaurant
 #: model:product.template,name:pos_restaurant.pos_food_tuna_product_template

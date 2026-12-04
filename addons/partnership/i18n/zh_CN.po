@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
+"POT-Creation-Date: 2026-11-27 18:24+0000\n"
 "PO-Revision-Date: 2026-10-11 13:33+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -199,10 +199,8 @@ msgid "Name given to affiliates:"
 msgstr "关联人士的名称："
 
 #. module: partnership
-#: model:ir.model.fields,help:partnership.field_product_pricelist__partners_label
 #: model:ir.model.fields,help:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,help:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,help:partnership.field_res_partner_grade__partners_label
 msgid "Name used to refer to affiliates: partners, members, alumnis, etc..."
 msgstr "用于表示关联人士的名称：合作伙伴、会员、校友等"
 
@@ -238,15 +236,19 @@ msgid "Partners Count"
 msgstr "合作伙伴数目"
 
 #. module: partnership
+#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
+#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
+msgid "Partners Label"
+msgstr ""
+
+#. module: partnership
 #: model:ir.module.module,shortdesc:base.module_partnership
 msgid "Partnership / Membership"
 msgstr "合作伙伴计划 / 会员计划"
 
 #. module: partnership
-#: model:ir.model.fields,field_description:partnership.field_product_pricelist__partners_label
 #: model:ir.model.fields,field_description:partnership.field_res_company__partnership_label
 #: model:ir.model.fields,field_description:partnership.field_res_config_settings__partnership_label
-#: model:ir.model.fields,field_description:partnership.field_res_partner_grade__partners_label
 msgid "Partnership Label"
 msgstr "合作伙伴计划标签"
 
@@ -288,8 +290,8 @@ msgid ""
 "You are trying to assign two different pricelists (one directly and one from "
 "grade (%(grade_name)s))."
 msgstr ""
-"您正在尝试分配两个不同的价目表（一个直接指定，一个来自等级 (%(grade_name)s)）"
-"。"
+"您正在尝试分配两个不同的价目表（一个直接指定，一个来自等级 (%"
+"(grade_name)s)）。"
 
 #. module: partnership
 #. odoo-python
@@ -297,7 +299,8 @@ msgstr ""
 msgid ""
 "You cannot confirm Sale Order %(sale_order_name)s because there are products "
 "assigning different grades."
-msgstr "您无法确认销售订单 %(sale_order_name)s，因为其中有产品分配了不同的等级。"
+msgstr ""
+"您无法确认销售订单 %(sale_order_name)s，因为其中有产品分配了不同的等级。"
 
 #. module: partnership
 #: model_terms:ir.ui.view,arch_db:partnership.view_partner_grade_form

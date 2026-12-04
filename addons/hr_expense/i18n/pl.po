@@ -35,9 +35,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 16:39+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-11-26 10:10+0000\n"
+"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
+"Language-Team: Polish <https://translate.odoo.com/projects/odoo-20/"
 "hr_expense/pl/>\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -46,7 +46,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_expense
 #: model:ir.module.module,description:base.module_hr_expense
@@ -74,6 +74,29 @@ msgid ""
 "on timesheet module so that you are able to automatically re-invoice your "
 "customers' expenses if your work by project.\n"
 msgstr ""
+"\n"
+"Zarządzaj kosztami według pracowników\n"
+"============================\n"
+"\n"
+"Ta aplikacja pozwala zarządzać codziennymi wydatkami pracowników. Daje ci "
+"dostęp do informacji o opłatach Twoich pracowników i daje Ci możliwość "
+"uzupełniania i potwierdzania lub odrzucania notatek. Po sprawdzeniu "
+"poprawności tworzy fakturę dla pracownika.\n"
+"Pracownik może wpisać własne wydatki, a przepływ sprawdzania poprawności "
+"automatycznie umieści go w księgowości po zatwierdzeniu przez menedżerów.\n"
+"\n"
+"\n"
+"Cały przepływ realizowany jest jako:\n"
+"---------------------------------\n"
+"* Wersja robocza kosztu\n"
+"* Przesłanie przez pracownika do jego menedżera\n"
+"* Zatwierdzenie przez menedżera\n"
+"* Potwierdzenie przez księgowego i utworzenie zapisów księgowych\n"
+"\n"
+"Ten moduł wykorzystuje również księgowość analityczną i jest zgodny z "
+"fakturą na module ewidencji czasu pracy, dzięki czemu możesz automatycznie "
+"ponownie fakturować wydatki swoich klientów, jeśli wykonasz pracę według "
+"projektu.\n"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__has_existing_bill
@@ -439,7 +462,7 @@ msgstr "Dołącz paragon - zazwyczaj obraz lub plik PDF."
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_attachment
 msgid "Attachment"
-msgstr ""
+msgstr "Załącznik"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_attachment_count
@@ -631,7 +654,7 @@ msgstr "Kurs waluty"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__date
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense
 msgid "Date"
-msgstr ""
+msgstr "Data"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -1410,7 +1433,7 @@ msgstr "Wróćmy do wydatków."
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__limit_amount
 msgid "Limit"
-msgstr ""
+msgstr "Limit"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.product_product_expense_form_view
@@ -1853,7 +1876,7 @@ msgstr "Cena:"
 #: code:addons/hr_expense/models/hr_expense.py:0
 #: code:addons/hr_expense/static/src/views/list.xml:0
 msgid "Print"
-msgstr ""
+msgstr "Wydrukuj"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_product_template
@@ -2106,7 +2129,7 @@ msgstr "Wysyłanie rachunków do OCR w celu wygenerowania wydatków"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_product_job_position_limit__sequence
 msgid "Sequence"
-msgstr ""
+msgstr "Sekwencja"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -2191,7 +2214,7 @@ msgstr "Prześlij wydatek"
 #. module: hr_expense
 #: model:ir.module.module,summary:base.module_hr_expense
 msgid "Submit, validate and reinvoice employee expenses"
-msgstr ""
+msgstr "Przesyłaj, weryfikuj i refakturuj wydatki pracowników"
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__submitted
@@ -2502,7 +2525,7 @@ msgstr "Cena jednostkowa"
 #: code:addons/hr_expense/models/ir_actions_report.py:0
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "Unknown"
-msgstr ""
+msgstr "Nieznany"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense

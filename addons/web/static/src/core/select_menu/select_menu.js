@@ -386,8 +386,12 @@ export class SelectMenu extends Component {
             }
         } else if (!this.selectedChoice() || this.selectedChoice().value !== value) {
             this.props.onSelect(value);
-            if (this.state.choices && this.state.choices.length) {
-                this.updateInputValue(this.state.choices.find((c) => c.value === value).label);
+            const choice = [
+                ...this.props.choices,
+                ...this.props.groups.flatMap((g) => g.choices || []),
+            ].find((c) => c.value === value);
+            if (choice) {
+                this.updateInputValue(choice.label);
             }
         }
         this.clearInputValue();

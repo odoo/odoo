@@ -42,7 +42,6 @@ const ODOO_FILTER_LABEL = {
             this,
             filterName
         );
-        functionRegistry;
         if (filter?.type === "relation") {
             const csvIds = toString(value[0][0]);
             if (!csvIds) {
@@ -72,16 +71,20 @@ const ODOO_FILTER_LABEL = {
             createComputeFunction(functionRegistry.get("MONTH.END"), 1)(this, endValue),
             this.locale
         );
-        if (start.getDate() !== 1 || end.getDate() !== endOfMonth.getDate()) {
+        if (
+            start.getDate() !== 1 ||
+            end.getDate() !== endOfMonth.getDate() ||
+            start.getFullYear() !== end.getFullYear()
+        ) {
             return value;
         } else if (start.getMonth() === end.getMonth()) {
             return {
                 value: String(start.getMonth() + 1).padStart(2, "0") + "/" + start.getFullYear(),
             };
-        } else if (end.getMonth() - start.getMonth() === 2) {
+        } else if (start.getMonth() % 3 === 0 && end.getMonth() - start.getMonth() === 2) {
             const quarter = Math.floor(start.getMonth() / 3) + 1;
             return { value: "Q" + quarter + "/" + start.getFullYear() };
-        } else if (start.getFullYear() === end.getFullYear()) {
+        } else if (start.getMonth() === 0 && end.getMonth() === 11) {
             return { value: toString(start.getFullYear()) };
         }
         return value;

@@ -321,19 +321,21 @@ class Many2one(_Relational):
             self._update_cache(record, self.convert_to_cache(value, record, validate=False))
 
     def convert_to_column(self, value, record, values=None, validate=True):
+        if validate:
+            value = self.convert_to_cache(value, record)
         return value or None
 
     def convert_to_cache(self, value, records, validate=True):
         # cache format: id or None
         if type(value) is int or type(value) is NewId:
-            id_ = value
+            id_ = None if value == 0 else value
         elif isinstance(value, BaseModel):
             if validate and (value._name != self.comodel_name or len(value) > 1):
                 raise ValueError("Wrong value for %s: %r" % (self, value))
             id_ = value._ids[0] if value._ids else None
         elif isinstance(value, tuple):
             # value is either a pair (id, name), or a tuple of ids
-            id_ = value[0] if value else None
+            return self.convert_to_cache(value[0], records, validate=validate) if value else None
         elif isinstance(value, dict):
             # return a new record (with the given field 'id' as origin)
             comodel = records.env[self.comodel_name]
@@ -703,7 +705,7 @@ class _RelationalMulti(_Relational):
             read_access = env._access_cache[Comodel._name]
             if all(map(read_access.get, corecords._ids)):
                 pass  # all records are accessible
-            elif all(map(read_access.__contains__, corecords._origin)):
+            elif all(map(read_access.__contains__, corecords._origin._ids)):
                 # we have a value for all origins in access
                 # consider inaccessible records as inaccessible
                 if not corecords.browse().has_access('read'):
@@ -857,19 +859,22 @@ class _RelationalMulti(_Relational):
         if isinstance(value, Domain):
             domain = value & field_domain
             bypass_access = self.bypass_search_access or operator in ('any!', 'not any!')
+            registry = model.env.registry
             if (
-                domain.is_condition('id', operator='any!', value=Query)
-                and model._search is BaseModel._search
-                and not (model._active_name and model.env.context.get('active_test', True))
+                bypass_access
+                and domain.is_condition('id', operator='any!', value=Query)
+                and registry[comodel._name]._search is BaseModel._search
+                and not (comodel._active_name and comodel.env.context.get('active_test', True))
             ):
-                # ('id', 'any!', Query), so we can just use the query
+                # ('id', 'any!', Query), and comodel._search() would neither
+                # add access rules, nor filter on active, nor be overridden:
+                # so we can just use the query
                 query = domain.value
             else:
-                registry = model.env.registry
                 for inverse_field in registry.field_inverses[self]:
                     # if the inverse is a column, already make sure it's set
                     # this is usually the case for one2many
-                    if inverse_field.column_type and inverse_field not in comodel.env.registry.not_null_fields:
+                    if inverse_field.column_type and inverse_field not in registry.not_null_fields:
                         domain &= Domain(inverse_field.name, '!=', False)
                 query = comodel._search(domain, bypass_access=bypass_access)
             assert isinstance(query, Query)

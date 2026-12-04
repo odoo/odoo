@@ -1,8 +1,9 @@
 import { MessagingMenu } from "@mail/core/public_web/messaging_menu/messaging_menu";
 import { useSearch } from "@mail/utils/common/hooks";
 
-import { computed, useEffect } from "@odoo/owl";
+import { computed, signal, useEffect } from "@odoo/owl";
 
+import { _t } from "@web/core/l10n/translation";
 import { normalize } from "@web/core/l10n/utils";
 import { patch } from "@web/core/utils/patch";
 
@@ -25,6 +26,41 @@ const messagingMenuPatch = {
                 return this.channelSearch.results;
             }
             return this.filteredChannels();
+        });
+        /** Sections showing all their channels, until they are folded. */
+        this.expandedChannelSectionIds = signal([]);
+        /** The channels grouped by section, with what each section displays. */
+        this.channelSections = computed(() => {
+            const tab = this.state().activeTab;
+            const channels = this.channels();
+            if (!tab.getChannelSection) {
+                return [{ id: "", channels, visibleChannels: channels }];
+            }
+            const isUnfiltered =
+                !this.state().selectedFilter &&
+                !this.state().activePluginFilters.length &&
+                !this.state().searchTerm;
+            const sectionById = new Map();
+            for (const channel of channels) {
+                const section = tab.getChannelSection(channel);
+                if (!sectionById.has(section.id)) {
+                    sectionById.set(section.id, { ...section, channels: [] });
+                }
+                sectionById.get(section.id).channels.push(channel);
+            }
+            const sections = [...sectionById.values()];
+            for (const section of sections) {
+                section.isFoldable = Boolean(section.isFoldable && isUnfiltered);
+                section.isFolded =
+                    section.isFoldable && tab.foldedChannelSectionIds.includes(section.id);
+                section.showTitle = sections.length > 1 || section.isFoldable;
+                const limit =
+                    isUnfiltered && !this.expandedChannelSectionIds().includes(section.id)
+                        ? section.limit
+                        : undefined;
+                section.visibleChannels = section.isFolded ? [] : section.channels.slice(0, limit);
+            }
+            return sections;
         });
         this.channelSearch = useSearch({
             fetch: (searchTerm) =>
@@ -49,6 +85,27 @@ const messagingMenuPatch = {
     },
     get isEmpty() {
         return super.isEmpty && !this.channels().length;
+    },
+    /** @param {{ id: string, channels: import("models").DiscussChannel[], visibleChannels: import("models").DiscussChannel[] }} section */
+    getShowMoreChannelsText(section) {
+        return _t("Show %(count)s more", {
+            count: section.channels.length - section.visibleChannels.length,
+        });
+    },
+    /** @param {{ id: string }} section */
+    showAllChannelsOfSection(section) {
+        this.expandedChannelSectionIds.set([...this.expandedChannelSectionIds(), section.id]);
+    },
+    /** @param {{ id: string }} section */
+    toggleChannelSectionFolded(section) {
+        const tab = this.state().activeTab;
+        const foldedIds = tab.foldedChannelSectionIds;
+        tab.foldedChannelSectionIds = foldedIds.includes(section.id)
+            ? foldedIds.filter((id) => id !== section.id)
+            : [...foldedIds, section.id];
+        this.expandedChannelSectionIds.set(
+            this.expandedChannelSectionIds().filter((id) => id !== section.id)
+        );
     },
     /** @param {import("models").DiscussChannel} channel */
     onClickChannel(channel) {

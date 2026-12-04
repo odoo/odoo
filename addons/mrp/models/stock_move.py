@@ -76,12 +76,13 @@ class StockMove(models.Model):
     def _compute_location_id(self):
         ids_to_super = set()
         for move in self:
+            if move.is_scrap or (not move.production_id and not move.raw_material_production_id):
+                ids_to_super.add(move.id)
+                continue
             if move.production_id:
                 move.location_id = move.product_id.with_company(move.company_id).property_stock_production.id
-            elif move.raw_material_production_id:
-                move.location_id = move.raw_material_production_id.location_src_id
             else:
-                ids_to_super.add(move.id)
+                move.location_id = move.raw_material_production_id.location_src_id
         return super(StockMove, self.browse(ids_to_super))._compute_location_id()
 
     @api.depends('raw_material_production_id.location_dest_id', 'production_id.location_dest_id')
@@ -211,9 +212,10 @@ class StockMove(models.Model):
 
     @api.onchange('quantity')
     def _onchange_quantity(self):
-        if self.raw_material_production_id and self.uom_id and \
-            not self.env.context.get('skip_mark_picked') \
-            and self.uom_id.compare(self.product_uom_qty, self.quantity) != 0:
+        if (self.raw_material_production_id and self.uom_id
+            and not self.env.context.get('skip_mark_picked')
+            and (self.uom_id.compare(self.product_uom_qty, self.quantity)
+                 or self.uom_id.compare(self._origin.quantity, self.quantity))):
             self.picked = True
 
     @api.constrains('quantity', 'raw_material_production_id')
@@ -280,7 +282,7 @@ class StockMove(models.Model):
     def write(self, vals):
         moves_to_update = False
         if self.env.context.get('force_move_picked') and 'quantity' in vals:
-            moves_to_update = self.filtered(lambda move: move.product_uom_qty != vals['quantity'])
+            moves_to_update = self.filtered(lambda move: move.uom_id.compare(move.quantity, vals['quantity']))
         if 'product_uom_qty' in vals and 'move_line_ids' in vals:
             # first update lines then product_uom_qty as the later will unreserve
             # so possibly unlink lines

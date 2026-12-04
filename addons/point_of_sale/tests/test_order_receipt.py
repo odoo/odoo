@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from freezegun import freeze_time
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.tests import tagged
 from odoo.tools import (
     DEFAULT_SERVER_DATE_FORMAT,
@@ -54,6 +54,7 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
         self.example_partner = self.env['res.partner'].create({
             'name': 'Example Partner',
             'street': '123 Example St',
+            'street2': 'Apt 4B',
             'city': 'Example City',
             'zip': '12345',
             'country_id': self.env.ref('base.us').id,
@@ -520,6 +521,21 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
         self.assertEqual(extra_data['time'], '13:16', "13:16 in Brussels, not 11:16 in UTC")
         self.assertEqual(extra_data['preset_time'], '06:15 PM', "18:15 in Brussels, not 16:15 in UTC")
 
+    def test_change_receipt_prints_order_notes(self):
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        order = self._create_receipt_test_order('2026-08-27 11:16:53')
+        order.write({
+            'general_customer_note': 'No onions please',
+            'internal_note': 'VIP table',
+        })
+
+        changes = order._generate_preparation_change_for_categories(set(self.category.ids))
+        receipts = order._generate_preparation_receipt_data(changes)
+
+        self.assertEqual(len(receipts), 1)
+        self.assertEqual(receipts[0]['extra_data']['general_customer_note'], 'No onions please')
+        self.assertEqual(receipts[0]['extra_data']['internal_note'], 'VIP table')
+
     def test_change_receipt_preset_time_dates_the_pickup_only_when_needed(self):
         """
         Mirror of the JS presetDateTime getter: a pickup on the order's own day prints its
@@ -560,7 +576,7 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
         self.assertEqual(customer, {
             'email': self.example_partner.email,
             'phone': order.mobile,
-            'address': '123 Example St, Example City 12345, United States',
+            'address': '123 Example St, Apt 4B, Example City 12345, United States',
         })
 
     def test_change_receipt_no_customer_info_without_preset(self):
@@ -667,3 +683,143 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
 
         lines = {line['id']: line for line in refund._order_receipt_generate_line_data()}
         self.assertEqual(lines[refund_parent_line.id]['price_subtotal_incl'], refund._order_receipt_format_currency(10.0))
+
+    def test_receipt_partner_address_with_preset(self):
+        preset = self.env['pos.preset'].create({
+            'name': 'Delivery',
+            'identification': 'address',
+        })
+        order, _ = self.create_backend_pos_order({
+            'pos_config': self.main_pos_config,
+            'order_data': {
+                'partner_id': self.example_partner.id,
+                'preset_id': preset.id,
+            },
+            'line_data': [
+                {'product_id': self.example_simple_product.product_variant_id.id, 'qty': 1},
+            ],
+        })
+        receipt_html = order.order_receipt_generate_html()
+        self.assertIn('123 Example St', receipt_html)
+        self.assertIn('Apt 4B', receipt_html)
+
+    def test_receipt_change_shown_once_and_formatted(self):
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        session = self.main_pos_config.current_session_id
+        product = self.env['product.product'].create({
+            'name': 'Change Product',
+            'available_in_pos': True,
+            'list_price': 450.0,
+            'taxes_id': False,
+        })
+        order_data = {
+            'amount_paid': 500,
+            'amount_return': -50,
+            'amount_tax': 0,
+            'amount_total': 450,
+            'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+            'pricelist_id': self.main_pos_config.pricelist_id.id,
+            'lines': [Command.create({
+                'price_unit': 450.0,
+                'product_id': product.id,
+                'price_subtotal': 450.0,
+                'price_subtotal_incl': 450.0,
+                'tax_ids': [Command.set([])],
+                'qty': 1,
+            })],
+            'session_id': session.id,
+            'payment_ids': [Command.create({
+                'amount': 500,
+                'payment_method_id': self.main_pos_config._get_cash_payment_method().id,
+            })],
+            'uuid': '12346-123-9999',
+            'user_id': self.env.uid,
+            'state': 'paid',
+        }
+        order_id = self.env['pos.order'].sync_from_ui([order_data])['pos.order'][0]['id']
+        order = self.env['pos.order'].browse(order_id)
+        self.assertTrue(order.payment_ids.filtered('is_change'))
+
+        data = order.order_receipt_generate_data()
+        self.assertEqual([p['amount'] for p in data['payments']], [order._order_receipt_format_currency(500)])
+        self.assertEqual(data['extra_data']['change_amount'], order._order_receipt_format_currency(50))
+
+        order_data.update({
+            'amount_paid': -450,
+            'amount_return': 0,
+            'amount_total': -450,
+            'lines': [Command.create({**order_data['lines'][0][2], 'qty': -1, 'price_subtotal': -450.0, 'price_subtotal_incl': -450.0})],
+            'payment_ids': [Command.create({**order_data['payment_ids'][0][2], 'amount': -450})],
+            'uuid': '12346-123-9998',
+        })
+        refund_id = self.env['pos.order'].sync_from_ui([order_data])['pos.order'][0]['id']
+        refund = self.env['pos.order'].browse(refund_id)
+        self.assertTrue(refund.amount_return, "amount_return is recomputed from the refund payments")
+        self.assertFalse(refund.order_receipt_generate_data()['extra_data']['change_amount'])
+
+    def test_receipt_tax_group_labels(self):
+        fiscal_position = self.env['account.fiscal.position'].create({'name': 'Fiscal Position Test'})
+        tax_labelled = self.env['account.tax'].create({
+            'name': 'Labelled Tax 15%',
+            'amount': 15,
+            'tax_group_id': self.env['account.tax.group'].create({
+                'name': 'Tax Group 15%',
+                'pos_receipt_label': 'Label 15',
+            }).id,
+        })
+        self.env['account.tax'].create({
+            'name': 'Labelled Tax 5%',
+            'amount': 5,
+            'tax_group_id': self.env['account.tax.group'].create({
+                'name': 'Tax Group 5%',
+                'pos_receipt_label': 'Label 5',
+            }).id,
+            'fiscal_position_ids': [Command.link(fiscal_position.id)],
+            'original_tax_ids': [Command.link(tax_labelled.id)],
+        })
+        tax_unlabelled = self.env['account.tax'].create({
+            'name': 'Unlabelled Tax 10%',
+            'amount': 10,
+            'tax_group_id': self.env['account.tax.group'].create({'name': 'Tax Group 10%'}).id,
+        })
+        product_labelled = self.env['product.product'].create({
+            'name': 'Labelled Product',
+            'list_price': 100,
+            'taxes_id': [Command.set(tax_labelled.ids)],
+            'available_in_pos': True,
+        })
+        product_unlabelled = self.env['product.product'].create({
+            'name': 'Unlabelled Product',
+            'list_price': 100,
+            'taxes_id': [Command.set(tax_unlabelled.ids)],
+            'available_in_pos': True,
+        })
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+
+        def get_receipt(order_data):
+            order, _ = self.create_backend_pos_order({
+                'pos_config': self.main_pos_config,
+                'order_data': order_data,
+                'line_data': [
+                    {'product_id': product_labelled.id},
+                    {'product_id': product_unlabelled.id},
+                ],
+            })
+            data = order.order_receipt_generate_data()
+            html = self.env['ir.qweb']._render('point_of_sale.pos_order_receipt', data)
+            return data, html
+
+        data, html = get_receipt({})
+        self.assertIn('Label 15', html)
+        self.assertEqual([line['tax_group_labels'] for line in data['lines']], ['Label 15', ''])
+        self.assertEqual(
+            {tax['name']: tax['label'] for tax in data['extra_data']['prices']['taxes']},
+            {'Tax Group 10%': False, 'Tax Group 15%': 'Label 15'},
+        )
+        self.assertNotIn('()', html)
+
+        # The label of the tax mapped by the fiscal position is printed, not the original one
+        data, html = get_receipt({'fiscal_position_id': fiscal_position.id})
+        self.assertIn('Label 5', html)
+        self.assertEqual([line['tax_group_labels'] for line in data['lines']], ['Label 5', ''])
+        self.assertNotIn('Label 15', html)

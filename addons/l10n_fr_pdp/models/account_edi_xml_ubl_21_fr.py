@@ -26,7 +26,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
     def _pdp_is_b2g(self, customer):
         # We put the identifier for chorus pro invoices in `peppol_supported_documents`
         # to mark the partner as B2G / "behind Chorus Pro"
-        return CPRO_INVOICE_IDENTIFIER in (customer.peppol_supported_documents or [])
+        return CPRO_INVOICE_IDENTIFIER in (customer.commercial_partner_id.peppol_supported_documents or [])
 
     @api.model
     def _pdp_needs_b2g_fields(self, customer):
@@ -59,8 +59,17 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         if self._pdp_is_b2g(customer) and not self._pdp_can_invoice_b2g(customer):
             cpro_module_name = self.env['ir.module.module'].sudo()._get('l10n_fr_facturx_chorus_pro').display_name
             constraints["ubl_21_fr_cpro_module_missing"] = self.env._("This partner is behind Chorus PRO. Please install the module '%s'", cpro_module_name)
+        # [BR-FR-CPRO-02]
+        document_id = vals['document_node'].get('cbc:ID', {}).get('_text') or ''
+        if self._pdp_is_b2g(customer) and len(document_id) > 20:
+            constraints["ubl_21_fr_cpro_len_id"] = self.env._("The invoice number must not exceed 20 characters: %s", document_id)
 
         return constraints
+
+    def _get_invoice_node(self, vals):
+        document_node = super()._get_invoice_node(vals)
+        self._pdp_add_invoice_tax_representative_party_nodes(document_node, vals)
+        return document_node
 
     def _add_invoice_header_nodes(self, document_node, vals):
         # EXTENDS account.edi.xml.ubl_bis3
@@ -85,6 +94,11 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         for code, default_content in self._get_default_notes(vals).items():
             document_node['cbc:Note'].append({
                 '_text': f"#{code}#{default_content}",
+            })
+
+        if b2g:
+            document_node['cbc:Note'].append({
+                '_text': "#ADN#B2G",
             })
 
         # [BR-FR-MAP-18] EN16931 caps the Note (BT-22) to 1024 characters.
@@ -131,6 +145,21 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 'cbc:ID': {'_text': invoice.purchase_order_reference}
             }
 
+    def _pdp_add_invoice_tax_representative_party_nodes(self, document_node, vals):
+        # [BR-FR-CO-15] For Single Taxpayer Groups, report the group in cac:TaxRepresentativeParty (BG-11)
+        if tax_unit := self._l10n_fr_pdp_get_company_tax_unit(vals['company']):
+            address_node = self._get_address_node({'partner': tax_unit.main_company_id.partner_id})
+            # [UBL-CR-323] A UBL invoice should not include the TaxRepresentativeParty PostalAddress Country Name
+            address_node['cac:Country']['cbc:Name'] = None
+            document_node['cac:TaxRepresentativeParty'] = {
+                'cac:PartyName': {'cbc:Name': {'_text': tax_unit.name}},
+                'cac:PostalAddress': address_node,
+                'cac:PartyTaxScheme': {
+                    'cbc:CompanyID': {'_text': tax_unit.vat},
+                    'cac:TaxScheme': {'cbc:ID': {'_text': 'VAT'}},
+                },
+            }
+
     def _add_invoice_payment_means_nodes(self, document_node, vals):
         # EXTENDS account.edi.xml.ubl_bis3
         super()._add_invoice_payment_means_nodes(document_node, vals)
@@ -171,9 +200,20 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
 
         if identifier_vals := commercial_partner._get_preferred_legal_entity_identifier_vals():
             # [UBL-SR-16] Buyer identifier shall occur maximum once
-            vals['party_node']['cac:PartyIdentification'] = {
+            vals['party_node']['cac:PartyIdentification'] = [{
                 'cbc:ID': {'_text': identifier_vals['value'], 'schemeID': identifier_vals['scheme']},
-            }
+            }]
+
+    def _ubl_add_accounting_supplier_party_identification_nodes(self, vals):
+        # [CGI art. 256 C] [BR-FR-32] For Single Taxpayer Groups, report the group SIREN (BT-29) with scheme 0231
+        super()._ubl_add_accounting_supplier_party_identification_nodes(vals)
+        if tax_unit := self._l10n_fr_pdp_get_company_tax_unit(vals['company']):
+            vals['party_node']['cac:PartyIdentification'].append({
+                'cbc:ID': {
+                    '_text': self._l10n_fr_pdp_get_siren_from_vat(tax_unit.vat),
+                    'schemeID': '0231',
+                },
+            })
 
     def _ubl_add_party_legal_entity_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
@@ -235,11 +275,32 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         }
 
     def _import_ubl_invoice_add_customer_values(self, collected_values):
+        invoice = collected_values['invoice']
         super()._import_ubl_invoice_add_customer_values(collected_values)
         party_tag = "AccountingCustomerParty" if collected_values['odoo_document_type'] == 'sale' else "AccountingSupplierParty"
         collected_values['customer_values']['siret'] = collected_values['tree'].findtext(
             f"./{{*}}{party_tag}/{{*}}Party/{{*}}PartyIdentification/{{*}}ID[@schemeID='0009']"
         )
+
+        # The sender identifier of the envelope is the one to use to send responses back, unlike the endpoint
+        # in the document (which may be a SIREN/SIRET). It is used to check the endpoint of the retrieved partner.
+        if sender_identifier := collected_values['file_data'].get('peppol_sender_identifier'):
+            peppol_eas, _sep, peppol_endpoint = sender_identifier.partition(':')
+            if peppol_eas and peppol_endpoint and invoice.peppol_message_uuid:
+                collected_values['customer_values'].update({
+                    'sender_eas': peppol_eas,
+                    'sender_endpoint': peppol_endpoint,
+                })
+
+    def _import_prepare_missing_customer_create_values(self, collected_values):
+        # EXTENDS account_edi_ubl_cii
+        # Create the partner with the sender identifier of the envelope, so that responses can be sent back.
+        partner_create_values = super()._import_prepare_missing_customer_create_values(collected_values)
+        customer_values = collected_values['customer_values']
+        if (sender_eas := customer_values.get('sender_eas')) and (sender_endpoint := customer_values.get('sender_endpoint')):
+            partner_create_values['routing_scheme'] = sender_eas
+            partner_create_values['routing_endpoint'] = sender_endpoint
+        return partner_create_values
 
     def _import_ubl_retrieve_customer_search_plan(self, collected_values):
         return [

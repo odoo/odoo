@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-19 19:36+0000\n"
+"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"PO-Revision-Date: 2026-11-24 22:15+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-20/hr_holidays/es_419/>\n"
@@ -74,6 +74,29 @@ msgid ""
 "also possible in order to automatically create a meeting when a time off "
 "request is accepted by setting up a type of meeting in the time type.\n"
 msgstr ""
+"\n"
+"Gestiona solicitudes y asignaciones de permisos\n"
+"========================================\n"
+"\n"
+"Esta aplicación controla el calendario de permisos de tu empresa y permite "
+"que tus empleados los soliciten. Luego, los gerentes revisan las solicitudes "
+"y las aprueban o rechazan. Esto te ayudará a controlar la planificación "
+"general de permisos por empresa o departamento.\n"
+"\n"
+"Puedes configurar varios tipos de permisos (enfermedad, días pagados...) y "
+"asignárselos a un empleado o departamento con rapidez mediante las "
+"asignaciones. Un empleado también puede solicitar más días con una nueva "
+"asignación, esto aumentará el total de días disponibles para ese tipo de "
+"permiso (si aceptas la solicitud).\n"
+"\n"
+"Lleva seguimiento de los permisos con estos reportes:\n"
+"* Resumen de permisos\n"
+"* Permisos por departamento\n"
+"* Análisis de permisos\n"
+"\n"
+"También puedes sincronizar una agenda interna (reuniones del módulo de CRM) "
+"para crear una reunión de forma automática al aceptar una solicitud luego de "
+"definir un tipo de reunión en el tipo de permiso.\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -258,6 +281,12 @@ msgstr "%(person)s: %(duration)s (%(start)s)"
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(start_date)s → %(end_date)s (%(duration)s)"
 msgstr "%(start_date)s → %(end_date)s (%(duration)s)"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "%(success_count)s time off request(s) created successfully."
+msgstr ""
 
 #. module: hr_holidays
 #. odoo-python
@@ -522,16 +551,16 @@ msgstr ""
 "title=\"Empleados\" name=\"employee_id\"/>"
 
 #. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
+msgid ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"to\" title=\"To\"/>"
+msgstr ""
+
+#. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
 msgid "<i class=\"oi\" data-icon=\"attach_file\" title=\"Attachments\"/>"
 msgstr ""
 "<i class=\"oi\" data-icon=\"attach_file\" title=\"Archivos adjuntos\"/>"
-
-#. module: hr_holidays
-#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
-msgid "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"To\"/>"
-msgstr ""
-"<i class=\"oi\" data-icon=\"east\" aria-label=\"hasta\" title=\"Hasta\"/>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_activity
@@ -1712,7 +1741,7 @@ msgstr "Regrese después para revisar todas las solicitudes de permisos."
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
 msgid "Choose a Time Type"
-msgstr ""
+msgstr "Selecciona un tipo de tiempo"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__maximum_leave
@@ -2314,6 +2343,7 @@ msgstr "Elegible para tasa de acumulación"
 #: model:res.groups,name:hr_holidays.group_hr_holidays_employee
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_employee_report_filter
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_calendar_view_search
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_dashboard_manager_new_time_off
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_manager
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter_report
@@ -2395,8 +2425,8 @@ msgstr "Excluir rechazados"
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
-msgid "External ID (update only)"
-msgstr "ID externo (solo actualización)"
+msgid "External ID"
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__employee_requests
@@ -3814,7 +3844,7 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr ""
+msgstr "Contrato de garantía del editor"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__rating_ids
@@ -4765,6 +4795,12 @@ msgstr "Tablero de permisos"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__private_name
 msgid "Time Off Description"
 msgstr "Descripción del tiempo personal"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "Time Off Generated"
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__leave_notif_subtype_id
@@ -5779,6 +5815,9 @@ msgid ""
 "have already been taken for this time type. Changing it now would affect "
 "existing employee balances."
 msgstr ""
+"No puedes modificar el ajuste Recuento de la duración porque ya se han "
+"tomado uno o más permisos de este tipo. Si lo cambias ahora, afectarás los "
+"saldos actuales de los empleados."
 
 #. module: hr_holidays
 #. odoo-python
@@ -6196,6 +6235,13 @@ msgstr "validar"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "año(s)"
+
+#~ msgid "<i class=\"oi\" data-icon=\"east\" aria-label=\"to\" title=\"To\"/>"
+#~ msgstr ""
+#~ "<i class=\"oi\" data-icon=\"east\" aria-label=\"hasta\" title=\"Hasta\"/>"
+
+#~ msgid "External ID (update only)"
+#~ msgstr "ID externo (solo actualización)"
 
 #~ msgid ""
 #~ "\n"

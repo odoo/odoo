@@ -135,6 +135,16 @@ class DiscussChannelMember(models.Model):
         for member in self:
             member.can_unlink = member.has_access("unlink")
 
+    @api.constrains("channel_id", "rtc_inviting_session_id")
+    def _constrains_rtc_inviting_session_id(self):
+        for member in self:
+            # sudo: discuss.channel.rtc.session - reading its channel to validate is acceptable
+            if (
+                member.rtc_inviting_session_id
+                and member.rtc_inviting_session_id.sudo().channel_id != member.channel_id
+            ):
+                raise ValidationError(_("The call invitation must belong to the member's channel."))
+
     @api.depends_context("uid", "guest")
     def _compute_is_self(self):
         if not self:
