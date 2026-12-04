@@ -118,7 +118,7 @@ class IrSequence(models.Model):
         '''
         if not self.use_date_range:
             return self
-        sequence_date = sequence_date or fields.Date.context_today(self)
+        sequence_date = fields.Date.to_date(sequence_date or fields.Date.context_today(self))
         seq_date = self.env['ir.sequence.date_range'].search(
             [('sequence_id', '=', self.id), ('date_from', '<=', sequence_date), ('date_to', '>=', sequence_date)], limit=1)
         if seq_date:
@@ -287,9 +287,11 @@ class IrSequence(models.Model):
             return self._next_do()
         # date mode
         dt = sequence_date or self.env.context.get('ir_sequence_date', fields.Datetime.now())
-        seq_date = self.env['ir.sequence.date_range'].search([('sequence_id', '=', self.id), ('date_from', '<=', dt), ('date_to', '>=', dt)], limit=1)
+        # compare date ranges on the date only, the time would exclude the last day
+        range_date = fields.Date.to_date(dt)
+        seq_date = self.env['ir.sequence.date_range'].search([('sequence_id', '=', self.id), ('date_from', '<=', range_date), ('date_to', '>=', range_date)], limit=1)
         if not seq_date:
-            seq_date = self._create_date_range_seq(dt)
+            seq_date = self._create_date_range_seq(range_date)
         ir_sequence_date = dt.replace(tzinfo=None) if isinstance(dt, datetime) else dt
         return seq_date.with_context(ir_sequence_date_range=seq_date.date_from, ir_sequence_date=ir_sequence_date)._next()
 
