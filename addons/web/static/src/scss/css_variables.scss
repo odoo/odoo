@@ -484,6 +484,15 @@
     }
 }
 
+/* Light backgrounds of the palette colors, which the time off and attendance cards name by
+   index; the webclient stylesheet draws them */
+@each $-name, $-color in $o-colors-ui {
+    .bg-#{$-name}-light {
+        --background-color: #{rgba($-color, .5)};
+        --color: #{color-contrast(mix($-color, $o-view-background-color))};
+    }
+}
+
 /* Tones of the tags and badges, which stored messages and pages name by their
    color classes */
 @for $i from 1 through length($o-colors-bg-subtle) {
