@@ -2511,15 +2511,10 @@ class IrQweb(models.AbstractModel):
             code = []
             record, field_name = expr.rsplit('.', 1)
             attr_name = 'field_attrs' if compile_context.get('qweb_attrs_created') else 'attrs'
-            code.append(indent_code(f"""{attr_name}, content, force_display = self._get_field({self._compile_expr(record, compile_context, raise_on_missing=True)}, {field_name!r}, {expr!r}, {el.tag!r}, values.pop('__qweb_options__', {{}}), values)""", level))
-            if self.env.context.get('inherit_branding') or self.env.context.get('inherit_branding_auto'):
-                default_content = (el.text or '') + ''.join(
-                    etree.tostring(child, encoding='unicode') for child in el
-                )
-                if default_content.strip():
-                    code.append(indent_code(f"""
-                        {attr_name}['data-oe-default'] = {default_content!r}
-                        """, level))
+            default_content = (el.text or '') + ''.join(
+                etree.tostring(child, encoding='unicode') for child in el
+            )
+            code.append(indent_code(f"""{attr_name}, content, force_display = self._get_field({self._compile_expr(record, compile_context, raise_on_missing=True)}, {field_name!r}, {expr!r}, {default_content.strip()!r}, {el.tag!r}, values.pop('__qweb_options__', {{}}), values)""", level))
             if compile_context.get('qweb_attrs_created'):
                 code.append(indent_code("""
                     if attrs is None:
@@ -2879,7 +2874,7 @@ class IrQweb(models.AbstractModel):
             atts['href'] = ""
         return atts
 
-    def _get_field(self, record, field_name, expression, tagName, field_options, values):
+    def _get_field(self, record, field_name, expression, default_content, tagName, field_options, values):
         """Method called at compile time to return the field value.
 
         :returns: tuple:
@@ -2895,6 +2890,9 @@ class IrQweb(models.AbstractModel):
         field_options['type'] = field_options.get('widget', field.type)
         inherit_branding = self.env.context.get('inherit_branding')
         translate = self.env.context.get('edit_translations') and values.get('translatable') and field.translate
+        if inherit_branding:
+            # If the user has access to the view, default_content should be added
+            field_options['default_content'] = default_content
         if (inherit_branding or translate) and not self._can_user_modify(record):
             inherit_branding = False
             translate = False
