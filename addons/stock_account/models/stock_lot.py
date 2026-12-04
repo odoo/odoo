@@ -26,11 +26,11 @@ class StockLot(models.Model):
         company_id = self.env.company
         self.company_currency_id = company_id.currency_id
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
-        lots = self.with_context(owners=[False, self.env.company.partner_id.id])
         total_value_by_lot_id = defaultdict(float)
         valued_quantity_by_lot_id = defaultdict(float)
         for company in self.env.companies:
-            lots = lots.with_company(company.id).with_context(allowed_company_ids=company.ids)
+            lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
+            lots = lots._with_valuation_context()
             avco_lots = lots.filtered(
             lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
                 warehouse_id=False)
@@ -92,7 +92,7 @@ class StockLot(models.Model):
 
     def _update_standard_price(self):
         # TODO: Add extra value and extra quantity kwargs to avoid total recomputation
-        lots = self.with_context(owners=[False, self.env.company.partner_id.id])
+        lots = self.with_context(allowed_company_ids=self.env.company.ids)._with_valuation_context()
         avco_lots = lots.filtered(
             lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
                 warehouse_id=False, disable_auto_revaluation=True)
@@ -134,3 +134,6 @@ class StockLot(models.Model):
                     lot=lot.name, old_price=old_price, new_price=lot.standard_price, user=self.env.user.name)
             })
         self.env['product.value'].sudo().create(product_values)
+
+    def _with_valuation_context(self):
+        return self.with_context(self.env['product.product']._with_valuation_context().env.context)
