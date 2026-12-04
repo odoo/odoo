@@ -110,8 +110,9 @@ export function setOfflineMode(doNotShownPopup = false) {
 }
 
 export function setOnlineMode() {
-    return run(() => {
+    return run(async ({ waitUntil }) => {
         persistOfflineState(false);
         restoreOnlineOverrides();
+        await waitUntil(() => !posmodel.data.network.offline, { timeout: 5000 });
     }, "Offline mode is now disabled");
 }
