@@ -4105,6 +4105,22 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
                 # Date of the reversal of the exchange move should be the last day of the month/year of the payment depending on the sequence format
                 self.assertEqual(exchange_move_reversal.date, fields.Date.to_date(expected_date))
 
+    @freeze_time('2019-01-01')
+    def test_exchange_move_date_credit_note_from_invoice(self):
+        """ The exchange move of a credit note created with the invoice's "Credit Note" button must not be dated
+        as a sale document because of the `default_move_type` context of the button's action.
+        """
+        invoice = self.init_invoice('out_invoice', amounts=[750.0], invoice_date='2016-01-20', currency=self.other_currency, post=True)
+        action = self.env['account.move.reversal'].with_context(active_model='account.move', active_ids=invoice.ids).create({
+            'journal_id': invoice.journal_id.id,
+        }).refund_moves()
+        credit_note = self.env['account.move'].with_context(action['context']).browse(action['res_id'])
+        credit_note.invoice_date = '2017-01-20'
+        credit_note.action_post()
+
+        exchange_move = credit_note.line_ids.matched_debit_ids.exchange_move_id
+        self.assertEqual(exchange_move.date, fields.Date.to_date('2017-01-31'))
+
     @freeze_time('2023-01-01')
     def test_change_first_journal_move_sequence(self):
         """Invoice name should not be reset when posting the invoice"""
