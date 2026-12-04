@@ -1101,6 +1101,7 @@ class PurchaseOrder(models.Model):
                 email_values={'email_to': self.env.user.email, 'recipient_ids': []},
             )
             return {'toast_message': _("A sample email has been sent to %s.", self.env.user.email)}
+        return {'toast_message': _("Failed to send the email."), 'toast_type': "danger"}
 
     def _send_reminder_open_composer(self,template_id):
         self.ensure_one()
