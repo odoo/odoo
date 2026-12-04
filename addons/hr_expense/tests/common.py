@@ -5,6 +5,7 @@ from functools import wraps
 
 from odoo import Command
 
+from odoo.addons.hr.tests.common import DISABLED_MAIL_CONTEXT
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.product.tests.common import ProductCommon
 
@@ -27,6 +28,10 @@ class TestExpenseCommon(ProductCommon):
     """
 
     _test_user_groups = None  # FIXME list needed groups
+
+    @classmethod
+    def default_env_context(cls):
+        return {**super().default_env_context(), **DISABLED_MAIL_CONTEXT}
 
     @classmethod
     def setup_independent_company(cls, name='company_1_data', **create_values):
