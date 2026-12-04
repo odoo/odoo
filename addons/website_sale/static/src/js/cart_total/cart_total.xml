@@ -140,28 +140,37 @@
         <tbody>
             <tr>
                 <td colspan="3" class="text-end text-xl-end border-0 p-0 pb-2">
-                    <div class="w-100">
+                    <!-- A form, so that the code is also applied with Enter, and the input
+                         keeps the focus style of the form inputs. -->
+                    <form
+                        name="coupon_code"
+                        class="w-100"
+                        t-on-submit.prevent="() => this.applyPromoCode()"
+                    >
                         <div class="input-group">
                             <div class="form-floating">
+                                <!-- The blank placeholder keeps the label inside the input
+                                     until it is focused or filled. -->
                                 <input
                                     id="promo"
                                     name="promo"
                                     type="text"
                                     class="form-control"
+                                    placeholder=" "
                                     t-att-value="this.state.promoCode"
                                     t-on-input="(event) => this.updatePromoCode(event.target.value)"
                                 />
                                 <label for="promo" t-out="this.promoInputLabel"/>
                             </div>
                             <button
+                                type="submit"
                                 name="apply_promo"
                                 t-out="this.props.templateData.applyPromoLabel"
                                 t-att-disabled="!this.state.promoCode"
                                 class="btn btn-light border"
-                                t-on-click="() => this.applyPromoCode()"
                             />
                         </div>
-                    </div>
+                    </form>
                 </td>
             </tr>
         </tbody>

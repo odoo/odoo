@@ -8,7 +8,7 @@
             >
                 <table
                     t-if="this.data.cart_lines?.length"
-                    class="o_cart_products_table table mb-0"
+                    class="o_cart_products_table table table-borderless mb-0"
                 >
                     <span
                         t-if="this.isScrollable and !this.props.isOffcanvas"
@@ -23,7 +23,6 @@
                             t-foreach="this.data.cart_lines ?? []"
                             t-as="line"
                             t-key="line.id"
-                            t-att-class="line_last ? 'border-transparent' : ''"
                         >
                             <td class="td-img ps-0 pt-3">
                                 <div class="o_cart_product_image position-relative">

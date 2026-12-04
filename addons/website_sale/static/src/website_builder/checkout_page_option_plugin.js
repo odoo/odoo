@@ -1,5 +1,6 @@
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin, shared } from "@html_editor/plugin";
+import { closestElement } from "@html_editor/utils/dom_traversal";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { WebsiteConfigAction } from "@website/builder/plugins/customize_website_plugin";
@@ -13,7 +14,30 @@ export class CheckoutPageOptionPlugin extends Plugin {
             SetExtraStepCategoriesAction,
             SetCompanyDetailsAction,
         },
+        // The edit mode representations of the cart components (`.o_wsale_edit_mode`) only
+        // let edit the texts passed to the components (`.o_wsale_edit_mode_text`): their
+        // structure and placeholders are rendered by the components. The saved elements they
+        // contain must be listed too, as they are otherwise made editable.
+        content_not_editable_selectors: [
+            ".o_wsale_edit_mode",
+            ".o_wsale_edit_mode .o_savable:not(.o_wsale_edit_mode_text)",
+        ],
+        content_editable_selectors: [".o_wsale_edit_mode .o_wsale_edit_mode_text"],
+        // These texts are single lines: Enter and Shift+Enter, also used to paste line breaks,
+        // don't insert anything in them.
+        split_element_block_overrides: ({ targetNode }) => this.isEditModeText(targetNode),
+        insert_line_break_element_overrides: ({ targetNode }) => this.isEditModeText(targetNode),
     };
+
+    /**
+     * Whether the given node is in a text of the edit mode representation of a cart component.
+     *
+     * @param {Node} node
+     * @returns {Boolean}
+     */
+    isEditModeText(node) {
+        return !!closestElement(node, ".o_wsale_edit_mode .o_wsale_edit_mode_text");
+    }
 
     async loadSelectedCategories() {
         const websiteId = this.services.website.currentWebsite.id;

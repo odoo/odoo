@@ -5,8 +5,9 @@
     <template id="website_sale.cart_lines" name="Shopping Cart Lines">
         <!-- target tag for interaction to mount cart lines component -->
         <div id="cart_products"/>
-        <!-- dummy cart line to display in edit mode only -->
-        <div class="css_non_editable_mode_hidden">
+        <!-- dummy cart line to display in edit mode only, where only the
+             `o_wsale_edit_mode_text` elements can be edited -->
+        <div class="o_wsale_edit_mode css_non_editable_mode_hidden">
             <div
                 id="cart_products_edit_mode"
                 t-attf-class="#{'d-none' if not website_sale_order or not website_sale_order.website_order_line else ''}"
@@ -21,7 +22,7 @@
                                 <span class="placeholder col-5 d-block mb-2 rounded o_not_editable"/>
                                 <span class="placeholder col-7 d-block mb-2 rounded o_not_editable"/>
                                 <div class="d-none d-md-flex align-items-center gap-2 mt-2">
-                                    <button name="cart_remove" class="cart_remove btn btn-link btn-sm p-0">
+                                    <button name="cart_remove" class="cart_remove o_wsale_edit_mode_text btn btn-link btn-sm p-0">
                                         Remove
                                     </button>
                                 </div>
@@ -29,11 +30,11 @@
                             <div class="d-none d-md-block text-end">
                                 <span class="placeholder col-4 d-block mb-2 ms-auto rounded o_not_editable"/>
                                 <div class="css_quantity input-group justify-content-end border">
-                                    <a href="#" class="btn btn-link border-end-0 cart_quantity_minus">
+                                    <a href="#" class="btn btn-link border-end-0 cart_quantity_minus o_wsale_edit_mode_text">
                                         <i class="oi" data-icon="remove" role="img" aria-hidden="true"/>
                                     </a>
                                     <input type="text" class="js_quantity quantity form-control border-0" value="1"/>
-                                    <a href="#" class="btn btn-link border-start-0 cart_quantity_plus">
+                                    <a href="#" class="btn btn-link border-start-0 cart_quantity_plus o_wsale_edit_mode_text">
                                         <i class="oi" data-icon="add" role="img" aria-hidden="true"/>
                                     </a>
                                 </div>
@@ -46,7 +47,7 @@
                             >
                                 <button
                                     name="remove_quantity"
-                                    class="btn btn-link d-inline-block border border-end-0 cart_quantity_minus_mobile"
+                                    class="btn btn-link d-inline-block border border-end-0 cart_quantity_minus_mobile o_wsale_edit_mode_text"
                                 >
                                     <i class="oi position-relative z-1" data-icon="remove" role="img" aria-hidden="true"/>
                                 </button>
@@ -57,7 +58,7 @@
                                 />
                                 <button
                                     name="add_quantity"
-                                    class="btn btn-link d-inline-block border border-start-0 cart_quantity_plus_mobile"
+                                    class="btn btn-link d-inline-block border border-start-0 cart_quantity_plus_mobile o_wsale_edit_mode_text"
                                 >
                                     <i class="oi position-relative z-1" data-icon="add" role="img" aria-hidden="true"/>
                                 </button>
@@ -69,7 +70,7 @@
                         </div>
                     </div>
                 </div>
-                <h5 class="mt-3 accessory_products_title">Suggested accessories</h5>
+                <h5 class="mt-3 accessory_products_title o_wsale_edit_mode_text">Suggested accessories</h5>
                 <div id="suggested_products_edit_mode" class="d-flex align-items-stretch">
                     <div class="o_cart_product_image o_not_editable" style="width: 64px; height: 64px">
                         <div class="placeholder rounded w-100 ratio ratio-1x1"/>
@@ -82,7 +83,7 @@
                             </div>
                             <div class="d-flex flex-column gap-2 align-items-end ms-3">
                                 <span class="placeholder col-6 d-block rounded o_not_editable"/>
-                                <button class="btn btn-primary text-nowrap add_to_cart_button">
+                                <button class="btn btn-primary text-nowrap add_to_cart_button o_wsale_edit_mode_text">
                                     <i class="oi d-md-none" data-icon="add_shopping_cart" role="img" aria-hidden="true"/>
                                     <span class="d-none d-md-inline">Add to cart</span>
                                 </button>
@@ -96,11 +97,11 @@
                 t-attf-class="w-100 #{'' if not website_sale_order or not website_sale_order.website_order_line else 'd-none'}"
             >
                 <div class="mt-5 mb-3"><t t-call="website_sale.empty_cart_svg"/></div>
-                <h5 class="mb-3 empty_cart_title" style="text-align: center;">
+                <h5 class="mb-3 empty_cart_title o_wsale_edit_mode_text" style="text-align: center;">
                     Your cart is empty!
                 </h5>
                 <p style="text-align: center;">
-                    <a href="/shop" class="btn btn-primary shop_button_title">
+                    <a href="/shop" class="btn btn-primary shop_button_title o_wsale_edit_mode_text">
                         Shop
                     </a>
                 </p>
@@ -126,7 +127,10 @@
             <div id="shop_cart" class="col">
                 <div class="d-flex align-items-center mb-3">
                     <h4 class="mb-0">Order summary</h4>
-                    <div class="ms-3 border-start ps-2"><t t-call="website_sale.quick_reorder_button"/></div>
+                    <!-- Flex, so that the edit mode button, displayed as a block, stays centered. -->
+                    <div class="d-flex align-items-center ms-3 border-start ps-2">
+                        <t t-call="website_sale.quick_reorder_button"/>
+                    </div>
                 </div>
                 <div t-if="abandoned_proceed" class="alert alert-info mt8 mb8" role="alert"> <!-- cart already completed or canceled -->
                     <p>Your previous cart has already been completed.</p>
@@ -147,8 +151,9 @@
 
     <template id="website_sale.quick_reorder_button">
         <span id="quick_reorder"></span>
-        <span class="quick_reorder_edit_mode css_non_editable_mode_hidden btn btn-sm btn-link">
-            <i class="oi me-2" data-icon="undo" role="img" aria-hidden="true"/>Quick reorder
+        <span class="quick_reorder_edit_mode o_wsale_edit_mode css_non_editable_mode_hidden btn btn-sm btn-link">
+            <i class="oi me-2" data-icon="undo" role="img" aria-hidden="true"/>
+            <span class="o_wsale_edit_mode_text">Quick reorder</span>
         </span>
     </template>
 
@@ -159,7 +164,7 @@
     >
         <button name="cart_remove" position="after">
             <span class="text-300">|</span>
-            <button class="cart_wishlist btn btn-link btn-sm p-0">
+            <button class="cart_wishlist o_wsale_edit_mode_text btn btn-link btn-sm p-0">
                 Save for Later
             </button>
         </button>
