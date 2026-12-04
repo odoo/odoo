@@ -335,3 +335,24 @@ class TestSaleOrder(ClickAndCollectCommon):
             Delivery().shop_set_delivery_method(dm_id=self.free_delivery.id)
 
         self.assertEqual(so.partner_shipping_id, pickup_partner.parent_id)
+
+    def test_switching_from_in_store_keeps_selected_delivery_address(self):
+        """Switching away from pick-up delivery method must restore the selected delivery address,
+        not the customer's main address."""
+        delivery_address = self.env["res.partner"].create({
+            "name": "Second address",
+            "parent_id": self.partner.id,
+            "type": "delivery",
+        })
+        so = self._create_in_store_delivery_order(partner_shipping_id=delivery_address.id)
+        so.set_pickup_location(
+            json.dumps({
+                "id": self.warehouse.id,
+                "street": "Test street",
+                "zip_code": "1000",
+                "city": "Test city",
+                "country_code": "BE",
+            })
+        )
+        so._set_delivery_method(self.free_delivery)
+        self.assertEqual(so.partner_shipping_id, delivery_address)
