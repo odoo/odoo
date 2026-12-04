@@ -1,3 +1,5 @@
+/* global posmodel */
+
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import { inLeftSide } from "@point_of_sale/../tests/pos/tours/utils/common";
 import { isSyncStatusConnected } from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
@@ -99,11 +101,15 @@ export function search(field, searchWord) {
                     : "TSJ/" + new Date().getFullYear() + "/" + searchWord
             }`,
         },
-        suggestionIsOnTop(field),
-        {
-            trigger: `.pos-search-bar .search ul li:contains("${field}")`,
-            run: "click",
-        },
+        ...(searchWord
+            ? [
+                  suggestionIsOnTop(field),
+                  {
+                      trigger: `.pos-search-bar .search ul li:contains("${field}")`,
+                      run: "click",
+                  },
+              ]
+            : []),
     ];
 }
 /**
@@ -232,10 +238,22 @@ export function filterIs(name) {
         },
     ];
 }
-export function invoicePrinted() {
+export function orderIsInvoiced(orderNumber) {
     return [
         {
-            trigger: ProductScreen.controlButtonTrigger("Print Invoice"),
+            content: `wait for order ${orderNumber} to be invoiced`,
+            // The order list is hidden on mobile once an order is selected.
+            trigger: ".ticket-screen",
+            async run({ waitUntil }) {
+                // The number shown can be the order name or the end of the receipt number.
+                const order = posmodel.models["pos.order"].find(
+                    (o) => o.getName() === orderNumber || o.pos_reference?.endsWith(orderNumber)
+                );
+                if (!order) {
+                    throw new Error(`Order ${orderNumber} not found`);
+                }
+                await waitUntil(() => order.is_singly_invoiced, { timeout: 10000 });
+            },
         },
     ];
 }
@@ -247,6 +265,18 @@ export function toRefundTextContains(text, product) {
     }
     return inLeftSide({
         trigger: `.ticket-screen .product-name:contains("${product}"):has(.refund:contains("${text}"))`,
+    });
+}
+export function toRefundQtyIs(qty) {
+    return inLeftSide({
+        content: `the quantity to refund is exactly ${qty}`,
+        trigger: ".ticket-screen .qty .refund",
+        run() {
+            const shown = this.anchor.textContent.trim();
+            if (shown !== qty) {
+                throw new Error(`Expected ${qty} to refund, got ${shown}`);
+            }
+        },
     });
 }
 export function refundedNoteContains(text) {

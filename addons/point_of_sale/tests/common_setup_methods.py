@@ -1,6 +1,7 @@
 from odoo.fields import Command
 
 
+# TODO task-6603791: Replace with `PosTestRecords._setup_combo_product` of `common_fixture.py`.
 def setup_product_combo_items(self):
     tax10 = self.env["account.tax"].create(
         {
