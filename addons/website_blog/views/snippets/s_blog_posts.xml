@@ -216,7 +216,7 @@
         <t t-set="blog_posts_post_cover_active" t-value="blog_posts_post_cover_active is not False"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
         <div class="s_dynamic_snippet_content_position row">
-            <div t-attf-class="col-lg-#{blog_posts_post_cover_active and '7' or '12'} order-2 order-lg-1 align-content-center">
+            <div t-attf-class="col-lg-#{'7' if blog_posts_post_cover_active else '12'} order-2 order-lg-1 align-content-center">
                 <h2 t-field="record.name"/>
                 <div class="d-flex flex-wrap mb-2">
                     <span class="w-100 w-sm-auto">

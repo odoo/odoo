@@ -12,11 +12,6 @@ export class DynamicSnippetEventsOption extends BaseOptionComponent {
         this.templateKeyState = useDomState((el) => ({
             templateKey: el.dataset.templateKey,
         }));
-        this.coverState = useDomState((el) => ({
-            coverActive:
-                JSON.parse(el.dataset.customTemplateData || "{}").events_event_cover_active !==
-                false,
-        }));
     }
     showCoverImage() {
         return (
@@ -25,9 +20,6 @@ export class DynamicSnippetEventsOption extends BaseOptionComponent {
         );
     }
     coverImageActiveParam() {
-        return "events_event_cover_active";
-    }
-    isCoverImageActive() {
-        return this.coverState.coverActive;
+        return { mainParam: "events_event_cover_active", defaultValue: true };
     }
 }
