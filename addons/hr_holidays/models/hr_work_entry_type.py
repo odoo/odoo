@@ -176,10 +176,10 @@ class HrWorkEntryType(models.Model):
 
     @api.constrains('elligible_for_accrual_rate')
     def _check_elligible_for_accrual_rate(self):
-        """Working time types always count for the accruals."""
+        """Working and extra time types always count for the accruals."""
         for leave in self:
-            if leave.count_as == "working_time" and not leave.elligible_for_accrual_rate:
-                raise ValidationError(self.env._("leaves of type 'Worked Time' should be always eligible for accrual rate."))
+            if leave.count_as in ("working_time", "extra_time") and not leave.elligible_for_accrual_rate:
+                raise ValidationError(self.env._("Time types of Working Time or Extra Time should always be eligible for accrual rate."))
 
     @api.constrains('include_public_holidays_in_duration')
     def _check_overlapping_public_holidays(self):

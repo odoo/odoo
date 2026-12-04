@@ -15,6 +15,7 @@ const badgeFields = registry.category("work_entry_type_badge_fields");
 badgeFields.add("display_code", { name: "display_code", type: "char" });
 badgeFields.add("color", { name: "color", type: "integer" });
 badgeFields.add("display_name", { name: "display_name", type: "char" });
+badgeFields.add("count_as", { name: "count_as", type: "selection" });
 const badgeDependencies = () => badgeFields.getAll();
 
 //List View Widget

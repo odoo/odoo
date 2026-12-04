@@ -19,9 +19,17 @@ class HrWorkEntryType extends models.Model {
     name = fields.Char();
     display_code = fields.Char();
     color = fields.Integer();
+    count_as = fields.Selection({
+        selection: [
+            ["working_time", "Working Time"],
+            ["absence", "Absence"],
+            ["extra_time", "Extra Time"],
+        ],
+    });
     _records = [
-        { id: 10, name: "Attendance", display_code: "A", color: 2 },
-        { id: 20, name: "Time Off", display_code: "T", color: 5 },
+        { id: 10, name: "Attendance", display_code: "A", color: 2, count_as: "working_time" },
+        { id: 20, name: "Time Off", display_code: "T", color: 5, count_as: "absence" },
+        { id: 30, name: "Overtime", display_code: "O", color: 3, count_as: "extra_time" },
     ];
 }
 
@@ -54,6 +62,22 @@ const FORM_ARCH = `
     </form>`;
 
 const AVATAR = ".o_field_widget[name=work_entry_type_id] .o_work_entry_type_badge";
+const EXTRA_TIME_MARKER = ".o_field_widget[name=work_entry_type_id] [data-icon=add]";
+
+test.tags("desktop");
+test("the badge marks an extra time type", async () => {
+    HrWorkEntry._records[0].work_entry_type_id = 30;
+    await mountView({ type: "form", resModel: "hr.work.entry", resId: 1, arch: FORM_ARCH });
+
+    expect(EXTRA_TIME_MARKER).toHaveCount(1);
+});
+
+test.tags("desktop");
+test("the badge leaves a working time type unmarked", async () => {
+    await mountView({ type: "form", resModel: "hr.work.entry", resId: 1, arch: FORM_ARCH });
+
+    expect(EXTRA_TIME_MARKER).toHaveCount(0);
+});
 
 test.tags("desktop");
 test("dropdown selection shows display_code and color", async () => {

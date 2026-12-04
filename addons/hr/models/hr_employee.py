@@ -3181,7 +3181,7 @@ class HrEmployee(models.Model):
         for (calendar, tz), resources in resources_per_calendar.items():
             resources_per_tz = {ZoneInfo(tz): resources}
             working_time_per_calendar[calendar, tz] = calendar._leave_intervals_batch(
-                start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=[('count_as', '=', 'working_time')],
+                start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=[('count_as', 'in', ('working_time', 'extra_time'))],
             )
             if calendar._is_flexible():
                 continue

@@ -1075,7 +1075,7 @@ class HrLeave(models.Model):
                 work_time_per_day_list = work_time_per_day_mapped[leave.date_from, leave.date_to, leave.work_entry_type_id.include_public_holidays_in_duration, calendar, leave.work_entry_type_id.allow_request_on_top][leave.employee_id.id]
                 days = len(work_time_per_day_list)
                 hours = sum(t[1] for t in work_time_per_day_list)
-                if (hours, days) == (0, 0) and leave.work_entry_type_id.count_as == "working_time":
+                if (hours, days) == (0, 0) and leave.work_entry_type_id.count_as in ("working_time", "extra_time"):
                     # outside the schedule working time is still valid, count the days.
                     days = (leave.request_date_to - leave.request_date_from).days + 1
                     hours_per_day = calendar.hours_per_day if calendar else leave.employee_id.sudo().resource_calendar_id.hours_per_day
@@ -1083,7 +1083,7 @@ class HrLeave(models.Model):
             else:
                 work_days_data = work_days_data_mapped[leave.date_from, leave.date_to, leave.work_entry_type_id.include_public_holidays_in_duration, calendar, leave.work_entry_type_id.allow_request_on_top][leave.employee_id.id]
                 hours, days = work_days_data['hours'], work_days_data['days']
-                if (hours, days) == (0, 0) and leave.work_entry_type_id.count_as == "working_time":
+                if (hours, days) == (0, 0) and leave.work_entry_type_id.count_as in ("working_time", "extra_time"):
                     # an end on the last microsecond of a day is that day's end
                     hours = ceil((leave.date_to - leave.date_from).total_seconds()) / 3600
             # The calendar days branch already returns a final duration, it must not be rounded again.
@@ -2160,7 +2160,7 @@ class HrLeave(models.Model):
                 'meeting_activity_ids': [(5, 0, 0)],
                 'res_id': holiday.id,
             }
-            if holiday.count_as == 'working_time':
+            if holiday.count_as in ('working_time', 'extra_time'):
                 meeting_values['show_as'] = 'free'
             # Add the partner_id (if exist) as an attendee
             partner_id = (user and user.partner_id) or (holiday.employee_id and holiday.employee_id.work_contact_id)
@@ -2869,7 +2869,7 @@ class HrLeave(models.Model):
     def _get_request_hours(self, work_entry_type, employee, request_date_from, request_date_to, day_period=None,
                            count_non_working_days=False, request_hour_from=0.0, request_hour_to=0.0):
         """:meth:`_get_hour_from_to` of a request of ``work_entry_type`` by ``employee``, of explicit hours ``request_hour_from`` to ``request_hour_to``."""
-        working_time_in_hours = work_entry_type.request_unit == "hour" and work_entry_type.count_as == "working_time"
+        working_time_in_hours = work_entry_type.request_unit == "hour" and work_entry_type.count_as in ("working_time", "extra_time")
         if working_time_in_hours and request_hour_to > request_hour_from:
             # explicit hours given
             hour_from, hour_to = request_hour_from, request_hour_to

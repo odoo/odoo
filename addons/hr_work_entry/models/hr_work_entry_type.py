@@ -51,11 +51,13 @@ class HrWorkEntryType(models.Model):
     )
     country_code = fields.Char(related='country_id.code')
     count_as = fields.Selection(
-        [("working_time", "Working Time"), ("absence", "Absence")],
+        [("working_time", "Working Time"), ("absence", "Absence"), ("extra_time", "Extra Time")],
         default="working_time",
         required=True,
         tracking=True,
-        help="Determines if the entry counts as working time or absence.",
+        help="Working Time: hours worked within the planned working schedule.\n"
+             "Absence: hours not worked.\n"
+             "Extra Time: hours worked outside of the planned working schedule.",
     )
     amount_rate = fields.Float(
         string="Rate",
