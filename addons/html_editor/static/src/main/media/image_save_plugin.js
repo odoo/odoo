@@ -249,6 +249,14 @@ export class ImageSavePlugin extends Plugin {
             srcset.push(`${newAttachmentUrls["original"]} ${maxSize}w`);
         }
 
+        if (newAttachmentUrls.id) {
+            const { id } = this.getRecordInfo();
+            this.services["pending_attachment_service"]?.addPendingAttachments(
+                id,
+                [newAttachmentUrls.id],
+                !resId
+            );
+        }
         el.classList.remove("o_modified_image_to_save");
         let targetEl = el;
         if (isBackground) {
