@@ -420,7 +420,7 @@ class TestChannelInternals(MailCommon, HttpCase):
             }),
         )
         self.assertEqual(
-            {r["id"]: (r["uid"], r["uids"]) for r in recipients if r["notif"] != "web_push"},
+            {r["id"]: (r["uid"], r["uids"]) for r in recipients if r["notif"] != "push"},
             {two_logins.id: (new_login.id, [new_login.id])},
         )
 
