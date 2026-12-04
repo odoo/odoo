@@ -1,34 +1,68 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
-from odoo.tests.common import new_test_user
 
 from odoo.addons.mail.tests.common import MailCase
 from odoo.tests import tagged
 
 
 @tagged('recruitment_interviewer')
-
-@tagged('at_install', '-post_install')  # LEGACY at_install, fails post install
 class TestRecruitmentInterviewer(MailCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.simple_user = new_test_user(cls.env, 'smp',
-            groups='base.group_user', name='Simple User', email='smp@example.com')
-        cls.interviewer_user = new_test_user(cls.env, 'itw',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_interviewer',
-            name='Recruitment Interviewer', email='itw@example.com')
-        cls.manager_user = new_test_user(cls.env, 'mng',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_manager',
-            name='Recruitment Manager', email='mng@example.com')
+        user_group = cls.env.ref("base.group_user")
+        interviewer_group = cls.env.ref(
+            "hr_recruitment.group_hr_recruitment_interviewer"
+        )
+        manager_group = cls.env.ref("hr_recruitment.group_hr_recruitment_manager")
+        officer_group = cls.env.ref("hr_recruitment.group_hr_recruitment_user")
+        cls.simple_user, cls.interviewer_user, cls.manager_user, cls.officer_user = (
+            cls.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                [
+                    {
+                        "name": "Simple User",
+                        "login": "smp",
+                        "email": "smp@example.com",
+                        "group_ids": [Command.set(user_group.ids)],
+                        "create_employee": True,
+                    },
+                    {
+                        "name": "Recruitment Interviewer",
+                        "login": "itw",
+                        "email": "itw@example.com",
+                        "group_ids": [
+                            Command.set((user_group + interviewer_group).ids)
+                        ],
+                        "create_employee": True,
+                    },
+                    {
+                        "name": "Recruitment Manager",
+                        "login": "mng",
+                        "email": "mng@example.com",
+                        "group_ids": [Command.set((user_group + manager_group).ids)],
+                        "create_employee": True,
+                    },
+                    {
+                        "name": "Recruitment Officer",
+                        "login": "rec_officer",
+                        "email": "rec_officer@example.com",
+                        "group_ids": [Command.set((user_group + officer_group).ids)],
+                        "create_employee": True,
+                    },
+                ]
+            )
+        )
 
         cls.simple_employee = cls.simple_user.employee_id
         cls.interviewer_employee = cls.interviewer_user.employee_id
         cls.manager_employee = cls.manager_user.employee_id
+        cls.officer_employee = cls.officer_user.employee_id
 
         cls.job = cls.env['hr.job'].create({
             'name': 'super nice job',
@@ -118,31 +152,19 @@ class TestRecruitmentInterviewer(MailCase):
         """
             Test that assigning interviewer to multiple applicants.
         """
-        interviewer_user_1 = new_test_user(self.env, 'sma',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_interviewer',
-            name='Recruitment Interviewer1', email='sma@example.com')
-
-        interviewer_user_2 = new_test_user(self.env, 'jab',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_interviewer',
-            name='Recruitment Interviewer2', email='jab@example.com')
-
-        interviewer_user_3 = new_test_user(self.env, 'aad',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_interviewer',
-            name='Recruitment Interviewer3', email='aad@example.com')
-
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Applicant',
             'job_id': self.job.id,
-            'interviewer_ids': [(6, 0, [interviewer_user_1.id])]
+            'interviewer_ids': [(6, 0, [self.interviewer_user.id])]
         })
-        applicants = applicant + applicant.copy({'interviewer_ids': [(6, 0, [interviewer_user_2.id])]})
+        applicants = applicant + applicant.copy({'interviewer_ids': [(6, 0, [self.simple_user.id])]})
 
         # update interviewer to multiple applicants.
-        applicants.write({'interviewer_ids': [(4, interviewer_user_3.id)]})
+        applicants.write({'interviewer_ids': [(4, self.manager_user.id)]})
 
         # Ensure all interviewers are assigned
         self.assertCountEqual(
-            applicants.interviewer_ids.ids, [interviewer_user_1.id, interviewer_user_2.id, interviewer_user_3.id]
+            applicants.interviewer_ids.ids, [self.interviewer_user.id, self.simple_user.id, self.manager_user.id]
         )
 
         # Checked that notification message is created
@@ -151,10 +173,6 @@ class TestRecruitmentInterviewer(MailCase):
 
     def test_update_recruiter_for_ongoing_application(self):
         Application = self.env['hr.applicant']
-        new_manager_user = new_test_user(self.env, 'thala',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_manager',
-            name='New Recruitment Manager', email='thala@example.com')
-        new_manager_employee = new_manager_user.employee_id
 
         ongoing_application = Application.create({
             'job_id': self.job.id,
@@ -167,23 +185,23 @@ class TestRecruitmentInterviewer(MailCase):
             'date_closed': fields.Datetime.now(),
             'application_status': 'hired',
         })
-        self.job.write({'recruiter_id': new_manager_employee.id})
-        self.assertEqual(ongoing_application.recruiter_id, new_manager_employee)
+        self.job.write({"recruiter_id": self.officer_employee.id})
+        self.assertEqual(ongoing_application.recruiter_id, self.officer_employee)
         self.assertEqual(hired_application.recruiter_id, self.manager_employee)
 
     def test_officer_create_and_favorite_job(self):
         # a recruitment officer is not always allowed to read the employees
-        officer = new_test_user(self.env, 'rec_officer',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_user',
-            name='Recruitment Officer', email='rec_officer@example.com')
-        officer_employee = officer.employee_id or self.env['hr.employee'].create({'name': 'Recruitment Officer', 'user_id': officer.id})
-        job = self.env['hr.job'].with_user(officer).create({'name': 'Officer job'})
-        self.assertEqual(job.sudo().favorite_recruiter_ids, officer_employee)
+        job = (
+            self.env["hr.job"]
+            .with_user(self.officer_user)
+            .create({"name": "Officer job"})
+        )
+        self.assertEqual(job.sudo().favorite_recruiter_ids, self.officer_employee)
         self.assertTrue(job.is_favorite)
         job.is_favorite = False
         self.assertFalse(job.sudo().favorite_recruiter_ids)
         job.is_favorite = True
-        self.assertEqual(job.sudo().favorite_recruiter_ids, officer_employee)
+        self.assertEqual(job.sudo().favorite_recruiter_ids, self.officer_employee)
 
     def test_interviewer_talent_pool_actions_hidden(self):
         # only the recruitment officers can use the wizards adding applicants to a pool or a job

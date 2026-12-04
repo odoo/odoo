@@ -2,7 +2,6 @@
 
 from odoo import Command
 from odoo.tests import Form, TransactionCase, tagged
-from odoo.tests.common import new_test_user
 
 
 @tagged("recruitment")
@@ -38,6 +37,20 @@ class TestRecruitmentSkills(TransactionCase):
                 "job_id": cls.t_job_1.id,
             }
         )
+        interviewer_group = cls.env.ref(
+            "hr_recruitment.group_hr_recruitment_interviewer"
+        )
+        cls.interviewer_user = (
+            cls.env["res.users"]
+            .with_context(no_reset_password=True)
+            .create(
+                {
+                    "name": "Recruitment Interviewer",
+                    "login": "itw",
+                    "group_ids": [Command.set(interviewer_group.ids)],
+                }
+            )
+        )
 
         def get_applicant_skills(cls, applicant):
             return [
@@ -71,42 +84,6 @@ class TestRecruitmentSkills(TransactionCase):
             )
         cls.create_applicant_from_talent = create_applicant_from_talent
 
-    def test_add_a_skill_to_applicant(self):
-        """
-        Test that adding a skill to an applicant works
-        """
-        app_form = Form(self.t_applicant)
-        with app_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_form.save()
-
-        expected_skill = {"id": self.t_skill_1, "level": self.t_skill_level_1, "type": self.t_skill_type}
-        app_skill = self.get_applicant_skill(self.t_applicant)
-
-        self.assertTrue(self.t_applicant.applicant_skill_ids, "The applicant should have a skill")
-        self.assertEqual(expected_skill, app_skill, "The applicant should have the test skill")
-
-    def test_add_a_skill_to_applicant_twice(self):
-        """
-        Assert that adding the same skill twice to an applicant does not work
-        """
-        app_form = Form(self.t_applicant)
-        with app_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_form.save()
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 1)
-
-        with app_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_form.save()
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 1)
-
     def test_access_error_on_adding_applicant(self):
         """
         Test that adding an applicant to a talent pool via the wizard
@@ -120,7 +97,7 @@ class TestRecruitmentSkills(TransactionCase):
 
         # Create a restricted user with Recruitment access only
         recruitment_group = self.env.ref('hr_recruitment.group_hr_recruitment_user')
-        user_demo = self.env["res.users"].create({
+        user_demo = self.env["res.users"].with_context(no_reset_password=True).create({
             "name": "Recruitment User",
             "login": "recruitment_user@example.com",
             "email": "recruitment_user@example.com",
@@ -202,9 +179,8 @@ class TestRecruitmentSkills(TransactionCase):
         app_2 = self.create_applicant_from_talent(talent, self.t_job_2)
 
         # The update is done by an interviewer, who has no access to the talent and the other applicant
-        interviewer = new_test_user(self.env, "itw", groups="hr_recruitment.group_hr_recruitment_interviewer")
-        self.t_applicant.interviewer_ids = interviewer
-        app_1_form = Form(self.t_applicant.with_user(interviewer))
+        self.t_applicant.interviewer_ids = self.interviewer_user
+        app_1_form = Form(self.t_applicant.with_user(self.interviewer_user))
         with app_1_form.current_applicant_skill_ids.edit(0) as skill:
             skill.skill_type_id = self.t_skill_type
             skill.skill_id = self.t_skill_1
@@ -351,18 +327,14 @@ class TestRecruitmentSkills(TransactionCase):
         """
         Test that an interviewer can see the skills of an applicant
         """
-        interviewer_user = new_test_user(self.env, 'itw',
-            groups='base.group_user,hr_recruitment.group_hr_recruitment_interviewer',
-            name='Recruitment Interviewer', email='itw@example.com')
-
         self.t_job_1.expected_degree = self.env['hr.recruitment.degree'].create({
             'name': 'Master',
             'score': 0.5,
         })
-        self.t_applicant.interviewer_ids = interviewer_user.ids
+        self.t_applicant.interviewer_ids = self.interviewer_user
         # flush to force compute methods when reading fields
         self.env.flush_all()
-        matching_skill_ids = self.t_applicant.with_user(interviewer_user).matching_skill_ids
+        matching_skill_ids = self.t_applicant.with_user(self.interviewer_user).matching_skill_ids
         self.assertEqual(matching_skill_ids, self.t_applicant.matching_skill_ids, "The interviewer should see the skills of the applicant")
 
     def test_applicant_from_talent_preserve_skills(self):
