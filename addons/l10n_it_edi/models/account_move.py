@@ -1419,7 +1419,7 @@ class AccountMove(models.Model):
                 return partner
         return self.env['res.partner']
 
-    def _l10n_it_edi_search_tax_for_import(self, company, percentage, extra_domain=None, l10n_it_exempt_reason=None):
+    def _l10n_it_edi_search_tax_for_import(self, company, percentage, extra_domain=None, l10n_it_exempt_reason=None, seller_country_code=None):
         """ Returns the VAT, Withholding or Pension Fund tax that suits the conditions given
             and matches the percentage found in the XML for the company. """
 
@@ -1432,6 +1432,9 @@ class AccountMove(models.Model):
         # To retrieve the correct purchase tax, we examine the sale tax's l10n_it_exempt_reason.
         # We determine whether the l10n_it_exempt_reason is specific to reverse charge.
         reversed_tax_tag = self._l10n_it_edi_exempt_reason_tag_mapping().get(l10n_it_exempt_reason, '')
+        # N3.2 and N3.3 are only reverse charged for a foreign seller (e.g. not for an Italian art. 58 triangulation)
+        if l10n_it_exempt_reason in ('N3.2', 'N3.3') and seller_country_code == 'IT':
+            reversed_tax_tag = ''
         if not reversed_tax_tag:
             # Normal VAT taxes have a known percentage and generally have all positive repartition lines
             domain += [('amount', '=', percentage), ('l10n_it_exempt_reason', '=', l10n_it_exempt_reason)]
@@ -1973,12 +1976,13 @@ class AccountMove(models.Model):
         move_line.tax_ids = [Command.clear()]
         if percentage is not None:
             l10n_it_exempt_reason = get_text(element, './/Natura').upper() or False
+            seller_country_code = get_text(element, '//CedentePrestatore//IdPaese').upper()
             extra_domain = type_tax_use_domain
             if move_line.product_id:
                 extra_domain = list(extra_domain)
                 tax_scope = 'service' if move_line.product_id.type == 'service' else 'consu'
                 extra_domain += [('tax_scope', 'in', [tax_scope, False])]
-            if tax := self._l10n_it_edi_search_tax_for_import(company, percentage, extra_domain, l10n_it_exempt_reason=l10n_it_exempt_reason):
+            if tax := self._l10n_it_edi_search_tax_for_import(company, percentage, extra_domain, l10n_it_exempt_reason=l10n_it_exempt_reason, seller_country_code=seller_country_code):
                 move_line.tax_ids |= self.fiscal_position_id.map_tax(tax)
             else:
                 message = Markup("<br/>").join((
