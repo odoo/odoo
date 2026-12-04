@@ -153,7 +153,12 @@ class ResPartner(models.Model):
         pan_entity = self.env['l10n_in.pan.entity'].search([('name', '=', pan_number)], limit=1)
         if not pan_entity:
             context = clean_context(self.env.context)
-            pan_entity = self.env['l10n_in.pan.entity'].with_context(context).create({'name': pan_number})
+            pan_entity = self.env['l10n_in.pan.entity'].with_context(context).create(
+                {
+                    'name': pan_number,
+                    'holder_name': self.commercial_company_name,
+                },
+            )
         return pan_entity
 
     def action_l10n_in_verify_gstin_status(self):
