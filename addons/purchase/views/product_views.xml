@@ -253,6 +253,9 @@
             <field name="mode">primary</field>
             <field name="inherit_id" ref="product.product_view_search_catalog"/>
             <field name="arch" type="xml">
+                <field name="name" position="attributes">
+                    <attribute name="filter_domain">['|', '|', '|', ('default_code', 'ilike', self), ('name', 'ilike', self), ('barcode', 'ilike', self), ('seller_ids.product_code', 'ilike', self)]</attribute>
+                </field>
                 <xpath expr="//filter[@name='favorites']" position="after">
                     <separator/>
                     <filter string="In the Order"
