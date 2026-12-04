@@ -354,8 +354,8 @@ class HrJob(models.Model):
             self.sudo().interviewer_ids._create_recruitment_interviewers()
 
         # Subscribe the recruiter if it has changed.
-        if "recruiter_id" in vals:
-            for job in self:
+        if "recruiter_id" in vals or "company_id" in vals:
+            for job in self.filtered(lambda job: job.recruiter_id != old_recruiters[job]):
                 to_unsubscribe = [
                     partner
                     for partner in old_recruiters[job].user_partner_id.ids
