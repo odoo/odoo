@@ -37,7 +37,9 @@
                         </button>
                     </t>
                     <t t-if="this.hasBarcodeButton">
-                        <button class="btn ms-3 o_barcode" draggable="false" tabindex="-1" type="button" aria-label="Scan barcode" data-tooltip="Scan barcode" t-on-click="() => this.openBarcodeScanner()"/>
+                        <button class="btn o_barcode" draggable="false" tabindex="-1" type="button" aria-label="Scan barcode" data-tooltip="Scan barcode" t-on-click="() => this.openBarcodeScanner()">
+                            <i class="oi oi-lg text-primary" data-icon="barcode"/>
+                        </button>
                     </t>
                 </div>
             </t>
