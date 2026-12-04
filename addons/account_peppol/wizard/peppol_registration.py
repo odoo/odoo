@@ -479,7 +479,7 @@ class PeppolRegistration(models.TransientModel):
             'private_key_id': private_key_sudo.id,
             'refresh_token': response['refresh_token'],
         })
-        company.account_peppol_proxy_state = response['peppol_state']
+        company.sudo().account_peppol_proxy_state = response['peppol_state']
         if self.env['account.move']._can_commit():
             self.env.cr.commit()
         if company.account_peppol_proxy_state == 'sender':
