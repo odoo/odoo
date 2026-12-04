@@ -58,7 +58,12 @@ class ProductTemplate(models.Model):
         try:
             endpoint = f"templates/{self.gelato_template_ref}"
             template_info = utils.make_request(
-                self.env.company.sudo().gelato_api_key, "ecommerce", "v1", endpoint, method="GET"
+                self.env,
+                self.env.company.sudo().gelato_api_key,
+                "ecommerce",
+                "v1",
+                endpoint,
+                method="GET",
             )  # In sudo mode to read the API key from the company.
         except UserError as e:
             return {
