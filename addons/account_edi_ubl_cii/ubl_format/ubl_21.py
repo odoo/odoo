@@ -99,6 +99,10 @@ class Ubl21Preparation(Preparation):
     def currency_decimal_places(self, builder, currency):
         return builder._get_currency_decimal_places(currency)
 
+    def is_document_allowance_charge(self, base_line):
+        """ Whether the base line is reported as a document AllowanceCharge rather than as a line. """
+        return is_document_allowance_charge(base_line)
+
     def prepare(self, builder, invoice):
         vals = {'invoice': invoice.with_context(lang=invoice.partner_id.lang)}
         builder._ubl_add_values_document_type(vals)
@@ -123,12 +127,17 @@ class Ubl21Preparation(Preparation):
             'use_company_currency': self.use_company_currency,
             'fixed_taxes_as_allowance_charges': self.fixed_taxes_as_allowance_charges,
         })
-        vals['base_lines'], _tax_lines = invoice._get_rounded_base_and_tax_lines()
+        vals['base_lines'] = self._invoice_base_lines(builder, vals)
         self._add_currency_vals(builder, vals)
         vals['total_grouping_function'], vals['tax_grouping_function'] = self._grouping_functions(builder, vals)
         self._setup_base_lines(builder, vals)
         self._add_monetary_total_vals(builder, vals)
         return vals
+
+    def _invoice_base_lines(self, builder, vals):
+        """ The base lines of the invoice, rounded. """
+        base_lines, _tax_lines = vals['invoice']._get_rounded_base_and_tax_lines()
+        return base_lines
 
     def _add_currency_vals(self, builder, vals):
         """ The currency of the amounts: its suffix in the export values, its decimal places and its code. """
@@ -231,7 +240,7 @@ class Ubl21Preparation(Preparation):
                         if grouping_key
                     )
 
-                if is_document_allowance_charge(base_line):
+                if self.is_document_allowance_charge(base_line):
                     if base_line_total_excluded < 0.0:
                         vals[f'total_allowance{currency_suffix}'] += -base_line_total_excluded
                     else:
@@ -534,7 +543,7 @@ class Ubl21AllowanceCharges(Section):
         ctx.document_node['cac:AllowanceCharge'] = [
             self.allowance_charge_node(ctx, base_line)
             for base_line in ctx.vals['base_lines']
-            if is_document_allowance_charge(base_line)
+            if ctx.format.preparation.is_document_allowance_charge(base_line)
         ]
 
     def allowance_charge_node(self, ctx, base_line):
@@ -562,7 +571,10 @@ class Ubl21TaxTotal(Section):
         vals = ctx.vals
         base_lines_aggregated_tax_details = AccountTax._aggregate_base_lines_tax_details(vals['base_lines'], vals['tax_grouping_function'])
         aggregated_tax_details = AccountTax._aggregate_base_lines_aggregated_values(base_lines_aggregated_tax_details)
-        ctx.document_node['cac:TaxTotal'] = ctx.section('taxes').total_node(vals, aggregated_tax_details)
+        ctx.document_node['cac:TaxTotal'] = self.tax_total_node(ctx, aggregated_tax_details)
+
+    def tax_total_node(self, ctx, aggregated_tax_details):
+        return ctx.section('taxes').total_node(ctx.vals, aggregated_tax_details)
 
 
 class Ubl21MonetaryTotal(Section):
@@ -599,7 +611,8 @@ class Ubl21Lines(Section):
     """
 
     def build(self, ctx):
-        base_lines = [base_line for base_line in ctx.vals['base_lines'] if not is_document_allowance_charge(base_line)]
+        is_allowance_charge = ctx.format.preparation.is_document_allowance_charge
+        base_lines = [base_line for base_line in ctx.vals['base_lines'] if not is_allowance_charge(base_line)]
         ctx.document_node[tags(ctx)['document_line']] = [
             ctx.add_line(self.line_node(ctx, self.line_vals(ctx, base_line, line_idx)), base_line, line_idx)
             for line_idx, base_line in enumerate(base_lines, start=1)
@@ -684,17 +697,24 @@ class Ubl21Lines(Section):
             'cbc:LineExtensionAmount': amount_node(vals, vals[f"total_excluded{vals['currency_suffix']}"]),
             'cac:InvoicePeriod': self.period_node(ctx, vals),
             'cac:AllowanceCharge': self.allowance_charge_nodes(ctx, vals),
-            'cac:TaxTotal': taxes.total_node(vals, aggregated_tax_details),
+            'cac:TaxTotal': self.tax_total_node(ctx, vals, aggregated_tax_details),
             'cac:Item': self.item_node(ctx, vals),
             'cac:Price': self.price_node(ctx, vals),
         }
         line_node['cac:Item']['cac:ClassifiedTaxCategory'] = taxes.category_nodes(aggregated_tax_details)
+        self.add_studio_nodes(ctx, vals, line_node)
+        return line_node
 
+    def tax_total_node(self, ctx, vals, aggregated_tax_details):
+        """ The TaxTotal of the line, one TaxSubtotal per tax category and rate. """
+        return ctx.section('taxes').total_node(vals, aggregated_tax_details)
+
+    def add_studio_nodes(self, ctx, vals, line_node):
+        """ The nodes filled from the Studio fields `x_studio_peppol_*` of an invoice line. """
         if studio_fields := STUDIO_FIELDS.get(ctx.kind.family):
-            record = base_line['record']
+            record = vals['base_line']['record']
             if isinstance(record, models.BaseModel) and record._name == 'account.move.line':
                 add_studio_nodes(record, line_node, studio_fields[1])
-        return line_node
 
     def quantity_node(self, ctx, vals):
         base_line = vals['base_line']
