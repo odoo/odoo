@@ -1,5 +1,5 @@
 import { expect, test } from '@odoo/hoot';
-import { queryAllTexts } from '@odoo/hoot-dom';
+import { queryAll, queryAllTexts } from '@odoo/hoot-dom';
 import {
     clickCancel,
     contains,
@@ -404,6 +404,42 @@ test("configuration button is hidden on combo item lines", async () => {
         "Non Combo Line2",
         "Test Combo1",
         "Test Combo2",
+        "Non Combo Line3",
+    ]);
+});
+
+test("no line can be inserted between a combo line and its items", async () => {
+    await mountView({
+        type: "form",
+        resModel: "sale.order",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="order_line" widget="sol_o2m">
+                    <list editable="bottom">
+                        <field name="sequence" widget="handle" invisible="combo_item_id"/>
+                        <column name="product_and_description">
+                            <field name="name"/>
+                            <field name="label"/>
+                        </column>
+                        <field name="display_type" column_invisible="1"/>
+                        <field name="linked_line_id" column_invisible="1"/>
+                        <field name="product_type" column_invisible="1"/>
+                        <field name="combo_item_id" column_invisible="1"/>
+                    </list>
+                </field>
+            </form>
+        `,
+    });
+
+    const rowsWithButton = queryAll(".o_data_row").filter((row) =>
+        row.querySelector(".o_list_insert_line_below")
+    );
+    expect(rowsWithButton.map((row) => row.textContent.trim())).toEqual([
+        "Non Combo Line1",
+        "Non Combo Line2",
+        "Combo1 Item 2",
+        "Combo2 Item 2",
         "Non Combo Line3",
     ]);
 });

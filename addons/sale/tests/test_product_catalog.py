@@ -192,6 +192,59 @@ class TestProductCatalog(HttpCase, SaleCommon):
             [self.product.id, self.service_product.id] + other_products.mapped("id"),
         )
 
+    def test_update_before_line(self):
+        """Tests that products added from the catalog opened on a given position are inserted
+        there, in the order they are added, and that choosing another section ignores it."""
+        product_a, product_b, product_x, product_y = self.env["product.product"].create([
+            {"name": "product A"},
+            {"name": "product B"},
+            {"name": "product X"},
+            {"name": "product Y"},
+        ])
+        section_1, _line_a, line_b, section_2 = self.env["sale.order.line"].create([
+            {
+                "order_id": self.empty_order.id,
+                "display_type": "line_section",
+                "name": "Section 1",
+                "sequence": 10,
+            },
+            {"order_id": self.empty_order.id, "product_id": product_a.id, "sequence": 11},
+            {"order_id": self.empty_order.id, "product_id": product_b.id, "sequence": 12},
+            {
+                "order_id": self.empty_order.id,
+                "display_type": "line_section",
+                "name": "Section 2",
+                "sequence": 13,
+            },
+        ])
+
+        catalog_context = self.empty_order.with_context(
+            child_field="order_line", catalog_insert_before_line_id=line_b.id
+        ).action_add_from_catalog()["context"]
+        self.assertEqual(catalog_context["catalog_section_id"], section_1.id)
+
+        for product in (product_x, product_y):
+            self.request_update_order_line_info(
+                product=product, section_id=section_1.id, insert_before_line_id=line_b.id
+            )
+        # Another section is chosen in the catalog: the product goes at the end of it
+        self.request_update_order_line_info(
+            product=self.product, section_id=section_2.id, insert_before_line_id=line_b.id
+        )
+        ordered_lines = self.empty_order.order_line.sorted("sequence")
+        self.assertListEqual(
+            [line.product_id.name or line.name for line in ordered_lines],
+            [
+                "Section 1",
+                "product A",
+                "product X",
+                "product Y",
+                "product B",
+                "Section 2",
+                self.product.name,
+            ],
+        )
+
     def test_update_with_pricelist_rules(self):
         self._create_pricelist_discount_rules()
 

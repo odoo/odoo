@@ -2,7 +2,7 @@
 
 from odoo import api, models
 from odoo.exceptions import ValidationError
-from odoo.fields import Domain
+from odoo.fields import Command, Domain
 
 
 class ProductCatalogMixin(models.AbstractModel):
@@ -246,13 +246,40 @@ class ProductCatalogMixin(models.AbstractModel):
             self._catalog_prepare_new_line_vals(child_field, product, quantity, uom, **kwargs)
         )
 
-    def _catalog_prepare_new_line_vals(self, child_field, product, quantity, uom, **kwargs) -> dict:  # noqa: ARG002
-        """Prepare the data of the new product line according to the provided values."""
+    def _catalog_prepare_new_line_vals(
+        self, child_field, product, quantity, uom, insert_before_line_id=None, **kwargs  # noqa: ARG002
+    ) -> dict:
+        """Prepare the data of the new product line according to the provided values.
+
+        :param int insert_before_line_id: id of the line the new line is inserted before, if
+                                          any. Otherwise, the new line is added at the end.
+        """
         Comodel = self.env[self._fields[child_field].comodel_name]
+        if insert_before_line_id and (
+            next_line := self[child_field].filtered(lambda line: line.id == insert_before_line_id)
+        ):
+            sequence = self._catalog_insert_before_line(child_field, next_line)
+        else:
+            sequence = (self[child_field][-1:].sequence or 1) + 1
         return {
             self._fields[child_field].inverse_name: self.id,
             "product_id": product.id,
             Comodel._get_quantity_field(): quantity,
             Comodel._get_product_uom_field(): uom.id,
-            "sequence": (self[child_field][-1:].sequence or 1) + 1,
+            "sequence": sequence,
         }
+
+    def _catalog_insert_before_line(self, child_field, next_line) -> int:
+        """Make room for a new line right before the given line.
+
+        :param str child_field: name of the one2many field holding the catalog lines.
+        :param object next_line: the line the new line is inserted before.
+        :return: The sequence of the new line.
+        """
+        lines = self[child_field].sorted("sequence")
+        sequence = next_line.sequence
+        self[child_field] = [
+            Command.update(line.id, {"sequence": line.sequence + 1})
+            for line in lines[lines._ids.index(next_line.id):]
+        ]
+        return sequence

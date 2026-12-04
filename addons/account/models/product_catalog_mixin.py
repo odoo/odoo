@@ -20,8 +20,30 @@ class ProductCatalogMixin(models.AbstractModel):
 
         if self._has_sections():
             res['show_sections'] = bool(self.id)
+            child_field = self.env.context['child_field']
+            if next_line := self._catalog_get_insertion_line(
+                child_field, self.env.context.get('catalog_insert_before_line_id')
+            ):
+                # Open the catalog on the section where the products are inserted
+                res['catalog_section_id'] = self._catalog_get_insertion_section(
+                    child_field, next_line
+                ).id
 
         return res
+
+    def _catalog_get_insertion_line(self, child_field, insert_before_line_id):
+        """Return the line new lines are inserted before, if it belongs to this record."""
+        if not insert_before_line_id:
+            return self.env[self._fields[child_field].comodel_name]
+        return self[child_field].filtered(lambda line: line.id == insert_before_line_id)
+
+    def _catalog_get_insertion_section(self, child_field, next_line):
+        """Return the (sub)section of a line inserted right before the given line."""
+        lines = self[child_field].sorted('sequence')
+        previous_line = lines[:lines._ids.index(next_line.id)][-1:]
+        if previous_line.display_type in ('line_section', 'line_subsection'):
+            return previous_line
+        return previous_line.parent_id
 
     def _get_product_catalog_record_lines(
         self, product_ids, child_field, *, section_id=None, **kwargs
@@ -49,12 +71,28 @@ class ProductCatalogMixin(models.AbstractModel):
             vals["subtotal"] = sum(catalog_line.mapped("price_subtotal")) if catalog_line else 0
         return vals
 
-    def _catalog_prepare_new_line_vals(self, child_field, *args, section_id=None, **kwargs) -> dict:
+    def _catalog_prepare_new_line_vals(
+        self, child_field, *args, section_id=None, insert_before_line_id=None, **kwargs
+    ) -> dict:
+        if self._has_sections() and insert_before_line_id:
+            next_line = self._catalog_get_insertion_line(child_field, insert_before_line_id)
+            if not next_line or (
+                section_id is not None
+                and self._catalog_get_insertion_section(child_field, next_line).id
+                != (section_id or False)
+            ):
+                # Another section was chosen in the catalog: add the line at the end of it
+                insert_before_line_id = None
+
         vals = super()._catalog_prepare_new_line_vals(
-            child_field, *args, section_id=section_id, **kwargs
+            child_field,
+            *args,
+            section_id=section_id,
+            insert_before_line_id=insert_before_line_id,
+            **kwargs,
         )
 
-        if self._has_sections():
+        if self._has_sections() and not insert_before_line_id:
             # Insert on last position of (sub)section
             vals['sequence'] = self._prepare_lines_insertion(
                 child_field, into_section_id=section_id

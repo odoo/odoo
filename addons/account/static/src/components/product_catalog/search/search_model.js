@@ -28,7 +28,10 @@ export class AccountProductCatalogSearchModel extends SearchModel {
         this.catalogSections = sections;
 
         if (sections.length) {
-            this.selectedSectionId = sections[sections.length - 1].id;
+            const { catalog_section_id } = config.context;
+            this.selectedSectionId = sections.some((section) => section.id === catalog_section_id)
+                ? catalog_section_id
+                : sections[sections.length - 1].id;
         }
     }
 

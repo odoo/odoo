@@ -10,6 +10,62 @@ table.o_section_and_note_list_view {
         text-overflow: unset !important;
     }
 
+    td.o_handle_cell {
+        position: relative;
+    }
+
+    .o_list_insert_line_above,
+    .o_list_insert_line_below {
+        position: absolute;
+        left: 50%;
+        z-index: 1;
+        width: 1.25rem;
+        height: 1.25rem;
+        line-height: 1;
+        font-size: 0.875rem;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .o_list_insert_line_above {
+        top: 0;
+        transform: translate(-50%, -50%);
+    }
+
+    .o_list_insert_line_below {
+        bottom: 0;
+        transform: translate(-50%, 50%);
+    }
+
+    tr.o_data_row:hover {
+        &.o_insert_line_above .o_list_insert_line_above,
+        &:not(.o_insert_line_above) .o_list_insert_line_below {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    }
+
+    .o_list_insert_line_above[aria-expanded="true"],
+    .o_list_insert_line_below[aria-expanded="true"] {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    @media (hover: none) {
+        .o_list_insert_line_above,
+        .o_list_insert_line_below {
+            display: none;
+        }
+    }
+
+    tr.o_data_row:has(.o_list_insert_line_above:hover) > td {
+        box-shadow: inset 0 calc(var(--border-width) + 1px) var(--primary);
+    }
+
+    tr.o_data_row:has(.o_list_insert_line_below:hover) > td {
+        box-shadow: inset 0 calc(-1 * var(--border-width) - 1px) var(--primary);
+    }
+
     tr {
         &.o_is_line_note {
             font-style: italic;
