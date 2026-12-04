@@ -86,15 +86,15 @@
             </group>
             <field name="allow_tokenization" position="after">
                 <div invisible="code != 'razorpay' or not allow_tokenization" colspan="2">
-                    <widget
-                        label="Enable recurring payments on Razorpay"
-                        name="documentation_link"
-                        path="/applications/finance/payment_providers/razorpay.html#payment-providers-razorpay-recurring-payments"
-                        icon="east"
-                        icon_class="oi-fw o_button_icon"
-                        colspan="2"
-                        class="mx-2"
-                    />
+                    <a
+                        href="/web/documentation/applications/finance/payment_providers/razorpay.html#payment-providers-razorpay-recurring-payments"
+                        class="o_doc_link mx-2"
+                        target="_blank"
+                        aria-label="Enable recurring payments on Razorpay"
+                    >
+                        <span>Enable recurring payments on Razorpay</span>
+                        <i class="oi ps-1" data-icon="east" aria-hidden="true"/>
+                    </a>
                 </div>
             </field>
         </field>

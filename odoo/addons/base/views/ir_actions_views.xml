@@ -525,11 +525,15 @@
                                         <li>To notify progress for CRON call and re-trigger a call if there is remaining tasks, use <code>env['ir.cron']._notify_progress(done=task_done_count, remaining=task_remaining_count)</code></li>
                                     </ul>
                                     <p>
-                                        <widget name="documentation_link"
-                                                path="/developer/reference/backend/orm.html"
-                                                label="ORM API Documentation"
-                                                icon="east"
-                                                icon_class="oi-fw"/>
+                                        <a
+                                            href="/web/documentation/developer/reference/backend/orm.html"
+                                            class="o_doc_link"
+                                            target="_blank"
+                                            aria-label="ORM API Documentation"
+                                        >
+                                            <span>ORM API Documentation</span>
+                                            <i class="oi ps-1" data-icon="east" aria-hidden="true"/>
+                                        </a>
                                     </p>
                                     <div >
                                         <p>Example of Python code:</p>
