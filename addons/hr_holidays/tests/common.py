@@ -7,7 +7,7 @@ from odoo.tests import common, Form
 from odoo.tests.common import TransactionCase
 from odoo.fields import Datetime
 from odoo.addons.hr.tests.test_utils import get_admin_employee
-from odoo.addons.mail.tests.common import DISABLED_MAIL_CONTEXT, mail_new_test_user
+from odoo.addons.mail.tests.common import DISABLED_MAIL_CONTEXT
 
 
 class TestHrHolidaysCommon(common.TransactionCase):
@@ -20,22 +20,10 @@ class TestHrHolidaysCommon(common.TransactionCase):
         cls.env.user.company_id.tz = "Europe/Brussels"
         cls.env.company.country_id = cls.env.ref('base.us')
 
-        cls.company = cls.add_class_company('base.test_company', {'name': 'Test company', 'country_id': cls.env.ref('base.us').id})
-
-        cls.company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
-                for weekday in ['0', '1', '2', '3', '4']
-                for hour in [8, 13]
-            ],
-            'company_id': cls.company.id,
-            'name': 'Standard 40h/week',
-        })
+        # the company, users, departments and employees are test data shared by every class;
+        # the country is set here: a company created with a country gets its public holidays
+        # generated at install (outside test mode), which the tests do not expect
+        cls.company = cls.add_class_company('hr_holidays.test_company', {'country_id': cls.env.ref('base.us').id})
 
         cls.env.user.company_id = cls.company
 
@@ -57,59 +45,26 @@ class TestHrHolidaysCommon(common.TransactionCase):
 
         cls.admin_employee = get_admin_employee(cls.env)
 
-        # Test users to use through the various tests
-        cls.user_hruser = mail_new_test_user(cls.env, login='armande', groups='base.group_user,hr_holidays.group_hr_holidays_user')
+        cls.user_hruser = cls.env.ref('hr_holidays.test_user_hruser')
         cls.user_hruser_id = cls.user_hruser.id
-
-        cls.user_hrmanager = mail_new_test_user(cls.env, login='bastien', groups='base.group_user,hr_holidays.group_hr_holidays_manager')
+        cls.user_hrmanager = cls.env.ref('hr_holidays.test_user_hrmanager')
         cls.user_hrmanager_id = cls.user_hrmanager.id
-        cls.user_hrmanager.tz = 'Europe/Brussels'
-
-        cls.user_responsible = mail_new_test_user(cls.env, login='Titus', groups='base.group_user,hr_holidays.group_hr_holidays_responsible')
+        cls.user_responsible = cls.env.ref('hr_holidays.test_user_responsible')
         cls.user_responsible_id = cls.user_responsible.id
-        cls.user_employee = mail_new_test_user(cls.env, login='enguerran', password='enguerran', groups='hr_holidays.group_hr_holidays_employee')
+        cls.user_employee = cls.env.ref('hr_holidays.test_user_employee')
         cls.user_employee_id = cls.user_employee.id
-        # Hr Data
-        Department = cls.env['hr.department']
 
-        cls.hr_dept = Department.create({
-            'name': 'Human Resources',
-        })
-        cls.rd_dept = Department.create({
-            'name': 'Research and devlopment',
-        })
+        cls.hr_dept = cls.env.ref('hr_holidays.test_department_hr')
+        cls.rd_dept = cls.env.ref('hr_holidays.test_department_rd')
 
-        cls.employee_responsible = cls.env['hr.employee'].create({
-            'name': 'David Employee',
-            'user_id': cls.user_responsible_id,
-            'department_id': cls.rd_dept.id,
-        })
-
-        cls.employee_emp = cls.env['hr.employee'].create({
-            'name': 'David Employee',
-            'user_id': cls.user_employee_id,
-            'leave_manager_id': cls.user_responsible_id,
-            'department_id': cls.rd_dept.id,
-            'company_id': cls.company.id,
-        })
+        cls.employee_responsible = cls.env.ref('hr_holidays.test_employee_responsible')
+        cls.employee_emp = cls.env.ref('hr_holidays.test_employee_emp')
         cls.employee_emp_id = cls.employee_emp.id
-
-        cls.employee_hruser = cls.env['hr.employee'].create({
-            'name': 'Armande HrUser',
-            'user_id': cls.user_hruser_id,
-            'department_id': cls.rd_dept.id,
-        })
+        cls.employee_hruser = cls.env.ref('hr_holidays.test_employee_hruser')
         cls.employee_hruser_id = cls.employee_hruser.id
-
-        cls.employee_hrmanager = cls.env['hr.employee'].create({
-            'name': 'Bastien HrManager',
-            'user_id': cls.user_hrmanager_id,
-            'department_id': cls.hr_dept.id,
-            'parent_id': cls.employee_hruser_id,
-        })
+        cls.employee_hrmanager = cls.env.ref('hr_holidays.test_employee_hrmanager')
         cls.employee_hrmanager_id = cls.employee_hrmanager.id
 
-        cls.rd_dept.write({'manager_id': cls.employee_hruser_id})
         cls.hours_per_day = cls.employee_emp.resource_id.calendar_id.hours_per_day or 8
 
     def _assert_allocation_balance(self, allocation, expected_duration=None, expected_remaining_leaves=None,
