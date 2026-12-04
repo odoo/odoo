@@ -313,15 +313,20 @@ class TestAccessRightsHolidayUser(TestAllocationRights):
     def test_holiday_user_cannot_approve_external_company(self):
         """A holidy user can validate but not approve allocations for employees in external company"""
 
+        external_company = self.add_company('base.test_company_template', {'name': 'External Test company'})
+        external_employee = self.env['hr.employee'].create({
+            'name': 'external Employee',
+            'company_id': external_company.id,
+        })
         self.user_hruser.write({
-        'company_ids': [(6, 0, [self.company.id, self.external_company.id])],
+        'company_ids': [(6, 0, [self.company.id, external_company.id])],
         })
 
         values = {
-            'employee_id': self.employee_external.id,
+            'employee_id': external_employee.id,
             'work_entry_type_id': self.lt_validation_hr.id,
         }
-        allocation = self.request_allocation(self.user_hruser.id, values).with_company(self.external_company.id)
+        allocation = self.request_allocation(self.user_hruser.id, values).with_company(external_company.id)
         self.assertEqual(allocation.can_validate, True)
         self.assertEqual(allocation.can_approve, False)
 
