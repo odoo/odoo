@@ -77,12 +77,12 @@ export class QtyAtDateWidget extends Component {
     async calcDataForDisplay() {
         const { data } = this.props.record;
         let lineUom;
-        if (data.product_uom_id?.[0]) {
-            lineUom = (await this.orm.read("uom.uom", [data.product_uom_id[0]], ["factor", "rounding"]))[0];
+        if (data.product_uom_id?.id) {
+            lineUom = (await this.orm.read("uom.uom", [data.product_uom_id.id], ["factor"]))[0];
         }
         let lineProduct;
-        if (data.product_id?.[0]) {
-            lineProduct = await this.orm.searchRead("product.product", [["id", "=", data.product_id[0]]], ["uom_id"]);
+        if (data.product_id?.id) {
+            lineProduct = await this.orm.searchRead("product.product", [["id", "=", data.product_id.id]], ["uom_id"]);
         }
         let productUom;
         if (lineProduct?.[0]?.uom_id?.[0]) {
@@ -92,6 +92,7 @@ export class QtyAtDateWidget extends Component {
             this.calcData.product_uom_virtual_available_at_date = roundPrecision(data.virtual_available_at_date * lineUom.factor / productUom.factor, 1);
             this.calcData.product_uom_free_qty_today = roundPrecision(data.free_qty_today * lineUom.factor / productUom.factor, 1);
             this.calcData.product_uom_name = productUom.name;
+            this.calcData.product_uom_id = productUom.id;
         }
     }
 
