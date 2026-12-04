@@ -40,6 +40,7 @@
                             <field name="product_id"/>
                         </group>
                         <group string="Revenues">
+                            <field name="currency_id" invisible="1"/> <!-- currency of the monetary fields of this form -->
                             <field name="event_ticket_price"/>
                             <field name="sale_price_untaxed"/>
                             <field name="sale_price"/>
@@ -74,6 +75,7 @@
                 <field name="event_ticket_id"/>
                 <field name="product_id" optional="hide"/>
                 <field name="event_ticket_price"/>
+                <field name="currency_id" column_invisible="1"/> <!-- currency of the monetary columns of this list -->
                 <field name="sale_price_untaxed" optional="hide"/>
                 <field name="sale_price" optional="hide"/>
                 <field name="event_registration_state" optional="hide"/>
