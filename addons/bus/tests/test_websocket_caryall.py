@@ -246,6 +246,14 @@ class TestWebsocketCaryall(WebsocketCase):
                 self.wait_remaining_websocket_connections()
         self.assertTrue(mock.called)
 
+    def test_queue_close_without_mutex(self):
+        # gevent's queue, which replaces `queue.PriorityQueue` once patched, has no mutex.
+        queue = PollablePriorityQueue()
+        del queue.mutex
+        queue.close()
+        self.assertEqual(queue._putsocket.fileno(), -1)
+        self.assertEqual(queue._getsocket.fileno(), -1)
+
     def test_on_websocket_closed_concurrency_is_bounded(self):
         running = 0
         peak = 0
