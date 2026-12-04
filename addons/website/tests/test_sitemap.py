@@ -297,9 +297,12 @@ class TestSitemapIndex(HttpCase):
         self.assertTrue(all(loc.endswith('.xml') for loc in locs),
                         "The index must only list sub-sitemaps, not page URLs")
 
+        # Built by a visitor, the sub-sitemaps still reach crawlers as XML.
         pages_sitemaps = ''
         for loc in locs:
             response = self.url_open(loc)
+            self.assertEqual(response.headers['Content-Type'], 'application/xml;charset=utf-8')
+            self.assertNotIn('Content-Security-Policy', response.headers)
             self.assertTrue(html.fromstring(response.content).xpath('//url/loc'), f"{loc} lists no URL")
             if '-pages-' in loc:
                 pages_sitemaps += response.text

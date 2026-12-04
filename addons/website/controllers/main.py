@@ -512,6 +512,15 @@ class Website(Home):
 
         return request.make_response(content, [('Content-Type', mimetype)])
 
+    @http.route('/sitemap-<string:name>.xml', type='http', auth="public", website=True, multilang=False, sitemap=False, replica=True)
+    def sitemap_xml_file(self, name, **kwargs):
+        # Same headers as /sitemap.xml: served as a stored file, a sub-sitemap
+        # built by a visitor is text/plain, and its CSP breaks the XML view.
+        attachment = request.env['ir.attachment'].sudo()._get_serve_attachment(f'/sitemap-{name}.xml')
+        if not attachment:
+            raise request.not_found()
+        return request.make_response(attachment.raw.content, [('Content-Type', 'application/xml;charset=utf-8')])
+
     # if not icon provided in DOM, browser tries to access /favicon.ico, eg when
     # opening an order pdf
     @http.route(['/favicon.ico'], type='http', auth='public', website=True, multilang=False, sitemap=False, replica=True)
