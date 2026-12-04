@@ -44,7 +44,8 @@ class MailMail(models.Model):
         # super() already cleans pseudo-void content from editor
         body = super()._prepare_outgoing_body()
 
-        if body and self.mailing_id and self.mailing_trace_ids:
+        # traces track sending, as notifications: sending does not depend on mass mailing rights
+        if body and self.mailing_id and (traces_sudo := self.sudo().mailing_trace_ids):
             Wrapper = body.__class__
             for match in set(re.findall(tools.mail.URL_REGEX, body)):
                 href = match[0]
@@ -53,7 +54,7 @@ class MailMail(models.Model):
                 parsed = werkzeug.urls.url_parse(url, scheme='http')
 
                 if parsed.scheme.startswith('http') and parsed.path.startswith('/r/'):
-                    new_href = href.replace(url, f"{url}/m/{self.mailing_trace_ids[0].id}")
+                    new_href = href.replace(url, f"{url}/m/{traces_sudo[0].id}")
                     body = body.replace(Wrapper(href), Wrapper(new_href))
 
             # generate tracking URL
@@ -117,10 +118,12 @@ class MailMail(models.Model):
         return email_list
 
     def _postprocess_sent_message(self, success_pids, success_emails, failure_reason=False, failure_type=None):
+        # traces track sending, as notifications: sending does not depend on mass mailing rights
+        traces_sudo = self.filtered('mailing_id').sudo().mailing_trace_ids
         if failure_type:  # we consider that a recipient error is a failure with mass mailing and show them as failed
-            self.filtered('mailing_id').mailing_trace_ids.set_failed(failure_type=failure_type)
+            traces_sudo.set_failed(failure_type=failure_type)
         else:
-            self.filtered('mailing_id').mailing_trace_ids.set_sent()
+            traces_sudo.set_sent()
         return super()._postprocess_sent_message(success_pids, success_emails, failure_reason=failure_reason, failure_type=failure_type)
 
     @api.autovacuum
