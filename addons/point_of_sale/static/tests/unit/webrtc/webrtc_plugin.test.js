@@ -21,6 +21,8 @@ import {
 definePosModels();
 
 describe("messages", () => {
+    // The broadcasts here are WebRTC only (`relay: false`): the relay is tested apart.
+
     /**
      * @returns {string[]} texts of the message logs, sent and received
      */
@@ -41,7 +43,7 @@ describe("messages", () => {
         await expect.waitForSteps(["announce to all", `offer to ${T2}`, `offer to ${T3}`]);
         const pc3 = webrtc.peers.get(T3).pc;
         expect(pc3.channel.readyState).toBe("connecting");
-        webrtc.broadcast({ type: "text", text: "Hi" });
+        webrtc.broadcast({ type: "text", text: "Hi" }, { relay: false });
         expect(pc2.channel.messages.at(-1)).toEqual({ type: "text", text: "Hi" });
         expect(pc3.channel.sent).toEqual([]);
         expect(messageLogs(webrtc)).toEqual([
@@ -67,7 +69,7 @@ describe("messages", () => {
                 throw error;
             },
         });
-        webrtc.broadcast({ type: "text", text: "Hi" });
+        webrtc.broadcast({ type: "text", text: "Hi" }, { relay: false });
         expect(pc3.channel.messages.at(-1)).toEqual({ type: "text", text: "Hi" });
         expect(loggedErrors(webrtc)).toEqual(['Failed to send "Hi": Failure to send data']);
         // The connection is kept: the next message may go through.
@@ -83,7 +85,7 @@ describe("messages", () => {
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         const text = "a".repeat(30) + "b".repeat(20);
         const cut = `"${"a".repeat(30)}${"b".repeat(10)}…" (50 chars)`;
-        webrtc.broadcast({ type: "text", text });
+        webrtc.broadcast({ type: "text", text }, { relay: false });
         pc.channel.receive({ type: "text", text });
         expect(pc.channel.messages.at(-1)).toEqual({ type: "text", text });
         expect(messageLogs(webrtc)).toEqual([
@@ -108,7 +110,9 @@ describe("messages", () => {
         pc.channel.receive({ type: "text", text: "Hi" });
         expect(messageLogs(webrtc)).toEqual([
             `sent "${HELLO}" to ${T2}`,
-            ...Array(5).fill(`ignored invalid message from ${T2}`),
+            ...Array(3).fill(`ignored invalid message from ${T2}`),
+            // Checked by the handler of its type.
+            ...Array(2).fill(`ignored invalid text message from ${T2}`),
             `received "Hi" from ${T2}`,
         ]);
         expect(webrtc.peers.get(T2).pc).toBe(pc);
@@ -129,6 +133,71 @@ describe("messages", () => {
         ]);
         expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(loggedErrors(webrtc)).toEqual([]);
+    });
+
+    test("passes a message to the handler of its type, with the device it comes from", async () => {
+        setupWebrtc();
+        const { webrtc } = await startDevice();
+        const received = [];
+        webrtc.addMessageHandler("foo", (message, peerId) => received.push([message, peerId]));
+        const pc = await connectTo(webrtc, T2);
+        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
+        pc.channel.receive({ type: "foo", value: 1 });
+        pc.channel.receive({ type: "bar" });
+        expect(received).toEqual([[{ type: "foo", value: 1 }, T2]]);
+        expect(messageLogs(webrtc)).toEqual([
+            `sent "${HELLO}" to ${T2}`,
+            `ignored message of type "bar" from ${T2}`,
+        ]);
+        expect(loggedErrors(webrtc)).toEqual([]);
+    });
+
+    test("refuses a second handler for the same type, and keeps the first one", async () => {
+        // E.g. two features using the same type by mistake.
+        setupWebrtc();
+        const { webrtc } = await startDevice();
+        const received = [];
+        webrtc.addMessageHandler("foo", (message) => received.push(message));
+        expect(() => webrtc.addMessageHandler("foo", () => {})).toThrow(
+            'WebRTC: a handler already exists for "foo"'
+        );
+        // Including the types of the plugin itself.
+        expect(() => webrtc.addMessageHandler("bye", () => {})).toThrow(
+            'WebRTC: a handler already exists for "bye"'
+        );
+        expect(() => webrtc.addMessageHandler("text", () => {})).toThrow(
+            'WebRTC: a handler already exists for "text"'
+        );
+        const pc = await connectTo(webrtc, T2);
+        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
+        pc.channel.receive({ type: "foo" });
+        expect(received).toEqual([{ type: "foo" }]);
+    });
+
+    test("logs the error of a failing handler, and keeps the connection", async () => {
+        // One feature's bug must not break the channel for the others.
+        setupWebrtc();
+        const { webrtc } = await startDevice();
+        const received = [];
+        webrtc.addMessageHandler("foo", (message) => {
+            received.push(message);
+            throw new Error("Handler bug");
+        });
+        const pc = await connectTo(webrtc, T2);
+        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
+        pc.channel.receive({ type: "foo", value: 1 });
+        pc.channel.receive({ type: "foo", value: 2 });
+        pc.channel.receive({ type: "text", text: "Hi" });
+        expect(received).toEqual([
+            { type: "foo", value: 1 },
+            { type: "foo", value: 2 },
+        ]);
+        expect(loggedErrors(webrtc)).toEqual(
+            Array(2).fill('Failed to handle the message of type "foo": Handler bug')
+        );
+        expect(messageLogs(webrtc)).toInclude(`received "Hi" from ${T2}`);
+        expect(webrtc.peers.get(T2).pc).toBe(pc);
+        expect(pc.closed).toBe(false);
     });
 
     test("ignores the messages of a replaced connection", async () => {

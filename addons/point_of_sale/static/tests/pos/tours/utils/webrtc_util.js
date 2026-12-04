@@ -20,6 +20,8 @@ function deviceName(id) {
 
 // Test device id (session storage wins over the cookie, for a new id after a reload)
 const TEST_ID_KEY = "webrtc_test_id";
+// Set on a device whose browser has no WebRTC
+const NO_RTC_KEY = "webrtc_test_no_rtc";
 
 // Messages
 const HELLO = "Hello";
@@ -34,7 +36,9 @@ export const SERVER_BACK_TIMEOUT = 45000;
  * - device id from the `webrtc_test_id` cookie, so the tests know who sends the offer;
  * - signaling messages being sent kept (see `waitSignalingSent`);
  * - "Hello" sent when a data channel opens, to know it works both ways;
- * - errors only logged: `console.error` would fail the tour.
+ * - errors only logged: `console.error` would fail the tour;
+ * - no `RTCPeerConnection` on the devices with the `webrtc_test_no_rtc` cookie, like an old
+ *   browser: they only get the relayed messages.
  *
  * Patched once their module loads: some tours resume in the backend. Only on the devices of the
  * WebRTC tests (`webrtc_test_id` cookie): the other tours load this file too.
@@ -42,6 +46,9 @@ export const SERVER_BACK_TIMEOUT = 45000;
 export function patchWebrtcForTests() {
     if (!cookie.get(TEST_ID_KEY)) {
         return;
+    }
+    if (cookie.get(NO_RTC_KEY)) {
+        window.RTCPeerConnection = undefined;
     }
     whenModuleLoaded("@point_of_sale/app/webrtc/webrtc_plugin", ({ WebRtcPlugin }) =>
         patch(WebRtcPlugin.prototype, {
@@ -165,13 +172,43 @@ function broadcastHi() {
 }
 
 /**
- * Broadcasts any text through the plugin (the popup button only sends "Hi").
+ * Broadcasts any text through the plugin (the popup button only sends "Hi"),
+ * over WebRTC only, like the popup button.
  */
 export function broadcast(text) {
     return {
         content: `Broadcast "${text}"`,
         trigger: ".modal",
+        run: () => posmodel.webrtc.broadcast({ type: "text", text }, { relay: false }),
+    };
+}
+
+/**
+ * Sends `text` to the other devices, over WebRTC and through the server.
+ */
+export function sayToAll(text) {
+    return {
+        content: `Say "${text}" to all the devices`,
+        trigger: ".modal",
         run: () => posmodel.webrtc.broadcast({ type: "text", text }),
+    };
+}
+
+/**
+ * Sends `text` to the other devices through the server only, e.g. to know that
+ * the messages it relayed before arrived (the server relays them in order).
+ * Waits for the server to have it.
+ */
+export function relayOnly(text) {
+    return {
+        content: `Relay "${text}" through the server only`,
+        trigger: ".modal",
+        run: () => {
+            const { relay } = posmodel.webrtc;
+            relay.send({ type: "text", text }, []);
+            // Below the timeout of the step, so that this error shows.
+            return waitFor(() => !relay.pending.length, `"${text}" not relayed`, 8000);
+        },
     };
 }
 
@@ -522,6 +559,132 @@ export function waitPeerLeft(peer, remaining) {
             trigger: logSelector({ type: "peer", peer, text: "closed: left" }),
         },
     ];
+}
+
+// ----- Order notifications ----- //
+
+// Order ids of the snoozes handled by this device (see `recordSnoozes`)
+const handledSnoozes = [];
+// For each snooze relayed from another device: whether it excluded this device, reached over WebRTC
+const relayedSnoozes = [];
+
+/**
+ * Records the snoozes this device handles, and the relayed ones it receives,
+ * before it ignores them or not.
+ */
+export function recordSnoozes() {
+    return {
+        content: "Record the snoozes received",
+        trigger: ".modal",
+        run: () => {
+            const { webrtc } = posmodel;
+            const handler = webrtc.messageHandlers.get("snooze");
+            webrtc.messageHandlers.set("snooze", (message, peerId) => {
+                handledSnoozes.push(message.orderId);
+                handler(message, peerId);
+            });
+            const receive = webrtc.relay.receive.bind(webrtc.relay);
+            webrtc.relay.receive = (payload) => {
+                if (payload.message.type === "snooze" && !webrtc.isOwnId(payload.from)) {
+                    relayedSnoozes.push(payload.exclude.some((id) => webrtc.isOwnId(id)));
+                }
+                receive(payload);
+            };
+        },
+    };
+}
+
+function orderNotificationText(orderId) {
+    return `New self order ${orderId}`;
+}
+
+/**
+ * The notification of the order `orderId`, shown, or null.
+ *
+ * @param {number} orderId
+ * @returns {HTMLElement|null}
+ */
+function getOrderNotification(orderId) {
+    const text = orderNotificationText(orderId);
+    return (
+        [...document.querySelectorAll(".o_notification")].find((element) =>
+            element.textContent.includes(text)
+        ) || null
+    );
+}
+
+/**
+ * Shows the notification of a new order `orderId`, like a self order coming
+ * from the server, and waits for it.
+ */
+export function showOrderNotification(orderId) {
+    return [
+        {
+            content: `Show the notification of the order ${orderId}`,
+            trigger: ".modal",
+            run: () =>
+                posmodel.deviceSync.displayNotification(
+                    { id: orderId },
+                    { message: orderNotificationText(orderId), name: "Review", onClick() {} }
+                ),
+        },
+        {
+            content: `Wait for the notification of the order ${orderId}`,
+            trigger: `.o_notification:contains("${orderNotificationText(orderId)}")`,
+        },
+    ];
+}
+
+/**
+ * The user closes the notification of the order `orderId`.
+ */
+export function closeOrderNotification(orderId) {
+    return {
+        content: `Close the notification of the order ${orderId}`,
+        trigger: `.o_notification:contains("${orderNotificationText(
+            orderId
+        )}") .o_notification_close`,
+        run: "click",
+    };
+}
+
+/**
+ * Waits for the notification of the order `orderId` to be closed.
+ */
+export function waitOrderNotificationClosed(orderId) {
+    return {
+        content: `Wait for the notification of the order ${orderId} to be closed`,
+        trigger: ".modal",
+        run: () =>
+            waitFor(
+                () => !getOrderNotification(orderId),
+                `the notification of the order ${orderId} is still shown`,
+                8000
+            ),
+    };
+}
+
+/**
+ * Checks the snoozes handled by this device (order ids), and the relayed ones
+ * it received (whether they excluded this device), since `recordSnoozes`.
+ *
+ * @param {Object} params
+ * @param {number[]} params.handled
+ * @param {boolean[]} params.relayedExcluded
+ */
+export function checkSnoozes({ handled, relayedExcluded }) {
+    return {
+        content: "Check the snoozes received",
+        trigger: ".modal",
+        run: () => {
+            assertSameItems(handledSnoozes, handled, "Snoozes handled");
+            assertSameItems(
+                relayedSnoozes,
+                relayedExcluded,
+                "Relayed snoozes excluding this device"
+            );
+        },
+    };
 }
 
 // ----- Checks ----- //

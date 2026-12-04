@@ -10,3 +10,10 @@ class PosWebrtcController(http.Controller):
         config = request.env["pos.config"].browse(config_id)
         config.check_access("read")
         config._webrtc_signal(message, config._get_webrtc_session_tag(request.session.sid))
+
+    @http.route("/pos/webrtc/relay", auth="user", type="jsonrpc")
+    def webrtc_relay(self, config_id, sender, message, exclude):
+        """ Relay a message from a PoS device to the devices of the config not in `exclude`. """
+        config = request.env["pos.config"].browse(config_id)
+        config.check_access("read")
+        config._webrtc_relay(sender, message, exclude, config._get_webrtc_session_tag(request.session.sid))

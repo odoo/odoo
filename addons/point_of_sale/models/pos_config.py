@@ -20,6 +20,8 @@ from odoo.tools.misc import get_lang
 WEBRTC_MAX_MESSAGE_SIZE = 64 * 1024
 WEBRTC_MAX_CANDIDATES = 20
 WEBRTC_CANDIDATE_KEYS = {"candidate", "sdpMid", "sdpMLineIndex", "usernameFragment"}
+WEBRTC_MAX_EXCLUDED = 100
+WEBRTC_MAX_ID_LENGTH = 64
 
 DEFAULT_LIMIT_LOAD_PRODUCT = 5000
 DEFAULT_LIMIT_LOAD_PARTNER = 100
@@ -1514,7 +1516,40 @@ class PosConfig(models.Model):
         if not message["from"].endswith(f".{sender_tag}"):
             raise AccessError(_("This WebRTC device id belongs to another session."))
 
-        self.env["bus.bus"]._sendone((self, "webrtc"), f"WEBRTC_SIGNAL-{self.id}", message)
+        self._webrtc_sendone("WEBRTC_SIGNAL", message)
+
+    def _webrtc_relay(self, sender, message, exclude, sender_tag):
+        """ Relay a message between devices to the devices of the config, through the bus.
+        The devices in `exclude` already received it over WebRTC and ignore it.
+
+        :param sender_tag: tag of the sender's session (see `_get_webrtc_session_tag`)
+        """
+        self.ensure_one()
+        if not self._is_valid_webrtc_relay(sender, message, exclude):
+            raise ValidationError(_("Invalid WebRTC relay message."))
+        if not sender.endswith(f".{sender_tag}"):
+            raise AccessError(_("This WebRTC device id belongs to another session."))
+
+        self._webrtc_sendone("WEBRTC_RELAY", {"from": sender, "message": message, "exclude": exclude})
+
+    def _webrtc_sendone(self, notification_type, payload):
+        """ Send `payload` to the devices of the config on its WebRTC bus channel. """
+        self.ensure_one()
+        self.env["bus.bus"]._sendone((self, "webrtc"), f"{notification_type}-{self.id}", payload)
+
+    @api.model
+    def _is_valid_webrtc_relay(self, sender, message, exclude):
+        """ Whether a relayed message is valid: it is relayed as is to the devices. """
+        def is_id(value):
+            return isinstance(value, str) and 0 < len(value) <= WEBRTC_MAX_ID_LENGTH
+
+        return (
+            is_id(sender)  # valid sender
+            and isinstance(message, dict) and isinstance(message.get("type"), str) and message["type"]  # valid type
+            and isinstance(exclude, list) and len(exclude) <= WEBRTC_MAX_EXCLUDED  # valid exclusion list
+            and all(is_id(device_id) for device_id in exclude)  # valid excluded ids
+            and len(json.dumps(message).encode()) <= WEBRTC_MAX_MESSAGE_SIZE  # not too big
+        )
 
     @api.model
     def _get_webrtc_session_tag(self, sid):
