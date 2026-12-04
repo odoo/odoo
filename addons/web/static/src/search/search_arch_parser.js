@@ -315,7 +315,9 @@ export class SearchArchParser {
                 const [, optionId, offset] = generatorId.match(/^(\w+?)([+-]\d+)?$/) || [];
                 if (Object.hasOwn(RELATIVE_FILTER_OPTIONS, optionId)) {
                     preSearchItem.defaultRelativeOptionId = optionId;
-                    preSearchItem.defaultRelativeOffset = Number(offset || 0);
+                    if (offset) {
+                        preSearchItem.defaultRelativeOffset = Number(offset);
+                    }
                     preSearchItem.defaultGeneratorIds = [];
                     break;
                 }

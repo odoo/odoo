@@ -1788,7 +1788,9 @@ export class SearchModel extends EventBus {
             };
             if (dateFilterItem.defaultRelativeOptionId) {
                 relativeFilterItem.defaultOptionId = dateFilterItem.defaultRelativeOptionId;
-                relativeFilterItem.defaultOffset = dateFilterItem.defaultRelativeOffset;
+                if (dateFilterItem.defaultRelativeOffset) {
+                    relativeFilterItem.defaultOffset = dateFilterItem.defaultRelativeOffset;
+                }
                 if (dateFilterItem.isDefault) {
                     // The default targets a relative option: it is the relative
                     // filter that must be activated, not a period of the date

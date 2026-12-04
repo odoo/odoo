@@ -540,6 +540,8 @@ test("date filter with a shifted relative option as search_default value in the 
         context: { search_default_date_field: "this_week-1" },
     });
     await toggleSearchBarMenu();
+    // No option is active on a shifted period: the item is not opened.
+    await toggleMenuItem("Date");
 
     expect(isOptionSelected("Date", "This Week")).toBe(false);
     expect(isOptionSelected("Date", "March")).toBe(false);
