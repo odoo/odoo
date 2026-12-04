@@ -1,24 +1,13 @@
 import { ConnectionLostError, rpc } from "@web/core/network/rpc";
 import { WebRtcRetry } from "@point_of_sale/app/webrtc/webrtc_retry";
-import { webrtcChannel } from "@point_of_sale/app/webrtc/webrtc_signaling";
+import { webrtcChannel, webrtcRelayType } from "@point_of_sale/app/webrtc/webrtc_utils";
 
 // Delay between the retries once the growing ones are used
 const MAX_RETRY_DELAY = 8000;
 
 /**
- * Notification type of the relayed messages of a config.
- *
- * @param {number} configId
- * @returns {string}
- */
-export function webrtcRelayType(configId) {
-    return `WEBRTC_RELAY-${configId}`;
-}
-
-/**
- * The messages between the devices of a config relayed by the server, for the
- * devices not reached over WebRTC: sent with a route, received on the bus.
- * Every device listens to them, WebRTC enabled or not.
+ * Messages relayed by the server to the devices of a config not reached over
+ * WebRTC: sent with a route, received on the bus by every device.
  */
 export class WebRtcRelay {
     configId = null;
@@ -57,9 +46,8 @@ export class WebRtcRelay {
     }
 
     /**
-     * Sends `message` to the devices of the config, except the ones in
-     * `exclude`, after the pending messages. Kept until `start` if not
-     * started yet.
+     * Sends `message` to the devices of the config except `exclude`, after the
+     * pending messages. Kept until `start` if not started yet.
      *
      * @param {Object} message - { type, ... }
      * @param {string[]} exclude - ids of the devices that already received it
@@ -70,11 +58,8 @@ export class WebRtcRelay {
     }
 
     /**
-     * Sends the pending messages one at a time, so that the server relays
-     * them in order. Stops at the first one that can't reach the server: it
-     * and the next ones are kept for the next flush, planned with a growing
-     * delay. Asked during a flush (e.g. the bus is back), flushes again at
-     * once if that one can't send all.
+     * Sends the pending messages in order, one at a time. Those that can't reach
+     * the server are kept for a later flush, retried with growing delays.
      */
     async flush() {
         if (!this.configId) {

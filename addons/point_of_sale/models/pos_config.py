@@ -1512,23 +1512,20 @@ class PosConfig(models.Model):
         """
         self.ensure_one()
         if not self._is_valid_webrtc_signal(message):
-            raise ValidationError(_("Invalid WebRTC signaling message."))
+            raise ValidationError(self.env._("Invalid WebRTC signaling message."))
         if not message["from"].endswith(f".{sender_tag}"):
-            raise AccessError(_("This WebRTC device id belongs to another session."))
+            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
 
         self._webrtc_sendone("WEBRTC_SIGNAL", message)
 
     def _webrtc_relay(self, sender, message, exclude, sender_tag):
         """ Relay a message between devices to the devices of the config, through the bus.
-        The devices in `exclude` already received it over WebRTC and ignore it.
-
-        :param sender_tag: tag of the sender's session (see `_get_webrtc_session_tag`)
-        """
+        The devices in `exclude` already received it over WebRTC and ignore it. """
         self.ensure_one()
         if not self._is_valid_webrtc_relay(sender, message, exclude):
-            raise ValidationError(_("Invalid WebRTC relay message."))
+            raise ValidationError(self.env._("Invalid WebRTC relay message."))
         if not sender.endswith(f".{sender_tag}"):
-            raise AccessError(_("This WebRTC device id belongs to another session."))
+            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
 
         self._webrtc_sendone("WEBRTC_RELAY", {"from": sender, "message": message, "exclude": exclude})
 
@@ -1540,16 +1537,17 @@ class PosConfig(models.Model):
     @api.model
     def _is_valid_webrtc_relay(self, sender, message, exclude):
         """ Whether a relayed message is valid: it is relayed as is to the devices. """
-        def is_id(value):
-            return isinstance(value, str) and 0 < len(value) <= WEBRTC_MAX_ID_LENGTH
-
         return (
-            is_id(sender)  # valid sender
+            self._is_webrtc_device_id(sender)  # valid sender
             and isinstance(message, dict) and isinstance(message.get("type"), str) and message["type"]  # valid type
             and isinstance(exclude, list) and len(exclude) <= WEBRTC_MAX_EXCLUDED  # valid exclusion list
-            and all(is_id(device_id) for device_id in exclude)  # valid excluded ids
+            and all(self._is_webrtc_device_id(device_id) for device_id in exclude)  # valid excluded ids
             and len(json.dumps(message).encode()) <= WEBRTC_MAX_MESSAGE_SIZE  # not too big
         )
+
+    @api.model
+    def _is_webrtc_device_id(self, value):
+        return isinstance(value, str) and 0 < len(value) <= WEBRTC_MAX_ID_LENGTH
 
     @api.model
     def _get_webrtc_session_tag(self, sid):
@@ -1559,9 +1557,6 @@ class PosConfig(models.Model):
     @api.model
     def _is_valid_webrtc_signal(self, message):
         """ Whether `message` is a valid signaling message: it is relayed as is to the devices. """
-        def is_id(value):
-            return isinstance(value, str) and value
-
         def is_int(value):
             return isinstance(value, int) and not isinstance(value, bool)  # a bool is an int in python
 
@@ -1577,7 +1572,7 @@ class PosConfig(models.Model):
                 and (value["usernameFragment"] is None or isinstance(value["usernameFragment"], str))  # valid ICE username
             )
 
-        if not isinstance(message, dict) or not is_id(message.get("from")):  # invalid structure or sender
+        if not isinstance(message, dict) or not self._is_webrtc_device_id(message.get("from")):  # invalid structure or sender
             return False
 
         # Expected keys of each type (an announce without `to` is for all).
@@ -1597,7 +1592,7 @@ class PosConfig(models.Model):
                 or sdp["type"] != message["type"] or not isinstance(sdp["sdp"], str)  # invalid sdp content
             ):
                 return False
-        elif message.get("type") == "candidate":
+        elif message.get("type") == "candidates":
             keys = {"type", "from", "to", "attempt", "candidates"}
             candidates = message.get("candidates")
             if (
@@ -1610,6 +1605,6 @@ class PosConfig(models.Model):
             return False
         return (
             set(message) == keys  # no missing or extra key
-            and ("to" not in message or (is_id(message["to"]) and message["to"] != message["from"]))  # valid recipient, not the sender
+            and ("to" not in message or (self._is_webrtc_device_id(message["to"]) and message["to"] != message["from"]))  # valid recipient, not the sender
             and len(json.dumps(message).encode()) <= WEBRTC_MAX_MESSAGE_SIZE  # not too big
         )

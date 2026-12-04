@@ -1,24 +1,5 @@
 import { rpc } from "@web/core/network/rpc";
-
-/**
- * Bus channel of the signaling messages of a config.
- *
- * @param {number} configId
- * @returns {string}
- */
-export function webrtcChannel(configId) {
-    return `pos.config_webrtc_${configId}`;
-}
-
-/**
- * Notification type of the signaling messages of a config.
- *
- * @param {number} configId
- * @returns {string}
- */
-export function webrtcSignalType(configId) {
-    return `WEBRTC_SIGNAL-${configId}`;
-}
+import { webrtcChannel, webrtcSignalType } from "@point_of_sale/app/webrtc/webrtc_utils";
 
 /**
  * The signaling messages between the devices of a config, relayed by the

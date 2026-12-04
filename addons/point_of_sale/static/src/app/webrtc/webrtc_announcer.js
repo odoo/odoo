@@ -1,9 +1,8 @@
 import { WebRtcRetry } from "@point_of_sale/app/webrtc/webrtc_retry";
 
 /**
- * Announces this device to all the devices of the config, so that they
- * connect to it: retried with growing delays if it fails, and again when the
- * bus comes back, as the last announce may have been lost meanwhile.
+ * Announces this device to the devices of the config so that they connect to
+ * it, retried with growing delays and again when the bus comes back.
  */
 export class WebRtcAnnouncer {
     shouldAnnounceAgain = false;

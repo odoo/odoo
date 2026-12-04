@@ -71,9 +71,6 @@ export class WebRtcLogger {
         return log;
     }
 
-    /**
-     * Removes all the logs.
-     */
     clear() {
         this.logs.set([]);
     }
@@ -125,9 +122,6 @@ export class WebRtcLogger {
         this.saveSettings();
     }
 
-    /**
-     * Saves the settings in the local storage.
-     */
     saveSettings() {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
     }
@@ -146,7 +140,7 @@ export class WebRtcLogger {
      * candidates.
      */
     describeSignal(message) {
-        if (message.type !== "candidate") {
+        if (message.type !== "candidates") {
             return message.type;
         }
         return `${message.candidates.length} candidate(s)`;

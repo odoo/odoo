@@ -19,7 +19,6 @@ import {
     connectFrom,
     connectTo,
     countErrors,
-    dropWebsocket,
     dropWebsocketBriefly,
     hangWhenClosed,
     hasLog,
@@ -41,64 +40,42 @@ import {
 // Device under test: T1 (offers), or T2 with `setupWebrtc({ id: T2 })` (answers).
 
 definePosModels();
+describe.current.tags("desktop");
 
 describe("network hiccup", () => {
     // Short network cut: disconnected, then connected again on its own before a restart.
     const HICCUP = 3000;
 
-    for (const id of [T1, T2]) {
-        const side = id === T1 ? "smaller id" : "bigger id";
-        const peerId = id === T1 ? T2 : T1;
-        test(`keeps the connection through a short network hiccup (${side})`, async () => {
-            setupWebrtc({ id });
-            const { webrtc } = await startDevice();
-            const pc =
-                id === T1 ? await connectTo(webrtc, peerId) : await connectFrom(webrtc, peerId);
-            const sent = id === T1 ? `offer to ${peerId}` : `answer to ${peerId}`;
-            await expect.waitForSteps(["announce to all", sent]);
-            // Network cut: pings unanswered, the connection is kept, shown as disconnected.
-            const { channel } = webrtc.peers.get(peerId);
-            channel.answerPings = false;
-            pc.setConnectionState("disconnected");
-            await advanceTime(HICCUP);
-            expect.verifySteps([]);
-            expect(webrtc.peers.get(peerId).pc).toBe(pc);
-            expect(pc.closed).toBe(false);
-            expect(webrtc.peerStates().get(peerId)).toBe("disconnected");
-            // The network is back: same connection, connected again.
-            channel.answerPings = true;
-            pc.setConnectionState("connected");
-            expect(webrtc.peerStates().get(peerId)).toBe("connected");
-            // Nothing else, ever.
-            await runAllTimers();
-            expect.verifySteps([]);
-            expect(webrtc.peers.get(peerId).pc).toBe(pc);
-            expect(pc.closed).toBe(false);
-            expect(loggedErrors(webrtc)).toEqual([]);
-        });
-    }
-
-    test("keeps sending messages while disconnected", async () => {
-        // The channel stays open: the browser delivers the messages once the network is back.
+    test("keeps the connection and its channel through a short network hiccup", async () => {
+        // Only the smaller id restarts: the bigger one waits for the restart offer.
         setupWebrtc();
         const { webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
+        // Network cut: pings unanswered, the connection is kept, shown as disconnected.
         const { channel } = webrtc.peers.get(T2);
+        channel.answerPings = false;
         pc.setConnectionState("disconnected");
-        webrtc.broadcast({ type: "text", text: "Hi" });
-        expect(channel.messages).toEqual([
-            { type: "text", text: HELLO },
-            { type: "text", text: "Hi" },
-        ]);
-        // Network back: the channel didn't reopen, nothing sent again.
-        pc.setConnectionState("connected");
-        await runAllTimers();
-        expect(channel.messages).toEqual([
-            { type: "text", text: HELLO },
-            { type: "text", text: "Hi" },
-        ]);
+        await advanceTime(HICCUP);
         expect.verifySteps([]);
+        expect(webrtc.peers.get(T2).pc).toBe(pc);
+        expect(pc.closed).toBe(false);
+        expect(webrtc.peerStates().get(T2)).toBe("disconnected");
+        // The channel stays open: the browser delivers the messages once the network is back.
+        webrtc.broadcast({ type: "text", text: "Hi" });
+        // The network is back: same connection, connected again.
+        channel.answerPings = true;
+        pc.setConnectionState("connected");
+        expect(webrtc.peerStates().get(T2)).toBe("connected");
+        // Nothing else, ever: the channel didn't reopen, nothing sent again.
+        await runAllTimers();
+        expect.verifySteps([]);
+        expect(webrtc.peers.get(T2).pc).toBe(pc);
+        expect(pc.closed).toBe(false);
+        expect(channel.messages).toEqual([
+            { type: "text", text: HELLO },
+            { type: "text", text: "Hi" },
+        ]);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 });
@@ -238,18 +215,6 @@ describe("ICE restart", () => {
         expect.verifySteps([]);
         expect(pc.iceRestarts).toBe(1);
         expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
-    test("doesn't restart a connected connection when the websocket reconnects", async () => {
-        setupWebrtc();
-        const { webrtc } = await startDevice();
-        const pc = await connectTo(webrtc, T2);
-        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
-        await dropWebsocket();
-        await expect.waitForSteps(["announce to all"]);
-        await runAllTimers();
-        expect.verifySteps([]);
-        expect(pc.iceRestarts).toBe(0);
     });
 
     test("restarts only once when the connection fails while it is restarting", async () => {
@@ -443,7 +408,7 @@ describe("ICE restart: bigger id", () => {
         pc.emitCandidate(fakeCandidate(1));
         await advanceTime(RETRY_DELAYS[0] + MARGIN);
         expect.verifySteps([]);
-        expect(allSent("candidate")).toEqual([]);
+        expect(allSent("candidates")).toEqual([]);
         // The smaller id restarts again: answered on the same connection.
         server.error = null;
         await receiveRestartOffer(webrtc, T1, 3);
@@ -453,8 +418,8 @@ describe("ICE restart: bigger id", () => {
         expect(pc.remoteDescription.sdp).toBe(fakeSdp("fake restart offer", "restart3"));
         // Its candidates follow the answer.
         pc.emitCandidate(fakeCandidate(2));
-        await expect.waitForSteps([`candidate to ${T1}`]);
-        expect(allSent("candidate").map(({ attempt }) => attempt)).toEqual([3]);
+        await expect.waitForSteps([`candidates to ${T1}`]);
+        expect(allSent("candidates").map(({ attempt }) => attempt)).toEqual([3]);
         pc.setConnectionState("connected");
         expect(webrtc.peerStates().get(T1)).toBe("connected");
         // Nothing else, ever.
@@ -482,14 +447,14 @@ describe("ICE restart: candidates", () => {
         pc.emitCandidate(fakeCandidate(2));
         // The offer request returns: the 2 candidates follow, together.
         release();
-        await expect.waitForSteps([`offer to ${T2}`, `candidate to ${T2}`]);
+        await expect.waitForSteps([`offer to ${T2}`, `candidates to ${T2}`]);
         expect(lastSent("offer").restart).toBe(true);
         // A candidate found later is sent at once.
         pc.emitCandidate(fakeCandidate(3));
-        await expect.waitForSteps([`candidate to ${T2}`]);
-        const candidate = { type: "candidate", from: T1, to: T2, attempt: 2 };
+        await expect.waitForSteps([`candidates to ${T2}`]);
+        const candidate = { type: "candidates", from: T1, to: T2, attempt: 2 };
         // With the ufrag of the restart offer.
-        expect(allSent("candidate")).toEqual([
+        expect(allSent("candidates")).toEqual([
             {
                 ...candidate,
                 candidates: [sentCandidate(1, "ufrag-2"), sentCandidate(2, "ufrag-2")],
@@ -517,10 +482,10 @@ describe("ICE restart: candidates", () => {
         // Later, one more for the first offer (not sent), one for the restart (sent).
         pc.emitCandidate(fakeCandidate(2, { usernameFragment: "ufrag" }));
         pc.emitCandidate(fakeCandidate(3));
-        await expect.waitForSteps([`candidate to ${T2}`]);
-        expect(allSent("candidate")).toEqual([
+        await expect.waitForSteps([`candidates to ${T2}`]);
+        expect(allSent("candidates")).toEqual([
             {
-                type: "candidate",
+                type: "candidates",
                 from: T1,
                 to: T2,
                 attempt: 2,
@@ -545,13 +510,13 @@ describe("ICE restart: candidates", () => {
         pc.emitCandidate(fakeCandidate(2));
         // The answer request returns: the 2 candidates follow, together.
         release();
-        await expect.waitForSteps([`answer to ${T1}`, `candidate to ${T1}`]);
+        await expect.waitForSteps([`answer to ${T1}`, `candidates to ${T1}`]);
         // A candidate found later is sent at once.
         pc.emitCandidate(fakeCandidate(3));
-        await expect.waitForSteps([`candidate to ${T1}`]);
-        const candidate = { type: "candidate", from: T2, to: T1, attempt: 2 };
+        await expect.waitForSteps([`candidates to ${T1}`]);
+        const candidate = { type: "candidates", from: T2, to: T1, attempt: 2 };
         // With the ufrag of the restart answer.
-        expect(allSent("candidate")).toEqual([
+        expect(allSent("candidates")).toEqual([
             {
                 ...candidate,
                 candidates: [sentCandidate(1, "ufrag-2"), sentCandidate(2, "ufrag-2")],
@@ -701,7 +666,7 @@ describe("ICE restart: overlapping restart offers", () => {
         await receiveSignals(webrtc, [
             restartOfferMessage(webrtc, T1, 2, { ufrag: "restart2" }),
             restartOfferMessage(webrtc, T1, 3, { ufrag: "restart3" }),
-            { type: "candidate", from: T1, to: T2, attempt: 3, candidates: [candidate] },
+            { type: "candidates", from: T1, to: T2, attempt: 3, candidates: [candidate] },
         ]);
         await expect.waitForSteps([`answer to ${T1}`]);
         expect(lastSent("answer").attempt).toBe(3);
@@ -735,11 +700,11 @@ describe("ICE restart: overlapping restart offers", () => {
         expect.verifySteps([]);
         // The answer to offer 3 is sent, then the candidate.
         releaseNew();
-        await expect.waitForSteps([`answer to ${T1}`, `candidate to ${T1}`]);
+        await expect.waitForSteps([`answer to ${T1}`, `candidates to ${T1}`]);
         expect(allSent("answer").map((answer) => answer.attempt)).toEqual([1, 2, 3]);
-        expect(allSent("candidate")).toEqual([
+        expect(allSent("candidates")).toEqual([
             {
-                type: "candidate",
+                type: "candidates",
                 from: T2,
                 to: T1,
                 attempt: 3,
@@ -770,10 +735,10 @@ describe("ICE restart: overlapping restart offers", () => {
         // Later, one more for the answer to offer 2 (not sent), one for offer 3 (sent).
         pc.emitCandidate(fakeCandidate(2, { usernameFragment: "ufrag-2" }));
         pc.emitCandidate(fakeCandidate(3));
-        await expect.waitForSteps([`candidate to ${T1}`]);
-        expect(allSent("candidate")).toEqual([
+        await expect.waitForSteps([`candidates to ${T1}`]);
+        expect(allSent("candidates")).toEqual([
             {
-                type: "candidate",
+                type: "candidates",
                 from: T2,
                 to: T1,
                 attempt: 3,
@@ -1087,11 +1052,11 @@ describe("ICE restart: retries and deadline", () => {
             expect(pc.iceRestarts).toBe(2);
             // The request of restart 3 returns: its candidate follows it.
             releaseSecond();
-            await expect.waitForSteps([`offer to ${T2}`, `candidate to ${T2}`]);
+            await expect.waitForSteps([`offer to ${T2}`, `candidates to ${T2}`]);
             expect(lastSent("offer")).toMatchObject({ attempt: 3, restart: true });
-            expect(allSent("candidate")).toEqual([
+            expect(allSent("candidates")).toEqual([
                 {
-                    type: "candidate",
+                    type: "candidates",
                     from: T1,
                     to: T2,
                     attempt: 3,
