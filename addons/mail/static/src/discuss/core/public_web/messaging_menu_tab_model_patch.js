@@ -62,6 +62,11 @@ const messagingMenuTabPatch = {
     },
 
     /** @override */
+    get hasLoadedRecords() {
+        return super.hasLoadedRecords || this.channels.length > 0;
+    },
+
+    /** @override */
     _computeCounter() {
         if (this.recordType !== "discuss.channel") {
             return super._computeCounter();

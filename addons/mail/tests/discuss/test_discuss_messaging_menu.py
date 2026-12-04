@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.addons.mail.tests.common import MailCommon
-from odoo.tests import HttpCase, tagged, users
+from odoo.tests import HttpCase, new_test_user, tagged, users
 
 
 @tagged("discuss_messaging_menu")
@@ -27,6 +27,25 @@ class TestDiscussMessagingMenu(MailCommon, HttpCase):
             tab["id"]: tab["init_counter_ids"] for tab in data["MessagingMenuTab"]
         }
         self.assertEqual(counter_ids_by_tab["chat"], group.ids)
+
+    def test_messaging_menu_initialize_counters_has_records(self):
+        user = new_test_user(self.env, login="no_chat_user", groups="base.group_user")
+
+        def chat_tab_has_records():
+            self.authenticate(user.login, user.login)
+            params = {
+                "filter_id_by_tab_id_by_record_type": {"discuss.channel": {"chat": None}},
+                "has_records_tab_ids_by_record_type": {"discuss.channel": ["chat"]},
+            }
+            data = self.make_jsonrpc_request(
+                "/mail/store",
+                {"fetch_params": [["/mail/messaging_menu/initialize_counters", params]]},
+            )
+            return next(tab["has_records"] for tab in data["MessagingMenuTab"] if tab["id"] == "chat")
+
+        self.assertFalse(chat_tab_has_records())
+        self.env["discuss.channel"].with_user(user)._get_or_create_chat(partners_to=self.partner_admin.ids)
+        self.assertTrue(chat_tab_has_records())
 
     @users("employee")
     def test_messaging_menu_chat_tab_null_last_interest_dt_last(self):

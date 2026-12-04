@@ -7,7 +7,6 @@ import { fields } from "@mail/model/export";
 import { compareDatetime } from "@mail/utils/common/misc";
 
 import { _t } from "@web/core/l10n/translation";
-import { user } from "@web/core/user";
 import { patch } from "@web/core/utils/patch";
 
 MENU_TABS.LIVECHAT = "livechat";
@@ -49,9 +48,6 @@ const messagingMenuModelPatch = {
         super.setup(...arguments);
         this.livechatTab = fields.One("MessagingMenuTab", {
             compute() {
-                if (user.isInternalUser && !user.isRegularUser) {
-                    return;
-                }
                 const isInLivechatChannel = [
                     ...this.store["im_livechat.channel"].records.values(),
                 ].some((c) => c.are_you_inside);
@@ -61,11 +57,14 @@ const messagingMenuModelPatch = {
                     activeIcon: "mode_comment",
                     label: _t("Live Chats"),
                     sequence: 90,
+                    hideWhenEmpty: !this.store.has_access_livechat,
                     emptyState: {
                         title: _t("No Livechat Session!"),
                         subtitle: _t("Engage with visitors to convert leads or offer services."),
                         action:
-                            this.store.env.services.action && !isInLivechatChannel
+                            this.store.has_access_livechat &&
+                            this.store.env.services.action &&
+                            !isInLivechatChannel
                                 ? {
                                       text: _t("Connect"),
                                       onClick: () =>
@@ -105,9 +104,7 @@ const messagingMenuModelPatch = {
                             : [],
                     includesChannel: (c) =>
                         c.channel_type === "livechat" &&
-                        (c.self_member_id?.is_pinned ||
-                            c.isLocallyPinned ||
-                            c.livechat_status === "need_help"),
+                        (c.isPinnedForSelf || c.livechat_status === "need_help"),
                     compareChannels: compareLivechats,
                     getChannelSection: (c) =>
                         !c.self_member_id && c.livechat_status === "need_help"

@@ -57,14 +57,21 @@ class MessagingMenuController(WebclientController):
         self,
         store: Store,
         filter_id_by_tab_id_by_record_type,
+        has_records_tab_ids_by_record_type=None,
     ):
+        # public has no bookmark nor notification (and no access on messages)
+        is_public = self.env.user._is_public()
+        if not is_public:
+            self._add_menu_tab_has_records_to_store(
+                store,
+                "mail.message",
+                (has_records_tab_ids_by_record_type or {}).get("mail.message", ()),
+            )
         filter_id_by_tab_id = filter_id_by_tab_id_by_record_type.get("mail.message")
         if not filter_id_by_tab_id:
             return
         domain_by_tab_id = self.get_menu_counter_domain_by_tab_id(filter_id_by_tab_id)
         # One search per tab: ORing the tab domains prevents the use of their indexes.
-        # public has no bookmark nor notification (and no access on messages)
-        is_public = self.env.user._is_public()
         for tab_id, domain in domain_by_tab_id.items():
             store.add_model_values(
                 "MessagingMenuTab",
@@ -80,6 +87,17 @@ class MessagingMenuController(WebclientController):
             tab_id: self._get_menu_tab_full_domain(tab_id, [filter_id] if filter_id else ())
             for tab_id, filter_id in filter_id_by_tab_id.items()
         }
+
+    def _add_menu_tab_has_records_to_store(self, store, model_name, tab_ids):
+        """Store whether each tab of `tab_ids` has records of `model_name`, for the tabs
+        hidden while they have none (`hideWhenEmpty`)."""
+        for tab_id in tab_ids:
+            domain = self._get_menu_tab_full_domain(tab_id)
+            store.add_model_values(
+                "MessagingMenuTab",
+                {"has_records": bool(self.env[model_name].search_count(domain, limit=1))},
+                id_data={"id": tab_id},
+            )
 
     def _add_menu_tab_counters_to_store(self, store, candidate_records, domain_by_tab_id):
         """Store each tab's `init_counter_ids`, taken from `candidate_records` filtered on

@@ -96,10 +96,17 @@ class DiscussMessagingMenuController(WebclientController):
         self,
         store: Store,
         filter_id_by_tab_id_by_record_type,
+        has_records_tab_ids_by_record_type=None,
     ):
         super().store_messaging_menu_initialize_counters(
             store,
             filter_id_by_tab_id_by_record_type=filter_id_by_tab_id_by_record_type,
+            has_records_tab_ids_by_record_type=has_records_tab_ids_by_record_type,
+        )
+        self._add_menu_tab_has_records_to_store(
+            store,
+            "discuss.channel",
+            (has_records_tab_ids_by_record_type or {}).get("discuss.channel", ()),
         )
         filter_id_by_tab_id = filter_id_by_tab_id_by_record_type.get("discuss.channel")
         if not filter_id_by_tab_id:
