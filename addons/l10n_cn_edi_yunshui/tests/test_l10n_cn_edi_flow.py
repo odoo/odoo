@@ -1129,6 +1129,16 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         with self.assertRaisesRegex(UserError, "You can't delete the XML of a fapiao"):
             xml.with_user(self._create_user('account.group_account_invoice')).unlink()
 
+    def test_cron_fetches_a_missing_ofd(self):
+        invoice = self._create_posted_invoice()
+        self.responses['issue'] = {'state': 'issued', 'fapiao_no': '24442000000071309399', 'pdf_url': 'https://digi.51fapiao.cn/v/pdf', 'xml': b'<EInvoice/>'}
+        self._issue(invoice)
+        self.responses['query_invoice'] = {**self.responses['issue'], 'ofd_url': 'https://digi.51fapiao.cn/v/ofd'}
+
+        self.env['account.move']._cron_l10n_cn_edi_poll_invoices()
+
+        self.assertEqual(self._fapiao(invoice).ofd_url, 'https://digi.51fapiao.cn/v/ofd')
+
     def test_cron_fills_in_the_files_the_provider_did_not_have_yet(self):
         invoice = self._create_posted_invoice()
         self.responses['issue'] = {'state': 'issued', 'fapiao_no': '24442000000071309399'}

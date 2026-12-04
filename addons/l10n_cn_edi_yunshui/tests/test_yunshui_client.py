@@ -127,7 +127,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
         doc = self._fapiao(invoice)
         self.assertEqual(doc.pdf_url, 'https://digi.51fapiao.cn/v/pdf')
-        self.assertFalse(doc.ofd_url, "only https links are kept")
+        self.assertEqual(doc.ofd_url, 'https://digi.51fapiao.cn/v/ofd')
         self.assertEqual(doc.xml_id.raw.content, b'<EInvoice/>')
         self.assertEqual(invoice.l10n_cn_edi_fapiao_date, datetime(2026, 9, 30, 6, 58, 10))
         download = next(request for request in self.gateway.requests if request['interface_code'] == DOWNLOAD_INVOICE)
