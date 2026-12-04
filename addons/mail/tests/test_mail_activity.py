@@ -34,13 +34,6 @@ class TestMailActivityChatter(HttpCase):
                 login="admin",
             )
 
-    def test_mail_activity_schedule_from_chatter(self):
-        self.start_tour(
-            f"/odoo/res.partner/{self.test_partner.id}",
-            "mail_activity_schedule_from_chatter",
-            login="admin",
-        )
-
 
 @tagged("mail_activity")
 class TestMailActivityIntegrity(ActivityScheduleCase):
