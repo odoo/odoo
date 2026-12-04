@@ -371,7 +371,7 @@
                     <field name="product_id" string="Component" invisible="context.get('forced_order_ids')"/>
                     <field name="bom_product_tmpl_id" string="Final Product"/>
                     <field name="operation_id" groups="mrp.group_mrp_routings"/>
-                    <field name="bom_product_template_attribute_value_ids"/>
+                    <field name="bom_product_template_attribute_value_ids" groups="product.group_product_variant"/>
                     <filter string="Manufacturing" name="normal" domain="[('bom_type', '=', 'normal')]"/>
                     <filter string="Kit" name="phantom" domain="[('bom_type', '=', 'phantom')]"/>
                     <separator/>
