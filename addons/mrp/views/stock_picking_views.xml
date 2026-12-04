@@ -165,7 +165,15 @@
                                 Odoo opens a PDF preview by default. If you want to print instantly,
                                 install the IoT App on a computer that is on the same local network as the
                                 barcode operator and configure the routing of the reports.
-                                <widget name="documentation_link" path="/applications/productivity/iot/devices/printer.html" label="Documentation" icon="arrow_forward"/>
+                                <a
+                                    href="/web/documentation/applications/productivity/iot/devices/printer.html"
+                                    class="o_doc_link"
+                                    target="_blank"
+                                    aria-label="Documentation"
+                                >
+                                    <span>Documentation</span>
+                                    <i class="oi ps-1" data-icon="arrow_forward" aria-hidden="true"/>
+                                </a>
                             </div>
                         </group>
                         <group string='Print when "Create new Lot/SN"' groups="stock.group_production_lot">

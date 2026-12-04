@@ -22,7 +22,15 @@
                                     <span class='o_form_label' invisible="active_user_count &lt;= 1">
                                         Active Users
                                     </span>
-                                    <widget name="documentation_link" path="/applications/general/users.html" icon="help"/>
+                                    <a
+                                        href="/web/documentation/applications/general/users.html"
+                                        class="o_doc_link"
+                                        target="_blank"
+                                        title="Documentation"
+                                        aria-label="Documentation"
+                                    >
+                                        <i class="oi" data-icon="help" aria-hidden="true" />
+                                    </a>
                                     <br/>
                                     <button name="%(base.action_res_users)d" icon="east" type="action" string="Manage Users" class="btn-link o_web_settings_access_rights"/>
                                 </setting>

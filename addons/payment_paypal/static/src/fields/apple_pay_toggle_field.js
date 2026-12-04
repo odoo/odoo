@@ -8,7 +8,7 @@ import {
     booleanToggleField,
 } from "@web/views/fields/boolean_toggle/boolean_toggle_field";
 
-const APPLE_PAY_DOCUMENTATION_URL = "https://www.odoo.com/documentation/latest/applications/"
+const APPLE_PAY_DOCUMENTATION_URL = "/web/documentation/applications/"
     + "finance/payment_providers/paypal.html#apple-pay-setup";
 
 export class PaypalApplePayToggleField extends BooleanToggleField {
