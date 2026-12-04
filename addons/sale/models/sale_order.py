@@ -1414,7 +1414,7 @@ class SaleOrder(models.Model):
     @api.onchange("currency_id")
     def _onchange_currency_id_recompute_prices(self):
         if self.order_line:
-            self._recompute_prices()
+            self.with_context(sale_keep_discount=True)._recompute_prices()
 
     @api.onchange("prepayment_amount")
     def _onchange_prepayment_amount(self):
@@ -1875,6 +1875,8 @@ class SaleOrder(models.Model):
         lines_to_recompute = self._get_update_prices_lines()
         lines_to_recompute.invalidate_recordset(["pricelist_item_id"])
         lines_to_recompute.with_context(force_price_recomputation=True)._compute_price_unit()
+        if self.env.context.get("sale_keep_discount"):
+            return
         # Special case: we want to overwrite the existing discount on _recompute_prices call
         # i.e. to make sure the discount is correctly reset
         # if pricelist rule is different than when the price was first computed.

@@ -1447,3 +1447,14 @@ class TestSaleCurrencyWithoutPricelists(SaleCommon):
 
         self.assertEqual(order.currency_id, self.other_currency)
         self.assertEqual(order.order_line.price_unit, 200.0)
+
+    def test_currency_change_keeps_discount(self):
+        with Form(self.env["sale.order"]) as order_form:
+            order_form.partner_id = self.partner
+            with order_form.order_line.new() as line_form:
+                line_form.product_id = self.product
+                line_form.discount = 10.0
+            order_form.currency_id = self.other_currency
+        order = order_form.record
+
+        self.assertRecordValues(order.order_line, [{"price_unit": 200.0, "discount": 10.0}])
