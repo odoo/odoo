@@ -14,8 +14,6 @@ import { MainComponentsContainer } from "@web/core/main_components_container";
 import { rpc } from "@web/core/network/rpc";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { mountComponent } from "@web/env";
-import { session } from "@web/session";
-import { DocumentationLink } from "@web/views/widgets/documentation_link/documentation_link";
 import { BarcodePlugin } from "@barcodes/barcode_plugin";
 
 class kioskAttendanceApp extends Component {
@@ -41,7 +39,6 @@ class kioskAttendanceApp extends Component {
         KioskGreetings,
         KioskPinCode,
         MainComponentsContainer,
-        DocumentationLink,
     };
 
     setup() {
@@ -320,7 +317,6 @@ class kioskAttendanceApp extends Component {
 
 export async function createPublicKioskAttendance(document, kiosk_backend_info) {
     await whenReady();
-    session.server_version_info = kiosk_backend_info.server_version_info;
     await mountComponent(kioskAttendanceApp, document.body, {
         name: "Kiosk Attendance",
         props: {

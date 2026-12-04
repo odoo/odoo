@@ -92,11 +92,6 @@ actions(Check in/Check out) performed by them.
             ('include', 'hr_attendance._base_public_kiosk_assets'),
             "web/static/src/views/fields/formatters.js",
 
-            # document link
-            "web/static/src/session.js",
-            "web/static/src/views/widgets/standard_widget_props.js",
-            "web/static/src/views/widgets/documentation_link/*",
-
         ],
     },
     'author': 'Odoo S.A.',

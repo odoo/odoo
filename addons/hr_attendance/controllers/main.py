@@ -6,7 +6,6 @@ import re
 import datetime
 from requests.exceptions import RequestException
 
-import odoo.release
 from odoo import _, fields, http
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -339,7 +338,6 @@ class HrAttendance(http.Controller):
                         'device_tracking_enabled': company.attendance_device_tracking,
                         'capture_check_in_image': company.attendance_capture_check_in,
                         'lang': py_to_js_locale(company.partner_id.lang or company.env.lang),
-                        'server_version_info': odoo.release.version_info,
                     },
                 }
             )

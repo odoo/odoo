@@ -8,7 +8,14 @@
         <field name="arch" type="xml">
             <field name="include_reference" position="after">
                 <p invisible="country_code != 'VN'">
-                    <widget name="documentation_link" path="/applications/finance/fiscal_localizations/vietnam.html" label="Documentation"/>
+                    <a
+                        href="/web/documentation/applications/finance/fiscal_localizations/vietnam.html"
+                        class="o_doc_link"
+                        target="_blank"
+                        aria-label="Documentation"
+                    >
+                        <span>Documentation</span>
+                    </a>
                 </p>
             </field>
         </field>

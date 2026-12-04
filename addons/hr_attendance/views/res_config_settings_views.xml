@@ -82,7 +82,15 @@
                         <setting string="Kiosk Mode" company_dependent="1" help="Define the way the user will be identified by the application.">
                             <field name="attendance_kiosk_mode" widget="radio" options="{'horizontal': True}"/>
                             <div>
-                                <widget name="documentation_link" path="/applications/hr/attendances/hardware.html" icon="arrow_forward" label="Installation Manual"/>
+                                <a
+                                    href="/web/documentation/applications/hr/attendances/hardware.html"
+                                    class="o_doc_link"
+                                    target="_blank"
+                                    aria-label="Installation Manual"
+                                >
+                                    Installation Manual
+                                    <i class="oi ps-1" data-icon="arrow_forward" aria-hidden="true" />
+                                </a>
                             </div>
                         </setting>
                         <setting string="Display Time" company_dependent="1" help="Choose how long the greeting message will be displayed.">
