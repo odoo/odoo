@@ -1,6 +1,5 @@
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import { patch } from "@web/core/utils/patch";
-import { onMounted, onWillStart } from "@odoo/owl";
 import { useVivaApp } from "../../hooks/use_viva_app";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
@@ -8,23 +7,9 @@ import { _t } from "@web/core/l10n/translation";
 patch(PaymentScreen.prototype, {
     setup() {
         super.setup(...arguments);
-        onMounted(() => {
-            const pendingPaymentLine = this.currentOrder.payment_ids.find(
-                (paymentLine) =>
-                    paymentLine.payment_method_id.payment_provider === "viva_com" &&
-                    !paymentLine.isDone() &&
-                    paymentLine.getPaymentStatus() !== "pending"
-            );
-            if (!pendingPaymentLine) {
-                return;
-            }
-        });
 
         this.vivaApp = useVivaApp(this.onClickValidate.bind(this));
         this.integrated = () => window.localStorage.getItem("vivawallet_app_answer") === "true";
-        onWillStart(async () => {
-            await this.vivaApp.process();
-        });
     },
     async onClickValidate(args = {}) {
         const validationOptions = this.pos.getValidationOrderOptions(args);
@@ -67,26 +52,9 @@ patch(PaymentScreen.prototype, {
                     }
                 }
 
-                this.vivaApp.start(pm, this.isRefundOrder);
+                await super.addNewPaymentLine(pm, args);
+                this.sendPaymentRequest(this.selectedPaymentLine);
                 return;
-            }
-        }
-
-        if (pm.payment_provider === "viva_com" && this.isRefundOrder) {
-            const refundedOrder = this.currentOrder.lines[0]?.refunded_orderline_id?.order_id;
-            const amountDue = Math.abs(this.currentOrder.remainingDue);
-            const matchedPaymentLine = refundedOrder.payment_ids.find(
-                (line) =>
-                    line.payment_method_id.payment_provider === "viva_com" &&
-                    line.amount === amountDue
-            );
-            if (matchedPaymentLine) {
-                const paymentLineAddedSuccessfully = await super.addNewPaymentLine(pm, args);
-                if (paymentLineAddedSuccessfully) {
-                    const newPaymentLine = this.paymentLines.at(-1);
-                    newPaymentLine.updateRefundPaymentLine(matchedPaymentLine);
-                }
-                return paymentLineAddedSuccessfully;
             }
         }
 
@@ -102,6 +70,7 @@ patch(PaymentScreen.prototype, {
     },
     async sendPaymentRequest(line) {
         if (this.vivaApp.use(line.payment_method_id) && this.integrated()) {
+            this.vivaApp.start(line, this.isRefundOrder);
             return;
         }
         return await super.sendPaymentRequest(...arguments);

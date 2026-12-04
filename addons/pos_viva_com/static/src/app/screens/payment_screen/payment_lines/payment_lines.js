@@ -10,24 +10,25 @@ patch(PaymentScreenPaymentLines.prototype, {
     },
 
     getPaymentActionState(line) {
-        if (this.vivaApp.isIntegrated(line)) {
+        const resetVivaAction = {
+            id: "viva_reset_integration",
+            label: _t("Reset Integration"),
+            title: _t("Reset Viva Integration"),
+            action: () => this.vivaApp.resetIntegration(line),
+            severity: "danger",
+        };
+
+        if (this.vivaApp.isIntegrated(line) && line.getPaymentStatus() === "waitingCard") {
             return {
                 id: "viva_continue_app",
                 title: _t("Continue on Viva app"),
                 icon: "smartphone",
-                actions: [
-                    {
-                        id: "viva_reset_integration",
-                        label: _t("Reset Integration"),
-                        title: _t("Reset Viva Integration"),
-                        action: () => this.vivaApp.resetIntegration(line),
-                        severity: "danger",
-                    },
-                ],
+                actions: [resetVivaAction],
             };
         }
 
         const state = super.getPaymentActionState(...arguments);
+
         if (
             this.vivaApp.use(line.payment_method_id) &&
             this.vivaApp.hasRefused() &&
@@ -47,6 +48,14 @@ patch(PaymentScreenPaymentLines.prototype, {
                 },
             ];
         }
+
+        if (this.vivaApp.isIntegrated(line) && line.getPaymentStatus() === "retry") {
+            state.actions = [
+                ...state.actions,
+                resetVivaAction
+            ];
+        }
+
         return state;
     },
 });
