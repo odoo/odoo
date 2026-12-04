@@ -10,7 +10,7 @@ from odoo.tools import mute_logger
 
 from odoo.addons.hr.models.hr_version import format_date_abbr
 from odoo.addons.hr.tests.common import TestHrCommon
-from odoo.addons.mail.tests.common import MailCase, mail_new_test_user
+from odoo.addons.mail.tests.common import ENABLED_MAIL_CONTEXT, MailCase, mail_new_test_user
 
 
 @tagged('post_install', '-at_install')
@@ -59,6 +59,7 @@ class TestHrVersion(TestHrCommon):
     def test_direct_version_write_tracked_on_employee(self):
         """ A write on versions, not through the employee, is logged on the employee's chatter, once per interval of
         consecutive written versions, and bumps their last modification (which flags their validated payslips). """
+        self.env = self.env(context=dict(self.env.context, **ENABLED_MAIL_CONTEXT))
         employee = self.env['hr.employee'].create({'name': 'John Doe', 'date_version': '2020-01-01', 'wage': 1000})
         version_1 = employee.version_id
         version_2 = employee.create_version({'date_version': '2021-01-01'})
@@ -1329,8 +1330,8 @@ class TestHrVersionTracking(TestHrCommon, MailCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # tracking assertions need a lang to format the values
-        cls.env = cls.env(context={**cls.env.context, 'lang': 'en_US'})
+        # these tests check the chatter of the employees, and need a lang to format the tracked values
+        cls.env = cls.env(context={**cls.env.context, **ENABLED_MAIL_CONTEXT, 'lang': 'en_US'})
 
     def _get_employee_msgs(self, func):
         """ Call func and return the messages it logged on employees. """
