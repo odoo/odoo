@@ -29,6 +29,76 @@ from odoo.addons.website_sale.models.website import (
 _lt = LazyTranslate(__name__)
 
 
+<<<<<<< 5c927a90e81fb256aaa1646a8a7852df136753d9
+||||||| 3ef0e754770ddb7c220769bfa2829aa85b50a8ad
+def handle_product_params_error(_exc, product, category=None, **_kwargs):
+    """Handle access and missing errors related to product or category on the eCommerce.
+
+    This function is intended to prevent access-related exceptions when a user attempts to view a
+    product or category page. It checks if the provided product and category records still exist and
+    are accessible, and then attempts to redirect to a valid fallback route if possible. If no valid
+    route is found, it returns a 404 response code (instead of a 403).
+
+    :param odoo.exceptions.AccessError | odoo.exceptions.MissingError exc: The exception thrown
+            by _check_access `base.models.ir_http._pre_dispatch`.
+    :param product.template product: The product the user is trying to access.
+    :param product.public.category category: The category the user is trying to access, if any.
+    :param dict kwargs: Optional data. This parameter is not used here.
+    :return: A redirect response to a valid shop or product page, or a 404 error code if no valid
+             fallback is found.
+    :rtype: int | Response
+    """
+    product = product.exists()
+    if category:
+        category = category.exists()
+
+    if category and not (product and product.has_access("read")):
+        return request.redirect(
+            request.env["ir.http"]._url_localized(WebsiteSale._get_shop_path(category))
+        )
+
+    if not category and product and product.has_access("read"):
+        return request.redirect(
+            request.env["ir.http"]._url_localized(product._get_product_url())
+        )
+
+    return NotFound.code  # 404
+
+
+=======
+def handle_product_params_error(_exc, product, category=None, **_kwargs):
+    """Handle access and missing errors related to product or category on the eCommerce.
+
+    This function is intended to prevent access-related exceptions when a user attempts to view a
+    product or category page. It checks if the provided product and category records still exist and
+    are accessible, and then attempts to redirect to a valid fallback route if possible. If no valid
+    route is found, it returns a 404 response code (instead of a 403).
+
+    :param odoo.exceptions.AccessError | odoo.exceptions.MissingError exc: The exception thrown
+            by _check_access `base.models.ir_http._pre_dispatch`.
+    :param product.template product: The product the user is trying to access.
+    :param product.public.category category: The category the user is trying to access, if any.
+    :param dict kwargs: Optional data. This parameter is not used here.
+    :return: A redirect response to a valid shop or product page, or a 404 error code if no valid
+             fallback is found.
+    :rtype: int | Response
+    """
+    product = product.exists()
+    if category:
+        category = category.exists()
+
+    if category and not (product and product.has_access("read")):
+        return request.redirect(
+            request.env["ir.http"]._url_localized(WebsiteSale._get_shop_path(category))
+        )
+
+    if not category and product and product.has_access("read"):
+        return request.redirect(request.env["ir.http"]._url_localized(product._get_product_url()))
+
+    return NotFound.code  # 404
+
+
+>>>>>>> 2eb40c583063e6fceeb130dd19f41c92f4a12c00
 class TableCompute:
     def __init__(self):
         self.table = {}
@@ -140,8 +210,20 @@ class WebsiteSale(payment_portal.PaymentPortal):
     def _get_search_order(self, post):
         # OrderBy will be parsed in orm and so no direct sql injection
         # id is added to be sure that order is a unique sort key
+<<<<<<< 5c927a90e81fb256aaa1646a8a7852df136753d9
         order = post.get("order") or self.env.website.shop_default_sort
         return "is_published desc, %s, id desc" % order
+||||||| 3ef0e754770ddb7c220769bfa2829aa85b50a8ad
+        order = post.get("order") or request.env["website"].get_current_website().shop_default_sort
+        return "is_published desc, %s, id desc" % order
+=======
+        order = post.get("order") or request.env["website"].get_current_website().shop_default_sort
+        if request.env.user._is_internal():
+            # Only internal users see unpublished products: show the published ones first
+            return "is_published desc, %s, id desc" % order
+        # Leading with `is_published` would prevent the use of an index for the sort
+        return "%s, id desc" % order
+>>>>>>> 2eb40c583063e6fceeb130dd19f41c92f4a12c00
 
     def _add_search_subdomains_hook(self, _search):
         return []
@@ -1075,6 +1157,60 @@ class WebsiteSale(payment_portal.PaymentPortal):
             or request.session.get("stock_notification_email", ""),
         }
 
+<<<<<<< 5c927a90e81fb256aaa1646a8a7852df136753d9
+||||||| 3ef0e754770ddb7c220769bfa2829aa85b50a8ad
+    def _prepare_breadcrumb_markup_data(self, base_url, category):
+        """Generate JSON-LD breadcrumb markup data for the given category.
+
+        See https://schema.org/BreadcrumbList.
+
+        :param str base_url: The base URL of the current website.
+        :param product.public.category category: The current product category.
+        :return: The JSON-LD markup data.
+        :rtype: dict
+        """
+        return {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": i,
+                    "name": cat.name,
+                    "item": url_join(base_url, request.env["ir.http"]._url_for(self._get_shop_path(cat))),
+                }
+                for i, cat in enumerate(category.parents_and_self, start=1)
+            ],
+        }
+
+=======
+    def _prepare_breadcrumb_markup_data(self, base_url, category):
+        """Generate JSON-LD breadcrumb markup data for the given category.
+
+        See https://schema.org/BreadcrumbList.
+
+        :param str base_url: The base URL of the current website.
+        :param product.public.category category: The current product category.
+        :return: The JSON-LD markup data.
+        :rtype: dict
+        """
+        return {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": i,
+                    "name": cat.name,
+                    "item": url_join(
+                        base_url, request.env["ir.http"]._url_for(self._get_shop_path(cat))
+                    ),
+                }
+                for i, cat in enumerate(category.parents_and_self, start=1)
+            ],
+        }
+
+>>>>>>> 2eb40c583063e6fceeb130dd19f41c92f4a12c00
     @route(
         '/shop/change_pricelist/<model("product.pricelist"):pricelist>',
         type="http",
@@ -1902,8 +2038,17 @@ class WebsiteSale(payment_portal.PaymentPortal):
     def print_saleorder(self, **_kwargs):
         sale_order_id = request.session.get("sale_last_order_id")
         if sale_order_id:
+<<<<<<< 5c927a90e81fb256aaa1646a8a7852df136753d9
             sale_order = self.env["sale.order"].sudo().browse(sale_order_id)
             filename = "%s.pdf" % (f"Order - {sale_order.name}" or "Order")
+||||||| 3ef0e754770ddb7c220769bfa2829aa85b50a8ad
+            sale_order = request.env["sale.order"].sudo().browse(sale_order_id)
+            filename = "%s.pdf" % (f"Order - {sale_order.name}" or "Order")
+=======
+            sale_order = request.env["sale.order"].sudo().browse(sale_order_id)
+            order_name = sale_order.name
+            filename = "%s.pdf" % (f"Order - {order_name}" if order_name else "Order")
+>>>>>>> 2eb40c583063e6fceeb130dd19f41c92f4a12c00
             pdf, _ = (
                 self
                 .env["ir.actions.report"]
@@ -2038,6 +2183,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
     def order_lines_2_google_api(self, order_lines):
         """Transform a list of order lines into a dict for google analytics."""
+<<<<<<< 5c927a90e81fb256aaa1646a8a7852df136753d9
         ret = []
         for line in order_lines.filtered(lambda line: not line.is_delivery):
             product = line.product_id
@@ -2045,10 +2191,21 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 "item_id": product.default_code or product.id,
                 "item_name": product.name or "-",
                 "item_category": product.categ_id.name or "-",
+||||||| 3ef0e754770ddb7c220769bfa2829aa85b50a8ad
+        ret = []
+        for line in order_lines.filtered(lambda line: line.product_id and not line.is_delivery):
+            ret.append({
+                **line.product_id._get_google_analytics_item(),
+=======
+        return [
+            {
+                **line.product_id._get_google_analytics_item(),
+>>>>>>> 2eb40c583063e6fceeb130dd19f41c92f4a12c00
                 "price": line.price_unit,
                 "quantity": line.product_uom_qty,
-            })
-        return ret
+            }
+            for line in order_lines.filtered(lambda line: line.product_id and not line.is_delivery)
+        ]
 
     def order_2_return_dict(self, order):
         """Return the tracking_cart dict of the order for Google analytics basically defined to
@@ -2183,6 +2340,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             if attr_value_ids
         }
 
+<<<<<<< 5c927a90e81fb256aaa1646a8a7852df136753d9
     def _get_url_with_attribute_values(self, grouped_attributes_values):
         """Return the current request's URL, but replace the attribute value query params with
         `grouped_attributes_values` (formatted as query params).
@@ -2196,3 +2354,20 @@ class WebsiteSale(payment_portal.PaymentPortal):
         return url._replace(
             path=self.env["ir.http"]._url_for(url.path), query=urlencode(query, doseq=True)
         ).geturl()
+||||||| 3ef0e754770ddb7c220769bfa2829aa85b50a8ad
+    @staticmethod
+    def _wrap_jsonld_graph(markup_data):
+        return json_scriptsafe.dumps(
+            {
+                "@context": "https://schema.org",
+                "@graph": markup_data,
+            },
+            indent=2,
+        )
+=======
+    @staticmethod
+    def _wrap_jsonld_graph(markup_data):
+        return json_scriptsafe.dumps(
+            {"@context": "https://schema.org", "@graph": markup_data}, indent=2
+        )
+>>>>>>> 2eb40c583063e6fceeb130dd19f41c92f4a12c00
