@@ -4,7 +4,7 @@ import json
 import marshal
 import os
 import tempfile
-from datetime import datetime, timedelta
+import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -36,7 +36,7 @@ class TestIrCache(IrCacheCase):
     def rows(self, kind):
         # no ORM on `ir.cache` (`browse` is forbidden)
         return self.env.execute_query_dict(SQL(
-            "SELECT id, key, version_data, version, create_date, signature FROM ir_cache WHERE kind = %s ORDER BY id",
+            "SELECT id, key, version_data, version, create_date, signature, version_shortcut FROM ir_cache WHERE kind = %s ORDER BY id",
             kind,
         ))
 
@@ -82,31 +82,27 @@ class TestIrCache(IrCacheCase):
         self.assertEqual(IrCache._lookup_multi('test', ['c', 'a'], version='v2'), (b'c2', None), "in the order of the keys")
         self.assertEqual(IrCache._lookup_multi('test', [], version='v1'), ())
 
-    def test_get_filenames(self):
-        """ The files of the last valid entries of a kind;
-        an entry whose signature is invalid is not returned. """
+    def test_version_shortcut(self):
+        """ An entry checked for a token (the state of its source) is used for
+        that token without computing its version; ``version_shortcut`` is not
+        signed, but the value and its version are. """
         IrCache = self.env['ir.cache']
-        IrCache._set__('test', 'a', b'a0', version='v1')
-        IrCache._set__('test', 'a', b'a1', version='v1')
-        IrCache._set__('test', 'b', b'b1', version='v1')
-        IrCache._set__('test', 'c', b'c2', version='v2')
-        IrCache._set__('other', 'a', b'other', version='v1')
+        IrCache._set__('test', 'k', b'value 1', version='v1', version_shortcut='t1')
+        self.assertEqual(IrCache._lookup('test', 'k', 'v2', version_shortcut='t1'), b'value 1', "the version is not checked")
+        self.assertIsNone(IrCache._lookup('test', 'k', 'v2', version_shortcut='t2'), "another token: the version is checked")
+        self.assertEqual(self.rows('test')[0]['version_shortcut'], 't1')
 
-        filenames = IrCache._get_filenames__('test', 'v1')
-        self.assertEqual(set(filenames), {'a', 'b'})
-        self.assertEqual(
-            {key: Path(self.directory, filename).read_bytes() for key, filename in filenames.items()},
-            {'a': b'a1', 'b': b'b1'},
-        )
+        self.assertEqual(IrCache._lookup('test', 'k', 'v1', version_shortcut='t2'), b'value 1')
+        [row] = self.rows('test')
+        self.assertEqual(row['version_shortcut'], 't2', "checked for the new token")
+        self.assertEqual(IrCache._lookup('test', 'k', 'v2', version_shortcut='t2'), b'value 1')
+        self.assertEqual(IrCache._lookup('test', 'k', 'v1'), b'value 1', "without token: the version")
 
-        row = self.rows('test')[2]  # 'b'
-        self.env.cr.execute(SQL("UPDATE ir_cache SET version_data = '[1]' WHERE id = %s", row['id']))
+        # the value is signed
+        Path(self.directory, _get_ir_cache_filename('test', bytes(row['signature']))).write_bytes(b'forged')
         with self.assertLogs('odoo.addons.base.models.ir_cache', 'INFO') as logs:
-            self.assertEqual(set(IrCache._get_filenames__('test', 'v1')), {'a'})
+            self.assertIsNone(IrCache._lookup('test', 'k', 'v1', version_shortcut='t2'))
         self.assertIn("invalid signature", logs.output[0])
-
-        os.unlink(os.path.join(self.directory, filenames['a']))
-        self.assertEqual(IrCache._get_filenames__('test', 'v1'), {})
 
     def test_version_string_readonly(self):
         """ A read-only cursor inserts the rows after the commit, and reads
@@ -126,8 +122,8 @@ class TestIrCache(IrCacheCase):
         self.assertEqual(len(pending), 2)
         self.env.cr.postcommit.clear()
         self.env.cr.execute(SQL(
-            "INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature) VALUES %s",
-            SQL(", ").join(SQL("(%s, %s, %s, %s, %s, %s)", *row) for row in pending),
+            "INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature, version_shortcut) VALUES %s",
+            SQL(", ").join(SQL("(%s, %s, %s, %s, %s, %s, %s)", *row) for row in pending),
         ))
         self.assertEqual(IrCache._lookup('test', 'k', 'v1'), b'value 1')
         self.assertIsNone(IrCache._lookup('test', 'k', 'v2'))
@@ -171,24 +167,30 @@ class TestIrCache(IrCacheCase):
         self.assertFalse(self.rows('control'))
         self.assertIsNone(IrCache._lookup('control', 'a', 'toto'))
 
-    def test_gc_file_kind_with_dash(self):
-        """ A file whose kind contains '-' expires from the date at the end of
-        its name, not from the first '-': otherwise it would never be
-        collected and the filestore would grow forever. """
-        # 20-digit timestamps (%Y%m%d%H%M%S%f), compared as strings to the GC limit
-        old_file = Path(self.directory) / 'my-kind-19700101000000000000-abcd'
-        new_file = Path(self.directory) / 'my-kind-29990101000000000000-abcd'
+    def test_gc_files_by_time(self):
+        """ The files expire by their time of modification (their names have
+        no date), except the canary. """
+        old_time = time.time() - 8 * 24 * 3600
+        old_file = Path(self.directory) / 'my-kind-abcd'
+        new_file = Path(self.directory) / 'my-kind-ef01'
         old_file.write_bytes(b'x')
         new_file.write_bytes(b'x')
+        os.utime(old_file, (old_time, old_time))
+        [canary] = self.env.execute_query(SQL("SELECT signature FROM ir_cache WHERE kind = 'ir_cache'"))
+        canary_path = Path(self.directory, _get_ir_cache_filename('ir_cache', bytes(canary[0])))
+        canary_time = canary_path.stat().st_mtime
+        self.addCleanup(os.utime, canary_path, (canary_time, canary_time))
+        os.utime(canary_path, (old_time, old_time))
         self.env['ir.cache']._gc_cache()
-        self.assertFalse(old_file.exists(), "an aged file with a '-' in its kind is collected")
+        self.assertFalse(old_file.exists(), "an aged file is collected")
         self.assertTrue(new_file.exists(), "a recent file is kept")
+        self.assertTrue(canary_path.exists(), "the canary does not expire")
 
     def test_kind_path_traversal(self):
         """ A kind with a path separator would write out of the cache dir: it
         is rejected, when the name of the file is built. """
         with self.assertRaises(ValueError):
-            _get_ir_cache_filename('../evil', datetime(2020, 1, 1), b'\xab')
+            _get_ir_cache_filename('../evil', b'\xab')
         with self.assertRaises(ValueError):
             self.env['ir.cache']._set__('a/b', 'k', b'data')
         # nothing escaped the cache directory
@@ -235,13 +237,13 @@ class TestQWebCodeCache(IrCacheCase):
     def rows(self, template):
         # no ORM on `ir.cache` (`browse` is forbidden)
         return self.env.execute_query_dict(SQL(
-            "SELECT id, kind, key, version_data, create_date, signature FROM ir_cache WHERE kind LIKE 'qweb\\_%%' AND kind != 'qweb_index' AND key = %s ORDER BY id",
+            "SELECT id, kind, key, version_data, create_date, signature, version_shortcut FROM ir_cache WHERE kind LIKE 'qweb\\_%%' AND key = %s ORDER BY id",
             str(template.id),
         ))
 
     def path(self, row):
         """ Path of the file of the value of the row. """
-        return os.path.join(self.directory, _get_ir_cache_filename(row['kind'], row['create_date'], bytes(row['signature'])))
+        return os.path.join(self.directory, _get_ir_cache_filename(row['kind'], bytes(row['signature'])))
 
     def test_reuse(self):
         self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller + self.callee)
@@ -269,8 +271,8 @@ class TestQWebCodeCache(IrCacheCase):
         self.assertEqual(len(pending), 2, "generated once")
         self.env.cr.postcommit.clear()
         self.env.cr.execute(SQL(
-            "INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature) VALUES %s",
-            SQL(", ").join(SQL("(%s, %s, %s, %s, %s, %s)", *row) for row in pending),
+            "INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature, version_shortcut) VALUES %s",
+            SQL(", ").join(SQL("(%s, %s, %s, %s, %s, %s, %s)", *row) for row in pending),
         ))
         self.render(self.caller, '<div><span>callee</span></div>', generated=[])
         self.callee.arch = '<span>callee 2</span>'
@@ -333,31 +335,28 @@ class TestQWebCodeCache(IrCacheCase):
         self.assertEqual(len(self.rows(self.callee)), 4)
         old_rows = self.rows(self.callee)
         self.env.cr.execute(SQL("UPDATE ir_cache SET create_date = create_date - interval '8 days' WHERE id = ANY(%s)", [r['id'] for r in old_rows]))
-        self.env['ir.cache']._gc_cache()
-        self.assertFalse(self.rows(self.callee))
-        self.render(self.caller, '<div><span>callee</span></div>', generated=self.callee)
-
-        # the files expire like the rows, from the date in their name (whether
-        # their row was deleted or not, e.g. rolled back), except the canary
-        def aged(kind, row):
-            """ Rename the file of the row as created 8 days earlier. """
-            create_date = row['create_date'] - timedelta(days=8)
-            path = os.path.join(self.directory, _get_ir_cache_filename(kind, create_date, bytes(row['signature'])))
-            os.rename(os.path.join(self.directory, _get_ir_cache_filename(kind, row['create_date'], bytes(row['signature']))), path)
-            return path
-
-        self.assertTrue(all(os.path.exists(self.path(row)) for row in old_rows))
-        old_paths = [aged(row['kind'], row) for row in old_rows]
-        [canary] = self.env.execute_query_dict(SQL("SELECT id, create_date, signature FROM ir_cache WHERE kind = 'ir_cache'"))
-        canary_path = aged('ir_cache', canary)
+        # the files expire like the rows, by their time of modification
+        # (whether their row was deleted or not, e.g. rolled back), except the
+        # canary
+        old_time = time.time() - 8 * 24 * 3600
+        old_paths = {self.path(row) for row in old_rows}
+        self.assertTrue(all(map(os.path.exists, old_paths)))
+        for path in old_paths:
+            os.utime(path, (old_time, old_time))
+        [canary] = self.env.execute_query_dict(SQL("SELECT id, signature FROM ir_cache WHERE kind = 'ir_cache'"))
+        canary_path = os.path.join(self.directory, _get_ir_cache_filename('ir_cache', bytes(canary['signature'])))
+        canary_time = os.stat(canary_path).st_mtime
         # the row is rolled back, not the file (shared by the class)
-        self.addCleanup(os.rename, canary_path, os.path.join(self.directory, _get_ir_cache_filename('ir_cache', canary['create_date'], bytes(canary['signature']))))
+        self.addCleanup(os.utime, canary_path, (canary_time, canary_time))
+        os.utime(canary_path, (old_time, old_time))
         self.env.cr.execute(SQL("UPDATE ir_cache SET create_date = create_date - interval '8 days' WHERE id = %s", canary['id']))
         self.env['ir.cache']._gc_cache()
+        self.assertFalse(self.rows(self.callee))
         self.assertTrue(os.path.exists(canary_path))
         self.assertFalse(any(map(os.path.exists, old_paths)))
-        self.assertTrue(all(map(os.path.exists, map(self.path, self.rows(self.caller) + self.rows(self.callee)))))
+        self.assertTrue(all(map(os.path.exists, map(self.path, self.rows(self.caller)))))
         self.assertTrue(self.env['ir.cache']._check_secret(), "the canary does not expire")
+        self.render(self.caller, '<div><span>callee</span></div>', generated=self.callee)
         self.render(self.caller, '<div><span>callee</span></div>', generated=[])
 
     def test_key_of_the_template(self):
@@ -399,37 +398,31 @@ class TestQWebCodeCache(IrCacheCase):
         # of the compiled code: the caller is compiled again)
         self.render(self.caller, '<div><span>other callee</span></div>', generated=self.caller + other, active_test=False)
 
-    def test_code_index(self):
-        """ The index of the files of the compiled code of a context: built
-        by one transaction for a version of the signaling, read with mmap;
-        without it (another version, or being built), the code is read from
-        `ir.cache` template by template. """
+    def test_version_shortcut(self):
+        """ The entries checked for the state of the views (the sequences of
+        their signaling) are used without computing their versions again,
+        until the next change of the views. """
         IrQweb = self.env['ir.qweb']
+        # the views are changed by the transaction of the test (no token): a
+        # token like in another transaction
+        token = ['1:1']
+        self.patch(type(IrQweb), '_get_cache_version_shortcut', lambda self: token[0])
         self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller + self.callee)
-        context_key = IrQweb._get_cache_context_key()
-        # the views are changed by the transaction of the test (no version):
-        # a version like in another transaction
-        version = ['1:1']
-        self.patch(type(IrQweb), '_get_code_index_version', lambda self: version[0])
+        self.assertEqual({row['version_shortcut'] for row in self.rows(self.caller) + self.rows(self.callee)}, {'1:1'})
 
-        self.assertIsNone(IrQweb._lookup_code_index__([self.caller.id], context_key), "not built yet")
-        self.env.cr.postcommit.clear()  # the build requested after the commit
-        IrQweb._store_code_index__(context_key)
-        IrQweb._store_code_index__(context_key)
-        index_rows = self.env.execute_query(SQL("SELECT key, version FROM ir_cache WHERE kind = 'qweb_index'"))
-        self.assertEqual(index_rows, [(context_key, '1:1')], "built once")
-
-        filenames = IrQweb._lookup_code_index__([self.callee.id, self.caller.id, 0], context_key)
-        expected = [os.path.basename(self.path(self.rows(t)[-1])) for t in (self.callee, self.caller)]
-        self.assertEqual(filenames, [*expected, None])
+        # a change without signaling (raw SQL): not seen for the same token
+        self.env.cr.execute(SQL(
+            "UPDATE ir_ui_view SET arch_db = %s WHERE id = %s",
+            json.dumps({'en_US': '<span>raw</span>'}), self.callee.id,
+        ))
+        self.env.invalidate_all()
         self.render(self.caller, '<div><span>callee</span></div>', generated=[])
 
-        # another version (a view changed): the index is not used
-        version[0] = '1:2'
-        self.env.transaction.invalidate_ormcache('templates')
-        self.assertIsNone(IrQweb._lookup_code_index__([self.caller.id], context_key))
-        self.env.cr.postcommit.clear()
-        self.render(self.caller, '<div><span>callee</span></div>', generated=[])
+        # the next state: the versions are computed, the callee changed
+        token[0] = '1:2'
+        self.render(self.caller, '<div><span>raw</span></div>', generated=self.callee)
+        self.assertEqual([row['version_shortcut'] for row in self.rows(self.caller)], ['1:2'], "checked, not compiled again")
+        self.render(self.caller, '<div><span>raw</span></div>', generated=[])
 
     def test_query_count_hot(self):
         """ A new transaction in a warm worker: the ormcaches are filled, the
@@ -552,7 +545,8 @@ class TestQWebCodeCache(IrCacheCase):
             """ Copy the row of the callee with ``values`` (as the last row),
             with a file containing ``data``. """
             if data is not None:
-                values['create_date'] = row['create_date'] + timedelta(seconds=1)
+                # the name of the file is the signature: a forged one
+                values['signature'] = os.urandom(32)
                 Path(self.path({**row, **values})).write_bytes(data)
             columns = ['create_date', 'kind', 'key', 'version_data', 'version', 'signature']
             self.env.cr.execute(SQL(

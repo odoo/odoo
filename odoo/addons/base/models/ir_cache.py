@@ -2,11 +2,13 @@ import hashlib
 import hmac as hmac_lib
 import json
 import logging
+import os
 import re
 import shutil
+import threading
+import time
 from collections.abc import Sequence, Buffer
 from datetime import datetime, timezone
-from dateutil.relativedelta import relativedelta
 from pathlib import Path
 
 from odoo import api, fields, models, release
@@ -42,12 +44,13 @@ class IrCachePending:
 _KIND_RE = re.compile(r'\w+')
 
 
-def _get_ir_cache_filename(kind: str, create_date: datetime, signature: bytes) -> str:
+def _get_ir_cache_filename(kind: str, signature: bytes) -> str:
     """ Return the name of the file of the value of an entry: its signature
-    identifies the value, two entries with the same file have the same value. """
+    identifies the value, two entries with the same signature have the same
+    value, and the same file. """
     if not _KIND_RE.fullmatch(kind):
         raise ValueError(f"Invalid ir.cache kind {kind!r}")
-    return f"{kind}-{create_date.strftime('%Y%m%d%H%M%S%f')}-{signature.hex()}"
+    return f"{kind}-{signature.hex()}"
 
 
 class IrCache(models.Model):
@@ -64,13 +67,22 @@ class IrCache(models.Model):
     the server (see :func:`_get_ir_cache_secret`), so a valid entry can only
     be produced by :meth:`_set__`.
 
-    The entries are never updated nor invalidated: a new entry is added for
-    the same ``(kind, key)`` and the last one is used if it still matches
-    its source: its ``version`` is computed from its ``version_data`` by an SQL
-    query given by the caller (specific to the ``kind``), when the entry is
-    created and when it is read, or given as a constant string. The query
-    computes the versions of all the entries at once, e.g.
+    The entries are never invalidated: a new entry is added for the same
+    ``(kind, key)`` and the last one is used if it still matches its source:
+    its ``version`` is computed from its ``version_data`` by an SQL query
+    given by the caller (specific to the ``kind``), when the entry is created
+    and when it is read, or given as a constant string. The query computes
+    the versions of all the entries at once, e.g.
     ``ir.qweb._get_template_cache_version_sql``.
+
+    The caller may also give a shortcut of the version: a token of the state
+    of the source (e.g. the sequences of the signaling of its changes, see
+    ``ir.qweb._get_cache_version_shortcut``). An entry whose version was
+    checked for that token is stored with it (``version_shortcut``), and is
+    used for that token without computing its version again.
+    ``version_shortcut`` is not signed: who can write in the table can make
+    an old entry valid for the current token, i.e. have an old value used
+    (but not a forged one, the value and its version are signed).
 
     The entries do not depend on the version of python: a kind whose values
     do (e.g. code objects stored with :mod:`marshal`, loading those of
@@ -100,6 +112,7 @@ class IrCache(models.Model):
     key = fields.Char(string="Cache Key", required=True, help="Cache Key, e.g. 'website.layout'")
     version_data = fields.Json(string="Version Data", required=True, help="Data identifying the source of the entry used by the SQL to check the version, e.g. view ids")
     version = fields.Char(string="Version", required=True, help="Version of the source (hash computed from the version_data) when the entry was created")
+    version_shortcut = fields.Char(string="Version Shortcut", help="Token of the state of the source for which the version of the entry was checked, not signed")
     signature = fields.Binary(attachment=False, required=True)
 
     _kind_key_idx = models.UniqueIndex('(kind, key, id DESC)')
@@ -133,15 +146,16 @@ class IrCache(models.Model):
         return self._lookup('ir_cache', 'ir.cache') == b'0'
 
     @api.model
-    def _lookup(self, kind: str, key: str, version: SQL | str = '') -> bytes | None:
-        return self._lookup_multi(kind, [key], version=version)[0]
+    def _lookup(self, kind: str, key: str, version: SQL | str = '', version_shortcut: str | None = None) -> bytes | None:
+        return self._lookup_multi(kind, [key], version=version, version_shortcut=version_shortcut)[0]
 
     @api.model
-    def _lookup_multi(self, kind: str, keys: Sequence[str], version: SQL | str = '') -> Sequence[bytes | None]:
+    def _lookup_multi(self, kind: str, keys: Sequence[str], version: SQL | str = '', version_shortcut: str | None = None) -> Sequence[bytes | None]:
         """ Return the value of the last entry of each key, if its signature
-        is valid and if its source did not change: its ``version`` is equal to
-        ``version``, or to the one computed by the query ``version`` from its
-        ``version_data``.
+        is valid and if its source did not change: its shortcut is
+        ``version_shortcut``, or its ``version`` is equal to ``version``, or
+        to the one computed by the query ``version`` from its
+        ``version_data`` (its shortcut is then set to ``version_shortcut``).
         Nothing else is trustworthy: an entry whose file is missing is a miss,
         an entry with an invalid signature is ignored, and the canary is
         checked (see :meth:`_check_secret`). The age of the entries is not
@@ -155,12 +169,24 @@ class IrCache(models.Model):
             ``ir.qweb._get_template_cache_version_sql``), or the version itself as a string (e.g. a
             version of the source); with the default, the entries stored
             without ``version`` are returned
+        :param version_shortcut: the token of the current state of the source (e.g.
+            the sequences of its signaling), or ``None``
         :return: the values (bytes) in the order of ``keys``, ``None`` for
             the keys without a valid entry
         """
+        result = self._lookup_entries__(kind, keys, version, version_shortcut)
+        return tuple(result[key][1] if key in result else None for key in keys)
+
+    @api.model
+    def _lookup_entries__(self, kind: str, keys: Sequence[str], version: SQL | str = '', version_shortcut: str | None = None) -> dict[str, tuple[str, bytes]]:
+        """ See :meth:`_lookup_multi`.
+
+        :return: ``{key: (name of the file, value)}`` of the valid entries,
+            the file in the directory ``config.cache_dir(dbname)``
+        """
         if not keys:
-            return ()
-        rows = self._select_entries__(kind, keys, version)
+            return {}
+        rows = self._select_entries__(kind, keys, version, version_shortcut)
 
         # the entries added by this transaction with a read-only cursor (see
         # `_set__`): not more trustworthy than the table, check them like the
@@ -170,53 +196,45 @@ class IrCache(models.Model):
         pending = postcommit_data['ir.cache.pending'].rows__ if 'ir.cache.pending' in postcommit_data else ()
 
         pending_sql = [
-            SQL("(%s, %s::jsonb, %s, %s::timestamp, %s::bytea)", key, version_data, version_, create_date, signature)
-            for (create_date, kind_, key, version_data, version_, signature) in pending
+            SQL("(%s, %s::jsonb, %s, %s::bytea)", key, version_data, version_, signature)
+            for (_create_date, kind_, key, version_data, version_, signature, _version_shortcut) in pending
             if kind_ == kind and key in keys
         ]
         if pending_sql:
             rows.extend(self.env.execute_query(SQL("""
                 WITH
-                    entry (key, version_data, version, create_date, signature) as (SELECT * FROM (VALUES %s)),
+                    entry (key, version_data, version, signature) as (SELECT * FROM (VALUES %s)),
                     source AS MATERIALIZED (%s)
-                SELECT entry.key, entry.version_data, entry.version, entry.create_date, entry.signature
+                SELECT NULL, entry.key, entry.version_data, entry.version, entry.signature, false
                 FROM entry
                 JOIN source ON source.key = entry.key
                 WHERE entry.version = source.version
             """, SQL(", ").join(pending_sql), self._get_version_sql__(version))))
 
         result = self._check_entries__(kind, rows)
-        return tuple(result[key][1] if key in result else None for key in keys)
+        if version_shortcut and (checked := [row[0] for row in rows if row[0] and not row[5] and row[1] in result]):
+            self._set_version_shortcut__(checked, version_shortcut)
+        return result
 
     @api.model
-    def _lookup_filename__(self, kind: str, key: str, version: SQL | str = '') -> str | None:
-        """ Return the name of the file of the value of the last entry of
-        ``key`` if it is valid (see :meth:`_lookup_multi`), for a caller that
-        reads the file itself (e.g. with ``mmap``), after this check; the
-        entries added by the transaction with a read-only cursor are not
-        returned. """
-        rows = self._select_entries__(kind, [key], version)
-        if entry := self._check_entries__(kind, rows).get(key):
-            return entry[0]
-        return None
+    def _set_version_shortcut__(self, ids: list[int], version_shortcut: str):
+        """ Set the shortcut of the version of the entries ``ids``, checked
+        for ``version_shortcut``; with a new cursor after the commit for a
+        read-only cursor. """
+        query = SQL("UPDATE ir_cache SET version_shortcut = %s WHERE id = ANY(%s)", version_shortcut, ids)
+        if not self.env.cr.readonly:
+            self.env.cr.execute(query)
+            return
+        registry = self.env.registry
 
-    @api.model
-    def _get_filenames__(self, kind: str, version: SQL | str = '') -> dict[str, str]:
-        """ Return the names of the files of the values of the last entries
-        of ``kind`` whose signature is valid and whose source did not change
-        (see :meth:`_lookup_multi`), for a cache of the caller invalidated when the
-        source changes (e.g. ``ir.qweb._store_code_index__``). The files are
-        read and their signatures checked here: the caller reads them again,
-        a missing file (e.g. deleted by :meth:`_gc_cache`) is a miss. The entries added by the transaction with a
-        read-only cursor are not returned.
-
-        :param str kind: the type of the entries, e.g. ``'qweb'``
-        :param version: see :meth:`_lookup_multi`
-        :return: ``{key: name of the file of the value}``, in the directory
-            ``config.cache_dir(dbname)``
-        """
-        rows = self._select_entries__(kind, None, version)
-        return {key: filename for key, (filename, _data) in self._check_entries__(kind, rows).items()}
+        @self.env.cr.postcommit.add
+        def set_version_shortcut():
+            try:
+                with registry.cursor() as cr:
+                    cr.execute(query)
+            except Exception as e:  # noqa: BLE001
+                # the response is already computed, the entries are only a cache
+                _logger.info("ir.cache: failed to mark %s entries: %s", len(ids), e)
 
     @api.model
     def _get_version_sql__(self, version: SQL | str) -> SQL:
@@ -225,27 +243,32 @@ class IrCache(models.Model):
         return SQL("SELECT key, %s AS version FROM entry", version)
 
     @api.model
-    def _select_entries__(self, kind: str, keys: Sequence[str] | None, version: SQL | str) -> list[tuple]:
-        """ Return the last entry of each key (all the keys of ``kind`` if
-        ``keys`` is ``None``) whose ``version`` matches ``version``, as rows
-        ``(key, version_data, version, create_date, signature)``, signature
-        not checked. """
-        rows = self.env.execute_query(SQL("""
+    def _select_entries__(self, kind: str, keys: Sequence[str], version: SQL | str, version_shortcut: str | None) -> list[tuple]:
+        """ Return the last entry of each key whose shortcut is
+        ``version_shortcut``, or whose ``version`` matches ``version``
+        (computed only for the other entries), as rows ``(id, key,
+        version_data, version, signature, by the shortcut)``, signature not
+        checked. """
+        return self.env.execute_query(SQL("""
             WITH
-                entry AS MATERIALIZED (
-                    SELECT DISTINCT ON (key) key, version_data, version, create_date, signature
+                last_entry AS MATERIALIZED (
+                    SELECT DISTINCT ON (key) id, key, version_data, version, signature, version_shortcut
                     FROM ir_cache
-                    WHERE kind = %s %s
+                    WHERE kind = %(kind)s AND key = ANY(%(keys)s)
                     ORDER BY key, id DESC
                 ),
+                -- the entries whose version is computed
+                entry AS MATERIALIZED (
+                    SELECT * FROM last_entry WHERE version_shortcut IS DISTINCT FROM %(version_shortcut)s OR %(version_shortcut)s IS NULL
+                ),
                 -- computed once for all the entries, whatever the estimates
-                source AS MATERIALIZED (%s)
-            SELECT entry.key, entry.version_data, entry.version, entry.create_date, entry.signature
-            FROM entry
-            JOIN source ON source.key = entry.key
-            WHERE entry.version = source.version
-        """, kind, SQL() if keys is None else SQL("AND key = ANY(%s)", list(keys)), self._get_version_sql__(version)))
-        return rows
+                source AS MATERIALIZED (%(version)s)
+            SELECT last_entry.id, last_entry.key, last_entry.version_data, last_entry.version, last_entry.signature,
+                   coalesce(last_entry.version_shortcut = %(version_shortcut)s, false)
+            FROM last_entry
+            LEFT JOIN source ON source.key = last_entry.key
+            WHERE last_entry.version_shortcut = %(version_shortcut)s OR last_entry.version = source.version
+        """, kind=kind, keys=list(keys), version_shortcut=version_shortcut, version=self._get_version_sql__(version)))
 
     @api.model
     def _check_entries__(self, kind: str, rows: list[tuple]) -> dict[str, tuple[str, bytes]]:
@@ -258,9 +281,9 @@ class IrCache(models.Model):
         directory = Path(config.cache_dir(self.env.cr.dbname))
         result = {}
         invalid = []
-        for key, version_data, version_, create_date, signature in rows:
+        for _id, key, version_data, version_, signature, _valid in rows:
             signature = bytes(signature)
-            filename = _get_ir_cache_filename(kind, create_date, signature)
+            filename = _get_ir_cache_filename(kind, signature)
             try:
                 data = (directory / filename).read_bytes()
             except OSError:
@@ -275,7 +298,7 @@ class IrCache(models.Model):
         return result
 
     @api.model
-    def _set__(self, kind: str, key: str, value: Buffer, version_data: list | tuple | dict | None = None, version: SQL | str = ''):
+    def _set__(self, kind: str, key: str, value: Buffer, version_data: list | tuple | dict | None = None, version: SQL | str = '', version_shortcut: str | None = None) -> str | None:
         """ Add a signed entry for ``value``, with ``version``, or the version
         computed by the query ``version`` from ``version_data``. The value is
         written in a file, the entry is added only if the file is written.
@@ -296,6 +319,10 @@ class IrCache(models.Model):
             of the entry from ``version_data`` (e.g. ``ir.qweb._get_template_cache_version_sql``), or the
             version itself as a string; with the default, the entry is stored
             with an empty version and never invalidated
+        :param version_shortcut: the token of the state of the source that produced
+            ``value`` (see :meth:`_lookup_multi`), or ``None``
+        :return: the name of the file of the value, ``None`` if it could not be
+            written
         """
         secret = _get_ir_cache_secret(self.env)
 
@@ -318,18 +345,22 @@ class IrCache(models.Model):
         signature = hmac_lib.digest(secret, message, 'sha256')
         create_date = datetime.now(timezone.utc).replace(tzinfo=None)
 
-        # The name of the file is unique, and its entry is visible only after
-        # the commit: nobody reads the file while it is written. If the
-        # transaction is rolled back, the file expires like the others.
+        # The name of the file is the signature: an identical entry (e.g.
+        # compiled by another worker) has the same file, replaced atomically
+        # (its readers read the old or the new one, with the same content).
+        # If the transaction is rolled back, the file expires like the others.
         directory = Path(config.cache_dir(self.env.cr.dbname))
+        filename = _get_ir_cache_filename(kind, signature)
         try:
             directory.mkdir(parents=True, exist_ok=True)
-            (directory / _get_ir_cache_filename(kind, create_date, signature)).write_bytes(data)
+            temp = directory / f".{filename}.{os.getpid()}.{threading.get_ident()}"
+            temp.write_bytes(data)
+            os.replace(temp, directory / filename)
         except OSError as e:
             _logger.info("ir.cache: failed to write the %s entry %r: %s", kind, key, e)
-            return
+            return None
 
-        row = (create_date, kind, key, version_data_json, version_value, signature)
+        row = (create_date, kind, key, version_data_json, version_value, signature, version_shortcut)
 
         if kind == 'ir_cache':
             _logger.info("ir.cache: new canary created")
@@ -337,11 +368,11 @@ class IrCache(models.Model):
         if not self.env.cr.readonly:
             self.env.cr.execute(
                 SQL("""
-                INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature, version_shortcut)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
             """, *row)
             )
-            return
+            return filename
 
         # A read-only cursor can not write: insert the entries with a new
         # cursor after the commit, `_lookup_multi` reads them in the meantime. The version
@@ -358,14 +389,15 @@ class IrCache(models.Model):
                 try:
                     with registry.cursor() as cr:
                         cr.execute(SQL(
-                            "INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature) VALUES %s",
-                            SQL(", ").join(SQL("(%s, %s, %s, %s, %s, %s)", *row) for row in rows),
+                            "INSERT INTO ir_cache (create_date, kind, key, version_data, version, signature, version_shortcut) VALUES %s",
+                            SQL(", ").join(SQL("(%s, %s, %s, %s, %s, %s, %s)", *row) for row in rows),
                         ))
                 except Exception as e:  # noqa: BLE001
                     # the response is already computed, the entries are only a cache
                     _logger.info("ir.cache: failed to store %s entries: %s", len(rows), e)
 
         rows.append(row)
+        return filename
 
     @api.model
     def _gc_cache(self):
@@ -391,15 +423,18 @@ class IrCache(models.Model):
         """, self._cache_max_hours))
         _logger.info("ir.cache: %s entries deleted", self.env.cr.rowcount)
 
-        limit_time = datetime.now(timezone.utc).replace(tzinfo=None) - relativedelta(hours=self._cache_max_hours)
-        time_str = limit_time.strftime('%Y%m%d%H%M%S%f')
-
+        # the files by their time of modification (an identical entry added
+        # later writes the file again), except the canary
+        limit_time = time.time() - self._cache_max_hours * 3600
         count = 0
-        for path in directory.iterdir():
+        try:
+            files = list(os.scandir(directory))
+        except OSError:
+            files = []  # no directory yet
+        for file in files:
             try:
-                parts = path.name.rsplit('-', 2)
-                if len(parts) == 3 and parts[1] < time_str and parts[0] != 'ir_cache':
-                    path.unlink()
+                if not file.name.startswith('ir_cache-') and file.stat().st_mtime < limit_time:
+                    os.unlink(file.path)
                     count += 1
             except OSError:
                 pass  # deleted by another GC

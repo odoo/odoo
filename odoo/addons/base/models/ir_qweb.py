@@ -360,9 +360,7 @@ import io
 import logging
 import marshal
 import math
-import mmap
 import os
-import struct
 import pprint
 import re
 import textwrap
@@ -391,7 +389,7 @@ from typing import NamedTuple, Literal
 from types import FunctionType
 from urllib.parse import unquote_plus
 
-from odoo import SUPERUSER_ID, api, models, tools
+from odoo import api, models, tools
 from odoo.fields import Domain
 from odoo.modules import Manifest
 from odoo.modules.registry import _REGISTRY_CACHES
@@ -503,17 +501,6 @@ ETREE_TEMPLATE_REF = count()
 # Only allow a javascript scheme if it is followed by [ ][window.]history.back()
 MALICIOUS_SCHEMES = re.compile(r'javascript:(?!((window\.)?)history\.back\(\)$)', re.I).findall
 WHITESPACE_REGEX = re.compile(r'[\s\x00-\x08\x0B\x0C\x0E-\x19]+')
-
-
-# {(database, context key, version): time} of the last builds of the index of
-# the compiled code requested by this process (see `_load_code_index__`)
-_CODE_INDEX_BUILDS = {}
-_CODE_INDEX_BUILD_DELAY = 10  # seconds between two requests of a build
-_CONTEXT_KEY_RE = re.compile(r'[0-9a-f]{32}')
-# a record of the index of the files of the compiled code (see
-# `_store_code_index__`): id of the template, create date and signature
-# of its `ir.cache` entry, from which the name of its file is built
-_CODE_INDEX_RECORD = struct.Struct('<Q20s32s')
 
 
 def _id_or_xmlid(ref):
@@ -1141,24 +1128,14 @@ class IrQweb(models.AbstractModel):
 
         return (template_functions, def_name, options, code)
 
-    @api.ormcache('context_key', cache='templates.path')
-    def _get_code_index__(self, context_key: str) -> str:
-        """ Return the name of the file of the index of the compiled code of
-        the context ``context_key`` (see `_store_code_index__`), its
-        signature checked: only a name per context in the memory of the
-        worker, the index is read with ``mmap`` (see `_lookup_code_multi__`).
-        Filled by `_lookup_code_multi__` only when the index exists (see
-        `_load_code_index__`), cleared with the ormcache 'templates', i.e.
-        when a view changes. """
-        return self._load_code_index__(context_key) or ''
-
-    def _get_code_index_version(self) -> str | None:
-        """ Return the version of the index of the compiled code stored in
-        `ir.cache` (see `_store_code_index__`): the sequences of the
-        registry and of the signaling of 'templates', i.e. of the changes
-        of the views (and of the websites). ``None`` when this transaction
-        changed them: the index of their version is not known before the
-        signaling. """
+    def _get_cache_version_shortcut(self) -> str | None:
+        """ Return the token of the state of the views for the `ir.cache`
+        entries of the compiled code (see ``ir.cache._lookup_multi``): the
+        sequences of the registry and of the signaling of 'templates', i.e.
+        of the changes of the views (and of the websites). An entry checked
+        for this token is used without computing its version again, until
+        the next change. ``None`` when this transaction changed the views
+        itself: the token of their state is not known before the signaling. """
         transaction = self.env.transaction
         caches = transaction._registry_caches__
         if 'templates' not in caches:
@@ -1170,137 +1147,19 @@ class IrQweb(models.AbstractModel):
             layer = layer.parent
         return f"{self.env.registry.registry_sequence}:{caches['templates'][0]}"
 
-    def _load_code_index__(self, context_key: str) -> str | None:
-        """ Return the name of the file of the index of the compiled code
-        stored in `ir.cache` for the current version, or ``None``: the build
-        is then requested to one worker after the commit (see
-        `_store_code_index__`), the others read the compiled code
-        template by template meanwhile. """
-        version = self._get_code_index_version()
-        if version is None:
-            return None
-        if filename := self.env['ir.cache']._lookup_filename__('qweb_index', context_key, version):
-            return filename
-
-        build_key = (self.env.cr.dbname, context_key, version)
-        now = time.monotonic()
-        if now - _CODE_INDEX_BUILDS.get(build_key, -_CODE_INDEX_BUILD_DELAY) < _CODE_INDEX_BUILD_DELAY:
-            return None
-        if len(_CODE_INDEX_BUILDS) > 1000:
-            _CODE_INDEX_BUILDS.clear()
-        _CODE_INDEX_BUILDS[build_key] = now
-        registry = self.env.registry
-
-        @self.env.cr.postcommit.add
-        def build_code_index():
-            try:
-                with registry.cursor() as cr:
-                    api.Environment(cr, SUPERUSER_ID, {})['ir.qweb']._store_code_index__(context_key)
-            except Exception as e:  # noqa: BLE001
-                # the response is already computed, the index is only a cache
-                _logger.info("ir.qweb: failed to store the index of the compiled code: %s", e)
-
-        return None
-
-    def _store_code_index__(self, context_key: str):
-        """ Store in `ir.cache` the index of the files of the compiled code of
-        the context ``context_key`` whose views did not change (signatures
-        checked, see ``ir.cache._get_filenames__``), for the current version
-        (see `_get_code_index_version`): the records
-        `_CODE_INDEX_RECORD` sorted by id of template. Only one transaction
-        builds it (an advisory lock): the workers that need it at the same
-        time (e.g. after a change of a view) do not all read the whole
-        cache. """
-        if not _CONTEXT_KEY_RE.fullmatch(context_key):
-            raise ValueError(f"Invalid context key {context_key!r}")
-        version = self._get_code_index_version()
-        if version is None:
-            return
-        lock = int.from_bytes(hashlib.blake2b(f"ir.qweb index {context_key} {version}".encode(), digest_size=8).digest(), 'big', signed=True)
-        [[locked]] = self.env.execute_query(SQL("SELECT pg_try_advisory_xact_lock(%s)", lock))
-        IrCache = self.env['ir.cache']
-        if not locked or IrCache._lookup_filename__('qweb_index', context_key, version) is not None:
-            return  # being built, or built
-        kind = self._get_cache_kind(context_key)
-        records = []
-        for key, filename in IrCache._get_filenames__(kind, self._get_template_cache_version_sql()).items():
-            # the name of the file is "{kind}-{create date}-{signature}"
-            _kind, create_date, signature = filename.rsplit('-', 2)
-            if key.isdigit():
-                records.append((int(key), create_date.encode(), bytes.fromhex(signature)))
-        records.sort()
-        index = b''.join(_CODE_INDEX_RECORD.pack(*record) for record in records)
-        IrCache._set__('qweb_index', context_key, index, version=version)
-        _logger.info("ir.qweb: index of %s files of the compiled code stored for the version %s", len(records), version)
-
-    def _lookup_code_index__(self, refs: list[int], context_key: str) -> list[str | None] | None:
-        """ Return the names of the files of the compiled code of ``refs``
-        from the index of the context (see `_get_code_index__`), read with
-        ``mmap`` and a binary search, or ``None`` if the index is not known. """
-        cache = IrQweb._get_code_index__.__cache__
-        index = cache.get_value(self, context_key)
-        if not index:
-            if not (index := self._load_code_index__(context_key)):
-                return None
-            cache.add_value(self, context_key, cache_value=index)
-        directory = config.cache_dir(self.env.cr.dbname)
-        try:
-            with open(os.path.join(directory, index), 'rb') as file:
-                if not os.fstat(file.fileno()).st_size:
-                    return [None] * len(refs)  # no compiled code (`mmap` refuses an empty file)
-                with mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as data:
-                    return self.__search_code_index(data, refs, self._get_cache_kind(context_key))
-        except OSError:  # deleted by the GC
-            if index := self._load_code_index__(context_key):
-                cache.add_value(self, context_key, cache_value=index)
-            return None
-
-    @staticmethod
-    def __search_code_index(data, refs, kind):
-        size = _CODE_INDEX_RECORD.size
-        unpack_from = _CODE_INDEX_RECORD.unpack_from
-        count = len(data) // size
-        filenames = []
-        for ref in refs:
-            low, high = 0, count
-            while low < high:
-                middle = (low + high) // 2
-                if unpack_from(data, middle * size)[0] < ref:
-                    low = middle + 1
-                else:
-                    high = middle
-            if low < count and (record := unpack_from(data, low * size))[0] == ref:
-                filenames.append(f"{kind}-{record[1].decode()}-{record[2].hex()}")
-            else:
-                filenames.append(None)
-        return filenames
-
     def _lookup_code_multi__(self, refs: list[int], context_key: str) -> list[bytes | None]:
-        """ Return the marshalled compiled code of each template, from the
-        files of the index (see `_lookup_code_index__`), else from `ir.cache`
-        (e.g. compiled since the index was stored, or the index is being
-        built). """
-        filenames = self._lookup_code_index__(refs, context_key) or [None] * len(refs)
-        directory = config.cache_dir(self.env.cr.dbname)
-        values = []
-        for filename in filenames:
-            try:
-                with open(os.path.join(directory, filename), 'rb') as file:
-                    values.append(file.read())
-            except (TypeError, OSError):  # not in the index, or deleted by the GC
-                values.append(None)
-        if missing := [ref for ref, value in zip(refs, values) if value is None]:
-            found = dict(zip(missing, self.env['ir.cache']._lookup_multi(
-                self._get_cache_kind(context_key), [str(ref) for ref in missing],
-                version=self._get_template_cache_version_sql(),
-            )))
-            values = [found[ref] if value is None else value for ref, value in zip(refs, values)]
-        return values
+        """ Return the marshalled compiled code of each template from
+        `ir.cache`: the entries checked for the current state of the views
+        (see `_get_cache_version_shortcut`) without computing their versions. """
+        return list(self.env['ir.cache']._lookup_multi(
+            self._get_cache_kind(context_key), [str(ref) for ref in refs],
+            version=self._get_template_cache_version_sql(), version_shortcut=self._get_cache_version_shortcut(),
+        ))
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        # a few entries per worker: the others are reloaded from the files of
-        # ir.cache (see `_lookup_code_multi__`)
+        # a few entries per worker: the others are reloaded from ir.cache
+        # (see `_lookup_code_multi__`)
         api.ormcache('ref', 'context_key', cache='templates.code'),
     )
     def _generate_code_cached__(self, ref: int, context_key: str):
@@ -1390,6 +1249,7 @@ class IrQweb(models.AbstractModel):
             self.env['ir.cache']._set__(self._get_cache_kind(self._get_cache_context_key()), str(ref),
                     marshal.dumps((code, options, def_name, compiled)),
                     self._get_template_cache_version_data(views), self._get_template_cache_version_sql(),
+                    version_shortcut=self._get_cache_version_shortcut(),
                 )
         return self.__load_code(code, options, def_name, compiled)
 

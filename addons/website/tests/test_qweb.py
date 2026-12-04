@@ -236,8 +236,8 @@ class TestQweb(TransactionCaseWithUserDemo):
         # templates and their t-calls are resolved without query
         TEMPLATE_MAP = 1
         # the compiled code from ir.cache: in a test, the transaction changed
-        # the views, the index of the files of its version is not known (see
-        # `ir.qweb._get_code_index_version`): read template by template, once
+        # the views, their state is not known (see
+        # `ir.qweb._get_cache_version_shortcut`): the versions are computed, once
         # per level of t-calls (the template, then 3 levels)
         IR_CACHE = 4
 
@@ -599,8 +599,8 @@ class TestQwebDataSnippet(TransactionCase):
             t_call_snippets += 1
         fetch_snippets = 1  # the view of the template (`_check_view_access`): the template map does not fetch the records
         # compiled code from ir.cache, in batch for each level of t-calls (in a
-        # test, the transaction changed the views: the index of the files of
-        # its version is not known, see `ir.qweb._get_code_index_version`)
+        # test, the transaction changed the views: their state is not known,
+        # see `ir.qweb._get_cache_version_shortcut`)
         ir_cache = 1 + t_call_snippets
 
         all_ir_ui_view_queries = template_map + t_call_snippets + fetch_snippets + ir_cache
