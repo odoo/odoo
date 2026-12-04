@@ -11,6 +11,7 @@ import os
 import sys
 import tempfile
 import warnings
+import zoneinfo
 from os.path import abspath, expanduser, expandvars, normcase, realpath
 
 from passlib.context import CryptContext
@@ -70,7 +71,7 @@ class _OdooOption(optparse.Option):
     config: "configmanager"
 
     TYPES = ['int', 'float', 'string', 'choice', 'bool', 'path', 'comma',
-             'addons_path', 'upgrade_path', 'pre_upgrade_scripts', 'without_demo']
+             'addons_path', 'upgrade_path', 'pre_upgrade_scripts', 'without_demo', 'test_tz']
 
     @classproperty
     def TYPE_CHECKER(cls):
@@ -86,6 +87,7 @@ class _OdooOption(optparse.Option):
             'upgrade_path': cls.config._check_upgrade_path,
             'pre_upgrade_scripts': cls.config._check_scripts,
             'without_demo': cls.config._check_without_demo,
+            'test_tz': cls.config._check_test_tz,
         }
 
     @classproperty
@@ -102,6 +104,7 @@ class _OdooOption(optparse.Option):
             'upgrade_path': cls.config._format_list,
             'pre_upgrade_scripts': cls.config._format_list,
             'without_demo': cls.config._format_without_demo,
+            'test_tz': cls.config._format_string,
         }
 
     def __init__(self, *opts, **attrs):
@@ -340,6 +343,12 @@ class configmanager:
                          "by --test-tags specs and additionally by dynamic specs "
                          "'at_install' and 'post_install' correspondingly. Implies --stop-after-init")
 
+        group.add_option("--test-tz", dest="test_tz", type='test_tz', my_default='', file_loadable=False,
+                         metavar='TZ',
+                         help="Timezone set on all users and companies during the tests, and on the "
+                              "browser of the tours. 'hostile' picks a timezone where the current date "
+                              "differs from the UTC date, so that code mixing both dates fails at any time. "
+                              "By default, the timezones of the database are kept.")
         group.add_option("--screencasts", dest="screencasts", type='path', my_default='',
                          metavar='DIR',
                          help="Screencasts will go in DIR/{db_name}/screencasts.")
@@ -954,6 +963,15 @@ class configmanager:
     @classmethod
     def _check_path(cls, option, opt, value):
         return cls._normalize(value)
+
+    @classmethod
+    def _check_test_tz(cls, option, opt, value):
+        if value and value != 'hostile':
+            try:
+                zoneinfo.ZoneInfo(value)
+            except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+                raise optparse.OptionValueError(f"option {opt}: invalid timezone: {value!r}") from None
+        return value
 
     @classmethod
     def _check_without_demo(cls, option, opt, value):
