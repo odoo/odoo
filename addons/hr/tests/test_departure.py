@@ -8,7 +8,7 @@ from freezegun import freeze_time
 from odoo import Command
 from odoo.exceptions import ValidationError
 
-from odoo.addons.hr.tests.common import TestHrCommon
+from odoo.addons.hr.tests.common import ENABLED_MAIL_CONTEXT, TestHrCommon
 from odoo.addons.mail.tests.common import MailCase
 from odoo.tests import Form
 
@@ -19,6 +19,8 @@ class TestDeparture(MailCase, TestHrCommon):
     @freeze_time('2025-01-01')
     def setUpClass(cls):
         super().setUpClass()
+        # these tests check the chatter of the employees
+        cls.env = cls.env(context=dict(cls.env.context, **ENABLED_MAIL_CONTEXT))
         cls.emp_boss = cls.env['hr.employee'].create({
             'name': "Nice boss",
             'contract_date_start': date.today(),
