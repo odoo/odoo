@@ -296,10 +296,19 @@ class L10nCnEdiDocument(models.Model):
                 'l10n_cn_edi_fapiao_no': red_fapiao_no,
                 'l10n_cn_edi_fapiao_date': self.fapiao_date,
             })
-            move.message_post(
-                body=self.env._("Red fapiao %(fapiao)s issued: the Credit Note can be posted.", fapiao=red_fapiao_no),
-                attachment_ids=attachments.ids,
-            )
+            body = self.env._("Red fapiao %(fapiao)s issued.", fapiao=red_fapiao_no)
+            if move.state == 'draft':
+                # The red fapiao is what lets the credit note lower the VAT: post it now, as the bureau did.
+                try:
+                    with self.env.cr.savepoint():
+                        move.action_post()
+                except UserError as e:
+                    body = self.env._(
+                        "Red fapiao %(fapiao)s issued, but the Credit Note couldn't be posted: %(error)s",
+                        fapiao=red_fapiao_no,
+                        error=e,
+                    )
+            move.message_post(body=body, attachment_ids=attachments.ids)
         elif state == 'red_form_confirmed':
             move.activity_schedule(
                 'mail.mail_activity_data_todo',

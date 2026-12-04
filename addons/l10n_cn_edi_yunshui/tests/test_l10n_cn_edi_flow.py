@@ -767,7 +767,6 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         credit_note = self._reverse(invoice)
         self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
         credit_note.action_l10n_cn_edi_request_red_form()
-        credit_note.action_post()
 
         with self.assertRaisesRegex(UserError, f"{credit_note.name} already reverses fapiao 24442000000071309399"):
             self._reverse(invoice).action_l10n_cn_edi_request_red_form()
@@ -802,25 +801,34 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual(credit_note.l10n_cn_edi_state, 'failed')
         self.assertIn("doesn't offer fapiao", credit_note.message_ids[0].body)
 
-    def test_red_fapiao_unhides_the_post_button(self):
+    def test_red_fapiao_posts_the_credit_note(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
-
         credit_note._compute_hide_post_button()
         self.assertTrue(credit_note.hide_post_button)
-
         self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
-        credit_note.action_l10n_cn_edi_request_red_form()
-        credit_note._compute_hide_post_button()
-        self.assertFalse(credit_note.hide_post_button)
 
-    def test_credit_note_with_its_red_fapiao_posts(self):
-        credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
-        self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
         credit_note.action_l10n_cn_edi_request_red_form()
-
-        credit_note.action_post()
 
         self.assertRecordValues(credit_note, [{'state': 'posted', 'l10n_cn_edi_fapiao_no': 'red-fapiao-789'}])
+
+    def test_red_fapiao_confirmed_later_posts_the_credit_note(self):
+        credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
+        self._request_pending_red_form(credit_note)
+        self.assertEqual(credit_note.state, 'draft')
+
+        credit_note.l10n_cn_edi_document_ids._l10n_cn_edi_apply_red_form_result(RED_FORM_ISSUED_AT_ONCE)
+
+        self.assertEqual(credit_note.state, 'posted')
+
+    def test_credit_note_that_cannot_be_posted_keeps_its_red_fapiao(self):
+        credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
+        self._request_pending_red_form(credit_note)
+
+        with patch.object(self.env.registry['account.move'], '_post', side_effect=UserError("The period is locked.")):
+            credit_note.l10n_cn_edi_document_ids._l10n_cn_edi_apply_red_form_result(RED_FORM_ISSUED_AT_ONCE)
+
+        self.assertRecordValues(credit_note, [{'state': 'draft', 'l10n_cn_edi_state': 'issued', 'l10n_cn_edi_fapiao_no': 'red-fapiao-789'}])
+        self.assertIn("couldn't be posted", credit_note.message_ids[0].body)
 
     def _request_pending_red_form(self, credit_note):
         self.responses['request_red_form'] = {**RED_FORM_ISSUED_AT_ONCE, 'bureau_state': '02', 'red_fapiao_no': False}

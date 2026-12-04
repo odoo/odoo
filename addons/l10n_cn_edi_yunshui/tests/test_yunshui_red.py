@@ -88,7 +88,7 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
         doc = self._red_form(credit_note)
         self.assertEqual(doc.pdf_url, 'https://digi.51fapiao.cn/v/0')
         self.assertEqual(doc.xml_id.raw.content, b'<EInvoice/>')
-        credit_note.action_post()
+        self.assertEqual(credit_note.state, 'posted')
 
     def test_red_form_waits_for_the_buyer(self):
         credit_note = self._credit_note(reason='02')
