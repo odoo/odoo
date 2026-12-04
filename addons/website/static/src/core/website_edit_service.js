@@ -353,6 +353,7 @@ export const websiteEditService = {
             removeParentListeners();
         });
 
+        window.dispatchEvent(new CustomEvent("WEBSITE-EDIT-SERVICE-STARTED"));
         return websiteEditService;
     },
 };
