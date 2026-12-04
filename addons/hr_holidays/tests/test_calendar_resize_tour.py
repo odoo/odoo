@@ -44,7 +44,7 @@ class TestCalendarResizeTour(HttpCase, TestHrHolidaysCommon):
         self.assertEqual(leave.state, "confirm")
         self.assertTrue(leave.with_user(self.user_employee_id).can_reschedule)
 
-        self.start_tour("/odoo", "time_off_resize_month_tour", login="enguerran")
+        self.start_tour("/odoo", "time_off_resize_month_tour", login="enguerran.holidays")
 
         # The tour dragged the end border one day to the right: the resize must have
         # actually written through to the leave.
@@ -90,7 +90,7 @@ class TestCalendarResizeTour(HttpCase, TestHrHolidaysCommon):
         self.assertEqual(leave.work_entry_type_request_unit, "half_day")
         self.assertTrue(leave.with_user(self.user_employee_id).can_reschedule)
 
-        self.start_tour("/odoo", "time_off_resize_month_tour", login="enguerran")
+        self.start_tour("/odoo", "time_off_resize_month_tour", login="enguerran.holidays")
 
         leave.invalidate_recordset()
         self.assertEqual(
