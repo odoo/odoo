@@ -20,7 +20,6 @@ class TestHrHolidaysCommon(common.TransactionCase):
         cls.env.company.country_id = cls.env.ref('base.us')
 
         cls.company = cls.add_class_company('base.test_company', {'name': 'Test company', 'country_id': cls.env.ref('base.us').id})
-        cls.external_company = cls.add_class_company('base.test_company_template', {'name': 'External Test company', 'country_id': cls.env.ref('base.us').id})
 
         cls.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'attendance_ids': [
@@ -34,21 +33,6 @@ class TestHrHolidaysCommon(common.TransactionCase):
                 for hour in [8, 13]
             ],
             'company_id': cls.company.id,
-            'name': 'Standard 40h/week',
-        })
-
-        cls.external_company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
-                for weekday in ['0', '1', '2', '3', '4']
-                for hour in [8, 13]
-            ],
-            'company_id': cls.external_company.id,
             'name': 'Standard 40h/week',
         })
 
@@ -84,8 +68,6 @@ class TestHrHolidaysCommon(common.TransactionCase):
         cls.user_responsible_id = cls.user_responsible.id
         cls.user_employee = mail_new_test_user(cls.env, login='enguerran', password='enguerran', groups='hr_holidays.group_hr_holidays_employee')
         cls.user_employee_id = cls.user_employee.id
-        cls.external_user_employee = mail_new_test_user(cls.env, login='external', password='external', groups='base.group_user')
-        cls.external_user_employee_id = cls.external_user_employee.id
         # Hr Data
         Department = cls.env['hr.department']
 
@@ -110,13 +92,6 @@ class TestHrHolidaysCommon(common.TransactionCase):
             'company_id': cls.company.id,
         })
         cls.employee_emp_id = cls.employee_emp.id
-
-        cls.employee_external = cls.env['hr.employee'].create({
-            'name': 'external Employee',
-            'user_id': cls.external_user_employee_id,
-            'company_id': cls.external_company.id,
-        })
-        cls.external_employee_id = cls.employee_external.id
 
         cls.employee_hruser = cls.env['hr.employee'].create({
             'name': 'Armande HrUser',
