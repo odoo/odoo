@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from contextlib import closing
+
 from psycopg2.errors import UniqueViolation
 
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -303,6 +305,10 @@ class TestDiscussChannelAccess(MailCommon):
             groups="base.group_user,mail.secret_group",
         )
 
+    def setUp(self):
+        super().setUp()
+        self._channel_id_by_setup = {}
+
     def _test_discuss_channel_access(self, cases, for_sub_channel):
         """
         Execute a list of operations on channels in various setups and check whether the outcomes
@@ -323,11 +329,13 @@ class TestDiscussChannelAccess(MailCommon):
             ``cases`` parameter is used to configure the parent channel.
         """
         for user_key, channel_key, membership, operation, result in cases:
+            channel_id = None
+            if operation != "create":
+                channel_id = self._get_channel_id(user_key, channel_key, membership, for_sub_channel)
             if result:
                 try:
-                    self._execute_action_channel(
-                        user_key, channel_key, membership, operation, result, for_sub_channel
-                    )
+                    with closing(self.env.cr.savepoint()):
+                        self._execute_action_channel(channel_id, user_key, channel_key, operation, result)
                 except Exception as e:  # noqa: BLE001 - re-raising, just with a more contextual message
                     raise AssertionError(
                         f"{user_key, channel_key, membership, operation} should not raise"
@@ -335,14 +343,13 @@ class TestDiscussChannelAccess(MailCommon):
             else:
                 try:
                     with (
+                        closing(self.env.cr.savepoint()),
                         self.assertRaises(AccessError),
                         mute_logger("odoo.sql_db"),
                         mute_logger("odoo.addons.base.models.ir_access"),
                         mute_logger("odoo.models.unlink"),
                     ):
-                        self._execute_action_channel(
-                            user_key, channel_key, membership, operation, result, for_sub_channel
-                        )
+                        self._execute_action_channel(channel_id, user_key, channel_key, operation, result)
                 except AssertionError as e:
                     raise AssertionError(
                         f"{user_key, channel_key, membership, operation} should raise"
@@ -410,7 +417,8 @@ class TestDiscussChannelAccess(MailCommon):
             channel_id = self._get_channel_id(user_key, channel_key, membership, for_sub_channel)
             if result:
                 try:
-                    self._execute_action_member(channel_id, user_key, target, operation, result)
+                    with closing(self.env.cr.savepoint()):
+                        self._execute_action_member(channel_id, user_key, target, operation, result)
                 except Exception as e:  # noqa: BLE001 - re-raising, just with a more contextual message
                     raise AssertionError(
                         f"{user_key, channel_key, membership, target, operation} should not raise"
@@ -418,6 +426,7 @@ class TestDiscussChannelAccess(MailCommon):
             else:
                 try:
                     with (
+                        closing(self.env.cr.savepoint()),
                         self.assertRaises(AccessError),
                         mute_logger("odoo.sql_db"),
                         mute_logger("odoo.addons.base.models.ir_access"),
@@ -480,6 +489,14 @@ class TestDiscussChannelAccess(MailCommon):
         self._test_discuss_channel_member_access(cases, for_sub_channel=True)
 
     def _get_channel_id(self, user_key, channel_key, membership, sub_channel):
+        """Return the channel of the given setup. Each setup is made once per test: the cases
+        run in a savepoint that is rolled back, so they all get the same unchanged setup."""
+        key = (user_key, channel_key, membership, sub_channel)
+        if key not in self._channel_id_by_setup:
+            self._channel_id_by_setup[key] = self._create_channel(*key)
+        return self._channel_id_by_setup[key]
+
+    def _create_channel(self, user_key, channel_key, membership, sub_channel):
         user = self.env["res.users"] if user_key == "public" else self.users[user_key]
         partner = user.partner_id
         guest = self.guest if user_key == "public" else self.env["mail.guest"]
@@ -524,7 +541,7 @@ class TestDiscussChannelAccess(MailCommon):
             self._reset_bus()
         return channel.id
 
-    def _execute_action_channel(self, user_key, channel_key, membership, operation, result, for_sub_channel):
+    def _execute_action_channel(self, channel_id, user_key, channel_key, operation, result):
         current_user = self.users[user_key]
         guest = self.guest if user_key == "public" else self.env["mail.guest"]
         ChannelAsUser = self.env["discuss.channel"].with_user(current_user).with_context(guest=guest)
@@ -541,9 +558,7 @@ class TestDiscussChannelAccess(MailCommon):
             }
             ChannelAsUser.create(data)
         else:
-            channel = ChannelAsUser.browse(
-                self._get_channel_id(user_key, channel_key, membership, for_sub_channel)
-            )
+            channel = ChannelAsUser.browse(channel_id)
             self.assertEqual(len(channel), 1, "should find the channel")
             if operation == "read":
                 self.assertEqual(len(ChannelAsUser.search([("id", "=", channel.id)])), 1 if result else 0)
@@ -552,6 +567,7 @@ class TestDiscussChannelAccess(MailCommon):
                 channel.write({"name": "new name"})
             elif operation == "unlink":
                 channel.unlink()
+        self.env.cr.flush()
 
     def _execute_action_member(self, channel_id, user_key, target, operation, result):
         current_user = self.users[user_key]
@@ -586,3 +602,4 @@ class TestDiscussChannelAccess(MailCommon):
                 member.write({"custom_notifications": "mentions"})
             elif operation == "unlink":
                 member.unlink()
+        self.env.cr.flush()
