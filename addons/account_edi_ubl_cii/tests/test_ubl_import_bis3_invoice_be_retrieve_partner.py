@@ -37,6 +37,22 @@ class TestUblImportBis3InvoiceBERetrievePartner(TestUblImportBis3InvoiceBE):
         )
         self.assertRecordValues(invoice.partner_id, [{'id': partner.id}])
 
+    def test_import_partner_creation_unknown_endpoint_scheme(self):
+        """ The endpoint is dropped when its scheme (GLN) is not one a partner can hold: the partner is
+        created, with the routing identifier of its VAT number.
+        """
+        self.partner_be.unlink()
+
+        invoice = self._import_invoice_as_attachment_on(
+            test_name='test_import_partner_creation_unknown_endpoint_scheme',
+            journal=self.company_data['default_journal_sale'],
+        )
+        self.assertRecordValues(invoice.partner_id, [{
+            'name': "My Belgian Partner",
+            'vat': 'BE0477472701',
+            'routing_identifier': '0208:0477472701',
+        }])
+
     def test_import_partner_vat_in_other_country(self):
         """ Test that the country is taken into account when matching partners by VAT. """
         bill = self._import_invoice_as_attachment_on(test_name='test_import_partner_vat_in_other_country')
