@@ -57,8 +57,7 @@ class TestAllocationRights(TestHrHolidaysCommon):
         })
         return self.env['hr.leave.allocation'].with_user(user).with_context(allocation_skip_auto_approve=True).create(values)
 
-
-class TestAccessRightsSimpleUser(TestAllocationRights):
+    # simple user
 
     def test_simple_user_request_allocation(self):
         """ A simple user can request an allocation but not approve it """
@@ -214,19 +213,11 @@ class TestAccessRightsSimpleUser(TestAllocationRights):
         with self.assertRaises(AccessError):
             allocation_approved.with_user(self.user_employee).unlink()
 
-
-class TestAccessRightsEmployeeManager(TestAllocationRights):
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.managed_employee = cls.env['hr.employee'].create({
-            'name': 'Jolly Jumper',
-            'leave_manager_id': cls.user_employee.id,
-        })
+    # employee manager
 
     def test_manager_request_allocation_other(self):
         """ A manager cannot request and approve an allocation for employees he doesn't manage """
+        self.employee_responsible.leave_manager_id = self.user_employee
         values = {
             'employee_id': self.employee_hruser.id,
             'work_entry_type_id': self.lt_validation_manager.id,
@@ -236,8 +227,9 @@ class TestAccessRightsEmployeeManager(TestAllocationRights):
 
     def test_manager_approve_request_allocation(self):
         """ A manager can request and approve an allocation for managed employees """
+        self.employee_responsible.leave_manager_id = self.user_employee
         values = {
-            'employee_id': self.managed_employee.id,
+            'employee_id': self.employee_responsible.id,
             'work_entry_type_id': self.lt_validation_manager.id,
         }
         allocation = self.request_allocation(self.user_employee.id, values)
@@ -246,8 +238,9 @@ class TestAccessRightsEmployeeManager(TestAllocationRights):
 
     def test_manager_refuse_request_allocation(self):
         """ A manager can request and refuse an allocation for managed employees """
+        self.employee_responsible.leave_manager_id = self.user_employee
         values = {
-            'employee_id': self.managed_employee.id,
+            'employee_id': self.employee_responsible.id,
             'work_entry_type_id': self.lt_validation_manager.id,
         }
         allocation = self.request_allocation(self.user_employee.id, values)
@@ -256,6 +249,7 @@ class TestAccessRightsEmployeeManager(TestAllocationRights):
 
     def test_manager_approve_own(self):
         """ A manager cannot approve his own allocation """
+        self.employee_responsible.leave_manager_id = self.user_employee
         values = {
             'employee_id': self.user_employee.employee_id.id,
             'work_entry_type_id': self.lt_validation_manager.id,
@@ -266,11 +260,12 @@ class TestAccessRightsEmployeeManager(TestAllocationRights):
 
     def test_manager_edit_validity_period(self):
         """ Only officers and the employee's time off approver can edit the validity period """
+        self.employee_responsible.leave_manager_id = self.user_employee
         # being his own time off approver doesn't allow to edit the validity of his own allocations
         self.employee_emp.leave_manager_id = self.user_employee
         for user, employee, can_edit in [
-            (self.user_hruser, self.managed_employee, True),  # officer
-            (self.user_employee, self.managed_employee, True),  # time off approver of the employee
+            (self.user_hruser, self.employee_responsible, True),  # officer
+            (self.user_employee, self.employee_responsible, True),  # time off approver of the employee
             (self.user_employee, self.employee_emp, False),  # own request
         ]:
             with self.subTest(user=user.name, employee=employee.name):
@@ -287,8 +282,7 @@ class TestAccessRightsEmployeeManager(TestAllocationRights):
                             allocation_form.date_to = new_date_to
                 self.assertEqual(allocation.date_to == new_date_to, can_edit)
 
-
-class TestAccessRightsHolidayUser(TestAllocationRights):
+    # holiday user
 
     def test_holiday_user_request_allocation(self):
         """ A holiday user can request and approve an allocation for any internal employee """
@@ -346,8 +340,7 @@ class TestAccessRightsHolidayUser(TestAllocationRights):
         allocation.action_approve()
         self.assertEqual(allocation.state, 'validate')
 
-
-class TestAccessRightsHolidayManager(TestAllocationRights):
+    # holiday manager
 
     def test_holiday_manager_can_approve_own(self):
         """ A holiday manager can approve his own allocation """
