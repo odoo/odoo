@@ -179,6 +179,12 @@
             'bus/static/src/workers/*',
         ],
 
+        # SQLite (WASM + OPFS) dedicated worker, see sqlite_db.js
+        'point_of_sale.sqlite_worker_assets': [
+            'web/static/src/module_loader.js',
+            'point_of_sale/static/src/workers/sqlite_worker.js',
+        ],
+
         # Payment terminal assets, also loaded by pos_self_order
         'point_of_sale.payment_terminals': [
             'point_of_sale/static/src/app/utils/payment/payment_interface.js',
@@ -231,6 +237,7 @@
             'point_of_sale/static/src/**/*',
             ('remove', 'point_of_sale/static/src/backend/**/*'),
             ('remove', 'point_of_sale/static/src/customer_display/**/*'),
+            ('remove', 'point_of_sale/static/src/workers/**/*'),
             ('remove', 'point_of_sale/static/src/scss/pos_dashboard.dark.css'),
             ('include', 'point_of_sale.payment_terminals'),
             # main.js boots the pos app, it is only included in the prod bundle as tests mount the app themselves
