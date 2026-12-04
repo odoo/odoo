@@ -266,6 +266,7 @@ class TestBatchPicking(TransactionCase):
         self.assertEqual(res_dict.get('res_model'), 'stock.add.to.wave')
         wizard_form = Form.from_action(self.env, res_dict)
         wizard_form.mode = 'new'
+        wizard_form.user_id = self.user_demo
         wizard_form.save().attach_pickings()
 
         wave = self.env['stock.picking.batch'].search([
@@ -281,6 +282,7 @@ class TestBatchPicking(TransactionCase):
         self.assertFalse(move.picking_id.batch_id)
         new_move = lines.move_id
         self.assertTrue(new_move.picking_id.batch_id == wave)
+        self.assertEqual(new_move.picking_id.user_id, self.user_demo)
         self.assertTrue(lines.batch_id == wave)
         new_all_db_picking = self.env['stock.picking'].search([])
         self.assertEqual(len(all_db_pickings) + 1, len(new_all_db_picking))
