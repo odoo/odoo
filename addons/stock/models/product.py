@@ -186,9 +186,27 @@ class ProductProduct(models.Model):
         if package_id is not None:
             domain_quant += [('package_id', '=', package_id)]
         if dates_in_the_past:
+<<<<<<< 71f1b84806a954873bfcd904756ca29946ee99d8
             # Use the done location domains (simple location_dest_id) for move lines
             domain_move_in_done = [('product_id', 'in', self.ids)] + domain_move_in_loc_done
             domain_move_out_done = [('product_id', 'in', self.ids)] + domain_move_out_loc_done
+||||||| 32b73431b03e4920c3f6bf170c193dca2267d4ac
+            _, domain_move_in_done, domain_move_out_done = self.with_context(
+                skip_in_progress=True,
+            )._get_domain_locations()
+            if lot_id is not None:
+                domain_move_in_done += [('lot_id', '=', lot_id)]
+                domain_move_out_done += [('lot_id', '=', lot_id)]
+=======
+            _, domain_move_in_done_loc, domain_move_out_done_loc = self.with_context(
+                skip_in_progress=True,
+            )._get_domain_locations()
+            domain_move_in_done = [('product_id', 'in', self.ids)] + domain_move_in_done_loc
+            domain_move_out_done = [('product_id', 'in', self.ids)] + domain_move_out_done_loc
+            if lot_id is not None:
+                domain_move_in_done += [('lot_id', '=', lot_id)]
+                domain_move_out_done += [('lot_id', '=', lot_id)]
+>>>>>>> ce08ee364c06ce80a14e44b6c3b83df28d333440
             if owner_id is not None:
                 domain_move_in_done += [('owner_id', '=', owner_id)]
                 domain_move_out_done += [('owner_id', '=', owner_id)]
