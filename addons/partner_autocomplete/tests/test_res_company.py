@@ -170,3 +170,26 @@ class TestResCompany(common.TransactionCase, MockIAPPartnerAutocomplete):
             ):
                 suggestions = self.env['res.partner'].autocomplete_by_field('name', query, self.base_be.id)
                 self.assertEqual([suggestion['name'] for suggestion in suggestions], expected_names)
+
+    def test_action_enrich_partner_with_industry_id(self):
+        """Test that action_enrich_partner extracts Many2one IDs."""
+        company = self.env['res.partner'].create({
+            'name': "Test Company",
+            'is_company': True,
+            'additional_identifiers': {'DUNS': '282744309'},
+        })
+        contact = self.env['res.partner'].create({
+            'name': "Test Contact",
+            'parent_id': company.id,
+        })
+
+        industry = self.env.ref('base.res_partner_industry_Q')
+        partner_data = {'industry_id': {'display_name': industry.display_name, 'id': industry.id}}
+
+        with (
+            self.registry_test_mode(),
+            patch.object(self.env.registry['res.partner'], 'enrich_by_duns', return_value=partner_data),
+        ):
+            company.action_enrich_partner()
+
+        self.assertRecordValues(company | contact, [{'industry_id': industry.id}] * 2)
