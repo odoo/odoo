@@ -25,7 +25,7 @@ export class ExpenseDashboard extends Component {
 
     async fetchExpenseDashboardData() {
         const domain = this.env.searchModel?.domain ?? [];
-        const expense_states = await this.orm
+        const expense_filters = await this.orm
             .cache({
                 type: "disk",
                 update: "always",
@@ -37,7 +37,7 @@ export class ExpenseDashboard extends Component {
             })
             .call("hr.expense", 'get_expense_dashboard', [domain]);
 
-        this.state.expenses = expense_states;
+        this.state.expenses = expense_filters;
     }
 
     async applyFilter(filterName) {
@@ -64,7 +64,7 @@ export class ExpenseDashboard extends Component {
                 searchModel.toggleSearchItem(item.searchItemId);
             });
         }
-        // Toggle the filter corresponding to the current state
+        // Toggle the filter corresponding to the current filter
         const searchItem = Object.values(searchModel.searchItems).find(
             (searchItem) => searchItem.name === filterName
         );
