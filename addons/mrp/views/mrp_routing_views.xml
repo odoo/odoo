@@ -46,7 +46,10 @@
                     <attribute name="sum">Duration</attribute>
                 </xpath>
                 <xpath expr="//field[@name='bom_product_template_attribute_value_ids']" position="attributes">
-                    <attribute name="column_invisible">parent.product_id</attribute>
+                    <attribute name="optional">show</attribute>
+                    <attribute name="column_invisible">
+                        parent.product_id or parent.possible_product_template_attribute_value_count &lt; 2
+                    </attribute>
                 </xpath>
                 <xpath expr="//field[@name='blocked_by_operation_ids']" position="replace">
                 </xpath>
