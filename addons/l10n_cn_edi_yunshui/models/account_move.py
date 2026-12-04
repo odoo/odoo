@@ -894,8 +894,10 @@ class AccountMove(models.Model):
                 red_lines.append(blue_line)
                 continue
             red_line = {**blue_line, 'je': _amount(-net), 'se': _amount(-tax)}
-            if (line.price_unit, line.discount) == (invoice_line.price_unit, invoice_line.discount):
+            if (line.price_unit, line.discount) == (invoice_line.price_unit, invoice_line.discount) and line.quantity:
+                # The net unit price, so that price x quantity is the amount even on a discounted line.
                 red_line['fpspsl'] = _decimal(-line.quantity)
+                red_line['fpspdj'] = _decimal(net / line.quantity)
             else:
                 red_line['fpspsl'] = red_line['fpspdj'] = ''
             red_lines.append(red_line)

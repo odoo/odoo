@@ -791,7 +791,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         credit_note.invoice_line_ids[1].price_unit = 10.0
 
         self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines), [
-            {**blue_lines[0], 'fpspsl': '-1', 'je': '-100.00', 'se': '-13.00'},
+            {**blue_lines[0], 'fpspsl': '-1', 'fpspdj': '100', 'je': '-100.00', 'se': '-13.00'},
             {**blue_lines[1], 'fpspsl': '', 'fpspdj': '', 'je': '-10.00', 'se': '-1.30'},
         ])
         credit_note.invoice_line_ids[0].quantity = 5.0
