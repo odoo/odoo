@@ -35,7 +35,7 @@
                 </t>
                 <!-- Transfer / Merge Button -->
                 <!-- No t-call controlButton because of t-on-click.stop -->
-                <button
+                <button t-if="!this.pos.floorPlan?.isEmpty()"
                     class="control-button btn btn-lg btn-secondary d-inline-flex flex-md-column justify-content-md-center gap-1 overflow-hidden"
                     t-on-click.stop="() => this.clickTransferOrder()"
                     t-att-disabled="this.pos.disableForSelfOrder">
