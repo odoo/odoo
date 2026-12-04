@@ -50,6 +50,12 @@ class TestVariableResourceCalendar(TransactionCase):
         self.assertEqual(intervals._items[0][0:2], (datetime(2025, 11, 10, 8, 0, tzinfo=tz), datetime(2025, 11, 10, 12, 0, tzinfo=tz)))
         self.assertEqual(intervals._items[-1][0:2], (datetime(2025, 11, 20, 13, 0, tzinfo=tz), datetime(2025, 11, 20, 17, 0, tzinfo=tz)))
 
+        self.assertEqual(
+            self.variable_calendar._get_attendances_by_date(datetime(2025, 11, 10), datetime(2025, 11, 20, 23, 59, 59)),
+            self.variable_calendar._get_attendances_by_date(date(2025, 11, 10), date(2025, 11, 20)),
+            "The bounds can be dates or datetimes",
+        )
+
     def test_attendance_intervals_duration_based_domain_filter(self):
         self.variable_calendar.attendance_ids = [(5, 0, 0)] + [
             (0, 0, {'date': date(2026, 1, 5), 'duration_hours': hours, 'hour_from': 0, 'hour_to': 0})
