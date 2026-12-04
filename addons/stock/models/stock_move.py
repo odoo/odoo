@@ -202,6 +202,7 @@ class StockMove(models.Model):
     show_lots_text = fields.Boolean("Show lot_name", compute="_compute_show_info")
     scrap_reason_tag_ids = fields.Many2many('stock.scrap.reason.tag', string='Scrap Reason')
     should_replenish_scrapped = fields.Boolean('Should Replenish')
+    show_scrap_replenish_warning = fields.Boolean(compute='_compute_show_scrap_replenish_warning')
     weight = fields.Float(compute='_compute_weight', digits='Stock Weight', store=True)
 
     _product_location_index = models.Index("(product_id, location_id, location_dest_id, company_id, state)")
@@ -392,6 +393,19 @@ class StockMove(models.Model):
                         move.reference += f' ({move.create_uid.display_name})'
             else:
                 move.reference = move.picking_id.name
+
+    @api.depends('product_id', 'location_id', 'quantity', 'state', 'is_scrap', 'should_replenish_scrapped')
+    def _compute_show_scrap_replenish_warning(self):
+        for move in self:
+            move.show_scrap_replenish_warning = bool(
+                move.is_scrap
+                and move.should_replenish_scrapped
+                and move.state not in ('done', 'cancel')
+                and move.product_id
+                and move.location_id
+                and move.quantity
+                and not move._is_scrap_replenishable()
+            )
 
     def _should_count_for_quantity_received(self):
         return self.location_usage in ('supplier', 'transit')
@@ -2984,11 +2998,45 @@ Please change the quantity done or the rounding precision in your settings.""",
             values
         )])
 
+    def _is_scrap_replenishable(self):
+        return bool(self.env['stock.rule']._get_rule(self.product_id, self.location_id, {}))
+
     def _prepare_scrap_move_vals(self):
         self.ensure_one()
         return {
             'reference': self.env['ir.sequence'].next_by_code('stock.scrap') or self.env._('Scrap of %s', self.product_id.display_name),
         }
+
+    def _add_scrapped_qty_to_orderpoint(self):
+        """Add the scrapped quantity to the manual quantity to order (qty_to_order_manual)
+        of the orderpoint for the scrap source location, creating if it does not exist
+        for the product at that location, so the replenishment need appears in the replenishment report.
+        """
+        Orderpoint = self.env['stock.warehouse.orderpoint'].with_user(SUPERUSER_ID)
+        qty = self.uom_id._compute_quantity(self.quantity, self.product_id.uom_id)
+        orderpoint = Orderpoint.with_context(active_test=False).search([
+            ('product_id', '=', self.product_id.id),
+            ('location_id', '=', self.location_id.id),
+            ('company_id', '=', self.company_id.id),
+        ], limit=1)
+        if orderpoint:
+            if orderpoint.active:
+                if orderpoint.qty_to_order_manual:
+                    qty += orderpoint.qty_to_order_manual
+                elif self.product_id.uom_id.compare(orderpoint.qty_to_order_computed, qty) >= 0:
+                    qty = 0.0
+            orderpoint.write({
+                'active': True,
+                'snoozed_until': False,
+                'snooze_reason': False,
+                'qty_to_order_manual': qty,
+            })
+        else:
+            Orderpoint.create({
+                **Orderpoint._get_orderpoint_values(self.product_id.id, self.location_id.id),
+                'company_id': self.company_id.id,
+                'qty_to_order_manual': qty,
+            })
 
     def _action_scrap(self):
         self._check_company()
@@ -2996,9 +3044,11 @@ Please change the quantity done or the rounding precision in your settings.""",
         self.is_scrap = True
         self.write(self._prepare_scrap_move_vals())
         move = self._action_done()
-        for move in self:
-            if move.should_replenish_scrapped:
-                move._action_replenish()
+        if self.should_replenish_scrapped:
+            if self._is_scrap_replenishable():
+                self._action_replenish()
+            else:
+                self._add_scrapped_qty_to_orderpoint()
         return move
 
     def action_scrap(self):
