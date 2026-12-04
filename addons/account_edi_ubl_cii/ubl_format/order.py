@@ -5,7 +5,9 @@ https://docs.peppol.eu/poacc/upgrade-3/syntax/Order/tree/
 https://docs.peppol.eu/poacc/upgrade-3/rules/T01/
 
 ORDER is the document of an order, whatever its Odoo model: the purchase and sale order formats derive
-from it with the parties of their order (`OrderPreparation._parties`) and their references.
+from it with the parties of their order (`OrderPreparation._parties`) and their references. Its readers
+import an order document (see order_reading.py): the formats of the sale and purchase orders add the
+readers of their partners, references and lines.
 
 An order is no EN 16931 invoice. Compared to the invoice sections, the order ones have:
 * a buyer (BuyerCustomerParty) and a seller (SellerSupplierParty), the seller without tax scheme;
@@ -20,6 +22,10 @@ from odoo.tools import html2plaintext
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import FloatFmt
 from odoo.addons.account_edi_ubl_cii.tools import Order
 from odoo.addons.account_edi_ubl_cii.ubl_format.core import DocKind, Section, UblFormat
+from odoo.addons.account_edi_ubl_cii.ubl_format.order_reading import (
+    ORDER_READERS,
+    OrderImport,
+)
 from odoo.addons.account_edi_ubl_cii.ubl_format.sections import (
     CustomerParty,
     CustomizationId,
@@ -272,4 +278,6 @@ ORDER = UblFormat(
     kinds={ORDER_KIND.code: ORDER_KIND},
     preparation=OrderPreparation(),
     templates={'order': Order},
+    readers=ORDER_READERS,
+    document_import=OrderImport(),
 )

@@ -5,6 +5,12 @@ from odoo.addons.account_edi_ubl_cii.ubl_format.order import (
     OrderLines,
     OrderPreparation,
 )
+from odoo.addons.account_edi_ubl_cii.ubl_format.order_reading import (
+    OrderAllowanceCharges,
+    OrderLineItems,
+    OrderParty,
+    OrderText,
+)
 
 # OrderTypeCode 105 "Purchase order", a synonym of 220 "Order" in the UNCL1001 subset of T01.
 PURCHASE_ORDER_KIND = DocKind('order', 'order', 'ordering', 105)
@@ -54,9 +60,37 @@ class PurchaseOrderLines(OrderLines):
         }
 
 
+# -------------------------------------------------------------------------
+# IMPORT
+# -------------------------------------------------------------------------
+
+class PurchaseOrderLineItems(OrderLineItems):
+
+    def _adapt(self, ictx, line_tree, line_vals):
+        super()._adapt(ictx, line_tree, line_vals)
+        line_vals['product_qty'] = line_vals.pop('quantity')
+        if line_vals.get('product_uom_id'):
+            line_vals['uom_id'] = line_vals.pop('product_uom_id')
+
+
+PURCHASE_ORDER_READERS = {
+    'partner': OrderParty('SellerSupplier', 'partner_id'),
+    'reference': OrderText('./{*}ID', 'partner_ref'),
+    'origin': OrderText('./{*}OriginatorDocumentReference/{*}ID', 'origin'),
+    'delivery': OrderParty('Delivery', 'dest_address_id'),
+    'lines': PurchaseOrderLineItems('purchase'),
+    'allowance_charges': OrderAllowanceCharges('purchase'),
+}
+
+
+# -------------------------------------------------------------------------
+# FORMAT
+# -------------------------------------------------------------------------
+
 PURCHASE_ORDER = ORDER.derive(
     code='purchase_order',
     sections={'references': PurchaseOrderReferences(), 'lines': PurchaseOrderLines()},
     kinds={PURCHASE_ORDER_KIND.code: PURCHASE_ORDER_KIND},
     preparation=PurchaseOrderPreparation(),
+    readers=PURCHASE_ORDER_READERS,
 )

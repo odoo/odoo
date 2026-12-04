@@ -261,11 +261,11 @@ class XmlFormat:
     :param family_namespaces:   DocKind family -> {prefix -> namespace}, replacing `namespaces` for the
                                 documents of that family.
     :param finalization:        The Finalization turning the rendered document into bytes.
-    :param readers:             Reader name -> Reader, reading a document into an invoice (see reading.py).
+    :param readers:             Reader name -> Reader, reading a document into a record (see reading.py).
                                 A format without readers doesn't import documents.
     :param line_readers:        Line reader name -> LineReader, run on every line of the document read by
                                 the 'lines' reader.
-    :param invoice_import:      The InvoiceImport running the readers.
+    :param document_import:     The pipeline running the readers: InvoiceImport, or OrderImport for an order.
     """
     code: str
     customization_ids: MappingProxyType
@@ -281,7 +281,7 @@ class XmlFormat:
     finalization: Finalization = field(default_factory=Finalization)
     readers: MappingProxyType = field(default=MappingProxyType({}))
     line_readers: MappingProxyType = field(default=MappingProxyType({}))
-    invoice_import: InvoiceImport = field(default_factory=InvoiceImport)
+    document_import: InvoiceImport = field(default_factory=InvoiceImport)
 
     def __post_init__(self):
         for attr in (
@@ -293,7 +293,7 @@ class XmlFormat:
     def derive(
         self, *, code, customization_ids=None, profile_ids=None, sections=None, line_sections=None,
         rule_packs=None, kinds=None, preparation=None, templates=None, namespaces=None, family_namespaces=None,
-        finalization=None, readers=None, line_readers=None, invoice_import=None,
+        finalization=None, readers=None, line_readers=None, document_import=None,
     ):
         """ A new format, copy of this one with the given changes.
 
@@ -320,7 +320,7 @@ class XmlFormat:
             finalization=self.finalization if finalization is None else finalization,
             readers=merge(self.readers, readers),
             line_readers=merge(self.line_readers, line_readers),
-            invoice_import=self.invoice_import if invoice_import is None else invoice_import,
+            document_import=self.document_import if document_import is None else document_import,
         )
 
     def customization_id(self, process):
@@ -362,11 +362,13 @@ class XmlFormat:
         """ The bytes of the file of the rendered document `xml_tree` (see Finalization). """
         return self.finalization.finalize(ctx, xml_tree)
 
-    def import_invoice(self, builder, invoice, file_data):
-        """ Fills `invoice`, without lines, from the document of `file_data` (see reading.py). """
+    def import_document(self, builder, record, file_data):
+        """ Fills `record` from the document of `file_data`: an invoice without lines (see reading.py), or
+        an order (see order_reading.py).
+        """
         if not self.readers:
             raise NotImplementedError(f"The format {self.code} has no readers: it doesn't import documents.")
-        self.invoice_import.run(self, builder, invoice, file_data)
+        self.document_import.run(self, builder, record, file_data)
 
     def check(self, ctx):
         constraints = {}

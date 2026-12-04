@@ -55,6 +55,11 @@ class XmlImportContext:
         return self.values['invoice']
 
     @property
+    def order(self):
+        """ The sale or purchase order an order document is imported into (see order_reading.py). """
+        return self.values['order']
+
+    @property
     def company(self):
         return self.values['company']
 
