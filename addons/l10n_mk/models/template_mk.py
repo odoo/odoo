@@ -22,3 +22,5 @@ class AccountChartTemplate(models.AbstractModel):
                 'payable_account_id': 'l10n_mk_account_220',
             },
         }
+
+    # TODO: TBA
