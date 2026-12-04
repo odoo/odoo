@@ -415,6 +415,29 @@ class ResourceCalendarAttendance(models.Model):
             return a.date == date if a.date else a.dayofweek == str(date.weekday())
         return self.filtered(date_filter)
 
+    def _get_occurrence_dates(self, date_from, date_to):
+        """ Return the dates between ``date_from`` and ``date_to`` (included) on which this
+        recurring attendance occurs, excluded occurrences left out: the same days as the ones
+        :meth:`_filter_by_date` keeps it for, without testing each day of the period.
+
+        :rtype: list of ``date``
+        """
+        self.ensure_one()
+        if not self.recurrency or not self.recurrency_interval:
+            return []
+        step = self.recurrency_interval * (7 if self.recurrency_type == 'weeks' else 1)
+        # first occurrence on or after date_from: round the offset up to a multiple of the step
+        first_step_index = -(-max(0, (date_from - self.date).days) // step)
+        occurrence = self.date + timedelta(days=first_step_index * step)
+        last_date = min(date_to, self.recurrency_until)
+        excluded_occurrences = set(self.recurrency_excluded_occurences or [])
+        occurrence_dates = []
+        while occurrence <= last_date:
+            if fields.Date.to_string(occurrence) not in excluded_occurrences:
+                occurrence_dates.append(occurrence)
+            occurrence += timedelta(days=step)
+        return occurrence_dates
+
     def _filter_between_dates(self, date_from, date_to):
         """ Return the attendances of ``self`` that may occur between ``date_from`` and
         ``date_to`` (included): undated ones, one-off ones dated in the range and recurring
