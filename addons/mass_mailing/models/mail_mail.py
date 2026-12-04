@@ -20,9 +20,10 @@ class MailMail(models.Model):
     def _get_tracking_url(self):
         token = self._generate_mail_recipient_token(self.id)
         # Build the tracking URL on the recipient's website, like the rendered body (multi-website setups).
+        # Recipient is used only for its base URL: sending does not depend on access to it.
         record = self.env[self.model].browse(self.res_id) if (self.mailing_id and self.model and self.res_id) else self
         return tools.urls.urljoin(
-            record.get_base_url(),
+            record.sudo().get_base_url(),
             f'mail/track/{self.id}/{token}/blank.gif'
         )
 
@@ -74,7 +75,8 @@ class MailMail(models.Model):
 
         # The body was rendered with the recipient's base URL (per-website in multi-website
         # setups), so build the links on that same base URL for the substitutions below to match.
-        recipient = self.env[self.model].browse(self.res_id) if self.model else self.mailing_id
+        # Recipient is used only for its base URL: sending does not depend on access to it.
+        recipient = (self.env[self.model].browse(self.res_id) if self.model else self.mailing_id).sudo()
         base_url = recipient.get_base_url()
         mailing = self.mailing_id.with_context(mailing_recipient_record=recipient)
         for email_values in email_list:
