@@ -39,7 +39,7 @@ chartDataSourceRegistry.add("odoo", {
     transform: (dataSource) => dataSource,
     extractData: (dataSource, chartId, getters) => {
         const chartDataSource = getters.getChartDataSource(chartId);
-        const { datasets } = chartDataSource.getData();
+        const datasets = chartDataSource.getDatasets();
         const labels = chartDataSource.getLabelValues();
         for (const ds of datasets) {
             if (ds.cumulatedStart) {

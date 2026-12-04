@@ -67,30 +67,31 @@ export class ChartDataSource extends OdooViewsDataSource {
         this.labelToDomainMapping = undefined;
     }
 
-    getData() {
+    _hasValidData() {
         if (!this.isReady()) {
             this.load();
-            return { datasets: [], labels: [] };
+            return false;
         }
-        if (!this._isValid) {
-            return { datasets: [], labels: [] };
-        }
-        return this._getChartData();
+        return this._isValid;
+    }
+
+    getDatasets() {
+        return this._hasValidData() ? this._getChartData().datasets : [];
+    }
+
+    getDisplayLabels() {
+        return this._hasValidData() ? this._getChartData().labels : [];
     }
 
     getHierarchicalData() {
-        if (!this.isReady()) {
-            this.load();
-            return { datasets: [], labels: [] };
-        }
-        if (!this._isValid) {
+        if (!this._hasValidData()) {
             return { datasets: [], labels: [] };
         }
         return this._getHierarchicalData();
     }
 
     getLabelValues() {
-        const { labels } = this.getData();
+        const labels = this.getDisplayLabels();
         if (!this._metaData.calendarGroupBys) {
             return labels;
         }

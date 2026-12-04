@@ -707,14 +707,15 @@ test("Load odoo chart spreadsheet with models that cannot be accessed", async fu
     const chartId = model.getters.getChartIds(model.getters.getActiveSheetId())[0];
     const chartDataSource = model.getters.getChartDataSource(chartId);
     await waitForDataLoaded(model);
-    const data = chartDataSource.getData();
-    expect(data.datasets.length).toBe(1);
-    expect(data.labels.length).toBe(2);
+    expect(chartDataSource.getDatasets().length).toBe(1);
+    expect(chartDataSource.getDisplayLabels().length).toBe(2);
 
     hasAccessRights = false;
     chartDataSource.load({ reload: true });
     await waitForDataLoaded(model);
-    expect(chartDataSource.getData()).toEqual({ datasets: [], labels: [] });
+    expect(chartDataSource.getDatasets()).toEqual([]);
+    expect(chartDataSource.getDisplayLabels()).toEqual([]);
+    expect(chartDataSource.getLabelValues()).toEqual([]);
 });
 
 test("Line chart to support cumulative data", async () => {
@@ -2344,7 +2345,7 @@ test("Odoo charts can have a background color", async () => {
     }
 });
 
-test("chart getData wraps monetary data points with currency format", async () => {
+test("chart getDatasets wraps monetary data points with currency format", async () => {
     const serverData = getBasicServerData();
     serverData.models.partner.records = [
         { bar: false, currency_id: 1, pognon: 100 },
@@ -2363,7 +2364,7 @@ test("chart getData wraps monetary data points with currency format", async () =
     const chartId = model.getters.getChartIds(sheetId)[0];
     await waitForDataLoaded(model);
 
-    const { datasets } = model.getters.getChartDataSource(chartId).getData();
+    const datasets = model.getters.getChartDataSource(chartId).getDatasets();
     expect(datasets[0].data).toEqual([
         { value: 100, format: "[$$]#,##0.00" },
         { value: 200, format: "[$$]#,##0.00" },
@@ -2394,13 +2395,13 @@ test("chart getHierarchicalData wraps monetary labels with currency format", asy
     expect(labels[1].format).toBe("[$$]#,##0.00");
 });
 
-test("chart getData has undefined format for non-monetary measure", async () => {
+test("chart getDatasets has undefined format for non-monetary measure", async () => {
     const { model } = await createSpreadsheetWithChart({ createMockApp: true, type: "bar" });
     const sheetId = model.getters.getActiveSheetId();
     const chartId = model.getters.getChartIds(sheetId)[0];
     await waitForDataLoaded(model);
 
-    const { datasets } = model.getters.getChartDataSource(chartId).getData();
+    const datasets = model.getters.getChartDataSource(chartId).getDatasets();
     for (const dataPoint of datasets[0].data) {
         expect(dataPoint.format).toBe(undefined);
     }
