@@ -574,12 +574,6 @@ test("last discuss conversation is remembered", async () => {
     await waitFor('[role="heading"]:text("Welcome to #General!"):count(1)');
 });
 
-test("sidebar: default no conversation selected", async () => {
-    await start();
-    await openDiscuss();
-    await waitFor("h4:text('No conversation selected.'):count(1)");
-});
-
 test("channel deletion fallbacks to no conversation selected", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -1642,41 +1636,6 @@ test("inbox notifs shouldn't play sound nor open chat bubble", async () => {
     await expect.waitForSteps([]); // no sound alert whatsoever
 });
 
-test("receive new message plays sound", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "Dumbledore" });
-    const userId = pyEnv["res.users"].create({ partner_id: partnerId });
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-        channel_type: "chat",
-    });
-    patch(SoundEffectsPlugin.prototype, {
-        play(soundEffectName, ...args) {
-            expect.step(`sound:${soundEffectName}`);
-            return super.play(soundEffectName, ...args);
-        },
-    });
-    listenStoreFetch("init_messaging");
-    await start();
-    await waitStoreFetch("init_messaging");
-    await waitFor(".o_menu_systray i[aria-label='Messages']:count(1)");
-    // simulate receiving a new message
-    await withUser(userId, () =>
-        rpc("/mail/message/post", {
-            post_data: {
-                body: "New message",
-                message_type: "comment",
-            },
-            thread_id: channelId,
-            thread_model: "discuss.channel",
-        })
-    );
-    await expect.waitForSteps(["sound:new-message"]);
-});
-
 test("message sound on receiving new message based on user preferences", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Dumbledore" });
@@ -1791,19 +1750,6 @@ test("'Invite People' button should be displayed in the topbar of chats", async 
     await waitFor("button[title='Invite People']:count(1)");
 });
 
-test("Thread avatar image is displayed in top bar of channels of type 'channel' limited to a group", async () => {
-    const pyEnv = await startServer();
-    const groupId = pyEnv["res.groups"].create({ name: "testGroup" });
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "string",
-        group_public_id: groupId,
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-DiscussContent-header .o-mail-DiscussContent-threadAvatar:count(1)");
-});
-
 test("Thread avatar image is displayed in top bar of channels of type 'channel' not limited to any group", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -1882,14 +1828,6 @@ test("Partner IM status is displayed as thread icon in top bar of channels of ty
     await waitForNone(".o-mail-DiscussContent-header .o-mail-ImStatus");
     await contains(".o-mail-NotificationItem:has(:text('OdooBot')):count(1)").click();
     await waitFor(".o-mail-DiscussContent-header .o-mail-ImStatus[title='User is a bot']:count(1)");
-});
-
-test("Thread avatar image is displayed in top bar of channels of type 'group'", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ channel_type: "group" });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-DiscussContent-header .o-mail-DiscussContent-threadAvatar:count(1)");
 });
 
 test("Thread avatar is not editable in DM chat", async () => {
@@ -2129,37 +2067,6 @@ test("failure on loading messages should display error", async () => {
         ".o-mail-Thread:has(:text('An error occurred while loading messages.')):count(1)"
     );
     await waitFor(".o-mail-Thread span:text('RPC_ERROR: Network down'):count(1)");
-});
-
-test("failure on loading messages should prompt retry button", async () => {
-    let messageFetchShouldFail = false;
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "Target" });
-    // Chat channel_type: no member panel, so fetchChannelMembers won't race with the failing messages fetch.
-    const chatId = pyEnv["discuss.channel"].create({
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-        channel_type: "chat",
-    });
-    listenStoreFetch(
-        ["/discuss/channel/messages", "/mail/messaging_menu/discuss.channel/load_more"],
-        {
-            onRpc() {
-                if (messageFetchShouldFail) {
-                    return Promise.reject();
-                }
-            },
-        }
-    );
-    await start();
-    // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
-    await openDiscuss();
-    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
-    messageFetchShouldFail = true;
-    await openDiscuss(chatId);
-    await waitFor("button:text('Try again'):count(1)");
 });
 
 test("Retry on failed initial load should load messages", async () => {

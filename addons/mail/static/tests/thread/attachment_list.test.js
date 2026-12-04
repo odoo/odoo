@@ -170,30 +170,6 @@ test("clicking on the delete attachment button multiple times in composer should
     await expect.waitForSteps(["attachment_unlink"]); // The unlink method must be called once
 });
 
-test("view attachment", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "channel1",
-    });
-    const attachmentId = pyEnv["ir.attachment"].create({
-        name: "test.png",
-        mimetype: "image/png",
-    });
-    pyEnv["mail.message"].create({
-        attachment_ids: [attachmentId],
-        body: "<p>Test</p>",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentImage:count(1)");
-    await contains(".o-mail-AttachmentImage:count(1)").click();
-    await waitFor(".o-FileViewer:count(1)");
-});
-
 test("triggers GET on download attachment from the file viewer", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({

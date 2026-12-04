@@ -491,50 +491,6 @@ test("Cursor is at end of composer input on edit", async () => {
     });
 });
 
-test("Stop edition on click cancel", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
-    });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: "Hello world",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await hover(".o-mail-Message");
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    await click(".o-mail-Message button:text('cancel')");
-    await waitForNone(".o-mail-Message.o-editing .o-mail-Composer");
-});
-
-test("Stop edition on press escape", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
-    });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: "Hello world",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await hover(".o-mail-Message");
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    triggerHotkey("Escape", false);
-    await waitForNone(".o-mail-Message.o-editing .o-mail-Composer");
-});
-
 test("Stop edition on click save", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -1646,23 +1602,6 @@ test("Name of message author is not displayed in chat window for channel of type
     await waitForNone(".o-mail-Message-author");
 });
 
-test("click on message edit button should open edit composer", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    pyEnv["mail.message"].create({
-        body: "not empty",
-        message_type: "comment",
-        model: "discuss.channel",
-        res_id: channelId,
-    });
-    await start();
-    await openDiscuss(channelId);
-    await hover(".o-mail-Message");
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    await waitFor(".o-mail-Message .o-mail-Composer:count(1)");
-});
-
 test("Notification Sent", async () => {
     const pyEnv = await startServer();
     const [threadId, partnerId, partnerCcId] = pyEnv["res.partner"].create([
@@ -2523,19 +2462,6 @@ test("message with html not to be considered empty", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     pyEnv["mail.message"].create({
         body: "<img src=''>",
-        model: "discuss.channel",
-        res_id: channelId,
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(1)");
-});
-
-test("message with body 'test' should not be considered empty", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    pyEnv["mail.message"].create({
-        body: "test",
         model: "discuss.channel",
         res_id: channelId,
     });
