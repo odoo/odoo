@@ -12,6 +12,13 @@ class TestHolidaysMultiContract(TestHolidayContract):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        manager_user_1 = new_test_user(cls.env, login='version_manager_1', groups='base.group_user')
+        manager_user_2 = new_test_user(cls.env, login='version_manager_2', groups='base.group_user')
+        # the versions of the managers are in effect at every date frozen by the tests
+        cls.leave_manager_1, cls.leave_manager_2 = cls.env['hr.employee'].create([
+            {'name': 'Manager 1', 'user_id': manager_user_1.id, 'date_version': '2020-01-01'},
+            {'name': 'Manager 2', 'user_id': manager_user_2.id, 'date_version': '2020-01-01'},
+        ])
 
     def test_move_contract_in_leave(self):
         # test move contract dates such that a leave is across two contracts
@@ -547,17 +554,8 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(leave.resource_calendar_id, self.calendar_40h)
         self.assertEqual(self.env['hr.leave'].search([('employee_id', '=', employee.id)]), leave)
 
-    def _create_leave_managers(self):
-        manager_user_1 = new_test_user(self.env, login='version_manager_1', groups='base.group_user')
-        manager_user_2 = new_test_user(self.env, login='version_manager_2', groups='base.group_user')
-        manager_1, manager_2 = self.env['hr.employee'].create([
-            {'name': 'Manager 1', 'user_id': manager_user_1.id},
-            {'name': 'Manager 2', 'user_id': manager_user_2.id},
-        ])
-        return manager_1, manager_2
-
     def test_leave_manager_is_versioned(self):
-        manager_1, manager_2 = self._create_leave_managers()
+        manager_1, manager_2 = self.leave_manager_1, self.leave_manager_2
         employee = self.env['hr.employee'].create({
             'name': 'Employee', 'parent_id': manager_1.id, 'date_version': '2020-01-01',
         })
@@ -579,7 +577,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
 
     @freeze_time('2026-06-01')
     def test_archive_approver_keeps_past_versions(self):
-        manager_1, _manager_2 = self._create_leave_managers()
+        manager_1 = self.leave_manager_1
         employee = self.env['hr.employee'].create({
             'name': 'Employee', 'parent_id': manager_1.id, 'date_version': '2020-01-01',
         })
@@ -596,7 +594,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
     @freeze_time('2026-06-01')
     def test_future_manager_applies_with_its_version(self):
         """A manager set on a future version does not grant the approver group yet, only on the current version."""
-        manager_1, manager_2 = self._create_leave_managers()
+        manager_1, manager_2 = self.leave_manager_1, self.leave_manager_2
         employee = self.env['hr.employee'].create({
             'name': 'Employee', 'parent_id': manager_1.id, 'date_version': '2020-01-01',
         })
