@@ -87,7 +87,7 @@ class TestAllocations(TestHrHolidaysCommon):
         num_of_allocations = self.env['hr.leave.allocation'].search_count([('employee_id', '=', self.employee.id)])
         self.assertEqual(num_of_allocations, 1)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_allocation_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
