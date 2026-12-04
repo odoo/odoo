@@ -1493,8 +1493,10 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             For each test date, run the accrual cron and assert field values.
             :param tested_fields: iterable of the name of the allocation fields to be tested
         """
-        for target_date, *field_values in assertions:
-            with freeze_time(target_date):
+        # one frozen time moved from date to date: freezing the time again for each date costs much more
+        with freeze_time() as frozen_time:
+            for target_date, *field_values in assertions:
+                frozen_time.move_to(target_date)
                 self._run_update_accrual_cron()
                 error_msg_suffix = f'Error on {target_date}'
                 for field, expected_value in zip(tested_fields, field_values):
@@ -1525,8 +1527,10 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
 
         work_entry_type = allocation.work_entry_type_id
         employee = allocation.employee_id
-        for i, (target_date, *field_values) in enumerate(allocation_values_by_date):
-            with freeze_time(target_date):
+        # one frozen time moved from date to date: freezing the time again for each date costs much more
+        with freeze_time() as frozen_time:
+            for i, (target_date, *field_values) in enumerate(allocation_values_by_date):
+                frozen_time.move_to(target_date)
                 if callable(field_values[0]):
                     field_values[0]()
                     continue
