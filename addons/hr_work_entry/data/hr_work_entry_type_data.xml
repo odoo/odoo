@@ -44,7 +44,7 @@
         <field name="name">Overtime Weekdays Daytime</field>
         <field name="code">OVTWD</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.25</field>
         <field name="country_id" ref="base.ae"/>
     </record>
@@ -53,7 +53,7 @@
         <field name="name">Overtime Weekdays Nighttime</field>
         <field name="code">OVTWDN</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.ae"/>
     </record>
@@ -62,7 +62,7 @@
         <field name="name">Overtime Off-days</field>
         <field name="code">OVTOD</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.ae"/>
     </record>
@@ -72,6 +72,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.ae"/>
     </record>
@@ -189,6 +190,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.au"/>
     </record>
@@ -320,6 +322,7 @@
         <field name="name">Overtime: Week Day</field>
         <field name="color">2</field>
         <field name="code">AU.OT</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.au"/>
     </record>
 
@@ -327,6 +330,7 @@
         <field name="name">Overtime: Saturday</field>
         <field name="color">2</field>
         <field name="code">AU.OT.SAT</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.au"/>
     </record>
 
@@ -334,6 +338,7 @@
         <field name="name">Overtime: Sunday</field>
         <field name="color">2</field>
         <field name="code">AU.OT.SUN</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.au"/>
     </record>
 
@@ -341,6 +346,7 @@
         <field name="name">Overtime: Public Holiday</field>
         <field name="color">2</field>
         <field name="code">AU.OT.PH</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.au"/>
     </record>
 
@@ -348,6 +354,7 @@
         <field name="name">Overtime: Saturday &amp; Public Holiday</field>
         <field name="color">2</field>
         <field name="code">AU.OT.PH.SAT</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.au"/>
     </record>
 
@@ -355,6 +362,7 @@
         <field name="name">Overtime: Sunday &amp; Public Holiday</field>
         <field name="color">2</field>
         <field name="code">AU.OT.PH.SUN</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.au"/>
     </record>
 
@@ -434,6 +442,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.be"/>
     </record>
@@ -501,7 +510,7 @@
         <field name="color">2</field>
         <field name="display_code">AH</field>
         <field name="code">003.00</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.be"/>
     </record>
 
@@ -511,7 +520,7 @@
         <field name="display_code">AH1</field>
         <field name="code">003.12</field>
         <field name="amount_rate">1.5</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.be"/>
     </record>
 
@@ -521,7 +530,7 @@
         <field name="display_code">AH2</field>
         <field name="code">003.08</field>
         <field name="amount_rate">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.be"/>
     </record>
 
@@ -547,6 +556,7 @@
         <field name="name">Voluntarily Net-Overtime hours (Horeca)</field>
         <field name="color">2</field>
         <field name="code">039.05</field>
+        <field name="count_as">extra_time</field>
         <field name="display_code">VNH</field>
         <field name="country_id" ref="base.be"/>
     </record>
@@ -555,6 +565,7 @@
         <field name="name">Net-Overtime hours (Horeca)</field>
         <field name="color">2</field>
         <field name="code">039.00</field>
+        <field name="count_as">extra_time</field>
         <field name="display_code">NOH</field>
         <field name="country_id" ref="base.be"/>
     </record>
@@ -565,7 +576,7 @@
         <field name="display_code">V15</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.be"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
     </record>
 
@@ -575,7 +586,7 @@
         <field name="display_code">V20</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.be"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">2</field>
     </record>
 
@@ -585,7 +596,7 @@
         <field name="display_code">VNO</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.be"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
     </record>
 
     <record id="l10n_be_work_entry_type_overtime_recoverable" model="hr.work.entry.type">
@@ -594,7 +605,7 @@
         <field name="display_code">OT5</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.be"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">0.0</field>
     </record>
 
@@ -604,7 +615,7 @@
         <field name="display_code">OT1</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.be"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">0.0</field>
     </record>
 
@@ -1691,6 +1702,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.bd"/>
     </record>
@@ -1783,6 +1795,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.ch"/>
     </record>
@@ -1892,7 +1905,7 @@
         <field name="sequence">6</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ch"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
     </record>
 
     <record id="l10n_ch_swissdec_overtime_125_wt" model="hr.work.entry.type">
@@ -1901,7 +1914,7 @@
         <field name="sequence">7</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ch"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
     </record>
 
     <record id="l10n_ch_swissdec_unpaid_wt" model="hr.work.entry.type">
@@ -2010,6 +2023,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.eg"/>
     </record>
@@ -2140,7 +2154,7 @@
         <field name="name">Overtime Workday Daytime</field>
         <field name="code">OVTWD</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.35</field>
         <field name="country_id" ref="base.eg"/>
     </record>
@@ -2149,7 +2163,7 @@
         <field name="name">Overtime Workday Nighttime</field>
         <field name="code">OVTWDN</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.7</field>
         <field name="country_id" ref="base.eg"/>
     </record>
@@ -2158,7 +2172,7 @@
         <field name="name">Overtime Restday</field>
         <field name="code">OVTWEND</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">2</field>
         <field name="country_id" ref="base.eg"/>
     </record>
@@ -2167,7 +2181,7 @@
         <field name="name">Overtime Public Holiday</field>
         <field name="code">OVTPUB</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">2</field>
         <field name="country_id" ref="base.eg"/>
     </record>
@@ -2196,6 +2210,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.fr"/>
     </record>
@@ -2289,7 +2304,7 @@
         <field name="color">4</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.ge"/>
     </record>
 
@@ -2431,6 +2446,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.hk"/>
     </record>
@@ -2615,6 +2631,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.id"/>
     </record>
@@ -2728,7 +2745,7 @@
         <field name="code">OVERTIMEID1</field>
         <field name="display_code">OT</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.id"/>
     </record>
@@ -2738,7 +2755,7 @@
         <field name="code">OVERTIMEID2</field>
         <field name="display_code">OT</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">2.0</field>
         <field name="country_id" ref="base.id"/>
     </record>
@@ -2759,6 +2776,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.in"/>
     </record>
 
@@ -2861,6 +2879,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.it"/>
     </record>
@@ -2954,6 +2973,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.iq"/>
     </record>
@@ -2963,7 +2983,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">DAYOVERTIME</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.iq"/>
     </record>
@@ -2973,7 +2993,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">NIGHTOVERTIME</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">2.0</field>
         <field name="country_id" ref="base.iq"/>
     </record>
@@ -3121,6 +3141,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.ke"/>
     </record>
@@ -3210,6 +3231,7 @@
     <record id="l10n_kw_work_entry_type_overtime" model="hr.work.entry.type">
         <field name="name">Overtime hours non recoverable - 150%</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.kw"/>
@@ -3347,6 +3369,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.lt"/>
     </record>
@@ -3440,6 +3463,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.jo"/>
     </record>
@@ -3566,7 +3590,7 @@
         <field name="name">Rest Days Overtime</field>
         <field name="code">JOROVT</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.jo"/>
     </record>
@@ -3575,7 +3599,7 @@
         <field name="name">Public Holidays Overtime</field>
         <field name="code">JOPOVT</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.jo"/>
     </record>
@@ -3584,7 +3608,7 @@
         <field name="name">Weekday(s) Overtime</field>
         <field name="code">JOWOVT</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.25</field>
         <field name="country_id" ref="base.jo"/>
     </record>
@@ -3605,7 +3629,7 @@
         <field name="color">4</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.lb"/>
         <field name="amount_rate">1.5</field>
     </record>
@@ -3615,7 +3639,7 @@
         <field name="color">4</field>
         <field name="display_code">OTH</field>
         <field name="code">LBOT100</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.lb"/>
         <field name="amount_rate">1.0</field>
     </record>
@@ -3746,6 +3770,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.lu"/>
     </record>
@@ -3897,6 +3922,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.ma"/>
     </record>
@@ -3990,7 +4016,7 @@
         <field name="color">4</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.mm"/>
     </record>
 
@@ -4141,6 +4167,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.mx"/>
     </record>
@@ -4280,6 +4307,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.my"/>
     </record>
@@ -4373,6 +4401,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.nl"/>
     </record>
@@ -4466,6 +4495,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.pk"/>
     </record>
@@ -4559,6 +4589,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.pl"/>
     </record>
@@ -4661,6 +4692,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.ro"/>
     </record>
@@ -4754,6 +4786,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.om"/>
     </record>
@@ -4879,7 +4912,7 @@
         <field name="name">Weekday(s) Daytime Overtime</field>
         <field name="code">OMOTWDD</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.25</field>
         <field name="country_id" ref="base.om"/>
     </record>
@@ -4888,7 +4921,7 @@
         <field name="name">Weekday(s) Nighttime Overtime</field>
         <field name="code">OMOTWDN</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.om"/>
     </record>
@@ -4897,7 +4930,7 @@
         <field name="name">Restday(s) &amp; public holidays Overtime</field>
         <field name="code">OMOTPHD</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">2</field>
         <field name="country_id" ref="base.om"/>
     </record>
@@ -4906,7 +4939,7 @@
         <field name="name">Weekday(s) Daytime Special Overtime</field>
         <field name="code">OMSOTWDD</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.om"/>
     </record>
@@ -4915,7 +4948,7 @@
         <field name="name">Weekday(s) Nighttime Special Overtime</field>
         <field name="code">OMSOTWDN</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.75</field>
         <field name="country_id" ref="base.om"/>
     </record>
@@ -4924,7 +4957,7 @@
         <field name="name">Restday(s) &amp; public holidays Special Overtime</field>
         <field name="code">OMSOTPHD</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">3</field>
         <field name="country_id" ref="base.om"/>
     </record>
@@ -4993,6 +5026,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.sa"/>
     </record>
@@ -5151,7 +5185,7 @@
         <field name="name">Overtime</field>
         <field name="code">SAOVERTIME</field>
         <field name="color">2</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.sa"/>
     </record>
@@ -5179,6 +5213,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.sk"/>
     </record>
@@ -5316,6 +5351,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.tr"/>
     </record>
@@ -5669,6 +5705,7 @@
         <field name="name">Overtime (1.5x)</field>
         <field name="color">2</field>
         <field name="code">USOVERTIME150</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.us"/>
         <field name="amount_rate">1.5</field>
     </record>
@@ -5677,6 +5714,7 @@
         <field name="name">Double Time (2x)</field>
         <field name="color">2</field>
         <field name="code">USDOUBLE</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.us"/>
         <field name="amount_rate">2.0</field>
     </record>
@@ -5855,6 +5893,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.ph"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns" model="hr.work.entry.type">
@@ -5869,7 +5908,7 @@
         <field name="color">2</field>
         <field name="code">OVERTIME_NS</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
     </record>
 
     <record id="ph_work_entry_type_home_working" model="hr.work.entry.type">
@@ -5885,7 +5924,7 @@
         <field name="color">1</field>
         <field name="code">TARD</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">-1</field>
     </record>
 
@@ -5902,7 +5941,7 @@
         <field name="color">2</field>
         <field name="code">OVERTIME_REST</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns_rest" model="hr.work.entry.type">
@@ -5918,7 +5957,7 @@
         <field name="color">2</field>
         <field name="code">OVERTIME_NS_REST</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
 
@@ -5935,7 +5974,7 @@
         <field name="code">OVERTIME_SNW</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns_snw" model="hr.work.entry.type">
@@ -5951,7 +5990,7 @@
         <field name="code">OVERTIME_NS_SNW</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
 
@@ -5968,7 +6007,7 @@
         <field name="code">OVERTIME_SNW_REST</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns_snw_rest" model="hr.work.entry.type">
@@ -5984,7 +6023,7 @@
         <field name="code">OVERTIME_NS_SNW_REST</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
 
@@ -6001,7 +6040,7 @@
         <field name="code">OVERTIME_RH</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns_rh" model="hr.work.entry.type">
@@ -6017,7 +6056,7 @@
         <field name="code">OVERTIME_NS_RH</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
 
@@ -6034,7 +6073,7 @@
         <field name="code">OVERTIME_RH_REST</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns_rh_rest" model="hr.work.entry.type">
@@ -6050,7 +6089,7 @@
         <field name="code">OVERTIME_NS_RH_REST</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
 
@@ -6067,7 +6106,7 @@
         <field name="code">OVERTIME_DH</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns_dbl_hol" model="hr.work.entry.type">
@@ -6083,7 +6122,7 @@
         <field name="code">OVERTIME_NS_DH</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
 
@@ -6100,7 +6139,7 @@
         <field name="code">OVERTIME_DH_REST</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
     <record id="l10n_ph_hr_payroll_ns_dbl_hol_rest" model="hr.work.entry.type">
@@ -6116,7 +6155,7 @@
         <field name="code">OVERTIME_NS_DH_REST</field>
         <field name="color">2</field>
         <field name="country_id" ref="base.ph"/>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="active" eval="False"/>
     </record>
 
@@ -6145,6 +6184,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.uz"/>
     </record>
@@ -6290,7 +6330,7 @@
         <field name="color">2</field>
         <field name="display_code">OT</field>
         <field name="code">040.00</field>
-        <field name="count_as">working_time</field>
+        <field name="count_as">extra_time</field>
         <field name="country_id" ref="base.vn"/>
     </record>
 
@@ -6418,6 +6458,7 @@
         <field name="name">Overtime - Work Days</field>
         <field name="color">2</field>
         <field name="code">040.00</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">1.5</field>
         <field name="country_id" ref="base.za"/>
     </record>
@@ -6426,6 +6467,7 @@
         <field name="name">Overtime - Public Holidays</field>
         <field name="color">2</field>
         <field name="code">OVERTIME_PH</field>
+        <field name="count_as">extra_time</field>
         <field name="amount_rate">2.0</field>
         <field name="country_id" ref="base.za"/>
     </record>
