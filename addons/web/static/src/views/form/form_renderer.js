@@ -34,7 +34,9 @@ export const formRendererProps = {
 };
 
 export class FormRenderer extends Component {
-    static template = xml`<t t-call="{{ this.templates.FormRenderer }}" t-call-context="{ __comp__: Object.assign(Object.create(this), { this: this }) }" />`;
+    // t-call-context isolates the arch from the variables of this template
+    // (such as __owl__): its only variable is __comp__
+    static template = xml`<t t-call="{{ this.templates.FormRenderer }}" t-call-context="{}" __comp__="Object.assign(Object.create(this), { this: this })" />`;
     static components = {
         Field,
         FormLabel,

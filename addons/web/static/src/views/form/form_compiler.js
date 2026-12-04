@@ -271,9 +271,10 @@ export class FormCompiler extends ViewCompiler {
         const replace = el.getAttribute("replace");
         if (replace && !exprToBoolean(replace)) {
             footer.append(
+                // t-call-slot reads the slots of __owl__
                 createElement("t", {
                     "t-call": "web.DefaultButtonsSlot",
-                    "t-call-context": "{ __owl__: __comp__.__owl__ }",
+                    __owl__: "__comp__.__owl__",
                 })
             );
         }

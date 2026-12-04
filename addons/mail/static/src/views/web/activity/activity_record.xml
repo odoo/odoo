@@ -3,7 +3,14 @@
 
 <t t-name="mail.ActivityRecord">
     <td class="o_activity_record p-2 cursor-pointer" t-custom-click="(ev, newWindow) => this.props.openRecord(this.props.record, { newWindow })">
-        <t t-call="{{ this.recordTemplate }}" t-call-context="this.getRenderingContext()"/>
+        <t t-set="renderingContext" t-value="this.getRenderingContext()"/>
+        <t t-call="{{ this.recordTemplate }}" t-call-context="renderingContext"
+            __comp__="renderingContext.__comp__"
+            activity_image="renderingContext.activity_image"
+            luxon="renderingContext.luxon"
+            record="renderingContext.record"
+            user_context="renderingContext.user_context"
+            widget="renderingContext.widget"/>
     </td>
 </t>
 

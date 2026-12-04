@@ -27,7 +27,14 @@
                             values="this.props.node.data"
                             t-slot-scope="data"
                     >
-                        <t t-call="{{ this.templates['hierarchy-box'] }}" t-call-context="this.getRenderingContext(data)"/>
+                        <t t-set="renderingContext" t-value="this.getRenderingContext(data)"/>
+                        <t t-call="{{ this.templates['hierarchy-box'] }}" t-call-context="renderingContext"
+                            __comp__="renderingContext.__comp__"
+                            __record__="renderingContext.__record__"
+                            context="renderingContext.context"
+                            JSON="renderingContext.JSON"
+                            luxon="renderingContext.luxon"
+                            record="renderingContext.record"/>
                     </Record>
                 </div>
                 <button t-if="this.props.node.nodes.length or this.props.node.canShowChildNodes"
