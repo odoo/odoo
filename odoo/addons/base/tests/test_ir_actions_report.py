@@ -763,13 +763,13 @@ class TestAggregatePdfReports(odoo.tests.HttpCase):
 
         # Make sure the attachment is created.
         report = reports._get_report(report_ref)
-        self.assertTrue(report.retrieve_attachment(record_to_report), "Attachment not generated")
+        self.assertTrue(report.retrieve_attachments(record_to_report), "Attachment not generated")
 
         aggregate_report_content, content_type = reports._render_qweb_pdf(report_ref, res_ids=records.ids)
         self.assertEqual(content_type, "pdf", "Report is not a PDF")
         self.assertTrue(aggregate_report_content, "PDF not generated")
         for record in records:
-            self.assertTrue(report.retrieve_attachment(record), "Attachment not generated")
+            self.assertTrue(report.retrieve_attachments(record), "Attachment not generated")
 
 
 def cleanup_string(s):
