@@ -255,6 +255,8 @@ class SaleOrderLine(models.Model):
         :rtype: bool
         """
         self.ensure_one()
+        if self.combo_item_id:  # Combo items follow the quantity of their combo product
+            return True
         remaining_min_qty = self.order_id._get_remaining_minimum_qty(self.product_id)
         if remaining_min_qty > 0:
             self._add_warning_alert(self._get_shop_warning_minimum_qty(remaining_min_qty))
