@@ -42,6 +42,7 @@ from . import (
     test_reorder_from_portal,
     test_sale_order,
     test_sale_process,
+    test_search_no_result,
     test_settings,
     test_shop_redirects,
     test_show_compare_list_price,
