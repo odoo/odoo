@@ -383,6 +383,7 @@ class TestSelfOrderCombo(SelfOrderCommonTest):
             'combo_item_ids': [
                 Command.create({'product_id': self.cola.id, 'extra_price': 0}),
                 Command.create({'product_id': self.fanta.id, 'extra_price': 0}),
+                Command.create({'product_id': self.free.id, 'extra_price': 0}),
             ],
         })
         combo_product = self.env['product.product'].create({

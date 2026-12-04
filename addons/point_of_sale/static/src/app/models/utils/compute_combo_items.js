@@ -9,10 +9,18 @@ export const computeComboItems = (
 ) => {
     const comboItems = [];
     const parentLstPrice = parentProduct.getPrice(pricelist, 1, 0, false, parentProduct);
-    let originalTotal = childLineConf.reduce((acc, conf) => {
-        const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-        return acc + originalPrice;
-    }, 0);
+
+    const getComboWeights = (confs) => {
+        const hasBasePrice = confs.some((conf) => conf.combo_item_id.combo_id.base_price);
+        const getWeight = (combo) => (hasBasePrice ? combo.base_price : 1);
+        const totalConfWeight = confs.reduce(
+            (acc, conf) => acc + getWeight(conf.combo_item_id.combo_id) * conf.qty,
+            0
+        );
+        return [getWeight, totalConfWeight];
+    };
+
+    let [getWeight, totalWeight] = getComboWeights(childLineConf);
 
     const getAttributesPriceExtra = (attributeValueIds) =>
         (attributeValueIds ?? [])
@@ -48,7 +56,7 @@ export const computeComboItems = (
         const combo = comboItem.combo_id;
         const parentCoef = conf.parentQty || 1;
         let priceUnit = ProductPrice.round(
-            (combo.base_price * parentLstPrice * parentCoef) / originalTotal
+            (getWeight(combo) * parentLstPrice * parentCoef) / totalWeight
         );
         remainingTotal -= (priceUnit * conf.qty) / parentCoef;
 
@@ -73,10 +81,7 @@ export const computeComboItems = (
     }
 
     if (remainingTotal !== 0) {
-        originalTotal = childLineExtra.reduce((acc, conf) => {
-            const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-            return acc + originalPrice;
-        }, 0);
+        [getWeight, totalWeight] = getComboWeights(childLineExtra);
     }
 
     // Process extra child lines using combo 'base_price'
@@ -85,9 +90,7 @@ export const computeComboItems = (
         const combo = comboItem.combo_id;
         let priceUnit = ProductPrice.round(combo.base_price);
         if (remainingTotal !== 0) {
-            const remaining = ProductPrice.round(
-                (combo.base_price * parentLstPrice) / originalTotal
-            );
+            const remaining = ProductPrice.round((getWeight(combo) * parentLstPrice) / totalWeight);
             priceUnit += remaining;
             remainingTotal -= remaining * extra.qty;
 

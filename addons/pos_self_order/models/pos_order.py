@@ -446,8 +446,15 @@ class PosOrder(models.Model):
                 if extra_qty > 0:
                     child_line_extra.append(line)
 
+        def _combo_weight_getter(lines):
+            # When no combo has a base price to prorate on, all combo items get the same weight.
+            if any(line.combo_item_id.combo_id.base_price for line in lines):
+                return lambda line: line.combo_item_id.combo_id.base_price
+            return lambda line: 1
+
+        get_free_weight = _combo_weight_getter(child_line_free)
         original_total = sum(
-            line.combo_item_id.combo_id.base_price * (
+            get_free_weight(line) * (
                 line.qty / line.combo_parent_id.qty
                 if line.combo_parent_id.qty
                 else line.qty
@@ -456,10 +463,8 @@ class PosOrder(models.Model):
         remaining_total = parent_lst_price
 
         for index, child in enumerate(child_line_free):
-            combo_item = child.combo_item_id
-            combo = combo_item.combo_id
             unit_devision_factor = original_total or 1
-            price_unit = currency.round(combo.base_price * parent_lst_price / unit_devision_factor)
+            price_unit = currency.round(get_free_weight(child) * parent_lst_price / unit_devision_factor)
             remaining_total -= price_unit * (child.qty / child.combo_parent_id.qty if child.combo_parent_id.qty else child.qty)
 
             if index == len(child_line_free) - 1:
@@ -471,10 +476,11 @@ class PosOrder(models.Model):
             total_price = price_unit + price_extra + child.combo_item_id.extra_price
             child.price_unit = total_price
 
+        get_extra_weight = _combo_weight_getter(child_line_extra)
         extra_original_total = 0
         if remaining_total and child_line_extra:
             extra_original_total = sum(
-                line.combo_item_id.combo_id.base_price * line.qty
+                get_extra_weight(line) * line.qty
                 for line in child_line_extra
             ) or 1
 
@@ -484,7 +490,7 @@ class PosOrder(models.Model):
 
             if extra_original_total:
                 remaining_proportion = currency.round(
-                    combo_item.combo_id.base_price * parent_lst_price / extra_original_total
+                    get_extra_weight(child) * parent_lst_price / extra_original_total
                 )
                 price_unit += remaining_proportion
                 remaining_total -= remaining_proportion * child.qty
