@@ -3,6 +3,7 @@ POS_UBL (see pos_edi_ubl/tools/ubl_format.py), with the rules of JoFotara (see
 l10n_jo_edi/tools/ubl_format.py).
 """
 from odoo.addons.account_edi_ubl_cii.ubl_format.core import Section
+from odoo.addons.account_edi_ubl_cii.ubl_format.ubl_21 import Ubl21Party
 from odoo.addons.l10n_jo_edi.tools.ubl_format import (
     JO_KINDS,
     JO_MAX_DP,
@@ -16,11 +17,7 @@ from odoo.addons.l10n_jo_edi.tools.ubl_format import (
     round_base_lines_9_dp,
     sanitize_phone,
 )
-from odoo.addons.pos_edi_ubl.tools.ubl_format import (
-    POS_UBL,
-    PosOrderPreparation,
-    PosParty,
-)
+from odoo.addons.pos_edi_ubl.tools.ubl_format import POS_UBL, PosOrderPreparation
 
 JOD_CURRENCY = currency_9_dp('JOD')
 
@@ -60,7 +57,7 @@ class JoPosPreparation(PosOrderPreparation):
     """ The export values of a PoS order: its base lines rounded with 9 decimals, the ID of the lines of a
     refund, the sum of the line discounts. The fixed taxes are taxes.
     """
-    fixed_taxes_in_line_amount = False
+    fixed_taxes_as_allowance_charges = False
 
     def _add_base_lines(self, builder, vals):
         pos_order = vals['pos_order']
@@ -129,7 +126,7 @@ class JoPosHeader(Section):
         })
 
 
-class JoPosParty(PosParty):
+class JoPosParty(Ubl21Party):
     """ The seller (the company) or the buyer. The buyer is identified by its tax number (TN) in Jordan,
     by its personal number (PN) otherwise.
     """
@@ -141,7 +138,7 @@ class JoPosParty(PosParty):
                 'cbc:Telephone': {'_text': sanitize_phone(ctx.vals['customer'].phone)},
             }
 
-    def _party_node(self, ctx, partner):
+    def party_node(self, ctx, partner):
         commercial_partner = partner.commercial_partner_id
         return {
             'cac:PartyIdentification': {
@@ -290,8 +287,8 @@ JO_POS_UBL = POS_UBL.derive(
     preparation=JoPosPreparation(),
     sections={
         'header': JoPosHeader(),
-        'supplier': JoPosParty('supplier'),
-        'customer': JoPosParty('customer'),
+        'supplier_party': JoPosParty('supplier'),
+        'customer_party': JoPosParty('customer'),
         'seller_supplier': SellerSupplierParty(),
         'payment_means': JoPosPaymentMeans(),
         'allowance_charge': JoPosAllowanceCharge(),

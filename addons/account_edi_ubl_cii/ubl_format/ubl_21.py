@@ -124,16 +124,20 @@ class Ubl21Preparation(Preparation):
             'fixed_taxes_as_allowance_charges': self.fixed_taxes_as_allowance_charges,
         })
         vals['base_lines'], _tax_lines = invoice._get_rounded_base_and_tax_lines()
-
-        vals['currency_suffix'] = '' if vals['use_company_currency'] else '_currency'
-        currency = vals['company_currency_id'] if vals['use_company_currency'] else vals['currency_id']
-        vals['currency_dp'] = self.currency_decimal_places(builder, currency)
-        vals['currency_name'] = currency.name
-
+        self._add_currency_vals(builder, vals)
         vals['total_grouping_function'], vals['tax_grouping_function'] = self._grouping_functions(builder, vals)
         self._setup_base_lines(builder, vals)
         self._add_monetary_total_vals(builder, vals)
         return vals
+
+    def _add_currency_vals(self, builder, vals):
+        """ The currency of the amounts: its suffix in the export values, its decimal places and its code. """
+        currency = vals['company_currency_id'] if vals['use_company_currency'] else vals['currency_id']
+        vals.update({
+            'currency_suffix': '' if vals['use_company_currency'] else '_currency',
+            'currency_dp': self.currency_decimal_places(builder, currency),
+            'currency_name': currency.name,
+        })
 
     def _grouping_functions(self, builder, vals):
         """ The grouping function of the totals (True for the taxes counted in the totals) and the one of
