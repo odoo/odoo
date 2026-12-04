@@ -669,9 +669,9 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
 
             # Unit price is the undiscounted total
             self._assert_node_values(xml_tree, "cac:InvoiceLine/cac:Price/cbc:PriceAmount", '600.0')
-            # Both 'extension' amounts are the subtotal after applying discounts
+            # The subtotal (ItemPriceExtension) is before the discounts, the line amount after them
             self._assert_node_values(xml_tree, "cac:InvoiceLine/cbc:LineExtensionAmount", '500.00')
-            self._assert_node_values(xml_tree, "cac:InvoiceLine/cac:ItemPriceExtension/cbc:Amount", '500.00')
+            self._assert_node_values(xml_tree, "cac:InvoiceLine/cac:ItemPriceExtension/cbc:Amount", '600.00')
             # And the discount should be 100
             self._assert_node_values(xml_tree, "cac:InvoiceLine/cac:AllowanceCharge/cbc:Amount", '100.00')
 
