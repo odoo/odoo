@@ -76,7 +76,7 @@ export class CustomerDisplayPlugin extends Plugin {
             `UPDATE_CUSTOMER_DISPLAY-${session.identifier}`,
             this._onDataReceived.bind(this)
         );
-        this.channel.onmessage = this._onDataReceived.bind(this);
+        this.channel.onmessage = ({ data }) => this._onDataReceived(data);
 
         this._announce("ADD");
 

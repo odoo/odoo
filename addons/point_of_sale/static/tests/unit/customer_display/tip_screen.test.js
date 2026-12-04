@@ -53,19 +53,26 @@ test("customer display mirrors the tip screen both ways", async () => {
     });
 });
 
-test("terminal ignores tip actions for another order or invalid values", async () => {
+test("terminal applies only the valid tip actions for its order", async () => {
     const { store, order, screen } = await setupTipScreen();
     screen.state.inputTipAmount = "2";
 
-    const sendTip = (data) => store.customerDisplay._onAction({ type: "tip", data });
+    // Through the BroadcastChannel fallback, used when the display cannot reach the server.
+    const sendTip = (data) =>
+        store.customerDisplay.actionChannel.onmessage(
+            new MessageEvent("message", { data: { type: "tip", data } })
+        );
 
     sendTip({ orderUuid: "other", action: "input", amount: "9" });
     sendTip({ orderUuid: order.uuid, action: "input", amount: "-1" });
     sendTip({ orderUuid: order.uuid, action: "input", amount: "abc" });
     sendTip({ orderUuid: order.uuid, action: "select", percentage: "99%" });
-
     await animationFrame();
     expectTip(TIP_TERMINAL, { amount: 2 });
+
+    sendTip({ orderUuid: order.uuid, action: "input", amount: "7" });
+    await animationFrame();
+    expectTip(TIP_TERMINAL, { amount: 7 });
 });
 
 test("display drops the typed tip when the tip screen closes or changes order", async () => {

@@ -157,19 +157,19 @@ export async function askLargeTip() {
 }
 
 export function showTipScreenOnDisplay(display, orderUuid) {
-    display._onDataReceived(
-        JSON.stringify({
-            tipScreen: {
-                orderUuid,
-                overallAmount: "$ 10.00",
-                tipSubText: "",
-                percentageTips: [{ percentage: "10%", amount: "$ 1.00" }],
-                inputTipAmount: "",
-                selectedPercentage: null,
-                isSettling: false,
-                confirmation: null,
-                currencySymbol: "$",
-            },
-        })
-    );
+    // Through the BroadcastChannel fallback, used when the terminal cannot reach the server.
+    const data = JSON.stringify({
+        tipScreen: {
+            orderUuid,
+            overallAmount: "$ 10.00",
+            tipSubText: "",
+            percentageTips: [{ percentage: "10%", amount: "$ 1.00" }],
+            inputTipAmount: "",
+            selectedPercentage: null,
+            isSettling: false,
+            confirmation: null,
+            currencySymbol: "$",
+        },
+    });
+    display.channel.onmessage(new MessageEvent("message", { data }));
 }

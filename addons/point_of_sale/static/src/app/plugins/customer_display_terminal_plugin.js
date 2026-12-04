@@ -59,7 +59,7 @@ export class CustomerDisplayTerminalPlugin extends Plugin {
         const onNotified = getOnNotified(bus, accessToken);
         onNotified(`REGISTER_CUSTOMER_DISPLAY_DEVICE-${identifier}`, this.trackDevice.bind(this));
         onNotified(`CUSTOMER_DISPLAY_ACTION-${identifier}`, this._onAction.bind(this));
-        this.actionChannel.onmessage = this._onAction.bind(this);
+        this.actionChannel.onmessage = ({ data }) => this._onAction(data);
         // Displays opened before this terminal started have already announced
         // themselves; ask them to do it again.
         this.ping();
