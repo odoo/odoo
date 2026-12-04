@@ -68,12 +68,16 @@ describe("restaurant pos_store.js", () => {
     });
 
     test("fireCourse", async () => {
+        mockDate("2026-01-01 12:00:00");
         const store = await setupPosEnv();
         store.addNewOrder();
         const course = store.addCourse();
         store.printCourseTicket = async () => true;
         const result = await store.fireCourse(course);
         expect(course.fired).toBe(true);
+        expect(course.fired_date.toUTC().toFormat("yyyy-MM-dd HH:mm:ss")).toBe(
+            "2026-01-01 12:00:00"
+        );
         expect(result).toBe(true);
     });
 

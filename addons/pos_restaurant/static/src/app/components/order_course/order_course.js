@@ -1,5 +1,7 @@
-import { Component, useProps, t } from "@odoo/owl";
+import { Component, computed, signal, useProps, t, useEffect } from "@odoo/owl";
 import { RestaurantOrderCourse } from "@pos_restaurant/app/models/restaurant_order_course";
+
+const { DateTime } = luxon;
 
 export class OrderCourse extends Component {
     static template = "pos_restaurant.OrderCourse";
@@ -8,6 +10,24 @@ export class OrderCourse extends Component {
         course_index: t.number(),
         slots: t.object().optional(),
     });
+
+    setup() {
+        super.setup();
+
+        this.now = signal(DateTime.now());
+        this.duration = computed(() => {
+            this.now();
+            return this.course.getDuration();
+        });
+        useEffect(() => {
+            if (this.course.latestFiredCourse?.uuid !== this.course.uuid) {
+                return;
+            }
+
+            const interval = setInterval(() => this.now.set(DateTime.now()), 60_000);
+            return () => clearInterval(interval);
+        });
+    }
 
     get course() {
         return this.props.course;
