@@ -784,6 +784,12 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(HrEmployee_with_manager_user.search([('version_id.hr_responsible_id', '=', self.res_users_hr_manager.id), ('id', 'in', employees.ids)]), employee1)
         self.assertEqual(HrEmployee_with_manager_user.search([('member_of_department', '=', True), ('id', 'in', employees.ids)]), employee1)
 
+    def test_create_version_in_sudo(self):
+        employee = self.employee.with_user(self.res_users_hr_officer).sudo()
+        version = employee.create_version({'date_version': '2021-01-01', 'wage': 3000})
+        self.assertEqual(version.wage, 3000, "A version created in sudo is written in sudo, whoever the user is")
+        self.assertTrue(version.env.su)
+
     def test_archive_or_unassign_all_versions(self):
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
