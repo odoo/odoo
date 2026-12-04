@@ -23,7 +23,11 @@ class HrEmployeePublic(models.Model):
     member_of_department = fields.Boolean(compute='_compute_member_of_department', search='_search_part_of_department')
     job_id = fields.Many2one('hr.job', readonly=True)
     company_id = fields.Many2one('res.company', readonly=True)
-    version_company_ids = fields.Many2many('res.company', compute='_compute_version_company_ids', search='_search_version_company_ids')
+    version_company_ids = fields.Many2many(
+        'res.company', compute='_compute_version_company_ids', search='_search_version_company_ids',
+        # readable by every internal user, like on hr.employee, even for a company they cannot access
+        compute_sudo=True,
+    )
     address_id = fields.Many2one('res.partner', readonly=True)
     mobile_phone = fields.Char(readonly=True)
     work_phone = fields.Char(readonly=True)
