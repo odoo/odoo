@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 
 from odoo.tests import Form, tagged
+from odoo.tests.common import new_test_user
 from odoo import Command
-from odoo.exceptions import RedirectWarning
+from odoo.exceptions import AccessError, RedirectWarning
 
 from odoo.addons.analytic.tests.common import AnalyticCommon
 
@@ -212,6 +213,35 @@ class TestAnalyticAccount(AnalyticCommon):
         plan = self.env['account.analytic.plan'].with_user(analyst).create({'name': 'test plan'})
         self.assertEqual(plan.create_uid, analyst)
 
+    def test_analytic_line_read_only_for_analytic_user(self):
+        """ The Analytic Accounting group can be given to every internal user through a single
+        setting: it lets them see analytic lines, but not create, edit or delete them. """
+        analyst = new_test_user(
+            self.env,
+            login='analyst',
+            groups='base.group_user,analytic.group_analytic_accounting',
+            company_id=self.env.company.id,
+        )
+        plan_1_col = self.analytic_plan_1._column_name()
+        line = self.env['account.analytic.line'].sudo().create({
+            'name': 'Vendor bill',
+            plan_1_col: self.analytic_account_1.id,
+            'amount': -100,
+        })
+        AnalyticLine = self.env['account.analytic.line'].with_user(analyst)
+
+        self.assertEqual(AnalyticLine.search([('id', '=', line.id)]), line)
+        with self.assertRaises(AccessError):
+            AnalyticLine.create({
+                'name': 'Fake revenue',
+                plan_1_col: self.analytic_account_1.id,
+                'amount': 1000,
+            })
+        with self.assertRaises(AccessError):
+            line.with_user(analyst).write({'amount': 1000})
+        with self.assertRaises(AccessError):
+            line.with_user(analyst).unlink()
+
     def test_analytic_account_branches(self):
         """
         Test that an analytic account defined in a parent company is accessible in its branches (children)
@@ -223,7 +253,7 @@ class TestAnalyticAccount(AnalyticCommon):
             self.skipTest("`hr_timesheet` overrides analytic rights. Without `account` the test would crash")
 
         self.analytic_account_1.company_id = self.company
-        self.env['account.analytic.line'].create({
+        self.env['account.analytic.line'].sudo().create({
             'name': 'company specific account',
             'account_id': self.analytic_account_1.id,
             'amount': 100,
@@ -235,7 +265,7 @@ class TestAnalyticAccount(AnalyticCommon):
         plan_1_col = self.analytic_plan_1._column_name()
         plan_2_col = self.analytic_plan_2._column_name()
         self.assertNotEqual(plan_1_col, plan_2_col)
-        line = self.env['account.analytic.line'].create({
+        line = self.env['account.analytic.line'].sudo().create({
             'name': 'test',
             plan_1_col: self.analytic_account_1.id,
         })
@@ -250,7 +280,7 @@ class TestAnalyticAccount(AnalyticCommon):
         plan_1_col = self.analytic_plan_1._column_name()
         plan_2_col = self.analytic_plan_2._column_name()
         self.assertNotEqual(plan_1_col, plan_2_col)
-        self.env['account.analytic.line'].create({
+        self.env['account.analytic.line'].sudo().create({
             'name': 'test',
             plan_1_col: self.analytic_account_1.id,
             plan_2_col: self.analytic_account_2.id,
@@ -263,7 +293,7 @@ class TestAnalyticAccount(AnalyticCommon):
         plan_1_col = self.analytic_plan_1._column_name()
         plan_2_col = self.analytic_plan_2._column_name()
         self.assertNotEqual(plan_1_col, plan_2_col)
-        line = self.env['account.analytic.line'].create({
+        line = self.env['account.analytic.line'].sudo().create({
             'name': 'test',
             plan_1_col: self.analytic_account_1.id,
             plan_2_col: self.analytic_account_1.id,
@@ -278,7 +308,7 @@ class TestAnalyticAccount(AnalyticCommon):
         """Changing the parent of a plan updates account columns of the analytic lines."""
         plan_1_col = self.analytic_plan_1._column_name()
         plan_2_col = self.analytic_plan_2._column_name()
-        line = self.env['account.analytic.line'].create({
+        line = self.env['account.analytic.line'].sudo().create({
             'name': 'test',
             plan_1_col: self.analytic_account_1.id,
         })
@@ -305,7 +335,7 @@ class TestAnalyticAccount(AnalyticCommon):
         """
         plan_1_col = self.analytic_plan_1._column_name()
         plan_2_col = self.analytic_plan_2._column_name()
-        self.env['account.analytic.line'].create({
+        self.env['account.analytic.line'].sudo().create({
             'name': 'test',
             plan_1_col: self.analytic_account_1.id,
             plan_2_col: self.analytic_account_3.id,
@@ -322,7 +352,7 @@ class TestAnalyticAccount(AnalyticCommon):
             'parent_id': self.analytic_plan_1.id,
         })
         self.analytic_account_1.plan_id = intermediate_plan
-        line = self.env['account.analytic.line'].create({
+        line = self.env['account.analytic.line'].sudo().create({
             'name': 'test',
             plan_1_col: self.analytic_account_1.id,
         })
@@ -348,7 +378,7 @@ class TestAnalyticAccount(AnalyticCommon):
         plan_1_col = self.analytic_plan_1._column_name()
         plan_2_col = self.analytic_plan_2._column_name()
 
-        line = self.env['account.analytic.line'].create({
+        line = self.env['account.analytic.line'].sudo().create({
             'name': 'Test line',
             plan_1_col: self.analytic_account_1.id,
             plan_2_col: self.analytic_account_3.id,

@@ -232,7 +232,7 @@ class TestAnalyticDynamicUpdate(AnalyticCommon):
             ],
         )]:
             with self.subTest(comment=comment):
-                lines = self.env['account.analytic.line'].create([
+                lines = self.env['account.analytic.line'].sudo().create([
                     {'name': 'test'} | vals
                     for vals in init
                 ])
