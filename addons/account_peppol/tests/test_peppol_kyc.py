@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
-from odoo.tests.common import HttpCase, tagged, freeze_time
+from odoo.tests.common import HttpCase, new_test_user, tagged, freeze_time
 from odoo.tools import mute_logger
 
 from odoo.addons.account_peppol.tests.common import PeppolConnectorCommon
@@ -175,3 +175,24 @@ class TestPeppolKYC(PeppolConnectorCommon, HttpCase):
         self.env['ir.config_parameter'].sudo().set_param('account_peppol.edi.mode', 'demo')
         with self.assertRaises(AssertionError):
             PeppolIAPConnector(company)
+
+    def test_auth_callback_as_invoicing_user(self):
+        """The callback finalizes the registration for a user who is not an administrator."""
+        user = new_test_user(self.env, login='peppol_invoicing', groups='account.group_account_invoice')
+        connect_data = {
+            'peppol_identifier': '0208:0239843188',
+            'company': self.env.company,
+            'partner': user.partner_id,
+        }
+        self.authenticate('peppol_invoicing', 'peppol_invoicing')
+        with (
+            patch('odoo.addons.account_peppol.wizard.peppol_registration.PeppolRegistration._decode_connect_token', return_value=connect_data),
+            patch('odoo.addons.account_peppol.wizard.peppol_registration.PeppolRegistration._create_connection') as create_mock,
+        ):
+            response = self.url_open('/peppol/authentication/callback', params={
+                'auth_type': 'itsme',
+                'connect_token': 'test_connect_token',
+                'auth_token': 'test_auth_token',
+            })
+        self.assertEqual(response.status_code, 200)
+        create_mock.assert_called_once()
