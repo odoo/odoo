@@ -85,7 +85,8 @@ export class MessagingMenuUIState extends Record {
     /**
      * Handles an explicit tab selection by the user.
      *
-     * Unlike setting `activeTab` programmatically, selecting a tab clears the selected
+     * Unlike setting `activeTab` programmatically, selecting a tab changes the selected
+     * thread: the discuss sidebar re-opens the last conversation of the tab, or clears the
      * thread. This is separate from the `activeTab` observer to avoid clearing threads
      * during programmatic thread-to-tab synchronization.
      *
