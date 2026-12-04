@@ -275,3 +275,29 @@ class TestCertificationActivities(TransactionCase):
         )
         activities = self.env["hr.employee"]._add_certification_activity_to_employees()
         self.assertFalse(activities)
+
+    def test_action_new_certification_ignores_selected_records(self):
+        """ The "New" header button of the certifications list receives the
+        selected records as self: it must always open an empty form, and not
+        crash with several records selected. """
+        employee_1, employee_2 = self.env["hr.employee"].create(
+            [{"name": "Employee 1"}, {"name": "Employee 2"}],
+        )
+        certifications = self.env["hr.employee.skill"].create(
+            [
+                {
+                    "employee_id": employee.id,
+                    "skill_id": self.t_cert_1.id,
+                    "skill_level_id": self.t_cert_level_1.id,
+                    "skill_type_id": self.t_cert_type.id,
+                    "valid_from": self.today,
+                    "valid_to": False,
+                }
+                for employee in (employee_1, employee_2)
+            ],
+        )
+        for records in (certifications, certifications[0], self.env["hr.employee.skill"]):
+            action = records.action_new_certification()
+            self.assertFalse(action["res_id"], "New certification modal should open an empty form")
+            self.assertEqual(action["res_model"], "hr.employee.skill")
+            self.assertEqual(action["target"], "new")
