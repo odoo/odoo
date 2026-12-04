@@ -6,6 +6,7 @@ import { ProductTemplateAttributeLine } from "@point_of_sale/app/models/product_
 import { ProductTemplateAttributeValue } from "@point_of_sale/app/models/product_template_attribute_value";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
+import { UomUom } from "@point_of_sale/app/models/uom_uom";
 
 export const BaseProductAttributeProps = {
     attribute: t.instanceOf(ProductTemplateAttributeLine),
@@ -88,6 +89,15 @@ export class MultiProductAttribute extends BaseProductAttribute {
     }
 }
 
+export class UomSelection extends Component {
+    static template = "point_of_sale.UomSelection";
+    props = useProps({
+        selectedUom: t.instanceOf(UomUom),
+        availableUoMs: t.array(t.instanceOf(UomUom)),
+        setSelected: t.function(),
+    });
+}
+
 export class ProductConfiguratorPopup extends Component {
     static template = "point_of_sale.ProductConfiguratorPopup";
     static components = {
@@ -98,6 +108,7 @@ export class ProductConfiguratorPopup extends Component {
         ColorProductAttribute,
         ImageProductAttribute,
         MultiProductAttribute,
+        UomSelection,
         Dialog,
     };
     props = useProps({
@@ -108,6 +119,7 @@ export class ProductConfiguratorPopup extends Component {
         forceVariantValue: t.array().optional(),
         line: t.instanceOf(PosOrderline).optional(),
         comboItem: t.object().optional(),
+        hideUoMSelection: t.boolean().optional(false),
     });
 
     setup() {
@@ -122,6 +134,7 @@ export class ProductConfiguratorPopup extends Component {
                     };
                     return acc;
                 }, {}),
+            selectedUom: this.props.line?.product_uom_id || this.props.productTemplate.uom_id,
         });
 
         if (!this.props.line?.selectedAttributes) {
@@ -244,6 +257,7 @@ export class ProductConfiguratorPopup extends Component {
                     return acc;
                 }, []),
             price_extra: this.priceExtra,
+            product_uom_id: this.selectedUom.id,
         };
     }
 
@@ -282,6 +296,16 @@ export class ProductConfiguratorPopup extends Component {
             .reduce((acc, val) => acc + val.price_extra, 0);
 
         const product = this.product || this.props.productTemplate;
+        const uom = this.selectedUom;
+        if (uom.id !== this.props.productTemplate.uom_id.id) {
+            overridedValues.price = this.props.productTemplate.getUomPrice(
+                overridedValues.pricelist,
+                1,
+                uom,
+                overridedValues.priceExtra,
+                this.product || this.props.productTemplate.product_variant_ids?.[0]
+            );
+        }
         const info = product.getTaxDetails({ overridedValues });
         const total = this.pos.formatCurrency(info?.raw_total_included_currency || 0.0);
         return `${this.props.productTemplate.display_name} | ${total}`;
@@ -337,5 +361,23 @@ export class ProductConfiguratorPopup extends Component {
         } else {
             return this.attributes;
         }
+    }
+
+    get availableUoMs() {
+        if (this.props.hideUoMSelection) {
+            return [];
+        }
+        return this.props.productTemplate.getPackagingUoms(this.product);
+    }
+
+    get selectedUom() {
+        const uom = this.state.selectedUom;
+        return this.availableUoMs.some(({ id }) => id === uom.id)
+            ? uom
+            : this.props.productTemplate.uom_id;
+    }
+
+    setSelectedUom(uom) {
+        this.state.selectedUom = uom;
     }
 }

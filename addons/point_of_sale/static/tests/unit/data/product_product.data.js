@@ -17,6 +17,7 @@ export class ProductProduct extends models.ServerModel {
             "default_code",
             "standard_price",
             "pos_categ_ids",
+            "extra_uom_ids",
         ];
     }
 
