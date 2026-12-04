@@ -12,6 +12,8 @@ import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
  * Modes, chosen with the `pos_sqlite` URL parameter (persisted in localStorage):
  *  - `?pos_sqlite=1`: mirror. IndexedDB stays the storage, every write is replayed in
  *    SQLite, reads still come from IndexedDB.
+ *  - `?pos_sqlite=only`: SQLite replaces IndexedDB for reads and writes. IndexedDB is
+ *    not touched anymore (it keeps its data from before the switch).
  *  - `?pos_sqlite=0`: back to IndexedDB only.
  *
  * From the browser console:
@@ -29,10 +31,10 @@ const STORAGE_KEY = "pos.sqlite_mode";
 const CONSOLE_COLOR = "#0f80cc";
 // Loading the worker + wasm and opening OPFS takes < 1s, even on low-end tablets
 const INIT_TIMEOUT = 20000;
-const URL_MODES = { 1: "mirror", mirror: "mirror", 0: "off", off: "off" };
+const URL_MODES = { 1: "mirror", mirror: "mirror", only: "only", 0: "off", off: "off" };
 
 /**
- * @returns {"off" | "mirror"}
+ * @returns {"off" | "mirror" | "only"}
  */
 export function getSqliteMode() {
     try {
@@ -43,7 +45,7 @@ export function getSqliteMode() {
             localStorage.setItem(STORAGE_KEY, mode);
         }
         const stored = localStorage.getItem(STORAGE_KEY);
-        return stored === "mirror" ? stored : "off";
+        return stored === "mirror" || stored === "only" ? stored : "off";
     } catch {
         return "off";
     }

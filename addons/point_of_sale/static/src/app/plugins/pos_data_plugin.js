@@ -254,6 +254,15 @@ export class PosDataPlugin extends Plugin {
             return [key, model];
         });
 
+        const sqliteMode = getSqliteMode();
+        // PoC: SQLite replaces IndexedDB (?pos_sqlite=only). Once it failed, stick to
+        // IndexedDB for the whole session: initIndexedDB is called twice during loading.
+        if (sqliteMode === "only" && !this.sqliteFailed) {
+            if (await this.initSqliteStorage(models)) {
+                return;
+            }
+        }
+
         // Ensure previous connection is closed to avoid blocking silently
         if (this.indexedDB?.db) {
             this.indexedDB.db.close();
@@ -262,7 +271,7 @@ export class PosDataPlugin extends Plugin {
         await new Promise((resolve) => {
             this.indexedDB = new IndexedDB(this.databaseName, false, models, resolve, this.dialog);
         });
-        if (getSqliteMode() === "mirror") {
+        if (sqliteMode === "mirror") {
             this.initSqliteMirror(models);
         }
     }
@@ -279,6 +288,37 @@ export class PosDataPlugin extends Plugin {
             this.sqliteDB = markRaw(new SqliteDB(this.databaseName, models));
         }
         return this.sqliteDB.ready;
+    }
+
+    /**
+     * PoC (?pos_sqlite=only): use SQLite WASM + OPFS as the PoS storage instead of
+     * IndexedDB. Falls back on IndexedDB (with an alert) if SQLite cannot be opened.
+     *
+     * @returns {Promise<boolean>} true if SQLite is used
+     */
+    async initSqliteStorage(models) {
+        try {
+            await this.startSqlite(models);
+            this.indexedDB = this.sqliteDB;
+            return true;
+        } catch (error) {
+            this.sqliteFailed = true;
+            logPosMessage(
+                "DataService",
+                "initSqliteStorage",
+                `SQLite unavailable, falling back on IndexedDB: ${error.message}`,
+                CONSOLE_COLOR,
+                [],
+                true
+            );
+            window.alert(
+                "[PoC SQLite] SQLite storage could not be opened, IndexedDB is used instead " +
+                    "(its data may be older than the SQLite one).\n" +
+                    "Is the PoS already open in another tab?\n\n" +
+                    error.message
+            );
+            return false;
+        }
     }
 
     /**
