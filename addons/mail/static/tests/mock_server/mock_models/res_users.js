@@ -84,6 +84,26 @@ export class ResUsers extends webModels.ResUsers {
     _is_internal(id) {
         return !this._is_public(id) && !this.read(id)[0]?.share;
     }
+    /**
+     * Simulates `_has_pinned_channel` on `res.users`.
+     *
+     * @param {number} id
+     * @param {string} channelType
+     */
+    _has_pinned_channel(id, channelType) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+        /** @type {import("mock_models").DiscussChannelMember} */
+        const DiscussChannelMember = this.env["discuss.channel.member"];
+        const [user] = this.browse(id);
+        return DiscussChannelMember.browse(
+            DiscussChannelMember.search([["partner_id", "=", user.partner_id]])
+        ).some(
+            (member) =>
+                member.is_pinned &&
+                DiscussChannel.browse(member.channel_id)[0]?.channel_type === channelType
+        );
+    }
     systray_get_activities() {
         /** @type {import("mock_models").MailActivity} */
         const MailActivity = this.env["mail.activity"];

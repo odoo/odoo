@@ -199,6 +199,12 @@ class ResUsers(models.Model):
     def _store_init_global_fields(self, res: Store.FieldList):
         super()._store_init_global_fields(res)
         res.attr("has_access_livechat", self.has_access_livechat)
+        res.attr(
+            "show_livechat_tab",
+            self.has_access_livechat
+            # public: website visitors join as guests, the public user is never a member
+            or (not self._is_public() and self._has_pinned_channel("livechat")),
+        )
 
     def _store_init_fields(self, res: Store.FieldList):
         super()._store_init_fields(res)

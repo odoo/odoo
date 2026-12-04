@@ -37,7 +37,10 @@ test("Unknown visitor", async () => {
 test("Do not show channel when visitor is typing", async () => {
     mockDate("2023-01-03 12:00:00"); // so that it's after last interest (mock server is in 2019 by default!)
     const pyEnv = await startServer();
-    pyEnv["res.users"].write([serverState.userId], { im_status: "online" });
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: [serverState.groupLivechatId],
+        im_status: "online",
+    });
     const livechatChannelId = pyEnv["im_livechat.channel"].create({
         user_ids: [serverState.userId],
     });

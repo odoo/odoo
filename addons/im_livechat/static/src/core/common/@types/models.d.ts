@@ -98,6 +98,7 @@ declare module "models" {
         "im_livechat.expertise": StaticMailRecord<LivechatExpertise, typeof LivechatExpertiseClass>;
         livechat_available: boolean;
         livechat_rule: LivechatChannelRule;
+        show_livechat_tab: boolean;
     }
     export interface Thread {
         _prevComposerDisabled: boolean;
