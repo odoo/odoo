@@ -200,3 +200,36 @@ I want to work for you!"""
             applicant.department_id, mystery_department, "Applicant should be assigned to the right department"
         )
         self.assertEqual(applicant.company_id, mystery_company, "Applicant should be created in the right company")
+
+    def test_email_application_after_job_company_change(self):
+        """
+        Test that applicants created from incoming emails are assigned the job's new company
+        after the company of the job has been changed.
+        """
+        company_a = self.env["res.company"].create({"name": "Company A"})
+        company_b = self.env["res.company"].create({"name": "Company B"})
+        self.env["mail.alias.domain"].create({
+            "company_ids": [(4, company_a.id), (4, company_b.id)],
+            "name": "test.example.com",
+        })
+        job = self.env["hr.job"].create({
+            "name": "Moving Job",
+            "company_id": company_a.id,
+            "alias_name": "moving_job",
+        })
+
+        job.company_id = company_b
+
+        email = f"""MIME-Version: 1.0
+Message-ID: <applicationaftercompanychange>
+From: Applicant <test@example.com>
+To: {job.alias_id.alias_full_name}
+Subject: Job Application
+Content-Type: text/plain; charset="UTF-8"
+
+I want to work for you!"""
+
+        applicant_from_email = self.env["mail.thread"].message_process("hr.applicant", email)
+        applicant = self.env["hr.applicant"].browse(applicant_from_email)
+        self.assertEqual(applicant.job_id, job, "Applicant should be linked to the job")
+        self.assertEqual(applicant.company_id, company_b, "Applicant should be created in the job's new company")
