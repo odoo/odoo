@@ -322,6 +322,23 @@ class TestIrSequenceDateRangeStandard(TransactionCase):
         seq = self.env['ir.sequence'].search([('code', '=', 'test_sequence_date_range')])
         seq.unlink()
 
+    def test_ir_sequence_date_range_last_day_with_time(self):
+        """ Drawing on the last day of a range at a non-midnight time must reuse that range. """
+        seq = self.env['ir.sequence'].create({
+            'code': 'test_sequence_date_range_last_day',
+            'name': 'Test sequence',
+            'use_date_range': True,
+        })
+        year = date.today().year
+        for i in range(1, 4):
+            n = seq.next_by_id(sequence_date=datetime(year, 12, 31, 12, 30))
+            self.assertEqual(n, str(i))
+        self.assertEqual(seq._get_current_sequence(datetime(year, 12, 31, 12, 30)), seq.date_range_ids)
+        self.assertRecordValues(seq.date_range_ids, [{
+            'date_from': date(year, 1, 1),
+            'date_to': date(year, 12, 31),
+        }])
+
 
 @tagged('at_install', '-post_install')
 class TestIrSequenceDateRangeNoGap(TransactionCase):
