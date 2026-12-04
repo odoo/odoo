@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="eid_dashboard_group" model="spreadsheet.dashboard.group">
+    <field name="name">Enterprise Intelligence</field>
+    <field name="sequence">1</field>
+  </record>
+  <record id="eid_dashboard_executive" model="spreadsheet.dashboard">
+    <field name="name">Executive Command Center</field>
+    <field name="eid_dashboard_key">executive</field>
+    <field name="eid_required_group_xmlid">enterprise_intelligence_dashboard.group_eid_executive</field>
+    <field name="sequence">10</field>
+    <field name="is_published">True</field>
+    <field name="spreadsheet_binary_data" type="base64" file="enterprise_intelligence_dashboard/data/files/executive_en.json"/>
+    <field name="dashboard_group_id" ref="eid_dashboard_group"/>
+    <field name="group_ids" eval="[Command.link(ref('group_eid_executive'))]"/>
+  </record>
+  <record id="eid_dashboard_sales" model="spreadsheet.dashboard">
+    <field name="name">Sales Intelligence</field>
+    <field name="eid_dashboard_key">sales</field>
+    <field name="eid_required_group_xmlid">enterprise_intelligence_dashboard.group_eid_sales</field>
+    <field name="sequence">20</field>
+    <field name="is_published">True</field>
+    <field name="spreadsheet_binary_data" type="base64" file="enterprise_intelligence_dashboard/data/files/sales_en.json"/>
+    <field name="dashboard_group_id" ref="eid_dashboard_group"/>
+    <field name="group_ids" eval="[Command.link(ref('group_eid_sales'))]"/>
+  </record>
+  <record id="eid_dashboard_collections" model="spreadsheet.dashboard">
+    <field name="name">Collections &amp; Receivables</field>
+    <field name="eid_dashboard_key">collections</field>
+    <field name="eid_required_group_xmlid">enterprise_intelligence_dashboard.group_eid_finance</field>
+    <field name="sequence">30</field>
+    <field name="is_published">True</field>
+    <field name="spreadsheet_binary_data" type="base64" file="enterprise_intelligence_dashboard/data/files/collections_en.json"/>
+    <field name="dashboard_group_id" ref="eid_dashboard_group"/>
+    <field name="group_ids" eval="[Command.link(ref('group_eid_finance'))]"/>
+  </record>
+  <record id="eid_dashboard_inventory" model="spreadsheet.dashboard">
+    <field name="name">Inventory Intelligence</field>
+    <field name="eid_dashboard_key">inventory</field>
+    <field name="eid_required_group_xmlid">enterprise_intelligence_dashboard.group_eid_inventory</field>
+    <field name="sequence">40</field>
+    <field name="is_published">True</field>
+    <field name="spreadsheet_binary_data" type="base64" file="enterprise_intelligence_dashboard/data/files/inventory_en.json"/>
+    <field name="dashboard_group_id" ref="eid_dashboard_group"/>
+    <field name="group_ids" eval="[Command.link(ref('group_eid_inventory'))]"/>
+  </record>
+  <record id="eid_dashboard_warehouse" model="spreadsheet.dashboard">
+    <field name="name">Warehouse &amp; Replenishment</field>
+    <field name="eid_dashboard_key">warehouse</field>
+    <field name="eid_required_group_xmlid">enterprise_intelligence_dashboard.group_eid_inventory</field>
+    <field name="sequence">50</field>
+    <field name="is_published">True</field>
+    <field name="spreadsheet_binary_data" type="base64" file="enterprise_intelligence_dashboard/data/files/warehouse_en.json"/>
+    <field name="dashboard_group_id" ref="eid_dashboard_group"/>
+    <field name="group_ids" eval="[Command.link(ref('group_eid_inventory'))]"/>
+  </record>
+  <record id="eid_dashboard_procurement" model="spreadsheet.dashboard">
+    <field name="name">Procurement Intelligence</field>
+    <field name="eid_dashboard_key">procurement</field>
+    <field name="eid_required_group_xmlid">enterprise_intelligence_dashboard.group_eid_procurement</field>
+    <field name="sequence">60</field>
+    <field name="is_published">True</field>
+    <field name="spreadsheet_binary_data" type="base64" file="enterprise_intelligence_dashboard/data/files/procurement_en.json"/>
+    <field name="dashboard_group_id" ref="eid_dashboard_group"/>
+    <field name="group_ids" eval="[Command.link(ref('group_eid_procurement'))]"/>
+  </record>
+  <record id="eid_dashboard_profitability" model="spreadsheet.dashboard">
+    <field name="name">Ledger Profitability</field>
+    <field name="eid_dashboard_key">profitability</field>
+    <field name="eid_required_group_xmlid">enterprise_intelligence_dashboard.group_eid_finance</field>
+    <field name="sequence">70</field>
+    <field name="is_published">True</field>
+    <field name="spreadsheet_binary_data" type="base64" file="enterprise_intelligence_dashboard/data/files/profitability_en.json"/>
+    <field name="dashboard_group_id" ref="eid_dashboard_group"/>
+    <field name="group_ids" eval="[Command.link(ref('group_eid_finance'))]"/>
+  </record>
+</odoo>

@@ -1,0 +1,66 @@
+.o_eid_command_center {
+    --eid-navy: #071426;
+    --eid-gold: #d4a843;
+    background: #f3f5f8;
+    font-variant-numeric: tabular-nums;
+
+    .eid_header {
+        background: var(--eid-navy);
+        color: #fff;
+        min-height: 102px;
+        padding: 18px 28px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        flex-wrap: wrap;
+        border-bottom: 3px solid var(--eid-gold);
+        flex-shrink: 0;
+    }
+    .eid_brand { display: flex; gap: 14px; align-items: center; flex: 1; }
+    .eid_monogram { color: var(--eid-gold); border: 1px solid #8c743e; border-radius: 10px; padding: 12px; font-size: 24px; font-weight: 700; }
+    .eid_eyebrow { color: #f1d58a; font-size: 10px; letter-spacing: 2px; }
+    h1 { color: #fff; font-size: 23px; margin: 6px 0 0; }
+    .eid_identity { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+    .eid_identity span, .eid_refresh_note { color: #c0cad7; font-size: 11px; }
+    .eid_controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .eid_auto { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .eid_refresh { background: #d4a843; color: #071426; border: 0; }
+    .eid_fullscreen { color: white; border: 1px solid #536175; }
+    .eid_context_note { background: #10243b; color: #dce5ef; font-size: 11px; padding: 7px 28px; flex-shrink: 0; }
+    .o_control_panel { background: white; padding-block: 12px; border-bottom: 1px solid #e2e8f0; }
+    .o_spreadsheet_dashboard_search_panel {
+        background: #10243b !important;
+        color: #eef2f7;
+        max-width: 240px;
+        min-width: 210px;
+        padding-inline: 16px !important;
+        .o_search_panel_section_header { color: #f1d58a; font-size: 11px; }
+        .list-group-item { color: #dce5ef; background: transparent; border-radius: 6px; margin-block: 5px; padding: 10px; }
+        .list-group-item.active { color: #071426; background: #d4a843; font-weight: 700; }
+        li:hover:not(.active) { background: #243b57; }
+        .o_dashboard_name { white-space: normal; }
+    }
+    .o_renderer { min-width: 0; background: #f3f5f8; }
+    // The native Spreadsheet uses LTR grid coordinates. Only the shell mirrors.
+    /*!rtl:begin:ignore*/
+    .o_renderer .o-spreadsheet { direction: ltr; }
+    &[dir="rtl"] > .o_content {
+        // Keep grid coordinates stable and position the shell navigation right.
+        direction: ltr;
+        flex-direction: row-reverse;
+        > .o_spreadsheet_dashboard_search_panel { direction: rtl; }
+    }
+    /*!rtl:end:ignore*/
+    .o-chart-container { border-radius: 9px; box-shadow: 0 2px 8px #0714260b; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #d4a843; outline-offset: 3px; }
+    @media (max-width: 768px) {
+        .eid_header { padding: 16px; gap: 16px; }
+        h1 { font-size: 19px; }
+        .eid_identity { display: none; }
+        .eid_controls { width: 100%; }
+        .eid_context_note { padding-inline: 16px; }
+    }
+    @media print {
+        .eid_controls, .o_spreadsheet_dashboard_search_panel { display: none !important; }
+    }
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="enterprise_intelligence_dashboard.CommandCenter">
+        <div class="o_action o_spreadsheet_dashboard_action o_field_highlight o_eid_command_center" t-att-dir="dashboardDirection">
+            <t t-call="enterprise_intelligence_dashboard.CommandCenterInner"/>
+        </div>
+    </t>
+    <t t-name="enterprise_intelligence_dashboard.CommandCenterInner" t-inherit="spreadsheet_dashboard.DashboardAction" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_spreadsheet_dashboard_action')]" position="attributes">
+            <attribute name="class" add="o_eid_command_center" separator=" "/>
+        </xpath>
+        <xpath expr="//ControlPanel" position="before">
+            <header class="eid_header">
+                <div class="eid_brand">
+                    <span class="eid_monogram" aria-hidden="true">EI</span>
+                    <div><div class="eid_eyebrow">ENTERPRISE INTELLIGENCE</div><h1>Business Command Center</h1></div>
+                </div>
+                <div class="eid_identity"><strong t-esc="companyName"/><span t-esc="userName"/></div>
+                <div class="eid_controls">
+                    <span class="eid_refresh_note" t-if="eid.requestedAt">Refresh requested: <t t-esc="eid.requestedAt"/></span>
+                    <label class="eid_auto"><input type="checkbox" t-model="eid.autoRefresh"/> Auto · 60s</label>
+                    <button type="button" class="btn eid_refresh" t-on-click="refreshSources" title="Refresh live sources"><i class="fa fa-refresh me-1"/> Refresh</button>
+                    <button type="button" class="btn eid_fullscreen" t-on-click="toggleFullscreen" title="Toggle full screen" aria-label="Toggle full screen"><i class="fa fa-expand"/></button>
+                </div>
+            </header>
+            <div class="eid_context_note">Current company currency · Current stock and receivables · Period filters apply to flows only</div>
+        </xpath>
+        <xpath expr="//SpreadsheetShareButton" position="replace"/>
+    </t>
+</templates>
