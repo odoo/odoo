@@ -172,6 +172,18 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual(employee.current_version_id, future_version)
         self.assertEqual(user.tz, 'Europe/London', "The user takes the timezone of the new current version")
 
+    def test_employee_timezone_change_with_linked_user(self):
+        """ An officer changing the timezone of another user's employee updates the user, without
+        needing write access on users. A user who can't edit the employee still can't change it. """
+        self.user_without_image.tz = 'Africa/Cairo'
+        self.employee_without_image.with_user(self.res_users_hr_officer).tz = 'Europe/London'
+        self.assertEqual(self.user_without_image.tz, 'Europe/London')
+
+        internal_user = new_test_user(self.env, login='tz_internal', groups='base.group_user')
+        with self.assertRaises(AccessError):
+            self.employee_without_image.with_user(internal_user).tz = 'Asia/Tokyo'
+        self.assertEqual(self.user_without_image.tz, 'Europe/London')
+
     def test_employee_from_user(self):
         _tz = 'Pacific/Apia'
         _tz2 = 'America/Tijuana'
