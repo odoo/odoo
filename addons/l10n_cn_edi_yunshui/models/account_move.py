@@ -49,6 +49,14 @@ def _row_amounts(net, tax):
     return {'sumPrice': _amount(net), 'tax': _amount(tax), 'amount': _amount(net + tax)}
 
 
+def _net_and_tax(base_line):
+    tax_details = base_line['tax_details']
+    return (
+        tax_details['total_excluded'] + tax_details['delta_total_excluded'],
+        sum(tax_data['tax_amount'] for tax_data in tax_details['taxes_data']),
+    )
+
+
 def _decimal(value):
     # Quantities and unit prices: at most 13 decimals and 16 characters.
     decimals = min(13, 15 - len(f"{value:.0f}"))
@@ -427,12 +435,7 @@ class AccountMove(models.Model):
                 lambda doc: doc.fapiao_no and doc.fapiao_no == self.l10n_cn_edi_fapiao_no,
             )[:1]
         )
-        if doc.amount_untaxed or doc.amount_tax:
-            return not self._l10n_cn_edi_matches_red_form(doc)
-        if self.l10n_cn_edi_state in ('sent', 'issued') and self.reversed_entry_id:
-            # A red fapiao of our own reverses the whole invoice.
-            return bool(self.currency_id.compare_amounts(self.amount_total, self.reversed_entry_id.amount_total))
-        return False
+        return not self._l10n_cn_edi_matches_red_form(doc)
 
     # ------------------------------------------------------------------
     # Actions
@@ -461,20 +464,22 @@ class AccountMove(models.Model):
                 number=inbound.red_form_number,
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
             ))
-        if other_credit_notes := (original_move.reversal_move_ids - self).filtered(
-            lambda move: move.l10n_cn_edi_state in ('sent', 'issued') or move._l10n_cn_edi_has_active_red_form(),
+        other_credit_notes = original_move.reversal_move_ids - self
+        if waiting := other_credit_notes.filtered(
+            lambda move: move.l10n_cn_edi_state == 'sent'
+            or any(doc.state == 'red_form_pending' for doc in move.l10n_cn_edi_document_ids),
         ):
             raise UserError(self.env._(
-                "%(credit_notes)s already reverses fapiao %(fapiao)s.",
-                credit_notes=", ".join(other_credit_notes.mapped('name')),
+                "%(credit_notes)s is still waiting for its red fapiao against fapiao %(fapiao)s.",
+                credit_notes=", ".join(waiting.mapped('name')),
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
             ))
-        if self.currency_id.compare_amounts(self.amount_total, original_move.amount_total):
+        credited = other_credit_notes.filtered(lambda move: move.l10n_cn_edi_state == 'issued')
+        if credited and original_move.currency_id.compare_amounts(sum(credited.mapped('amount_total')), original_move.amount_total) >= 0:
             raise UserError(self.env._(
-                "A red fapiao can only reverse the whole fapiao %(fapiao)s (%(amount)s). "
-                "Credit the full amount, then issue a new invoice with the right amounts.",
+                "%(credit_notes)s already reverses fapiao %(fapiao)s.",
+                credit_notes=", ".join(credited.mapped('name')),
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
-                amount=original_move.amount_total,
             ))
         client = self.company_id._l10n_cn_edi_get_client()
         client.ensure_ready()
@@ -493,7 +498,12 @@ class AccountMove(models.Model):
             self.l10n_cn_edi_state = 'failed'
             self.message_post(body=self.env._("Red Form request failed: %(error)s", error=e))
             return None
-        doc.write({'red_form_uuid': result['uuid'], 'state': 'red_form_pending'})
+        doc.write({
+            'red_form_uuid': result['uuid'],
+            'state': 'red_form_pending',
+            'amount_untaxed': result.get('amount_untaxed') or doc.amount_untaxed,
+            'amount_tax': result.get('amount_tax') or doc.amount_tax,
+        })
         doc._l10n_cn_edi_apply_red_form_result(result)
         return None
 
@@ -804,6 +814,93 @@ class AccountMove(models.Model):
     def _l10n_cn_edi_product_lines(self):
         return self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
 
+    def _l10n_cn_edi_dispatch_negative_lines(self, base_lines):
+        """The product ``base_lines``, each carrying its share of the negative lines under 'discount_base_lines'."""
+        product_lines = self._l10n_cn_edi_product_lines()
+        base_lines = [base_line for base_line in base_lines if base_line['record'] in product_lines]
+        for base_line in base_lines:
+            if base_line['record'].price_subtotal < 0:
+                base_line['special_type'] = 'global_discount'
+        return self.env['account.tax']._dispatch_global_discount_lines(base_lines, self.company_id)
+
+    def _l10n_cn_edi_line_amounts(self, base_lines):
+        """Each product line with its net and tax after its discounts, as the bureau shows it on a red form."""
+        amounts = []
+        for base_line in self._l10n_cn_edi_dispatch_negative_lines(base_lines):
+            net, tax = _net_and_tax(base_line)
+            for discount_base_line in base_line['discount_base_lines']:
+                share_net, share_tax = _net_and_tax(discount_base_line)
+                net += share_net
+                tax += share_tax
+            # A line given away in full has no line on the red form.
+            if not float_is_zero(net, precision_digits=2):
+                amounts.append((base_line['record'], net, tax))
+        return amounts
+
+    def _l10n_cn_edi_prepare_red_lines(self, blue_lines):
+        """
+        The lines of this credit note's red form, from the bureau's ``blue_lines``: what is left to credit on each line of
+        the fapiao it reverses, in the invoice's order. A line credited in full keeps the bureau's line; a partial one
+        credits part of its quantity, or, when its price changed, a price cut (销售折让) with no quantity.
+        """
+        self.ensure_one()
+        AccountTax = self.env['account.tax']
+        original = self.reversed_entry_id
+        # The bureau names each line by the number of its row on the fapiao; a discount row follows its line's row.
+        rows = [index for index, item in enumerate(original._l10n_cn_edi_prepare_lines(), start=1) if item['rowType'] != LINE_DISCOUNT]
+        invoice_lines = [
+            base_line['record']
+            for base_line in original._l10n_cn_edi_dispatch_negative_lines(original._get_rounded_base_and_tax_lines()[0])
+        ]
+        blue_by_row = {int(blue_line['lzmxxh']): blue_line for blue_line in blue_lines}
+        # The lines still left to credit, in the invoice's order.
+        blue_lines = {line: blue_by_row[row] for line, row in zip(invoice_lines, rows) if row in blue_by_row}
+        base_lines = [self._prepare_product_base_line_for_taxes_computation(line) for line in self._l10n_cn_edi_product_lines()]
+        if self.currency_id == original.currency_id:
+            for base_line in base_lines:
+                # The red reverses the fapiao in CNY at the fapiao's rate, not at the credit note's.
+                base_line['rate'] = original.invoice_currency_rate
+        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
+        AccountTax._round_base_lines_tax_details(base_lines, self.company_id)
+        currency = self.company_currency_id
+        red_lines = []
+        for line, net, tax in self._l10n_cn_edi_line_amounts(base_lines):
+            candidates = [
+                invoice_line for invoice_line in blue_lines
+                if (invoice_line.product_id, invoice_line.name) == (line.product_id, line.name)
+            ]
+            # Of alike lines, the one at the same price: the others are price cuts.
+            invoice_line = next((
+                invoice_line for invoice_line in candidates
+                if (invoice_line.price_unit, invoice_line.discount) == (line.price_unit, line.discount)
+            ), candidates[0] if candidates else None)
+            if not invoice_line:
+                raise UserError(self.env._(
+                    "Fapiao %(fapiao)s has nothing left to credit for line %(line)s.",
+                    line=line.name or line.product_id.name,
+                    fapiao=original.l10n_cn_edi_fapiao_no,
+                ))
+            blue_line = blue_lines.pop(invoice_line)
+            left_net, left_tax = -float(blue_line['je']), -float(blue_line['se'])
+            if currency.compare_amounts(net, left_net) > 0:
+                raise UserError(self.env._(
+                    "Line %(line)s credits %(amount)s, but only %(left)s is left to credit on fapiao %(fapiao)s.",
+                    line=line.name or line.product_id.name,
+                    amount=_amount(net),
+                    left=_amount(left_net),
+                    fapiao=original.l10n_cn_edi_fapiao_no,
+                ))
+            if not currency.compare_amounts(net, left_net) and not currency.compare_amounts(tax, left_tax):
+                red_lines.append(blue_line)
+                continue
+            red_line = {**blue_line, 'je': _amount(-net), 'se': _amount(-tax)}
+            if (line.price_unit, line.discount) == (invoice_line.price_unit, invoice_line.discount):
+                red_line['fpspsl'] = _decimal(-line.quantity)
+            else:
+                red_line['fpspsl'] = red_line['fpspdj'] = ''
+            red_lines.append(red_line)
+        return red_lines
+
     def _l10n_cn_edi_prepare_lines(self):
         """
         The fapiao's rows, with the amounts as posted in the company currency (the fapiao is in CNY).
@@ -814,26 +911,12 @@ class AccountMove(models.Model):
         discount row the difference.
         """
         AccountTax = self.env['account.tax']
-        product_lines = self._l10n_cn_edi_product_lines()
         base_lines, _tax_lines = self._get_rounded_base_and_tax_lines()
-        base_lines = [base_line for base_line in base_lines if base_line['record'] in product_lines]
-        for base_line in base_lines:
-            if base_line['record'].price_subtotal < 0:
-                base_line['special_type'] = 'global_discount'
-        base_lines = AccountTax._dispatch_global_discount_lines(base_lines, self.company_id)
-
-        def net_and_tax(base_line):
-            tax_details = base_line['tax_details']
-            return (
-                tax_details['total_excluded'] + tax_details['delta_total_excluded'],
-                sum(tax_data['tax_amount'] for tax_data in tax_details['taxes_data']),
-            )
-
         items = []
-        for base_line in base_lines:
+        for base_line in self._l10n_cn_edi_dispatch_negative_lines(base_lines):
             line = base_line['record']
             rate = line.tax_ids._l10n_cn_edi_rate()
-            net, tax = net_and_tax(base_line)
+            net, tax = _net_and_tax(base_line)
             full_net, full_tax = net, tax
             # Unrounded, so that the unit price is the invoice's.
             full_price_line = {**base_line, 'discount': 0.0}
@@ -844,7 +927,7 @@ class AccountMove(models.Model):
                 full_tax = float_round(full_net * float(rate), 2)
             discount_net, discount_tax = net - full_net, tax - full_tax
             for discount_base_line in base_line['discount_base_lines']:
-                share_net, share_tax = net_and_tax(discount_base_line)
+                share_net, share_tax = _net_and_tax(discount_base_line)
                 discount_net += share_net
                 discount_tax += share_tax
             item = {

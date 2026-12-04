@@ -18,6 +18,7 @@ from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
     RED_FORM_ISSUE,
     RED_FORM_LIST,
     RED_FORM_UPDATE,
+    _amount_in_words,
 )
 
 BLUE_NO = '00820748268268168425'
@@ -41,10 +42,6 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
             'fp_hm': BLUE_NO, 'kprq': '2026-11-03 17:56:05', 'sflzfp': 'Y', 'fply_dm': '2', 'gjbq': '1', 'fplx_dm': '82',
             'kpfnsrsbh': self.company.vat, 'ghf_nsrsbh': '',
         }]}
-        self.gateway.handlers[RED_FORM_INIT] = {
-            'code': 'Y', 'message': '成功', 'lzfphm': BLUE_NO, 'xsfnsrsbh': self.company.vat, 'jshj': 1.06,
-            'hzqrxxzt_dm': '01', 'hzqrxxmx_list': [{'xh': 1, 'je': '-1.00', 'sl1': '0.06', 'se': '-0.06'}],
-        }
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as zip_file:
             zip_file.writestr(f'dzfp_{RED_NO}.xml', '<EInvoice/>')
@@ -52,6 +49,17 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
             {'wjl': b64encode(archive.getvalue()).decode()} if payload['xzlx'] == '2'
             else {'jfdljUrl': f"https://digi.51fapiao.cn/v/{payload['xzlx']}"}
         )
+
+    def _credit_note(self, reason='02'):
+        credit_note = super()._credit_note(reason)
+        invoice = credit_note.reversed_entry_id
+        self.gateway.handlers[RED_FORM_INIT] = {
+            'code': 'Y', 'message': '成功', 'lzfphm': BLUE_NO, 'xsfnsrsbh': self.company.vat, 'jshj': invoice.amount_total,
+            'hzqrxxzt_dm': '01', 'hzqrxxmx_list': [{
+                'xh': 1, 'lzmxxh': 1, 'je': f"-{invoice.amount_untaxed:.2f}", 'sl1': '0.06', 'se': f"-{invoice.amount_tax:.2f}",
+            }],
+        }
+        return credit_note
 
     def _form(self, state, red_no=None):
         return {
@@ -75,7 +83,7 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
         issue = next(request for request in self.gateway.requests if request['interface_code'] == RED_FORM_ISSUE)
         self.assertTrue(issue['url'].endswith('/ele.h5.pass.through'))
         self.assertEqual(issue['headers']['X-KPY-YHM'], self.company.l10n_cn_edi_yunshui_username)
-        self.assertEqual(issue['inner']['jshjdx'], '壹圆零陆分')
+        self.assertEqual(issue['inner']['jshjdx'], _amount_in_words(credit_note.amount_total))
         self.assertEqual(issue['inner']['xhf_nsrsbh'], self.company.vat)
         self.assertEqual(issue['inner']['chyydm'], '01')
         self.assertEqual(issue['inner']['hzqrxxmxlist'][0]['sl'], '0.06')

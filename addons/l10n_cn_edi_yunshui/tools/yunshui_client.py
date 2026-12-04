@@ -138,11 +138,12 @@ class YunshuiClient:
 
     def request_red_form(self, document):
         """
-        Raise the red form of ``document``'s credit note against its whole fapiao (3.2.7, 3.2.20, 3.2.5).
+        Raise the red form of ``document``'s credit note against its fapiao (3.2.7, 3.2.20, 3.2.5).
 
-        The bureau fills the form in from the fapiao; 3.2.5 takes it back with its own field names
-        added, and the total in words it requires. When the buyer needn't confirm, the bureau
-        issues the red fapiao right away.
+        The bureau fills the form in from the fapiao, with what is left to credit on each line; the
+        credit note keeps the lines it credits. 3.2.5 takes the form back with its own field names
+        added, and the total in words it requires. When the buyer needn't confirm, the bureau issues
+        the red fapiao right away.
         """
         original = document.move_id.reversed_entry_id
         fapiao_no = original.l10n_cn_edi_fapiao_no
@@ -184,6 +185,11 @@ class YunshuiClient:
         })
         form.pop('code', None)
         form.pop('message', None)
+        lines = document.move_id._l10n_cn_edi_prepare_red_lines(
+            [{**line, 'sl': line.get('sl1')} for line in form.get('hzqrxxmx_list') or []],
+        )
+        red_net = round(sum(float(line['je']) for line in lines), 2)
+        red_tax = round(sum(float(line['se']) for line in lines), 2)
         answer = self._h5(RED_FORM_ISSUE, {
             **form,
             'lzfpqd_hm': form.get('lzfphm'),
@@ -198,13 +204,16 @@ class YunshuiClient:
             'fprzztdm': form.get('fprzzt_dm'),
             'hzqrxxztdm': form.get('hzqrxxzt_dm'),
             'fplydm': form.get('fply_dm'),
-            'hzqrxxmxlist': [{**line, 'sl': line.get('sl1')} for line in form.get('hzqrxxmx_list') or []],
-            'jshjdx': _amount_in_words(form.get('jshj') or 0),
+            'hzqrxxmxlist': lines,
+            'hzcxje': f"{red_net:.2f}",
+            'hzcxse': f"{red_tax:.2f}",
+            'jshj': f"{-(red_net + red_tax):.2f}",
+            'jshjdx': _amount_in_words(-(red_net + red_tax)),
             'chyydm': document.red_form_reason,
             'chyy_dm': document.red_form_reason,
             'nsrsbh': self.tax_no,
         })
-        return self._red_form_result(answer)
+        return {**self._red_form_result(answer), 'amount_untaxed': red_net, 'amount_tax': red_tax}
 
     def query_red_form(self, document):
         return self._red_form_result(self._h5(RED_FORM_DETAIL, {
