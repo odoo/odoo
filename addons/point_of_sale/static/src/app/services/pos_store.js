@@ -945,33 +945,37 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async setTip(tip, type = "fixed", value = false) {
-        const currentOrder = this.getOrder();
+        return this.setTipOnOrder(this.getOrder(), tip, type, value);
+    }
+
+    async setTipOnOrder(order, tip, type = "fixed", value = false) {
         const tipProduct = this.config.tip_product_id;
-        let line = currentOrder.lines.find((line) => line.product_id.id === tipProduct.id);
+        let line = order.lines.find((line) => line.product_id.id === tipProduct.id);
 
         // Delete tip
         if (line && !tip) {
             line.delete();
-            currentOrder.setTip(false);
+            order.setTip(false);
         }
 
         // Update tip
         else if (line) {
             line.setUnitPrice(tip);
-            currentOrder.setTip(tip, type, value);
+            order.setTip(tip, type, value);
         }
 
         // Add tip
         else if (tip) {
-            line = await this.addLineToCurrentOrder(
-                {
-                    product_id: tipProduct,
-                    price_unit: tip,
-                    product_tmpl_id: tipProduct.product_tmpl_id,
-                },
-                {}
-            );
-            currentOrder.setTip(tip, type, value);
+            const vals = {
+                product_id: tipProduct,
+                price_unit: tip,
+                product_tmpl_id: tipProduct.product_tmpl_id,
+            };
+            line =
+                order === this.getOrder()
+                    ? await this.addLineToCurrentOrder(vals, {})
+                    : await this.addLineToOrder(vals, order, {}, false);
+            order.setTip(tip, type, value);
         }
         return line;
     }
