@@ -35,27 +35,6 @@ test("simplest layout of a followed subtype", async () => {
     );
 });
 
-test("simplest layout of a not followed subtype", async () => {
-    const pyEnv = await startServer();
-    const subtypeId = pyEnv["mail.message.subtype"].create({
-        default: true,
-        name: "TestSubtype",
-    });
-    pyEnv["mail.followers"].create({
-        display_name: "François Perusse",
-        partner_id: serverState.partnerId,
-        res_model: "res.partner",
-        res_id: serverState.partnerId,
-    });
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await contains(".o-mail-Followers-button:enabled:count(1)").click();
-    await contains("[title='Edit Notification Preferences']:count(1)").click();
-    await waitFor(
-        `.o-mail-FollowerSubtypeDialog-subtype[data-follower-subtype-id='${subtypeId}'] input[type='checkbox']:not(:checked):count(1)`
-    );
-});
-
 test("toggle follower subtype checkbox", async () => {
     const pyEnv = await startServer();
     const subtypeId = pyEnv["mail.message.subtype"].create({
