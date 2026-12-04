@@ -32,30 +32,6 @@ import { insertTextInComposer } from "../../mail_test_helpers_composer";
 describe.current.tags("desktop");
 defineMailModels();
 
-test('[text composer] receive other member typing status "is typing"', async () => {
-    const pyEnv = await startServer();
-    const userId = pyEnv["res.users"].create({ name: "Demo" });
-    const partnerId = pyEnv["res.partner"].create({ name: "Demo", user_ids: [userId] });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "channel",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-discuss-Typing:count(1)");
-    await waitForNone(".o-discuss-Typing:text('Demo is typing...')");
-    withUser(userId, () =>
-        rpc("/discuss/channel/notify_typing", {
-            channel_id: channelId,
-            is_typing: true,
-        })
-    );
-    await waitFor(".o-discuss-Typing:text('Demo is typing...'):count(1)");
-});
-
 test.tags("html composer");
 test('receive other member typing status "is typing"', async () => {
     const pyEnv = await startServer();

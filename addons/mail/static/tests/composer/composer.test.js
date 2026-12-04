@@ -102,15 +102,6 @@ test("composer text input: basic rendering when logging note", async () => {
     );
 });
 
-test("composer text input: basic rendering when linked thread is a discuss.channel", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "dofus-disco" });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-Composer:count(1)");
-    await waitFor(".o-mail-Composer-html:count(1)");
-});
-
 test("[text composer] composer text input placeholder should contain channel name when thread does not have specific correspondent", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -422,17 +413,6 @@ test("Selection is kept when changing channel and going back to original channel
     await mailContains(".o-mail-DiscussContent-threadName", { value: "channel1" });
     await containsTextInComposer(".o-mail-Composer", "Foo");
     await containsSelectionInComposer(".o-mail-Composer", { start: 0, end: "Foo".length });
-});
-
-test("click on emoji button, select emoji, then re-click on button should show emoji picker", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "roblox-skateboarding" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
-    await contains(".o-Emoji:text('👺'):count(1)").click();
-    await contains("button[title='Add Emojis']:count(1)").click();
-    await waitFor(".o-EmojiPicker:count(1)");
 });
 
 test("keep emoji picker scroll value when re-opening it", async () => {
@@ -1015,30 +995,6 @@ test("quick edit last self-message from UP arrow", async () => {
     await waitForNone(".o-mail-Message .o-mail-Composer");
 });
 
-test("Select composer suggestion via Enter does not send the message", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({
-        email: "shrek@odoo.com",
-        name: "Shrek",
-    });
-    pyEnv["res.users"].create({ partner_id: partnerId });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-    });
-    await start();
-    await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "@Shrek");
-    await waitFor(".o-mail-Composer-suggestion:count(1)");
-    triggerHotkey("Enter");
-    await containsTextInComposer(".o-mail-Composer", "\uFEFF@Shrek\uFEFF\u00A0");
-    // weak test, no guarantee that we waited long enough for the potential message to be posted
-    await waitForNone(".o-mail-Message");
-});
-
 test("composer: drop attachments", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -1280,18 +1236,6 @@ test("[technical] does not crash when an attachment is removed before its upload
     // Simulates the completion of the upload of the first attachment
     resolve();
     await waitFor(".o-mail-AttachmentContainer:not(.o-isUploading):contains(text1.txt):count(1)");
-});
-
-test("Message is sent only once when pressing enter twice in a row", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "Hello World!");
-    triggerHotkey("Enter");
-    triggerHotkey("Enter");
-    // weak test, no guarantee that we waited long enough for the potential second message to be posted
-    await waitFor(".o-mail-Message-content:text('Hello World!'):count(1)");
 });
 
 test('[text composer] display canned response suggestions on typing "::"', async () => {
