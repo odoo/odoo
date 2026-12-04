@@ -15,7 +15,6 @@ class TestJPPurchaseReport(AccountTestInvoicingCommon):
     @AccountTestInvoicingCommon.setup_country('jp')
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_data['company'].external_report_layout_id = cls.env.ref('l10n_jp.external_layout_jp_standard')
 
     def test_unit_price_column_drops_a_decimal_part_worth_nothing(self):
         order = self.env['purchase.order'].create({
