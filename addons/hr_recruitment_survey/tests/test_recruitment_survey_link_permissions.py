@@ -20,7 +20,7 @@ class TestRecruitmentSurveyLinkPermissions(RecruitmentSurveyCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.user_cynder = cls.env['res.users'].create(
+        cls.user_cynder = cls.env['res.users'].with_context(no_reset_password=True).create(
             {
                 'name': 'Cynder the Dragon',
                 'login': 'cynder',
