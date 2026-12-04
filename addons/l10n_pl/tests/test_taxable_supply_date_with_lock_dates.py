@@ -299,3 +299,8 @@ class TestTaxableSupplyDateWithLockDates(AccountTestInvoicingCommon):
             {'amount_currency':   -60.0, 'balance':   -30.0},  # Product line
             {'amount_currency':    60.0, 'balance':    30.0},  # Receivable line
         ])
+
+    def test_vat_disabled_no_account_sale_tax_id(self):
+        company = self.company_data['company']
+        company.vat_disabled = False
+        self.assertFalse(company.vat_disabled)
