@@ -43,7 +43,6 @@ $o-we-contrast-border-color: mix(white, $o-we-color-accent, 40%) !default;
 $o-we-handles-offset-to-hide: 100000px !default;
 $o-we-handles-btn-size: 14px !default;
 $o-we-handles-accent-color: $o-we-color-accent !default;
-$o-we-handles-accent-color-preview: $o-enterprise-color !default;
 $o-we-handle-edge-size: $o-we-handles-btn-size !default;
 $o-we-handle-border-width: 2px !default;
 $o-we-handle-contrast-border: 1px solid $o-we-contrast-border-color !default;
@@ -72,13 +71,9 @@ $o-we-inner-content-dropzone-border: $o-we-inner-content-dropzone-size/2 solid $
     border-radius: $o-we-dropzone-border-radius;
 }
 
-$o-we-toolbar-height: 40px !default;
 $o-we-toolbar-color-accent: #018597 !default;
 
-$o-we-item-standup-color-light: $o-we-fg-lighter;
-$o-we-item-standup-color-dark: $o-we-bg-darkest;
 $o-we-item-standup-top: inset 0 1px 0;
-$o-we-item-standup-bottom: inset 0 -1px 0;
 
 $o-we-dropdown-spacing: $o-we-item-spacing !default;
 $o-we-dropdown-bg: $o-we-bg-darker !default;
@@ -86,20 +81,10 @@ $o-we-dropdown-border-width: 1px !default;
 $o-we-dropdown-border-color: $o-we-bg-darkest !default;
 $o-we-dropdown-shadow: 0 2px 8px 0 rgba(black, 0.5) !default;
 $o-we-dropdown-item-height: 34px !default;
-$o-we-dropdown-item-spacing: 1px !default;
-$o-we-dropdown-item-bg: $o-we-bg-lightest !default;
 $o-we-dropdown-item-bg-hover: $o-we-bg-light !default;
-$o-we-dropdown-item-color: $o-we-fg-dark !default;
-$o-we-dropdown-item-hover-color: $o-we-fg-light !default;
-$o-we-dropdown-item-active-bg: mix($o-we-dropdown-item-bg, $o-we-dropdown-item-bg-hover) !default;
-$o-we-dropdown-item-active-color: $o-we-fg-lighter !default;
-$o-we-dropdown-caret-spacing: 2px !default;
 
 $o-we-sidebar-bg: $o-we-bg !default;
-$o-we-sidebar-color: $o-we-color !default;
 $o-we-sidebar-font-size: 12px !default;
-$o-we-sidebar-border-width: $o-we-border-width !default;
-$o-we-sidebar-border-color: $o-we-border-color !default;
 
 // This sidebar width cannot be increased at the moment, it is at the maximum
 // value it can have, given our current specs, which is 1920px / 150% - 992px.
@@ -127,62 +112,31 @@ $o-we-sidebar-border-color: $o-we-border-color !default;
 // website in "desktop" mode no matter what but this did not give great results.
 // On problematic devices, the user still has the possibility to de-zoom its
 // browser by himself.
-$o-we-sidebar-width: 288px !default; // This includes $o-we-sidebar-border-width
-
-$o-we-sidebar-top-height: 46px !default;
+$o-we-sidebar-width: 288px !default; // This includes the border of the sidebar
 
 $o-we-sidebar-tabs-size-ratio: 1 !default;
-$o-we-sidebar-tabs-height: 3rem;
-$o-we-sidebar-tabs-bg: $o-we-bg-darker !default;
-$o-we-sidebar-tabs-color: $o-we-sidebar-color !default;
-$o-we-sidebar-tabs-disabled-color: $o-we-fg-darker !default;
 $o-we-sidebar-tabs-active-border-width: 2px !default;
 $o-we-sidebar-tabs-active-border-color: $o-we-color-accent !default;
 $o-we-sidebar-tabs-active-background-color: rgba($o-we-color-accent, .15) !default;
-$o-we-sidebar-tabs-active-color: $o-we-fg-lighter !default;
 
 $o-we-sidebar-blocks-content-bg: $o-we-bg-dark !default;
 $o-we-sidebar-blocks-content-spacing: 10px !default;
-$o-we-sidebar-blocks-content-snippet-spacing: 2px !default;
 $o-we-sidebar-blocks-content-snippet-bg: $o-we-bg-lighter !default;
 
-$o-we-sidebar-content-highlight-bar-width: 2px !default;
-$o-we-sidebar-content-highlight-bar-color: $o-we-color-accent !default;
-
-$o-we-sidebar-content-gutter-item-indent: 5px !default;
-$o-we-sidebar-content-padding-base: 10px !default;
-$o-we-sidebar-content-indent: $o-we-sidebar-content-gutter-item-indent + $o-we-sidebar-content-padding-base !default;
 $o-we-sidebar-content-backdrop-bg: rgba(black, 0.2) !default;
-$o-we-sidebar-content-available-room: $o-we-sidebar-width - $o-we-sidebar-content-padding-base - $o-we-sidebar-content-indent !default;
-
-$o-we-sidebar-content-main-title-height: 32px !default;
-$o-we-sidebar-content-main-title-color: $o-we-fg-lighter !default;
-$o-we-sidebar-content-main-title-font-size: 13px !default;
-
-$o-we-sidebar-content-block-spacing: 10px !default;
-
-$o-we-sidebar-content-fold-block-bg: $o-we-bg-lighter !default;
 
 $o-we-sidebar-content-field-spacing: $o-we-item-spacing !default;
 $o-we-sidebar-content-field-color: $o-we-fg-darker !default;
-$o-we-sidebar-content-field-control-item-color: $o-we-fg-darker !default;
-$o-we-sidebar-content-field-control-item-size: 1em !default;
-$o-we-sidebar-content-field-control-item-spacing: 0.5em !default;
 $o-we-sidebar-content-field-label-spacing: 6px !default;
 
-$o-we-sidebar-content-field-label-width: $o-we-sidebar-content-available-room * .4 !default;
-$o-we-sidebar-content-field-multi-spacing: $o-we-sidebar-content-field-label-spacing * .5 !default;
 $o-we-sidebar-content-field-height: 22px !default;
 
 $o-we-sidebar-content-field-border-width: $o-we-item-border-width !default;
 $o-we-sidebar-content-field-border-color:$o-we-item-border-color !default;
 $o-we-sidebar-content-field-border-radius: $o-we-item-border-radius !default;
-$o-we-sidebar-content-field-disabled-color: $o-we-sidebar-content-field-control-item-color !default;
 $o-we-sidebar-content-field-clickable-bg: $o-we-item-clickable-bg !default;
 $o-we-sidebar-content-field-clickable-color: $o-we-item-clickable-color !default;
 $o-we-sidebar-content-field-clickable-spacing: $o-we-sidebar-content-field-label-spacing !default;
-$o-we-sidebar-content-field-pressed-bg: $o-we-item-pressed-bg !default;
-$o-we-sidebar-content-field-pressed-color: $o-we-item-pressed-color !default;
 
 $o-we-sidebar-content-field-dropdown-spacing: $o-we-dropdown-spacing !default;
 $o-we-sidebar-content-field-dropdown-bg: $o-we-dropdown-bg !default;
@@ -190,29 +144,13 @@ $o-we-sidebar-content-field-dropdown-border-width: $o-we-dropdown-border-width !
 $o-we-sidebar-content-field-dropdown-border-color: $o-we-dropdown-border-color !default;
 $o-we-sidebar-content-field-dropdown-shadow: $o-we-dropdown-shadow !default;
 $o-we-sidebar-content-field-dropdown-item-height: $o-we-dropdown-item-height !default;
-$o-we-sidebar-content-field-dropdown-item-spacing: $o-we-dropdown-item-spacing !default;
-$o-we-sidebar-content-field-dropdown-item-bg: $o-we-dropdown-item-bg !default;
 $o-we-sidebar-content-field-dropdown-item-bg-hover: $o-we-dropdown-item-bg-hover !default;
-$o-we-sidebar-content-field-dropdown-item-color: $o-we-dropdown-item-color !default;
-$o-we-sidebar-content-field-dropdown-item-hover-color: $o-we-dropdown-item-hover-color !default;
-$o-we-sidebar-content-field-dropdown-item-active-bg: $o-we-dropdown-item-active-bg !default;
-$o-we-sidebar-content-field-dropdown-item-active-color: $o-we-dropdown-item-active-color !default;
-$o-we-sidebar-content-field-dropdown-grid-item-height: 60px !default;
-$o-we-sidebar-content-field-dropdown-grid-item-width: 80px !default;
 
 $o-we-sidebar-content-field-colorpicker-size: 20px !default;
-$o-we-sidebar-content-field-colorpicker-size-large: 26px !default;
 $o-we-sidebar-content-field-colorpicker-shadow: inset 0 0 0 1px rgba(white, 0.5) !default;
-$o-we-sidebar-content-field-colorpicker-dropdown-bg: $o-we-bg-lighter !default;
-$o-we-sidebar-content-field-colorpicker-dropdown-color: $o-we-fg-light !default;
 $o-we-sidebar-content-field-colorpicker-dropdown-active-color: $o-we-fg-lighter !default;
-$o-we-sidebar-content-field-colorpicker-cc-width: 208px !default;
-$o-we-sidebar-content-field-colorpicker-cc-height: 26px !default;
 
-$o-we-sidebar-content-field-input-max-width: 60px !default;
 $o-we-sidebar-content-field-input-bg: $o-we-bg-light !default;
-$o-we-sidebar-content-field-input-font-family: $o-we-font-family !default;
-$o-we-sidebar-content-field-input-unit-font-size: 11px !default;
 $o-we-sidebar-content-field-input-border-color: $o-we-color-accent !default;
 
 $o-we-sidebar-content-field-button-group-button-spacing: $o-we-sidebar-content-field-clickable-spacing;
@@ -222,13 +160,7 @@ $o-we-sidebar-content-field-progress-control-height: 10px !default;
 $o-we-sidebar-content-field-progress-color: $o-we-fg-darker !default;
 $o-we-sidebar-content-field-progress-active-color: $o-we-color-accent !default;
 
-$o-we-sidebar-content-field-toggle-width: 20px !default;
-$o-we-sidebar-content-field-toggle-height: 12px !default;
-$o-we-sidebar-content-field-toggle-bg: $o-we-fg-darker !default;
 $o-we-sidebar-content-field-toggle-active-bg: $o-we-color-accent !default;
-$o-we-sidebar-content-field-toggle-control-width: 11px !default;
-$o-we-sidebar-content-field-toggle-control-height: $o-we-sidebar-content-field-toggle-height - 2px !default;
-$o-we-sidebar-content-field-toggle-control-bg: $o-we-fg-lighter !default;
 
 // Apply colors according to the given identifier. Can either be a preset
 // number, a color name or a css color.

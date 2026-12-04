@@ -81,18 +81,3 @@ $o-btns-bs-override: map-merge((
         disabled-color: $o-gray-700,
     ),
 ), $o-btns-bs-override);
-
-
-
-// Mixins
-@mixin o-so-landscape() {
-    @media (orientation: landscape) {
-        @content;
-    }
-}
-
-@mixin o-so-portrait() {
-    @media (orientation: portrait) {
-        @content;
-    }
-}
