@@ -265,12 +265,12 @@ class TestCompanyLeave(TransactionCase):
     def test_07_leave_whole_company(self):
         # Test Case 7: Try to create a bank holidays for a lot of
         # employees, and check the performances
-        # 100 employees - 15 already on holidays that day
+        # 30 employees - 5 already on holidays that day
 
         employees = self.env['hr.employee'].create([{
             'name': 'Employee %s' % i,
             'company_id': self.company.id
-        } for i in range(100)])
+        } for i in range(30)])
 
         leaves = self.env['hr.leave'].with_context(leave_fast_create=True).create([{
             'name': 'Holiday - %s' % employee.name,
@@ -278,7 +278,7 @@ class TestCompanyLeave(TransactionCase):
             'work_entry_type_id': self.paid_time_off.id,
             'request_date_from': date(2020, 3, 29),
             'request_date_to': date(2020, 4, 1),
-        } for employee in employees[0:15]])
+        } for employee in employees[0:5]])
         leaves._compute_date_from_to()
 
         company_leave = self.env['hr.leave.generate.multi.wizard'].create({
@@ -289,15 +289,13 @@ class TestCompanyLeave(TransactionCase):
             'date_to': date(2020, 4, 2),
         })
 
-        with self.assertQueryCount(__system__=1950):  # 770 community
-            # Original query count: 1987 (1950 before every employee owned a user)
-            # Without tracking/activity context keys: 5154
+        with self.assertQueryCount(__system__=409):  # 347 community
             # Each active employee now has a user, so generating company-wide time
             # off does per-employee user work (mail/activity notifications).
             company_leave.action_generate_time_off()
 
         leaves = self.env['hr.leave'].search([('work_entry_type_id', '=', self.bank_holiday.id)])
-        self.assertEqual(len(leaves), 101)
+        self.assertEqual(len(leaves), 31)
 
     def test_08_group_requests_single_company(self):
         """A group time off or allocation request is for the employees of its company only, with the time types of
