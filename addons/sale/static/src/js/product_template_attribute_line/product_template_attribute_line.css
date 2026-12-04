@@ -70,6 +70,8 @@
         cursor: pointer;
         border-radius: 50%;
         appearance: none;
+        /* The radio sits inside the 5px border: the ring goes outside it. */
+        --o-focus-ring-offset: calc(5px + var(--o-focus-ring-outside));
 
         &:focus-visible {
             --o-focus-ring: var(--o-focus-ring-inset);
@@ -123,6 +125,8 @@
         inset: 0;
         cursor: pointer;
         border-radius: calc(var(--o-bs-border-radius-lg) - var(--o-bs-border-width) * 5);
+        /* The radio sits inside the border and outline: the ring goes outside them. */
+        --o-focus-ring-offset: calc(7 * var(--o-bs-border-width) + var(--o-focus-ring-outside));
     }
 }
 
@@ -139,6 +143,8 @@
         inset: 0;
         cursor: pointer;
         border-radius: var(--o-bs-btn-border-radius);
+        /* The radio covers its button: the ring goes inside, as on buttons. */
+        --o-focus-ring-offset: var(--o-focus-ring-inside);
     }
 }
 

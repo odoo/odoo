@@ -259,13 +259,13 @@
             border-style: none;
             display: table-cell;
             cursor: pointer;
+            --o-focus-ring-offset: 0px;
         }
 
         .o_keyboard_navigation {
             th:focus-within, td:focus-within {
                 --table-accent-bg: none;
                 background-color: var(--o-form-lightsecondary);
-                outline: none;
             }
         }
 
@@ -512,13 +512,13 @@
             button:focus,
             button:active {
                 color: var(--link-hover-color);
-                outline: none;
             }
 
             button {
                 font-weight: 400;
                 padding: 0;
                 vertical-align: baseline;
+                --o-focus-ring-offset: 0px;
             }
         }
     }

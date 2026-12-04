@@ -5,12 +5,14 @@
     outline-offset: -1px;
     --border-opacity: 0;
 
+    /* .focus: reached with the arrow keys while the search input keeps the focus. */
+    &:focus-visible, &.focus {
+        outline: var(--o-focus-ring-width, 2px) solid var(--o-focus-ring-color, var(--o-component-active-border));
+        outline-offset: var(--o-focus-ring-offset, -2px);
+    }
+
     &:not(.o-interest) {
         opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
-    }
-    &.focus, .o-mail-Discuss &:focus-visible {
-        /* eslint-disable-next-line css/no-invalid-properties -- false positive: unknown var() mixed with a resolved one */
-        outline-color: color-mix(in srgb, var(--o-action) calc(var(--mail-NotificationItem-activeOutlineOpacity, .5) * 100%), transparent);
     }
     &:hover, &.o-active, .o-mail-MessagingMenuItem[data-right-clicking] & {
 

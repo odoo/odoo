@@ -5,6 +5,7 @@
     --btn-active-border-color: transparent;
 
     min-width: 7rem;
+    --btn-focus-box-shadow: inset 0 0 0 calc(1.5 * var(--o-focus-ring-width)) var(--o-view-background-color);
 
     .o_dashboard_card_data {
         color: var(--o-dashboard-card-color);
@@ -19,6 +20,12 @@
         .o_dashboard_card_data {
             color: var(--o-dashboard-card-color-active);
         }
+    }
+
+    /* After the selected style, so that a selected card shows the focus ring too. */
+    &.active:focus-visible {
+        outline: var(--o-focus-ring-width) solid var(--o-focus-ring-color);
+        outline-offset: var(--o-focus-ring-offset);
     }
 }
 

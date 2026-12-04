@@ -11,7 +11,7 @@
     --Card__image-width: 36px;
 
     @media screen and (min-width: 768px), print and (min-width: 188mm) {
-        &:not(:hover) .o_has_no_activity {
+        &:not(:hover, :focus-visible) .o_has_no_activity .btn:not(:focus-visible) {
             opacity: 0;
         }
     }

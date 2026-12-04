@@ -1,7 +1,7 @@
 .o_attendance_dashboard {
-    /* room for the focus outline and the scrollbar, which the horizontal scroll would clip or overlap */
-    margin: calc(-1 * var(--o-bs-spacer-1));
-    padding: var(--o-bs-spacer-1);
+    /* room for the scrollbar, which the horizontal scroll would lay over the cards */
+    margin-bottom: calc(-1 * var(--o-bs-spacer-1));
+    padding-bottom: var(--o-bs-spacer-1);
 }
 
 .o_attendance_kpi {
@@ -28,11 +28,6 @@
     &.active {
         border-color: var(--o-attendance-kpi-color);
         box-shadow: inset 0 0 0 1px var(--o-attendance-kpi-color);
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--o-attendance-kpi-color);
-        outline-offset: 2px;
     }
 
     /* only the colors of the gantt: the attendances to review are orange, the ongoing ones are to review */
