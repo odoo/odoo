@@ -26,6 +26,8 @@ export default class DevicesSynchronisation {
         this.activeSound = null;
 
         this.pos = posStore;
+        this.mutedChannelsKey = `pos_muted_notification_channels_${odoo.pos_config_id}_${odoo.info?.db}`;
+        this.mutedChannels = new Set(JSON.parse(localStorage.getItem(this.mutedChannelsKey)) || []);
         this.sound = posStore.soundEffects;
         this.notification = posStore.notification;
         this.models = posStore.models;
@@ -44,21 +46,21 @@ export default class DevicesSynchronisation {
      * When an order is received from another device, display a notification to the user.
      * @param {Object} order - The order object received from another device.
      */
-    displayNotification(order, { message, name, onClick }, sound = "order-receive-tone") {
+    displayNotification(order, { message, name, onClick, channel }, sound = "order-receive-tone") {
         if (this.orderNotifications.has(order.id)) {
             return;
         }
-        if (!this.activeSound) {
+        if (!this.activeSound && !this.mutedChannels.has(channel)) {
             this.activeSound = sound;
             this.sound.play(sound, { loop: true, volume: 1 });
         }
-        const closeNotification = this.notification.add(message, {
+        const close = this.notification.add(message, {
             type: "success",
             sticky: true,
             buttons: [{ name, onClick }],
             onClose: () => this.snoozeNotification(order.id, true),
         });
-        this.orderNotifications.set(order.id, closeNotification);
+        this.orderNotifications.set(order.id, { close, channel });
     }
 
     /**
@@ -66,20 +68,41 @@ export default class DevicesSynchronisation {
      * @param {Number} orderId - The ID of the order for which the notification was snoozed.
      */
     snoozeNotification(orderId, notify = false) {
-        const closeNotification = this.orderNotifications.get(orderId);
-        if (!closeNotification) {
+        const orderNotification = this.orderNotifications.get(orderId);
+        if (!orderNotification) {
             return;
         }
+        this.stopSound();
+        // Delete before closing: onClose calls back into this method.
+        this.orderNotifications.delete(orderId);
+        orderNotification.close();
+        if (notify) {
+            this.pos.data.call("pos.order", "snooze_notification", [orderId]);
+        }
+    }
+
+    stopSound() {
         if (this.activeSound) {
             this.sound.stop(this.activeSound);
             this.activeSound = null;
         }
-        // Delete before closing: onClose calls back into this method.
-        this.orderNotifications.delete(orderId);
-        closeNotification();
-        if (notify) {
-            this.pos.data.call("pos.order", "snooze_notification", [orderId]);
+    }
+
+    /**
+     * Mute or unmute the order notification sound of a channel on this device only.
+     * @param {String} channel - e.g. "self_order" or an Urban Piper aggregator.
+     */
+    toggleChannelMute(channel) {
+        if (this.mutedChannels.has(channel)) {
+            this.mutedChannels.delete(channel);
+        } else {
+            this.mutedChannels.add(channel);
+            const notifications = [...this.orderNotifications.values()];
+            if (notifications.every((n) => this.mutedChannels.has(n.channel))) {
+                this.stopSound();
+            }
         }
+        localStorage.setItem(this.mutedChannelsKey, JSON.stringify([...this.mutedChannels]));
     }
 
     /**
