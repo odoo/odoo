@@ -96,3 +96,19 @@ test("vimeo: do not track is always enabled", async () => {
     expect(Vimeo.getVideoUrlData(urlMatch).embedUrl).toInclude("dnt=1");
     expect(Vimeo.getVideoUrlData(urlMatch, { autoplay: true }).embedUrl).toInclude("dnt=1");
 });
+
+test("vimeo: the thumbnail is only requested when asked for", async () => {
+    mockFetch((input) => {
+        expect.step(String(input));
+        return '{"thumbnail_url": "https://i.vimeocdn.com/video/795669787.jpg"}';
+    });
+    const Vimeo = PLATFORMS.vimeo;
+    const { thumbnailUrlGetter } = Vimeo.getVideoUrlData(
+        Vimeo.isValidVideoUrl(Vimeo.exampleUrls.unlisted)
+    );
+    expect.verifySteps([]);
+    expect(await thumbnailUrlGetter()).toBe("https://i.vimeocdn.com/video/795669787.jpg");
+    expect.verifySteps([
+        "https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F795669787%2F0763fdb816",
+    ]);
+});

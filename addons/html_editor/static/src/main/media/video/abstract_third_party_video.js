@@ -106,8 +106,10 @@ export class AbstractThirdPartyVideo {
             platform: this.id,
             videoId,
             embedUrl: this.getEmbedUrl(videoId, options),
-            // thumbnailUrl can be a promise in some cases (see vimeo)
-            thumbnailUrl: this.getThumbnailUrl?.(videoId, options) || "",
+            // Lazy, as getting the thumbnail can require a request (see vimeo)
+            thumbnailUrlGetter: this.getThumbnailUrl
+                ? () => this.getThumbnailUrl(videoId, options)
+                : null,
             options,
         };
     }
