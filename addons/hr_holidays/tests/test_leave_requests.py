@@ -386,7 +386,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_date_to': fields.Date.from_string('2017-03-11'),
         })
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
@@ -405,7 +405,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         })
         leave_wizard.action_generate_time_off()
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_conflicting_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
@@ -537,7 +537,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertIn('valid_work_entry_type_ids', type_domain)
         self.assertNotIn('has_valid_allocation', type_domain)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_refuse_conflicting_leave_without_hr_right(self):
         """ The group time off refuses the conflicting time off of the employees, even the ones the
         Time Off Responsible can't refuse by themselves (validated by a Time Off Officer). """
@@ -562,7 +562,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         group_leave = self.env['hr.leave'].search([('employee_id', '=', self.employee_emp_id), ('id', '!=', leave.id)])
         self.assertEqual(len(group_leave), 1)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_conflicting_leave_without_write_right(self):
         """ The group time off can't refuse a conflicting time off the Time Off Responsible isn't allowed to modify. """
         leave_date = date_utils.start_of(date.today() + relativedelta(weeks=2), 'week')
@@ -585,7 +585,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             leave_wizard.action_generate_time_off()
         self.assertEqual(leave.state, 'validate')
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_form_allocation_mode_without_hr_right(self):
         employee_1, employee_2, employee_3 = self.env['hr.employee'].sudo().create([
             {
@@ -610,7 +610,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         ])
         self.assertEqual(len(generated_leaves), 2, "Only 2 leaves should be generated")
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_differnt_calendars_group_leave_without_hr_right(self):
         calendar_flexible = self.calendar_flexible_21_3
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
