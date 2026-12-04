@@ -596,7 +596,9 @@ class SEOPreview extends Component {
     setup() {
         this.website = useService("website");
         this.seoContext = proxy(seoContext);
-        this.favicon = `/web/image/website/${encodeURIComponent(this.website.currentWebsite.id)}/favicon`;
+        this.favicon = `/web/image/website/${encodeURIComponent(
+            this.website.currentWebsite.id
+        )}/favicon`;
     }
 
     get urlToBreadcrumbs() {
@@ -903,6 +905,9 @@ export class SeoChecks extends Component {
     };
     props = useProps({
         isDefaultLang: t.boolean(),
+        // Opened from the builder: list the media of the live DOM, which may
+        // hold unsaved edits, instead of the ones of the saved arch.
+        liveMedia: t.boolean().optional(),
     });
 
     async setup() {
@@ -940,10 +945,11 @@ export class SeoChecks extends Component {
 
     async getMediaAttributes() {
         const uniqueRecords = new Set();
+        const liveMediaEls = [];
 
         // Select all relevant <img> and video elements in the editable page.
         const mediaEls = this.website.pageDocument.documentElement.querySelectorAll(
-            "#wrapwrap img, #wrapwrap .media_iframe_video"
+            "#wrapwrap img[src], #wrapwrap .media_iframe_video"
         );
 
         mediaEls.forEach((el) => {
@@ -963,9 +969,14 @@ export class SeoChecks extends Component {
                 return;
             }
 
+            liveMediaEls.push(el);
             // Build a unique signature string to avoid duplicates.
             uniqueRecords.add(`${model}||${id}||${field}||${type}`);
         });
+
+        if (this.props.liveMedia) {
+            return this.getLiveMediaAttributes(liveMediaEls);
+        }
 
         // Transform the Set of unique strings back into structured objects.
         const models = Array.from(uniqueRecords).map((entry) => {
@@ -975,9 +986,51 @@ export class SeoChecks extends Component {
 
         const results = await rpc("/website/get_media_elements", { models });
         const { img: altAttributes = [], video: videoDescriptionAttributes = [] } = Object.groupBy(
-            JSON.parse(results),
+            results,
             (el) => el.type
         );
+        return { altAttributes, videoDescriptionAttributes };
+    }
+
+    /**
+     * List the images and videos from the live DOM rather than from the saved
+     * arch, so that the unsaved edits of the builder (new or duplicated media)
+     * show up. Each entry keeps its element, so that the edit is applied to
+     * that exact element, even when the same media appears several times on
+     * the page. These entries are never sent to the server.
+     *
+     * @param {HTMLElement[]} mediaEls
+     * @returns {{ altAttributes: Object[], videoDescriptionAttributes: Object[] }}
+     *      entries shaped like the ones of `get_media_elements`, with the
+     *      element they stand for as `el`
+     */
+    getLiveMediaAttributes(mediaEls) {
+        const altAttributes = [];
+        const videoDescriptionAttributes = [];
+        for (const el of mediaEls) {
+            const id = `live-${altAttributes.length + videoDescriptionAttributes.length}`;
+            if (el.matches(".media_iframe_video")) {
+                videoDescriptionAttributes.push({
+                    id,
+                    el,
+                    type: "video",
+                    src: el.dataset.embedUrl || el.dataset.src || el.dataset.oeExpression,
+                    description: (el.dataset.videoDescription || "").trim(),
+                    updated: false,
+                });
+            } else if (el.getAttribute("role") !== "presentation" || !el.hasAttribute("alt")) {
+                // Like the server, skip images already marked as decorative.
+                altAttributes.push({
+                    id,
+                    el,
+                    type: "img",
+                    src: el.getAttribute("src"),
+                    alt: (el.getAttribute("alt") || "").trim(),
+                    decorative: false,
+                    updated: false,
+                });
+            }
+        }
         return { altAttributes, videoDescriptionAttributes };
     }
 
@@ -1110,6 +1163,63 @@ export class SeoChecks extends Component {
     }
 }
 
+/**
+ * Fetch the SEO data of the record the current page stands for.
+ *
+ * @param {Object} website the website service
+ * @returns {Promise<{ object: { model: string, id: number }, data: Object }>}
+ */
+export async function fetchSeoData(website) {
+    const { mainObject, seoObject } = website.currentWebsite.metadata;
+    const object = seoObject || mainObject;
+    const data = await rpc("/website/get_seo_data", {
+        res_id: object.id,
+        res_model: object.model,
+    });
+    return { object, data };
+}
+
+/**
+ * Prepare the values to write the title, description and keywords of a page,
+ * keeping only the fields its record can hold.
+ *
+ * @param {Object} data the SEO data of the record, see `fetchSeoData`
+ * @param {{ title: string, description: string, keywords: string[] }} metadata
+ * @param {string} lang the language the values are written in
+ * @returns {Object} the values to write on the record
+ */
+export function prepareSeoMetadataValues(data, { title, description, keywords }, lang) {
+    const values = {};
+    if (data.can_edit_seo && "website_meta_title" in data) {
+        values.website_meta_title = title;
+    }
+    if (data.can_edit_seo && "website_meta_description" in data) {
+        values.website_meta_description = description;
+    }
+    if ("website_meta_keywords" in data) {
+        values.website_meta_keywords = keywords.join(",");
+    }
+    // Avoid using translated SEO fields as fallback/base values when the
+    // default language is empty.
+    const defaultLang = data.default_lang_code;
+    for (const [fieldName, value] of Object.entries(values)) {
+        if (value && lang !== defaultLang && !data[`default_${fieldName}`]) {
+            values[fieldName] = {
+                [defaultLang]: "",
+                [lang]: value,
+            };
+        }
+    }
+    return values;
+}
+
+export const optimizeSEODialogProps = {
+    close: t.function(),
+    // Opened from the builder: skip the reload on save to keep unsaved edits.
+    reloadOnSave: t.boolean().optional(),
+    applyMediaUpdates: t.function().optional(),
+};
+
 export class OptimizeSEODialog extends Component {
     static template = "website.OptimizeSEODialog";
     static components = {
@@ -1120,9 +1230,7 @@ export class OptimizeSEODialog extends Component {
         SeoChecks,
         BrokenLink,
     };
-    props = useProps({
-        close: t.function(),
-    });
+    props = useProps(optimizeSEODialogProps);
 
     setup() {
         this.website = useService("website");
@@ -1141,14 +1249,8 @@ export class OptimizeSEODialog extends Component {
             // Wait for the preview iframe because this dialog reads directly
             // from the iframe DOM.
             await this.waitForIframe();
-            const {
-                metadata: { mainObject, seoObject, path, langName },
-            } = this.website.currentWebsite;
-            this.object = seoObject || mainObject;
-            this.data = await rpc("/website/get_seo_data", {
-                res_id: this.object.id,
-                res_model: this.object.model,
-            });
+            const { path, langName } = this.website.currentWebsite.metadata;
+            ({ object: this.object, data: this.data } = await fetchSeoData(this.website));
 
             if (this.data.multi_lang) {
                 this.title += ` — ${langName || this.data.lang.name}`;
@@ -1265,19 +1367,15 @@ export class OptimizeSEODialog extends Component {
     }
 
     async save() {
-        const data = {};
-        if (this.canEditTitle) {
+        const currentLang = this.website.currentWebsite.metadata.lang;
+        const { title, description, keywords } = seoContext;
+        const data = prepareSeoMetadataValues(
+            this.data,
             // Keep the title empty while it is the default one, so that it
             // follows the default title if the latter changes.
-            data.website_meta_title =
-                seoContext.title === this.defaultTitle ? "" : seoContext.title;
-        }
-        if (this.canEditDescription) {
-            data.website_meta_description = seoContext.description;
-        }
-        if (this.canEditKeywords) {
-            data.website_meta_keywords = seoContext.keywords.join(",");
-        }
+            { title: title === this.defaultTitle ? "" : title, description, keywords },
+            currentLang
+        );
         if (this.canEditUrl) {
             if (seoContext.seoName !== this.previousSeoName) {
                 data.seo_name = seoContext.seoName;
@@ -1285,27 +1383,6 @@ export class OptimizeSEODialog extends Component {
         }
         if (seoContext.metaImage !== this.previousMetaImage) {
             data.website_meta_og_img = seoContext.metaImage;
-        }
-
-        const currentLang = this.website.currentWebsite.metadata.lang;
-        const defaultLang = this.data.default_lang_code;
-        // Avoid using translated SEO fields as fallback/base values when the
-        // default language is empty.
-        for (const fieldName of [
-            "website_meta_title",
-            "website_meta_description",
-            "website_meta_keywords",
-        ]) {
-            if (
-                data[fieldName] &&
-                currentLang !== defaultLang &&
-                !this.data[`default_${fieldName}`]
-            ) {
-                data[fieldName] = {
-                    [defaultLang]: "",
-                    [currentLang]: data[fieldName],
-                };
-            }
         }
 
         await this.orm.write(this.object.model, [this.object.id], data, {
@@ -1352,14 +1429,20 @@ export class OptimizeSEODialog extends Component {
                 );
             }
         } else if (updatedAlts.length || updatedVideoDescriptions.length) {
-            rpcCalls.push(
-                rpc("/website/update_media_elements", {
-                    elements: [...updatedAlts, ...updatedVideoDescriptions],
-                })
-            );
+            const elements = [...updatedAlts, ...updatedVideoDescriptions];
+            if (this.props.applyMediaUpdates) {
+                this.props.applyMediaUpdates(elements);
+            } else {
+                rpcCalls.push(rpc("/website/update_media_elements", { elements }));
+            }
         }
 
         await Promise.all(rpcCalls);
+
+        if (this.props.reloadOnSave === false) {
+            // Reloading here would discard unsaved builder edits.
+            return;
+        }
 
         this.website.goToWebsite({
             path: this.url.replace(
