@@ -178,6 +178,7 @@ class Account_Edi_Proxy_ClientUser(models.Model):
     # -------------------------------------------------------------------------
 
     def _cron_peppol_get_new_documents(self):
+        self.env['peppol.message.request']._change_status()
         edi_users = self.search([('company_id.account_peppol_proxy_state', '=', 'receiver'), ('proxy_type', 'in', self._get_peppol_proxy_types())])
         edi_users._peppol_get_new_documents(skip_no_journal=True)
 
@@ -438,6 +439,8 @@ class Account_Edi_Proxy_ClientUser(models.Model):
         # Context added to not break stable policy: useful to tweak on databases processing large invoices
         job_count = self.env.context.get('peppol_crons_job_count') or BATCH_SIZE
         need_retrigger = False
+        # Retry specific messages only (see `peppol.message.request.action_retry`).
+        retry_message_uuids = self.env.context.get('peppol_retry_message_uuids')
         params = {
             'domain': {
                 'direction': 'incoming',
@@ -445,6 +448,9 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             },
             'limit': job_count,
         }
+        if retry_message_uuids is not None:
+            params['domain']['message_uuids'] = retry_message_uuids
+            params['limit'] = max(job_count, len(retry_message_uuids))
         for edi_user in self:
             edi_user = edi_user.with_company(edi_user.company_id)
             if not edi_user.company_id.peppol_purchase_journal_id:
@@ -467,9 +473,13 @@ class Account_Edi_Proxy_ClientUser(models.Model):
                 continue
 
             has_more = messages.get('has_more', False)
+            if retry_message_uuids is not None:
+                has_more = False
+            message_request = edi_user.env['peppol.message.request']
             message_uuids = [
                 message['uuid']
                 for message in messages.get('messages', [])
+                if retry_message_uuids is None or message['uuid'] in retry_message_uuids
             ]
             # remove the duplicates
             if duplicate_message_uuids := list(edi_user._peppol_get_duplicate_message_uuids(message_uuids)):
@@ -483,9 +493,12 @@ class Account_Edi_Proxy_ClientUser(models.Model):
                     "Messages with UUID %s could not be imported because they are identified as duplicates",
                     ', '.join(duplicate_message_uuids)
                 )
+                message_request._set_message_request_status(duplicate_message_uuids, 'done')
 
             if not message_uuids:
                 continue
+
+            message_request._set_message_request_status(message_uuids, 'pending')
 
             need_retrigger = need_retrigger or has_more
 
@@ -498,11 +511,23 @@ class Account_Edi_Proxy_ClientUser(models.Model):
             uuid_to_sender = {message['uuid']: message.get('sender') for message in messages.get('messages', [])}
             for uuid, content in all_messages.items():
                 content.setdefault('sender', uuid_to_sender.get(uuid))
+            message_request._set_message_request_xml_files(edi_user, all_messages)
 
             processed_uuids, moves = edi_user._peppol_process_new_messages(all_messages)
 
             if not (modules.module.current_test or tools.config['test_enable']):
                 self.env.cr.commit()
+            message_request._set_message_request_status(processed_uuids, 'done')
+            message_request._set_message_request_status(
+                [uuid for uuid in all_messages if uuid not in processed_uuids],
+                'error',
+                'Import failed',
+            )
+            message_request._set_message_request_status(
+                [uuid for uuid in message_uuids if uuid not in all_messages],
+                'error',
+                'Not returned by the proxy',
+            )
             if processed_uuids:
                 edi_user._call_peppol_proxy(
                     endpoint=edi_user._get_peppol_proxy_endpoint('1/ack'),

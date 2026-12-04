@@ -34,6 +34,7 @@
         'views/account_peppol_response_views.xml',
         'views/account_portal_templates.xml',
         'views/peppol_authentication_views.xml',
+        'views/peppol_message_request_views.xml',
         'views/res_partner_views.xml',
         'views/res_config_settings_views.xml',
         'wizard/peppol_registration_views.xml',
