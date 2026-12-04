@@ -27,7 +27,7 @@ from odoo.tests.common import (
     _registry_test_lock,
 )
 
-from odoo.addons.bus.bus_dispatcher import BusDispatcher
+from odoo.addons.bus.bus_dispatcher import BusDispatcher, dispatch
 from odoo.addons.bus.models.bus import channel_with_db, json_dump
 from odoo.addons.bus.websocket import (
     PING_PONG_MESSAGE,
@@ -417,6 +417,8 @@ class WebsocketCase(HttpCase, BusCase):
             known notification.
         :param wait_for_dispatch: Whether to wait for the notification
             dispatching trigerred by the subscription.
+        :return: The server side ``Websocket`` of the subscription, once it is
+            done (always the case when ``wait_for_dispatch`` is set).
         """
         # A dispatch can be triggered by something unrelated to this subscription (e.g. a
         # NOTIFY for a channel we were already subscribed to) so we must wait for the
@@ -459,6 +461,11 @@ class WebsocketCase(HttpCase, BusCase):
                     self.wait_for_event(dispatch_bus_notification_done),
                     "No dispatch after the subscription: use wait_for_dispatch=False",
                 )
+        return subscribing_websocket
+
+    def get_subscribed_channels(self, server_websocket):
+        """Return the channels the server side ``server_websocket`` is subscribed to."""
+        return {topic._channel for topic in dispatch._topics_by_websocket.get(server_websocket, ())}
 
     def wait_for_messages_processed(self, websocket):
         """Wait for the server to process the messages sent on ``websocket``: it handles

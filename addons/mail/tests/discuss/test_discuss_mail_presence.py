@@ -1,12 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import json
-
-try:
-    import websocket as ws
-except ImportError:
-    ws = None
-
 from itertools import product
 
 from odoo.tests import new_test_user
@@ -16,7 +10,7 @@ from odoo.addons.bus.models.bus import channel_with_db, json_dump
 
 
 class TestMailPresence(WebsocketCase, MailCommon):
-    def _receive_presence(self, requested_by, target, has_token=False):
+    def _receive_presence(self, requested_by, target, has_token=False, allowed=True):
         self.env["mail.presence"].search([]).unlink()
         if isinstance(requested_by, self.env.registry["res.users"]):
             session = self.authenticate(requested_by.login, requested_by.login)
@@ -28,7 +22,19 @@ class TestMailPresence(WebsocketCase, MailCommon):
         channel_parts = ["odoo-presence", f"{target._name}_{target.id}"]
         if has_token:
             channel_parts.append(target._get_im_status_access_token())
-        self.subscribe(websocket, ["-".join(channel_parts)], self.env["bus.bus"]._bus_last_id())
+        server_websocket = self.subscribe(
+            websocket, ["-".join(channel_parts)], self.env["bus.bus"]._bus_last_id()
+        )
+        presence_channel = channel_with_db(self.env.cr.dbname, (target, "presence"))
+        subscribed_channels = self.get_subscribed_channels(server_websocket)
+        # The own presence of the requester is always allowed.
+        self.assertIn(channel_with_db(self.env.cr.dbname, (requested_by, "presence")), subscribed_channels)
+        if not allowed:
+            # The access is checked on subscribe: without the channel, no presence is received.
+            self.assertNotIn(presence_channel, subscribed_channels)
+            self._close_websockets()
+            return
+        self.assertIn(presence_channel, subscribed_channels)
         self.env["mail.presence"]._update_presence(target)
         self.trigger_notification_dispatching()
         notifications = json.loads(websocket.recv())
@@ -36,7 +42,7 @@ class TestMailPresence(WebsocketCase, MailCommon):
         bus_record = self.env["bus.bus"].search([("id", "=", int(notifications[0]["id"]))])
         self.assertEqual(
             bus_record.channel,
-            json_dump(channel_with_db(self.env.cr.dbname, (target, "presence"))),
+            json_dump(presence_channel),
         )
         self.assertEqual(notifications[0]["message"]["type"], "mail.record/insert")
         self.assertEqual(
@@ -65,11 +71,7 @@ class TestMailPresence(WebsocketCase, MailCommon):
                 with self.subTest(
                     f"test presence access, requested_by={requested_by.name}, target={target.name}, has_token={has_token}, allowed={allowed}"
                 ):
-                    if allowed:
-                        self._receive_presence(requested_by, target, has_token=has_token)
-                    else:
-                        with self.assertRaises(ws._exceptions.WebSocketTimeoutException):
-                            self._receive_presence(requested_by, target, has_token=has_token)
+                    self._receive_presence(requested_by, target, has_token=has_token, allowed=allowed)
 
     def test_manual_im_status(self):
         bob = new_test_user(self.env, login="bob_user", groups="base.group_user")
