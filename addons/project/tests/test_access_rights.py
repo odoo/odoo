@@ -520,3 +520,28 @@ class TestAccessRightsInvitedUsers(TestAccessRights):
             self.assertEqual(self.task.with_user(self.env.user).name, 'Make the world a better place')
         self.task.message_subscribe(partner_ids=[self.env.user.partner_id.id])
         self.assertEqual(self.task.with_user(self.env.user).name, 'Make the world a better place', "The user was set as a follower of the project, he's supposed to have access to the project.")
+
+
+class TestProjectManagerAnalyticAccess(TestProjectCommon):
+
+    def test_project_manager_analytic_lines_read_only(self):
+        """ Project administrators cannot create, edit or delete analytic lines. """
+        self.project_pigs._create_analytic_account()
+        account = self.project_pigs.account_id
+        line = self.env['account.analytic.line'].create({
+            'name': 'Vendor bill',
+            'account_id': account.id,
+            'amount': -300,
+        })
+        AnalyticLine = self.env['account.analytic.line'].with_user(self.user_projectmanager)
+
+        with self.assertRaises(AccessError):
+            AnalyticLine.create({
+                'name': 'Fake revenue',
+                'account_id': account.id,
+                'amount': 1000,
+            })
+        with self.assertRaises(AccessError):
+            line.with_user(self.user_projectmanager).write({'amount': 1000})
+        with self.assertRaises(AccessError):
+            line.with_user(self.user_projectmanager).unlink()
