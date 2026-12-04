@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_journal_entry_document">
+        <t t-call="web.external_layout">
+            <t t-set="company_currency" t-value="o.company_id.currency_id"/>
+            <t t-set="show_amount_currency" t-value="any(line.currency_id != company_currency for line in o.line_ids)"/>
+            <t t-set="comments" t-value="o.message_ids.filtered(lambda message: message.message_type == 'comment' and not is_html_empty(message.body)).sorted('date')"/>
+            <div class="page">
+                <div class="row mb-3">
+                    <div class="col-8">
+                        <h4><strong t-out="o.ref or o.name">Accrual of the December rent</strong></h4>
+                    </div>
+                    <div class="col-4 text-end">
+                        <span t-if="o.state == 'posted'" class="badge text-bg-success">Posted</span>
+                        <span t-elif="o.state == 'cancel'" class="badge text-bg-danger">Cancelled</span>
+                        <span t-else="" class="badge text-bg-warning">Draft</span>
+                    </div>
+                </div>
+                <div id="informations" class="row mb-4">
+                    <div class="col">
+                        <strong>Entry</strong>
+                        <div t-if="o.name and o.name != '/'" t-field="o.name">MISC/2026/12/0001</div>
+                        <div t-else=""><span>Draft</span> #<span t-out="o.id">42</span></div>
+                    </div>
+                    <div class="col">
+                        <strong>Journal</strong>
+                        <div t-field="o.journal_id">Miscellaneous Operations</div>
+                    </div>
+                    <div class="col">
+                        <strong>Accounting Date</strong>
+                        <div t-field="o.date">2026-12-31</div>
+                    </div>
+                    <div class="col">
+                        <strong>Currency</strong>
+                        <div t-field="company_currency.name">USD</div>
+                    </div>
+                </div>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th class="text-start">Account</th>
+                            <th class="text-start">Label</th>
+                            <th class="text-start">Partner</th>
+                            <th t-if="show_amount_currency" class="text-end">Amount in Currency</th>
+                            <th class="text-end">Debit</th>
+                            <th class="text-end">Credit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td><span t-field="line.account_id">600000 Expenses</span></td>
+                            <td><span t-field="line.name">Rent</span></td>
+                            <td><span t-field="line.partner_id">Azure Interior</span></td>
+                            <td t-if="show_amount_currency" class="text-end text-nowrap">
+                                <span t-if="line.currency_id != company_currency" t-field="line.amount_currency" t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <span t-if="line.debit" t-field="line.debit" t-options="{'widget': 'monetary', 'display_currency': company_currency}">1,000.00</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <span t-if="line.credit" t-field="line.credit" t-options="{'widget': 'monetary', 'display_currency': company_currency}">1,000.00</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td t-att-colspan="4 if show_amount_currency else 3">Total</td>
+                            <td class="text-end text-nowrap">
+                                <span t-out="sum(o.line_ids.mapped('debit'))" t-options="{'widget': 'monetary', 'display_currency': company_currency}">1,000.00</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <span t-out="sum(o.line_ids.mapped('credit'))" t-options="{'widget': 'monetary', 'display_currency': company_currency}">1,000.00</span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div t-if="comments" id="explanation" class="mt-4">
+                    <strong>Explanation</strong>
+                    <div t-foreach="comments" t-as="message" class="mt-1 mb-2">
+                        <div class="text-muted"><span t-field="message.date"/> <span t-out="message.author_id.name or message.email_from"/></div>
+                        <div t-field="message.body"/>
+                    </div>
+                </div>
+                <div id="signatures" class="row mt-5">
+                    <div class="col-4">Prepared by<div class="border-bottom border-dark mt-4 mb-1"/>Date:</div>
+                    <div class="col-4">Checked by<div class="border-bottom border-dark mt-4 mb-1"/>Date:</div>
+                    <div class="col-4">Approved by<div class="border-bottom border-dark mt-4 mb-1"/>Date:</div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_journal_entry">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="account.report_journal_entry_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>
