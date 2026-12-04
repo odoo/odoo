@@ -184,12 +184,15 @@ class PosSession(models.Model):
     @api.constrains('config_id')
     def _check_pos_config(self):
         onboarding_creation = self.env.context.get('onboarding_creation', False)
-        if not onboarding_creation and self.search_count([
+        if onboarding_creation:
+            return
+        for config in self.config_id:
+            if self.search_count([
                 ('state', '!=', 'closed'),
-                ('config_id', '=', self.config_id.id),
-                ('rescue', '=', False)
+                ('config_id', '=', config.id),
+                ('rescue', '=', False),
             ]) > 1:
-            raise ValidationError(_("Another session is already opened for this point of sale."))
+                raise ValidationError(_("Another session is already opened for this point of sale."))
 
     @api.constrains('start_at')
     def _check_start_date(self):
