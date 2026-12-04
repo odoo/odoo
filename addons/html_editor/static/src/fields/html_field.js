@@ -3,7 +3,6 @@ import { HtmlViewer } from "@html_editor/components/html_viewer/html_viewer";
 import { EditorVersionPlugin } from "@html_editor/core/editor_version_plugin";
 import { stripVersion } from "@html_editor/html_migrations/html_migrations_utils";
 import { HtmlUpgradeManager } from "@html_editor/html_migrations/html_upgrade_manager";
-import { extractUnmappedAttachmentsIds } from "@html_editor/main/media/media_plugin";
 import { stripHistoryIds } from "@html_editor/others/collaboration/collaboration_odoo_plugin";
 import {
     MAIN_EMBEDDINGS,
@@ -265,16 +264,10 @@ export class HtmlField extends Component {
             return;
         }
         const changeId = this.lastChangeId;
-        const editable = this.editor.editable;
         const el = await this.getEditorContent();
         if (recordResId !== this.props.record.resId) {
             return;
         }
-        this.pendingAttachmentsService.addPendingAttachments(
-            recordResId,
-            extractUnmappedAttachmentsIds(editable),
-            this.props.record.isNew
-        );
         const content = el.innerHTML;
         this.clearElementToCompare(el);
         const comparisonValue = el.innerHTML;
@@ -352,16 +345,8 @@ export class HtmlField extends Component {
                 return { resModel, resId, data, fields, id };
             },
             resources: {},
-            getPendingAttachmentsIds: () => {
-                this.pendingAttachmentsService.addPendingAttachments(
-                    this.props.record.id,
-                    extractUnmappedAttachmentsIds(this.editor.editable),
-                    this.props.record.isNew
-                );
-                return (
-                    this.pendingAttachmentsService.pendingAttachmentIds[this.props.record.id] || []
-                );
-            },
+            getPendingAttachmentsIds: () =>
+                this.pendingAttachmentsService.pendingAttachmentIds[this.props.record.id] || [],
             ...this.props.editorConfig,
         };
 
@@ -543,11 +528,18 @@ const pendingAttachmentsService = {
             }
         }
         function addPendingAttachments(recordId, ids, isNewRecord) {
-            if (ids?.length && isNewRecord) {
+            if (recordId && ids?.length && isNewRecord) {
                 if (!pendingAttachmentIds[recordId]) {
                     pendingAttachmentIds[recordId] = [];
                 }
                 pendingAttachmentIds[recordId].push(...ids);
+            }
+        }
+        function removePendingAttachments(recordId, attachmentId) {
+            if (pendingAttachmentIds[recordId]) {
+                pendingAttachmentIds[recordId] = pendingAttachmentIds[recordId].filter(
+                    (pendingId) => pendingId !== attachmentId
+                );
             }
         }
         function clearPendingAttachments(recordId) {
@@ -566,6 +558,7 @@ const pendingAttachmentsService = {
         return {
             unlinkPendingAttachments,
             addPendingAttachments,
+            removePendingAttachments,
             clearPendingAttachments,
             pendingAttachmentIds,
             addAttachmentsIdsToContext,
