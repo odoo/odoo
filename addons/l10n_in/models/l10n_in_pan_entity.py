@@ -24,6 +24,9 @@ class L10nInPanEntity(models.Model):
         ('t', 'Association of Persons for a Trust'),
         ('k', 'Krish (Trust Krish)'),
     ], compute='_compute_type', readonly=True, store=True)
+    legal_name = fields.Char(string="Name as per PAN", tracking=1)
+    # Set when a matching GSTIN becomes available to fetch the legal name, cleared once fetched.
+    legal_name_sync_pending = fields.Boolean(copy=False)
     partner_ids = fields.One2many(
         comodel_name='res.partner',
         inverse_name='l10n_in_pan_entity_id',
@@ -88,3 +91,28 @@ class L10nInPanEntity(models.Model):
                     record.type = record.pan_number[3].lower()
                 else:
                     record.type = False
+
+    @api.model
+    def _cron_fetch_legal_name(self):
+        if 'iap.autocomplete.api' not in self.env:
+            return
+        pans_to_sync = self.search([('legal_name_sync_pending', '=', True)])
+        IrCron = self.env['ir.cron']
+        IrCron._commit_progress(remaining=len(pans_to_sync))
+        for pan_entity in pans_to_sync:
+            partner = pan_entity.partner_ids.filtered(lambda p: p._l10n_in_has_gstin_of_pan(pan_entity))[:1]
+            vals = {'legal_name_sync_pending': False}
+            if not pan_entity.legal_name and partner:
+                response, error = self.env['iap.autocomplete.api']._request_partner_autocomplete(  # noqa: OLS03001 (partner_autocomplete checked above)
+                    'enrich_by_gst', {'gst': partner.vat},
+                )
+                if error or response.get('credit_error'):
+                    # Connection, token or credit problem: the next calls would fail the same way.
+                    # Stop and keep the flags to retry at the next trigger.
+                    IrCron._commit_progress(remaining=0)
+                    return
+                if not response.get('error'):
+                    vals['legal_name'] = (response.get('data') or {}).get('l10n_in_pan_legal_name') or False
+            pan_entity.write(vals)
+            if not IrCron._commit_progress(1):
+                break
