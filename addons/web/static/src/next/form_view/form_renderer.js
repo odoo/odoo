@@ -19,8 +19,6 @@ export class FormRenderer extends Component {
         archInfo: t.object(),
         /** a template of the arch info, instead of the one of the form */
         template: t.string().optional(),
-        /** applies the onchange of a field: `(record, fieldName) => ...` */
-        onChange: t.function().optional(),
     });
 
     /**

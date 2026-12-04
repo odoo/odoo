@@ -14,7 +14,6 @@ import { orderByToString } from "@web/search/utils/order_by";
 import { SEARCH_KEYS } from "@web/search/with_search/with_search";
 import { toCommands } from "../store/commands";
 import { Store } from "../store/store";
-import { buildSpecification } from "../views/field_nodes";
 import { buildModels } from "./view_models";
 
 /**
@@ -145,7 +144,7 @@ export class RelModel extends Plugin {
         const newRecord = await this.#createRecord(
             record.store,
             node.relation,
-            buildSpecification(node.list.columns)
+            this.specification[node.name].fields
         );
         record[node.name].set([...record[node.name](), newRecord]);
         if (node.onChange) {
