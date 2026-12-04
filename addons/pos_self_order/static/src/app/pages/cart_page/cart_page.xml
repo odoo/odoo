@@ -121,7 +121,7 @@
                     </div>
                 </div>
             </div>
-            <div class="o_self_footer border-top border-bottom bg-white py-2 py-lg-3" t-att-class="{'o_self_shadow_bottom': this.scrollShadow.bottom}">
+            <div class="o_self_footer border-top bg-white py-2 py-lg-3" t-att-class="{'o_self_shadow_bottom': this.scrollShadow.bottom, 'border-bottom': !this.ui.isSmall}">
                 <div class="container o_self_container order-price d-flex flex-column gap-0 gap-lg-1 align-items-end px-md-4" >
                     <t t-set="total" t-value="this.totalPriceAndTax"/>
                     <div class="fs-3 fw-bold o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4">Total: <span class="text-primary"><t t-out="this.selfOrder.formatMonetary(total.priceWithTax)" /></span><span t-if="this.tipAmount" class="fs-6 fw-normal text-muted">&#160;(Tips included)</span></div>

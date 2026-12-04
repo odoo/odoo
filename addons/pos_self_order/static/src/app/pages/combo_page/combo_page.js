@@ -23,6 +23,7 @@ export class ComboPage extends Component {
 
     setup() {
         this.router = useService("router");
+        this.ui = useService("ui");
         if (!this.props.productTemplate) {
             this.goBack();
             return;
@@ -607,6 +608,9 @@ export class ComboPage extends Component {
         if (optionalProductQtys) {
             optionalProductQtys[productTemplate.id] =
                 (optionalProductQtys[productTemplate.id] || 0) + this.state.qty;
+        }
+        if (this.ui.isSmall && !historyState.redirectPage) {
+            this.selfOrder.productTmplIdToFlyToCart = productTemplate.id;
         }
         this.goBack();
     }
