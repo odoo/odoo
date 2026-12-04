@@ -2,6 +2,8 @@
 
 مركز القيادة الذكية للأعمال باستخدام **Odoo Spreadsheet** الأصلي.
 
+**تثبيت Odoo.sh:** هذه إضافة خادم تحتوي Python. فك الحزمة وضع مجلد `enterprise_intelligence_dashboard` في مستودع Git المتصل بالمشروع، ثم انتظر نجاح Build وحدّث قائمة التطبيقات وثبّت التطبيق. زر «استيراد التطبيق» لملفات ZIP لا يثبّت هذه الإضافة. راجع [دليل معالجة خطأ الاستيراد](docs/odoo-sh-installation-ar.md).
+
 Seven bilingual live-data dashboard templates: executive, sales orders, collections/current receivables, current inventory, warehouse/replenishment, procurement, and ledger profitability. Native OWL dashboard rendering, native pivots and charts, filtered record drill-through, company-currency boundaries and functional role gates. No demo business data or core changes.
 
 This is the implemented baseline, **not completion of all 26 dashboards or a production certification**. Advanced historical, predictive, operational measurement and configuration capabilities require the work explicitly tracked in [scope](docs/scope.md). The three supplied visual references now drive the compact default executive, inventory and warehouse presentations. They use the same native Spreadsheet model and figure components; the original worksheet view remains accessible.

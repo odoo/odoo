@@ -2,6 +2,8 @@
 
 This guide is a procedure, not evidence of deployment. No production installation or production approval is implied.
 
+This is a **Python server addon**, not an Apps ZIP-importable data module. Use Git deployment on Odoo.sh or an extracted server addons directory on-premise. The ZIP importer omits `data/files/*.json` and Python models; moving just the JSON does not make this addon importable. For the reported FileNotFoundError and exact Arabic instructions, see [Odoo.sh installation](odoo-sh-installation-ar.md).
+
 ## Prerequisites
 
 1. Use Odoo 19 with the native Spreadsheet/Dashboards modules and the dependencies listed in this addon's `__manifest__.py` available on the addons path. Confirm the Enterprise license and source availability for any Enterprise-only dependencies in the target project.
@@ -11,7 +13,7 @@ This guide is a procedure, not evidence of deployment. No production installatio
 
 ## Install
 
-1. Commit the addon folder to the project's tracked custom addons location. Preserve the existing addon path arrangement; do not copy source into Odoo core in a deployment project.
+1. Commit the extracted addon folder to a directory directly discoverable through the project's actual addons paths. A folder at repository root is suitable when that root is in the Odoo.sh user addons paths. This full-source checkout also exposes its nested addon through the tracked repository-root symlink. Do not assume recursive discovery or upload only the ZIP archive.
 2. Push the development branch and let Odoo.sh build staging. Check dependency resolution and module import logs.
 3. In staging, update the Apps list and install **Enterprise Intelligence Command Center** using technical name `enterprise_intelligence_dashboard`.
 4. Assign EID roles and required native business permissions to test users. Select one active company and open the EID dashboard group.
