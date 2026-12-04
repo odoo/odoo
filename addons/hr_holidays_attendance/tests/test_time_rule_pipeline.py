@@ -7,6 +7,8 @@ from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase, freeze_time
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged('-at_install', 'post_install', 'work_entry_pipeline', 'time_rule_pipeline')
 class TestTimeRulePipeline(TransactionCase):
@@ -14,6 +16,7 @@ class TestTimeRulePipeline(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us')
 
         cls.calendar = cls.env['resource.calendar'].create({
@@ -3328,6 +3331,7 @@ class TestTimeRuleCronBehavior(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
 
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.calendar = cls.env['resource.calendar'].create({
@@ -3516,6 +3520,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
 
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.env['hr.time.rule'].search([]).write({'active': False})
