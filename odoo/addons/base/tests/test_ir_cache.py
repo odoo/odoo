@@ -379,6 +379,31 @@ class TestQWebCodeCache(IrCacheCase):
         self.callee.arch = '<span>callee 2</span>'
         self.render(self.callee, '<span>callee 2</span>', generated=self.callee)
 
+    def test_resolved_call(self):
+        """ The t-calls resolved when compiling are not resolved again when
+        rendering: the version of the code of the caller covers the views
+        with the called keys, a view taking precedence makes it obsolete. """
+        self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller + self.callee)
+        [row] = self.rows(self.caller)
+        self.assertEqual(row['version_data']['calls'], ['base.test_code_cache_callee'])
+
+        # a new worker: the caller and its t-call come from ir.cache
+        self.render(self.caller, '<div><span>callee</span></div>', generated=[])
+
+        # a view with the same key and a lower priority takes precedence
+        other = self.env['ir.ui.view'].create({
+            'name': 'other callee', 'type': 'qweb', 'key': 'base.test_code_cache_callee',
+            'priority': 1, 'arch': '<span>other callee</span>',
+        })
+        self.render(self.caller, '<div><span>other callee</span></div>', generated=self.caller + other)
+
+        # archived: the first callee again, the caller compiled again
+        other.active = False
+        self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller)
+
+        # with active_test=False, the archived view is resolved: another key
+        self.render(self.caller, '<div><span>other callee</span></div>', generated=self.caller + other, active_test=False)
+
     def test_query_count_hot(self):
         """ A new transaction in a warm worker: the ormcaches are filled, the
         compiled code (of the template and of its t-calls) is in the

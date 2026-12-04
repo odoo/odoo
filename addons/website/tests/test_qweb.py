@@ -232,22 +232,25 @@ class TestQweb(TransactionCaseWithUserDemo):
         #     SELECT RECURSIVE arch combine
 
         FIRST_SEARCH_FETCH = 1  # instead of the first SELECT visibility
-        OTHER_SEARCH_FETCH = 3  # "SELECT id + fields from xmlid"
+        # the t-calls by key are resolved when compiling, checked with the
+        # code in ir.cache: no query; the t-call by id (`header_0.id`) is not,
+        # its view is fetched when the records are not in cache
+        CALL_BY_ID_FETCH = 1
         # the files of all the compiled templates in ir.cache, read once
         # per invalidation of the ormcache 'templates'
         IR_CACHE = 1
 
         invalidate('templates', 'view')
         check('base.testing_content', 'test-cold-0',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
+              FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
 
         invalidate('templates', 'view')
         check_website('base.testing_content', 'test-cold-0',
-                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
+                      FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
 
         # the files of ir.cache are still in the ormcache
         check('base.testing_content', 'test-cold-0',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH)  # 4
+              FIRST_SEARCH_FETCH)  # 1
 
         check('base.testing_content', 'test-hot-0', 0)
 
@@ -270,24 +273,24 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
+              FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
 
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
+              IR_CACHE)  # 1
 
         invalidate('templates')
         check_website(view.id, 'test-cold-id-1',
-                      0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
+                      IR_CACHE)  # 1
 
         # like 'test-cold-0' the first search query is replaced by a fetching
         invalidate('templates', 'view')
         check_website(view.id, 'test-cold-id-2',
-                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
+                      FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
 
         invalidate('templates', 'view')
         check(view.id, 'test-cold-id-2',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
+              FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
 
         env = self.env(user=self.user_demo, context={
             'lang': 'en_US',
@@ -298,20 +301,20 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check('base.testing_content', 'test-cold-1',
-              FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
+              FIRST_SEARCH_FETCH + IR_CACHE)  # 2, the view of the t-call by id is in cache
 
         invalidate('templates')
         check_website('base.testing_content', 'test-cold-1',
-                      FIRST_SEARCH_FETCH + OTHER_SEARCH_FETCH + IR_CACHE)  # 5
+                      FIRST_SEARCH_FETCH + IR_CACHE)  # 2, the view of the t-call by id is in cache
 
         # like 'test-cold-0'
         invalidate('templates')
         check_website(view.id, 'test-cold-id-3',
-                      0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
+                      IR_CACHE)  # 1
 
         invalidate('templates')
         check(view.id, 'test-cold-id-3',
-              0 + OTHER_SEARCH_FETCH + IR_CACHE)  # 4
+              IR_CACHE)  # 1
 
 
 class TestQwebProcessAtt(TransactionCase):
