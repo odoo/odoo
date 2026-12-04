@@ -8,6 +8,7 @@ class TestHrAttendanceScenario(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, no_reset_password=True))
         cls.env.company.country_id = cls.env.ref('base.us')
 
     def test_load_scenario(self):

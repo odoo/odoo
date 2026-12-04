@@ -128,6 +128,7 @@ class TestAttendanceOvertime(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, no_reset_password=True))
         # default company calendar: Mon-Fri, 8h a day
         cls.employee = cls.env['hr.employee'].create({
             'name': 'Overtime Employee',
