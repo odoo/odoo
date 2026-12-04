@@ -316,13 +316,19 @@ export class VideoSelector extends Component {
     }
 
     async updateVideoPreview(videoData) {
-        let { embedUrl, videoId, options, platform, thumbnailUrl } = videoData;
+        const { embedUrl, videoId, options, platform, thumbnailUrlGetter } = videoData;
         this.state.src = embedUrl;
 
         options.isVertical = this.state.options?.isVertical?.isActive;
 
-        if (thumbnailUrl instanceof Promise) {
-            thumbnailUrl = await thumbnailUrl;
+        // The thumbnail can require a request to the video provider (see vimeo)
+        let thumbnailUrl = "";
+        try {
+            thumbnailUrl = (await thumbnailUrlGetter?.()) || "";
+        } catch (error) {
+            console.warn(
+                `Could not get the thumbnail of the ${platform} video ${videoId}: ${error}`
+            );
         }
         this.props.selectMedia({
             baseUrl: this.state.urlInput,
