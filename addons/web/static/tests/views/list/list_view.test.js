@@ -6306,6 +6306,25 @@ test(`long words in text cells should break into smaller lines`, async () => {
     });
 });
 
+test(`text field with the char widget is displayed on one line`, async () => {
+    Foo._records[1].text = "a";
+    Foo._records[2].text = "first line\nsecond line\nthird line";
+
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="text" widget="char"/></list>`,
+    });
+
+    expect(".o_data_row:eq(2) td:eq(-1)").toHaveClass("o_list_char");
+    expect(".o_data_row:eq(2) td:eq(-1)").not.toHaveClass("o_list_text");
+    const shortText = queryRect(".o_data_row:eq(1) td:eq(-1)").height;
+    const multilineText = queryRect(".o_data_row:eq(2) td:eq(-1)").height;
+    expect(multilineText).toBe(shortText, {
+        message: "Line breaks should not change the height of the cell",
+    });
+});
+
 test(`deleting one record and verify context key`, async () => {
     onRpc("web_unlink", ({ kwargs }) => {
         expect.step("web_unlink");
