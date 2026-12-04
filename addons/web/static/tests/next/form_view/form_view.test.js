@@ -453,3 +453,21 @@ test(`duplicate fields rendered properly (one2many)`, async () => {
         "My little Foo Value"
     );
 });
+
+test(`properly apply onchange in simple case`, async () => {
+    Partner._onChanges = {
+        foo(record) {
+            record.int_field = record.foo.length + 1000;
+        },
+    };
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `<form><field name="foo"/><field name="int_field"/></form>`,
+        resId: 2,
+    });
+    expect(`.o_field_widget[name=int_field] input`).toHaveValue("9");
+
+    await contains(`.o_field_widget[name=foo] input`).edit("tralala");
+    expect(`.o_field_widget[name=int_field] input`).toHaveValue("1,007");
+});

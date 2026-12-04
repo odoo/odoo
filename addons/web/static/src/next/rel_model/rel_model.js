@@ -139,6 +139,24 @@ export class RelModel extends Model {
     }
 
     /**
+     * Applies the onchange of a field of a record: the server gets the changes
+     * of the record, and gives the values its onchange methods set.
+     *
+     * @param {any} record
+     * @param {string} fieldName the field that changed
+     */
+    async onchange(record, fieldName) {
+        const isNew = this.store.isNew(record);
+        const { value } = await this.orm.call(
+            this.resModel,
+            "onchange",
+            [isNew ? [] : [record.id], toCommands(record).vals, [fieldName], this.specification],
+            { context: this.getContext() }
+        );
+        this.store.update(record, fromOnchange(this.store, this.resModel, value));
+    }
+
+    /**
      * Drops the changes of a record of the store. The record of a form view
      * that was never saved is replaced by a new empty one.
      *

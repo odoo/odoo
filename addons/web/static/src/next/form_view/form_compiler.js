@@ -229,6 +229,7 @@ class FormCompiler {
             id: toStringExpression(node.id),
             record: "this.props.record",
             node: `this.props.archInfo.fieldNodes[${toStringExpression(node.id)}]`,
+            onChange: "this.props.onChange",
         });
         const readonly = el.getAttribute("readonly");
         if (readonly) {

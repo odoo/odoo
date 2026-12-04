@@ -25,6 +25,7 @@ export const fieldRegistry = registry.category("next_fields");
  *  widget: string | null;
  *  string: string;
  *  readonly: boolean;
+ *  onChange: boolean;
  *  className: string | null;
  *  style: string | null;
  *  Widget: typeof Component;
@@ -44,12 +45,15 @@ const fieldProps = {
     readonly: t.boolean().optional(false),
     /** @type {any} a {@link FieldNode} */
     node: t.object(),
+    /** called when the value is written, for the onchange of the field */
+    onChange: t.function().optional(),
 };
 
 /**
  * Declares the props of a field component, and returns the field: its
  * `record`, `name`, `id`, `readonly` and `node`, and its `value`: call
- * `value()` to read it, `value.set(newValue)` to write it. All of them follow
+ * `value()` to read it, `value.set(newValue)` to write it (and trigger the
+ * onchange of the field, if it has one). All of them follow
  * the props: they give the record and the field the component has now.
  *
  * The type of the value is given as an Owl type, as for `useConfig`:
@@ -70,7 +74,10 @@ export function useField(_type) {
     const props = useProps(fieldProps);
     const value = Object.assign(() => props.record[props.name](), {
         /** @param {any} newValue */
-        set: (newValue) => props.record[props.name].set(newValue),
+        set: (newValue) => {
+            props.record[props.name].set(newValue);
+            props.onChange?.();
+        },
     });
     return Object.assign(props, { value });
 }
@@ -89,7 +96,17 @@ export class Field extends Component {
         id: t.string().optional(),
         /** a readonly view, such as a list, makes all its fields readonly */
         readonly: t.boolean().optional(false),
+        /** called with the record and the field name when a field with an
+         * onchange (`on_change="1"`) is written */
+        onChange: t.function().optional(),
     });
+
+    onChange() {
+        const { record, node, onChange } = this.props;
+        if (node.onChange && onChange) {
+            return () => onChange(record, node.name);
+        }
+    }
 
     isReadonly() {
         return this.props.readonly || this.props.node.readonly;
