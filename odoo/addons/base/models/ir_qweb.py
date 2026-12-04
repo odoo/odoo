@@ -1121,7 +1121,7 @@ class IrQweb(models.AbstractModel):
 
         return (template_functions, def_name, options, code)
 
-    @api.ormcache(cache='templates')
+    @api.ormcache(cache='templates.path')
     def _get_code_filenames__(self) -> frozendict:
         """ Return ``{context key: {ref: file name of the ir.cache entry}}``
         (see `_get_cache_key`) of the compiled code of the templates whose
