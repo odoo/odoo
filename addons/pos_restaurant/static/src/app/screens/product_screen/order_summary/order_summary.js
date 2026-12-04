@@ -63,6 +63,7 @@ patch(OrderSummary.prototype, {
         return (
             currentOrder &&
             this.pos.config.module_pos_restaurant &&
+            !this.pos.floorPlan?.isEmpty() &&
             !currentOrder.finalized &&
             currentOrder.isBooked &&
             currentOrder.isEmptyOrder() &&
