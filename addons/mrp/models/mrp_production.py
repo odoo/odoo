@@ -278,6 +278,7 @@ class MrpProduction(models.Model):
         ('unavailable', 'Not Available')], compute='_compute_components_availability', search='_search_components_availability_state')
     production_capacity = fields.Float(compute='_compute_production_capacity', help="Quantity that can be produced with the current stock of components")
     show_lot_ids = fields.Boolean('Display the serial number shortcut on the moves', compute='_compute_show_lot_ids')
+    has_expected_scrap = fields.Boolean('Has Expected Scrap', compute='_compute_has_expected_scrap')
     forecasted_issue = fields.Boolean(compute='_compute_forecasted_issue')
     show_allocation = fields.Boolean(
         compute='_compute_show_allocation',
@@ -763,6 +764,11 @@ class MrpProduction(models.Model):
     def _compute_show_lot_ids(self):
         for order in self:
             order.show_lot_ids = order.state != 'draft' and any(m.product_id.tracking in ['lot', 'serial'] for m in order.move_raw_ids)
+
+    @api.depends('move_raw_ids.expected_scrap_qty')
+    def _compute_has_expected_scrap(self):
+        for production in self:
+            production.has_expected_scrap = any(production.move_raw_ids.mapped('expected_scrap_qty'))
 
     @api.depends('state', 'move_finished_ids')
     def _compute_show_allocation(self):
@@ -1472,7 +1478,14 @@ class MrpProduction(models.Model):
         """ Warning, any changes done to this method will need to be repeated for consistency in:
             - Manually added components, i.e. "default_" values in view
             - Moves from a copied MO, i.e. move.create
-            - Existing moves during backorder creation """
+            - Existing moves during backorder creation
+
+            `product_uom_qty` is the net quantity required by the BoM: when a `bom_line` with an
+            expected scrap is given, the move's quantity is increased to include that scrap."""
+        expected_scrap_qty = 0.0
+        if bom_line and bom_line.expected_scrap_percentage:
+            product_uom_qty = bom_line._get_qty_with_expected_scrap(product_uom_qty)
+            expected_scrap_qty = bom_line._get_expected_scrap_qty(product_uom_qty, product_uom)
 
         source_location = self.location_src_id
         data = {
@@ -1496,6 +1509,7 @@ class MrpProduction(models.Model):
             'warehouse_id': source_location.warehouse_id.id,
             'reference_ids': self.reference_ids.ids,
             'propagate_cancel': self.propagate_cancel,
+            'expected_scrap_qty': expected_scrap_qty,
         }
         return data
 
@@ -1564,7 +1578,10 @@ class MrpProduction(models.Model):
             new_qty = move.uom_id.round(old_qty * factor, rounding_method='UP')
             if new_qty > 0:
                 # procurement and assigning is now run in write
-                move.write({'product_uom_qty': new_qty})
+                move.write({
+                    'product_uom_qty': new_qty,
+                    'expected_scrap_qty': move.uom_id.round(move.expected_scrap_qty * factor, rounding_method='UP')
+                })
                 update_info.append((move, old_qty, new_qty))
             if move.reference_ids != self.reference_ids:
                 move.reference_ids = self.reference_ids.ids
@@ -1799,6 +1816,7 @@ class MrpProduction(models.Model):
         # Force confirm state only for draft production not for more advanced state like
         # 'progress' (in case of backorders with some qty_producing)
         self.filtered(lambda mo: mo.state == 'draft').state = 'confirmed'
+        self.move_raw_ids._sync_expected_scrap_move()
         return True
 
     def _link_workorders_and_moves(self):
@@ -1944,7 +1962,7 @@ class MrpProduction(models.Model):
                         if self.env.user.has_group('uom.group_uom') and line.uom_id != move.uom_id:
                             continue
                         expected_qty = line.uom_id._compute_quantity(
-                            line.product_qty * bom_factors[line.bom_id.id], move.uom_id)
+                            line._get_qty_with_expected_scrap(line.product_qty * bom_factors[line.bom_id.id]), move.uom_id)
                         missing_lines -= line
                         break
                     # If we fail to match the move with a BoM line, it's most likely foreign.
@@ -1952,7 +1970,7 @@ class MrpProduction(models.Model):
                         expected_qty = 0
                 elif line := move.bom_line_id:
                     expected_qty = line.uom_id._compute_quantity(
-                        line.product_qty * bom_factors[line.bom_id.id], move.uom_id)
+                        line._get_qty_with_expected_scrap(line.product_qty * bom_factors[line.bom_id.id]), move.uom_id)
                 picked_qty = sum(ml.uom_id._compute_quantity(ml.quantity, move.uom_id, round=False)
                     for ml in move.move_line_ids if ml.picked or not move._should_bypass_set_qty_producing())
                 if move.uom_id.compare(picked_qty, expected_qty):
@@ -1960,7 +1978,8 @@ class MrpProduction(models.Model):
             # Once we've matched every orphaned BoM line we could match with orphaned moves, we consider
             # the leftover BoM lines missing.
             for line in missing_lines:
-                expected_qty = line.product_qty * (bom_factors[line.bom_id.id] if order.bom_id else bomless_factor)
+                expected_qty = line._get_qty_with_expected_scrap(
+                    line.product_qty * (bom_factors[line.bom_id.id] if order.bom_id else bomless_factor))
                 issues.append((order, line.product_id, line.uom_id, False, 0, expected_qty))
         return issues
 
@@ -2050,6 +2069,7 @@ class MrpProduction(models.Model):
     def action_reset_to_progress(self):
         self.workorder_ids._action_reset_to_progress()
         (self.move_raw_ids | self.move_finished_ids)._action_reset_to_progress()
+        self.move_raw_ids.expected_scrap_move_id._action_reset_expected_scrap()
         for production in self:
             production.write({
                 'state': 'confirmed',
@@ -2059,6 +2079,8 @@ class MrpProduction(models.Model):
     def action_reset_to_draft(self):
         self.workorder_ids._action_reset_to_draft()
         (self.move_raw_ids | self.move_finished_ids)._action_reset_to_draft()
+        # Drop its cancelled scraps
+        self.move_raw_ids.expected_scrap_move_id.filtered(lambda m: m.state == 'cancel').unlink()
         for production in self:
             production.write({
                 'state': 'draft',
@@ -2082,6 +2104,7 @@ class MrpProduction(models.Model):
         moves_to_do.with_context(skip_mo_check=True)._action_done(cancel_backorder=cancel_backorder)
         moves_to_cancel.with_context(skip_mo_check=True)._action_cancel()
         moves_to_do = self.move_raw_ids.filtered(lambda x: x.state == 'done') - moves_not_to_do
+        moves_to_do._action_expected_scrap_done()
         # Create a dict to avoid calling filtered inside for loops.
         moves_to_do_by_order = defaultdict(lambda: self.env['stock.move'], [
             (key, self.env['stock.move'].concat(values))
@@ -2246,13 +2269,18 @@ class MrpProduction(models.Model):
                     continue
                 move_to_backorder_moves[move] = self.env['stock.move']
                 unit_factor = move.product_uom_qty / initial_qty_by_production[production]
+                scrap_unit_factor = move.expected_scrap_qty / initial_qty_by_production[production]
                 initial_move_vals = move.copy_data(move._get_backorder_move_vals())[0]
-                move.with_context(do_not_unreserve=True, no_procurement=True).product_uom_qty = production.product_qty * unit_factor
+                move.with_context(do_not_unreserve=True, no_procurement=True).write({
+                    'product_uom_qty': production.product_qty * unit_factor,
+                    'expected_scrap_qty': move.uom_id.round(production.product_qty * scrap_unit_factor),
+                })
 
                 for backorder in production_to_backorders[production]:
                     move_vals = dict(
                         initial_move_vals,
-                        product_uom_qty=backorder.product_qty * unit_factor
+                        product_uom_qty=backorder.product_qty * unit_factor,
+                        expected_scrap_qty=move.uom_id.round(backorder.product_qty * scrap_unit_factor),
                     )
                     if move.raw_material_production_id:
                         move_vals['raw_material_production_id'] = backorder.id
@@ -2860,10 +2888,6 @@ class MrpProduction(models.Model):
                 self.write({'product_qty': product_qty, 'uom_id': uom.id})
             return
 
-        # TODO: remove in master
-        def operation_key_values(record):
-            return tuple(record[key] for key in ('company_id', 'name', 'workcenter_id'))
-
         def filter_by_attributes(record, product=self.product_id):
             product_attribute_ids = product.product_template_attribute_value_ids.ids
             return not record.bom_product_template_attribute_value_ids or\
@@ -2922,12 +2946,13 @@ class MrpProduction(models.Model):
                     not move_raw.bom_line_id or
                     move_raw.bom_line_id.bom_id != bom or
                     move_raw.operation_id != bom_line.operation_id or
-                    bom_line.product_qty != move_raw_qty
+                    bom_line.uom_id.compare(bom_line._get_qty_with_expected_scrap(bom_line.product_qty), move_raw_qty)
                 ):
                 move_raw.bom_line_id = bom_line
                 move_raw.product_id = bom_line.product_id
-                move_raw.product_uom_qty = bom_qty / ratio
+                move_raw.product_uom_qty = bom_line._get_qty_with_expected_scrap(bom_qty / ratio)
                 move_raw.uom_id = bom_line.uom_id
+                move_raw.expected_scrap_qty = bom_line._get_expected_scrap_qty(move_raw.product_uom_qty)
                 if move_raw.operation_id != bom_line.operation_id:
                     move_raw.operation_id = bom_line.operation_id
                     move_raw.workorder_id = self.workorder_ids.filtered(lambda wo: wo.operation_id == move_raw.operation_id)
