@@ -118,7 +118,7 @@ function parseActiveIds(ids) {
     return activeIds;
 }
 
-const DIALOG_SIZES = {
+export const DIALOG_SIZES = {
     "extra-large": "xl",
     large: "lg",
     medium: "md",
