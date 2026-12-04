@@ -1032,6 +1032,88 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
         _file, errors = myinvois_document._myinvois_generate_xml_file()
         self.assertFalse(errors)
 
+    @freeze_time("2024-07-15 10:00:00")
+    def test_31_delivery_party_is_shipping_address(self):
+        """ The shipping recipient (Delivery/DeliveryParty) is the delivery address of the invoice. """
+        delivery_address = self.env['res.partner'].create({
+            'name': 'Warehouse',
+            'type': 'delivery',
+            'parent_id': self.partner_a.id,
+            'street': 'that warehouse street, 7',
+            'city': 'Other city',
+            'state_id': self.env.ref('base.state_my_jhr').id,
+            'country_id': self.env.ref('base.my').id,
+        })
+        invoice = self.init_invoice('out_invoice', taxes=self.company_data['default_tax_sale'], products=self.product_a)
+        invoice.partner_shipping_id = delivery_address
+        invoice.action_post()
+        myinvois_document = invoice._create_myinvois_document()
+
+        file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertFalse(errors)
+        root = etree.fromstring(file)
+        self._assert_node_values(root, 'cac:Delivery/cac:DeliveryParty/cac:PostalAddress/cac:AddressLine/cbc:Line', 'that warehouse street, 7')
+        self._assert_node_values(root, 'cac:Delivery/cac:DeliveryParty/cac:PartyIdentification/cbc:ID[@schemeID="TIN"]', 'C2584563201')
+
+    @freeze_time("2024-07-15 10:00:00")
+    def test_32_payable_amount_with_cash_rounding(self):
+        """ Total Payable Amount = Total Including Tax - Pre-Payment Amount + Rounding Amount. """
+        cash_rounding = self.env['account.cash.rounding'].create({
+            'name': 'Round to 1.00',
+            'rounding': 1.0,
+            'strategy': 'add_invoice_line',
+            'rounding_method': 'HALF-UP',
+            'profit_account_id': self.company_data['default_account_revenue'].id,
+            'loss_account_id': self.company_data['default_account_expense'].id,
+        })
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_date': '2024-07-15',
+            'invoice_cash_rounding_id': cash_rounding.id,
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_a.id,
+                'price_unit': 100.30,
+                'tax_ids': [Command.set(self.company_data['default_tax_sale'].ids)],
+            })],
+        })
+        invoice.action_post()
+        myinvois_document = invoice._create_myinvois_document()
+
+        file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertFalse(errors)
+        root = etree.fromstring(file)
+        self._assert_node_values(root, 'cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount', '110.33')
+        self._assert_node_values(root, 'cac:LegalMonetaryTotal/cbc:PayableRoundingAmount', '-0.33')
+        self._assert_node_values(root, 'cac:LegalMonetaryTotal/cbc:PayableAmount', '110.00')
+
+    @freeze_time("2024-07-15 10:00:00")
+    def test_33_line_subtotal_before_discount(self):
+        """ The Subtotal of a line (ItemPriceExtension) is Unit Price * Quantity, before its discount. """
+        invoice = self.init_invoice('out_invoice', taxes=self.company_data['default_tax_sale'], products=self.product_a)
+        invoice.invoice_line_ids.write({'quantity': 2, 'discount': 10})
+        invoice.action_post()
+        myinvois_document = invoice._create_myinvois_document()
+
+        file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertFalse(errors)
+        root = etree.fromstring(file)
+        self._assert_node_values(root, 'cac:InvoiceLine/cac:Price/cbc:PriceAmount', '1000.0')
+        self._assert_node_values(root, 'cac:InvoiceLine/cac:ItemPriceExtension/cbc:Amount', '2000.00')
+        self._assert_node_values(root, 'cac:InvoiceLine/cac:AllowanceCharge/cbc:Amount', '200.00')
+        self._assert_node_values(root, 'cac:InvoiceLine/cbc:LineExtensionAmount', '1800.00')
+
+    @freeze_time("2024-07-15 10:00:00")
+    def test_34_missing_phone_number(self):
+        """ A partner without phone number is reported as such, not as a badly formatted one. """
+        self.partner_a.phone = False
+        invoice = self.init_invoice('out_invoice', taxes=self.company_data['default_tax_sale'], products=self.product_a, post=True)
+        myinvois_document = invoice._create_myinvois_document()
+
+        _file, errors = myinvois_document._myinvois_generate_xml_file()
+        self.assertTrue(any("phone number is missing" in error for error in errors))
+        self.assertFalse(any("E.164" in error for error in errors))
+
     def _assert_node_values(self, root, node_path, text, attributes=None):
         node = root.xpath(node_path, namespaces=NS_MAP)
 
