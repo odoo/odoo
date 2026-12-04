@@ -638,10 +638,22 @@ export class PosDataPlugin extends Plugin {
         } catch (error) {
             return this.handleLoadingDataError(error, localData);
         } finally {
-            this.initFieldsAndRelations(params);
+            // No params: nothing cached and nothing loaded. Throwing here would hide the
+            // error of the loading.
+            if (params) {
+                this.initFieldsAndRelations(params);
+            }
         }
 
         if (!data) {
+            // Already known as offline (ex: a failed RPC before the loading): load_data was not
+            // even tried, so handleLoadingDataError did not check the cached data.
+            this.assertUsableCachedSession(
+                localData,
+                new Error(
+                    `The Point of Sale cannot start offline: no data of session ${odoo.pos_session_id} is stored on this device. Connect to the server to load it.`
+                )
+            );
             return localData;
         }
 
@@ -699,7 +711,11 @@ export class PosDataPlugin extends Plugin {
         }
     }
 
-    handleLoadingDataError(error, localData) {
+    /**
+     * Starting on the cached data requires the session of the page: without it, the start
+     * would go on and crash later (ex: in closeOtherTabs). Throws `error` when it is missing.
+     */
+    assertUsableCachedSession(localData, error) {
         const hasUsableSession = localData["pos.session"]?.some(
             (record) => record.id === parseInt(odoo.pos_session_id)
         );
@@ -714,6 +730,10 @@ export class PosDataPlugin extends Plugin {
             );
             throw error;
         }
+    }
+
+    handleLoadingDataError(error, localData) {
+        this.assertUsableCachedSession(localData, error);
 
         if (error instanceof ConnectionLostError) {
             // Server unreachable, start silently on the cached data
