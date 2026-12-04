@@ -10,7 +10,11 @@ class TestMessageReactionController(MailControllerReactionCommon):
         channel = self.env["discuss.channel"].create(
             {"group_public_id": None, "name": "public channel"}
         )
-        message = channel.message_post(body="public message")
+        message = channel.message_post(
+            body="public message",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
         self._execute_subtests(
             message,
             (
@@ -28,7 +32,11 @@ class TestMessageReactionController(MailControllerReactionCommon):
             users_to=self.user_portal + self.user_employee
         )
         channel._add_members(guests=self.guest)
-        message = channel.message_post(body="invite message")
+        message = channel.message_post(
+            body="invite message",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
         self._execute_subtests(
             message,
             (

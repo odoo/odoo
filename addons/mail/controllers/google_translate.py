@@ -27,9 +27,7 @@ class GoogleTranslateController(Controller):
         if not ir_config.get_bool("mail.use_google_translate_api"):
             return
         # sudo message search (for public users), then check actual access
-        message_su = request.env["mail.message"].sudo().search(
-            Domain("id", "=", message_id) & request.env["mail.message"]._get_search_domain_share()
-        )
+        message_su = request.env["mail.message"].sudo().search(Domain("id", "=", message_id))
         message = message_su._get_with_access()
         if not message:
             raise request.not_found()

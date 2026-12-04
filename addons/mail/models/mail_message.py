@@ -354,10 +354,8 @@ class MailMessage(models.Model):
         # linked messages come from user input: never return messages the current user cannot access,
         # otherwise users could read any arbitrary message through this feature
         if self.env.user._is_public():
-            # sudo: mail.message - public has no access, restrict to shared messages then check access
-            linked_messages = self.sudo().search(
-                Domain("id", "in", mids) & self._get_search_domain_share()
-            )._get_with_access()
+            # sudo: mail.message - public has no access, check access below
+            linked_messages = self.sudo().search(Domain("id", "in", mids))._get_with_access()
         else:
             linked_messages = self.sudo(False).search(Domain("id", "in", mids))
         for message in self:
@@ -808,8 +806,13 @@ class MailMessage(models.Model):
         if self.env.user._is_admin():
             return self
         valid = self.sudo(False)._filtered_access(mode)
-        # document-based access never grants private notifications, see '_search_res_access'
-        candidates = (self - valid).filtered(lambda m: m.model and m.message_type != 'user_notification')
+        # document-based access follows '_search_res_access': shared messages only, never private notifications
+        # sudo: mail.message - filtering on fields only, access is checked below
+        candidates = (self - valid).sudo().filtered_domain(
+            Domain('model', '!=', False)
+            & Domain('message_type', '!=', 'user_notification')
+            & self._get_search_domain_share()
+        )
         for res_model, model_messages in candidates.grouped('model').items():
             if res_ids := set(model_messages.filtered('res_id').mapped('res_id')):
                 # note that this is still sequential (per document), currently ok
