@@ -400,35 +400,29 @@ class StockPicking(models.Model):
                 continue
             picking.weight = sum(move.weight for move in picking.move_ids)
 
-    @api.depends('move_line_ids', 'move_line_ids.result_package_id', 'move_line_ids.uom_id', 'move_line_ids.quantity', 'move_line_ids.product_id.weight')
+    @api.depends('move_line_ids', 'move_line_ids.result_package_id', 'move_line_ids.uom_id', 'move_line_ids.quantity', 'move_line_ids.product_id.weight', 'move_line_ids.move_id.packaging_uom_id')
     def _compute_bulk_weight(self):
         picking_weights = defaultdict(float)
         res_groups = self.env['stock.move.line']._read_group(
             [('picking_id', 'in', self.ids), ('product_id', '!=', False), ('result_package_id', '=', False)],
-            ['picking_id', 'product_id', 'uom_id', 'quantity'],
+            ['picking_id', 'product_id', 'uom_id', 'move_id.packaging_uom_id', 'quantity'],
             ['__count'],
         )
-        for picking, product, uom_id, quantity, count in res_groups:
-            picking_weights[picking.id] += (
-                count
-                * uom_id._compute_quantity(quantity, product.uom_id)
-                * product.weight
-            )
+        for picking, product, uom_id, packaging_uom, quantity, count in res_groups:
+            picking_weights[picking.id] += count * product._get_shipping_weight(quantity, uom_id, packaging_uom)
         for picking in self:
             picking.weight_bulk = picking_weights[picking.id]
 
-    @api.depends('move_line_ids', 'move_line_ids.result_package_id', 'move_line_ids.uom_id', 'move_line_ids.quantity', 'move_line_ids.product_id.volume')
+    @api.depends('move_line_ids', 'move_line_ids.result_package_id', 'move_line_ids.uom_id', 'move_line_ids.quantity', 'move_line_ids.product_id.volume', 'move_line_ids.move_id.packaging_uom_id')
     def _compute_bulk_volume(self):
         picking_volumes = defaultdict(float)
         res_groups = self.env['stock.move.line']._read_group(
             [('picking_id', 'in', self.ids), ('product_id', '!=', False), ('result_package_id', '=', False)],
-            ['picking_id', 'product_id', 'quantity_product_uom'],
+            ['picking_id', 'product_id', 'uom_id', 'move_id.packaging_uom_id', 'quantity'],
             ['__count'],
         )
-        for picking, product, quantity, count in res_groups:
-            picking_volumes[picking.id] += (
-                count * quantity * product.volume
-            )
+        for picking, product, uom_id, packaging_uom, quantity, count in res_groups:
+            picking_volumes[picking.id] += count * product._get_shipping_volume(quantity, uom_id, packaging_uom)
         for picking in self:
             picking.bulk_volume = picking_volumes[picking.id]
 
@@ -473,24 +467,25 @@ class StockPicking(models.Model):
     def _get_content_volume_per_pickings(self, package_ids):
         res_groups = self.env['stock.move.line']._read_group(
             [('result_package_id', 'in', package_ids), ('picking_id', 'in', self.ids)],
-            ['picking_id', 'result_package_id', 'product_id'],
+            ['picking_id', 'result_package_id', 'product_id', 'move_id.packaging_uom_id'],
             ['quantity_product_uom:sum'],
         )
         package_volumes = defaultdict(lambda: defaultdict(float))
-        for picking, result_package, product, quantity in res_groups:
-            package_volumes[picking.id][result_package.id] += quantity * product.volume
+        for picking, result_package, product, packaging_uom, quantity in res_groups:
+            package_volumes[picking.id][result_package.id] += product._get_shipping_volume(quantity, product.uom_id, packaging_uom)
 
         return package_volumes
 
     def _get_content_weight_per_pickings(self, package_ids):
         res_groups = self.env['stock.move.line']._read_group(
             [('result_package_id', 'in', package_ids), ('picking_id', 'in', self.ids)],
-            ['picking_id', 'result_package_id', 'product_id'],
+            ['picking_id', 'result_package_id', 'product_id', 'move_id.packaging_uom_id'],
             ['quantity_product_uom:sum'],
         )
         package_weights = defaultdict(lambda: defaultdict(float))
-        for picking, result_package, product, quantity in res_groups:
-            package_weights[picking.id][result_package.id] += quantity * product.weight
+        for picking, result_package, product, packaging_uom, quantity in res_groups:
+            # the packagings (e.g. bags) in a package (e.g. a pallet) add their weight to its content
+            package_weights[picking.id][result_package.id] += product._get_shipping_weight(quantity, product.uom_id, packaging_uom)
 
         return package_weights
 

@@ -837,10 +837,10 @@ Please change the quantity done or the rounding precision in your settings.""",
             else:
                 move.description_picking = ""
 
-    @api.depends('product_id', 'quantity_product_uom')
+    @api.depends('product_id', 'quantity', 'uom_id', 'packaging_uom_id')
     def _compute_weight(self):
         for move in self:
-            move.weight = move.quantity_product_uom * move.product_id.weight
+            move.weight = move.product_id and move.product_id._get_shipping_weight(move.quantity, move.uom_id, move.packaging_uom_id)
 
     def _get_description(self):
         product = self.product_id.with_context(lang=self._get_lang())
