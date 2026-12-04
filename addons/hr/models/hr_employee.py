@@ -1175,7 +1175,7 @@ class HrEmployee(models.Model):
             for k, v in version_to_copy.sudo().copy_data()[0].items()
             if not (k in new_version_vals and version_fields[k].type in ['one2many', 'many2many'])
         } | copy_vals
-        new_version = self.env['hr.version'].sudo().create(copy_vals).sudo(False)
+        new_version = self.env['hr.version'].sudo().create(copy_vals).sudo(self.env.su)
         with self.env.protecting([f for f_name, f in version_fields.items() if f_name not in new_version_vals and f.copy], new_version):
             new_version.write(new_version_vals)
         # Force recompute of fields possibly left stale by protecting() above (e.g. final_yearly_costs)
