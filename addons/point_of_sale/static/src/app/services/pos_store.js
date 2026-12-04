@@ -3272,8 +3272,8 @@ export class PosStore extends WithLazyGetterTrap {
         return available.filter((c) => !c.parent_id || !availableIds.has(c.parent_id.id));
     }
 
-    async ensureRefundedOrderLoaded(order) {
-        if (!order?.isRefund || order.refunded_order_id || this.data.network.offline) {
+    async ensureRefundedOrderLoaded(order, force = false) {
+        if (!order?.isRefund || (order.refunded_order_id && !force) || this.data.network.offline) {
             return order;
         }
 

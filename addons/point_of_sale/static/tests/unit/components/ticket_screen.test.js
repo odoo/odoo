@@ -1,11 +1,12 @@
 import { test, expect } from "@odoo/hoot";
 import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 import { click, queryOne, queryRect, resize } from "@odoo/hoot-dom";
-import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { mountWithCleanup, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
 import { barcodeService } from "@barcodes/barcode_service";
 import { setupPosEnv } from "../utils";
 import { TicketScreen } from "@point_of_sale/app/screens/ticket_screen/ticket_screen";
+import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import { definePosModels } from "../data/generate_model_definitions";
 
 definePosModels();
@@ -81,6 +82,24 @@ test("refund keeps the fiscal position of the refunded order when the default pr
     expect(refund.fiscal_position_id?.id).toBe(mappedFp.id);
     expect(appliedTaxIds(refund.lines[0])).toEqual([2]);
     expect(refund.priceIncl).toBe(-250);
+});
+
+test("refund of an order invoiced from the backend after the PoS loaded it is invoiced", async () => {
+    const store = await setupPosEnv();
+    const order = await getPaidOrder(store, {});
+    await store.syncAllOrders();
+    const comp = await mountWithCleanup(TicketScreen, { props: {} });
+    onRpc("pos.order", "read_pos_orders", () => ({
+        "pos.order": [{ ...order.raw, account_move: 1 }],
+        "account.move": [{ id: 1 }],
+    }));
+
+    const refund = await refundOrder(comp, order);
+    await mountWithCleanup(PaymentScreen, { props: { orderUuid: refund.uuid } });
+    await animationFrame();
+
+    expect(refund.isToInvoice()).toBe(true);
+    expect(queryOne(".js_invoice").disabled).toBe(true);
 });
 
 test("scanning a barcode on the ticket screen does not feed the refund quantity", async () => {
