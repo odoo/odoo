@@ -303,6 +303,30 @@ test("test_open_default_register_screen_config: starts on FloorScreen with table
     expect(document.querySelector(".floor-screen")).not.toBe(null);
 });
 
+test("test_no_floor_plan: register opens numbered orders without leaving empty ones", async () => {
+    const store = await setupAndMountPosApp({ use_presets: false, floor_plan: { floors: [] } });
+    store.floorPlan.init(store);
+    store.showDefault();
+    await animationFrame();
+
+    expect(store.router.currentScreen()).toBe("ProductScreen");
+    expect(queryAll(".table-button, .unbook-table")).toHaveLength(0);
+    const order = store.getOrder();
+    expect(order.getName()).toBe(order.tracking_number);
+    expect(store.defaultPage.params.orderUuid).toBe(order.uuid);
+
+    await Utils.clickDisplayedProduct("TEST");
+    const orderCount = store.models["pos.order"].getAll().length;
+    await Utils.clickControlButton("Cancel Order");
+    await Utils.confirmDialog();
+    expect(store.models["pos.order"].getAll()).toHaveLength(orderCount);
+
+    await Utils.clickDisplayedProduct("TEST");
+    const sentOrder = store.getOrder();
+    await store.submitOrder();
+    expect(store.getOrder().uuid).not.toBe(sentOrder.uuid);
+});
+
 test("test_show_default_with_register_screen: showDefault syncs selectedOrderUuid correctly", async () => {
     const store = await setupAndMountPosApp({
         default_screen: "register",
