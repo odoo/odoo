@@ -467,6 +467,34 @@ class TestMailMail(MailCommon):
         self.assertEqual(mails.mapped('state'), ['sent', 'sent'])
         self.assertFalse(any(mails.mapped('failure_reason')))
 
+    @mute_logger('odoo.addons.mail.models.mail_mail')
+    @users('admin')
+    def test_mail_mail_send_access_failure(self):
+        """ Admin can send emails without access to their document: delivery
+        failure is post-processed (stored on email and notification), even with
+        a cold cache (e.g. queue commits after each email). """
+        mail = self._create_mails_restricted('outgoing')[1]
+        notification = self.env['mail.notification'].sudo().create({
+            'mail_mail_id': mail.id,
+            'mail_message_id': mail.mail_message_id.id,
+            'notification_type': 'email',
+            'res_partner_id': self.partner_employee.id,
+        })
+        mail = mail.sudo(False).with_company(self.company_admin)
+        self.assertFalse(mail.mail_message_id.has_access('read'))
+
+        def _send_email_failure(*args, **kwargs):
+            self.env.invalidate_all()  # post-processing should not rely on values cached while sending
+            raise MailDeliveryException('Delivery failed')
+
+        with self.mock_mail_gateway(), \
+             patch.object(self.env.registry['ir.mail_server'], 'send_email', side_effect=_send_email_failure):
+            mail.send()
+        self.assertEqual(mail.failure_reason, 'Delivery failed')
+        self.assertEqual(mail.state, 'exception')
+        self.assertEqual(notification.failure_reason, 'Delivery failed')
+        self.assertEqual(notification.notification_status, 'exception')
+
     @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.tests')
     def test_mail_mail_send_configuration(self):
         """ Test configuration and control of email queue """
