@@ -2,7 +2,7 @@
 import itertools
 import math
 
-from odoo import _, models
+from odoo import models
 
 MATRIX_COMBINATION_LIMIT = 5000
 
@@ -18,8 +18,8 @@ class ProductTemplate(models.Model):
         if templates_too_big:
             self.env.user._bus_send("simple_notification", {
                 'type': 'warning',
-                'title': _("Too many combinations"),
-                'message': _(
+                'title': self.env._("Too many combinations"),
+                'message': self.env._(
                     "%(products)s have more than %(limit)s attribute combinations and cannot be selected through the grid entry. "
                     "Consider splitting them into several products.",
                     products=", ".join(templates_too_big.mapped('display_name')),

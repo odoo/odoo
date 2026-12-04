@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 
 from odoo.addons.payment import utils as payment_utils
 
@@ -22,6 +22,6 @@ class PaymentProvider(models.Model):
                 report,
                 unfiltered_providers - providers,
                 available=False,
-                reason=_("incompatible with gift cards and eWallets"),
+                reason=self.env._("incompatible with gift cards and eWallets"),
             )
         return providers
