@@ -9,6 +9,11 @@ import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
  * Exposes the same API as IndexedDB (create / delete / readAll / readAllExceptStores /
  * reset / dbStores) so that it can be swapped behind the data service.
  *
+ * Modes, chosen with the `pos_sqlite` URL parameter (persisted in localStorage):
+ *  - `?pos_sqlite=1`: mirror. IndexedDB stays the storage, every write is replayed in
+ *    SQLite, reads still come from IndexedDB.
+ *  - `?pos_sqlite=0`: back to IndexedDB only.
+ *
  * From the browser console:
  *   const sql = posmodel.data.sqliteDB;
  *   await sql.stats();
@@ -16,12 +21,33 @@ import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
  *   await sql.query("SELECT key, json_extract(data, '$.state') FROM 'pos.order'");
  *   await sql.benchmark(50000);
  *   await sql.download();
+ *   sql.mirrorStats;
  */
 
 const WORKER_BUNDLE = "point_of_sale.sqlite_worker_assets";
+const STORAGE_KEY = "pos.sqlite_mode";
 const CONSOLE_COLOR = "#0f80cc";
 // Loading the worker + wasm and opening OPFS takes < 1s, even on low-end tablets
 const INIT_TIMEOUT = 20000;
+const URL_MODES = { 1: "mirror", mirror: "mirror", 0: "off", off: "off" };
+
+/**
+ * @returns {"off" | "mirror"}
+ */
+export function getSqliteMode() {
+    try {
+        const mode = URL_MODES[new URLSearchParams(window.location.search).get("pos_sqlite")];
+        if (mode === "off") {
+            localStorage.removeItem(STORAGE_KEY);
+        } else if (mode) {
+            localStorage.setItem(STORAGE_KEY, mode);
+        }
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored === "mirror" ? stored : "off";
+    } catch {
+        return "off";
+    }
+}
 
 export default class SqliteDB {
     constructor(dbName, dbStores) {
@@ -334,4 +360,69 @@ export default class SqliteDB {
         }
         this.pending.clear();
     }
+}
+
+/**
+ * Replay every IndexedDB write (create / delete / reset) into SQLite.
+ * IndexedDB stays the source of truth: SQLite errors are logged, never thrown,
+ * and IndexedDB never waits for SQLite.
+ */
+export function mirrorIndexedDBToSqlite(idb, sqliteDB) {
+    const stats = {
+        create: { calls: 0, rows: 0, idbMs: 0, sqliteMs: 0 },
+        delete: { calls: 0, rows: 0, idbMs: 0, sqliteMs: 0 },
+        errors: 0,
+        // sqliteMs above = latency seen from the main thread (includes queueing behind
+        // other calls), workerMs = time actually spent in SQLite.
+        workerMs: sqliteDB.workerTime,
+    };
+    sqliteDB.mirrorStats = stats;
+
+    const wrap = (method) => {
+        const original = idb[method].bind(idb);
+        idb[method] = (storeName, arr) => {
+            if (!arr?.length) {
+                return original(storeName, arr);
+            }
+            const s = stats[method];
+            s.calls++;
+            s.rows += arr.length;
+
+            // Time measured once the worker is ready: writes issued during boot would
+            // otherwise all count the worker + wasm startup.
+            sqliteDB.ready
+                .then(() => {
+                    const sqlStart = performance.now();
+                    // create/delete never throw, they resolve to false on failure (logged)
+                    return sqliteDB[method](storeName, arr).then((ok) => {
+                        s.sqliteMs += performance.now() - sqlStart;
+                        if (!ok) {
+                            stats.errors++;
+                        }
+                    });
+                })
+                .catch((error) => {
+                    // sqliteDB.ready rejected: the worker could not be initialized
+                    stats.errors++;
+                    const where = `mirror.${method}`;
+                    logPosMessage("SQLite", where, error.message, CONSOLE_COLOR, [], true);
+                });
+
+            const idbStart = performance.now();
+            const res = original(storeName, arr);
+            Promise.resolve(res).finally(() => (s.idbMs += performance.now() - idbStart));
+            return res;
+        };
+    };
+    wrap("create");
+    wrap("delete");
+
+    const originalReset = idb.reset.bind(idb);
+    idb.reset = async () => {
+        await sqliteDB.reset().catch((error) => {
+            logPosMessage("SQLite", "mirror.reset", error.message, CONSOLE_COLOR, [], true);
+        });
+        return originalReset();
+    };
+    return idb;
 }

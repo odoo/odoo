@@ -4,6 +4,7 @@ import { ORM } from "@web/core/orm_plugin";
 import { Mutex } from "@web/core/utils/concurrency";
 import { debounce } from "@web/core/utils/timing";
 import IndexedDB from "../models/utils/indexed_db";
+import SqliteDB, { getSqliteMode, mirrorIndexedDBToSqlite } from "../models/utils/sqlite_db";
 import { DataServiceOptions } from "../models/data_service_options";
 import { getOnNotified, uuidv4 } from "@point_of_sale/utils";
 import {
@@ -258,9 +259,46 @@ export class PosDataPlugin extends Plugin {
             this.indexedDB.db.close();
         }
 
-        return new Promise((resolve) => {
+        await new Promise((resolve) => {
             this.indexedDB = new IndexedDB(this.databaseName, false, models, resolve, this.dialog);
         });
+        if (getSqliteMode() === "mirror") {
+            this.initSqliteMirror(models);
+        }
+    }
+
+    /**
+     * Start the SQLite worker, or re-init its schema if it is already running.
+     * The worker is reused: the OPFS access handles are exclusive, a new worker would
+     * fail to open the pool until the previous one has released them.
+     */
+    startSqlite(models) {
+        if (this.sqliteDB) {
+            this.sqliteDB.ready = this.sqliteDB.init(models);
+        } else {
+            this.sqliteDB = markRaw(new SqliteDB(this.databaseName, models));
+        }
+        return this.sqliteDB.ready;
+    }
+
+    /**
+     * PoC: mirror every IndexedDB write into SQLite WASM + OPFS (enable with ?pos_sqlite=1).
+     * Never blocks nor breaks the IndexedDB flow.
+     */
+    initSqliteMirror(models) {
+        try {
+            this.startSqlite(models).catch(() => {});
+            mirrorIndexedDBToSqlite(this.indexedDB, this.sqliteDB);
+        } catch (error) {
+            logPosMessage(
+                "DataService",
+                "initSqliteMirror",
+                `SQLite mirror disabled: ${error.message}`,
+                CONSOLE_COLOR,
+                [],
+                true
+            );
+        }
     }
 
     /**
