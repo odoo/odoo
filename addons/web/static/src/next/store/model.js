@@ -106,7 +106,7 @@ class _Model {
     /**
      * Records are edited locally and saved back. A local write is then kept
      * as a change, apart from the last server value: that is what `isDirty`,
-     * `discard`, `ack` and `toCommands` work on. When false, a write replaces
+     * `discard`, `commit` and `toCommands` work on. When false, a write replaces
      * the value: for data the client only mirrors. An extension can set it
      * too: the last class of the model wins.
      */
@@ -137,7 +137,7 @@ class _Model {
     constructor(key, owner, id, flags, parent) {
         if (key !== BUILD) {
             throw new Error(
-                `Records are built by a store: use store.create() or store.load(), not new ${
+                `Records are built by a store: use store.create() or store.add(), not new ${
                     this.constructor.name ||
                     getModelName(/** @type {ModelClass} */ (this.constructor))
                 }()`

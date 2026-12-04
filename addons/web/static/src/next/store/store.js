@@ -237,7 +237,7 @@ function toRecord(owner, comodel, value, mode) {
     }
     if (typeof value === "object") {
         if (mode === BASE) {
-            return /** @type {Store} */ (owner)._loadRecord(comodel, value);
+            return /** @type {Store} */ (owner)._addRecord(comodel, value);
         }
         return "id" in value
             ? owner.get(comodel.name, value.id, true)
@@ -493,7 +493,7 @@ export class Store {
     virtualId = 0;
     /** @type {Map<string, ModelMeta>} */
     models = new Map();
-    /** coarse signal for dirty state: triggered on every local change, ack and discard */
+    /** coarse signal for dirty state: triggered on every local change, commit and discard */
     dirtyAtom = signal(0);
     /**
      * The Owl scope the store is created in (a plugin, a component), if any.
@@ -524,8 +524,8 @@ export class Store {
     /**
      * @param {Model} rec
      */
-    ack(rec, version = Infinity) {
-        this._ackRecord(this.own(rec), version);
+    commit(rec, version = Infinity) {
+        this._commitRecord(this.own(rec), version);
         signal.trigger(this.dirtyAtom);
     }
 
@@ -677,25 +677,25 @@ export class Store {
     }
 
     /**
-     * Merges server data: `load({ model: [values] })`, or
-     * `load(model, values | values[])`. Values update the last server values;
+     * Merges server data: `add({ model: [values] })`, or
+     * `add(model, values | values[])`. Values update the last server values;
      * local changes keep shadowing them.
      *
      * @param {ModelRef | Record<string, Record<string, any>[]>} modelRefOrData
      * @param {Record<string, any> | Record<string, any>[]} [values]
-     * @returns {any} the loaded record(s), when called with a model
+     * @returns {any} the added record(s), when called with a model
      */
-    load(modelRefOrData, values) {
+    add(modelRefOrData, values) {
         if (typeof modelRefOrData === "object") {
             for (const [modelName, list] of Object.entries(modelRefOrData)) {
-                this.load(modelName, list);
+                this.add(modelName, list);
             }
             return;
         }
         const model = this.model(modelRefOrData);
         return Array.isArray(values)
-            ? values.map((v) => this._loadRecord(model, v))
-            : this._loadRecord(model, values);
+            ? values.map((v) => this._addRecord(model, v))
+            : this._addRecord(model, values);
     }
 
     /**
@@ -784,7 +784,7 @@ export class Store {
      * @param {Model} rec
      * @param {number} version
      */
-    _ackRecord(rec, version) {
+    _commitRecord(rec, version) {
         const model = rec[MODEL];
         const changes = rec[CHANGES];
         for (const field of model.fields) {
@@ -795,7 +795,7 @@ export class Store {
             const base = rec[VALUES][field.index] || [];
             const sent = change && change.version <= version ? change.value : base;
             for (const child of sent) {
-                this._ackRecord(child, version);
+                this._commitRecord(child, version);
             }
             for (const child of base) {
                 if (!sent.includes(child)) {
@@ -906,9 +906,9 @@ export class Store {
      * @param {ModelMeta} model
      * @param {Record<string, any>} values
      */
-    _loadRecord(model, values) {
+    _addRecord(model, values) {
         if (!("id" in values)) {
-            throw new Error(`Cannot load a ${model.name} record without id`);
+            throw new Error(`Cannot add a ${model.name} record without id`);
         }
         let rec = model.records.get(values.id);
         const isNewObject = !rec;

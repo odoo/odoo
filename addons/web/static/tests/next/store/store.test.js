@@ -75,7 +75,7 @@ function makeStore() {
  * @param {Store} store
  */
 function loadOrder(store) {
-    return store.load("sale.order", {
+    return store.add("sale.order", {
         id: 1,
         name: "SO1",
         partner_id: { id: 5, name: "Bob", order_ids: [1] },
@@ -105,7 +105,7 @@ describe("declarations", () => {
 
     test("a field signal is stable and can be passed around", () => {
         const store = makeStore();
-        const [alice, bob] = store.load("res.partner", [
+        const [alice, bob] = store.add("res.partner", [
             { id: 1, name: "Alice" },
             { id: 2, name: "Bob" },
         ]);
@@ -140,7 +140,7 @@ describe("declarations", () => {
             );
         }
         const store = new Store({ models: [ViewPartner] });
-        const [parent, child] = store.load("res.partner", [
+        const [parent, child] = store.add("res.partner", [
             { id: 1, name: "Parent", child_ids: [] },
             { id: 2, name: "Child", parent_id: 1 },
         ]);
@@ -278,7 +278,7 @@ describe("declarations", () => {
         }
         const plain = new Store({ models: [Thing] });
         const editable = new Store({ models: [Thing, EditableThing] });
-        const [a, b] = [plain, editable].map((store) => store.load("x.thing", { id: 1 }));
+        const [a, b] = [plain, editable].map((store) => store.add("x.thing", { id: 1 }));
         a.name.set("a");
         b.name.set("b");
         expect(plain.isDirty(a)).toBe(false);
@@ -337,7 +337,7 @@ describe("declarations", () => {
 
     test("models are given by class or by name", () => {
         const store = makeStore();
-        const partner = store.load(Partner, { id: 1, name: "Alice" });
+        const partner = store.add(Partner, { id: 1, name: "Alice" });
         expect(store.get(Partner, 1)).toBe(partner);
         expect(store.get("res.partner", 1)).toBe(partner);
         expect(store.records(Partner)).toEqual([partner]);
@@ -348,8 +348,8 @@ describe("declarations", () => {
 describe("identity and loading", () => {
     test("loading merges into one object per record", () => {
         const store = makeStore();
-        const partner = store.load("res.partner", { id: 1, name: "Alice" });
-        expect(store.load("res.partner", { id: 1, tag_ids: [] })).toBe(partner);
+        const partner = store.add("res.partner", { id: 1, name: "Alice" });
+        expect(store.add("res.partner", { id: 1, tag_ids: [] })).toBe(partner);
         expect(partner.name()).toBe("Alice");
         expect(partner.tag_ids()).toEqual([]);
         expect(store.records("res.partner")).toEqual([partner]);
@@ -357,12 +357,12 @@ describe("identity and loading", () => {
 
     test("unknown ids become stubs, filled when loaded", () => {
         const store = makeStore();
-        const order = store.load("sale.order", { id: 1, partner_id: 5 });
+        const order = store.add("sale.order", { id: 1, partner_id: 5 });
         const bob = order.partner_id();
         expect(bob).toBe(store.get("res.partner", 5));
         expect(bob.name()).toBe(undefined);
         expect(store.records("res.partner")).toEqual([]);
-        store.load("res.partner", { id: 5, name: "Bob" });
+        store.add("res.partner", { id: 5, name: "Bob" });
         expect(order.partner_id()).toBe(bob);
         expect(bob.name()).toBe("Bob");
         expect(store.records("res.partner")).toEqual([bob]);
@@ -383,7 +383,7 @@ describe("identity and loading", () => {
 describe("relations", () => {
     test("many2one and one2many stay in sync", () => {
         const store = makeStore();
-        const [alice, bob] = store.load("res.partner", [
+        const [alice, bob] = store.add("res.partner", [
             { id: 1, name: "Alice", order_ids: [] },
             { id: 2, name: "Bob", order_ids: [] },
         ]);
@@ -397,7 +397,7 @@ describe("relations", () => {
     test("moving a line to another order through the one2many", () => {
         const store = makeStore();
         const order1 = loadOrder(store);
-        const order2 = store.load("sale.order", { id: 2, line_ids: [] });
+        const order2 = store.add("sale.order", { id: 2, line_ids: [] });
         const [desk, chair] = order1.line_ids();
         order2.line_ids.set([...order2.line_ids(), desk]);
         expect(desk.order_id()).toBe(order2);
@@ -406,8 +406,8 @@ describe("relations", () => {
 
     test("many2many inverse", () => {
         const store = makeStore();
-        const partner = store.load("res.partner", { id: 1, tag_ids: [] });
-        const [vip, stub] = store.load("res.partner.tag", [{ id: 1, partner_ids: [] }, { id: 2 }]);
+        const partner = store.add("res.partner", { id: 1, tag_ids: [] });
+        const [vip, stub] = store.add("res.partner.tag", [{ id: 1, partner_ids: [] }, { id: 2 }]);
         partner.tag_ids.set([vip, stub]);
         expect(vip.partner_ids()).toEqual([partner]);
         // a list that is not loaded is left alone
@@ -418,7 +418,7 @@ describe("relations", () => {
 
     test("one2many lists that are not loaded are left alone", () => {
         const store = makeStore();
-        const order = store.load("sale.order", { id: 1, name: "SO1" });
+        const order = store.add("sale.order", { id: 1, name: "SO1" });
         const line = store.create("sale.order.line", { order_id: order });
         expect(line.order_id()).toBe(order);
         expect(order.line_ids()).toBe(undefined);
@@ -428,7 +428,7 @@ describe("relations", () => {
 describe("reactivity", () => {
     test("per field: a computation only depends on the fields it reads", () => {
         const store = makeStore();
-        const order = store.load("sale.order", {
+        const order = store.add("sale.order", {
             id: 1,
             name: "SO1",
             partner_id: 5,
@@ -454,7 +454,7 @@ describe("reactivity", () => {
             static fields = { name: fields.Char() };
         }
         const store = new Store({ models: [Product] });
-        const [desk, chair] = store.load("product.product", [
+        const [desk, chair] = store.add("product.product", [
             { id: 1, name: "Desk" },
             { id: 2, name: "Chair" },
         ]);
@@ -471,7 +471,7 @@ describe("reactivity", () => {
 
     test("records() reacts to creations and deletions", () => {
         const store = makeStore();
-        store.load("res.partner", [{ id: 1, name: "Alice" }]);
+        store.add("res.partner", [{ id: 1, name: "Alice" }]);
         let runs = 0;
         const count = computed(() => {
             runs++;
@@ -506,7 +506,7 @@ describe("change tracking", () => {
         order.name.set("SO1b");
         expect(store.isDirty(order)).toBe(true);
         // a server value under a local change: the change keeps showing
-        store.load("sale.order", { id: 1, name: "SO1 (server)" });
+        store.add("sale.order", { id: 1, name: "SO1 (server)" });
         expect(order.name()).toBe("SO1b");
         store.discard(order);
         expect(order.name()).toBe("SO1 (server)");
@@ -515,7 +515,7 @@ describe("change tracking", () => {
 
     test("models that are not editable write directly", () => {
         const store = makeStore();
-        const partner = store.load("res.partner", { id: 1, name: "Alice" });
+        const partner = store.add("res.partner", { id: 1, name: "Alice" });
         partner.name.set("Alice B.");
         expect(partner.name()).toBe("Alice B.");
         expect(store.isDirty(partner)).toBe(false);
@@ -550,7 +550,7 @@ describe("change tracking", () => {
         expect(store.isDirty(chair)).toBe(true);
         const { vals, version } = toCommands(order);
         expect(vals).toEqual({ line_ids: [[2, 12]] });
-        store.ack(order, version);
+        store.commit(order, version);
         expect(store.isDirty(order)).toBe(false);
         expect(store.model("sale.order.line").records.has(12)).toBe(false);
     });
@@ -559,7 +559,7 @@ describe("change tracking", () => {
 describe("commands", () => {
     test("new record: nested CREATE", () => {
         const store = makeStore();
-        store.load("res.partner", { id: 5, name: "Bob" });
+        store.add("res.partner", { id: 5, name: "Bob" });
         const order = store.create("sale.order", { name: "SO", partner_id: 5 });
         const line = store.create("sale.order.line", {
             order_id: order,
@@ -591,7 +591,7 @@ describe("commands", () => {
                 [2, 12],
             ],
         });
-        const untouched = store.load("sale.order", {
+        const untouched = store.add("sale.order", {
             id: 2,
             name: "SO2",
             line_ids: [],
@@ -601,7 +601,7 @@ describe("commands", () => {
 
     test("many2many as LINK and UNLINK", () => {
         const store = makeStore();
-        const order = store.load("sale.order", { id: 1, tag_ids: [1, 2] });
+        const order = store.add("sale.order", { id: 1, tag_ids: [1, 2] });
         order.tag_ids.set([store.get("res.partner.tag", 2), store.get("res.partner.tag", 3, true)]);
         expect(toCommands(order).vals).toEqual({
             tag_ids: [
@@ -611,7 +611,7 @@ describe("commands", () => {
         });
     });
 
-    test("ack keeps edits made during the save", () => {
+    test("commit keeps edits made during the save", () => {
         const store = makeStore();
         const order = loadOrder(store);
         const desk = order.line_ids()[0];
@@ -620,7 +620,7 @@ describe("commands", () => {
         // edits while the save is in flight
         order.name.set("B");
         desk.qty.set(2);
-        store.ack(order, version);
+        store.commit(order, version);
         expect(store.isDirty(order)).toBe(true);
         expect(toCommands(order).vals).toEqual({
             name: "B",
@@ -628,7 +628,7 @@ describe("commands", () => {
         });
     });
 
-    test("saving a new record: ack, then swap virtual ids for server ids", () => {
+    test("saving a new record: commit, then swap virtual ids for server ids", () => {
         const store = makeStore();
         const order = store.create("sale.order", { name: "SO" });
         const line = store.create("sale.order.line", {
@@ -637,10 +637,10 @@ describe("commands", () => {
         });
         const { version } = toCommands(order);
         // server answered: order 42 with line 101
-        store.ack(order, version);
+        store.commit(order, version);
         store.rekey(order, 42);
         store.rekey(line, 101);
-        store.load("sale.order", { id: 42, name: "SO/0042" });
+        store.add("sale.order", { id: 42, name: "SO/0042" });
         expect(store.get("sale.order", 42)).toBe(order);
         expect(store.isNew(order)).toBe(false);
         expect(line.order_id()).toBe(order);
@@ -674,7 +674,7 @@ describe("drafts", () => {
 
     test("the copy of a record in a draft has its own class fields", () => {
         const store = makeStore();
-        const partner = store.load(Partner, { id: 1, name: "Alice" });
+        const partner = store.add(Partner, { id: 1, name: "Alice" });
         const draft = store.draft();
         const draftPartner = draft.own(partner);
         expect(draftPartner).toBeInstanceOf(Partner);
@@ -772,7 +772,7 @@ describe("indexes", () => {
             static fields = { lot: fields.Char() };
         }
         const store = new Store({ models: [Product, StockProduct] });
-        const desk = store.load(Product, { id: 1, barcode: "111", lot: "A" });
+        const desk = store.add(Product, { id: 1, barcode: "111", lot: "A" });
         expect(store.getBy(Product, "barcode", "111")).toBe(desk);
         expect(store.getBy(Product, "lot", "A")).toBe(desk);
     });
@@ -784,7 +784,7 @@ describe("indexes", () => {
             static fields = { name: fields.Char(), barcode: fields.Char() };
         }
         const store = new Store({ models: [Product] });
-        store.load("product.product", [{ id: 1, name: "Desk", barcode: "111" }]);
+        store.add("product.product", [{ id: 1, name: "Desk", barcode: "111" }]);
         const desk = store.getBy("product.product", "barcode", "111");
         expect(desk.name()).toBe("Desk");
         desk.barcode.set("222");
@@ -821,7 +821,7 @@ describe("components", () => {
 
     test("a component re-renders when a field it read changes, not for other fields", async () => {
         const store = makeStore();
-        const partner = store.load("res.partner", {
+        const partner = store.add("res.partner", {
             id: 1,
             name: "Alice",
             tag_ids: [],
@@ -848,7 +848,7 @@ describe("components", () => {
 
     test("useEffect re-runs when a field it read changes", async () => {
         const store = makeStore();
-        const partner = store.load("res.partner", {
+        const partner = store.add("res.partner", {
             id: 1,
             name: "Alice",
             tag_ids: [],
@@ -873,7 +873,7 @@ describe("components", () => {
 
     test("t-model binds an input to a field", async () => {
         const store = makeStore();
-        const partner = store.load("res.partner", { id: 1, name: "Alice" });
+        const partner = store.add("res.partner", { id: 1, name: "Alice" });
         class PartnerEditor extends Component {
             static template = xml`<input t-model="this.partner.name"/>`;
             partner = partner;

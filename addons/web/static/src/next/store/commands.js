@@ -20,7 +20,7 @@ export const LINK = 4;
  * One2many children are nested: new ones as CREATE, changed ones as UPDATE,
  * removed ones as DELETE. Many2many changes are LINK and UNLINK.
  *
- * `version` is the latest change included: pass it to `store.ack` once the
+ * `version` is the latest change included: pass it to `store.commit` once the
  * server confirmed the save, so that edits made in the meantime stay dirty.
  *
  * @param {Model} record

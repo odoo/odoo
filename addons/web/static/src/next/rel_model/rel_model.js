@@ -83,7 +83,7 @@ export class RelModel extends Model {
                 specification: this.specification,
                 context: this.getContext(),
             });
-            this.record.set(this.store.load(this.resModel, values));
+            this.record.set(this.store.add(this.resModel, values));
         } else {
             this.record.set(this.store.create(this.resModel));
         }
@@ -104,7 +104,7 @@ export class RelModel extends Model {
                 context: this.getContext(),
             })
         );
-        this.records.set(this.store.load(this.resModel, records));
+        this.records.set(this.store.add(this.resModel, records));
         this.count.set(length);
         this.offset.set(offset);
         this.limit.set(limit);
@@ -130,8 +130,8 @@ export class RelModel extends Model {
                 this.resId = values.id;
             }
         }
-        this.store.ack(record, version);
-        this.store.load(this.resModel, values);
+        this.store.commit(record, version);
+        this.store.add(this.resModel, values);
     }
 
     /**
