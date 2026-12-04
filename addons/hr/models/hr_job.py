@@ -35,7 +35,7 @@ class HrJob(models.Model):
     )
     # TODO (master): remove the field `allowed_user_ids`.
     allowed_user_ids = fields.Many2many('res.users', compute='_compute_allowed_user_ids', readonly=True)
-    department_id = fields.Many2one('hr.department', string='Department', check_company=True, tracking=True, index='btree_not_null')
+    department_id = fields.Many2one('hr.department', string='Department', compute='_compute_department_id', store=True, readonly=False, check_company=True, tracking=True, index='btree_not_null')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, tracking=True, domain=lambda self: [('id', 'in', self.env.companies.ids)])
     contract_type_id = fields.Many2one('hr.contract.type', string='Employment Type', tracking=True)
 
@@ -47,6 +47,14 @@ class HrJob(models.Model):
         'CHECK(no_of_recruitment >= 0)',
         'The expected number of new employees must be positive.',
     )
+
+    @api.depends('company_id')
+    def _compute_department_id(self):
+        for job in self:
+            department = job.department_id
+            if job.company_id and department.company_id and department.company_id != job.company_id:
+                department = False
+            job.department_id = department
 
     @api.depends('no_of_recruitment', 'employee_ids.job_id', 'employee_ids.active')
     def _compute_employees(self):
