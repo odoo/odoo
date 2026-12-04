@@ -10,3 +10,21 @@ patch(PosPaymentMethod.prototype, {
         ];
     },
 });
+
+PosPaymentMethod._records = [
+    ...PosPaymentMethod._records,
+    {
+        id: 6,
+        name: "Adyen",
+        is_cash_count: false,
+        split_transactions: false,
+        type: "bank",
+        image: false,
+        sequence: 1,
+        payment_method_type: "terminal",
+        payment_provider: "adyen",
+        adyen_terminal_identifier: "my_adyen_terminal",
+        default_qr: false,
+        is_online_payment: false,
+    },
+];
