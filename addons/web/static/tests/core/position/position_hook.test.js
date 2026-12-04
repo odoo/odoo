@@ -319,6 +319,35 @@ test("does not reposition when scroll is in an unrelated container", async () =>
     expect.verifySteps(["onPositioned called"]);
 });
 
+test("shadow root: reposition only when the scrolled element holds the target", async () => {
+    const unrelatedScrollContainer = document.createElement("div");
+    const host = document.createElement("div");
+    getFixture().append(unrelatedScrollContainer, host);
+    const shadowScrollContainer = document.createElement("div");
+    const target = document.createElement("div");
+    shadowScrollContainer.append(target);
+    host.attachShadow({ mode: "open" }).append(shadowScrollContainer);
+    const Popper = getPopperComponent(
+        { container: getFixture(), onPositioned: () => expect.step("onPositioned called") },
+        target
+    );
+    await mountWithCleanup(Popper);
+    expect.verifySteps(["onPositioned called"]);
+
+    await manuallyDispatchProgrammaticEvent(unrelatedScrollContainer, "scroll");
+    await animationFrame();
+    expect.verifySteps([]);
+
+    await manuallyDispatchProgrammaticEvent(document, "scroll");
+    await animationFrame();
+    expect.verifySteps(["onPositioned called"]);
+
+    // not composed: this scroll never reaches the document
+    await manuallyDispatchProgrammaticEvent(shadowScrollContainer, "scroll", { composed: false });
+    await animationFrame();
+    expect.verifySteps(["onPositioned called"]);
+});
+
 test("is positioned relative to its containing block", async () => {
     const fixtureBox = getFixture().getBoundingClientRect();
     // offset the container
@@ -471,6 +500,28 @@ test("iframe: popper is outside, target inside", async () => {
 
     expect(popperBox.left).toBe(expectedLeft);
     expect(popperBox.left).toBe(onPositionedArgs.solution.left);
+});
+
+test("iframe: reposition only when the scrolled element holds the iframe", async () => {
+    const unrelatedScrollContainer = document.createElement("div");
+    const iframe = document.createElement("iframe");
+    getFixture().append(unrelatedScrollContainer, iframe);
+    const target = iframe.contentDocument.createElement("div");
+    iframe.contentDocument.body.append(target);
+    const Popper = getPopperComponent(
+        { container: getFixture(), onPositioned: () => expect.step("onPositioned called") },
+        target
+    );
+    await mountWithCleanup(Popper);
+    expect.verifySteps(["onPositioned called"]);
+
+    await manuallyDispatchProgrammaticEvent(unrelatedScrollContainer, "scroll");
+    await animationFrame();
+    expect.verifySteps([]);
+
+    await manuallyDispatchProgrammaticEvent(document, "scroll");
+    await animationFrame();
+    expect.verifySteps(["onPositioned called"]);
 });
 
 test("iframe: popper is outside, target and container inside", async () => {
