@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from lxml import etree
+
 from odoo.fields import Command
 from odoo.tests import tagged
 
@@ -411,3 +413,31 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
             {'product_id': self.place_prdct.id, 'name': "Purchase description"},
             {'product_id': self.place_prdct.id, 'name': "Custom description"},
         ])
+
+    def test_po_import_global_discount_from_so(self):
+        """ The global discount of a sale order is a document allowance of its UBL order: the purchase
+        order imported from it has the same totals.
+        """
+        so = self.env['sale.order'].with_company(self.supplier_company).create({
+            'partner_id': self.customer_company.partner_id.id,
+            'order_line': [
+                Command.create({'product_id': self.place_prdct.id, 'product_uom_qty': 10.0, 'tax_ids': self.sale_tax.ids}),
+                Command.create({'product_id': self.displace_prdct.id, 'product_uom_qty': 2.0, 'tax_ids': self.sale_tax.ids}),
+            ],
+        })
+        self.env['sale.order.discount'].with_company(self.supplier_company).create({
+            'sale_order_id': so.id,
+            'discount_type': 'so_discount',
+            'discount_percentage': 0.1,
+        }).action_apply_discount()
+        xml_attachment = self.env['ir.attachment'].create({
+            'raw': self.env['sale.edi.xml.ubl_bis3']._export_order(so),
+            'name': 'test_sale_order.xml',
+        })
+        tree = etree.fromstring(xml_attachment.raw)
+        self.assertEqual(len(tree.findall('./{*}OrderLine')), 2)
+        self.assertEqual(tree.findtext('./{*}AllowanceCharge/{*}AllowanceChargeReasonCode'), '95')
+
+        po = self.env['purchase.order'].with_context(default_partner_id=self.env.user.partner_id.id)._create_records_from_attachments(xml_attachment)
+        self.assertRecordValues(po, [{'amount_untaxed': so.amount_untaxed, 'amount_total': so.amount_total}])
+        self.assertEqual(len(po.order_line), 3)

@@ -49,12 +49,6 @@
           <cbc:IdentificationCode>NL</cbc:IdentificationCode>
         </cac:Country>
       </cac:PostalAddress>
-      <cac:PartyTaxScheme>
-        <cbc:CompanyID>NL123456782B90</cbc:CompanyID>
-        <cac:TaxScheme>
-          <cbc:ID>VAT</cbc:ID>
-        </cac:TaxScheme>
-      </cac:PartyTaxScheme>
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>partner_a</cbc:RegistrationName>
         <cbc:CompanyID>NL123456782B90</cbc:CompanyID>
@@ -65,6 +59,13 @@
     </cac:Party>
   </cac:SellerSupplierParty>
   <cac:Delivery>
+    <cac:DeliveryLocation>
+      <cac:Address>
+        <cac:Country>
+          <cbc:IdentificationCode>BE</cbc:IdentificationCode>
+        </cac:Country>
+      </cac:Address>
+    </cac:DeliveryLocation>
     <cac:DeliveryParty>
       <cac:PartyName>
         <cbc:Name>company_1_data</cbc:Name>
@@ -73,15 +74,6 @@
   </cac:Delivery>
   <cac:TaxTotal>
     <cbc:TaxAmount currencyID="USD">69.00</cbc:TaxAmount>
-    <cac:TaxSubtotal>
-      <cbc:TaxableAmount currencyID="USD">460.00</cbc:TaxableAmount>
-      <cbc:TaxAmount currencyID="USD">69.00</cbc:TaxAmount>
-      <cac:TaxCategory>
-        <cbc:ID>S</cbc:ID>
-        <cbc:Percent>15.0</cbc:Percent>
-        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
-      </cac:TaxCategory>
-    </cac:TaxSubtotal>
   </cac:TaxTotal>
   <cac:AnticipatedMonetaryTotal>
     <cbc:LineExtensionAmount currencyID="USD">460.00</cbc:LineExtensionAmount>
