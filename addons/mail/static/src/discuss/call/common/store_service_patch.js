@@ -33,6 +33,13 @@ const StorePatch = {
     setup() {
         super.setup(...arguments);
         this.rtc = this.computed(() => this.Rtc.insert({}));
+        /**
+         * Background images offered by the company for video calls.
+         * @see `discuss.call.background`._get_store_data()
+         *
+         * @type {{ id: number, name: string, url: string }[]}
+         */
+        this.call_backgrounds = [];
         this.ringingChannels = fields.Many("discuss.channel");
         this.onChange(
             () => [this.ringingChannels.length > 0],

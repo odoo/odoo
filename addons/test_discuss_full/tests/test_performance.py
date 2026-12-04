@@ -19,6 +19,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #   2: hasCannedResponses
     #       - fetch res_groups_users_rel
     #       - search_count mail_canned_response
+    #   1: call_backgrounds:
+    #       - search discuss_call_background
     #   [enterprise] search_fetch mail_activity_type (voip_config)
     #   [enterprise] search_count voip_call (_get_number_of_missed_calls)
     #   11: store add odoobot:
@@ -40,7 +42,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search res_lang_res_users_settings_rel (livechat_lang_ids)
     #       - search im_livechat_expertise_res_users_settings_rel (livechat_expertise_ids)
     #       - search res_users_settings_volumes (volume_settings_ids)
-    _query_count_init_store = 18
+    _query_count_init_store = 19
     # Queries for _query_count_init_messaging (in order):
     #   2: _search_is_member (for current user, first occurence _search_is_member for chathub given channel ids)
     #       - fetch res_users
@@ -950,6 +952,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
                 },
             ],
             "Store": {
+                "call_backgrounds": [],
                 "channel_types_with_seen_infos": sorted(["chat", "group", "livechat"]),
                 "action_discuss_id": xmlid_to_res_id("mail.action_discuss"),
                 "emailActivityTypeId": xmlid_to_res_id("mail.mail_activity_data_email"),

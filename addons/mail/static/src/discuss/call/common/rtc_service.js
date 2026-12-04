@@ -677,11 +677,18 @@ export class Rtc extends Record {
             { initialRun: false }
         );
         this.onChange(
-            () => [this.store.settings.edgeBlurAmount, this.store.settings.backgroundBlurAmount],
-            function onChangeBlurAmounts(edgeBlurAmount, backgroundBlurAmount) {
+            () => [
+                this.store.settings.edgeBlurAmount,
+                this.store.settings.backgroundBlurAmount,
+                this.store.settings.backgroundImage,
+            ],
+            function onChangeBlurAmounts(edgeBlurAmount, backgroundBlurAmount, backgroundImage) {
                 if (this.blurManager) {
                     this.blurManager.edgeBlur = edgeBlurAmount;
                     this.blurManager.backgroundBlur = backgroundBlurAmount;
+                    if (this.blurManager.backgroundImage !== backgroundImage) {
+                        this.blurManager.backgroundImage = backgroundImage;
+                    }
                 }
             },
             { immediate: true, initialRun: false }
@@ -2396,6 +2403,7 @@ export class Rtc extends Record {
     applyBlurEffect(videoStream) {
         return new BlurManager(videoStream, {
             backgroundBlur: this.store.settings.backgroundBlurAmount,
+            backgroundImage: this.store.settings.backgroundImage,
             edgeBlur: this.store.settings.edgeBlurAmount,
         });
     }

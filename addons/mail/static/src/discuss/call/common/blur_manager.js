@@ -19,8 +19,29 @@ function drawAndBlurImageOnCanvas(image, blurAmount, canvas) {
     canvas.getContext("2d").restore();
 }
 
+/**
+ * Draws the image on a canvas of the given size, scaled to cover it entirely while keeping its
+ * aspect ratio (the overflowing part is cropped, centered).
+ */
+function drawImageCoveringCanvas(image, width, height, canvas) {
+    canvas.width = width;
+    canvas.height = height;
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+    const x = (width - drawWidth) / 2;
+    const y = (height - drawHeight) / 2;
+    canvas.getContext("2d").drawImage(image, x, y, drawWidth, drawHeight);
+}
+
 export class BlurManager {
     canvas = document.createElement("canvas");
+    /**
+     * Image drawn behind the person instead of the blurred background, or null to blur.
+     *
+     * @type {HTMLImageElement|null}
+     */
+    backgroundImageElement = null;
     canvasBlur = document.createElement("canvas");
     canvasMask = document.createElement("canvas");
     canvasStream;
@@ -41,10 +62,17 @@ export class BlurManager {
 
     constructor(
         stream,
-        { backgroundBlur = 10, edgeBlur = 10, modelSelection = 1, selfieMode = false } = {}
+        {
+            backgroundBlur = 10,
+            backgroundImage = "",
+            edgeBlur = 10,
+            modelSelection = 1,
+            selfieMode = false,
+        } = {}
     ) {
         this.edgeBlur = edgeBlur;
         this.backgroundBlur = backgroundBlur;
+        this.backgroundImage = backgroundImage;
         this._onVideoPlay = this._onVideoPlay.bind(this);
         this.video.addEventListener("loadeddata", this._onVideoPlay);
         this.canvas.getContext("2d"); // canvas.captureStream() doesn't work on firefox before getContext() is called.
@@ -80,6 +108,34 @@ export class BlurManager {
         this.selfieSegmentation.onResults((r) => this._onSelfieSegmentationResults(r));
         this.video.autoplay = true;
         Promise.resolve(this.video.play()).catch(() => {});
+    }
+
+    /**
+     * Source (URL or data URL) of the image replacing the background. Falsy to blur the
+     * background instead. The blur is kept until the image is loaded.
+     *
+     * @param {string} src
+     */
+    set backgroundImage(src) {
+        this._backgroundImageSrc = src;
+        this.backgroundImageElement = null;
+        if (!src) {
+            return;
+        }
+        const image = new Image();
+        image.src = src;
+        image
+            .decode()
+            .then(() => {
+                if (this._backgroundImageSrc === src) {
+                    this.backgroundImageElement = image;
+                }
+            })
+            .catch(() => {});
+    }
+
+    get backgroundImage() {
+        return this._backgroundImageSrc;
     }
 
     close() {
@@ -165,7 +221,16 @@ export class BlurManager {
      * @private
      */
     _onSelfieSegmentationResults(results) {
-        drawAndBlurImageOnCanvas(results.image, this.backgroundBlur, this.canvasBlur);
+        if (this.backgroundImageElement) {
+            drawImageCoveringCanvas(
+                this.backgroundImageElement,
+                results.image.width,
+                results.image.height,
+                this.canvasBlur
+            );
+        } else {
+            drawAndBlurImageOnCanvas(results.image, this.backgroundBlur, this.canvasBlur);
+        }
         this.canvas.width = this.canvasBlur.width;
         this.canvas.height = this.canvasBlur.height;
         drawAndBlurImageOnCanvas(results.segmentationMask, this.edgeBlur, this.canvasMask);

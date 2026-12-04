@@ -111,7 +111,7 @@
                             </t>
                             <t t-if="this.store.settings.useBlur">
                                 <div class="d-flex gap-3 o-py-2_5 px-3" t-att-class="this.props.isCompact or this.isMobileOS() ? 'flex-column' : 'flex-row'">
-                                    <div class="d-flex flex-column flex-grow-1 gap-1" title="Background blur intensity" aria-label="Background blur intensity">
+                                    <div t-if="!this.activeBackgroundImage" class="d-flex flex-column flex-grow-1 gap-1" title="Background blur intensity" aria-label="Background blur intensity">
                                         <span class="flex-shrink-0 d-flex justify-content-between fw-bold text-muted small text-uppercase">
                                             <span>Intensity</span>
                                             <span class="o-discuss-DiscussCallSettings-width-text-percentage"><t t-out="Math.floor(this.store.settings.backgroundBlurAmount * 5)"/>%</span>
@@ -124,6 +124,27 @@
                                             <span class="o-discuss-DiscussCallSettings-width-text-percentage"><t t-out="Math.floor(this.store.settings.edgeBlurAmount * 5)"/>%</span>
                                         </span>
                                         <input class="form-range" type="range" min="0" max="20" step="1" t-att-value="this.store.settings.edgeBlurAmount" t-on-input="this.onInputEdgeBlurAmount"/>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-column gap-2 o-py-2_5 px-3" title="Background image" aria-label="Background image">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-medium">Background image</span>
+                                        <span class="text-muted small">Replace your surroundings with an image instead of blurring them.</span>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button class="o-discuss-CallSettings-backgroundTile btn p-0 d-flex align-items-center justify-content-center bg-200 small" t-att-class="{ 'active': !this.activeBackgroundImage }" title="Blur" t-on-click="() => this.selectBackgroundImage('')">
+                                            <i class="oi" data-icon="grain" role="img" aria-label="Blur"/>
+                                        </button>
+                                        <button t-foreach="this.store.call_backgrounds" t-as="background" t-key="background.id" class="o-discuss-CallSettings-backgroundTile btn p-0" t-att-class="{ 'active': this.isActiveBackground(background.url) }" t-att-title="background.name" t-on-click="() => this.selectBackgroundImage(background.url)">
+                                            <img class="w-100 h-100 rounded" t-att-src="background.url" t-att-alt="background.name"/>
+                                        </button>
+                                        <button t-if="this.customBackgroundImage" class="o-discuss-CallSettings-backgroundTile btn p-0" t-att-class="{ 'active': this.activeBackgroundImage === this.customBackgroundImage }" title="My image" t-on-click="() => this.selectBackgroundImage(this.customBackgroundImage)">
+                                            <img class="w-100 h-100 rounded" t-att-src="this.customBackgroundImage" alt="My image"/>
+                                        </button>
+                                        <label class="o-discuss-CallSettings-backgroundTile btn p-0 mb-0 d-flex align-items-center justify-content-center bg-200" title="Upload an image">
+                                            <i class="oi" data-icon="upload" role="img" aria-label="Upload an image"/>
+                                            <input type="file" accept="image/*" class="d-none" t-on-change="this.onChangeBackgroundImage"/>
+                                        </label>
                                     </div>
                                 </div>
                             </t>

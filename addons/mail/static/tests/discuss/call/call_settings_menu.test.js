@@ -191,6 +191,57 @@ test("activate blur", async () => {
     await waitFor("div[title='Edge blur intensity'] span:has(:text('Edge Softness')):count(1)");
 });
 
+test("replace the blurred background with an image", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "test" });
+    const backgroundImageKey = makeRecordFieldLocalId(Settings.localId(), "backgroundImage");
+    const companyBackgroundUrl = "/web/image/discuss.call.background/1/image?unique=1";
+    const uploadedImage = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    const store = getService("mail.store");
+    store.call_backgrounds = [{ id: 1, name: "Office", url: companyBackgroundUrl }];
+    await openDiscuss(channelId);
+    // dropdown requires an extra delay before click (because handler is registered in useEffect)
+    await waitFor("[title='Open Actions Menu']:count(1)");
+    await contains("[title='Open Actions Menu']:count(1)").click();
+    await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
+    await contains("button[title='Video']:count(1)").click();
+    await waitForNone("div[title='Background image']");
+    await contains("input[title='Blur video background']:count(1)").click();
+    await waitFor("div[title='Background image'] button[title='Blur'].active:count(1)");
+    await waitFor("div[title='Background image'] label[title='Upload an image']:count(1)");
+    await waitForNone("div[title='Background image'] button[title='My image']");
+    await waitFor("div[title='Background blur intensity']:count(1)");
+    // pick the company background
+    await contains("div[title='Background image'] button[title='Office']:count(1)").click();
+    await waitFor("div[title='Background image'] button[title='Office'].active:count(1)");
+    await waitForNone("div[title='Background blur intensity']");
+    await waitFor("div[title='Edge blur intensity']:count(1)");
+    await waitUntil(() => localStorage.getItem(backgroundImageKey));
+    expect(parseRawValue(localStorage.getItem(backgroundImageKey)).value).toBe(
+        companyBackgroundUrl
+    );
+    // an uploaded image gets its own tile, kept when another background is picked
+    store.settings.customBackgroundImage = uploadedImage;
+    store.settings.backgroundImage = uploadedImage;
+    await waitFor("div[title='Background image'] button[title='My image'].active:count(1)");
+    await waitForNone("div[title='Background image'] button[title='Office'].active");
+    await contains("div[title='Background image'] button[title='Office']:count(1)").click();
+    await waitFor("div[title='Background image'] button[title='My image']:not(.active):count(1)");
+    await contains("div[title='Background image'] button[title='My image']:count(1)").click();
+    await waitFor("div[title='Background image'] button[title='My image'].active:count(1)");
+    // a company background removed since it was picked falls back to blur
+    store.settings.backgroundImage = "/web/image/discuss.call.background/2/image?unique=1";
+    await waitFor("div[title='Background image'] button[title='Blur'].active:count(1)");
+    await waitFor("div[title='Background blur intensity']:count(1)");
+    // back to blur
+    store.settings.backgroundImage = companyBackgroundUrl;
+    await contains("div[title='Background image'] button[title='Blur']:count(1)").click();
+    await waitFor("div[title='Background image'] button[title='Blur'].active:count(1)");
+    expect(localStorage.getItem(backgroundImageKey)).toBe(null);
+});
+
 test("local storage for call settings", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });

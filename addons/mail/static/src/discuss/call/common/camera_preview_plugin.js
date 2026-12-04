@@ -74,11 +74,18 @@ export class CameraPreviewPlugin extends Plugin {
             { initialRun: false }
         );
         useOnChange(
-            () => [this.store.settings.edgeBlurAmount, this.store.settings.backgroundBlurAmount],
-            (edgeBlurAmount, backgroundBlurAmount) => {
+            () => [
+                this.store.settings.edgeBlurAmount,
+                this.store.settings.backgroundBlurAmount,
+                this.store.settings.backgroundImage,
+            ],
+            (edgeBlurAmount, backgroundBlurAmount, backgroundImage) => {
                 if (this.state.blurManager) {
                     this.state.blurManager.edgeBlur = edgeBlurAmount;
                     this.state.blurManager.backgroundBlur = backgroundBlurAmount;
+                    if (this.state.blurManager.backgroundImage !== backgroundImage) {
+                        this.state.blurManager.backgroundImage = backgroundImage;
+                    }
                 }
             },
             { initialRun: false }

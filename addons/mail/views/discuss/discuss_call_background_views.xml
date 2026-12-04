@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="discuss_call_background_action" model="ir.actions.act_window">
+        <field name="name">Video Call Backgrounds</field>
+        <field name="res_model">discuss.call.background</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No video call background yet. Let's add one!</p>
+            <p>Backgrounds added here can be picked by the employees of the company to replace their surroundings during video calls.</p>
+        </field>
+    </record>
+
+    <record id="discuss_call_background_view_list" model="ir.ui.view">
+        <field name="name">discuss.call.background.list</field>
+        <field name="model">discuss.call.background</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company" placeholder="All companies"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="discuss_call_background_view_form" model="ir.ui.view">
+        <field name="name">discuss.call.background.form</field>
+        <field name="model">discuss.call.background</field>
+        <field name="arch" type="xml">
+            <form string="Video Call Background">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company_id" groups="base.group_multi_company" placeholder="All companies"/>
+                        </group>
+                        <group>
+                            <field name="image" widget="image" options="{'size': [320, 180]}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="discuss_call_background_view_kanban" model="ir.ui.view">
+        <field name="name">discuss.call.background.kanban</field>
+        <field name="model">discuss.call.background</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="p-0">
+                        <field name="image" widget="image" class="d-block" options="{'img_class': 'w-100 object-fit-cover', 'size': [0, 120]}"/>
+                        <div class="p-2">
+                            <field name="name" class="fw-bold"/>
+                            <field name="company_id" groups="base.group_multi_company" class="d-block text-muted small"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>

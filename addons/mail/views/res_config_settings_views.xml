@@ -109,6 +109,11 @@
                                 <label for="google_translate_api_key" string="API Key" invisible="not use_google_translate_api" class="col-lg-2 o_light_label me-2"/>
                                 <field name="google_translate_api_key" invisible="not use_google_translate_api" placeholder="e.g. ACzb1d3455b0aar4c7t95f1b6e8" required="1"/>
                             </setting>
+                            <setting string="Video Call Backgrounds" help="Images the employees can pick to replace their surroundings during video calls">
+                                <div class="content-group">
+                                    <button type="action" name="%(mail.discuss_call_background_action)d" string="Configure Backgrounds" icon="east" class="btn-link"/>
+                                </div>
+                            </setting>
                             <setting string="Custom Call Servers" help="Use your own SFU or ICE servers for video calls">
                                 <field name="use_call_server"/>
                             </setting>
