@@ -80,6 +80,19 @@ class Website(main.Website):
         return super().autocomplete(search_type, term, order, offset, limit, max_nb_chars, options)
 
     @route()
+    def hybrid_list(self, search="", limit=24, search_type="all", **kw):
+        """Override `website` to count the searches of the whole website that find nothing."""
+        response = super().hybrid_list(search=search, limit=limit, search_type=search_type, **kw)
+        if (
+            search
+            and search_type in ("all", "products")
+            and not response.qcontext.get("search_count")
+            and not self.env["ir.http"].is_a_bot()
+        ):
+            self.env["website.sale.search.no.result"].sudo()._log_search(self.env.website, search)
+        return response
+
+    @route()
     def get_current_currency(self, **_kwargs):
         """Return the currency the shop prices are expressed in.
 

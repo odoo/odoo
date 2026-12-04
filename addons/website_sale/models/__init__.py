@@ -38,6 +38,7 @@ from . import (
     website_checkout_step,
     website_menu,
     website_sale_extra_field,
+    website_sale_search_no_result,
     website_snippet_filter,
     website_track,
     website_visitor,
