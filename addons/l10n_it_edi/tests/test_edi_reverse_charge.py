@@ -118,6 +118,15 @@ class TestItEdiReverseCharge(TestItEdi):
             'invoice_legal_notes': 'test',
         })
 
+        cls.purchase_tax_n32 = cls.env['account.tax'].with_company(cls.company).create({
+            'name': "VAT 0% Natura N3.2",
+            'amount': 0.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'purchase',
+            'l10n_it_exempt_reason': 'N3.2',
+            'invoice_legal_notes': 'Test',
+        })
+
     def test_invoice_external_reverse_charge(self):
         invoice = self.env['account.move'].with_company(self.company).create({
             'move_type': 'out_invoice',
@@ -291,6 +300,19 @@ class TestItEdiReverseCharge(TestItEdi):
             rc_tax = line.tax_ids[0]
             self.assertEqual(rc_tax.amount, 22.0)
             self.assertTrue('vj12' in rc_tax.invoice_repartition_line_ids[0].tag_ids.mapped("name"))
+
+    def test_receive_bill_n32_italian_seller(self):
+        """ Imported bill from an Italian seller with Tax Exemption N3.2 (art. 58 triangulation)
+            is not reverse charged and gets the 0% purchase tax with the same Natura
+        """
+        self._assert_import_invoice(
+            'IT01234567891_FPR01.xml',
+            [{'invoice_line_ids': [{'tax_ids': self.purchase_tax_n32.ids}] * 4}],
+            xml_to_apply=''.join(
+                f'<xpath expr="(//DettaglioLinee/Natura)[{i}]" position="replace"><Natura>N3.2</Natura></xpath>'
+                for i in range(1, 5)
+            ),
+        )
 
     def test_credit_note_export_document_type(self):
         """Test that manually setting document type will be kept into account when exporting xml"""
