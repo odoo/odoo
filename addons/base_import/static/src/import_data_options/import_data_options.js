@@ -52,6 +52,16 @@ export class ImportDataOptions extends Component {
         }
         return options;
     }
+    isOptionSelected(value) {
+        const current = this.props.importOptions;
+        if (!current) {
+            return value === "prevent";
+        }
+        if (current.optionName === "fallback_values") {
+            return current.value?.fallback_value === value;
+        }
+        return current.optionName === value;
+    }
     onSelectionChanged(ev) {
         if (
             [
