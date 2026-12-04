@@ -1226,23 +1226,17 @@ class IrQweb(models.AbstractModel):
         in a `t-if`): they are then in `ir.cache` for the next workers. """
         ormcache = IrQweb._generate_code_cached__.__cache__
         IrUiView = self.env['ir.ui.view']
-        template_info_cache = type(IrUiView)._get_cached_template_info.__cache__
-        # the resolved t-calls are not resolved again when rendering, but the
-        # editor needs their views (see `_can_user_modify` in `_render_iterall`)
         context = self.env.context
         editing = context.get('inherit_branding') or context.get('edit_translations')
-        resolved = set() if editing else {call for call, _ref in resolved_calls}
         while calls:
             # `calls`: (xmlid or id, id) of the templates, stored with the
             # compiled code: the code is read without resolving the t-calls
             refs = [ref for _call, ref in calls if ormcache.get_value(self, ref, context_key) is None]
-            # the other t-calls are resolved when rendering, from the
-            # ormcache: in a cold worker, load it in batch
-            if unknown := [
-                call for call, _ref in calls
-                if call not in resolved and template_info_cache.get_value(IrUiView, call) is None
-            ]:
-                IrUiView._preload_views(unknown)
+            # the t-calls are resolved when rendering, from the template map
+            # (see `ir.ui.view._get_template_map`); the editor needs their
+            # views (see `_can_user_modify` in `_render_iterall`)
+            if editing:
+                IrUiView._preload_views([call for call, _ref in calls])
             values = self._lookup_code_multi__(refs, context_key) if refs else []
             missing_refs = [ref for ref, value in zip(refs, values) if value is None]
             try:
@@ -1262,8 +1256,6 @@ class IrQweb(models.AbstractModel):
                     result = self.__load_code(*marshal.loads(value))
                 ormcache.add_value(self, ref, context_key, cache_value=result)
                 calls.update(result[2].get('calls', ()))
-                if not editing:
-                    resolved.update(call for call, _ref in result[2].get('resolved_calls', ()))
 
     def _generate_code_uncached(self, template: int | str | etree._Element, store=False):
         """ Compile the template; with ``store``, add the compiled code of a

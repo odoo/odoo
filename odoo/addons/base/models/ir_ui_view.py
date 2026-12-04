@@ -70,6 +70,72 @@ def att_names(name):
     yield f"t-attf-{name}"
 
 
+class TemplateMap:
+    """ The qweb views of a website (see ``ir.ui.view._get_template_map``),
+    shared by the transactions of a worker (ormcache): read-only.
+
+    A view is stored as one int, ``id << shift | combination``: the values of
+    the other fields of the template info (``active``, ``type``...) take few
+    distinct combinations, shared by the views (``combinations``).
+    """
+    __slots__ = ('_fields', '_combinations', '_shift', '_mask', '_by_key', '_by_key_inactive', '_by_id', '_keys')
+
+    def __init__(self, fields, rows):
+        """ ``rows``: ``(id, key, *values of fields)`` of the views, in the
+        order of precedence (see ``ir.ui.view._get_template_order``). """
+        rows = list(rows)
+        combinations = {}
+        for row in rows:
+            combinations.setdefault(tuple(row[2:]), len(combinations))
+        self._fields = tuple(fields)
+        self._combinations = tuple(combinations)
+        self._shift = max(len(combinations) - 1, 1).bit_length()
+        self._mask = (1 << self._shift) - 1
+        active_index = self._fields.index('active') if 'active' in self._fields else None
+        keys = {}  # one str object per key
+        by_key = {}  # key: first active view (active_test=True)
+        first = {}  # key: first view (active_test=False)
+        by_id = {}
+        id_keys = {}
+        for view_id, key, *values in rows:
+            packed = view_id << self._shift | combinations[tuple(values)]
+            by_id[view_id] = packed
+            if not key:
+                continue
+            key = keys.setdefault(key, key)
+            id_keys[view_id] = key
+            first.setdefault(key, packed)
+            if active_index is None or values[active_index]:
+                by_key.setdefault(key, packed)
+        self._by_key = by_key
+        # only the keys whose first view is not the first active one
+        self._by_key_inactive = {key: packed for key, packed in first.items() if by_key.get(key) != packed}
+        self._by_id = by_id
+        self._keys = id_keys
+
+    def __len__(self):
+        return len(self._by_id)
+
+    def get(self, id_or_xmlid, active_test=True):
+        """ Return the template info of ``id_or_xmlid`` (see
+        ``ir.ui.view._get_cached_template_info``), or ``None`` if it is not a
+        key or an id of the map. """
+        if isinstance(id_or_xmlid, int):
+            packed = self._by_id.get(id_or_xmlid)
+        elif active_test:
+            packed = self._by_key.get(id_or_xmlid)
+        else:
+            packed = self._by_key_inactive.get(id_or_xmlid) or self._by_key.get(id_or_xmlid)
+        if packed is None:
+            return None
+        view_id = packed >> self._shift
+        info = dict(zip(self._fields, self._combinations[packed & self._mask]))
+        info['id'] = view_id
+        info['key'] = self._keys.get(view_id)
+        info['error'] = False
+        return info
+
+
 class IrUiViewCustom(models.Model):
     _name = 'ir.ui.view.custom'
     _description = 'Custom View'
@@ -1166,8 +1232,50 @@ actual arch.
         return (bool(self.env.context.get('active_test', True)),)
 
     @api.model
-    @api.ormcache('id_or_xmlid', 'isinstance(id_or_xmlid, str) and self._get_template_minimal_cache_keys()', cache='templates')
+    def _get_template_map_domain(self) -> Domain:
+        """ Return the domain of the views of `_get_template_map`. """
+        return Domain('type', '=', 'qweb')
+
+    @api.model
+    def _get_template_map_cache_keys(self) -> tuple:
+        """ Return the part of the context that changes `_get_template_map`
+        (e.g. the website). """
+        return ()
+
+    @api.model
+    @api.ormcache('self._get_template_map_cache_keys()', cache='templates')
+    def _get_template_map(self) -> TemplateMap:
+        """ Return the qweb views that resolve the templates, read at once:
+        the template info of their keys and ids (see
+        `_get_cached_template_info`) without one query (and one ormcache
+        entry) per template. The other references (xmlid of
+        ``ir.model.data``, missing templates, other views) are resolved by
+        `_get_cached_template_info_fallback`. """
+        fields = [f for f in self._get_cached_template_prefetched_keys() if f not in ('id', 'key')]
+        fields = list(dict.fromkeys(fields))
+        View = self.sudo().with_context(active_test=False)
+        View.flush_model(['key', 'type', *fields])
+        query = View._search(self._get_template_map_domain(), order=self._get_template_order())
+        rows = self.env.execute_query(query.select(
+            SQL.identifier(self._table, 'id'),
+            SQL.identifier(self._table, 'key'),
+            *(SQL.identifier(self._table, f) for f in fields),
+        ))
+        return TemplateMap(fields, rows)
+
+    @api.model
     def _get_cached_template_info(self, id_or_xmlid: int | str, *, _view: models.BaseModel | None = None):
+        """Return cached template data for ``id_or_xmlid``: from
+        `_get_template_map`, else from `_get_cached_template_info_fallback`.
+        """
+        info = self._get_template_map().get(id_or_xmlid, self.env.context.get('active_test', True))
+        if info is not None:
+            return info
+        return self._get_cached_template_info_fallback(id_or_xmlid, _view=_view)
+
+    @api.model
+    @api.ormcache('id_or_xmlid', 'isinstance(id_or_xmlid, str) and self._get_template_minimal_cache_keys()', cache='templates')
+    def _get_cached_template_info_fallback(self, id_or_xmlid: int | str, *, _view: models.BaseModel | None = None):
         """Return cached template data for ``id_or_xmlid``.
 
         ``_view`` may be provided as a shortcut to avoid resolving

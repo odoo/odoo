@@ -387,6 +387,15 @@ class IrUiView(models.Model):
         return super()._get_cached_template_prefetched_keys() + ['active', 'visibility', 'track']
 
     @api.model
+    def _get_template_map_domain(self):
+        # the views of the website, see `_get_template_domain`
+        return super()._get_template_map_domain() & Domain('website_id', 'in', (False, self.env.context.get('website_id', False)))
+
+    @api.model
+    def _get_template_map_cache_keys(self):
+        return super()._get_template_map_cache_keys() + (self.env.context.get('website_id'),)
+
+    @api.model
     def _get_template_minimal_cache_keys(self):
         return super()._get_template_minimal_cache_keys() + (self.env.context.get('website_id'),)
 

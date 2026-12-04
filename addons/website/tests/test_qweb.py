@@ -231,26 +231,26 @@ class TestQweb(TransactionCaseWithUserDemo):
         #     SELECT id + fields from (xmlid + website_id)
         #     SELECT RECURSIVE arch combine
 
-        FIRST_SEARCH_FETCH = 1  # instead of the first SELECT visibility
-        # the t-calls by key are resolved when compiling, checked with the
-        # code in ir.cache: no query; the t-call by id (`header_0.id`) is not,
-        # its view is fetched when the records are not in cache
-        CALL_BY_ID_FETCH = 1
+        # the qweb views of the website (`ir.ui.view._get_template_map`), read
+        # once per website per invalidation of the ormcache 'templates': the
+        # templates and their t-calls are resolved without query
+        TEMPLATE_MAP = 1
         # the files of all the compiled templates in ir.cache, read once
         # per invalidation of the ormcache 'templates'
         IR_CACHE = 1
 
         invalidate('templates', 'view')
         check('base.testing_content', 'test-cold-0',
-              FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
+              TEMPLATE_MAP + IR_CACHE)  # 2
 
         invalidate('templates', 'view')
         check_website('base.testing_content', 'test-cold-0',
-                      FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
+                      TEMPLATE_MAP + IR_CACHE)  # 2
 
-        # the files of ir.cache are still in the ormcache
+        # the files of ir.cache are still in the ormcache, the map without
+        # website was cleared before `check_website`
         check('base.testing_content', 'test-cold-0',
-              FIRST_SEARCH_FETCH)  # 1
+              TEMPLATE_MAP)  # 1
 
         check('base.testing_content', 'test-hot-0', 0)
 
@@ -273,24 +273,24 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
+              TEMPLATE_MAP + IR_CACHE)  # 2
 
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              IR_CACHE)  # 1
+              TEMPLATE_MAP + IR_CACHE)  # 2
 
         invalidate('templates')
         check_website(view.id, 'test-cold-id-1',
-                      IR_CACHE)  # 1
+                      TEMPLATE_MAP + IR_CACHE)  # 2
 
         # like 'test-cold-0' the first search query is replaced by a fetching
         invalidate('templates', 'view')
         check_website(view.id, 'test-cold-id-2',
-                      FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
+                      TEMPLATE_MAP + IR_CACHE)  # 2
 
         invalidate('templates', 'view')
         check(view.id, 'test-cold-id-2',
-              FIRST_SEARCH_FETCH + CALL_BY_ID_FETCH + IR_CACHE)  # 3
+              TEMPLATE_MAP + IR_CACHE)  # 2
 
         env = self.env(user=self.user_demo, context={
             'lang': 'en_US',
@@ -301,20 +301,20 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check('base.testing_content', 'test-cold-1',
-              FIRST_SEARCH_FETCH + IR_CACHE)  # 2, the view of the t-call by id is in cache
+              TEMPLATE_MAP + IR_CACHE)  # 2
 
         invalidate('templates')
         check_website('base.testing_content', 'test-cold-1',
-                      FIRST_SEARCH_FETCH + IR_CACHE)  # 2, the view of the t-call by id is in cache
+                      TEMPLATE_MAP + IR_CACHE)  # 2
 
         # like 'test-cold-0'
         invalidate('templates')
         check_website(view.id, 'test-cold-id-3',
-                      IR_CACHE)  # 1
+                      TEMPLATE_MAP + IR_CACHE)  # 2
 
         invalidate('templates')
         check(view.id, 'test-cold-id-3',
-              IR_CACHE)  # 1
+              TEMPLATE_MAP + IR_CACHE)  # 2
 
 
 class TestQwebProcessAtt(TransactionCase):
@@ -585,8 +585,8 @@ class TestQwebDataSnippet(TransactionCase):
         ir_ui_view_queries = [q for q in actual_queries if re_sql.search(q)]
 
         # nb_snippets = 156
-        first_search = 1  # for key & website
-        t_call_snippets = 2  # number of nested t-calls (t-call > view > t-call > other views...)
+        template_map = 1  # the qweb views of the website (`ir.ui.view._get_template_map`)
+        t_call_snippets = 2  # the editor loads the views of the t-calls, one batch per level (t-call > view > t-call > other views...)
 
         # website_blog/event/sale add snippets calling s_dynamic_snippet_template
         # with nested preview data t-calls, which adds 1 level of nesting.
@@ -596,10 +596,10 @@ class TestQwebDataSnippet(TransactionCase):
             for module in ('website_blog', 'website_event', 'website_sale')
         ):
             t_call_snippets += 1
-        fetch_snippets = 0  # number of fetches (normally performed with the previous search)
+        fetch_snippets = 1  # the view of the template (`_check_view_access`): the template map does not fetch the records
         ir_cache = 1  # the files of all the compiled templates in ir.cache, whatever the levels of t-calls
 
-        all_ir_ui_view_queries = first_search + t_call_snippets + fetch_snippets + ir_cache
+        all_ir_ui_view_queries = template_map + t_call_snippets + fetch_snippets + ir_cache
         self.assertEqual(len(ir_ui_view_queries), all_ir_ui_view_queries, f'ir_ui_view queries: {all_ir_ui_view_queries}')
 
         re_sql = re.compile(r'\bwebsite\b', re.IGNORECASE)
