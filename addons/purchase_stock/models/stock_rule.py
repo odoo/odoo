@@ -203,7 +203,8 @@ class StockRule(models.Model):
     def _post_vendor_notification(self, records_to_notify, users_to_notify, product):
         notification_msg = Markup(" ").join(Markup("%s") % user._get_html_link(f'@{user.name}') for user in users_to_notify)
         notification_msg += Markup("<br/>%s <strong>%s</strong>, %s") % (_("No supplier has been found to replenish"), product.display_name, _("this product should be manually replenished."))
-        records_to_notify.message_post(body=notification_msg, partner_ids=users_to_notify.ids)
+        for record in records_to_notify:
+            record.message_post(body=notification_msg, partner_ids=users_to_notify.ids)
 
     def _notify_responsible(self, procurement):
         pass  # Override in sale_purchase_stock and purchase_mrp to notify salesperson or MO responsible
