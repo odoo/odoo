@@ -284,6 +284,185 @@ class TestWebrtcSignal(TestPointOfSaleHttpCommon, BusCase):
 
 
 @tagged('post_install', '-at_install')
+class TestWebrtcRelay(TestPointOfSaleHttpCommon, BusCase):
+    """ The server relays the messages between devices on the bus channel of the config, for the
+    devices that WebRTC didn't reach. """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.main_pos_config._ensure_access_token()
+
+    def relay(self, sender, message, exclude=(), config=None):
+        config = config or self.main_pos_config
+        return self.make_jsonrpc_request('/pos/webrtc/relay', {
+            'config_id': config.id,
+            'sender': sender,
+            'message': message,
+            'exclude': exclude,
+        })
+
+    def expected(self, sender, message, exclude=(), config=None):
+        config = config or self.main_pos_config
+        payload = {'from': sender, 'message': message, 'exclude': list(exclude)}
+        return BusResult((config, "webrtc"), f"WEBRTC_RELAY-{config.id}", payload)
+
+    def device_id(self, name, session=None):
+        """ The id of a device `name` running in `session` (default: the current one). """
+        session = session or self.session
+        return f"{name}.{self.env['pos.config']._get_webrtc_session_tag(session.sid)}"
+
+    def assertRefused(self, exception_name, *args, **kwargs):
+        """ Relaying raises `exception_name` and nothing is sent on the bus. """
+        with self.assertBus([]), self.assertRaises(JsonRpcException) as error:
+            self.relay(*args, **kwargs)
+        self.assertEqual(error.exception.args[0], exception_name)
+
+    def test_relay_valid_messages(self):
+        """ A valid message is relayed as is, with the devices to exclude. """
+        self.authenticate('pos_user', 'pos_user')
+        a = self.device_id('a')
+        cases = {
+            'to every device': ({'type': 'snooze', 'orderId': 1}, []),
+            'except the devices reached over WebRTC': ({'type': 'snooze', 'orderId': 1}, ['b.x', 'c.y']),
+            'any type, any content': ({'type': 'foo', 'nested': {'list': [1, None, 'x']}}, []),
+        }
+        for case, (message, exclude) in cases.items():
+            with self.subTest(case=case):
+                with self.assertBus([self.expected(a, message, exclude)]):
+                    self.relay(a, message, exclude)
+
+    @mute_logger('odoo.http')
+    def test_reject_invalid_messages(self):
+        """ An invalid relay raises and nothing is sent on the bus. """
+        self.authenticate('pos_user', 'pos_user')
+        a = self.device_id('a')
+        message = {'type': 'foo'}
+        cases = {
+            # Sender.
+            'sender not a string': (42, message, []),
+            'sender empty': ('', message, []),
+            'sender null': (None, message, []),
+            # Message.
+            'message not a dict': (a, 'foo', []),
+            'message a list': (a, ['foo'], []),
+            'message null': (a, None, []),
+            'no type': (a, {'orderId': 1}, []),
+            'type empty': (a, {'type': ''}, []),
+            'type not a string': (a, {'type': 42}, []),
+            'type null': (a, {'type': None}, []),
+            # Devices to exclude.
+            'exclude not a list': (a, message, 'b.x'),
+            'exclude a dict': (a, message, {'b.x': True}),
+            'exclude null': (a, message, None),
+            'excluded id not a string': (a, message, [1]),
+            'excluded id null': (a, message, ['b.x', None]),
+            'excluded id empty': (a, message, ['b.x', '']),
+        }
+        for case, (sender, message, exclude) in cases.items():
+            with self.subTest(case=case):
+                self.assertRefused('odoo.exceptions.ValidationError', sender, message, exclude)
+
+    @mute_logger('odoo.http')
+    def test_exclude_limit(self):
+        """ Up to 100 devices can be excluded, more raises and nothing is sent on the bus. """
+        self.authenticate('pos_user', 'pos_user')
+        a = self.device_id('a')
+        message = {'type': 'foo'}
+        exclude = [f'device{index}.x' for index in range(100)]
+        with self.assertBus([self.expected(a, message, exclude)]):
+            self.relay(a, message, exclude)
+
+        self.assertRefused('odoo.exceptions.ValidationError', a, message, [*exclude, 'device100.x'])
+
+    @mute_logger('odoo.http')
+    def test_id_length(self):
+        """ Device ids of up to 64 characters are accepted, a longer one raises and nothing is sent on
+        the bus: the size limit only covers the message. """
+        self.authenticate('pos_user', 'pos_user')
+        message = {'type': 'foo'}
+        tag_length = len(self.device_id(''))
+        sender = self.device_id('a' * (64 - tag_length))
+        long_sender = self.device_id('a' * (65 - tag_length))
+        excluded = 'b' * 64
+        self.assertEqual(len(sender), 64)
+        with self.assertBus([self.expected(sender, message, [excluded])]):
+            self.relay(sender, message, [excluded])
+
+        self.assertRefused('odoo.exceptions.ValidationError', long_sender, message)
+        self.assertRefused('odoo.exceptions.ValidationError', sender, message, [excluded + 'b'])
+
+    @mute_logger('odoo.http')
+    def test_message_size(self):
+        """ A message of up to 64 KB is relayed, a bigger one raises and nothing is sent on the bus. """
+        self.authenticate('pos_user', 'pos_user')
+        a = self.device_id('a')
+
+        def message(size):
+            """ A message of `size` bytes once serialized. """
+            message = {'type': 'foo', 'data': ''}
+            message['data'] = 'x' * (size - len(json.dumps(message).encode()))
+            return message
+
+        with self.assertBus([self.expected(a, message(64 * 1024))]):
+            self.relay(a, message(64 * 1024))
+
+        self.assertRefused('odoo.exceptions.ValidationError', a, message(64 * 1024 + 1))
+
+    @mute_logger('odoo.http')
+    def test_reject_forged_sender(self):
+        """ A device can only relay messages from an id of its own session. """
+        self.authenticate('pos_user', 'pos_user')
+        victim = self.device_id('victim')
+        cases = {
+            # Seen on the channel of the config, used from another session.
+            'id of another user': ('pos_admin', lambda: victim),
+            'id of another session of the same user': ('pos_user', lambda: victim),
+            'id without session tag': ('pos_user', lambda: 'victim'),
+            'own tag not at the end': ('pos_user', lambda: f"{self.device_id('x')}.victim"),
+        }
+        for case, (login, sender) in cases.items():
+            with self.subTest(case=case):
+                self.authenticate(login, login)
+                self.assertRefused('odoo.exceptions.AccessError', sender(), {'type': 'foo'})
+
+    def test_sender_id_survives_session_rotation(self):
+        """ A device keeps its id and can still relay messages after a session rotation. """
+        session = self.authenticate('pos_user', 'pos_user')
+        a = self.device_id('a')
+        old_sid = session.sid
+        # What the server does to a session older than SESSION_ROTATION_INTERVAL.
+        session_store().rotate(session, self.env, soft=True)
+        self.opener.cookies.set('session_id', session.sid, domain=HOST)
+        self.assertNotEqual(session.sid, old_sid)
+        message = {'type': 'foo'}
+        with self.assertBus([self.expected(a, message)]):
+            self.relay(a, message)
+
+    @mute_logger('odoo.http')
+    def test_access_rights(self):
+        """ Only users who can read the config can relay on its channel. """
+        new_test_user(self.env, login='no_pos_user', password='no_pos_user', groups='base.group_user')
+        self.authenticate('no_pos_user', 'no_pos_user')
+        self.assertRefused('odoo.exceptions.AccessError', self.device_id('a'), {'type': 'foo'})
+
+        self.authenticate(None, None)
+        self.assertRefused('odoo.http.session.SessionExpiredException', 'a', {'type': 'foo'})
+
+    def test_config_isolation(self):
+        """ A message is only relayed on the channel of its config. """
+        other_config = self.env['pos.config'].create({'name': 'Other shop'})
+        other_config._ensure_access_token()
+        self.authenticate('pos_user', 'pos_user')
+        a = self.device_id('a')
+        message = {'type': 'foo'}
+        with self.assertBus([self.expected(a, message)]):
+            self.relay(a, message)
+        with self.assertBus([self.expected(a, message, config=other_config)]):
+            self.relay(a, message, config=other_config)
+
+
+@tagged('post_install', '-at_install')
 class TestWebrtcChannel(TestPointOfSaleHttpCommon, WebsocketCase):
     """ Only the users of the config receive its signaling messages (network addresses). """
 
@@ -402,10 +581,11 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
         })
         return super()._browser_open(browsers, *args, **kwargs)
 
-    def start_devices(self, *devices):
+    def start_devices(self, *devices, without_webrtc=()):
         """ Open the devices in order and run their tours at the same time.
 
         :param devices: one `(tour_name, device_id, login)` tuple per device
+        :param without_webrtc: ids of the devices whose browser has no WebRTC
         """
         # Open the session beforehand, so that the devices don't try to open it.
         self.main_pos_config.with_user(self.pos_user).open_ui()
@@ -417,10 +597,15 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
                 'url_path': url,
                 'tour_name': tour_name,
                 'login': login,
-                'cookies': {'webrtc_test_id': device_id},
-                # Open the next device once this one announced, to keep the announces in order.
+                'cookies': {
+                    'webrtc_test_id': device_id,
+                    **({'webrtc_test_no_rtc': '1'} if device_id in without_webrtc else {}),
+                },
+                # Open the next device once this one announced (or found no WebRTC), to keep the
+                # announces in order.
                 'ready': f"""odoo.isTourReady({tour_name!r}) && window.posmodel?.webrtc.logger.logs().some(
                     (log) => log.type === "signal" && log.text === "sent announce to all"
+                        || log.type === "lifecycle" && log.text === "WebRTC not supported by this browser"
                 )""",
             }
             for tour_name, device_id, login in devices
@@ -497,6 +682,16 @@ class TestWebrtcUi(TestPointOfSaleHttpCommon):
         self.start_devices(
             ('test_webrtc_ice_restart_t1', 'device1', 'pos_user'),
             ('test_webrtc_ice_restart_t2', 'device2', 'pos_admin'),
+        )
+
+    def test_webrtc_snooze(self):
+        """ An order notification closed on a device closes on the others: over WebRTC, or
+        through the server for a device without WebRTC, each handling it once. """
+        self.start_devices(
+            ('test_webrtc_snooze_t1', 'device1', 'pos_user'),
+            ('test_webrtc_snooze_t2', 'device2', 'pos_admin'),
+            ('test_webrtc_snooze_t3', 'device3', 'pos_user_2'),
+            without_webrtc=('device3',),
         )
 
     def test_webrtc_alone(self):

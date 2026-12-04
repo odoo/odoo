@@ -27,9 +27,14 @@ export class FakeDataChannel {
         }
     }
 
-    /** Messages sent, without the heartbeat (pings and pongs). */
+    /**
+     * Messages sent, without the heartbeat (pings and pongs), nor the
+     * `messageId` of the broadcasts (random, checked apart with `sent`).
+     */
     get messages() {
-        return this.sent.filter((message) => !["ping", "pong"].includes(message.type));
+        return this.sent
+            .filter((message) => !["ping", "pong"].includes(message.type))
+            .map(({ messageId, ...message }) => message);
     }
 
     /** Number of pings sent. */

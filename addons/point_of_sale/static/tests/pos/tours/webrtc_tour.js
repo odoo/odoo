@@ -12,7 +12,9 @@ import {
     checkConnectionRestarted,
     checkPeers,
     checkSignaling,
+    checkSnoozes,
     clearLogs,
+    closeOrderNotification,
     connectAndSayHi,
     cutServer,
     leaveToCache,
@@ -20,14 +22,19 @@ import {
     openTab,
     patchWebrtcForTests,
     reconnectServer,
+    recordSnoozes,
+    relayOnly,
     rememberIceCredentials,
     reloadAs,
     restartIce,
     deviceTour,
+    sayToAll,
+    showOrderNotification,
     waitAnnounceIgnored,
     waitIceRestarted,
     waitMessageFrom,
     waitNoPeer,
+    waitOrderNotificationClosed,
     waitPeerLeft,
     waitPeersConnected,
 } from "@point_of_sale/../tests/pos/tours/utils/webrtc_util";
@@ -486,5 +493,69 @@ tours.add("test_webrtc_alone", {
                 trigger: ".modal:has(.o_webrtc_log):not(:has(.o_webrtc_log[data-type='message']))",
             },
             checkSignaling(["sent announce to all"]),
+        ].flat(),
+});
+
+// ----- test_webrtc_snooze ----- //
+
+// T1 and T2 connected over WebRTC, T3 without WebRTC: the notification of an
+// order closed on T1 closes on T2 over WebRTC and on T3 through the server,
+// each handling it once.
+const SNOOZED_ORDER = 4242;
+// Shown on the device: T1 can close it
+const SHOWN = "Shown";
+// Relayed by T1 after the snooze: the relayed snooze arrived before it
+const DONE = "Done";
+// Relayed by T3 once checked: T1's own relayed snooze arrived before it
+const CHECKED = "Checked";
+
+tours.add("test_webrtc_snooze_t1", {
+    steps: () =>
+        [
+            openDebugPopup(),
+            recordSnoozes(),
+            waitPeersConnected([T2]),
+            showOrderNotification(SNOOZED_ORDER),
+            waitMessageFrom([T2, T3], SHOWN),
+            closeOrderNotification(SNOOZED_ORDER),
+            waitOrderNotificationClosed(SNOOZED_ORDER),
+            relayOnly(DONE),
+            waitMessageFrom([T3], CHECKED),
+            checkSnoozes({ handled: [], relayedExcluded: [] }),
+        ].flat(),
+});
+
+tours.add("test_webrtc_snooze_t2", {
+    steps: () =>
+        [
+            openDebugPopup(),
+            recordSnoozes(),
+            waitPeersConnected([T1]),
+            showOrderNotification(SNOOZED_ORDER),
+            sayToAll(SHOWN),
+            waitOrderNotificationClosed(SNOOZED_ORDER),
+            waitMessageFrom([T1], DONE),
+            // Over WebRTC: the relayed copy excludes it.
+            checkSnoozes({ handled: [SNOOZED_ORDER], relayedExcluded: [true] }),
+        ].flat(),
+});
+
+tours.add("test_webrtc_snooze_t3", {
+    steps: () =>
+        [
+            openDebugPopup(),
+            recordSnoozes(),
+            showOrderNotification(SNOOZED_ORDER),
+            sayToAll(SHOWN),
+            waitOrderNotificationClosed(SNOOZED_ORDER),
+            waitMessageFrom([T1], DONE),
+            // Through the server only.
+            checkSnoozes({ handled: [SNOOZED_ORDER], relayedExcluded: [false] }),
+            relayOnly(CHECKED),
+            openTab("Peers"),
+            {
+                content: "Check that there is no peer",
+                trigger: ".modal div:contains(No peer yet.)",
+            },
         ].flat(),
 });

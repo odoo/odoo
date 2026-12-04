@@ -247,6 +247,7 @@ export class WebRtcPeer {
      * logged.
      *
      * @param {Object} message
+     * @returns {boolean} whether it was sent
      */
     send(message) {
         const description = this.logger.describeMessage(message);
@@ -254,10 +255,11 @@ export class WebRtcPeer {
             this.channel.send(JSON.stringify(message));
         } catch (error) {
             this.logger.logError(`Failed to send ${description}`, error, this.id);
-            return;
+            return false;
         }
         const to = this.logger.shortId(this.id);
         this.logger.log("message", `sent ${description} to ${to}`, this.id);
+        return true;
     }
 
     /**
@@ -304,9 +306,6 @@ export class WebRtcPeer {
             return null;
         }
         if (typeof message?.type !== "string") {
-            return null;
-        }
-        if (message.type === "text" && typeof message.text !== "string") {
             return null;
         }
         return message;
