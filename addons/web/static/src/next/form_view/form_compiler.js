@@ -9,6 +9,7 @@ import { buildSpecification, parseFieldNode } from "../views/field_nodes";
  *
  * @typedef {{
  *  template: string;
+ *  buttonBoxTemplate: string | null;
  *  fieldNodes: Record<string, FieldNode>;
  *  specification: Specification;
  * }} FormArchInfo
@@ -22,7 +23,11 @@ const templates = Object.create(null);
  * describes the fields it displays.
  *
  * In the template, `this` is the renderer: `this.props.record` is the record,
- * and `this.props.archInfo.fieldNodes` the field nodes.
+ * `this.props.archInfo.fieldNodes` the field nodes, and `this.evaluate(expr)`
+ * evaluates a modifier (`invisible`, `readonly`) on the record.
+ *
+ * The button box is compiled into a template of its own: it goes in the
+ * control panel.
  *
  * @param {Element} arch
  * @param {{ resModel: string; relatedModels: RelatedModels }} params
@@ -30,15 +35,24 @@ const templates = Object.create(null);
  */
 export function compileFormArch(arch, { resModel, relatedModels }) {
     const compiler = new FormCompiler(resModel, relatedModels);
-    const compiled = compiler.compileForm(arch).outerHTML;
-    // `xml` creates a new Owl template on each call: the same arch reuses it
-    templates[compiled] ||= xml`${compiled}`;
+    const template = toTemplate(compiler.compileForm(arch));
     const fieldNodes = compiler.fieldNodes;
     return {
-        template: templates[compiled],
+        template,
+        buttonBoxTemplate: compiler.buttonBox && toTemplate(compiler.buttonBox),
         fieldNodes,
         specification: buildSpecification(Object.values(fieldNodes)),
     };
+}
+
+/**
+ * @param {Element} el
+ * @returns {string} the name of the Owl template of the compiled element
+ */
+function toTemplate(el) {
+    const compiled = el.outerHTML;
+    // `xml` creates a new Owl template on each call: the same arch reuses it
+    return (templates[compiled] ||= xml`${compiled}`);
 }
 
 /**
@@ -55,6 +69,8 @@ class FormCompiler {
     /** @type {Record<string, number>} number of nodes of each field */
     fieldCounts = {};
     pageId = 0;
+    /** @type {Element | null} the compiled button box, if any */
+    buttonBox = null;
 
     /**
      * @param {string} resModel
@@ -118,7 +134,19 @@ class FormCompiler {
             return null;
         }
         const el = /** @type {Element} */ (node);
+        return this.applyInvisible(el, this.compileElement(el));
+    }
+
+    /**
+     * @param {Element} el
+     * @returns {Element | null}
+     */
+    compileElement(el) {
         switch (getTag(el, true)) {
+            case "div":
+                return el.getAttribute("name") === "button_box" && el.children.length
+                    ? this.compileButtonBox(el)
+                    : this.compileGenericNode(el);
             case "field":
                 return this.compileField(el);
             case "group":
@@ -133,13 +161,35 @@ class FormCompiler {
     }
 
     /**
-     * Any other node is kept as it is, with its attributes.
+     * Hides the compiled node of an element with an `invisible` modifier.
+     *
+     * @param {Element} el
+     * @param {Element | null} compiled
+     * @returns {Element | null}
+     */
+    applyInvisible(el, compiled) {
+        const invisible = el.getAttribute("invisible");
+        if (!compiled || !invisible || isFalse(invisible)) {
+            return compiled;
+        }
+        if (isTrue(invisible)) {
+            return null;
+        }
+        const wrapper = createElement("t", {
+            "t-if": `!this.evaluate(${toStringExpression(invisible)})`,
+        });
+        return append(wrapper, compiled);
+    }
+
+    /**
+     * Any other node is kept as it is, with its attributes. Tags are case
+     * insensitive.
      *
      * @param {Element} el
      * @returns {Element}
      */
     compileGenericNode(el) {
-        const compiled = createElement(el.nodeName);
+        const compiled = createElement(el.nodeName.toLowerCase());
         for (const { name, value } of el.attributes) {
             compiled.setAttribute(name, value);
         }
@@ -151,7 +201,7 @@ class FormCompiler {
      * @returns {Element}
      */
     compileField(el) {
-        return this.createField(this.registerField(el));
+        return this.createField(this.registerField(el), el);
     }
 
     /**
@@ -171,14 +221,20 @@ class FormCompiler {
 
     /**
      * @param {FieldNode} node
+     * @param {Element} el the field node of the arch
      * @returns {Element}
      */
-    createField(node) {
-        return createElement("Field", {
+    createField(node, el) {
+        const field = createElement("Field", {
             id: toStringExpression(node.id),
             record: "this.props.record",
             node: `this.props.archInfo.fieldNodes[${toStringExpression(node.id)}]`,
         });
+        const readonly = el.getAttribute("readonly");
+        if (readonly) {
+            field.setAttribute("readonly", `this.evaluate(${toStringExpression(readonly)})`);
+        }
+        return field;
     }
 
     /**
@@ -202,10 +258,10 @@ class FormCompiler {
         const maxCols = parseInt(el.getAttribute("col") || "2", 10);
         const colClass = `col-lg-${Math.max(1, Math.round(12 / maxCols))}`;
         for (const child of el.children) {
-            const compiled = /** @type {Element | null} */ (this.compileNode(child));
+            const compiled = this.compileElement(child);
             if (compiled) {
                 compiled.classList.add(colClass);
-                append(group, compiled);
+                append(group, this.applyInvisible(child, compiled));
             }
         }
         return group;
@@ -222,12 +278,15 @@ class FormCompiler {
                 getTag(child, true) === "field" &&
                 !["1", "True"].includes(child.getAttribute("nolabel"));
             if (!isLabeledField) {
-                const cell = createElement("div", { class: "o_cell o_cell_custom" });
-                append(group, append(cell, this.compileNode(child)));
+                const compiled = this.compileElement(child);
+                if (compiled) {
+                    const cell = createElement("div", { class: "o_cell o_cell_custom" });
+                    append(group, this.applyInvisible(child, append(cell, compiled)));
+                }
                 continue;
             }
             const node = this.registerField(child);
-            const field = this.createField(node);
+            const field = this.createField(node, child);
             const labelCell = createElement(
                 "div",
                 { class: "o_cell o_wrap_label text-break text-900" },
@@ -245,13 +304,55 @@ class FormCompiler {
                 const wrapper = createElement("div", {
                     class: "o_wrap_field_inline d-flex d-sm-contents",
                 });
-                append(group, append(wrapper, [labelCell, append(inputCell, field)]));
+                append(wrapper, [labelCell, append(inputCell, field)]);
+                append(group, this.applyInvisible(child, wrapper));
             } else {
                 const inputCell = createElement("div", { class: "o_cell o_wrap_input text-break" });
-                append(group, [labelCell, append(inputCell, field)]);
+                // the label and the input are hidden together
+                const cells = append(createElement("t"), [labelCell, append(inputCell, field)]);
+                append(group, this.applyInvisible(child, cells));
             }
         }
         return group;
+    }
+
+    /**
+     * The button box is compiled apart, see `compileFormArch`: each child is a
+     * slot of the `ButtonBox`, that shows what fits and puts the rest in a
+     * dropdown.
+     *
+     * @param {Element} el
+     * @returns {null}
+     */
+    compileButtonBox(el) {
+        const buttonBox = createElement("ButtonBox");
+        let slotId = 0;
+        for (const child of el.children) {
+            const invisible = child.getAttribute("invisible");
+            if (isTrue(invisible)) {
+                continue;
+            }
+            const slot = createElement("t", {
+                "t-set-slot": `slot_${slotId++}`,
+                isVisible:
+                    invisible && !isFalse(invisible)
+                        ? `!this.evaluate(${toStringExpression(invisible)})`
+                        : "true",
+            });
+            const compiled = this.compileElement(child);
+            if (getTag(child, true) === "button") {
+                compiled.classList.add(
+                    "oe_stat_button",
+                    "btn",
+                    "btn-outline-secondary",
+                    "flex-grow-1",
+                    "flex-lg-grow-0"
+                );
+            }
+            append(buttonBox, append(slot, compiled));
+        }
+        this.buttonBox = this.applyInvisible(el, buttonBox);
+        return null;
     }
 
     /**
@@ -309,4 +410,18 @@ class FormCompiler {
         }
         return div;
     }
+}
+
+/**
+ * @param {string | null} value a modifier
+ */
+function isTrue(value) {
+    return value === "1" || value === "True";
+}
+
+/**
+ * @param {string | null} value a modifier
+ */
+function isFalse(value) {
+    return value === "0" || value === "False";
 }

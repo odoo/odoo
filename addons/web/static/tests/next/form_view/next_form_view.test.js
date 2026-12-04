@@ -99,7 +99,7 @@ test("next_form creates a record", async () => {
     await contains(".o_field_widget[name=name] input").edit("new partner");
     await contains(".o_form_button_save").click();
     await animationFrame();
-    expect.verifySteps([[[], { name: "new partner" }]]);
+    expect.verifySteps([[[], { name: "new partner", parent_id: false }]]);
     expect(".o_form_button_save").toHaveCount(0);
 });
 

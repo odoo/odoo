@@ -2,7 +2,10 @@
 <templates xml:space="preserve">
 
     <t t-name="web.next.X2ManyField">
-        <ListRenderer records="this.field.value()" columns="this.field.node.list.columns"/>
+        <ListRenderer records="this.field.value()"
+                      columns="this.field.node.list.columns"
+                      editable="this.isEditable()"
+                      onAdd="this.isEditable() ? () => this.addRecord() : undefined"/>
     </t>
 
 </templates>

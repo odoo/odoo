@@ -85,7 +85,11 @@ export class RelModel extends Model {
             });
             this.record.set(this.store.add(this.resModel, values));
         } else {
-            this.record.set(this.store.create(this.resModel));
+            this.record.set(
+                await createRecord(this.orm, this.store, this.resModel, this.specification, {
+                    context: this.getContext(),
+                })
+            );
         }
     }
 
@@ -159,4 +163,49 @@ export class RelModel extends Model {
         // binary fields come as their size, not as their content
         return { ...this.searchParams.context, bin_size: true };
     }
+}
+
+/**
+ * Creates a new record in a store, with the default values the server gives it
+ * (the first `onchange`).
+ *
+ * @param {any} orm
+ * @param {Store} store
+ * @param {string} resModel
+ * @param {Specification} specification
+ * @param {{ context?: Record<string, any> }} [kwargs]
+ */
+export async function createRecord(orm, store, resModel, specification, kwargs = {}) {
+    const { value } = await orm.call(resModel, "onchange", [[], {}, [], specification], kwargs);
+    return store.create(resModel, fromOnchange(store, resModel, value));
+}
+
+/**
+ * The values of an `onchange` as the store takes them: the x2many commands
+ * become the records they create or link.
+ *
+ * @param {Store} store
+ * @param {string} resModel
+ * @param {Record<string, any>} values
+ * @returns {Record<string, any>}
+ */
+function fromOnchange(store, resModel, values) {
+    const { fieldsByName } = store.model(resModel);
+    const result = {};
+    for (const [name, value] of Object.entries(values)) {
+        const field = fieldsByName[name];
+        if (field.type !== "one2many" && field.type !== "many2many") {
+            result[name] = value;
+            continue;
+        }
+        result[name] = [];
+        for (const [command, id, vals] of value || []) {
+            if (command === 0) {
+                result[name].push(fromOnchange(store, field.relation, vals));
+            } else if (command === 1 || command === 4) {
+                result[name].push({ ...fromOnchange(store, field.relation, vals || {}), id });
+            }
+        }
+    }
+    return result;
 }

@@ -28,7 +28,7 @@ export const fieldRegistry = registry.category("next_fields");
  *  className: string | null;
  *  style: string | null;
  *  Widget: typeof Component;
- *  list?: { columns: FieldNode[] };
+ *  list?: { columns: FieldNode[]; editable: boolean };
  * }} FieldNode
  */
 

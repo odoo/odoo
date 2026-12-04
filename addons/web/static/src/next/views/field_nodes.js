@@ -45,6 +45,7 @@ export function parseFieldNode(el, modelName, relatedModels) {
             columns: list
                 ? parseListColumns(list, field.relation, relatedModels)
                 : [displayNameColumn()],
+            editable: Boolean(list?.getAttribute("editable")),
         };
     }
     return node;

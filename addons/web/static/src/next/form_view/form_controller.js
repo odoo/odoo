@@ -1,5 +1,8 @@
 import { Component, t, useProps } from "@odoo/owl";
+import { SIZES } from "@web/core/ui/ui_utils";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { useModel } from "@web/model/model";
+import { render } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { standardViewProps } from "@web/views/standard_view_props";
 
@@ -22,4 +25,19 @@ export class FormController extends Component {
         isMonoRecord: true,
         resId: this.props.resId || false,
     });
+
+    ui = useService("ui");
+
+    setup() {
+        useBus(this.ui.bus, "resize", () => render(this));
+    }
+
+    className() {
+        const { size } = this.ui;
+        return {
+            ...(this.props.className && { [this.props.className]: true }),
+            o_xxs_form_view: size <= SIZES.XS,
+            "o_xxl_form_view h-100": size === SIZES.XXL,
+        };
+    }
 }
