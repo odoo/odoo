@@ -1315,9 +1315,11 @@
                                                 optional="hide"
                                                 widget="account_product_field"
                                                 domain="
-                                                    context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt')
-                                                    and [('sale_ok', '=', True)]
-                                                    or [('purchase_ok', '=', True)]
+                                                    [('sale_ok', '=', True)]
+                                                    if parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')
+                                                    else [('purchase_ok', '=', True)]
+                                                    if parent.move_type in ('in_invoice', 'in_refund', 'in_receipt')
+                                                    else []
                                                 "
                                                 placeholder="Search a product"
                                                 invisible="display_type in ('line_section', 'line_subsection', 'line_note')"
