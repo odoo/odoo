@@ -185,7 +185,7 @@ class PosOrderReceipt(models.AbstractModel):
             data['qty'] = int(line.qty) if float(line.qty).is_integer() else line.qty
             data['product_data'] = {**product_by_id[data['product_id']]}
             data['product_data']['display_name'] = line.full_product_name or data['product_data']['display_name']
-            data['product_uom_name'] = line.product_id.uom_id.name
+            data['product_uom_name'] = line.product_uom_id.name
             data['tax_group_labels'] = ' '.join(dict.fromkeys(
                 label for label in line.tax_ids_after_fiscal_position.tax_group_id.mapped('pos_receipt_label') if label
             ))
