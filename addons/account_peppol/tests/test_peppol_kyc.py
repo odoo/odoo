@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
-from odoo.tests.common import HttpCase, freeze_time, tagged
+from odoo.tests.common import HttpCase, freeze_time, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.account_peppol.tests.common import mock_can_connect, mock_connect, mock_lookup_not_found
@@ -53,7 +53,8 @@ class TestPeppolKYC(HttpCase):
 
     def test_connect_with_itsme_successful_auth(self):
         company = self.env.company
-        self.authenticate('admin', 'admin')
+        new_test_user(self.env, login='peppol_invoicing', groups='account.group_account_invoice')
+        self.authenticate('peppol_invoicing', 'peppol_invoicing')
         eas, endpoint = '0208', '0239843188'
         with (
             mock_lookup_not_found(f'{eas}:{endpoint}'),
