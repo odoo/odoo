@@ -3,11 +3,15 @@
 import contextlib
 import csv
 import io
+import re
 from itertools import chain
 from odoo.tools import float_is_zero, SQL
 from odoo import fields, models, api
 from stdnum.fr import siren
 from odoo.modules.registry import Registry
+
+# replaced by a space in text fields: control characters (C0, DEL, C1, unicode line/paragraph separators)
+FEC_CTRL_REGEX = '[\x01-\x1f\x7f-\x9f\u2028\u2029]'
 
 
 class FecExportWizard(models.TransientModel):
@@ -166,7 +170,7 @@ class FecExportWizard(models.TransientModel):
                         'OUVERTURE/' || %(formatted_date_year)s AS EcritureNum,
                         %(formatted_date_from)s AS EcritureDate,
                         MIN(%(aa_code)s) AS CompteNum,
-                        replace(replace(MIN(%(aa_name)s), '|', '/'), '\t', '') AS CompteLib,
+                        REGEXP_REPLACE(translate(MIN(%(aa_name)s), '|;', '//'), %(ctrl_regex)s, ' ', 'g') AS CompteLib,
                         '' AS CompAuxNum,
                         '' AS CompAuxLib,
                         '-' AS PieceRef,
@@ -185,6 +189,7 @@ class FecExportWizard(models.TransientModel):
                     formatted_date_from=fields.Date.to_string(self.date_from).replace('-', ''),
                     aa_code=aa_code,
                     aa_name=aa_name,
+                    ctrl_regex=FEC_CTRL_REGEX,
                 ))
                 self._cr.execute(SQL('%s GROUP BY account_move_line__account_id.id', sql_query))
 
@@ -221,7 +226,7 @@ class FecExportWizard(models.TransientModel):
                     ], limit=1)
                     if unaffected_earnings_account:
                         unaffected_earnings_results[4] = unaffected_earnings_account.code
-                        unaffected_earnings_results[5] = unaffected_earnings_account.name
+                        unaffected_earnings_results[5] = re.sub(FEC_CTRL_REGEX, ' ', unaffected_earnings_account.name).replace('|', '/').replace(';', '/')
                     yield format_row(unaffected_earnings_results)
 
                 # INITIAL BALANCE - receivable/payable
@@ -239,9 +244,9 @@ class FecExportWizard(models.TransientModel):
                         'OUVERTURE/' || %(formatted_date_year)s AS EcritureNum,
                         %(formatted_date_from)s AS EcritureDate,
                         MIN(%(aa_code)s) AS CompteNum,
-                        replace(MIN(%(aa_name)s), '|', '/') AS CompteLib,
-                        COALESCE(NULLIF(replace(account_move_line__partner_id.ref, '|', '/'), ''), account_move_line__partner_id.id::text) AS CompAuxNum,
-                        COALESCE(replace(account_move_line__partner_id.name, '|', '/'), '') AS CompAuxLib,
+                        REGEXP_REPLACE(translate(MIN(%(aa_name)s), '|;', '//'), %(ctrl_regex)s, ' ', 'g') AS CompteLib,
+                        COALESCE(NULLIF(REGEXP_REPLACE(translate(account_move_line__partner_id.ref, '|;', '//'), %(ctrl_regex)s, ' ', 'g'), ''), account_move_line__partner_id.id::text) AS CompAuxNum,
+                        COALESCE(REGEXP_REPLACE(translate(account_move_line__partner_id.name, '|;', '//'), %(ctrl_regex)s, ' ', 'g'), '') AS CompAuxLib,
                         '-' AS PieceRef,
                         %(formatted_date_from)s AS PieceDate,
                         '/' AS EcritureLib,
@@ -258,6 +263,7 @@ class FecExportWizard(models.TransientModel):
                     formatted_date_from=fields.Date.to_string(self.date_from).replace('-', ''),
                     aa_code=aa_code,
                     aa_name=aa_name,
+                    ctrl_regex=FEC_CTRL_REGEX,
                 ))
                 self._cr.execute(SQL('%s GROUP BY account_move_line__partner_id.id, account_move_line__account_id.id', sql_query))
 
@@ -284,33 +290,33 @@ class FecExportWizard(models.TransientModel):
                 aj_name = self.env['account.journal']._field_to_sql('account_move_line__journal_id', 'name')
                 columns = SQL(
                     """
-                        REGEXP_REPLACE(replace(%(journal_alias)s.code, '|', '/'), '[\\t\\r\\n]', ' ', 'g') AS JournalCode,
-                        REGEXP_REPLACE(replace(%(aj_name)s, '|', '/'), '[\\t\\r\\n]', ' ', 'g') AS JournalLib,
-                        REGEXP_REPLACE(replace(%(move_alias)s.name, '|', '/'), '[\\t\\r\\n]', ' ', 'g') AS EcritureNum,
+                        REGEXP_REPLACE(translate(%(journal_alias)s.code, '|;', '//'), %(ctrl_regex)s, ' ', 'g') AS JournalCode,
+                        REGEXP_REPLACE(translate(%(aj_name)s, '|;', '//'), %(ctrl_regex)s, ' ', 'g') AS JournalLib,
+                        REGEXP_REPLACE(translate(%(move_alias)s.name, '|;', '//'), %(ctrl_regex)s, ' ', 'g') AS EcritureNum,
                         TO_CHAR(%(move_alias)s.date, 'YYYYMMDD') AS EcritureDate,
                         %(aa_code)s AS CompteNum,
-                        REGEXP_REPLACE(replace(%(aa_name)s, '|', '/'), '[\\t\\r\\n]', ' ', 'g') AS CompteLib,
+                        REGEXP_REPLACE(translate(%(aa_name)s, '|;', '//'), %(ctrl_regex)s, ' ', 'g') AS CompteLib,
                         CASE WHEN %(account_alias)s.account_type IN ('asset_receivable', 'liability_payable')
                         THEN
                             CASE WHEN %(partner_alias)s.ref IS null OR %(partner_alias)s.ref = ''
                             THEN %(partner_alias)s.id::text
-                            ELSE replace(%(partner_alias)s.ref, '|', '/')
+                            ELSE REGEXP_REPLACE(translate(%(partner_alias)s.ref, '|;', '//'), %(ctrl_regex)s, ' ', 'g')
                             END
                         ELSE ''
                         END
                         AS CompAuxNum,
                         CASE WHEN %(account_alias)s.account_type IN ('asset_receivable', 'liability_payable')
-                            THEN COALESCE(REGEXP_REPLACE(replace(%(partner_alias)s.name, '|', '/'), '[\\t\\r\\n]', ' ', 'g'), '')
+                            THEN COALESCE(REGEXP_REPLACE(translate(%(partner_alias)s.name, '|;', '//'), %(ctrl_regex)s, ' ', 'g'), '')
                             ELSE ''
                         END AS CompAuxLib,
                         CASE WHEN %(move_alias)s.ref IS null OR %(move_alias)s.ref = ''
                             THEN '-'
-                            ELSE REGEXP_REPLACE(replace(%(move_alias)s.ref, '|', '/'), '[\\t\\r\\n]', ' ', 'g')
+                            ELSE REGEXP_REPLACE(translate(%(move_alias)s.ref, '|;', '//'), %(ctrl_regex)s, ' ', 'g')
                         END AS PieceRef,
                         TO_CHAR(COALESCE(%(move_alias)s.invoice_date, %(move_alias)s.date), 'YYYYMMDD') AS PieceDate,
                         CASE WHEN account_move_line.name IS NULL OR account_move_line.name = '' THEN '/'
                             WHEN account_move_line.name SIMILAR TO '[\\t|\\s|\\n]*' THEN '/'
-                            ELSE REGEXP_REPLACE(replace(account_move_line.name, '|', '/'), '[\\t\\n\\r]', ' ', 'g') END AS EcritureLib,
+                            ELSE REGEXP_REPLACE(translate(account_move_line.name, '|;', '//'), %(ctrl_regex)s, ' ', 'g') END AS EcritureLib,
                         replace(CASE WHEN account_move_line.debit = 0 THEN '0,00' ELSE to_char(account_move_line.debit, '000000000000000D99') END, '.', ',') AS Debit,
                         replace(CASE WHEN account_move_line.credit = 0 THEN '0,00' ELSE to_char(account_move_line.credit, '000000000000000D99') END, '.', ',') AS Credit,
                         CASE WHEN %(full_alias)s.id IS NULL THEN ''::text ELSE %(full_alias)s.id::text END AS EcritureLet,
@@ -331,6 +337,7 @@ class FecExportWizard(models.TransientModel):
                     aj_name=aj_name,
                     aa_code=aa_code,
                     aa_name=aa_name,
+                    ctrl_regex=FEC_CTRL_REGEX,
                 )
                 has_more_results = True
                 while has_more_results:
