@@ -352,7 +352,7 @@ class HrVersion(models.Model):
             result.append(('leave_ids', holidays))
         return result
 
-    def _get_interval_leave_work_entry_type(self, interval, leaves, bypassing_codes):
+    def _get_interval_leave_work_entry_type(self, interval, leaves, bypassing_codes, data):
         """Return the type of a leave interval, arbitrating overlapping leaves.
 
         Priority: time off whose type code is in ``bypassing_codes``, then global leaves (public
@@ -401,7 +401,7 @@ class HrVersion(models.Model):
             # A later employee time off overlays an earlier one when both are kept.
             rc_leave = max(including_holiday_rcleaves, key=lambda leave: leave.holiday_id.id)
         if rc_leave:
-            return self._get_leave_work_entry_type_dates(rc_leave, interval_start, interval_stop, self.employee_id)
+            return self._get_leave_work_entry_type_dates(rc_leave, interval_start, interval_stop, self.employee_id, data)
         return self.env['hr.work.entry.type'].search([
             ('code', '=', 'LEAVE100'),
             ('country_id', '=', self.company_country_id.id),
