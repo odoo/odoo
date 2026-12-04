@@ -1589,7 +1589,7 @@ class DiscussChannel(models.Model):
         )
         sub_channel.add_members(partner_ids=(self.env.user.partner_id | message.author_id).ids, post_joined_message=False)
         if message:
-            Store(bus_channel=self).add(
+            Store(bus_channel=self).add(message, "_store_message_fields").add(
                 message,
                 {
                     "linkedSubChannel": Store.One(

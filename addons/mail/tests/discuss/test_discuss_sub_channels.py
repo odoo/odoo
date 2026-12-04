@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import Command, fields
+from odoo import Command
 
 import json
 from datetime import datetime, timedelta
@@ -10,6 +10,7 @@ from unittest.mock import patch
 from odoo.tests.common import HttpCase, new_test_user
 from odoo.exceptions import UserError, ValidationError
 from odoo.addons.mail.tests.common import mail_new_test_user
+from odoo.addons.mail.tools.discuss import Store
 
 
 class TestDiscussSubChannels(HttpCase):
@@ -302,24 +303,18 @@ class TestDiscussSubChannels(HttpCase):
                 [self.env.cr.dbname, "discuss.channel", self.general.id],
                 {
                     "type": "mail.record/insert",
-                    "payload": {
-                        "mail.message": [
-                            {
-                                "id": self.general_message.id,
-                                "linkedSubChannel": sub_channel.id,
-                            },
-                        ],
-                        "discuss.channel": [
-                            {
-                                "id": sub_channel.id,
-                                "last_interest_dt": fields.Datetime.to_string(
-                                    sub_channel.last_interest_dt,
-                                ),
-                                "name": sub_channel.name,
-                                "parent_channel_id": self.general.id,
-                            },
-                        ],
-                    },
+                    "payload": Store(bus_channel=self.general)
+                    .add(self.general_message, "_store_message_fields")
+                    .add(
+                        self.general_message,
+                        {
+                            "linkedSubChannel": Store.One(
+                                sub_channel,
+                                ["last_interest_dt", "name", "parent_channel_id"],
+                            ),
+                        },
+                    )
+                    .get_result(),
                 },
             ),
             notifications,
