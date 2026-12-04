@@ -177,8 +177,17 @@
                                 <field
                                     name="price_rule_ids"
                                     class="o_delivery_carrier_list_no_header"
+                                    mode="list,kanban"
                                     nolabel="1"
-                                />
+                                >
+                                    <kanban class="o_kanban_mobile">
+                                        <templates>
+                                            <t t-name="card">
+                                                <field name="name"/>
+                                            </t>
+                                        </templates>
+                                    </kanban>
+                                </field>
                             </group>
                         </page>
                         <page string="Restrictions" name="destination">
