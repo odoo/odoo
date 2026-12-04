@@ -246,9 +246,19 @@ class ResPartner(models.Model):
             for code, label in partner._fields['routing_scheme'].selection
             if code not in DEPRECATED_ELECTRONIC_ADDRESS_SCHEMES_CODELIST
         }
+
+        def is_valid(scheme, value):
+            # An invalid identifier (e.g. a mistyped VAT, or one deduced from it) must not become the routing.
+            # 'setnull' would log a warning for each invalid identifier, and False skips the VAT checks.
+            try:
+                self.env['res.partner']._validate_identifier_by_scheme(scheme, value, validation='error')
+            except ValidationError:
+                return False
+            return True
+
         identifier_vals = self._pick_preferred_identifier(
             partner._get_all_identifiers(enrich=True),
-            filter_func=lambda k, v, m: m.get('scheme') in registrable_schemes and v,
+            filter_func=lambda k, v, m: m.get('scheme') in registrable_schemes and v and is_valid(m['scheme'], v),
             sort_key=lambda k, v, m: (m.get('sequence', 100), k),
         )
         return identifier_vals or {}
