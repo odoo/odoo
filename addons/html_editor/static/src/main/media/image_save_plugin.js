@@ -276,6 +276,14 @@ export class ImageSavePlugin extends Plugin {
             srcset.push(`${newAttachmentUrls["original"]} ${maxSize}w`);
         }
 
+        if (newAttachmentUrls.id) {
+            this.services["pending_attachment_service"]?.addPendingAttachments(
+                this.getRecordInfo().id,
+                [newAttachmentUrls.id],
+                !resId
+            );
+        }
+        el.classList.remove("o_modified_image_to_save");
         if (isBackground) {
             const parts = backgroundImageCssToParts(el.style["background-image"]);
             parts.url = `url('${newAttachmentUrls["original"]}')`;
