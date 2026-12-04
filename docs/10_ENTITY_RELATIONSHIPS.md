@@ -123,7 +123,7 @@ representative vessel. No voyage/cargo one-to-one relationship is imposed.
 Future commercial allocations can link these retained version IDs without
 copying ships or replacing standard accounting sources.
 
-## SP04 native commercial topology — Implemented — Not Verified
+## SP04 native commercial topology — Verified for the stated SP04 common-code slice
 
 ```mermaid
 erDiagram

@@ -1,0 +1,44 @@
+{
+  "modules": [
+    "mg_chartering",
+    "mg_container",
+    "mg_land_transport",
+    "mg_logistics_accounting",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_logistics_integration",
+    "mg_logistics_suite",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_estimation"
+  ],
+  "counts": {
+    "python": 145,
+    "xml": 57,
+    "acl": 91,
+    "translations": 18
+  },
+  "errors": 0,
+  "warnings": 2,
+  "issues": [
+    {
+      "level": "warning",
+      "file": "custom_addons/mg_container/models/container.py",
+      "message": "No global record rule detected for mg.container.type; review isolation"
+    },
+    {
+      "level": "warning",
+      "file": "custom_addons/mg_logistics_accounting/models/profitability.py",
+      "message": "No global record rule detected for mg.logistics.profitability; review isolation"
+    }
+  ],
+  "scope": "Static validation only; Odoo installation and ORM/security tests remain required."
+}

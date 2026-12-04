@@ -16,8 +16,8 @@ Future rows are design boundaries, not installed empty packages.
 | M02 | Governance | mg_maritime_governance + shared mg_logistics_approval + mg_maritime_security + mg_maritime_audit; current SP02 slice |
 | M03 | Vessel | Existing mg_vessel extended by M01; no reverse edge |
 | M04 | Ownership | mg_vessel_management → maritime governance/security and retained vessel anchors; current SP03 slice |
-| M05 | Chartering | mg_chartering → mg_vessel_management + native sale_crm/sale_management; SP04 Implemented — Not Verified |
-| M06 | Estimation | mg_voyage_estimation → mg_chartering; SP04 Implemented — Not Verified |
+| M05 | Chartering | mg_chartering → mg_vessel_management + native sale_crm/sale_management; SP04 Verified for the stated SP04 common-code slice |
+| M06 | Estimation | mg_voyage_estimation → mg_chartering; SP04 Verified for the stated SP04 common-code slice |
 | M07 | Voyage | Existing mg_voyage → vessel/shipment/approval |
 | M08 | General Cargo | Future mg_general_cargo → shipment/vessel/voyage |
 | M09 | Ports | Future mg_port_agency → voyage/governance/Purchase/Accounting |
@@ -145,7 +145,7 @@ shared addons do not import it. The security classification extension is an
 overridable domain hook, not a dependency back into the agreement addon.
 Actual final manifests and generated runtime graph remain authoritative.
 
-## SP04 boundary — Implemented — Not Verified
+## SP04 boundary — Verified for the stated SP04 common-code slice
 
 `mg_chartering` depends on the implemented agreement/security closure and native
 `sale_crm`/`sale_management`. `mg_voyage_estimation` depends on chartering; the suite

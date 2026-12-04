@@ -130,3 +130,5 @@ MG-SP03 actual common-code release evidence: clean119/upgrade119/mixed149 method
 ## 19.0.4.0.0 · MG-SP04
 
 Adds `mg_chartering` and `mg_voyage_estimation` to the actual suite closure. Preserves prior IDs and adds native CRM/Sales commercial controls, versioned studies and posted analytic drilldowns. See [SP04 design](sp04_design.md), document26 for actual evidence and document28 for unimplemented commercial/Enterprise gates. No production data was changed.
+
+Final common-code verification:225 local clean/225 upgrade and255 mixed methods; SP04 CI255/255, plus independent preservation/concurrency and20 bilingual/responsive forms. Final application commit476faa465430ef7a468d1725a4f59b072f1e9e9f. No owner UAT or production release is implied.

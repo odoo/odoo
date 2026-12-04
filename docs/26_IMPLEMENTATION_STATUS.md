@@ -187,6 +187,40 @@ images remain in the local delivery archive and are gitignored.
 
 ## MG-SP04 · Chartering and voyage estimation · 2026-12-04
 
-Current status: **In Progress** pending final frozen-source clean/upgrade, mixed regression and UI runs. Source, native views and critical tests exist. The genuine SP03-source preservation and independent-backend scenario allocation rehearsals passed locally; final evidence will be linked after the complete validation cycle. No owner UAT is Accepted.
+The stated common-code vertical slice is **Verified**. The broader chartering
+market desk, schedules/settlements and later financial close remain separate
+requirements; no owner UAT status is Accepted.
 
-Native final/partial service invoices remain the sole billing path. Post-fix downpayments, bound Sales-generated refunds and in-place financial reapproval are blocked pending typed later workflows; native Accounting authority remains independent. Actuals display accessible posted analytic-scope results, not full voyage P&L or closing certification. Enterprise/Odoo.sh verification remains Blocked.
+| Gate | Status | Executed evidence |
+|---|---|---|
+| SP04-FIXTURE | Verified | One permanently bound native quote; independent approval and manager fix; native final/partial billing, quantity/counter protections and stale master-data rejection |
+| SP04-ESTIMATE | Verified | Operational days/fuel, signed revenue/cost, contribution/result, explicit dated TCE, unit economics and captured native FX |
+| SP04-VERSIONS | Verified | Approved original immutable; forecast/scenario copies and sensitivity factors retain source/lineage; separate posted analytic result with native GL permissions |
+| SP04-SECURITY | Verified | Complete fixture/contract asset scope intersects native CRM/Sales, children, requests/decisions, private files and JSON-2/RPC/import; submitted bytes remain frozen |
+| SP04-INSTALL | Verified | Final frozen-source clean225 and upgrade225 methods, all0 failures/0 errors |
+| SP04-COMPAT | Verified | Full19-addon mixed regression255 methods,0/0, including both suite composition/governance tests |
+| SP04-PRESERVE | Verified | Actual released-SP03 source198 blobs; IDs, executing voyage, activated agreement, decisions, snapshots and stored evidence bytes preserved through additive upgrade |
+| SP04-RACE | Verified | Independent PostgreSQL backends reject simultaneous scenario allocation; retry advances revision and cancelled numbers remain retained |
+| SP04-UI | Verified |20 EN/AR desktop/mobile forms,4 Kanban renders,4 Vessel360 drilldowns, exact Arabic labels/states/KPIs and zero page errors/overflow; actual independent approvals, native fix and10% fuel scenario preserve original |
+| SP04-CI | Verified | Actual GitHub Actions results for the final application commit; per-workflow summaries in sp04-ci-result.json |
+| SP04-EE/UAT | Blocked | Licensed Enterprise/Odoo.sh, owner acceptance and approved production release remain separate gates |
+
+Final application commit: `476faa465430ef7a468d1725a4f59b072f1e9e9f`.
+Canonical14-addon fingerprint: `7d2420c4862892bcc9b55bd9ac06f935a0bd6d921a461df5c71c69de46f7d6b4`.
+Full19-addon regression fingerprint: `68a9de704ef6cce03ac02d215248e4c495fb15eb60786a4df91fc2173e56be3c`.
+
+[Draft PR#4](https://github.com/yalnajjar2/odoo1/pull/4) is stacked on PR#3;
+default/production branches and production databases are unchanged. Evidence:
+[validation](evidence/sp04-validation.json), [mixed regression](evidence/sp04-mixed-result.json),
+[preservation](evidence/sp04-preservation.json), [concurrency](evidence/sp04-concurrency.json),
+[native UI](evidence/sp04-ui.json), [remote CI](evidence/sp04-ci-result.json).
+Screenshots remain local review artifacts in the source archive; public GitHub
+review uses structured text evidence. Synthetic UI accounts/policies/company
+were archived and the private password file removed after verification.
+
+Native Sales remains the sole custom billing path. Post-fix downpayments,
+bound Sales-generated refunds and in-place financial reapproval are blocked
+pending typed future workflows; native Accounting permissions remain independent.
+Posted analytic results describe the selected accessible account scope, not full
+voyage P&L or financial close. No bank execution, legal signature or external
+provider integration is implied.

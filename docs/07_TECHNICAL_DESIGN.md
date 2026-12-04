@@ -31,7 +31,7 @@ Native forms/list/kanban/calendar are default. OWL composes the control center. 
 
 Add fields without destructive identifier changes. Populate old records before upgrade and verify IDs/links afterward. Do not provision actual companies, fleets or account values automatically. Optional Enterprise hooks wait for inspected licensed source. See [migration](20_DATA_MIGRATION.md) and [as-built](30_AS_BUILT_ARCHITECTURE.md).
 
-## SP04 fixture and native Sales boundary — Implemented — Not Verified
+## SP04 fixture and native Sales boundary — Verified for the stated SP04 common-code slice
 
 A unique `mg.charter.fixture.sale_order_id` and protected, non-copying native
 `sale.order.mg_charter_fixture_id` binding retain one quotation identity. The

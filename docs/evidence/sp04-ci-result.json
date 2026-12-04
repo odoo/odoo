@@ -1,0 +1,477 @@
+{
+  "application_commit": "476faa465430ef7a468d1725a4f59b072f1e9e9f",
+  "pull_request": "https://github.com/yalnajjar2/odoo1/pull/4",
+  "passed": true,
+  "status": "completed",
+  "canonical_maritime_source_sha256": "7d2420c4862892bcc9b55bd9ac06f935a0bd6d921a461df5c71c69de46f7d6b4",
+  "mixed_source_sha256": "68a9de704ef6cce03ac02d215248e4c495fb15eb60786a4df91fc2173e56be3c",
+  "remote_mixed_hash_matches_final_local_evidence": true,
+  "workflows": [
+    {
+      "run_id": 47274469577,
+      "name": "MG-MMS SP04 chartering and estimation validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469577",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "job_id": 144844749277,
+          "name": "Odoo19 chartering, estimation and legacy regression",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469577/job/144844749277",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native test dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prepare development Python runtime",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clean installation, critical tests and upgrade",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Concurrent estimate scenario allocation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "State target-platform acceptance boundary",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 144844749277,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 255
+        },
+        {
+          "job_id": 144844749277,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 255
+        }
+      ],
+      "custom_source_sha256": "68a9de704ef6cce03ac02d215248e4c495fb15eb60786a4df91fc2173e56be3c",
+      "source_hash_scope": "Actual19-addon maritime and legacy combined closure; matches final local mixed regression",
+      "additional_evidence": {
+        "concurrent_scenario_blocked": true,
+        "retry_allocated_revision3": true,
+        "cancelled_version_not_reused": true,
+        "original_inputs_preserved": true,
+        "version_numbers_preserved": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "successful_extra_evidence_reports": 1
+      }
+    },
+    {
+      "run_id": 47274469548,
+      "name": "MG-MMS foundation validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469548",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "job_id": 144844749123,
+          "name": "Odoo 19 Community foundation and regression (not Enterprise certification)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469548/job/144844749123",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check actual Odoo source series",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Create development Python environment",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install, test and upgrade maritime foundation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve committed legacy IDs across additive suite installation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Record Enterprise and Odoo.sh acceptance boundary",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 144844749123,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 62
+        },
+        {
+          "job_id": 144844749123,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 62
+        }
+      ],
+      "custom_source_sha256": null,
+      "source_hash_scope": "Foundation workflow does not print an addon source fingerprint",
+      "additional_evidence": {
+        "existing_values_preserved": true,
+        "successful_extra_evidence_reports": 1
+      }
+    },
+    {
+      "run_id": 47274469442,
+      "name": "MG-MMS SP03 vessel management validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469442",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "job_id": 144844748638,
+          "name": "Odoo19 vessel agreements and legacy regression",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469442/job/144844748638",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native test dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prepare development Python runtime",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clean installation, critical tests and upgrade",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Concurrent contract amendment allocation",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "State target-platform acceptance boundary",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 144844748638,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 255
+        },
+        {
+          "job_id": 144844748638,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 255
+        }
+      ],
+      "custom_source_sha256": "68a9de704ef6cce03ac02d215248e4c495fb15eb60786a4df91fc2173e56be3c",
+      "source_hash_scope": "Actual19-addon maritime and legacy combined closure; matches final local mixed regression",
+      "additional_evidence": {
+        "concurrent_amendment_blocked": true,
+        "retry_detected_outstanding_amendment": true,
+        "cancelled_version_not_reused": true,
+        "version_numbers_preserved": [
+          1,
+          2,
+          3
+        ],
+        "successful_extra_evidence_reports": 1
+      }
+    },
+    {
+      "run_id": 47274469523,
+      "name": "MG-MMS SP02 governance validation",
+      "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469523",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "job_id": 144844748910,
+          "name": "Odoo19 common governance and legacy regression",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/yalnajjar2/odoo1/actions/runs/47274469523/job/144844748910",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Initialize containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install native test dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prepare development Python runtime",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Clean installation, critical tests and upgrade",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Independent database connection races",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "State target-platform acceptance boundary",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Stop containers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "test_summaries": [
+        {
+          "job_id": 144844748910,
+          "phase": "install",
+          "failed": 0,
+          "errors": 0,
+          "methods": 255
+        },
+        {
+          "job_id": 144844748910,
+          "phase": "upgrade",
+          "failed": 0,
+          "errors": 0,
+          "methods": 255
+        }
+      ],
+      "custom_source_sha256": "68a9de704ef6cce03ac02d215248e4c495fb15eb60786a4df91fc2173e56be3c",
+      "source_hash_scope": "Actual19-addon maritime and legacy combined closure; matches final local mixed regression",
+      "additional_evidence": {
+        "concurrent_vote_blocked": true,
+        "independent_retry_reached_quorum": true,
+        "duplicate_vote_rejected": true,
+        "concurrent_submission_blocked_on_shared_company": true,
+        "successful_extra_evidence_reports": 2
+      }
+    }
+  ],
+  "checked_at_utc": "2026-12-04 05:42:08 UTC",
+  "edition_boundary": "Actual Odoo19 Community common-code CI; Enterprise/Odoo.sh, owner UAT, legal/financial policy approval and production release remain separate gates."
+}
