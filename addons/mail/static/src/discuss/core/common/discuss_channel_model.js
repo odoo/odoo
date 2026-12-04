@@ -451,6 +451,9 @@ export class DiscussChannel extends Record {
         () => this.hasDraft || Boolean(this.thread?.messages.at(-1)?.isPending)
     );
     isLocallyPinned = false;
+    isPinnedForSelf = this.computed(() =>
+        Boolean(this.self_member_id?.is_pinned || this.isLocallyPinned)
+    );
     lastMessageSeenByAllId = this.computed(() => {
         if (!this.hasSeenFeature) {
             return;
