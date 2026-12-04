@@ -379,29 +379,24 @@ class TestQWebCodeCache(IrCacheCase):
         self.callee.arch = '<span>callee 2</span>'
         self.render(self.callee, '<span>callee 2</span>', generated=self.callee)
 
-    def test_resolved_call(self):
-        """ The t-calls resolved when compiling are not resolved again when
-        rendering: the version of the code of the caller covers the views
-        with the called keys, a view taking precedence makes it obsolete. """
+    def test_call_resolved_when_rendering(self):
+        """ The t-calls are resolved when rendering (from the template map):
+        a view taking precedence is used without compiling the caller again. """
         self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller + self.callee)
-        [row] = self.rows(self.caller)
-        self.assertEqual(row['version_data']['calls'], ['base.test_code_cache_callee'])
-
-        # a new worker: the caller and its t-call come from ir.cache
-        self.render(self.caller, '<div><span>callee</span></div>', generated=[])
 
         # a view with the same key and a lower priority takes precedence
         other = self.env['ir.ui.view'].create({
             'name': 'other callee', 'type': 'qweb', 'key': 'base.test_code_cache_callee',
             'priority': 1, 'arch': '<span>other callee</span>',
         })
-        self.render(self.caller, '<div><span>other callee</span></div>', generated=self.caller + other)
+        self.render(self.caller, '<div><span>other callee</span></div>', generated=other)
 
-        # archived: the first callee again, the caller compiled again
+        # archived: the first callee again
         other.active = False
-        self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller)
+        self.render(self.caller, '<div><span>callee</span></div>', generated=[])
 
-        # with active_test=False, the archived view is resolved: another key
+        # with active_test=False, the archived view is resolved (another key
+        # of the compiled code: the caller is compiled again)
         self.render(self.caller, '<div><span>other callee</span></div>', generated=self.caller + other, active_test=False)
 
     def test_query_count_hot(self):

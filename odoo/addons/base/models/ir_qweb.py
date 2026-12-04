@@ -777,12 +777,6 @@ class IrQweb(models.AbstractModel):
         # computed once per rendering (the context of an environment never
         # changes), the environment is kept so that its id is not reused
         context_keys = {}
-        # {(resolution key, t-call): id} of the t-calls resolved when the
-        # loaded templates were compiled (see `_generate_code`), checked by
-        # the version of their code: not resolved again; the resolution
-        # depends on a part of the context (website, active_test), the key of
-        # ``ir.ui.view._get_cached_template_info``
-        resolved_calls = {}
 
         params = QwebCallParameters(
             context={},
@@ -846,16 +840,12 @@ class IrQweb(models.AbstractModel):
                             inherit_branding = False
                             edit_translations = False
                         compile_qweb = irQweb.with_context(inherit_branding=inherit_branding, edit_translations=edit_translations)
-                        if (keys := context_keys.get(id(compile_qweb.env))) is None:
-                            keys = context_keys[id(compile_qweb.env)] = (
-                                compile_qweb.env,
-                                compile_qweb._get_cache_context_key(),
-                                compile_qweb._get_template_resolution_key(),
-                            )
-                        _env, context_key, resolution_key = keys
-                        template_functions, def_name, options, _code = compile_qweb._compile__(
-                            params.view_ref, context_key, resolved_calls.get((resolution_key, params.view_ref)))
-                        resolved_calls.update(((resolution_key, call), ref) for call, ref in options.get('resolved_calls', ()))
+                        if (context_key := context_keys.get(id(compile_qweb.env))) is None:
+                            context_key = compile_qweb._get_cache_context_key()
+                            context_keys[id(compile_qweb.env)] = (compile_qweb.env, context_key)
+                        else:
+                            context_key = context_key[1]
+                        template_functions, def_name, options, _code = compile_qweb._compile__(params.view_ref, context_key)
                         loaded_functions.update(template_functions)
                         loaded_options[params.view_ref] = options
                         render_template = template_functions[params.method or def_name]
@@ -1040,16 +1030,11 @@ class IrQweb(models.AbstractModel):
         # python: the entries of another version are simply not read (and
         # do not replace the entries of this version, e.g. two servers
         # sharing the database during a deployment)
-        # `active_test` is True when absent: resolving the t-calls depends on it
+        # `active_test` is True when absent (it changes the resolution of the t-calls)
         context = self.env.context
         values = tuple(context.get(k, k == 'active_test') or False for k in self._get_template_cache_keys())
         data = (values, nsmap, MAGIC_NUMBER.hex())
         return hashlib.blake2b(repr(data).encode(), digest_size=16).hexdigest()
-
-    def _get_template_resolution_key(self):
-        """ Return the part of the context that resolves a t-call (see
-        ``ir.ui.view._get_cached_template_info``). """
-        return self.env['ir.ui.view']._get_template_minimal_cache_keys()
 
     def _get_cache_key(self, ref: int, context_key: str | None = None) -> str:
         """ Key of the compiled code of the template in `ir.cache`. """
@@ -1061,7 +1046,6 @@ class IrQweb(models.AbstractModel):
         # (`view_ids`: ids of the views of a template) and of the views
         # inheriting from them, see `ir.cache._lookup_multi`; the entries share most of their views,
         # each view is read and hashed only once
-        call_fields = self._get_template_call_version_fields()
         return SQL("""
             WITH all_views AS MATERIALIZED (
                 SELECT id, inherit_id,
@@ -1069,25 +1053,11 @@ class IrQweb(models.AbstractModel):
                   FROM ir_ui_view
                  WHERE id = ANY(ARRAY(SELECT jsonb_array_elements_text(version_data->'view_ids')::int FROM entry))
                     OR inherit_id = ANY(ARRAY(SELECT jsonb_array_elements_text(version_data->'view_ids')::int FROM entry))
-            ),
-            -- the views whose key is a t-call resolved when compiling (see
-            -- `_get_template_cache_version_data`): any change of them may
-            -- change the resolution
-            call_views AS MATERIALIZED (
-                SELECT key, concat_ws('|', %s) AS part
-                  FROM ir_ui_view
-                 WHERE key = ANY(ARRAY(SELECT jsonb_array_elements_text(version_data->'calls') FROM entry))
             )
             SELECT entry.key, md5(concat_ws('|', %s)) AS version
               FROM entry
-        """, SQL(", ").join(SQL.identifier(f) for f in call_fields),
-        SQL(", ").join(self._get_template_cache_version_sql_parts()),
-        to_flush=[IrUiView._fields[f] for f in OrderedSet(['inherit_id', 'active', 'arch_db', 'write_date', *call_fields]) if f != 'id'])
-
-    def _get_template_call_version_fields(self):
-        """ Return the fields of ``ir.ui.view`` that resolve a t-call (see
-        ``ir.ui.view._get_template_domain`` and ``_get_template_order``). """
-        return ['id', 'key', 'active', 'priority', 'type']
+        """, SQL(", ").join(self._get_template_cache_version_sql_parts()),
+        to_flush=[IrUiView._fields[f] for f in ('inherit_id', 'active', 'arch_db', 'write_date')])
 
     def _get_template_cache_version_sql_parts(self):
         """ Return the SQL expressions, on the row ``entry`` of `ir.cache`,
@@ -1098,21 +1068,13 @@ class IrQweb(models.AbstractModel):
                     FROM all_views
                     WHERE all_views.id IN (SELECT jsonb_array_elements_text(entry.version_data->'view_ids')::int)
                     OR all_views.inherit_id IN (SELECT jsonb_array_elements_text(entry.version_data->'view_ids')::int)
-            )"""),
-            SQL("""(
-                SELECT string_agg(call_views.part, ',' ORDER BY call_views.part)
-                    FROM call_views
-                    WHERE call_views.key IN (SELECT jsonb_array_elements_text(entry.version_data->'calls'))
-            )"""),
+            )""")
         ]
 
-    def _get_template_cache_version_data(self, views, options):
+    def _get_template_cache_version_data(self, views):
         """ Return the ``version_data`` of the `ir.cache` entry of a template,
-        given ``views``, the views combined in it, and ``options``, the
-        options of its compiled code: the t-calls resolved when compiling
-        are trusted when rendering (see `_render_iterall`), as long as the
-        views with their keys do not change. """
-        return {'view_ids': views.ids, 'calls': [call for call, _ref in options.get('resolved_calls', ())]}
+        given ``views``, the views combined in it. """
+        return {'view_ids': views.ids}
 
     def _get_template_info(self, template):
         return self.env['ir.ui.view']._get_cached_template_info(template)
@@ -1120,12 +1082,11 @@ class IrQweb(models.AbstractModel):
     def _compile(self, template):
         return self._compile__(template, None)
 
-    def _compile__(self, template, context_key: str | None, ref: int | None = None):
+    def _compile__(self, template, context_key: str | None):
         """ See `_compile`; ``context_key`` is `_get_cache_context_key` of
-        this environment and ``ref`` the id of ``template`` if the rendering
-        already resolved it (see `_render_iterall`), out of reach of
-        `safe_eval`: a wrong one would store the code under the key of
-        another context, or render another template. """
+        this environment, given by the rendering, out of reach of `safe_eval`:
+        a wrong one would store the code under the key of another context. """
+        ref = None
         if isinstance(template, str) and template.endswith('.xml'):
             module_path = Manifest.for_addon(Path(template).parts[0]).path
             if 'templates' not in Path(file_path(template)).relative_to(module_path).parts:
@@ -1133,7 +1094,7 @@ class IrQweb(models.AbstractModel):
             else:
                 with file_open(template, 'rb', filter_ext=('.xml',)) as file:
                     template = etree.fromstring(file.read())
-        elif not ref and not isinstance(template, etree._Element):
+        elif not isinstance(template, etree._Element):
             ref = self._get_template_info(template)['id']
 
         if ref:
@@ -1212,13 +1173,13 @@ class IrQweb(models.AbstractModel):
             result = self.__load_code(*marshal.loads(data))
         else:
             result = self._generate_code_uncached(ref, store=True)
-        self._preload_code_cached__(result[2].get('calls', ()), context_key, result[2].get('resolved_calls', ()))
+        self._preload_code_cached__(result[2].get('calls', ()), context_key)
         return result
 
     def _generate_code_cached(self, ref: int):
         return self._generate_code_cached__(ref, self._get_cache_context_key())
 
-    def _preload_code_cached__(self, calls, context_key: str, resolved_calls=()):
+    def _preload_code_cached__(self, calls, context_key: str):
         """ Load in batch the compiled code of the called templates (and of
         the templates they call) from `ir.cache` in the ormcache of
         `_generate_code_cached__`. The missing ones are compiled, with their
@@ -1289,7 +1250,7 @@ class IrQweb(models.AbstractModel):
             views = self.env['ir.ui.view'].sudo().browse(self._preload_trees([ref])[ref]['view_ids'])
             self.env['ir.cache']._set__('qweb', self._get_cache_key(ref),
                     marshal.dumps((code, options, def_name, compiled)),
-                    self._get_template_cache_version_data(views, options), self._get_template_cache_version_sql(),
+                    self._get_template_cache_version_data(views), self._get_template_cache_version_sql(),
                 )
         return self.__load_code(code, options, def_name, compiled)
 
@@ -1381,14 +1342,6 @@ class IrQweb(models.AbstractModel):
         options['calls'] = [
             (call, ref) for call in map(_id_or_xmlid, self._get_called_templates(element))
             if (ref := self._get_template_info(call)['id'])
-        ]
-        # the t-calls resolved by the key of the view (not by `ir.model.data`):
-        # used when rendering instead of resolving them again, the version
-        # of the `ir.cache` entry covers the views with these keys (see
-        # `_get_template_cache_version_sql`)
-        options['resolved_calls'] = [
-            (call, ref) for call, ref in options['calls']
-            if isinstance(call, str) and self._get_template_info(call)['key'] == call
         ]
 
         # generate code
@@ -3434,9 +3387,6 @@ def render(template_name: str | int, values: dict, load: Callable[[str], tuple[e
 
         def _generate_code_cached__(self, ref, context_key):
             return self._generate_code_uncached(ref)
-
-        def _get_template_resolution_key(self):
-            return None
 
     class MockCr:
         def __init__(self):

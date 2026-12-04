@@ -51,14 +51,10 @@ class IrQweb(models.AbstractModel):
         """ Return the list of context keys to use for caching ``_compile``. """
         return super()._get_template_cache_keys() + ['website_id', 'cookies_allowed']
 
-    def _get_template_cache_version_data(self, views, options):
-        version_data = super()._get_template_cache_version_data(views, options)
+    def _get_template_cache_version_data(self, views):
+        version_data = super()._get_template_cache_version_data(views)
         version_data['website_id'] = self.env.context.get('website_id') or None
         return version_data
-
-    def _get_template_call_version_fields(self):
-        # the views specific to a website take precedence
-        return super()._get_template_call_version_fields() + ['website_id']
 
     def _get_template_cache_version_sql_parts(self):
         # the compiled code also depends on the website of `version_data`
