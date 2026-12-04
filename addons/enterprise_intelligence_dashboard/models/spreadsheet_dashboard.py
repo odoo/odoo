@@ -4,6 +4,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import file_open
+from werkzeug.exceptions import Forbidden
 
 
 ROLE_BY_KEY = {
@@ -21,9 +22,25 @@ class SpreadsheetDashboard(models.Model):
     _inherit = "spreadsheet.dashboard"
 
     eid_dashboard_key = fields.Selection(
-        [(key, key.title()) for key in ROLE_BY_KEY], copy=False, readonly=True,
+        [(key, key.title()) for key in ROLE_BY_KEY], copy=True, readonly=True,
     )
-    eid_required_group_xmlid = fields.Char(readonly=True, copy=False)
+    eid_required_group_xmlid = fields.Char(readonly=True, copy=True)
+
+    def write(self, vals):
+        protected = {"eid_dashboard_key", "eid_required_group_xmlid"}
+        if protected.intersection(vals) and not self.env.su and not self.env.user.has_group("base.group_system"):
+            raise AccessError(_("Only a system administrator can change Command Center governance metadata."))
+        return super().write(vals)
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        for dashboard, vals in zip(self, vals_list):
+            if dashboard.eid_dashboard_key:
+                # Native copy(default=...) can override copy=True. A supported
+                # duplicate must retain governance even with explicit defaults.
+                vals["eid_dashboard_key"] = dashboard.eid_dashboard_key
+                vals["eid_required_group_xmlid"] = dashboard.eid_required_group_xmlid
+        return vals_list
 
     def _eid_check_access(self):
         """Native dashboard-manager rules must not bypass our functional role gate.
@@ -130,3 +147,17 @@ class SpreadsheetDashboardShare(models.Model):
             if dashboard.eid_dashboard_key:
                 raise AccessError(_("Public snapshot sharing is disabled for the Command Center."))
         return super().create(vals_list)
+
+    def write(self, vals):
+        dashboard = self.env["spreadsheet.dashboard"].browse(vals.get("dashboard_id"))
+        if dashboard.eid_dashboard_key or any(self.mapped("dashboard_id.eid_dashboard_key")):
+            raise AccessError(_("Public snapshot sharing is disabled for the Command Center."))
+        return super().write(vals)
+
+    def _check_dashboard_access(self, access_token):
+        # Also deny legacy or previously reassigned records on every public
+        # serving route, independently of the share's token or creator's roles.
+        self.ensure_one()
+        if self.dashboard_id.eid_dashboard_key:
+            raise Forbidden(_("Public snapshot sharing is disabled for the Command Center."))
+        return super()._check_dashboard_access(access_token)
