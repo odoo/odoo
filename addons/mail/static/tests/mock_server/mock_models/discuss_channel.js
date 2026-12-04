@@ -1096,6 +1096,10 @@ export class DiscussChannel extends models.ServerModel {
         return ["chat", "group"];
     }
 
+    _types_showing_tab_when_pinned() {
+        return [];
+    }
+
     /**
      * @param {number} id
      * @returns {import("mock_models").DiscussChannelMember}

@@ -39,6 +39,7 @@ export class ResUsers extends webModels.ResUsers {
         store.add_global_values((res) => {
             res.attr("action_discuss_id", DISCUSS_ACTION_ID);
             res.attr("channel_types_with_seen_infos", DiscussChannel._types_allowing_seen_infos());
+            res.attr("pinned_channel_types", this._get_pinned_channel_types(this.env.uid));
             res.attr(
                 "emailActivityTypeId",
                 MailActivityType._filter([["name", "=", "Email"]])[0]?.id ?? false
@@ -83,6 +84,35 @@ export class ResUsers extends webModels.ResUsers {
     }
     _is_internal(id) {
         return !this._is_public(id) && !this.read(id)[0]?.share;
+    }
+    /**
+     * Simulates `_get_pinned_channel_types` on `res.users`.
+     *
+     * @param {number} id
+     */
+    _get_pinned_channel_types(id) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+        /** @type {import("mock_models").DiscussChannelMember} */
+        const DiscussChannelMember = this.env["discuss.channel.member"];
+        const channelTypes = DiscussChannel._types_showing_tab_when_pinned();
+        if (!channelTypes.length || this._is_public(id)) {
+            return [];
+        }
+        const [user] = this.browse(id);
+        const pinnedChannelIds = DiscussChannelMember.browse(
+            DiscussChannelMember.search([["partner_id", "=", user.partner_id]])
+        )
+            .filter((member) => member.is_pinned)
+            .map((member) => member.channel_id);
+        const channels = DiscussChannel.search_read(
+            [
+                ["channel_type", "in", channelTypes],
+                ["id", "in", pinnedChannelIds],
+            ],
+            ["channel_type"]
+        );
+        return [...new Set(channels.map((channel) => channel.channel_type))].sort();
     }
     systray_get_activities() {
         /** @type {import("mock_models").MailActivity} */

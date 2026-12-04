@@ -218,6 +218,10 @@ export class DiscussChannel extends mailModels.DiscussChannel {
         return super._types_allowing_seen_infos(...arguments).concat(["livechat"]);
     }
 
+    _types_showing_tab_when_pinned() {
+        return super._types_showing_tab_when_pinned(...arguments).concat(["livechat"]);
+    }
+
     livechat_join_channel_needing_help(idOrIds) {
         const channel = this.browse(idOrIds)[0];
         if (channel.livechat_status !== "need_help") {

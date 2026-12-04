@@ -46,6 +46,8 @@ declare module "models" {
         has_hidden_channels: boolean|undefined;
         is_welcome_page_displayed: boolean|undefined;
         isChannelTokenSecret: boolean|undefined;
+        pinned_channel_types: string[];
+        pinnedChannelTypes: Set<string>;
         sortMembers: (m1: ChannelMember, m2: ChannelMember) => number;
         startChat: (partnerIds: number[]) => Promise<DiscussChannel>;
     }
