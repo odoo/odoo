@@ -538,8 +538,9 @@ class AccountEdiCommon(models.AbstractModel):
     def _import_attachments(self, invoice, tree):
         # Import the embedded documents in the xml if some are found
         attachments = self.env['ir.attachment']
-        if invoice.message_main_attachment_id:
-            # Invoice look like it was already imported, don't import attachments again
+        main_attachment = invoice.message_main_attachment_id
+        if main_attachment.mimetype == 'application/pdf':
+            # The invoice already has a PDF, so skip embedded attachment import.
             return attachments
 
         attachments_data = attachments._extract_additional_documents(tree)
@@ -549,14 +550,14 @@ class AccountEdiCommon(models.AbstractModel):
                 'res_model': invoice._name,
             })
         attachments = self.env['ir.attachment'].create(attachments_data)
-        # Upon receiving an email (containing an xml) with a configured alias to create invoice, the xml is
-        # set as the main_attachment. To be rendered in the form view, the pdf should be the main_attachment.
+        # Use the embedded PDF for the invoice preview, including when the XML came by email.
         for attachment in attachments:
-            if invoice.message_main_attachment_id and \
-                    invoice.message_main_attachment_id.name.endswith('.xml') and \
-                    'pdf' not in invoice.message_main_attachment_id.mimetype and \
-                    attachment.mimetype == 'application/pdf':
+            if attachment.mimetype == 'application/pdf' and (
+                not main_attachment
+                or (main_attachment.name.endswith('.xml') and 'pdf' not in main_attachment.mimetype)
+            ):
                 invoice._message_set_main_attachment_id(attachment, force=True, filter_xml=False)
+                break
         return attachments
 
     def _import_partner(self, company_id, name, phone, email, vat, country_code=False, peppol_eas=False, peppol_endpoint=False, street=False, street2=False, city=False, zip_code=False):
