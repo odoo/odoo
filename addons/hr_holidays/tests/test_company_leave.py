@@ -302,7 +302,7 @@ class TestCompanyLeave(TransactionCase):
     def test_08_group_requests_single_company(self):
         """A group time off or allocation request is for the employees of its company only, with the time types of
         its country: the company is in the view and the employees are checked against it."""
-        company_fr = self.env['res.company'].create({'name': 'French Company', 'country_id': self.env.ref('base.fr').id})
+        company_fr = self.add_company('base.test_company_template', {'name': 'French Company', 'country_id': self.env.ref('base.fr').id})
         employee_fr = self.env['hr.employee'].create({'name': 'French Employee', 'company_id': company_fr.id})
         self.assertEqual(self.bank_holiday.country_id, self.env.ref('base.us'))
 
