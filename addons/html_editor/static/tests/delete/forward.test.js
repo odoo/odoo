@@ -22,6 +22,31 @@ async function twoDeleteForward(editor) {
 }
 
 describe("Selection collapsed", () => {
+    test("Delete should delete a block after inline content", async () => {
+        const indent = "\n    ";
+        const island = (content) =>
+            `<section contenteditable="false"><div class="container" contenteditable="true">${content}${indent}</div></section>`;
+        const button = `<a href="/c" class="oe_unremovable btn btn-primary">Contact Us</a>`;
+
+        await testEditor({
+            contentBefore: island(`${button}[]<p><br></p>`),
+            stepFunction: deleteForward,
+            contentAfter: island(`${button}[]`),
+        });
+
+        await testEditor({
+            contentBefore: island(`${button}[]<p>cd</p>`),
+            stepFunction: deleteForward,
+            contentAfter: island(`${button}[]cd`),
+        });
+
+        await testEditor({
+            contentBefore: island(`${button}<p>[]<br></p><p>next</p>`),
+            stepFunction: deleteForward,
+            contentAfter: island(`${button}<p>[]next</p>`),
+        });
+    });
+
     describe("Basic", () => {
         test("should do nothing", async () => {
             // TODO the addition of <br/> "correction" part was judged

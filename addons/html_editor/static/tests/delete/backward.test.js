@@ -33,6 +33,31 @@ import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embeddi
  */
 
 describe("Selection collapsed", () => {
+    test("Backspace should delete a block after inline content", async () => {
+        const indent = "\n    ";
+        const island = (content) =>
+            `<section contenteditable="false"><div class="container" contenteditable="true">${content}${indent}</div></section>`;
+        const button = `<a href="/c" class="oe_unremovable btn btn-primary">Contact Us</a>`;
+
+        await testEditor({
+            contentBefore: island(`${button}<p>[]<br></p>`),
+            stepFunction: deleteBackward,
+            contentAfter: island(`${button}[]`),
+        });
+
+        await testEditor({
+            contentBefore: island(`${button}<p>[]cd</p>`),
+            stepFunction: deleteBackward,
+            contentAfter: island(`${button}[]cd`),
+        });
+
+        await testEditor({
+            contentBefore: island(`${button}<p>[]<br></p><p>next</p>`),
+            stepFunction: deleteBackward,
+            contentAfter: island(`${button}<p>[]next</p>`),
+        });
+    });
+
     describe("Basic", () => {
         test("should do nothing (1)", async () => {
             // TODO the addition of <br/> "correction" part was judged
