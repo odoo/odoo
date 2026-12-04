@@ -235,13 +235,13 @@ class TestQWebCodeCache(IrCacheCase):
     def rows(self, template):
         # no ORM on `ir.cache` (`browse` is forbidden)
         return self.env.execute_query_dict(SQL(
-            "SELECT id, key, version_data, create_date, signature FROM ir_cache WHERE kind = 'qweb' AND key LIKE %s ORDER BY id",
-            f'{template.id}:%',
+            "SELECT id, kind, key, version_data, create_date, signature FROM ir_cache WHERE kind LIKE 'qweb\\_%%' AND kind != 'qweb_index' AND key = %s ORDER BY id",
+            str(template.id),
         ))
 
     def path(self, row):
         """ Path of the file of the value of the row. """
-        return os.path.join(self.directory, _get_ir_cache_filename('qweb', row['create_date'], bytes(row['signature'])))
+        return os.path.join(self.directory, _get_ir_cache_filename(row['kind'], row['create_date'], bytes(row['signature'])))
 
     def test_reuse(self):
         self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller + self.callee)
@@ -347,7 +347,7 @@ class TestQWebCodeCache(IrCacheCase):
             return path
 
         self.assertTrue(all(os.path.exists(self.path(row)) for row in old_rows))
-        old_paths = [aged('qweb', row) for row in old_rows]
+        old_paths = [aged(row['kind'], row) for row in old_rows]
         [canary] = self.env.execute_query_dict(SQL("SELECT id, create_date, signature FROM ir_cache WHERE kind = 'ir_cache'"))
         canary_path = aged('ir_cache', canary)
         # the row is rolled back, not the file (shared by the class)
@@ -372,7 +372,7 @@ class TestQWebCodeCache(IrCacheCase):
         IrQweb = self.env['ir.qweb']
         self.render(self.callee, '<span>callee</span>', generated=self.callee)
         # the second argument used to be the key of the entry
-        IrQweb._generate_code_uncached(other.id, repr(IrQweb._get_cache_key(self.callee.id)))
+        IrQweb._generate_code_uncached(other.id, str(self.callee.id))
         self.assertEqual(len(self.rows(self.callee)), 1)
         self.assertEqual(len(self.rows(other)), 1, "stored under its own key")
         self.render(self.callee, '<span>callee</span>', generated=[])
@@ -398,6 +398,38 @@ class TestQWebCodeCache(IrCacheCase):
         # with active_test=False, the archived view is resolved (another key
         # of the compiled code: the caller is compiled again)
         self.render(self.caller, '<div><span>other callee</span></div>', generated=self.caller + other, active_test=False)
+
+    def test_code_index(self):
+        """ The index of the files of the compiled code of a context: built
+        by one transaction for a version of the signaling, read with mmap;
+        without it (another version, or being built), the code is read from
+        `ir.cache` template by template. """
+        IrQweb = self.env['ir.qweb']
+        self.render(self.caller, '<div><span>callee</span></div>', generated=self.caller + self.callee)
+        context_key = IrQweb._get_cache_context_key()
+        # the views are changed by the transaction of the test (no version):
+        # a version like in another transaction
+        version = ['1:1']
+        self.patch(type(IrQweb), '_get_code_index_version', lambda self: version[0])
+
+        self.assertIsNone(IrQweb._lookup_code_index__([self.caller.id], context_key), "not built yet")
+        self.env.cr.postcommit.clear()  # the build requested after the commit
+        IrQweb._store_code_index__(context_key)
+        IrQweb._store_code_index__(context_key)
+        index_rows = self.env.execute_query(SQL("SELECT key, version FROM ir_cache WHERE kind = 'qweb_index'"))
+        self.assertEqual(index_rows, [(context_key, '1:1')], "built once")
+
+        filenames = IrQweb._lookup_code_index__([self.callee.id, self.caller.id, 0], context_key)
+        expected = [os.path.basename(self.path(self.rows(t)[-1])) for t in (self.callee, self.caller)]
+        self.assertEqual(filenames, [*expected, None])
+        self.render(self.caller, '<div><span>callee</span></div>', generated=[])
+
+        # another version (a view changed): the index is not used
+        version[0] = '1:2'
+        self.env.transaction.invalidate_ormcache('templates')
+        self.assertIsNone(IrQweb._lookup_code_index__([self.caller.id], context_key))
+        self.env.cr.postcommit.clear()
+        self.render(self.caller, '<div><span>callee</span></div>', generated=[])
 
     def test_query_count_hot(self):
         """ A new transaction in a warm worker: the ormcaches are filled, the

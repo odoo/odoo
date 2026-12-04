@@ -189,11 +189,23 @@ class IrCache(models.Model):
         return tuple(result[key][1] if key in result else None for key in keys)
 
     @api.model
+    def _lookup_filename__(self, kind: str, key: str, version: SQL | str = '') -> str | None:
+        """ Return the name of the file of the value of the last entry of
+        ``key`` if it is valid (see :meth:`_lookup_multi`), for a caller that
+        reads the file itself (e.g. with ``mmap``), after this check; the
+        entries added by the transaction with a read-only cursor are not
+        returned. """
+        rows = self._select_entries__(kind, [key], version)
+        if entry := self._check_entries__(kind, rows).get(key):
+            return entry[0]
+        return None
+
+    @api.model
     def _get_filenames__(self, kind: str, version: SQL | str = '') -> dict[str, str]:
         """ Return the names of the files of the values of the last entries
         of ``kind`` whose signature is valid and whose source did not change
         (see :meth:`_lookup_multi`), for a cache of the caller invalidated when the
-        source changes (e.g. ``ir.qweb._get_code_filenames__``). The files are
+        source changes (e.g. ``ir.qweb._store_code_index__``). The files are
         read and their signatures checked here: the caller reads them again,
         a missing file (e.g. deleted by :meth:`_gc_cache`) is a miss. The entries added by the transaction with a
         read-only cursor are not returned.

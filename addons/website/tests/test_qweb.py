@@ -235,22 +235,23 @@ class TestQweb(TransactionCaseWithUserDemo):
         # once per website per invalidation of the ormcache 'templates': the
         # templates and their t-calls are resolved without query
         TEMPLATE_MAP = 1
-        # the files of all the compiled templates in ir.cache, read once
-        # per invalidation of the ormcache 'templates'
-        IR_CACHE = 1
+        # the compiled code from ir.cache: in a test, the transaction changed
+        # the views, the index of the files of its version is not known (see
+        # `ir.qweb._get_code_index_version`): read template by template, once
+        # per level of t-calls (the template, then 3 levels)
+        IR_CACHE = 4
 
         invalidate('templates', 'view')
         check('base.testing_content', 'test-cold-0',
-              TEMPLATE_MAP + IR_CACHE)  # 2
+              TEMPLATE_MAP + IR_CACHE)  # 5
 
         invalidate('templates', 'view')
         check_website('base.testing_content', 'test-cold-0',
-                      TEMPLATE_MAP + IR_CACHE)  # 2
+                      TEMPLATE_MAP + IR_CACHE)  # 5
 
-        # the files of ir.cache are still in the ormcache, the map without
-        # website was cleared before `check_website`
+        # the map without website was cleared before `check_website`
         check('base.testing_content', 'test-cold-0',
-              TEMPLATE_MAP)  # 1
+              TEMPLATE_MAP + IR_CACHE)  # 5
 
         check('base.testing_content', 'test-hot-0', 0)
 
@@ -273,24 +274,24 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              TEMPLATE_MAP + IR_CACHE)  # 2
+              TEMPLATE_MAP + IR_CACHE)  # 5
 
         invalidate('templates')
         check(view.id, 'test-cold-id-1',
-              TEMPLATE_MAP + IR_CACHE)  # 2
+              TEMPLATE_MAP + IR_CACHE)  # 5
 
         invalidate('templates')
         check_website(view.id, 'test-cold-id-1',
-                      TEMPLATE_MAP + IR_CACHE)  # 2
+                      TEMPLATE_MAP + IR_CACHE)  # 5
 
         # like 'test-cold-0' the first search query is replaced by a fetching
         invalidate('templates', 'view')
         check_website(view.id, 'test-cold-id-2',
-                      TEMPLATE_MAP + IR_CACHE)  # 2
+                      TEMPLATE_MAP + IR_CACHE)  # 5
 
         invalidate('templates', 'view')
         check(view.id, 'test-cold-id-2',
-              TEMPLATE_MAP + IR_CACHE)  # 2
+              TEMPLATE_MAP + IR_CACHE)  # 5
 
         env = self.env(user=self.user_demo, context={
             'lang': 'en_US',
@@ -301,20 +302,20 @@ class TestQweb(TransactionCaseWithUserDemo):
         # like 'test-cold-0'
         invalidate('templates')
         check('base.testing_content', 'test-cold-1',
-              TEMPLATE_MAP + IR_CACHE)  # 2
+              TEMPLATE_MAP + IR_CACHE)  # 5
 
         invalidate('templates')
         check_website('base.testing_content', 'test-cold-1',
-                      TEMPLATE_MAP + IR_CACHE)  # 2
+                      TEMPLATE_MAP + IR_CACHE)  # 5
 
         # like 'test-cold-0'
         invalidate('templates')
         check_website(view.id, 'test-cold-id-3',
-                      TEMPLATE_MAP + IR_CACHE)  # 2
+                      TEMPLATE_MAP + IR_CACHE)  # 5
 
         invalidate('templates')
         check(view.id, 'test-cold-id-3',
-              TEMPLATE_MAP + IR_CACHE)  # 2
+              TEMPLATE_MAP + IR_CACHE)  # 5
 
 
 class TestQwebProcessAtt(TransactionCase):
@@ -597,7 +598,10 @@ class TestQwebDataSnippet(TransactionCase):
         ):
             t_call_snippets += 1
         fetch_snippets = 1  # the view of the template (`_check_view_access`): the template map does not fetch the records
-        ir_cache = 1  # the files of all the compiled templates in ir.cache, whatever the levels of t-calls
+        # compiled code from ir.cache, in batch for each level of t-calls (in a
+        # test, the transaction changed the views: the index of the files of
+        # its version is not known, see `ir.qweb._get_code_index_version`)
+        ir_cache = 1 + t_call_snippets
 
         all_ir_ui_view_queries = template_map + t_call_snippets + fetch_snippets + ir_cache
         self.assertEqual(len(ir_ui_view_queries), all_ir_ui_view_queries, f'ir_ui_view queries: {all_ir_ui_view_queries}')
