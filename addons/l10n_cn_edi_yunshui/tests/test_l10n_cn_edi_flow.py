@@ -663,6 +663,30 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             ('0', '513.27', '66.73'), ('2', '44.25', '5.75'), ('1', '-44.25', '-5.75'),
         ])
 
+    def test_what_a_fapiao_cannot_show_is_refused(self):
+        invoice = self._invoice_of([{'price_unit': 100.4}, {'price_unit': 0.0, 'name': 'Gift'}])
+        invoice.invoice_cash_rounding_id = self.env['account.cash.rounding'].create({
+            'name': '1.00', 'rounding': 1.0, 'strategy': 'add_invoice_line', 'rounding_method': 'DOWN',
+            'profit_account_id': self.company_data['default_account_revenue'].id,
+            'loss_account_id': self.company_data['default_account_expense'].id,
+        })
+        invoice.invoice_payment_term_id = self.env['account.payment.term'].create({
+            'name': '2/10', 'early_discount': True, 'discount_percentage': 2, 'discount_days': 10,
+            'early_pay_discount_computation': 'included', 'line_ids': [Command.create({'value': 'percent', 'value_amount': 100, 'nb_days': 30})],
+        })
+        invoice.action_post()
+        invoice._reverse_moves().action_post()
+
+        errors = '\n'.join(invoice._l10n_cn_edi_check_invoice())
+
+        for error in [
+            'Line Gift: a fapiao line needs a unit price',
+            'reversed by RINV',
+            "can't show a cash rounding",
+            "a cash discount doesn't reduce VAT",
+        ]:
+            self.assertIn(error, errors)
+
     # ------------------------------------------------------------------
     # Red forms, seller side
     # ------------------------------------------------------------------
