@@ -13,9 +13,9 @@ from .common import HOST, L10nCnEdiYunshuiTestCommon, MockResponse, MockYunshuiG
 from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
     DOWNLOAD_INVOICE,
     GET_CREDIT_LINE,
+    INVOICE_ISSUE,
     LOGIN,
     QUERY_RESULT,
-    SIMPLE_ISSUE,
 )
 
 CLIENT = 'odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client'
@@ -36,7 +36,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
     def test_simple_issue_payload(self):
         invoice = self._post_invoice()
-        self.gateway.handlers[SIMPLE_ISSUE] = {'code': '1000', 'message': '提交成功'}
+        self.gateway.handlers[INVOICE_ISSUE] = {'code': '1000', 'message': '提交成功'}
         self.gateway.handlers[QUERY_RESULT] = {
             'code': '1000',
             'message': '开票成功',
@@ -47,8 +47,8 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
         self.assertIsNone(self._issue(invoice))
 
-        request = next(request for request in self.gateway.requests if request['interface_code'] == SIMPLE_ISSUE)
-        self.assertEqual(request['interface_code'], SIMPLE_ISSUE)
+        request = next(request for request in self.gateway.requests if request['interface_code'] == INVOICE_ISSUE)
+        self.assertEqual(request['interface_code'], INVOICE_ISSUE)
         payload = request['inner']
         self.assertEqual(payload['invoiceKind'], '81')
         self.assertEqual(payload['invoiceType'], '1')
@@ -87,7 +87,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
     def test_query_pending_then_issued(self):
         invoice = self._post_invoice()
-        self.gateway.handlers[SIMPLE_ISSUE] = {'code': '1000', 'message': '提交成功'}
+        self.gateway.handlers[INVOICE_ISSUE] = {'code': '1000', 'message': '提交成功'}
         queue = [
             {'code': '1002', 'message': '开票中'},
             {
@@ -109,7 +109,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
     def test_issued_fapiao_keeps_its_links_and_xml(self):
         invoice = self._post_invoice()
-        self.gateway.handlers[SIMPLE_ISSUE] = {'code': '1000', 'message': '提交成功'}
+        self.gateway.handlers[INVOICE_ISSUE] = {'code': '1000', 'message': '提交成功'}
         self.gateway.handlers[QUERY_RESULT] = {
             'code': '1000',
             'message': '开票成功',
@@ -135,7 +135,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
     def test_malformed_xml_does_not_lose_issued_state(self):
         invoice = self._post_invoice()
-        self.gateway.handlers[SIMPLE_ISSUE] = {'code': '1000', 'message': '提交成功'}
+        self.gateway.handlers[INVOICE_ISSUE] = {'code': '1000', 'message': '提交成功'}
         self.gateway.handlers[QUERY_RESULT] = {
             'code': '1000',
             'message': '开票成功',
@@ -196,7 +196,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
     def test_duplicate_order_is_reconciled_via_query(self):
         invoice = self._post_invoice()
         payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
-        self.gateway.handlers[SIMPLE_ISSUE] = {
+        self.gateway.handlers[INVOICE_ISSUE] = {
             '_outer_code': '9994',
             '_outer_msg': 'duplicate',
             'code': '9994',
@@ -212,7 +212,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
     def test_duplicate_order_without_issued_state_fails_reconcile(self):
         invoice = self._post_invoice()
         payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
-        self.gateway.handlers[SIMPLE_ISSUE] = {
+        self.gateway.handlers[INVOICE_ISSUE] = {
             '_outer_code': '9994',
             '_outer_msg': 'duplicate',
             'code': '9994',
@@ -228,7 +228,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
     def test_issue_pending_code_is_not_accepted(self):
         invoice = self._post_invoice()
         payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
-        self.gateway.handlers[SIMPLE_ISSUE] = {'code': '1002', 'message': '开票中'}
+        self.gateway.handlers[INVOICE_ISSUE] = {'code': '1002', 'message': '开票中'}
 
         result = self.company._l10n_cn_edi_get_client().issue(payload)
 
@@ -284,7 +284,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         client = self.company._l10n_cn_edi_get_client()
         for response in ({'code': '3203', 'message': '需强制重新登录'}, {'_outer_code': '3203', '_outer_msg': '需强制重新登录'}):
             self.company.sudo().l10n_cn_edi_yunshui_relogin = False
-            self.gateway.handlers[SIMPLE_ISSUE] = response
+            self.gateway.handlers[INVOICE_ISSUE] = response
             self.assertIn('requires tax-bureau login', invoice._l10n_cn_edi_submit_invoice(client))
             self.assertNotEqual(invoice.l10n_cn_edi_state, 'failed')
             self.assertTrue(self.company.sudo().l10n_cn_edi_yunshui_relogin)

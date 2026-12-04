@@ -4,7 +4,7 @@ import logging
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import html2plaintext
+from odoo.tools import float_is_zero, float_round, html2plaintext
 
 from .account_tax import VAT_SPECIAL_POLICY_NAMES
 from .l10n_cn_edi_document import (
@@ -38,6 +38,21 @@ _logger = logging.getLogger(__name__)
 # The bureau's 发票行性质 (line nature).
 LINE_NORMAL, LINE_DISCOUNT, LINE_DISCOUNTED = '0', '1', '2'
 TAX_RATES = {'0', '0.01', '0.03', '0.04', '0.05', '0.06', '0.09', '0.11', '0.13', '0.17'}
+
+
+def _amount(value):
+    # To the cent, and never "-0.00".
+    return f"{float_round(value, 2) or 0.0:.2f}"
+
+
+def _row_amounts(net, tax):
+    return {'sumPrice': _amount(net), 'tax': _amount(tax), 'amount': _amount(net + tax)}
+
+
+def _decimal(value):
+    # Quantities and unit prices: at most 13 decimals and 16 characters.
+    decimals = min(13, 15 - len(f"{value:.0f}"))
+    return f"{value:.{decimals}f}".rstrip('0').rstrip('.')
 
 
 class AccountMove(models.Model):
@@ -636,6 +651,10 @@ class AccountMove(models.Model):
         """Return why the tax bureau would refuse this invoice's fapiao, checked before contacting it."""
         self.ensure_one()
         errors = []
+        if self.company_id.tax_calculation_rounding_method != 'round_per_line':
+            errors.append(self.env._(
+                "A fapiao computes the tax of each line: set the Rounding Method to Round per Line in the Accounting settings.",
+            ))
         if self.l10n_cn_edi_invoice_type_code == '01' and not self.commercial_partner_id.vat:
             errors.append(self.env._(
                 "A special fapiao (专票) needs the customer's Tax ID: %(customer)s has none.",
@@ -655,8 +674,6 @@ class AccountMove(models.Model):
                 errors.append(self.env._("Missing Tax Category Code on line: %(line)s", line=name))
             if tax._l10n_cn_edi_rate() not in TAX_RATES:
                 errors.append(self.env._("Yunshui does not accept a %(rate)s%% tax rate (line %(line)s).", rate=abs(tax.amount), line=name))
-            if line.discount >= 100:
-                errors.append(self.env._("100% line discounts are not supported for e-Fapiao. Use an explicit negative line instead."))
         if negative_lines and len({(line.tax_ids.amount, line.tax_ids.price_include) for line in product_lines}) > 1:
             errors.append(self.env._(
                 "Global negative lines spanning multiple tax groups are not supported for e-Fapiao. "
@@ -679,7 +696,7 @@ class AccountMove(models.Model):
         return errors
 
     def _l10n_cn_edi_prepare_issue_payload(self, document):
-        """Return the simpleInvoiceIssue payload (2.1.2) of this invoice's fapiao, sent with ``document``."""
+        """Return the invoiceIssue payload (2.1.1) of this invoice's fapiao, sent with ``document``."""
         self.ensure_one()
         payload = {
             'fpqqlsh': document.serial_no,
@@ -687,7 +704,11 @@ class AccountMove(models.Model):
             'invoiceKind': INVOICE_KIND[self.l10n_cn_edi_invoice_type_code],
             'invoiceType': '1',
             'businessType': '1' if self.commercial_partner_id.vat else '0',
-            'invoiceAmount': f"{self.amount_total_signed:.2f}",
+            'invoiceAmount': _amount(self.amount_total_signed),
+            'sumPrice': _amount(self.amount_untaxed_signed),
+            'sumTax': _amount(self.amount_tax_signed),
+            'bmbbbh': '50.0',
+            'listMark': '0',
             'deliverType': '0',
             **self._l10n_cn_edi_prepare_buyer_values(),
             'invoiceItems': self._l10n_cn_edi_prepare_lines(),
@@ -739,63 +760,66 @@ class AccountMove(models.Model):
 
     def _l10n_cn_edi_prepare_lines(self):
         """
-        The fapiao's items, with negative lines spread proportionally over the others as discount lines.
+        The fapiao's rows, with the amounts as posted in the company currency (the fapiao is in CNY).
 
-        The bureau has no negative line: a discount is a 折扣行 (rowType '1') right after the
-        被折扣行 (rowType '2') it reduces. Amounts include the tax.
+        The bureau has no negative row: a discount is a 折扣行 (rowType '1') right after the 被折扣行 (rowType '2')
+        it reduces. A line's own discount and its share of the negative lines make one discount row. A row's tax may
+        be 0.01 off round(sumPrice x rate), on as few rows as possible: a full-price row gets the exact tax, and its
+        discount row the difference.
         """
+        AccountTax = self.env['account.tax']
         product_lines = self._l10n_cn_edi_product_lines()
-        positive_lines = product_lines.filtered(lambda line: line.price_subtotal >= 0)
-        negative_lines = product_lines - positive_lines
-        # The fapiao is in CNY: send the amounts as posted in the company currency.
         base_lines, _tax_lines = self._get_rounded_base_and_tax_lines()
-        subtotals, taxes = {}, {}
+        base_lines = [base_line for base_line in base_lines if base_line['record'] in product_lines]
         for base_line in base_lines:
+            if base_line['record'].price_subtotal < 0:
+                base_line['special_type'] = 'global_discount'
+        base_lines = AccountTax._dispatch_global_discount_lines(base_lines, self.company_id)
+
+        def net_and_tax(base_line):
             tax_details = base_line['tax_details']
-            subtotals[base_line['record']] = tax_details['total_excluded'] + tax_details['delta_total_excluded']
-            taxes[base_line['record']] = sum(tax_data['tax_amount'] for tax_data in tax_details['taxes_data'])
-        total_discount = sum(subtotals[line] for line in negative_lines)
-        total_discount_tax = sum(taxes[line] for line in negative_lines)
-        total_positive = sum(subtotals[line] for line in positive_lines)
-        remaining_discount, remaining_discount_tax = total_discount, total_discount_tax
+            return (
+                tax_details['total_excluded'] + tax_details['delta_total_excluded'],
+                sum(tax_data['tax_amount'] for tax_data in tax_details['taxes_data']),
+            )
+
         items = []
-        for index, line in enumerate(positive_lines):
-            name = (line.name or line.product_id.name or '').replace('\n', ' ')[:100]
-            amount = round(subtotals[line], 2)
-            amount_tax = round(taxes[line], 2)
-            discount, discount_tax = 0.0, 0.0
-            if total_discount < 0 and total_positive > 0:
-                if index == len(positive_lines) - 1:
-                    discount, discount_tax = round(remaining_discount, 2), round(remaining_discount_tax, 2)
-                else:
-                    ratio = amount / total_positive
-                    discount, discount_tax = round(total_discount * ratio, 2), round(total_discount_tax * ratio, 2)
-                    remaining_discount -= discount
-                    remaining_discount_tax -= discount_tax
+        for base_line in base_lines:
+            line = base_line['record']
+            rate = line.tax_ids._l10n_cn_edi_rate()
+            net, tax = net_and_tax(base_line)
+            full_net, full_tax = net, tax
+            # Unrounded, so that the unit price is the invoice's.
+            full_price_line = {**base_line, 'discount': 0.0}
+            AccountTax._add_tax_details_in_base_line(full_price_line, self.company_id, rounding_method='round_globally')
+            full_price_net = full_price_line['tax_details']['raw_total_excluded']
             if line.discount:
-                factor = line.discount / 100.0
-                gross, gross_tax = round(amount / (1.0 - factor), 2), round(amount_tax / (1.0 - factor), 2)
-                discount += amount - gross
-                discount_tax += amount_tax - gross_tax
-                amount, amount_tax = gross, gross_tax
+                full_net = float_round(full_price_net, 2)
+                full_tax = float_round(full_net * float(rate), 2)
+            discount_net, discount_tax = net - full_net, tax - full_tax
+            for discount_base_line in base_line['discount_base_lines']:
+                share_net, share_tax = net_and_tax(discount_base_line)
+                discount_net += share_net
+                discount_tax += share_tax
             item = {
-                'itemName': name,
-                'taxRate': line.tax_ids._l10n_cn_edi_rate(),
+                'itemName': (line.name or line.product_id.name or '').replace('\n', ' ')[:100],
+                'taxRate': rate,
                 'itemNo': line.l10n_cn_tax_category_id.code,
             }
             if line.tax_ids.l10n_cn_free_tax_mark:
-                # 2.1.2 #66: a zero-rate mark goes without the policy fields.
+                # 2.1.1 #83: a zero-rate mark goes without the policy fields.
                 item['zeroRateFlag'] = line.tax_ids.l10n_cn_free_tax_mark
             elif line.tax_ids.l10n_cn_vat_special_policy:
                 item['yhzcbs'] = 'Y'
                 item['zzstsgl'] = VAT_SPECIAL_POLICY_NAMES[line.tax_ids.l10n_cn_vat_special_policy]
-            is_discounted = discount < 0
-            row = {**item, 'rowType': LINE_DISCOUNTED if is_discounted else LINE_NORMAL, 'amount': f"{amount + amount_tax:.2f}"}
+            is_discounted = not float_is_zero(discount_net, precision_digits=2) or not float_is_zero(discount_tax, precision_digits=2)
+            row = {**item, 'rowType': LINE_DISCOUNTED if is_discounted else LINE_NORMAL, **_row_amounts(full_net, full_tax)}
             if line.quantity:
-                row['quantity'] = f"{line.quantity:.13f}".rstrip('0').rstrip('.')
+                row['quantity'] = _decimal(line.quantity)
+                row['price'] = _decimal(full_price_net / line.quantity)
             if line.product_uom_id.name:
                 row['unit'] = line.product_uom_id.name
             items.append(row)
             if is_discounted:
-                items.append({**item, 'rowType': LINE_DISCOUNT, 'amount': f"{discount + discount_tax:.2f}"})
+                items.append({**item, 'rowType': LINE_DISCOUNT, **_row_amounts(discount_net, discount_tax)})
         return items
