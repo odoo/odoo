@@ -25,7 +25,7 @@ HOSTS = {
 }
 TIMEOUT = 30
 
-SIMPLE_ISSUE = 'ele.encrypt.simpleInvoiceIssue'
+INVOICE_ISSUE = 'ele.encrypt.invoiceIssue'
 QUERY_RESULT = 'ele.encrypt.queryResult'
 LOGIN = 'ele.eleLogin'
 GET_CREDIT_LINE = 'ele.creditLine'
@@ -106,7 +106,7 @@ class YunshuiClient:
         self._call(QUERY_RESULT, payload)
 
     def issue(self, payload):
-        """Submit a simpleInvoiceIssue ``payload`` (2.1.2)."""
+        """Submit an invoiceIssue ``payload`` (2.1.1)."""
         code, message = self._submit(payload)
         if code is None:
             return message
@@ -278,9 +278,9 @@ class YunshuiClient:
         return result
 
     def _submit(self, payload):
-        """Send ``payload`` to simpleInvoiceIssue: ``(code, message)``, or ``(None, result)`` once reconciled."""
+        """Send ``payload`` to invoiceIssue: ``(code, message)``, or ``(None, result)`` once reconciled."""
         try:
-            response = self._call(SIMPLE_ISSUE, payload)
+            response = self._call(INVOICE_ISSUE, payload)
         except YunshuiProviderError as e:
             if e.code == '9994':
                 return None, self._reconcile_existing_order(payload['fpqqlsh'], payload['invoiceKind'])

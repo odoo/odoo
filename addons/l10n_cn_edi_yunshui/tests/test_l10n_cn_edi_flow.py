@@ -496,18 +496,52 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual(invoice._l10n_cn_edi_check_invoice(), ["All the lines of a fapiao must have the same Reduced Tax Code, or none."])
 
     def test_line_discount_is_sent_as_a_discount_row(self):
-        tax = self._sale_tax(13)
+        tax = self._sale_tax(13, price_include_override='tax_included')
         invoice = self._invoice_of([
             {'price_unit': 600.0, 'discount': 10.0, 'tax_ids': tax.ids},
             {'price_unit': 900.0, 'quantity': 2.0, 'discount': 10.0, 'tax_ids': tax.ids},
         ])
+        invoice.action_post()
 
-        lines = invoice._l10n_cn_edi_prepare_lines()
+        payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
 
-        self.assertEqual([(line['rowType'], line['amount']) for line in lines], [
-            ('2', '678.00'), ('1', '-67.80'), ('2', '2034.00'), ('1', '-203.40'),
+        # The full-price rows keep the exact tax; the discount rows take the 0.01 the posted lines leave.
+        self.assertEqual([(row['rowType'], row['sumPrice'], row['tax'], row['amount']) for row in payload['invoiceItems']], [
+            ('2', '530.97', '69.03', '600.00'), ('1', '-53.09', '-6.91', '-60.00'),
+            ('2', '1592.92', '207.08', '1800.00'), ('1', '-159.29', '-20.71', '-180.00'),
         ])
-        self.assertAlmostEqual(sum(float(line['amount']) for line in lines), invoice.amount_total)
+        self.assertEqual([(row.get('price'), row.get('quantity')) for row in payload['invoiceItems']], [
+            ('530.973451327434', '1'), (None, None), ('796.46017699115', '2'), (None, None),
+        ])
+        self.assertEqual(
+            (payload['sumPrice'], payload['sumTax'], payload['invoiceAmount']),
+            ('1911.51', '248.49', '2160.00'),
+        )
+
+    def test_global_discount_rows_keep_the_tax_of_their_amount(self):
+        tax = self._sale_tax(13)
+        invoice = self._invoice_of([{'price_unit': 99.0, 'tax_ids': tax.ids}] * 3 + [{'price_unit': -14.85, 'tax_ids': tax.ids}])
+        invoice.action_post()
+
+        payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
+
+        self.assertEqual([(row['rowType'], row['sumPrice'], row['tax']) for row in payload['invoiceItems']], [
+            ('2', '99.00', '12.87'), ('1', '-4.95', '-0.65'),
+            ('2', '99.00', '12.87'), ('1', '-4.95', '-0.64'),
+            ('2', '99.00', '12.87'), ('1', '-4.95', '-0.64'),
+        ])
+        self.assertEqual(
+            (payload['sumPrice'], payload['sumTax'], payload['invoiceAmount']),
+            ('282.15', '36.68', '318.83'),
+        )
+
+    def test_round_per_tax_is_refused(self):
+        invoice = self._invoice_of([{'price_unit': 10.02, 'quantity': 2.0}])
+        self.company_data['company'].tax_calculation_rounding_method = 'round_globally'
+
+        self.assertEqual(invoice._l10n_cn_edi_check_invoice(), [
+            "A fapiao computes the tax of each line: set the Rounding Method to Round per Line in the Accounting settings.",
+        ])
 
     def test_each_line_carries_its_rate_and_zero_rate_flag(self):
         invoice = self._invoice_of([
@@ -614,22 +648,20 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'Global negative lines spanning multiple tax groups are not supported')
 
-    def test_prepare_lines_rejects_100_percent_discount(self):
-        invoice = self.env['account.move'].create({
-            'move_type': 'out_invoice',
-            'partner_id': self.partner_a.id,
-            'invoice_line_ids': [
-                (0, 0, {
-                    'product_id': self.product_a.id,
-                    'price_unit': 100.0,
-                    'quantity': 1.0,
-                    'discount': 100.0,
-                    'tax_ids': [(6, 0, self.tax_sale_a.ids)],
-                }),
-            ],
-        })
+    def test_free_gift_is_a_full_discount_row(self):
+        tax = self._sale_tax(13, price_include_override='tax_included')
+        invoice = self._invoice_of([
+            {'price_unit': 580.0, 'tax_ids': tax.ids},
+            {'price_unit': 50.0, 'discount': 100.0, 'tax_ids': tax.ids},
+        ])
+        invoice.action_post()
 
-        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), '100% line discounts are not supported')
+        lines = invoice._l10n_cn_edi_prepare_lines()
+
+        self.assertFalse(invoice._l10n_cn_edi_check_invoice())
+        self.assertEqual([(line['rowType'], line['sumPrice'], line['tax']) for line in lines], [
+            ('0', '513.27', '66.73'), ('2', '44.25', '5.75'), ('1', '-44.25', '-5.75'),
+        ])
 
     # ------------------------------------------------------------------
     # Red forms, seller side
