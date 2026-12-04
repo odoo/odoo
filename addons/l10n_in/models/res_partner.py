@@ -46,6 +46,12 @@ class ResPartner(models.Model):
              " specified transactions, correspondence, and so on.\n"
              "Thus, PAN acts as an identifier for the person with the tax department."
     )
+    l10n_in_pan_holder_name = fields.Char(
+        string="PAN Holder Name",
+        compute='_compute_l10n_in_pan_holder_name',
+        inverse='_inverse_l10n_in_pan_holder_name',
+        readonly=False,
+    )
 
     display_pan_warning = fields.Boolean(string="Display pan warning", compute="_compute_display_pan_warning")
     l10n_in_gst_state_warning = fields.Char(compute="_compute_l10n_in_gst_state_warning")
@@ -78,6 +84,11 @@ class ResPartner(models.Model):
             else:
                 partner.l10n_in_gst_state_warning = False
 
+    @api.depends('l10n_in_pan_entity_id', 'l10n_in_pan_entity_id.holder_name')
+    def _compute_l10n_in_pan_holder_name(self):
+        for partner in self:
+            partner.l10n_in_pan_holder_name = (partner.l10n_in_pan_entity_id and partner.l10n_in_pan_entity_id.holder_name) or False
+
     @api.depends('l10n_in_pan_entity_id')
     def _compute_display_pan_warning(self):
         for partner in self:
@@ -95,6 +106,14 @@ class ResPartner(models.Model):
         for partner in self:
             if partner.country_code == 'IN':
                 partner.ref_company_ids._update_l10n_in_gst_registration_type()
+
+    def _inverse_l10n_in_pan_holder_name(self):
+        for partner in self:
+            if partner.l10n_in_pan_entity_id:
+                partner.l10n_in_pan_entity_id.holder_name = partner.l10n_in_pan_holder_name
+            elif partner.country_code == 'IN' and partner.vat and partner.check_vat_in(partner.vat):
+                partner._set_l10n_in_pan_tan_from_vat()
+                partner.l10n_in_pan_entity_id.holder_name = partner.l10n_in_pan_holder_name
 
     @api.onchange('vat')
     def _onchange_l10n_in_gst_status(self):

@@ -13,6 +13,7 @@
                         <group>
                             <field name="name" help="Permanent Account Number"/>
                             <field name="type"/>
+                            <field name="holder_name" help="PAN Holder Name"/>
                             <field name="partner_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
                             <field name="tds_deduction" required="1"/>
                             <field name="tds_certificate"
@@ -37,6 +38,7 @@
         <field name="arch" type="xml">
             <list string="PAN Entity">
                 <field name="name"/>
+                <field name="holder_name"/>
                 <field name="type"/>
                 <field name="partner_ids" widget="many2many_tags_avatar" options="{'no_create': True}"/>
             </list>

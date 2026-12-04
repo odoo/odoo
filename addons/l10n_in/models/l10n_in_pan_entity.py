@@ -23,6 +23,7 @@ class L10nInPanEntity(models.Model):
         ('t', 'Association of Persons for a Trust'),
         ('k', 'Krish (Trust Krish)'),
     ], compute='_compute_type', readonly=True, store=True)
+    holder_name = fields.Char(string="PAN Holder Name", tracking=1)
     partner_ids = fields.One2many(
         comodel_name='res.partner',
         inverse_name='l10n_in_pan_entity_id',
