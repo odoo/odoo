@@ -74,6 +74,8 @@ class TestRecruitmentProcess(TestHrCommon):
             'Applicant name does not match.')
 
     def test_01_hr_application_notification(self):
+        # the followers of the job are notified by the creation message of the applicant
+        self.env = self.env(context=dict(self.env.context, mail_create_nolog=False))
         new_job_application_mt = self.env.ref(
             "hr_recruitment.mt_job_applicant_new"
         )
