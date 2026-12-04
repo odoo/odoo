@@ -1,0 +1,1800 @@
+# Arabic translations for MG-MMS 19.
+# Copyright (C) 2026 Majestic Global
+# This file is distributed under the same license as the MG-MMS 19 project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MG-MMS 19 19.0.4.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 00:00+0000\n"
+"Last-Translator: Majestic Global\n"
+"Language: ar\n"
+"Language-Team: Arabic\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && "
+"n%100<=99 ? 4 : 5;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span class=\"o_mg_maritime_eyebrow\">MAJESTIC GLOBAL · VOYAGE ESTIMATION</span>"
+msgstr "<span class=\"o_mg_maritime_eyebrow\">ماجيستك جلوبال · تقدير جدوى الرحلات</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span invisible=\"can_compute_break_even_freight\">Not computable</span>"
+msgstr "<span invisible=\"can_compute_break_even_freight\">غير قابل للاحتساب</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span invisible=\"can_compute_cost_per_nm\">Not computable</span>"
+msgstr "<span invisible=\"can_compute_cost_per_nm\">غير قابل للاحتساب</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span invisible=\"can_compute_cost_per_tonne\">Not computable</span>"
+msgstr "<span invisible=\"can_compute_cost_per_tonne\">غير قابل للاحتساب</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span invisible=\"can_compute_tce\">Not computable</span>"
+msgstr "<span invisible=\"can_compute_tce\">غير قابل للاحتساب</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid ""
+"<span invisible=\"not can_compute_margin\"> %</span><span invisible=\"can_compute_margin\">Not "
+"computable</span>"
+msgstr ""
+"<span invisible=\"not can_compute_margin\"> %</span><span invisible=\"can_compute_margin\">غير قابل "
+"للاحتساب</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_kanban
+msgid "<span>Estimate Date</span>"
+msgstr "<span>تاريخ التقدير</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span>Operating Result</span>"
+msgstr "<span>النتيجة التشغيلية</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span>Total Expenses</span>"
+msgstr "<span>إجمالي المصروفات</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_kanban
+msgid "<span>Total Voyage Days</span>"
+msgstr "<span>إجمالي أيام الرحلة</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span>Version</span>"
+msgstr "<span>الإصدار</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_kanban
+msgid "<span>Voyage Contribution</span>"
+msgstr "<span>مساهمة الرحلة</span>"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "<span>Voyage Revenue</span>"
+msgstr "<span>إيرادات الرحلة</span>"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:55
+msgid "A calculation methodology cannot move between legal entities."
+msgstr "لا يمكن نقل منهجية الحساب بين الكيانات القانونية."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:118
+#, python-format
+msgid "A dated standard currency rate is required for %s. No implicit 1:1 conversion is permitted."
+msgstr "يلزم سعر عملة قياسي مؤرّخ للعملة %s. لا يُسمح بتحويل ضمني بنسبة 1:1."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_revision_form
+#, python-format
+msgid ""
+"A factor of 1 retains the source assumption. For example, 1.10 applies a 10% increase. The source estimate "
+"remains unchanged."
+msgstr "يحافظ العامل 1 على الافتراض الأصلي. مثلًا، يطبّق العامل 1.10 زيادة بنسبة 10%. يبقى التقدير الأصلي دون تغيير."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:184
+msgid "A forecast or scenario must preserve its original study and predecessor lineage."
+msgstr "يجب أن يحتفظ التوقع أو السيناريو بدراسته الأصلية وتسلسل إصداراته السابقة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:186
+msgid "A positive captured currency conversion is required."
+msgstr "يلزم سعر تحويل عملة محفوظ وموجب."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:197
+msgid "A positive sea distance requires a positive service speed."
+msgstr "تتطلب مسافة الإبحار الموجبة سرعة خدمة موجبة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:358
+msgid "A revised forecast requires an independently approved original estimate."
+msgstr "يتطلب التوقع المعدّل تقديرًا أصليًا معتمدًا بصورة مستقلة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:352
+msgid "A revision date and reason are required."
+msgstr "يلزم تحديد تاريخ الإصدار وسببه."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:189
+msgid "A revision must retain the original study company, fixture and vessel."
+msgstr "يجب أن يحتفظ الإصدار بشركة الدراسة الأصلية واتفاق التأجير والسفينة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/actuals.py:113
+msgid "Accessible Posted Analytic Items"
+msgstr "البنود التحليلية المرحّلة المتاحة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate__actual_state__available
+msgid "Accessible Posted Analytic Result"
+msgstr "النتيجة التحليلية المرحّلة المتاحة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate__actual_state__restricted
+msgid "Accounting Access Required"
+msgstr "تلزم صلاحية الوصول المحاسبي"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__actual_currency_id
+msgid "Accounting Currency"
+msgstr "عملة المحاسبة"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Accounting actuals are restricted by your access rights."
+msgstr "النتائج المحاسبية الفعلية مقيّدة بصلاحيات وصولك."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_needaction
+msgid "Action Needed"
+msgstr "يتطلب إجراءً"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__active
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__active
+msgid "Active"
+msgstr "نشط"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_ids
+msgid "Activities"
+msgstr "الأنشطة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "تمييز استثناء النشاط"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_state
+msgid "Activity State"
+msgstr "حالة النشاط"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "أيقونة نوع النشاط"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__actual_cost
+msgid "Actual Cost"
+msgstr "التكلفة الفعلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__actual_line_count
+msgid "Actual Line Count"
+msgstr "عدد البنود الفعلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__actual_result
+msgid "Actual Result"
+msgstr "النتيجة الفعلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__actual_revenue
+msgid "Actual Revenue"
+msgstr "الإيرادات الفعلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__actual_state
+msgid "Actual State"
+msgstr "حالة النتائج الفعلية"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid ""
+"Actuals use posted native accounting lines in the company's currency and their analytic allocation. "
+"Estimates and forecasts do not create accounting entries."
+msgstr ""
+"تستخدم النتائج الفعلية البنود المحاسبية الأصلية المرحّلة بعملة الشركة وتوزيعها التحليلي. لا تُنشئ التقديرات"
+" والتوقعات قيودًا محاسبية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__revenue_kind__additional
+msgid "Additional Freight"
+msgstr "أجرة شحن إضافية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__amount
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__amount
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__amount
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__amount_source
+msgid "Amount Source"
+msgstr "المبلغ بالعملة الأصلية"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:70
+msgid "An assumption company must match its estimate."
+msgstr "يجب أن تطابق شركة الافتراض شركة التقدير."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:44
+msgid "An assumption must belong to its estimate company."
+msgstr "يجب أن يتبع الافتراض شركة تقديره."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__tce_policy_id
+msgid "An explicit dated methodology is required before independent approval."
+msgstr "تلزم منهجية صريحة مؤرّخة قبل الاعتماد المستقل."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:176
+msgid "An original estimate cannot point to another study or revision."
+msgstr "لا يمكن أن يشير التقدير الأصلي إلى دراسة أو إصدار آخر."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:247
+msgid "An original study and its revisions cannot move between legal entities."
+msgstr "لا يمكن نقل الدراسة الأصلية وإصداراتها بين الكيانات القانونية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__analytic_account_id
+msgid "Analytic Account"
+msgstr "الحساب التحليلي"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate__actual_state__not_configured
+msgid "Analytic Scope Not Configured"
+msgstr "النطاق التحليلي غير محدد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_budget_reference
+msgid "Approval Budget Reference"
+msgstr "مرجع الموازنة للاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_content_revision
+msgid "Approval Content Revision"
+msgstr "رقم مراجعة محتوى الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_deadline
+msgid "Approval Deadline"
+msgstr "الموعد النهائي للاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_department_id
+msgid "Approval Department"
+msgstr "إدارة الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_emergency_reason
+msgid "Approval Emergency Reason"
+msgstr "سبب طلب اعتماد الطوارئ"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Approval Evidence"
+msgstr "أدلة الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_policy_id
+msgid "Approval Policy"
+msgstr "سياسة الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_quorum
+msgid "Approval Quorum"
+msgstr "نصاب الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_request_id
+msgid "Approval Request"
+msgstr "طلب الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_resume_state
+msgid "Approval Resume State"
+msgstr "الحالة التشغيلية المحفوظة لإعادة الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_revision
+msgid "Approval Revision"
+msgstr "إصدار الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_risk_level
+msgid "Approval Risk Level"
+msgstr "مستوى مخاطر الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_approver_ids
+msgid "Approval Route"
+msgstr "مسار الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_sequential
+msgid "Approval Sequential"
+msgstr "اعتماد متسلسل"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_snapshot
+msgid "Approval Snapshot"
+msgstr "النسخة الثابتة للاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_snapshot_hash
+msgid "Approval Snapshot Hash"
+msgstr "بصمة النسخة الثابتة للاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_valid
+msgid "Approval Valid"
+msgstr "الاعتماد ساري"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_vote_user_ids
+msgid "Approval Vote User"
+msgstr "المستخدم المعتمِد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_voyage_id
+msgid "Approval Voyage"
+msgstr "رحلة الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__amount
+msgid "Approval exposure equals the complete estimated voyage and operating cost."
+msgstr "تساوي قيمة التعرض للاعتماد كامل التكلفة المقدّرة للرحلة والتشغيل."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Approve"
+msgstr "اعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage_estimate__state__approved
+msgid "Approved"
+msgstr "معتمد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__approval_voter_ids
+msgid "Approved By"
+msgstr "اعتمد بواسطة"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Approved Versions"
+msgstr "الإصدارات المعتمدة"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:256
+msgid "Approved and submitted studies are immutable. Revise an editable draft or create a new scenario or forecast."
+msgstr ""
+"الدراسات المعتمدة والمرسلة للاعتماد غير قابلة للتعديل. عدّل مسودة قابلة للتحرير أو أنشئ سيناريو أو توقعًا "
+"جديدًا."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid ""
+"Approved original estimates remain fixed. Prepare a forecast or scenario to evaluate revised assumptions "
+"while retaining the approved baseline."
+msgstr ""
+"تبقى التقديرات الأصلية المعتمدة ثابتة. أعد توقعًا أو سيناريو لتقييم الافتراضات المعدّلة مع الاحتفاظ بخط "
+"الأساس المعتمد."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:106
+msgid "Archive used TCE methodologies to preserve approved commercial results."
+msgstr "أرشف منهجيات العائد اليومي المكافئ المستخدمة للحفاظ على النتائج التجارية المعتمدة."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.tce_policy_form
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.tce_policy_search
+msgid "Archived"
+msgstr "مؤرشف"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/evidence.py:59
+msgid "Assumptions with submitted evidence cannot be deleted."
+msgstr "لا يمكن حذف الافتراضات المرتبطة بأدلة مرسلة للاعتماد."
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_ir_attachment
+msgid "Attachment"
+msgstr "مرفق"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_attachment_count
+msgid "Attachment Count"
+msgstr "عدد المرفقات"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Awaiting Approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__sea_ballast_tpd
+msgid "Ballast Consumption (t/day)"
+msgstr "استهلاك الإبحار فارغًا (طن/يوم)"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__ballast_distance_nm
+msgid "Ballast Distance (nm)"
+msgstr "مسافة الإبحار فارغًا (ميل بحري)"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__ballast_sea_days
+msgid "Ballast Sea Days"
+msgstr "أيام الإبحار فارغًا"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__ballast_speed_knots
+msgid "Ballast Speed (knots)"
+msgstr "سرعة الإبحار فارغًا (عقدة)"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Basis Multiplier"
+msgstr "معامل أساس الكمية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__break_even_freight_rate
+msgid "Break Even Freight Rate"
+msgstr "أجرة الشحن عند نقطة التعادل"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.actions.act_window,help:mg_voyage_estimation.action_voyage_estimates
+msgid ""
+"Build an original estimate from fixture terms, then preserve approved assumptions and compare revised "
+"forecasts or sensitivity scenarios."
+msgstr ""
+"أنشئ تقديرًا أصليًا من شروط اتفاق التأجير، ثم احتفظ بالافتراضات المعتمدة وقارن التوقعات المعدّلة أو "
+"سيناريوهات تحليل الحساسية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__bunker_cost
+msgid "Bunker Cost"
+msgstr "تكلفة الوقود البحري"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Bunker Estimate"
+msgstr "تقدير الوقود البحري"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:240
+msgid "Bunker assumptions exceed finite line calculation limits."
+msgstr "تتجاوز افتراضات الوقود الحدود العددية المحدودة لحساب البند."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:247
+msgid "Bunker consumption rates and price must be finite and nonnegative."
+msgstr "يجب أن تكون معدلات استهلاك الوقود وسعره محدودة وغير سالبة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:220 code:addons/mg_voyage_estimation/models/lines.py:228
+msgid "Bunker quantities, currency and computed cost are server controlled."
+msgstr "يتحكم الخادم في كميات الوقود وعملته وتكلفته المحتسبة."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Calculated Voyage Duration"
+msgstr "مدة الرحلة المحتسبة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__can_compute_break_even_freight
+msgid "Can Compute Break Even Freight"
+msgstr "يمكن احتساب أجرة التعادل"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__can_compute_cost_per_nm
+msgid "Can Compute Cost Per Nm"
+msgstr "يمكن احتساب التكلفة للميل البحري"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__can_compute_cost_per_tonne
+msgid "Can Compute Cost Per Tonne"
+msgstr "يمكن احتساب التكلفة للطن"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__can_compute_margin
+msgid "Can Compute Margin"
+msgstr "يمكن احتساب الهامش"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__can_compute_tce
+msgid "Can Compute Tce"
+msgstr "يمكن احتساب العائد اليومي المكافئ"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_revision_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage_estimate__state__cancelled
+msgid "Cancelled"
+msgstr "ملغى"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate_line__fx_rate
+msgid "Captured standard Odoo currency conversion at the estimate date, before rounding."
+msgstr "سعر تحويل العملة القياسي في أودو المحفوظ بتاريخ التقدير، قبل التقريب."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__cargo_factor
+msgid "Cargo Factor"
+msgstr "عامل الحمولة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__cargo_tonnes
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__quantity_basis__tonnes
+msgid "Cargo Tonnes"
+msgstr "حمولة البضاعة بالطن"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:346
+msgid "Choose a forecast or scenario revision."
+msgstr "اختر إصدار توقع أو سيناريو."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:270
+#: code:addons/mg_voyage_estimation/models/estimate.py:289
+#: code:addons/mg_voyage_estimation/models/estimate.py:299
+msgid "Choose an explicit TCE methodology before approving the commercial study."
+msgstr "اختر منهجية صريحة للعائد اليومي المكافئ قبل اعتماد الدراسة التجارية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_tce_policy__denominator
+msgid "Choose an explicit denominator; no financial methodology is supplied by default."
+msgstr "اختر مقام الحساب صراحةً؛ لا تُفعّل منهجية مالية افتراضية."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Commercial Result"
+msgstr "النتيجة التجارية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__tce
+msgid "Commercial TCE under the selected methodology. This is not accounting net profit."
+msgstr "العائد اليومي التجاري المكافئ وفق المنهجية المحددة. لا يمثل صافي الربح المحاسبي."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:176
+msgid "Commercial assumptions exceed finite line calculation limits."
+msgstr "تتجاوز الافتراضات التجارية الحدود العددية المحدودة لحساب البند."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:144
+msgid "Commercial assumptions exceed finite result limits."
+msgstr "تتجاوز الافتراضات التجارية الحدود العددية المحدودة للنتائج."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:184
+msgid "Commercial quantities and prices must be finite and nonnegative."
+msgstr "يجب أن تكون الكميات والأسعار التجارية محدودة وغير سالبة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__company_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__company_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__company_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line_mixin__company_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__company_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__company_id
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Company"
+msgstr "الشركة"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.tce_policy_form
+msgid "Company-approved TCE policy"
+msgstr "سياسة العائد اليومي المكافئ المعتمدة للشركة"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/actuals.py:106
+msgid "Configure an analytic account before opening accounting results."
+msgstr "حدّد حسابًا تحليليًا قبل فتح النتائج المحاسبية."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:233
+msgid "Configure an available voyage estimate sequence for this company."
+msgstr "هيّئ تسلسل ترقيم متاحًا لدراسات جدوى الرحلات لهذه الشركة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__cost_category_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__cost_category_ids
+msgid "Cost Category"
+msgstr "فئة التكلفة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__cost_per_nm
+msgid "Cost Per Nm"
+msgstr "التكلفة للميل البحري"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__cost_per_tonne
+msgid "Cost Per Tonne"
+msgstr "التكلفة للطن"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:191
+msgid "Cost assumptions need a cost category and cannot carry a revenue kind."
+msgstr "تتطلب افتراضات التكاليف تحديد فئة تكلفة، ولا يمكن أن تتضمن نوع إيراد."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:319
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_revision_form
+msgid "Create Forecast or Scenario"
+msgstr "إنشاء توقع أو سيناريو"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_revision_form
+msgid "Create Version"
+msgstr "إنشاء إصدار"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_voyage_estimate_revision
+msgid "Create a Commercial Voyage Forecast or Scenario"
+msgstr "إنشاء توقع أو سيناريو تجاري للرحلة"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:356
+msgid "Create a revision from a draft or approved commercial study."
+msgstr "أنشئ إصدارًا من دراسة تجارية مسودة أو معتمدة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:318
+msgid "Create a scenario or forecast from a draft or approved study."
+msgstr "أنشئ سيناريو أو توقعًا من دراسة مسودة أو معتمدة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__create_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__create_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__create_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__create_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__create_uid
+msgid "Created by"
+msgstr "أنشئ بواسطة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__create_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__create_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__create_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__create_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__create_date
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__currency_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__currency_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__currency_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__estimate_currency_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line_mixin__currency_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__currency_id
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Currency"
+msgstr "العملة"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:130 code:addons/mg_voyage_estimation/models/lines.py:145
+msgid "Currency capture and computed commercial amounts are server controlled."
+msgstr "يتحكم الخادم في حفظ سعر العملة والمبالغ التجارية المحتسبة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__revenue_kind__deadfreight
+msgid "Deadfreight"
+msgstr "أجرة الحمولة غير المستغلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__definition
+msgid "Definition"
+msgstr "التعريف"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__denominator
+msgid "Denominator"
+msgstr "مقام الحساب"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__description
+msgid "Description"
+msgstr "الوصف"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__discharging_days
+msgid "Discharging Days"
+msgstr "أيام التفريغ"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_ir_attachment__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_approval_request__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_vessel__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line_mixin__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__display_name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_res_users__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__distance_factor
+msgid "Distance Factor"
+msgstr "عامل المسافة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__distance_nm
+msgid "Distance Nm"
+msgstr "المسافة بالأميال البحرية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage_estimate__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__duration_factor
+msgid "Duration Factor"
+msgstr "عامل المدة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__effective_from
+msgid "Effective From"
+msgstr "ساري من"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__effective_quantity
+msgid "Effective Quantity"
+msgstr "الكمية الفعلية للاحتساب"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__effective_until
+msgid "Effective Until"
+msgstr "ساري حتى"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__estimate_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__estimate_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line_mixin__estimate_id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__estimate_id
+msgid "Estimate"
+msgstr "التقدير"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_voyage_estimate_line_mixin
+msgid "Estimate Assumption Integrity"
+msgstr "سلامة افتراضات التقدير"
+
+#. module: mg_voyage_estimation
+msgid "Estimate Currency"
+msgstr "عملة التقدير"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__estimate_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__estimate_date
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Estimate Date"
+msgstr "تاريخ التقدير"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__estimate_kind
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Estimate Kind"
+msgstr "نوع التقدير"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_pivot
+msgid "Estimate Version Counts"
+msgstr "عدد إصدارات التقدير"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_graph
+msgid "Estimate Versions"
+msgstr "إصدارات التقدير"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/security.py:42
+msgid "Estimate approval history must bind to its actual study source."
+msgstr "يجب ربط سجل اعتماد التقدير بالدراسة الفعلية التي صدر عنها."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:57
+msgid "Estimate assumptions cannot be reassigned or transferred between companies."
+msgstr "لا يمكن إعادة تعيين افتراضات التقدير أو نقلها بين الشركات."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:21
+msgid "Estimate quantities, consumption rates and prices must be finite and nonnegative."
+msgstr "يجب أن تكون كميات التقدير ومعدلات الاستهلاك والأسعار محدودة وغير سالبة."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Estimated Operating Result"
+msgstr "النتيجة التشغيلية المقدّرة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__quantity
+msgid "Estimated Tonnes"
+msgstr "الكمية المقدّرة بالطن"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate_bunker__unit_price
+msgid "Estimated price per tonne in the study currency."
+msgstr "السعر المقدّر للطن بعملة الدراسة."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.actions.act_window,help:mg_voyage_estimation.action_voyage_estimates
+msgid "Evaluate a voyage before committing."
+msgstr "قيّم جدوى الرحلة قبل الالتزام بها."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:349 code:addons/mg_voyage_estimation/wizard/revision.py:27
+msgid "Every scenario factor must be finite and positive."
+msgstr "يجب أن يكون كل عامل في السيناريو محدودًا وموجبًا."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_tce_policy__definition
+msgid "Explain the operating model, contractual interpretation and costs deducted. TCE is not net profit."
+msgstr "وضّح نموذج التشغيل والتفسير التعاقدي والتكاليف المخصومة. العائد اليومي المكافئ ليس صافي الربح."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__quantity_basis__fixed
+msgid "Fixed Quantity"
+msgstr "كمية ثابتة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__fixture_id
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Fixture"
+msgstr "اتفاق التأجير"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون من جهات الاتصال"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "أيقونة من Font Awesome، مثل fa-tasks"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__revenue_kind__freight
+msgid "Freight"
+msgstr "أجرة الشحن"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__freight_factor
+msgid "Freight Factor"
+msgstr "عامل أجرة الشحن"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__fuel_ids
+msgid "Fuel"
+msgstr "الوقود"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__fuel_price_factor
+msgid "Fuel Price Factor"
+msgstr "عامل سعر الوقود"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/evidence.py:73
+msgid "Fuel assumptions with submitted evidence cannot be deleted."
+msgstr "لا يمكن حذف افتراضات الوقود المرتبطة بأدلة مرسلة للاعتماد."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__fx_date
+msgid "Fx Date"
+msgstr "تاريخ سعر الصرف"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__fx_rate
+msgid "Fx Rate"
+msgstr "سعر الصرف"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__has_message
+msgid "Has Message"
+msgstr "توجد رسالة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__revenue_kind__hire
+msgid "Hire"
+msgstr "أجرة التأجير"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_ir_attachment__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_approval_request__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_vessel__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line_mixin__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__id
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_res_users__id
+msgid "ID"
+msgstr "المعرّف"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_exception_icon
+msgid "Icon"
+msgstr "الأيقونة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "أيقونة تشير إلى نشاط استثنائي."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "عند تفعيل هذا الخيار، تتطلب الرسائل الجديدة انتباهك."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__message_has_error
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "عند تفعيل هذا الخيار، توجد رسائل تعذر تسليمها."
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_approval_request
+msgid "Immutable Approval Submission and Decision History"
+msgstr "سجل طلبات الاعتماد وقراراتها غير القابل للتعديل"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__include_bunker
+msgid "Include Bunker"
+msgstr "تضمين الوقود البحري"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_tce_policy__effective_until
+msgid "Inclusive end date; empty means open ended."
+msgstr "تاريخ النهاية مشمول؛ تركه فارغًا يعني فترة مفتوحة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_is_follower
+msgid "Is Follower"
+msgstr "متابع"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__sea_laden_tpd
+msgid "Laden Consumption (t/day)"
+msgstr "استهلاك الإبحار محمّلًا (طن/يوم)"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__laden_distance_nm
+msgid "Laden Distance (nm)"
+msgstr "مسافة الإبحار محمّلًا (ميل بحري)"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__laden_sea_days
+msgid "Laden Sea Days"
+msgstr "أيام الإبحار محمّلًا"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__laden_speed_knots
+msgid "Laden Speed (knots)"
+msgstr "سرعة الإبحار محمّلًا (عقدة)"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__write_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__write_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__write_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__write_uid
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__write_uid
+msgid "Last Updated by"
+msgstr "آخر تحديث بواسطة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__write_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__write_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__write_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__write_date
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__write_date
+msgid "Last Updated on"
+msgstr "تاريخ آخر تحديث"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__line_ids
+msgid "Line"
+msgstr "البنود"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__line_type
+msgid "Line Type"
+msgstr "نوع البند"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__loading_days
+msgid "Loading Days"
+msgstr "أيام التحميل"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__locked
+msgid "Locked"
+msgstr "مثبّت"
+
+#. module: mg_voyage_estimation
+msgid "MAJESTIC GLOBAL · VOYAGE ESTIMATION"
+msgstr "ماجيستك جلوبال · تقدير جدوى الرحلات"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_has_error
+msgid "Message Delivery error"
+msgstr "خطأ في تسليم الرسالة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_vessel__mg_estimate_count
+msgid "Mg Estimate Count"
+msgstr "عدد تقديرات الجدوى"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_approval_request__mg_voyage_estimate_id
+msgid "Mg Voyage Estimate"
+msgstr "تقدير جدوى الرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate_line__quantity
+msgid "Multiplier applied to the selected operational basis."
+msgstr "معامل يُطبّق على الأساس التشغيلي المحدد."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطي"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__name
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__name
+msgid "Name"
+msgstr "الاسم"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/actuals.py:62
+msgid "Native analytic and journal-item read access are required."
+msgstr "تلزم صلاحية قراءة البنود التحليلية وبنود القيود الأصلية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__quantity_basis__nautical_miles
+msgid "Nautical Miles"
+msgstr "أميال بحرية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "حدث التقويم للنشاط التالي"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate__actual_state__no_data
+msgid "No Accessible Posted Accounting Items"
+msgstr "لا توجد بنود محاسبية مرحّلة متاحة"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "No matching posted accounting lines are available for the selected analytic account."
+msgstr "لا توجد بنود محاسبية مرحّلة مطابقة ومتاحة للحساب التحليلي المحدد."
+
+#. module: mg_voyage_estimation
+msgid "Not computable"
+msgstr "غير قابل للاحتساب"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_needaction_counter
+msgid "Number of Actions"
+msgstr "عدد الإجراءات"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_has_error_counter
+msgid "Number of errors"
+msgstr "عدد الأخطاء"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "عدد الرسائل التي تتطلب إجراءً"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "عدد الرسائل التي تعذر تسليمها"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:93
+msgid "Only a completed independent estimate approval can freeze methodology."
+msgstr "لا يمكن تثبيت المنهجية إلا بعد اكتمال اعتماد مستقل للتقدير."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:29
+msgid "Only draft or rejected estimate assumptions can be changed."
+msgstr "يمكن تغيير افتراضات التقدير المسودة أو المرفوضة فقط."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:50
+msgid "Only draft or rejected estimate assumptions can be created."
+msgstr "يمكن إنشاء افتراضات التقدير في المسودة أو الحالة المرفوضة فقط."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Open Posted Accounting Lines"
+msgstr "فتح البنود المحاسبية المرحّلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__line_type__operating_cost
+msgid "Operating Cost"
+msgstr "التكلفة التشغيلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__operating_expenses
+msgid "Operating Expenses"
+msgstr "المصروفات التشغيلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__operating_result
+msgid "Operating Result"
+msgstr "النتيجة التشغيلية"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Operational Assumptions"
+msgstr "الافتراضات التشغيلية"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:105
+msgid "Operational assumptions exceed a finite voyage calculation."
+msgstr "تتجاوز الافتراضات التشغيلية حدود الحساب العددي المحدود للرحلة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:151
+msgid "Operational quantities, distances, speeds and durations must be finite and nonnegative."
+msgstr "يجب أن تكون الكميات التشغيلية والمسافات والسرعات والمدد محدودة وغير سالبة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate__estimate_kind__original
+msgid "Original Estimate"
+msgstr "التقدير الأصلي"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Original Estimates"
+msgstr "التقديرات الأصلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__original_id
+msgid "Original Study"
+msgstr "الدراسة الأصلية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__other_port_days
+msgid "Other Port Days"
+msgstr "أيام الميناء الأخرى"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__revenue_kind__other
+msgid "Other Revenue"
+msgstr "إيرادات أخرى"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__partner_id
+msgid "Partner"
+msgstr "الشريك"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage_estimate__state__pending
+msgid "Pending Approval"
+msgstr "بانتظار الاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__port_tpd
+msgid "Port Consumption (t/day)"
+msgstr "استهلاك الميناء (طن/يوم)"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__port_days
+msgid "Port Days"
+msgstr "أيام الميناء"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Port and Waiting Time"
+msgstr "مدة الموانئ والانتظار"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/actuals.py:43
+msgid "Posted accounting results cannot be supplied as estimate inputs."
+msgstr "لا يمكن إدخال النتائج المحاسبية المرحّلة كمدخلات للتقدير."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/actuals.py:50
+msgid "Posted accounting results come from native analytic entries."
+msgstr "تأتي النتائج المحاسبية المرحّلة من القيود التحليلية الأصلية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__previous_estimate_id
+msgid "Previous Estimate"
+msgstr "التقدير السابق"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__product_id
+msgid "Product"
+msgstr "المنتج"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__profitability_margin
+msgid "Profitability Margin"
+msgstr "هامش الربحية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__quantity
+msgid "Quantity"
+msgstr "الكمية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__quantity_basis
+msgid "Quantity Basis"
+msgstr "أساس الكمية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__reason
+msgid "Reason"
+msgstr "السبب"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__revenue_kind__rebill
+msgid "Rebillable Service"
+msgstr "خدمة قابلة لإعادة الفوترة"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Recognized Accounting Actuals"
+msgstr "النتائج المحاسبية الفعلية المعترف بها"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Reject"
+msgstr "رفض"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_logistics_approval.selection__mg_voyage_estimate__state__rejected
+msgid "Rejected"
+msgstr "مرفوض"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسؤول"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Return to Preparation"
+msgstr "إعادة إلى الإعداد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__line_type__revenue
+msgid "Revenue"
+msgstr "الإيراد"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__revenue_kind
+msgid "Revenue Kind"
+msgstr "نوع الإيراد"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Revenue and Cost Assumptions"
+msgstr "افتراضات الإيرادات والتكاليف"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:189
+msgid "Revenue assumptions need a revenue kind and cannot carry a cost category."
+msgstr "تتطلب افتراضات الإيرادات تحديد نوع الإيراد، ولا يمكن أن تتضمن فئة تكلفة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate__estimate_kind__forecast
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_revision__revision_kind__forecast
+msgid "Revised Forecast"
+msgstr "التوقع المعدّل"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Revised Forecasts"
+msgstr "التوقعات المعدّلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_revision__revision_kind
+msgid "Revision Kind"
+msgstr "نوع الإصدار"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__revision_number
+msgid "Revision Number"
+msgstr "رقم الإصدار"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__revision_reason
+msgid "Revision Reason"
+msgstr "سبب الإصدار"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "خطأ في تسليم الرسالة النصية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate__estimate_kind__scenario
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_revision__revision_kind__scenario
+msgid "Scenario"
+msgstr "السيناريو"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Scenarios"
+msgstr "السيناريوهات"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__approval_budget_reference
+msgid "Scope identifier only. A budget balance/control engine belongs to the treasury phase."
+msgstr "معرّف نطاق فقط؛ رصيد الموازنة ومحرك الرقابة عليها ضمن مرحلة الخزينة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__sea_days
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_tce_policy__denominator__sea_days
+msgid "Sea Days"
+msgstr "أيام الإبحار"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Sea Passage"
+msgstr "الإبحار"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:194
+msgid "Select a cost category belonging to this company."
+msgstr "اختر فئة تكلفة تتبع هذه الشركة."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Select a native analytic account to identify the posted accounting source for this estimate."
+msgstr "اختر حسابًا تحليليًا أصليًا لتحديد مصدر النتائج المحاسبية المرحّلة لهذا التقدير."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:136 code:addons/mg_voyage_estimation/models/lines.py:151
+msgid "Select a source currency."
+msgstr "اختر العملة الأصلية."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:41 code:addons/mg_voyage_estimation/models/lines.py:133
+msgid "Select an existing voyage estimate."
+msgstr "اختر تقدير رحلة موجودًا."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:36
+msgid "Select existing cost categories; maintain their definitions separately."
+msgstr "اختر فئات تكلفة موجودة؛ أدر تعريفاتها بصورة مستقلة."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_revision_form
+msgid "Sensitivity Factors"
+msgstr "عوامل تحليل الحساسية"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__series_revision
+msgid "Series Revision"
+msgstr "إصدار السلسلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__state
+msgid "State"
+msgstr "الحالة"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Status"
+msgstr "الحالة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"الحالة بحسب الأنشطة\n"
+"متأخر: انقضى تاريخ الاستحقاق\n"
+"اليوم: موعد النشاط اليوم\n"
+"مخطط: أنشطة مستقبلية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.constraint,message:mg_voyage_estimation.constraint_mg_voyage_estimate_revision_positive
+msgid "Study revision numbers must be positive."
+msgstr "يجب أن تكون أرقام إصدارات الدراسة موجبة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:220
+#: code:addons/mg_voyage_estimation/models/estimate.py:244
+msgid "Study revisions, exposure and calculated results are server controlled."
+msgstr "يتحكم الخادم في إصدارات الدراسة وقيمة التعرض والنتائج المحتسبة."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Submit for Approval"
+msgstr "إرسال للاعتماد"
+
+#. module: mg_voyage_estimation
+#: model:ir.actions.act_window,name:mg_voyage_estimation.action_tce_policies
+#: model:ir.ui.menu,name:mg_voyage_estimation.menu_tce_policies
+msgid "TCE Policies"
+msgstr "سياسات العائد اليومي المكافئ"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid ""
+"TCE follows the selected policy's cost categories and day basis. It is a commercial daily contribution "
+"measure; accounting results are shown separately."
+msgstr ""
+"يتبع العائد اليومي المكافئ فئات التكلفة وأساس الأيام في السياسة المحددة. وهو مقياس للمساهمة التجارية "
+"اليومية؛ تُعرض النتائج المحاسبية بصورة مستقلة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:42 code:addons/mg_voyage_estimation/models/policy.py:52
+msgid "TCE methodology usage evidence is server controlled."
+msgstr "يتحكم الخادم في أدلة استخدام منهجية العائد اليومي المكافئ."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__tce
+msgid "Tce"
+msgstr "العائد اليومي المكافئ"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__tce_policy_id
+msgid "Tce Policy"
+msgstr "سياسة العائد اليومي المكافئ"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:66
+msgid "The TCE methodology end cannot precede its start."
+msgstr "لا يجوز أن تسبق نهاية منهجية العائد اليومي المكافئ بدايتها."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:275
+msgid "The TCE methodology must be active and effective on the estimate date."
+msgstr "يجب أن تكون منهجية العائد اليومي المكافئ نشطة وسارية في تاريخ التقدير."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:173
+msgid "The TCE methodology must belong to the study company."
+msgstr "يجب أن تتبع منهجية العائد اليومي المكافئ شركة الدراسة."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:91
+msgid "The calculation methodology must belong to this estimate."
+msgstr "يجب أن تتبع منهجية الحساب هذا التقدير."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/lines.py:121
+msgid "The captured currency conversion must be finite and positive."
+msgstr "يجب أن يكون سعر تحويل العملة المحفوظ محدودًا وموجبًا."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:161
+msgid "The estimate, fixture and vessel must belong to the same legal entity."
+msgstr "يجب أن يتبع التقدير واتفاق التأجير والسفينة الكيان القانوني نفسه."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_tce_policy__locked
+msgid "The methodology becomes immutable after its first completed independent approval."
+msgstr "تصبح المنهجية غير قابلة للتعديل بعد اكتمال أول اعتماد مستقل لها."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.tce_policy_form
+msgid ""
+"The policy defines which voyage cost categories and day basis contribute to TCE. Once used in an approved "
+"estimate, create a new policy version to change its calculation."
+msgstr ""
+"تحدد السياسة فئات تكاليف الرحلة وأساس الأيام المستخدم في العائد اليومي المكافئ. بعد استخدامها في تقدير "
+"معتمد، أنشئ سياسة جديدة لتغيير طريقة الحساب."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:280
+msgid "The selected TCE methodology requires a positive operational denominator."
+msgstr "تتطلب منهجية العائد اليومي المكافئ المحددة مقامًا تشغيليًا موجبًا."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:251
+msgid "The study fixture and vessel cannot change after a forecast or scenario has been created."
+msgstr "لا يمكن تغيير اتفاق التأجير أو السفينة للدراسة بعد إنشاء توقع أو سيناريو."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:159
+msgid "The study vessel must be covered by its chartering fixture."
+msgstr "يجب أن تكون سفينة الدراسة مشمولة باتفاق التأجير المرتبط بها."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:57
+msgid "This TCE methodology has approved results. Create another policy for revised terms."
+msgstr "توجد نتائج معتمدة وفق منهجية العائد اليومي المكافئ هذه. أنشئ سياسة أخرى للشروط المعدّلة."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.constraint,message:mg_voyage_estimation.constraint_mg_voyage_estimate_revision_unique
+msgid "This original study already has this revision number."
+msgstr "يوجد هذا الإصدار بالفعل ضمن الدراسة الأصلية."
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__total_days
+msgid "Total Days"
+msgstr "إجمالي الأيام"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__total_expenses
+msgid "Total Expenses"
+msgstr "إجمالي المصروفات"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__quantity_basis__days
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_tce_policy__denominator__total_days
+msgid "Total Voyage Days"
+msgstr "إجمالي أيام الرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "نوع النشاط الاستثنائي في السجل."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Unit Economics"
+msgstr "مؤشرات تكلفة الوحدة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_bunker__unit_price
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate_line__unit_price
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_tce_policy__use_revision
+msgid "Use Revision"
+msgstr "إصدار الاستخدام"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:163
+msgid "Use an enabled company for the commercial study."
+msgstr "استخدم شركة مفعّلة للدراسة التجارية."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/policy.py:70
+msgid "Use cost categories belonging to the methodology company."
+msgstr "استخدم فئات تكلفة تتبع شركة المنهجية."
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/estimate.py:403
+msgid "Use the forecast and scenario workflow to preserve the original study."
+msgstr "استخدم مسار التوقعات والسيناريوهات للحفاظ على الدراسة الأصلية."
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.tce_policy_search
+msgid "Used in Approved Estimates"
+msgstr "مستخدمة في تقديرات معتمدة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_res_users
+msgid "User"
+msgstr "المستخدم"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_kanban
+msgid "Version"
+msgstr "الإصدار"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_voyage_estimate
+msgid "Versioned Commercial Voyage Estimate"
+msgstr "دراسة جدوى تجارية للرحلة ذات إصدارات"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_vessel
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__vessel_id
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_search
+msgid "Vessel"
+msgstr "السفينة"
+
+#. module: mg_voyage_estimation
+#. odoo-python
+#: code:addons/mg_voyage_estimation/models/vessel.py:18
+msgid "Vessel Commercial Studies"
+msgstr "الدراسات التجارية للسفينة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__voyage_contribution
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.voyage_estimate_form
+msgid "Voyage Contribution"
+msgstr "مساهمة الرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields.selection,name:mg_voyage_estimation.selection__mg_voyage_estimate_line__line_type__voyage_cost
+msgid "Voyage Cost"
+msgstr "تكلفة الرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_voyage_estimate_bunker
+msgid "Voyage Estimate Bunker Assumption"
+msgstr "افتراض وقود في دراسة جدوى الرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_voyage_estimate_line
+msgid "Voyage Estimate Revenue or Cost Assumption"
+msgstr "افتراض إيراد أو تكلفة في دراسة جدوى الرحلة"
+
+#. module: mg_voyage_estimation
+#: model_terms:ir.ui.view,arch_db:mg_voyage_estimation.vessel_estimates_form
+msgid "Voyage Estimates"
+msgstr "تقديرات جدوى الرحلات"
+
+#. module: mg_voyage_estimation
+#: model:ir.ui.menu,name:mg_voyage_estimation.menu_voyage_estimates
+msgid "Voyage Estimation"
+msgstr "تقدير جدوى الرحلات"
+
+#. module: mg_voyage_estimation
+#: model:ir.actions.act_window,name:mg_voyage_estimation.action_voyage_estimates
+msgid "Voyage Estimation Workspace"
+msgstr "مساحة عمل تقدير جدوى الرحلات"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__voyage_expenses
+msgid "Voyage Expenses"
+msgstr "مصروفات الرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__voyage_revenue
+msgid "Voyage Revenue"
+msgstr "إيرادات الرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model,name:mg_voyage_estimation.model_mg_voyage_tce_policy
+msgid "Voyage TCE Calculation Policy"
+msgstr "سياسة احتساب العائد اليومي المكافئ للرحلة"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__waiting_days
+msgid "Waiting Days"
+msgstr "أيام الانتظار"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,field_description:mg_voyage_estimation.field_mg_voyage_estimate__website_message_ids
+msgid "Website Messages"
+msgstr "رسائل الموقع الإلكتروني"
+
+#. module: mg_voyage_estimation
+#: model:ir.model.fields,help:mg_voyage_estimation.field_mg_voyage_estimate__website_message_ids
+msgid "Website communication history"
+msgstr "سجل التواصل عبر الموقع الإلكتروني"

@@ -204,3 +204,9 @@ A policy restricted by a single `vessel_id` does not match a multi-vessel
 agreement source. Company-currency amount and applicable shared date/department/
 risk/budget-reference conditions remain supported; all-vessel access and
 contract as-of effectiveness are separate from activation approval validity.
+
+## SP04 chartering and commercial studies
+
+Create the opportunity and quotation in native CRM/Sales, then bind the existing quote to a fixture with vessels, laycan and agreement version. Submit for independent approval; the chartering manager fixes it through guarded native order confirmation. Quote edits before fixing revoke old authority.
+
+Create a commercial estimate with distances/speeds/days/cargo, revenue/cost lines and fuel profiles. Choose an explicit company TCE methodology. Use the revision wizard for a scenario or revised forecast; approved originals remain unchanged. Actuals use accessible posted native analytic entries in company currency and are separate from commercial estimates. Post-fix downpayments and financial amendments are deferred; expired authority or changed billing terms fail closed.

@@ -252,3 +252,7 @@ department, risk and budget-reference conditions. A single-vessel `vessel_id`
 policy does not match this multi-vessel source. Do not infer approval authority
 for an A+B agreement from A's route. All-vessel record permissions and contract
 as-of dates remain distinct checks.
+
+## Chartering and estimation setup
+
+Assign Chartering Desk User and explicit native Sales access; assign Chartering Manager only to designated fixing/configuration staff. Configure independent company/model approval policies and dated TCE methodologies with no assumed financial defaults. Maintain native FX rates and correct service products/taxes/UOM. Assign all covered vessels to restricted users or use the explicit fleet-wide role. Actuals need an appropriate native accounting role; the maritime role never grants it. Review expiry/master changes before billing fixed fixtures.

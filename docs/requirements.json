@@ -5,7 +5,9 @@
   "current_phases": [
     "MG-SP00",
     "MG-SP01",
-    "MG-SP02"
+    "MG-SP02",
+    "MG-SP03",
+    "MG-SP04"
   ],
   "status_semantics": {
     "Not Implemented": "No delivered capability for this requirement",
@@ -455,12 +457,14 @@
       "title": "Chartering desk CRM and Sales",
       "phase": "MG-SP04",
       "module": "mg_chartering",
-      "model": "planned inquiry/fixture / crm.lead / sale.order",
+      "model": "crm.lead / sale.order / mg.charter.fixture",
       "business_rule": "Use CRM opportunities and Sales offers; preserve inquiry, availability, negotiation, fixture and recap history.",
       "acceptance": "Offer converts to standard Sale with traceable commercial source and no duplicate invoice generator.",
       "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp04_design.md"
+      ]
     },
     {
       "id": "MG-REQ-10-002",
@@ -468,12 +472,103 @@
       "title": "Many-to-many charter commitments",
       "phase": "MG-SP04",
       "module": "mg_chartering",
-      "model": "planned contract allocation",
+      "model": "mg.vessel.agreement / mg.charter.fixture / future voyage and cargo allocations",
       "business_rule": "A contract may cover multiple cargoes/vessels/voyages and has amendments/brokerage/freight/hire schedules.",
       "acceptance": "Allocation links retain one source identity and validate dates/company/capacity under approved terms.",
       "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "status": "In Progress",
+      "evidence": [
+        "docs/sp04_design.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-10-003",
+      "section": 10,
+      "title": "Controlled native fixture confirmation and billing",
+      "phase": "MG-SP04",
+      "module": "mg_chartering",
+      "model": "mg.charter.fixture / sale.order / sale.order.line",
+      "business_rule": "Each fixture permanently consumes one existing native quotation under independent approval and manager authorization. Quotation edits invalidate unconsumed authority. Fixed terms and native computed counters are protected.",
+      "acceptance": "Native confirm and invoicing reject direct-state/context/counter bypasses; original native unbound Sales still invoices normally. Actual final and partial service invoices retain native links; post-fix downpayments are blocked.",
+      "test_ids": [
+        "TestCharterFixture.test_real_opportunity_quote_and_contract_reach_native_sale_confirmation",
+        "TestCharterFixture.test_submit_and_fix_require_explicit_independent_authority",
+        "TestCharterFixture.test_no_policy_never_defaults_to_commercial_authority",
+        "TestCharterFixture.test_unapproved_quote_cannot_confirm_through_native_sale_action",
+        "TestCharterFixture.test_native_sale_confirmation_requires_manager_even_after_approval",
+        "TestCharterFixture.test_native_sale_state_write_and_import_cannot_manufacture_confirmation",
+        "TestCharterFixture.test_fixture_workflow_and_context_defaults_cannot_forge_approval",
+        "TestCharterFixture.test_customer_change_invalidates_quote_snapshot_and_preserves_old_decision",
+        "TestCharterFixture.test_quote_commercial_headers_are_part_of_the_authorized_snapshot",
+        "TestCharterFixture.test_price_quantity_uom_discount_and_tax_edits_each_invalidate_approval",
+        "TestCharterFixture.test_create_and_delete_native_quote_lines_invalidate_pending_authority",
+        "TestCharterFixture.test_reapproval_uses_revised_quote_and_retains_original_submission",
+        "TestCharterFixture.test_quote_binding_is_unique_and_cannot_be_reassigned_or_copied",
+        "TestCharterFixture.test_sale_creation_cannot_forge_bridge_even_with_default_context",
+        "TestCharterFixture.test_native_sales_without_maritime_roles_keeps_standard_order_lifecycle",
+        "TestCharterFixture.test_bound_line_cannot_be_reparented_to_a_different_native_quote",
+        "TestCharterFixture.test_fix_requires_activated_contract_covering_all_vessels_and_laycan",
+        "TestCharterFixture.test_invalid_laycan_and_nonfinite_or_negative_cargo_are_rejected",
+        "TestCharterFixture.test_financial_source_fields_are_readonly_to_import_and_orm_clients",
+        "TestCharterFixture.test_fixed_terms_and_native_commercial_lines_cannot_rewrite_approved_contract",
+        "TestCharterFixture.test_cancel_requires_manager_and_is_terminal_for_quote_and_fixture",
+        "TestCharterFixture.test_native_invoice_generation_remains_single_authoritative_sales_path",
+        "TestCharterFixture.test_native_opportunity_is_captured_without_a_second_manual_link",
+        "TestCharterFixture.test_fixture_cannot_bind_a_different_or_shared_company_opportunity",
+        "TestCharterFixture.test_bound_native_invoice_counters_and_relations_cannot_be_forged",
+        "TestCharterFixture.test_binding_recomputes_native_counters_instead_of_trusting_prior_client_values",
+        "TestCharterFixture.test_tax_master_change_after_fix_blocks_billing_under_stale_authority",
+        "TestCharterFixture.test_post_fix_extra_tax_data_is_frozen_and_down_payment_fails_closed",
+        "TestCharterFixture.test_native_partial_billing_tracks_remaining_quantity_without_duplicate_full_invoice",
+        "TestCharterFixture.test_delivery_policy_does_not_expand_approved_contractual_billing_quantity",
+        "TestCharterFixture.test_existing_invoice_history_cannot_receive_retrospective_fixture_authority",
+        "TestCharterFixture.test_native_fiscal_refund_detection_rolls_back_the_draft_move_completely"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-10-004",
+      "section": 10,
+      "title": "Whole commercial scope and immutable uploaded evidence",
+      "phase": "MG-SP04",
+      "module": "mg_chartering / mg_voyage_estimation",
+      "model": "mg.charter.fixture / crm.lead / sale.order / mg.approval.request / ir.attachment",
+      "business_rule": "Complete vessel scope including archived ships intersects native company/CRM/Sales rules and typed approval history. Stored uploaded commercial evidence freezes permanently at submission.",
+      "acceptance": "Partial assignment and accumulated roles cannot reveal shared commercial terms or private evidence; normal native CRM remains usable. JSON-2/RPC/import cannot forge authority or captured inputs.",
+      "test_ids": [
+        "TestCharterSecurity.test_partial_vessel_scope_hides_fixture_native_sales_lines_and_opportunity",
+        "TestCharterSecurity.test_accumulated_native_sale_manager_role_does_not_widen_vessel_access",
+        "TestCharterSecurity.test_archiving_hidden_vessel_never_makes_shared_fixture_visible",
+        "TestCharterSecurity.test_approval_evidence_and_decisions_preserve_entire_vessel_scope",
+        "TestCharterSecurity.test_visible_fixture_cannot_be_extended_or_rebound_to_hidden_vessel",
+        "TestCharterSecurity.test_company_boundary_applies_to_native_quote_and_contract_relations",
+        "TestCharterSecurity.test_shared_fixture_document_remains_private_and_source_authorized",
+        "TestCharterSecurity.test_ordinary_native_crm_user_can_create_edit_and_move_unbound_opportunity",
+        "TestCharterSecurity.test_crm_maritime_scope_rejects_hidden_vessels_and_embedded_asset_edits",
+        "TestCharterSecurity.test_crm_maritime_legal_entity_cannot_be_removed_or_mixed_with_vessel_company",
+        "TestCharterSecurity.test_bound_crm_company_stays_fixed_while_routine_opportunity_work_remains_native",
+        "TestCharterSecurity.test_vessel_360_counts_and_drilldown_use_the_complete_fixture_scope",
+        "TestCharterHTTP.test_real_rpc_blocks_workflow_bridge_and_native_confirmation_bypasses",
+        "TestCharterHTTP.test_native_http_download_and_rpc_deny_partially_assigned_fixture",
+        "TestCharterHTTP.test_native_json2_write_keeps_vals_signature_and_rejects_bound_forgery",
+        "TestVoyageEstimationHTTP.test_json2_cannot_forge_approval_price_capture_or_cost_authority",
+        "TestVoyageEstimationHTTP.test_authenticated_import_cannot_manufacture_approved_estimate",
+        "TestVoyageEstimateEvidence.test_submit_captures_header_and_assumption_document_bytes",
+        "TestVoyageEstimateEvidence.test_returning_pending_study_to_draft_keeps_submitted_documents_immutable",
+        "TestVoyageEstimateEvidence.test_external_links_and_empty_uploads_cannot_be_approved_as_stored_evidence",
+        "TestVoyageEstimateEvidence.test_context_or_public_writes_cannot_forge_or_remove_evidence_freeze",
+        "TestVoyageEstimateEvidence.test_forecast_documents_do_not_rewrite_original_approved_evidence",
+        "TestVoyageEstimateEvidence.test_child_documents_inherit_whole_fixture_scope_and_source_company"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
     },
     {
       "id": "MG-REQ-11-001",
@@ -481,12 +576,25 @@
       "title": "Estimate revenue and expense engine",
       "phase": "MG-SP04",
       "module": "mg_voyage_estimation",
-      "model": "planned estimate version / line",
+      "model": "mg.voyage.estimate / mg.voyage.estimate.line",
       "business_rule": "Freight/hire/additional/deadfreight/rebill/other revenue and bunker/port/canal/agency/handling/brokerage/hire/other costs are separate commercial inputs.",
       "acceptance": "Deterministic fixtures reproduce revenue, expenses and contribution with currency/units stated.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVoyageEstimateActuals.test_not_configured_and_restricted_are_distinct_from_zero_results",
+        "TestVoyageEstimateActuals.test_native_reversal_offsets_recognized_revenue_and_cost",
+        "TestVoyageEstimateActuals.test_actual_currency_is_company_currency_separate_from_commercial_study",
+        "TestVoyageEstimation.test_revision_factors_must_be_finite_and_positive",
+        "TestVoyageEstimation.test_zero_denominators_are_explicitly_unavailable",
+        "TestVoyageEstimation.test_operational_and_price_inputs_reject_negative_or_nonfinite_values",
+        "TestVoyageEstimation.test_fx_is_captured_at_date_and_approved_history_stays_frozen",
+        "TestVoyageEstimation.test_foreign_currency_without_explicit_rate_fails_closed",
+        "TestVoyageEstimation.test_nonfinite_numeric_defaults_are_rejected_before_assumption_computation"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
     },
     {
       "id": "MG-REQ-11-002",
@@ -494,12 +602,23 @@
       "title": "Operational time and fuel estimate",
       "phase": "MG-SP04",
       "module": "mg_voyage_estimation",
-      "model": "planned scenario",
+      "model": "mg.voyage.estimate / mg.voyage.estimate.bunker",
       "business_rule": "Laden/ballast distance/speed and port/wait/load/discharge days drive sea/port fuel quantities using configured profiles.",
       "acceptance": "Known scenarios validate unit conversions and reject zero/negative speed or contradictory duration.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVoyageEstimation.test_baseline_days_fuel_commercial_results",
+        "TestVoyageEstimation.test_quantity_bases_use_operational_values",
+        "TestVoyageEstimation.test_distance_factor_affects_steaming_and_fuel_only_as_calculated",
+        "TestVoyageEstimation.test_revision_factors_must_be_finite_and_positive",
+        "TestVoyageEstimation.test_operational_and_price_inputs_reject_negative_or_nonfinite_values",
+        "TestVoyageEstimation.test_positive_distance_requires_positive_speed",
+        "TestVoyageEstimation.test_nonfinite_numeric_defaults_are_rejected_before_assumption_computation"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
     },
     {
       "id": "MG-REQ-11-003",
@@ -507,12 +626,24 @@
       "title": "TCE and unit economics",
       "phase": "MG-SP04",
       "module": "mg_voyage_estimation",
-      "model": "planned financial policy",
+      "model": "mg.voyage.tce.policy / mg.voyage.estimate",
       "business_rule": "Define contract/model-specific TCE denominator/cost exclusions; separate it from net profit.",
       "acceptance": "Reproducible scenario yields contribution/TCE/result/break-even freight/cost-per-ton/nm/margin with explained formula.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVoyageEstimateActuals.test_not_configured_and_restricted_are_distinct_from_zero_results",
+        "TestVoyageEstimation.test_tce_uses_selected_policy_and_is_separate_from_result",
+        "TestVoyageEstimation.test_zero_denominators_are_explicitly_unavailable",
+        "TestVoyageEstimation.test_tce_policy_only_commercial_manager_may_change_formula",
+        "TestVoyageEstimation.test_used_tce_policy_formula_is_immutable_but_may_be_archived",
+        "TestVoyageEstimation.test_tce_policy_outside_effective_period_cannot_approve",
+        "TestVoyageEstimation.test_emergency_submission_cannot_bypass_required_tce_methodology",
+        "TestVoyageEstimation.test_governance_reapproval_cannot_bypass_required_tce_methodology"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
     },
     {
       "id": "MG-REQ-11-004",
@@ -520,12 +651,33 @@
       "title": "Original forecast actual separation",
       "phase": "MG-SP04",
       "module": "mg_voyage_estimation",
-      "model": "planned version / forecast",
+      "model": "mg.voyage.estimate / account.analytic.line / account.move.line",
       "business_rule": "Approved original is immutable; revised forecasts/scenarios never overwrite original; actual is posted accounting.",
       "acceptance": "Approval freezes original, revision creates linked version, and actual drill-down reads standard move lines.",
-      "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "test_ids": [
+        "TestVoyageEstimateEvidence.test_forecast_documents_do_not_rewrite_original_approved_evidence",
+        "TestVoyageEstimateEvidence.test_child_documents_inherit_whole_fixture_scope_and_source_company",
+        "TestVoyageEstimateActuals.test_result_uses_posted_gl_and_native_allocations_once",
+        "TestVoyageEstimateActuals.test_actual_scope_works_in_non_project_analytic_plan",
+        "TestVoyageEstimateActuals.test_actual_financial_fields_cannot_be_forged_in_api_or_defaults",
+        "TestVoyageEstimateActuals.test_journal_item_rules_filter_even_when_analytic_items_are_readable",
+        "TestVoyageEstimateActuals.test_restricted_vessel_cannot_use_accounting_drilldown",
+        "TestVoyageEstimateActuals.test_actual_postings_do_not_rewrite_estimate_approval_snapshot",
+        "TestVoyageEstimateActuals.test_actual_currency_is_company_currency_separate_from_commercial_study",
+        "TestVoyageEstimation.test_approved_original_headers_and_children_remain_immutable",
+        "TestVoyageEstimation.test_untrusted_context_cannot_initialize_approved_revision",
+        "TestVoyageEstimation.test_forecast_preserves_approved_original_and_history",
+        "TestVoyageEstimation.test_forecast_requires_an_approved_original",
+        "TestVoyageEstimation.test_forecast_revisions_have_distinct_monotonic_identifiers",
+        "TestVoyageEstimation.test_revision_factors_must_be_finite_and_positive",
+        "TestVoyageEstimation.test_revision_and_original_preserve_commercial_scope_after_branching",
+        "TestVoyageEstimation.test_vessel_estimate_count_and_drilldown_respect_full_fixture_scope"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
     },
     {
       "id": "MG-REQ-11-005",
@@ -533,12 +685,42 @@
       "title": "Sensitivity analysis",
       "phase": "MG-SP04",
       "module": "mg_voyage_estimation",
-      "model": "planned scenario matrix",
+      "model": "mg.voyage.estimate.revision / mg.voyage.estimate",
       "business_rule": "Fuel price/time/distance/cargo/freight changes produce explicit scenario deltas.",
       "acceptance": "Compare controlled variable sweeps and reproduce base/changed results without hidden parameter changes.",
+      "test_ids": [
+        "TestVoyageEstimateEvidence.test_forecast_documents_do_not_rewrite_original_approved_evidence",
+        "TestVoyageEstimation.test_approved_original_headers_and_children_remain_immutable",
+        "TestVoyageEstimation.test_forecast_preserves_approved_original_and_history",
+        "TestVoyageEstimation.test_forecast_requires_an_approved_original",
+        "TestVoyageEstimation.test_scenario_from_draft_does_not_mutate_source",
+        "TestVoyageEstimation.test_sensitivity_factors_recalculate_each_economic_basis",
+        "TestVoyageEstimation.test_distance_factor_affects_steaming_and_fuel_only_as_calculated",
+        "TestVoyageEstimation.test_revision_factors_must_be_finite_and_positive",
+        "TestVoyageEstimation.test_conversion_factor_cannot_be_written_by_api_or_context",
+        "TestVoyageEstimation.test_revision_and_original_preserve_commercial_scope_after_branching"
+      ],
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    {
+      "id": "MG-REQ-11-006",
+      "section": 11,
+      "title": "Concurrent commercial study revision allocation",
+      "phase": "MG-SP04",
+      "module": "mg_voyage_estimation",
+      "model": "mg.voyage.estimate.revision / mg.voyage.estimate",
+      "business_rule": "Shared original-row revision and unique revision numbers serialize public scenario allocation; cancelled numbers are retained.",
+      "acceptance": "Two physical PostgreSQL backends cannot allocate the same series revision; a fresh retry advances the next number and original inputs remain unchanged.",
       "test_ids": [],
-      "status": "Not Implemented",
-      "evidence": []
+      "status": "Implemented — Not Verified",
+      "evidence": [
+        "docs/sp04_design.md",
+        "docs/26_IMPLEMENTATION_STATUS.md"
+      ]
     },
     {
       "id": "MG-REQ-12-001",

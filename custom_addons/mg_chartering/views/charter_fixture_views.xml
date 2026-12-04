@@ -1,0 +1,140 @@
+<odoo>
+    <record id="charter_fixture_kanban" model="ir.ui.view">
+        <field name="name">mg.charter.fixture.kanban</field>
+        <field name="model">mg.charter.fixture</field>
+        <field name="arch" type="xml">
+            <kanban class="o_mg_commercial_kanban" default_group_by="state" records_draggable="false" quick_create="false">
+                <field name="currency_id"/>
+                <templates><t t-name="card">
+                    <div class="o_mg_commercial_card_heading"><strong><field name="name"/></strong><field name="state" widget="badge"/></div>
+                    <div class="o_mg_commercial_card_customer"><field name="partner_id"/></div>
+                    <field name="vessel_ids" widget="many2many_tags"/>
+                    <div class="o_mg_commercial_card_metric"><field name="amount" widget="monetary"/></div>
+                    <div class="o_mg_commercial_card_details"><span>Laycan</span><span><field name="laycan_from"/> — <field name="laycan_to"/></span></div>
+                    <div class="o_mg_commercial_card_details"><span>Cargo (tonnes)</span><field name="cargo_tonnes"/></div>
+                    <footer><field name="sale_order_id"/><field name="company_id" groups="base.group_multi_company"/></footer>
+                </t></templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="charter_fixture_list" model="ir.ui.view">
+        <field name="name">mg.charter.fixture.list</field>
+        <field name="model">mg.charter.fixture</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'" decoration-info="state == 'pending'" decoration-success="state == 'fixed'">
+                <field name="name"/>
+                <field name="sale_order_id"/>
+                <field name="partner_id"/>
+                <field name="vessel_ids" widget="many2many_tags"/>
+                <field name="laycan_from"/>
+                <field name="laycan_to"/>
+                <field name="cargo_tonnes"/>
+                <field name="amount"/>
+                <field name="currency_id"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="charter_fixture_search" model="ir.ui.view">
+        <field name="name">mg.charter.fixture.search</field>
+        <field name="model">mg.charter.fixture</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="sale_order_id"/>
+                <field name="lead_id"/>
+                <field name="agreement_id"/>
+                <field name="vessel_ids"/>
+                <filter name="draft" string="In Preparation" domain="[('state', 'in', ['draft', 'rejected'])]"/>
+                <filter name="pending" string="Awaiting Approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="Approved to Fix" domain="[('state', '=', 'approved')]"/>
+                <filter name="fixed" string="Fixed" domain="[('state', '=', 'fixed')]"/>
+                <separator/>
+                <filter name="laycan" string="Laycan" date="laycan_from"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="by_currency" string="Currency" context="{'group_by': 'currency_id'}"/>
+                    <filter name="by_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="charter_fixture_form" model="ir.ui.view">
+        <field name="name">mg.charter.fixture.form</field>
+        <field name="model">mg.charter.fixture</field>
+        <field name="arch" type="xml">
+            <form class="o_mg_chartering_workspace">
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval" class="oe_highlight" invisible="state not in ['draft', 'rejected']"/>
+                    <button name="action_approve" type="object" string="Approve" invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'"/>
+                    <button name="action_fix" type="object" string="Fix and Confirm Quotation" class="oe_highlight" invisible="state != 'approved'" groups="mg_chartering.group_chartering_manager" confirm="Confirm this fixture and its linked sales quotation?"/>
+                    <button name="action_reset_approval" type="object" string="Return to Preparation" invisible="state not in ['pending', 'approved', 'rejected']"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'cancelled'" groups="mg_chartering.group_chartering_manager" confirm="Cancel this fixture and its Sales order? Posted invoices remain in Accounting."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,fixed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_sale_order" type="object" string="Sales Quotation" class="oe_stat_button" icon="fa-file-text-o" invisible="not sale_order_id"/>
+                    </div>
+                    <div class="o_mg_commercial_heading">
+                        <span class="o_mg_maritime_eyebrow">MAJESTIC GLOBAL · CHARTERING DESK</span>
+                        <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    </div>
+                    <group>
+                        <group string="Commercial Source">
+                            <field name="company_id" readonly="id"/>
+                            <field name="sale_order_id" readonly="id" domain="[('company_id', '=', company_id), ('state', 'in', ['draft', 'sent'])]" options="{'no_create': True}"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="amount" readonly="1"/>
+                            <field name="currency_id" readonly="1"/>
+                            <field name="lead_id" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Fixture Planning">
+                            <field name="agreement_id" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                            <field name="vessel_ids" widget="many2many_tags" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                            <field name="laycan_from" readonly="state not in ['draft', 'rejected']"/>
+                            <field name="laycan_to" readonly="state not in ['draft', 'rejected']"/>
+                            <field name="cargo_tonnes" readonly="state not in ['draft', 'rejected']"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cargo and Terms" name="cargo_terms">
+                            <group><field name="cargo_description" readonly="state not in ['draft', 'rejected']"/><field name="commercial_notes" readonly="state not in ['draft', 'rejected']"/></group>
+                            <div class="o_mg_commercial_note">Maintain prices, quotation lines, taxes and invoicing in the linked Sales quotation. Changes to material quotation terms require fresh fixture approval.</div>
+                        </page>
+                        <page string="Approval Evidence" name="approval_evidence">
+                            <group>
+                                <group><field name="approval_department_id" readonly="state not in ['draft', 'rejected']"/><field name="approval_risk_level" readonly="state not in ['draft', 'rejected']"/><field name="approval_budget_reference" readonly="state not in ['draft', 'rejected']"/></group>
+                                <group><field name="approval_request_id" readonly="1"/><field name="approval_valid" readonly="1"/><field name="approval_deadline" readonly="1"/><field name="approval_snapshot_hash" readonly="1"/></group>
+                            </group>
+                            <field name="approval_snapshot" widget="json" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="charter_fixture_graph" model="ir.ui.view">
+        <field name="name">mg.charter.fixture.graph</field>
+        <field name="model">mg.charter.fixture</field>
+        <field name="arch" type="xml"><graph string="Fixtures by Status" type="bar"><field name="state"/><field name="currency_id"/></graph></field>
+    </record>
+    <record id="charter_fixture_pivot" model="ir.ui.view">
+        <field name="name">mg.charter.fixture.pivot</field>
+        <field name="model">mg.charter.fixture</field>
+        <field name="arch" type="xml"><pivot string="Fixture Counts" disable_linking="0"><field name="state" type="row"/><field name="currency_id" type="col"/></pivot></field>
+    </record>
+    <record id="action_charter_fixtures" model="ir.actions.act_window">
+        <field name="name">Chartering Desk</field>
+        <field name="res_model">mg.charter.fixture</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="search_view_id" ref="charter_fixture_search"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Prepare a fixture from a native Sales quotation.</p><p>Connect vessels, laycan and an approved management agreement, then submit the commercial terms for independent approval.</p></field>
+    </record>
+    <menuitem id="menu_chartering" name="Chartering Desk" parent="mg_maritime_core.menu_maritime_root" action="action_charter_fixtures" sequence="30" groups="mg_chartering.group_chartering_user"/>
+</odoo>

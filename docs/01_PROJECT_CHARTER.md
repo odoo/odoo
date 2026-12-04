@@ -1,6 +1,6 @@
 # MG-MMS 19 — Project Charter
 
-**Product:** Majestic Global Maritime Management System. **Business:** international General Cargo and Breakbulk shipping. **Target:** Odoo 19 Enterprise on Odoo.sh. **Current delivery:** MG-SP03 Vessel360 and contractual responsibility over retained MG-SP00/SP01/SP02; 2026-12-02 controlling brief. This charter supersedes the earlier land-and-logistics direction without deleting compatible records or technical identifiers.
+**Product:** Majestic Global Maritime Management System. **Business:** international General Cargo and Breakbulk shipping. **Target:** Odoo 19 Enterprise on Odoo.sh. **Current delivery:** MG-SP04 native chartering and versioned voyage estimation over retained MG-SP00/SP01/SP02/SP03; 2026-12-02 controlling brief. This charter supersedes the earlier land-and-logistics direction without deleting compatible records or technical identifiers.
 
 ## Intended outcome
 

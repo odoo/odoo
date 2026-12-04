@@ -5,7 +5,8 @@
 MAJESTIC GLOBAL SHIPPING — MG-MMS 19. The controlling brief is the maritime
 specification dated 2026-12-02. MG-SP00 (assessment) and MG-SP01
 (maritime foundation) and MG-SP02 governance form the retained baseline. The active
-slice is MG-SP03 (Vessel360 and versioned ownership/responsibility agreements). Later phases remain
+slice is MG-SP04 (native chartering fixtures and versioned voyage estimation),
+retaining MG-SP03 Vessel360 and ownership/responsibility agreements. Later phases remain
 tracked requirements, not installed placeholder addons. Existing logistics and
 land addons are preserved for data compatibility but are outside the new suite.
 
@@ -62,3 +63,13 @@ land addons are preserved for data compatibility but are outside the new suite.
 - Do not claim future screens, APIs, offline behavior or benchmarks are implemented.
 - No production deployment, production data, license decisions or provider
   credentials are authorized by routine implementation work.
+
+## SP04 commercial invariants
+
+- Bind one existing native Sales quotation to each fixture; Sales alone creates invoices.
+- Native confirmation, raw state writes, line edits and billing must enforce the same source authority.
+- Fixed fixtures and approved estimates retain their terms. Revised forecasts/scenarios create linked versions.
+- TCE requires an explicit dated company methodology, not a seeded financial policy.
+- Stored FX inputs preserve historical results; actuals read accessible posted native analytic entries in company currency.
+- Multi-vessel source scope intersects CRM, Sales, snapshots, child records and private evidence.
+- Post-fix downpayments and in-place financial reapproval are not delivered; fail closed.

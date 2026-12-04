@@ -127,3 +127,7 @@ large button sets usable on smaller widths. Eight actual form renders cover
 EN/AR desktop/mobile with no horizontal overflow or JavaScript errors. The
 contract workflow uses real independent approval, manager activation and a
 controlled amendment dialog; future-domain placeholders are not displayed.
+
+## SP04 native workspaces
+
+Chartering Desk and Voyage Estimation use native list, form, Kanban, graph and pivot views with scoped commercial SCSS tokens. Forms show the actual quote, covered vessels, approval history, operational quantities, explicit TCE methodology, version lineage and accessible posted analytic result. Native Vessel360 links open actual fixture/study records. Count graphs avoid adding incomparable study currencies. Undefined unit indicators are labeled through computed availability flags. Bilingual and responsive runtime evidence is a separate verification gate.

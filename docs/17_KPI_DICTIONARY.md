@@ -66,3 +66,21 @@ Eight specialized dashboards in the brief remain planned for MG-SP18. Their
 tiles must use these definitions and source evidence when implemented; this
 dictionary does not claim those dashboards, accounting policies or regulatory
 calculations are already implemented or accepted.
+
+## SP04 implemented commercial measures
+
+These measures belong to one study/version and its stated currency, not the eight future executive dashboards.
+
+| Measure | Formula / source | Exclusions / owner |
+|---|---|---|
+| Sea days | Laden nm / laden knots /24 + ballast nm / ballast knots /24 | Positive distance requires positive speed; Commercial desk |
+| Estimated fuel | Laden days × laden t/day + ballast days × ballast t/day + port days × port t/day | Each fuel row separately; no stock receipt or actual consumption; Commercial desk |
+| Voyage contribution | Commercial revenue − voyage cost including bunker | Operating costs excluded here; Commercial director |
+| Estimated operating result | Contribution − estimated operating costs | Commercial forecast, not recognized GL profit; Commercial director |
+| Commercial TCE | (Revenue − selected voyage cost categories − bunker if policy selects) / selected sea or total days | Explicit dated immutable-on-use company methodology; undefined when denominator0; CFO/Commercial director |
+| Cost/tonne and cost/nm | Total estimated expense / cargo tonnes or distance | Undefined when denominator0; study currency; Commercial desk |
+| Break-even freight | (Total expense − nonfreight revenue) / cargo tonnes | Explicit cargo basis; undefined at0 tonnes; Commercial desk |
+| Margin | Estimated operating result / commercial revenue ×100 | Undefined at0 revenue; Commercial desk |
+| Accessible posted analytic result | Signed native income analytic amounts − negative-signed native expense analytic amounts | Exact configured analytic scope/company, posted linked entries only, native ACL/rules; company currency; Accountant |
+
+Actuals can be restricted or unconfigured. Accessible results are not a claim that excluded/unallocated ledger entries are complete or that a voyage is financially closed. Scenario records expose controlled factor changes with their reason and parent version.

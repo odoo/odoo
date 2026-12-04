@@ -1,0 +1,95 @@
+// Maritime commercial tokens are scoped: native Odoo forms remain authoritative.
+.o_mg_chartering_workspace,
+.o_mg_estimation_workspace,
+.o_mg_commercial_kanban {
+    --mg-commercial-navy: #102a43;
+    --mg-commercial-blue: #1565a8;
+    --mg-commercial-teal: #087e95;
+    --mg-commercial-gold: #c6a36a;
+    --mg-commercial-bg: #f4f7fa;
+    --mg-commercial-slate: #334155;
+    --mg-commercial-border: #dbe4ec;
+    font-family: inherit;
+
+    .o_mg_commercial_heading {
+        margin-block-end: 1.25rem;
+        padding-block: 1rem;
+        padding-inline-start: 1rem;
+        border-inline-start: 3px solid var(--mg-commercial-teal);
+        border-block-end: 1px solid var(--mg-commercial-border);
+        h1 { color: var(--mg-commercial-navy); margin-block: .25rem; }
+    }
+    .o_mg_maritime_eyebrow {
+        display: block;
+        font-size: .75rem;
+        font-weight: 600;
+        color: var(--mg-commercial-blue);
+        letter-spacing: .035em;
+        line-height: 1.6;
+    }
+    .o_mg_version_line {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: .5rem;
+        color: var(--mg-commercial-teal);
+        .o_field_widget { width: auto; }
+    }
+    .o_mg_commercial_note {
+        margin-block: .75rem 1rem;
+        padding: .8rem 1rem;
+        background: var(--mg-commercial-bg);
+        border-inline-start: 3px solid var(--mg-commercial-gold);
+        color: var(--mg-commercial-slate);
+        line-height: 1.6;
+    }
+    .o_mg_commercial_summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-block: 1.25rem;
+    }
+    .o_mg_commercial_summary_item {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        padding: 1rem;
+        border: 1px solid var(--mg-commercial-border);
+        border-block-start: 3px solid var(--mg-commercial-teal);
+        border-radius: .65rem;
+        background: var(--mg-commercial-bg);
+        color: var(--mg-commercial-slate);
+        > span { font-size: .8rem; font-weight: 600; }
+        > .o_field_widget { font-size: 1.2rem; font-weight: 700; color: var(--mg-commercial-navy); }
+    }
+    .o_mg_commercial_card_heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .5rem;
+        color: var(--mg-commercial-navy);
+        margin-block-end: .45rem;
+    }
+    .o_mg_commercial_card_customer { font-weight: 600; color: var(--mg-commercial-slate); margin-block-end: .5rem; }
+    .o_mg_commercial_card_metric {
+        display: flex;
+        flex-direction: column;
+        margin-block: .8rem;
+        padding-block: .7rem;
+        border-block: 1px solid var(--mg-commercial-border);
+        color: var(--mg-commercial-navy);
+        > span { color: var(--mg-commercial-slate); font-size: .75rem; }
+        > .o_field_widget { font-size: 1.15rem; font-weight: 700; }
+    }
+    .o_mg_commercial_card_details { display: flex; justify-content: space-between; gap: .6rem; margin-block: .25rem; }
+    .o_kanban_record:focus-visible { outline: 3px solid var(--mg-commercial-teal); outline-offset: 3px; }
+    @media (max-width: 991.98px) { .o_mg_commercial_summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 575.98px) {
+        .o_mg_commercial_heading { padding-inline-start: .7rem; }
+        .o_mg_maritime_eyebrow { font-size: .68rem; letter-spacing: 0; }
+        .o_mg_commercial_summary { gap: .65rem; }
+        .o_mg_commercial_summary_item { padding: .7rem; > .o_field_widget { font-size: 1rem; } }
+        .o_mg_commercial_card_details { flex-wrap: wrap; }
+    }
+}

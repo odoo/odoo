@@ -1,6 +1,6 @@
 # 26 · MG-MMS implementation status
 
-Controlling brief: 2026-12-02. Current delivery scope is **MG-SP03**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 baseline.
+Controlling brief: 2026-12-02. Current delivery scope is **MG-SP04**, retaining the verified MG-SP00 / MG-SP01 / MG-SP02 / MG-SP03 baseline.
 Statuses apply to the stated capability, not to every requirement bearing the
 same module name. No status is Accepted without business-owner UAT.
 
@@ -43,7 +43,7 @@ supply financial policy, budget balances, bank execution or statutory waivers.
 
 ## Beyond this delivery
 
-MG-SP04–MG-SP20 remain Not Implemented for their complete phase criteria.
+MG-SP05–MG-SP20 remain Not Implemented for their complete phase criteria; the current SP04 slice and remaining commercial scope are recorded below.
 Existing code supplies reusable subsets (vessels, voyages, shipment references,
 approval and audit) and is documented as such. A rootmenu or pre-existing form
 does not make a later phase complete.
@@ -184,3 +184,9 @@ cross-browser/accessibility certification. Public GitHub review contains the
 structured text report. Automatic approval review declined public publication of
 two UI screenshots because they could include test names/identifiers; all new UI
 images remain in the local delivery archive and are gitignored.
+
+## MG-SP04 · Chartering and voyage estimation · 2026-12-04
+
+Current status: **In Progress** pending final frozen-source clean/upgrade, mixed regression and UI runs. Source, native views and critical tests exist. The genuine SP03-source preservation and independent-backend scenario allocation rehearsals passed locally; final evidence will be linked after the complete validation cycle. No owner UAT is Accepted.
+
+Native final/partial service invoices remain the sole billing path. Post-fix downpayments, bound Sales-generated refunds and in-place financial reapproval are blocked pending typed later workflows; native Accounting authority remains independent. Actuals display accessible posted analytic-scope results, not full voyage P&L or closing certification. Enterprise/Odoo.sh verification remains Blocked.

@@ -1,0 +1,12 @@
+<odoo>
+    <record id="vessel_estimates_form" model="ir.ui.view">
+        <field name="name">mg.vessel.voyage.estimates.form</field>
+        <field name="model">mg.vessel</field>
+        <field name="inherit_id" ref="mg_vessel_management.vessel_360_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_mg_voyage_estimates" type="object" class="oe_stat_button" icon="fa-calculator" groups="mg_chartering.group_chartering_user"><field name="mg_estimate_count" widget="statinfo" string="Voyage Estimates"/></button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -87,3 +87,11 @@ SP03 policy applicability scenario: configure only a single-vessel-scoped policy
 then submit a multi-vessel agreement. It must fail with no applicable route; an
 explicit agreement company/model policy is required. Shared amount/date/department/
 risk/budget conditions and all-vessel access remain independently enforced.
+
+## SP04 owner acceptance (not yet Accepted)
+
+1. Create a native CRM opportunity and Sales freight quotation; bind a fixture covering the intended vessels and activated agreement dates. Submit as preparer, approve as another user, fix as chartering manager. Check native order and invoice source links.
+2. Change a quotation before fixing and verify previous authority is revoked. Attempt direct API state/counter forgery and confirm denial. Confirm partial vessel assignment cannot read a shared source or evidence.
+3. Reproduce the 5-day/1000-tonne commercial example in SP04 design, then create a fuel-price scenario and revised forecast. Confirm original inputs/results remain unchanged.
+4. Configure a native analytic account, post native income/expense with distributions, compare separate company-currency actuals and drill to journal items. Verify draft entries do not count.
+5. Review the documented blocked downpayment/financial amendment paths before any business rollout. Record named-owner approval separately from automated evidence.

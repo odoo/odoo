@@ -28,3 +28,7 @@ Legal entities, currencies, fiscal localizations, users, roles, fleet, responsib
 ## Verification
 
 Syntax/XML/manifest/PO validation alone is insufficient. SP01 requires clean installation, upgrade, company-boundary and master-constraint tests. Enterprise, Odoo.sh, mobile/RTL visual UAT, load, backup/recovery are separately recorded gates. A file or future test name does not confer Verified status.
+
+## MG-SP04 implementation constraints
+
+Keep fixture binding, financial counters, revision lineage, captured FX and evidence markers server controlled. Native confirmation and invoice paths must call the same typed guards as custom actions. Serialize child edits against submission and scenario allocation against shared original state. Zero denominator is undefined; do not aggregate monetary study results across currencies. Actual accounting reads require native journal-item and analytic access.

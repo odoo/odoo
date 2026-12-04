@@ -101,3 +101,14 @@ reviewed fixed-scope metadata lookups and `evidence/sp03-validation.json` for
 actual ORM/HTTP tests. User/medical/financial-domain and penetration assurance
 beyond these consumers remain later gates. UI captures stay in the local
 release archive; public GitHub review contains structured text evidence.
+
+## SP04 roles and scope
+
+| Role | Authority | Boundary |
+|---|---|---|
+| Chartering Desk User | MG operational source CRUD and native own-sales access | No accounting access, policy configuration or fixing authority |
+| Chartering Manager | Native Sales management, maritime configuration, fix/cancel | Independent approval still required; accounting roles remain explicit |
+| Audit Reader | Source read under company/vessel rules | Native quotation/accounting reads require their native ACLs |
+| Assigned-vessel user | Complete-source assigned vessels only | Added Sales Manager role cannot widen the global asset restriction |
+
+Fixture/estimate source rules also protect child records, typed request/decision links and private evidence. Shared CRM/quotation visibility requires the complete linked maritime scope. Native unbound Sales/CRM remains usable without MG field access. Attachment binary authorization remains the original actor's.

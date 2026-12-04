@@ -28,3 +28,7 @@ Effect and outbox commit together. Workers lock bounded batches and retain attem
 ## Acceptance
 
 Test authentication, assigned vessel/company, forged IDs, same/different-payload retries, rollback, delayed delivery and stale revisions. Financial approval/posting/payment or sensitive personnel export is absent from offline commands. Real providers become Verified only after securely supplied credentials and authorized connection evidence. Offline remains Not Implemented until encrypted local capture, persistence, conflict resolution and authorization are actually built/tested.
+
+## SP04 native ORM / JSON-2 boundary
+
+Public model operations use native authentication and original-actor ACL/rules. Tested clients must not write source state, fixture bindings, captured FX, derived totals, invoice counters, revision lineage or evidence freeze markers. Public context flags cannot authorize these writes. `action_fix`, `action_create_revision` and the revision wizard are typed operations; underscore methods are private and unavailable over RPC. No external maritime provider adapter or offline sync is introduced by this phase.

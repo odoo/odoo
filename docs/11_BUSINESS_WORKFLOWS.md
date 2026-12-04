@@ -126,3 +126,11 @@ contract terms; payment/posting consumers still require their own approvals.
 Vessel360 opens real native registers under current source/destination rights.
 The card's operational contacts/history remain independent preserved records;
 activation does not silently rewrite prior ownership/operator history.
+
+## SP04 workflows
+
+- Fixture: draft → pending → approved → fixed, with explicit rejection/reset before fixing and terminal manager cancellation. Native Sales confirm consumes the same checks. Material quotation changes before fixing invalidate the request and return the source to draft.
+- Study: draft → pending → approved; rejected/pending sources require an explicit return to draft before edits. Approved originals cannot be reopened as mutable drafts. Forecast/scenario wizard creates a new numbered draft and preserves its source.
+- Evidence: uploaded stored binary → material snapshot → permanent submission freeze. A later source reset does not unfreeze historical bytes.
+
+Native final service invoices remain standard Sales documents. Downpayment line creation after fixing is blocked until a typed financial amendment bridge exists.

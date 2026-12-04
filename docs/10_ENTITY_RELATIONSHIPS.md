@@ -23,9 +23,9 @@ Important retained keys are mg.vessel.id, mg.voyage.id, mg.shipment.id and mg.lo
 
 ## Planned commercial topology
 
-The implemented agreement-version/party/cost topology is described below. Future contract version→voyage allocations→voyages; contract version→cargo allocations→shipments. These intermediaries permit many vessels/cargoes/voyages per contract without copying source identity. An estimate has immutable/revised versions. Voyage→port calls→agency account versions distinguishes port operations from itinerary. Contract version→laytime calculation→explained counting periods→commercial claim preserves reviewable contractual logic.
+The implemented agreement-version/party/cost topology is described below. Future contract version→voyage allocations→voyages; contract version→cargo allocations→shipments. These intermediaries permit many vessels/cargoes/voyages per contract without copying source identity. SP04 implements separate original/forecast/scenario study versions, described below. Voyage→port calls→agency account versions distinguishes port operations from itinerary. Contract version→laytime calculation→explained counting periods→commercial claim preserves reviewable contractual logic.
 
-This second topology is planned, not an assertion that those tables exist. Recognition connects operational source to standard account move lines through a later bridge. Budget source keys track alternative stages, not a second general ledger.
+The voyage/cargo/port/laytime allocation topology in this paragraph remains planned; the implemented SP04 commercial relations are distinguished below. Recognition connects operational source to standard account move lines through a later bridge. Budget source keys track alternative stages, not a second general ledger.
 
 ## Integrity
 
@@ -122,3 +122,44 @@ request bridge constrains history by every covered vessel, not one arbitrary
 representative vessel. No voyage/cargo one-to-one relationship is imposed.
 Future commercial allocations can link these retained version IDs without
 copying ships or replacing standard accounting sources.
+
+## SP04 native commercial topology — Implemented — Not Verified
+
+```mermaid
+erDiagram
+    CRM_LEAD |o--o{ MG_CHARTER_FIXTURE : originates
+    CRM_LEAD |o--o{ SALE_ORDER : native_opportunity
+    SALE_ORDER ||--o| MG_CHARTER_FIXTURE : unique_permanent_binding
+    SALE_ORDER ||--o{ SALE_ORDER_LINE : prices
+    MG_VESSEL_AGREEMENT |o--o{ MG_CHARTER_FIXTURE : supplies_contract_version
+    MG_CHARTER_FIXTURE }o--o{ MG_VESSEL : covers
+    MG_CHARTER_FIXTURE ||--o{ MG_VOYAGE_ESTIMATE : studies
+    MG_VESSEL ||--o{ MG_VOYAGE_ESTIMATE : singular_study_scope
+    MG_VOYAGE_ESTIMATE ||--o{ MG_VOYAGE_ESTIMATE_LINE : assumes_revenue_cost
+    MG_VOYAGE_ESTIMATE ||--o{ MG_VOYAGE_ESTIMATE_BUNKER : estimates_consumption
+    PRODUCT_PRODUCT ||--o{ MG_VOYAGE_ESTIMATE_BUNKER : identifies_fuel
+    MG_VOYAGE_ESTIMATE |o--o{ MG_VOYAGE_ESTIMATE : original_and_predecessor
+    MG_VOYAGE_TCE_POLICY |o--o{ MG_VOYAGE_ESTIMATE : defines_methodology
+    MG_VOYAGE_TCE_POLICY }o--o{ MG_REFERENCE_TYPE : selects_cost_categories
+    MG_CHARTER_FIXTURE |o--o{ MG_APPROVAL_REQUEST : typed_fixture_source
+    MG_VOYAGE_ESTIMATE |o--o{ MG_APPROVAL_REQUEST : typed_estimate_source
+    ACCOUNT_ANALYTIC_ACCOUNT |o--o{ MG_VOYAGE_ESTIMATE : configured_actual_scope
+    ACCOUNT_MOVE_LINE |o--o{ ACCOUNT_ANALYTIC_LINE : posted_allocation_source
+```
+
+A native Sales quotation has at most one fixture; each fixture must have one
+quotation. A contract version can support many fixtures and many vessels; a
+fixture can support many independent study versions. This does not impose a
+contract-to-voyage one-to-one relationship. Later voyage/cargo allocation bridges
+remain separate work; SP04 does not silently copy or convert existing voyages.
+
+Original studies have revision 1 and no root/predecessor. A forecast/scenario
+points to the immutable original and an earlier source in the same series. Company,
+fixture and vessel remain the original scope. Cancelled and archived versions keep
+their revision numbers. Child assumptions cannot move between studies.
+
+The actual-result relation is a read query, not a new foreign-key financial ledger.
+The configured analytic account can occur in any native analytic plan column;
+`auto_account_id` selects it and native journal-item rules constrain the linked
+posted source. Standard Sales retains invoice generation and native invoice-line
+relations. No custom invoice generator or recognized-revenue table is introduced.
