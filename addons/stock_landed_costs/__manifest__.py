@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 {
@@ -10,25 +9,17 @@ Landed Costs Management
 =======================
 This module allows you to easily add extra costs on pickings and decide the split of these costs among their stock moves in order to take them into account in your stock valuation.
     """,
-    'website': 'https://www.odoo.com/page/warehouse',
-    'depends': ['stock_account', 'purchase'],
-    'category': 'Warehouse',
+    'depends': ['stock_account', 'purchase_stock'],
+    'category': 'Supply Chain/Inventory',
     'sequence': 16,
-    'demo': [
-    ],
     'data': [
-        'security/ir.model.access.csv',
         'data/stock_landed_cost_data.xml',
+        'views/account_move_views.xml',
         'views/product_views.xml',
         'views/stock_landed_cost_views.xml',
-        'views/stock_config_settings_views.xml',
+        'views/res_config_settings_views.xml',
+        'security/ir.access.csv',
     ],
-    'test': [
-        # '../account/test/account_minimal_test.xml',
-        # '../stock_account/test/stock_valuation_account.xml',
-        # 'test/stock_landed_costs.yml',
-        #'test/stock_landed_costs_rounding.yml',
-    ],
-    'installable': True,
-    'auto_install': False,
+    'author': 'Odoo S.A.',
+    'license': 'LGPL-3',
 }

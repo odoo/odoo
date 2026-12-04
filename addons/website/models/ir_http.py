@@ -1,401 +1,507 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-
+import contextlib
+import functools
 import logging
-import os
-import re
-import traceback
+import unittest
+from zoneinfo import ZoneInfoNotFoundError, ZoneInfo
 
 import werkzeug
-import werkzeug.routing
-import werkzeug.utils
+from lxml import etree
 
 import odoo
 from odoo import api, models
 from odoo import SUPERUSER_ID
+from odoo.exceptions import AccessError
+from odoo.fields import Domain
 from odoo.http import request
-from odoo.tools import config
-from odoo.exceptions import QWebException
+from odoo.tools.json import scriptsafe as json_scriptsafe
 from odoo.tools.safe_eval import safe_eval
-
-from odoo.addons.base import ir
-from odoo.addons.website.models.website import slug, url_for, _UNSLUG_RE
-
+from odoo.addons.http_routing.models import ir_http
+from odoo.addons.portal.controllers.portal import _build_url_w_params
 
 logger = logging.getLogger(__name__)
 
-# global resolver (GeoIP API is thread-safe, for multithreaded workers)
-# This avoids blowing up open files limit
-odoo._geoip_resolver = None
+
+def sitemap_qs2dom(qs, route, field='name'):
+    """ Convert a query_string (can contains a path) to a domain"""
+    if qs and qs.lower() not in route:
+        needles = qs.strip('/').split('/')
+        # needles will be altered and keep only element which one is not in route
+        # diff(from=['shop', 'product'], to=['shop', 'product', 'product']) => to=['product']
+        unittest.util.unorderable_list_difference(route.strip('/').split('/'), needles)
+        if len(needles) == 1:
+            return Domain(field, 'ilike', needles[0])
+        else:
+            return Domain.FALSE
+    return Domain.TRUE
 
 
-class RequestUID(object):
-    def __init__(self, **kw):
-        self.__dict__.update(kw)
-
-
-class Http(models.AbstractModel):
+class IrHttp(models.AbstractModel):
     _inherit = 'ir.http'
 
-    rerouting_limit = 10
+    def routing_map(self, key=None):
+        key = self.env.website.id or self.env.context.get('host_id') or None
+        return super().routing_map(key=key)
 
     @classmethod
-    def _get_converters(cls):
+    def _slug(cls, value: models.BaseModel | tuple[int, str]) -> str:
+        try:
+            if value.id and value.seo_name:
+                return super()._slug((value.id, value.seo_name))
+        except AttributeError:
+            pass
+        return super()._slug(value)
+
+    @classmethod
+    def _slug_matching(cls, adapter, endpoint, **kw):
+        for arg in kw:
+            if isinstance(kw[arg], models.BaseModel):
+                kw[arg] = kw[arg].with_context(slug_matching=True)
+        qs = request.httprequest.query_string.decode('utf-8')
+        return adapter.build(endpoint, kw) + (qs and '?%s' % qs or '')
+
+    @classmethod
+    def _url_for(cls, url_from: str, lang_code: str | None = None) -> str:
+        ''' Return the url with the rewriting applied.
+            Nothing will be done for absolute URL, invalid URL, or short URL from 1 char.
+
+            :param url_from: The URL to convert.
+            :param lang_code: Must be the lang `code`. It could also be something
+                              else, such as `'[lang]'` (used for url_return).
+        '''
+        path, sep, qs = (url_from or '').partition('?')
+
+        if not qs:
+            path, sep, qs = (url_from or '').partition('#')
+
+        website_id = request.env.website.id or request.env.context['host_id']
+
+        if (
+            path
+            # don't try to match route if we know that no rewrite has been loaded.
+            and request.env['ir.http']._rewrite_len(website_id)
+            and (
+                len(path) > 1
+                and path.startswith('/')
+                and '/static/' not in path
+                and not path.startswith('/web/')
+            )
+        ):
+            url_from, _ = request.env['ir.http'].url_rewrite(path)
+            url_from = url_from if not qs else f"{url_from}{sep}{qs}"
+
+        return super()._url_for(url_from, lang_code)
+
+    @api.ormcache('website_id', cache='routing')
+    def _rewrite_len(self, website_id: int) -> int:
+        rewrites = self._get_rewrites(website_id)
+        return len(rewrites)
+
+    def _get_rewrites(self, website_id):
+        domain = (
+            Domain('redirect_type', 'in', ('308', '404'))
+            & Domain('website_id', 'in', [False, website_id])
+        )
+        cache = self.env.cr.cache.setdefault('website_rewrites_cache', {})
+        rewrites = cache.get(website_id)
+        if rewrites is None:
+            rewrites = {
+                rewrite.url_from: rewrite.sudo(False)
+                for rewrite in self.env['website.rewrite'].sudo().search(domain)
+            }
+            cache[website_id] = rewrites
+        return rewrites
+
+    def _generate_routing_rules(self, modules, converters):
+        if not request:
+            yield from super()._generate_routing_rules(modules, converters)
+            return
+        website_id = self.env.website.id or self.env.context['host_id']
+        logger.debug("_generate_routing_rules for website: %s", website_id)
+        rewrites = self._get_rewrites(website_id)
+        self._rewrite_len.__cache__.add_value(self, website_id, cache_value=len(rewrites))
+
+        if not rewrites:
+            yield from super()._generate_routing_rules(modules, converters)
+            return
+
+        for url, endpoint in super()._generate_routing_rules(modules, converters):
+            rewrite = rewrites.get(url)
+            if rewrite:
+                url_to = rewrite.url_to
+                if rewrite.redirect_type == '308':
+                    logger.debug('Add rule %s for %s' % (url_to, website_id))
+                    yield url_to, endpoint  # yield new url
+
+                    if url != url_to:
+                        logger.debug('Redirect from %s to %s for website %s' % (url, url_to, website_id))
+                        # duplicate the endpoint to only register the redirect_to for this specific url
+                        redirect_endpoint = functools.partial(endpoint)
+                        functools.update_wrapper(redirect_endpoint, endpoint)
+                        _slug_matching = functools.partial(self._slug_matching, endpoint=endpoint)
+                        redirect_endpoint.routing = dict(endpoint.routing, redirect_to=_slug_matching)
+                        yield url, redirect_endpoint  # yield original redirected to new url
+                elif rewrite.redirect_type == '404':
+                    logger.debug('Return 404 for %s for website %s' % (url, website_id))
+                    continue
+            else:
+                yield url, endpoint
+
+    @classmethod
+    def _get_converters(cls) -> dict[str, type]:
         """ Get the converters list for custom url pattern werkzeug need to
             match Rule. This override adds the website ones.
         """
         return dict(
-            super(Http, cls)._get_converters(),
+            super()._get_converters(),
             model=ModelConverter,
-            page=PageConverter,
         )
 
     @classmethod
-    def _auth_method_public(cls):
+    def _get_public_users(cls):
+        public_users = super()._get_public_users()
+        website_id = request.env.website.id or request.env.context.get('host_id')
+        website = request.env(user=SUPERUSER_ID)['website'].with_context(lang='en_US').browse(website_id)
+        if website:
+            public_users.append(website.user_id.id)
+        return public_users
+
+    @classmethod
+    def _auth_method_public(cls, routing: dict):
         """ If no user logged, set the public user of current website, or default
             public user as request uid.
-            After this method `request.env` can be called, since the `request.uid` is
-            set. The `env` lazy property of `request` will be correct.
         """
         if not request.session.uid:
-            env = api.Environment(request.cr, SUPERUSER_ID, request.context)
-            website = env['website'].get_current_website()
+            website_id = request.env.context.get('website_id') or request.env.context.get('host_id')
+            website = request.env(user=SUPERUSER_ID)['website'].with_context(lang='en_US').browse(website_id)  # sudo
             if website:
-                request.uid = website.user_id.id
-            else:
-                request.uid = env.ref('base.public_user').id
-        else:
-            request.uid = request.session.uid
+                request.update_env(user=website.user_id.id)
 
-    bots = "bot|crawl|slurp|spider|curl|wget|facebookexternalhit".split("|")
+        if not request.env.uid:
+            super()._auth_method_public(routing)
 
     @classmethod
-    def is_a_bot(cls):
-        # We don't use regexp and ustr voluntarily
-        # timeit has been done to check the optimum method
-        user_agent = request.httprequest.environ.get('HTTP_USER_AGENT', '').lower()
-        try:
-            return any(bot in user_agent for bot in cls.bots)
-        except UnicodeDecodeError:
-            return any(bot in user_agent.encode('ascii', 'ignore') for bot in cls.bots)
+    def _match(cls, path):
+        def get_current_website_id():
+            if force_website_id := request.session.get('force_website_id'):
+                if force_website_id in request.env['website'].get_all().ids:
+                    return force_website_id
+                del request.session['force_website_id']  # it doesn't exist, drop it
+
+            if website_id := request.env.context.get('website_id'):
+                if website_id in request.env['website'].get_all().ids:
+                    return website_id
+            return None
+
+        website_id = get_current_website_id()
+        host_id = request.env.context.get('host_id')
+
+        # set website into the context, used by match for the default lang
+        if website_id or host_id:
+            request.update_context(website_id=website_id or host_id)
+
+        rule, args = super()._match(path)
+
+        if (not rule.endpoint.routing.get('website', False)
+            and (website_id or host_id)
+        ):
+            context = dict(request.env.context)
+            context['host_id'] = website_id or host_id
+            del context['website_id']
+            request.update_env(context=context)
+
+        return rule, args
 
     @classmethod
-    def get_nearest_lang(cls, lang):
-        # Try to find a similar lang. Eg: fr_BE and fr_FR
-        short = lang.partition('_')[0]
-        short_match = False
-        for code, dummy in request.website.get_languages():
-            if code == lang:
-                return lang
-            if not short_match and code.startswith(short):
-                short_match = code
-        return short_match
+    def _pre_dispatch(cls, rule, args):
+        super()._pre_dispatch(rule, args)
+        website_id = request.env.context.get('website_id') or request.env.context.get('host_id')
+        for record in args.values():
+            if isinstance(record, models.BaseModel) and 'website_id' in record._fields:
+                try:
+                    if record.website_id and record.website_id.id != website_id:
+                        raise werkzeug.exceptions.NotFound()
+                except AccessError:
+                    # record.website_id might not be readable as
+                    # unpublished `event.event` due to ir.rule, return
+                    # 403 instead of using `sudo()` for perfs as this is
+                    # low level.
+                    raise werkzeug.exceptions.Forbidden()
 
     @classmethod
-    def _geoip_setup_resolver(cls):
-        # Lazy init of GeoIP resolver
-        if odoo._geoip_resolver is not None:
-            return
-        try:
-            import GeoIP
-            # updated database can be downloaded on MaxMind website
-            # http://dev.maxmind.com/geoip/legacy/install/city/
-            geofile = config.get('geoip_database')
-            if os.path.exists(geofile):
-                odoo._geoip_resolver = GeoIP.open(geofile, GeoIP.GEOIP_STANDARD)
-            else:
-                odoo._geoip_resolver = False
-                logger.warning('GeoIP database file %r does not exists, apt-get install geoip-database-contrib or download it from http://dev.maxmind.com/geoip/legacy/install/city/', geofile)
-        except ImportError:
-            odoo._geoip_resolver = False
+    def _get_editor_context(cls):
+        ctx = super()._get_editor_context()
+        if request.is_frontend_multilang and request.lang == request.env['ir.http']._get_default_lang():
+            ctx['edit_translations'] = False
+        return ctx
 
     @classmethod
-    def _geoip_resolve(cls):
-        if 'geoip' not in request.session:
-            record = {}
-            if odoo._geoip_resolver and request.httprequest.remote_addr:
-                record = odoo._geoip_resolver.record_by_addr(request.httprequest.remote_addr) or {}
-            request.session['geoip'] = record
-
-    @classmethod
-    def get_page_key(cls):
-        return (cls._name, "cache", request.uid, request.lang, request.httprequest.full_path)
-
-    @classmethod
-    def _dispatch(cls):
-        """ Before executing the endpoint method, add website params on request, such as
-                - current website (record)
-                - multilang support (set on cookies)
-                - geoip dict data are added in the session
-            Then follow the parent dispatching.
-            Reminder :  Do not use `request.env` before authentication phase, otherwise the env
-                        set on request will be created with uid=None (and it is a lazy property)
+    def _frontend_pre_dispatch(cls):
         """
-        first_pass = not hasattr(request, 'website')
-        request.website = None
-        func = None
+        tz, allowed_company_ids, and _get_editor_context() are added in context
+        """
+        super()._frontend_pre_dispatch()
 
-        # add signup token or login to the session if given
-        if 'auth_signup_token' in request.params:
-            request.session['auth_signup_token'] = request.params['auth_signup_token']
-        if 'auth_login' in request.params:
-            request.session['auth_login'] = request.params['auth_login']
+        if not request.env.context.get('tz') and (tz := request.geoip.location.time_zone):
+            with contextlib.suppress(ZoneInfoNotFoundError):
+                request.update_context(tz=ZoneInfo(tz).key)
 
-        try:
-            if request.httprequest.method == 'GET' and '//' in request.httprequest.path:
-                new_url = request.httprequest.path.replace('//', '/').encode('utf-8') + b'?' + request.httprequest.query_string
-                return werkzeug.utils.redirect(new_url, 301)
-            func, arguments = cls._find_handler()
-            request.website_enabled = func.routing.get('website', False)
-        except werkzeug.exceptions.NotFound:
-            # either we have a language prefixed route, either a real 404
-            # in all cases, website processes them
-            request.website_enabled = True
+        website = request.env['website'].browse(request.env.context['website_id'])
+        user = request.env.user
 
-        request.website_multilang = (
-            request.website_enabled and
-            func and func.routing.get('multilang', func.routing['type'] == 'http')
-        )
-
-        cls._geoip_setup_resolver()
-        cls._geoip_resolve()
-
-        # For website routes (only), add website params on `request`
-        cook_lang = request.httprequest.cookies.get('website_lang')
-        if request.website_enabled:
-            try:
-                if func:
-                    cls._authenticate(func.routing['auth'])
-                elif request.uid is None:
-                    cls._auth_method_public()
-            except Exception as e:
-                return cls._handle_exception(e)
-
-            request.redirect = lambda url, code=302: werkzeug.utils.redirect(url_for(url), code)
-            request.website = request.env['website'].get_current_website()  # can use `request.env` since auth methods are called
-            context = dict(request.context)
-            context['website_id'] = request.website.id
-            langs = [lg[0] for lg in request.website.get_languages()]
-            path = request.httprequest.path.split('/')
-            if first_pass:
-                is_a_bot = cls.is_a_bot()
-                nearest_lang = not func and cls.get_nearest_lang(path[1])
-                url_lang = nearest_lang and path[1]
-                preferred_lang = ((cook_lang if cook_lang in langs else False)
-                                  or (not is_a_bot and cls.get_nearest_lang(request.lang))
-                                  or request.website.default_lang_code)
-
-                request.lang = context['lang'] = nearest_lang or preferred_lang
-                # if lang in url but not the displayed or default language --> change or remove
-                # or no lang in url, and lang to dispay not the default language --> add lang
-                # and not a POST request
-                # and not a bot or bot but default lang in url
-                if ((url_lang and (url_lang != request.lang or url_lang == request.website.default_lang_code))
-                        or (not url_lang and request.website_multilang and request.lang != request.website.default_lang_code)
-                        and request.httprequest.method != 'POST') \
-                        and (not is_a_bot or (url_lang and url_lang == request.website.default_lang_code)):
-                    if url_lang:
-                        path.pop(1)
-                    if request.lang != request.website.default_lang_code:
-                        path.insert(1, request.lang)
-                    path = '/'.join(path) or '/'
-                    request.context = context
-                    redirect = request.redirect(path.encode('utf-8') + b'?' + request.httprequest.query_string)
-                    redirect.set_cookie('website_lang', request.lang)
-                    return redirect
-                elif url_lang:
-                    request.uid = None
-                    path.pop(1)
-                    request.context = context
-                    return cls.reroute('/'.join(path) or '/')
-            if request.lang == request.website.default_lang_code:
-                context['edit_translations'] = False
-            if not context.get('tz'):
-                context['tz'] = request.session.get('geoip', {}).get('time_zone')
-            # bind modified context
-            request.context = context
-            request.website = request.website.with_context(context)
-
-        # removed cache for auth public
-        request.cache_save = False
-        resp = super(Http, cls)._dispatch()
-
-        if request.website_enabled and cook_lang != request.lang and hasattr(resp, 'set_cookie'):
-            resp.set_cookie('website_lang', request.lang)
-        return resp
-
-    @classmethod
-    def reroute(cls, path):
-        if not hasattr(request, 'rerouting'):
-            request.rerouting = [request.httprequest.path]
-        if path in request.rerouting:
-            raise Exception("Rerouting loop is forbidden")
-        request.rerouting.append(path)
-        if len(request.rerouting) > cls.rerouting_limit:
-            raise Exception("Rerouting limit exceeded")
-        request.httprequest.environ['PATH_INFO'] = path
-        # void werkzeug cached_property. TODO: find a proper way to do this
-        for key in ('path', 'full_path', 'url', 'base_url'):
-            request.httprequest.__dict__.pop(key, None)
-
-        return cls._dispatch()
-
-    @classmethod
-    def _postprocess_args(cls, arguments, rule):
-        super(Http, cls)._postprocess_args(arguments, rule)
-
-        for key, val in arguments.items():
-            # Replace uid placeholder by the current request.uid
-            if isinstance(val, models.BaseModel) and isinstance(val._uid, RequestUID):
-                arguments[key] = val.sudo(request.uid)
-
-        try:
-            _, path = rule.build(arguments)
-            assert path is not None
-        except Exception as e:
-            return cls._handle_exception(e, code=404)
-
-        if getattr(request, 'website_multilang', False) and request.httprequest.method in ('GET', 'HEAD'):
-            generated_path = werkzeug.url_unquote_plus(path)
-            current_path = werkzeug.url_unquote_plus(request.httprequest.path)
-            if generated_path != current_path:
-                if request.lang != request.website.default_lang_code:
-                    path = '/' + request.lang + path
-                if request.httprequest.query_string:
-                    path = path.encode('utf-8') + b'?' + request.httprequest.query_string
-                return werkzeug.utils.redirect(path, code=301)
-
-    @classmethod
-    def _handle_exception(cls, exception, code=500):
-        is_website_request = bool(getattr(request, 'website_enabled', False) and request.website)
-        if not is_website_request:
-            # Don't touch non website requests exception handling
-            return super(Http, cls)._handle_exception(exception)
+        # This is mainly to avoid access errors in website controllers
+        # where there is no context (eg: /shop), and it's not going to
+        # propagate to the global context of the tab. If the company of
+        # the website is not in the allowed companies of the user, set
+        # the main company of the user.
+        context = cls._get_editor_context()
+        website_company_id = website.company_id.id
+        if user == website.user_id:
+            # avoid a read on res_company_user_rel in case of public user
+            context['allowed_company_ids'] = [website_company_id]
+        elif website_company_id in user._get_company_ids():
+            context['allowed_company_ids'] = [website_company_id]
         else:
-            try:
-                response = super(Http, cls)._handle_exception(exception)
-                if isinstance(response, Exception):
-                    exception = response
-                else:
-                    # if parent excplicitely returns a plain response, then we don't touch it
-                    return response
-            except Exception as e:
-                if 'werkzeug' in config['dev_mode'] and (not isinstance(exception, QWebException) or not exception.qweb.get('cause')):
-                    raise
-                exception = e
+            context['allowed_company_ids'] = user.company_id.ids
 
-            values = dict(
-                exception=exception,
-                traceback=traceback.format_exc(),
-            )
-
-            if isinstance(exception, werkzeug.exceptions.HTTPException):
-                if exception.code is None:
-                    # Hand-crafted HTTPException likely coming from abort(),
-                    # usually for a redirect response -> return it directly
-                    return exception
-                else:
-                    code = exception.code
-
-            if isinstance(exception, odoo.exceptions.AccessError):
-                code = 403
-
-            if isinstance(exception, QWebException):
-                values.update(qweb_exception=exception)
-                if isinstance(exception.qweb.get('cause'), odoo.exceptions.AccessError):
-                    code = 403
-
-            if code == 500:
-                logger.error("500 Internal Server Error:\n\n%s", values['traceback'])
-                if 'qweb_exception' in values:
-                    view = request.env["ir.ui.view"]
-                    views = view._views_get(exception.qweb['template'])
-                    to_reset = views.filtered(lambda view: view.model_data_id.noupdate is True and not view.page)
-                    values['views'] = to_reset
-            elif code == 403:
-                logger.warn("403 Forbidden:\n\n%s", values['traceback'])
-
-            values.update(
-                status_message=werkzeug.http.HTTP_STATUS_CODES[code],
-                status_code=code,
-            )
-
-            if not request.uid:
-                cls._auth_method_public()
-
-            try:
-                html = request.env['ir.ui.view'].render_template('website.%s' % code, values)
-            except Exception:
-                html = request.env['ir.ui.view'].render_template('website.http_error', values)
-            return werkzeug.wrappers.Response(html, status=code, content_type='text/html;charset=utf-8')
+        request.update_context(**context)
 
     @classmethod
-    def binary_content(cls, xmlid=None, model='ir.attachment', id=None, field='datas', unique=False, filename=None, filename_field='datas_fname', download=False, mimetype=None, default_mimetype='application/octet-stream', env=None):
-        env = env or request.env
-        obj = None
-        if xmlid:
-            obj = env.ref(xmlid, False)
-        elif id and model in env:
-            obj = env[model].browse(int(id))
-        if obj and 'website_published' in obj._fields:
-            if env[obj._name].sudo().search([('id', '=', obj.id), ('website_published', '=', True)]):
-                env = env(user=SUPERUSER_ID)
-        return super(Http, cls).binary_content(xmlid=xmlid, model=model, id=id, field=field, unique=unique, filename=filename, filename_field=filename_field, download=download, mimetype=mimetype, default_mimetype=default_mimetype, env=env)
+    def _post_dispatch(cls, response):
+        super()._post_dispatch(response)
+
+    @api.model
+    def _get_default_lang(self):
+        website = self.env.website or self.env.website.browse(request.env.context['host_id'])
+        if website:
+            return self.env['res.lang']._get_data(id=website.default_lang_id.id)
+        return super()._get_default_lang()
+
+    @classmethod
+    def _get_translation_frontend_modules_name(cls):
+        mods = super()._get_translation_frontend_modules_name()
+        installed = request.registry._init_modules.union(odoo.tools.config['server_wide_modules'])
+        return mods + [mod for mod in installed if 'website' in mod]
+
+    @classmethod
+    def _serve_page(cls):
+        req_page = request.httprequest.path
+        WebsitePage = request.env['website.page'].sudo()
+        page_info = WebsitePage._get_page_info(request)
+
+        # redirect to the right url
+        if page_info and page_info['url'] != req_page:
+            logger.info("Page %r not found, redirecting to existing page %r", req_page, page_info['url'])
+            return request.redirect(page_info['url'])
+
+        # redirect without trailing /
+        if not page_info and req_page != "/" and req_page.endswith("/"):
+            # mimick `_pre_dispatch()` redirect
+            path = request.httprequest.path[:-1]
+            if request.lang != request.env['ir.http']._get_default_lang():
+                path = '/' + request.lang.url_code + path
+            if request.httprequest.query_string:
+                path += '?' + request.httprequest.query_string.decode('utf-8')
+            return request.redirect(path, code=301)
+
+        if page_info:
+            if not WebsitePage.env.context.get('website_id'):
+                context = request.env.context
+                website_id = page_info['website_id'] or context.get('website_id') or context.get('host_id') or request.env.ref('base.default_website')
+                WebsitePage = WebsitePage.with_context(website_id=website_id)
+                request.update_context(website_id=website_id)
+            return WebsitePage.browse(page_info['id'])._get_response(request)
+
+        return False
+
+    @classmethod
+    def _serve_redirect(cls):
+        req_page = request.httprequest.path
+        req_page_noslug = ir_http._UNSLUG_RE.sub(r'\2', req_page)
+        req_page_with_qs = request.httprequest.environ['REQUEST_URI']
+        domain = (
+            Domain('redirect_type', 'in', ('301', '302'))
+            # trailing / could have been removed by server_page
+            & Domain('url_from', 'in', [req_page_with_qs, req_page.rstrip('/'), req_page + '/', req_page_noslug])
+            & request.env.website.website_domain()
+        )
+        return request.env['website.rewrite'].sudo().search(domain, order='url_from DESC', limit=1)
+
+    @classmethod
+    def _serve_fallback(cls):
+        # serve attachment before
+        parent = super()._serve_fallback()
+        if parent:  # attachment
+            return parent
+
+        # minimal setup to serve frontend pages
+        if not request.env.context.get('website_id'):
+            request.update_context(website_id=request.env.context.get('host_id'))
+        cls._frontend_pre_dispatch()
+        cls._handle_debug()
+
+        website_page = cls._serve_page()
+        if website_page:
+            website_page.flatten()
+            return website_page
+
+        redirect = cls._serve_redirect()
+        if redirect:
+            redirect_to = redirect.url_to
+            if redirect_to.startswith('/') and ir_http._UNSLUG_RE.search(redirect_to):
+                # rewrite the url to add or fix the slug
+                redirect_to = request.env['ir.http']._url_localized(redirect_to, request.lang.code)
+            return request.redirect(
+                _build_url_w_params(redirect_to, request.params),
+                code=redirect.redirect_type,
+                local=False,  # safe because only designers can specify redirects
+            )
+
+    @classmethod
+    def _get_exception_code_values(cls, exception):
+        code, values = super()._get_exception_code_values(exception)
+        if isinstance(exception, werkzeug.exceptions.NotFound) and request.env.user.has_group('website.group_website_designer'):
+            code = 'page_404'
+            values['path'] = request.httprequest.path[1:]
+        if isinstance(exception, werkzeug.exceptions.Forbidden) and \
+           exception.description == "website_visibility_password_required":
+            code = 'protected_403'
+            values['path'] = request.httprequest.path
+        return (code, values)
+
+    @classmethod
+    def _get_values_500_error(cls, env, values, exception):
+        values = super()._get_values_500_error(env, values, exception)
+        if hasattr(exception, 'qweb'):
+            qweb_error = exception.qweb
+            exception_template = qweb_error.ref
+            View = env["ir.ui.view"].sudo()
+            view = exception_template and View._get_template_view(exception_template)
+            if not view or qweb_error.element and qweb_error.element in view.arch:
+                values['view'] = view
+            else:
+                # There might be 2 cases where the exception code can't be found
+                # in the view, either the error is in a child view or the code
+                # contains branding (<div t-att-data="request.browse('ok')"/>).
+                et = view.with_context(inherit_branding=False)._get_combined_arch()
+                node = et.xpath(qweb_error.path) if qweb_error.path else et
+                line = node is not None and len(node) > 0 and etree.tostring(node[0], encoding='unicode')
+                if line:
+                    values['view'] = View._views_get(view.id).filtered(
+                        lambda v: line in v.arch
+                    )
+                    values['view'] = values['view'] and values['view'][0]
+        # Needed to show reset template on translated pages (`_prepare_environment` will set it for main lang)
+        values['editable'] = request.env.uid and request.env.user.has_group('website.group_website_designer')
+        return values
+
+    @api.model
+    def _get_error_html(self, code, values):
+        irHttp = self
+        if code in ('page_404', 'protected_403'):
+            website = self.env.website or self.env.website.browse(self.env.context.get('host_id')) or self.env.ref('base.default_website')
+            return code.split('_')[1], website._render_template('website.%s' % code, values)
+        return super(IrHttp, irHttp)._get_error_html(code, values)
+
+    @api.model
+    def get_frontend_session_info(self):
+        website = self.env.website
+        session_info = super().get_frontend_session_info()
+        geoip_country_code = request.geoip.country_code
+        geoip_phone_code = request.env['res.country']._phone_code_for(geoip_country_code) if geoip_country_code else None
+        session_info.update({
+            'is_website_user': request.env.user.id == website.user_id.id,
+            'geoip_country_code': geoip_country_code,
+            'geoip_phone_code': geoip_phone_code,
+            'lang_url_code': request.lang.url_code,
+        })
+        if request.env.user.has_group('website.group_website_restricted_editor'):
+            session_info.update({
+                'website_id': website.id,
+                'website_company_id': website.company_id.id,
+            })
+        session_info['bundle_params']['website_id'] = website.id
+        return session_info
+
+    @api.model
+    def _is_allowed_cookie(self, cookie_type):
+        result = super()._is_allowed_cookie(cookie_type)
+        if result and cookie_type == 'optional':
+            if not self.env.website.cookies_bar:
+                # Cookies bar is disabled on this website
+                return True
+            accepted_cookie_types = json_scriptsafe.loads(request.cookies.get('website_cookies_bar', '{}'))
+
+            # pre-16.0 compatibility, `website_cookies_bar` was `"true"`.
+            # In that case we delete that cookie and let the user choose again.
+            if not isinstance(accepted_cookie_types, dict):
+                request.future_response.set_cookie('website_cookies_bar', max_age=0)
+                return False
+
+            if 'optional' in accepted_cookie_types:
+                return accepted_cookie_types['optional']
+            return False
+
+        # Pass-through if already forbidden for another reason or a type that
+        # is not restricted by the website module.
+        return result
+
+    def _get_visitor_from_request(self, force_create=False, force_track_values=None):
+        """ Return the visitor as sudo from the request.
+
+        :param force_create: force a visitor creation if no visitor exists
+        :param force_track_values: an optional dict to create a track at the
+            same time.
+        :return: the website visitor if exists or forced, empty recordset
+            otherwise.
+        """
+
+        # This function can be called in json with mobile app.
+        # In case of mobile app, no uid is set on the jsonRequest env.
+        # In case of multi db, _env is None on request, and request.env unbound.
+        if not (request and request.env and request.env.uid):
+            return None
+
+        access_token = self.env['website.visitor']._get_access_token()
+        website_id = request.env.website.id or request.env.context.get('host_id')
+
+        if force_create:
+            force_track_values = force_track_values or {}
+            visitor_id, _ = self.env['website.visitor']._upsert_visitor(
+                token_or_partner_id=access_token,
+                website_id=website_id,
+                lang_id=request.lang.id,
+                country_code=request.geoip.country_code,  # GEOIP might return a country code unknown to odoo
+                timezone=self.env['website.visitor']._get_visitor_timezone(),
+                **force_track_values
+            )
+            return self.env['website.visitor'].sudo().browse(visitor_id)
+
+        visitor = self.env['website.visitor'].sudo().search_fetch([('access_token', '=', access_token)])
+
+        if not force_create and not self.env.cr.readonly and visitor and not visitor.timezone:
+            tz = self.env['website.visitor']._get_visitor_timezone()
+            if tz:
+                visitor._update_visitor_timezone(tz)
+
+        return visitor
 
 
-class ModelConverter(ir.ir_http.ModelConverter):
+class ModelConverter(ir_http.ModelConverter):
 
-    def __init__(self, url_map, model=False, domain='[]'):
-        super(ModelConverter, self).__init__(url_map, model)
-        self.domain = domain
-        self.regex = _UNSLUG_RE.pattern
+    def to_url(self, value: models.BaseModel) -> str:
+        if value.env.context.get('slug_matching'):
+            return value.env.context.get('_converter_value', str(value.id))
+        return super().to_url(value)
 
-    def to_url(self, value):
-        return slug(value)
-
-    def to_python(self, value):
-        matching = re.match(self.regex, value)
-        _uid = RequestUID(value=value, match=matching, converter=self)
-        record_id = int(matching.group(2))
-        env = api.Environment(request.cr, _uid, request.context)
-        if record_id < 0:
-            # limited support for negative IDs due to our slug pattern, assume abs() if not found
-            if not env[self.model].browse(record_id).exists():
-                record_id = abs(record_id)
-        return env[self.model].browse(record_id)
-
-    def generate(self, uid, query=None, args=None):
-        Model = request.env[self.model].sudo(uid)
-        domain = safe_eval(self.domain, (args or {}).copy())
-        if query:
-            domain.append((Model._rec_name, 'ilike', '%' + query + '%'))
-        for record in Model.search_read(domain=domain, fields=['write_date', Model._rec_name]):
-            if record.get(Model._rec_name, False):
-                yield {'loc': (record['id'], record[Model._rec_name])}
-
-
-class PageConverter(werkzeug.routing.PathConverter):
-    """ Only point of this converter is to bundle pages enumeration logic """
-
-    def generate(self, uid, query=None, args={}):
-        View = request.env['ir.ui.view'].sudo(uid)
-        domain = [('page', '=', True)]
-        query = query and query.startswith('website.') and query[8:] or query
-        if query:
-            domain += [('key', 'like', query)]
-        website = request.env['website'].get_current_website()
-        domain += ['|', ('website_id', '=', website.id), ('website_id', '=', False)]
-
-        views = View.search_read(domain, fields=['key', 'priority', 'write_date'], order='name')
-        for view in views:
-            xid = view['key'].startswith('website.') and view['key'][8:] or view['key']
-            # the 'page/homepage' url is indexed as '/', avoid aving the same page referenced twice
-            # when we will have an url mapping mechanism, replace this by a rule: page/homepage --> /
-            if xid == 'homepage':
-                continue
-            record = {'loc': xid}
-            if view['priority'] != 16:
-                record['__priority'] = min(round(view['priority'] / 32.0, 1), 1)
-            if view['write_date']:
-                record['__lastmod'] = view['write_date'][:10]
-            yield record
+    def generate(self, env, args, dom=None):
+        Model = env[self.model]
+        # Allow to the current website or the host website directly in route domain
+        args['current_website_id'] = env.website.id or env.context.get('host_id')
+        domain = safe_eval(self.domain, args)
+        domain = Domain(domain)
+        if dom:
+            domain &= Domain(dom)
+        # return record so URL will be the real endpoint URL as the record will go through `slug()`
+        # the same way as endpoint URL is retrieved during dispatch (301 redirect), see `to_url()` from ModelConverter
+        yield from Model.search(domain)

@@ -1,13 +1,11 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 {
-    'name': 'Timesheet when on Leaves',
-    'version': '1.0',
+    'name': 'Timesheet when on Time Off',
     'category': 'Human Resources',
-    'summary': 'Schedule timesheet when on leaves',
+    'summary': 'Schedule timesheet when on time off',
     'description': """
-Bridge module to integrate holidays in timesheet
+Bridge module to integrate leaves in timesheet
 ================================================
 
 This module allows to automatically log timesheets when employees are
@@ -15,10 +13,16 @@ on leaves. Project and task can be configured company-wide.
     """,
     'depends': ['hr_timesheet', 'hr_holidays'],
     'data': [
-        'views/hr_timesheet_config_settings_views.xml',
-        'views/hr_holidays_views.xml',
+        'views/res_config_settings_views.xml',
+        'views/project_task_views.xml',
+        'security/ir.access.csv',
+
     ],
-    'demo': [],
-    'installable': True,
+    'demo': [
+        'data/holiday_timesheets_demo.xml',
+    ],
     'auto_install': True,
+    'post_init_hook': 'post_init',
+    'author': 'Odoo S.A.',
+    'license': 'LGPL-3',
 }

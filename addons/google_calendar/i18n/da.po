@@ -3,365 +3,575 @@
 # * google_calendar
 #
 # Translators:
+# Martin Trigaux, 2022
+# Mads Søndergaard, 2022
+#
+# "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025.
+# "Kira Petersen François (peti)" <peti@odoo.com>, 2025, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo 9.0\n"
+"Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2016-08-18 14:07+0000\n"
-"PO-Revision-Date: 2016-07-09 06:23+0000\n"
-"Last-Translator: Morten Schou <ms@msteknik.dk>\n"
-"Language-Team: Danish (http://www.transifex.com/odoo/odoo-9/language/da/)\n"
+"POT-Creation-Date: 2026-09-25 17:38+0000\n"
+"PO-Revision-Date: 2026-09-09 14:06+0000\n"
+"Last-Translator: \"Kira Petersen François (peti)\" <peti@odoo.com>\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-master/"
+"google_calendar/da/>\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
+#. odoo-python
+#: code:addons/google_calendar/models/google_event_sync.py:0
+msgid "%(id)s and %(length)s following"
+msgstr ""
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/calendar_event.py:0
+msgid "%(reminder_type)s - %(duration)s Days"
+msgstr "%(reminder_type)s - %(duration)s Dage"
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/calendar_event.py:0
+msgid "%(reminder_type)s - %(duration)s Hours"
+msgstr "%(reminder_type)s - %(duration)s Timer"
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/calendar_event.py:0
+msgid "%(reminder_type)s - %(duration)s Minutes"
+msgstr "%(reminder_type)s - %(duration)s Minutter"
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/calendar_event.py:0
+msgid "(No title)"
+msgstr "(Ingen titel)"
+
+#. module: google_calendar
+#: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
 msgid ""
-"<br/> You can now click on <b>'Create Client ID'</b>\n"
-"                                    <br/><br/>"
+"<i class=\"oi oi-filled oi-sm me-1\" data-icon=\"info\"/>\n"
+"                                When checked, Google Calendar will not "
+"automatically add a video call link to events without a location."
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid ""
-"<br/> You should now configure the allowed pages on which you will be "
-"redirected. To do it, you need to complete the field <b>\"Authorized "
-"redirect URI\"</b>\n"
-"                                    and set as value  (your own domain "
-"followed by <i>'/google_account/authentication'</i>):\n"
-"                                    <br/>==&gt;"
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_user__access_role
+msgid "Access Role"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.actions.act_window,name:google_calendar.action_config_settings_google_calendar
-msgid "API Configuration"
-msgstr ""
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__active
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_recurrence__active
+#: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__active
+msgid "Active"
+msgstr "Aktiv"
 
 #. module: google_calendar
-#: model:ir.ui.menu,name:google_calendar.menu_calendar_google_tech_config
-msgid "API Credentials"
-msgstr ""
-
-#. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:77
-#, python-format
-msgid "Accounts"
-msgstr "Konti"
-
-#. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:67
-#, python-format
-msgid ""
-"All events have been disconnected from your previous account. You can now "
-"restart the synchronization"
-msgstr ""
-
-#. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:49
-#, python-format
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_controller.js:0
 msgid ""
 "An administrator needs to configure Google Synchronization before you can "
 "use it!"
 msgstr ""
+"En administrator skal konfigurere Google synkronisering før du kan bruge det!"
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:71
-#, python-format
+#. odoo-python
+#: code:addons/google_calendar/models/res_users_settings.py:0
 msgid ""
-"An error occured while disconnecting events from your previous account. "
-"Please retry or contact your administrator."
+"An error occurred while generating the token. Your authorization code may be "
+"invalid or has already expired [%s]. You should check your Client ID and "
+"secret on the Google APIs plateform or try to stop and restart your calendar "
+"synchronization."
 msgstr ""
 
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_calendar_attendee
-msgid "Attendee information"
-msgstr "Deltager information"
+msgid "Calendar Attendee Information"
+msgstr "Oplysninger på kalenderdeltagere"
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_users_form
-msgid "Calendar"
-msgstr "Kalender"
+#: model:ir.model,name:google_calendar.model_calendar_event
+msgid "Calendar Event"
+msgstr "Kalenderbegivenhed"
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_res_users_google_calendar_cal_id
-msgid "Calendar ID"
+#: model:ir.model,name:google_calendar.model_calendar_user
+msgid "Calendar User Manager"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid ""
-"Check that the Application type is set on <b>'Web Application'</b>, then "
-"click on <b>'Configure consent screen'</b>.\n"
-"                                    <br/> Specify an email address and a "
-"product name, then save.\n"
-"                                    <br/><br/>"
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_model.js:0
+msgid "Choose which ones to synchronize"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid ""
-"Click on <b>'Create a project...'</b> and enter a project name and change "
-"your id if you want. Don't forget to accept the Terms of Services\n"
-"                                    <br/><br/>"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
+msgid "Client ID"
+msgstr "Kunde ID"
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_base_config_settings_cal_client_id
+#: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
+msgid "Client Secret"
+msgstr "Klienthemmelighed"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_res_config_settings__cal_client_id
 msgid "Client_id"
-msgstr ""
+msgstr "Kunde_ID"
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_base_config_settings_cal_client_secret
+#: model:ir.model.fields,field_description:google_calendar.field_res_config_settings__cal_client_secret
 msgid "Client_key"
-msgstr ""
+msgstr "Kunde_nøgle"
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:46
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:50
-#, python-format
+#: model:ir.model,name:google_calendar.model_res_config_settings
+msgid "Config Settings"
+msgstr "Konfigurationsindstillinger"
+
+#. module: google_calendar
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_controller.js:0
 msgid "Configuration"
 msgstr "Konfiguration"
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid "Connect on your google account and go to"
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_controller.js:0
+msgid "Configure"
+msgstr "Konfigurer"
+
+#. module: google_calendar
+#: model_terms:ir.ui.view,arch_db:google_calendar.google_calendar_reset_account_view_form
+msgid "Continue"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_display_name
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__create_uid
+msgid "Created by"
+msgstr "Oprettet af"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__create_date
+msgid "Created on"
+msgstr "Oprettet den"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__delete_events
+msgid "Delete synced events from Odoo"
+msgstr ""
+
+#. module: google_calendar
+#: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
+msgid "Disable automatic meeting links"
+msgstr ""
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_res_config_settings__cal_google_disable_auto_videocall_link
+msgid "Disable videocall generation"
+msgstr ""
+
+#. module: google_calendar
+#: model:ir.actions.act_window,name:google_calendar.google_calendar_reset_account_action
+msgid "Disconnect Google Calendar"
+msgstr ""
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_alarm_manager__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_attendee__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_recurrence__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_user__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_google_sync__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__display_name
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__display_name
 msgid "Display Name"
-msgstr "Vist navn"
+msgstr "Visningsnavn"
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:58
-#, python-format
-msgid "Do you want to do this now?"
+#. odoo-python
+#: code:addons/google_calendar/models/calendar_event.py:0
+msgid "Email"
+msgstr "E-mail"
+
+#. module: google_calendar
+#: model:ir.model,name:google_calendar.model_calendar_alarm_manager
+msgid "Event Alarm Manager"
+msgstr "Arrangements notifikations ansvarlig"
+
+#. module: google_calendar
+#: model:ir.model,name:google_calendar.model_calendar_recurrence
+msgid "Event Recurrence Rule"
+msgstr "Begivenhed Gentagelses Regel"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_user__is_filter_checked
+msgid "Filter Enabled"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model,name:google_calendar.model_calendar_event
-msgid "Event"
-msgstr "Begivenhed"
-
-#. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:72
-#, python-format
-msgid "Event disconnection error"
+#: model:ir.model.fields.selection,name:google_calendar.selection__calendar_user__access_role__freebusyreader
+msgid "Free Busy Reader"
 msgstr ""
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:68
-#, python-format
-msgid "Event disconnection success"
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_controller.xml:0
+msgid "Google"
+msgstr "Google"
+
+#. module: google_calendar
+#: model:ir.module.module,shortdesc:base.module_google_calendar
+#: model_terms:ir.ui.view,arch_db:google_calendar.view_users_form
+msgid "Google Calendar"
+msgstr "Google Kalender"
+
+#. module: google_calendar
+#: model:ir.model,name:google_calendar.model_google_calendar_account_reset
+msgid "Google Calendar Account Reset"
+msgstr "Google Kalender Konto Nulstilling"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__google_account_email
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__google_account_email
+msgid "Google Calendar Email"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_calendar_attendee_google_internal_event_id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__google_id
 msgid "Google Calendar Event Id"
+msgstr "Google Calendar Event Id"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__google_id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_recurrence__google_id
+#: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__google_id
+#: model:ir.model.fields,field_description:google_calendar.field_google_sync__google_id
+msgid "Google Calendar Id"
+msgstr "Google Kalender ID"
+
+#. module: google_calendar
+#: model:ir.actions.server,name:google_calendar.ir_cron_sync_all_cals_ir_actions_server
+msgid "Google Calendar: synchronization"
+msgstr "Google Kalender: synkronisering"
+
+#. module: google_calendar
+#: model:ir.model,name:google_calendar.model_google_event_sync
+msgid "Google Event Sync"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid "Google Client ID"
+#: model:ir.model.fields.selection,name:google_calendar.selection__calendar_event__videocall_source__google_meet
+msgid "Google Meet"
+msgstr "Google Meet"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__google_sync_enabled
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_user__google_sync_enabled
+#: model_terms:ir.ui.view,arch_db:google_calendar.calendar_calendar_view_form_inherit_google_calendar
+#: model_terms:ir.ui.view,arch_db:google_calendar.calendar_calendar_view_list_inherit_google_calendar
+#: model_terms:ir.ui.view,arch_db:google_calendar.calendar_user_view_form_inherit_google_calendar
+msgid "Google Sync"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid "Google Client Secret"
+#: model:ir.model.fields,field_description:google_calendar.field_res_config_settings__cal_sync_paused
+msgid "Google Synchronization Paused"
 msgstr ""
 
 #. module: google_calendar
-#: sql_constraint:calendar.attendee:0
-msgid "Google ID should be unique!"
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__google_synchronization_stopped
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__google_synchronization_stopped
+msgid "Google Synchronization stopped"
 msgstr ""
 
 #. module: google_calendar
-#: code:addons/google_calendar/google_calendar.py:718
-#, python-format
-msgid ""
-"Google is lost... the next synchro will be a full synchro. \n"
-"\n"
-" %s"
+#. odoo-python
+#: code:addons/google_calendar/models/google_event_sync.py:0
+msgid "Google gave the following explanation: %s"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__guests_readonly
+msgid "Guests Event Modification Permission"
+msgstr ""
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_alarm_manager__id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_attendee__id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_recurrence__id
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_user__id
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__id
+#: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__id
+#: model:ir.model.fields,field_description:google_calendar.field_google_sync__id
+#: model:ir.model.fields,field_description:google_calendar.field_res_config_settings__id
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__id
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__id
 msgid "ID"
-msgstr "Id"
+msgstr "ID"
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:57
-#, python-format
+#: model:ir.model.fields,help:google_calendar.field_calendar_event__active
 msgid ""
-"In order to do this, you first need to disconnect all existing events from "
-"the old account."
+"If the active field is set to false, it will allow you to hide the event "
+"alarm information without removing it."
+msgstr ""
+"Hvis det aktive felt er sat til \"falsk\", kan påmindelsen om begivenheden "
+"skjules uden at blive slettet."
+
+#. module: google_calendar
+#: model:ir.model.fields,help:google_calendar.field_res_config_settings__cal_sync_paused
+msgid "Indicates if synchronization with Google Calendar is paused or not."
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid ""
-"In the menu on left side, select the sub menu <b>'Credentials'</b> (from "
-"menu APIs and auth) and click on button <b>'Create new Client ID'</b>\n"
-"                                    <br/><br/>"
+#. odoo-python
+#: code:addons/google_calendar/models/google_event_sync.py:0
+msgid "It will not be synced as long as it is not updated."
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid ""
-"In the menu on left side, select the sub menu APIs (from menu APIs and auth) "
-"and click on <b>'Calendar API'</b>.\n"
-"                                    <br/> Activate the Calendar API by "
-"clicking on the blue button <b>'Enable API'</b>.\n"
-"                                    <br/> When it's done, the Calendar API "
-"overview will be available\n"
-"                                    <br/><br/>"
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__last_google_calendar_sync_path
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_recurrence__last_google_calendar_sync_path
+#: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__last_google_calendar_sync_path
+msgid "Last Google Calendar Sync Path"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,help:google_calendar.field_res_users_google_calendar_cal_id
-msgid ""
-"Last Calendar ID who has been synchronized. If it is changed, we remove all "
-"links between GoogleID and Odoo Google Internal ID"
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__write_uid
+msgid "Last Updated by"
+msgstr "Sidst opdateret af"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__write_date
+msgid "Last Updated on"
+msgstr "Sidst opdateret den"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__need_sync
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__need_sync
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_recurrence__need_sync
+#: model:ir.model.fields,field_description:google_calendar.field_google_event_sync__need_sync
+#: model:ir.model.fields,field_description:google_calendar.field_google_sync__need_sync
+msgid "Need Sync"
+msgstr "Behøver Synkronisering"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__is_import_pending
+msgid "Needs Import"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_google_calendar___last_update
-msgid "Last Modified on"
-msgstr "Sidst ændret den"
-
-#. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_res_users_google_calendar_last_sync_date
-msgid "Last synchro date"
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_model.js:0
+msgid "New Google calendars detected"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_calendar_attendee_oe_synchro_date
-msgid "Odoo Synchro Date"
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__google_calendar_sync_token
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__google_calendar_sync_token
+msgid "Next Calendar Sync Token"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_calendar_event_oe_update_date
-msgid "Odoo Update Date"
+#. odoo-python
+#: code:addons/google_calendar/models/calendar_event.py:0
+msgid "Notification"
+msgstr "Påmindelse"
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/utils/google_api_resource.py:0
+msgid "Only %s or iterable of dict are supported"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid ""
-"Once done, you will have the both informations (<b>Client ID</b> and "
-"<b>Client Secret</b>) that you need to insert in the 2 fields below!\n"
-"                                    <br/><br/>"
+#: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
+msgid "Pause Synchronization"
 msgstr ""
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:38
-#, python-format
-msgid "Redirection"
+#: model:ir.model.fields.selection,name:google_calendar.selection__calendar_user__access_role__reader
+msgid "Reader"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_res_users_google_calendar_rtoken
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__google_calendar_rtoken
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__google_calendar_rtoken
 msgid "Refresh Token"
+msgstr "Opdater token"
+
+#. module: google_calendar
+#: model_terms:ir.ui.view,arch_db:google_calendar.view_users_form
+msgid "Reset Account"
+msgstr "Nulstil Konto"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_user__is_filter_active
+msgid "Shown in Filters List"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid "Return at Top"
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_calendar__google_sync_token
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_user__google_sync_token
+msgid "Sync Token"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_base_config_settings_google_cal_sync
-msgid "Show Tutorial"
-msgstr ""
+#: model:ir.model,name:google_calendar.model_google_sync
+msgid "Synchronize a record with Google Calendar"
+msgstr "Synkroniser et datasæt med Google Kalender"
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:88
-#, python-format
-msgid "Sync with <b>Google</b>"
-msgstr ""
-
-#. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:42
-#, python-format
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/google_calendar_controller.js:0
 msgid ""
 "The Google Synchronization needs to be configured before you can use it, do "
 "you want to do it now?"
 msgstr ""
+"Google synkroniseringen skal konfigureres før du kan bruge det, vil du gøre "
+"dette nu?"
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:56
-#, python-format
+#. odoo-python
+#: code:addons/google_calendar/models/calendar_event.py:0
 msgid ""
-"The account you are trying to synchronize (%s) is not the same as the last "
-"one used (%s)!"
+"The following event can only be updated by the organizer according to the "
+"event permissions set on Google Calendar."
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid ""
-"To setup the signin process with Google, first you have to perform the "
-"following steps"
+#. odoo-python
+#: code:addons/google_calendar/models/google_event_sync.py:0
+msgid "The following event could not be synced with Google Calendar."
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_res_users_google_calendar_token_validity
+#: model:ir.model.fields,help:google_calendar.field_google_calendar_account_reset__delete_events
+msgid ""
+"This will affect events in calendars you own, and any other events you are "
+"organizing."
+msgstr ""
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__google_calendar_token_validity
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__google_calendar_token_validity
 msgid "Token Validity"
-msgstr ""
-
-#. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_base_config_settings_server_uri
-msgid "URI for tuto"
-msgstr ""
-
-#. module: google_calendar
-#: model:ir.model.fields,field_description:google_calendar.field_res_users_google_calendar_token
-msgid "User token"
-msgstr ""
+msgstr "Token gyldighed"
 
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_res_users
-msgid "Users"
-msgstr "Brugere"
+#: model:ir.model.fields,field_description:google_calendar.field_google_calendar_account_reset__user_id
+msgid "User"
+msgstr "Bruger"
 
 #. module: google_calendar
-#. openerp-web
-#: code:addons/google_calendar/static/src/js/calendar_sync.js:34
-#, python-format
-msgid "You will be redirected to Google to authorize access to your calendar!"
+#: model:ir.model,name:google_calendar.model_calendar_calendar
+msgid "User Calendar"
 msgstr ""
 
 #. module: google_calendar
-#: code:addons/google_calendar/google_calendar.py:298
-#, python-format
-msgid "Your token is invalid or has been revoked !"
+#: model:ir.model,name:google_calendar.model_res_users_settings
+msgid "User Settings"
+msgstr "Bruger indstillinger"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_res_users__google_calendar_token
+#: model:ir.model.fields,field_description:google_calendar.field_res_users_settings__google_calendar_token
+msgid "User token"
+msgstr "Bruger token"
+
+#. module: google_calendar
+#: model:ir.model.fields,field_description:google_calendar.field_calendar_event__videocall_source
+msgid "Videocall Source"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.model,name:google_calendar.model_base_config_settings
-msgid "base.config.settings"
-msgstr "base.config.settings"
-
-#. module: google_calendar
-#: model:ir.model,name:google_calendar.model_google_calendar
-msgid "google.calendar"
+#: model_terms:ir.ui.view,arch_db:google_calendar.google_calendar_reset_account_view_form
+msgid "What should happen to previously synced events?"
 msgstr ""
 
 #. module: google_calendar
-#: model:ir.ui.view,arch_db:google_calendar.view_calendar_config_settings
-msgid "https://console.developers.google.com/"
+#. odoo-javascript
+#: code:addons/google_calendar/static/src/views/google_calendar/attendee_calendar/attendee_calendar_filter_section.js:0
+msgid ""
+"You're about to delete this calendar from Odoo.\n"
+"\n"
+"If you synchronized this calendar with Google, it will not be deleted from "
+"your Google Calendar."
 msgstr ""
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/google_event_sync.py:0
+msgid "undefined time"
+msgstr ""
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/google_event_sync.py:0
+msgid ""
+"you don't seem to have permission to modify this event on Google Calendar"
+msgstr ""
+
+#~ msgid "Calendar ID"
+#~ msgstr "Kalender ID"
+
+#~ msgid ""
+#~ "Last Calendar ID who has been synchronized. If it is changed, we remove "
+#~ "all links between GoogleID and Odoo Google Internal ID"
+#~ msgstr ""
+#~ "Sidste kalender ID der er blevet synkroniseret. Hvis den er ændret, "
+#~ "fjerner vi alle links mellem GoogleID og Odoo Google Internal ID"
+
+#~ msgid "Next Sync Token"
+#~ msgstr "Næste Synkronisering Token"
+
+#~ msgid "This will only affect events for which the user is the owner"
+#~ msgstr "Dette vil kun påvirke arrangementer hvor brugeren er ejeren"
+
+#~ msgid "Confirm"
+#~ msgstr "Bekræft"
+
+#~ msgid "Delete from Odoo"
+#~ msgstr "Slet fra Odoo"
+
+#~ msgid "Delete from both"
+#~ msgstr "Slet fra begge"
+
+#~ msgid "Delete from the current Google Calendar account"
+#~ msgstr "Slet fra nuværende Google Kalender konto"
+
+#~ msgid "Leave them untouched"
+#~ msgstr "Lad dem være uberørte"
+
+#~ msgid "Next Synchronization"
+#~ msgstr "Næste synkronisering"
+
+#~ msgid "Reset Google Calendar Account"
+#~ msgstr "Nulstil Google Kalender Konto"
+
+#~ msgid "Synchronize all existing events"
+#~ msgstr "Synkroniser alle eksisterende arrangementer"
+
+#~ msgid "Synchronize only new events"
+#~ msgstr "Synkroniser kun nye arrangementer"
+
+#~ msgid "User's Existing Events"
+#~ msgstr "Brugers Eksisterende Arrangementer"

@@ -3,155 +3,423 @@
 # * payment_paypal
 #
 # Translators:
-# Alessandro Forte <a.forte1010@gmail.com>, 2016
+# Martin Trigaux, 2019
+# Sergio Zanchetta <primes2h@gmail.com>, 2019
+# Luigia Cimmino Caserta <lcc@odoo.com>, 2019
+# "Tiffany Chang (tic)" <tic@odoo.com>, 2025.
+# "Marianna Ciofani (cima)" <cima@odoo.com>, 2025, 2026.
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo 9.0\n"
+"Project-Id-Version: Odoo Server saas~12.5\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2016-08-18 14:07+0000\n"
-"PO-Revision-Date: 2016-04-20 19:05+0000\n"
-"Last-Translator: Alessandro Forte <a.forte1010@gmail.com>\n"
-"Language-Team: Italian (http://www.transifex.com/odoo/odoo-9/language/it/)\n"
+"POT-Creation-Date: 2026-09-18 17:40+0000\n"
+"PO-Revision-Date: 2026-08-31 14:41+0000\n"
+"Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
+"Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-4/"
+"payment_paypal/it/>\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.8.1\n"
 
 #. module: payment_paypal
-#: model:payment.acquirer,cancel_msg:payment_paypal.payment_acquirer_paypal
-msgid "<span><i>Cancel,</i> Your payment has been cancelled.</span>"
-msgstr "<span><i>Cancellato,</i> Il tuo pagamento è stato cancellato.</span>"
-
-#. module: payment_paypal
-#: model:payment.acquirer,done_msg:payment_paypal.payment_acquirer_paypal
-msgid ""
-"<span><i>Done,</i> Your online payment has been successfully processed. "
-"Thank you for your order.</span>"
+#. odoo-python
+#: code:addons/payment_paypal/controllers/main.py:0
+msgid "3D Secure authentication failed."
 msgstr ""
-"<span><i>Fatto,</i> Il tuo pagamento è stato effettuato correttamente. "
-"Grazie per il tuo ordine.</span>"
 
 #. module: payment_paypal
-#: model:payment.acquirer,error_msg:payment_paypal.payment_acquirer_paypal
-msgid ""
-"<span><i>Error,</i> Please be aware that an error occurred during the "
-"transaction. The order has been confirmed but won't be paid. Don't hesitate "
-"to contact us if you have any questions on the status of your order.</span>"
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "<i class=\"oi me-1\" data-icon=\"refresh\"/>Recheck Status"
 msgstr ""
-"<span><i>Errore,</i> Per favore fai attenzione, si è verificato un errore "
-"durante la transazione. L'ordine è stato confermato ma non pagato. Non "
-"esitare a contattarci se hai qualunque domanda riguardo lo stato del tuo "
-"ordine.</span>"
 
 #. module: payment_paypal
-#: model:payment.acquirer,pending_msg:payment_paypal.payment_acquirer_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
 msgid ""
-"<span><i>Pending,</i> Your online payment has been successfully processed. "
-"But your order is not validated yet.</span>"
+"<i class=\"oi me-2\" data-icon=\"block\" title=\"Restricted\"/>\n"
+"                    <strong>Attention:</strong> Please confirm your email "
+"address on PayPal to\n"
+"                    receive payments."
 msgstr ""
-"<span><i>In corso,</i> Il tuo pagamento è stato correttamente processato ma "
-"il tuo ordine non ancora convalidato.</span>"
 
 #. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_api_access_token
-msgid "Access Token"
-msgstr "Token di accesso"
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid ""
+"<i class=\"oi me-2\" data-icon=\"block\" title=\"Restricted\"/>\n"
+"                    <strong>Attention:</strong> You currently cannot receive "
+"payments due to a\n"
+"                    possible restriction on your PayPal account. Please "
+"reach out to PayPal Customer\n"
+"                    Support."
+msgstr ""
 
 #. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_api_access_token_validity
-msgid "Access Token Validity"
-msgstr "Validità Token"
+#: model_terms:ir.ui.view,arch_db:payment_paypal.inline_form
+msgid "<small>Card Code (CVV)</small>"
+msgstr ""
 
 #. module: payment_paypal
-#: model:ir.model,name:payment_paypal.model_res_company
-msgid "Companies"
-msgstr "Aziende"
+#: model_terms:ir.ui.view,arch_db:payment_paypal.inline_form
+msgid "<small>Card Number</small>"
+msgstr ""
 
 #. module: payment_paypal
-#: model:ir.ui.view,arch_db:payment_paypal.acquirer_form_paypal
-msgid "How to configure your paypal account?"
-msgstr "Come configurare un account paypal?"
+#: model_terms:ir.ui.view,arch_db:payment_paypal.inline_form
+msgid "<small>Cardholder Name</small>"
+msgstr ""
 
 #. module: payment_paypal
-#: model:ir.model,name:payment_paypal.model_payment_acquirer
-msgid "Payment Acquirer"
-msgstr "Acquirente del pagamento"
+#: model_terms:ir.ui.view,arch_db:payment_paypal.inline_form
+msgid "<small>Expiration (MM/YY)</small>"
+msgstr ""
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Account ID"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_amex
+msgid "American Express"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.module.module,summary:base.module_payment_paypal
+msgid "An American payment provider for online payments all over the world."
+msgstr ""
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Are you sure you want to disconnect?"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_blik
+msgid "BLIK"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_bancontact
+msgid "Bancontact"
+msgstr ""
+
+#. module: payment_paypal
+#. odoo-javascript
+#: code:addons/payment_paypal/static/src/interactions/payment_form.js:0
+msgid "Cannot display the payment form"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_card
+msgid "Card"
+msgstr ""
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Client ID"
+msgstr "ID cliente"
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Client Secret"
+msgstr "Segreto client"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__code
+msgid "Code"
+msgstr "Codice"
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Connect"
+msgstr ""
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/models/payment_provider.py:0
+msgid "Could not generate a new access token."
+msgstr "Impossibile generare un nuovo token di accesso."
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_diners
+msgid "Diners Club International"
+msgstr ""
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Disconnect"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__display_name
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_token__display_name
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_transaction__display_name
+msgid "Display Name"
+msgstr "Nome visualizzato"
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_eps
+msgid "EPS"
+msgstr ""
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Email"
+msgstr "E-mail"
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/controllers/onboarding.py:0
+msgid "Failed to retrieve access token."
+msgstr ""
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Generate your webhook"
+msgstr "Genera il tuo webhook"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__id
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_token__id
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_transaction__id
+msgid "ID"
+msgstr "ID"
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_jcb
+msgid "JCB"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_maestro
+msgid "Maestro"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_mastercard
+msgid "MasterCard"
+msgstr ""
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/models/payment_provider.py:0
+msgid "Missing Account ID. Cannot check onboarding status."
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_multibanco
+msgid "Multibanco"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_mybank
+msgid "MyBank"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_p24
+msgid "P24"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model.fields.selection,name:payment_paypal.selection__payment_provider__code__paypal
+#: model:payment.method,name:payment_paypal.payment_method_paypal
+msgid "PayPal"
+msgstr "PayPal"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_access_token
+msgid "PayPal Access Token"
+msgstr "Token di accesso PayPal"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_access_token_expiry
+msgid "PayPal Access Token Expiry"
+msgstr "Scadenza token di accesso PayPal"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_client_id
+msgid "PayPal Client ID"
+msgstr "ID client PayPal"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_client_secret
+msgid "PayPal Client Secret"
+msgstr "Segreto client PayPal"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_email_account
+msgid "PayPal Email"
+msgstr "E-mail PayPal"
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_paypal_paylater
+msgid "PayPal Pay Later"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_account_id
+msgid "PayPal Seller Account ID"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_transaction__paypal_setup_token_ref
+msgid "PayPal Setup Token ID"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_transaction__paypal_type
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_transaction_form
+msgid "PayPal Transaction Type"
+msgstr "PayPal tipo di transazione"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_webhook_id
+msgid "PayPal Webhook ID"
+msgstr "ID Webhook PayPal"
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/models/payment_provider.py:0
+msgid ""
+"PayPal credentials are missing. Please click the \"Connect\" button or fill "
+"them manually to set up your account."
+msgstr ""
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/controllers/onboarding.py:0
+msgid "PayPal did not return the authorization code or the shared id."
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model,name:payment_paypal.model_payment_provider
+msgid "Payment Provider"
+msgstr "Fornitore di pagamenti"
+
+#. module: payment_paypal
+#: model:ir.module.module,shortdesc:base.module_payment_paypal
+msgid "Payment Provider: Paypal"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model,name:payment_paypal.model_payment_token
+msgid "Payment Token"
+msgstr ""
 
 #. module: payment_paypal
 #: model:ir.model,name:payment_paypal.model_payment_transaction
 msgid "Payment Transaction"
-msgstr "Transazione Pagamento"
+msgstr "Transazione di pagamento"
 
 #. module: payment_paypal
-#: model:payment.acquirer,name:payment_paypal.payment_acquirer_paypal
-msgid "Paypal"
-msgstr "Paypal"
+#. odoo-javascript
+#: code:addons/payment_paypal/static/src/interactions/payment_form.js:0
+msgid "Payment processing failed"
+msgstr "Elaborazione del pagamento non riuscita"
 
 #. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_email_account
-msgid "Paypal Email ID"
-msgstr "Paypal Email ID"
-
-#. module: payment_paypal
-#: model:ir.model.fields,help:payment_paypal.field_payment_acquirer_paypal_use_ipn
-msgid "Paypal Instant Payment Notification"
-msgstr "Notifica immediata di pagamento PayPal"
-
-#. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_seller_account
-msgid "Paypal Merchant ID"
-msgstr "ID Commerciante PayPal"
-
-#. module: payment_paypal
-#: model:ir.ui.view,arch_db:payment_paypal.transaction_form_paypal
-msgid "Paypal TX Details"
-msgstr "Paypal TX Details"
-
-#. module: payment_paypal
-#: code:addons/payment_paypal/models/paypal.py:183
-#, python-format
-msgid "Paypal: received data with missing reference (%s) or txn_id (%s)"
-msgstr "Paypal: ricevuti dati con riferimenti mancanti (%s) o txn_id (%s)"
-
-#. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_api_password
-msgid "Rest API Password"
-msgstr "Rest API Password"
-
-#. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_api_username
-msgid "Rest API Username"
-msgstr "Rest API Username"
-
-#. module: payment_paypal
-#: model:ir.model.fields,help:payment_paypal.field_payment_acquirer_paypal_seller_account
-msgid ""
-"The Merchant ID is used to ensure communications coming from Paypal are "
-"valid and secured."
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_email_confirmed
+msgid "Paypal Email Confirmed"
 msgstr ""
-"L'ID Commerciante PayPal è utilizzato per assicurarsi che le comunicazioni "
-"provenienti da PayPal siano valide e protette."
 
 #. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_transaction_paypal_txn_type
-msgid "Transaction type"
-msgstr "Tipo di transazione"
-
-#. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_use_ipn
-msgid "Use IPN"
-msgstr "Usa IPN"
-
-#. module: payment_paypal
-#: model:ir.model.fields,field_description:payment_paypal.field_payment_acquirer_paypal_api_enabled
-msgid "Use Rest API"
-msgstr "Usa API REST"
-
-#. module: payment_paypal
-#: model:payment.acquirer,pre_msg:payment_paypal.payment_acquirer_paypal
-msgid ""
-"You will be redirected to the Paypal website after clicking on the payment "
-"button."
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_is_oauth_onboarded
+msgid "Paypal Is Oauth Onboarded"
 msgstr ""
-"Sarai reindirizzato sul sito di PayPal dopo aver confermato il pagamento"
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_payments_receivable
+msgid "Paypal Payments Receivable"
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model.fields,field_description:payment_paypal.field_payment_provider__paypal_seller_nonce
+msgid "Paypal Seller Nonce"
+msgstr ""
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/models/payment_transaction.py:0
+msgid "Received data with invalid payment status: %s"
+msgstr "Dati ricevuti con stato di pagamento non valido: %s"
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/models/payment_transaction.py:0
+msgid "The customer left the payment page."
+msgstr "Il cliente ha abbandonato la pagina di pagamento."
+
+#. module: payment_paypal
+#: model:ir.model.fields,help:payment_paypal.field_payment_provider__paypal_access_token_expiry
+msgid "The moment at which the access token becomes invalid."
+msgstr "Momento nel quale il token di accesso perde la sua validità."
+
+#. module: payment_paypal
+#. odoo-python
+#: code:addons/payment_paypal/models/payment_transaction.py:0
+msgid "The payment was declined by PayPal."
+msgstr ""
+
+#. module: payment_paypal
+#: model:ir.model.fields,help:payment_paypal.field_payment_provider__paypal_email_account
+msgid ""
+"The public business email solely used to identify the account with PayPal"
+msgstr ""
+"L'email pubblica aziendale utilizzata esclusivamente per identificare il "
+"conto con PayPal"
+
+#. module: payment_paypal
+#: model:ir.model.fields,help:payment_paypal.field_payment_provider__paypal_access_token
+msgid "The short-lived token used to access Paypal APIs"
+msgstr "Token di breve durata usato per accedere all'API di PayPal"
+
+#. module: payment_paypal
+#: model:ir.model.fields,help:payment_paypal.field_payment_provider__code
+msgid "The technical code of this payment provider."
+msgstr "Codice tecnico del fornitore di pagamenti."
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_trustly
+msgid "Trustly"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_visa
+msgid "VISA"
+msgstr ""
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_venmo
+msgid "Venmo"
+msgstr ""
+
+#. module: payment_paypal
+#: model_terms:ir.ui.view,arch_db:payment_paypal.payment_provider_form
+msgid "Webhook ID"
+msgstr "ID Webhook"
+
+#. module: payment_paypal
+#: model:payment.method,name:payment_paypal.payment_method_ideal
+msgid "iDEAL"
+msgstr ""
+
+#~ msgid "Invalid response format, can't normalize."
+#~ msgstr "Formato di risposta non valido, impossibile normalizzare."
+
+#~ msgid "Missing value for txn_id (%(txn_id)s) or txn_type (%(txn_type)s)."
+#~ msgstr "Valore mancante per txn_id (%(txn_id)s) o txn_type (%(txn_type)s)."
+
+#~ msgid "Paypal"
+#~ msgstr "PayPal"
+
+#~ msgid "Unable to verify the payment data"
+#~ msgstr "Impossibile verificare i dati di pagamento"
+
+#~ msgid "You must have an HTTPS connection to generate a webhook."
+#~ msgstr "È necessario avere una connessione HTTPS per generare un webhook."
+
+#~ msgid "How to configure your paypal account?"
+#~ msgstr "Come configurare l'account PayPal."
