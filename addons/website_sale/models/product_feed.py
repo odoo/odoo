@@ -13,6 +13,7 @@ from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import BinaryBytes, float_is_zero, float_round, urls
 
+from odoo.addons.website.tools import text_from_html
 from odoo.addons.website_sale import const, utils
 
 
@@ -197,7 +198,7 @@ class ProductFeed(models.Model):
             product: {
                 "id": product.default_code or product.id,
                 "title": product.with_context(display_default_code=False).display_name,
-                "description": product.website_meta_description or product.description_sale,
+                "description": self._get_gmc_description(product),
                 "link": format_product_link(product.website_url),
                 **self._prepare_gmc_identifier(product),
                 **self._prepare_gmc_image_links(product, base_url),
@@ -246,6 +247,18 @@ class ProductFeed(models.Model):
                 self.last_notification_date = today
 
         return products
+
+    def _get_gmc_description(self, product):
+        """Get the product description as plain text: the eCommerce description if it has text,
+        otherwise the meta description, otherwise the sales description.
+
+        :rtype: str | bool
+        """
+        return (
+            text_from_html(product.description_ecommerce or "", collapse_whitespace=True)
+            or product.website_meta_description
+            or product.description_sale
+        )
 
     def _prepare_gmc_identifier(self, product):
         """Prepare the product identifiers for Google Merchant Center.
