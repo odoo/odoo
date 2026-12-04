@@ -177,6 +177,32 @@ class AccountMove(models.Model):
                 and not move._l10n_cn_edi_matching_inbound_red_form(),
             )
 
+    @api.depends('reversed_entry_id.l10n_cn_edi_fapiao_no', 'l10n_cn_edi_state')
+    def _compute_alerts(self):
+        # EXTENDS 'account'
+        super()._compute_alerts()
+
+    def _get_alerts(self):
+        # EXTENDS 'account'
+        alerts = super()._get_alerts()
+        if (
+            self.country_code == 'CN'
+            and self.move_type == 'out_refund'
+            and self.state == 'draft'
+            and self.l10n_cn_edi_state != 'issued'
+            and not self.reversed_entry_id.l10n_cn_edi_fapiao_no
+            and self.company_id._l10n_cn_edi_is_ready()
+        ):
+            # Only a red fapiao lowers the VAT the bureau has on record.
+            alerts['l10n_cn_edi_credit_note_without_fapiao'] = {
+                'level': 'warning',
+                'message': self.env._(
+                    "This credit note isn't linked to an invoice with a fapiao, so no red fapiao will be issued. "
+                    "To reduce VAT, create it with Credit Note on the original invoice.",
+                ),
+            }
+        return alerts
+
     @api.depends('invoice_date', 'l10n_cn_edi_fapiao_date', 'l10n_cn_edi_fapiao_no', 'l10n_cn_edi_state', 'state', 'move_type', 'country_code')
     def _compute_l10n_cn_edi_date_warning(self):
         today = fields.Date.context_today(self)

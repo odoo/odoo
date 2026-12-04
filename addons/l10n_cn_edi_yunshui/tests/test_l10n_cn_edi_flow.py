@@ -719,6 +719,31 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertFalse(wizard(self._create_posted_invoice()).l10n_cn_edi_use_red_form_reason)
         self.assertTrue(wizard(self._create_posted_invoice(fapiao_no='24442000000071309399')).l10n_cn_edi_use_red_form_reason)
 
+    def test_reverse_and_create_invoice_leaves_the_credit_note_waiting_for_its_red_fapiao(self):
+        invoice = self._create_posted_invoice(fapiao_no='24442000000071309399')
+        wizard = self.env['account.move.reversal'].with_context(active_ids=invoice.ids, active_model='account.move').create({
+            'journal_id': invoice.journal_id.id,
+            'l10n_cn_edi_red_form_reason': '01',
+        })
+
+        wizard.modify_moves()
+
+        credit_note = wizard.new_move_ids.filtered(lambda move: move.move_type == 'out_refund')
+        new_invoice = wizard.new_move_ids - credit_note
+        self.assertRecordValues(credit_note, [{'state': 'draft', 'l10n_cn_edi_red_form_required': True, 'l10n_cn_edi_red_form_reason': '01'}])
+        self.assertRecordValues(new_invoice, [{'move_type': 'out_invoice', 'state': 'draft', 'amount_total': invoice.amount_total}])
+
+    def test_credit_note_without_a_fapiao_warns(self):
+        standalone = self.env['account.move'].create({
+            'move_type': 'out_refund',
+            'partner_id': self.partner_a.id,
+            'invoice_line_ids': [Command.create({'product_id': self.product_a.id, 'price_unit': 100.0})],
+        })
+        reversal = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
+
+        self.assertIn('l10n_cn_edi_credit_note_without_fapiao', standalone._get_alerts())
+        self.assertNotIn('l10n_cn_edi_credit_note_without_fapiao', reversal._get_alerts())
+
     def test_red_form_required_only_for_draft_refund_of_issued_invoice(self):
         self.assertFalse(self._reverse(self._create_posted_invoice()).l10n_cn_edi_red_form_required)
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
