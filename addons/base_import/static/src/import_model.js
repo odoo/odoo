@@ -826,6 +826,7 @@ export class BaseImportModel {
         return {
             encoding: {
                 label: _t("Encoding"),
+                reloadParse: true,
                 type: "select",
                 value: "",
                 options: [
@@ -843,6 +844,7 @@ export class BaseImportModel {
             },
             separator: {
                 label: _t("Separator"),
+                reloadParse: true,
                 type: "select",
                 value: "",
                 options: [
@@ -856,6 +858,7 @@ export class BaseImportModel {
             },
             quoting: {
                 label: _t("Delimiter"),
+                reloadParse: true,
                 type: "input",
                 value: '"',
             },
