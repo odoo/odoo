@@ -23,6 +23,7 @@ from odoo.tools.translate import LazyGettext, LazyTranslate
 from odoo.tools.partner_identifier_validation import (
     NON_DIGIT_RE,
     ae_tin_validate,
+    hr_mb_validate,
     in_tan_validate,
     nl_kvk_validate,
     nl_oin_validate,
@@ -695,6 +696,14 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'placeholder': '33392005961',
         'category': 'EN',
         'validation_function': hr_oib.validate,
+        'countries': ['HR'],
+    },
+    'HR_MB': {
+        'label': _lt('MB'),
+        'help': _lt('Business Identification Number (Matični broj).'),
+        'placeholder': '02737043',
+        'category': 'EN',
+        'validation_function': hr_mb_validate,
         'countries': ['HR'],
     },
     'HU_EN': {
