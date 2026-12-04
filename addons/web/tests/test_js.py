@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+import os
 import re
 from contextlib import suppress
 
@@ -87,7 +88,7 @@ class HootCommon(odoo.tests.HttpCase):
             result.append(h)
         return result
 
-    def _get_hoot_filters(self, addons_from_asset_bundle, available_modules):
+    def _get_hoot_filters(self, addons_from_asset_bundle, available_modules, tag=None):
         module_filter = self._get_hoot_module_filters(addons_from_asset_bundle, available_modules)
         if not module_filter:
             return None
@@ -96,6 +97,13 @@ class HootCommon(odoo.tests.HttpCase):
             module_filter = ''
             # disable module filter if one of the params selects a test
             # note that this is not 100% correct since in reality we would like to have an AND between module filters and positive param filters, but the current behaviour is an OR by default
+        elif tag:
+            # only run tests with the given tag: as include filters are OR-ed, select the tag
+            # and exclude the modules to skip instead of including the modules to test
+            module_filter = f'&tag={tag}' + ''.join(
+                f'&id=-{self._generate_hash(f"@{module}")}'
+                for module in sorted(set(addons_from_asset_bundle) - set(available_modules))
+            )
         params_filter = ''.join([f'&id={h}' for h in param_filter_elems])
         return module_filter + params_filter
 
@@ -161,6 +169,13 @@ class HootSuite(HootCommon):
         self.assertEqual(self._get_hoot_filters(addons_from_asset_bundle, ['web']), '&id=e39ce9ba', '@web/core eplicitly selected')
         self._test_params = [('-', '@web/core')]
         self.assertEqual(self._get_hoot_filters(addons_from_asset_bundle, ['web']), '&id=001ee314&id=-e39ce9ba', '@web/core explicitly excluded')
+        self._test_params = []
+        self.assertEqual(
+            self._get_hoot_filters(['account', 'mail', 'web'], ['web'], tag='mobile'),
+            '&tag=mobile&id=-b21ec1ed&id=-03b8e5f7',
+            'Only mobile tests of web module should be tested',
+        )
+        self.assertEqual(self._get_hoot_filters(['account', 'mail', 'web'], ['project'], tag='mobile'), None, 'No module to test')
 
     def test_canonical_tags(self):
         def get_log(test_name):
@@ -225,7 +240,10 @@ class MobileWebSuite(CrossModuleHoot):
     def test_unit_mobile(self, modules):
         # Unit tests suite (mobile)
         addons_from_asset_bundle = self._get_addons_from_asset_bundle('web.assets_unit_tests')
-        filters = self._get_hoot_filters(addons_from_asset_bundle, modules)
+        # untagged tests already run in the desktop suite: builds can skip them
+        # in mobile to save time (e.g. regular builds, but not nightly ones)
+        tag = 'mobile' if os.environ.get('ODOO_HOOT_MOBILE_TAGGED_ONLY') else None
+        filters = self._get_hoot_filters(addons_from_asset_bundle, modules, tag=tag)
         if not filters:
             return
         timeout = 5400 if self.is_test_all else 1800
