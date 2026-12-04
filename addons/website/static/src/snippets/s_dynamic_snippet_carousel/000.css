@@ -158,6 +158,39 @@
         }
     }
 
+    .o_carousel_pause {
+        position: absolute;
+        bottom: 0;
+        inset-inline-start: 0;
+        align-self: flex-start;
+        opacity: .75;
+        color: inherit;
+        line-height: 1;
+
+        &:hover, &:focus-visible {
+            opacity: 1;
+        }
+    }
+
+    /* Opt-in, so that the snippets saved before the option keep no button. */
+    &:not(.o_carousel_pause_btn_visible) .o_carousel_pause {
+        display: none;
+    }
+
+    &.o_hidden_arrows .o_carousel_pause {
+        position: static;
+    }
+
+    @media (min-width: 768px) { /* media-breakpoint-up(md) */
+        &:not(.o_arrows_bottom) .o_carousel_pause {
+            position: static;
+        }
+
+        &.o_arrows_bottom_left .o_carousel_pause {
+            inset-inline: auto 0;
+        }
+    }
+
     .s_dynamic_snippet_title_aside + .s_dynamic_snippet_content {
         width: 75%;
     }
