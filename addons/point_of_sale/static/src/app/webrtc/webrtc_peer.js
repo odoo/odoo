@@ -6,9 +6,8 @@ import { WebRtcTrickle } from "@point_of_sale/app/webrtc/webrtc_trickle";
 const ICE_SERVERS = [{ urls: ["stun:stun1.l.google.com:19302", "stun:stun2.l.google.com:19302"] }];
 
 /**
- * One connection to another device: its RTCPeerConnection, its data channel
- * and the heartbeat on it. Reports its events to the plugin, which decides
- * what to do with them (retry, close...).
+ * One connection to another device: its RTCPeerConnection, data channel and
+ * heartbeat. Reports its events to the plugin, which decides what to do.
  */
 export class WebRtcPeer {
     closed = false;
@@ -119,12 +118,6 @@ export class WebRtcPeer {
         return this.pc.localDescription.toJSON();
     }
 
-    /**
-     * Applies the answer of the other device.
-     *
-     * @param {RTCSessionDescriptionInit} answer
-     * @returns {Promise<void>}
-     */
     applyAnswer(answer) {
         return this.pc.setRemoteDescription(answer);
     }
@@ -233,11 +226,6 @@ export class WebRtcPeer {
         return !this.closed && this.channel === channel;
     }
 
-    /**
-     * Whether the data channel is open, to send messages on it.
-     *
-     * @returns {boolean}
-     */
     get isOpen() {
         return this.channel?.readyState === "open";
     }
@@ -293,7 +281,7 @@ export class WebRtcPeer {
     }
 
     /**
-     * Parses a received message: JSON with a string `type`
+     * Parses a received message: JSON with a string `type`.
      *
      * @param {string} data - received on a data channel
      * @returns {Object|null} the message, or null if it isn't a valid one

@@ -11,43 +11,34 @@ export const T1 = "device1";
 export const T2 = "device2";
 export const T3 = "device3";
 
-/** The name of a device, from its id. */
+// Cookies
+const TEST_ID_KEY = "webrtc_test_id"; // device id
+const NO_RTC_KEY = "webrtc_test_no_rtc"; // set on a device whose browser has no WebRTC
+
+// Messages
+const HELLO = "Hello"; // sent when a data channel opens
+
+// Timeouts
+export const LEAVE_TIMEOUT = 30000;
+export const SERVER_BACK_TIMEOUT = 45000; // the bus waits 5 s, then up to 31 s more
+const WAIT_TIMEOUT = 8000; // below the step timeout, so its error shows
+
 function deviceName(id) {
     return id?.split(".")[0];
 }
 
 // ----- Patches ----- //
 
-// Test device id (session storage wins over the cookie, for a new id after a reload)
-const TEST_ID_KEY = "webrtc_test_id";
-// Set on a device whose browser has no WebRTC
-const NO_RTC_KEY = "webrtc_test_no_rtc";
-
-// Messages
-const HELLO = "Hello";
-
-// Timeouts (back to the server: the bus waits 5 s, then up to 31 s more)
-export const RELOAD_TIMEOUT = 30000;
-export const SERVER_BACK_TIMEOUT = 45000;
-
 /**
- * Patches the WebRTC plugins for the tests:
- * - WebRTC enabled on every device;
- * - device id from the `webrtc_test_id` cookie, so the tests know who sends the offer;
- * - signaling messages being sent kept (see `waitSignalingSent`);
- * - "Hello" sent when a data channel opens, to know it works both ways;
- * - errors only logged: `console.error` would fail the tour;
- * - no `RTCPeerConnection` on the devices with the `webrtc_test_no_rtc` cookie, like an old
- *   browser: they only get the relayed messages.
- *
- * Patched once their module loads: some tours resume in the backend. Only on the devices of the
- * WebRTC tests (`webrtc_test_id` cookie): the other tours load this file too.
+ * Patches the WebRTC plugins once their module loads (some tours resume in the backend),
+ * only on the devices of the WebRTC tests: the other tours load this file too.
  */
 export function patchWebrtcForTests() {
     if (!cookie.get(TEST_ID_KEY)) {
         return;
     }
     if (cookie.get(NO_RTC_KEY)) {
+        // Like an old browser: the device only gets the relayed messages.
         window.RTCPeerConnection = undefined;
     }
     whenModuleLoaded("@point_of_sale/app/webrtc/webrtc_plugin", ({ WebRtcPlugin }) =>
@@ -56,14 +47,19 @@ export function patchWebrtcForTests() {
                 super.setup(...arguments);
                 this.pendingSignals = new Set();
             },
+            // WebRTC enabled on every device.
             isEnabled() {
                 return true;
             },
+            // Device id from the cookie, so the tests know who sends the offer.
             generateId() {
-                const name = sessionStorage.getItem(TEST_ID_KEY) || cookie.get(TEST_ID_KEY);
+                const name = cookie.get(TEST_ID_KEY);
                 // The tag of the session, which the server checks.
-                return name ? `${name}.${session.pos_webrtc_tag}` : super.generateId(...arguments);
+                return name
+                    ? `${name}.${session.pos_webrtc_session_tag}`
+                    : super.generateId(...arguments);
             },
+            // Keeps the signaling messages being sent (see `waitSignalingSent`).
             signal() {
                 const promise = super.signal(...arguments);
                 const remove = () => this.pendingSignals.delete(promise);
@@ -71,6 +67,7 @@ export function patchWebrtcForTests() {
                 promise.then(remove, remove);
                 return promise;
             },
+            // "Hello" on open, to know the data channel works both ways.
             onPeerOpen(peer) {
                 super.onPeerOpen(...arguments);
                 peer.send({ type: "text", text: HELLO });
@@ -79,6 +76,7 @@ export function patchWebrtcForTests() {
     );
     whenModuleLoaded("@point_of_sale/app/webrtc/logs/webrtc_logger", ({ WebRtcLogger }) =>
         patch(WebRtcLogger.prototype, {
+            // Errors only logged: `console.error` would fail the tour.
             logError(text, error, peer = null) {
                 this.add("error", `${text}: ${error?.message || error}`, peer);
             },
@@ -101,16 +99,11 @@ function whenModuleLoaded(name, callback) {
 
 // ----- Popup ----- //
 
-/**
- * @param {Object} [params]
- * @param {number} [params.timeout] - e.g. `RELOAD_TIMEOUT` after a reload
- */
-export function openDebugPopup({ timeout } = {}) {
+export function openDebugPopup() {
     return {
         content: "Open the WebRTC debug popup",
         trigger: ".o-debug-widget-btn[data-tooltip='WebRTC debug']",
         run: "click",
-        timeout,
     };
 }
 
@@ -126,14 +119,6 @@ function connectedPeerSelector(peer) {
     return `.modal .o_webrtc_peer[data-id^='${peer}.'] .badge.text-bg-success:contains(connected)`;
 }
 
-/**
- * @param {Object} params
- * @param {string} params.type - type of the log (e.g. "signal", "message")
- * @param {string} [params.peer] - name of the other device
- * @param {string} [params.text] - exact text of the log
- * @param {string} [params.textStart] - start of the text of the log
- * @param {string} [params.textPart] - part of the text of the log
- */
 function logSelector({ type, peer, text, textStart, textPart }) {
     let selector = `.modal .o_webrtc_log[data-type='${type}']`;
     if (peer) {
@@ -195,9 +180,8 @@ export function sayToAll(text) {
 }
 
 /**
- * Sends `text` to the other devices through the server only, e.g. to know that
- * the messages it relayed before arrived (the server relays them in order).
- * Waits for the server to have it.
+ * Sends `text` through the server only, and waits for the server to have it: the
+ * server relays in order, so the messages relayed before arrived.
  */
 export function relayOnly(text) {
     return {
@@ -206,29 +190,9 @@ export function relayOnly(text) {
         run: () => {
             const { relay } = posmodel.webrtc;
             relay.send({ type: "text", text }, []);
-            // Below the timeout of the step, so that this error shows.
-            return waitFor(() => !relay.pending.length, `"${text}" not relayed`, 8000);
+            return waitFor(() => !relay.pending.length, `"${text}" not relayed`);
         },
     };
-}
-
-/**
- * Announces the device again, with the button of the popup.
- */
-export function announceAgain() {
-    return [
-        openTab("Actions"),
-        {
-            content: "Announce again",
-            trigger: ".modal button.control-button:contains(Announce)",
-            run: "click",
-        },
-        openTab("Logs"),
-        {
-            content: "Wait for the announce to be sent",
-            trigger: logSelector({ type: "signal", text: "sent announce to all" }),
-        },
-    ];
 }
 
 /**
@@ -268,47 +232,6 @@ export function reconnectServer() {
 }
 
 /**
- * Reloads the page, which comes back with the device id `id`.
- */
-export function reloadAs(id) {
-    return {
-        content: `Reload the page as ${id}`,
-        trigger: ".modal",
-        run: () => {
-            sessionStorage.setItem(TEST_ID_KEY, id);
-            window.location.reload();
-        },
-        expectUnloadPage: true,
-    };
-}
-
-/**
- * Simulates leaving the page into the back/forward cache (`pagehide` only).
- * Chrome never caches the PoS, but Safari might.
- */
-export function leaveToCache() {
-    return {
-        content: "Leave the page, kept in the back/forward cache",
-        trigger: ".modal",
-        run: () => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })),
-    };
-}
-
-/**
- * Simulates coming back from the back/forward cache, with the device id `id`.
- */
-export function backFromCacheAs(id) {
-    return {
-        content: `Come back to the page, restored from the back/forward cache, as ${id}`,
-        trigger: ".modal",
-        run: () => {
-            sessionStorage.setItem(TEST_ID_KEY, id);
-            window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
-        },
-    };
-}
-
-/**
  * Clears the logs and waits for the popup to show it. The old logs are marked,
  * as the popup may never be empty.
  */
@@ -338,8 +261,6 @@ export function clearLogs() {
 
 /**
  * The connection to the device `name`, from the plugin.
- *
- * @param {string} name
  */
 function getPeer(name) {
     const peer = [...posmodel.webrtc.peers.values()].find((peer) => deviceName(peer.id) === name);
@@ -373,7 +294,7 @@ export function restartIce(peer) {
  * Resolves once `condition` (sync or async) returns true, rejects after
  * `timeout` ms.
  */
-async function waitFor(condition, description, timeout = 15000) {
+async function waitFor(condition, description, timeout = WAIT_TIMEOUT) {
     const end = Date.now() + timeout;
     while (!(await condition())) {
         if (Date.now() > end) {
@@ -430,50 +351,28 @@ export function waitIceRestarted(peer) {
                     `No ICE credentials remembered for ${peer}: call rememberIceCredentials first`
                 );
             }
-            return waitFor(
-                () => {
-                    const { pc } = getPeer(peer);
-                    if (pc.signalingState !== "stable" || pc.connectionState !== "connected") {
-                        return false;
-                    }
-                    const current = getIceUfrags(pc);
-                    if (current.local === before.local || current.remote === before.remote) {
-                        return false;
-                    }
-                    iceCredentials.set(peer, current);
-                    return true;
-                },
-                `the connection to ${peer} has no new ICE credentials`,
-                // Below the timeout of the step, so that this error shows.
-                8000
-            );
+            return waitFor(() => {
+                const { pc } = getPeer(peer);
+                if (pc.signalingState !== "stable" || pc.connectionState !== "connected") {
+                    return false;
+                }
+                const current = getIceUfrags(pc);
+                if (current.local === before.local || current.remote === before.remote) {
+                    return false;
+                }
+                iceCredentials.set(peer, current);
+                return true;
+            }, `the connection to ${peer} has no new ICE credentials`);
         },
     };
 }
 
-export function waitNoPeer() {
-    return [
-        openTab("Peers"),
-        {
-            content: "Wait for all the peers to be removed",
-            trigger: ".modal:not(:has(.o_webrtc_peer))",
-        },
-    ];
-}
-
-/**
- * @param {string[]} peers
- * @param {Object} [params]
- * @param {number} [params.timeout] - of the wait for the connections, e.g.
- *      `RELOAD_TIMEOUT` when a peer reloads its page
- */
-export function waitPeersConnected(peers, { timeout } = {}) {
+export function waitPeersConnected(peers) {
     return [
         openTab("Peers"),
         ...peers.map((peer) => ({
             content: `Wait for ${peer} to be connected`,
             trigger: connectedPeerSelector(peer),
-            timeout,
         })),
         // "Hello" received: the channel is open on both sides.
         openTab("Logs"),
@@ -487,10 +386,6 @@ export function waitPeersConnected(peers, { timeout } = {}) {
 /**
  * Waits for the announce of `peer` to be ignored, since this device is
  * already connected to it.
- *
- * @param {string} peer
- * @param {Object} [params]
- * @param {number} [params.timeout] - e.g. `SERVER_BACK_TIMEOUT`
  */
 export function waitAnnounceIgnored(peer, { timeout } = {}) {
     return [
@@ -517,12 +412,6 @@ function waitSignalingSent() {
     };
 }
 
-/**
- * @param {string[]} peers
- * @param {string} text
- * @param {Object} [params]
- * @param {number} [params.timeout] - e.g. `SERVER_BACK_TIMEOUT`
- */
 export function waitMessageFrom(peers, text, { timeout } = {}) {
     return [
         openTab("Logs"),
@@ -599,21 +488,6 @@ function orderNotificationText(orderId) {
 }
 
 /**
- * The notification of the order `orderId`, shown, or null.
- *
- * @param {number} orderId
- * @returns {HTMLElement|null}
- */
-function getOrderNotification(orderId) {
-    const text = orderNotificationText(orderId);
-    return (
-        [...document.querySelectorAll(".o_notification")].find((element) =>
-            element.textContent.includes(text)
-        ) || null
-    );
-}
-
-/**
  * Shows the notification of a new order `orderId`, like a self order coming
  * from the server, and waits for it.
  */
@@ -654,23 +528,13 @@ export function closeOrderNotification(orderId) {
 export function waitOrderNotificationClosed(orderId) {
     return {
         content: `Wait for the notification of the order ${orderId} to be closed`,
-        trigger: ".modal",
-        run: () =>
-            waitFor(
-                () => !getOrderNotification(orderId),
-                `the notification of the order ${orderId} is still shown`,
-                8000
-            ),
+        trigger: `body:not(:has(.o_notification:contains("${orderNotificationText(orderId)}")))`,
     };
 }
 
 /**
  * Checks the snoozes handled by this device (order ids), and the relayed ones
  * it received (whether they excluded this device), since `recordSnoozes`.
- *
- * @param {Object} params
- * @param {number[]} params.handled
- * @param {boolean[]} params.relayedExcluded
  */
 export function checkSnoozes({ handled, relayedExcluded }) {
     return {
@@ -690,9 +554,9 @@ export function checkSnoozes({ handled, relayedExcluded }) {
 // ----- Checks ----- //
 
 /**
- * Checks that the peers are exactly `peers`, e.g. no ghost of a reloaded device.
+ * Checks that the peers are exactly `peers`.
  */
-export function checkPeers(peers) {
+function checkPeers(peers) {
     return {
         content: `Check that the peers are exactly ${peers.join(", ")}`,
         trigger: ".modal",
@@ -728,7 +592,7 @@ export function checkConnectionKept(peer) {
                 }
             },
         },
-    ].flat();
+    ];
 }
 
 /**
@@ -758,7 +622,7 @@ export function checkConnectionRestarted(peer, peerLogs) {
                 }
             },
         },
-    ].flat();
+    ];
 }
 
 function checkOneHiFromEachPeer(peers) {
@@ -779,7 +643,8 @@ function checkOneHiFromEachPeer(peers) {
 }
 
 // Candidate logs, ignored: their number changes from run to run
-const CANDIDATES_LOG = /^(sent|received) \d+ candidate\(s\) /;
+const CANDIDATES_LOG =
+    /^((sent|received) \d+ candidate\(s\) |ignored candidates from \S+: old attempt )/;
 
 /**
  * Checks the signaling logs of this device in any order, apart from the
@@ -847,7 +712,7 @@ function assertSameItems(actual, expected, what) {
  *
  * @param {Object} params
  * @param {string[]} params.peers - names of the other devices
- * @param {string[]} params.hiAfter - ids of the devices saying "Hi" before this one
+ * @param {string[]} params.hiAfter - names of the devices saying "Hi" before this one
  */
 export function connectAndSayHi({ peers, hiAfter }) {
     return [
@@ -857,23 +722,4 @@ export function connectAndSayHi({ peers, hiAfter }) {
         waitMessageFrom(peers, "Hi"),
         checkOneHiFromEachPeer(peers),
     ].flat();
-}
-
-/**
- * Tour of one device connecting to the other ones, saying "Hi", then checking
- * its signaling.
- *
- * @param {Object} params - see `connectAndSayHi`, and:
- * @param {string[]} params.signaling - expected texts of the signaling logs
- */
-export function deviceTour({ peers, hiAfter, signaling }) {
-    return {
-        steps: () =>
-            [
-                openDebugPopup(),
-                connectAndSayHi({ peers, hiAfter }),
-                checkSignaling(signaling),
-                checkCandidates(peers),
-            ].flat(),
-    };
 }

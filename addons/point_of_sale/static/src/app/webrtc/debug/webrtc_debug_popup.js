@@ -4,6 +4,7 @@ import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 import { LOG_TYPES } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
 import { useWebRtc } from "@point_of_sale/app/webrtc/webrtc_plugin";
 
+// Badge of each peer state
 const STATE_BADGES = {
     connected: "text-bg-success",
     connecting: "text-bg-info",
@@ -13,8 +14,8 @@ const STATE_BADGES = {
     closed: "text-bg-danger",
 };
 
-export class WebrtcDebugPopup extends Component {
-    static template = "point_of_sale.WebrtcDebugPopup";
+export class WebRtcDebugPopup extends Component {
+    static template = "point_of_sale.WebRtcDebugPopup";
     static components = { Dialog };
     props = useProps({
         close: t.function().optional(),
@@ -37,7 +38,7 @@ export class WebrtcDebugPopup extends Component {
     }
 
     logBadgeClass(type) {
-        return `text-bg-${LOG_TYPES[type]?.badge || "secondary"}`;
+        return `text-bg-${LOG_TYPES[type].badge}`;
     }
 
     formatTime(time) {

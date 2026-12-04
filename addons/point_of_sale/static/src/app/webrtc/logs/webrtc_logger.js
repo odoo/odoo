@@ -30,13 +30,6 @@ export class WebRtcLogger {
     visibleLogs = computed(() => this.logs().filter((log) => !this.isHidden(log.type)));
     settings = proxy(this.loadSettings());
 
-    /**
-     * Adds a log, also printed in the console if enabled and its type shown.
-     *
-     * @param {keyof LOG_TYPES} type
-     * @param {string} text
-     * @param {string|null} [peer] - id of the device it is about
-     */
     log(type, text, peer = null) {
         const log = this.add(type, text, peer);
         if (this.settings.toConsole && !this.isHidden(type)) {
@@ -44,23 +37,11 @@ export class WebRtcLogger {
         }
     }
 
-    /**
-     * Adds an error log, always printed in the console with the error.
-     *
-     * @param {string} text - what failed
-     * @param {Error|string} error
-     * @param {string|null} [peer] - id of the device it is about
-     */
     logError(text, error, peer = null) {
         this.add("error", `${text}: ${error?.message || error}`, peer);
         console.error(`[WebRTC] ${text}${peer ? ` (${peer})` : ""}`, error);
     }
 
-    /**
-     * Stores a log, keeping only the last `MAX_LOGS`.
-     *
-     * @returns {WebRtcLog}
-     */
     add(type, text, peer) {
         const log = new WebRtcLog({ type, text, peer });
         const logs = this.logs();
@@ -71,20 +52,12 @@ export class WebRtcLogger {
         return log;
     }
 
-    /**
-     * Removes all the logs.
-     */
     clear() {
         this.logs.set([]);
     }
 
     // ----- Settings ----- //
 
-    /**
-     * Reads the settings saved in the local storage, ignoring invalid values.
-     *
-     * @returns {{ hiddenTypes: string[], toConsole: boolean }}
-     */
     loadSettings() {
         const settings = { hiddenTypes: [], toConsole: false };
         const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
@@ -97,16 +70,10 @@ export class WebRtcLogger {
         return settings;
     }
 
-    /**
-     * Whether the logs of `type` are hidden (popup and console).
-     */
     isHidden(type) {
         return this.settings.hiddenTypes.includes(type);
     }
 
-    /**
-     * Shows or hides the logs of `type`, and saves it.
-     */
     toggleType(type) {
         const { hiddenTypes } = this.settings;
         if (this.isHidden(type)) {
@@ -117,45 +84,28 @@ export class WebRtcLogger {
         this.saveSettings();
     }
 
-    /**
-     * Enables or disables printing the logs in the console, and saves it.
-     */
     setToConsole(toConsole) {
         this.settings.toConsole = toConsole;
         this.saveSettings();
     }
 
-    /**
-     * Saves the settings in the local storage.
-     */
     saveSettings() {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
     }
 
     // ----- Helpers ----- //
 
-    /**
-     * The start of a device id, enough to tell the devices apart in the logs.
-     */
     shortId(id) {
         return id.split(/[-.]/)[0];
     }
 
-    /**
-     * Describes a signaling message in the logs: its type, or the number of
-     * candidates.
-     */
     describeSignal(message) {
-        if (message.type !== "candidate") {
+        if (message.type !== "candidates") {
             return message.type;
         }
         return `${message.candidates.length} candidate(s)`;
     }
 
-    /**
-     * Describes `message` in the logs: its text for a text message (cut if
-     * too long), else its type.
-     */
     describeMessage(message) {
         if (message.type !== "text") {
             return message.type;
@@ -167,9 +117,6 @@ export class WebRtcLogger {
         return `"${text.slice(0, MAX_TEXT_LENGTH)}…" (${text.length} chars)`;
     }
 
-    /**
-     * Prints a log in the console, with its type and peer aligned in columns.
-     */
     printInConsole({ type, text, peer }) {
         const bold = "font-weight:bold;margin-right:4px;";
         const typeText = type.padEnd(TYPE_WIDTH);

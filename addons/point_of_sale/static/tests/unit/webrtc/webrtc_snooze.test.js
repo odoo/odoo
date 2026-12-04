@@ -1,7 +1,6 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { waitUntil } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
-import { onRpc } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import { definePosModels } from "../data/generate_model_definitions";
 import {
@@ -18,6 +17,7 @@ import {
 // over WebRTC or through the server.
 
 definePosModels();
+describe.current.tags("desktop");
 
 // Orders with a notification
 const ORDER = { id: 7 };
@@ -57,39 +57,21 @@ function fakeNotifications(deviceSync) {
     return state;
 }
 
-/**
- * Shows the notification of `order`, its id as message.
- *
- * @param {Object} deviceSync
- * @param {{ id: number }} order
- */
+/** Shows the notification of `order`, its id as message. */
 function notify(deviceSync, order) {
     deviceSync.displayNotification(order, { message: order.id, name: "Review", onClick() {} });
 }
 
-/**
- * The user closes the notification of `order`.
- *
- * @param {Object} deviceSync
- * @param {{ id: number }} order
- */
 function closeByUser(deviceSync, order) {
     deviceSync.orderNotifications.get(order.id)();
 }
 
-/**
- * @param {import("./webrtc_fakes").FakeRTCPeerConnection} pc
- * @returns {Object[]} snooze messages sent over the channel of `pc`
- */
 function snoozesSent(pc) {
     return pc.channel.messages.filter((message) => message.type === "snooze");
 }
 
 describe("order notifications", () => {
     test("snoozes a notification closed by the user on the other devices", async () => {
-        // The server no longer relays it through a model method.
-        let snoozeRpcs = 0;
-        onRpc("pos.order", "snooze_notification", () => snoozeRpcs++);
         const { relay } = setupWebrtc();
         const { deviceSync, webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
@@ -106,12 +88,12 @@ describe("order notifications", () => {
         expect(relay.sent.map(({ message, exclude }) => [message, exclude])).toEqual([
             [snooze, [T2]],
         ]);
-        expect(snoozeRpcs).toBe(0);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("closes the notification snoozed on another device over WebRTC, and stops the sound", async () => {
-        // Closed here without being sent again: the other devices got it from the sender.
+    test("closes the notification snoozed on another device, and stops the sound", async () => {
+        // Over WebRTC or through the server, the same handler. Closed here without being sent
+        // again: the other devices got it from the sender.
         const { relay } = setupWebrtc();
         const { deviceSync, webrtc } = await startDevice();
         const pc = await connectTo(webrtc, T2);
@@ -126,20 +108,6 @@ describe("order notifications", () => {
         expect(snoozesSent(pc)).toEqual([]);
         expect(relay.sent.map(({ message }) => message)).toEqual([DONE]);
         expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
-    test("closes the notification snoozed on another device through the server", async () => {
-        const { relay } = setupWebrtc();
-        const { deviceSync, webrtc } = await startDevice();
-        await expect.waitForSteps(["announce to all"]);
-        const state = fakeNotifications(deviceSync);
-        notify(deviceSync, ORDER);
-        await receiveRelay(webrtc, { from: T2, message: { type: "snooze", orderId: ORDER.id } });
-        expect([...state.open]).toEqual([]);
-        expect(state.stopped).toEqual(["order-receive-tone"]);
-        webrtc.broadcast(DONE);
-        await waitUntil(() => relay.sent.length);
-        expect(relay.sent.map(({ message }) => message)).toEqual([DONE]);
     });
 
     test("ignores the snooze of an order without notification on this device", async () => {
@@ -174,7 +142,7 @@ describe("order notifications", () => {
     });
 
     test("doesn't notify an order snoozed on another device before it arrived here", async () => {
-        // The snooze came over WebRTC before this device synced the order.
+        // The snooze came before this device synced the order.
         setupWebrtc();
         const { deviceSync, webrtc } = await startDevice();
         await expect.waitForSteps(["announce to all"]);

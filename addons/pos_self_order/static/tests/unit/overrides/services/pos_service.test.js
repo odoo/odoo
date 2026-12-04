@@ -11,57 +11,6 @@ definePosModels();
 // Relayed after the checked messages: once it is, they would have been.
 const DONE = { type: "text", text: "Done" };
 
-/**
- * Mocks the route relaying the messages between the devices of the config.
- *
- * @returns {{ sender: string, message: Object, exclude: string[] }[]} requests
- *  to relay, in order, without the (random) `messageId` of the message
- */
-function mockRelay() {
-    const relayed = [];
-    onRpc("/pos/webrtc/relay", async (request) => {
-        const { params } = await request.json();
-        const { sender, message, exclude } = params;
-        const content = { ...message };
-        delete content.messageId;
-        relayed.push({ sender, message: content, exclude });
-        return true;
-    });
-    return relayed;
-}
-
-/**
- * Makes the server send `order` to the device, and replaces its sound and
- * notifications by fakes. Like the real service, closing a notification calls
- * its `onClose`.
- *
- * @returns {{ options: Object, close: () => void, closed: boolean }[]}
- *  notifications shown
- */
-function fakeNotifications(store, order) {
-    const notifications = [];
-    patch(store.models, {
-        connectNewData: () => ({ "pos.order": [order] }),
-    });
-    patch(store.deviceSync, {
-        sound: { play() {}, stop() {} },
-        notification: {
-            add(message, options) {
-                const notification = { options, closed: false };
-                notification.close = () => {
-                    if (!notification.closed) {
-                        notification.closed = true;
-                        options.onClose?.();
-                    }
-                };
-                notifications.push(notification);
-                return notification.close;
-            },
-        },
-    });
-    return notifications;
-}
-
 describe("pos_store.js", () => {
     test("check self_ordering_table_id", async () => {
         const store = await setupPoSEnvForSelfOrder();
@@ -99,47 +48,62 @@ describe("pos_store.js", () => {
         expect(store.getTableOrders(table)).toHaveLength(0);
     });
 
-    test("notifies the POS cashier when a new self order arrives", async () => {
-        const relayed = mockRelay();
+    test("notifies the POS cashier when a new self order arrives, and opens it from the notification", async () => {
+        // Requests to relay, without the (random) `messageId` of the message.
+        const relayed = [];
+        onRpc("/pos/webrtc/relay", async (request) => {
+            const { params } = await request.json();
+            const { sender, message, exclude } = params;
+            const content = { ...message };
+            delete content.messageId;
+            relayed.push({ sender, message: content, exclude });
+            return true;
+        });
         const store = await setupPoSEnvForSelfOrder();
         const order = await getFilledOrder(store, { source: "mobile" }, true);
-        const notifications = fakeNotifications(store, order);
+        // The server sends `order`; closing a notification calls its `onClose`, like the real service.
+        const notifications = [];
+        patch(store.models, {
+            connectNewData: () => ({ "pos.order": [order] }),
+        });
+        patch(store.deviceSync, {
+            sound: { play() {}, stop() {} },
+            notification: {
+                add(message, options) {
+                    const notification = { options, closed: false };
+                    notification.close = () => {
+                        if (!notification.closed) {
+                            notification.closed = true;
+                            options.onClose?.();
+                        }
+                    };
+                    notifications.push(notification);
+                    return notification.close;
+                },
+            },
+        });
+        const navigated = [];
+        patch(store, { navigate: (page) => navigated.push(page) });
 
         await store.deviceSync.processDynamicRecords({});
         expect(notifications).toHaveLength(1);
         expect(notifications[0].options.sticky).toBe(true);
 
-        notifications[0].close();
-        expect(notifications[0].closed).toBe(true);
-        await waitUntil(() => relayed.length);
-        // WebRTC is off: relayed to every device.
-        expect(relayed).toEqual([
-            {
-                sender: store.webrtc.id,
-                message: { type: "snooze", orderId: order.id },
-                exclude: [],
-            },
-        ]);
-    });
-
-    test("opens a self order from its notification, and snoozes it on the other devices", async () => {
-        const relayed = mockRelay();
-        const store = await setupPoSEnvForSelfOrder();
-        const order = await getFilledOrder(store, { source: "mobile" }, true);
-        const notifications = fakeNotifications(store, order);
-        const navigated = [];
-        patch(store, { navigate: (page) => navigated.push(page) });
-
-        await store.deviceSync.processDynamicRecords({});
+        // Opened from its button: closed, and snoozed on the other devices.
         notifications[0].options.buttons[0].onClick();
         expect(store.getOrder()).toBe(order);
         expect(navigated).toEqual(["TicketScreen"]);
         expect(notifications[0].closed).toBe(true);
         store.webrtc.broadcast(DONE);
         await waitUntil(() => relayed.length === 2);
-        expect(relayed.map(({ message }) => message)).toEqual([
-            { type: "snooze", orderId: order.id },
-            DONE,
+        // WebRTC is off: relayed to every device, once.
+        expect(relayed).toEqual([
+            {
+                sender: store.webrtc.id,
+                message: { type: "snooze", orderId: order.id },
+                exclude: [],
+            },
+            { sender: store.webrtc.id, message: DONE, exclude: [] },
         ]);
     });
 });

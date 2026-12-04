@@ -5,9 +5,6 @@
 export class WebRtcTimer {
     timeout = null;
 
-    /**
-     * @returns {boolean} whether the callback is still to be called
-     */
     get isPending() {
         return this.timeout !== null;
     }
