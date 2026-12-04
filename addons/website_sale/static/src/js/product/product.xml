@@ -6,6 +6,9 @@
             <attribute name="isPlusButtonDisabled">
                 !this.env.isQuantityAllowed(this.props, this.props.quantity + 1)
             </attribute>
+            <attribute name="isMinusButtonDisabled">
+                this.isMainProduct &amp;&amp; this.props.quantity &lt;= (this.props.minimum_qty || 1)
+            </attribute>
         </QuantityButtons>
         <QuantityButtons position="after">
             <t t-call="website_sale.not_for_sale"/>
