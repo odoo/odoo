@@ -7,6 +7,13 @@ registry.category("web_tour.tours").add("mail_activity_date_format", {
             run: "click",
         },
         {
+            trigger: ".o_selection_badge span:contains('Call')",
+            run: "click",
+        },
+        {
+            trigger: ".o_selection_badge.active span:contains('Call')",
+        },
+        {
             trigger: ".o_selection_badge span:contains('To-Do')",
             run: "click",
         },
