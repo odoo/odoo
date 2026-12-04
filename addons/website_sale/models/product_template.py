@@ -144,6 +144,12 @@ class ProductTemplate(models.Model):
 
     website_ribbon_id = fields.Many2one(string="Ribbon", comodel_name="product.ribbon")
     minimum_quantity = fields.Integer(string="Minimum Quantity")
+    website_search_keywords = fields.Text(
+        string="Search Keywords",
+        help="Other spellings, scripts or synonyms of this product's name."
+        " Used by the website search, never shown to visitors.",
+        index='trigram',
+    )
     website_sequence = fields.Integer(
         string="Website Sequence",
         help="Determine the display order in the Website E-commerce",
@@ -1522,7 +1528,13 @@ class ProductTemplate(models.Model):
 
     @api.model
     def _get_website_sale_search_fields(self, search_in_description=True):
-        search_fields = ["name", "variants_default_code", "barcode", "product_variant_ids.barcode"]
+        search_fields = [
+            "name",
+            "website_search_keywords",
+            "variants_default_code",
+            "barcode",
+            "product_variant_ids.barcode",
+        ]
         if search_in_description:
             search_fields.append("description_ecommerce")
         search_fields.extend((

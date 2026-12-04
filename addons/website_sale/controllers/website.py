@@ -77,7 +77,26 @@ class Website(main.Website):
         options = options or {}
         if "display_currency" not in options:
             options["display_currency"] = self.env.website.currency_id
-        return super().autocomplete(search_type, term, order, offset, limit, max_nb_chars, options)
+        data = super().autocomplete(search_type, term, order, offset, limit, max_nb_chars, options)
+        if (
+            self.env.context.get("website_sale_log_search_no_result")
+            and term
+            and search_type in ("all", "products")
+            and not data.get("results_count")
+            and not self.env["ir.http"].is_a_bot()
+        ):
+            self.env["website.sale.search.no.result"].sudo()._log_search(self.env.website, term)
+        return data
+
+    @route()
+    def hybrid_list(self, search="", limit=24, search_type="all", **kw):
+        """Override `website` to count the searches of the whole website that find nothing.
+
+        The search is done by `autocomplete`, which logs it when told so by the context: the
+        dropdown of the search bar also calls `autocomplete`, but while the visitor is typing.
+        """
+        request.update_context(website_sale_log_search_no_result=True)
+        return super().hybrid_list(search=search, limit=limit, search_type=search_type, **kw)
 
     @route()
     def get_current_currency(self, **_kwargs):
