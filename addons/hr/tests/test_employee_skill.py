@@ -32,10 +32,8 @@ class TestEmployeeSkills(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_a, cls.company_b = cls.env['res.company'].create([
-            {'name': 'Company A'},
-            {'name': 'Company B'},
-        ])
+        cls.company_a = cls.add_class_company('base.test_company', {'name': 'Company A'})
+        cls.company_b = cls.add_class_company('base.test_company_template', {'name': 'Company B'})
         cls.employee = cls.env['hr.employee'].with_company(cls.company_a).create([
             {
                 'name': 'Test Employee',
@@ -142,7 +140,7 @@ class TestEmployeeSkills(TransactionCase):
         """ The training attendances of the employees outside of the active companies are not
         displayed: their employee (and avatar) can not be read by the HR officers """
         company = self.employee.company_id
-        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        other_company = self.add_company('base.test_company_template2', {'name': 'Other Company'})
         other_employee = self.env['hr.employee'].create({'name': 'Other Employee', 'company_id': other_company.id})
         course_type = self.env['hr.resume.line.type'].create({'name': 'Course', 'is_course': True})
         line, other_line = self.env['hr.resume.line'].create([{

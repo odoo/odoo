@@ -56,8 +56,8 @@ class TestHrEmployee(TestHrCommon):
 
     def test_employee_smart_button_multi_company(self):
         partner = self.env['res.partner'].create({'name': 'Partner Test'})
-        company_A = self.env['res.company'].create({'name': 'company_A'})
-        company_B = self.env['res.company'].create({'name': 'company_B'})
+        company_A = self.add_company('base.test_company_template', {'name': 'company_A'})
+        company_B = self.add_company('base.test_company_template2', {'name': 'company_B'})
         self.env['hr.employee'].create({
             'name': 'employee_A',
             'work_contact_id': partner.id,
@@ -390,9 +390,7 @@ class TestHrEmployee(TestHrCommon):
             self.assertEqual(employee[field], user[field])
 
     def test_set_user_on_new_employee(self):
-        test_company = self.env['res.company'].create({
-            'name': 'Test User Company',
-        })
+        test_company = self.add_company('base.test_company_template', {'name': 'Test User Company'})
         self.env['hr.employee'].create({
             'name': 'Hr Officer - employee',
             'user_id': self.res_users_hr_officer.id,
@@ -429,9 +427,7 @@ class TestHrEmployee(TestHrCommon):
             'login': 'test_other_user',
         })
         test_other_user.partner_id.company_id = self.env.company
-        test_company = self.env['res.company'].create({
-            'name' : 'Test User Company',
-        })
+        test_company = self.add_company('base.test_company_template', {'name': 'Test User Company'})
         self.env.user.write({'company_ids': test_company.ids, 'company_id': test_company.id})
         test_user = self.env['res.users'].create({
             'name': 'Test User',
@@ -510,8 +506,8 @@ class TestHrEmployee(TestHrCommon):
             constraint of one employee per user in one company is triggered, the work_contact_id for the
             existing employee is nor removed, and employees in other companies are not affected.
         """
-        company_A = self.env['res.company'].create({'name': 'company_A'})
-        company_B = self.env['res.company'].create({'name': 'company_B'})
+        company_A = self.add_company('base.test_company_template', {'name': 'company_A'})
+        company_B = self.add_company('base.test_company_template2', {'name': 'company_B'})
         user = self.env['res.users'].create({
             'name': 'Test User',
             'login': 'test_user',
@@ -804,7 +800,7 @@ class TestHrEmployee(TestHrCommon):
 
     def test_user_contact_phone_sync(self):
         partner = self.env['res.partner'].create({'name': 'Partner Test'})
-        first_company = self.env['res.company'].create({'name': 'First Company'})
+        first_company = self.add_company('base.test_company_template', {'name': 'First Company'})
         first_employee = self.env['hr.employee'].create({
             'name': 'First Employee',
             'work_contact_id': partner.id,
@@ -817,7 +813,7 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual(partner.phone, first_employee.work_phone)
         self.assertEqual(partner.email, first_employee.work_email)
 
-        second_company = self.env['res.company'].create({'name': 'Second Company'})
+        second_company = self.add_company('base.test_company_template2', {'name': 'Second Company'})
         second_employee = self.env['hr.employee'].create({
             'name': 'Second Employee',
             'work_contact_id': partner.id,
@@ -836,7 +832,7 @@ class TestHrEmployee(TestHrCommon):
 
     def test_work_phone_companion_fields_are_invalidated(self):
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company_template', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -875,7 +871,7 @@ class TestHrEmployee(TestHrCommon):
         """emergency_phone / private_phone expose sanitized + formatted
         companions and keep their raw value (formatting is display-only)."""
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company_template', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -912,7 +908,7 @@ class TestHrEmployee(TestHrCommon):
         """Editing emergency/private phone in a form must keep the raw value:
         the INTERNATIONAL-formatting onchange has been removed."""
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company_template', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })

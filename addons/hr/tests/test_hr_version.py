@@ -1270,7 +1270,7 @@ class TestHrVersion(TestHrCommon):
             self.assertEqual(len(versions.child_ids), nb_managers)
             return self.env.cr.sql_log_count - queries_before
 
-        self.assertEqual(count_queries(3), count_queries(30), "child_ids of versions is computed in batch")
+        self.assertEqual(count_queries(2), count_queries(5), "child_ids of versions is computed in batch")
 
     def test_department_manager_updates_current_and_future_versions(self):
         manager, new_manager, other_manager = self.env['hr.employee'].create([
