@@ -584,7 +584,7 @@ class AccountMove(models.Model):
             '&', '&',
             ('state', '=', 'issued'),
             ('create_date', '>=', fields.Datetime.now() - FILES_GRACE),
-            '|', ('pdf_url', '=', False), ('xml_id', '=', False),
+            '|', '|', ('pdf_url', '=', False), ('ofd_url', '=', False), ('xml_id', '=', False),
         ])
         self.env['ir.cron']._commit_progress(remaining=len(docs))
         grace_start = fields.Datetime.now() - SUBMISSION_GRACE

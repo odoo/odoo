@@ -243,7 +243,7 @@ class L10nCnEdiDocument(models.Model):
             ('state', '=', 'red_form_confirmed'),
             ('move_id.move_type', 'in', ('out_invoice', 'out_refund')),
             ('create_date', '>=', fields.Datetime.now() - FILES_GRACE),
-            '|', ('pdf_url', '=', False), ('xml_id', '=', False),
+            '|', '|', ('pdf_url', '=', False), ('ofd_url', '=', False), ('xml_id', '=', False),
         ])
         self.env['ir.cron']._commit_progress(remaining=len(polled_docs))
         for company, docs in polled_docs.grouped(lambda doc: doc.move_id.company_id).items():

@@ -436,7 +436,10 @@ class YunshuiClient:
             parsed = urlsplit(url or '')
         except ValueError:
             return False
-        return url if parsed.scheme == 'https' and parsed.hostname else False
+        if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+            return False
+        # Yunshui sometimes links over http to hosts that serve https too.
+        return parsed._replace(scheme='https').geturl()
 
     def _call(self, interface_code, payload, h5=False):
         request_body = sm4_envelope.build_request(
