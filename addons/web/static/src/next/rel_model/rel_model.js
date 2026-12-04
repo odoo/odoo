@@ -1,14 +1,35 @@
-import { signal } from "@odoo/owl";
+import {
+    onWillStart,
+    Plugin,
+    providePlugins,
+    signal,
+    useConfig,
+    useOnChange,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
+import { ORM } from "@web/core/orm_plugin";
 import { KeepLast } from "@web/core/utils/concurrency";
-import { Model } from "@web/model/model";
 import { orderByToString } from "@web/search/utils/order_by";
+import { SEARCH_KEYS } from "@web/search/with_search/with_search";
 import { toCommands } from "../store/commands";
 import { Store } from "../store/store";
+import { buildSpecification } from "../views/field_nodes";
 import { buildModels } from "./view_models";
 
 /**
+ * @typedef {import("../fields/field").FieldNode} FieldNode
  * @typedef {import("./view_models").Specification} Specification
  * @typedef {import("./view_models").RelatedModels} RelatedModels
+ *
+ * @typedef {{
+ *  resModel: string;
+ *  specification: Specification;
+ *  relatedModels: RelatedModels;
+ *  isMonoRecord?: boolean;
+ *  resId?: number | false;
+ *  limit?: number;
+ * }} RelModelParams
  */
 
 /**
@@ -25,26 +46,24 @@ import { buildModels } from "./view_models";
  * The store belongs to this view: another view of the same records, with
  * another context or other fields, has its own. Searches and pages load into
  * the same store.
+ *
+ * It is a plugin: the controller of a view provides it with `useRelModel`, and
+ * the components below the controller, such as the fields, get it with
+ * `usePlugin(RelModel)`.
  */
-export class RelModel extends Model {
-    /**
-     * @param {{
-     *  resModel: string;
-     *  specification: Specification;
-     *  relatedModels: RelatedModels;
-     *  isMonoRecord?: boolean;
-     *  resId?: number | false;
-     *  limit?: number;
-     * }} params
-     */
-    setup({
-        resModel,
-        specification,
-        relatedModels,
-        isMonoRecord = false,
-        resId = false,
-        limit = 80,
-    }) {
+export class RelModel extends Plugin {
+    orm = usePlugin(ORM);
+
+    setup() {
+        /** @type {RelModelParams} */
+        const {
+            resModel,
+            specification,
+            relatedModels,
+            isMonoRecord = false,
+            resId = false,
+            limit = 80,
+        } = useConfig("relModel");
         this.resModel = resModel;
         this.specification = specification;
         this.isMonoRecord = isMonoRecord;
@@ -86,7 +105,7 @@ export class RelModel extends Model {
             this.record.set(this.store.add(this.resModel, values));
         } else {
             this.record.set(
-                await createRecord(this.orm, this.store, this.resModel, this.specification, {
+                await this.#createRecord(this.store, this.resModel, this.specification, {
                     context: this.getContext(),
                 })
             );
@@ -112,6 +131,29 @@ export class RelModel extends Model {
         this.count.set(length);
         this.offset.set(offset);
         this.limit.set(limit);
+    }
+
+    /**
+     * Adds a new record, with its default values, at the end of an x2many field
+     * of a record: "Add a line" in the list of the field.
+     *
+     * @param {any} record
+     * @param {FieldNode} node the node of the x2many field, with its list
+     * @returns {Promise<any>} the new record
+     */
+    async addRecord(record, node) {
+        const newRecord = await this.#createRecord(
+            record.store,
+            node.relation,
+            buildSpecification(node.list.columns)
+        );
+        record[node.name].set([...record[node.name](), newRecord]);
+        if (node.onChange) {
+            // as for a write in a field: the new row is edited without waiting
+            // for the onchange
+            this.onchange(record, node.name);
+        }
+        return newRecord;
     }
 
     /**
@@ -181,21 +223,49 @@ export class RelModel extends Model {
         // binary fields come as their size, not as their content
         return { ...this.searchParams.context, bin_size: true };
     }
+
+    /**
+     * Creates a new record in a store, with the default values the server gives
+     * it (the first `onchange`).
+     *
+     * @param {Store} store
+     * @param {string} resModel
+     * @param {Specification} specification
+     * @param {{ context?: Record<string, any> }} [kwargs]
+     */
+    async #createRecord(store, resModel, specification, kwargs = {}) {
+        const { value } = await this.orm.call(
+            resModel,
+            "onchange",
+            [[], {}, [], specification],
+            kwargs
+        );
+        return store.create(resModel, fromOnchange(store, resModel, value));
+    }
 }
 
 /**
- * Creates a new record in a store, with the default values the server gives it
- * (the first `onchange`).
+ * Provides a `RelModel` to the current component, the controller of a view,
+ * and to the components below it, which get it with `usePlugin(RelModel)`.
+ * The model loads the search of the props of the component before its first
+ * render, and again when the search changes.
  *
- * @param {any} orm
- * @param {Store} store
- * @param {string} resModel
- * @param {Specification} specification
- * @param {{ context?: Record<string, any> }} [kwargs]
+ * @template {typeof RelModel} T
+ * @param {T} ModelClass
+ * @param {RelModelParams} params
+ * @returns {InstanceType<T>}
  */
-export async function createRecord(orm, store, resModel, specification, kwargs = {}) {
-    const { value } = await orm.call(resModel, "onchange", [[], {}, [], specification], kwargs);
-    return store.create(resModel, fromOnchange(store, resModel, value));
+export function useRelModel(ModelClass, params) {
+    providePlugins([ModelClass], { relModel: params });
+    const model = usePlugin(ModelClass);
+    const props = useProps();
+    const load = () => {
+        const { domain, context, orderBy } = props;
+        return model.load({ domain, context, orderBy });
+    };
+    onWillStart(load);
+    useOnChange(() => SEARCH_KEYS.map((key) => props[key]), load, { initialRun: false });
+    return /** @type {InstanceType<T>} */ (model);
 }
 
 /**

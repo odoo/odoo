@@ -1,10 +1,10 @@
 import { Component, t, useProps } from "@odoo/owl";
 import { SIZES } from "@web/core/ui/ui_utils";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { useModel } from "@web/model/model";
 import { render } from "@web/owl2/utils";
 import { Layout } from "@web/search/layout";
 import { standardViewProps } from "@web/views/standard_view_props";
+import { useRelModel } from "../rel_model/rel_model";
 
 export class FormController extends Component {
     static template = "web.next.FormController";
@@ -18,7 +18,7 @@ export class FormController extends Component {
         archInfo: t.object(),
     });
 
-    model = useModel(this.props.Model, {
+    model = useRelModel(this.props.Model, {
         resModel: this.props.resModel,
         specification: this.props.archInfo.specification,
         relatedModels: this.props.relatedModels,

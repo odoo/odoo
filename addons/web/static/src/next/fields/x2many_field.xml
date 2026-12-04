@@ -5,7 +5,7 @@
         <ListRenderer records="this.field.value()"
                       columns="this.field.node.list.columns"
                       editable="this.isEditable()"
-                      onAdd="this.isEditable() ? () => this.addRecord() : undefined"/>
+                      onAdd="this.isEditable() ? () => this.model.addRecord(this.field.record, this.field.node) : undefined"/>
     </t>
 
 </templates>
