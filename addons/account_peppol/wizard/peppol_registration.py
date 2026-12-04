@@ -488,7 +488,7 @@ class PeppolRegistration(models.TransientModel):
             'private_key_id': private_key_sudo.id,
             'refresh_token': response['refresh_token'],
         })
-        company.write({
+        company.sudo().write({
             'account_peppol_proxy_state': response['peppol_state'],
             'routing_identifier': peppol_identifier,
             'routing_identifier_override': False,
