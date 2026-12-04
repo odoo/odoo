@@ -19,13 +19,12 @@ import {
 // Device under test: T1 (offers), or T2 with `setupWebrtc({ id: T2 })` (answers).
 
 definePosModels();
+describe.current.tags("desktop");
 
 describe("messages", () => {
     // The broadcasts here are WebRTC only (`relay: false`): the relay is tested apart.
 
-    /**
-     * @returns {string[]} texts of the message logs, sent and received
-     */
+    /** Texts of the message logs, sent and received. */
     function messageLogs(webrtc) {
         return webrtc.logger
             .logs()
@@ -120,21 +119,6 @@ describe("messages", () => {
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
-    test("ignores a message of an unknown type", async () => {
-        // E.g. sent by a newer version of the PoS.
-        setupWebrtc();
-        const { webrtc } = await startDevice();
-        const pc = await connectTo(webrtc, T2);
-        await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
-        pc.channel.receive({ type: "order", order: {} });
-        expect(messageLogs(webrtc)).toEqual([
-            `sent "${HELLO}" to ${T2}`,
-            `ignored message of type "order" from ${T2}`,
-        ]);
-        expect(webrtc.peers.get(T2).pc).toBe(pc);
-        expect(loggedErrors(webrtc)).toEqual([]);
-    });
-
     test("passes a message to the handler of its type, with the device it comes from", async () => {
         setupWebrtc();
         const { webrtc } = await startDevice();
@@ -143,12 +127,14 @@ describe("messages", () => {
         const pc = await connectTo(webrtc, T2);
         await expect.waitForSteps(["announce to all", `offer to ${T2}`]);
         pc.channel.receive({ type: "foo", value: 1 });
+        // E.g. sent by a newer version of the PoS: ignored, the connection is kept.
         pc.channel.receive({ type: "bar" });
         expect(received).toEqual([[{ type: "foo", value: 1 }, T2]]);
         expect(messageLogs(webrtc)).toEqual([
             `sent "${HELLO}" to ${T2}`,
             `ignored message of type "bar" from ${T2}`,
         ]);
+        expect(webrtc.peers.get(T2).pc).toBe(pc);
         expect(loggedErrors(webrtc)).toEqual([]);
     });
 
@@ -229,7 +215,7 @@ describe("device id", () => {
     const ID = new RegExp(`^[0-9a-f]{8}-[0-9a-f-]{27}\\.${TAG}$`);
 
     test("ends with the tag of its session, which the logs leave out", async () => {
-        patch(session, { pos_webrtc_tag: TAG });
+        patch(session, { pos_webrtc_session_tag: TAG });
         setupWebrtc({ id: null });
         const { webrtc } = await startDevice();
         expect(webrtc.id).toMatch(ID);
@@ -238,14 +224,13 @@ describe("device id", () => {
         expect(webrtc.logger.shortId(webrtc.id)).toBe(webrtc.id.slice(0, 8));
     });
 
-    test("keeps the tag of its session when it takes a new id", async () => {
-        // E.g. its page is restored from the back/forward cache.
-        patch(session, { pos_webrtc_tag: TAG });
+    test("keeps the tag of its session when it takes a new id, back from the back/forward cache", async () => {
+        patch(session, { pos_webrtc_session_tag: TAG });
         setupWebrtc({ id: null });
         const { webrtc } = await startDevice();
         const firstId = webrtc.id;
-        webrtc.stop("pagehide");
-        webrtc.resume();
+        window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
         expect(webrtc.id).not.toBe(firstId);
         expect(webrtc.id).toMatch(ID);
         await expect.waitForSteps(["announce to all", "announce to all"]);

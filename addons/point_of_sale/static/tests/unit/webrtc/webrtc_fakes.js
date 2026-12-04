@@ -12,9 +12,8 @@ export class FakeDataChannel {
     answerPings = true;
 
     /**
-     * Like the real one: fails unless the channel is open. The pong comes at
-     * once: on the mocked clock, a later one would always miss the heartbeat
-     * timeout.
+     * Like the real one: fails unless the channel is open. Pongs at once: on the
+     * mocked clock, a later pong would always miss the heartbeat timeout.
      */
     send(data) {
         if (this.readyState !== "open") {
@@ -116,20 +115,8 @@ export function fakeSdp(text, ufrag = "ufrag") {
 }
 
 /**
- * The ufrag declared in `sdp`, if any.
- *
- * @param {string} [sdp]
- * @returns {string|undefined}
- */
-function ufragOf(sdp) {
-    return sdp?.match(/a=ice-ufrag:(\S+)/)?.[1];
-}
-
-/**
- * A peer connection without network: the test emits the candidates
- * (`emitCandidate`) and sets the state (`setConnectionState`). Like the real
- * one, it chains its operations, checks the signaling states and the ufrags
- * ("ufrag", then "ufrag-2"... on each ICE restart), and fails once closed.
+ * A peer connection without network: the test emits the candidates and sets the state.
+ * Like the real one, it chains its operations, checks the signaling states and ufrags.
  */
 export class FakeRTCPeerConnection {
     // Hold the operations until released
@@ -140,7 +127,6 @@ export class FakeRTCPeerConnection {
 
     connectionState = "new";
     signalingState = "stable";
-    iceGatheringState = "new";
     localDescription = null;
     remoteDescription = null;
     onconnectionstatechange = null;
@@ -201,7 +187,7 @@ export class FakeRTCPeerConnection {
 
     async createOffer({ iceRestart = false } = {}) {
         return this.chain(async () => {
-            const localUfrag = ufragOf(this.localDescription?.sdp);
+            const localUfrag = this.ufragOf(this.localDescription?.sdp);
             if (localUfrag && (iceRestart || this.iceRestartPending)) {
                 this.iceRestarts++;
                 return { type: "offer", sdp: fakeSdp("fake restart offer", this.newUfrag()) };
@@ -219,8 +205,8 @@ export class FakeRTCPeerConnection {
             }
             this.checkSignalingState("create an answer", ["have-remote-offer"]);
             // First answer, or the other device restarted ICE: new ufrag.
-            const remoteUfrag = ufragOf(this.remoteDescription.sdp);
-            let ufrag = ufragOf(this.localDescription?.sdp);
+            const remoteUfrag = this.ufragOf(this.remoteDescription.sdp);
+            let ufrag = this.ufragOf(this.localDescription?.sdp);
             if (!ufrag || remoteUfrag !== this.answeredUfrag) {
                 ufrag = this.newUfrag();
             }
@@ -244,8 +230,6 @@ export class FakeRTCPeerConnection {
             }
             this.localDescription = { ...description, toJSON: () => ({ ...description }) };
             this.signalingState = description.type === "offer" ? "have-local-offer" : "stable";
-            // The candidates are found afterwards, see `emitCandidate`.
-            this.iceGatheringState = "gathering";
             this.onLocalDescriptionSet?.();
         });
     }
@@ -268,7 +252,7 @@ export class FakeRTCPeerConnection {
             if (!this.remoteDescription) {
                 throw new DOMException("No remote description.", "InvalidStateError");
             }
-            const ufrag = ufragOf(this.remoteDescription.sdp);
+            const ufrag = this.ufragOf(this.remoteDescription.sdp);
             // Like a browser: a candidate without ufrag is for the current one.
             if (
                 ufrag &&
@@ -321,11 +305,8 @@ export class FakeRTCPeerConnection {
         if (this.closed) {
             return;
         }
-        if (!candidate) {
-            this.iceGatheringState = "complete";
-        } else if (!("usernameFragment" in candidate)) {
-            // Found for the local description set last.
-            const usernameFragment = ufragOf(this.localDescription?.sdp) ?? null;
+        if (candidate && !("usernameFragment" in candidate)) {
+            const usernameFragment = this.ufragOf(this.localDescription?.sdp) ?? null;
             candidate = { ...candidate, usernameFragment };
         }
         this.onicecandidate?.({ candidate });
@@ -361,5 +342,13 @@ export class FakeRTCPeerConnection {
     setConnectionState(state) {
         this.connectionState = state;
         this.onconnectionstatechange?.();
+    }
+
+    /**
+     * @param {string} [sdp]
+     * @returns {string|undefined} the ufrag declared in `sdp`, if any
+     */
+    ufragOf(sdp) {
+        return sdp?.match(/a=ice-ufrag:(\S+)/)?.[1];
     }
 }

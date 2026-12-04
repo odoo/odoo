@@ -73,9 +73,8 @@ export class WebRtcPlugin extends Plugin {
     }
 
     /**
-     * Joins the devices of the config: listens to its signaling messages and
-     * announces this device. Does nothing if WebRTC isn't enabled on this
-     * device or not supported by the browser.
+     * Joins the devices of the config: listens to its signaling and announces
+     * this device, if WebRTC is enabled here and supported by the browser.
      *
      * @param {Object} params
      * @param {number} params.configId
@@ -91,11 +90,7 @@ export class WebRtcPlugin extends Plugin {
             return;
         }
         this.configId = configId;
-
-        // Subscribe to the signaling channel for this config.
         this.signaling.start(configId);
-
-        // Try to announce this device to the other peers.
         this.announcer.tryAnnounce();
     }
 
@@ -137,11 +132,11 @@ export class WebRtcPlugin extends Plugin {
      * @returns {string}
      */
     generateId() {
-        return `${uuidv4()}.${session.pos_webrtc_tag}`;
+        return `${uuidv4()}.${session.pos_webrtc_session_tag}`;
     }
 
     /**
-     * Whether `id` is the id of this tab, current or previous.
+     * Whether `id` is the id of this device, current or previous.
      *
      * @param {string} id
      * @returns {boolean}
@@ -182,9 +177,8 @@ export class WebRtcPlugin extends Plugin {
     }
 
     /**
-     * The network is back: sends the pending relayed messages, announces
-     * again if needed, forgets the devices given up, and restarts the broken
-     * connections.
+     * The network is back: flushes the relayed messages, announces again if
+     * needed, forgets the devices given up and restarts the broken connections.
      */
     onBusConnected() {
         this.relay.flush();
@@ -264,14 +258,25 @@ export class WebRtcPlugin extends Plugin {
     // ----- Signaling ----- //
 
     /**
-     * Sends a signaling message to the other devices through the server.
-     * Rejects if the server can't be reached.
+     * Sends a signaling message through the server (patched by the tours).
      *
      * @param {Object} message - { type, to?, ... }, without `from`
      * @returns {Promise<void>}
      */
     signal(message) {
         return this.signaling.send(message);
+    }
+
+    /**
+     * Logs that the signaling message `what` from `from` was ignored.
+     *
+     * @param {string} what
+     * @param {string} from
+     * @param {string} reason
+     */
+    logIgnored(what, from, reason) {
+        const text = `ignored ${what} from ${this.logger.shortId(from)}: ${reason}`;
+        this.logger.log("signal", text, from);
     }
 
     /**
@@ -290,15 +295,14 @@ export class WebRtcPlugin extends Plugin {
                 return this.onOffer(message);
             case "answer":
                 return this.onAnswer(message);
-            case "candidate":
+            case "candidates":
                 return this.onCandidates(message);
         }
     }
 
     /**
      * Another device is here: the smaller id sends the offer, the bigger one
-     * announces itself back so that the newcomer does it. A device already
-     * connected asks for a new connection only if it lost it.
+     * announces back. A connected device reconnects only if it lost it.
      *
      * @param {Object} message
      * @param {string} message.from
@@ -315,10 +319,7 @@ export class WebRtcPlugin extends Plugin {
             return;
         }
         if (pc) {
-            // Keep the existing connection, ignore this announce.
-            const reason = `existing connection (${pc.connectionState})`;
-            const text = `ignored announce from ${this.logger.shortId(from)}: ${reason}`;
-            this.logger.log("signal", text, from);
+            this.logIgnored("announce", from, `existing connection (${pc.connectionState})`);
             return;
         }
 
@@ -443,11 +444,7 @@ export class WebRtcPlugin extends Plugin {
             reason = "already answered";
         }
         if (reason) {
-            this.logger.log(
-                "signal",
-                `ignored answer from ${this.logger.shortId(from)}: ${reason}`,
-                from
-            );
+            this.logIgnored("answer", from, reason);
             return;
         }
         // Once connected, the answers are only for restarts.
@@ -491,11 +488,7 @@ export class WebRtcPlugin extends Plugin {
             reason = `old attempt (${attempt}, current ${peer.attempt})`;
         }
         if (reason) {
-            this.logger.log(
-                "signal",
-                `ignored candidates from ${this.logger.shortId(from)}: ${reason}`,
-                from
-            );
+            this.logIgnored("candidates", from, reason);
             return;
         }
         peer.addCandidates(candidates);
@@ -509,7 +502,7 @@ export class WebRtcPlugin extends Plugin {
      * @param {RTCIceCandidateInit[]} candidates
      */
     sendCandidates(peer, candidates) {
-        const message = { type: "candidate", to: peer.id, attempt: peer.attempt, candidates };
+        const message = { type: "candidates", to: peer.id, attempt: peer.attempt, candidates };
         this.signal(message).catch((error) => {
             if (!peer.closed) {
                 this.logger.logError("Failed to send candidates", error, peer.id);
@@ -594,9 +587,8 @@ export class WebRtcPlugin extends Plugin {
     }
 
     /**
-     * Answers the restart offer of `from`, keeping the data channel. Without
-     * a connection, asks `from` for a new one. Ignored if older than the
-     * current attempt.
+     * Answers the restart offer of `from`, keeping the data channel. Without a
+     * connection, asks for a new one; ignored if older than the current attempt.
      *
      * @param {Object} message
      * @param {string} message.from
@@ -607,16 +599,12 @@ export class WebRtcPlugin extends Plugin {
     async onRestartOffer({ from, attempt, sdp }) {
         const peer = this.peers.get(from);
         if (!peer) {
-            const text = `ignored restart offer from ${this.logger.shortId(from)}: no connection`;
-            this.logger.log("signal", text, from);
+            this.logIgnored("restart offer", from, "no connection");
             this.announceTo(from);
             return;
         }
         if (attempt < peer.attempt) {
-            const text = `ignored restart offer from ${this.logger.shortId(
-                from
-            )}: old attempt ${attempt}`;
-            this.logger.log("signal", text, from);
+            this.logIgnored("restart offer", from, `old attempt ${attempt}`);
             return;
         }
         peer.attempt = attempt;
@@ -749,9 +737,8 @@ export class WebRtcPlugin extends Plugin {
     }
 
     /**
-     * Follows the state of the connection to `peerId`: resets the retries
-     * once connected with an open channel, restarts or retries it when it
-     * breaks.
+     * Follows the state of the connection to `peerId`: resets the retries once
+     * connected with an open channel, restarts or retries it when it breaks.
      *
      * @param {string} peerId
      * @param {RTCPeerConnectionState} state
@@ -871,8 +858,8 @@ export class WebRtcPlugin extends Plugin {
     onRelayMessage(from, message) {
         // Only about the WebRTC connection.
         if (message.type === "bye") {
-            const sender = this.logger.shortId(from);
-            this.logger.log("message", `ignored relayed bye from ${sender}`, from);
+            const text = `ignored relayed bye from ${this.logger.shortId(from)}`;
+            this.logger.log("message", text, from);
             return;
         }
         this.onPeerMessage(from, message);

@@ -3297,18 +3297,11 @@ class HttpCase(TransactionCase):
             )
 
     def start_tours(self, *tours, timeout=60, watch=False, debug=False, cpu_throttling=None):
-        """ Run several tours at the same time, each one in its own browser.
-
-        The pages are opened in order, then all the tours are started; the test
-        fails as soon as one fails, with the errors of all the failed tours.
+        """ Run several tours at the same time, each one in its own browser (other params: see `browser_js`).
 
         :param tours: one dict per browser, with the keys `url_path` and
             `tour_name`, and optionally `login`, `step_delay`, `cookies`,
             `code`, `ready` and `error_checker` (see `start_tour` and `browser_js`)
-        :param timeout: maximum time to wait for all the tours to complete (in seconds)
-        :param watch: see `browser_js`, for all the browsers
-        :param debug: see `browser_js`, for all the browsers
-        :param cpu_throttling: see `browser_js`, for all the browsers
         """
         timeout, watch = self._browser_timeout(timeout, watch, debug)
         browsers = []
@@ -3370,7 +3363,7 @@ class HttpCase(TransactionCase):
                         browser._wait_result(max(deadline - time.time(), 0))
                     except ChromeBrowserException as chrome_browser_exception:
                         errors.append(f"{tour['tour_name']}: {chrome_browser_exception}")
-            if errors:  # dont keep initial traceback, keep that outside of except
+            if errors:
                 self.fail("\n\n".join(errors))
 
     def profile(self, **kwargs):

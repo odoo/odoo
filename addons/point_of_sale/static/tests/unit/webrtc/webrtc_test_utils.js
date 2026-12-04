@@ -6,8 +6,11 @@ import { patch } from "@web/core/utils/patch";
 import { waitForChannels } from "@bus/../tests/bus_test_helpers";
 import { WEBSOCKET_CLOSE_CODES } from "@bus/workers/websocket_worker";
 import { WebRtcPlugin } from "@point_of_sale/app/webrtc/webrtc_plugin";
-import { webrtcChannel, webrtcSignalType } from "@point_of_sale/app/webrtc/webrtc_signaling";
-import { webrtcRelayType } from "@point_of_sale/app/webrtc/webrtc_relay";
+import {
+    webrtcChannel,
+    webrtcRelayType,
+    webrtcSignalType,
+} from "@point_of_sale/app/webrtc/webrtc_utils";
 import { WebRtcLogger } from "@point_of_sale/app/webrtc/logs/webrtc_logger";
 import { setupPosEnv } from "../utils";
 import { FakeRTCPeerConnection, fakeSdp, sentCandidate } from "./webrtc_fakes";
@@ -49,15 +52,8 @@ const MAX_MESSAGE_SIZE = 64 * 1024;
 let sentMessages = [];
 
 /**
- * Prepares the device under test, before `setupPosEnv`: WebRTC enabled, id
- * `id`, fake `RTCPeerConnection`, "Hello" sent on open, errors only logged.
- * The signaling route relays on the bus with a step per message (e.g. "offer
- * to device2"), driven by `server` (reachable, error, held). The relay route
- * relays on the bus and records each request in `relay.sent` (the `messageId`
- * of the message in `relay.messageIds`), driven by `relay` (reachable: false =
- * connection lost, read when the request arrives; error; held), counting the
- * lost requests in `relay.lost`; no step, so that the steps stay the signaling
- * messages.
+ * Prepares the device under test before `setupPosEnv`, with the signaling and
+ * relay routes on the bus, driven by `server` and `relay` (a step per signal).
  *
  * @param {Object} [params]
  * @param {string|null} [params.id] - id of the device under test (null: a real one)
@@ -162,9 +158,8 @@ export function setupWebrtc({ id = T1 } = {}) {
 }
 
 /**
- * Whether the relay route accepts `params`, checked like the server (but the
- * session tag of the sender), so that a test can't pass with a request the
- * server refuses.
+ * Whether the relay route accepts `params`, checked like the server (except the
+ * session tag), so that a test can't pass with a request the server refuses.
  *
  * @param {Object} params
  * @returns {boolean}
@@ -251,7 +246,7 @@ export function sendOnBus(message) {
  *
  * @param {Object[]} messages
  */
-export function sendManyOnBus(messages) {
+function sendManyOnBus(messages) {
     // Channel access is tested on the real server.
     const configId = odoo.pos_config_id;
     const channel = webrtcChannel(configId);
@@ -312,7 +307,7 @@ export async function receiveSignals(webrtc, messages) {
     await waitUntil(() => [...expected].every(([text, count]) => countLogs(webrtc, text) >= count));
 }
 
-function countLogs(webrtc, text) {
+export function countLogs(webrtc, text) {
     return webrtc.logger.logs().filter((log) => log.text === text).length;
 }
 
@@ -329,7 +324,7 @@ function countLogs(webrtc, text) {
  */
 export async function receiveCandidates(webrtc, { from, attempt, indexes, ufrag }) {
     await receiveSignal(webrtc, {
-        type: "candidate",
+        type: "candidates",
         from,
         to: webrtc.id,
         attempt,
@@ -337,11 +332,7 @@ export async function receiveCandidates(webrtc, { from, attempt, indexes, ufrag 
     });
 }
 
-/**
- * @param {Object} webrtc
- * @param {string} text
- * @returns {boolean} whether the device under test logged exactly `text`
- */
+/** Whether the device under test logged exactly `text`. */
 export function hasLog(webrtc, text) {
     return webrtc.logger.logs().some((log) => log.text === text);
 }
@@ -361,10 +352,6 @@ export async function receiveAnswer(webrtc, offer, sdp = null) {
     });
 }
 
-/**
- * @param {Object} webrtc
- * @returns {string[]} texts of the errors logged
- */
 export function loggedErrors(webrtc) {
     return webrtc.logger
         .logs()
@@ -372,11 +359,7 @@ export function loggedErrors(webrtc) {
         .map((log) => log.text);
 }
 
-/**
- * @param {Object} webrtc
- * @param {string} text
- * @returns {number} number of the errors logged starting with `text`
- */
+/** Number of the errors logged starting with `text`. */
 export function countErrors(webrtc, text) {
     return loggedErrors(webrtc).filter((error) => error.startsWith(text)).length;
 }
@@ -448,13 +431,7 @@ export async function acceptRestart(webrtc, peerId, { via = [] } = {}) {
  * @returns {Promise<FakeRTCPeerConnection>}
  */
 export async function connectFrom(webrtc, peerId, { attempt = 1, ufrag = "ufrag" } = {}) {
-    await receiveSignal(webrtc, {
-        type: "offer",
-        from: peerId,
-        to: webrtc.id,
-        attempt,
-        sdp: { type: "offer", sdp: fakeSdp("fake offer", ufrag) },
-    });
+    await receiveSignal(webrtc, offerMessage(webrtc, peerId, attempt, { ufrag }));
     await waitUntil(() => {
         const answer = lastSent("answer");
         return answer?.to === peerId && answer.attempt === attempt;
@@ -462,6 +439,20 @@ export async function connectFrom(webrtc, peerId, { attempt = 1, ufrag = "ufrag"
     const { pc } = webrtc.peers.get(peerId);
     pc.receiveChannel();
     return pc;
+}
+
+/**
+ * The offer sent by `from` (smaller id) to the device under test.
+ *
+ * @param {Object} webrtc
+ * @param {string} from
+ * @param {number} [attempt] - number of the offer
+ * @param {Object} [params]
+ * @param {string} [params.ufrag] - declared in the sdp
+ */
+export function offerMessage(webrtc, from, attempt = 1, { ufrag = "ufrag" } = {}) {
+    const sdp = fakeSdp("fake offer", ufrag);
+    return { type: "offer", from, to: webrtc.id, attempt, sdp: { type: "offer", sdp } };
 }
 
 /**

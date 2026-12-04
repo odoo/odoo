@@ -1,19 +1,16 @@
 import { WebRtcTimer } from "@point_of_sale/app/webrtc/webrtc_timer";
 
+// Delays between the attempts
 const RETRY_DELAYS = [1000, 2000, 4000, 8000];
 
 /**
- * The retries of something that can fail (an announce, a connection): counts
- * the failures to give growing delays, and holds one timer, either the timeout
- * of the attempt in progress or the delay before the next one.
+ * The retries of an announce or connection: counts the failures for growing
+ * delays, with one timer for the current attempt's timeout or the next delay.
  */
 export class WebRtcRetry {
     failures = 0;
     timer = new WebRtcTimer();
 
-    /**
-     * @returns {boolean} whether all the attempts are used
-     */
     get exhausted() {
         return this.failures > RETRY_DELAYS.length;
     }

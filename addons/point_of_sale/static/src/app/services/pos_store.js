@@ -52,7 +52,7 @@ import { compareCategories } from "../models/pos_category";
 import { PosRouterPlugin } from "@point_of_sale/app/plugins/pos_router_plugin";
 import { CustomerDisplayTerminalPlugin } from "@point_of_sale/app/plugins/customer_display_terminal_plugin";
 import { WebRtcPlugin } from "@point_of_sale/app/webrtc/webrtc_plugin";
-import { WebrtcDebugWidget } from "@point_of_sale/app/webrtc/debug/webrtc_debug_widget";
+import { WebRtcDebugWidget } from "@point_of_sale/app/webrtc/debug/webrtc_debug_widget";
 import { PosAccessRightPlugin } from "@point_of_sale/app/plugins/access_right_plugin";
 import { formatCurrency } from "@web/core/currency";
 import { parseFloat } from "@web/views/fields/parsers";
@@ -175,8 +175,8 @@ export class PosStore extends WithLazyGetterTrap {
             });
         }
         if (new URLSearchParams(location.search).get("debug_webrtc") === "1") {
-            registry.category("main_components").add("WebrtcDebugWidget", {
-                Component: WebrtcDebugWidget,
+            registry.category("main_components").add("WebRtcDebugWidget", {
+                Component: WebRtcDebugWidget,
                 props: { besideDebugWidget: debugMode.isActive() },
             });
         }
