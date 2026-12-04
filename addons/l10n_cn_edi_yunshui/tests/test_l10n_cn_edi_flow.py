@@ -710,6 +710,15 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual(credit_note.move_type, 'out_refund')
         self.assertEqual(credit_note.l10n_cn_edi_red_form_reason, '02')
 
+    def test_red_form_reason_is_asked_only_for_a_fapiao(self):
+        def wizard(invoice):
+            return self.env['account.move.reversal'].with_context(active_ids=invoice.ids, active_model='account.move').create({
+                'journal_id': invoice.journal_id.id,
+            })
+
+        self.assertFalse(wizard(self._create_posted_invoice()).l10n_cn_edi_use_red_form_reason)
+        self.assertTrue(wizard(self._create_posted_invoice(fapiao_no='24442000000071309399')).l10n_cn_edi_use_red_form_reason)
+
     def test_red_form_required_only_for_draft_refund_of_issued_invoice(self):
         self.assertFalse(self._reverse(self._create_posted_invoice()).l10n_cn_edi_red_form_required)
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
@@ -727,6 +736,16 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual(self.client.calls[-1], ('request_red_form', (doc,)))
         self.assertEqual(doc.red_form_reason, '02')
         self.assertEqual(credit_note.l10n_cn_edi_red_form_reason, '02')
+
+    def test_second_credit_note_names_the_first(self):
+        invoice = self._create_posted_invoice(fapiao_no='24442000000071309399')
+        credit_note = self._reverse(invoice)
+        self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
+        credit_note.action_l10n_cn_edi_request_red_form()
+        credit_note.action_post()
+
+        with self.assertRaisesRegex(UserError, f"{credit_note.name} already reverses fapiao 24442000000071309399"):
+            self._reverse(invoice).action_l10n_cn_edi_request_red_form()
 
     def test_only_a_full_reversal_gets_a_red_fapiao(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))

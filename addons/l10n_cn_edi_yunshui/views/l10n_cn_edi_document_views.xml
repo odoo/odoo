@@ -36,8 +36,8 @@
                             <field name="move_id"/>
                             <field name="kind"/>
                             <field name="serial_no"/>
-                            <field name="sent_date"/>
-                            <field name="sent_data_id"/>
+                            <field name="sent_date" invisible="not sent_date"/>
+                            <field name="sent_data_id" invisible="not sent_data_id"/>
                         </group>
                         <group string="Fapiao">
                             <field name="fapiao_no"/>
@@ -50,8 +50,9 @@
                             <field name="red_form_uuid"/>
                             <field name="red_form_number"/>
                             <field name="bureau_state"/>
-                            <field name="amount_untaxed"/>
-                            <field name="amount_tax"/>
+                            <!-- Only a form raised by the other party carries its amounts. -->
+                            <field name="amount_untaxed" invisible="not amount_untaxed and not amount_tax"/>
+                            <field name="amount_tax" invisible="not amount_untaxed and not amount_tax"/>
                         </group>
                     </group>
                     <group string="Error Details" invisible="not error_message">
