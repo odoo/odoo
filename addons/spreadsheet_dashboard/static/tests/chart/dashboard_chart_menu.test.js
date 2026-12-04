@@ -75,7 +75,7 @@ test("Click on chart in dashboard mode redirect to the datasource action", async
         actionXmlId: "menuAction2",
         createMockApp: false,
     });
-    const fixture = await mountSpreadsheet(model);
+    const { fixture } = await mountSpreadsheet(model);
 
     createBasicChart(model, chartId);
     model.dispatch("UPDATE_ODOO_LINK_TO_CHART", {
@@ -129,7 +129,7 @@ test("Click on chart element in dashboard mode do not redirect twice", async fun
         actionXmlId: "menuAction2",
         createMockApp: false,
     });
-    const fixture = await mountSpreadsheet(model);
+    const { fixture } = await mountSpreadsheet(model);
     const chartId = insertChartInSpreadsheet(model, "pie");
     model.dispatch("UPDATE_ODOO_LINK_TO_CHART", {
         chartId,
