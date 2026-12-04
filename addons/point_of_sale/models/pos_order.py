@@ -260,16 +260,23 @@ class PosOrder(models.Model):
         """
         invoice_lines = []
         for order in self:
+            # Whether the pricelist has a percentage rule, asked of the rules themselves: reading item_ids applies its
+            # domain on the products' active flag to EVERY rule of the pricelist ("product_tmpl_id IN (SELECT ...)",
+            # scanned once per rule when the active products do not fit work_mem: 47 s for a pricelist of 3,597
+            # rules and 160,000 products), here only to the percentage ones.
+            is_percentage = bool(order.pricelist_id) and bool(self.env['product.pricelist.item'].search_count(
+                Domain.AND([
+                    order.pricelist_id._domain_item_ids(),
+                    [('pricelist_id', '=', order.pricelist_id.id), ('compute_price', '=', 'percentage')],
+                ]),
+                limit=1,
+            ))
             line_values_list = order.with_context(invoicing=True)._prepare_tax_base_line_values()
             for line_values in line_values_list:
                 line = line_values['record']
                 invoice_lines_values = order._get_invoice_lines_values(line_values, line, move_type)
                 invoice_lines.append((0, None, invoice_lines_values))
 
-                is_percentage = order.pricelist_id and any(
-                    order.pricelist_id.item_ids.filtered(
-                        lambda rule: rule.compute_price == "percentage")
-                )
                 if is_percentage and float_compare(line.price_unit, line.product_id.lst_price, precision_rounding=order.currency_id.rounding) < 0:
                     invoice_lines.append((0, None, {
                         'name': _('Price discount from %(original_price)s to %(discounted_price)s',
