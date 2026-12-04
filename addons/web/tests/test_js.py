@@ -1,11 +1,24 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import functools
+import itertools
 import logging
+import os
 import re
-from contextlib import suppress
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, suppress
+from urllib.parse import urljoin
 
 import odoo.tests
+from odoo.tests.common import (
+    HOST,
+    TEST_CURSOR_COOKIE_NAME,
+    ChromeBrowser,
+    ChromeBrowserException,
+    flushing_cursor,
+)
 from odoo.tests.result import Stat
 from odoo.tools.misc import file_open
 from werkzeug.urls import url_quote_plus
@@ -13,6 +26,7 @@ from werkzeug.urls import url_quote_plus
 RE_FORBIDDEN_STATEMENTS = re.compile(r'test.*\.(only|debug)\(')
 RE_ASSET_ADDON = re.compile(r'^/(\w+)/')
 RE_HOOT_ROOT_SUITE_ENDED = re.compile(r'\[HOOT\] "@(?P<module>\w+)" ended \(.*time: (?P<time>\d+) ms\)$')
+HOOT_SUCCESS_SIGNAL = "[HOOT] Test suite succeeded"
 
 
 def unit_test_error_checker(message):
@@ -114,7 +128,7 @@ class HootCommon(odoo.tests.HttpCase):
         return result
 
     def browser_js(self, *args, **kwargs):
-        super().browser_js(*args, error_checker=unit_test_error_checker, success_signal="[HOOT] Test suite succeeded", **kwargs)
+        super().browser_js(*args, error_checker=unit_test_error_checker, success_signal=HOOT_SUCCESS_SIGNAL, **kwargs)
 
 
 @odoo.tests.tagged('post_install', '-at_install')
@@ -194,13 +208,91 @@ class HootSuite(HootCommon):
 
 
 class CrossModuleHoot(HootCommon, odoo.tests.CrossModule):
-    def browser_js(self, *args, **kwargs):
-        super().browser_js(*args, console_hook=self._record_hoot_stats, stat_name=None, **kwargs)
+    _hoot_stats_lock = threading.Lock()
+
+    def browser_js(self, url_path, *args, login=None, timeout=60, **kwargs):
+        shards = max(1, int(os.environ.get('ODOO_HOOT_SHARDS') or 1))
+        if shards > 1:
+            self._browser_js_sharded(url_path, shards, login=login, timeout=timeout)
+            return
+        super().browser_js(url_path, *args, login=login, timeout=timeout, console_hook=self._record_hoot_stats, stat_name=None, **kwargs)
+
+    def _browser_js_sharded(self, url_path, shards, login, timeout):
+        """ Run the HOOT suite at ``url_path`` in ``shards`` browsers running
+        concurrently. The browsers share the test files through the
+        ``hootNextFile`` binding: a counter giving each browser the index of the
+        next file to run (see ``makeNextModuleNameGetter`` in
+        ``module_set.hoot.js``).
+        """
+        file_counter = itertools.count()
+        file_counter_lock = threading.Lock()
+
+        def next_file(browser, name, payload, executionContextId, **kw):
+            if name != 'hootNextFile':
+                return
+            with file_counter_lock:
+                index = next(file_counter)
+            browser._websocket_send('Runtime.evaluate', params={
+                'expression': f'hootNextFile.resolve({index})',
+                'contextId': executionContextId,
+            })
+
+        with ExitStack() as browsers_stack:
+            browsers = []
+            for _index in range(shards):
+                # spawned from the main thread: ChromeBrowser sets a signal handler
+                browser = ChromeBrowser(self, success_signal=HOOT_SUCCESS_SIGNAL)
+                browsers_stack.enter_context(browser.cleanup)
+                browser._handlers['Runtime.bindingCalled'] = functools.partial(next_file, browser)
+                browser._websocket_request('Runtime.addBinding', params={'name': 'hootNextFile'})
+                browsers.append(browser)
+
+            with self.allow_requests(browser=browsers[0]), ExitStack() as atexit:
+                # same teardown order as browser_js: close browsers, then wait
+                # for remaining requests, then flush
+                atexit.enter_context(flushing_cursor(self.cr))
+                atexit.callback(self._wait_remaining_requests)
+                for browser in browsers:
+                    atexit.enter_context(browser.cleanup)
+
+                self.authenticate(login, login, browser=browsers[0])
+                for browser in browsers[1:]:
+                    browser.set_cookie(TEST_CURSOR_COOKIE_NAME, self.http_request_key, '/', HOST)
+                    browser.set_cookie('session_id', self.session.sid, '/', HOST)
+
+                def open_shard(index):
+                    browser = browsers[index]
+                    url = urljoin(self.base_url(), url_path)
+                    self._logger.info('Open "%s" in browser %s/%s', url, index, shards)
+                    browser.screencaster.start()
+                    browser.navigate_to(url, wait_stop=True)
+                    if not browser._wait_ready():
+                        raise ChromeBrowserException('The page was never ready')
+
+                def run_shard(index):
+                    try:
+                        if index:  # browser 0 is already opened
+                            open_shard(index)
+                        browsers[index]._wait_code_ok("", timeout, error_checker=unit_test_error_checker, console_hook=self._record_hoot_stats)
+                    except ChromeBrowserException as e:
+                        return f'[browser {index}/{shards}] {e}'
+                    return None
+
+                # open the first browser alone, so that the assets are generated
+                # once before the other browsers request them
+                open_shard(0)
+                with ThreadPoolExecutor(max_workers=shards, thread_name_prefix='hoot_shard') as executor:
+                    errors = [e for e in executor.map(run_shard, range(shards)) if e]
+
+        if errors:
+            self.fail('\n'.join(errors))
 
     def _record_hoot_stats(self, message):
         match = RE_HOOT_ROOT_SUITE_ENDED.search(message)
         if match:
-            self._module_stats[match['module']] += Stat(time=int(match['time']) / 1000)
+            # called from the browser threads, concurrently when sharded
+            with self._hoot_stats_lock:
+                self._module_stats[match['module']] += Stat(time=int(match['time']) / 1000)
 
 
 @odoo.tests.tagged('hoot', 'post_install', '-at_install')

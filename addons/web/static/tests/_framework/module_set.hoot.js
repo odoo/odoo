@@ -647,6 +647,44 @@ export function registerModelToFetch(modelName) {
 }
 
 /**
+ * Returns a function giving the name of the next test module (file) to run.
+ *
+ * When the suite is split among several browsers running concurrently (see
+ * `_browser_js_sharded` in `web/tests/test_js.py`), the server exposes a
+ * `hootNextFile` binding acting as a shared counter: the files are sorted by
+ * decreasing number of tests, and each browser takes the next one when it is
+ * done with the previous one, so that the browsers finish at the same time.
+ *
+ * @param {string[]} moduleNames
+ * @param {import("@odoo/hoot").Test[]} tests filtered tests from the dry run
+ * @returns {() => Promise<string | undefined>}
+ */
+function makeNextModuleNameGetter(moduleNames, tests) {
+    const { hootNextFile } = window;
+    if (typeof hootNextFile !== "function") {
+        let index = 0;
+        return async () => moduleNames[index++];
+    }
+    const moduleNamesBySuitePath = new Map(moduleNames.map((name) => [getSuitePath(name), name]));
+    const testCounts = new Map(moduleNames.map((name) => [name, 0]));
+    for (const test of tests) {
+        const fileSuite = test.path.find((job) => moduleNamesBySuitePath.has(job.fullName));
+        if (fileSuite) {
+            const name = moduleNamesBySuitePath.get(fileSuite.fullName);
+            testCounts.set(name, testCounts.get(name) + 1);
+        }
+    }
+    const sortedModuleNames = moduleNames.toSorted((a, b) => testCounts.get(b) - testCounts.get(a));
+    return () =>
+        new Promise((resolve) => {
+            // Called by the server with the shared counter value (not stored
+            // on `window`, which is watched for leaked keys)
+            hootNextFile.resolve = (index) => resolve(sortedModuleNames[index]);
+            hootNextFile("");
+        });
+}
+
+/**
  * @param {{ fileSuffix?: string }} [options]
  */
 export async function runTests(options) {
@@ -683,22 +721,24 @@ export async function runTests(options) {
     await Promise.all(Object.values(defs).map((d) => d.promise));
 
     // Dry run
-    const { suites } = await dryRun(() => describeDrySuite(fileSuffix, testModuleNames));
+    const { suites, tests } = await dryRun(() => describeDrySuite(fileSuffix, testModuleNames));
 
     // Run all test files
     const filteredSuitePaths = new Set(suites.map((s) => s.fullName));
+    const getNextModuleName = makeNextModuleNameGetter(
+        testModuleNames.filter((name) => filteredSuitePaths.has(getSuitePath(name))),
+        tests
+    );
     let currentAddonsKey = "";
     let lastSuiteName = null;
     let lastNumberTests = 0;
-    for (const moduleName of testModuleNames) {
+    let moduleName;
+    while ((moduleName = await getNextModuleName())) {
         if (lastSuiteName) {
             await __gcAndLogMemory(lastSuiteName, lastNumberTests);
             lastSuiteName = null;
         }
         const suitePath = getSuitePath(moduleName);
-        if (!filteredSuitePaths.has(suitePath)) {
-            continue;
-        }
 
         const moduleSet = await defineModuleSet(fileSuffix, [moduleName], new Set());
         const moduleSetLoader = new ModuleSetLoader(moduleSet);
