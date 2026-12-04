@@ -5,6 +5,7 @@ import ast
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
+from odoo.tools.sql import escape_like_value
 
 
 class LoyaltyRule(models.Model):
@@ -116,21 +117,14 @@ class LoyaltyRule(models.Model):
 
     @api.constrains("code", "active")
     def _constrains_code(self):
-        mapped_codes = self.filtered(lambda r: r.code and r.active).mapped("code")
-        # Program code must be unique
-        if len(mapped_codes) != len(set(mapped_codes)) or self.env["loyalty.rule"].search_count([
-            ("mode", "=", "with_code"),
-            ("code", "in", mapped_codes),
-            ("id", "not in", self.ids),
-            ("active", "=", True),
-        ]):
-            raise ValidationError(self.env._("The promo code must be unique."))
-        # Prevent coupons and programs from sharing a code
-        if self.env["loyalty.card"].search_count([
-            ("code", "in", mapped_codes),
-            ("active", "=", True),
-        ]):
-            raise ValidationError(self.env._("A coupon with the same code was found."))
+        """Ensure active codes are unique among rules and coupons, ignoring case and surrounding
+        whitespace."""
+        for rule in self.filtered(lambda r: r.code and r.active):
+            if self._search_by_code(rule.code, domain=rule._get_code_clash_domain()):
+                raise ValidationError(self.env._("The promo code must be unique."))
+            # Prevent coupons and programs from sharing a code
+            if self.env["loyalty.card"]._search_by_code(rule.code):
+                raise ValidationError(self.env._("A coupon with the same code was found."))
 
     @api.depends("mode")
     def _compute_code(self):
@@ -151,6 +145,26 @@ class LoyaltyRule(models.Model):
     @api.depends("mode")
     def _compute_user_has_debug(self):
         self.user_has_debug = self.env.user.has_group("base.group_no_one")
+
+    @api.model
+    def _search_by_code(self, code, domain=None):
+        """Return the rules whose code matches `code`, ignoring case and surrounding whitespace.
+
+        A rule whose code matches exactly takes precedence over the ones differing by case.
+
+        :param str code: The code to search for.
+        :param list domain: An optional domain to further restrict the search.
+        """
+        code = code.strip()
+        domain = (
+            Domain("mode", "=", "with_code")
+            & Domain("active", "=", True)
+            & Domain(domain or Domain.TRUE)
+        )
+        # Try the exact code first, then the variants differing by case
+        return self.search(domain & Domain("code", "=", code)) or self.search(
+            domain & Domain("code", "=ilike", escape_like_value(code))
+        )
 
     def _get_valid_product_domain(self):
         self.ensure_one()
@@ -175,3 +189,8 @@ class LoyaltyRule(models.Model):
         return self.currency_id._convert(
             self.minimum_amount, currency_to, self.company_id or self.env.company
         )
+
+    def _get_code_clash_domain(self):
+        """Return the domain of the rules whose code may not clash with this rule's code."""
+        self.ensure_one()
+        return Domain("id", "!=", self._origin.id)

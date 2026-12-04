@@ -6,6 +6,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.tools import float_compare, float_is_zero, format_amount
+from odoo.tools.sql import escape_like_value
 
 
 class LoyaltyCard(models.Model):
@@ -74,6 +75,22 @@ class LoyaltyCard(models.Model):
             raise ValidationError(
                 self.env._("A trigger with the same code as one of your coupon already exists.")
             )
+
+    @api.model
+    def _search_by_code(self, code, domain=None):
+        """Return the cards whose code matches `code`, ignoring case and surrounding whitespace.
+
+        A card whose code matches exactly takes precedence over the ones differing by case.
+
+        :param str code: The code to search for.
+        :param list domain: An optional domain to further restrict the search.
+        """
+        code = code.strip()
+        domain = Domain("active", "=", True) & Domain(domain or Domain.TRUE)
+        # Try the exact code first, as it is indexed, then the variants differing by case
+        return self.search(domain & Domain("code", "=", code)) or self.search(
+            domain & Domain("code", "=ilike", escape_like_value(code))
+        )
 
     @api.constrains("active", "partner_id", "program_id")
     def _check_single_loyalty_card_per_partner(self):

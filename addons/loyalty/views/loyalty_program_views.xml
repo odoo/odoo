@@ -15,6 +15,9 @@
                     <button name="%(loyalty_generate_wizard_action)d" string="Generate eWallet" class="btn-primary" type="action"
                         invisible="program_type != 'ewallet'" context="{'default_mode': 'selected'}"/>
                 </header>
+                <div class="alert alert-warning" role="alert" invisible="not code_warning">
+                    <field name="code_warning"/>
+                </div>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_button_box" name="button_box">
