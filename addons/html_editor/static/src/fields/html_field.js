@@ -29,7 +29,6 @@ import { EditorVersionPlugin } from "@html_editor/core/editor_version_plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { canRenderAsHTML, fixInvalidHTML, instanceofMarkup } from "@html_editor/utils/sanitize";
 import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
-import { extractUnmappedAttachmentsIds } from "@html_editor/main/media/media_plugin";
 
 const HTML_FIELD_METADATA_ATTRIBUTES = ["data-last-history-commits"];
 
@@ -259,13 +258,7 @@ export class HtmlField extends Component {
             return;
         }
         const changeId = this.lastChangeId;
-        const editable = this.editor.editable;
         const el = await this.getEditorContent();
-        this.pendingAttachmentsService.addPendingAttachments(
-            this.props.record.id,
-            extractUnmappedAttachmentsIds(editable),
-            this.props.record.isNew
-        );
         const content = el.innerHTML;
         this.clearElementToCompare(el);
         const comparisonValue = el.innerHTML;
@@ -342,16 +335,8 @@ export class HtmlField extends Component {
                 return { resModel, resId, data, fields, id };
             },
             resources: {},
-            getPendingAttachmentsIds: () => {
-                this.pendingAttachmentsService.addPendingAttachments(
-                    this.props.record.id,
-                    extractUnmappedAttachmentsIds(this.editor.editable),
-                    this.props.record.isNew
-                );
-                return (
-                    this.pendingAttachmentsService.pendingAttachmentIds[this.props.record.id] || []
-                );
-            },
+            getPendingAttachmentsIds: () =>
+                this.pendingAttachmentsService.pendingAttachmentIds[this.props.record.id] || [],
             ...this.props.editorConfig,
         };
 
@@ -524,11 +509,18 @@ const pendingAttachmentsService = {
             }
         }
         function addPendingAttachments(recordId, ids, isNewRecord) {
-            if (ids?.length && isNewRecord) {
+            if (recordId && ids?.length && isNewRecord) {
                 if (!pendingAttachmentIds[recordId]) {
                     pendingAttachmentIds[recordId] = [];
                 }
                 pendingAttachmentIds[recordId].push(...ids);
+            }
+        }
+        function removePendingAttachments(recordId, attachmentId) {
+            if (pendingAttachmentIds[recordId]) {
+                pendingAttachmentIds[recordId] = pendingAttachmentIds[recordId].filter(
+                    (pendingId) => pendingId !== attachmentId
+                );
             }
         }
         function clearPendingAttachments(recordId) {
@@ -547,6 +539,7 @@ const pendingAttachmentsService = {
         return {
             unlinkPendingAttachments,
             addPendingAttachments,
+            removePendingAttachments,
             clearPendingAttachments,
             pendingAttachmentIds,
             addAttachmentsIdsToContext,
