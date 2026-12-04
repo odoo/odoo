@@ -403,5 +403,12 @@ class TestWebsiteAllPerformanceShop(TestWebsiteAllPerformance):
             queries['uom_uom'] += 1
 
         if self._has_demo_data():
+<<<<<<< a0aa70672022d8cb398d07a72e49b09c4a22d46b
+||||||| 62dee1df488d9bcedfde5b3ed49b0ec60a0d0707
+            query_count += 1
+=======
+            query_count += 1
+            queries['ir_attachment'] -= 1
+>>>>>>> 69da54a3e1bf8c1834062d0cca90b8bd20917b30
             queries['product_template_attribute_value'] += 2
         self._check_url_hot_query('/shop', sum(queries.values()), queries)
