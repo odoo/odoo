@@ -13,6 +13,10 @@
                     <t t-foreach="this.externalOrderSummary" t-as="externalOrder" t-key="externalOrder_index">
                         <DropdownItem>
                             <div class="d-flex self-orders justify-content-between align-items-center px-1">
+                                <button t-if="externalOrder.channel" class="btn btn-link text-reset fs-4 me-1 p-1" t-on-click.stop="() => this.pos.deviceSync.toggleChannelMute(externalOrder.channel)">
+                                    <i t-if="this.pos.deviceSync.mutedChannels.has(externalOrder.channel)" class="oi oi-fw text-muted" data-icon="notifications_off" title="Unmute notification sound on this device"/>
+                                    <i t-else="" class="oi oi-fw" data-icon="notifications" title="Mute notification sound on this device"/>
+                                </button>
                                 <img class="me-1 provider-image rounded-3" height="50" width="50" t-att-src="externalOrder.imageUrl"/>
                                 <div class="state-container text-center d-grid w-100 p-1 gap-1">
                                     <div t-attf-class="button-hover p-1 rounded {{this.getClass(externalOrder.type)}}" t-on-click="() => this.goToOrders(externalOrder.type, 'NEW', externalOrder.searchTerm)">
