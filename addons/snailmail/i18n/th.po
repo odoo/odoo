@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:39+0000\n"
+"POT-Creation-Date: 2026-12-04 17:49+0000\n"
 "PO-Revision-Date: 2026-08-02 23:31+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-19/snailmail/"
@@ -100,6 +100,7 @@ msgstr "ยกเลิก"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "ยกเลิก"
 
@@ -161,6 +162,7 @@ msgstr "สร้างโดย"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "สร้างเมื่อ"
 
@@ -197,6 +199,7 @@ msgstr "เธรดอีเมล"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "ผิดพลาด"
 
@@ -230,6 +233,7 @@ msgstr "ไอดี"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "อยู่ในคิว"
 
@@ -274,6 +278,7 @@ msgstr "จดหมายที่ส่งทางไปรษณีย์ด
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "จดหมาย"
 
@@ -386,6 +391,7 @@ msgstr "ส่งใบแจ้งหนี้ลูกค้าของคุ
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "ส่งแล้ว"
 
@@ -498,6 +504,7 @@ msgstr "รัฐ"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "สถานะ"
 
@@ -597,8 +604,8 @@ msgid ""
 msgstr ""
 "เมื่อสร้างจดหมายแล้ว สถานะจะเป็น 'รอดำเนินการ'\n"
 "หากจดหมายถูกส่งอย่างถูกต้อง สถานะจะเป็น 'ส่งแล้ว'\n"
-"ถ้าไม่เช่นนั้น จะอยู่ในสถานะ 'ข้อผิดพลาด' และข้อความแสดงข้อผิดพลาดจะแสดงขึ้นในช่อง 'ข้อความแส"
-"ดงข้อผิดพลาด'"
+"ถ้าไม่เช่นนั้น จะอยู่ในสถานะ 'ข้อผิดพลาด' และข้อความแสดงข้อผิดพลาดจะแสดงขึ้นในช่อง "
+"'ข้อความแสดงข้อผิดพลาด'"
 
 #. module: snailmail
 #. odoo-python
@@ -607,8 +614,8 @@ msgid ""
 "You don't have an IAP account registered for this service.<br>Please go to "
 "<a href=%s target=\"new\">iap.odoo.com</a> to claim your free credits."
 msgstr ""
-"คุณไม่มีบัญชี IAP ที่ลงทะเบียนสำหรับบริการนี้ <br>โปรดไปที่ <a href=%s target=\"new\">"
-"iap.odoo.com</a> เพื่อรับเครดิตฟรีของคุณ"
+"คุณไม่มีบัญชี IAP ที่ลงทะเบียนสำหรับบริการนี้ <br>โปรดไปที่ <a href=%s "
+"target=\"new\">iap.odoo.com</a> เพื่อรับเครดิตฟรีของคุณ"
 
 #. module: snailmail
 #. odoo-python

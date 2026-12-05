@@ -18,8 +18,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:35+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"POT-Creation-Date: 2026-12-04 17:47+0000\n"
+"PO-Revision-Date: 2026-12-03 08:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "purchase/ro/>\n"
@@ -40,9 +40,8 @@ msgid ""
 "                'Purchase Order - %s' % (object.name))"
 msgstr ""
 "\n"
-"                (object.state in ('draft', 'sent') and 'Cere de ofertă - %s' "
-"% (object.name) or\n"
-"                'Comandă de achiziție- %s' % (object.name))"
+"(object.state in ('draft', 'sent') and 'Cerere de ofertă - %s' % "
+"(object.name) or 'Comandă de achiziție - %s' % (object.name))"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__partner_bill_count
@@ -83,8 +82,8 @@ msgid ""
 ", it's 100% free! You'll save time creating beautiful quotations and track "
 "sales."
 msgstr ""
-", este 100% gratuit! Veți economisi timp creând oferte frumoase și urmărind "
-"vânzările."
+", este 100% fără costuri! Veți economisi timp creând oferte frumoase și "
+"urmărind vânzările."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.track_po_line_qty_received_template
@@ -247,7 +246,7 @@ msgstr ""
 "        în valoare de <span style=\"font-weight:bold;\" t-"
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
 "10.00</span>\n"
-"        de la <t t-out=\"object.company_id.name or ''\">Compania Ta</t>. \n"
+"        de la <t t-out=\"object.company_id.name or ''\">compania dvs.</t>. \n"
 "        <br/><br/>\n"
 "        <t t-if=\"object.date_planned\">\n"
 "            Estimăm că chitanța va fi emisă pe data de <span style=\"font-"
@@ -318,7 +317,7 @@ msgstr ""
 "            cu numărul de referință : <t t-out=\"object.partner_ref or "
 "''\">REF_XXX</t>\n"
 "        </t>\n"
-"        de la  <t t-out=\"object.company_id.name or ''\">Compania Ta</t>.\n"
+"        de la  <t t-out=\"object.company_id.name or ''\">compania dvs.</t>.\n"
 "        <br/><br/>\n"
 "        Dacă aveți orice întrebare, nu ezitați să ne contactați.\n"
 "        <br/><br/>\n"
@@ -355,9 +354,9 @@ msgid ""
 "Bill\" title=\"Waiting for Bill\"/><span class=\"d-none d-md-inline\"> "
 "Waiting for Bill</span>"
 msgstr ""
-"<i class=\"fa fa-fw fa-file-text\" role=\"img\" aria-label=\"Waiting for "
-"Bill\" title=\"Waiting for Bill\"/><span class=\"d-none d-md-inline\"> Se "
-"așteaptă factura</span>"
+"<i class=\"fa fa-fw fa-file-text\" role=\"img\" aria-label=\"În așteptarea "
+"facturii\" title=\"În așteptarea facturii\"/><span class=\"d-none d-md-"
+"inline\"> În așteptarea facturii</span>"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_orders
@@ -927,7 +926,7 @@ msgstr "Blocați automat comenzile confirmate pentru a preveni editarea"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Automatically remind the receipt date to your vendors"
-msgstr "Trimiteți automat furnizorilor o notificare privind data recepției."
+msgstr "Trimiteți automat furnizorilor o notificare privind data recepției"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_res_partner__receipt_reminder_email
@@ -1300,7 +1299,8 @@ msgstr ""
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_bill_line_match__product_uom_id
 msgid "Default unit of measure used for all stock operations."
-msgstr "Unitatea de măsură implicită folosită în toate operațiunile stocului."
+msgstr ""
+"Unitatea de măsură implicită folosită pentru toate operațiunile de stoc."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -1452,6 +1452,12 @@ msgid "Extra line with %s "
 msgstr "Linie Extra cu %s "
 
 #. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Failed to send the email."
+msgstr ""
+
+#. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__fiscal_position_id
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__fiscal_position_id
 msgid "Fiscal Position"
@@ -1480,7 +1486,7 @@ msgstr "Urmăritori (Parteneri)"
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: purchase
 #: model:ir.model.constraint,message:purchase.constraint_purchase_order_line_non_accountable_null_fields
@@ -1519,8 +1525,7 @@ msgstr "Comenzi generate"
 #. module: purchase
 #: model:ir.model.fields.selection,name:purchase.selection__res_company__po_double_validation__two_step
 msgid "Get 2 levels of approvals to confirm a purchase order"
-msgstr ""
-"Obțineți 2 niveluri de aprobări pentru a confirma o comandă de achiziție."
+msgstr "Confirmarea comenzilor de achiziție în doi pași"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -1812,7 +1817,7 @@ msgstr "Cant. linie"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__line_uom_id
 msgid "Line Uom"
-msgstr "UM linie"
+msgstr "UM-ul liniei"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -2039,7 +2044,7 @@ msgstr "Niciun produs pentru furnizorul selectat."
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.action_purchase_order_report_all
 msgid "No Purchase Analysis"
-msgstr "Nici o analiză de achiziții"
+msgstr "Nicio analiză a achizițiilor"
 
 #. module: purchase
 #. odoo-python
@@ -2362,12 +2367,12 @@ msgstr "Tip produs"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__product_uom_price
 msgid "Product Uom Price"
-msgstr "Preț UM produs"
+msgstr "Preț în UM-ul produsului"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__product_uom_qty
 msgid "Product Uom Qty"
-msgstr "Cantitate UM produs"
+msgstr "Cantitate în UM-ul produsului"
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_product_product
@@ -2839,10 +2844,9 @@ msgid ""
 "matching when you receive the products as this reference is usually written "
 "on the delivery order sent by your vendor."
 msgstr ""
-"Referința comenzii de vânzare sau a ofertei trimise de vânzător. Este "
-"folosit pentru a face potrivirea când primiți produsele, deoarece această "
-"referință este scrisă de obicei pe comanda de livrare trimisă de către "
-"furnizor."
+"Referința comenzii de vânzare sau a ofertei trimise de furnizor. Aceasta "
+"este utilizată pentru asocierea produselor la recepție, deoarece referința "
+"este de obicei înscrisă pe avizul de livrare trimis de furnizor."
 
 #. module: purchase
 #: model:ir.model,name:purchase.model_ir_actions_report
@@ -2947,7 +2951,7 @@ msgstr "Denumire Secțiune (de ex. Produse, servicii)"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__access_token
 msgid "Security Token"
-msgstr "Security Token"
+msgstr "Token de securitate"
 
 #. module: purchase
 #. odoo-python
@@ -3306,8 +3310,8 @@ msgid ""
 msgstr ""
 "Această analiză vă permite să verificați și să analizați cu ușurință "
 "istoricul achizițiilor și performanța companiei.\n"
-"                Puteți urmări performanța negocierilor, performanța "
-"livrărilor furnizorilor etc."
+"                Puteți urmări rezultatele negocierilor, performanța "
+"livrărilor furnizorilor și alți indicatori"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_res_partner__property_purchase_currency_id
@@ -3482,7 +3486,7 @@ msgstr "Preț unitar (cu discount)"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__price_unit_product_uom
 msgid "Unit Price Product UoM"
-msgstr "Preț unitar în UM produs"
+msgstr "Preț unitar în UM-ul produsului"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form

@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 17:37+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/project/"
 "ro/>\n"
@@ -1457,7 +1457,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:project.field_project_role__color
 #: model:ir.model.fields,field_description:project.field_project_tags__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: project
 #. odoo-javascript
@@ -1982,8 +1982,8 @@ msgid ""
 "Deliver your services automatically when a milestone is reached by linking "
 "it to a sales order item."
 msgstr ""
-"Livrați serviciile dumneavoastră automat atunci când o etapă este atinsă "
-"prin legarea acesteia la un element din comanda de vânzare."
+"Asociați reperul cu o linie din comanda de vânzare pentru a livra automat "
+"serviciile atunci când este atins."
 
 #. module: project
 #. odoo-javascript
@@ -2200,7 +2200,7 @@ msgstr "Editare"
 #: model:ir.model.fields,field_description:project.field_project_project__alias_email
 #: model_terms:ir.ui.view,arch_db:project.edit_project
 msgid "Email Alias"
-msgstr "Email Alias"
+msgstr "Alias de e-mail"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__email_from
@@ -2226,7 +2226,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:project.field_project_task__email_cc
 #: model:ir.model.fields,field_description:project.field_project_update__email_cc
 msgid "Email cc"
-msgstr "Email cc"
+msgstr "E-mail CC"
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_project__alias_domain
@@ -2296,7 +2296,7 @@ msgstr "Informații suplimentare"
 #: model_terms:ir.ui.view,arch_db:project.view_project
 #: model_terms:ir.ui.view,arch_db:project.view_project_calendar
 msgid "Favorite"
-msgstr "Favorite"
+msgstr "Favorit"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form_base
@@ -2357,7 +2357,7 @@ msgstr "Urmăritori (Parteneri)"
 #: model:ir.model.fields,help:project.field_project_task__activity_type_icon
 #: model:ir.model.fields,help:project.field_project_update__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: project
 #: model:ir.model.fields.selection,name:project.selection__project_task__repeat_type__forever
@@ -3178,8 +3178,8 @@ msgid ""
 "Name used to refer to the tasks of your project e.g. tasks, tickets, "
 "sprints, etc..."
 msgstr ""
-"Nume folosit pentru a face referire la sarcinile proiectului tău, ex. "
-"sarcini, tichete, sprinturi etc..."
+"Denumirea utilizată pentru a desemna sarcinile din proiectul dvs., de "
+"exemplu: sarcini, tichete, sprinturi etc."
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_kanban
@@ -4436,7 +4436,7 @@ msgstr "Căutare în proiect"
 #. odoo-python
 #: code:addons/project/controllers/portal.py:0
 msgid "Search in Stages"
-msgstr "Căutare in Stadii"
+msgstr "Căutare în etape"
 
 #. module: project
 #. odoo-python
@@ -4454,7 +4454,7 @@ msgstr "Caută%(left)s Sarcini%(right)s"
 #: model:ir.model.fields,field_description:project.field_project_project__access_token
 #: model:ir.model.fields,field_description:project.field_project_task__access_token
 msgid "Security Token"
-msgstr "Security Token"
+msgstr "Token de securitate"
 
 #. module: project
 #. odoo-javascript
@@ -4847,7 +4847,7 @@ msgstr "Sarcină anulată"
 #. odoo-python
 #: code:addons/project/models/project_task.py:0
 msgid "Task Converted from To-Do"
-msgstr "Sarcină convertită din To-Do"
+msgstr "Sarcină convertită dintr-o activitate"
 
 #. module: project
 #. odoo-python
@@ -5148,8 +5148,9 @@ msgid ""
 "new record of this model (e.g. a Project Task)"
 msgstr ""
 "Modelul (tipul de document Odoo) căruia îi corespunde acest alias. Orice e-"
-"mail care nu răspunde la o înregistrare existentă va determina crearea unei "
-"noi înregistrări a acestui model (de exemplu, o sarcină de proiect)"
+"mail primit care nu este un răspuns într-o conversație asociată unei "
+"înregistrări existente va crea o înregistrare nouă de acest tip (de exemplu, "
+"o sarcină de proiect)"
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_project__alias_name
@@ -5347,7 +5348,7 @@ msgid ""
 msgstr ""
 "Acest proiect nu este asociat cu nicio companie, în timp ce etapa este "
 "asociată cu %s. Aveți două opțiuni: schimbați compania proiectului pentru a "
-"corespunde cu cea a etapei sau eliminați compania de pe etapă."
+"corespunde cu cea a etapei sau eliminați compania de pe etapă"
 
 #. module: project
 #. odoo-python
@@ -5566,7 +5567,7 @@ msgstr ""
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.res_config_settings_view_form
 msgid "Track the progress of your projects"
-msgstr "Urmăriți progresul proiectelor dvs."
+msgstr "Urmăriți progresul proiectelor dumneavoastră"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.res_config_settings_view_form

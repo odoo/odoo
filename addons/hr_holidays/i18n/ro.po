@@ -19,8 +19,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:37+0000\n"
-"PO-Revision-Date: 2026-11-28 16:44+0000\n"
+"POT-Creation-Date: 2026-12-04 17:48+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "hr_holidays/ro/>\n"
@@ -1407,7 +1407,7 @@ msgstr "Verificați mai târziu pentru a vizualiza toate cererile de timp liber"
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.action_hr_available_holidays_report
 msgid "Check back later to review all your employees' time off"
-msgstr "Reveniți mai târziu pentru a consulta concediile tuturor angajaților."
+msgstr "Reveniți mai târziu pentru a consulta concediile tuturor angajaților"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__maximum_leave
@@ -1428,19 +1428,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Click on the 22nd"
-msgstr "Click pe 22"
+msgstr "Faceți clic pe data de 22"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Click on the 25st"
-msgstr "Click pe 25"
+msgstr "Faceți clic pe data de 25"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Click on this button to request a time-off"
-msgstr "Click pe acest buton pentru a solicita un timp liber"
+msgstr "Faceți clic pe acest buton pentru a solicita concediu"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__color
@@ -1448,7 +1448,7 @@ msgstr "Click pe acest buton pentru a solicita un timp liber"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__color
 #: model_terms:ir.ui.view,arch_db:hr_holidays.report_holidayssummary
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_res_company
@@ -2127,7 +2127,7 @@ msgstr "Urmăritori (Parteneri)"
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__activity_type_icon
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__number_of_days_display
@@ -2506,15 +2506,6 @@ msgstr ""
 "acest tip."
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
-msgid ""
-"If checked, users request can exceed the allocated days and balance can go "
-"in negative."
-msgstr ""
-"Dacă este bifată, solicitarea utilizatorilor poate depăși numărul de zile "
-"alocate, iar soldul poate deveni negativ."
-
-#. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__active_employee
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__active_employee
 msgid ""
@@ -2845,6 +2836,11 @@ msgstr ""
 "Concediu"
 
 #. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
+msgid "Maximum negative balance allowed, in the unit of this time-off type."
+msgstr ""
+
+#. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__first_month__5
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__yearly_month__5
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_plan__carryover_month__5
@@ -3060,7 +3056,7 @@ msgstr "Timp liber de grup nou"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
 msgid "New Milestone"
-msgstr "O etapă de referință nouă"
+msgstr "Reper nou"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3484,7 +3480,7 @@ msgid ""
 "Public Holidays are non-working days that don't impact employees' balances"
 msgstr ""
 "Sărbătorile legale sunt zile nelucrătoare care nu afectează soldurile "
-"angajaților."
+"angajaților"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__include_public_holidays_in_duration
@@ -3904,7 +3900,7 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_holiday_list
 msgid "Start"
-msgstr "Start"
+msgstr "Început"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__date_from
@@ -3953,7 +3949,7 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_holiday_list
 msgid "Stop"
-msgstr "Stop"
+msgstr "Sfârșit"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_be_leave_type_strike
@@ -3984,7 +3980,7 @@ msgstr "Trimite cererea"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Submit your request"
-msgstr "Trimiteți cererea dvs"
+msgstr "Trimiteți cererea dumneavoastră"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.report_holidayssummary
@@ -4211,8 +4207,8 @@ msgstr "Cererea de timp liber a fost anulată din următorul motiv:%(reason)s"
 msgid ""
 "The type with the smallest sequence is the default value in time off request"
 msgstr ""
-"Tipul cu cea mai mică secvență este valoarea implicită la cererea de "
-"concediu."
+"Tipul cu numărul de ordine cel mai mic este selectat implicit pentru cererea "
+"de concediu"
 
 #. module: hr_holidays
 #. odoo-python
@@ -4708,7 +4704,7 @@ msgstr "Șomaj (Vreme / Situațional)"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__carryover_options__unlimited
 msgid "Unlimited"
-msgstr "Unlimited"
+msgstr "Nelimitat"
 
 #. module: hr_holidays
 #. odoo-python
@@ -5406,7 +5402,7 @@ msgstr "poate fi utilizat înainte de expirarea alocării."
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/dashboard/time_off_card.xml:0
 msgid "click here"
-msgstr "click aici"
+msgstr "Faceți clic aici"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_calendar_view_form
@@ -5671,6 +5667,13 @@ msgstr "validare"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "an (ani)"
+
+#~ msgid ""
+#~ "If checked, users request can exceed the allocated days and balance can "
+#~ "go in negative."
+#~ msgstr ""
+#~ "Dacă este bifată, solicitarea utilizatorilor poate depăși numărul de zile "
+#~ "alocate, iar soldul poate deveni negativ."
 
 #~ msgid ""
 #~ "(s)\n"

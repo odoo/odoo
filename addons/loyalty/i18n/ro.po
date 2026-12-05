@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:33+0000\n"
-"PO-Revision-Date: 2026-11-28 11:34+0000\n"
+"PO-Revision-Date: 2026-12-01 13:40+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/loyalty/"
 "ro/>\n"
@@ -69,7 +69,7 @@ msgstr "%g%% pe "
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_rule.py:0
 msgid "%s (copy)"
-msgstr ""
+msgstr "%s (copie)"
 
 #. module: loyalty
 #. odoo-python
@@ -113,13 +113,13 @@ msgstr "-> Vizualizați istoricul"
 #. module: loyalty
 #: model:loyalty.program,name:loyalty.10_percent_coupon
 msgid "10% Discount Coupons"
-msgstr "Cupoane de reducere 10%"
+msgstr "Cupoane cu reducere de 10%"
 
 #. module: loyalty
 #: model:loyalty.reward,description:loyalty.10_percent_coupon_reward
 #: model:loyalty.reward,description:loyalty.10_percent_with_code_reward
 msgid "10% on your order"
-msgstr "10% la comanda ta"
+msgstr "Reducere de 10% la comanda dumneavoastră"
 
 #. module: loyalty
 #. odoo-python
@@ -445,8 +445,8 @@ msgstr ""
 "<tr>\n"
 "    <td valign=\"top\" style=\"text-align: center; font-size: 14px;\">\n"
 "        <t t-if=\"object._mail_get_customer().name\">\n"
-"            Felicitări, <t t-out=\"object._mail_get_customer().name or "
-"''\">Brandon Freeman</t>,<br/>\n"
+"            Felicitări, <t t-out=\"object._mail_get_customer().name or ''\">"
+"Brandon Freeman</t>,<br/>\n"
 "        </t>\n"
 "\n"
 "        Iată recompensa ta de la <t t-"
@@ -454,9 +454,9 @@ msgstr ""
 "\n"
 "        <t t-foreach=\"object.program_id.reward_ids\" t-as=\"reward\">\n"
 "            <t t-if=\"reward.required_points &lt;= object.points\">\n"
-"                <span t-attf-style=\"font-size: 50px; color: "
-"{{object.program_id.company_id.email_secondary_color or '#875A7B'}}; font-"
-"weight: bold;\" t-esc=\"reward.description\">Reward Description</span>\n"
+"                <span t-attf-style=\"font-size: 50px; color: {"
+"{object.program_id.company_id.email_secondary_color or '#875A7B'}}; font-"
+"weight: bold;\" t-esc=\"reward.description\">Descrierea recompensei</span>\n"
 "                <br/>\n"
 "            </t>\n"
 "        </t>\n"
@@ -471,14 +471,14 @@ msgstr ""
 "        </t>\n"
 "        <p style=\"margin-top: 16px;\">\n"
 "            <strong style=\"padding: 16px 8px 16px 8px; border-radius: 3px; "
-"background-color: #F1F1F1;\" t-out=\"object.code or "
-"''\">15637502648479132902</strong>\n"
+"background-color: #F1F1F1;\" t-out=\"object.code or ''\">"
+"15637502648479132902</strong>\n"
 "        </p>\n"
 "        <t t-foreach=\"object.program_id.rule_ids\" t-as=\"rule\">\n"
 "            <t t-if=\"rule.minimum_qty not in [0, 1]\">\n"
 "                <span style=\"font-size: 14px;\">\n"
-"                    Achiziție minimă de <t t-out=\"rule.minimum_qty or "
-"''\">10</t> produse\n"
+"                    Achiziție minimă de <t t-out=\"rule.minimum_qty or ''\">"
+"10</t> produse\n"
 "                </span><br/>\n"
 "            </t>\n"
 "            <t t-if=\"rule.minimum_amount != 0.00\">\n"
@@ -643,7 +643,7 @@ msgstr "Automat"
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_program.py:0
 msgid "Automatic promo: 10% off on orders higher than $50"
-msgstr "Promoție automată: 10% reducere la comenzi mai mari de 50$"
+msgstr "Promoție automată: reducere de 10% la comenzile de peste 50 USD"
 
 #. module: loyalty
 #: model:ir.model.fields,field_description:loyalty.field_loyalty_program__available_on
@@ -738,7 +738,7 @@ msgstr "Cod"
 #. module: loyalty
 #: model:loyalty.program,name:loyalty.10_percent_with_code
 msgid "Code for 10% on orders"
-msgstr "Cod pentru 10% reducere la comenzi"
+msgstr "Cod pentru o reducere de 10% oferită la comenzi"
 
 #. module: loyalty
 #: model:ir.model.fields,field_description:loyalty.field_loyalty_program__communication_plan_ids
@@ -1101,8 +1101,8 @@ msgid ""
 "Each rule can grant points to the customer he will be able to exchange "
 "against rewards"
 msgstr ""
-"Fiecare regulă poate acorda puncte clientului, pe care acesta le poate "
-"schimba cu recompense."
+"Fiecare regulă poate acorda clientului puncte, pe care acesta le poate "
+"preschimba în recompense"
 
 #. module: loyalty
 #: model:ir.model.fields,field_description:loyalty.field_loyalty_mail__mail_template_id
@@ -1152,8 +1152,7 @@ msgstr "Carduri de fidelitate"
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_program.py:0
 msgid "Fill in your eWallet, to pay future orders"
-msgstr ""
-"Alimentează-ți portofelul electronic pentru a plăti comenzile viitoare."
+msgstr "Alimentați portofelul electronic pentru a plăti comenzile viitoare"
 
 #. module: loyalty
 #: model:ir.model.fields,field_description:loyalty.field_loyalty_card__message_follower_ids
@@ -1261,7 +1260,7 @@ msgstr "Generează portofel electronic"
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_program.py:0
 msgid "Get 10% off on some products, with a code"
-msgstr "Obțineți o reducere de 10 procente la anumite produse cu un cod"
+msgstr "Obțineți o reducere de 10% la anumite produse, folosind un cod"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_gift_ewallet_view_form
@@ -1783,7 +1782,7 @@ msgid ""
 "own product for reporting purpose"
 msgstr ""
 "Produs folosit în comanda de vânzare pentru aplicarea reducerii. Fiecare "
-"recompensă are propriul produs pentru raportare."
+"recompensă are propriul produs, folosit în rapoarte"
 
 #. module: loyalty
 #: model:ir.model.fields,field_description:loyalty.field_loyalty_program__trigger_product_ids
@@ -1935,7 +1934,7 @@ msgstr "Clienți selectați"
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_program.py:0
 msgid "Sell Gift Cards, that allows to purchase products"
-msgstr "Vinde carduri cadou, care permit achiziționarea produselor."
+msgstr "Vindeți carduri cadou care permit achiziționarea produselor"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_card_view_tree
@@ -2019,7 +2018,7 @@ msgstr "Reducerea trebuie să fie strict pozitivă."
 #: model:ir.model.fields,help:loyalty.field_loyalty_program__date_to
 msgid "The end date is included in the validity period of this program"
 msgstr ""
-"Data de sfârșit este inclusă în perioada de valabilitate a acestui program."
+"Data de sfârșit este inclusă în perioada de valabilitate a acestui program"
 
 #. module: loyalty
 #. odoo-python
@@ -2050,7 +2049,7 @@ msgstr "Cantitatea produsului recompensă trebuie să fie strict pozitivă."
 #: model:ir.model.fields,help:loyalty.field_loyalty_program__date_from
 msgid "The start date is included in the validity period of this program"
 msgstr ""
-"Data de început este inclusă în perioada de valabilitate a acestui program."
+"Data de început este inclusă în perioada de valabilitate a acestui program"
 
 #. module: loyalty
 #. odoo-python
@@ -2309,7 +2308,7 @@ msgstr "reducere"
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_program_view_form
 msgid "e.g. 10% discount on laptops"
-msgstr "de ex. reducere de 10 procente la laptopuri"
+msgstr "de ex., reducere de 10% la laptopuri"
 
 #. module: loyalty
 #. odoo-python
@@ -2385,7 +2384,7 @@ msgstr "la următoarea comandă"
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
 msgid "on your order"
-msgstr "la comanda dvs."
+msgstr "la comanda dumneavoastră"
 
 #. module: loyalty
 #. odoo-python
@@ -2461,7 +2460,7 @@ msgstr "x"
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_reward.py:0
 msgid "your order"
-msgstr "comanda dvs."
+msgstr "comanda dumneavoastră"
 
 #~ msgid "$100"
 #~ msgstr "$100"

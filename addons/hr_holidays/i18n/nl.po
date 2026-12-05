@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:37+0000\n"
+"POT-Creation-Date: 2026-12-04 17:48+0000\n"
 "PO-Revision-Date: 2026-09-29 08:04+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-19/"
@@ -2496,15 +2496,6 @@ msgstr ""
 "bovenop de verloven van dit type."
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
-msgid ""
-"If checked, users request can exceed the allocated days and balance can go "
-"in negative."
-msgstr ""
-"Indien aangevinkt kunnen gebruikers de toegewezen dagen overschrijden en kan "
-"het saldo negatief worden."
-
-#. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__active_employee
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__active_employee
 msgid ""
@@ -2830,6 +2821,11 @@ msgid ""
 msgstr ""
 "Maximum toegestaan verlof - Opgenomen verlof - verlofaanvragen Wachtend op "
 "goedkeuring"
+
+#. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
+msgid "Maximum negative balance allowed, in the unit of this time-off type."
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__first_month__5
@@ -5667,6 +5663,13 @@ msgstr "bevestigen"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "jaar(en)"
+
+#~ msgid ""
+#~ "If checked, users request can exceed the allocated days and balance can "
+#~ "go in negative."
+#~ msgstr ""
+#~ "Indien aangevinkt kunnen gebruikers de toegewezen dagen overschrijden en "
+#~ "kan het saldo negatief worden."
 
 #~ msgid "(s)"
 #~ msgstr "(s)"

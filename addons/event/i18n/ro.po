@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 17:37+0000\n"
-"PO-Revision-Date: 2026-11-28 16:44+0000\n"
+"PO-Revision-Date: 2026-12-03 05:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/event/"
 "ro/>\n"
@@ -817,8 +817,8 @@ msgstr ""
 "                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
 "                    <div>\n"
 "                        <t t-set=\"default_name\">Invitat</t>\n"
-"                        Hello <t t-out=\"object.name or default_name\"/>"
-",<br/><br/>\n"
+"                        Bună, <t t-out=\"object.name or default_name\"/>"
+"!<br/><br/>\n"
 "                        Găsești atașat ecusonul pentru\n"
 "                        <t t-if=\"event_website_url\">\n"
 "                            <a t-att-href=\"event_website_url\" t-attf-"
@@ -1612,8 +1612,8 @@ msgstr ""
 "                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
 "                    <div>\n"
 "                        <t t-set=\"default_name\">Invitat</t>\n"
-"                        Hello <t t-out=\"object.name or default_name\"/>"
-",<br/><br/>\n"
+"                        Bună, <t t-out=\"object.name or default_name\"/>"
+"!<br/><br/>\n"
 "                        Îți reamintim cu plăcere că evenimentul\n"
 "                        <t t-if=\"event_website_url\">\n"
 "                            <a t-att-href=\"event_website_url\" t-attf-"
@@ -2428,8 +2428,8 @@ msgstr ""
 "                <tr><td valign=\"top\" style=\"font-size: 14px;\">\n"
 "                    <div>\n"
 "                        <t t-set=\"default_name\">Invitat</t>\n"
-"                        Hello <t t-out=\"object.name or default_name\"/>"
-",<br/><br/>\n"
+"                        Bună, <t t-out=\"object.name or default_name\"/>"
+"!<br/><br/>\n"
 "                        Ne bucurăm să-ți confirmăm înscrierea la "
 "evenimentul\n"
 "                        <t t-if=\"event_website_url\">\n"
@@ -2866,7 +2866,7 @@ msgstr "Tip activitate"
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
 msgid "Add a description that will appear as a tooltip for this stage"
 msgstr ""
-"Adăugați o descriere care va apărea ca un tooltip pentru această etapă."
+"Adăugați o descriere care va apărea ca text explicativ pentru această etapă"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
@@ -3330,7 +3330,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__color
 #: model:ir.model.fields,field_description:event.field_event_slot__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_tag__color
@@ -4076,7 +4076,7 @@ msgstr "Urmăritori (Parteneri)"
 #: model:ir.model.fields,help:event.field_event_event__activity_type_icon
 #: model:ir.model.fields,help:event.field_event_registration__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: event
 #: model_terms:event.event,description:event.event_2
@@ -4967,8 +4967,8 @@ msgstr "Nimic programat încă!"
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Now that your event is ready, click here to move it to another stage."
 msgstr ""
-"Acum că evenimentul dvs. este gata, Click Aici pentru a-l muta într-un alt "
-"stadiu."
+"Acum că evenimentul dumneavoastră este gata, faceți clic aici pentru a-l "
+"muta în altă etapă."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction_counter
@@ -5582,7 +5582,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:event.field_event_registration__event_slot_id
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Slot"
-msgstr "Slot"
+msgstr "Interval"
 
 #. module: event
 #: model:ir.model,name:event.model_event_mail_slot
@@ -5745,9 +5745,9 @@ msgid ""
 "Tag color. No color means no display in kanban or front-end, to distinguish "
 "internal tags from public categorization tags."
 msgstr ""
-"Culoarea etichetei. Nici o culoare nu înseamnă afișare în kanban sau front-"
-"end, pentru a distinge etichetele interne de etichetele de clasificare "
-"publică."
+"Culoarea etichetei. Dacă nu este aleasă nicio culoare, eticheta nu se "
+"afișează în vizualizarea Kanban sau pe site, pentru a putea deosebi "
+"etichetele interne de cele publice de clasificare."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__tag_ids

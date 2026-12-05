@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 10.saas~18\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:37+0000\n"
+"POT-Creation-Date: 2026-12-04 17:48+0000\n"
 "PO-Revision-Date: 2026-08-14 07:18+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/hr_holidays/"
@@ -2444,14 +2444,6 @@ msgid ""
 msgstr "ຖ້າໝາຍເລືອກ, ຜູ້ໃຊ້ສາມາດຂໍລາພັກທັບຊ້ອນກັບປະເພດນີ້ໄດ້."
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
-msgid ""
-"If checked, users request can exceed the allocated days and balance can go "
-"in negative."
-msgstr ""
-"ຖ້າໝາຍເລືອກ, ການຂໍລາພັກຂອງຜູ້ໃຊ້ສາມາດເກີນຈຳນວນມື້ທີ່ໄດ້ຮັບຈັດສັນ ແລະ ຍອດຄົງເຫຼືອສາມາດຕິດລົບໄດ້."
-
-#. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__active_employee
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__active_employee
 msgid ""
@@ -2771,6 +2763,11 @@ msgstr "ຈຳນວນສູງສຸດທີ່ເກີນໄດ້"
 msgid ""
 "Maximum Time Off Allowed - Time Off Already Taken - Time Off Waiting Approval"
 msgstr "ການລາພັກສູງສຸດທີ່ອະນຸຍາດ - ການລາພັກທີ່ໃຊ້ໄປແລ້ວ - ການລາພັກທີ່ລໍຖ້າການອະນຸມັດ"
+
+#. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
+msgid "Maximum negative balance allowed, in the unit of this time-off type."
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__first_month__5
@@ -5491,6 +5488,12 @@ msgstr "ກວດສອບຄວາມຖືກຕ້ອງ"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "ປີ(s)"
+
+#~ msgid ""
+#~ "If checked, users request can exceed the allocated days and balance can "
+#~ "go in negative."
+#~ msgstr ""
+#~ "ຖ້າໝາຍເລືອກ, ການຂໍລາພັກຂອງຜູ້ໃຊ້ສາມາດເກີນຈຳນວນມື້ທີ່ໄດ້ຮັບຈັດສັນ ແລະ ຍອດຄົງເຫຼືອສາມາດຕິດລົບໄດ້."
 
 #~ msgid "(s)"
 #~ msgstr "(s)"

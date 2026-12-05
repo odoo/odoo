@@ -20,7 +20,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:37+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"PO-Revision-Date: 2026-12-02 03:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "website_sale/ro/>\n"
@@ -722,6 +722,7 @@ msgstr ""
 "style=\"padding: 0px; background-color: white; color: #454748; border-"
 "collapse:separate;\">\n"
 "<tbody>\n"
+"    <!-- CONTENT -->\n"
 "        <tr>\n"
 "        <td align=\"center\" style=\"min-width: 590px;\">\n"
 "            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
@@ -747,7 +748,8 @@ msgstr ""
 "out=\"line.product_id.display_name or ''\">[FURN_7800] Combinație Birou</"
 "strong><br/><t t-out=\"line.name or ''\">[FURN_7800] Combinație Birou "
 "Combinație birou, negru-maro: scaun + birou + sertar.</t>\n"
-"                                    </td>\n"
+" \n"
+"                                   </td>\n"
 "                                    <td width=\"100px\" align=\"right\">\n"
 "                                        <t t-out=\"int(line.product_uom_qty) "
 "or ''\">10000</t> <t t-out=\"line.product_uom_id.name or ''\">Unități</t>\n"
@@ -953,7 +955,7 @@ msgid ""
 "Add a reference price per UoM on products (i.e $/kg), in addition to "
 "the                           sale price"
 msgstr ""
-"Adaugă un preț de referință pe UoM pentru produse (de ex. $/kg), pe lângă "
+"Adăugați produselor un preț de referință pe UM (de ex., $/kg), pe lângă "
 "prețul de vânzare"
 
 #. module: website_sale
@@ -1653,30 +1655,32 @@ msgstr "Căutare clară pentru această categorie"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__module_website_sale_collect
 msgid "Click & Collect"
-msgstr "Click & Collect"
+msgstr "Comandă și ridică"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
 msgid ""
 "Click <i>'New'</i> in the top-right corner to create your first product."
-msgstr "Clic pe <i>'Nou'</i> în colțul dreapta-sus pentru a crea un produs."
+msgstr ""
+"Faceți clic pe <i>„Nou”</i> în colțul din dreapta sus pentru a crea primul "
+"produs."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart
 msgid "Click here"
-msgstr "Click aici"
+msgstr "Faceți clic aici"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
 msgid "Click here to open the reporting menu"
-msgstr "Click aici pentru a deschide meniul de raportare"
+msgstr "Faceți clic aici pentru a deschide meniul de raportare"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
 msgid "Click on <em>Save</em> to create the product."
-msgstr "Click pe <em>Salvează</em> pentru a crea produsul."
+msgstr "Faceți clic pe <em>Salvează</em> pentru a crea produsul."
 
 #. module: website_sale
 #. odoo-javascript
@@ -1690,7 +1694,7 @@ msgstr ""
 #: code:addons/website_sale/static/src/js/client_actions/configurator/productPageSelectionScreen.xml:0
 #: code:addons/website_sale/static/src/js/client_actions/configurator/shopPageSelectionScreen.xml:0
 msgid "Click to select"
-msgstr "Click pentru a selecta"
+msgstr "Faceți clic pentru a selecta"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2422,7 +2426,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
 msgid "Double click here to set an image describing your product."
-msgstr "Dublu click pentru a stabili o imagine descriptivă a produsului."
+msgstr ""
+"Faceți dublu clic aici pentru a seta o imagine care să descrie produsul."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.products
@@ -2695,7 +2700,7 @@ msgstr "Fix 33%"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Fixed 33% width"
-msgstr "Fix 33% lățime"
+msgstr "Lățime fixă de 33%"
 
 #. module: website_sale
 #. odoo-javascript
@@ -2707,7 +2712,7 @@ msgstr "Fix 50%"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Fixed 50% width"
-msgstr "Fix 50% lățime"
+msgstr "Lățime fixă de 50%"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3864,7 +3869,7 @@ msgstr "Pe roți"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/tours/website_sale_shop.js:0
 msgid "Once you click on <b>Save</b>, your product is updated."
-msgstr "Când dai click pe <b>Save</b>, produsul este actualizat."
+msgstr "După ce faceți clic pe <b>Salvează</b>, produsul este actualizat."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
@@ -3924,7 +3929,7 @@ msgstr "Deschide comenzi de vânzare"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.brand_promotion
 msgid "Open Source eCommerce"
-msgstr "Open Source eCommerce"
+msgstr "Comerț electronic cu sursă deschisă"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4640,7 +4645,7 @@ msgstr "Comandă rapidă"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_attribute_option.xml:0
 msgid "Radio"
-msgstr "Radio"
+msgstr "Butoane radio"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_template__rating_avg_text
@@ -5549,7 +5554,7 @@ msgstr "Terms &amp; Conditions"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Terms and Conditions"
-msgstr "Terms and Conditions"
+msgstr "Termeni și condiții"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5711,9 +5716,9 @@ msgid ""
 "Shop > Edit Click on the page and enable 'Categories' to view all eCommerce "
 "categories."
 msgstr ""
-"Produsul va fi disponibil în fiecare categorie de magazin online menționată. "
-"Mergi la Shop> Edit Click pe pagina și activați 'Categorii' pentru a "
-"vizualiza toate categoriile de magazin online."
+"Produsul va fi disponibil în fiecare dintre categoriile de comerț electronic "
+"menționate. Accesați Magazin > Editare, faceți clic pe pagină și activați „"
+"Categorii” pentru a afișa toate categoriile de comerț electronic."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.s_mega_menu_images_subtitles
@@ -5724,7 +5729,9 @@ msgstr "Echipa"
 #. module: website_sale
 #: model_terms:ir.actions.act_window,help:website_sale.action_view_abandoned_tree
 msgid "The time to mark a cart as abandoned can be changed in the settings."
-msgstr "Timpul pentru a marca un coș ca abandonat pot fi schimbat în setări."
+msgstr ""
+"Timpul după care un coș este marcat ca abandonat poate fi modificat din "
+"setări."
 
 #. module: website_sale
 #. odoo-python
@@ -6442,13 +6449,13 @@ msgstr "YouTube"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/website_sale_form_editor.js:0
 msgid "Your Email"
-msgstr "E-mailul dvs."
+msgstr "E-mailul dumneavoastră"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/js/website_sale_form_editor.js:0
 msgid "Your Name"
-msgstr "Numele dvs."
+msgstr "Numele dumneavoastră"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines

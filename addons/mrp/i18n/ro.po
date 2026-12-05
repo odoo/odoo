@@ -20,7 +20,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-04-10 18:37+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/mrp/ro/>"
 "\n"
@@ -443,7 +443,7 @@ msgstr "<span class=\"o_stat_text\">Mișcări produs</span>"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "<span class=\"o_stat_text\">Scraps</span>"
-msgstr "<span class=\"o_stat_text\">Rebut</span>"
+msgstr "<span class=\"o_stat_text\">Rebuturi</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -571,7 +571,7 @@ msgstr "<strong class=\"mr8 oe_inline\">la</strong>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "<strong>Actual Duration (minutes)</strong>"
-msgstr "<strong>Durata actuală (minute)</strong>"
+msgstr "<strong>Durata efectivă (minute)</strong>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -737,12 +737,12 @@ msgstr "Pictograma tipului de activitate"
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_workorder__cost_mode__actual
 msgid "Actual"
-msgstr "Actual"
+msgstr "Efectiv"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__cost_mode__actual
 msgid "Actual time"
-msgstr "Timp actual"
+msgstr "Timp efectiv"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_block_wizard_form
@@ -869,7 +869,7 @@ msgstr ""
 #: model:ir.model.fields,help:mrp.field_mrp_production__use_create_components_lots
 #: model:ir.model.fields,help:mrp.field_stock_picking_type__use_create_components_lots
 msgid "Allow to create new lot/serial numbers for the components"
-msgstr "Permiteți crearea de noi numere de lot / serie pentru componente"
+msgstr "Permite crearea unor numere de lot/serie noi pentru componente"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_bom__consumption__flexible
@@ -976,12 +976,12 @@ msgstr "Asamblare"
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_assign_serial_numbers
 msgid "Assign Serial Numbers"
-msgstr "Atribuie numere seriale"
+msgstr "Atribuire numere de serie"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_serials
 msgid "Assign serial numbers to production order"
-msgstr "Atribuie numere de serie comenzii de producție"
+msgstr "Atribuire numere de serie pentru comanda de producție"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_attachment_count
@@ -1157,36 +1157,36 @@ msgstr "Înapoi la Producție"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_backorder_line
 msgid "Backorder Confirmation Line"
-msgstr "Linie Confirmare Restanță"
+msgstr "Linie de confirmare a comenzii de producție restante"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__mrp_production_backorder_line_ids
 msgid "Backorder Confirmation Lines"
-msgstr "Linii Confirmare Restanță"
+msgstr "Linii de confirmare a comenzilor de producție restante"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Backorder MO"
-msgstr "Restanță CP"
+msgstr "Comandă de producție restantă"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Backorder MO's"
-msgstr "Restanțe CP"
+msgstr "Comenzi de producție restante"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__backorder_sequence
 msgid "Backorder Sequence"
-msgstr "Secvență restanță"
+msgstr "Secvența comenzii de producție restante"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__backorder_sequence
 msgid "Backorder sequence, if equals to 0 means there is not related backorder"
 msgstr ""
-"Secvența restanței, dacă este egală cu 0 înseamnă că nu există o restanță "
-"relaționată"
+"Secvența comenzii de producție restante; valoarea 0 indică faptul că nu "
+"există o comandă de producție restantă asociată"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__barcode
@@ -1608,7 +1608,7 @@ msgstr "Cod"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_tag__color
@@ -1890,7 +1890,7 @@ msgstr "Creați loturi/numere de serie noi pentru componente"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Create a Backorder"
-msgstr "Creați o restanță"
+msgstr "Creați o comandă de producție restantă"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
@@ -1898,8 +1898,9 @@ msgid ""
 "Create a backorder if you expect to process the remaining products later. Do "
 "not create a backorder if you will not process the remaining products."
 msgstr ""
-"Creați o restanță dacă așteptați să procesați produsele rămase mai târziu. "
-"Nu creați o restanță dacă nu veți procesa produsele rămase."
+"Creați o comandă de producție restantă dacă intenționați să procesați "
+"ulterior produsele rămase. Nu creați o comandă de producție restantă dacă nu "
+"le veți procesa."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_action
@@ -1926,7 +1927,7 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "Create backorder"
-msgstr "Creați restanță"
+msgstr "Creați o comandă de producție restantă"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -2145,7 +2146,8 @@ msgstr "Durată implicită"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_consumption_warning_line__product_uom_id
 msgid "Default unit of measure used for all stock operations."
-msgstr "Unitatea de măsură implicită folosită în toate operațiunile stocului."
+msgstr ""
+"Unitatea de măsură implicită folosită pentru toate operațiunile de stoc."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.product_template_action
@@ -2333,12 +2335,12 @@ msgstr "Afișează numărul de serie pe mutări"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Displays the consumed Lot/Serial Numbers."
-msgstr "Afișează numerele de serie consumate."
+msgstr "Afișează numerele de lot/serie consumate."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Displays the produced Lot/Serial Numbers."
-msgstr "Afișează loturile/numerele de serie produse."
+msgstr "Afișează numerele de lot/serie produse."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
@@ -2555,7 +2557,7 @@ msgstr "Finalizat(ă)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__order_finished_lot_ids
 msgid "Finished Lot/Serial Number"
-msgstr "Lot / număr de serie finalizat"
+msgstr "Număr de lot/serie al produsului finit"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__move_finished_ids
@@ -2634,7 +2636,7 @@ msgstr "Urmăritori (Parteneri)"
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__activity_type_icon
 #: model:ir.model.fields,help:mrp.field_mrp_unbuild__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_consumption_warning_form
@@ -2935,9 +2937,9 @@ msgid ""
 "next procurement) is cancelled or split, the move generated by this move "
 "will too"
 msgstr ""
-"Dacă este bifat, atunci când mișcarea anterioară mișcării (ce a fost "
-"generată de o aprovizionare) este anulată sau împărțită, se va face la fel "
-"și cu mișcarea generată"
+"Dacă opțiunea este bifată, atunci când mișcarea anterioară acesteia "
+"(generată de o aprovizionare ulterioară) este anulată sau divizată, același "
+"lucru se va întâmpla și cu mișcarea generată de aceasta"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__active
@@ -3193,7 +3195,7 @@ msgstr "Laptop model X"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
 msgid "Laptop with 16GB RAM"
-msgstr "Laptop cu 16GB RAM"
+msgstr "Laptop cu 16 GB RAM"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_change_production_qty__write_uid
@@ -3383,30 +3385,30 @@ msgstr "Etichete Lot/SN"
 #: model:ir.model,name:mrp.model_stock_lot
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 msgid "Lot/Serial"
-msgstr "Lot/Serial"
+msgstr "Lot/serie"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__lot_producing_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__lot_id
 msgid "Lot/Serial Number"
-msgstr "Lot/Număr Serial"
+msgstr "Număr de lot/serie"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__lot_producing_ids
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__finished_lot_ids
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Lot/Serial Numbers"
-msgstr "Lot/Serie Nr."
+msgstr "Numere de lot/serie"
 
 #. module: mrp
 #: model:ir.ui.menu,name:mrp.menu_mrp_traceability
 msgid "Lots/Serial Numbers"
-msgstr "Lot/Număr serial"
+msgstr "Loturi/numere de serie"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__mrp_production_backorder_id
 msgid "MO Backorder"
-msgstr "MO Backorder"
+msgstr "Comandă de producție restantă"
 
 #. module: mrp
 #: model:mail.message.subtype,description:mrp.mrp_mo_in_cancelled
@@ -3905,7 +3907,7 @@ msgstr "Tipul activității următoare"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_backorder_form
 msgid "No Backorder"
-msgstr "Fără restanță"
+msgstr "Fără comandă de producție restantă"
 
 #. module: mrp
 #. odoo-python
@@ -4073,7 +4075,7 @@ msgstr "Numărul de comenzi de fabricație de procesat"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__lot_quantity
 msgid "Number of SN"
-msgstr "Număr de numere seriale"
+msgstr "Număr de numere de serie"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__unbuild_count
@@ -4421,17 +4423,17 @@ msgstr "Ruta de alegere înainte de fabricare"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_picking_type
 msgid "Picking Type"
-msgstr "Tip ridicare"
+msgstr "Tip de transfer"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__picking_ids
 msgid "Picking associated to this manufacturing order"
-msgstr "Ridicarea asociată acestei comenzi de fabricare"
+msgstr "Transferul asociat acestei comenzi de producție"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_loc_id
 msgid "Picking before Manufacturing Location"
-msgstr "Locul de ridicare înainte de fabricare"
+msgstr "Locația de preluare înaintea locației de producție"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
@@ -5101,7 +5103,7 @@ msgstr "Referință între documentele de stoc"
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_production_name_uniq
 msgid "Reference must be unique per Company!"
-msgstr "Referința trebuie sa fie unică per Companie!"
+msgstr "Referința trebuie să fie unică pentru fiecare companie!"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__origin
@@ -5268,14 +5270,14 @@ msgstr "Rebut"
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__scrap_count
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__scrap_count
 msgid "Scrap Move"
-msgstr "Mișcare rebuturi"
+msgstr "Mișcare de rebut"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "Scrap Products"
-msgstr "Produse rebutate"
+msgstr "Rebutați produsele"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__scrap_ids
@@ -5475,7 +5477,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder__show_backorder_lines
 msgid "Show backorder lines"
-msgstr "Afișează liniile de restanță"
+msgstr "Afișați liniile comenzii de producție restante"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__leave_id
@@ -5582,7 +5584,8 @@ msgstr "Șurub din oțel inoxidabil"
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_computer_desk_bolt_product_template
 msgid "Stainless steel screw full (dia - 5mm, Length - 10mm)"
-msgstr "Șurub din oțel inoxidabil plin (diam - 5mm, lungime - 10mm)"
+msgstr ""
+"Șurub din oțel inoxidabil, cu filet complet (diametru: 5 mm, lungime: 10 mm)"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
@@ -5596,7 +5599,7 @@ msgstr "Cu steluță"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 msgid "Start"
-msgstr "Start"
+msgstr "Începere"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_productivity__date_start
@@ -5905,7 +5908,8 @@ msgstr ""
 msgid ""
 "The quantity already produced awaiting allocation in the backorders chain."
 msgstr ""
-"Cantitatea deja produsă care așteaptă alocarea în lanțul de comenzi restante."
+"Cantitatea deja produsă, care așteaptă să fie alocată în lanțul comenzilor "
+"de producție restante."
 
 #. module: mrp
 #. odoo-python
@@ -5941,8 +5945,8 @@ msgid ""
 "The serial number %(number)s used for component %(component)s has already "
 "been consumed"
 msgstr ""
-"Numărul de serie %(number)s utilizat pentru componentă %(component)sa fost "
-"deja consumat"
+"Numărul de serie %(number)s, utilizat pentru componenta %(component)s, a "
+"fost deja consumat"
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_tag_tag_name_unique
@@ -6156,7 +6160,7 @@ msgstr "Către"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__to_backorder
 msgid "To Backorder"
-msgstr "Către Restanță"
+msgstr "Include în comanda de producție restantă"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__state__to_close
@@ -6452,7 +6456,7 @@ msgstr "Unitatea de măsură"
 msgid ""
 "Unit of Measure (Unit of Measure) is the unit of measurement for the "
 "inventory control"
-msgstr "Unitatea de măsură este unitatea folosită pentru controlul stocului."
+msgstr "Unitatea de măsură este unitatea folosită pentru controlul stocului"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -6734,7 +6738,7 @@ msgstr ""
 "Cu panoul de control al centrului de lucru Odoo, angajatul poate începe "
 "comenzi de lucru în atelier și poate urma instrucțiunile fișei de lucru. "
 "Testele de calitate sunt perfect integrate în proces. Angajații pot declanșa "
-"bucle de feedback, alerte de mentenanță, rebuturi etc."
+"bucle de feedback, alerte de mentenanță, rebutarea produselor etc."
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_consumption_warning
@@ -7253,8 +7257,8 @@ msgstr ""
 msgid ""
 "You need to generate Lot/Serial Number(s) to mark as done some productions"
 msgstr ""
-"Pentru a finaliza anumite ordine de fabricație, trebuie să generați numere "
-"de lot sau de serie."
+"Pentru a putea finaliza anumite comenzi de producție, trebuie să generați "
+"numere de lot/serie"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_production_backorder

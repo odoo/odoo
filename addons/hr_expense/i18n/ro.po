@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:37+0000\n"
-"PO-Revision-Date: 2026-11-28 16:44+0000\n"
+"PO-Revision-Date: 2026-12-03 05:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "hr_expense/ro/>\n"
@@ -63,8 +63,8 @@ msgid ""
 "%(expense_name)s: Your are neither a Manager nor a HR Officer of this "
 "expense's company"
 msgstr ""
-"%(expense_name)s: Nu sunteți nici manager, nici responsabil cu resursele "
-"umane în cadrul companiei care se ocupă de această cheltuială."
+"%(expense_name)s: Nu aveți rolul de manager sau de responsabil cu resursele "
+"umane în compania de care aparține această cheltuială"
 
 #. module: hr_expense
 #. odoo-python
@@ -879,7 +879,7 @@ msgid ""
 "the company"
 msgstr ""
 "Nu s-au putut trimite e-mailuri pentru cheltuielile depuse. Nu a fost găsită "
-"nicio adresă de e-mail validă pentru companie."
+"nicio adresă de e-mail validă pentru companie"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__filter_for_expense
@@ -905,7 +905,7 @@ msgstr "Urmăritori (Parteneri)"
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__former_sheet_id
@@ -1100,7 +1100,7 @@ msgstr "Element jurnal"
 #. odoo-python
 #: code:addons/hr_expense/models/account_move.py:0
 msgid "Journal entry created from these expenses: %(links)s"
-msgstr "Intrare în jurnal creată din aceste cheltuieli: %(links)"
+msgstr "Înregistrare contabilă creată din aceste cheltuieli: %(links)s"
 
 #. module: hr_expense
 #. odoo-python
@@ -1157,7 +1157,8 @@ msgstr "Lăsați angajații să înregistreze cheltuielile prin e-mail"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Let's check out where you can manage all your employees expenses"
-msgstr "Să analizăm unde puteți gestiona toate cheltuielile angajaților dvs"
+msgstr ""
+"Să vedem unde puteți gestiona toate cheltuielile angajaților dumneavoastră"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1437,13 +1438,13 @@ msgstr "Numai cheltuielile din schiță pot avea un total de 0."
 msgid "Only expense paid by the employee can be posted with the wizard"
 msgstr ""
 "Numai cheltuielile plătite de angajat pot fi înregistrate cu ajutorul "
-"asistentului."
+"asistentului"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Only one expense can be linked to a particular payment"
-msgstr "Doar o singură cheltuială poate fi asociată unei anumite plăți."
+msgstr "Doar o singură cheltuială poate fi asociată unei anumite plăți"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1961,7 +1962,7 @@ msgstr "Aprobator de echipă"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "The account %(name)s (%(code)s) is archived. Activate it to continue"
-msgstr "Contul %(nume)s (%(cod)s) este arhivat. Activați-l pentru a continua"
+msgstr "Contul %(name)s (%(code)s) este arhivat. Activați-l pentru a continua"
 
 #. module: hr_expense
 #. odoo-python
@@ -2334,7 +2335,7 @@ msgid ""
 "companies"
 msgstr ""
 "Nu puteți înregistra simultan cheltuieli plătite de angajați care aparțin "
-"unor companii diferite."
+"unor companii diferite"
 
 #. module: hr_expense
 #. odoo-python
@@ -2350,8 +2351,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot cancel an expense linked to a posted journal entry"
-msgstr ""
-"Nu puteți anula o cheltuială legată de o înregistrare contabilă postată."
+msgstr "Nu puteți anula o cheltuială legată de o înregistrare contabilă postată"
 
 #. module: hr_expense
 #. odoo-python
@@ -2379,7 +2379,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot edit the security fields of an expense manually"
-msgstr "Nu puteți edita manual câmpurile de securitate ale unei cheltuieli."
+msgstr "Nu puteți edita manual câmpurile de securitate ale unei cheltuieli"
 
 #. module: hr_expense
 #. odoo-python
@@ -2450,7 +2450,7 @@ msgstr ""
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
 msgid "Your Expense"
-msgstr "Cheltuiala dvs."
+msgstr "Cheltuiala dumneavoastră"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register

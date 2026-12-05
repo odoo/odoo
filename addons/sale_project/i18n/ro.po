@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:37+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"PO-Revision-Date: 2026-12-03 08:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "sale_project/ro/>\n"
@@ -412,7 +412,7 @@ msgstr "Renunță"
 #: model:ir.model.fields,field_description:sale_project.field_sale_order_template_line__display_name
 #: model:ir.model.fields,field_description:sale_project.field_sale_report__display_name
 msgid "Display Name"
-msgstr "NUme afișat"
+msgstr "Nume afișat"
 
 #. module: sale_project
 #: model:ir.model.fields,field_description:sale_project.field_project_task__display_sale_order_button
@@ -620,8 +620,8 @@ msgid ""
 "Percentage of the ordered quantity that will automatically be delivered once "
 "the milestone is reached."
 msgstr ""
-"Procentul din cantitatea comandată care va fi livrată automat odată ce etapa "
-"importantă este atinsă."
+"Procentul din cantitatea comandată care se va livra automat la atingerea "
+"reperului."
 
 #. module: sale_project
 #: model:product.template,name:sale_project.product_product_plumbing_product_template
@@ -771,9 +771,7 @@ msgstr "Linie comandă de vânzare"
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_milestone__sale_line_id
 msgid "Sales Order Item that will be updated once the milestone is reached."
-msgstr ""
-"Linia comenzii de vânzare care va fi actualizată odată ce reperul important "
-"este atins."
+msgstr "Linia comenzii de vânzare care se va actualiza la atingerea reperului."
 
 #. module: sale_project
 #: model:ir.model.fields,help:sale_project.field_project_task__sale_line_id
@@ -787,14 +785,14 @@ msgid ""
 "also change or remove the sales order item of each timesheet entry "
 "individually."
 msgstr ""
-"Linia comenzii de vânzare la care va fi adăugat timpul petrecut pe această "
-"sarcină pentru a fi facturat clientului dvs.\n"
-"În mod implicit, va fi selectată linia comenzii de vânzare setată pe "
-"proiect. În absența uneia, va fi utilizată ultima linie de comandă de "
-"vânzare preplătită care are timp rămas.\n"
-"Eliminați linia comenzii de vânzare pentru a face această sarcină "
-"nefacturabilă. De asemenea, puteți schimba sau elimina linia comenzii de "
-"vânzare a fiecărei înregistrări de fișă de pontaj individual."
+"Linia comenzii de vânzare asociată acestei sarcini, la care se adaugă timpul "
+"lucrat pentru a-l putea factura clientului dvs.\n"
+"În mod implicit, este selectată linia comenzii de vânzare configurată pentru "
+"proiect. Dacă aceasta lipsește, se folosește ultima linie de comandă de "
+"vânzare preplătită care mai are timp disponibil.\n"
+"Eliminați linia comenzii de vânzare pentru ca sarcina să nu fie facturabilă. "
+"De asemenea, puteți modifica sau elimina separat linia comenzii de vânzare "
+"pentru fiecare înregistrare din foaia de pontaj."
 
 #. module: sale_project
 #. odoo-javascript

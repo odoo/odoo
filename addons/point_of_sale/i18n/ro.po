@@ -20,7 +20,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 17:35+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "point_of_sale/ro/>\n"
@@ -97,7 +97,8 @@ msgstr "%(old_pm)s schimbat în %(new_pm)s pentru %(old_amount)s"
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "%(payment_method)s POS payment of %(partner)s in %(session)s"
-msgstr "%(payment_method)s plata POS de %(partner)s in %(session)s"
+msgstr ""
+"Plată POS de %(partner)s prin %(payment_method)s în sesiunea %(session)s"
 
 #. module: point_of_sale
 #. odoo-python
@@ -278,24 +279,24 @@ msgstr ""
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
 "user.lang\"/>\n"
 "                    <div>\n"
-"                        <t t-if=\"client_name\">Bună <t t-"
+"                        <t t-if=\"client_name\">Bună ziua, <t t-"
 "out=\"client_name\">Numele clientului</t>,</t>\n"
 "                        <t t-else=\"\">Bună ziua,</t>\n"
 "                    </div>\n"
 "                    <br/>\n"
-"                    <div>Îți mulțumim că ai cumpărat de la <t t-"
-"out=\"store_name\">Numele magazinului</t>!</div>\n"
-"                    <div>Găsești atașată chitanța pentru achiziția efectuată "
-"la <span><t t-out=\"format_datetime(dt=object.date_order, tz=tz, "
+"                    <div>Vă mulțumim pentru achiziția de la <t t-"
+"out=\"store_name\">Denumirea magazinului</t>!</div>\n"
+"                    <div>Atașat găsiți bonul pentru achiziția efectuată la "
+"<span><t t-out=\"format_datetime(dt=object.date_order, tz=tz, "
 "dt_format=&quot;EEEE d MMMM&quot;,                          lang_code=lg) or "
-"''\">data</t> <t t-out=\"format_time(time=object.date_order, tz=tz, "
+"''\">data</t> la <t t-out=\"format_time(time=object.date_order, tz=tz, "
 "time_format='short',                          lang_code=lg)\">ora</t>.</span>"
 "\n"
 "                    </div>\n"
 "                    <br/>\n"
 "                    <div>Cu stimă,</div>\n"
 "                    <br/>\n"
-"                    <t t-out=\"store_name\">Numele magazinului</t>\n"
+"                    <t t-out=\"store_name\">Denumirea magazinului</t>\n"
 "                </div>\n"
 "            "
 
@@ -1185,7 +1186,7 @@ msgid ""
 msgstr ""
 "La închiderea sesiunii, se creează un transfer pentru întreaga sesiune.\n"
 " În timp real, fiecare comandă trimisă către server generează propriul "
-"transfer."
+"transfer"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.sport_shoes_product_template
@@ -1505,10 +1506,10 @@ msgid ""
 "purchase amount, period). Rewards can be discounts (% or amount) or free "
 "products."
 msgstr ""
-"Îmbunătățiți-vă vânzările cu mai multe tipuri de programe: Cupoane, "
-"Promoții, Card cadou, Fidelitate. Condiții specifice pot fi stabilite "
-"(produse, clienți, valoare minimă de achiziție, perioadă). Recompensele pot "
-"fi reduceri (% sau valoare) sau produse gratuite."
+"Stimulați vânzările cu diverse tipuri de programe: cupoane, promoții, "
+"carduri cadou și programe de fidelitate. Puteți stabili condiții specifice "
+"(produse, clienți, valoarea minimă a achiziției, perioadă). Recompensele pot "
+"consta în reduceri procentuale sau de valoare fixă ori în produse gratuite."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_payment__card_brand
@@ -1901,17 +1902,19 @@ msgid ""
 "Casual slim t-shirt 100% cotton with white embroidery. Various sizes "
 "available"
 msgstr ""
-"Tricou slim casual 100% bumbac cu broderie albă. Disponibil în diverse mărimi"
+"Tricou casual cu croială slim, din bumbac 100%, cu broderie albă. Disponibil "
+"în diverse mărimi"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.t_shirt_slim_product_template
 msgid "Casual slim t-shirt 100% cotton. Various sizes available"
-msgstr "Tricou slim casual 100% bumbac. Disponibil în diverse mărimi"
+msgstr ""
+"Tricou casual cu croială slim, din bumbac 100%. Disponibil în diverse mărimi"
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.casual_t_shirt_product_template
 msgid "Casual t-shirt 100% cotton. Various colors and sizes available."
-msgstr "Tricou casual 100% bumbac. Disponibil în diverse culori și mărimi."
+msgstr "Tricou casual din bumbac 100%. Disponibil în diverse culori și mărimi."
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.product_pos_category_action
@@ -2300,7 +2303,7 @@ msgstr "Monede/Bancnote"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_form_view
 #: model_terms:ir.ui.view,arch_db:point_of_sale.product_template_view_form_normalized_pos
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_product_product__color
@@ -3006,7 +3009,8 @@ msgstr "Taxa pe vânzare implicită pentru produse"
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_order_line__product_uom_id
 msgid "Default unit of measure used for all stock operations."
-msgstr "Unitatea de măsură implicită folosită în toate operațiunile stocului."
+msgstr ""
+"Unitatea de măsură implicită folosită pentru toate operațiunile de stoc."
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.product_pos_category_action
@@ -3194,7 +3198,7 @@ msgstr "Dezactivează modul de depanare"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.view_pos_pos_form
 msgid "Disc.%"
-msgstr "Disc.%"
+msgstr "Reduc.%"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -3806,7 +3810,7 @@ msgstr "Urmăritori (Parteneri)"
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_session__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4983,7 +4987,7 @@ msgstr "Leagă sertarul de bani"
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_product_uom
 msgid "Link between products and their UoMs"
-msgstr "Legătură între produse și UoM-urile lor"
+msgstr "Legătură între produse și unitățile lor de măsură"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5231,8 +5235,8 @@ msgid ""
 "Make sure you are using IoT Box v18.12 or higher. Navigate to %s to accept "
 "the certificate of your IoT Box."
 msgstr ""
-"Make sure you are using IoT Box v18.12 or higher. Navigate to %sa accepta "
-"certificatul căsuței IoT."
+"Asigurați-vă că utilizați IoT Box v18.12 sau o versiune mai recentă. "
+"Accesați %s pentru a accepta certificatul dispozitivului IoT Box."
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -6869,7 +6873,7 @@ msgstr "Vă rugăm să selectați un interval de timp înainte de a continua."
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/order_payment_validation.js:0
 msgid "Please select the Customer"
-msgstr "Vă rugăm selectați Clientul"
+msgstr "Vă rugăm să selectați clientul"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8146,7 +8150,7 @@ msgstr "Limitați modificarea prețului la manageri"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
 msgid "Retail"
-msgstr "Retail"
+msgstr "Comerț cu amănuntul"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8176,7 +8180,7 @@ msgstr "Returnat"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__reversed_move_ids
 msgid "Reversal Account Moves"
-msgstr "Anulare mutări contabile"
+msgstr "Stornare înregistrări contabile"
 
 #. module: point_of_sale
 #. odoo-python
@@ -8185,7 +8189,7 @@ msgid ""
 "Reversal of POS closing entry %(entry)s for order %(order)s from session %"
 "(session)s"
 msgstr ""
-"Reversarea înregistrării de închidere POS %(entry)s pentru comanda %(order)s "
+"Stornarea înregistrării de închidere POS %(entry)s pentru comanda %(order)s "
 "din sesiunea %(session)s"
 
 #. module: point_of_sale
@@ -8198,7 +8202,7 @@ msgstr "Inversare de:%s"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_lines/payment_lines.xml:0
 msgid "Reversal request sent to terminal"
-msgstr "Solicitare de inversare trimisă terminalului"
+msgstr "Cererea de anulare a plății a fost trimisă terminalului"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8463,7 +8467,7 @@ msgstr "Imprimare securizată activată"
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order__access_token
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_session__access_token
 msgid "Security Token"
-msgstr "Security Token"
+msgstr "Token de securitate"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -8871,7 +8875,7 @@ msgstr "Omite Previzualizare Ecran"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/pos_order.js:0
 msgid "Slot"
-msgstr "Slot"
+msgstr "Interval"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.small_shelf_product_template
@@ -9047,7 +9051,7 @@ msgstr "Stoc, configurator produse, reaprovizionare, reduceri"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/navbar/navbar.xml:0
 msgid "Stop"
-msgstr "Stop"
+msgstr "Oprește"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -9066,7 +9070,7 @@ msgstr "Stochează comenzile editate în backend"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Stripe"
-msgstr "Dungat"
+msgstr "Stripe"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_res_config_settings__module_pos_stripe
@@ -9185,7 +9189,7 @@ msgstr "Afișează taxa"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_subtotal
 msgid "Tax Excl."
-msgstr "Fără taxe"
+msgstr "Taxe excluse"
 
 #. module: point_of_sale
 #: model:ir.model,name:point_of_sale.model_account_tax_group
@@ -9201,7 +9205,7 @@ msgstr "Cod TVA: %(vatId)s"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_subtotal_incl
 msgid "Tax Incl."
-msgstr "Cu taxe"
+msgstr "Taxe incluse"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
@@ -10295,8 +10299,8 @@ msgid ""
 "Tiger bloomer. Baked for a soft inside, with its distinctive savoury "
 "crackled crust."
 msgstr ""
-"Pâine Tiger. Coaptă pentru un interior moale, cu crusta sa distinctivă, "
-"sărată și crăpată."
+"Pâine Tiger, coaptă pentru a avea un miez moale și o crustă caracteristică, "
+"crăpată și savuroasă."
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.product_tiger_white_loaf_product_template
@@ -11267,8 +11271,8 @@ msgid ""
 "You do not have permission to open a POS session. Please try opening a "
 "session with a different user"
 msgstr ""
-"Nu aveți permisiunea de a deschide o sesiune PoS. Încercați să deschideți o "
-"sesiune cu un alt utilizator."
+"Nu aveți permisiunea de a deschide o sesiune POS. Încercați să deschideți o "
+"sesiune cu un alt utilizator"
 
 #. module: point_of_sale
 #. odoo-python

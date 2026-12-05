@@ -24,8 +24,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:32+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"POT-Creation-Date: 2026-12-04 17:47+0000\n"
+"PO-Revision-Date: 2026-12-03 08:55+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/account/"
 "ro/>\n"
@@ -71,14 +71,15 @@ msgid ""
 "        "
 msgstr ""
 "\n"
-"    - Grup de taxe: taxa este un set de sub-taxe.\n"
-"    - Fixă: valoarea taxei rămâne aceeași indiferent de preț.\n"
-"    - Procent: valoarea taxei este un % din preț:\n"
-"        ex: 100 * (1 + 10%) = 110 (preț neinclus)\n"
-"        ex: 110 / (1 + 10%) = 100 (preț inclus)\n"
-"    - Procent cu taxă inclusă: valoarea taxei este o diviziune a prețului:\n"
-"        ex: 180 / (1 - 10%) = 200 (preț neinclus)\n"
-"        ex: 200 * (1 - 10%) = 180 (preț inclus)\n"
+"    - Grup de taxe: taxa este un set de taxe componente.\n"
+"    - Fixă: valoarea taxei rămâne aceeași, indiferent de preț.\n"
+"    - Procentuală: valoarea taxei reprezintă un procent din preț:\n"
+"        De exemplu, 100 * (1 + 10%) = 110 (prețul nu include taxa)\n"
+"        De exemplu, 110 / (1 + 10%) = 100 (prețul include taxa)\n"
+"    - Taxă procentuală inclusă: valoarea taxei se calculează prin împărțirea "
+"prețului:\n"
+"        De exemplu, 180 / (1 - 10%) = 200 (prețul nu include taxa)\n"
+"        De exemplu, 200 * (1 - 10%) = 180 (prețul include taxa)\n"
 "        "
 
 #. module: account
@@ -676,7 +677,7 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Stimat(ă)\n"
+"        Bună ziua\n"
 "        <t t-if=\"object.partner_id.parent_id\">\n"
 "            <t t-if=\"object.partner_id.name\">\n"
 "                <t t-out=\"object.partner_id.name\">Brandon Freeman</t> (<t "
@@ -804,7 +805,7 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Dragă\n"
+"        Bună ziua\n"
 "        <t t-if=\"object.partner_id.parent_id\">\n"
 "            <t t-if=\"object.partner_id.name\">\n"
 "                <t t-out=\"object.partner_id.name\">Brandon Freeman</t> (<t "
@@ -1513,7 +1514,7 @@ msgstr "<span>Descriere</span>"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "<span>Disc.%</span>"
-msgstr "<span>Disc.%</span>"
+msgstr "<span>Reduc.%</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_form
@@ -1598,7 +1599,9 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_terms_conditions_setting_banner
 msgid "<span>This is a preview of your Terms &amp; Conditions.</span>"
-msgstr "<span>Aceasta este o previzualizare a Termene și amp; Condiții.</span>"
+msgstr ""
+"<span>Aceasta este o previzualizare a termenilor și condițiilor "
+"dumneavoastră.</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_form
@@ -2518,9 +2521,9 @@ msgid ""
 "You\n"
 "                should receive this periodically from your bank."
 msgstr ""
-"Un extras bancar este o sumarizare a tuturor tranzacțiilor financiare\n"
-"care au loc într-un anumit interval de timp pe un cont bancar. Trebuie să\n"
-"primești acest lucru periodic de la banca ta."
+"Un extras de cont este un rezumat al tuturor tranzacțiilor financiare\n"
+"efectuate într-o anumită perioadă pe un cont bancar. Banca trebuie să vi-l\n"
+"trimită periodic."
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_credit_statement_tree
@@ -2873,7 +2876,7 @@ msgstr "Linie mișcare contabilă"
 #. module: account
 #: model:ir.model,name:account.model_account_move_reversal
 msgid "Account Move Reversal"
-msgstr "Inversare Notă Contabilă"
+msgstr "Stornare înregistrare contabilă"
 
 #. module: account
 #: model:ir.model,name:account.model_account_move_send
@@ -3101,13 +3104,13 @@ msgid ""
 "Account that will be set on lines created in cash basis journal entry and "
 "used to keep track of the tax base amount."
 msgstr ""
-"Cont care va fi stabilit pe liniile create în Notă contabilă pe bază de "
-"numerar și utilizat pentru a urmări valoarea bazei de impozitare."
+"Contul care va fi atribuit liniilor create în înregistrarea contabilă pe "
+"bază de numerar și utilizat pentru evidența bazei de impozitare."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_fiscal_position_account__account_dest_id
 msgid "Account to Use Instead"
-msgstr "Cont pe care să îl folosești în schimb"
+msgstr "Cont de utilizat în schimb"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_automatic_entry_wizard__destination_account_id
@@ -3117,12 +3120,16 @@ msgstr "Contul la care să transferi."
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__revenue_accrual_account_id
 msgid "Account used to move the period of a revenue"
-msgstr "Cont folosit pentru a muta perioada unui venit"
+msgstr ""
+"Cont utilizat pentru reportarea veniturilor în perioada contabilă "
+"corespunzătoare"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__expense_accrual_account_id
 msgid "Account used to move the period of an expense"
-msgstr "Cont folosit pentru a muta perioada unei cheltuieli"
+msgstr ""
+"Cont utilizat pentru reportarea cheltuielilor în perioada contabilă "
+"corespunzătoare"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__non_deductible_account_id
@@ -3137,10 +3144,10 @@ msgid ""
 "reconciled ; at reconciliation, this amount cancelled on this account and "
 "put on the regular tax account."
 msgstr ""
-"Cont utilizat pentru tranziția valoarea taxei pentru taxele pe bază de "
-"numerar. Va conține valoarea taxei atât timp cât factura inițială nu a fost "
-"reconciliată; la reconciliere, această valoarea fost anulată pe acest cont "
-"și introdusă în contul fiscal regulat."
+"Contul utilizat pentru transferul taxei aferente taxelor pe bază de numerar "
+"păstrează suma taxei până la reconcilierea facturii inițiale. La "
+"reconciliere, suma este anulată din acest cont și înregistrată în contul "
+"obișnuit de taxe."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
@@ -3462,7 +3469,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Add a description to your item."
-msgstr "Adaugă o descriere articolului tău."
+msgstr "Adăugați o descriere articolului dvs."
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_account_journal_form
@@ -3502,7 +3509,7 @@ msgstr "Adaugă o notă"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Add a payment QR-code to your invoices"
-msgstr "Adăugați un cod QR de plată la facturile dvs"
+msgstr "Adăugați pe facturile dumneavoastră un cod QR pentru plată"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_cash_rounding__strategy__add_invoice_line
@@ -3705,14 +3712,14 @@ msgstr "Toate jurnalele bancare și de numerar"
 msgid ""
 "All expenses made for your office or workplace that are not material goods"
 msgstr ""
-"Toate cheltuielile efectuate pentru biroul sau locul tău de muncă ce nu sunt "
-"bunuri materiale"
+"Toate cheltuielile efectuate pentru biroul sau locul dvs. de muncă, cu "
+"excepția bunurilor materiale"
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_professional_insurance
 msgid "All fees related to insurance taken in the context of your business"
 msgstr ""
-"Toate taxele legate de asigurările contractate în contextul afacerii tale"
+"Toate taxele aferente asigurărilor contractate pentru activitatea companiei"
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_social_security
@@ -3728,7 +3735,8 @@ msgstr "Toate cheltuielile cu combustibilul și gazul pentru o mașină/auto"
 #: model:account.account,description:account.2_account_account_us_raw_materials
 msgid "All goods purchased as raw materials used by your activity"
 msgstr ""
-"Toate bunurile achiziționate ca materii prime folosite în activitatea ta"
+"Toate bunurile achiziționate ca materii prime folosite în activitatea "
+"companiei"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__move_to_hash_ids
@@ -3743,7 +3751,7 @@ msgstr "Toate celelalte cheltuieli neîncadrate"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid "All our contractual relations will be governed exclusively by"
-msgstr "Toate relațiile contractuale vor fi guvernați exclusiv de"
+msgstr "Toate relațiile contractuale vor fi guvernate exclusiv de"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -3791,7 +3799,7 @@ msgstr "Permite reconciliere"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_config_settings__module_account_check_printing
 msgid "Allow check printing and deposits"
-msgstr "Permite tipărirea cecurilor și înregistrarea depunerilor."
+msgstr "Permite tipărirea cecurilor și înregistrarea depunerilor"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -3822,7 +3830,7 @@ msgstr "Permite plăți de ieșire"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Allows you to use the analytic accounting."
-msgstr "Vă permite sa folosiți contabilitatea analitică."
+msgstr "Vă permite să folosiți contabilitatea analitică."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_invoice_page
@@ -3917,12 +3925,12 @@ msgstr "Valoare scadentă cu semn"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__match_amount_max
 msgid "Amount Max Parameter"
-msgstr "Parametru Suma Max"
+msgstr "Parametrul sumei maxime"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__match_amount_min
 msgid "Amount Min Parameter"
-msgstr "Parametru Suma Min"
+msgstr "Parametrul sumei minime"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__amount_signed
@@ -3939,7 +3947,7 @@ msgstr "Tip valoare"
 #: model:ir.model.fields,field_description:account.field_account_move_line__amount_currency
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_tree
 msgid "Amount in Currency"
-msgstr "Valoare în valută"
+msgstr "Sumă în valută"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__source_amount
@@ -3977,13 +3985,13 @@ msgstr "Sume de decontat"
 #. odoo-python
 #: code:addons/account/models/account_account.py:0
 msgid "An Off-Balance account can not be reconcilable"
-msgstr "Un cont extra-bilanțiere nu poate fi reconciliabil"
+msgstr "Un cont extrabilanțier nu poate fi reconciliat"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_account.py:0
 msgid "An Off-Balance account can not have taxes"
-msgstr "Un cont din afara soldului nu poate avea taxe"
+msgstr "Un cont extrabilanțier nu poate avea taxe"
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_fiscal_position_account_account_src_dest_uniq
@@ -4005,12 +4013,12 @@ msgid ""
 "law\n"
 "                to disclose a certain amount of information."
 msgstr ""
-"Un cont face parte din carte mare care permite companiei dvs. \n"
-"să înregistreze toate tipurile de tranzacții de debit și de credit. \n"
-"Companiile își prezintă conturile anuale în două părți principale: \n"
-"bilanțul și contul de profit și pierdere (contul de profit și pierdere). \n"
-"Contabilitatea unei societăți e obligată prin lege să prezinte o anumită \n"
-"cantitate de informații."
+"Un cont face parte din registrul contabil, care permite companiei să "
+"înregistreze toate tipurile de tranzacții de debit și de credit.\n"
+"Companiile își prezintă situațiile financiare anuale în două părți "
+"principale: bilanțul și contul de profit și pierdere.\n"
+"Prin lege, situațiile financiare anuale ale unei companii trebuie să "
+"prezinte anumite informații."
 
 #. module: account
 #. odoo-python
@@ -4047,13 +4055,13 @@ msgstr "Cont analitic"
 #. module: account
 #: model:ir.ui.menu,name:account.menu_analytic_accounting
 msgid "Analytic Accounting"
-msgstr "Contabilitate Analitica"
+msgstr "Contabilitate analitică"
 
 #. module: account
 #: model:ir.ui.menu,name:account.account_analytic_def_account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Analytic Accounts"
-msgstr "Conturi Analitice"
+msgstr "Conturi analitice"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__analytic_distribution
@@ -4074,22 +4082,22 @@ msgstr "Modele de distribuție analitică"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__filter_analytic
 msgid "Analytic Filter"
-msgstr "Filtru Analitic"
+msgstr "Filtru analitic"
 
 #. module: account
 #: model:ir.ui.menu,name:account.menu_action_analytic_lines_tree
 msgid "Analytic Items"
-msgstr "Elemente Analitice"
+msgstr "Elemente analitice"
 
 #. module: account
 #: model:ir.model,name:account.model_account_analytic_line
 msgid "Analytic Line"
-msgstr "Linie analitica"
+msgstr "Linie analitică"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_form
 msgid "Analytic Lines"
-msgstr "Linii Analitice"
+msgstr "Linii analitice"
 
 #. module: account
 #: model:ir.model,name:account.model_account_analytic_applicability
@@ -4099,13 +4107,13 @@ msgstr "Aplicabilități ale planului analitic"
 #. module: account
 #: model:ir.ui.menu,name:account.account_analytic_plan_menu
 msgid "Analytic Plans"
-msgstr "Planuri Analitice"
+msgstr "Planuri analitice"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__analytic_precision
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model_line__analytic_precision
 msgid "Analytic Precision"
-msgstr "Precizie analitic"
+msgstr "Precizia analitică"
 
 #. module: account
 #: model:ir.ui.menu,name:account.menu_action_analytic_reporting
@@ -4452,6 +4460,8 @@ msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
 msgstr ""
+"Contabilizarea automată este activată: %(auto_post_name)s. Următoarea dată "
+"contabilă: %(move_date)s."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -4972,8 +4982,8 @@ msgid ""
 "Batch invoice sending is unavailable. Please, activate the cron to enable "
 "batch sending of invoices."
 msgstr ""
-"Trimiterea în lot a facturilor nu este disponibilă. Vă rugăm să activați "
-"cron-ul pentru a permite trimiterea în lot a facturilor."
+"Trimiterea în lot a facturilor nu este disponibilă. Activați acțiunea "
+"programată pentru a permite trimiterea facturilor în lot."
 
 #. module: account
 #. odoo-python
@@ -4982,9 +4992,9 @@ msgid ""
 "Batch invoice sending is unavailable. Please, contact your system "
 "administrator to activate the cron to enable batch sending of invoices."
 msgstr ""
-"Trimiterea în lot a facturilor nu este disponibilă. Vă rugăm să contactați "
-"administratorul sistemului pentru a activa cron-ul pentru a permite "
-"trimiterea."
+"Trimiterea în lot a facturilor nu este disponibilă. Contactați "
+"administratorul sistemului pentru a activa acțiunea programată și a permite "
+"trimiterea facturilor în lot."
 
 #. module: account
 #. odoo-javascript
@@ -5075,7 +5085,7 @@ msgstr "Facturi de la avocați, taxe plătite sistemului de justiție"
 #. module: account
 #: model:account.account,description:account.2_account_account_us_accounting
 msgid "Bills from your bookkeeper or accounting firm"
-msgstr "Facturi de la contabilul sau firma ta de contabilitate"
+msgstr "Facturi de la contabilul dvs. sau de la firma dvs. de contabilitate"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -5164,8 +5174,8 @@ msgstr "Mixin de import documente de afaceri"
 #: model:account.account,description:account.2_account_account_us_licenses
 msgid "Business licenses and permits that your company must pay to operate"
 msgstr ""
-"Licențe și permise de afaceri pe care compania ta trebuie să le plătească "
-"pentru a opera"
+"Licențe și autorizații pe care compania trebuie să le plătească pentru a-și "
+"desfășura activitatea"
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_local_tax
@@ -5407,8 +5417,7 @@ msgid ""
 "Capture invoices, register payments and keep track of the discussions with "
 "your vendors."
 msgstr ""
-"Preia facturi, înregistrează plăți și ține evidența discuțiilor cu "
-"furnizorii tăi."
+"Preluați facturi, înregistrați plăți și urmăriți discuțiile cu furnizorii."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_expression__carryover_target
@@ -5767,19 +5776,19 @@ msgstr "Număr de compensare"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_form
 msgid "Click"
-msgstr "Click"
+msgstr "Faceți clic"
 
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Click here to add a description to your product."
-msgstr "Apasă aici pentru a adăuga o descriere produsului tău."
+msgstr "Faceți clic aici pentru a adăuga o descriere produsului dvs."
 
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_label_section_and_note_field/product_label_section_and_note_field.xml:0
 msgid "Click or press enter to add a description"
-msgstr "Apasă sau apasă Enter pentru a adăuga o descriere"
+msgstr "Faceți clic sau apăsați Enter pentru a adăuga o descriere"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_terms_conditions_setting_banner
@@ -6091,7 +6100,7 @@ msgstr "Configurare"
 #: code:addons/account/models/onboarding_onboarding_step.py:0
 #: model:ir.actions.act_window,name:account.action_base_document_layout_configurator
 msgid "Configure your document layout"
-msgstr "Configurează aspectul documentului tău"
+msgstr "Configurați aspectul documentului dvs"
 
 #. module: account
 #. odoo-javascript
@@ -6257,8 +6266,7 @@ msgstr ""
 #. module: account
 #: model:account.account,description:account.2_account_account_us_marketing
 msgid "Costs related to promoting the business, such as ads, campaigns, etc"
-msgstr ""
-"Costuri legate de promovarea afacerii, cum ar fi reclame, campanii etc."
+msgstr "Costuri legate de promovarea afacerii, cum ar fi reclame, campanii etc"
 
 #. module: account
 #. odoo-python
@@ -6328,7 +6336,7 @@ msgstr "Țară"
 #: model:ir.model.fields,field_description:account.field_account_tax_group__country_code
 #: model:ir.model.fields,field_description:account.field_res_config_settings__country_code
 msgid "Country Code"
-msgstr "Codul tarii"
+msgstr "Codul țării"
 
 #. module: account
 #: model:ir.model,name:account.model_res_country_group
@@ -7020,7 +7028,7 @@ msgstr "Clasament Clienți"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Customer Reference"
-msgstr "Referință Client"
+msgstr "Referință client"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__partner_id
@@ -7051,7 +7059,7 @@ msgstr "Personalizează"
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_base_document_layout
 msgid "Customize the look of your documents."
-msgstr "Personalizează aspectul documentelor tale."
+msgstr "Personalizați aspectul documentelor."
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_import_fees
@@ -7089,12 +7097,12 @@ msgstr "LIVRAT LA LOCAȚIE"
 #. module: account
 #: model:account.incoterms,name:account.incoterm_DPU
 msgid "DELIVERED AT PLACE UNLOADED"
-msgstr "LIVRAT LA LOC NEDESCĂRCAT"
+msgstr "Livrat la locul de destinație, descărcat"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_DDP
 msgid "DELIVERED DUTY PAID"
-msgstr "Taxa Livrare Plătită"
+msgstr "Livrat cu taxele vamale achitate"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.open_account_journal_dashboard_kanban
@@ -7105,12 +7113,12 @@ msgstr "Tablou de bord"
 #. module: account
 #: model:ir.actions.server,name:account.action_check_hash_integrity
 msgid "Data Inalterability Check"
-msgstr "Verificare Inalterabilitate Date"
+msgstr "Verificarea inalterabilității datelor"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_hash_integrity
 msgid "Data Inalterability Check Report -"
-msgstr "Raport verificare inalterabilitate date -"
+msgstr "Raport de verificare a inalterabilității datelor -"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_hash_integrity
@@ -7152,8 +7160,8 @@ msgid ""
 "Date (inclusive) to which the numbers are resequenced. If not set, all "
 "Journal Entries up to the end of the period are resequenced."
 msgstr ""
-"Data (inclusiv) la care numerele sunt resecvențiate. Dacă nu este setat, "
-"toate elementele de jurnal la sfârșitul perioadei sunt resecvențiate."
+"Data până la care (inclusiv) se resecvențiază numerele. Dacă nu este setată, "
+"se resecvențiază toate înregistrările contabile până la sfârșitul perioadei."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__filter_date_range
@@ -7448,8 +7456,7 @@ msgstr "Definește o valoare implicită în setări"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Define the smallest coinage of the currency used to pay by cash"
-msgstr ""
-"Definiți cea mai mică monedă a monedei folosite pentru a plăti cu numerar"
+msgstr "Definiți cea mai mică unitate monetară utilizată la plățile în numerar"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal_group__company_id
@@ -7481,8 +7488,8 @@ msgstr "Definește dacă prefixul contului ar trebui afișat"
 msgid ""
 "Defines the smallest coinage of the currency that can be used to pay by cash."
 msgstr ""
-"Definește cea mai mică monedă a monedei care poate fi utilizată pentru a "
-"plăti în numerar."
+"Definește cea mai mică unitate monetară care poate fi utilizată la plățile "
+"în numerar."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_tax_form
@@ -7655,7 +7662,7 @@ msgstr "Dezactivat"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Disc.%"
-msgstr "Disc.%"
+msgstr "Reduc.%"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_move_send_wizard_form
@@ -8191,19 +8198,19 @@ msgstr "Lăsați și permiteți AI-ului să proceseze automat facturile dvs."
 #. odoo-python
 #: code:addons/account/models/account_journal_dashboard.py:0
 msgid "Drop to create journal entries with attachments."
-msgstr "Lăsați pentru a crea înregistrări de jurnal cu atașamente."
+msgstr "Plasați aici pentru a crea înregistrări contabile cu atașamente."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_journal_dashboard.py:0
 msgid "Drop to import transactions"
-msgstr "Lăsați pentru a importa tranzacții"
+msgstr "Plasați fișierele aici pentru a importa tranzacții"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_journal_dashboard.py:0
 msgid "Drop to import your invoices."
-msgstr "Lăsați pentru a importa facturile dvs."
+msgstr "Plasați fișierele aici pentru a importa facturile."
 
 #. module: account
 #. odoo-python
@@ -8307,6 +8314,12 @@ msgstr "Format EDI"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "EU Intra-community Distance Selling"
 msgstr "Vânzări în UE"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8421,7 +8434,7 @@ msgstr "Format electronic"
 #: model:ir.model.fields,field_description:account.field_account_journal__alias_email
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Email Alias"
-msgstr "Email Alias"
+msgstr "Alias de e-mail"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_journal_mail_notifications
@@ -9259,7 +9272,7 @@ msgstr "Urmăritori (Parteneri)"
 #: model:ir.model.fields,help:account.field_account_setup_bank_manual_config__activity_type_icon
 #: model:ir.model.fields,help:account.field_res_partner_bank__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: account
 #: model:account.account,description:account.2_account_account_us_food
@@ -9401,7 +9414,7 @@ msgstr "Cont fiscal străin de încasat (%s)"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_expression__formula
 msgid "Formula"
-msgstr "Formula"
+msgstr "Formulă"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_report_expression__carryover_target
@@ -9620,14 +9633,14 @@ msgstr "Dată de blocare globală"
 #. odoo-python
 #: code:addons/account/wizard/account_move_send_batch_wizard.py:0
 msgid "Go to cron configuration"
-msgstr "Mergi la configurarea cron"
+msgstr "Accesați configurarea acțiunilor programate"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 #: code:addons/account/models/company.py:0
 msgid "Go to the configuration panel"
-msgstr "Du-te la panoul de configurare"
+msgstr "Accesați panoul de configurare"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_partner__trust__good
@@ -9846,9 +9859,9 @@ msgid ""
 "    Your email has been discarded. the e-mail address you have used only "
 "accepts new invoices:"
 msgstr ""
-"Bună,\n"
+"Bună ziua,\n"
 "    <br/><br/>\n"
-"    E-mailul tău a fost respins. Adresa de e-mail folosită acceptă doar "
+"    E-mailul dvs. a fost respins. Adresa de e-mail utilizată acceptă doar "
 "facturi noi:"
 
 #. module: account
@@ -10291,30 +10304,30 @@ msgid ""
 "If you want to use \"Off-Balance Sheet\" accounts, all the accounts of the "
 "journal entry must be of this type"
 msgstr ""
-"Dacă doriți să utilizați conturi \"Off-Balance\", toate conturile "
-"înregistrării jurnalului trebuie să fie de acest tip"
+"Dacă doriți să utilizați conturi extrabilanțiere, toate conturile din "
+"înregistrarea contabilă trebuie să fie de acest tip"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_validate_account_move__ignore_abnormal_amount
 msgid "Ignore Abnormal Amount"
-msgstr "Ignoră sumă anormală"
+msgstr "Ignoră suma anormală"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_validate_account_move__ignore_abnormal_date
 msgid "Ignore Abnormal Date"
-msgstr "Ignoră dată anormală"
+msgstr "Ignoră data anormală"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_partner__ignore_abnormal_invoice_amount
 #: model:ir.model.fields,field_description:account.field_res_users__ignore_abnormal_invoice_amount
 msgid "Ignore Abnormal Invoice Amount"
-msgstr "Ignoră sumă anormală factură"
+msgstr "Ignoră suma anormală a facturii"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_partner__ignore_abnormal_invoice_date
 #: model:ir.model.fields,field_description:account.field_res_users__ignore_abnormal_invoice_date
 msgid "Ignore Abnormal Invoice Date"
-msgstr "Ignoră dată anormală factură"
+msgstr "Ignoră data anormală a facturii"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
@@ -11142,7 +11155,7 @@ msgstr "Analiza Facturilor"
 #. module: account
 #: model:ir.model,name:account.model_account_invoice_report
 msgid "Invoices Statistics"
-msgstr "Statistica Facturi"
+msgstr "Statistica facturilor"
 
 #. module: account
 #. odoo-python
@@ -12075,7 +12088,7 @@ msgstr "Linii"
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "Lines from \"Off-Balance Sheet\" accounts cannot be reconciled"
-msgstr "Liniile din conturile extra-bilanțiere nu pot fi reconciliate"
+msgstr "Liniile conturilor extrabilanțiere nu pot fi reconciliate"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_search
@@ -12303,10 +12316,10 @@ msgid ""
 "SEPA Credit Transfer: Pay in the SEPA zone by submitting a SEPA Credit "
 "Transfer file to your bank. Module account_sepa is necessary.\n"
 msgstr ""
-"Manual: Plătește prin orice metodă în afara Odoo.\n"
-"Chitanță: Plătește facturi prin chitanță și tipărește-o din Odoo.\n"
-"SEPA Credit Transfer: Plătește în zona SEPA prin depunerea unui fișier SEPA "
-"Credit Transfer la banca ta. Modulul account_sepa este necesar.\n"
+"Manual: Plătiți prin orice metodă din afara Odoo.\n"
+"Cec: Plătiți facturile prin cec și imprimați cecul din Odoo.\n"
+"Transfer de credit SEPA: Plătiți în zona SEPA trimițând băncii un fișier de "
+"transfer de credit SEPA. Este necesar modulul account_sepa.\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_payment__payment_method_line_id
@@ -12326,20 +12339,20 @@ msgid ""
 "U.S. ISO20022: Pay in the US by submitting an ISO20022 file to your bank. "
 "Module account_iso20022 is necessary.\n"
 msgstr ""
-"Manual: Plătește sau primește plata prin orice metodă în afara Odoo.\n"
+"Manual: Plătiți sau încasați plata prin orice metodă din afara Odoo.\n"
 "Furnizori de plăți: Fiecare furnizor de plăți are propria metodă de plată. "
-"Solicită o tranzacție pe/un card datorită unui token de plată salvat de "
-"partener la cumpărare sau abonare online.\n"
-"Chitanță: Plătește facturi prin chitanță și tipărește-o din Odoo.\n"
-"Depunere în lot: Încasează mai multe cecuri de la clienți deodată, generând "
-"și trimițând o depunere în lot la banca ta. Modulul account_batch_payment "
-"este necesar.\n"
-"SEPA Credit Transfer: Plătește în zona SEPA prin depunerea unui fișier SEPA "
-"Credit Transfer la banca ta. Modulul account_iso20022 este necesar.\n"
-"SEPA Direct Debit: Primește plata în zona SEPA datorită unui mandat acordat "
-"de partenerul tău. Modulul account_iso20022 este necesar.\n"
-"U.S. ISO20022: Plătește în SUA prin trimiterea unui fișier ISO20022 la banca "
-"ta. Modulul account_iso20022 este necesar.\n"
+"Solicitați o tranzacție cu cardul folosind tokenul de plată salvat de "
+"partener la efectuarea unei cumpărături sau la abonarea online.\n"
+"Cec: Plătiți facturile prin cec și imprimați cecul din Odoo.\n"
+"Depunere în lot: Încasați simultan mai multe cecuri de la clienți, generând "
+"o depunere în lot și trimițând-o băncii. Este necesar modulul "
+"account_batch_payment.\n"
+"Transfer de credit SEPA: Plătiți în zona SEPA trimițând băncii un fișier de "
+"transfer de credit SEPA. Este necesar modulul account_iso20022.\n"
+"Debitare directă SEPA: Încasați plăți în zona SEPA pe baza unui mandat "
+"acordat de partener. Este necesar modulul account_iso20022.\n"
+"SUA ISO 20022: Plătiți în SUA trimițând băncii un fișier ISO 20022. Este "
+"necesar modulul account_iso20022.\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_payment_register__payment_method_line_id
@@ -12357,18 +12370,18 @@ msgid ""
 "SEPA Direct Debit: Get paid in the SEPA zone thanks to a mandate your "
 "partner will have granted to you. Module account_sepa is necessary.\n"
 msgstr ""
-"Manual: Plătește sau primește plata prin orice metodă în afara Odoo.\n"
+"Manual: Plătiți sau încasați plăți prin orice metodă din afara Odoo.\n"
 "Furnizori de plăți: Fiecare furnizor de plăți are propria metodă de plată. "
-"Solicită o tranzacție pe/un card datorită unui token de plată salvat de "
-"partener la cumpărare sau abonare online.\n"
-"Chitanță: Plătește facturi prin chitanță și tipărește-o din Odoo.\n"
-"Depunere în lot: Încasează mai multe cecuri de la clienți deodată, generând "
-"și trimițând o depunere în lot la banca ta. Modulul account_batch_payment "
-"este necesar.\n"
-"SEPA Credit Transfer: Plătește în zona SEPA prin depunerea unui fișier SEPA "
-"Credit Transfer la banca ta. Modulul account_sepa este necesar.\n"
-"SEPA Direct Debit: Primește plata în zona SEPA datorită unui mandat acordat "
-"de partenerul tău. Modulul account_sepa este necesar.\n"
+"Solicitați o tranzacție cu cardul folosind tokenul de plată salvat de "
+"partener la efectuarea unei cumpărături sau la abonarea online.\n"
+"Cec: Plătiți facturile prin cec și imprimați cecul din Odoo.\n"
+"Depunere în lot: Încasați simultan mai multe cecuri de la clienți, generând "
+"o depunere în lot și trimițând-o băncii. Este necesar modulul "
+"account_batch_payment.\n"
+"Transfer de credit SEPA: Plătiți în zona SEPA trimițând băncii un fișier de "
+"transfer de credit SEPA. Este necesar modulul account_sepa.\n"
+"Debitare directă SEPA: Încasați plăți în zona SEPA pe baza unui mandat "
+"acordat de partener. Este necesar modulul account_sepa.\n"
 
 #. module: account
 #. odoo-python
@@ -12628,7 +12641,7 @@ msgstr "Diverse operații"
 #. odoo-python
 #: code:addons/account/wizard/account_validate_account_move.py:0
 msgid "Missing 'active_model' in context."
-msgstr "'active_model' lipsește in context."
+msgstr "Lipsește 'active_model' din context."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__missing_account_partners
@@ -13260,7 +13273,7 @@ msgstr "Noiembrie"
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Now, we'll create your first invoice"
-msgstr "Acum, vom crea prima ta factură"
+msgstr "Acum vom crea prima factură pentru compania dumneavoastră"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__num_journals_without_account_bank
@@ -13398,12 +13411,12 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__internal_group__off
 msgid "Off Balance"
-msgstr "În afara bilanțului"
+msgstr "Extrabilanțier"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__off_balance
 msgid "Off-Balance Sheet"
-msgstr "În Afara bilanțului"
+msgstr "Extrabilanțier"
 
 #. module: account
 #: model:account.group,name:account.2_us_group_651
@@ -14172,8 +14185,7 @@ msgstr "Plătește"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Pay your bills in one-click using Euro SEPA Service / ISO20022"
 msgstr ""
-"Plătește-ți facturile cu un singur click folosind serviciul Euro SEPA / "
-"ISO20022"
+"Plătiți facturile cu un singur clic prin serviciul Euro SEPA / ISO 20022"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__liability_payable
@@ -14392,7 +14404,8 @@ msgstr "Condiții de plată: 30 de zile"
 #: model_terms:account.payment.term,note:account.account_payment_term_30days_early_discount
 msgid "Payment terms: 30 Days, 2% Early Payment Discount under 7 days"
 msgstr ""
-"Termeni de plată: 30 de zile, 2% reducere pentru plată anticipată sub 7 zile"
+"Termeni de plată: 30 de zile, cu o reducere de 2% dacă plata se face în cel "
+"mult 7 zile"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_advance
@@ -14561,8 +14574,8 @@ msgstr "Risc de phishing: Mediu"
 msgid ""
 "Phone and internet bills from your telco provider for business operations"
 msgstr ""
-"Facturi de telefon și internet de la furnizorul tău pentru operațiuni de "
-"afaceri"
+"Facturi de telefon și internet de la furnizorul dvs. de telecomunicații, "
+"pentru activitatea companiei"
 
 #. module: account
 #. odoo-javascript
@@ -15700,7 +15713,7 @@ msgstr "Cont de venituri/cheltuieli"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_accrued_orders_wizard__reversal_date
 msgid "Reversal Date"
-msgstr "Data Inversare"
+msgstr "Data stornării"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__reversal_move_ids
@@ -15711,25 +15724,25 @@ msgstr "Mutare Inversare"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_reversal__date
 msgid "Reversal date"
-msgstr "Dată Inversare"
+msgstr "Data stornării"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal date must be posterior to date."
-msgstr "Data inversării trebuie să fie posterioară datei."
+msgstr "Data stornării trebuie să fie ulterioară datei."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__reversed_entry_id
 #: model:ir.model.fields,field_description:account.field_account_move__reversed_entry_id
 msgid "Reversal of"
-msgstr "Inversare a"
+msgstr "Stornare pentru"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/wizard/account_move_reversal.py:0
 msgid "Reversal of: %(move_name)s, %(reason)s"
-msgstr "Inversare a: %(move_name)s, %(reason)s"
+msgstr "Stornare pentru: %(move_name)s, %(reason)s"
 
 #. module: account
 #. odoo-python
@@ -15737,7 +15750,7 @@ msgstr "Inversare a: %(move_name)s, %(reason)s"
 #: code:addons/account/wizard/account_move_reversal.py:0
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal of: %s"
-msgstr "Inversare de:%s"
+msgstr "Stornare pentru: %s"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -16063,7 +16076,7 @@ msgstr "Număr cont curățat"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "Număr de cont bancar normalizat"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -16082,7 +16095,7 @@ msgstr ""
 #: code:addons/account/models/account_payment.py:0
 #: code:addons/account/wizard/account_payment_register.py:0
 msgid "Scan me with your banking app."
-msgstr "Scanează-mă cu aplicația ta bancară."
+msgstr "Scanați-mă cu aplicația dvs. bancară."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
@@ -16093,7 +16106,7 @@ msgstr "Scanează codul QR<br/>sau apasă pentru a plăti online"
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_qr_code_preview
 msgid "Scan this QR Code with<br/>your banking application"
-msgstr "Scanează acest cod QR cu<br/>aplicația ta bancară"
+msgstr "Scanați acest cod QR cu<br/>aplicația dvs. bancară"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__search_account_id
@@ -16637,7 +16650,7 @@ msgstr "Configurează planul de conturi și înregistrează soldurile inițiale.
 #. odoo-python
 #: code:addons/account/models/onboarding_onboarding_step.py:0
 msgid "Set your company data"
-msgstr "Setează datele companiei tale"
+msgstr "Setați datele companiei"
 
 #. module: account
 #: model:onboarding.onboarding.step,description:account.onboarding_onboarding_step_company_data
@@ -16891,7 +16904,8 @@ msgid ""
 "Some payment methods supposed to be unique already exists somewhere else.\n"
 "(%s)"
 msgstr ""
-"Unele metode de plată presupuse a fi unice există deja în altă parte.\n"
+"Unele metode de plată, care ar trebui să fie unice, există deja în altă "
+"parte.\n"
 "(%s)"
 
 #. module: account
@@ -17941,8 +17955,8 @@ msgid ""
 "The %s chart template shouldn't be selected directly. Instead, you should "
 "directly select the chart template related to your country."
 msgstr ""
-"Șablonul de cont %s nu ar trebui selectat direct. În schimb, ar trebui să "
-"selectezi direct șablonul de cont corespunzător țării tale."
+"Nu selectați direct șablonul de cont %s. Selectați în schimb șablonul de "
+"cont corespunzător țării dvs."
 
 #. module: account
 #. odoo-python
@@ -17952,8 +17966,9 @@ msgid ""
 "You probably don't want to explain to your auditor that you invoiced an "
 "invisible man :)"
 msgstr ""
-"Câmpul 'Client' este obligatoriu pentru a valida factura.\n"
-"Probabil nu vrei să-i explici auditorului că ai facturat un om invizibil :)"
+"Câmpul „Client” este obligatoriu pentru validarea facturii.\n"
+"Probabil nu doriți să-i explicați auditorului că ați facturat o persoană "
+"invizibilă :)"
 
 #. module: account
 #. odoo-python
@@ -18123,9 +18138,9 @@ msgid ""
 "data, the expected amount is %(mean)s (± %(wiggle)s).\n"
 "Please verify if this amount is accurate."
 msgstr ""
-"Suma pentru %(partner_name)s pare neobișnuită. Pe baza datelor tale "
+"Suma pentru %(partner_name)s pare neobișnuită. Pe baza datelor dvs. "
 "istorice, suma așteptată este %(mean)s (± %(wiggle)s).\n"
-"Te rugăm să verifici dacă această sumă este corectă."
+"Vă rugăm să verificați dacă această sumă este corectă."
 
 #. module: account
 #. odoo-python
@@ -18159,8 +18174,8 @@ msgid ""
 "The bank account of your company is not trusted. Please ask an admin or "
 "someone with approval rights to check it."
 msgstr ""
-"Contul bancar al companiei tale nu este de încredere. Roagă un administrator "
-"sau o persoană cu drept de aprobare să îl verifice."
+"Contul bancar al companiei nu este de încredere. Solicitați unui "
+"administrator sau unei persoane cu drepturi de aprobare să îl verifice."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__statement_id
@@ -18177,9 +18192,10 @@ msgid ""
 "Please verify if this date is accurate."
 msgstr ""
 "Frecvența de facturare pentru %(partner_name)s pare neobișnuită. Pe baza "
-"datelor tale istorice, următoarea dată de facturare așteptată nu este "
-"înainte de %(expected_date)s (la fiecare %(mean)s (± %(wiggle)s) zile).\n"
-"Te rugăm să verifici dacă această dată este corectă."
+"datelor dvs. istorice, următoarea dată de facturare așteptată nu este "
+"anterioară datei %(expected_date)s (la fiecare %(mean)s (± %(wiggle)s) "
+"zile).\n"
+"Vă rugăm să verificați dacă această dată este corectă."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__tax_cash_basis_created_move_ids
@@ -18223,7 +18239,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_payment_method_name_code_unique
 msgid "The combination code/payment type already exists!"
-msgstr "Combinația cod/tip de plata exista deja!"
+msgstr "Combinația codului și a tipului de plată există deja!"
 
 #. module: account
 #. odoo-python
@@ -18314,8 +18330,8 @@ msgid ""
 "lines or the expected Total (tax inc.)."
 msgstr ""
 "Totalul curent este %(current_total)s, dar totalul așteptat este %"
-"(expected_total)s. Pentru a posta factura, poți ajusta liniile acesteia sau "
-"Totalul așteptat (inclusiv taxe)."
+"(expected_total)s. Pentru a înregistra factura, puteți ajusta liniile "
+"acesteia sau valoarea totală estimată (cu taxe)."
 
 #. module: account
 #. odoo-python
@@ -18743,7 +18759,7 @@ msgstr "Modelul de reconciliere va fi disponibil doar din jurnalele selectate."
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "Recurența se va încheia la data de %(date)s (inclusiv)."
 
 #. module: account
 #. odoo-python
@@ -18778,8 +18794,8 @@ msgid ""
 "The residual amount on a journal item expressed in its currency (possibly "
 "not the company currency)."
 msgstr ""
-"Valoarea reziduală dintr-un element de jurnal exprimată în moneda sa "
-"(posibil nu fie moneda companiei)."
+"Valoarea reziduală a unui element de jurnal, exprimată în moneda acestuia "
+"(care poate fi diferită de moneda companiei)."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__amount_residual
@@ -18983,7 +18999,8 @@ msgstr "Extragerea bancară care a creat acest element"
 msgid ""
 "The tax ID of your company in the region mapped by this fiscal position."
 msgstr ""
-"ID-ul taxei al companiei tale în regiunea mapată de această poziție fiscală."
+"Codul de identificare fiscală al companiei, pentru regiunea asociată acestei "
+"poziții fiscale."
 
 #. module: account
 #. odoo-python
@@ -19417,6 +19434,8 @@ msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
 msgstr ""
+"Această înregistrare contabilă este configurată pentru validare automată la "
+"data contabilă: %(date)s."
 
 #. module: account
 #. odoo-python
@@ -19492,8 +19511,9 @@ msgid ""
 "Those can be used to quickly create a journal items when reconciling\n"
 "                a bank statement or an account."
 msgstr ""
-"Pot fi folosite pentru a crea rapid o intrare in jurnal la reconcilierea\n"
-"                unui extras de cont sau al unui cont."
+"Acestea pot fi folosite pentru a crea rapid înregistrări contabile la "
+"reconcilierea\n"
+"                unui extras de cont sau a unui cont."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_country_group__exclude_state_ids
@@ -20107,7 +20127,7 @@ msgstr "Tranzacții nereconciliate"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_journal_mail_notifications
 msgid "Unsubscribe"
-msgstr "Dezabonează-te"
+msgstr "Dezabonați-vă"
 
 #. module: account
 #. odoo-javascript
@@ -20471,7 +20491,7 @@ msgstr "Validat"
 #: code:addons/account/models/account_bank_statement_line.py:0
 #: code:addons/account/models/account_move.py:0
 msgid "Validated entries can only be changed by your accountant."
-msgstr "Intrările validate pot fi modificate doar de către contabilul tău."
+msgstr "Intrările validate pot fi modificate doar de contabilul dvs."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_term_line__value
@@ -20502,17 +20522,17 @@ msgid ""
 msgstr ""
 "Valoarea sumei pentru linia de ajustare\n"
 "    * Procent: procent din sold, între 0 și 100.\n"
-"    * Fix: valoarea fixă a ajustării. Suma va fi considerată debit dacă este "
-"negativă și credit dacă este pozitivă.\n"
-"    * Din etichetă: nu este nevoie de delimitatori pentru regex, este "
-"necesar doar regex-ul. De exemplu, dacă vrei să extragi suma din\n"
+"    * Sumă fixă: valoarea fixă a ajustării. Suma se înregistrează ca debit "
+"dacă este negativă și ca credit dacă este pozitivă.\n"
+"    * Din etichetă: nu sunt necesari delimitatori regex; este suficientă "
+"expresia regex. De exemplu, dacă doriți să extrageți suma din\n"
 "R:9672938 10/07 AX 9415126318 T:5L:NA BRT: 3358,07 C:\n"
-"Poți introduce\n"
+"Puteți introduce\n"
 "BRT: ([\\d,]+)\n"
-"    Dacă eticheta este \"01870912 0009065 00115\" și ai nevoie de sumă în "
+"    Dacă eticheta este „01870912 0009065 00115” și aveți nevoie de suma în "
 "format\n"
-"    zecimal (de ex. 90.65), poți folosi un regex cu grupuri de captură, de "
-"exemplu:\n"
+"    zecimal (de ex. 90.65), puteți folosi o expresie regex cu grupuri de "
+"captură, de exemplu:\n"
 "        \\s+0*(\\d+?)(\\d{2})(?=\\s)\n"
 "    În acest caz:\n"
 "    • primul grup capturează partea întreagă\n"
@@ -20688,8 +20708,8 @@ msgid ""
 "Want to make your life even easier and automate bill validation from this "
 "vendor ?"
 msgstr ""
-"Vrei să-ți faci viața și mai ușoară și să automatizezi validarea facturilor "
-"de la acest furnizor?"
+"Doriți să vă simplificați și mai mult activitatea și să automatizați "
+"validarea facturilor acestui furnizor?"
 
 #. module: account
 #. odoo-python
@@ -20730,7 +20750,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "We've noticed some empty lines on your invoice."
-msgstr "Am observat câteva linii goale pe factura ta."
+msgstr "Am observat câteva linii goale în factura dvs."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -20859,7 +20879,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Write here <b>your own email address</b> to test the flow."
-msgstr "Scrie aici <b>adresa ta de email</b> pentru a testa fluxul."
+msgstr ""
+"Introduceți aici <b>propria adresă de e-mail</b> pentru a testa fluxul."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__writeoff_is_exchange_account
@@ -20890,12 +20911,12 @@ msgstr "Da, confirmă și securizează-le acum."
 #. odoo-javascript
 #: code:addons/account/static/src/components/account_batch_sending_summary/account_batch_sending_summary.xml:0
 msgid "You are about to send"
-msgstr "Ești pe cale să trimiți"
+msgstr "Sunteți pe cale să trimiteți"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_journal_mail_notifications
 msgid "You are about to unsubscribe"
-msgstr "Ești pe cale să dezabonezi"
+msgstr "Sunteți pe cale să vă dezabonați"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_currency_form_inherit
@@ -20935,12 +20956,13 @@ msgid ""
 "2/ filter on this journal and on 'Unposted' entries\n"
 "3/ select them all and post or delete them through the action menu"
 msgstr ""
-"Nu poți arhiva un jurnal care conține note contabile în ciornă.\n"
+"Nu puteți arhiva un jurnal care conține note contabile în ciornă.\n"
 "\n"
 "Pentru a continua:\n"
-"1/ mergi la Contabilitate > Contabilitate > Note contabile\n"
-"2/ filtrează după acest jurnal și după înregistrările „Nepostate”\n"
-"3/ selectează-le pe toate și postează-le sau șterge-le din meniul de acțiuni"
+"1/ accesați Contabilitate > Contabilitate > Note contabile\n"
+"2/ filtrați după acest jurnal și după înregistrările „Nepostate”\n"
+"3/ selectați toate înregistrările și postați-le sau ștergeți-le din meniul "
+"de acțiuni"
 
 #. module: account
 #. odoo-python
@@ -20956,7 +20978,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "You can not reconcile cancelled entries."
-msgstr "Nu poți reconcilia intrările anulate."
+msgstr "Nu puteți reconcilia intrările anulate."
 
 #. module: account
 #. odoo-python
@@ -20970,7 +20992,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "You can only generate sales documents."
-msgstr "Poți genera doar documente de vânzare."
+msgstr "Puteți genera doar documente de vânzare."
 
 #. module: account
 #. odoo-python
@@ -20982,7 +21004,7 @@ msgstr "Puteți înregistra doar plăți pentru înregistrările contabile posta
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You can only request a cancellation for invoice sent to the government."
-msgstr "Poți solicita anularea doar pentru facturile trimise către guvern."
+msgstr "Puteți solicita anularea doar pentru facturile trimise către guvern."
 
 #. module: account
 #. odoo-python
@@ -21007,19 +21029,19 @@ msgid ""
 "You can unsubscribe from emails received upon invoice sending and reception "
 "here."
 msgstr ""
-"Aici te poți dezabona de la e-mailurile primite la trimiterea și primirea "
-"facturilor."
+"Aici vă puteți dezabona de la notificările prin e-mail privind trimiterea și "
+"primirea facturilor."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_base_document_layout__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
-msgstr "Poți folosi „/” pentru a indica faptul că clientul nu are CIF."
+msgstr "Puteți folosi „/” pentru a indica faptul că clientul nu are CIF."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You can't block a paid invoice."
-msgstr "Nu poți bloca o factură plătită."
+msgstr "Nu puteți bloca o factură plătită."
 
 #. module: account
 #. odoo-python
@@ -21049,8 +21071,8 @@ msgid ""
 "account set either on the company or the %(payment_method)s payment method "
 "in the %(journal)s journal."
 msgstr ""
-"Nu poți crea o nouă plată fără un cont de plăți/încasări restante setat fie "
-"pe companie, fie pe metoda de plată %(payment_method)s din jurnalul %"
+"Nu puteți crea o nouă plată fără un cont de plăți/încasări restante setat "
+"fie pe companie, fie pe metoda de plată %(payment_method)s din jurnalul %"
 "(journal)s."
 
 #. module: account
@@ -21070,7 +21092,7 @@ msgid ""
 "You can't create payments for entries belonging to different branches "
 "without access to parent company."
 msgstr ""
-"Nu poți crea plăți pentru intrări care aparțin de filiale diferite fără "
+"Nu puteți crea plăți pentru intrări care aparțin de filiale diferite fără "
 "acces la compania mamă."
 
 #. module: account
@@ -21086,20 +21108,21 @@ msgid ""
 "You can't delete a posted journal item. Don’t play games with your "
 "accounting records; reset the journal entry to draft before deleting it."
 msgstr ""
-"Nu poți șterge un element de jurnal postat. Nu te juca cu evidențele "
-"contabile; resetează intrarea de jurnal la ciornă înainte de a o șterge."
+"Nu puteți șterge o poziție contabilă înregistrată. Nu vă jucați cu "
+"evidențele contabile; resetați nota contabilă la starea de ciornă înainte să "
+"o ștergeți."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_report.py:0
 msgid "You can't delete a report that has variants."
-msgstr "Nu poți șterge un raport care are variante."
+msgstr "Nu puteți șterge un raport care are variante."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "You can't generate invoices that are not posted."
-msgstr "Nu poți genera facturi care nu sunt postate."
+msgstr "Nu puteți genera facturi care nu sunt postate."
 
 #. module: account
 #. odoo-python
@@ -21108,8 +21131,8 @@ msgid ""
 "You can't have two payment method lines of the same payment type (%"
 "(payment_type)s) and with the same name (%(name)s) on a single journal."
 msgstr ""
-"Nu poți avea două linii de metodă de plată de același tip de plată (%"
-"(payment_type)s) și cu același nume (%(name)s) pe un singur jurnal."
+"Nu puteți avea într-un jurnal două linii cu același tip de plată (%"
+"(payment_type)s) și aceeași denumire (%(name)s)."
 
 #. module: account
 #. odoo-python
@@ -21128,8 +21151,8 @@ msgid ""
 "You can't provide a foreign currency without specifying an amount in 'Amount "
 "in Currency' field."
 msgstr ""
-"Nu poți furniza o valută străină fără a specifica o sumă în câmpul 'Suma în "
-"valută'."
+"Nu puteți furniza o valută străină fără să specificați o sumă în câmpul "
+"„Suma în valută”."
 
 #. module: account
 #. odoo-python
@@ -21148,8 +21171,8 @@ msgid ""
 "You can't register payments for both inbound and outbound moves at the same "
 "time."
 msgstr ""
-"Nu poți înregistra plăți pentru mișcări atât de intrare cât și de ieșire în "
-"același timp."
+"Nu puteți înregistra plăți pentru mișcări atât de intrare cât și de ieșire "
+"în același timp."
 
 #. module: account
 #. odoo-python
@@ -21158,7 +21181,7 @@ msgid ""
 "You can't reset to draft those journal entries. You need to request a "
 "cancellation instead."
 msgstr ""
-"Nu poți reseta la ciornă acele intrări de jurnal. Trebuie să soliciți "
+"Nu puteți reseta la ciornă acele intrări de jurnal. Trebuie să solicitați "
 "anularea în schimb."
 
 #. module: account
@@ -21168,8 +21191,8 @@ msgid ""
 "You can't unlink this company from this account since there are some journal "
 "items linked to it."
 msgstr ""
-"Nu poți dezlega această companie de acest cont deoarece există elemente de "
-"jurnal legate de el."
+"Nu puteți elimina asocierea dintre această companie și acest cont, deoarece "
+"există poziții contabile asociate contului."
 
 #. module: account
 #. odoo-python
@@ -21177,15 +21200,15 @@ msgstr ""
 msgid ""
 "You cannot add/modify entries prior to and inclusive of: %(lock_date_info)s."
 msgstr ""
-"Nu poți adăuga sau modifica intrări înainte sau inclusiv la: %"
-"(lock_date_info)s."
+"Nu puteți adăuga sau modifica înregistrări la data %(lock_date_info)s sau "
+"anterior acesteia."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_payment.py:0
 msgid ""
 "You cannot change the amount of a payment with multiple liquidity lines."
-msgstr "Nu poți modifica suma unei plăți cu mai multe linii de lichiditate."
+msgstr "Nu puteți modifica suma unei plăți cu mai multe linii de lichiditate."
 
 #. module: account
 #. odoo-python
@@ -21203,8 +21226,8 @@ msgid ""
 "You cannot change the type of an account set as Bank Account on a journal to "
 "Receivable or Payable."
 msgstr ""
-"Nu poți schimba tipul unui cont setat ca Cont Bancar pe un jurnal în Cont de "
-"Încasat sau de Plătit."
+"Nu puteți schimba tipul unui cont setat ca Cont Bancar pe un jurnal în Cont "
+"de Încasat sau de Plătit."
 
 #. module: account
 #. odoo-python
@@ -21213,7 +21236,8 @@ msgid ""
 "You cannot create a fiscal position with a country outside of the selected "
 "country group."
 msgstr ""
-"Nu poți crea o poziție fiscală cu o țară din afara grupului de țări selectat."
+"Nu puteți crea o poziție fiscală cu o țară din afara grupului de țări "
+"selectat."
 
 #. module: account
 #. odoo-python
@@ -21222,8 +21246,8 @@ msgid ""
 "You cannot create a fiscal position with a foreign VAT within your fiscal "
 "country without assigning it a state."
 msgstr ""
-"Nu puteți crea o poziție fiscală cu o TVA străină în țara dvs. fiscală fără "
-"a o atribui unui stat."
+"Nu puteți crea o poziție fiscală cu un cod TVA străin în țara fiscală a "
+"companiei fără să specificați județul."
 
 #. module: account
 #. odoo-python
@@ -21232,14 +21256,14 @@ msgid ""
 "You cannot create a move already in the posted state. Please create a draft "
 "move and post it after."
 msgstr ""
-"Nu puteți crea o mutare deja în starea postată. Vă rugăm să creați o mutare "
-"schiță și să o postați după."
+"Nu puteți crea o înregistrare contabilă direct în starea validată. Creați "
+"mai întâi o înregistrare contabilă în ciornă, apoi validați-o."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_account.py:0
 msgid "You cannot create recursive groups."
-msgstr "Nu poți crea grupuri recursive."
+msgstr "Nu puteți crea grupuri recursive."
 
 #. module: account
 #. odoo-python
@@ -21248,8 +21272,8 @@ msgid ""
 "You cannot delete a payable/receivable line as it would not be consistent "
 "with the payment terms"
 msgstr ""
-"Nu poți șterge o linie de plată/încasare deoarece nu ar fi consistentă cu "
-"termenii de plată"
+"Nu puteți șterge o linie de plată/încasare, deoarece aceasta ar deveni "
+"incompatibilă cu termenii de plată"
 
 #. module: account
 #. odoo-python
@@ -21257,15 +21281,14 @@ msgstr ""
 msgid "You cannot delete a tax line as it would impact the tax report"
 msgstr ""
 "Nu puteți șterge o linie de taxe, deoarece acest lucru ar afecta raportul "
-"fiscal."
+"fiscal"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "You cannot delete journal items belonging to a locked journal entry."
 msgstr ""
-"Nu poți șterge elemente de jurnal care aparțin unei intrări de jurnal "
-"blocate."
+"Nu puteți șterge poziții contabile care aparțin unei note contabile blocate."
 
 #. module: account
 #. odoo-python
@@ -21273,9 +21296,7 @@ msgstr ""
 msgid ""
 "You cannot delete taxes that are currently in use. Consider archiving them "
 "instead."
-msgstr ""
-"Nu poți șterge taxe care sunt folosite în prezent. Ia în considerare "
-"arhivarea lor."
+msgstr "Nu puteți șterge taxele utilizate în prezent. Arhivați-le în schimb."
 
 #. module: account
 #. odoo-python
@@ -21284,8 +21305,8 @@ msgid ""
 "You cannot delete this account tag (%s), it is used on the chart of account "
 "definition."
 msgstr ""
-"Nu poți șterge acest tag de cont (%s), este folosit în definiția planului de "
-"conturi."
+"Nu puteți șterge eticheta de cont (%s), deoarece este folosită în definiția "
+"planului de conturi."
 
 #. module: account
 #. odoo-python
@@ -21294,9 +21315,8 @@ msgid ""
 "You cannot delete this entry, as it has already consumed a sequence number "
 "and is not the last one in the chain. You should probably revert it instead."
 msgstr ""
-"Nu poți șterge această intrare, deoarece a consumat deja un număr de "
-"secvență și nu este ultima din lanț. Probabil ar trebui să o revoci în "
-"schimb."
+"Nu puteți șterge această înregistrare, deoarece a consumat deja un număr de "
+"secvență și nu este ultima din serie. Probabil ar trebui să o revocați."
 
 #. module: account
 #. odoo-python
@@ -21304,8 +21324,8 @@ msgstr ""
 msgid ""
 "You cannot delete this mail template, it is used in the invoice sending flow."
 msgstr ""
-"Nu poți șterge acest template de email, este folosit în fluxul de trimitere "
-"a facturii."
+"Nu puteți șterge acest șablon de e-mail, deoarece este folosit în fluxul de "
+"trimitere a facturilor."
 
 #. module: account
 #. odoo-python
@@ -21314,15 +21334,14 @@ msgid ""
 "You cannot delete this report (%s), it is used by the accounting PDF "
 "generation engine."
 msgstr ""
-"Nu poți șterge acest raport (%s), este folosit de motorul de generare PDF "
-"contabil."
+"Nu puteți șterge acest raport (%s), deoarece este folosit de motorul "
+"contabil de generare a fișierelor PDF."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_account.py:0
 msgid "You cannot deprecate an account that is used in a tax distribution."
-msgstr ""
-"Nu poți dezactiva un cont care este folosit într-o distribuție de taxe."
+msgstr "Nu puteți scoate din uz un cont utilizat la repartizarea taxelor."
 
 #. module: account
 #. odoo-python
@@ -21343,16 +21362,16 @@ msgid ""
 "change some non legal fields or you must unreconcile first.\n"
 "Journal Entry (id): %(entry)s (%(id)s)"
 msgstr ""
-"Nu poți face această modificare pe o intrare de jurnal reconciliată. Poți "
-"schimba doar anumite câmpuri non-legale sau trebuie să anulezi reconcilierea "
-"mai întâi.\n"
-"Intrare jurnal (id): %(entry)s (%(id)s)"
+"Nu puteți face această modificare într-o notă contabilă reconciliată. Puteți "
+"modifica doar câmpurile fără relevanță juridică sau trebuie să anulați mai "
+"întâi reconcilierea.\n"
+"Notă contabilă (ID): %(entry)s (%(id)s)"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_lock_exception.py:0
 msgid "You cannot duplicate a Lock Date Exception."
-msgstr "Nu poți duplica o excepție de dată de blocare."
+msgstr "Nu puteți duplica o excepție de dată de blocare."
 
 #. module: account
 #. odoo-python
@@ -21362,7 +21381,7 @@ msgid ""
 "The following entries are already hashed:\n"
 "%(entries)s"
 msgstr ""
-"Nu poți edita următoarele câmpuri: %(fields)s.\n"
+"Nu puteți edita următoarele câmpuri: %(fields)s.\n"
 "Următoarele intrări sunt deja hash-uite:\n"
 "%(entries)s"
 
@@ -21374,9 +21393,9 @@ msgid ""
 "unless the name is removed or set to \"/\". This might create a gap in the "
 "sequence."
 msgstr ""
-"Nu poți edita jurnalul unei mișcări contabile dacă a fost deja postată, "
-"decât dacă numele este eliminat sau setat la \"/\". Acest lucru poate crea "
-"un gol în secvență."
+"Nu puteți modifica jurnalul unei note contabile care a fost deja "
+"înregistrată, decât dacă eliminați numele sau îl setați la „/”. Acest lucru "
+"poate crea un gol în secvență."
 
 #. module: account
 #. odoo-python
@@ -21386,9 +21405,9 @@ msgid ""
 "assigned, unless the name is removed or set to \"/\". This might create a "
 "gap in the sequence."
 msgstr ""
-"Nu poți edita jurnalul unei mișcări contabile cu număr de secvență atribuit, "
-"decât dacă numele este eliminat sau setat la \"/\". Acest lucru poate crea "
-"un gol în secvență."
+"Nu puteți modifica jurnalul unei note contabile cu număr de secvență "
+"atribuit, decât dacă eliminați numele sau îl setați la „/”. Acest lucru "
+"poate crea un gol în secvență."
 
 #. module: account
 #. odoo-python
@@ -21408,15 +21427,16 @@ msgid ""
 "already posted.                 If you are absolutely sure you want to "
 "modify the opening balance of your accounts, reset the move to draft."
 msgstr ""
-"Nu poți importa \"soldul de deschidere\" dacă mișcarea de deschidere (%s) "
-"este deja postată. Dacă ești absolut sigur că vrei să modifici soldul de "
-"deschidere al conturilor tale, resetează mișcarea la stadiul de ciornă."
+"Nu puteți importa „soldul de deschidere” dacă nota contabilă de deschidere "
+"(%s) este deja înregistrată. Dacă sunteți absolut sigur(ă) că doriți să "
+"modificați soldul de deschidere al conturilor dvs., readuceți nota la starea "
+"de ciornă."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_account.py:0
 msgid "You cannot merge accounts."
-msgstr "Nu poți comasa conturile."
+msgstr "Nu puteți comasa conturile."
 
 #. module: account
 #. odoo-python
@@ -21425,8 +21445,8 @@ msgid ""
 "You cannot modify the account number or partner of an account that has been "
 "trusted."
 msgstr ""
-"Nu poți modifica numărul de cont sau partenerul unui cont care a fost marcat "
-"ca de încredere."
+"Nu puteți modifica numărul de cont sau partenerul unui cont care a fost "
+"marcat ca de încredere."
 
 #. module: account
 #. odoo-python
@@ -21445,8 +21465,8 @@ msgid ""
 "You cannot modify the following readonly fields on the posted move %(move)s: "
 "%(fields)s"
 msgstr ""
-"Nu poți modifica următoarele câmpuri needitabile pe nota contabilă postată %"
-"(move)s: %(fields)s"
+"Nu puteți modifica următoarele câmpuri needitabile pe nota contabilă postată "
+"%(move)s: %(fields)s"
 
 #. module: account
 #. odoo-python
@@ -21455,8 +21475,9 @@ msgid ""
 "You cannot modify the taxes related to a posted journal item, you should "
 "reset the journal entry to draft to do so."
 msgstr ""
-"Nu puteți modifica taxele aferente unui articol postat în jurnal, ar trebui "
-"să resetați intrarea jurnalului în ciornă pentru a face acest lucru."
+"Nu puteți modifica taxele aferente unei poziții contabile înregistrate. "
+"Pentru a face acest lucru, resetați înregistrarea contabilă la starea de "
+"ciornă."
 
 #. module: account
 #. odoo-python
@@ -21477,7 +21498,7 @@ msgstr "Nu puteți posta o intrare într-un jurnal arhivat (%(journal)s)"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot post an entry with an archived analytic account: %s"
-msgstr "Nu poți posta o înregistrare cu un cont analitic arhivat: %s"
+msgstr "Nu puteți posta o înregistrare cu un cont analitic arhivat: %s"
 
 #. module: account
 #. odoo-python
@@ -21486,27 +21507,27 @@ msgid ""
 "You cannot reduce the number of decimal places of a currency which has "
 "already been used to make accounting entries."
 msgstr ""
-"Nu puteți reduce numărul de zecimale ale unei valute care a fost deja "
-"folosită pentru a face intrări contabile."
+"Nu puteți reduce numărul de zecimale al unei monede care a fost deja "
+"utilizată în înregistrări contabile."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 #: code:addons/account/wizard/account_payment_register.py:0
 msgid "You cannot register payments for blocked invoices."
-msgstr "Nu poți înregistra plăți pentru facturi blocate."
+msgstr "Nu puteți înregistra plăți pentru facturi blocate."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot register payments for miscellaneous entries."
-msgstr "Nu poți înregistra plăți pentru intrări diverse."
+msgstr "Nu puteți înregistra plăți pentru intrări diverse."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/ir_attachment.py:0
 msgid "You cannot remove parts of a restricted audit trail."
-msgstr "Nu poți elimina părți dintr-un audit restricționat."
+msgstr "Nu puteți elimina părți din jurnalul de audit protejat."
 
 #. module: account
 #. odoo-python
@@ -21515,8 +21536,8 @@ msgid ""
 "You cannot remove parts of a restricted audit trail. Archive the record "
 "instead."
 msgstr ""
-"Nu poți elimina părți dintr-un audit restricționat. Arhivează în schimb "
-"înregistrarea."
+"Nu puteți elimina părți din jurnalul de audit protejat. Arhivați "
+"înregistrarea în schimb."
 
 #. module: account
 #. odoo-python
@@ -21525,7 +21546,7 @@ msgid ""
 "You cannot remove/deactivate the accounts \"%s\" which are set on a tax "
 "repartition line."
 msgstr ""
-"Nu poți elimina/dezactiva conturile \"%s\" care sunt setate pe o linie de "
+"Nu puteți elimina/dezactiva conturile \"%s\" care sunt setate pe o linie de "
 "repartizare a taxei."
 
 #. module: account
@@ -21535,14 +21556,14 @@ msgid ""
 "You cannot remove/deactivate the accounts \"%s\" which are set on the "
 "account mapping of a fiscal position."
 msgstr ""
-"Nu poți elimina/dezactiva conturile \"%s\" care sunt setate pe maparea "
+"Nu puteți elimina/dezactiva conturile \"%s\" care sunt setate pe maparea "
 "conturilor unei poziții fiscale."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot reset to draft a locked journal entry."
-msgstr "Nu poți reseta la ciornă o înregistrare jurnal blocată."
+msgstr "Nu puteți readuce la starea de ciornă o notă contabilă blocată."
 
 #. module: account
 #. odoo-python
@@ -21562,8 +21583,8 @@ msgstr "Nu puteți reseta în ciornă o intrare jurnală de diferență de schim
 msgid ""
 "You cannot revoke Lock Date Exceptions. Ask someone with the 'Adviser' role."
 msgstr ""
-"Nu poți revoca excepțiile de la data de blocare. Cere ajutorul cuiva cu "
-"rolul 'Adviser'."
+"Nu puteți revoca excepțiile de la data de blocare. Solicitați ajutorul cuiva "
+"cu rolul 'Adviser'."
 
 #. module: account
 #. odoo-python
@@ -21582,8 +21603,8 @@ msgid ""
 "You cannot set a partner as an invoicing address of another if they have a "
 "different %(vat_label)s."
 msgstr ""
-"Nu poți seta un partener ca adresă de facturare pentru altul dacă au un %"
-"(vat_label)s diferit."
+"Nu puteți seta un partener drept adresă de facturare pentru alt partener "
+"dacă acesta are un %(vat_label)s diferit."
 
 #. module: account
 #. odoo-python
@@ -21601,20 +21622,20 @@ msgstr ""
 msgid ""
 "You cannot switch the type of a document with an existing sequence number."
 msgstr ""
-"Nu poți schimba tipul unui document dacă acesta are deja un număr de "
+"Nu puteți schimba tipul unui document dacă acesta are deja un număr de "
 "secvență."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "You cannot use an archived account."
-msgstr "Nu poți folosi un cont arhivat."
+msgstr "Nu puteți folosi un cont arhivat."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_report.py:0
 msgid "You cannot use cross report on itself"
-msgstr "Nu poți folosi raportul încrucișat pe el însuși"
+msgstr "Nu puteți seta un raport ca propriul său raport încrucișat"
 
 #. module: account
 #. odoo-python
@@ -21629,8 +21650,8 @@ msgid ""
 "You cannot use the field carryover_target in an expression that does not "
 "have the label starting with _carryover_"
 msgstr ""
-"Nu poți folosi câmpul carryover_target într-o expresie care nu are eticheta "
-"ce începe cu _carryover_"
+"Nu puteți folosi câmpul carryover_target într-o expresie dacă eticheta "
+"acesteia nu începe cu _carryover_"
 
 #. module: account
 #. odoo-python
@@ -21646,7 +21667,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot validate a document with an inactive currency: %s"
-msgstr "Nu poți valida un document cu o monedă inactivă: %s"
+msgstr "Nu puteți valida un document cu o monedă inactivă: %s"
 
 #. module: account
 #. odoo-python
@@ -21719,8 +21740,8 @@ msgid ""
 "You may only use samples in demo mode, try uploading one of your invoices "
 "instead."
 msgstr ""
-"Poți folosi exemplele doar în modul demo; încearcă să încarci una dintre "
-"facturile tale."
+"Puteți folosi exemplele doar în modul demonstrativ; încercați să încărcați "
+"una dintre facturile dvs."
 
 #. module: account
 #. odoo-python
@@ -21771,14 +21792,14 @@ msgid ""
 "database.\n"
 "This change cannot be undone without technical support."
 msgstr ""
-"Ești pe cale să modifici permanent zecimalele pentru toate prețurile din "
-"baza ta de date.\n"
-"Această modificare nu poate fi anulată fără suport tehnic."
+"Sunteți pe cale să schimbați definitiv numărul de zecimale pentru toate "
+"prețurile din baza dvs. de date.\n"
+"Această schimbare nu poate fi anulată fără asistență tehnică."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_home_invoice
 msgid "Your Invoices"
-msgstr "Facturile tale"
+msgstr "Facturile dumneavoastră"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -21921,9 +21942,9 @@ msgid ""
 "third party in the context of any claim for damages filed against the client "
 "by an end consumer."
 msgstr ""
-"nu poate în niciun caz, fi solicitat de client să apară ca o parte a treia "
-"în contextul oricărei reclamații pentru daune depuse de către client de "
-"către un consumator final."
+"nu poate fi obligată, în nicio circumstanță, de către client să apară ca "
+"terț în contextul oricărei cereri de despăgubire formulate împotriva "
+"clientului de către un consumator final."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_invoice_error
@@ -22277,13 +22298,13 @@ msgstr "la"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_position_form
 msgid "to create the taxes for this country."
-msgstr "pentru a crea taxele pentru acest țară."
+msgstr "pentru a crea taxele pentru această țară."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/res_partner_bank.py:0
 msgid "trusted"
-msgstr "certificat"
+msgstr "de încredere"
 
 #. module: account
 #. odoo-javascript
@@ -22344,7 +22365,7 @@ msgstr ""
 msgid "will be posted. Some of them may be future-dated or require hashing,"
 msgstr ""
 "vor fi postate. Unele dintre ele pot avea date viitoare sau pot necesita "
-"hash."
+"hash,"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view

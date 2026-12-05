@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-13 17:36+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"PO-Revision-Date: 2026-12-03 08:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "account_peppol/ro/>\n"
@@ -332,10 +332,10 @@ msgid ""
 "content (e.g. some part has not been acknowledged, or the digest associated "
 "does not match the signature digest, for NRR)."
 msgstr ""
-"A fost primit un recipis pentru un mesaj trimis anterior de MSH care "
-"generează această eroare, dar conținutul nu se potrivește cu conținutul "
-"mesajului (de exemplu, o parte nu a fost confirmată sau digestul asociat nu "
-"se potrivește cu digestul semnăturii, pentru NRR)."
+"A fost primită o confirmare pentru un mesaj trimis anterior de MSH-ul care "
+"generează această eroare, dar conținutul confirmării nu corespunde "
+"conținutului mesajului (de exemplu, o parte nu a fost confirmată sau "
+"digestul asociat nu corespunde cu digestul semnăturii, în cazul NRR)."
 
 #. module: account_peppol
 #. odoo-python
@@ -344,8 +344,8 @@ msgid ""
 "A Receipt has not been received  for a message that was previously sent by "
 "the MSH generating this error."
 msgstr ""
-"Nu a fost primit un recipis pentru un mesaj trimis anterior de MSH care "
-"generează această eroare."
+"MSH-ul care generează această eroare nu a primit confirmarea de primire "
+"pentru un mesaj trimis anterior."
 
 #. module: account_peppol
 #. odoo-python
@@ -361,7 +361,7 @@ msgid ""
 "same values for GroupId and FragmentNum"
 msgstr ""
 "A fost primit un fragment, dar un mesaj de fragment primit anterior avea "
-"aceleași valori pentru GroupId și FragmentNum."
+"aceleași valori pentru GroupId și FragmentNum"
 
 #. module: account_peppol
 #. odoo-python
@@ -446,17 +446,17 @@ msgstr "Utilizator proxy EDI pentru cont"
 #. module: account_peppol
 #: model:ir.model,name:account_peppol.model_account_move_send
 msgid "Account Move Send"
-msgstr "Trimitere mișcare cont"
+msgstr "Trimitere notă contabilă"
 
 #. module: account_peppol
 #: model:ir.model,name:account_peppol.model_account_move_send_batch_wizard
 msgid "Account Move Send Batch Wizard"
-msgstr "Asistent trimitere lot mișcări cont"
+msgstr "Asistent trimitere lot note contabile"
 
 #. module: account_peppol
 #: model:ir.model,name:account_peppol.model_account_move_send_wizard
 msgid "Account Move Send Wizard"
-msgstr "Asistent trimitere mișcare cont"
+msgstr "Asistent trimitere notă contabilă"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_config_wizard__account_peppol_contact_email
@@ -625,7 +625,7 @@ msgid ""
 "with this MPC"
 msgstr ""
 "O înregistrare din funcția de rutare asociază mesajul cu un MPC pentru "
-"preluare, însă MSH-ul intermediar nu îl poate stoca folosind acest MPC."
+"preluare, însă MSH-ul intermediar nu îl poate stoca folosind acest MPC"
 
 #. module: account_peppol
 #. odoo-python
@@ -801,8 +801,7 @@ msgstr ""
 msgid ""
 "Common functions for EDI documents: generate the data, the constraints, etc"
 msgstr ""
-"Funcții comune pentru documente EDI: generarea datelor, a constrângerilor "
-"etc."
+"Funcții comune pentru documente EDI: generarea datelor, a constrângerilor etc"
 
 #. module: account_peppol
 #: model:ir.model,name:account_peppol.model_res_company
@@ -958,7 +957,7 @@ msgstr "Afișează logarea Itsme"
 #: model:ir.model.fields,field_description:account_peppol.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:account_peppol.field_res_partner__display_name
 msgid "Display Name"
-msgstr "Numele de afișare"
+msgstr "Nume afișat"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__display_no_auth_buttons
@@ -2394,7 +2393,7 @@ msgstr "A apărut o eroare la trimiterea acestei facturi prin Peppol."
 #. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid "There was an error with the Peppol Request"
-msgstr "A apărut o eroare la cererea Peppol."
+msgstr "A apărut o eroare la cererea Peppol"
 
 #. module: account_peppol
 #. odoo-python
@@ -2459,7 +2458,7 @@ msgstr "Acest număr este folosit doar în scopuri de identificare."
 #. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid "This user is not registered on our Access Point."
-msgstr "Acest utilizator nu este înregistrat pe Access Point-ul nostru."
+msgstr "Acest utilizator nu este înregistrat la punctul nostru de acces."
 
 #. module: account_peppol
 #. odoo-python
@@ -2675,9 +2674,8 @@ msgid ""
 "your Company Registry (BCE/KBO) first to be compliant with the new "
 "regulation."
 msgstr ""
-"Sunteți pe punctul să vă înregistrați cu numărul de TVA. Asigurați-vă că vă "
-"înregistrați mai întâi la Registrul Companiilor (BCE/KBO) pentru a fi "
-"conform cu noua reglementare."
+"Urmează să vă înregistrați folosind numărul de TVA. Pentru a respecta noua "
+"reglementare, înregistrați-vă mai întâi la registrul companiilor (BCE/KBO)."
 
 #. module: account_peppol
 #. odoo-python
@@ -2714,7 +2712,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "You can now send and receive electronic invoices via Peppol"
-msgstr "Poți trimite și primi acum facturi electronice prin Peppol."
+msgstr "Poți trimite și primi acum facturi electronice prin Peppol"
 
 #. module: account_peppol
 #. odoo-python
@@ -2726,7 +2724,7 @@ msgstr "Poți trimite acum facturi electronice prin Peppol."
 #. odoo-python
 #: code:addons/account_peppol/models/account_move_send.py:0
 msgid "You can send this invoice electronically via Peppol."
-msgstr "Poți trimite această factură electronic prin Peppol."
+msgstr "Poți trimite această factură în format electronic prin Peppol."
 
 #. module: account_peppol
 #. odoo-python
@@ -2797,7 +2795,7 @@ msgstr ""
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid "Your Peppol ID"
-msgstr "ID-ul tău Peppol"
+msgstr "ID-ul dvs. Peppol"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -2864,13 +2862,13 @@ msgstr "Identificarea ta nu a fost încă aprobată pentru această acțiune"
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "Your identifier does not have a valid format.%s"
-msgstr "Identificatorul tău nu are un format valid.%s"
+msgstr "Identificatorul dvs. nu are un format valid.%s"
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "Your identifier is invalid."
-msgstr "Identificatorul tău este invalid."
+msgstr "Identificatorul dvs. nu este valid."
 
 #. module: account_peppol
 #. odoo-python

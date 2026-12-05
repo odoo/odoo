@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-30 17:39+0000\n"
-"PO-Revision-Date: 2026-11-28 15:33+0000\n"
+"PO-Revision-Date: 2026-12-03 08:33+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/payment/"
 "ro/>\n"
@@ -218,9 +218,10 @@ msgid ""
 "                                    correct partner before making this "
 "payment."
 msgstr ""
-"<strong>Atenție</strong> Asigurați-vă că sunteți autentificat ca "
-"partenerul                                     corect înainte de a efectua "
-"această plată."
+"<strong>Atenție</strong> Asigurați-vă că sunteți autentificat în contul "
+"partenerului\n"
+"                                    corect înainte de a efectua această "
+"plată."
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.pay
@@ -235,7 +236,7 @@ msgstr "<strong>Atenție</strong> Trebuie să fiți autentificat pentru a plăti
 #. module: payment
 #: model:payment.method,name:payment.payment_method_ach_direct_debit
 msgid "ACH Direct Debit"
-msgstr "ACH Direct Debit"
+msgstr "Debit direct ACH"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.no_pms_available_warning
@@ -776,7 +777,7 @@ msgstr "Codensa"
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__color
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: payment
 #: model:ir.model,name:payment.model_res_company
@@ -1257,8 +1258,9 @@ msgid ""
 "In test mode, a fake payment is processed through a test payment interface.\n"
 "This mode is advised when setting up the provider."
 msgstr ""
-"În modul de testare, o plată falsă este procesată prin o interfață de plată "
-"de testare."
+"În modul de testare, plata fictivă este procesată printr-o interfață de "
+"plată de test.\n"
+"Acest mod este recomandat la configurarea furnizorului."
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_provider__inline_form_view_id
@@ -1400,7 +1402,7 @@ msgstr "LINE Pay"
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__landing_route
 msgid "Landing Route"
-msgstr "Landing Route"
+msgstr "Rută de redirecționare"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_transaction__partner_lang
@@ -1876,7 +1878,7 @@ msgstr "Plată"
 #. module: payment
 #: model:ir.model,name:payment.model_payment_capture_wizard
 msgid "Payment Capture Wizard"
-msgstr "Asistent captare plată"
+msgstr "Asistent de captare a plății"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.confirm
@@ -1886,27 +1888,27 @@ msgstr "Confirmare plată"
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_token__payment_details
 msgid "Payment Details"
-msgstr "Detalii plată"
+msgstr "Detalii de plată"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
 msgid "Payment Followup"
-msgstr "Payment Followup"
+msgstr "Urmărirea plăților"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
 msgid "Payment Form"
-msgstr "Formular Plată"
+msgstr "Formular de plată"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_link_wizard_view_form
 msgid "Payment Info"
-msgstr "Informații plată"
+msgstr "Informații despre plată"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_link_wizard__link
 msgid "Payment Link"
-msgstr "Link Plată"
+msgstr "Link de plată"
 
 #. module: payment
 #: model:ir.model,name:payment.model_payment_method
@@ -1960,7 +1962,7 @@ msgstr "Token de plată"
 #: model:ir.model.fields,field_description:payment.field_res_partner__payment_token_count
 #: model:ir.model.fields,field_description:payment.field_res_users__payment_token_count
 msgid "Payment Token Count"
-msgstr "Număr tokenuri de plată"
+msgstr "Număr de tokenuri de plată"
 
 #. module: payment
 #: model:ir.actions.act_window,name:payment.action_payment_token
@@ -1970,12 +1972,12 @@ msgstr "Număr tokenuri de plată"
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_list
 #: model_terms:ir.ui.view,arch_db:payment.payment_token_search
 msgid "Payment Tokens"
-msgstr "Jetoane Plată"
+msgstr "Tokenuri de plată"
 
 #. module: payment
 #: model:ir.model,name:payment.model_payment_transaction
 msgid "Payment Transaction"
-msgstr "Tranzacție plată"
+msgstr "Tranzacție de plată"
 
 #. module: payment
 #: model:ir.actions.act_window,name:payment.action_payment_transaction
@@ -1985,7 +1987,7 @@ msgstr "Tranzacție plată"
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_list
 #: model_terms:ir.ui.view,arch_db:payment.payment_transaction_pivot
 msgid "Payment Transactions"
-msgstr "Tranzacții plată"
+msgstr "Tranzacții de plată"
 
 #. module: payment
 #: model:ir.actions.act_window,name:payment.action_payment_transaction_linked_to_token
@@ -2333,7 +2335,9 @@ msgstr "Selectați țările. Lăsați gol pentru a permite oricare."
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
 msgid "Select countries. Leave empty to make available everywhere."
-msgstr "Selectați țările. Lăsați gol pentru a face disponibil peste tot."
+msgstr ""
+"Selectați țările. Dacă nu selectați nicio țară, opțiunea va fi disponibilă "
+"peste tot."
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_form
@@ -2420,7 +2424,7 @@ msgstr "Stare"
 #: model:ir.model.fields.selection,name:payment.selection__res_config_settings__onboarding_payment_module__stripe
 #: model:payment.provider,name:payment.payment_provider_stripe
 msgid "Stripe"
-msgstr "Dungat"
+msgstr "Stripe"
 
 #. module: payment
 #: model:ir.model.fields,field_description:payment.field_payment_capture_wizard__support_partial_capture
