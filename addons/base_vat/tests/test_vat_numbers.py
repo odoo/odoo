@@ -302,6 +302,19 @@ class TestStructure(TransactionCase):
         partner_ro = self.env['res.partner'].create({'name': 'Test Peppol RO', 'country_id': ro_country, 'vat': '1234567897'})
         self.assertEqual(partner_ro.vat, '1234567897', "The RO prefix should not be appended for Romania (CUI exception).")
 
+    def test_si_vat_prefix_not_appended(self):
+        """In Slovenia the tax number and the VAT number share the same digits:
+        only the SI prefix marks a partner as VAT-registered, so it must not be added automatically."""
+        si_country = self.env.ref('base.si').id
+        partner_si = self.env['res.partner'].create({'name': 'SI Tax Number', 'country_id': si_country, 'vat': '12345679'})
+        self.assertEqual(partner_si.vat, '12345679', "The SI prefix should not be appended to a Slovenian tax number.")
+
+        partner_si_vat = self.env['res.partner'].create({'name': 'SI VAT Number', 'country_id': si_country, 'vat': 'SI12345679'})
+        self.assertEqual(partner_si_vat.vat, 'SI12345679', "A prefixed Slovenian VAT number should still be accepted as is.")
+
+        with self.assertRaises(ValidationError):
+            self.env['res.partner'].create({'name': 'SI Invalid', 'country_id': si_country, 'vat': '12345678'})
+
     def test_vat_uz(self):
         uz = self.env.ref('base.uz')
         Partner = self.env['res.partner']
