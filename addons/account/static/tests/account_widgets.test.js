@@ -1,5 +1,5 @@
 import { describe, expect, test } from "@odoo/hoot";
-import { setInputFiles } from "@odoo/hoot-dom";
+import { animationFrame, setInputFiles } from "@odoo/hoot-dom";
 import {
     contains,
     defineModels,
@@ -70,7 +70,28 @@ class AccountPaymentTermLine extends models.Model {
     ];
 }
 
-defineModels([AccountPaymentTerm, AccountPaymentTermLine, Partner]);
+class AccountMove extends models.Model {
+    _name = "account.move";
+
+    review_state = fields.Selection({
+        string: "Review",
+        selection: [
+            ["no_review", "No Review"],
+            ["todo", "To Review"],
+            ["reviewed", "Reviewed"],
+            ["supervised", "Supervised"],
+            ["anomaly", "Anomaly"],
+        ],
+        default: "no_review",
+    });
+
+    _records = [];
+    _views = {
+        search: `<search/>`,
+    };
+}
+
+defineModels([AccountPaymentTerm, AccountPaymentTermLine, Partner, AccountMove]);
 defineMailModels();
 
 describe("AccountFileUploader", () => {
@@ -184,5 +205,39 @@ describe("PaymentTermsLineWidget", () => {
         await contains(".o_data_row .o_data_cell").click();
         // make sure the new record is still there
         expect(".o_data_row").toHaveCount(4);
+    });
+});
+
+describe("AccountReviewStateSelectionBadge", () => {
+    test("does not call has_access RPC on sample records", async () => {
+        onRpc("has_access", () => {
+            expect.step("has_access called");
+            return true;
+        });
+
+        await mountView({
+            type: "list",
+            resModel: "account.move",
+            arch: `
+                <list sample="1">
+                    <field name="review_state"
+                           widget="account_review_state_selection_badge"
+                           options="{
+                               'todo': {'decoration': 'info'},
+                               'reviewed': {'decoration': 'success'},
+                               'supervised': {'decoration': 'success', 'can_edit': 'account.group_account_manager'},
+                               'anomaly': {'decoration': 'danger'}
+                           }"
+                    />
+                </list>
+            `,
+            domain: [["id", "<", 0]],
+            noContentHelp: "No entries",
+        });
+
+        expect(".o_view_sample_data").toHaveCount(1);
+        expect(".o_data_row").toHaveCount(10);
+        await animationFrame();
+        expect.verifySteps([]);
     });
 });
