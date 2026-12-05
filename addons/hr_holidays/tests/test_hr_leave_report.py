@@ -236,3 +236,36 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         left_records = leave_balance.filtered(lambda l: l.holiday_status == 'left')
         self.assertEqual(sum(left_records.filtered(lambda l: l.date_from.year == 2025).mapped('number_of_days')), 19)
         self.assertEqual(sum(left_records.filtered(lambda l: l.date_from.year == 2026).mapped('number_of_days')), 20)
+
+    def test_leave_on_allocation_last_day(self):
+        """ A leave taken on the last day of an allocation must be deducted
+        from it: the allocation date_to is a date, the leave date_from is a
+        datetime, they must be compared as dates. """
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'Last Day Leave Type',
+            'requires_allocation': 'yes',
+            'leave_validation_type': 'no_validation',
+            'request_unit': 'day',
+        })
+        self.env['hr.leave.allocation'].create({
+            'employee_id': self.employee_emp.id,
+            'holiday_status_id': leave_type.id,
+            'date_from': '2026-07-01',
+            'date_to': '2026-07-31',
+            'number_of_days': 1,
+        }).action_validate()
+        self.env['hr.leave'].create({
+            'employee_id': self.employee_emp.id,
+            'holiday_status_id': leave_type.id,
+            'request_date_from': '2026-07-31',
+            'request_date_to': '2026-07-31',
+        }).action_validate()
+
+        leave_balance = self.env['hr.leave.employee.type.report'].search([
+            ('employee_id', '=', self.employee_emp.id),
+            ('leave_type', '=', leave_type.id),
+        ])
+        left_records = leave_balance.filtered(lambda l: l.holiday_status == 'left')
+        taken_records = leave_balance.filtered(lambda l: l.holiday_status == 'taken')
+        self.assertEqual(sum(left_records.mapped('number_of_days')), 0)
+        self.assertEqual(sum(taken_records.mapped('number_of_days')), 1)
