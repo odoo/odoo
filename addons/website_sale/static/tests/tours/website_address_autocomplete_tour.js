@@ -3,7 +3,8 @@ import { registry } from "@web/core/registry";
 import * as tourUtils from '@website_sale/js/tours/tour_utils';
 
 
-registry.category("web_tour.tours").add('autocomplete_tour', {
+registry.category("web_tour.tours").add('website_sale.autocomplete_tour', {
+    // website_address_autocomplete is executing this tour
     steps: () => [
         ...tourUtils.addToCart({ productName: "A test product", expectUnloadPage: true }),
         tourUtils.goToCart(),
