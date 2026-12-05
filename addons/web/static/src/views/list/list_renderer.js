@@ -1192,7 +1192,9 @@ export class ListRenderer extends Component {
                 if (column.attrs && column.attrs.class && this.canUseFormatter(column, record)) {
                     classNames.push(column.attrs.class);
                 }
-                const typeClass = FIELD_CLASSES[this.fields[column.name].type];
+                const fieldType =
+                    column.widget === "char" ? "char" : this.fields[column.name].type;
+                const typeClass = FIELD_CLASSES[fieldType];
                 if (typeClass) {
                     classNames.push(typeClass);
                 }
