@@ -4,12 +4,12 @@
     }
 }
 
-body:not(.editor_enable) #wrapwrap:has([data-age-verification-pending="true"]):has([data-blur-background="true"])::before,
-.editor_enable #wrapwrap:has(.show[data-blur-background="true"])::before {
+body:not(.editor_enable) #wrapwrap:has([data-age-verification-pending="true"]):has([data-blur-background])::before,
+.editor_enable #wrapwrap:has(.show[data-blur-background])::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: calc(var(--o-bs-zindex-modal) + 1);
     background: rgba(0, 0, 0, 0.15);
-    backdrop-filter: blur(16px);
+    backdrop-filter: blur(var(--AgeVerificationPopup__overlay-blur, 16px));
 }
