@@ -585,7 +585,10 @@ class PaymentProvider(models.Model):
             new_providers = new_providers_by_source_provider[source_provider]
             for source_primary_pm in source_provider.payment_method_ids.filtered("is_primary"):
                 for new_provider in new_providers:
-                    create_vals = source_primary_pm.copy_data({"provider_id": new_provider.id})[0]
+                    create_vals = source_primary_pm.copy_data({
+                        "provider_id": new_provider.id,
+                        "image_payment_form": source_primary_pm.image_payment_form,
+                    })[0]
                     source_primary_pms.append(source_primary_pm)
                     primary_payment_method_vals_list.append(create_vals)
 
@@ -598,7 +601,9 @@ class PaymentProvider(models.Model):
         brand_vals_list = []
         for source_primary_pm, new_primary_pm in zip(source_primary_pms, new_primary_pms):
             for source_brand in source_primary_pm.brand_ids:
-                create_vals = source_brand.copy_data()[0]
+                create_vals = source_brand.copy_data({
+                    "image_payment_form": source_brand.image_payment_form,
+                })[0]
                 create_vals.update({
                     "provider_id": new_primary_pm.provider_id.id,
                     "primary_payment_method_id": new_primary_pm.id,
@@ -606,7 +611,11 @@ class PaymentProvider(models.Model):
                 brand_vals_list.append(create_vals)
         new_brands = PaymentMethod.create(brand_vals_list) if brand_vals_list else PaymentMethod
 
-        return new_primary_pms + new_brands
+        # The resized images are copied from the sources, no need to resize them again
+        new_pms = new_primary_pms + new_brands
+        self.env.remove_to_compute(PaymentMethod._fields["image_payment_form"], new_pms)
+        new_pms.invalidate_recordset(["image_payment_form"])
+        return new_pms
 
     def copy_data(self, default=None):
         default = dict(default or {})
