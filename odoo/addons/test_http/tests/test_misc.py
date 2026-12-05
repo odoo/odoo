@@ -222,6 +222,24 @@ class TestHttpMisc(TestHttpBase):
                     Like("WARNING:odoo.http:Cannot open a read/write cursor\nTraceback...the database system is shutting down"),
                 ])
 
+    def test_misc12_log_response_body_size(self):
+        expected_body = b"Tek'ma'te"
+        for url, transfer_encoding in (
+            ('/test_http/greeting', None),
+            ('/test_http/greeting-stream', 'chunked'),
+        ):
+            with (
+                self.subTest(url=url),
+                self.assertLogs('odoo.http.server', logging.INFO) as capture,
+            ):
+                res = self.nodb_url_open(url)
+                res.raise_for_status()
+                self._wait_remaining_requests()  # the access log is emitted after the body is sent
+            self.assertEqual(res.content, expected_body)
+            self.assertEqual(res.headers.get('Transfer-Encoding'), transfer_encoding)
+            self.assertEqual(len(capture.records), 1)
+            self.assertEqual(capture.records[0].http_response_body, len(expected_body))
+
 
 @tagged('post_install', '-at_install')
 class TestHttpCors(TestHttpBase):

@@ -44,6 +44,14 @@ class TestHttp(http.Controller):
     def greeting_none(self):
         return "Tek'ma'te"
 
+    @http.route('/test_http/greeting-stream', type='http', auth='none')
+    def greeting_stream(self):
+        def stream():
+            yield b''
+            yield b"Tek'"
+            yield b"ma'te"
+        return http.Response(stream())
+
     @http.route('/test_http/greeting-public', type='http', auth='public', readonly=_readonly)
     def greeting_public(self, readonly=True):
         assert self.env.user, "ORM should be initialized"

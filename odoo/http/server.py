@@ -259,6 +259,7 @@ class HTTPSocket:
         wsgi_environ = self._make_environ()
         wsgi_response = iter(root(wsgi_environ, self.start_response))
         assert self.h11response
+        head_bytes = self.conn.send(self.h11response)
 
         if self.conn.our_state is h11.SWITCHED_PROTOCOL:
             # The WSGI application called start_response() with
@@ -267,7 +268,7 @@ class HTTPSocket:
             # > Upgrade: websocket
             # HTTP-wise there is nothing left to do.
             try:
-                self.sock.sendall(self.conn.send(self.h11response))
+                self.sock.sendall(head_bytes)
             except ConnectionError:
                 # The client is no longer connected. Ignore the exception.
                 self.conn.send_failed()
@@ -285,8 +286,9 @@ class HTTPSocket:
             # PEP-3333: response headers must not be sent until there is
             # actual body data available
             chunk = next(filter(None, wsgi_response), b'')
-            self.sock.sendall(self.conn.send(self.h11response))
+            self.sock.sendall(head_bytes)
             self.sock.sendall(self.conn.send(h11.Data(chunk)))
+            bytes_sent += len(chunk)
             for chunk in wsgi_response:
                 self.sock.sendall(self.conn.send(h11.Data(chunk)))
                 bytes_sent += len(chunk)
