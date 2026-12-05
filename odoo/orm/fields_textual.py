@@ -145,6 +145,9 @@ class BaseString(Field[str | typing.Literal[False]]):
             delay_translation = value != record.with_context(edit_translations=None, check_translations=None, lang=lang)[self.name]
 
             if lang != base_lang:
+                # a missing translation falls back to en_US, which may differ from the base language
+                stored_translations = self._get_stored_translations(record) or {}
+                is_lang_stored = lang in stored_translations or f'_{lang}' in stored_translations
                 base_value = record.with_context(edit_translations=None, check_translations=True, lang=base_lang)[self.name]
                 base_terms = self.get_trans_terms(base_value)
                 translated_terms = self.get_trans_terms(value) if value != base_value else base_terms
@@ -154,13 +157,14 @@ class BaseString(Field[str | typing.Literal[False]]):
                     translated_terms = base_terms
                 get_base = dict(zip(translated_terms, base_terms)).__getitem__
             else:
+                is_lang_stored = True
                 get_base = lambda term: term
 
             # use a wrapper to let the frontend js code identify each term and
             # its metadata in the 'edit_translations' context
             def translate_func(term):
                 source_term = get_base(term)
-                translation_state = 'translated' if lang == base_lang or source_term != term else 'to_translate'
+                translation_state = 'translated' if lang == base_lang or (is_lang_stored and source_term != term) else 'to_translate'
                 translation_source_sha = sha256(source_term.encode()).hexdigest()
                 return (
                     '<span '
