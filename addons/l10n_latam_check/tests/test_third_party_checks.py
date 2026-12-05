@@ -207,3 +207,10 @@ class TestThirdChecks(L10nLatamCheckTest):
             check_2.current_journal_id,
             "Check should not be on hand even if outbound was created before inbound"
         )
+
+        # Updating the inbound operation (e.g., state change from reconciling/editing an invoice)
+        # must not make the check appear on hand again even though inbound's write_date is newer.
+        later_now = outbound_payment.write_date + timedelta(seconds=10)
+        with patch.object(self.env.cr, 'now', lambda: later_now), freeze_time(later_now):
+            inbound_payment.write({'state': 'paid' if inbound_payment.state == 'in_process' else 'in_process'})
+        self.assertFalse(check.current_journal_id)
