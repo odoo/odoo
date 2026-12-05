@@ -226,13 +226,7 @@ This module provides the core of the Odoo Web Client.
         ],
         'web.assets_frontend_lazy': [
             ('include', 'web.assets_frontend'),
-            # Remove assets_frontend_minimal
-            ('remove', 'web/static/src/module_loader.js'),
-            ('remove', 'web/static/src/session.js'),
-            ('remove', 'web/static/src/core/browser/cookie.js'),
-            ('remove', 'web/static/src/core/utils/ui.js'),
-            ('remove', 'web/static/src/public/utils.js'),
-            ('remove', 'web/static/src/public/lazyloader.js'),
+            ('remove', 'web.assets_frontend_minimal'),
         ],
         'web.report_assets_common': [
             # Include some helpers early to define $enable-rfs before
