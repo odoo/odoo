@@ -1,3 +1,5 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
@@ -220,6 +222,23 @@ class test_inherits(common.TransactionCase):
 
         record = model.create({f'val{i}': 2 for i in (1, 2)})
         self.assertEqual(record.sudo().ro_with_default, 'roro')
+
+    def test_ir_default_on_inaccessible_inherited_field(self):
+        # a default value set on the child model is ignored for a user who
+        # cannot write the field, and the parent model provides its own
+        self.env['ir.default'].set('test.another_box', 'ro_with_default', 'child')
+        model = self.env['test.another_box'].with_user(self.ref('base.user_admin'))
+        parent_model = model.another_unit_id
+
+        self.assertIn('ro_with_default', parent_model.default_get(['ro_with_default']))
+        self.assertNotIn('ro_with_default', model.default_get(['ro_with_default']))
+
+        record = model.create({f'val{i}': 2 for i in (1, 2)})
+        self.assertEqual(record.sudo().ro_with_default, 'roro')
+
+        # the default value is still used by a user who can write the field
+        record = model.sudo().create({f'val{i}': 2 for i in (1, 2)})
+        self.assertEqual(record.ro_with_default, 'child')
 
 
 @tagged('at_install', '-post_install')
