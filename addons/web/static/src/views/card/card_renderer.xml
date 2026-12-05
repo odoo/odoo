@@ -7,8 +7,24 @@
             t-att-class="this.getCardClasses()"
             t-att-data-id="this.props.record.id"
             t-att-tabindex="this.props.record.model.useSampleModel ? -1 : 0">
-                <t t-call="{{ this.templates[this.constructor.CARD_ATTRIBUTE] }}" t-call-context="this.renderingContext"/>
+                <t t-call="web.CardRenderer.CallArchTemplate" template="this.templates[this.constructor.CARD_ATTRIBUTE]"/>
         </article>
+    </t>
+
+    <!--
+        Calls a template of the arch (card, menu...): the arch reads the values
+        of the rendering context as variables, and as `this`.
+    -->
+    <t t-name="web.CardRenderer.CallArchTemplate">
+        <t t-set="renderingContext" t-value="this.renderingContext"/>
+        <t t-call="{{ template }}" t-call-context="renderingContext"
+            __comp__="renderingContext.__comp__"
+            context="renderingContext.context"
+            JSON="renderingContext.JSON"
+            luxon="renderingContext.luxon"
+            record="renderingContext.record"
+            selection_mode="renderingContext.selection_mode"
+            widget="renderingContext.widget"/>
     </t>
 
 </templates>
