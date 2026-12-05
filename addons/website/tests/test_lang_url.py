@@ -314,6 +314,12 @@ class TestTranslateUrl(TestLangUrl):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.url, self.base + '/fr' + self.name_page_fr)
 
+    def test_access_translated_url_with_query_string(self):
+        # Query strings (e.g. `edit_translations`) should be kept when
+        # redirecting to the url of the page in the current language.
+        r = self.url_open(self.name_page_fr + '?a=b')
+        self.assertEqual(r.url, self.base + self.name_page_en + '?a=b')
+
     def test_access_translated_homepage(self):
         # From the homepage, changing the language of the website should
         # redirect to the french url of the specific homepage (as it is the
