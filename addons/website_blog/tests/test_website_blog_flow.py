@@ -268,3 +268,14 @@ class TestWebsiteBlogTranslationFlow(HttpCase, TestWebsiteBlogCommon):
             self.test_field.unlink()
 
         self.assertTrue(self.test_field.exists())
+
+
+@tagged('post_install', '-at_install')
+class TestWebsiteBlogState(HttpCase):
+
+    def test_blog_state_filter_as_visitor(self):
+        # the state filter is only applied for designers, but state_info is
+        # built for any visitor when the parameter is in the url
+        self.env['blog.blog'].create({'name': 'Visitor Blog'})
+        response = self.url_open('/blog?state=published')
+        self.assertEqual(response.status_code, 200)
