@@ -616,6 +616,9 @@ class MyInvoisDocument(models.Model):
                 size=error_data.get('size'),
                 max_size=error_data.get('max_size'),
             ),
+            'multiple_tin_found': self.env._("For the given ID Number and ID Type, multiple TINs were found.\nPlease check the identification information."),
+            'invalid_search_parameters': self.env._("Either ID Number or ID Type is missing.\nPlease check the identification information and try again."),
+            'tin_not_found': self.env._("No TIN found for the ID Number and ID Type.\nPlease check the identification information."),
         }
 
         if error.get('target'):
