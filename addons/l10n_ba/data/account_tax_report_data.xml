@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo auto_sequence="1">
+    <record id="tax_report_vat" model="account.report">
+        <field name="name">VAT Return (P PDV)</field>
+        <field name="name@bs">PDV prijava (P PDV)</field>
+        <field name="name@hr">PDV prijava (P PDV)</field>
+        <field name="name@sr@latin">PDV prijava (P PDV)</field>
+        <field name="root_report_id" ref="account.generic_tax_report"/>
+        <field name="country_id" ref="base.ba"/>
+        <field name="allow_foreign_vat" eval="True"/>
+        <field name="availability_condition">country</field>
+        <field name="column_ids">
+            <record id="tax_report_vat_balance" model="account.report.column">
+                <field name="name">Amount</field>
+                <field name="name@bs">Iznos</field>
+                <field name="name@hr">Iznos</field>
+                <field name="name@sr@latin">Iznos</field>
+                <field name="expression_label">balance</field>
+            </record>
+        </field>
+        <field name="line_ids">
+            <record id="tax_report_line_11" model="account.report.line">
+                <field name="name">11 - Supplies (including those for non-business purposes), except those in fields 12 and 13</field>
+                <field name="name@bs">11 - Isporuke (uključujući i one u vanposlovne svrhe) osim onih u poljima 12 i 13</field>
+                <field name="name@hr">11 - Isporuke (uključujući i one u izvanposlovne svrhe) osim onih u poljima 12 i 13</field>
+                <field name="name@sr@latin">11 - Isporuke (uključujući i one u vanposlovne svrhe) osim onih u poljima 12 i 13</field>
+                <field name="code">BA_11</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_11_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-11</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_12" model="account.report.line">
+                <field name="name">12 - Value of exports</field>
+                <field name="name@bs">12 - Vrijednost izvoza</field>
+                <field name="name@hr">12 - Vrijednost izvoza</field>
+                <field name="name@sr@latin">12 - Vrijednost izvoza</field>
+                <field name="code">BA_12</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_12_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-12</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_13" model="account.report.line">
+                <field name="name">13 - Supplies exempt from VAT</field>
+                <field name="name@bs">13 - Isporuke oslobođene plaćanja PDV-a</field>
+                <field name="name@hr">13 - Isporuke oslobođene plaćanja PDV-a</field>
+                <field name="name@sr@latin">13 - Isporuke oslobođene plaćanja PDV-a</field>
+                <field name="code">BA_13</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_13_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-13</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_21" model="account.report.line">
+                <field name="name">21 - All purchases except those in fields 22 and 23</field>
+                <field name="name@bs">21 - Sve nabavke osim onih u poljima 22 i 23</field>
+                <field name="name@hr">21 - Sve nabave osim onih u poljima 22 i 23</field>
+                <field name="name@sr@latin">21 - Sve nabavke osim onih u poljima 22 i 23</field>
+                <field name="code">BA_21</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_21_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">21</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_22" model="account.report.line">
+                <field name="name">22 - Value of imports</field>
+                <field name="name@bs">22 - Vrijednost uvoza</field>
+                <field name="name@hr">22 - Vrijednost uvoza</field>
+                <field name="name@sr@latin">22 - Vrijednost uvoza</field>
+                <field name="code">BA_22</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_22_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">22</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_23" model="account.report.line">
+                <field name="name">23 - Value of purchases from farmers</field>
+                <field name="name@bs">23 - Vrijednost nabavke od poljoprivrednika</field>
+                <field name="name@hr">23 - Vrijednost nabave od poljoprivrednika</field>
+                <field name="name@sr@latin">23 - Vrijednost nabavke od poljoprivrednika</field>
+                <field name="code">BA_23</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_23_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">23</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_32" model="account.report.line">
+                <field name="name">32 - VAT on supplies to persons not registered for VAT in the Federation of BiH</field>
+                <field name="name@bs">32 - PDV na isporuke osobama koje nisu registrirani PDV obveznici u Federaciji BiH</field>
+                <field name="name@hr">32 - PDV na isporuke osobama koje nisu registrirani PDV obveznici u Federaciji BiH</field>
+                <field name="name@sr@latin">32 - PDV na isporuke licima koja nisu registrovani PDV obveznici u Federaciji BiH</field>
+                <field name="code">BA_32</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_32_sales" model="account.report.expression">
+                        <field name="label">_sales</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-32</field>
+                    </record>
+                    <record id="tax_report_line_32_non_deductible" model="account.report.expression">
+                        <field name="label">_non_deductible</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">32ND</field>
+                    </record>
+                    <record id="tax_report_line_32_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">BA_32._sales + BA_32._non_deductible</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_33" model="account.report.line">
+                <field name="name">33 - VAT on supplies to persons not registered for VAT in Republika Srpska</field>
+                <field name="name@bs">33 - PDV na isporuke osobama koje nisu registrirani PDV obveznici u Republici Srpskoj</field>
+                <field name="name@hr">33 - PDV na isporuke osobama koje nisu registrirani PDV obveznici u Republici Srpskoj</field>
+                <field name="name@sr@latin">33 - PDV na isporuke licima koja nisu registrovani PDV obveznici u Republici Srpskoj</field>
+                <field name="code">BA_33</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_33_sales" model="account.report.expression">
+                        <field name="label">_sales</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-33</field>
+                    </record>
+                    <record id="tax_report_line_33_non_deductible" model="account.report.expression">
+                        <field name="label">_non_deductible</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">33ND</field>
+                    </record>
+                    <record id="tax_report_line_33_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">BA_33._sales + BA_33._non_deductible</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_34" model="account.report.line">
+                <field name="name">34 - VAT on supplies to persons not registered for VAT in Brčko District</field>
+                <field name="name@bs">34 - PDV na isporuke osobama koje nisu registrirani PDV obveznici u Brčko Distriktu</field>
+                <field name="name@hr">34 - PDV na isporuke osobama koje nisu registrirani PDV obveznici u Brčko Distriktu</field>
+                <field name="name@sr@latin">34 - PDV na isporuke licima koja nisu registrovani PDV obveznici u Brčko Distriktu</field>
+                <field name="code">BA_34</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_34_sales" model="account.report.expression">
+                        <field name="label">_sales</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-34</field>
+                    </record>
+                    <record id="tax_report_line_34_non_deductible" model="account.report.expression">
+                        <field name="label">_non_deductible</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">34ND</field>
+                    </record>
+                    <record id="tax_report_line_34_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">BA_34._sales + BA_34._non_deductible</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_41" model="account.report.line">
+                <field name="name">41 - VAT charged on purchases (goods and services) from VAT-registered persons, except amounts in fields 42 and 43</field>
+                <field name="name@bs">41 - PDV obračunat na ulaze (dobra i usluge) od registriranih obveznika PDV-a osim iznosa u poljima 42 i 43</field>
+                <field name="name@hr">41 - PDV obračunat na ulaze (dobra i usluge) od registriranih obveznika PDV-a osim iznosa u poljima 42 i 43</field>
+                <field name="name@sr@latin">41 - PDV obračunat na ulaze (dobra i usluge) od registrovanih obveznika PDV-a osim iznosa u poljima 42 i 43</field>
+                <field name="code">BA_41</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_41_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">41</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_42" model="account.report.line">
+                <field name="name">42 - VAT on imports</field>
+                <field name="name@bs">42 - PDV na uvoz</field>
+                <field name="name@hr">42 - PDV na uvoz</field>
+                <field name="name@sr@latin">42 - PDV na uvoz</field>
+                <field name="code">BA_42</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_42_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">42</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_43" model="account.report.line">
+                <field name="name">43 - Flat-rate compensation for farmers</field>
+                <field name="name@bs">43 - Paušalna naknada za poljoprivrednike</field>
+                <field name="name@hr">43 - Paušalna naknada za poljoprivrednike</field>
+                <field name="name@sr@latin">43 - Paušalna naknada za poljoprivrednike</field>
+                <field name="code">BA_43</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_43_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">43</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_51" model="account.report.line">
+                <field name="name">51 - VAT charged on supplies (goods and services)</field>
+                <field name="name@bs">51 - PDV obračunat na izlaze (dobra i usluge)</field>
+                <field name="name@hr">51 - PDV obračunat na izlaze (dobra i usluge)</field>
+                <field name="name@sr@latin">51 - PDV obračunat na izlaze (dobra i usluge)</field>
+                <field name="code">BA_51</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_51_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">-51</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_61" model="account.report.line">
+                <field name="name">61 - Input VAT (total)</field>
+                <field name="name@bs">61 - Ulazni PDV (ukupno)</field>
+                <field name="name@hr">61 - Ulazni PDV (ukupno)</field>
+                <field name="name@sr@latin">61 - Ulazni PDV (ukupno)</field>
+                <field name="code">BA_61</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_61_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">BA_41.balance + BA_42.balance + BA_43.balance</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_71" model="account.report.line">
+                <field name="name">71 - VAT amount to pay or refund (difference between fields 51 and 61)</field>
+                <field name="name@bs">71 - Iznos PDV-a za uplatu/povrat (razlika polja 51 i 61)</field>
+                <field name="name@hr">71 - Iznos PDV-a za uplatu/povrat (razlika polja 51 i 61)</field>
+                <field name="name@sr@latin">71 - Iznos PDV-a za uplatu/povrat (razlika polja 51 i 61)</field>
+                <field name="code">BA_71</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_71_balance" model="account.report.expression">
+                        <field name="label">balance</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">BA_51.balance - BA_61.balance</field>
+                    </record>
+                </field>
+            </record>
+        </field>
+    </record>
+</odoo>

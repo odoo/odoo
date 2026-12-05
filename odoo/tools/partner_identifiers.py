@@ -22,6 +22,7 @@ from odoo.tools.translate import LazyGettext, LazyTranslate
 from odoo.tools.partner_identifier_validation import (
     NON_DIGIT_RE,
     ae_tin_validate,
+    ba_en_validate,
     nl_kvk_validate,
     nl_oin_validate,
     pk_cn_validate,
@@ -97,6 +98,7 @@ TIN_METADATA = {
     },
     'BA_VAT': {
         'scheme': '9924',
+        'placeholder': '400853190007',
         'category': 'VAT',
         'countries': ['BA'],
     },
@@ -519,6 +521,15 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'category': 'EN',
         'validation_function': au_acn.validate,
         'countries': ['AU'],
+    },
+    'BA_EN': {
+        'sequence': 10,
+        'label': _lt('JIB'),
+        'help': _lt('Bosnian and Herzegovinian identification number (JIB) issued by the Indirect Taxation Authority, 13 digits.'),
+        'placeholder': '4200000000000',
+        'category': 'EN',
+        'validation_function': ba_en_validate,
+        'countries': ['BA'],
     },
     'BE_CN': {
         'sequence': 100,
