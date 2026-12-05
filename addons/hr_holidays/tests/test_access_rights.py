@@ -170,6 +170,64 @@ class TestAccessRightsCreate(TestHrHolidaysAccessRightsCommon):
         leave = Leave.with_user(self.user_hruser_id).create(values)
         self.assertTrue(leave)
 
+    @freeze_time('2026-03-02')
+    @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
+    def test_base_user_cannot_skip_allocation_check(self):
+        """ The context keys skipping the allocation check are ignored for a simple user """
+        lt_allocation = self.env['hr.work.entry.type'].create({
+            'name': 'Allocated',
+            'code': 'Allocated',
+            'leave_validation_type': 'no_validation',
+            'requires_allocation': True,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        })
+        # one day per key: the leaves created by the officer are kept
+        leave_date_by_context_key = {
+            'skip_check_validity': date(2026, 3, 3),
+            'skip_allocation_check': date(2026, 3, 4),
+        }
+        for context_key, leave_date in leave_date_by_context_key.items():
+            Leave = self.env['hr.leave'].with_context({context_key: True})
+            values = {
+                'name': 'Hol10',
+                'work_entry_type_id': lt_allocation.id,
+                'request_date_from': leave_date,
+                'request_date_to': leave_date,
+            }
+            with self.subTest(context_key=context_key):
+                with self.assertRaises(ValidationError):
+                    Leave.with_user(self.user_employee_id).create(dict(values, employee_id=self.employee_emp_id))
+                self.assertTrue(Leave.with_user(self.user_hruser_id).create(dict(values, employee_id=self.employee_hruser_id)))
+
+    @freeze_time('2026-03-02')
+    @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
+    def test_base_user_cannot_skip_allocation_check_on_write(self):
+        """ leave_skip_date_check does not let a simple user extend a request beyond its balance """
+        lt_allocation = self.env['hr.work.entry.type'].create({
+            'name': 'Allocated',
+            'code': 'Allocated',
+            'leave_validation_type': 'hr',
+            'requires_allocation': True,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        })
+        self.env['hr.leave.allocation'].create({
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': lt_allocation.id,
+            'number_of_days': 1,
+            'date_from': date(2026, 1, 1),
+        }).action_approve()
+        leave = self.env['hr.leave'].with_user(self.user_employee_id).create({
+            'name': 'Hol10',
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': lt_allocation.id,
+            'request_date_from': date(2026, 3, 3),
+            'request_date_to': date(2026, 3, 3),
+        })
+        with self.assertRaises(ValidationError):
+            leave.with_context(leave_skip_date_check=True).write({'request_date_to': date(2026, 3, 6)})
+
     # hr_holidays.group_hr_holidays_manager
 
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
