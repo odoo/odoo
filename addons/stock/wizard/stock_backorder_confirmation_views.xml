@@ -5,8 +5,13 @@
         <field name="model">stock.backorder.confirmation</field>
         <field name="arch" type="xml">
             <form string="Backorder creation">
-                <p name="explanation-text">
-                    You have processed less products than the initial demand.
+                <div invisible="move_id">
+                    <p name="explanation-text">
+                        You have processed less products than the initial demand.
+                    </p>
+                </div>
+                <p name="explanation-text-move" invisible="pick_ids">
+                    You are removing products initially demanded.
                 </p>
                 <p class="text-muted">
                     Create a backorder if you expect to process the remaining
@@ -22,6 +27,7 @@
                 by default_get, the field has to be present in the view.
                 -->
                 <field name="pick_ids" invisible="1"/> <!-- needed so default_get can convert default_pick_ids from context, per comment above -->
+                <field name="move_id" invisible="1"/> <!-- needed so default_get can convert default_move_id from context, per comment above -->
 
                 <field name="show_transfers" invisible="1"/> <!-- drives invisible on backorder_confirmation_line_ids and the "No Backorder" button -->
                 <field name="backorder_confirmation_line_ids" nolabel="1" invisible="not show_transfers">
@@ -32,7 +38,7 @@
                 </field>
 
                 <footer>
-                    <button name="process" string="Create Backorder" type="object" class="oe_highlight" data-hotkey="q"/>
+                    <button name="process" string="Backorder" type="object" class="oe_highlight" data-hotkey="q"/>
                     <button name="process_cancel_backorder" string="No Backorder" type="object" class="btn-danger" invisible="show_transfers" data-hotkey="w"/>
                     <button class="btn-secondary" special="cancel" data-hotkey="x"/>
                 </footer>
