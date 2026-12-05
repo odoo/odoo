@@ -30,7 +30,11 @@ class WebsiteSale(main.WebsiteSale):
                     reward_successfully_applied = self._apply_reward(order_sudo, reward, coupon)
 
             if reward_successfully_applied:
-                request.session["successful_code"] = promo
+                # Show the code as defined on the program, not as typed by the customer
+                applied = order_sudo._get_rules_from_code(
+                    promo
+                ) or order_sudo._get_coupon_from_code(promo)
+                request.session["successful_code"] = applied[:1].code or promo
         return request.redirect(post.get("r", "/shop/cart"))
 
     @route(["/coupon/<string:code>"], type="http", auth="public", website=True, sitemap=False)
@@ -47,7 +51,11 @@ class WebsiteSale(main.WebsiteSale):
             if isinstance(result, dict) and "error" in result:
                 url_query["coupon_error"] = result["error"]
             else:
-                url_query["notify_coupon"] = code
+                # Show the code as defined on the program, not as typed by the customer
+                applied = order_sudo._get_rules_from_code(
+                    code
+                ) or order_sudo._get_coupon_from_code(code)
+                url_query["notify_coupon"] = applied[:1].code or code
         else:
             url_query["coupon_error"] = self.env._(
                 "The coupon will be automatically applied when you add something in your cart."

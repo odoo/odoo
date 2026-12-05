@@ -1726,6 +1726,14 @@ class SaleOrder(models.Model):
             return status
         return self.__try_apply_program(program, coupon, status)
 
+    def _get_rules_from_code(self, code):
+        """Return the rules whose code matches `code`, see `loyalty.rule._search_by_code`."""
+        return self.env["loyalty.rule"]._search_by_code(code, domain=self._get_trigger_domain())
+
+    def _get_coupon_from_code(self, code):
+        """Return the coupons whose code matches `code`, see `loyalty.card._search_by_code`."""
+        return self.env["loyalty.card"]._search_by_code(code)
+
     def _try_apply_code(self, code):
         """Try to apply a promotional code to the sales order.
 
@@ -1739,9 +1747,14 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
 
-        base_domain = self._get_trigger_domain()
-        domain = Domain.AND([base_domain, [("mode", "=", "with_code"), ("code", "=", code)]])
-        rule = self.env["loyalty.rule"].search(domain)
+        rule = self._get_rules_from_code(code)
+        # Several rules left means only case variants of the code matched, none exactly
+        if len(rule) > 1:
+            return {
+                "error": self.env._(
+                    'Several codes match "%(code)s", type it exactly as written.', code=code.strip()
+                )
+            }
         program = rule.program_id
         coupon = False
         check_date = self._get_confirmed_tx_create_date()
@@ -1764,7 +1777,15 @@ class SaleOrder(models.Model):
 
         # No trigger was found from the code, try to find a coupon
         if not program:
-            coupon = self.env["loyalty.card"].search([("code", "=", code)])
+            coupon = self._get_coupon_from_code(code)
+            # Several coupons left means only case variants of the code matched, none exactly
+            if len(coupon) > 1:
+                return {
+                    "error": self.env._(
+                        'Several codes match "%(code)s", type it exactly as written.',
+                        code=code.strip(),
+                    )
+                }
             if (
                 not coupon
                 or not coupon.program_id.active
@@ -1780,7 +1801,7 @@ class SaleOrder(models.Model):
 
         if not program or not program.active:
             return {"error": self.env._("This code is invalid (%s).", code), "not_found": True}
-        if program.program_type in ("loyalty", "ewallet"):
+        if program.program_type in {"loyalty", "ewallet"}:
             return {"error": self.env._("This program cannot be applied with code.")}
 
         # Lock the loyalty program row to block several processes that try to

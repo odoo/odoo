@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.fields import Command
+from odoo.fields import Command, Domain
 from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
@@ -81,6 +81,7 @@ class LoyaltyProgram(models.Model):
         readonly=False,
         copy=True,
     )
+    code_warning = fields.Char(compute="_compute_code_warning")
 
     # These fields are used for the simplified view of gift_card and ewallet
     mail_template_id = fields.Many2one(
@@ -290,6 +291,24 @@ class LoyaltyProgram(models.Model):
                 ].discount_line_product_id
             else:
                 program.payment_program_discount_product_id = False
+
+    @api.depends("rule_ids.mode", "rule_ids.code", "rule_ids.active")
+    def _compute_code_warning(self):
+        for program in self:
+            program.code_warning = False
+            for rule in program.rule_ids:
+                if rule.mode != "with_code" or not rule.code or not rule.active:
+                    continue
+                clashing_rules = self.env["loyalty.rule"]._search_by_code(
+                    rule.code,
+                    domain=rule._get_code_clash_domain() & Domain("code", "!=", rule.code),
+                )
+                if clashing_rules:
+                    program.code_warning = self.env._(
+                        "Another active code differs only by case: %s."
+                        " Customers typing another case get an error.",
+                        [f"{r.code} ({r.program_id.name})" for r in clashing_rules],
+                    )
 
     @api.model
     def _program_items_name(self):
