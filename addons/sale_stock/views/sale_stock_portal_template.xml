@@ -109,4 +109,21 @@
         </div>
     </template>
 
+    <template id="portal_my_orders" inherit_id="sale.portal_my_orders">
+        <xpath expr="//td[@name='order_delivery_status']/span[@t-else]" position="before">
+            <span
+                t-elif="order.delivery_status == 'partially_returned'"
+                class="badge rounded-pill text-bg-info"
+            >
+                Partially Returned
+            </span>
+            <span
+                t-elif="order.delivery_status == 'returned'"
+                class="badge rounded-pill text-bg-secondary"
+            >
+                Returned
+            </span>
+        </xpath>
+    </template>
+
 </odoo>

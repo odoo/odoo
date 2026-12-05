@@ -29,7 +29,11 @@ class SaleOrder(models.Model):
     picking_ids = fields.One2many('stock.picking', 'sale_id', string='Transfers')
     delivery_count = fields.Integer(string='Delivery Orders', compute='_compute_picking_ids')
     delivery_status = fields.Selection(
-           selection_add=[('cancel', 'Cancelled')],
+           selection_add=[
+               ('cancel', 'Cancelled'),
+               ('partially_returned', 'Partially Returned'),
+               ('returned', 'Returned')
+            ],
            help="Blue: Not Delivered/Started\n\
             Orange: Partially Delivered\n\
             Green: Fully Delivered\n\
@@ -83,14 +87,19 @@ class SaleOrder(models.Model):
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_delivery_status(self):
         for order in self:
+            # An ongoing return does not change what the customer received so far
+            pickings = order.picking_ids.filtered(lambda p: p.state in ['done', 'cancel'] or not p.location_id._is_outgoing())
             if not order.picking_ids:
                 order.delivery_status = False
             elif all(p.state == 'cancel' for p in order.picking_ids) and all(
                     ol.qty_delivered == 0 for ol in order.order_line):
                 order.delivery_status = 'cancel'
-            elif all(p.state in ['done', 'cancel'] for p in order.picking_ids) and all(
+            elif all(p.state in ['done', 'cancel'] for p in pickings) and all(
                     ol.qty_delivered >= ol.product_uom_qty for ol in order.order_line):
                 order.delivery_status = 'full'
+            elif all(p.state in ['done', 'cancel'] for p in pickings) and any(
+                    p.state == 'done' and p.location_id._is_outgoing() for p in pickings):
+                order.delivery_status = 'returned' if all(ol.qty_delivered == 0 for ol in order.order_line) else 'partially_returned'
             elif any(p.state == 'done' for p in order.picking_ids) and all(
                     ol.qty_delivered == 0 for ol in order.order_line):
                 order.delivery_status = 'started'

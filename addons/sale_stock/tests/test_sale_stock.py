@@ -2968,3 +2968,31 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         Picking = self.env['stock.picking']
         self.assertNotIn('Sales Orders', Picking.with_user(stock_user).get_view(view_id)['arch'])
         self.assertIn('Sales Orders', Picking.with_user(salesman).get_view(view_id)['arch'])
+
+    def test_delivery_status_with_returns(self):
+        """ An ongoing return keeps the delivery status, a validated one sets
+        the order as partially returned, then returned once everything is back. """
+        sale_order = self._get_new_sale_order()
+        sale_order.action_confirm()
+        delivery = sale_order.picking_ids
+        delivery.move_ids.write({'quantity': 10, 'picked': True})
+        delivery.button_validate()
+        self.assertEqual(sale_order.delivery_status, 'full')
+
+        return_picking = delivery._create_return()
+        return_picking.move_ids.product_uom_qty = 4
+        return_picking.action_confirm()
+        self.assertEqual(sale_order.delivery_status, 'full')
+
+        return_picking.move_ids.write({'quantity': 4, 'picked': True})
+        return_picking.button_validate()
+        self.assertEqual(sale_order.delivery_status, 'partially_returned')
+
+        return_picking = delivery._create_return()
+        return_picking.move_ids.product_uom_qty = 6
+        return_picking.action_confirm()
+        self.assertEqual(sale_order.delivery_status, 'partially_returned')
+
+        return_picking.move_ids.write({'quantity': 6, 'picked': True})
+        return_picking.button_validate()
+        self.assertEqual(sale_order.delivery_status, 'returned')
