@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="l10n_jp_account_document_version_view_list" model="ir.ui.view">
+        <field name="name">l10n.jp.account.document.version.list</field>
+        <field name="model">l10n_jp.account.document.version</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <header>
+                    <button name="action_queue_timestamp" type="object" string="Retry Timestamp" groups="account.group_account_invoice"
+                            help="Send the timestamp request again for the selected documents that need attention, for example once the monthly limit is reset. Other documents are timestamped automatically."/>
+                </header>
+                <field name="name"/>
+                <field name="move_id"/>
+                <field name="create_date" string="Uploaded On" optional="show"/>
+                <field name="received_at" string="Received On" optional="hide"/>
+                <field name="timestamped_at" optional="show"/>
+                <field name="timestamp_serial" optional="hide"/>
+                <field name="previous_version_id" string="Replaces" optional="hide"/>
+                <field name="last_error" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state in ('timestamp_queued', 'timestamp_pending')"
+                       decoration-success="state == 'timestamped'"
+                       decoration-warning="state == 'reconcile'"
+                       decoration-danger="state in ('error', 'unverified')"/>
+            </list>
+        </field>
+    </record>
+    <record id="l10n_jp_account_document_version_view_form" model="ir.ui.view">
+        <field name="name">l10n.jp.account.document.version.form</field>
+        <field name="model">l10n_jp.account.document.version</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_prepare_document" type="object" string="Retry PDF Conversion" class="btn-primary"
+                            invisible="state != 'error' or normalized_digest" groups="account.group_account_invoice"
+                            help="Convert the original file to a PDF again once the reason shown above is solved. New files are converted automatically."/>
+                    <button name="action_queue_timestamp" type="object" string="Retry Timestamp" class="btn-primary"
+                            invisible="not normalized_digest or state not in ('error', 'reconcile') or timestamp_file"
+                            groups="account.group_account_invoice"
+                            help="Send the timestamp request of this document again once the reason shown above is solved. Odoo reuses the same request, so the document still gets a single timestamp."/>
+                    <button name="action_retry_timestamp_verification" type="object" string="Retry Verification" class="btn-primary"
+                            invisible="state != 'unverified' or not timestamp_response_token" groups="account.group_account_invoice"
+                            help="Check the received timestamp against this document again, for example after a temporary error. No new timestamp is requested."/>
+                    <button name="action_check_integrity" type="object" string="Check Integrity"
+                            invisible="not normalized_digest" groups="account.group_account_invoice"
+                            help="Recompute the fingerprints of the preserved files and check that the timestamped PDF and token still match this document and its timestamp."/>
+                    <button name="action_create_replacement" type="object" string="Add Replacement" invisible="not id" groups="account.group_account_invoice"
+                            help="Upload a corrected file. This one stays unchanged; the new one is linked to it and timestamped in turn."/>
+                    <button name="action_set_main_document" type="object" string="Use as Main Document" invisible="not id" groups="account.group_account_invoice"
+                            help="Show this file in the document preview next to the bill."/>
+                    <field name="state" widget="statusbar" statusbar_visible="queued,prepared,timestamp_pending,timestamped"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not last_error">
+                    <field name="last_error"/>
+                    <div invisible="state != 'reconcile'">Click Retry Timestamp: Odoo sends the same request again and the document still gets a single timestamp.</div>
+                    <div invisible="not retry_at">Next retry: <field name="retry_at" class="oe_inline"/></div>
+                </div>
+                <div class="alert alert-info mb-0" role="status" invisible="last_error or state != 'queued'">
+                    The file is converted to a PDF within a few minutes.
+                </div>
+                <div class="alert alert-info mb-0" role="status" invisible="last_error or state not in ('timestamp_queued', 'timestamp_pending')">
+                    The timestamp is requested. Odoo checks for it every minute.
+                </div>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="move_id" readonly="1"/>
+                            <field name="source_file" filename="name" readonly="1"/>
+                            <field name="prepared_file" string="Converted PDF" readonly="1" invisible="not prepared_file"/>
+                            <field name="previous_version_id" string="Replaces" readonly="1" invisible="not previous_version_id"/>
+                            <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="received_at" string="Received On" invisible="not received_at"/>
+                            <field name="create_date" string="Uploaded On"/>
+                            <field name="timestamped_at" invisible="not timestamped_at"/>
+                            <field name="timestamp_file" filename="timestamp_filename" readonly="1" invisible="not timestamp_file"/>
+                            <field name="timestamp_token" filename="timestamp_token_filename" readonly="1" invisible="not timestamp_token"/>
+                            <field name="timestamp_mode" invisible="not timestamp_mode"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="preview" string="Preview" invisible="not normalized_digest">
+                            <field name="timestamp_file" widget="pdf_viewer" readonly="1" invisible="not timestamp_file"/>
+                            <field name="prepared_file" widget="pdf_viewer" readonly="1" invisible="timestamp_file or not prepared_file"/>
+                            <field name="source_file" widget="pdf_viewer" readonly="1" invisible="timestamp_file or prepared_file"/>
+                        </page>
+                        <page name="technical_details" string="Technical Details">
+                            <group name="fingerprints" string="Fingerprints">
+                                <field name="source_checksum"/>
+                                <field name="normalized_digest" invisible="not normalized_digest"/>
+                                <field name="timestamp_digest" invisible="not timestamp_digest"/>
+                                <field name="timestamp_nonce" invisible="not timestamp_nonce"/>
+                            </group>
+                            <group name="timestamp_authority" string="Timestamp Authority" invisible="not timestamp_file">
+                                <field name="timestamp_tsa_name"/>
+                                <field name="timestamp_serial"/>
+                                <field name="timestamp_hash_algorithm"/>
+                                <field name="timestamp_accuracy"/>
+                                <field name="timestamp_policy"/>
+                                <field name="timestamp_certificate_subject"/>
+                                <field name="timestamp_certificate_issuer"/>
+                                <field name="timestamp_certificate_serial"/>
+                                <field name="timestamp_valid_from"/>
+                                <field name="timestamp_valid_until"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="l10n_jp_account_document_version_view_form_replacement" model="ir.ui.view">
+        <field name="name">l10n.jp.account.document.version.form.replacement</field>
+        <field name="model">l10n_jp.account.document.version</field>
+        <field name="priority">32</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted">The current file is kept unchanged; the new one is preserved and timestamped next to it.</p>
+                <group>
+                    <field name="previous_version_id" string="Replaces" readonly="1" force_save="1"/>
+                    <field name="source_file" string="New File" filename="name"/>
+                    <field name="received_at" string="Received On" help="When the company received the paper document, not the upload time."/>
+                </group>
+                <footer>
+                    <button string="Upload" special="save" class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="l10n_jp_account_document_version_view_search" model="ir.ui.view">
+        <field name="name">l10n.jp.account.document.version.search</field>
+        <field name="model">l10n_jp.account.document.version</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="move_id"/>
+                <field name="timestamp_serial"/>
+                <field name="timestamp_tsa_name"/>
+                <filter name="to_prepare" string="Uploaded" domain="[('state', '=', 'queued')]"/>
+                <filter name="prepared" string="Prepared" domain="[('state', '=', 'prepared')]"/>
+                <filter name="timestamp_pending" string="Timestamping" domain="[('state', 'in', ('timestamp_queued', 'timestamp_pending'))]"/>
+                <filter name="timestamped" string="Timestamped" domain="[('state', '=', 'timestamped')]"/>
+                <filter name="needs_attention" string="Needs Attention" domain="[('state', 'in', ('error', 'unverified', 'reconcile'))]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_move" string="Accounting Entry" context="{'group_by': 'move_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="l10n_jp_account_document_version_action" model="ir.actions.act_window">
+        <field name="name">Timestamped Documents</field>
+        <field name="res_model">l10n_jp.account.document.version</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="l10n_jp_account_document_version_view_search"/>
+    </record>
+    <menuitem id="l10n_jp_account_document_version_menu" name="Timestamped Documents"
+              parent="account.menu_finance_payables" action="l10n_jp_account_document_version_action"
+              groups="account.group_account_invoice,account.group_account_readonly" sequence="90"/>
+</odoo>
