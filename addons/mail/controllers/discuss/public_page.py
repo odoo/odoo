@@ -95,7 +95,7 @@ class PublicPageController(http.Controller):
         # sudo - res.groups: can access group public id of parent channel to determine if we
         # can access the channel.
         group_public_id = channel.group_public_id or channel.parent_channel_id.sudo().group_public_id
-        if group_public_id and group_public_id not in request.env.user.all_group_ids:
+        if group_public_id and group_public_id not in request.env.user._get_effective_groups():
             raise request.not_found()
         guest_already_known = channel.env["mail.guest"]._get_guest_from_context()
         if guest_email and not guest_already_known:

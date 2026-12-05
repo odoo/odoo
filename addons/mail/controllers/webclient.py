@@ -243,7 +243,7 @@ class WebclientController(ThreadController):
         domain = [
             "|",
             ("create_uid", "=", request.env.user.id),
-            ("group_ids", "in", request.env.user.all_group_ids.ids),
+            ("group_ids", "in", request.env.user._get_effective_groups().ids),
         ]
         store.add(
             request.env["mail.canned.response"].search_fetch(domain),
