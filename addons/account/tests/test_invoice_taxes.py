@@ -837,6 +837,24 @@ class TestInvoiceTaxes(AccountTestInvoicingCommon):
             {'amount_currency': 1410.02, 'balance': 705.02},
         ])
 
+    def test_manual_tax_amount_kept_after_reset_to_draft(self):
+        """ Editing the tax amount on a vendor bill (pencil in the tax totals widget) must survive
+        a post / reset to draft cycle.
+        """
+        bill = self.init_invoice('in_invoice', amounts=[1000.0], taxes=self.percent_tax_1)
+        tax_line = bill.line_ids.filtered(lambda line: line.display_type == 'tax')
+        self.assertEqual(tax_line.amount_currency, 210.0)
+
+        tax_totals = bill.tax_totals
+        tax_totals['subtotals'][0]['tax_groups'][0]['tax_amount_currency'] = 210.05
+        bill.tax_totals = tax_totals
+        self.assertEqual(tax_line.amount_currency, 210.05)
+
+        bill.action_post()
+        bill.button_draft()
+        self.assertEqual(tax_line.amount_currency, 210.05)
+        self.assertEqual(bill.amount_total, 1210.05)
+
     def test_product_account_tags(self):
         product_tag = self.env['account.account.tag'].create({
             'name': "Pikachu",
