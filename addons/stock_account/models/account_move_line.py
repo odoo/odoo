@@ -36,6 +36,12 @@ class AccountMoveLine(models.Model):
                     and l.account_id.id == vals['account_id']
                     and l.cogs_origin_id.id == vals['cogs_origin_id']
                 )
+                if len(cogs_line) > 1:
+                    # Edge case where the stock and expense accounts are the same,
+                    # use the sign of the price unit to pick the stock or the expense line.
+                    cogs_line = cogs_line.filtered(
+                        lambda line: (line.price_unit > 0) == (vals['price_unit'] > 0),
+                    )
                 if not locked and cogs_line:
                     vals['balance'] += cogs_line.balance
                     cogs_line.with_context(check_move_validity=False).write(vals)

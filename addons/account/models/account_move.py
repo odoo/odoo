@@ -6139,7 +6139,12 @@ class AccountMove(models.Model):
                 continue
 
             cogs_lines = cogs_by_origin.get(line, self.env['account.move.line'])
-            existing_balance = sum(cogs_lines.filtered(lambda l: l.account_id == stock_account).mapped('balance'))
+            stock_cogs_lines = cogs_lines.filtered(lambda l: l.account_id == stock_account)
+            if stock_account == expense_account:
+                # Edge case where the stock and expense accounts are the same,
+                # use the sign of the price unit to only keep the stock lines.
+                stock_cogs_lines = stock_cogs_lines.filtered(lambda line: line.price_unit > 0)
+            existing_balance = sum(stock_cogs_lines.mapped('balance'))
 
             common_vals = self._get_cogs_common_vals(line)
             stock_balance = -balance - existing_balance
