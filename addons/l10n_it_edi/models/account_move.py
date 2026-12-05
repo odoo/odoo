@@ -422,6 +422,10 @@ class AccountMove(models.Model):
 
             body = Markup('<br/>').join(messages)
             self.message_post(body=body)
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'reload',
+            }
 
         attachment_vals = self._l10n_it_edi_get_attachment_values(pdf_values=None)
         self.l10n_it_edi_attachment_file = BinaryBytes(attachment_vals['raw'])
