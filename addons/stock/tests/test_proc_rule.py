@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from freezegun import freeze_time
 
 from odoo.fields import Command
-from odoo.tests import tagged, Form, TransactionCase
+from odoo.tests import tagged, Form, TransactionCase, new_test_user
 from odoo.tools import mute_logger
 from odoo.exceptions import UserError
 
@@ -1072,6 +1072,36 @@ class TestProcRule(TransactionCase):
         self.assertRecordValues(replenishments, [
             {'location_id': warehouse.lot_stock_id.id, 'qty_to_order': 3},
         ])
+
+    def test_trigger_scheduler_ignores_orderpoint_on_unreadable_location(self):
+        """An orderpoint whose location the user cannot read must not break the move confirmation."""
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        other_company = self.env['res.company'].create({'name': 'Other company'})
+        hidden_location = self.env['stock.location'].create({
+            'name': 'Hidden location',
+            'usage': 'internal',
+            'company_id': other_company.id,
+        })
+        product = self.env['product.product'].create({'name': 'Product', 'is_storable': True})
+        Orderpoint = self.env['stock.warehouse.orderpoint']
+        vals = {'product_id': product.id, 'warehouse_id': warehouse.id, 'trigger': 'auto'}
+        Orderpoint.create({**vals, 'location_id': warehouse.lot_stock_id.id})
+        hidden_orderpoint = Orderpoint.create({**vals, 'location_id': warehouse.view_location_id.id})
+        # bypass the company check: the rule is in the user's company, its location is not
+        self.env.cr.execute(
+            "UPDATE stock_warehouse_orderpoint SET location_id = %s WHERE id = %s",
+            [hidden_location.id, hidden_orderpoint.id],
+        )
+        user = new_test_user(self.env, login='orderpoint_user', groups='stock.group_stock_user')
+        move = self.env['stock.move'].with_user(user).create({
+            'product_id': product.id,
+            'uom_id': product.uom_id.id,
+            'product_uom_qty': 1,
+            'location_id': warehouse.lot_stock_id.id,
+            'location_dest_id': self.ref('stock.stock_location_customers'),
+        })
+        self.env.invalidate_all()
+        move._trigger_scheduler()
 
 
 class TestProcRuleLoad(TransactionCase):
