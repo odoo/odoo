@@ -537,6 +537,86 @@ export function parseSelector(selector) {
     return selectorList;
 }
 
+/**
+ * Splits a WELL FORMED selector list into its complex selectors, and resolves
+ * each of them against the selector list of its parent style rule, following
+ * the CSS Nesting specification:
+ * - every nesting selector `&` is replaced by `:is(<parentSelector>)`, which
+ *   matches the same elements and has the same specificity (the maximum of the
+ *   parent complex selectors, whichever one matched);
+ * - a complex selector without `&` is relative to the parent, it is prefixed
+ *   by `:is(<parentSelector>) ` (e.g. `.b` or `> .b` in `.a { .b {} }`).
+ * Without parentSelector (root level rule), complex selectors are left as is.
+ * @see https://www.w3.org/TR/css-nesting-1/#nest-selector
+ *
+ * @param {string} selector selectorText of a (possibly nested) style rule
+ * @param {string} [parentSelector] resolved selector list of the parent rule
+ * @returns {Array<string>} resolved complex selectors, in the same order as
+ *          the complex selectors of `selector`
+ */
+export function resolveNestedSelector(selector, parentSelector) {
+    const parent = parentSelector && `:is(${parentSelector})`;
+    const complexSelectors = [];
+    let current = "";
+    let hasNestingSelector = false;
+    let currentQuote = null;
+    let depth = 0; // parentheses and brackets
+    const registerComplexSelector = () => {
+        current = current.trim();
+        if (current) {
+            complexSelectors.push(!parent || hasNestingSelector ? current : `${parent} ${current}`);
+        }
+        current = "";
+        hasNestingSelector = false;
+    };
+    for (let i = 0; i < selector.length; i++) {
+        const char = selector[i];
+        if (char === "\\") {
+            let escaped;
+            ({ escaped, lastIndexConsumed: i } = consumeEscaped(selector, i));
+            current += escaped;
+            continue;
+        }
+        if (currentQuote) {
+            if (char === currentQuote) {
+                currentQuote = null;
+            }
+            current += char;
+            continue;
+        }
+        switch (char) {
+            case `'`:
+            case `"`:
+                currentQuote = char;
+                break;
+            case "(":
+            case "[":
+                depth++;
+                break;
+            case ")":
+            case "]":
+                depth--;
+                break;
+            case ",":
+                if (depth === 0) {
+                    registerComplexSelector();
+                    continue;
+                }
+                break;
+            case "&":
+                if (parent) {
+                    hasNestingSelector = true;
+                    current += parent;
+                    continue;
+                }
+                break;
+        }
+        current += char;
+    }
+    registerComplexSelector();
+    return complexSelectors;
+}
+
 class Property {
     constructor() {
         this.name = "";

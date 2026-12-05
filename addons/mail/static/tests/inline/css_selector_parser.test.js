@@ -1,4 +1,4 @@
-import { parseSelector } from "@mail/convert_inline/css_parsers";
+import { parseSelector, resolveNestedSelector } from "@mail/convert_inline/css_parsers";
 import { describe, expect, test } from "@odoo/hoot";
 
 describe("CSS selector to AST and specificity computation (parseSelector)", () => {
@@ -170,5 +170,50 @@ describe("CSS selector to AST and specificity computation (parseSelector)", () =
             expect(selectorList.selector).toBe(":nth-child(2n+1 of .a\\, .b)");
             expect(selectorList.specificity).toMatchObject([0, 3, 0]);
         });
+    });
+});
+
+describe("CSS nesting selector resolution (resolveNestedSelector)", () => {
+    test("Root level selector lists are split without modification", async () => {
+        expect(resolveNestedSelector(".a, #b > .c")).toEqual([".a", "#b > .c"]);
+        expect(resolveNestedSelector(":is(.a, .b) .c, [data-x='a,b']")).toEqual([
+            ":is(.a, .b) .c",
+            "[data-x='a,b']",
+        ]);
+        expect(resolveNestedSelector(".a\\, .b")).toEqual([".a\\, .b"]);
+    });
+
+    test("Nesting selector is replaced by `:is(parent)`", async () => {
+        expect(resolveNestedSelector("& .b", ".a")).toEqual([":is(.a) .b"]);
+        expect(resolveNestedSelector("&:hover .icon, .x&", ".card")).toEqual([
+            ":is(.card):hover .icon",
+            ".x:is(.card)",
+        ]);
+        expect(resolveNestedSelector("& &", ".a")).toEqual([":is(.a) :is(.a)"]);
+        // Nesting selector anywhere, including in a pseudo-class argument
+        expect(resolveNestedSelector(":not(&) .b, .c &", ".a .z")).toEqual([
+            ":not(:is(.a .z)) .b",
+            ".c :is(.a .z)",
+        ]);
+    });
+
+    test("Relative selectors (without `&`) are prefixed by `:is(parent)`", async () => {
+        expect(resolveNestedSelector(".b", ".a")).toEqual([":is(.a) .b"]);
+        expect(resolveNestedSelector("> .b, + .c", ".a")).toEqual([":is(.a) > .b", ":is(.a) + .c"]);
+    });
+
+    test("Escaped or quoted `&` are not nesting selectors", async () => {
+        expect(resolveNestedSelector("\\& .b", ".a")).toEqual([":is(.a) \\& .b"]);
+        expect(resolveNestedSelector(`[data-x="&,"] &`, ".a")).toEqual([`[data-x="&,"] :is(.a)`]);
+    });
+
+    test("Specificity of a nesting selector is the max of the parent list", async () => {
+        const [resolved] = resolveNestedSelector(".title", ".card, #promo");
+        expect(resolved).toBe(":is(.card, #promo) .title");
+        expect(parseSelector(resolved).specificity).toMatchObject([1, 1, 0]);
+
+        const [deepResolved] = resolveNestedSelector("& > .item", resolved);
+        expect(deepResolved).toBe(":is(:is(.card, #promo) .title) > .item");
+        expect(parseSelector(deepResolved).specificity).toMatchObject([1, 2, 0]);
     });
 });
