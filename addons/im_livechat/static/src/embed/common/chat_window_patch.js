@@ -1,4 +1,4 @@
-import { FeedbackPanel } from "@im_livechat/embed/common/feedback_panel/feedback_panel";
+import { FeedbackPanel } from "@im_livechat/core/common/feedback_panel";
 
 import { ChatWindow } from "@mail/core/common/chat_window";
 
@@ -16,8 +16,14 @@ patch(ChatWindow.prototype, {
         this.props.chatWindow.feedbackDoneResolver.resolve(true);
         await this.livechatService.open();
     },
+    canStartNewSession() {
+        return (
+            this.store.livechat_rule?.action !== "hide_button" &&
+            Boolean(this.livechatService.options.channel_id)
+        );
+    },
     get showGiveFeedbackBtn() {
-        if (this.channel.channel_type !== "livechat") {
+        if (this.channel.channel_type !== "livechat" || this.channel.livechat_rating) {
             return false;
         }
         return this.channel.chatbot?.completed || this.channel.livechat_end_dt;

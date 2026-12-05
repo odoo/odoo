@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.DiscussContent" t-inherit-mode="extension">
+        <xpath expr="//t[@name='thread']" position="replace">
+            <FeedbackPanel t-if="this.thread.channel?.isLivechatFeedbackPanelOpen" thread="this.thread" onClickClose="() => (this.thread.channel.isLivechatFeedbackPanelOpen = false)"/>
+            <t t-else="">$0</t>
+        </xpath>
+        <xpath expr="//*[@name='composer hidden']" position="inside">
+            <button t-if="this.thread.channel.isLivechatFeedbackPending and !this.thread.channel.isLivechatFeedbackPanelOpen" class="o-livechat-DiscussContent-giveFeedback btn btn-link p-0 ms-1 align-baseline" title="Give your feedback" t-on-click="() => (this.thread.channel.isLivechatFeedbackPanelOpen = true)">Continue</button>
+            <a t-if="this.thread.channel.isLivechatBotInCharge and this.thread.channel.self_member_id?.livechat_member_type === 'visitor'" class="o-livechat-DiscussContent-continueOnWebsite btn btn-link p-0 ms-1 align-baseline" t-att-href="this.livechatWebsiteUrl(this.thread.channel)">Continue on the website</a>
+        </xpath>
+    </t>
+</templates>

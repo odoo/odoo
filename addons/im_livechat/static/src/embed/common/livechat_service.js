@@ -2,17 +2,12 @@ import { expirableStorage } from "@im_livechat/core/common/expirable_storage";
 
 import { proxy } from "@odoo/owl";
 
+import { location } from "@web/core/browser/browser";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { canLoadLivechat, GUEST_TOKEN_STORAGE_KEY } from "@im_livechat/embed/common/misc";
-
-export const RATING = Object.freeze({
-    GOOD: 5,
-    OK: 3,
-    BAD: 1,
-});
 
 const OPERATOR_STORAGE_KEY = "im_livechat_previous_operator";
 
@@ -64,6 +59,7 @@ export class LivechatService {
         this.store.fetchStoreData("init_livechat", this.options.channel_id).then(() => {
             this.store.rtc.start();
             this._resolveInitializedPromise();
+            this.openChannelFromUrl();
         });
         if (this.options.chatbot_test_store) {
             await this.store.chatHub.initPromise;
@@ -79,6 +75,31 @@ export class LivechatService {
     async open(options = {}) {
         const channel = await this._createChannel({ persist: false, options });
         await channel?.openChatWindow({ focus: true });
+    }
+
+    /**
+     * Open the live chat given by the `livechat_channel_id` URL parameter, as
+     * linked from Discuss to continue a conversation that only the widget can
+     * handle (e.g. a running chatbot). The channel is fetched with the rights of
+     * the current user: nothing opens unless they are its visitor.
+     */
+    async openChannelFromUrl() {
+        const channelId = parseInt(
+            new URLSearchParams(location.search).get("livechat_channel_id"),
+            10
+        );
+        if (!channelId || !this.store.self_user) {
+            return;
+        }
+        await this.store.chatHub.initPromise;
+        await this.store.fetchChannel(channelId);
+        const channel = this.store["discuss.channel"].get(channelId);
+        if (
+            channel?.channel_type === "livechat" &&
+            channel.self_member_id?.livechat_member_type === "visitor"
+        ) {
+            await channel.openChatWindow({ focus: true });
+        }
     }
 
     /**

@@ -153,12 +153,22 @@ async function feedback(request) {
     /** @type {import("mock_models").DiscussChannel} */
     const DiscussChannel = this.env["discuss.channel"];
 
+    /** @type {import("mock_models").BusBus} */
+    const BusBus = this.env["bus.bus"];
+
     const { channel_id, rate } = await parseRequestParams(request);
     const [channel] = DiscussChannel.search_read([["id", "=", channel_id]]);
-    if (!channel) {
+    if (!channel || channel.livechat_rating) {
         return false;
     }
     DiscussChannel.write([channel_id], { livechat_rating: String(rate) });
+    const [updatedChannel] = DiscussChannel.browse(channel_id);
+    BusBus._sendone(
+        updatedChannel,
+        "mail.record/insert",
+        new Store().add(DiscussChannel.browse(channel_id), ["livechat_rating"]).as_dict()
+    );
+    return true;
 }
 
 registerRoute("/im_livechat/init", livechat_init);
