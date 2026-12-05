@@ -2,7 +2,11 @@ import { expect, test } from "@odoo/hoot";
 import { animationFrame, waitFor, press, queryAll, tick, queryOne, edit } from "@odoo/hoot-dom";
 import { mockDate } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
-import { setupPosEnv, setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
+import {
+    getFilledOrder,
+    setupPosEnv,
+    setupAndMountPosApp,
+} from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { FloorScreen } from "@pos_restaurant/app/screens/floor_screen/floor_screen";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
@@ -301,6 +305,32 @@ test("test_open_default_register_screen_config: starts on FloorScreen with table
 
     expect(store.router.currentScreen()).toBe("FloorScreen");
     expect(document.querySelector(".floor-screen")).not.toBe(null);
+});
+
+test("navbar hides Tables and on send new order when the floor plan is empty ", async () => {
+    const store = await setupAndMountPosApp({ set_tip_after_payment: false });
+    const tableOrder = store.addNewOrder({
+        table_id: store.models["restaurant.table"].get(2),
+    });
+
+    expect(queryAll(".table-button")).toHaveLength(1);
+    store.navigate("ProductScreen", { orderUuid: tableOrder.uuid });
+    await animationFrame();
+    store.floorPlan.floors = [];
+    await animationFrame();
+    expect(queryAll(".table-button")).toHaveLength(0);
+
+    const order = await getFilledOrder(store);
+    expect(order.floating_order_name).toBe(order.tracking_number);
+
+    store.ensureGuestCustomerCount = async () => {};
+    store.sendOrderInPreparationUpdateLastChange = async () => {};
+    store.syncAllOrders = async () => {};
+    await store.submitOrder();
+
+    const nextOrder = store.getOrder();
+    expect(nextOrder.uuid).not.toBe(order.uuid);
+    expect(nextOrder.floating_order_name).toBe(nextOrder.tracking_number);
 });
 
 test("test_show_default_with_register_screen: showDefault syncs selectedOrderUuid correctly", async () => {
