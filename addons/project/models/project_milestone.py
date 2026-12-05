@@ -29,7 +29,6 @@ class ProjectMilestone(models.Model):
 
     # computed non-stored fields
     is_deadline_exceeded = fields.Boolean(compute="_compute_is_deadline_exceeded", export_string_translation=False)
-    is_deadline_future = fields.Boolean(compute="_compute_is_deadline_future", export_string_translation=False)
     task_count = fields.Integer('# of Tasks', compute='_compute_task_count', groups='project.group_project_milestone', export_string_translation=False)
     done_task_count = fields.Integer('# of Done Tasks', compute='_compute_task_count', groups='project.group_project_milestone', export_string_translation=False)
     can_be_marked_as_done = fields.Boolean(compute='_compute_can_be_marked_as_done', export_string_translation=False)
@@ -44,11 +43,6 @@ class ProjectMilestone(models.Model):
         today = fields.Date.context_today(self)
         for ms in self:
             ms.is_deadline_exceeded = not ms.is_reached and ms.deadline and ms.deadline < today
-
-    @api.depends('deadline')
-    def _compute_is_deadline_future(self):
-        for ms in self:
-            ms.is_deadline_future = ms.deadline and ms.deadline > fields.Date.context_today(self)
 
     @api.depends('task_ids.milestone_id')
     def _compute_task_count(self):
@@ -111,7 +105,7 @@ class ProjectMilestone(models.Model):
 
     @api.model
     def _get_fields_to_export(self):
-        return ['id', 'name', 'deadline', 'is_reached', 'reached_date', 'is_deadline_exceeded', 'is_deadline_future', 'can_be_marked_as_done', 'sequence']
+        return ['id', 'name', 'deadline', 'is_reached', 'reached_date', 'is_deadline_exceeded', 'can_be_marked_as_done', 'sequence']
 
     def _get_data(self):
         self.ensure_one()
