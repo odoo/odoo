@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import _, models
+from odoo import models
 from odoo.tools import formatLang
 
 from odoo.addons.account.wizard.accrued_orders import ellipsis
@@ -38,7 +38,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
             uom_name = order_line.product_uom_id.name
             quantity_invoiced = f'{quantity_invoiced} {uom_name}'
             quantity_delivered = f'{quantity_delivered} {uom_name}'
-        return _(
+        return self.env._(
             '%(order)s - %(order_line)s; %(quantity_invoiced)s Invoiced, %(quantity_delivered)s Delivered at %(unit_price)s each',
             order=order_line.order_id.display_name,
             order_line=ellipsis(order_line.name or order_line.product_id.name, 20),
@@ -70,7 +70,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
             accrual_account = self.account_id or accounts['invoices_to_issue' if qty_to_invoice > 0 else 'invoiced_not_delivered']
             counterpart_vals = self._get_aml_vals(
                 False, order, -amount, -amount_currency, accrual_account.id,
-                label=_('Accrued total'), analytic_distribution=distribution,
+                label=self.env._('Accrued total'), analytic_distribution=distribution,
             )
             counterpart_vals_list.append(counterpart_vals)
             vals_list.append(revenue_vals)

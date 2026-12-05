@@ -118,7 +118,7 @@ class SaleOrder(models.Model):
         }
         try:
             api_key = self.company_id.sudo().gelato_api_key  # In sudo mode to read on the company.
-            data = utils.make_request(api_key, "order", "v4", "orders", payload=payload)
+            data = utils.make_request(self.env, api_key, "order", "v4", "orders", payload=payload)
 
             # Add hooks to confirm/delete the order on Gelato only after the transaction is
             # committed/rolled back. This prevents creating duplicate confirmed orders on Gelato.
@@ -195,7 +195,13 @@ class SaleOrder(models.Model):
             api_key = self.company_id.sudo().gelato_api_key  # In sudo mode to read on the company.
             payload = {"orderType": "order"}  # Confirm the order (draft -> order).
             data = utils.make_request(
-                api_key, "order", "v4", f"orders/{gelato_order_id}", payload=payload, method="PATCH"
+                self.env,
+                api_key,
+                "order",
+                "v4",
+                f"orders/{gelato_order_id}",
+                payload=payload,
+                method="PATCH",
             )
         except UserError as e:
             self.message_post(
@@ -229,7 +235,7 @@ class SaleOrder(models.Model):
         try:
             api_key = self.company_id.sudo().gelato_api_key  # In sudo mode to read on the company.
             data = utils.make_request(
-                api_key, "order", "v4", f"orders/{gelato_order_id}", method="DELETE"
+                self.env, api_key, "order", "v4", f"orders/{gelato_order_id}", method="DELETE"
             )
         except UserError as e:
             self.message_post(

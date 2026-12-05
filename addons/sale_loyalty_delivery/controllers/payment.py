@@ -1,4 +1,3 @@
-from odoo import _
 from odoo.exceptions import ValidationError
 
 from odoo.addons.payment.controllers import portal as payment_portal
@@ -14,6 +13,6 @@ class PaymentPortal(payment_portal.PaymentPortal):
                 order.coupon_point_ids.filtered(lambda pe: pe.points > 0 and pe.coupon_id.program_id.program_type in ['gift_card', 'ewallet']).coupon_id
             ):
                 raise ValidationError(
-                    _("Cannot process payment: Gift cards and eWallets are not compatible with on site payment")
+                    self.env._("Cannot process payment: Gift cards and eWallets are not compatible with on site payment")
                 )
         return tx

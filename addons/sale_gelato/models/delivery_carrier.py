@@ -94,7 +94,9 @@ class ProviderGelato(models.Model):
         }
         try:
             api_key = order.company_id.sudo().gelato_api_key  # In sudo mode to read on the company.
-            order_data = utils.make_request(api_key, "order", "v4", "orders:quote", payload=payload)
+            order_data = utils.make_request(
+                self.env, api_key, "order", "v4", "orders:quote", payload=payload
+            )
         except UserError as e:
             return {"success": False, "price": 0, "error_message": str(e)}
 
