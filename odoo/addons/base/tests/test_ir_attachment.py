@@ -6,7 +6,10 @@ import hashlib
 import io
 import os
 import re
+import stat
+import time
 import tracemalloc
+from unittest import skipUnless
 from unittest.mock import patch
 
 from PIL import Image
@@ -18,7 +21,7 @@ from odoo.tests import new_test_user, tagged
 from odoo.tools import BinaryBytes, file_open, file_path, mute_logger
 from odoo.tools.image import image_apply_opt
 
-from odoo.addons.base.models.ir_attachment import IrAttachment
+from odoo.addons.base.models.ir_attachment import GC_FILE_SUFFIX, IrAttachment
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 
 HASH_SPLIT = 2      # FIXME: testing implementations detail is not a good idea
@@ -234,13 +237,18 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
         a1 = self.Attachment.create({'name': 'a1', 'raw': unique_blob})
         store_path = os.path.join(self.filestore, a1.store_fname)
         self.assertTrue(os.path.isfile(store_path), 'file exists')
+        marker = os.path.join(self.filestore, "checklist", a1.store_fname)
         a1.unlink()
         with self.registry_test_mode(), self.registry.cursor() as cr:
             env = self.Attachment.env(cr=cr)
             self.Attachment.with_env(env)._gc_file_store_unsafe(grace_period=500)
             self.assertTrue(os.path.isfile(store_path), 'file still exists')
+            os.utime(marker, (time.time() - 60,) * 2)
             self.Attachment.with_env(env)._gc_file_store_unsafe(grace_period=0)
             self.assertFalse(os.path.isfile(store_path), 'file removed')
+            self.assertFalse(os.path.exists(store_path + GC_FILE_SUFFIX), 'GC payload remains')
+            self.assertFalse(os.path.exists(marker + GC_FILE_SUFFIX), 'GC marker remains')
+            self.assertFalse(os.path.exists(marker), 'checklist marker remains')
 
     def test_13_rollback(self):
         # the data needs to be unique so that no other attachment link
@@ -250,10 +258,183 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
             a1 = self.env['ir.attachment'].create({'name': 'a1', 'raw': unique_blob})
             store_path = os.path.join(self.filestore, a1.store_fname)
             self.assertTrue(os.path.isfile(store_path), 'file exists')
+            marker = os.path.join(self.filestore, 'checklist', a1.store_fname)
+        os.utime(marker, (time.time() - 60,) * 2)
         with self.registry_test_mode(), self.registry.cursor() as cr:
             env = self.Attachment.env(cr=cr)
             self.Attachment.with_env(env)._gc_file_store_unsafe(grace_period=0)
             self.assertFalse(os.path.isfile(store_path), 'file removed')
+            self.assertFalse(os.path.exists(store_path + GC_FILE_SUFFIX), 'GC payload remains')
+            self.assertFalse(os.path.exists(marker + GC_FILE_SUFFIX), 'GC marker remains')
+            self.assertFalse(os.path.exists(marker), 'checklist marker remains')
+
+    def test_gc_shared_file(self):
+        data = os.urandom(16)
+        a = self.Attachment.create({'name': 'shared', 'raw': data})
+        b = a.copy()
+        fname = a.store_fname
+        path = os.path.join(self.filestore, fname)
+        marker = os.path.join(self.filestore, 'checklist', fname)
+        mode = os.stat(path).st_mode
+        a.unlink()
+        os.utime(marker, (time.time() - 60,) * 2)
+        with self.registry_test_mode(), self.registry.cursor() as cr:
+            self.Attachment.with_env(self.Attachment.env(cr=cr))._gc_file_store_unsafe(grace_period=0)
+        self.assertTrue(os.path.isfile(path))
+        self.assertEqual(os.stat(path).st_mode, mode)
+        with open(path, 'rb') as f:
+            self.assertEqual(f.read(), data)
+        self.assertEqual(b.raw.content, data)
+
+    def test_gc_retry(self):
+        a = self.Attachment.create({'name': 'retry', 'raw': os.urandom(16)})
+        fname = a.store_fname
+        path = os.path.join(self.filestore, fname)
+        marker = os.path.join(self.filestore, 'checklist', fname)
+        a.unlink()
+        os.utime(marker, (time.time() - 60,) * 2)
+        unlink = os.unlink
+
+        def fail_target(target, *args, **kwargs):
+            if os.path.normcase(os.path.normpath(target)) == os.path.normcase(os.path.normpath(path + GC_FILE_SUFFIX)):
+                raise OSError(errno.EIO, 'simulated deletion failure')
+            return unlink(target, *args, **kwargs)
+
+        with self.registry_test_mode(), self.registry.cursor() as cr:
+            attachment = self.Attachment.with_env(self.Attachment.env(cr=cr))
+            with patch('os.unlink', side_effect=fail_target):
+                attachment._gc_file_store_unsafe(grace_period=0)
+            self.assertTrue(os.path.exists(path + GC_FILE_SUFFIX))
+            self.assertTrue(os.path.exists(marker + GC_FILE_SUFFIX))
+            attachment._gc_file_store_unsafe(grace_period=0)
+            attachment._gc_file_store_unsafe(grace_period=0)
+            self.assertFalse(os.path.exists(path))
+            self.assertFalse(os.path.exists(path + GC_FILE_SUFFIX))
+            self.assertFalse(os.path.exists(marker))
+            self.assertFalse(os.path.exists(marker + GC_FILE_SUFFIX))
+
+    @skipUnless(os.name == 'nt', 'Windows-specific filestore test')
+    def test_gc_readonly_windows(self):
+        a = self.Attachment.create({
+            'name': 'readonly',
+            'raw': os.urandom(16),
+        })
+        fname = a.store_fname
+        path = os.path.join(self.filestore, fname)
+        marker = os.path.join(self.filestore, 'checklist', fname)
+
+        a.unlink()
+        os.chmod(path, stat.S_IREAD)
+        os.utime(marker, (time.time() - 60,) * 2)
+
+        try:
+            self.assertTrue(
+                os.stat(path).st_file_attributes
+                & stat.FILE_ATTRIBUTE_READONLY
+            )
+            with self.registry_test_mode(), self.registry.cursor() as cr:
+                attachment = self.Attachment.with_env(
+                    self.Attachment.env(cr=cr)
+                )
+                attachment._gc_file_store_unsafe(grace_period=0)
+
+            self.assertFalse(os.path.exists(path))
+            self.assertFalse(os.path.exists(path + GC_FILE_SUFFIX))
+            self.assertFalse(os.path.exists(marker))
+            self.assertFalse(os.path.exists(marker + GC_FILE_SUFFIX))
+        finally:
+            for candidate in (path, path + GC_FILE_SUFFIX):
+                if os.path.exists(candidate):
+                    os.chmod(candidate, stat.S_IWRITE)
+
+    @skipUnless(os.name == 'nt', 'Windows-specific filestore test')
+    def test_gc_readonly_retry_windows(self):
+        a = self.Attachment.create({
+            'name': 'readonly_retry',
+            'raw': os.urandom(16),
+        })
+        fname = a.store_fname
+        path = os.path.join(self.filestore, fname)
+        marker = os.path.join(self.filestore, 'checklist', fname)
+        gc_path = path + GC_FILE_SUFFIX
+
+        a.unlink()
+        os.chmod(path, stat.S_IREAD)
+        os.utime(marker, (time.time() - 60,) * 2)
+
+        unlink = os.unlink
+
+        def fail_target(target, *args, **kwargs):
+            if os.path.normcase(os.path.normpath(target)) == os.path.normcase(os.path.normpath(gc_path)):
+                if os.stat(target).st_file_attributes & stat.FILE_ATTRIBUTE_READONLY:
+                    raise PermissionError(errno.EACCES, 'readonly file')
+                raise OSError(errno.EIO, 'simulated deletion failure')
+            return unlink(target, *args, **kwargs)
+
+        try:
+            with self.registry_test_mode(), self.registry.cursor() as cr:
+                attachment = self.Attachment.with_env(
+                    self.Attachment.env(cr=cr)
+                )
+
+                with patch('os.unlink', side_effect=fail_target):
+                    attachment._gc_file_store_unsafe(grace_period=0)
+
+                self.assertTrue(os.path.exists(gc_path))
+                self.assertTrue(os.path.exists(marker + GC_FILE_SUFFIX))
+                self.assertTrue(
+                    os.stat(gc_path).st_file_attributes
+                    & stat.FILE_ATTRIBUTE_READONLY
+                )
+
+                attachment._gc_file_store_unsafe(grace_period=0)
+                attachment._gc_file_store_unsafe(grace_period=0)
+
+                self.assertFalse(os.path.exists(path))
+                self.assertFalse(os.path.exists(gc_path))
+                self.assertFalse(os.path.exists(marker))
+                self.assertFalse(os.path.exists(marker + GC_FILE_SUFFIX))
+        finally:
+            for candidate in (path, gc_path):
+                if os.path.exists(candidate):
+                    os.chmod(candidate, stat.S_IWRITE)
+
+    @skipUnless(os.name == 'nt', 'Windows-specific filestore test')
+    def test_gc_readonly_shared_windows(self):
+        data = os.urandom(16)
+        a = self.Attachment.create({
+            'name': 'readonly_shared',
+            'raw': data,
+        })
+        b = a.copy()
+        fname = a.store_fname
+        path = os.path.join(self.filestore, fname)
+        marker = os.path.join(self.filestore, 'checklist', fname)
+
+        os.chmod(path, stat.S_IREAD)
+
+        try:
+            a.unlink()
+            os.utime(marker, (time.time() - 60,) * 2)
+
+            with self.registry_test_mode(), self.registry.cursor() as cr:
+                attachment = self.Attachment.with_env(
+                    self.Attachment.env(cr=cr)
+                )
+                attachment._gc_file_store_unsafe(grace_period=0)
+
+            self.assertTrue(os.path.isfile(path))
+            self.assertTrue(
+                os.stat(path).st_file_attributes
+                & stat.FILE_ATTRIBUTE_READONLY
+            )
+            self.assertEqual(b.raw.content, data)
+
+            with open(path, 'rb') as f:
+                self.assertEqual(f.read(), data)
+        finally:
+            if os.path.exists(path):
+                os.chmod(path, stat.S_IWRITE)
 
     def test_14_invalid_mimetype_with_correct_file_extension_no_post_processing(self):
         # test with fake svg with png mimetype
