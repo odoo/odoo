@@ -154,20 +154,26 @@ class IrActionsReport(models.Model):
     # Main report methods
     #--------------------------------------------------------------------------
 
-    def retrieve_attachment(self, record):
-        '''Retrieve an attachment for a specific record.
+    def retrieve_attachments(self, records):
+        '''Retrieve the saved attachments of the records, with one search.
 
-        :param record: The record owning of the attachment.
-        :return: A recordset of length <=1 or None
+        :param records: The records owning the attachments.
+        :return: A dict {res_id: attachment}, the newest attachment of each record.
         '''
-        attachment_name = safe_eval(self.attachment, {'object': record, 'time': time}) if self.attachment else ''
-        if not attachment_name:
-            return None
-        return record.env['ir.attachment'].search([
-                ('name', '=', attachment_name),
-                ('res_model', '=', self.model),
-                ('res_id', '=', record.id)
-        ], limit=1)
+        if not self.attachment:
+            return {}
+        names = {
+            record.id: safe_eval(self.attachment, {'object': record, 'time': time})
+            for record in records
+        }
+        attachments = {}
+        for attachment in records.env['ir.attachment'].search([
+            ('res_model', '=', self.model),
+            ('res_id', 'in', records.ids),
+        ]):
+            if names.get(attachment.res_id) == attachment.name:
+                attachments.setdefault(attachment.res_id, attachment)
+        return attachments
 
     @api.model
     def get_pdf_engine_state(self, engine_name) -> typing.Literal['ok', 'upgrade', 'workers', 'broken', 'install']:
@@ -481,27 +487,29 @@ class IrActionsReport(models.Model):
         # Reload the stream from the attachment in case of 'attachment_use'.
         if res_ids:
             records = self.env[report_sudo.model].browse(res_ids)
+            if not has_duplicated_ids and report_sudo.attachment and not self.env.context.get("report_pdf_no_attachment"):
+                attachments = report_sudo.retrieve_attachments(records)
+            else:
+                attachments = {}
             for record in records:
                 res_id = record.id
                 if res_id in collected_streams:
                     continue
 
                 stream = None
-                attachment = None
-                if not has_duplicated_ids and report_sudo.attachment and not self.env.context.get("report_pdf_no_attachment"):
-                    attachment = report_sudo.retrieve_attachment(record)
+                attachment = attachments.get(res_id)
 
-                    # Extract the stream from the attachment.
-                    if attachment and report_sudo.attachment_use:
-                        stream = io.BytesIO(attachment.raw)
+                # Extract the stream from the attachment.
+                if attachment and report_sudo.attachment_use:
+                    stream = io.BytesIO(attachment.raw)
 
-                        # Ensure the stream can be saved in Image.
-                        if attachment.mimetype.startswith('image'):
-                            img = Image.open(stream)
-                            new_stream = io.BytesIO()
-                            img.convert("RGB").save(new_stream, format="pdf")
-                            stream.close()
-                            stream = new_stream
+                    # Ensure the stream can be saved in Image.
+                    if attachment.mimetype.startswith('image'):
+                        img = Image.open(stream)
+                        new_stream = io.BytesIO()
+                        img.convert("RGB").save(new_stream, format="pdf")
+                        stream.close()
+                        stream = new_stream
 
                 collected_streams[res_id] = {
                     'stream': stream,
