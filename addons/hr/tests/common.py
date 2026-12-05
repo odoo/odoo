@@ -5,11 +5,23 @@ from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.tests import common
 
 
+# Mail (tracking, creation log, followers) is not what most HR tests check, while it makes up a good part
+# of their cost: the HR test commons disable it, the tests checking it enable it back.
+DISABLED_MAIL_CONTEXT = {
+    'tracking_disable': True,
+    'mail_notrack': True,
+    'mail_create_nolog': True,
+    'mail_create_nosubscribe': True,
+}
+ENABLED_MAIL_CONTEXT = dict.fromkeys(DISABLED_MAIL_CONTEXT, False)
+
+
 class TestHrCommon(common.TransactionCase):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CONTEXT))
 
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'attendance_ids': [

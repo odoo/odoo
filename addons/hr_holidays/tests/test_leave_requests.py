@@ -386,7 +386,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_date_to': fields.Date.from_string('2017-03-11'),
         })
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
@@ -405,7 +405,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         })
         leave_wizard.action_generate_time_off()
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_conflicting_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
@@ -537,7 +537,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertIn('valid_work_entry_type_ids', type_domain)
         self.assertNotIn('has_valid_allocation', type_domain)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_refuse_conflicting_leave_without_hr_right(self):
         """ The group time off refuses the conflicting time off of the employees, even the ones the
         Time Off Responsible can't refuse by themselves (validated by a Time Off Officer). """
@@ -562,7 +562,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         group_leave = self.env['hr.leave'].search([('employee_id', '=', self.employee_emp_id), ('id', '!=', leave.id)])
         self.assertEqual(len(group_leave), 1)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_conflicting_leave_without_write_right(self):
         """ The group time off can't refuse a conflicting time off the Time Off Responsible isn't allowed to modify. """
         leave_date = date_utils.start_of(date.today() + relativedelta(weeks=2), 'week')
@@ -585,7 +585,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             leave_wizard.action_generate_time_off()
         self.assertEqual(leave.state, 'validate')
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_form_allocation_mode_without_hr_right(self):
         employee_1, employee_2, employee_3 = self.env['hr.employee'].sudo().create([
             {
@@ -610,7 +610,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         ])
         self.assertEqual(len(generated_leaves), 2, "Only 2 leaves should be generated")
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_differnt_calendars_group_leave_without_hr_right(self):
         calendar_flexible = self.calendar_flexible_21_3
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
@@ -691,7 +691,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_timezone_company_leave_request(self):
         """ Create a leave request for a company in another timezone """
-        company = self.env['res.company'].create({'name': "Hergé"})
+        company = self.add_company('base.test_company_template', {'name': "Hergé"})
         company.tz = 'Australia/Sydney'  # GMT+12
         company.resource_calendar_id = self.env['resource.calendar'].create({
             'attendance_ids': [
@@ -723,7 +723,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_timezone_company_validated(self):
         """ Create a leave request for a company in another timezone and validate it """
         self.env.user.tz = 'Australia/Sydney' # GMT+12
-        company = self.env['res.company'].create({'name': "Hergé"})
+        company = self.add_company('base.test_company_template', {'name': "Hergé"})
         company.resource_calendar_id = self.env['resource.calendar'].create({
             'attendance_ids': [
                 (0, 0,
@@ -1107,9 +1107,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertEqual(req1_form.record.number_of_days, 3)
 
     def test_leave_with_public_holiday_other_company(self):
-        other_company = self.env['res.company'].create({
-            'name': 'Test Company 2',
-        })
+        other_company = self.add_company('base.test_company_template', {'name': 'Test Company 2'})
         # Create a public holiday for the second company
         p_leave = self.env['resource.calendar.leaves'].create({
             'date_from': datetime(2022, 3, 11),

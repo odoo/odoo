@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import json
 
-from odoo.addons.hr.tests.common import TestHrCommon
+from odoo.addons.hr.tests.common import ENABLED_MAIL_CONTEXT, TestHrCommon
 from odoo.tests import tagged
 
 from odoo.tools.misc import file_open
@@ -74,6 +74,7 @@ class TestRecruitmentProcess(TestHrCommon):
             'Applicant name does not match.')
 
     def test_01_hr_application_notification(self):
+        self.env = self.env(context=dict(self.env.context, **ENABLED_MAIL_CONTEXT))
         new_job_application_mt = self.env.ref(
             "hr_recruitment.mt_job_applicant_new"
         )
