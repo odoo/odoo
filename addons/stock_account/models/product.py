@@ -432,11 +432,31 @@ class ProductProduct(models.Model):
             quantity_at_oldest_date = oldest_manual_value and lot.with_context(to_date=oldest_manual_value, skip_in_progress=True, allowed_company_ids=self.env.company.ids).product_qty
         else:
             products_with_manual_value = self.env['product.product'].concat(*last_manual_value_by_product.keys())
+            storable_products = products_with_manual_value.filtered('is_storable')
             # scope the opening qty to the current company, like the replayed moves
             qty_by_product_id = {
                 product.id: product.qty_available
-                for product in products_with_manual_value.with_context(to_date=oldest_manual_value, allowed_company_ids=self.env.company.ids)
+                for product in storable_products.with_context(to_date=oldest_manual_value, allowed_company_ids=self.env.company.ids)
             }
+            # Non-storable products have no quants, so their qty_available at a past date is 0 minus
+            # every later receipt. Use the quantity received minus the quantity delivered up to that
+            # date instead, counted on the same move lines as _get_valued_qty().
+            if non_storable_products := products_with_manual_value - storable_products:
+                # Same valued locations and owners as the quantities used for the valuation
+                _dummy, incoming_domain, outgoing_domain = non_storable_products._with_valuation_context()._get_domain_locations()
+                valued_lines_domain = Domain([
+                    ('product_id', 'in', non_storable_products.ids),
+                    ('move_id.company_id', '=', self.env.company.id),
+                    ('move_id.date', '<=', oldest_manual_value),
+                    ('state', '=', 'done'),
+                    ('picked', '=', True),
+                    ('owner_id', 'in', [False, self.env.company.partner_id.id]),
+                ])
+                MoveLine = self.env['stock.move.line']
+                incoming_qty_by_product = dict(MoveLine._read_group(valued_lines_domain & incoming_domain, ['product_id'], ['quantity_product_uom:sum']))
+                outgoing_qty_by_product = dict(MoveLine._read_group(valued_lines_domain & outgoing_domain, ['product_id'], ['quantity_product_uom:sum']))
+                for product in non_storable_products:
+                    qty_by_product_id[product.id] = incoming_qty_by_product.get(product, 0.0) - outgoing_qty_by_product.get(product, 0.0)
 
         for manual_value in last_manual_value_by_product.values():
             product = manual_value.product_id
