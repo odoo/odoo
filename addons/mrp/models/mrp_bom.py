@@ -73,6 +73,8 @@ class MrpBom(models.Model):
     possible_product_template_attribute_value_ids = fields.Many2many(
         'product.template.attribute.value',
         compute='_compute_possible_product_template_attribute_value_ids')
+    possible_product_template_attribute_value_count = fields.Integer(
+        compute='_compute_possible_product_template_attribute_value_ids')
     allow_operation_dependencies = fields.Boolean('Custom Operation Dependencies',
         help="Select to customize operation dependencies. When checked, operations will be in parallel by default.",
     )
@@ -104,6 +106,7 @@ class MrpBom(models.Model):
     def _compute_possible_product_template_attribute_value_ids(self):
         for bom in self:
             bom.possible_product_template_attribute_value_ids = bom.product_tmpl_id.valid_product_template_attribute_line_ids.product_template_value_ids._only_active()
+            bom.possible_product_template_attribute_value_count = len(bom.possible_product_template_attribute_value_ids)
 
     @api.depends('bom_line_ids')
     def _compute_component_count(self):
