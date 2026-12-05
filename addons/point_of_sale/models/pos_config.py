@@ -12,8 +12,16 @@ from odoo import SUPERUSER_ID, Command, _, api, fields, models, tools
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.http.session import STORED_SESSION_BYTES
 from odoo.tools import SQL, convert
 from odoo.tools.misc import get_lang
+
+# WebRTC signaling
+WEBRTC_MAX_MESSAGE_SIZE = 64 * 1024
+WEBRTC_MAX_CANDIDATES = 20
+WEBRTC_CANDIDATE_KEYS = {"candidate", "sdpMid", "sdpMLineIndex", "usernameFragment"}
+WEBRTC_MAX_EXCLUDED = 100
+WEBRTC_MAX_ID_LENGTH = 64
 
 DEFAULT_LIMIT_LOAD_PRODUCT = 5000
 DEFAULT_LIMIT_LOAD_PARTNER = 100
@@ -1496,3 +1504,107 @@ class PosConfig(models.Model):
             rounding_method = self.rounding_method
 
         return rounding_method
+
+    def _webrtc_signal(self, message, sender_tag):
+        """ Relay a WebRTC signaling message to the devices of the config, through the bus.
+
+        :param sender_tag: tag of the sender's session (see `_get_webrtc_session_tag`)
+        """
+        self.ensure_one()
+        if not self._is_valid_webrtc_signal(message):
+            raise ValidationError(self.env._("Invalid WebRTC signaling message."))
+        if not message["from"].endswith(f".{sender_tag}"):
+            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+
+        self._webrtc_sendone("WEBRTC_SIGNAL", message)
+
+    def _webrtc_relay(self, sender, message, exclude, sender_tag):
+        """ Relay a message between devices to the devices of the config, through the bus.
+        The devices in `exclude` already received it over WebRTC and ignore it. """
+        self.ensure_one()
+        if not self._is_valid_webrtc_relay(sender, message, exclude):
+            raise ValidationError(self.env._("Invalid WebRTC relay message."))
+        if not sender.endswith(f".{sender_tag}"):
+            raise AccessError(self.env._("This WebRTC device id belongs to another session."))
+
+        self._webrtc_sendone("WEBRTC_RELAY", {"from": sender, "message": message, "exclude": exclude})
+
+    def _webrtc_sendone(self, notification_type, payload):
+        """ Send `payload` to the devices of the config on its WebRTC bus channel. """
+        self.ensure_one()
+        self.env["bus.bus"]._sendone((self, "webrtc"), f"{notification_type}-{self.id}", payload)
+
+    @api.model
+    def _is_valid_webrtc_relay(self, sender, message, exclude):
+        """ Whether a relayed message is valid: it is relayed as is to the devices. """
+        return (
+            self._is_webrtc_device_id(sender)  # valid sender
+            and isinstance(message, dict) and isinstance(message.get("type"), str) and message["type"]  # valid type
+            and isinstance(exclude, list) and len(exclude) <= WEBRTC_MAX_EXCLUDED  # valid exclusion list
+            and all(self._is_webrtc_device_id(device_id) for device_id in exclude)  # valid excluded ids
+            and len(json.dumps(message).encode()) <= WEBRTC_MAX_MESSAGE_SIZE  # not too big
+        )
+
+    @api.model
+    def _is_webrtc_device_id(self, value):
+        return isinstance(value, str) and 0 < len(value) <= WEBRTC_MAX_ID_LENGTH
+
+    @api.model
+    def _get_webrtc_session_tag(self, sid):
+        """ The tag ending the WebRTC device ids of the session `sid`, stable across rotations. """
+        return tools.hmac(self.env(su=True), "pos-webrtc-session", sid[:STORED_SESSION_BYTES])[:16]
+
+    @api.model
+    def _is_valid_webrtc_signal(self, message):
+        """ Whether `message` is a valid signaling message: it is relayed as is to the devices. """
+        def is_int(value):
+            return isinstance(value, int) and not isinstance(value, bool)  # a bool is an int in python
+
+        def is_attempt(value):
+            return is_int(value) and value > 0
+
+        def is_candidate(value):
+            return (
+                isinstance(value, dict) and set(value) == WEBRTC_CANDIDATE_KEYS  # no missing or extra key
+                and isinstance(value["candidate"], str) and value["candidate"]  # non-empty candidate
+                and (value["sdpMid"] is None or isinstance(value["sdpMid"], str))  # valid media id
+                and (value["sdpMLineIndex"] is None or (is_int(value["sdpMLineIndex"]) and value["sdpMLineIndex"] >= 0))  # valid media index
+                and (value["usernameFragment"] is None or isinstance(value["usernameFragment"], str))  # valid ICE username
+            )
+
+        if not isinstance(message, dict) or not self._is_webrtc_device_id(message.get("from")):  # invalid structure or sender
+            return False
+
+        # Expected keys of each type (an announce without `to` is for all).
+        if message.get("type") == "announce":
+            keys = {"type", "from", "to"} if "to" in message else {"type", "from"}
+        elif message.get("type") in ("offer", "answer"):
+            keys = {"type", "from", "to", "attempt", "sdp"}
+            # An offer for an ICE restart of the existing connection.
+            if message.get("type") == "offer" and "restart" in message:
+                if message["restart"] is not True:  # only set when true
+                    return False
+                keys.add("restart")
+            sdp = message.get("sdp")
+            if (
+                not is_attempt(message.get("attempt"))  # invalid attempt number
+                or not isinstance(sdp, dict) or set(sdp) != {"type", "sdp"}  # invalid sdp structure
+                or sdp["type"] != message["type"] or not isinstance(sdp["sdp"], str)  # invalid sdp content
+            ):
+                return False
+        elif message.get("type") == "candidates":
+            keys = {"type", "from", "to", "attempt", "candidates"}
+            candidates = message.get("candidates")
+            if (
+                not is_attempt(message.get("attempt"))  # invalid attempt number
+                or not isinstance(candidates, list) or not 0 < len(candidates) <= WEBRTC_MAX_CANDIDATES  # invalid candidates list
+                or not all(is_candidate(candidate) for candidate in candidates)  # invalid candidate
+            ):
+                return False
+        else:  # unknown type
+            return False
+        return (
+            set(message) == keys  # no missing or extra key
+            and ("to" not in message or (self._is_webrtc_device_id(message["to"]) and message["to"] != message["from"]))  # valid recipient, not the sender
+            and len(json.dumps(message).encode()) <= WEBRTC_MAX_MESSAGE_SIZE  # not too big
+        )
