@@ -36,6 +36,25 @@ class TestAccountBaseDocumentLayout(AccountTestInvoicingCommon):
         self.assertEqual(company.external_report_layout_id, report_layout.view_id)
         self.assertEqual(company.report_header, '<p>Test invoice header</p>')
 
+    def test_create_keeps_company_layout_translations(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        company = self.company_data['company']
+        company.write({
+            'report_footer': '<p>Footer text</p>',
+            'company_details': '<p>Company address</p>',
+        })
+        company.update_field_translations('report_footer', {'fr_FR': {'Footer text': 'Pied de page'}})
+        company.update_field_translations('company_details', {'fr_FR': {'Company address': 'Adresse'}})
+
+        layout_form = Form(self.env['base.document.layout'].with_user(self.account_user).with_company(company).with_context(
+            account_document_layout_configurator=True,
+        ))
+        layout_form.save()
+
+        company_fr = company.with_context(lang='fr_FR')
+        self.assertEqual(company_fr.report_footer, '<p>Pied de page</p>')
+        self.assertEqual(company_fr.company_details, '<p>Adresse</p>')
+
     def test_configure_later_continues_send_flow_without_configuring_layout(self):
         company = self.company_data['company']
         company.external_report_layout_id = False
