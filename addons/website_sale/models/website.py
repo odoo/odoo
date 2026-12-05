@@ -326,9 +326,7 @@ class Website(models.Model):
 
     # Session dependant
     pricelist_id = fields.Many2one(
-        comodel_name="product.pricelist",
-        compute="_compute_pricelist_id",
-        compute_sudo=True,
+        comodel_name="product.pricelist", compute="_compute_pricelist_id", compute_sudo=True
     )
     currency_id = fields.Many2one(
         string="Default Currency",
@@ -460,10 +458,10 @@ class Website(models.Model):
 
     def _get_cta_candidates(self, website_type):
         candidates = super()._get_cta_candidates(website_type)
-        candidates.append((CTA_PRIORITY_SHOP, {
-            'cta_btn_text': self.env._("Shop Now"),
-            'cta_btn_href': '/shop',
-        }))
+        candidates.append((
+            CTA_PRIORITY_SHOP,
+            {"cta_btn_text": self.env._("Shop Now"), "cta_btn_href": "/shop"},
+        ))
         return candidates
 
     def _get_configurator_preview_urls(self):

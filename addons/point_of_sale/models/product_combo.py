@@ -9,8 +9,15 @@ class ProductCombo(models.Model):
     _inherit = ['product.combo', 'pos.load.mixin']
 
     qty_max = fields.Integer(string="Maximum quantity", default=1, help="Maximum number of items to select in the combo.")
-    included_qty = fields.Integer(string="Included", default=1, help="Number of free items included in the combo.")
     is_upsell = fields.Boolean(string="Is Upsell", default=False, help="Indicates if the combo is an upsell to the customer. This can be compared to a minimum quantity of 0.")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            included_qty = vals.get('included_qty', 1)
+            if included_qty > vals.get('qty_max', 1):
+                vals['qty_max'] = included_qty
+        return super().create(vals_list)
 
     @api.model
     def _load_pos_data_domain(self, data):
@@ -38,17 +45,22 @@ class ProductCombo(models.Model):
         if not self.is_upsell and self.included_qty == 0:
             self.included_qty = 1
 
+    @api.onchange('qty_max', 'included_qty')
+    def _onchange_included_qty_adjust_qty_max(self):
+        if self.included_qty > self.qty_max:
+            self.qty_max = self.included_qty
+
     @api.constrains('qty_max')
     def _check_qty_max(self):
         if any(combo.qty_max < 1 for combo in self):
             raise ValidationError(_("The maximum quantity of a combo must be greater or equal to 1."))
 
-    @api.constrains('included_qty')
+    @api.constrains('included_qty', 'is_upsell')
     def _check_included_qty(self):
-        if any(combo.included_qty < 1 and not combo.is_upsell for combo in self):
-            raise ValidationError(_("The included quantity of a combo must be greater or equal to 1."))
-        if any(combo.is_upsell and combo.included_qty != 0 for combo in self):
+        upsell_combos = self.filtered(lambda combo: combo.is_upsell)
+        if any(combo.included_qty != 0 for combo in upsell_combos):
             raise ValidationError(_("The included quantity of an upsell combo must be equal to 0."))
+        super(ProductCombo, self - upsell_combos)._check_included_qty()
 
     @api.constrains('qty_max', 'included_qty')
     def _check_qty_max_greater_than_included_qty(self):

@@ -456,6 +456,11 @@ class SaleOrderLine(models.Model):
         string="Collapse Composition", copy=True, default=False
     )  # Whether this section's lines will be hidden in reports and in the portal.
     line_number_offset = fields.Integer(compute="_compute_line_number_offset")
+    selected_combo_item_qty = fields.Integer(
+        string="Selected Quantity",
+        help="Remembers the initial quantity selected for this combo item.",
+        default=1,
+    )
 
     mandatory_product = fields.Boolean(
         string="Is Product Mandatory", compute="_compute_mandatory_product"
@@ -1008,7 +1013,10 @@ class SaleOrderLine(models.Model):
             company=self.company_id,
             date=self.order_id.date_order,
         )
-        return combo_prices[self.combo_item_id.combo_id] + extra_price
+        return (
+            combo_prices[self.combo_item_id.combo_id]
+            / (self.combo_item_id.combo_id.included_qty or 1)
+        ) + extra_price
 
     @api.depends("product_id", "product_uom_id", "product_uom_qty")
     def _compute_discount(self):
@@ -1766,7 +1774,9 @@ class SaleOrderLine(models.Model):
                     "company_id": line.company_id.id,
                 })
                 if arguments not in cache:
-                    cache[arguments] = line.env["account.analytic.distribution.model"]._get_distribution(arguments)
+                    cache[arguments] = line.env[
+                        "account.analytic.distribution.model"
+                    ]._get_distribution(arguments)
                 line.analytic_distribution = cache[arguments] or line.analytic_distribution
 
     @api.depends("product_id", "state", "qty_invoiced", "qty_delivered")
@@ -1874,6 +1884,18 @@ class SaleOrderLine(models.Model):
             if line.combo_item_id and line.combo_item_id.product_id != line.product_id:
                 raise ValidationError(
                     line.env._("A sale order line's product must match its combo item's product.")
+                )
+
+    @api.constrains("product_uom_qty", "product_id")
+    def _check_combo_product_uom_qty(self):
+        """A combo product line's quantity represents a whole number of combos: each combo item
+        line's own quantity is that number times its `selected_combo_item_qty` multiplier, so a
+        fractional combo count would desynchronize them.
+        """
+        for line in self:
+            if line.product_type == "combo" and line.product_uom_qty != int(line.product_uom_qty):
+                raise ValidationError(
+                    line.env._("A combo product's quantity must be a whole number.")
                 )
 
     # === ONCHANGE METHODS ===#

@@ -67,6 +67,7 @@ class SaleOrderLine(models.Model):
             return [
                 {
                     "id": linked_line.combo_item_id.id,
+                    "quantity": linked_line.selected_combo_item_qty,
                     "no_variant_ptav_ids": linked_line.product_no_variant_attribute_value_ids.ids,
                     "custom_ptavs": [
                         {
@@ -126,6 +127,30 @@ class SaleOrderLine(models.Model):
 
     def _check_validity(self):
         website = self.order_id.website_id
+        if self.product_type == "combo":
+            # Sudo: this method may run as a non-privileged (e.g. public) user, who may not have
+            # read access to the sibling combo item lines.
+            combo_item_lines = self.sudo().linked_line_ids.filtered("combo_item_id")
+            for combo in self.product_template_id.sudo().combo_ids:
+                combo_items = combo.combo_item_ids
+                selected_qty = sum(
+                    combo_item_line.selected_combo_item_qty
+                    for combo_item_line in combo_item_lines
+                    if combo_item_line.combo_item_id in combo_items
+                )
+                # `included_qty` is 0 for POS upsell combos; require 1 item in Sales instead.
+                included_qty = combo.included_qty or 1
+                if selected_qty != included_qty:
+                    raise UserError(
+                        self.env._(
+                            "The number of selected items for combo '%(combo)s'"
+                            " (%(selected_qty)s) must match the included quantity"
+                            " (%(included_qty)s).",
+                            combo=combo.name,
+                            selected_qty=selected_qty,
+                            included_qty=included_qty,
+                        )
+                    )
         if (
             not self.combo_item_id
             and website.prevent_sale
