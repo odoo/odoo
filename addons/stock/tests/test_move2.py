@@ -2923,6 +2923,46 @@ class TestSinglePicking(TestStockCommon):
                 picking_form.partner_id = contact
                 self.assertEqual(picking_form.save().location_id, expected_location)
 
+    def test_set_lot_ids_on_multiple_moves(self):
+        """
+        Ensure that setting "lot_ids" while creating several moves at once
+        creates one move line per move with the right lot, whether:
+        - the lots are received from a supplier,
+        - the lots are reserved from available quants,
+        - the lots have no available quant.
+        """
+        products = self.product + self.productA
+        products.write({'is_storable': True, 'tracking': 'lot'})
+        (
+            receipt_lot_1, quant_lot_1, no_quant_lot_1,
+            receipt_lot_2, quant_lot_2, no_quant_lot_2,
+        ) = self.LotObj.create([
+            {'name': name, 'product_id': product.id}
+            for product in products
+            for name in ('Receipt lot', 'Quant lot', 'No quant lot')
+        ])
+        # Only the "Quant lot" lots are available in stock, to reserve the move lines from their quants
+        self.StockQuantObj._update_available_quantity(products[0], self.stock_location, 1, lot_id=quant_lot_1)
+        self.StockQuantObj._update_available_quantity(products[1], self.stock_location, 1, lot_id=quant_lot_2)
+
+        for case, src_location, dest_location, lot_1, lot_2 in (
+            ('receipt', self.supplier_location, self.stock_location, receipt_lot_1, receipt_lot_2),
+            ('from quants', self.stock_location, self.customer_location, quant_lot_1, quant_lot_2),
+            ('no quant', self.stock_location, self.customer_location, no_quant_lot_1, no_quant_lot_2),
+        ):
+            with self.subTest(case=case):
+                moves = self.MoveObj.create([{
+                    'product_id': product.id,
+                    'product_uom_qty': 1,
+                    'location_id': src_location.id,
+                    'location_dest_id': dest_location.id,
+                    'lot_ids': [Command.set(lot.ids)],
+                } for product, lot in ((products[0], lot_1), (products[1], lot_2))])
+                self.assertRecordValues(moves.move_line_ids, [
+                    {'product_id': products[0].id, 'lot_id': lot_1.id, 'quantity': 1.0, 'location_id': src_location.id},
+                    {'product_id': products[1].id, 'lot_id': lot_2.id, 'quantity': 1.0, 'location_id': src_location.id},
+                ])
+
 
 class TestStockUOM(TestStockCommon):
     @classmethod
