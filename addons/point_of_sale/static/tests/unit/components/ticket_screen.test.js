@@ -1,6 +1,11 @@
 import { test, expect, describe, waitFor, waitForNone } from "@odoo/hoot";
-import { mountWithCleanup, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
-import { click, animationFrame } from "@odoo/hoot-dom";
+import {
+    MockServer,
+    mountWithCleanup,
+    onRpc,
+    patchWithCleanup,
+} from "@web/../tests/web_test_helpers";
+import { click, animationFrame, waitUntil } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
 import { session } from "@web/session";
 import { BarcodePlugin } from "@barcodes/barcode_plugin";
@@ -61,6 +66,19 @@ test("_onUpdateSelectedOrderline: refund moves to next", async () => {
     expect(ticketScreen.getSelectedOrderlineId()).toBe(line1.id);
     ticketScreen._onUpdateSelectedOrderline({ key: "Enter", buffer: "3" });
     expect(ticketScreen.getSelectedOrderlineId()).toBe(line2.id);
+});
+
+test("Opening the ticket screen loads the open orders of the server", async () => {
+    const store = await setupPosEnv();
+    const orderId = MockServer.env["pos.order"].create({
+        config_id: store.config.id,
+        state: "draft",
+    });
+    expect(store.models["pos.order"].get(orderId)).toBe(undefined);
+
+    await mountWithCleanup(TicketScreen);
+    await waitUntil(() => !store.loadingOrderState);
+    expect(store.models["pos.order"].get(orderId).id).toBe(orderId);
 });
 
 test("Clicking Edit Payment closes OrderDetailsDialog and navigates to PaymentScreen", async () => {

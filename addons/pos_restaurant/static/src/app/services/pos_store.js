@@ -525,18 +525,6 @@ patch(PosStore.prototype, {
         await this.ticketPrinter.reprintOrderChanges({ order });
         this.showDefault();
     },
-    async getServerOrders() {
-        if (this.config.module_pos_restaurant) {
-            const tableIds = [].concat(
-                ...this.models["restaurant.floor"].map((floor) =>
-                    floor.table_ids.map((table) => table.id)
-                )
-            );
-            await this.syncAllOrders({ table_ids: tableIds });
-        }
-        //Need product details from backand to UI for urbanpiper
-        return await super.getServerOrders();
-    },
     getDefaultSearchDetails() {
         if (this.config.module_pos_restaurant) {
             return {

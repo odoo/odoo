@@ -6,6 +6,7 @@ from itertools import zip_longest
 
 from odoo import Command, models, fields, api, _
 from odoo.exceptions import UserError, ValidationError, LockError
+from odoo.fields import Domain
 from odoo.tools import consteq, hmac
 
 _logger = logging.getLogger(__name__)
@@ -25,6 +26,13 @@ class PosOrder(models.Model):
         string='Self-Ordering Language',
         readonly=True,
     )
+
+    @api.model
+    def _load_pos_data_domain(self, data):
+        return Domain.OR([
+            super()._load_pos_data_domain(data),
+            [('company_id', '=', data['pos.config'].company_id.id), ('state', '=', 'draft'), ('source', '=', 'kiosk')],
+        ])
 
     @api.model
     def _load_pos_self_data_domain(self, data):

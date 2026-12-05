@@ -1,11 +1,23 @@
 import DevicesSynchronisation from "@point_of_sale/app/utils/devices_synchronisation";
 import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
+import { Domain } from "@web/core/domain";
 
 patch(DevicesSynchronisation.prototype, {
     setup() {
         super.setup(...arguments);
         this.notifiedLines = new Set();
+    },
+
+    getOpenOrdersDomain() {
+        return Domain.or([
+            super.getOpenOrdersDomain(),
+            [
+                ["company_id", "=", this.pos.config.company_id.id],
+                ["state", "=", "draft"],
+                ["source", "=", "kiosk"],
+            ],
+        ]);
     },
 
     async processDynamicRecords(dynamicRecords) {
