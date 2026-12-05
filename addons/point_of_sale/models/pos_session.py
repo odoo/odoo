@@ -1242,7 +1242,7 @@ class PosSession(models.Model):
             destination_account = accounting_partner.property_account_receivable_id
             vals_list.append(self._get_split_account_payment_vals(payment, amounts, accounting_partner, destination_account))
             entries.append((payment, amounts, destination_account))
-        account_payments = self.env['account.payment'].create(vals_list)
+        account_payments = self.env['account.payment'].with_context(pos_payment=True).create(vals_list)
         for account_payment, (payment, amounts, destination_account) in zip(account_payments, entries):
             self._ensure_payment_outstanding_account(account_payment, amounts['amount'])
         account_payments.action_post()
