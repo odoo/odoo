@@ -94,6 +94,8 @@ class TestUtm(TestUTMCommon):
             with self.subTest(src=src):
                 found = self.env['utm.mixin']._find_or_create_record("utm.source", src)
                 self.assertNotEqual(found, source)
+        # blank names (e.g. a "?utm_source=%20" cookie) give no record
+        self.assertFalse(self.env['utm.mixin']._find_or_create_record("utm.source", "  "))
 
     def test_find_or_create_with_archived_record(self):
         archived_campaign = self.env['utm.campaign'].create([{
