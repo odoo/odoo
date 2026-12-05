@@ -159,7 +159,7 @@ export function isEditable(node) {
             if (currentNode.className.includes("o_not_editable")) {
                 return false;
             }
-            if (currentNode.className.includes("o_editable")) {
+            if (currentNode.classList.contains("o_editable")) {
                 return true;
             }
         }
