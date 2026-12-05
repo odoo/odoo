@@ -18,6 +18,7 @@ import { CompositeAction } from "@html_builder/core/composite_action_plugin";
  * @typedef { Object } CustomizeWebsiteShared
  * @property { CustomizeWebsitePlugin['customizeWebsiteColors'] } customizeWebsiteColors
  * @property { CustomizeWebsitePlugin['customizeWebsiteVariables'] } customizeWebsiteVariables
+ * @property { CustomizeWebsitePlugin['getColorPaletteURL'] } getColorPaletteURL
  * @property { CustomizeWebsitePlugin['loadTemplateKey'] } loadTemplateKey
  * @property { CustomizeWebsitePlugin['makeSCSSCusto'] } makeSCSSCusto
  * @property { CustomizeWebsitePlugin['toggleTemplate'] } toggleTemplate
@@ -45,6 +46,7 @@ export class CustomizeWebsitePlugin extends Plugin {
     static shared = [
         "customizeWebsiteColors",
         "customizeWebsiteVariables",
+        "getColorPaletteURL",
         "loadTemplateKey",
         "makeSCSSCusto",
         "toggleTemplate",
@@ -203,13 +205,16 @@ export class CustomizeWebsitePlugin extends Plugin {
             nullValue
         );
     }, 0);
+    getColorPaletteURL(colorType) {
+        return `/website/static/src/scss/options/colors/user_${
+            colorType ? `${colorType}_` : ""
+        }color_palette.scss`;
+    }
     async customizeWebsiteColors(
         colors = {},
         { colorType, combinationColor, nullValue, resetCcOnEmpty, reloadBundles = true } = {}
     ) {
-        const baseURL = "/website/static/src/scss/options/colors/";
-        colorType = colorType ? colorType + "_" : "";
-        const url = `${baseURL}user_${colorType}color_palette.scss`;
+        const url = this.getColorPaletteURL(colorType);
 
         const finalColors = {};
         for (const [colorName, color] of Object.entries(colors)) {
@@ -347,7 +352,7 @@ export class CustomizeWebsitePlugin extends Plugin {
     withCustomHistory(action) {
         const applyFn = action.apply.bind(action);
         action.apply = async (arg) => {
-            const oldValue = action.getValue(arg);
+            const oldValue = action.getRevertValue?.(arg) ?? action.getValue(arg);
             const { value } = arg;
             const blockedApply = (v) => {
                 this.services.ui.block({ delay: 2500 });
@@ -956,11 +961,56 @@ export class CustomizeWebsiteColorAction extends BuilderAction {
         }
         return getCSSVariableValue(color, style);
     }
-    async apply({
-        params: { mainParam: color, colorType, gradientColor, combinationColor, nullValue },
-        value,
-    }) {
-        if (gradientColor) {
+    getRevertValue({ params, value }) {
+        const { mainParam: color, gradientColor, combinationColor } = params;
+        if (!combinationColor) {
+            return this.getValue({ params });
+        }
+        // Save the variables that applying `value` changes: a gradient only
+        // resets the custom color, other values only reset the gradient.
+        const style = getHtmlStyle(this.document);
+        const customColor = getCSSVariableValue(color, style);
+        const gradientValue =
+            this.dependencies.customizeWebsite.getWebsiteVariableValue(gradientColor);
+        const oldValues = {};
+        const isGradient = isColorGradient(value);
+        if (customColor || !isGradient) {
+            oldValues[color] = customColor;
+            oldValues[combinationColor] = getCSSVariableValue(combinationColor, style);
+        }
+        if (gradientValue || isGradient) {
+            oldValues[gradientColor] = gradientValue;
+        }
+        return oldValues;
+    }
+    /**
+     * Restores the variables saved by `getRevertValue`.
+     */
+    async restoreValues(params, oldValues) {
+        const { mainParam: color, colorType, gradientColor, combinationColor, nullValue } = params;
+        const customizeWebsite = this.dependencies.customizeWebsite;
+        await Promise.all([
+            color in oldValues &&
+                customizeWebsite.makeSCSSCusto(
+                    customizeWebsite.getColorPaletteURL(colorType),
+                    { [color]: oldValues[color], [combinationColor]: oldValues[combinationColor] },
+                    nullValue
+                ),
+            gradientColor in oldValues &&
+                customizeWebsite.customizeWebsiteVariables(
+                    { [gradientColor]: oldValues[gradientColor] },
+                    nullValue,
+                    false,
+                    false
+                ),
+        ]);
+        await customizeWebsite.reloadBundles();
+    }
+    async apply({ params, value }) {
+        const { mainParam: color, colorType, gradientColor, combinationColor, nullValue } = params;
+        if (typeof value === "object") {
+            await this.restoreValues(params, value);
+        } else if (gradientColor) {
             let colorValue = "";
             let gradientValue = "";
             if (isColorGradient(value)) {

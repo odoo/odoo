@@ -1,4 +1,4 @@
-import { expect, test } from "@odoo/hoot";
+import { beforeEach, expect, test } from "@odoo/hoot";
 import { animationFrame, Deferred } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
 import { contains, defineModels, models, onRpc } from "@web/../tests/web_test_helpers";
@@ -10,21 +10,9 @@ import {
 
 defineWebsiteModels();
 
-test("BuilderColorPicker with action “customizeWebsiteColor” is correctly displayed", async () => {
-    class WebsiteAssets extends models.Model {
-        _name = "website.assets";
-        make_scss_customization(location, changes) {
-            expect.step(`${location} ${JSON.stringify(changes)}`);
-        }
-    }
-    defineModels([WebsiteAssets]);
+let def;
 
-    let def = new Deferred();
-    onRpc("/website/theme_customize_bundle_reload", async (request) => {
-        expect.step("asset reload");
-        def.resolve();
-        return "";
-    });
+beforeEach(() => {
     addOption({
         selector: ".test-options-target",
         template: xml`
@@ -42,6 +30,23 @@ test("BuilderColorPicker with action “customizeWebsiteColor” is correctly di
         />
         `,
     });
+
+    onRpc("/website/theme_customize_bundle_reload", async () => {
+        expect.step("asset reload");
+        def.resolve();
+        return "";
+    });
+});
+
+test("BuilderColorPicker with action “customizeWebsiteColor” is correctly displayed", async () => {
+    class WebsiteAssets extends models.Model {
+        _name = "website.assets";
+        make_scss_customization(location, changes) {
+            expect.step(`${location} ${JSON.stringify(changes)}`);
+        }
+    }
+    defineModels([WebsiteAssets]);
+
     await setupWebsiteBuilder(`<div class="test-options-target">b</div>`, {
         loadIframeBundles: true,
     });
@@ -50,6 +55,7 @@ test("BuilderColorPicker with action “customizeWebsiteColor” is correctly di
     expect(".o-tab-content > .o_customize_tab").toHaveCount(1);
 
     expect.step("set preset");
+    def = new Deferred();
     await contains("button.o_we_color_preview").click();
     await contains("button[data-color='o_cc4'").click();
     // Should wait for 2 ticks (debounced): customizeWebsiteColors, reloadBundles
@@ -157,4 +163,80 @@ test("BuilderColorPicker with action “customizeWebsiteColor” is correctly di
     const presetElStyles = window.getComputedStyle(colorPresetEl, "::before");
     expect(presetElStyles.backgroundImage).toInclude("transparent.png");
     expect(presetElStyles.backgroundSize).toInclude("32px");
+});
+
+test("Undo and redo restore the previous theme color and the color set over it", async () => {
+    const iframeRootStyle = () =>
+        document.querySelector("iframe").contentDocument.documentElement.style;
+    const getVariable = (name) => iframeRootStyle().getPropertyValue(`--${name}`);
+
+    class WebsiteAssets extends models.Model {
+        _name = "website.assets";
+        make_scss_customization(location, changes) {
+            for (const [key, value] of Object.entries(changes)) {
+                if (value === "NULL") {
+                    // A null value unsets the variable in the compiled SCSS.
+                    iframeRootStyle().removeProperty(`--${key}`);
+                } else {
+                    iframeRootStyle().setProperty(`--${key}`, String(value));
+                }
+            }
+        }
+    }
+    defineModels([WebsiteAssets]);
+
+    await setupWebsiteBuilder(`<div class="test-options-target">b</div>`, {
+        loadIframeBundles: true,
+    });
+    await contains(":iframe .test-options-target").click();
+
+    def = new Deferred();
+    const pickColor = async (tab, color) => {
+        await contains("button.o_we_color_preview").click();
+        await contains(`button.${tab}-tab`).click();
+        await contains(`button${color}`).click();
+        await expect.waitForSteps(["asset reload"]);
+    };
+    const clickHistoryButton = async (button) => {
+        await contains(`.o-website-builder_sidebar .${button}`).click();
+        await expect.waitForSteps(["asset reload"]);
+    };
+
+    await pickColor("theme", "[data-color='o_cc4']");
+    expect(getVariable("test")).toBe("4");
+    await pickColor("theme", "[data-color='o_cc2']");
+    expect(getVariable("test")).toBe("2");
+
+    // A gradient is stored in another variable than the custom color.
+    await pickColor("gradient", ".o_gradient_color_button");
+    expect(getVariable("test-gradient")).toInclude("linear-gradient");
+    expect(getVariable("test")).toBe("2");
+    await clickHistoryButton("fa-undo");
+    expect(getVariable("test-gradient")).toBe("");
+    expect(getVariable("test")).toBe("2");
+
+    await pickColor("custom", "[data-color='400']");
+    expect(getVariable("test-custom")).toBe("#CED4DA");
+    expect(getVariable("test")).toBe("2");
+    await clickHistoryButton("fa-undo");
+    expect(getVariable("test-custom")).toBe("");
+    expect(getVariable("test")).toBe("2");
+
+    // Undo must restore the first theme (o_cc4), not reset to the default.
+    await clickHistoryButton("fa-undo");
+    expect(getVariable("test")).toBe("4");
+
+    await clickHistoryButton("fa-repeat");
+    expect(getVariable("test")).toBe("2");
+    await clickHistoryButton("fa-repeat");
+    expect(getVariable("test-custom")).toBe("#CED4DA");
+    expect(getVariable("test")).toBe("2");
+
+    await pickColor("theme", "[data-color='o_cc3']");
+    expect(getVariable("test-custom")).toBe("");
+    expect(getVariable("test")).toBe("3");
+    // Both the previous theme and the custom color set over it are restored.
+    await clickHistoryButton("fa-undo");
+    expect(getVariable("test-custom")).toBe("#CED4DA");
+    expect(getVariable("test")).toBe("2");
 });
