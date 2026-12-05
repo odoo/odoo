@@ -1725,7 +1725,7 @@ class TestMessagePostHelpers(TestMessagePostCommon):
         self.assertEqual(len(new_partners), 2,
                          'Post with template: should have created partners based on template emails')
 
-        # check notifications have been sent
+        # check notifications have been sent; email_cc stays as Cc (not a partner To)
         self.assertMailNotifications(
             new_message,
             [{
@@ -1740,7 +1740,6 @@ class TestMessagePostHelpers(TestMessagePostCommon):
                     'res_id': test_record.id,
                 },
                 'notif': [
-                    {'partner': self.partner_1, 'type': 'email'},
                     {'partner': self.partner_2, 'type': 'email'},
                     {'partner': new_partners[0], 'type': 'email'},
                     {'partner': new_partners[1], 'type': 'email'},
@@ -1748,6 +1747,10 @@ class TestMessagePostHelpers(TestMessagePostCommon):
                 ],
                 'subtype': 'mail.mt_comment',
             }]
+        )
+        self.assertTrue(
+            any(self.partner_1.email in (mail.email_cc or '') for mail in self._new_mails),
+            'Template email_cc should remain on the Cc header',
         )
 
     @users('employee')
@@ -1767,7 +1770,7 @@ class TestMessagePostHelpers(TestMessagePostCommon):
         self.assertEqual(len(new_partners), 2,
                          'Post with template: should have created partners based on template emails')
 
-        # check notifications have been sent
+        # check notifications have been sent; email_cc stays as Cc (not a partner To)
         self.assertMailNotifications(new_message, [{
             'content': f'<p>Body for: {test_record.name}<a href="">link</a></p>',
             'message_type': 'notification',
@@ -1780,7 +1783,6 @@ class TestMessagePostHelpers(TestMessagePostCommon):
                 'res_id': test_record.id,
              },
             'notif': [
-                {'partner': self.partner_1, 'type': 'email'},
                 {'partner': self.partner_2, 'type': 'email'},
                 {'partner': new_partners[0], 'type': 'email'},
                 {'partner': new_partners[1], 'type': 'email'},
@@ -1788,6 +1790,10 @@ class TestMessagePostHelpers(TestMessagePostCommon):
             ],
             'subtype': 'mail.mt_note',
         }])
+        self.assertTrue(
+            any(self.partner_1.email in (mail.email_cc or '') for mail in self._new_mails),
+            'Template email_cc should remain on the Cc header',
+        )
 
     @users('employee')
     @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.tests')
