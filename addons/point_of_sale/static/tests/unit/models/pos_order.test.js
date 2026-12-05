@@ -585,11 +585,11 @@ test("comboLineSplitFollowsChoicesSequence", async () => {
         [chair.id, 1, 33.33],
         [chair.id, 1, 33.34],
     ]);
-    // Choices with a free product have a 0 base price: the last chair gets the combo price
+    // Choices with a free product have a 0 base price: all combo items get the same weight
     await checkComboLines(0, [
-        [desk.id, 1, 0],
-        [chair.id, 1, 0],
-        [chair.id, 1, 100],
+        [desk.id, 1, 33.33],
+        [chair.id, 1, 33.33],
+        [chair.id, 1, 33.34],
     ]);
 });
 
