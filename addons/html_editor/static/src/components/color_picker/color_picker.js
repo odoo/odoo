@@ -1,5 +1,5 @@
 import { CustomColorPicker } from "@html_editor/components/color_picker/custom_color_picker/custom_color_picker";
-import { Component, useProps, proxy, signal, t, useListener } from "@odoo/owl";
+import { Component, providePlugins, useProps, proxy, signal, t, useListener } from "@odoo/owl";
 import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -8,6 +8,7 @@ import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { POSITION_BUS } from "@web/core/position/position_hook";
 import { registry } from "@web/core/registry";
+import { TextTruncateTooltipPlugin } from "@web/core/tooltip/text_truncate_tooltip_plugin";
 import { isCSSColor, isColorGradient, normalizeCSSColor } from "@web/core/utils/colors";
 import { onWillRender, useLayoutEffect } from "@web/owl2/utils";
 
@@ -69,6 +70,7 @@ export class ColorPicker extends Component {
     rootRef = signal.ref();
 
     setup() {
+        providePlugins([TextTruncateTooltipPlugin], { rootRef: this.rootRef });
         this.tabs = registry
             .category("color_picker_tabs")
             .getAll()

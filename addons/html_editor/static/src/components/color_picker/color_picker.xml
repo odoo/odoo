@@ -23,7 +23,7 @@
             <t t-else="">
                 <t t-foreach="this.tabs" t-as="tab" t-key="tab.id">
                     <button t-attf-class="btn btn-sm text-truncate btn-tab me-1 #{tab.id}-tab #{ this.isDarkTheme ? 'btn-secondary' : 'btn-light'} #{this.state.activeTab === tab.id ? 'active' : ''}"
-                        t-on-click="() => this.setTab(tab.id)">
+                        t-on-click="() => this.setTab(tab.id)" data-text-truncate-tooltip="">
                         <t t-out="tab.name" />
                     </button>
                 </t>
