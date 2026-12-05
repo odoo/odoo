@@ -143,6 +143,22 @@
     }
 }
 
+/* Allocation summary: one grid for all rows, so the columns line up and shrink inside the box */
+.o_allocation_stats_grid {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(45%);
+    align-items: start;
+    column-gap: var(--o-bs-spacer-2);
+    row-gap: var(--o-bs-spacer-3);
+
+    .o_allocation_stats_dot {
+        width: 12px;
+        height: 12px;
+        margin-top: calc(0.5lh - 6px); /* centred on the first line of text */
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
+}
+
 .o_calendar_popover_holidays {
     max-width: 448px !important;
     min-width: 250px;
