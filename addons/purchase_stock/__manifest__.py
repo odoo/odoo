@@ -11,6 +11,7 @@
         'data/purchase_stock_data.xml',
         'data/mail_templates.xml',
         'report/vendor_delay_report.xml',
+        'views/purchase_banner_views.xml',
         'views/purchase_views.xml',
         'views/stock_views.xml',
         'views/stock_picking_views.xml',

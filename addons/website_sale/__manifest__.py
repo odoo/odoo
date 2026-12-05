@@ -68,6 +68,7 @@
         "views/product_ribbon_views.xml",
         "views/product_views.xml",
         "views/res_config_settings_views.xml",
+        "views/sale_order_banner_views.xml",
         "views/sale_order_views.xml",
         "views/website_sale_menus.xml",
         "views/website_sale_visitor_views.xml",
@@ -157,7 +158,6 @@
             "website_sale/static/src/js/product_image/**/*",
             "website_sale/static/src/xml/website_sale.xml",
             "website_sale/static/src/scss/kanban_record.css",
-            "website_sale/static/src/js/dashboard/dashboard.js",
             "website_sale/static/src/views/**/*",
         ],
         "website.website_builder_assets": [

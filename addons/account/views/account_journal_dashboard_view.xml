@@ -3,7 +3,8 @@
         <field name="name">account.journal.dashboard.kanban</field>
         <field name="model">account.journal</field>
         <field name="arch" type="xml">
-            <kanban can_open="0" highlight_color="color" class="o_account_kanban" js_class="account_dashboard_kanban">
+            <kanban can_open="0" highlight_color="color" class="o_account_kanban" js_class="account_dashboard_kanban"
+                    banner_id="%(account.account_banner_kpis)d">
                 <field name="id"/>
                 <field name="type"/>
                 <field name="color"/>

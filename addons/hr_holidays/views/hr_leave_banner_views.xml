@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="hr_leave_banner" model="ir.ui.view">
+        <field name="name">hr.leave.banner</field>
+        <field name="model">hr.leave</field>
+        <field name="arch" type="xml">
+            <banner data_method="get_time_off_banner_data" refresh="search_model">
+                <div t-if="!isSmall" class="o_timeoff_dashboard mb-2 px-3">
+                    <div class="d-flex flex-row p-0 pb-2 gap-3 overflow-x-auto">
+                        <t t-foreach="data.allocation_data" t-as="holiday" t-key="holiday[3]">
+                            <widget name="time_off_card"
+                                    props="{name: holiday[0], data: holiday[1], requires_allocation: holiday[2], holidayStatusId: holiday[3], employeeId: data.employee_id}"/>
+                        </t>
+                        <div t-if="data.allocations_number" class="o_timeoff_card d-flex justify-content-center gap-3">
+                            <div class="d-inline-flex flex-row align-items-center justify-content-center bg-warning-subtle bg-gradient rounded px-4 py-2 gap-2 cursor-pointer o_timeoff_card_inner"
+                                 role="button" do_action="data.pending_allocations_action">
+                                <span class="o_timeoff_duration font-monospace">
+                                    <t t-out="data.allocations_number"/>
+                                </span>
+                                <div class="d-flex flex-column align-items-start justify-content-center">
+                                    <span class="o_timeoff_name m-0 fw-semibold">Pending<br/>Allocations</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </banner>
+        </field>
+    </record>
+</odoo>

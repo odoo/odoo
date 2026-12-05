@@ -57,6 +57,7 @@
                 multi_edit="1"
                 decoration-muted="state == 'cancel'"
                 js_class="website_sale_dashboard_list"
+                banner_id="%(website_sale.sale_order_ecommerce_banner)d"
             >
                 <header>
                     <button
@@ -163,6 +164,7 @@
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile" position="attributes">
                 <attribute name="js_class">website_sale_dashboard_kanban</attribute>
+                <attribute name="banner_id">%(website_sale.sale_order_ecommerce_banner)d</attribute>
             </kanban>
         </field>
     </record>

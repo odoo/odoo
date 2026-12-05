@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sale_order_ecommerce_banner" model="ir.ui.view">
+        <field name="name">website.sale.order.banner</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <banner data_method="retrieve_ecommerce_dashboard" refresh="search_model" params='{"period_days": 7}'>
+                <div class="o_website_sale_dashboard container-fluid d-flex flex-column-reverse flex-lg-row justify-content-between align-items-center gap-3 p-3 pt-1">
+                    <!-- Left Section -->
+                    <div class="d-flex justify-content-lg-start justify-content-md-center gap-1 gap-md-3 gap-lg-2 px-md-5 px-lg-0 w-100 w-lg-auto">
+                    <t t-foreach="['to_confirm', 'to_fulfill', 'to_invoice']" t-as="key" t-key="key">
+                        <t t-set="color" t-value="{to_confirm: 'orange', to_fulfill: 'purple', to_invoice: 'cyan'}[key]"/>
+                        <t t-set="cardFilters" t-value="key === 'to_confirm' ? 'to_confirm,from_website' : key + ',from_website,order_confirmed'"/>
+                        <button t-if="key !== 'to_confirm' or data.to_confirm &gt; 0"
+                                t-att-filters="cardFilters" clear="1" reset="from_website,order_confirmed" t-att-title="data.cards[key].title"
+                                class="o_dashboard_card btn flex-grow-1 d-md-flex d-lg-block align-items-md-baseline justify-content-md-center gap-md-1 py-2 px-4 lh-sm"
+                                t-att-class="{'bg-300 text-700 disabled': !data[key], 'active': isActive(cardFilters)}"
+                                t-attf-style="{{ data[key] ? '--o-dashboard-card-bg: var(--DashboardCard__' + color + '-bg-color, var(--o-bs-' + color + '-100));--o-dashboard-card-bg-active: var(--DashboardCard__' + color + '-bg-color--active, var(--o-bs-' + color + '-200));--o-dashboard-card-color: var(--DashboardCard__' + color + '-color, var(--o-bs-' + color + '-700));--o-dashboard-card-color-active: var(--DashboardCard__' + color + '-color--active, var(--o-bs-' + color + '-800))' : '' }}">
+                            <span class="o_dashboard_card_data fs-4 fw-bolder" t-out="data[key]"/>
+                            <span class="d-block" t-out="data.cards[key].label"/>
+                        </button>
+                    </t>
+                    </div>
+
+                    <!-- Right Section -->
+                    <div class="d-flex flex-column flex-md-row border rounded-3 pb-2 py-md-2 w-100 w-md-auto gap-2 gap-md-0 bg-view">
+                        <div class="o_date_filter_wrapper d-flex align-items-center py-2 px-3 bg-200 bg-opacity-75">
+                            <widget name="sale_date_filter"/>
+                        </div>
+                        <div class="o_cards_container d-flex align-items-center gap-4 border-md-start px-3 px-md-4">
+                        <t t-foreach="['visitors', 'orders', 'sales']" t-as="key" t-key="key">
+                            <t t-set="period" t-value="data[key]"/>
+                            <div class="d-flex flex-column px-1 lh-sm">
+                                <span class="text-body fw-bold" t-out="data.cards[key].label"/>
+                                <div class="d-flex align-items-baseline gap-1">
+                                    <span class="fs-4 fw-bold" t-out="key === 'sales' ? formatCurrency(period.total, data.currency_id) : period.total"/>
+                                    <span t-if="period.gain !== null" class="o_dashboard_card_evolution" t-att-class="{'text-success': period.gain &gt; 0, 'text-danger': period.gain &lt; 0, 'text-muted': !period.gain}">
+                                        <t t-out="period.gain"/>%
+                                    </span>
+                                    <span t-else="" class="o_dashboard_card_evolution" t-att-class="{'text-success': period.gain &gt; 0, 'text-danger': period.gain &lt; 0, 'text-muted': !period.gain}">
+                                        N/A
+                                    </span>
+                                </div>
+                            </div>
+                        </t>
+                        </div>
+                    </div>
+                </div>
+            </banner>
+        </field>
+    </record>
+</odoo>

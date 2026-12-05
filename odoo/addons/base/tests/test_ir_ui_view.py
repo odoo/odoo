@@ -4213,6 +4213,121 @@ class TestViewTranslations(common.TransactionCase):
             view.write({'mode': 'extension'})
 
 
+class TestBannerViews(ViewCase):
+
+    def _create_view(self, arch, model='res.partner'):
+        return self.View.create({'name': 'test view', 'model': model, 'arch': arch})
+
+    def test_banner_view_type(self):
+        banner_view = self._create_view('<banner><p>Hello</p></banner>')
+        self.assertEqual(banner_view.type, 'banner')
+
+    def test_banner_id_inlined(self):
+        banner_view = self._create_view("""
+            <banner class="o_foo">
+                <p>Everyone</p>
+                <div filters="a,b" clear="1" t-att-class="{'active': isActive('a,b')}">Card</div>
+            </banner>
+        """)
+        list_view = self._create_view(f'<list banner_id="{banner_view.id}"><field name="name"/></list>')
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        nodes = arch.findall('banner')
+        self.assertEqual(len(nodes), 1)
+        self.assertEqual(nodes[0].get('class'), 'o_foo')
+        self.assertEqual(nodes[0].find('p').text, 'Everyone')
+        self.assertEqual(nodes[0].find('div').get('filters'), 'a,b')
+
+    def test_banner_id_groups(self):
+        banner_view = self._create_view("""
+            <banner>
+                <p>Everyone</p>
+                <p groups="base.group_system">Admins only</p>
+            </banner>
+        """)
+        list_view = self._create_view(f'<list banner_id="{banner_view.id}"><field name="name"/></list>')
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        self.assertEqual([p.text for p in arch.find('banner')], ['Everyone', 'Admins only'])
+        arch = etree.fromstring(self.env['res.partner'].with_user(self.user_demo).get_view(list_view.id)['arch'])
+        self.assertEqual([p.text for p in arch.find('banner')], ['Everyone'])
+
+    def test_banner_view_data(self):
+        # banner views are qweb-based, and may use the values returned by their data_method
+        banner_view = self._create_view("""
+            <banner data_method="name_search" refresh="search_model">
+                <p>Threshold: <b t-out="data.threshold"/></p>
+                <p t-att-class="{'active': isActive('a')}" invisible="not data.get('more')">More</p>
+            </banner>
+        """)
+        list_view = self._create_view(f'<list banner_id="{banner_view.id}"><field name="name"/></list>')
+        arch = etree.fromstring(self.env['res.partner'].get_view(list_view.id)['arch'])
+        self.assertEqual(arch.find('banner').get('data_method'), 'name_search')
+        # but not other views
+        with self.assertRaises(ValidationError), mute_logger('odoo.addons.base.models.ir_ui_view'):
+            self._create_view('<list><field name="name" t-out="data.threshold"/></list>')
+
+    def test_banner_view_invalid_data_method(self):
+        for method in ('not_a_method', '_get_view', 'write'):
+            with self.subTest(method=method):
+                self.assertInvalid(
+                    f'<banner data_method="{method}"><p>Hello</p></banner>',
+                    f"Attribute data_method of banner views must be the name of a public @api.model method of res.partner ({method})",
+                    model='res.partner',
+                )
+
+    def test_banner_view_invalid_refresh(self):
+        for refresh in ('none', 'search_only', 'search_model'):
+            self._create_view(f'<banner refresh="{refresh}"><p>Hello</p></banner>')
+        self.assertInvalid(
+            '<banner refresh="always"><p>Hello</p></banner>',
+            "Attribute refresh of banner views must be none, search_only or search_model (always)",
+            model='res.partner',
+        )
+
+    def test_banner_view_params(self):
+        self._create_view("<banner params=\"{'date': model.date}\"><p>Hello</p></banner>")
+        for params in ('7', 'model.date', '{'):
+            with self.subTest(params=params):
+                self.assertInvalid(
+                    f'<banner params="{params}"><p>Hello</p></banner>',
+                    f"Attribute params of banner views must be a dictionary expression ({params})",
+                    model='res.partner',
+                )
+
+    def test_banner_id_shared_by_view_types(self):
+        banner_view = self._create_view('<banner><p>Hello</p></banner>')
+        list_view = self._create_view(f'<list banner_id="{banner_view.id}"><field name="name"/></list>')
+        kanban_view = self._create_view(f"""
+            <kanban banner_id="{banner_view.id}">
+                <templates><t t-name="card"><field name="name"/></t></templates>
+            </kanban>
+        """)
+        for view in (list_view, kanban_view):
+            arch = etree.fromstring(self.env['res.partner'].get_view(view.id)['arch'])
+            self.assertEqual(arch.find('banner').find('p').text, 'Hello')
+
+    def test_banner_id_invalid(self):
+        form_view = self._create_view('<form><field name="name"/></form>')
+        self.assertInvalid(
+            f'<list banner_id="{form_view.id}"><field name="name"/></list>',
+            "Attribute banner_id must reference a banner view on model res.partner",
+            model='res.partner',
+        )
+        other_model_view = self._create_view('<banner><p>Hello</p></banner>', model='res.users')
+        self.assertInvalid(
+            f'<list banner_id="{other_model_view.id}"><field name="name"/></list>',
+            "Attribute banner_id must reference a banner view on model res.partner",
+            model='res.partner',
+        )
+
+    def test_banner_buttons(self):
+        # buttons are validated as in any other view
+        self.assertInvalid(
+            '<banner><button name="does_not_exist" type="object"/></banner>',
+            "does_not_exist is not a valid action on res.partner",
+            model='res.partner',
+        )
+
+
 class TestHelpViews(ViewCase):
 
     def _create_view(self, arch, model='res.partner'):

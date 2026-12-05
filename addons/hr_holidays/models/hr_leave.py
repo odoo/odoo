@@ -1164,6 +1164,35 @@ class HrLeave(models.Model):
                 display = f"{duration} {unit}"
             leave.duration_display = display
 
+    @api.model
+    def get_time_off_banner_data(self, domain=None):
+        """Return the data of the banner of the time off calendar: the balances of the
+        contextual employee and the action to open the allocations waiting for approval.
+
+        :return: the result of ``hr.employee.get_time_off_dashboard_data``, with the ``employee_id``
+            and the ``pending_allocations_action`` added
+        :rtype: dict
+        """
+        employee_id = self.env.context.get('employee_id')
+        if isinstance(employee_id, (list, tuple)):
+            employee_id = employee_id[0]
+        if not employee_id and self.env.context.get('active_model') == 'hr.employee':
+            employee_id = self.env.context.get('active_id')
+        context = {'from_dashboard': True}
+        if employee_id:
+            context['employee_id'] = employee_id
+        data = self.env['hr.employee'].with_context(**context).get_time_off_dashboard_data()
+        data['employee_id'] = employee_id or False
+        data['pending_allocations_action'] = {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Pending Allocations"),
+            'res_model': 'hr.leave.allocation',
+            'views': [[False, 'list'], [False, 'form']],
+            'domain': [['state', 'in', ['confirm', 'validate1']]],
+            'context': context,
+        }
+        return data
+
     def _get_request_vals_from_date_hours(self, date_hour_from, date_hour_to):
         """Return the request values matching bounds drawn by a calendar view.
 

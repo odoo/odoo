@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web.Banner">
+        <button t-if="this.ui.isSmall()" type="button" class="o_banner_toggle btn bg-view d-flex align-items-center gap-1 w-100 rounded-0 border-0 border-bottom fw-medium px-3 py-2 text-start"
+                t-att-aria-expanded="!this.isFolded()" t-on-click="() => this.isFolded.set(!this.isFolded())">
+            <i class="oi oi-fw" t-att-data-icon="this.isFolded() ? 'arrow_right' : 'arrow_drop_down'" aria-hidden="true"/>
+            <span t-out="this.title"/>
+        </button>
+        <BannerRenderer t-if="!(this.ui.isSmall() and this.isFolded())" archInfo="this.props.archInfo" data="this.data()" model="this.env.model" params="this.params()" reload="() => this.reload()"/>
+    </t>
+
+</templates>

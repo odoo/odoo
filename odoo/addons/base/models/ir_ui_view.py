@@ -4,6 +4,7 @@ import ast
 import collections
 import functools
 import inspect
+import json
 import logging
 import pprint
 import re
@@ -164,6 +165,7 @@ class IrUiView(models.Model):
                              ('search', 'Search'),
                              ('card', "Card"),
                              ('help', "Help"),
+                             ('banner', "Banner"),
                              ('qweb', 'QWeb')], string='View Type')
     arch = fields.Text(compute='_compute_arch', inverse='_inverse_arch', string='View Architecture',
                        help="""This field should be used when accessing view arch. It will use translation.
@@ -663,7 +665,7 @@ actual arch.
         if 'arch_updated' not in vals and ('arch' in vals or 'arch_base' in vals) and 'install_filename' not in self.env.context:
             vals['arch_updated'] = True
 
-        # drop the corresponding view customizations (used for dashboards for example), otherwise
+        # drop the corresponding view customizations (used for banners for example), otherwise
         # not all users would see the updated views
         custom_view = self.env['ir.ui.view.custom'].sudo().search([('ref_id', 'in', self.ids)])
         if custom_view:
@@ -1501,6 +1503,8 @@ actual arch.
 
         if node_info is None and root.get('help_id'):
             self._inline_help_view(root, model_name)
+        if node_info is None and root.get('banner_id'):
+            self._inline_banner_view(root, model_name)
 
         root_info = {
             'view_type': root.tag,
@@ -1808,6 +1812,28 @@ actual arch.
             ), node)
         node.append(help_arch)
 
+    def _postprocess_tag_banner(self, node, name_manager, node_info):
+        # Same as help: banner nodes (inlined from a banner view, see
+        # `_inline_banner_view`) are processed as nested sub-views.
+        if node_info.get('view_type') == 'banner':
+            return
+        node_info['children'] = []
+        self._postprocess_view(node, name_manager.model._name, editable=False, node_info=node_info)
+
+    def _inline_banner_view(self, node, model_name):
+        """ Inline the banner view referenced by the ``banner_id``
+        attribute of the given root node, as a ``<banner>`` child of that
+        node. The web client renders it above the renderer of the view.
+        """
+        banner_arch, banner_view = self._get_view(view_id=int(node.get('banner_id')), view_type='banner')
+        if banner_view.model != model_name:
+            self._raise_view_error(_(
+                "The banner view %(banner_view)s is defined on model %(banner_model)s, not %(model)s",
+                banner_view=banner_view.xml_id or banner_view.id,
+                banner_model=banner_view.model, model=model_name,
+            ), node)
+        node.append(banner_arch)
+
     def _postprocess_tag_label(self, node, name_manager, node_info):
         if not node.get('for'):
             return
@@ -1920,6 +1946,14 @@ actual arch.
             if not help_view.exists() or help_view.type != 'help' or help_view.model != model_name:
                 self._raise_view_error(_(
                     "Attribute help_id must reference a help view on model %(model)s",
+                    model=model_name,
+                ), node)
+
+        if node_info is None and (banner_id := node.get('banner_id')):
+            banner_view = self.browse(int(banner_id)).sudo()
+            if not banner_view.exists() or banner_view.type != 'banner' or banner_view.model != model_name:
+                self._raise_view_error(_(
+                    "Attribute banner_id must reference a banner view on model %(model)s",
                     model=model_name,
                 ), node)
 
@@ -2180,6 +2214,38 @@ actual arch.
             )
             self._raise_view_error(msg, node)
 
+    def _validate_tag_banner(self, node, name_manager, node_info):
+        if not node_info['validate']:
+            return
+        if (refresh := node.get('refresh')) and refresh not in ('none', 'search_only', 'search_model'):
+            self._raise_view_error(_(
+                "Attribute refresh of banner views must be none, search_only or search_model (%(refresh)s)",
+                refresh=refresh,
+            ), node)
+        if params := node.get('params'):
+            try:
+                valid = isinstance(ast.parse(params.strip(), mode='eval').body, ast.Dict)
+            except SyntaxError:
+                valid = False
+            if not valid:
+                self._raise_view_error(_(
+                    "Attribute params of banner views must be a dictionary expression (%(params)s)",
+                    params=params,
+                ), node)
+        if not (method := node.get('data_method')):
+            return
+        # the method is called by the web client, without record
+        try:
+            func = models.get_public_method(name_manager.model, method)
+        except (AccessError, AttributeError):
+            func = None
+        if func is None or not vars(func).get('_api_model'):
+            msg = _(
+                "Attribute data_method of banner views must be the name of a public @api.model method of %(model)s (%(method)s)",
+                model=name_manager.model._name, method=method,
+            )
+            self._raise_view_error(msg, node)
+
     def _validate_tag_button(self, node, name_manager, node_info):
         if not node_info['validate']:
             return
@@ -2342,7 +2408,7 @@ actual arch.
                 self._log_view_warning(msg, node)
 
     def _is_qweb_based_view(self, view_type):
-        return view_type in ('kanban', 'card', 'calendar', 'help')
+        return view_type in ('kanban', 'card', 'calendar', 'help', 'banner')
 
     def _validate_attributes(self, node, name_manager, node_info):
         """ Generic validation of node attributes. """
@@ -3572,8 +3638,11 @@ class NameManager:
         for name in names:
             if name == 'id':
                 continue
-            if name == 'data' and node_info.get('view_type') == 'help':
-                # values returned by the `data_method` of help views
+            if name == 'data' and node_info.get('view_type') in ('help', 'banner'):
+                # values returned by the `data_method` of help and banner views
+                continue
+            if name == 'isActive' and node_info.get('view_type') == 'banner':
+                # helper of banner views, tells if search filters are active
                 continue
             if not name.startswith('parent.'):
                 self.used_fields[name][access_groups] = (use, node)
