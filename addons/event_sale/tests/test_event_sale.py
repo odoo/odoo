@@ -3,7 +3,6 @@
 
 from odoo.addons.event_sale.tests.common import TestEventSaleCommon
 from odoo.addons.mail.tests.common import mail_new_test_user
-from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import users
 
@@ -252,7 +251,7 @@ class TestEventSale(TestEventSaleCommon):
                 'price_unit': 10,
             })]
         })
-        customer_so.action_confirm()
+        customer_so.with_context(event_sale_registration=True).action_confirm()
 
         registrations = self.env['event.registration'].search([
             ('sale_order_id', '=', customer_so.id)
@@ -269,6 +268,22 @@ class TestEventSale(TestEventSaleCommon):
         ])
         self.assertEqual(len(registrations), 1)
         self.assertEqual(registrations.state, 'open')
+
+    def test_event_sale_full_event(self):
+        """ Test registrations of orders confirmed online, with and without seats left. """
+        ticket = self.event_0.event_ticket_ids[0]
+        self.event_0.write({'seats_limited': True, 'seats_max': 2})
+        # seats left, then not enough seats left for the whole order
+        for prices, states, sale_status in (
+            ([10], ['open'], 'sold'), ([10, 0], ['draft', 'draft'], 'sold'), ([0, 0], ['draft', 'draft'], 'free'),
+        ):
+            sale_order = self._create_ticket_so(ticket, prices)
+            sale_order.action_confirm()
+            self.assertEqual(sale_order.order_line.registration_ids.mapped('state'), states)
+            self.assertEqual(set(sale_order.order_line.registration_ids.mapped('sale_status')), {sale_status})
+        # editing the order afterwards keeps them unconfirmed
+        sale_order.order_line[0].price_unit = 10
+        self.assertEqual(sale_order.order_line.registration_ids.mapped('state'), ['draft', 'draft'])
 
     @users('user_sales_salesman')
     def test_event_sale_free_confirm(self):
@@ -347,16 +362,15 @@ class TestEventSale(TestEventSaleCommon):
             ]
         })
 
-        # Confirming the SO will raise an error if there is not enough seats
-        with self.assertRaises(ValidationError):
-            customer_so.action_confirm()
+        # Not enough seats: the SO is confirmed but its registrations stay unconfirmed
+        customer_so.with_context(event_sale_registration=True).action_confirm()
 
         editor = self.env['registration.editor'].with_context({
             'default_sale_order_id': customer_so.id
         }).create({})
 
-        with self.assertRaises(ValidationError):
-            editor.action_make_registration()
+        editor.action_make_registration()
+        self.assertEqual(set(customer_so.order_line.registration_ids.mapped('state')), {'draft'})
 
     @users('user_sales_salesman')
     def test_event_sale_free_full_ticket_no_confirm(self):
@@ -392,16 +406,15 @@ class TestEventSale(TestEventSaleCommon):
             ]
         })
 
-        # Confirming the SO will raise an error if there is not enough seats
-        with self.assertRaises(ValidationError):
-            customer_so.action_confirm()
+        # Not enough seats: the SO is confirmed but its registrations stay unconfirmed
+        customer_so.with_context(event_sale_registration=True).action_confirm()
 
         editor = self.env['registration.editor'].with_context({
             'default_sale_order_id': customer_so.id
         }).create({})
 
-        with self.assertRaises(ValidationError):
-            editor.action_make_registration()
+        editor.action_make_registration()
+        self.assertEqual(set(customer_so.order_line.registration_ids.mapped('state')), {'draft'})
 
     def test_event_sale_price_total(self):
         """ Test that the `sale_amount_total` matches the total amount of all confirmed orders.
@@ -591,7 +604,7 @@ class TestEventSale(TestEventSaleCommon):
         self.assertEqual(event.registration_ids.state, 'cancel')
         # After canceling the sale order, we set it back to draft and confirm it again. This should create new registrations.
         self.sale_order.action_draft()
-        self.sale_order.action_confirm()
+        self.sale_order.with_context(event_sale_registration=True).action_confirm()
         self.assertEqual(len(event.registration_ids), 2)
         self.assertEqual(event.registration_ids.mapped('state'), ['cancel', 'draft'])
 

@@ -94,7 +94,7 @@ class EventSlot(models.Model):
                 self.env.context.get('name_with_seats_availability') and slot.event_id.seats_limited
                 and not slot.event_id.is_multi_slots
             ):
-                name = _('%(slot_name)s (Sold out)', slot_name=name) if not slot.seats_available else \
+                name = _('%(slot_name)s (Sold out)', slot_name=name) if slot.seats_available <= 0 else \
                     _(
                         '%(slot_name)s (%(count)s seats remaining)',
                         slot_name=name,
@@ -105,7 +105,7 @@ class EventSlot(models.Model):
     @api.depends("event_id.seats_limited", "seats_available")
     def _compute_is_sold_out(self):
         for slot in self:
-            slot.is_sold_out = slot.event_id.seats_limited and not slot.seats_available
+            slot.is_sold_out = slot.event_id.seats_limited and slot.seats_available <= 0
 
     @api.depends("event_id", "event_id.seats_max", "registration_ids.state", "registration_ids.active")
     def _compute_seats(self):
