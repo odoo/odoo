@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:35+0000\n"
-"PO-Revision-Date: 2026-08-25 17:49+0000\n"
+"PO-Revision-Date: 2026-12-04 18:36+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-2/"
 "hr_holidays/es/>\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -120,7 +120,7 @@ msgstr "%(employee_name)s del %(date_from)s al %(date_to)s - %(state)s"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(employee_name)s requested a time-off \n"
-msgstr ""
+msgstr "%(employee_name)s ha solicitado una ausencia \n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -144,7 +144,7 @@ msgstr "%(leave_name)s ha sido cancelado por el siguiente motivo: %(reason)s"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_allocation_generate_multi_wizard.py:0
 msgid "%(name)s (%(duration)s %(unit_of_measure)s(s))"
-msgstr ""
+msgstr "%(name)s (%(duration)s %(unit_of_measure)s(s))"
 
 #. module: hr_holidays
 #. odoo-python
@@ -177,6 +177,8 @@ msgid ""
 "%(name)s does not have a valid allocation for the leave type %(leave_type)s "
 "to cover that request."
 msgstr ""
+"%(name)s no tiene una asignación válida para el tipo de ausencia %"
+"(leave_type)s que cubra esa solicitud."
 
 #. module: hr_holidays
 #. odoo-python
@@ -188,7 +190,7 @@ msgstr "%(name)s: %(duration)s"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(person)s on %(work_entry_type)s: %(duration)s (%(start)s)"
-msgstr ""
+msgstr "%(person)s en %(work_entry_type)s: %(duration)s (%(start)s)"
 
 #. module: hr_holidays
 #. odoo-python
@@ -200,13 +202,13 @@ msgstr "%(person)s: %(duration)s (%(start)s)"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(start_date)s → %(end_date)s (%(duration)s)"
-msgstr ""
+msgstr "%(start_date)s → %(end_date)s (%(duration)s)"
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "%(success_count)s time off request(s) created successfully."
-msgstr ""
+msgstr "Se han creado correctamente %(success_count)s solicitudes de ausencia."
 
 #. module: hr_holidays
 #. odoo-python
@@ -218,7 +220,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%s"
-msgstr ""
+msgstr "%s"
 
 #. module: hr_holidays
 #. odoo-python
@@ -383,6 +385,9 @@ msgid ""
 "                            <span class=\"ml8\" invisible=\"unit_of_measure !"
 "= 'hour'\">Hours</span>"
 msgstr ""
+"<span class=\"ml8\" invisible=\"unit_of_measure == 'hour'\">Días</span>\n"
+"                            <span class=\"ml8\" invisible=\"unit_of_measure "
+"!= 'hour'\">Horas</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
@@ -554,6 +559,16 @@ msgid ""
 "    Versions:\n"
 "    %(versions)s"
 msgstr ""
+"No se puede establecer una ausencia que abarque varias versiones con "
+"distintos horarios de trabajo.\n"
+"\n"
+"    Crea una ausencia para el periodo de cada versión.\n"
+"\n"
+"    Ausencia:\n"
+"    %(time_off)s\n"
+"\n"
+"    Versiones:\n"
+"    %(versions)s"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
@@ -617,6 +632,9 @@ msgid ""
 "this period, but %(nb_days)s days will be used because this leave %"
 "(work_entry_type_name)s can only be taken by days."
 msgstr ""
+"Según tu horario laboral, debes trabajar %(days)s días en este periodo, pero "
+"se utilizarán %(nb_days)s días porque esta ausencia %(work_entry_type_name)s "
+"solo se puede disfrutar por días."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -710,7 +728,7 @@ msgstr "Empleado activo"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_leave_allocation_filter
 msgid "Active Employees"
-msgstr ""
+msgstr "Empleados activos"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -740,7 +758,7 @@ msgstr "Decoración de actividad de excepción"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__activity_plans_ids
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Planes de actividad"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__activity_state
@@ -937,7 +955,7 @@ msgstr "La asignación debe estar en estado “A aprobar” para poder aprobarla
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Allocation of %(work_entry_type)s: %(amount).2f %(unit)s to %(target)s"
-msgstr ""
+msgstr "Asignación de %(work_entry_type)s: %(amount).2f %(unit)s a %(target)s"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_accrual_level__week_day
@@ -988,7 +1006,7 @@ msgstr "Permitir solicitudes superpuestas"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation_generate_multi_wizard__allowed_work_entry_type_ids
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_generate_multi_wizard__allowed_work_entry_type_ids
 msgid "Allowed Work Entry Type"
-msgstr ""
+msgstr "Tipo de entrada de trabajo permitido"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__already_accrued
@@ -1096,7 +1114,7 @@ msgstr "Archivado"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_leave_allocation_filter
 msgid "Archived Employees"
-msgstr ""
+msgstr "Empleados archivados"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -1235,19 +1253,20 @@ msgstr "Aprobados y confirmados"
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__allocation_validation_type__hr
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__leave_validation_type__hr
 msgid "By HR Responsible"
-msgstr ""
+msgstr "Por el responsable de RR. HH."
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__allocation_validation_type__both
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__leave_validation_type__both
 msgid "By HR Responsible and Time Off Approver"
 msgstr ""
+"Por el responsable de RR. HH. y la persona encargada de aprobar ausencias"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__allocation_validation_type__manager
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__leave_validation_type__manager
 msgid "By Time Off Approver"
-msgstr ""
+msgstr "Por la persona encargada de aprobar ausencias"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_calendar_event
@@ -1388,7 +1407,7 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.action_hr_leave_report
 msgid "Check back later to overview all time off requests"
-msgstr "Regrese después para revisar todas las solicitudes de permisos."
+msgstr "Vuelve más tarde para consultar todas las solicitudes de ausencia"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__maximum_leave
@@ -1572,7 +1591,7 @@ msgstr "Válido actualmente"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__request_unit__hour
 msgid "Custom Hours"
-msgstr ""
+msgstr "Horas personalizadas"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_plan__carryover_date__other
@@ -1604,7 +1623,7 @@ msgstr "Fecha"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_employee_report__working_schedule_aligned_date_from
 msgid "Date From"
-msgstr ""
+msgstr "Desde"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_date_to_period
@@ -1668,7 +1687,7 @@ msgstr "Días"
 #. module: hr_holidays
 #: model:ir.ui.menu,name:hr_holidays.hr_leave_menu_new_request
 msgid "Days Off"
-msgstr ""
+msgstr "Días libres"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__second_month__12
@@ -1715,6 +1734,8 @@ msgid ""
 "Define the minimum time off duration in which an employee can take when "
 "requesting a leave"
 msgstr ""
+"Define la duración mínima de ausencia que un empleado puede disfrutar al "
+"solicitar una ausencia"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -1803,7 +1824,7 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:hr_holidays.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:hr_holidays.field_resource_resource__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_work_entry_type_view_form
@@ -1953,7 +1974,7 @@ msgstr "Contrato del empleado"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_employee_departure
 msgid "Employee Departure"
-msgstr ""
+msgstr "Baja/salida del empleado"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_kanban
@@ -2002,13 +2023,13 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_calendar_view_search
 msgid "Exclude Refused"
-msgstr ""
+msgstr "Excluir rechazadas"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
 msgid "External ID"
-msgstr ""
+msgstr "ID externo"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__employee_requests
@@ -2111,7 +2132,7 @@ msgstr "Desde la fecha"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__request_unit__day
 msgid "Full Day"
-msgstr ""
+msgstr "Día completo"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
@@ -2152,7 +2173,7 @@ msgstr "Ausencia generada"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_work_entry_type.py:0
 msgid "Generic"
-msgstr ""
+msgstr "Genérico"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -2260,7 +2281,7 @@ msgstr "Cuánto tiempo se puede transferir:"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_employee__hr_icon_display
 msgid "Hr Icon Display"
-msgstr "Visualización del icono RR. HH."
+msgstr "Visualización del icono de RR. HH."
 
 #. module: hr_holidays
 #: model:mail.template,subject:hr_holidays.new_timeoff_request_template
@@ -2269,6 +2290,9 @@ msgid ""
 "{{ object.work_entry_type_id.name }} from {{ object.request_date_from }} to "
 "{{ object.request_date_to }}"
 msgstr ""
+"Solicito {{ object.duration_display }} de {{ "
+"object.work_entry_type_id.name }} del {{ object.request_date_from }} al {{ "
+"object.request_date_to }}"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_calendar_event__id
@@ -2373,6 +2397,9 @@ msgid ""
 "corresponding entry in the calendar application. There will be no entry if "
 "this stays unchecked."
 msgstr ""
+"Si esta casilla está marcada, cada solicitud de ausencia de este tipo tendrá "
+"una entrada correspondiente en la aplicación Calendario. Si permanece sin "
+"marcar, no se creará ninguna entrada."
 
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_duration_check
@@ -2395,7 +2422,7 @@ msgstr "Inmediatamente"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
 msgid "In Contract"
-msgstr ""
+msgstr "En contrato"
 
 #. module: hr_holidays
 #. odoo-python
@@ -2412,7 +2439,7 @@ msgstr "Es un seguidor"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__is_name_custom
 msgid "Is Name Custom"
-msgstr "¿Es un nombre personalizado?"
+msgstr "Es un nombre personalizado"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__is_officer
@@ -2537,7 +2564,7 @@ msgstr "Vamos a aprobarlo"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Let's discover the <strong>Time Off</strong> app!"
-msgstr "Descubra la aplicación <strong>Ausencias</strong>."
+msgstr "Descubre la aplicación <strong>Ausencias</strong>."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -2564,7 +2591,7 @@ msgstr "Perdidos"
 #. module: hr_holidays
 #: model:mail.template,description:hr_holidays.new_timeoff_request_template
 msgid "Mail for new leave request"
-msgstr ""
+msgstr "Correo electrónico para nueva solicitud de ausencia"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__message_main_attachment_id
@@ -2654,7 +2681,7 @@ msgstr "Reunión"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_employee__member_of_department
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__member_of_department
 msgid "Member of Department"
-msgstr ""
+msgstr "Miembro del departamento"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__message_has_error
@@ -2665,7 +2692,7 @@ msgstr "Error de envío de mensaje"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_mail_message_subtype
 msgid "Message Subtype"
-msgstr ""
+msgstr "Subtipo de mensaje"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__message_ids
@@ -2689,7 +2716,7 @@ msgstr "Hitos"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
 msgid "Missing Document"
-msgstr ""
+msgstr "Falta un documento"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__week_day__0
@@ -2801,7 +2828,7 @@ msgstr "¡Nuevo!"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "New %(work_entry_type)s Request created by %(user)s"
-msgstr ""
+msgstr "Nueva solicitud de %(work_entry_type)s creada por %(user)s"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -2856,7 +2883,7 @@ msgstr "Nueva ausencia"
 #. module: hr_holidays
 #: model:mail.template,name:hr_holidays.new_timeoff_request_template
 msgid "New Time Off Request"
-msgstr ""
+msgstr "Nueva solicitud de ausencia"
 
 #. module: hr_holidays
 #: model:ir.actions.act_window,name:hr_holidays.hr_leave_allocation_action_form
@@ -2867,7 +2894,7 @@ msgstr "Nueva asignación"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__activity_calendar_event_id
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Siguiente evento en el calendario de actividades."
+msgstr "Siguiente evento en el calendario de actividades"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__activity_date_deadline
@@ -2901,7 +2928,7 @@ msgstr "Todavía no hay días festivos"
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.action_hr_leave_report
 msgid "No Time off yet!"
-msgstr "Todavía no hay permisos"
+msgstr "¡Todavía no hay ausencias!"
 
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.action_hr_leave_employee_report
@@ -2929,7 +2956,7 @@ msgstr "Sin límite"
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.hr_leave_mandatory_day_action
 msgid "No mandatory days yet!"
-msgstr "Todavía no hay días obligatorios"
+msgstr "¡Todavía no hay días obligatorios!"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
@@ -2964,8 +2991,8 @@ msgid ""
 "Non-visible allocations can still be selected when taking a leave, but will "
 "simply not be displayed on the leave dashboard."
 msgstr ""
-"Es posible seleccionar las asignaciones no visibles al pedir un permiso, "
-"pero no se mostrarán en el tablero del permiso"
+"Las asignaciones no visibles se pueden seguir seleccionando al solicitar una "
+"ausencia, pero simplemente no se mostrarán en el tablero de ausencias."
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_work_entry_type__allocation_validation_type__no_validation
@@ -2979,8 +3006,8 @@ msgstr "No es necesario"
 msgid ""
 "Not possible state. State Approve is only used for leave needed 2 approvals"
 msgstr ""
-"No es posible usar este estado. El estado “Aprobar” solo se usa para "
-"permisos que requieren 2 aprobaciones."
+"Estado no permitido. El estado «Aprobar» solo se utiliza para ausencias que "
+"requieren 2 aprobaciones"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__second_month__11
@@ -2992,12 +3019,12 @@ msgstr "Noviembre"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_employee_report__number_of_days
 msgid "Number Of Days"
-msgstr ""
+msgstr "Número de días"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_employee_report__number_of_hours
 msgid "Number Of Hours"
-msgstr ""
+msgstr "Número de horas"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__message_needaction_counter
@@ -3125,7 +3152,7 @@ msgstr "Solo un gerente o encargado de ausencias puede validar una asignación."
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Only a manager can modify a canceled leave."
-msgstr "Solo un gerente puede modificar un permiso cancelado"
+msgstr "Solo un responsable puede modificar una ausencia cancelada."
 
 #. module: hr_holidays
 #. odoo-python
@@ -3188,7 +3215,7 @@ msgstr "Planificado:"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_employee_view_search
 msgid "Present"
-msgstr ""
+msgstr "Presente"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_employee__hr_icon_display__presence_holiday_present
@@ -3231,8 +3258,8 @@ msgid ""
 "Public holidays should be counted in the leave duration when applying for "
 "leaves"
 msgstr ""
-"Los días festivos se deben tomar en cuenta en la duración de los permisos al "
-"solicitar permisos."
+"Los días festivos deben tenerse en cuenta en la duración de las ausencias al "
+"solicitarlas"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__rating_ids
@@ -3353,7 +3380,7 @@ msgstr "Solicitado"
 #. module: hr_holidays
 #: model:ir.ui.menu,name:hr_holidays.menu_open_allocation
 msgid "Requests"
-msgstr ""
+msgstr "Solicitudes"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_work_entry_type_view_form
@@ -3364,7 +3391,7 @@ msgstr "Necesita un documente de apoyo"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__work_entry_type_requires_allocation
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__requires_allocation
 msgid "Requires Allocation"
-msgstr ""
+msgstr "Requiere asignación"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_resource_resource
@@ -3464,7 +3491,7 @@ msgstr "Solicitud de segunda aprobación de %(allocation_type)s"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Second approval request for %(work_entry_type)s"
-msgstr ""
+msgstr "Segunda solicitud de aprobación para %(work_entry_type)s"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3760,6 +3787,8 @@ msgid ""
 "The company country cannot be changed while time off leaves or allocations "
 "with the country exist."
 msgstr ""
+"No se puede cambiar el país de la empresa mientras existan ausencias o "
+"asignaciones asociadas a ese país."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -3892,6 +3921,8 @@ msgid ""
 "There is no valid allocation to cover this request for the following "
 "employees: %s"
 msgstr ""
+"No hay ninguna asignación válida para cubrir esta solicitud para los "
+"siguientes empleados: %s"
 
 #. module: hr_holidays
 #. odoo-python
@@ -4039,7 +4070,7 @@ msgstr "Aprobador de ausencias"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/calendar/calendar_side_panel/calendar_side_panel.xml:0
 msgid "Time Off Balance"
-msgstr ""
+msgstr "Saldo de ausencias"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_leave_report_calendar
@@ -4066,7 +4097,7 @@ msgstr "Descripción de la ausencia"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "Time Off Generated"
-msgstr ""
+msgstr "Ausencias generadas"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__leave_notif_subtype_id
@@ -4076,12 +4107,12 @@ msgstr "Subtipo de notificación de ausencias"
 #. module: hr_holidays
 #: model:ir.actions.act_window,name:hr_holidays.action_hr_leave_employee_report
 msgid "Time Off Per Employee Analysis"
-msgstr ""
+msgstr "Análisis de ausencias por empleado"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_leave_employee_report
 msgid "Time Off Per Employee Summary / Report"
-msgstr ""
+msgstr "Resumen o informe de ausencias por empleado"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -4193,7 +4224,7 @@ msgstr "Ausencia: cancelar días de ausencia no válidos"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
 msgid "Time Type/External ID"
-msgstr ""
+msgstr "Tipo de tiempo/ID externo"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter_report
@@ -4225,7 +4256,7 @@ msgstr "Ausencia tomada"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_employee_departure.py:0
 msgid "Time off and allocation requests have been cleaned for %s"
-msgstr ""
+msgstr "Se han limpiado las solicitudes de ausencia y asignación de %s"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_employee_report_filter
@@ -4301,6 +4332,8 @@ msgid ""
 "To import it as a new time off request instead, leave the External ID column "
 "empty."
 msgstr ""
+"Para importarlo como una nueva solicitud de ausencia, deja vacía la columna "
+"ID externo."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -4417,7 +4450,7 @@ msgstr "Mensajes sin leer"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/hr_presence_status/hr_presence_status.js:0
 msgid "Unspecified"
-msgstr ""
+msgstr "Sin especificar"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -4448,8 +4481,8 @@ msgid ""
 "Use accrual plans to give determined amount of time following the rules you "
 "define"
 msgstr ""
-"Use los planes de acumulación para conceder un periodo de tiempo determinado "
-"en función de las reglas que defina."
+"Utiliza los planes de acumulación para conceder una cantidad de tiempo "
+"determinada según las reglas que definas"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_res_users
@@ -4587,7 +4620,8 @@ msgstr "Miércoles"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_accrual_plan_level.py:0
 msgid "Weekday must be selected to use the frequency weekly"
-msgstr "Debe seleccionar un día de la semana para usar la frecuencia semanal."
+msgstr ""
+"Debes seleccionar un día de la semana para utilizar la frecuencia semanal"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__frequency__weekly
@@ -4606,9 +4640,9 @@ msgid ""
 "what you want to happen with the unused time off: Lost (time will be reset "
 "to zero), Carried over (accrued time carried over to the next period.)"
 msgstr ""
-"Elija qué hacer con los permisos no utilizados, cuando se alcance el tiempo "
-"de transferencia, en función de la configuración del plan: Perdidos (el "
-"tiempo se restablecerá a cero), Transferidos (el tiempo acumulado se "
+"Cuando se alcance el tiempo de transferencia, según la configuración del "
+"plan, selecciona qué quieres hacer con las ausencias no utilizadas: Perdidas "
+"(el tiempo se restablecerá a cero) o Transferidas (el tiempo acumulado se "
 "transferirá al siguiente periodo)."
 
 #. module: hr_holidays
@@ -4626,8 +4660,8 @@ msgid ""
 "When the field is checked the total amount accrued each year will be capped "
 "at the specified amount"
 msgstr ""
-"Cuando el campo está seleccionado, la cantidad total acumulada cada año "
-"estará limitada a la cantidad especificada."
+"Cuando la casilla está marcada, la cantidad total acumulada cada año se "
+"limitará a la cantidad especificada"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
@@ -4647,7 +4681,7 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__work_entry_type_increases_duration
 msgid "Work Entry Type Increases Duration"
-msgstr ""
+msgstr "El tipo de entrada de trabajo aumenta la duración"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_mandatory_day__resource_calendar_id
@@ -4695,7 +4729,7 @@ msgstr "No puede rechazar esta solicitud de permiso."
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "You are not allowed to request time off on a Mandatory Day."
-msgstr ""
+msgstr "No puedes solicitar una ausencia en un día obligatorio."
 
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.hr_leave_allocation_action_all
@@ -4733,6 +4767,8 @@ msgid ""
 "You can only cancel your own leave. You can cancel a leave only if this "
 "leave     is approved, validated or refused."
 msgstr ""
+"Solo puedes cancelar tus propias ausencias. Solo puedes cancelar una "
+"ausencia si está aprobada, validada o rechazada."
 
 #. module: hr_holidays
 #. odoo-python
@@ -4961,13 +4997,13 @@ msgstr "Ya ha reservado una ausencia que coincide con este periodo:"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Your %(work_entry_type)s planned on %(date)s has been accepted"
-msgstr ""
+msgstr "Tu %(work_entry_type)s planificada para el %(date)s ha sido aceptada"
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Your %(work_entry_type)s planned on %(date)s has been refused"
-msgstr ""
+msgstr "Tu %(work_entry_type)s planificada para el %(date)s ha sido rechazada"
 
 #. module: hr_holidays
 #. odoo-python
@@ -5008,7 +5044,7 @@ msgstr "fecha de asignación"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "and a balance cap is set to"
-msgstr ""
+msgstr "y hay un límite de saldo establecido en"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5054,7 +5090,7 @@ msgstr "fechas"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "day(s)"
-msgstr ""
+msgstr "días"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5103,7 +5139,7 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
 msgid "eg. Sickness, Paid time off, Unpaid, ..."
-msgstr ""
+msgstr "p. ej., Enfermedad, Ausencia retribuida, No retribuida, ..."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5144,7 +5180,7 @@ msgstr "desde el inicio de la asignación"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "hour(s)"
-msgstr ""
+msgstr "horas"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5174,7 +5210,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "month(s)"
-msgstr ""
+msgstr "meses"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5306,7 +5342,7 @@ msgstr "validar"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
-msgstr ""
+msgstr "años"
 
 #~ msgid "This modification is not allowed in the current state."
 #~ msgstr "No se permite esta modificación en el estado actual."
