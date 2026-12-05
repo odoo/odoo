@@ -29,7 +29,7 @@
                     <li>Advanced Edit: create and update tasks, change their priority, and move them between stages.</li>
                 </ul>
                 <footer>
-                    <button string="Share Project" name="action_share_record" type="object" class="btn-primary" data-hotkey="q" invisible="not collaborator_ids" />
+                    <button string="Share Project" name="action_check_emails" type="object" class="btn-primary" data-hotkey="q" invisible="not collaborator_ids" />
                     <button string="Save" class="btn-primary" special="save" data-hotkey="q" invisible="collaborator_ids" />
                     <button class="btn-secondary" special="cancel" data-hotkey="x" />
                 </footer>
@@ -48,6 +48,29 @@
                 <footer>
                     <button string="Grant Portal Access" name="action_send_mail" type="object" class="btn-primary" data-hotkey="q"/>
                     <button class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="partner_no_email_list_wizard" model="ir.ui.view">
+        <field name="name">project.share.wizard.view.form.no.email</field>
+        <field name="model">project.share.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Partners with no Email">
+                <p>
+                    Define an email address for the following partners so they will receive the project invitation.
+                </p>
+                <field name="partners_no_email" nolabel="1" link="False" unlink="False">
+                    <list editable="bottom">
+                        <field name="name" required="1" readonly="1"/>
+                        <field name="email"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Save &amp; Share Project" class="btn-primary"
+                        name="action_share_record" type="object" data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
                 </footer>
             </form>
         </field>

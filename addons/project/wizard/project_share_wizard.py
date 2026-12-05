@@ -46,6 +46,18 @@ class ProjectShareWizard(models.TransientModel):
     share_link = fields.Char("Share Link")
     collaborator_ids = fields.One2many('project.share.collaborator.wizard', 'parent_wizard_id', string='Collaborators')
     existing_partner_ids = fields.Many2many('res.partner', compute='_compute_existing_partner_ids', export_string_translation=False)
+    partners_no_email = fields.Many2many('res.partner', string="Partner without email",
+        compute="_compute_partners_no_email", inverse="_inverse_partners_no_email", export_string_translation=False)
+
+    @api.depends('collaborator_ids.send_invitation', 'collaborator_ids.partner_id.email')
+    def _compute_partners_no_email(self):
+        for wizard in self:
+            wizard.partners_no_email = wizard.collaborator_ids.filtered(
+                lambda c: not c.partner_id.email and c.send_invitation).partner_id
+
+    def _inverse_partners_no_email(self):
+        # Needed so the list is editable; the emails are written on the partners by the list's own update commands.
+        pass
 
     @api.depends('res_model', 'res_id')
     def _compute_resource_ref(self):
@@ -99,6 +111,20 @@ class ProjectShareWizard(models.TransientModel):
 
         return wizards
 
+    def action_check_emails(self):
+        self.ensure_one()
+
+        if self.partners_no_email and self.partners_no_email.has_access('write'):
+            action = self.env["ir.actions.actions"]._for_xml_id("project.project_share_wizard_action")
+            action.update({
+                'res_id': self.id,
+                'name': self.env._('No Email Address for Collaborators'),
+                'views': [(self.env.ref('project.partner_no_email_list_wizard').id, 'form')],
+            })
+            return action
+
+        return self.action_share_record()
+
     def action_share_record(self):
         # Confirmation dialog is only opened if new portal user(s) need to be created in a 'on invitation' website
         self.ensure_one()
@@ -124,12 +150,31 @@ class ProjectShareWizard(models.TransientModel):
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'type': 'success',
-                'message': _("Project shared with your collaborators."),
-                'next': {'type': 'ir.actions.act_window_close'},
-            }
+                'type': 'danger',
+                'message': self.env._("The project has already been shared, or there are no collaborators to share with."),
+            },
         }
-        if partners_to_invite := self.collaborator_ids.filtered('send_invitation').partner_id:
-            self._send_signup_link(partners=partners_to_invite.with_context({'signup_valid': True}))
-            self._log_share_message(partners_to_invite)
+        partners_to_invite = self.collaborator_ids.filtered(lambda c: c.send_invitation and c.partner_id.email).partner_id
+        if not partners_to_invite:
+            return result
+
+        self._send_signup_link(partners=partners_to_invite.with_context({'signup_valid': True}))
+        self._log_share_message(partners_to_invite)
+
+        if not self.partners_no_email:
+            message_type = "success"
+            message = self.env._("Project shared with your collaborators.")
+        else:
+            message_type = "info"
+            message = self.env._("Project shared - collaborators without an email were skipped.")
+
+        result.update({
+            'params': {
+                'type': message_type,
+                'message': message,
+                'next': {
+                    'type': 'ir.actions.act_window_close',
+                },
+            },
+        })
         return result
