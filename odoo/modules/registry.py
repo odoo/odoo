@@ -184,6 +184,7 @@ class Registry(Mapping):
 
         # cache of methods get_field_trigger_tree() and is_modifying_relations()
         self._field_trigger_trees = {}
+        self._field_trigger_reachable = {}
         self._is_modifying_relations = {}
 
         # Inter-process signaling:
@@ -282,6 +283,7 @@ class Registry(Mapping):
 
         lazy_property.reset_all(self)
         self._field_trigger_trees.clear()
+        self._field_trigger_reachable.clear()
         self._is_modifying_relations.clear()
 
         # Instantiate registered classes (via the MetaModel automatic discovery
@@ -314,6 +316,7 @@ class Registry(Mapping):
 
         lazy_property.reset_all(self)
         self._field_trigger_trees.clear()
+        self._field_trigger_reachable.clear()
         self._is_modifying_relations.clear()
         self.registry_invalidated = True
 
@@ -439,6 +442,7 @@ class Registry(Mapping):
         # discard fields from field triggers
         self.__dict__.pop('_field_triggers', None)
         self._field_trigger_trees.clear()
+        self._field_trigger_reachable.clear()
         self._is_modifying_relations.clear()
 
         # discard fields from field inverses
@@ -458,9 +462,47 @@ class Registry(Mapping):
         if field not in triggers:
             return TriggerTree()
 
+        reachable_cache = self._field_trigger_reachable
+
+        def reachable(field):
+            """ Return the fields that can be reached from ``field`` by
+            following triggers (``field`` itself is included if it belongs
+            to a cycle).
+            """
+            try:
+                return reachable_cache[field]
+            except KeyError:
+                pass
+            result = set()
+            stack = [field]
+            while stack:
+                for targets in triggers.get(stack.pop(), {}).values():
+                    for target in targets:
+                        if target not in result:
+                            result.add(target)
+                            stack.append(target)
+            reachable_cache[field] = result = frozenset(result)
+            return result
+
+        # The expansion of a field only depends on the path prefix and on the
+        # fields of ``seen`` that are still reachable from it.  A field that is
+        # reached several times in the same state yields the same triggers
+        # again, so it is expanded only once.  Without this, the number of
+        # expansions is the number of dependency paths, which is exponential
+        # in the number of layers of computed fields depending on each other.
+        expanded = set()
+
         def transitive_triggers(field, prefix=(), seen=()):
             if field in seen or field not in triggers:
                 return
+            if seen:
+                reach = reachable(field)
+                state = (field, prefix, frozenset(f for f in seen if f in reach))
+            else:
+                state = (field, prefix, frozenset())
+            if state in expanded:
+                return
+            expanded.add(state)
             for path, targets in triggers[field].items():
                 full_path = concat(prefix, path)
                 yield full_path, targets
