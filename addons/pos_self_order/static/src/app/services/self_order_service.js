@@ -257,19 +257,23 @@ export class SelfOrder extends Reactive {
         }
     }
 
+    shouldDisplayComboChoice(choice) {
+        return (
+            choice.is_upsell ||
+            choice.qty_max > 1 ||
+            choice.combo_item_ids.length > 1 ||
+            this.isProductConfigurable(choice.combo_item_ids[0]?.product_id)
+        );
+    }
+
     showComboSelectionPage(product) {
         const selectedCombos = [];
         for (const combo of product.combo_ids) {
-            const { combo_item_ids } = combo;
-            if (
-                combo_item_ids.length > 1 ||
-                combo.qty_max > 1 ||
-                this.isProductConfigurable(combo_item_ids[0]?.product_id)
-            ) {
+            if (this.shouldDisplayComboChoice(combo)) {
                 return { show: true, selectedCombos: [] };
             }
             selectedCombos.push({
-                combo_item_id: this.models["product.combo.item"].get(combo_item_ids[0].id),
+                combo_item_id: this.models["product.combo.item"].get(combo.combo_item_ids[0].id),
                 configuration: {
                     attribute_custom_values: [],
                     attribute_value_ids: [],
