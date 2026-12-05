@@ -563,13 +563,6 @@ export class FormCompiler extends ViewCompiler {
                 pageSlot.setAttribute("className", `"${child.className}"`);
             }
 
-            if (child.getAttribute("autofocus") === "autofocus") {
-                noteBook.setAttribute(
-                    "defaultPage",
-                    `__comp__.props.record.isNew ? "${pageId}" : (__comp__.props.activeNotebookPages[${noteBookId}] || "${pageId}")`
-                );
-            }
-
             let isVisibleExpr;
             if (!invisible || invisible === "False" || invisible === "0") {
                 isVisibleExpr = "true";
@@ -581,6 +574,14 @@ export class FormCompiler extends ViewCompiler {
                 )},__comp__.props.record.evalContextWithVirtualIds)`;
             }
             pageSlot.setAttribute("isVisible", isVisibleExpr);
+
+            if (child.getAttribute("autofocus") === "autofocus") {
+                const pageDefault = `__comp__.props.record.isNew ? "${pageId}" : (__comp__.props.activeNotebookPages[${noteBookId}] || "${pageId}")`;
+                noteBook.setAttribute(
+                    "defaultPage",
+                    `(${isVisibleExpr}) ? (${pageDefault}) : (${noteBook.getAttribute("defaultPage")})`
+                );
+            }
 
             params.notebookPageFields = [];
             for (const contents of child.children) {
