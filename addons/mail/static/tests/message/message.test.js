@@ -2000,7 +2000,7 @@ test("Clear message body and remove attachments should open message delete dialo
     await click(".o-dropdown-item:text('Edit')");
     await insertTextInComposer(".o-mail-Message .o-mail-Composer", "", { replace: true });
     await click(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('test.txt')) .o-mail-Attachment-unlink"
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('test.txt')) [title='Remove']"
     );
     triggerHotkey("Enter");
     await waitFor(
@@ -2041,7 +2041,7 @@ test("Can remove saved attachments while editing a message", async () => {
         ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('morty.txt')):count(1)"
     );
     await click(
-        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt')) .o-mail-Attachment-unlink"
+        ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt')) [title='Remove']"
     );
     await waitForNone(
         ".o-mail-Message .o-mail-Composer .o-mail-AttachmentContainer:has(:text('rick.txt'))"
