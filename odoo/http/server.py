@@ -257,7 +257,7 @@ class HTTPSocket:
         # start_response() with the http response line and headers, then
         # return an iterable object containing the body.
         wsgi_environ = self._make_environ()
-        wsgi_response = iter(root(wsgi_environ, self.start_response))
+        wsgi_response = root(wsgi_environ, self.start_response)
         assert self.h11response
         head_bytes = self.conn.send(self.h11response)
 
@@ -283,13 +283,14 @@ class HTTPSocket:
         bytes_sent = 0
         exc_info = None
         try:
+            wsgi_iter = iter(wsgi_response)
             # PEP-3333: response headers must not be sent until there is
             # actual body data available
-            chunk = next(filter(None, wsgi_response), b'')
+            chunk = next(filter(None, wsgi_iter), b'')
             self.sock.sendall(head_bytes)
             self.sock.sendall(self.conn.send(h11.Data(chunk)))
             bytes_sent += len(chunk)
-            for chunk in wsgi_response:
+            for chunk in wsgi_iter:
                 self.sock.sendall(self.conn.send(h11.Data(chunk)))
                 bytes_sent += len(chunk)
             self.sock.sendall(self.conn.send(h11.EndOfMessage()))
