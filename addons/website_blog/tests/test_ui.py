@@ -141,6 +141,9 @@ class TestWebsiteBlogUi(odoo.tests.HttpCase, TestWebsiteBlogCommon):
     def test_blog_posts_dynamic_snippet_options(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True, True), 'blog_posts_dynamic_snippet_options', login='admin')
 
+    def test_snippet_blog_post_cover(self):
+        self.start_tour(self.env['website'].get_client_action_url('/'), 'snippet_blog_bost', login='admin')
+
     def test_blog_posts_dynamic_snippet_visibility(self):
         # Checks snippets visibility with or without content.
         def start_visibility_tour(blog_posts, publish):
