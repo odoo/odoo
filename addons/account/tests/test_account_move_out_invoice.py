@@ -4674,6 +4674,59 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             },
         ])
 
+    def test_discount_allocation_account_on_line_quantity_price_change(self):
+        """ The discount lines must follow changes of quantity, unit price and taxes of the product lines. """
+        discount_account = self.company_data['default_account_expense'].copy()
+        self.company_data['company'].account_discount_expense_allocation_id = discount_account
+        tax_included = self.env['account.tax'].create({
+            'name': '10% incl',
+            'amount': 10,
+            'price_include_override': 'tax_included',
+        })
+
+        for move_type, sign in (('out_invoice', 1), ('out_refund', -1)):
+            with self.subTest(move_type=move_type):
+                invoice = self.env['account.move'].create({
+                    'move_type': move_type,
+                    'partner_id': self.partner_a.id,
+                    'invoice_line_ids': [
+                        Command.create({
+                            'product_id': self.product_a.id,
+                            'quantity': 3,
+                            'price_unit': 20.0,
+                            'discount': 10,
+                            'tax_ids': [],
+                        }),
+                    ],
+                })
+                product_account = invoice.invoice_line_ids.account_id
+
+                def assert_discount_lines(amount):
+                    self.assertRecordValues(invoice.line_ids.filtered(lambda l: l.display_type == 'discount'), [
+                        {'account_id': product_account.id, 'amount_currency': -sign * amount},
+                        {'account_id': discount_account.id, 'amount_currency': sign * amount},
+                    ])
+
+                assert_discount_lines(6.0)  # 3 * 20 * 10%
+
+                # Change quantity and unit price through the form view (onchange path).
+                with Form(invoice) as move_form:
+                    with move_form.invoice_line_ids.edit(0) as line_form:
+                        line_form.quantity = 5
+                        line_form.price_unit = 22.0
+                assert_discount_lines(11.0)  # 5 * 22 * 10%
+
+                # Change the quantity through the ORM.
+                invoice.invoice_line_ids.quantity = 10
+                assert_discount_lines(22.0)  # 10 * 22 * 10%
+
+                # A price-included tax changes the untaxed base of the discount.
+                invoice.invoice_line_ids.tax_ids = tax_included
+                assert_discount_lines(20.0)  # 10 * 22 / 1.1 * 10%
+
+                invoice.action_post()
+                assert_discount_lines(20.0)
+
     def test_discount_allocation_account_with_price_included_tax(self):
         """ Test that the discount allocation is computed on the untaxed amount, rounded per account rather than per line """
         discount_account = self.company_data['default_account_expense'].copy()
