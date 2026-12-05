@@ -6,6 +6,7 @@ const MESSAGE_TYPE = { POST_RTC_LOGS: "POST_RTC_LOGS" };
 const PUSH_NOTIFICATION_TYPE = {
     CALL: "CALL",
     CANCEL: "CANCEL",
+    REACTION: "REACTION",
 };
 const PUSH_NOTIFICATION_ACTION = {
     ACCEPT: "ACCEPT",
@@ -267,7 +268,7 @@ async function incrementUnread() {
 }
 
 async function handlePushEvent(notification) {
-    const { model, res_id, message_id } = notification.options?.data || {};
+    const { model, res_id, message_id, type: pushType } = notification.options?.data || {};
     const correlationId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     let timeoutId;
     let promResolve;
@@ -285,12 +286,14 @@ async function handlePushEvent(notification) {
             clients.forEach((client) =>
                 client.postMessage({
                     type: "notification-display-request",
-                    payload: { correlationId, model, res_id, message_id },
+                    payload: { correlationId, model, res_id, message_id, pushType },
                 })
             );
         });
         timeoutId = setTimeout(async () => {
-            await incrementUnread();
+            if (pushType !== PUSH_NOTIFICATION_TYPE.REACTION) {
+                await incrementUnread();
+            }
             self.clients.matchAll({ includeUncontrolled: true, type: "window" }).then((clients) => {
                 clients.forEach((client) =>
                     client.postMessage({

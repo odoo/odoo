@@ -1525,6 +1525,36 @@ class DiscussChannel(models.Model):
         # the user can turn off the web push but receive notifs via inbox if they want to.
         MailThread._notify_thread_by_web_push(self, message, [r for r in recipients_data if r["notif"] == "web_push"], **kwargs)
 
+    def _notify_reaction_by_web_push(self, message, reaction):
+        """ Push the reaction only to an author who is still a member, did not
+        mute the channel and did not turn its notifications off. """
+        if not message.author_id:
+            return
+        # sudo: discuss.channel.member - read the notification settings of the author of the message
+        member = self.env["discuss.channel.member"].sudo().search([
+            ("channel_id", "=", self.id),
+            ("partner_id", "=", message.author_id.id),
+        ])
+        if not member or member.mute_until_dt:
+            return
+        if self.channel_type == "channel" and (
+            member.custom_notifications == "no_notif"
+            or (
+                not member.custom_notifications
+                and "no_notif" in member.partner_id.user_ids.res_users_settings_ids.mapped("channel_notifications")
+            )
+        ):
+            return
+        MailThread._notify_reaction_by_web_push(self, message, reaction)
+
+    def _notify_reaction_by_web_push_prepare_payload(self, message, reaction):
+        payload = MailThread._notify_reaction_by_web_push_prepare_payload(self, message, reaction)
+        if self.channel_type == "chat":
+            # in a DM the conversation is the person who reacted
+            payload["title"] = (reaction.partner_id or reaction.guest_id).name
+        payload["options"]["data"]["action"] = "mail.action_discuss"
+        return payload
+
     def _get_allowed_message_params(self):
         return MailThread._get_allowed_message_params(self) | {"special_mentions", "parent_id"}
 
@@ -1712,9 +1742,19 @@ class DiscussChannel(models.Model):
     #   -> _notify_get_recipients_for_extra_notifications
     #   -> DiscussChannel._notify_by_web_push_prepare_payload
     #     -> MailThread._notify_by_web_push_prepare_payload -> _notify_by_push_get_body
+    #       -> _notify_by_push_get_message_text
     # mail_mobile's OCN payload calls _notify_by_push_get_body too.
+    # reaction web push: mail.message._message_reaction
+    # -> DiscussChannel._notify_reaction_by_web_push
+    #   -> MailThread._notify_reaction_by_web_push
+    #   -> DiscussChannel._notify_reaction_by_web_push_prepare_payload
+    #     -> MailThread._notify_reaction_by_web_push_prepare_payload
+    #       -> _notify_by_push_get_message_text
     def _notify_by_push_get_body(self, *args, **kwargs):
         return MailThread._notify_by_push_get_body(self, *args, **kwargs)
+
+    def _notify_by_push_get_message_text(self, *args, **kwargs):
+        return MailThread._notify_by_push_get_message_text(self, *args, **kwargs)
 
     def _notify_get_recipients_for_extra_notifications(self, *args, **kwargs):
         return MailThread._notify_get_recipients_for_extra_notifications(self, *args, **kwargs)

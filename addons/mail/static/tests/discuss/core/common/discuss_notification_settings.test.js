@@ -1,7 +1,13 @@
-import { click, defineMailModels, focus, start } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, test, waitFor } from "@odoo/hoot";
+import {
+    click,
+    defineMailModels,
+    focus,
+    start,
+    startServer,
+} from "@mail/../tests/mail_test_helpers";
+import { describe, expect, mockPermission, test, waitFor } from "@odoo/hoot";
 import { animationFrame, hover, press } from "@odoo/hoot-dom";
-import { getService, onRpc } from "@web/../tests/web_test_helpers";
+import { getService, onRpc, serverState } from "@web/../tests/web_test_helpers";
 
 defineMailModels();
 describe.current.tags("desktop");
@@ -18,7 +24,10 @@ async function openSettings() {
 const all = ".o-mail-DiscussNotificationSettings-option:contains('All Messages')";
 const mentions = ".o-mail-DiscussNotificationSettings-option:contains('Mentions Only')";
 const nothing = ".o-mail-DiscussNotificationSettings-option:contains('Nothing')";
-const sound = ".o-mail-DiscussNotificationSettings [role='switch']";
+const sound =
+    ".o-mail-DiscussNotificationSettings label:contains('Message sounds') [role='switch']";
+const reactions =
+    ".o-mail-DiscussNotificationSettings label:contains('Reaction notifications') [role='switch']";
 
 test("Tab leaves and re-enters the group on the active option", async () => {
     await start();
@@ -85,4 +94,34 @@ test("Select a notification option with Enter, Space and click", async () => {
     await click(mentions);
     await waitFor(`${mentions}[aria-checked='true']`);
     expect.verifySteps([false]);
+});
+
+test("Turn reaction notifications off and on", async () => {
+    mockPermission("notifications", "granted");
+    const pyEnv = await startServer();
+    pyEnv["res.users.settings"].create({
+        user_id: serverState.userId,
+        reaction_notifications: true,
+    });
+    onRpc("res.users.settings", "set_res_users_settings", ({ kwargs }) => {
+        expect.step(kwargs.new_settings);
+    });
+    await start();
+    await openSettings();
+    await waitFor(`${reactions}:checked`);
+    await click(reactions);
+    await waitFor(`${reactions}:not(:checked)`);
+    expect.verifySteps([{ reaction_notifications: false }]);
+    await click(reactions);
+    await waitFor(`${reactions}:checked`);
+    expect.verifySteps([{ reaction_notifications: true }]);
+});
+
+test("Reaction notifications are only offered once push notifications are allowed", async () => {
+    mockPermission("notifications", "prompt");
+    await start();
+    await openSettings();
+    await waitFor(`${sound}:count(1)`);
+    await animationFrame();
+    expect(reactions).toHaveCount(0);
 });
