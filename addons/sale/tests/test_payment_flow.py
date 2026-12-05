@@ -2,6 +2,7 @@
 
 from unittest.mock import patch
 
+from odoo.fields import Command
 from odoo.tests import JsonRpcException, tagged
 from odoo.tools import mute_logger
 
@@ -501,6 +502,55 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
         invoice = self.sale_order.invoice_ids
         self.assertTrue(len(invoice) == 1)
         self.assertTrue(invoice.line_ids[0].is_downpayment)
+
+    def test_downpayment_automatic_invoice_single_installment(self):
+        """Check that the invoice of an online down payment has a single installment due today."""
+        self.sale_order.prepayment_percent = 0.1
+        self.sale_order.payment_term_id = self.env['account.payment.term'].create({
+            'name': "50% Now, Balance 30 Days",
+            'line_ids': [
+                Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 0}),
+                Command.create({'value': 'percent', 'value_amount': 50.0, 'nb_days': 30}),
+            ],
+        })
+        self.env['ir.config_parameter'].sudo().set_param('sale.automatic_invoice', 'True')
+
+        tx = self._create_transaction(
+            flow='direct',
+            amount=self.sale_order.amount_total * self.sale_order.prepayment_percent,
+            sale_order_ids=[self.sale_order.id],
+            state='done',
+        )
+        with mute_logger('odoo.addons.sale.models.payment_transaction'):
+            tx._post_process()
+
+        invoice = tx.invoice_ids
+        self.assertEqual(len(invoice.line_ids.filtered(lambda l: l.display_type == 'payment_term')), 1)
+        self.assertEqual(invoice.invoice_date_due, invoice.invoice_date)
+
+    def test_automatic_invoice_early_discount_amount(self):
+        """Check that the invoice of an order paid online with an early discount matches the amount paid."""
+        self.sale_order.payment_term_id = self.env['account.payment.term'].create({
+            'name': "2/7 Net 30",
+            'early_discount': True,
+            'discount_percentage': 2,
+            'discount_days': 7,
+            'early_pay_discount_computation': 'mixed',
+            'line_ids': [Command.create({'value': 'percent', 'value_amount': 100.0, 'nb_days': 30})],
+        })
+        self.sale_order.order_line.tax_ids = self.env['account.tax'].create({'name': "15% early discount", 'amount': 15})
+        self.env['ir.config_parameter'].sudo().set_param('sale.automatic_invoice', 'True')
+
+        tx = self._create_transaction(
+            flow='direct',
+            amount=self.sale_order.amount_total,
+            sale_order_ids=[self.sale_order.id],
+            state='done',
+        )
+        with mute_logger('odoo.addons.sale.models.payment_transaction'):
+            tx._post_process()
+
+        self.assertEqual(tx.invoice_ids.amount_total, self.sale_order.amount_total)
 
     @mute_logger('odoo.http')
     def test_transaction_route_rejects_unexpected_kwarg(self):
