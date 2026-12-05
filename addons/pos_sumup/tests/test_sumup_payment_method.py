@@ -117,6 +117,16 @@ class TestSumupPaymentMethod(TestPointOfSaleHttpCommon):
 
         self.assertIn("error", result)
 
+    def test_sumup_pay_error_with_missing_error_details(self):
+        response = _response(401, {})
+        with patch(
+            "odoo.addons.pos_sumup.models.pos_payment_method.requests.post",
+            return_value=response,
+        ):
+            result = self.sumup_pm.sumup_pay(10)
+        self.assertEqual(result["error"]["status_code"], 401)
+        self.assertEqual(result["error"]["message"], "It seem the SumUp API key is invalid. Please check your configuration.")
+
     def test_sumup_refund_rejects_transaction_not_paid_with_sumup(self):
         with self.assertRaises(UserError):
             self.sumup_pm.sumup_refund(10, "some_unrelated_ctid")
