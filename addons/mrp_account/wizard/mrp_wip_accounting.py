@@ -122,7 +122,7 @@ class MrpAccountWipAccounting(models.TransientModel):
         for wizard in self:
             # don't update lines when manual (i.e. no applicable MOs) entry
             if not wizard.line_ids or wizard.mo_ids:
-                wizard.line_ids = [Command.clear()] + wizard._get_line_vals(wizard.mo_ids, wizard.date and datetime.combine(wizard.date, time.max))
+                wizard.line_ids = [Command.clear()] + wizard._get_line_vals(wizard.mo_ids._origin, wizard.date and datetime.combine(wizard.date, time.max))
 
     def confirm(self):
         self.ensure_one()
