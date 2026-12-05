@@ -1352,6 +1352,8 @@ class ResCompany(models.Model):
         :return: dict mapping each accrual section to {'move', 'cogs_vals', 'inventory_vals', 'accrual_vals'}.
         """
         self.ensure_one()
+        if not self.use_stock_account():
+            return {}
         accrual_entry_date = date or fields.Date.context_today(self)
         accrual_data = {}
         for accrual_type, candidate_lines in self._get_accrual_candidate_lines(date=date).items():
