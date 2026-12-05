@@ -372,7 +372,7 @@ class AccountMove(models.Model):
         all_taxes = lines.tax_ids.flatten_taxes_hierarchy()
         is_foreign = self.commercial_partner_id._l10n_es_is_foreign()
 
-        if self.is_outbound() and is_foreign and all_taxes and not any(t.tax_scope for t in all_taxes):
+        if self.is_sale_document() and is_foreign and all_taxes and not any(t.tax_scope for t in all_taxes):
             errors.append(
                 self.env._(
                     "In case of a foreign customer, you need to configure the tax scope on taxes. Please configure tax scope on taxes: %s",
