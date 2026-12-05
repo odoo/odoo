@@ -22,7 +22,8 @@ class AccountMove(models.Model):
     l10n_kr_edocument_number = fields.Char(
         string="e-Document Number",
         copy=False,
-        help="Official HomeTax or PG approval number (24 digits for e-Tax Invoices, 9 digits for Cash Receipts).",
+        tracking=True,
+        help="NTS approval number: 24 digits for e-tax and tax-exempt invoices, 9 digits for cash receipts. Enter it manually when the document was issued outside Odoo, e.g. on Hometax.",
     )
 
     @api.depends('commercial_partner_id', 'country_code')
