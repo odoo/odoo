@@ -305,16 +305,16 @@ class TestBurndownChart(TestBurndownChartCommon):
 
     def test_burndown_chart_stage_delete_stage_3(self):
         """
-        We assume that the timeline is based on the duration spent in each specific stage. Therefore, if a stage is deleted, the related
-        time spent in that stage will also be removed.
+        If a stage is deleted, its duration is ignored. Remaining stages are dated from the
+        current stage backwards using only the durations that still exist.
         """
         with self.mock_datetime_and_now(datetime(self.current_year - 1, 1, 15)):
             self.stage_3.unlink()
             self.env.cr.flush()
         expected_dict = {
-            ('January %s' % (self.current_year - 1), self.stage_1.id): 1,
-            ('February %s' % (self.current_year - 1), self.stage_2.id): 1,
-            ('March %s' % (self.current_year - 1), self.stage_4.id): 1,
+            ('February %s' % (self.current_year - 1), self.stage_1.id): 1,
+            ('March %s' % (self.current_year - 1), self.stage_2.id): 1,
+            ('April %s' % (self.current_year - 1), self.stage_4.id): 1,
         }
         self.check_read_group_results(self.deleted_domain, expected_dict)
 
