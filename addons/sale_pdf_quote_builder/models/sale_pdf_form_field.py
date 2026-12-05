@@ -212,7 +212,7 @@ class SalePdfFormField(models.Model):
         document_is_invalid = False
         try:
             document_is_invalid = pdf.PdfFileReader(io.BytesIO(document), strict=False).is_encrypted
-        except (pdf.DependencyError, pdf.PdfReadError):
+        except (pdf.DependencyError, pdf.PdfReadError, AttributeError):
             document_is_invalid = True
         if document_is_invalid:
             raise ValidationError(
