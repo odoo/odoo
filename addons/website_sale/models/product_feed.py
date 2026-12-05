@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import gzip
+import textwrap
 import uuid
 from datetime import UTC
 
@@ -13,6 +14,7 @@ from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import BinaryBytes, float_is_zero, float_round, urls
 
+from odoo.addons.website.tools import text_from_html
 from odoo.addons.website_sale import const, utils
 
 
@@ -197,7 +199,7 @@ class ProductFeed(models.Model):
             product: {
                 "id": product.default_code or product.id,
                 "title": product.with_context(display_default_code=False).display_name,
-                "description": product.website_meta_description or product.description_sale,
+                "description": self._get_gmc_description(product),
                 "link": format_product_link(product.website_url),
                 **self._prepare_gmc_identifier(product),
                 **self._prepare_gmc_image_links(product, base_url),
@@ -246,6 +248,24 @@ class ProductFeed(models.Model):
                 self.last_notification_date = today
 
         return products
+
+    def _get_gmc_description(self, product):
+        """Get the product description for Google Merchant Center, as plain text.
+
+        Use the eCommerce description, otherwise the SEO meta description, otherwise the sales
+        description. An eCommerce description with only images, videos or blank content has no
+        text, so the next description is used.
+
+        :return: The description, cut at GMC's limit of 5000 characters, on a word boundary
+        :rtype: str
+        """
+        description = (
+            text_from_html(product.description_ecommerce or "", collapse_whitespace=True)
+            or product.website_meta_description
+            or product.description_sale
+            or ""
+        )
+        return textwrap.shorten(description, 5000, placeholder="")
 
     def _prepare_gmc_identifier(self, product):
         """Prepare the product identifiers for Google Merchant Center.
