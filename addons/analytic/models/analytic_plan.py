@@ -331,11 +331,14 @@ class AccountAnalyticPlan(models.Model):
             todo = todo.children_ids - plans
         roots = plans.filtered(lambda p: not p.parent_id)
         subplans = plans - roots
-        stored_vals = {}  # {column: description}
+        # The labels carry the plan name in every language; en_US goes last as writing another language also
+        # writes en_US when it is not active.
+        langs = [lang for lang, _name in self.env['res.lang'].get_installed() if lang != 'en_US'] + ['en_US']
+        stored_vals = {}  # {column: {lang: description}}
         related_vals = {}  # {fname: (root plan, depth)}
         to_remove = set()
         for plan in roots:
-            stored_vals[plan._strict_column_name()] = plan.name
+            stored_vals[plan._strict_column_name()] = {lang: plan.with_context(lang=lang).name for lang in langs}
         for plan in subplans:
             to_remove.add(plan._strict_column_name())
             depth, fname = plan._hierarchy_name()
@@ -352,36 +355,34 @@ class AccountAnalyticPlan(models.Model):
         to_unlink.with_context({MODULE_UNINSTALL_FLAG: True}).unlink()
 
         to_create = []
-        to_write = {}  # {description: fields}
+        descriptions = dict(stored_vals)  # {fname: {lang: description}}
         model_id = self.env['ir.model']._get_id(model)
 
-        def field_vals(fname, description):
+        def field_vals(fname, translations):
             return {
                 'name': fname,
-                'field_description': description,
+                'field_description': translations['en_US'],
                 'state': 'manual',
                 'model': model,
                 'model_id': model_id,
                 'ttype': 'many2one',
             }
 
-        for column, description in stored_vals.items():
-            if column in existing:
-                to_write.setdefault(description, []).append(existing[column])
-            else:
+        for column, translations in stored_vals.items():
+            if column not in existing:
                 to_create.append({
-                    **field_vals(column, description),
+                    **field_vals(column, translations),
                     'relation': 'account.analytic.account',
                     'copied': True,
                     'on_delete': 'restrict',
                 })
         for fname, (root, depth) in related_vals.items():
-            description = f"{root.name} ({depth})"
-            if fname in existing:
-                to_write.setdefault(description, []).append(existing[fname])
-            else:
+            descriptions[fname] = translations = {
+                lang: f"{root.with_context(lang=lang).name} ({depth})" for lang in langs
+            }
+            if fname not in existing:
                 to_create.append({
-                    **field_vals(fname, description),
+                    **field_vals(fname, translations),
                     'relation': 'account.analytic.plan',
                     'related': root._strict_column_name() + '.plan_id' + '.parent_id' * (depth - 1),
                     'store': False,
@@ -389,7 +390,8 @@ class AccountAnalyticPlan(models.Model):
                 })
 
         if to_create:
-            created = IrModelFields.with_context(update_custom_fields=True).create(to_create)
+            created = IrModelFields.with_context(lang='en_US', update_custom_fields=True).create(to_create)
+            existing.update(created.grouped('name'))
             Model = self.env[model]
             if Model._auto:
                 tablename = Model._table
@@ -398,9 +400,16 @@ class AccountAnalyticPlan(models.Model):
                     indexname = make_index_name(tablename, column)
                     create_index(self.env.cr, indexname, tablename, [column], 'btree', f'{column} IS NOT NULL')
                 stored.index = True
-        for description, fields_list in to_write.items():
-            IrModelFields.browse(
-                f.id for f in fields_list if f.field_description != description
+        to_write = {}  # {(lang, description): fields}
+        for lang in langs:
+            for fname, translations in descriptions.items():
+                # The column of the project plan is declared in Python: its label and translations come from the
+                # code and the registry restores them, so only the dynamic fields get the plan name.
+                if existing[fname].state == 'manual':
+                    to_write.setdefault((lang, translations[lang]), []).append(existing[fname])
+        for (lang, description), fields_list in to_write.items():
+            IrModelFields.with_context(lang=lang).browse(
+                f.id for f in fields_list if f.with_context(lang=lang).field_description != description
             ).field_description = description
 
     @api.model_create_multi
