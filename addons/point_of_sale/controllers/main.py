@@ -92,7 +92,6 @@ class PosController(PortalAccount):
         session_info['fallback_nomenclature_id'] = fallback_nomenclature.id if fallback_nomenclature != company.nomenclature_id else False
         context = {
             'from_backend': 1 if from_backend else 0,
-            'use_pos_fake_tours': True if k.get('tours', False) else False,
             'session_info': session_info,
             'pos_session_id': pos_session.id,
             'pos_config_id': pos_session.config_id.id,
