@@ -113,9 +113,12 @@ class StockLandedCost(models.Model):
 
     def button_validate(self):
         self._check_can_validate()
-        cost_without_adjusment_lines = self.filtered(lambda c: not c.valuation_adjustment_lines)
-        if cost_without_adjusment_lines:
-            cost_without_adjusment_lines.compute_landed_cost()
+        cost_without_adjustment_lines = self.filtered(lambda c: not c.valuation_adjustment_lines)
+        if cost_without_adjustment_lines:
+            action = cost_without_adjustment_lines.compute_landed_cost()
+            if isinstance(action, dict):
+                action['context']['origin'] = 'button_validate'
+                return action
         if not self._check_sum():
             raise UserError(_('Cost and adjustments lines do not match. You should maybe recompute the landed costs.'))
 
@@ -239,6 +242,12 @@ class StockLandedCost(models.Model):
         return valuation_line_values
 
     def compute_landed_cost(self):
+        if not self.env.context.get('bypass_check_compute'):
+            action = self._check_can_compute()
+            if isinstance(action, dict):
+                action['context']['origin'] = 'compute_landed_cost'
+                return action
+
         AdjustementLines = self.env['stock.valuation.adjustment.lines']
         AdjustementLines.search([('cost_id', 'in', self.ids)]).unlink()
 
@@ -291,6 +300,39 @@ class StockLandedCost(models.Model):
                    for cost_line, val_amount in val_to_cost_lines.items()):
                 return False
         return True
+
+    def _check_can_compute(self):
+        product_zero_weight_ids = set()
+        product_zero_volume_ids = set()
+        for cost in self:
+            products = cost._get_targeted_move_ids().filtered(lambda m: m.state != 'cancel' and m.quantity).product_id
+            for cost_line in cost.cost_lines:
+                cost_line_products = products & (cost_line.apply_on_product_ids or products)
+                if (cost_line.split_method == 'by_weight' and any(cost_line_products.mapped('weight'))):
+                    product_zero_weight_ids.update(p.id for p in cost_line_products if not p.weight)
+                elif (cost_line.split_method == 'by_volume' and any(cost_line_products.mapped('volume'))):
+                    product_zero_volume_ids.update(p.id for p in cost_line_products if not p.volume)
+
+        msg = []
+        if product_zero_volume_ids:
+            msg.append(self.env._("Products %s don't have any volume defined yet.",
+                self.env['product.product'].browse(product_zero_volume_ids).mapped('display_name')))
+        if product_zero_weight_ids:
+            msg.append(self.env._("Products %s don't have any weight defined yet.",
+                self.env['product.product'].browse(product_zero_weight_ids).mapped('display_name')))
+        if msg:
+            msg = ' '.join(msg)
+            msg += self.env._("\nTheir value won't be impacted by this new cost. Do you still want to continue?")
+            return {
+                'name': self.env._('Zero Weight/Volume Warning'),
+                'type': 'ir.actions.act_window',
+                'view_mode': 'form',
+                'res_model': 'stock.landed.cost.confirmation',
+                'views': [(False, 'form')],
+                'target': 'new',
+                'context': {'default_warning_msg': msg, 'default_landed_cost_ids': self.ids, 'dialog_size': 'medium'},
+            }
+        return None
 
 
 class StockLandedCostLines(models.Model):
