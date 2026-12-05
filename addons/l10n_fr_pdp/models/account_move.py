@@ -353,12 +353,29 @@ class AccountMove(models.Model):
                 field_name in initial_values and initial_values[field_name] != move[field_name]
                 for field_name in pdp_fields
             ):
-                move._l10n_fr_pdp_message_log_ereporting_status()
+                previous_flow = initial_values.get('l10n_fr_pdp_last_flow_id')
+                move.with_context(
+                    l10n_fr_pdp_previous_flow_id=previous_flow.id if previous_flow else False,
+                )._l10n_fr_pdp_message_log_ereporting_status()
         return tracking
 
     def _l10n_fr_pdp_message_log_ereporting_status(self):
         self.ensure_one()
+        # Avoid logging a message with a "random" user
+        author_id = self.env.ref('base.partner_root').id if self.env.user.share else None
         if self.l10n_fr_pdp_status in {False, 'out_of_scope'}:
+            if (
+                self.pdp_is_sent
+                and self.l10n_fr_pdp_status == 'out_of_scope'
+                and not self.l10n_fr_pdp_last_flow_id
+                and (previous_flow_id := self.env.context.get('l10n_fr_pdp_previous_flow_id'))
+            ):
+                previous_flow = self.env['l10n.fr.pdp.reports.flow'].browse(previous_flow_id)
+                body = self.env._(
+                    "This invoice has been removed from e-reporting flow %(flow)s because it is subject to e-invoicing.",
+                    flow=previous_flow._get_html_link(),
+                )
+                self._message_log(body=body, author_id=author_id)
             return
 
         status_selection = self._fields['l10n_fr_pdp_status']._description_selection(self.env)
@@ -395,8 +412,6 @@ class AccountMove(models.Model):
                 + Markup('</span><ul>') + error_lines + Markup('</ul></li>')
             )
         body += Markup('</ul>')
-        # Avoid logging a message with a "random" user
-        author_id = self.env.ref('base.partner_root').id if self.env.user.share else None
         self._message_log(body=body, author_id=author_id)
 
     def button_cancel(self):
