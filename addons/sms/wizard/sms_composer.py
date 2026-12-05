@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from ast import literal_eval
 from uuid import uuid4
 
@@ -88,7 +89,7 @@ class SmsComposer(models.TransientModel):
     @api.depends('res_model', 'res_id', 'res_ids')
     def _compute_res_ids_count(self):
         for composer in self:
-            composer.res_ids_count = len(literal_eval(composer.res_ids)) if composer.res_ids else 0
+            composer.res_ids_count = len(composer._get_res_ids())
 
     @api.depends('res_id', 'composition_mode')
     def _compute_comment_single_recipient(self):
@@ -403,11 +404,22 @@ class SmsComposer(models.TransientModel):
                 result['body'] = template.body
         return result
 
+    def _get_res_ids(self):
+        """ JSON first, as ``literal_eval`` refuses long strings. """
+        self.ensure_one()
+        if not self.res_ids:
+            return []
+
+        try:
+            return json.loads(self.res_ids)
+        except ValueError:
+            return literal_eval(self.res_ids)
+
     def _get_records(self):
         if not self.res_model:
             return None
         if self.res_ids:
-            records = self.env[self.res_model].browse(literal_eval(self.res_ids))
+            records = self.env[self.res_model].browse(self._get_res_ids())
         elif self.res_id:
             records = self.env[self.res_model].browse(self.res_id)
         else:
