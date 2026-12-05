@@ -280,6 +280,7 @@ export const accountTaxHelpers = {
             special_mode = null,
             filter_tax_function = null,
             document_tax_mode = null,
+            formula_values = null, // the values of the line that formula taxes may read
         } = {}
     ) {
         const self = this;
@@ -365,6 +366,7 @@ export const accountTaxHelpers = {
             uom: product_uom || {},
             price_unit: price_unit,
             quantity: quantity,
+            formula_values: formula_values || {},
             raw_base: raw_base,
             special_mode: special_mode,
             document_tax_mode: document_tax_mode,
@@ -559,6 +561,9 @@ export const accountTaxHelpers = {
             results.manual_tax_amounts = base_line.manual_tax_amounts;
             store_source_data = true;
         }
+        if (base_line.formula_values && Object.keys(base_line.formula_values).length > 0) {
+            results.formula_values = base_line.formula_values;
+        }
 
         if (store_source_data) {
             Object.assign(results, {
@@ -590,6 +595,9 @@ export const accountTaxHelpers = {
 
         if (extra_tax_data && extra_tax_data.computation_key) {
             results.computation_key = extra_tax_data.computation_key;
+        }
+        if (extra_tax_data && Object.keys(extra_tax_data.formula_values || {}).length) {
+            results.formula_values = extra_tax_data.formula_values;
         }
 
         const manual_tax_amounts = extra_tax_data ? extra_tax_data.manual_tax_amounts || {} : null;
@@ -737,6 +745,8 @@ export const accountTaxHelpers = {
             computation_key: kwargs.computation_key || extra_tax_data.computation_key || null,
             manual_tax_amounts:
                 kwargs.manual_tax_amounts || extra_tax_data.manual_tax_amounts || null,
+            // The values of the line that formula taxes may read
+            formula_values: kwargs.formula_values || extra_tax_data.formula_values || {},
         });
         if ("price_unit" in extra_tax_data) {
             base_line.price_unit = extra_tax_data.price_unit;
@@ -775,6 +785,7 @@ export const accountTaxHelpers = {
                 special_mode: base_line.special_mode,
                 filter_tax_function: base_line.filter_tax_function,
                 document_tax_mode: base_line.document_tax_mode,
+                formula_values: base_line.formula_values || {},
             }
         );
 
