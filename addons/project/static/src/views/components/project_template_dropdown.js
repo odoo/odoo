@@ -1,55 +1,26 @@
-import { Component, onWillStart, useProps, proxy, t } from "@odoo/owl";
+import { Component, useProps, t } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
-import { Dropdown } from "@web/core/dropdown/dropdown";
-import { DropdownItem } from "@web/core/dropdown/dropdown_item";
-
-import { ProjectTemplateButtons, templateButtonsNavigationOptions } from "./project_template_buttons";
+import { NewFromTemplateDropdown } from "@web/views/view_components/new_from_template_dropdown";
 
 export class ProjectTemplateDropdown extends Component {
     static template = "project.ProjectTemplateDropdown";
     static components = {
-        Dropdown,
-        DropdownItem,
-        ProjectTemplateButtons,
+        NewFromTemplateDropdown,
     };
 
     props = useProps({
-        hotkey: t.string().optional("c"),
-        newButtonClasses: t.string(),
+        newButtonClasses: t.string().optional(),
         onCreate: t.function(),
         context: t.object(),
         getAdditionalContext: t.function().optional(),
         isDisabled: t.boolean().optional(false),
+        availableOffline: t.boolean().optional(false),
     });
 
     setup() {
         this.action = useService("action");
         this.orm = useService("orm");
-        this.navigationOptions = templateButtonsNavigationOptions;
-        this.state = proxy({ projectTemplates: [] });
-        onWillStart(this.onWillStart);
-    }
-
-    get readFields() {
-        return ["id", "name"];
-    }
-
-    get projectTemplatesDomain() {
-        return [["is_template", "=", true]];
-    }
-
-    async onWillStart() {
-        this.state.projectTemplates = await this.orm
-            .cache({
-                type: "disk",
-                update: "always",
-                callback: (result, hasChanged) => {
-                    if (hasChanged) {
-                        this.state.projectTemplates = result;
-                    }
-                },
-            })
-            .searchRead("project.project", this.projectTemplatesDomain, this.readFields);
+        this.projectTemplatesDomain = [["is_template", "=", true]];
     }
 
     contextPreprocess(templateId) {
