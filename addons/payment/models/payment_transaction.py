@@ -162,7 +162,7 @@ class PaymentTransaction(models.Model):
     @api.constrains('token_id')
     def _check_token_is_active(self):
         """ Check that the token used to create the transaction is active. """
-        if self.token_id and not self.token_id.active:
+        if any(tx.token_id and not tx.token_id.active for tx in self):
             raise ValidationError(_("Creating a transaction from an archived token is forbidden."))
 
     #=== CRUD METHODS ===#
