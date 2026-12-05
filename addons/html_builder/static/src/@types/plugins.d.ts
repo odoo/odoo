@@ -6,7 +6,7 @@ declare module "plugins" {
     import { CachedModelPlugin } from "@html_builder/core/cached_model_plugin";
     import { ClonePlugin, on_cloned_handlers, on_will_clone_handlers } from "@html_builder/core/clone_plugin";
     import { DisableSnippetsPlugin } from "@html_builder/core/disable_snippets_plugin";
-    import { dropzone_selectors, DropZonePlugin, ignored_sibling_selectors, is_valid_for_sibling_dropzone_predicates } from "@html_builder/core/drop_zone_plugin";
+    import { dropzone_selector_processors, dropzone_selectors, DropZonePlugin, ignored_sibling_selectors, is_valid_for_sibling_dropzone_predicates } from "@html_builder/core/drop_zone_plugin";
     import { on_replicated_handlers } from "@html_builder/core/field_change_replication_plugin";
     import { MediaWebsitePlugin } from "@html_builder/core/media_website_plugin";
     import { OperationPlugin } from "@html_builder/core/operation_plugin";
@@ -135,6 +135,7 @@ declare module "plugins" {
         // Processors
         reload_context_processors: reload_context_processors;
         snippet_preview_dialog_stylesheets_processors: snippet_preview_dialog_stylesheets_processors;
+        dropzone_selector_processors: dropzone_selector_processors;
 
         // Providers
         auto_unfold_container_providers: auto_unfold_container_providers;

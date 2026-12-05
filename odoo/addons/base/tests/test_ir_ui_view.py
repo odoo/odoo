@@ -1674,6 +1674,55 @@ class TestTemplating(ViewCase):
             'z',
             "The node has properly been replaced")
 
+    def test_branding_inherit_t_field_distribute_siblings(self):
+        """ A t-field added through an xpath should be considered as branded so
+        the branding of its parent is distributed to its siblings.
+        """
+        view1 = self.View.create({
+            'name': "Base view",
+            'type': 'qweb',
+            'arch': """
+                <hello>
+                    <world>
+                        <p>Hello</p>
+                    </world>
+                </hello>
+            """,
+        })
+        self.View.create({
+            'name': "Extension",
+            'type': 'qweb',
+            'inherit_id': view1.id,
+            'arch': """
+                <xpath expr="//world" position="inside">
+                    <span t-field="a"/>
+                </xpath>
+            """,
+        })
+        arch_string = view1.with_context(inherit_branding=True).get_combined_arch()
+        arch = etree.fromstring(arch_string)
+        self.View.distribute_branding(arch)
+
+        self.assertEqual(
+            arch,
+            E.hello(
+                E.world(
+                    E.p("Hello", {
+                        'data-oe-model': 'ir.ui.view',
+                        'data-oe-id': str(view1.id),
+                        'data-oe-field': 'arch',
+                        'data-oe-xpath': '/hello[1]/world[1]/p[1]',
+                    }),
+                    E.span({
+                        't-field': 'a',
+                        'data-oe-xpath': '/xpath/span',
+                    }),
+                ),
+            ),
+            "The branding of the parent should be distributed to the siblings "
+            "of the t-field added by inheritance",
+        )
+
     def test_branding_primary_inherit(self):
         view1 = self.View.create({
             'name': "Base view",

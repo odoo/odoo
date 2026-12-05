@@ -127,7 +127,10 @@ class IrQwebField(models.AbstractModel):
         """
         data = {}
         field = record._fields[field_name]
+        data['data-oe-default'] = options.get('default_content')
 
+        data['data-oe-render-type'] = "field"
+        data['data-oe-expression'] = options.get('expression')
         if not options['inherit_branding'] and not options['translate']:
             return data
 
@@ -135,7 +138,6 @@ class IrQwebField(models.AbstractModel):
         data['data-oe-id'] = record.id
         data['data-oe-field'] = field.name
         data['data-oe-type'] = options.get('type')
-        data['data-oe-expression'] = options.get('expression')
         if field.readonly:
             data['data-oe-readonly'] = 1
         return data
