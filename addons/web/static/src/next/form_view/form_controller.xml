@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web.next.FormController">
+        <div t-att-class="this.className()">
+            <Layout display="this.props.display">
+                <t t-set-slot="control-panel-buttons">
+                    <t t-if="this.model.isDirty(this.model.record())">
+                        <button type="button" class="btn btn-primary o_form_button_save" t-on-click="() => this.model.save(this.model.record())">Save</button>
+                        <button type="button" class="btn btn-secondary o_form_button_cancel" t-on-click="() => this.model.discard(this.model.record())">Discard</button>
+                    </t>
+                </t>
+                <t t-set-slot="control-panel-actions">
+                    <t t-if="!this.ui.isSmall" t-call="web.next.FormController.ButtonBox"/>
+                </t>
+                <t t-set-slot="control-panel-additional-actions">
+                    <t t-if="this.ui.isSmall" t-call="web.next.FormController.ButtonBox"/>
+                </t>
+                <t t-component="this.props.Renderer"
+                   record="this.model.record()"
+                   archInfo="this.props.archInfo"/>
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="web.next.FormController.ButtonBox">
+        <t t-if="this.props.archInfo.buttonBoxTemplate"
+           t-component="this.props.Renderer"
+           record="this.model.record()"
+           archInfo="this.props.archInfo"
+           template="this.props.archInfo.buttonBoxTemplate"/>
+    </t>
+
+</templates>
