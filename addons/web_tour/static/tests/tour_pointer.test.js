@@ -24,6 +24,7 @@ import {
     onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
+import { location } from "@web/core/browser/browser";
 import { Dialog } from "@web/core/dialog/dialog";
 import { registry } from "@web/core/registry";
 import { TourInteractive } from "@web_tour/tour_interactive/tour_interactive";
@@ -368,6 +369,32 @@ test("points to next step", async () => {
     await contains("button.inc").click();
     expect(".o_tour_pointer_tip").toHaveCount(0);
     expect("span.value").toHaveText("1");
+});
+
+test("stop tour reloads the page when the server answers after the popover closed", async () => {
+    Tour._records = [{ name: "tour_de_romandie" }];
+    tourRegistry.add("tour_de_romandie", {
+        steps: () => [{ trigger: "button.inc", content: "Click to increment", run: "click" }],
+    });
+    const { promise, resolve } = Promise.withResolvers();
+    // the server answers "tours off" only once the popover has closed
+    onRpc("res.users", "switch_tour_enabled", ({ args }) => (args[0] ? true : promise));
+    patchWithCleanup(location, { reload: () => expect.step("reload") });
+    class Root extends Component {
+        static components = { Counter };
+        static template = xml`<Counter />`;
+    }
+
+    await mountWithCleanup(Root);
+    await getService("tour_service").startTour("tour_de_romandie", { mode: "manual" });
+    await animationFrame();
+    await contains(".o_tour_pointer_tip").hover();
+    await contains(".o_tour_pointer_content button:contains(Stop Tour)").click();
+    await advanceTime(500);
+    expect(".o_tour_pointer_content").toHaveCount(0);
+    resolve(true);
+    await animationFrame();
+    expect.verifySteps(["reload"]);
 });
 
 test("scroller pointer to reach next step", async () => {
