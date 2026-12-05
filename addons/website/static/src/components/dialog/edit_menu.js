@@ -62,6 +62,7 @@ export class MenuDialog extends Component {
     props = useProps({
         name: t.string().optional(),
         url: t.string().optional(),
+        urlPrefix: t.string().optional(),
         isMegaMenu: t.boolean().optional(),
         hasChildren: t.boolean().optional(),
         save: t.function(),
@@ -76,6 +77,9 @@ export class MenuDialog extends Component {
 
         this.urlInputRef = signal.ref(HTMLInputElement);
         this.urlInputEdited = !!this.props.url;
+        const { urlPrefix = "" } = this.props;
+        this.shortUrlPrefix = urlPrefix;
+        this.shortUrlPrefix.replace(/^(.{11}).{3,}(.{11})$/s, "$1..$2");
 
         this.state = proxy({
             pageNotFound: false,
@@ -90,12 +94,16 @@ export class MenuDialog extends Component {
         const updatePageNotFound = (url) =>
             keepLast.add(checkUrlExists(url)).then((exists) => (this.state.pageNotFound = !exists));
         const debouncedUpdatePageNotFound = useDebounced(updatePageNotFound, 500);
-        useEffect(() => debouncedUpdatePageNotFound(this.state.url));
+        // With a prefix, the input only holds the end of the URL, so the
+        // check would look up the wrong page.
+        if (!this.props.urlPrefix) {
+            useEffect(() => debouncedUpdatePageNotFound(this.state.url));
+        }
 
         const app = useApp();
         useEffect(() => {
             const input = this.urlInputRef();
-            if (!input) {
+            if (!input || this.props.urlPrefix) {
                 return;
             }
             const options = {
@@ -116,6 +124,9 @@ export class MenuDialog extends Component {
 
     getUrl() {
         let url = this.state.url;
+        if (this.props.urlPrefix) {
+            return url && this.props.urlPrefix + url;
+        }
         if (!this.state.isMegaMenu) {
             try {
                 url = toRelativeIfSameDomain(url);
@@ -149,7 +160,7 @@ export class MenuDialog extends Component {
         this.state.invalidName = false;
         if (!this.urlInputEdited && !this.state.isMegaMenu) {
             const title = ev.target.value;
-            this.state.url = title ? "/" + wUtils.slugify(title) : "";
+            this.state.url = (title && !this.props.urlPrefix ? "/" : "") + wUtils.slugify(title);
         }
     }
 }
@@ -308,6 +319,7 @@ export class EditMenuDialog extends Component {
     addMenu() {
         this.dialogs.add(MenuDialog, {
             url: "",
+            urlPrefix: this.state.rootMenu.url_prefix,
             save: (name, url, isMegaMenu) => {
                 const newMenu = proxy({
                     fields: {
@@ -331,9 +343,12 @@ export class EditMenuDialog extends Component {
 
     editMenu(id) {
         const menuToEdit = this.map.get(id);
+        // The server applies the prefix to every menu it has not saved yet.
+        const urlPrefix = (typeof id === "string" && this.state.rootMenu.url_prefix) || "";
         this.dialogs.add(MenuDialog, {
             name: menuToEdit.fields["name"],
-            url: menuToEdit.fields["url"],
+            url: menuToEdit.fields["url"].replace(urlPrefix, ""),
+            urlPrefix,
             isMegaMenu: menuToEdit.fields["is_mega_menu"],
             hasChildren: menuToEdit.children.length > 0,
             save: (name, url, isMegaMenu) => {

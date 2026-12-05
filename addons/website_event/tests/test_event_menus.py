@@ -158,6 +158,20 @@ class TestEventMenus(OnlineEventCase, HttpCase):
         event.introduction_menu = True
         self._assert_website_menus(event, ['Home', 'Practical'], menus_out=['Rooms'])
 
+    @users('user_event_web_manager')
+    def test_menu_url_prefix(self):
+        event = self.env['event.event'].create({'name': 'TestEvent', 'website_menu': True})
+        website = self.env.ref('base.default_website')
+        url = f'{event.website_url}/page/my-page'
+
+        tree = self.env['website.menu'].get_tree(website.id, event.menu_id.id)
+        self.assertEqual(tree['url_prefix'], f'{event.website_url}/page/')
+
+        self.env['website.menu'].save(website.id, {'data': [
+            {'id': 'menu_new', 'name': 'My Page', 'url': url, 'parent_id': event.menu_id.id},
+        ]})
+        self.assertEqual(event.menu_id.child_id.filtered(lambda menu: menu.name == 'My Page').url, url)
+
     def test_submenu_url(self):
         """ Test that the different URL of a submenu page of an event are accessible """
         old_event_1, old_event_2, event_1, event_2, event_3 = self.env["event.event"].create(
