@@ -26,12 +26,17 @@ publicWidget.registry.GoogleMap = publicWidget.Widget.extend({
         await this._super(...arguments);
 
         if (typeof google !== 'object' || typeof google.maps !== 'object') {
-            await new Promise(resolve => {
+            const apiKey = await new Promise(resolve => {
                 this.trigger_up('gmap_api_request', {
                     editableMode: this.editableMode,
-                    onSuccess: () => resolve(),
+                    onSuccess: (key) => resolve(key),
                 });
             });
+            // No API key configured: the Google Maps API is not loaded, so
+            // `google` is undefined and the map cannot be rendered.
+            if (!apiKey) {
+                return;
+            }
         }
 
         await google.maps.importLibrary("maps");
