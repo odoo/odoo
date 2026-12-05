@@ -1,7 +1,17 @@
 import { LocationList } from "@website/components/location_selector/location_list/location_list";
 import { MapContainer } from "@website/components/location_selector/map_container/map_container";
 import { verifyHttpsUrl } from "@website/utils/misc";
-import { Component, onMounted, proxy, t, useListener, useOnChange, useProps } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onPatched,
+    proxy,
+    signal,
+    t,
+    useListener,
+    useOnChange,
+    useProps,
+} from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { useDebounced } from "@web/core/utils/timing";
@@ -28,7 +38,6 @@ export class LocationSelectorComponent extends Component {
         showImage: t.boolean().optional(false),
         showPhone: t.boolean().optional(false),
         showWebsite: t.boolean().optional(false),
-        singleLineAddress: t.boolean().optional(false),
         zipCode: t.string().optional(),
     });
 
@@ -51,19 +60,19 @@ export class LocationSelectorComponent extends Component {
     }
 
     get showDetailsTooltip() {
-        return this.props.showDetailsTooltip;
+        return this.props.showDetailsTooltip || (this.props.showDetailsTextArea && !this.showSidebar);
     }
 
     get showDetailsTextArea() {
-        return this.props.showDetailsTextArea;
+        return this.props.showDetailsTextArea && this.showSidebar;
     }
 
     get showIndexes() {
-        return false;
+        return true;
     }
 
     get showPinIndicator() {
-        return false;
+        return true;
     }
 
     get showLocationNameOnMarkerHover() {
@@ -78,6 +87,15 @@ export class LocationSelectorComponent extends Component {
         return undefined;
     }
 
+    /**
+     * Return whether the locations are only displayed, without being selectable.
+     *
+     * @return {Boolean} Whether the locations are read-only.
+     */
+    get isReadonly() {
+        return false;
+    }
+
     setup() {
         this.uiService = useService("ui");
         this.state = proxy({
@@ -87,6 +105,8 @@ export class LocationSelectorComponent extends Component {
             selectedLocationId: "",
             isSmall: this.uiService.isSmall,
         });
+        this.hoveredLocationId = signal(false);
+        this.mobileHeaderRef = signal.ref();
 
         this.debouncedOnResize = useDebounced(this.updateSize.bind(this), 300);
         this.debouncedSearchButton = useDebounced(() => {
@@ -106,6 +126,14 @@ export class LocationSelectorComponent extends Component {
             () => this.updateLocations(this.state.searchQuery),
             { initialRun: false }
         );
+
+        let viewMode = this.state.viewMode;
+        onPatched(() => {
+            if (this.state.viewMode !== viewMode) {
+                viewMode = this.state.viewMode;
+                this.scrollToViewMode();
+            }
+        });
     }
 
     // This get can be overridden to filter the available locations
@@ -151,6 +179,43 @@ export class LocationSelectorComponent extends Component {
      */
     setSelectedLocation(locationId) {
         this.state.selectedLocationId = String(locationId);
+    }
+
+    /**
+     * Select the location and show it on the map, in the mobile view.
+     *
+     * @param {String} locationId
+     * @return {void}
+     */
+    viewOnMap(locationId) {
+        this.setSelectedLocation(locationId);
+        this.state.viewMode = "map";
+    }
+
+    /**
+     * Bring the map, or the selected location in the list, into view after
+     * switching between them in the mobile view.
+     *
+     * @return {void}
+     */
+    scrollToViewMode() {
+        if (this.state.viewMode === "map") {
+            this.mobileHeaderRef()?.scrollIntoView({ block: "nearest" });
+        } else {
+            document
+                .getElementById(`location-${this.state.selectedLocationId}`)
+                ?.scrollIntoView({ block: "center" });
+        }
+    }
+
+    /**
+     * Set the hovered location.
+     *
+     * @param {String|false} locationId - The hovered location, or false when none is.
+     * @return {void}
+     */
+    setHoveredLocation(locationId) {
+        this.hoveredLocationId.set(locationId && String(locationId));
     }
 
     /**

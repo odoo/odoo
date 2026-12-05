@@ -34,7 +34,9 @@ const assertLocationCountInSnippet = (count) => [
             await delay(350);
             const els = document
                 .querySelector("iframe")
-                .contentDocument.querySelectorAll("#o_location_selector_list_view button");
+                .contentDocument.querySelectorAll(
+                    "#o_location_selector_list_view button[name='location_name']"
+                );
             if (els.length !== count) {
                 throw new Error("Wrong number of locations listed in the snippet");
             }
@@ -70,7 +72,7 @@ registerWebsitePreviewTour(
         ...insertSnippet({
             id: "s_store_locator",
             name: "Store Locator",
-            groupName: "Social",
+            groupName: "Contact & Forms",
         }),
         ...clickOnSnippet(".s_store_locator"),
         ...assertLocationCount(2),
@@ -79,8 +81,8 @@ registerWebsitePreviewTour(
             trigger: ":iframe section.o_location_selector_view",
         },
         {
-            content: "Check that the details textarea is displayed",
-            trigger: ":iframe div.o_location_selector_textarea",
+            content: "Check that the locations are listed",
+            trigger: ":iframe #o_location_selector_list_view button[name='location_name']",
         },
         assertFieldInSource("phone", false),
         {
@@ -94,23 +96,23 @@ registerWebsitePreviewTour(
         changeOption("Store Locator", "[data-label='Phone Number'] input"),
         {
             content: "Check that the phone number is displayed",
-            trigger: ":iframe div.o_location_selector_textarea i[data-icon='phone']",
+            trigger: ":iframe #o_location_selector_list_view i[data-icon='phone']",
         },
         assertFieldInSource("phone", true),
         changeOption("Store Locator", "[data-label='Email'] input"),
         {
             content: "Check that the email address is displayed",
-            trigger: ":iframe div.o_location_selector_textarea i[data-icon='mail']",
+            trigger: ":iframe #o_location_selector_list_view i[data-icon='mail']",
         },
         changeOption("Store Locator", "[data-label='Website'] input"),
         {
             content: "Check that the website is displayed",
-            trigger: ":iframe div.o_location_selector_textarea i[data-icon='link']",
+            trigger: ":iframe #o_location_selector_list_view i[data-icon='link']",
         },
         changeOption("Store Locator", "[data-label='Phone Number'] input"),
         {
             content: "Check that the phone number is not displayed anymore",
-            trigger: ":iframe div.o_location_selector_textarea:not(:has(i[data-icon='phone']))",
+            trigger: ":iframe #o_location_selector_list_view:not(:has(i[data-icon='phone']))",
         },
         assertFieldInSource("phone", false),
         ...changeOptionInPopover("Store Locator", "Zoom", "200 m"),
@@ -138,7 +140,7 @@ registerWebsitePreviewTour(
         changeOption("Store Locator", "[data-label='Image'] input"),
         {
             content: "Select the new location",
-            trigger: ":iframe #o_location_selector_list_view button:contains('AAAAA')",
+            trigger: ":iframe #o_location_selector_list_view button[name='location_name']:contains('AAAAA')",
             run: "click",
         },
         {
@@ -202,8 +204,8 @@ registerWebsitePreviewTour(
             trigger: ":iframe section.o_location_selector_view div.leaflet-tooltip",
         },
         {
-            content: "Check that the details textarea is removed",
-            trigger: ":iframe section.s_store_locator:not(:has(div.o_location_selector_textarea))",
+            content: "Check that the details are removed from the list",
+            trigger: ":iframe #o_location_selector_list_view:not(:has(i[data-icon='mail']))",
         },
         clickOnElement(`remove button`, "button.builder_list_remove_item"),
         ...assertLocationCount(2),
