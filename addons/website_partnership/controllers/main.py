@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.http import request, route
-from odoo.fields import Domain
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website_partner.controllers.main import WebsitePartnerPage
 
@@ -19,6 +18,21 @@ class WebsitePartnership(WebsitePartnerPage):
         # Group by grade
         grade_groups = partner_obj.sudo()._read_group(
             grade_domain, ["grade_id"], ["__count"], order="grade_id")
+        # Keep the selected grade when none of its partners match the search,
+        # otherwise the filters would no longer show any grade as selected.
+        grade_sudo = grade and grade.sudo()
+        if (
+            grade_sudo
+            and grade_sudo not in (g_grade for g_grade, __ in grade_groups)
+            and grade_sudo.active
+            and (
+                grade_sudo.website_published
+                or request.env.user.has_group('website.group_website_restricted_editor')
+            )
+        ):
+            grade_groups = sorted(
+                [*grade_groups, (grade_sudo, 0)], key=lambda group: group[0].sequence,
+            )
 
         grades = [{
             'grade_id_count': sum(count for __, count in grade_groups),
@@ -33,29 +47,33 @@ class WebsitePartnership(WebsitePartnerPage):
             })
         return grades
 
-    def _get_partners(self, base_partner_domain_post, pager, references_per_page=20, search_order=""):
-        # search partners matching current search parameters
-        partner_ids = request.env['res.partner'].sudo().search(
-            base_partner_domain_post, order=search_order,
-            offset=pager['offset'], limit=references_per_page)
-        return partner_ids.sudo()
+    def _get_partner_search_term(self, post):
+        if not self.env.website.is_view_active("website_partnership.search_setting"):
+            return ''
+        return post.get('search', '')
 
-    def _get_base_partner_domain(self, search, searched_fields=()):
-        base_partner_domain = Domain.AND([
-            Domain('grade_id', '!=', False),
-            Domain('website_published', '=', True),
-            Domain('grade_id.active', '=', True),
-        ])
-        if not request.env.user.has_group('website.group_website_restricted_editor'):
-            base_partner_domain = Domain.AND([base_partner_domain, Domain('grade_id.website_published', '=', True)])
-        if self.env.website.is_view_active("website_partnership.search_setting") and search:
-            base_partner_domain = Domain.AND([base_partner_domain, Domain.OR(
-                Domain(field, 'ilike', search)
-                for field in searched_fields
-            )])
-        if self.env.website.is_view_active("website_partnership.companies_only_setting"):
-            base_partner_domain = Domain.AND([base_partner_domain, Domain('is_company', '=', True)])
-        return base_partner_domain
+    def _get_partner_search_options(self, grade=None, **post):
+        """ Return the options of the `partners` search type for the current filters. """
+        return {
+            'allowFuzzy': not post.get('noFuzzy'),
+            'grade': str(grade.id) if grade else None,
+        }
+
+    def _search_partners(self, search, options):
+        """ Search the partners the way the search bar suggests them.
+
+        :return: tuple of the matching partners, their count and the term they
+            were found with instead of `search` if `search` matched nothing
+        """
+        count, details, fuzzy_term = self.env.website._search_with_fuzzy(
+            'partners', search, 0, None, None, options)
+        return details[0].get('results', request.env['res.partner']), count, fuzzy_term
+
+    def _get_partners_domain(self, search, options):
+        """ Return the domain of the partners matching `search` for the given options. """
+        detail = self.env.website._search_get_details('partners', None, options)[0]
+        return request.env['res.partner']._search_build_domain(
+            detail['base_domain'], search, detail['search_fields'], detail.get('search_extra'))
 
     def _get_partners_detail_values(self, partner_id, **post):
         values = super()._get_partners_detail_values(partner_id, **post)
@@ -64,15 +82,12 @@ class WebsitePartnership(WebsitePartnerPage):
         return values
 
     def _get_partners_values(self, grade=None, page=0, references_per_page=20, **post):
-        search = post.get('search', "")
+        search = self._get_partner_search_term(post)
+        options = self._get_partner_search_options(grade=grade, **post)
 
-        base_partner_domain = self._get_base_partner_domain(search, searched_fields=('name', 'website_description'))
-
-        grades = self._get_grades(grade, list(base_partner_domain))
-
-        # current search, modify the base_partner_domain
-        if self.env.website.is_view_active("website_partnership.categories_setting") and grade:
-            base_partner_domain = Domain.AND([base_partner_domain, Domain('grade_id', '=', grade.id)])
+        partners, partner_count, fuzzy_search = self._search_partners(search, options)
+        grades = self._get_grades(grade, self._get_partners_domain(
+            fuzzy_search or search, dict(options, grade=None)))
 
         # format pager
         slug = request.env['ir.http']._slug
@@ -80,12 +95,10 @@ class WebsitePartnership(WebsitePartnerPage):
         url_args = {}
         if search:
             url_args['search'] = search
-        partner_count = request.env['res.partner'].sudo().search_count(base_partner_domain)
         pager = self.env.website.pager(
             url=url, total=partner_count, page=page, step=references_per_page, scope=7,
             url_args=url_args)
-
-        partners = self._get_partners(base_partner_domain, pager, references_per_page=references_per_page, search_order="complete_name ASC, id ASC")
+        partners = partners[pager['offset']:pager['offset'] + references_per_page]
 
         keep = QueryURL('/partners', ['grade'],
             grade=grade,
@@ -99,6 +112,8 @@ class WebsitePartnership(WebsitePartnerPage):
             'pager': pager,
             'searches': post,
             'search': search,
+            'search_count': partner_count,
+            'fuzzy_search': fuzzy_search,
             'keep_partners_url': keep,
         }
         return values
