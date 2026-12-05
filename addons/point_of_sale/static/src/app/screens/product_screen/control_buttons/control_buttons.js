@@ -39,6 +39,11 @@ export class ControlButtons extends Component {
             printBillActionTriggered: true,
         });
     }
+    openSplitPage() {
+        this.pos.navigate("SplitBillScreen", {
+            orderUuid: this.currentOrder.uuid,
+        });
+    }
     get partner() {
         return this.currentOrder?.getPartner();
     }

@@ -2,16 +2,6 @@ import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
 import { patch } from "@web/core/utils/patch";
 
 patch(PosOrderline.prototype, {
-    setup() {
-        super.setup(...arguments);
-        this.note = this.note || "";
-    },
-    //@override
-    clone() {
-        const orderline = super.clone(...arguments);
-        orderline.note = this.note;
-        return orderline;
-    },
     getDisplayClasses() {
         return {
             ...super.getDisplayClasses(),
@@ -28,10 +18,6 @@ patch(PosOrderline.prototype, {
             return false;
         }
         return super.canBeMergedWith(orderline);
-    },
-    // To be overriden by other modules (eg: pos_discount)
-    isGlobalDiscountApplicable() {
-        return true;
     },
     getCourse() {
         if (!this.config?.module_pos_restaurant || !this.course_id) {

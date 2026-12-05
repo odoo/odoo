@@ -52,6 +52,16 @@
                         disabled="!this.pos.getOrder()?.getOrderlines()?.length"
                         onClick="this.clickPrintBill"/>
                 </t>
+                <!-- Split Button -->
+                <t t-call="point_of_sale.controlButton"
+                    t-if="this.pos.accessRight.canSplitOrder"
+                    name="o_split_button"
+                    icon="'content_copy'"
+                    btnText.translate="Split"
+                    btnClasses="'btn-secondary '"
+                    onClick="this.openSplitPage"
+                    disabled="this.pos.getOrder()?.getOrderlines()?.filter((line) => line.isGlobalDiscountApplicable()).reduce((sum, line) => sum + line.qty, 0) lt 2"
+                />
                 <!-- Pricelist Button -->
                 <t t-set="pricelistSubText">
                     <t t-if="this.currentOrder?.pricelist_id">
