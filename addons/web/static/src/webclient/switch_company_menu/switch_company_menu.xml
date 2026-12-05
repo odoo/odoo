@@ -13,7 +13,13 @@
                 menuClass="'o_switch_company_menu_dropdown'"
                 disabled="isSingleCompany"
             >
+<<<<<<< 8459f3cab2dd086f65a89813cc9dae128788750d
                 <button data-hotkey="shift+u" t-att-disabled="isSingleCompany" t-att-title="user.activeCompany.name">
+||||||| 99f7ef534461346e7886120888e6bb99e2135cf4
+                <button data-hotkey="shift+u" t-att-disabled="isSingleCompany" t-att-title="companyService.currentCompany.name">
+=======
+                <button t-ref="togglerRef" data-hotkey="shift+u" t-att-disabled="isSingleCompany" t-att-title="companyService.currentCompany.name">
+>>>>>>> 0027a1c326cba6573edea3932cdbe20fa31b4518
                     <i class="fa fa-building d-lg-none"/>
                     <span class="oe_topbar_name d-none d-lg-block text-truncate" t-esc="user.activeCompany.name"/>
                 </button>
