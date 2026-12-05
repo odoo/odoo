@@ -219,8 +219,10 @@ export class OrderSummary extends Component {
             this.pos.restrictLinePriceChange()
         ) {
             this.numberBuffer.reset();
+            const price = selectedLine.prices.total_excluded_currency;
+            const delta = selectedLine.prices.delta_total_excluded_currency || 0.0;
             const inputNumber = await makeAwaitable(this.dialog, NumberPopup, {
-                startingValue: selectedLine.prices.total_excluded_currency,
+                startingValue: this.pos.currency.round(price + delta),
                 title: _t("Set the new price"),
             });
             if (inputNumber) {

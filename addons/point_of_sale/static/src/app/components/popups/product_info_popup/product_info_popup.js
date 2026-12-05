@@ -43,4 +43,12 @@ export class ProductInfoPopup extends Component {
     get taxDetails() {
         return this.props.info.productTaxDetails;
     }
+    get priceExclCurrency() {
+        const { total_excluded_currency, delta_total_excluded_currency = 0.0 } = this.taxDetails;
+        return this.pos.currency.round(total_excluded_currency + delta_total_excluded_currency);
+    }
+    get priceInclCurrency() {
+        const { total_included_currency, delta_total_excluded_currency = 0.0 } = this.taxDetails;
+        return this.pos.currency.round(total_included_currency + delta_total_excluded_currency);
+    }
 }

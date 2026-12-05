@@ -66,8 +66,7 @@ export class SplitBillScreen extends Component {
 
                 this.qtyTracker[uuid] = nextQty;
             }
-            this.priceTracker[uuid] =
-                (line.prices.total_included / line.qty) * this.qtyTracker[uuid];
+            this.priceTracker[uuid] = (line.priceWithTax / line.qty) * this.qtyTracker[uuid];
             this.setLineQtyStr(line);
         }
     }

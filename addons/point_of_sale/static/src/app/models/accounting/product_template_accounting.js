@@ -197,12 +197,18 @@ export class ProductTemplateAccounting extends Base {
     }
 
     get displayPriceUnit() {
+        return formatCurrency(this.getDisplayPrice(), this.config.currency_id.id);
+    }
+
+    /**
+     * Return the product price including any global rounding adjustment.
+     */
+    getDisplayPrice(opts = {}) {
         const config = this.config;
-        const price =
-            config.iface_tax_included === "total"
-                ? this.getTaxDetails().total_included
-                : this.getTaxDetails().total_excluded;
-        return formatCurrency(price, config.currency_id.id);
+        const withTax = opts.withTax ?? config.iface_tax_included === "total";
+        const taxDetails = this.getTaxDetails(opts);
+        const price = withTax ? taxDetails.total_included : taxDetails.total_excluded;
+        return config.currency_id.round(price + (taxDetails.delta_total_excluded || 0.0));
     }
 
     getTaxDetails(opts = {}) {
@@ -279,7 +285,9 @@ export class ProductTemplateAccounting extends Base {
             })
         );
         accountTaxHelpers.add_tax_details_in_base_lines(baseLines, this.config.company_id);
-        accountTaxHelpers.round_base_lines_tax_details(baseLines, this.config.company_id);
+        for (const baseLine of baseLines) {
+            accountTaxHelpers.round_base_lines_tax_details([baseLine], this.config.company_id);
+        }
 
         let taxDetails = baseLines.length > 0 ? baseLines[0].tax_details : null;
         for (let i = 1; i < baseLines.length; i++) {

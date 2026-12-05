@@ -42,10 +42,10 @@ patch(PosOrderline.prototype, {
         const prices = this.order_id._constructPriceData({ baseLineOpts: { quantity: qty } })
             .baseLineByLineUuids[this.uuid].tax_details;
 
-        if (this.config.iface_tax_included === "total") {
-            return prices.total_included;
-        } else {
-            return prices.total_excluded;
-        }
+        const price =
+            this.config.iface_tax_included === "total"
+                ? prices.total_included
+                : prices.total_excluded;
+        return this.currency.round(price + (prices.delta_total_excluded || 0.0));
     },
 });
