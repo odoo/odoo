@@ -146,10 +146,18 @@ export default class DeviceIdentifierSequence {
  * config, so the customer display can reconnect to the POS after reload and the
  * receipt numbers do not restart at 1.
  */
+export const ignoredLocalStorageKeysForCleanup = [
+    "pos_default_payment_method_id_",
+    "unique_device_identifier",
+    "pos_default_printer_id_",
+];
+
 export function clearLocalStorage() {
     for (const key of Object.keys(localStorage)) {
-        if (!key.endsWith("-unique_device_identifier")) {
-            localStorage.removeItem(key);
+        if (ignoredLocalStorageKeysForCleanup.some((ignoredKey) => key.includes(ignoredKey))) {
+            continue;
         }
+
+        localStorage.removeItem(key);
     }
 }
