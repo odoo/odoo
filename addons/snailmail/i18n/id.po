@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:38+0000\n"
+"POT-Creation-Date: 2026-12-04 17:52+0000\n"
 "PO-Revision-Date: 2026-10-20 12:41+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-18/"
@@ -135,6 +135,7 @@ msgstr "Batalkan notifikasi dalam gagal"
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__canceled
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Cancelled"
 msgstr "Dibatalkan"
 
@@ -201,6 +202,7 @@ msgstr "Dibuat oleh"
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__create_date
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter_format_error__create_date
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter_missing_required_fields__create_date
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Created on"
 msgstr "Dibuat pada"
 
@@ -232,6 +234,7 @@ msgstr "Thread email"
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__error_code
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__error
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Error"
 msgstr "Error!"
 
@@ -271,6 +274,7 @@ msgstr "ID"
 
 #. module: snailmail
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__pending
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "In Queue"
 msgstr "Dalam Antrian"
 
@@ -314,6 +318,7 @@ msgstr "Surat dikirim melalui pos dengan Snailmail"
 
 #. module: snailmail
 #: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_list
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Letters"
 msgstr "Surat-Surat"
 
@@ -441,6 +446,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/snailmail/static/src/core/notification_model_patch.js:0
 #: model:ir.model.fields.selection,name:snailmail.selection__snailmail_letter__state__sent
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Sent"
 msgstr "Terkirim"
 
@@ -555,6 +561,7 @@ msgstr "Status"
 
 #. module: snailmail
 #: model:ir.model.fields,field_description:snailmail.field_snailmail_letter__state
+#: model_terms:ir.ui.view,arch_db:snailmail.snailmail_letter_view_search
 msgid "Status"
 msgstr "Status"
 
@@ -723,8 +730,8 @@ msgid ""
 "You don't have enough credits to perform this operation.<br>Please go to "
 "your <a href=%s target=\"new\">iap account</a>."
 msgstr ""
-"Anda tidak memiliki kredit yang mencukupi untuk melakukan operasi ini.<br>"
-"Mohon pergi ke <a href=%s target=\"new\">akun iap</a> Anda."
+"Anda tidak memiliki kredit yang mencukupi untuk melakukan operasi ini."
+"<br>Mohon pergi ke <a href=%s target=\"new\">akun iap</a> Anda."
 
 #. module: snailmail
 #. odoo-javascript

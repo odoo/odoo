@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:37+0000\n"
+"POT-Creation-Date: 2026-12-04 17:51+0000\n"
 "PO-Revision-Date: 2026-11-26 07:34+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -2037,13 +2037,6 @@ msgid ""
 msgstr "如果勾選，應計期將根據工作日而不是日曆日計算。"
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
-msgid ""
-"If checked, users request can exceed the allocated days and balance can go "
-"in negative."
-msgstr "如果勾選，用戶申請的天數可能會超過分配的天數，餘額可能會出現負數。"
-
-#. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__active_employee
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__active_employee
 msgid ""
@@ -2313,6 +2306,31 @@ msgstr "休假總額-已休假-等待批准休假的時間"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_accrual_level__postpone_max_days
 msgid "Maximum amount of accruals to transfer"
 msgstr "可結轉累計的最大數目"
+
+#. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
+msgid "Maximum negative balance allowed, in days"
+msgstr ""
+
+#. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
+msgid "Maximum negative balance allowed, in days. Value must be at least 1."
+msgstr ""
+
+#. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
+msgid "Maximum negative balance allowed, in hours"
+msgstr ""
+
+#. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
+msgid "Maximum negative balance allowed, in hours. Value must be at least 1."
+msgstr ""
+
+#. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
+msgid "Maximum negative balance allowed, in the unit of this time-off type."
+msgstr ""
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__first_month__may
@@ -4680,6 +4698,11 @@ msgstr "驗證"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
 msgid "validated"
 msgstr "已驗證"
+
+#~ msgid ""
+#~ "If checked, users request can exceed the allocated days and balance can "
+#~ "go in negative."
+#~ msgstr "如果勾選，用戶申請的天數可能會超過分配的天數，餘額可能會出現負數。"
 
 #~ msgid "Allocated ("
 #~ msgstr "分配 ("
