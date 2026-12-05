@@ -7,13 +7,9 @@ export class ProductCard extends Component {
     static template = "point_of_sale.ProductCard";
     props = useProps({
         class: t.string().optional(""),
-        name: t.string(),
         available: t.boolean().optional(true),
         product: t.or([t.instanceOf(ProductTemplate), t.instanceOf(ProductProduct)]),
-        productId: t.or([t.number(), t.string()]),
         comboExtraPrice: t.string().optional(),
-        color: t.or([t.number(), t.literal(undefined)]).optional(),
-        imageUrl: t.or([t.string(), t.boolean()]),
         onClick: t.function().optional(() => () => {}),
         showWarning: t.boolean().optional(false),
         productCartQty: t.or([t.number(), t.literal(undefined)]).optional(),
@@ -28,5 +24,20 @@ export class ProductCard extends Component {
             digits: [true, productUnit.digits],
             trailingZeros: false,
         });
+    }
+
+    get name() {
+        const product = this.props.product;
+        return product instanceof ProductProduct ? product.display_name : product.name;
+    }
+
+    get color() {
+        const product = this.props.product;
+        return product.color || product.pos_categ_ids?.at(-1)?.color;
+    }
+
+    get imageUrl() {
+        const config = this.props.product.models["pos.config"].getFirst();
+        return config.show_product_images && this.props.product.getImageUrl();
     }
 }
