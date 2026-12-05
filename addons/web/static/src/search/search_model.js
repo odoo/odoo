@@ -1236,10 +1236,14 @@ export class SearchModel extends EventBus {
      */
     async _fetchPropertiesDefinition(resModel, fieldName) {
         const domain = [];
-        if (this.context.active_id) {
-            // assume the active id is the definition record
-            // and show only its properties
-            domain.push(["id", "=", this.context.active_id]);
+        if (this.context.active_id && this.context.active_model) {
+            // if the active record is the definition record, show only its
+            // properties; otherwise the active id has nothing to do with it
+            const fieldDefs = await this.fieldService.loadFields(resModel);
+            const { definition_record: definitionRecord } = fieldDefs[fieldName];
+            if (fieldDefs[definitionRecord].relation === this.context.active_model) {
+                domain.push(["id", "=", this.context.active_id]);
+            }
         }
 
         const definitions = await this.fieldService.loadPropertyDefinitions(
