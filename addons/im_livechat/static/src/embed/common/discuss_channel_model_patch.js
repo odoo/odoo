@@ -87,7 +87,7 @@ const discussChannelPatch = {
         );
     },
     shouldNotifyMessageToUser() {
-        return this.channel_type === "livechat" || super.shouldNotifyMessageToUser(...arguments);
+        return this.channel_type === "livechat" && super.shouldNotifyMessageToUser(...arguments);
     },
 };
 patch(DiscussChannel.prototype, discussChannelPatch);
