@@ -15,6 +15,7 @@ import {
 import { useThreadActions } from "@mail/core/common/thread_actions";
 import { AutoresizeInput } from "@mail/core/common/autoresize_input";
 import { ActionList, CircleInlineAction } from "@mail/core/common/action_list";
+import { GroupedPanel, isGroupedSubPanel, usesGroupedPanel } from "@mail/core/common/grouped_panel";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
 import { Thread } from "@mail/core/common/thread";
@@ -42,6 +43,7 @@ export class DiscussContent extends Component {
         Thread,
         Composer,
         FileUploader,
+        GroupedPanel,
     };
     static template = "mail.DiscussContent";
 
@@ -85,16 +87,31 @@ export class DiscussContent extends Component {
         /** The non-quick actions outside the panel switcher. */
         this.headerActionsList = computedShallowEqual(() => [
             ...this.threadActions.partition.other,
-            ...groupedActions().filter((action) => !isPanelSwitcherAction(action)),
+            ...groupedActions().filter(
+                (action) => !isPanelSwitcherAction(action) && !this.isInGroupedPanel(action)
+            ),
         ]);
-        /** The actions of the panel switcher. */
+        /** The actions of the panel switcher, except those that are tabs of the grouped panel. */
         this.headerPanelActions = computedShallowEqual(() =>
-            groupedActions().filter(isPanelSwitcherAction)
+            groupedActions().filter(
+                (action) => isPanelSwitcherAction(action) && !this.isInGroupedPanel(action)
+            )
+        );
+        /** The sections listed in the details of the conversation, @see ConversationDetails */
+        this.groupedPanelTabs = computed(() =>
+            this.threadActions.partition.group
+                .flat()
+                .filter((action) => this.isInGroupedPanel(action))
+        );
+        /** Opened by a click on the name or the description of the header, @see openChannelInformation */
+        this.channelInformationAction = computed(() =>
+            this.threadActions.actions.find((action) => this.isOpenedByHeader(action))
         );
         this.state = proxy({ jumpThreadPresent: 0 });
         this.attClassObjectToString = attClassObjectToString;
         this.threadDisplayName = computed(() => this.thread?.displayName);
-        this.threadDescription = computed(() => this.thread?.description);
+        // The server sends false for an empty description.
+        this.threadDescription = computed(() => this.thread?.description || "");
         useOnChange(
             () => [this.thread],
             () => this.autoOpenPanel()
@@ -167,9 +184,10 @@ export class DiscussContent extends Component {
     }
 
     autoOpenPanel() {
-        const memberListAction = this.threadActions.get("member-list");
-        if (memberListAction && this.store.discuss.isMemberPanelOpenByDefault) {
-            memberListAction.openPanel();
+        const detailsAction = this.threadActions.get("conversation-details");
+        // On small screens, a panel takes the place of the conversation.
+        if (detailsAction && this.store.discuss.isDetailsPanelOpenByDefault && !this.ui.isSmall()) {
+            detailsAction.openPanel();
         }
     }
 
@@ -259,17 +277,41 @@ export class DiscussContent extends Component {
         await this.thread.channel?.notifyAvatarToServer(file.data);
     }
 
+    /** Whether the panel of the action is shown as the details or one of their sections. */
+    usesGroupedPanel(action) {
+        return usesGroupedPanel(action, this.threadActions) && !this.getPanelContainer({ action });
+    }
+
+    /** Whether the panel of the action is a section of the details beside the conversation. */
+    isInGroupedPanel(action) {
+        return isGroupedSubPanel(action, this.threadActions) && !this.getPanelContainer({ action });
+    }
+
+    /** Whether the action is opened from the header itself rather than from a button. */
+    isOpenedByHeader(action) {
+        return action.id === "channel-information";
+    }
+
+    /**
+     * Opens the channel information beside the conversation, on the field that was clicked.
+     *
+     * @param {"name"|"description"} field
+     */
+    openChannelInformation(field) {
+        const action = this.channelInformationAction();
+        action.focusRequest?.set(field);
+        // From the details, so that going back from the information lands on them.
+        if (action.id !== this.threadActions.panelAction?.id) {
+            this.threadActions.get("conversation-details")?.openPanel();
+            action.openPanel({ keepPrevious: true });
+        }
+    }
+
     async renameThread(name) {
         await this.thread.channel.rename(name);
     }
 
     async updateThreadDescription(description) {
-        const newDescription = description.trim();
-        if (!newDescription && !this.thread.channel.description) {
-            return;
-        }
-        if (newDescription !== this.thread.channel.description) {
-            await this.thread.channel.notifyDescriptionToServer(newDescription);
-        }
+        await this.thread.channel.updateDescription(description);
     }
 }

@@ -1,0 +1,93 @@
+.o-mail-ConversationDetails-row {
+    --btn-padding-x: var(--o-bs-spacer-2);
+    --btn-padding-y: 0;
+    min-height: 38px;
+    border: 0;
+    border-radius: var(--o-bs-border-radius-lg);
+    color: inherit;
+    font-weight: normal;
+    transition: background-color 120ms ease-out;
+    &:hover,
+    &:focus-visible {
+        background-color: var(--o-component-hover-bg, var(--o-bs-tertiary-bg));
+    }
+    &:focus-visible {
+        outline: 2px solid var(--o-component-active-border, var(--o-bs-primary));
+        outline-offset: -2px;
+    }
+    &:active {
+        background-color: var(--o-component-active-bg, var(--o-bs-secondary-bg));
+    }
+    &:hover .o-mail-ConversationDetails-chevron {
+        opacity: 0.9;
+    }
+}
+
+@media (pointer: coarse) {
+    .o-mail-ConversationDetails-row {
+        min-height: 44px;
+    }
+}
+
+.o-mail-ConversationDetails-identity {
+    --btn-padding-y: var(--o-bs-spacer-2);
+    &:disabled {
+        opacity: 1;
+    }
+}
+
+.o-mail-ConversationDetails-name {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+}
+
+.o-mail-ConversationDetails-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    white-space: pre-line;
+}
+
+.o-mail-ConversationDetails-group {
+    border-top: 1px solid var(--o-border-color, var(--o-bs-border-color));
+}
+
+.o-mail-ConversationDetails-icon {
+    opacity: 0.65;
+}
+
+.o-mail-ConversationDetails-chevron {
+    opacity: 0.4;
+    transition: opacity 120ms ease-out;
+    :dir(rtl) & {
+        transform: scaleX(-1);
+    }
+}
+
+.o-mail-ConversationDetails-count {
+    font-variant-numeric: tabular-nums;
+}
+
+.o-mail-ConversationDetails-faces img {
+    width: 20px;
+    height: 20px;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--o-view-background-color, var(--o-bs-body-bg));
+    & + img {
+        margin-inline-start: -6px;
+    }
+}
+
+.o-mail-ConversationDetails-thumbs img {
+    width: 22px;
+    height: 22px;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o-mail-ConversationDetails-row,
+    .o-mail-ConversationDetails-chevron {
+        transition: none;
+    }
+}
