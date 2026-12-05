@@ -1262,6 +1262,7 @@ class AccountPaymentRegister(models.TransientModel):
                     for line in batch_result['lines']:
                         if line not in lines_to_pay:
                             continue
+<<<<<<< f93a771dd2002ca7acaad19eba0f7d1cdc21380d
                         if line.move_id.id in sub_batches:
                             sub_batches[line.move_id.id]['lines'] += line
                         else:
@@ -1274,6 +1275,26 @@ class AccountPaymentRegister(models.TransientModel):
                                 'lines': line,
                             }
                     new_batches.extend(sub_batches.values())
+||||||| ce66dca9d4fe8fdc853e831ba2ec15836403bcca
+                        new_batches.append({
+                            **batch_result,
+                            'payment_values': {
+                                **batch_result['payment_values'],
+                                'payment_type': 'inbound' if line.balance > 0 else 'outbound'
+                            },
+                            'lines': line,
+                        })
+=======
+                        new_batches.append({
+                            **batch_result,
+                            'payment_values': {
+                                **batch_result['payment_values'],
+                                'payment_type': 'inbound' if line.balance > 0 else 'outbound',
+                                'partner_bank_id': self._get_line_batch_key(line)['partner_bank_id'],
+                            },
+                            'lines': line,
+                        })
+>>>>>>> 789c38d45b364dd36a71af2115cb4dec7215c4b2
                 batches = new_batches
 
             for batch_result in batches:
