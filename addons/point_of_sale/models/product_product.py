@@ -37,7 +37,7 @@ class ProductProduct(models.Model):
         product_fields = taxes._eval_taxes_computation_prepare_product_fields()
         return list(product_fields.union({
             'id', 'lst_price', 'display_name', 'product_tmpl_id', 'product_template_variant_value_ids', 'currency_id', 'cost_currency_id',
-            'product_template_attribute_value_ids', 'barcode', 'product_tag_ids', 'default_code', 'standard_price'
+            'product_template_attribute_value_ids', 'barcode', 'default_code', 'standard_price'
         }))
 
     @api.ondelete(at_uninstall=False)
@@ -46,11 +46,27 @@ class ProductProduct(models.Model):
         self.product_tmpl_id._ensure_unused_in_pos()
 
     @api.model
+    def _load_pos_data_read_fields(self, config):
+        fields = super()._load_pos_data_read_fields(config)
+        if 'product_tmpl_id' in fields:
+            return [f for f in fields if f not in ('currency_id', 'cost_currency_id')]
+        return fields
+
+    @api.model
     def _load_pos_data_read(self, records, config):
         read_records = super()._load_pos_data_read(records, config)
+        if not read_records:
+            return read_records
+
+        if 'product_tmpl_id' in read_records[0]:
+            currency_fields = ['currency_id', 'cost_currency_id']
+            templates = self.env['product.template'].browse({p['product_tmpl_id'] for p in read_records})
+            templates_by_id = {t['id']: t for t in templates.read(currency_fields, load=False)}
+            for product in read_records:
+                product.update({f: templates_by_id[product['product_tmpl_id']][f] for f in currency_fields})
         self._convert_pos_data_currency(read_records, config, 'lst_price', 'currency_id')
         self._convert_pos_data_currency(read_records, config, 'standard_price', 'cost_currency_id')
-        special_product_ids = config._get_special_products().ids
+        special_product_ids = set(config._get_special_products().ids)
         for product in read_records:
             product['_is_pos_special_product'] = product['id'] in special_product_ids
         return read_records

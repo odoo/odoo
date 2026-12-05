@@ -1,8 +1,28 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from collections import defaultdict
+from collections.abc import Mapping
 
 from odoo import api, models
 from math import floor
+
+
+class _AdaptedPosData(Mapping):
+    """Read-only view exposing ``data[model]['records']`` on access."""
+
+    def __init__(self, metadata):
+        self._metadata = metadata
+
+    def __getitem__(self, key):
+        return self._metadata[key]['records']
+
+    def __contains__(self, key):
+        return key in self._metadata
+
+    def __iter__(self):
+        return iter(self._metadata)
+
+    def __len__(self):
+        return len(self._metadata)
 
 
 class PosLoadMixin(models.AbstractModel):
@@ -20,14 +40,21 @@ class PosLoadMixin(models.AbstractModel):
         return []
 
     @api.model
+    def _load_pos_data_read_fields(self, config):
+        fields = list(self._load_pos_data_fields(config))
+        if fields and 'write_date' not in fields:
+            fields.append('write_date')
+        return fields
+
+    @api.model
     def _load_pos_data_read(self, records, config):
         """ Read specific fields from the given records """
         if not config:
             raise ValueError("config must be provided to read PoS data.")
+        if not records:
+            return []
 
-        fields = self._load_pos_data_fields(config)
-        if fields and 'write_date' not in fields:
-            fields.append('write_date')
+        fields = self._load_pos_data_read_fields(config)
         records = records._filtered_access("read").read(fields, load=False)
         return records or []
 
@@ -77,11 +104,10 @@ class PosLoadMixin(models.AbstractModel):
         return False
 
     @api.model
-    def _load_pos_data_domain_and_dependencies(self, data):
-        adapted_data = {model: d['records'] for model, d in data.items()}
+    def _load_pos_data_domain_and_dependencies(self, data, domain=None):
         fields = self._load_pos_data_fields(data["pos.config"]["records"] if data.get("pos.config") else None)
         return {
-            'domain': self._load_pos_data_domain(adapted_data),
+            'domain': domain or self._load_pos_data_domain(_AdaptedPosData(data)),
             'dependencies': self._load_pos_data_dependencies(),
             'fields': fields,
             'relations': self._load_data_relations(fields),
@@ -89,10 +115,11 @@ class PosLoadMixin(models.AbstractModel):
 
     @api.model
     def _load_pos_metadata(self, data, search_params={}):
-        result = self._load_pos_data_domain_and_dependencies(data)
+        domain = search_params.get('domain', False)
+        result = self._load_pos_data_domain_and_dependencies(data, domain=domain)
         data[self._name] = {
             **result,
-            'records': self.search(domain=search_params.get('domain', False) or result['domain'],
+            'records': self.search(domain=result['domain'],
                                    limit=search_params.get('limit', False),
                                    offset=search_params.get('offset', 0))
         }

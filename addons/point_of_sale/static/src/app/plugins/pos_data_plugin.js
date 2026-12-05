@@ -53,6 +53,8 @@ export class PosDataPlugin extends Plugin {
         this.relations = [];
         this.channels = [];
         this.records = {};
+        // { [model]: { [recordId]: write_date } } populated from IndexedDB during loadInitialData
+        this.cachedServerIds = {};
         this.connectivity = {
             failedAttempts: 0,
             requestLostAt: 0,
@@ -535,6 +537,7 @@ export class PosDataPlugin extends Plugin {
                 if (this.indexedDB) {
                     recordsWriteDate = await this.getCachedServerIdsFromIndexedDB();
                 }
+                this.cachedServerIds = recordsWriteDate;
 
                 const testLocalData = {
                     models: Object.keys(recordsWriteDate),

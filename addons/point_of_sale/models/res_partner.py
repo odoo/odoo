@@ -1,5 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import api, fields, models, _
+from collections import defaultdict
+
+from odoo import api, fields, models
+from odoo.tools import _
 from odoo.exceptions import ValidationError
 
 
@@ -70,7 +73,7 @@ class ResPartner(models.Model):
             'id', 'name', 'street', 'street2', 'city', 'state_id', 'country_id', 'vat', 'lang', 'phone', 'zip', 'email',
             'barcode', 'write_date', 'property_product_pricelist', 'parent_name', 'address',
             'invoice_emails', 'fiscal_position_id', 'is_company', 'property_account_receivable_id',
-            'additional_identifiers', 'available_additional_identifiers_metadata', 'phone_formatted',
+            'additional_identifiers',
         ]
 
     def _compute_pos_order(self):
@@ -92,12 +95,32 @@ class ResPartner(models.Model):
                     partner.pos_order_count += count
                 partner = partner.parent_id
 
-    @api.depends('email', 'child_ids.type', 'child_ids.email')
+    @api.depends('email', 'child_ids.type', 'child_ids.email', 'child_ids.active')
     def _compute_invoice_emails(self):
+        invoice_emails_by_parent = defaultdict(list)
+        if saved_ids := self.ids:
+            invoice_children = self.env['res.partner'].search_fetch(
+                [
+                    ('parent_id', 'in', saved_ids),
+                    ('type', '=', 'invoice'),
+                    ('active', '=', True),
+                    ('email', '!=', False),
+                ],
+                ['parent_id', 'email'],
+            )
+            for child in invoice_children:
+                invoice_emails_by_parent[child.parent_id.id].append(child.email)
+        self.fetch(['email'])
         for record in self:
-            emails = [record.email] if record.email else []
-            emails.extend([child.email for child in record.child_ids if child.type == "invoice" and child.email])
-            record.invoice_emails = ', '.join(emails) if emails else ''
+            if record.id:
+                child_emails = invoice_emails_by_parent.get(record.id, [])
+            else:
+                child_emails = [
+                    child.email
+                    for child in record.child_ids
+                    if child.type == "invoice" and child.active and child.email
+                ]
+            record.invoice_emails = ', '.join(filter(None, [record.email, *child_emails]))
 
     def action_view_pos_order(self):
         '''

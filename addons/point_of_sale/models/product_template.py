@@ -145,22 +145,27 @@ class ProductTemplate(models.Model):
         ]
 
     def _load_pos_metadata(self, data, search_params={}):
-        result = self._load_pos_data_domain_and_dependencies(data)
+        domain = search_params.get('domain', False)
+        result = self._load_pos_data_domain_and_dependencies(data, domain=domain)
         config = data['pos.config']['records'][0]
         limit_count = config._get_limited_product_count()
-        query = self._search(search_params.get('domain', False) or result['domain'], bypass_access=True)
+        query = self._search(result['domain'], bypass_access=True)
         sql = self._get_load_product_template_sql(query, limit_count)
         product_tmpl_ids = [r[0] for r in self.env.execute_query(sql)]
-        products = self._load_product_with_domain([('id', 'in', product_tmpl_ids)])
+        Template = self.with_context({'display_default_code': False, 'active_test': True, 'bin_size': True, **self.env.context})
+        products = Template.browse(product_tmpl_ids)
 
-        product_combo = products.filtered(lambda p: p['type'] == 'combo')
-        products |= product_combo.combo_ids.combo_item_ids.product_id.product_tmpl_id
-        # Ensure optional products are loaded when configured.
-        products |= products.pos_optional_product_ids
+        if product_tmpl_ids:
+            product_combo = Template.search([('id', 'in', product_tmpl_ids), ('type', '=', 'combo')])
+            products |= product_combo.combo_ids.combo_item_ids.product_id.product_tmpl_id
+            # sudo(): ids come from a bypass_access search; access is filtered on the final recordset below.
+            products_sudo = products.sudo()
+            products_sudo.fetch(['pos_optional_product_ids'])
+            products |= products_sudo.pos_optional_product_ids.sudo(False)
         # Ensure products from loaded orders are loaded
         products |= data['pos.order.line']['records'].product_id.product_tmpl_id
 
-        if not search_params.get('domain', False):
+        if not domain:
             special_products = config._get_special_products().filtered(
                         lambda product: not product.sudo().company_id
                                         or product.sudo().company_id == self.env.company
@@ -184,15 +189,6 @@ class ProductTemplate(models.Model):
         self._process_pos_ui_product_product(read_records, config)
         return read_records
 
-    def _load_product_with_domain(self, domain, load_archived=False, offset=0, limit=None):
-        context = {'display_default_code': False, 'active_test': not load_archived, 'bin_size': True, **self.env.context}
-        return self.with_context(context).search(
-            domain,
-            order='sequence,default_code,name',
-            offset=offset,
-            limit=limit or None,
-        )
-
     def _process_pos_ui_product_product(self, products, config_id):
 
         def filter_taxes_on_company(product_taxes, taxes_by_company):
@@ -207,12 +203,12 @@ class ProductTemplate(models.Model):
                 comp = comp.parent_id
             return taxes
 
-        taxes = self.env['account.tax'].search(self.env['account.tax']._check_company_domain(self.env.company))
         # group all taxes by company in a dict where:
         # - key: ID of the company
         # - values: list of tax ids
         taxes_by_company = defaultdict(set)
         if self.env.company.parent_id:
+            taxes = self.env['account.tax'].search(self.env['account.tax']._check_company_domain(self.env.company))
             for tax in taxes:
                 taxes_by_company[tax.company_id.id].add(tax.id)
 
@@ -229,7 +225,12 @@ class ProductTemplate(models.Model):
 
     def _add_archived_combinations(self, products):
         """ Add archived combinations to the product template data. """
-        product_data = {product['id']: product for product in products}
+        product_data = {}
+        for product in products:
+            if 'attribute_line_ids' in product and not product['attribute_line_ids']:
+                product['_archived_combinations'] = []
+            else:
+                product_data[product['id']] = product
         for product_tmpl in self.browse(product_data.keys()):
             product = product_data[product_tmpl.id]
             attribute_exclusions = product_tmpl._get_attribute_exclusions()
@@ -371,7 +372,8 @@ class ProductTemplate(models.Model):
                 WHERE %s
             ORDER BY product_template.is_favorite DESC NULLS LAST,
                 CASE WHEN product_template.type = 'service' THEN 1 ELSE 0 END DESC,
-                product_template.write_date DESC
+                product_template.write_date DESC,
+                product_template.id DESC
             LIMIT %s
             """,
             query.from_clause,
