@@ -338,11 +338,11 @@ export class PosData {
         let localData = await this.getCachedServerDataFromIndexedDB();
         const session = localData?.["pos.session"]?.[0];
 
-        if (
-            (!this.network.offline && session?.state !== "opened") ||
-            session?.id !== odoo.pos_session_id ||
-            odoo.from_backend
-        ) {
+        // When online, always ask the server: data changed in the backend (prices,
+        // products, customers...) must reach a session that stays open for days,
+        // even on a plain page reload. Only the records written since the last load
+        // are sent (pos_last_server_date), so this is cheap.
+        if (!this.network.offline || session?.id !== odoo.pos_session_id || odoo.from_backend) {
             try {
                 const limitedLoading = this.isLimitedLoading();
                 const serverDate = localData["pos.config"]?.[0]?._data_server_date;
