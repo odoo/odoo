@@ -334,6 +334,78 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         )
         self.assertEqual(node[0].text, self.company.vat, "Company VAT fallback")
 
+    def test_export_vat_exigibility_legal_note(self):
+        """
+        Test that the legal note and description code are added only when at least one invoice line
+        has a service product with invoice-based tax exigibility.
+        """
+        service_product = self._create_product(name='Service Product', type='service')
+        goods_product = self._create_product(name='Goods Product', type='consu')
+        tax_on_invoice = self.percent_tax(20.0, tax_exigibility='on_invoice')
+        tax_on_payment = self.percent_tax(20.0, tax_exigibility='on_payment',
+            cash_basis_transition_account_id=self.company_data['default_account_tax_sale'].id,
+        )
+        fixed_tax_on_invoice = self.fixed_tax(5.0, tax_exigibility='on_invoice')
+        fixed_tax_on_payment = self.fixed_tax(5.0, tax_exigibility='on_payment',
+            cash_basis_transition_account_id=self.company_data['default_account_tax_sale'].id,
+        )
+        group_tax_on_invoice = self.group_of_taxes(fixed_tax_on_invoice + tax_on_payment)
+
+        test_cases = [
+            # Service with invoice-based tax: note & code expected.
+            ("service_with_invoice_tax", [(service_product, tax_on_invoice)], True),
+            # Goods with invoice-based tax: neither expected.
+            ("goods_with_invoice_tax", [(goods_product, tax_on_invoice)], False),
+            # Service with invoice-based tax and Goods with payment-based tax: note & code expected.
+            ("service_with_invoice_tax_and_goods_with_payment_tax", [(service_product, tax_on_invoice), (goods_product, tax_on_payment)], True),
+            # Service with payment-based tax and Goods with invoice-based tax: neither expected.
+            ("service_with_payment_tax_and_goods_with_invoice_tax", [(service_product, tax_on_payment), (goods_product, tax_on_invoice)], False),
+            # Service with fixed (eco) payment-based tax: neither expected.
+            ("service_with_fixed_payment_tax", [(service_product, fixed_tax_on_payment)], False),
+            # Service with fixed (eco) invoice-based tax: neither expected.
+            ("service_with_fixed_invoice_tax", [(service_product, fixed_tax_on_invoice)], False),
+            # Service with a group tax containing a invoice-based fixed tax and an payment-based VAT tax: neither is expected.
+            ("service_with_group_invoice_fixed_and_payment_vat_tax", [(service_product, group_tax_on_invoice)], False),
+        ]
+
+        for name, lines, expected in test_cases:
+            invoice = self._create_french_invoice(
+                invoice_line_ids=[
+                    Command.create({
+                        'product_id': product.id,
+                        'tax_ids': [Command.set(tax.ids)],
+                    })
+                    for product, tax in lines
+                ],
+            )
+            invoice.action_post()
+
+            xml_bytes = self.env['account.edi.xml.ubl_21_fr']._export_invoice(invoice)[0]
+            xml_tree = etree.fromstring(xml_bytes)
+            legal_note = "Option pour le paiement de la taxe d'après les débits"
+            legal_code = '3'
+
+            notes = xml_tree.xpath(
+                '//cbc:Note[text()=$note]/text()',
+                namespaces=self.ubl_namespaces,
+                note=legal_note,
+            )
+            description_codes = xml_tree.xpath(
+                '//cac:InvoicePeriod/cbc:DescriptionCode[text()=$code]/text()',
+                namespaces=self.ubl_namespaces,
+                code=legal_code,
+            )
+
+            expected_count = 1 if expected else 0
+            self.assertEqual(
+                len(notes), expected_count,
+                f"[{name}] expected {expected_count} legal note(s), got {len(notes)}",
+            )
+            self.assertEqual(
+                len(description_codes), expected_count,
+                f"[{name}] expected {expected_count} description code(s), got {len(description_codes)}",
+            )
+
     def test_import_retrieve_partner(self):
         """ Without the sender identifier of the envelope, the endpoint of the document is not used to check the
         retrieved partner: the matching partner is kept and left untouched.

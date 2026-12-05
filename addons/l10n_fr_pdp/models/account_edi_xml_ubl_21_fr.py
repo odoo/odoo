@@ -105,6 +105,25 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 '_text': "#ADN#B2G",
             })
 
+        # [BR-FR-MAP-03] For VAT payment based on invoice,
+        # add legal note (BT-22) & description code (BT-8)
+        # Fixed taxes (e.g. eco-taxes) aren't VAT, so they don't tell the VAT exigibility.
+        if any(
+            base_line['product_id'].type == 'service'
+            and any(
+                tax.tax_exigibility == 'on_invoice'
+                for tax in base_line['tax_ids'].flatten_taxes_hierarchy()
+                if tax.amount_type != 'fixed'
+            )
+            for base_line in vals['base_lines']
+        ):
+            document_node['cbc:Note'].append({
+                '_text': "Option pour le paiement de la taxe d'après les débits"
+            })
+            document_node['cac:InvoicePeriod'] = {
+                'cbc:DescriptionCode': {'_text': 3}
+            }
+
         # [BR-FR-MAP-18] EN16931 caps the Note (BT-22) to 1024 characters.
         for note in document_node['cbc:Note']:
             if isinstance(note['_text'], str):
