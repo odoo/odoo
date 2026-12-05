@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.sql_db import Cursor
 from odoo.tests import Form, HttpCase, users, tagged
 from odoo.tools import mute_logger
@@ -546,6 +546,31 @@ class TestMassMailValues(MassMailCommon):
 
         self.assertFalse(mailing.body_html)
         self.assertEqual(mailing.mailing_model_name, 'res.partner')
+
+    @users('user_marketing')
+    @mute_logger('odoo.addons.base.models.ir_cron')
+    def test_process_mailing_queue_sending_lock(self):
+        """ A mailing being sent refuses changes to the fields used to send it.
+        When sending fails, it goes back to the queue, where it can be fixed. """
+        mailing = self.env['mailing.mailing'].create({
+            'name': 'mailing',
+            'subject': 'some subject',
+            'mailing_model_id': self.env['ir.model']._get('res.partner').id,
+            'body_html': '<p>Hello</p>',
+        })
+        mailing.action_put_in_queue()
+        with patch.object(type(self.env['mailing.mailing']), '_action_send_mail', side_effect=ValueError('Rendering failed')), \
+             self.enter_registry_test_mode():
+            self.env.ref('mass_mailing.ir_cron_mass_mailing_queue').sudo().method_direct_trigger()
+
+        mailing.invalidate_recordset(['state'])
+        self.assertEqual(mailing.state, 'in_queue')
+        mailing.subject = 'Fixed subject'
+
+        mailing.state = 'sending'
+        mailing.favorite = True
+        with self.assertRaisesRegex(UserError, "You cannot edit a mailing while it is being sent."):
+            mailing.subject = 'Edited too late'
 
 
 @tagged("mass_mailing")
