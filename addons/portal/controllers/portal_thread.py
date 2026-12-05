@@ -15,11 +15,13 @@ class PortalChatter(ThreadController):
         """Get the avatar image in the chatter of the portal"""
         if access_token or (_hash and pid):
             message_su = request.env["mail.message"].browse(int(res_id)).exists().sudo()
-            thread = self._get_thread_with_access(
+            if not request.env.user._is_internal():
+                message_su = message_su.filtered_domain(message_su._get_search_domain_share())
+            if not message_su or not self._get_thread_with_access(
                 message_su.model, message_su.res_id,
                 token=access_token, hash=_hash, pid=pid and int(pid)
-            )
-            message_su = message_su if thread else request.env["mail.message"]
+            ):
+                message_su = request.env["mail.message"]
         else:
             message_su = request.env.ref('web.image_placeholder').sudo()
         # in case there is no message, it creates a stream with the placeholder image
