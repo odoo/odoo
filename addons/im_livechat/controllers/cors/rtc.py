@@ -7,9 +7,9 @@ from odoo.addons.im_livechat.tools.misc import force_guest_env
 
 class LivechatRtcController(RtcController):
     @route("/im_livechat/cors/rtc/channel/join_call", methods=["POST"], type="json", auth="public", cors="*")
-    def livechat_channel_call_join(self, guest_token, channel_id, check_rtc_session_ids=None):
+    def livechat_channel_call_join(self, guest_token, channel_id, check_rtc_session_ids=None, camera=False):
         force_guest_env(guest_token)
-        return self.channel_call_join(channel_id, check_rtc_session_ids)
+        return self.channel_call_join(channel_id, check_rtc_session_ids=check_rtc_session_ids, camera=camera)
 
     @route("/im_livechat/cors/rtc/channel/leave_call", methods=["POST"], type="json", auth="public", cors="*")
     def livechat_channel_call_leave(self, guest_token, channel_id):
