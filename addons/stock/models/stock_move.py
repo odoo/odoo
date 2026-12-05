@@ -2704,8 +2704,30 @@ Please change the quantity done or the rounding precision in your settings.""",
             to_visit.fetch(['move_orig_ids'])
             move_orig_ids = set(to_visit.move_orig_ids.ids)
 
+<<<<<<< 062900e876d1241f0f410d37ec090928e1d409ec
     def _rollup_move_dests(self, seen=False) -> OrderedSet[int]:
         return self._rollup_moves(origin=False, seen=seen)
+||||||| 2bca6c8c87fc5d8e74ad5be26f22013938f5edc9
+    def _rollup_move_dests(self, seen=False):
+        if not seen:
+            seen = OrderedSet()
+        unseen = OrderedSet(self.ids) - seen
+        if not unseen:
+            return seen
+        seen.update(unseen)
+        self.filtered(lambda m: m.id in unseen).move_dest_ids._rollup_move_dests(seen)
+        return seen
+=======
+    def _rollup_move_dests(self, seen=False):
+        if not seen:
+            seen = OrderedSet()
+        unseen = OrderedSet(move_id for move_id in self.ids if move_id not in seen)
+        if not unseen:
+            return seen
+        seen.update(unseen)
+        self.filtered(lambda m: m.id in unseen).move_dest_ids._rollup_move_dests(seen)
+        return seen
+>>>>>>> dfbbb395274c78faa258b5a8707aaca298f6eaa5
 
     def _rollup_move_origs(self, seen=False) -> OrderedSet[int]:
         return self._rollup_moves(seen=seen)
@@ -2719,7 +2741,7 @@ Please change the quantity done or the rounding precision in your settings.""",
         target_field = "move_orig_ids" if origin else "move_dest_ids"
         if not seen:
             seen = OrderedSet()
-        unseen = OrderedSet(self.ids) - seen
+        unseen = OrderedSet(move_id for move_id in self.ids if move_id not in seen)
         if not unseen:
             return seen
         seen.update(unseen)
