@@ -1633,8 +1633,34 @@ class ProductTemplate(models.Model):
         search_term = self.env.context.get("search_term", "")
         website_domain = self.env.website.website_domain()
 
+        matched_variant_by_template_id = {}
+        if search_term:
+            matched_variants = (
+                self
+                .env["product.product"]
+                .sudo()
+                .search([("product_tmpl_id", "in", self.ids), ("barcode", "=", search_term)])
+            )
+            matched_variant_by_template_id = {
+                variant.product_tmpl_id.id: variant for variant in matched_variants
+            }
+
         for product, data in zip(self, results_data):
-            combination_info = product._get_combination_info(only_template=True)
+            combination = self.env["product.template.attribute.value"]
+            if search_term:
+                search_term_values = product._get_attribute_values_from_search_term(
+                    search_term,
+                    matched_variant=matched_variant_by_template_id.get(
+                        product.id, self.env["product.product"]
+                    ),
+                )
+                if search_term_values:
+                    combination = product._get_combination_from_attribute_values(
+                        search_term_values.ids
+                    )
+            combination_info = product._get_combination_info(
+                combination=combination, only_template=not combination
+            )
             values = product.attribute_line_ids.value_ids
             tags = product.product_tag_ids.filtered("visible_to_customers").read(["name"])
             categories = product.public_categ_ids.filtered_domain(website_domain).read(["name"])
@@ -1642,35 +1668,63 @@ class ProductTemplate(models.Model):
             price = self._search_render_results_prices(mapping, combination_info)
             if price:
                 data["price"] = price
-            data["image_url"] = "/web/image/product.template/%s/image_128" % data["id"]
+            if variant_id := combination_info["product_id"]:
+                data["image_url"] = "/web/image/product.product/%s/image_128" % variant_id
+            else:
+                data["image_url"] = "/web/image/product.template/%s/image_128" % data["id"]
 
             if search_term:
                 data["website_url"] = product._get_product_url(query_params={"search": search_term})
         return results_data
 
-    def _get_attribute_values_from_search_term(self, search_term):
+    def _get_combination_from_attribute_values(self, attribute_value_ids):
+        """Return the possible combination closest to the given attribute values.
+
+        Only the first matching value of each attribute line is used.
+
+        :param typing.Collection[int] attribute_value_ids: The `product.attribute.value` ids.
+        :return: The combination, empty if none is possible or there are no attribute lines.
+        :rtype: product.template.attribute.value
+        """
+        self.ensure_one()
+        matched_values = self.attribute_line_ids.mapped(
+            lambda ptal: ptal.product_template_value_ids.filtered(
+                lambda ptav: (
+                    ptav.ptav_active and ptav.product_attribute_value_id.id in attribute_value_ids
+                )
+            )[:1]
+        )
+        return self._get_closest_possible_combination(matched_values)
+
+    def _get_attribute_values_from_search_term(self, search_term, matched_variant=None):
         """Return attribute values to preselect the matching product variant.
 
-        If the search term matches a variant barcode, return that variant's
-        attribute values. Otherwise, return the template's attribute values whose
-        names match the search term.
+        If the search term is a variant's barcode, return that variant's values. Otherwise,
+        return the values whose name contains any word of the search term, ignoring
+        `no_variant` attributes.
+
+        :param str search_term: The search term.
+        :param product.product matched_variant: The variant whose barcode is the search term, if
+            the caller already looked it up (empty if there is none).
+        :rtype: product.attribute.value
         """
         self.ensure_one()
 
         # If the search term is a variant barcode, return the attribute values
         # defining that variant so it is preselected on the product page.
-        matched_variant = (
-            self
-            .env["product.product"]
-            .sudo()
-            .search([("product_tmpl_id", "=", self.id), ("barcode", "=", search_term)], limit=1)
-        )
+        if matched_variant is None:
+            matched_variant = (
+                self
+                .env["product.product"]
+                .sudo()
+                .search([("product_tmpl_id", "=", self.id), ("barcode", "=", search_term)], limit=1)
+            )
         if matched_variant:
             return matched_variant.product_template_attribute_value_ids.product_attribute_value_id
 
         # Fall back to matching attribute values by name.
         search_words = search_term.lower().split()
-        values = self.attribute_line_ids.value_ids
+        values = self.attribute_line_ids.value_ids._without_no_variant_attributes()
         return values.filtered(
             lambda attribute_value: any(
                 word in (attribute_value.name or "").lower() for word in search_words
