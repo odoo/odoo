@@ -7,6 +7,22 @@ from odoo import api, models, fields
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
+    manufacturing_bom_id = fields.Many2one(
+        'mrp.bom',
+        compute='_compute_manufacturing_bom_id',
+    )
+
+    @api.depends('is_mto', 'product_id', 'route_ids', 'warehouse_id', 'company_id', 'state')
+    def _compute_manufacturing_bom_id(self):
+        self.manufacturing_bom_id = False
+        for line in self.filtered(lambda line: line.is_mto and line.state in ('draft', 'sent')):
+            # read the rules with sudo() as the warehouse may belong to another company
+            rules = line.product_id.sudo()._get_rules_from_location(line.warehouse_id.sudo().lot_stock_id, route_ids=line.route_ids)
+            if rule := rules.filtered(lambda rule: rule.action == 'manufacture'):
+                bom = rule._get_matching_bom(line.product_id, rule.company_id or line.company_id, {})
+                # the BoM was found with sudo(): only keep it if the current user can read it
+                line.manufacturing_bom_id = bom.sudo(False)._filtered_access('read')
+
     @api.depends('product_uom_qty', 'qty_delivered', 'product_id', 'state')
     def _compute_qty_to_deliver(self):
         """The inventory widget should now be visible in more cases if the product is consumable."""
