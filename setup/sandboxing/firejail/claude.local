@@ -1,0 +1,36 @@
+# Copy this file to ~/.config/firejail
+# Requires firejail 0.9.82.2
+#
+# LIMITATIONS
+#   Firejail always creates a PID namespace, which prevents VSCode IDE
+#   integration (`claude /ide`).
+#   Use bwrap-claude.sh or the provided code.local if you need the feature.
+#
+#   ~/.local/bin/claude is a symlink to ~/.local/share/claude/versions/<version>.
+#   Auto-updates cannot update the symlink because of the sandboxing. Old
+#   binaries are automatically garbage-collected, so after some time the symlink
+#   will point to a non-existing executable. To fix the issue, re-install Claude
+#   outside of the sandbox:
+#     rm -f ~/.local/bin/claude && curl -fsSL https://claude.ai/install.sh | bash
+
+# IMPORTANT: Change this to point to where you keep your coding projects!
+# You can add multiple folders here if needed.
+whitelist ${HOME}/src
+
+mkdir ${HOME}/.claude
+mkdir ${HOME}/.cache/claude
+mkdir ${HOME}/.local/state/claude
+mkfile ${HOME}/.claude.json
+whitelist ${HOME}/.claude
+whitelist ${HOME}/.claude.json
+whitelist ${HOME}/.cache/claude
+whitelist ${HOME}/.local/bin/claude
+whitelist ${HOME}/.local/share/claude
+whitelist ${HOME}/.local/state/claude
+
+# llm-agent-common.profile grants ssh access through allow-ssh.inc.
+ignore include allow-ssh.inc
+
+# Remove env variables
+rmenv SSH_AUTH_SOCK
+rmenv GPG_AGENT_INFO

@@ -49,6 +49,9 @@ repositories may contain an outdated Firejail version. To install on Debian/Ubun
 sudo apt install firejail
 ```
 
+Running Claude Code standalone requires Firejail 0.9.82.2 or later, which ships
+a `claude.profile`.
+
 Copy the provided files to Firejail's configuration directories:
 
 ```sh
@@ -56,8 +59,8 @@ mkdir -p ~/.config/firejail
 cp setup/sandboxing/firejail/* ~/.config/firejail/
 ```
 
-`code.local` whitelists `~/src` by default. Edit it to point to where you keep
-your coding projects.
+`code.local` and `claude.local` whitelist `~/src` by default. Edit them to point
+to where you keep your coding projects.
 
 ### Running your editor in the sandbox
 
@@ -81,19 +84,24 @@ whitelisted directories.
 
 ### Running Claude Code standalone
 
-The `claude.profile` can also be used to run Claude Code directly in the
-terminal, outside of an editor:
+Firejail's own `claude.profile` runs Claude Code directly in the terminal,
+outside of an editor. The `claude.local` provided here activates whitelist mode,
+as `code.local` does, and removes the SSH access granted by the upstream
+profile.
+
+If you copied the former `claude.profile` from this repository to
+`~/.config/firejail`, remove it: it shadows the one shipped with Firejail.
 
 Install Claude Code as recommended by the documentation:
 ```sh
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-Then run it using the profile in the source directory:
+Then run it from the source directory:
 
 ```sh
 cd ~/src/odoo
-firejail --profile=~/.config/firejail/claude.profile --whitelist=$PWD claude
+firejail claude
 ```
 
 **Note:** Auto-updates will not work correctly under the sandbox.
