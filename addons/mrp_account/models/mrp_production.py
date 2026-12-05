@@ -35,6 +35,8 @@ class MrpProduction(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        if vals.get('bom_id') and 'extra_cost' not in vals:
+            vals['extra_cost'] = self.env['mrp.bom'].browse(vals['bom_id']).extra_cost
         if 'date_finished' in vals and 'state' not in vals:
             date_finished = fields.Datetime.to_datetime(vals['date_finished'])
             productions = self.filtered(lambda p: p.state == 'done' and p.date_finished != date_finished)
