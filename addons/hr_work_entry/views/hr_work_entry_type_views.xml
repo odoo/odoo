@@ -118,7 +118,7 @@
                     <t t-name="menu" t-if="!selection_mode">
                         <field name="color" widget="kanban_color_picker"/>
                     </t>
-                    <t t-name="card" t-attf-class="#{!selection_mode ? record.color.raw_value : ''}">
+                    <t t-name="card">
                         <field class="fw-bold fs-5" name="name"/>
                         <span class="text-muted">
                             <field name="code"/>

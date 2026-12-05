@@ -25,6 +25,12 @@ test("properly compile simple div", () => {
     expect(compileTemplate(arch)).toHaveOuterHTML(expected);
 });
 
+test("no root ref on a <t> root (e.g. a footer in a dialog)", () => {
+    const compiled = compileTemplate(/*xml*/ `<t><div>lol</div></t>`);
+    expect(compiled.firstElementChild.tagName).toBe("t");
+    expect(compiled.outerHTML).not.toInclude("t-ref");
+});
+
 test("label with empty string compiles to FormLabel with empty string", () => {
     const arch = /*xml*/ `<form><field field_id="test" name="test"/><label for="test" string=""/></form>`;
     const expected = /*xml*/ `

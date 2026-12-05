@@ -2,8 +2,16 @@
 <templates xml:space="preserve">
     <t t-name="web.BadgeTagDot" t-inherit="web.BadgeTag">
         <xpath expr="//t[@t-call-slot='default']" position="replace">
+<<<<<<< d5a6efd7757de0ce6ee2bcf60037b95126b8751f
             <t t-set-slot="default">
                 <div class="o_tag_badge_text o_badge_text o_text_overflow o_tag_color_basic fw-bold">
+||||||| 64dd884d44fc906600d64250cc3397c1c40b626b
+            <t t-set-slot="default">
+                <div class="o_tag_badge_text o_badge_text o_tag_color_basic fw-bold">
+=======
+            <t>
+                <div class="o_tag_badge_text o_badge_text o_tag_color_basic fw-bold">
+>>>>>>> 40b714f5f0a32cba91a8f4234027851975b20b0d
                     <i t-if="this.dotColor" class="oi oi-filled me-1" data-icon="circle" t-attf-style="color:{{this.dotColor}};"/>
                     <t t-out="this.props.text"/>
                 </div>
