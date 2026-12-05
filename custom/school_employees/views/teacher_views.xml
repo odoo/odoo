@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_university_teacher_form_employee" model="ir.ui.view">
+        <field name="name">university.teacher.form.employee</field>
+        <field name="model">university.teacher</field>
+        <field name="inherit_id" ref="school_management.view_university_teacher_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_employee"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-id-card-o">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Employee</span>
+                        <span class="o_stat_text">Record</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="employee_id" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

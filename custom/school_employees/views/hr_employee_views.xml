@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_employee_form_university" model="ir.ui.view">
+        <field name="name">hr.employee.form.university</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_teacher_profile"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-graduation-cap"
+                        invisible="not teacher_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Academic</span>
+                        <span class="o_stat_text">Profile</span>
+                    </div>
+                </button>
+                <button name="action_view_university_sections"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-book"
+                        invisible="not teacher_id">
+                    <field name="university_class_count" widget="statinfo" string="Classes"/>
+                </button>
+                <button name="action_view_university_advisees"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-users"
+                        invisible="not teacher_id">
+                    <field name="university_advisee_count" widget="statinfo" string="Advisees"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="University" name="university_page">
+
+                    <div class="alert alert-warning d-flex align-items-center justify-content-between mb-3"
+                         role="alert" invisible="teacher_id">
+                        <div>
+                            <h5 class="mb-1 fw-bold">No academic staff profile</h5>
+                            <small class="text-muted">Link this employee to a university staff record to see the academic appointment, teaching load, roles and credentials.</small>
+                        </div>
+                        <button name="action_create_teacher_profile"
+                                type="object"
+                                class="btn btn-primary"
+                                icon="fa-plus"
+                                string="Create Academic Staff Profile"
+                                groups="school_management.group_school_admin,base.group_system"/>
+                    </div>
+
+                    <div class="alert alert-info d-flex align-items-center mb-3" role="status" invisible="not teacher_id">
+                        <i class="fa fa-graduation-cap fa-2x me-3 text-primary" title="Academic Staff"/>
+                        <div>
+                            <h5 class="mb-0 fw-bold">
+                                <field name="university_staff_id" class="oe_inline" placeholder="Staff ID"/>
+                                <span class="mx-1">·</span>
+                                <field name="university_position" class="oe_inline" placeholder="Position"/>
+                            </h5>
+                            <small class="text-muted">
+                                <field name="university_faculty_id" class="oe_inline" placeholder="Faculty"/>
+                                <span class="mx-1">/</span>
+                                <field name="university_department_id" class="oe_inline" placeholder="Department"/>
+                            </small>
+                        </div>
+                    </div>
+
+                    <group invisible="not teacher_id">
+                        <group string="Academic Appointment">
+                            <field name="university_title"/>
+                            <field name="university_specialization"/>
+                            <field name="university_qualification"/>
+                            <field name="university_hire_date"/>
+                        </group>
+                        <group string="Administrative Roles">
+                            <field name="university_is_dean" readonly="1"/>
+                            <field name="university_managed_faculty_id" readonly="1" invisible="not university_is_dean"/>
+                            <field name="university_is_hod" readonly="1"/>
+                            <field name="university_managed_department_id" readonly="1" invisible="not university_is_hod"/>
+                        </group>
+                    </group>
+
+                    <group invisible="not teacher_id">
+                        <group string="Teaching Load">
+                            <field name="university_class_count"/>
+                        </group>
+                        <group string="Credentials">
+                            <field name="university_doc_verification_status" widget="badge"
+                                   decoration-success="university_doc_verification_status == 'verified'"
+                                   decoration-warning="university_doc_verification_status == 'pending'"
+                                   decoration-danger="university_doc_verification_status == 'requires_update'"/>
+                        </group>
+                    </group>
+
+                    <group string="Assigned Subjects" invisible="not teacher_id">
+                        <field name="university_subject_ids" widget="many2many_tags" readonly="1" nolabel="1" colspan="2"/>
+                    </group>
+
+                    <group string="Class Sections" invisible="not teacher_id">
+                        <field name="university_section_ids" readonly="1" nolabel="1" colspan="2">
+                            <list limit="10" create="false" delete="false">
+                                <field name="name"/>
+                                <field name="subject_id"/>
+                                <field name="semester_id"/>
+                                <field name="classroom_id"/>
+                                <field name="capacity"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="Role Assignments" invisible="not teacher_id">
+                        <field name="university_assignment_ids" readonly="1" nolabel="1" colspan="2">
+                            <list limit="10" create="false" delete="false">
+                                <field name="role" widget="badge"
+                                       decoration-info="role == 'dean'"
+                                       decoration-primary="role == 'vice_dean'"
+                                       decoration-success="role == 'department_head'"/>
+                                <field name="faculty_id"/>
+                                <field name="department_id"/>
+                                <field name="start_date"/>
+                                <field name="end_date"/>
+                                <field name="active" widget="boolean_toggle"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="Attendance Records" invisible="not teacher_id">
+                        <field name="university_attendance_ids" readonly="1" nolabel="1" colspan="2">
+                            <list limit="5" create="false" delete="false" default_order="date desc">
+                                <field name="date"/>
+                                <field name="check_in"/>
+                                <field name="check_out"/>
+                                <field name="worked_hours" widget="float_time"/>
+                                <field name="status" widget="badge"
+                                       decoration-success="status == 'present'"
+                                       decoration-danger="status == 'absent'"
+                                       decoration-warning="status == 'late'"
+                                       decoration-info="status == 'leave'"/>
+                                <field name="remark"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="Employment Documents" invisible="not teacher_id">
+                        <group string="Curriculum Vitae &amp; Degree">
+                            <field name="university_resume_file" filename="university_resume_filename" widget="binary" readonly="1"/>
+                            <field name="university_resume_filename" invisible="1"/>
+                            <field name="university_degree_file" filename="university_degree_filename" widget="binary" readonly="1"/>
+                            <field name="university_degree_filename" invisible="1"/>
+                        </group>
+                        <group string="Contract">
+                            <field name="university_contract_file" filename="university_contract_filename" widget="binary" readonly="1"/>
+                            <field name="university_contract_filename" invisible="1"/>
+                        </group>
+                    </group>
+
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_tree_university" model="ir.ui.view">
+        <field name="name">hr.employee.list.university</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='work_email']" position="after">
+                <field name="university_staff_id" optional="hide"/>
+                <field name="university_department_id" optional="hide"/>
+                <field name="university_position" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_filter_university" model="ir.ui.view">
+        <field name="name">hr.employee.search.university</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_department']" position="after">
+                <filter name="university_staff" string="University Staff"
+                        domain="[('is_university_staff', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
