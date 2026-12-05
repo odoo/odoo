@@ -67,16 +67,26 @@ export const customDirectives = {
         // Chromium based browsers start the middle click autoscroll on the
         // "mousedown" of the middle button and then swallow the "auxclick":
         // prevent it on elements handling the middle click themselves.
-        if (!node.getAttributeNames().some((a) => a.startsWith("t-on-mousedown"))) {
-            node.setAttribute(`t-on-mousedown${mods}`, "(ev) => __globals__.middleMouseDown(ev)");
+        // also prevent "mouseup" which triggers X11 paste.
+        for (const eventType of ["mousedown", "mouseup"]) {
+            if (!node.getAttributeNames().some((a) => a.startsWith(`t-on-${eventType}`))) {
+                node.setAttribute(
+                    `t-on-${eventType}${mods}`,
+                    "(ev) => __globals__.preventMiddleMouseDefault(ev)"
+                );
+            }
         }
     },
 };
 
 export const globalValues = {
-    middleMouseDown: (ev) => {
+    preventMiddleMouseDefault: (ev) => {
         // keep the browser default (e.g. X11 paste) in editable elements
-        if (ev.button === 1 && !ev.target.isContentEditable && !ev.target.closest("input,textarea")) {
+        if (
+            ev.button === 1 &&
+            !ev.target.isContentEditable &&
+            !ev.target.closest("input,textarea")
+        ) {
             ev.preventDefault();
         }
     },
