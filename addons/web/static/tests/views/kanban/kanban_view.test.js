@@ -538,6 +538,7 @@ test("empty group when grouped by date as default groupby", async () => {
     expect(queryAll(".o_kanban_record", { root: getKanbanColumn(1) })).toHaveCount(3);
 });
 
+test.tags("desktop");
 test("grouped rendering with active field (archivable false)", async () => {
     // add active field on partner model and make all records active
     Partner._fields.active = fields.Boolean({ default: true });
@@ -4544,6 +4545,26 @@ test("open config dropdown on kanban with records and groups draggable off", asy
     await toggleKanbanColumnActions(0);
 
     expect(".o-dropdown--menu").toHaveCount(1);
+});
+
+test.tags("mobile");
+test("do not display config dropdown on kanban column if it is empty", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban group_edit="0" group_delete="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="id"/>
+                    </t>
+                </templates>
+            </kanban>`,
+        groupBy: ["product_id"],
+    });
+
+    expect(".o_kanban_group").toHaveCount(2);
+    expect(".o_kanban_group .o_group_config").toHaveCount(0);
 });
 
 test("kanban with color attribute", async () => {
