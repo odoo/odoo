@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="discuss.ChannelInformationField">
+        <!-- Only child of its box: useAutoresize gives the box the height of the textarea. -->
+        <div class="o-discuss-ChannelInformationField-box">
+            <textarea class="o-discuss-ChannelInformationField d-block w-100 m-0 rounded overflow-hidden bg-transparent text-reset" rows="1" t-att-placeholder="this.props.placeholder" t-model="this.value" t-on-keydown="this.onKeydown" t-on-blur="() => this.props.onValidate(this.value())" t-ref="this.textareaRef"/>
+        </div>
+    </t>
+
+    <!-- A panel in a chat window, to go back from it; a bare card in a popover. -->
+    <t t-name="discuss.ChannelInformationPanel">
+        <ActionPanel t-if="this.ancestors.inChatWindow" close="this.props.close" title.translate="Channel information" icon="'info'">
+            <t t-call="discuss.ChannelInformationPanel.content"/>
+        </ActionPanel>
+        <t t-else="" t-call="discuss.ChannelInformationPanel.content"/>
+    </t>
+
+    <t t-name="discuss.ChannelInformationPanel.content">
+        <div class="o-discuss-ChannelInformationPanel d-flex flex-column text-break" t-att-class="this.ancestors.inChatWindow ? 'px-1' : 'px-2 py-1'">
+            <label class="o-discuss-ChannelInformationPanel-name d-block m-0">
+                <span class="visually-hidden">Name</span>
+                <ChannelInformationField t-if="this.props.channel.isAllowedToRename" onValidate="(name) => this.props.channel.rename(name)" value="this.name"/>
+                <span t-else="" t-out="this.name()"/>
+            </label>
+            <hr class="my-2"/>
+            <label class="o-discuss-ChannelInformationPanel-description d-block m-0 small">
+                <span class="d-block smaller text-muted mb-1">Description</span>
+                <ChannelInformationField t-if="this.props.channel.allowEditDescription" multiline="true" onValidate="(description) => this.props.channel.updateDescription(description)" placeholder.translate="Add a description" value="this.description"/>
+                <span t-elif="this.description().trim()" class="text-prewrap" t-out="this.description()"/>
+                <span t-else="" class="text-muted fst-italic">No description yet</span>
+            </label>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,24 @@
+.o_popover .o-discuss-ChannelInformationPanel {
+    width: Min(95vw, 320px);
+}
+
+.o-discuss-ChannelInformationField-box {
+    margin-inline: calc(-1 * (var(--o-bs-spacer-1) + var(--o-bs-input-border-width)));
+}
+
+.o-discuss-ChannelInformationField {
+    resize: none;
+    border: var(--o-bs-input-border-width) solid transparent;
+    outline: none;
+    padding: 0 var(--o-bs-spacer-1);
+    font: inherit;
+    &:hover {
+        border-color: var(--o-border-color, var(--o-bs-border-color));
+    }
+    &:focus {
+        border-color: var(--o-component-active-border);
+    }
+    &::placeholder {
+        font-style: italic;
+    }
+}

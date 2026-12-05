@@ -1,5 +1,6 @@
 import { ACTION_TAGS } from "@mail/core/common/action";
 import { registerThreadAction } from "@mail/core/common/thread_actions";
+import { ChannelInformationPanel } from "@mail/discuss/core/public_web/channel_information_panel";
 import { SubChannelList } from "@mail/discuss/core/public_web/sub_channel_list";
 import { _t } from "@web/core/l10n/translation";
 
@@ -30,5 +31,17 @@ registerThreadAction("show-threads", {
         props: ({ channel }) => ({ channel: channel.parent_channel_id || channel }),
     },
     sequence: ({ ancestors }) => (ancestors.inChatWindow ? 40 : 5),
+    sequenceGroup: 10,
+});
+registerThreadAction("channel-information", {
+    condition: ({ ancestors, channel, owner }) =>
+        channel?.allowDescription && (owner.isDiscussContent || ancestors.inChatWindow),
+    icon: "info",
+    name: _t("Channel information"),
+    panel: {
+        component: ChannelInformationPanel,
+        props: ({ channel }) => ({ channel }),
+    },
+    sequence: ({ owner }) => (owner.isDiscussContent ? 25 : 5),
     sequenceGroup: 10,
 });
