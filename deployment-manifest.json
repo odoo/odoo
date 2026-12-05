@@ -1,10 +1,10 @@
 {
   "odoo_version": "19.0",
-  "addon_count": 30,
-  "file_count": 921,
+  "addon_count": 31,
+  "file_count": 928,
   "sources": {
     "stock-logistics-warehouse": {
-      "commit": "e1a9fc0b96456bfc80cbdd6112312497f5ef80b1",
+      "commit": "ffd4013776373a9278201ee0b31e57ae52fae3b2",
       "addons": [
         "account_move_line_product",
         "stock_demand_estimate",
@@ -31,7 +31,8 @@
         "stock_vlm_mgmt_kardex",
         "stock_warehouse_calendar",
         "stock_warehouse_out_pull",
-        "stock_warehouse_security"
+        "stock_warehouse_security",
+        "warehouse_operations_suite"
       ]
     },
     "product-attribute": {
@@ -54,7 +55,6 @@
       ]
     }
   },
-  "sha256": "1d800c1060d4d04fe3a563da414ca506221cfb23b566a375cb939cc15906cb1d",
   "deployment": "Odoo.sh Git deployment",
   "target_branch": "19",
   "module_versions": {
@@ -87,6 +87,10 @@
     "stock_warehouse_calendar": "19.0.1.0.1",
     "stock_warehouse_out_pull": "19.0.1.0.1",
     "stock_warehouse_security": "19.0.1.0.0",
-    "web_widget_x2many_2d_matrix": "19.0.1.0.0"
-  }
+    "web_widget_x2many_2d_matrix": "19.0.1.0.0",
+    "warehouse_operations_suite": "19.0.1.0.0"
+  },
+  "original_archive_sha256": "1d800c1060d4d04fe3a563da414ca506221cfb23b566a375cb939cc15906cb1d",
+  "installation_app": "warehouse_operations_suite",
+  "ui_import_launcher": "deploy/warehouse_operations_suite-import.zip"
 }

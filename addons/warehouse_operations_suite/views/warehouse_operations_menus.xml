@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="menu_root"
+        name="Warehouse Operations"
+        sequence="35"
+        action="stock_inventory.action_view_inventory_group_form"
+        web_icon="warehouse_operations_suite,static/description/icon.png"
+        groups="stock.group_stock_user"
+    />
+    <menuitem
+        id="menu_inventory"
+        name="Inventory Adjustments"
+        parent="menu_root"
+        action="stock_inventory.action_view_inventory_group_form"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_internal_transfer"
+        name="Move Stock Between Locations"
+        parent="menu_root"
+        action="stock_move_location.wiz_stock_move_location_action"
+        sequence="20"
+    />
+    <menuitem
+        id="menu_demand"
+        name="Demand Estimates"
+        parent="menu_root"
+        action="stock_demand_estimate.stock_demand_estimate_action"
+        sequence="30"
+    />
+    <menuitem
+        id="menu_vlm"
+        name="Vertical Lift Tasks"
+        parent="menu_root"
+        action="stock_vlm_mgmt.vlm_task_action"
+        groups="stock.group_stock_manager"
+        sequence="40"
+    />
+    <menuitem
+        id="menu_configuration"
+        name="Configuration"
+        parent="menu_root"
+        groups="stock.group_stock_manager"
+        sequence="90"
+    />
+    <menuitem
+        id="menu_warehouses"
+        name="Warehouses"
+        parent="menu_configuration"
+        action="stock.action_warehouse_form"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_locations"
+        name="Locations"
+        parent="menu_configuration"
+        action="stock.action_location_form"
+        sequence="20"
+    />
+</odoo>
