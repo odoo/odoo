@@ -18,6 +18,11 @@ class AccountFiscalPosition(models.Model):
     def _load_pos_data_fields(self, config):
         return ['id', 'name', 'display_name', 'tax_map', 'tax_ids']
 
+    @api.model
+    def load_pos_data_force_loading(self):
+        # tax_map and tax_ids are edited from the taxes without writing the fiscal position
+        return True
+
     def action_archive(self):
         configs = self.env['pos.config'].search([('default_fiscal_position_id', 'in', self.ids)])
         configs.default_fiscal_position_id = False
