@@ -1,4 +1,4 @@
-import { before, describe, test } from "@odoo/hoot";
+import { describe, test } from "@odoo/hoot";
 import { press, waitFor } from "@odoo/hoot-dom";
 import { tick } from "@odoo/hoot-mock";
 import { testEditor } from "../_helpers/editor";
@@ -8,12 +8,7 @@ import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 import { findInSelection } from "@html_editor/utils/selection";
 
-before(async () => {
-    const font = new FontFace("Roboto", "url(/web/static/fonts/google/Roboto/Roboto-Regular.ttf)");
-    await font.load();
-    document.fonts.add(font);
-    await document.fonts.ready;
-});
+describe.current.tags("font-dependent");
 
 describe("Selection collapsed", () => {
     describe("Basic", () => {
