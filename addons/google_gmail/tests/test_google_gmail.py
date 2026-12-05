@@ -71,3 +71,23 @@ class TestIrMailServer(TransactionCase):
                     mock_fetch_gmail_access_token.assert_not_called()
 
                 mock_logger.assert_called_once_with(*expected_log)
+
+    def test_redirect_uri_ignores_context_website(self):
+        """The redirect URI must match the one registered on the Google side,
+        whatever the website in context (e.g. sending a mail during a website request).
+        """
+        def get_base_url(record):
+            # mimic `website`, whose `get_base_url` follows the website in context
+            return "https://website.example.com" if record.env.context.get("website_id") else "https://db.example.com"
+
+        with mock.patch(
+                "odoo.addons.google_gmail.models.google_gmail_mixin.GoogleGmailMixin.get_base_url",
+                get_base_url,
+            ), \
+            mock.patch(
+                "odoo.addons.google_gmail.models.google_gmail_mixin.requests.post",
+                return_value=mock.Mock(ok=True, json=dict),
+            ) as mock_post:
+            self.mail_server.with_context(website_id=1)._fetch_gmail_token("refresh_token", refresh_token="refresh-token")
+
+        self.assertEqual(mock_post.call_args.kwargs["data"]["redirect_uri"], "https://db.example.com/google_gmail/confirm")
