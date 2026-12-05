@@ -46,8 +46,8 @@ class ResPartner(models.Model):
             return result + "\n%(zip)s %(city)s\n%(country_name)s"
         return super()._get_address_format()
 
-    def _prepare_display_address(self, without_name=False):
-        address_format, args = super()._prepare_display_address(without_name=without_name)
+    def _prepare_display_address(self, without_name=False, without_country=False):
+        address_format, args = super()._prepare_display_address(without_name=without_name, without_country=without_country)
         # When sending a letter, the fields 'street' and 'street2' should be on a single line to fit in the address area
         if self.env.context.get('snailmail_layout') and self.street2 and self.country_id.code != 'DE':
             args['street'] = ', '.join(filter(None, [self.street, self.street2]))
