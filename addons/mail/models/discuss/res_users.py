@@ -72,6 +72,10 @@ class ResUsers(models.Model):
                 limit=1,
             ) > 0,
         )
+        if not self._is_public() and not self.share:
+            res.attr(
+                "call_backgrounds", self.env["discuss.call.background"]._get_store_data(),
+            )
         res.attr(
             "channel_types_with_seen_infos",
             sorted(self.env["discuss.channel"]._types_allowing_seen_infos()),

@@ -22,6 +22,27 @@ import { DebugModePlugin } from "@web/core/debug_mode_plugin";
 import { PttExtensionPlugin } from "@mail/discuss/call/common/ptt_extension_plugin";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 
+/** Largest side, in pixels, of a stored background image. */
+const BACKGROUND_IMAGE_MAX_SIZE = 1280;
+
+/**
+ * Downscales the image file and encodes it as a JPEG data URL, small enough to be kept in the
+ * local storage.
+ *
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+async function resizeImageToDataURL(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, BACKGROUND_IMAGE_MAX_SIZE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL("image/jpeg", 0.85);
+}
+
 export class CallSettings extends Component {
     static template = "discuss.CallSettings";
     static components = { ActionPanel, CameraPreview, DeviceSelect, Tabs, Tab };
@@ -122,6 +143,54 @@ export class CallSettings extends Component {
 
     onInputEdgeBlurAmount(ev) {
         this.store.settings.edgeBlurAmount = Number(ev.target.value);
+    }
+
+    async onChangeBackgroundImage(ev) {
+        const file = ev.target.files[0];
+        ev.target.value = "";
+        if (!file) {
+            return;
+        }
+        try {
+            const image = await resizeImageToDataURL(file);
+            this.store.settings.customBackgroundImage = image;
+            this.store.settings.backgroundImage = image;
+        } catch {
+            this.notification.add(_t("This image could not be loaded."), { type: "warning" });
+        }
+    }
+
+    /** Last image uploaded by the user, as a data URL, or empty. */
+    get customBackgroundImage() {
+        return this.store.settings.customBackgroundImage;
+    }
+
+    /**
+     * Background image currently applied, or empty when the background is blurred. A company
+     * background that was removed since it was picked counts as blurred, as it can't be loaded.
+     */
+    get activeBackgroundImage() {
+        const image = this.store.settings.backgroundImage;
+        const isCompanyBackground = this.store.call_backgrounds.some((background) =>
+            this.isActiveBackground(background.url)
+        );
+        return (image && image === this.customBackgroundImage) || isCompanyBackground ? image : "";
+    }
+
+    /**
+     * Whether the company background at this URL is the applied one. The `unique` query parameter
+     * changes when the background is edited, but the stored URL still serves the current image.
+     *
+     * @param {string} url
+     */
+    isActiveBackground(url) {
+        const image = this.store.settings.backgroundImage;
+        return Boolean(image) && image.split("?")[0] === url.split("?")[0];
+    }
+
+    /** @param {string} image URL of the background image, or empty to blur the background. */
+    selectBackgroundImage(image) {
+        this.store.settings.backgroundImage = image;
     }
 }
 
