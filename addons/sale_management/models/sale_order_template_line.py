@@ -26,7 +26,7 @@ class SaleOrderTemplateLine(models.Model):
 
     sale_order_template_id = fields.Many2one(
         comodel_name="sale.order.template",
-        string="Quotation Template Reference",
+        string="Quotation Template",
         index=True,
         required=True,
         ondelete="cascade",
