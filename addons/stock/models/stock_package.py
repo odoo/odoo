@@ -312,6 +312,19 @@ class StockPackage(models.Model):
 
         return super().write(vals)
 
+    def _reset_shipping_weight_if_empty(self):
+        packages = self.filtered('shipping_weight')
+        if not packages:
+            return
+        non_empty_package_ids = {
+            package.id for [package] in self.env['stock.quant']._read_group(
+                [('package_id', 'in', packages.ids), ('quantity', '>', 0)], ['package_id'],
+            )
+        }
+        packages.filtered(
+            lambda p: p.id not in non_empty_package_ids and not p.child_package_ids
+        ).shipping_weight = 0.0
+
     def unpack(self):
         """ Unpacks quants directly inside the container, and remove contained packages from this package.
         """
